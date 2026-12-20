@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T02:49:32Z",
-  "expiresAt": "2026-12-27T02:49:32Z",
+  "publishedAt": "2026-12-20T03:21:16Z",
+  "expiresAt": "2026-12-27T03:21:16Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "cf37b43ee614998286b9595ce3170f0e8ea71583",
-      "versionId": "0a63535544bd9005ece36bda28134955bc1c580301ca2dbc61f80906f9fa8078",
+      "sourceCommit": "053d42c11c2892e11c9c83574abde14247b7fafa",
+      "versionId": "35f684be719faf7528cc4ef040e0918e16e55362708ebe6d06bc3780730394fb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T024923Z/execution-cf37b43ee614998286b9595ce3170f0e8ea71583-linux-amd64.tar.gz",
-          "bytes": 4088981,
-          "sha256": "0a63535544bd9005ece36bda28134955bc1c580301ca2dbc61f80906f9fa8078"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T032107Z/execution-053d42c11c2892e11c9c83574abde14247b7fafa-linux-amd64.tar.gz",
+          "bytes": 4090587,
+          "sha256": "35f684be719faf7528cc4ef040e0918e16e55362708ebe6d06bc3780730394fb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T024923Z/execution-cf37b43ee614998286b9595ce3170f0e8ea71583-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10845,
-          "sha256": "51ed81f7d82d1b6f9c21780f920c5b3eb545796aff24462c42f50c224d3d7c9f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T032107Z/execution-053d42c11c2892e11c9c83574abde14247b7fafa-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10896,
+          "sha256": "64d1b6962ae16886fe970344a2dac30d5228b2c1b976a9480c9778ae7353415b"
         },
-        "signerCommit": "cf37b43ee614998286b9595ce3170f0e8ea71583"
+        "signerCommit": "053d42c11c2892e11c9c83574abde14247b7fafa"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "実行が止められた時に、配送の完了を追えなかったという誤った障害の記録を残さないようにしました。本当に追えなかった場合は、これまでどおり記録されます。"
+        "休止中の席へのモデル設定が、再開の要求で失敗扱いにならないようにしました。遠隔の席が休止中かどうかを、現在の状態で正しく判定します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "cf37b43ee614998286b9595ce3170f0e8ea71583",
-      "versionId": "c85863ae74415d402904fcee996c3521fed50c3e5e3cdc9e5e288b0003ca8fe4",
+      "sourceCommit": "053d42c11c2892e11c9c83574abde14247b7fafa",
+      "versionId": "e56bd4190aeaf73e16600b28bb43e2f87be4d6448b2af1dd581bffad5e3434a3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T024923Z/execution-cf37b43ee614998286b9595ce3170f0e8ea71583-linux-arm64.tar.gz",
-          "bytes": 4088981,
-          "sha256": "c85863ae74415d402904fcee996c3521fed50c3e5e3cdc9e5e288b0003ca8fe4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T032107Z/execution-053d42c11c2892e11c9c83574abde14247b7fafa-linux-arm64.tar.gz",
+          "bytes": 4090587,
+          "sha256": "e56bd4190aeaf73e16600b28bb43e2f87be4d6448b2af1dd581bffad5e3434a3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T024923Z/execution-cf37b43ee614998286b9595ce3170f0e8ea71583-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10892,
-          "sha256": "8393ee1ad8fd26782ad457a01464b8d6583e6feace6029aebbd5210f717de13a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T032107Z/execution-053d42c11c2892e11c9c83574abde14247b7fafa-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10990,
+          "sha256": "9bed3046ded5c78f50a0e567e8054cdfc8b9e4b30dcdb75a08704a56c4fa700d"
         },
-        "signerCommit": "cf37b43ee614998286b9595ce3170f0e8ea71583"
+        "signerCommit": "053d42c11c2892e11c9c83574abde14247b7fafa"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "実行が止められた時に、配送の完了を追えなかったという誤った障害の記録を残さないようにしました。本当に追えなかった場合は、これまでどおり記録されます。"
+        "休止中の席へのモデル設定が、再開の要求で失敗扱いにならないようにしました。遠隔の席が休止中かどうかを、現在の状態で正しく判定します。"
       ]
     },
     {
