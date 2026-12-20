@@ -193,14 +193,15 @@ async function runBellTeamTool(context) {
     return authMediationToolHandlers[name]({ args, from, authExec: input => facade.exec(input), authDirectEntry: input => facade.directEntry(input) })
   }
   if (runningExclusionTools.some(tool => tool.name === name)) return callRunningExclusionTool({ name, args, from, registry, runningExclusions: context.runningExclusions?.() })
-  if (name === 'show_image') return callShowImage({ args, from, fork: context.fork, deliverMessage: scheduledMessage ?? (value => messenger.sendmessage(value)) })
+  const tray = typeof context.imageTray === 'function' ? context.imageTray() : context.imageTray
+  if (name === 'show_image') return callShowImage({ args, from, fork: context.fork, tray, deliverMessage: scheduledMessage ?? (value => messenger.sendmessage(value)) })
   if (browserTools.some(tool => tool.name === name)) return callBrowserTool({ name, args, from, browser: typeof context.browser === 'function' ? context.browser() : context.browser })
   if (terminalTools.some(tool => tool.name === name)) return callTerminalTool({ name, args, terminals: context.terminals, terminalKeys: context.terminalKeys })
   if ([...memberReadTools, ...memberWriteTools].some(tool => tool.name === name))
     return callMemberTool({ name, args, from, registry, botView, configure, memory, ownerProfile, userRules, store,
       deliverMessage: deliverMessage ?? (value => messenger.sendmessage(value)),
       // read_evidence_image sends the checked file the way show_image does; a fork seat cannot receive a follow-up (no delivery -> EVIDENCE_DELIVERY_UNAVAILABLE).
-      ...(context.fork ? {} : { deliverAttachment: scheduledMessage ?? (value => messenger.sendmessage(value)) }) })
+      ...(context.fork ? {} : { deliverAttachment: tray ? input => tray.stageDelivery(input) : scheduledMessage ?? (value => messenger.sendmessage(value)) }) })
   if (Object.hasOwn(scheduleToolHandlers, name)) return scheduleToolHandlers[name]({ registry, from, args, fork: context.fork })
   if (Object.hasOwn(processWaitToolHandlers, name)) return processWaitToolHandlers[name]({ processWaits: context.processWaits, from, args, fork: context.fork })
   if (Object.hasOwn(usageToolHandlers, name)) return usageToolHandlers[name]({ ...context, args })

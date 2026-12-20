@@ -94,7 +94,8 @@ import { createWorkspaceService } from './workspace/http-api.mjs'
 import { createBrowserService } from './browser/engine.mjs'
 import { createGeminiTab } from './browser/gemini-tab.mjs'
 import { createGeminiWebSeat, MODELS_TAB } from './gemini-web/assemble.mjs'
-import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebReady, geminiResetBeforeRestart } from './gemini-web-mount.mjs'
+import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebImageTrayPort, geminiWebReady, geminiResetBeforeRestart } from './gemini-web-mount.mjs'
+import { createSeatImageTray } from './seat-image-tray.mjs'
 import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { developerAccessAllowed } from './distribution-profile.mjs'
 import { createChromeOpsMcpClientFactory } from './browser/drivers.mjs'
@@ -455,6 +456,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     : null
   // gw05b: one gemini-web seat for every execution generation, built on first mount. The browser service is created later in this function, so its two calls go through the variable.
   let geminiWebSeat = null, geminiWebMounted = false
+  // IT-01: one tray for every seat; its sender is the scheduler message that show_image used (messenger is assigned below, read on the first call).
+  const imageTray = createSeatImageTray({ spoolDir: join(root, 'state/image-tray'),
+    deliver: input => conversationAssembly ? conversationAssembly.run({ kind: 'scheduler' }, () => messenger.sendmessage(input)) : messenger.sendmessage(input) })
   const geminiSeat = () => geminiWebSeat ??= createGeminiWebSeat({
     geminiTab: createGeminiTab({ developerAccessAllowed, seatExists: botId => botId === MODELS_TAB || bots.has(botId), browser: { geminiProfileDriver: botId => browser.geminiProfileDriver(botId), releaseGeminiSlot: botId => browser.releaseGeminiSlot(botId), adoptOwnerSession: input => browser.adoptOwnerSession(input), ensureGoogleLogin: input => browser.ensureGoogleLogin(input) } }),
     launchContext: botId => geminiLaunchText(bots)(botId),
@@ -502,6 +506,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       const streamPort = createExecutionSeatStreamPort(factory, machineStream)
       const geminiWebMount = geminiWebPort({ factory, harnesses: MEMBER_HARNESSES, seat: geminiSeat })
       geminiWebMounted = 'geminiWebSeat' in geminiWebMount
+      const imageTrayMount = geminiWebImageTrayPort({ factory, harnesses: MEMBER_HARNESSES, tray: imageTray })
       const localMcpPort = factory.supportsLocalSeatMcp === true && localSeatMcp ? { localSeatMcp } : {}
       const fallbackSettings = usage?.settings
       // memory-budget.md: execution reads this on every check; unavailable settings (older usage module, state error) read as null = today's defaults.
@@ -523,7 +528,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsSeatMcpSeen === true ? { seatMcp: { seen: name => seatMcpSeen(name) } } : {}),
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
-        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...streamPort, ...localMcpPort, ...(memoryBudget ? { memoryBudget } : {}) } }
+        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...(memoryBudget ? { memoryBudget } : {}) } }
         if (rateLimitFallback) input.ports.continuation = { ...input.ports.continuation, rateLimitFallback }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })
@@ -809,7 +814,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,
-    bindSeatMcpCallCount, scheduler, processWaits, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
+    bindSeatMcpCallCount, imageTray, scheduler, processWaits, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
     // Saved direct input drains after listen (Z-c). Starting before the hold release is safe and needs no bound:
     // executionReady is false while held, and the release's hold.watch → requestDrain drains it.
     lifecycle: { ...execution?.lifecycle,

@@ -6,6 +6,10 @@ const exactPort = port => ({ ready: botId => port.ready(botId), watch: listener 
 export const geminiLaunchText = bots => async botId => (await bots.launchContext(botId, { sessionName: `gemini-web:${botId}`, shortTermMemory: '' }, {})).text
 export const geminiWebPort = ({ factory, harnesses, seat }) =>
   factory.supportsGeminiWebSeat === true && harnesses.includes('gemini-web') ? { geminiWebSeat: exactPort(seat()) } : {}
+// IT-04: the image tray port (turn begin / end flush / discard / forget) goes only to an engine that declares EXECUTION_GEMINI_WEB_IMAGE_TRAY (older engines reject unknown port keys).
+export const geminiWebImageTrayPort = ({ factory, harnesses, tray }) =>
+  factory.supportsGeminiWebImageTray === true && harnesses.includes('gemini-web')
+    ? { geminiWebImageTray: { beginTurn: botId => tray.beginTurn(botId), flushTurn: (botId, token) => tray.flushTurn(botId, token), discardTurn: (botId, token) => tray.discardTurn(botId, token), forget: botId => tray.forget(botId) } } : {}
 // gw06f: usage's gemini-web row asks the parent (services.geminiWebReady, usage/harness-accounts.md): listed = this build lists gemini-web
 // (MEMBER_HARNESSES holds the developer gate) and the port is mounted; login = ready(botId) over the gemini-web members, any login_required wins,
 // none -> ready; null (nothing guessed) while the port is not mounted.
