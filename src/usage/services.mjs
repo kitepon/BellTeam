@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { mkdirSync } from 'node:fs'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { FeatureSettings, RateLimitFallbackSettings } from '../feature-settings.mjs'
-import { Onboarding, HARNESS } from '../onboarding.mjs'
+import { Onboarding } from '../onboarding.mjs'
 import { HarnessAuth, harnessAuthStateKeyValid } from '../harness-auth.mjs'
 import { HarnessCli } from '../harness-cli.mjs'
 import { SecretRequests, secretCompletionMessage } from '../secret-requests.mjs'
@@ -15,7 +15,8 @@ import { MemoryBudgetSettings } from './memory-budget-settings.mjs'
 import { createHomeLogin, migrateLegacyHome } from './home-login.mjs'
 
 const clone = value => structuredClone(value)
-const receiptKeys = ['loggedIn', 'slot', 'account_label', 'schema', 'status', 'session_id', 'url', 'user_code', 'input_required', 'message']
+// `terminal` (the live screen) is deliberately absent: it is volatile and may hold what the user typed; a handoff or restart re-reads it from Aiterm.
+const receiptKeys = ['loggedIn', 'slot', 'account_label', 'schema', 'status', 'session_id', 'url', 'user_code', 'input_required', 'message', 'relogin_safety']
 function receipt(value, session) {
   if (value === null) return null
   if (!value || typeof value !== 'object' || Array.isArray(value)
@@ -110,7 +111,14 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
   // a451: the one fact "which AI CLI is installed"; the box answers through parent effects. Rows reach the parent window on every change.
   const cli = new HarnessCli({ probe: harness => callEffect('cli.probe', { harness }), install: harness => callEffect('cli.install', { harness }),
     onChange: () => { if (initialized) { void publish({ type: 'auth', value: harnessAuth.list() }); void publish({ type: 'onboarding', value: onboarding.snapshot() }) } } })
-  const onboarding = new Onboarding({ root, cli, ...(seatRuntime ? { path: join(root, 'state/onboarding.json') } : {}), bots, client, subscriptions,
+  const harnessAuth = new HarnessAuth({ bots, client, cli, accounts: { prepare: async (harness, slot) => {
+    try { return await callEffect('auth.prepareAccount', { harness, slot, tokenFile: true }) }
+    // A body older than one-login-per-slot refuses the flag before running it; the root alone keeps that body's login.
+    catch (error) { if (error?.code !== 'USAGE_IPC_INVALID' || error.outcome !== 'not_accepted') throw error }
+    return callEffect('auth.prepareAccount', { harness, slot })
+  },
+    list: () => callEffect('auth.listAccounts', {}), removeLogin: (harness, slot) => callEffect('auth.removeAccountLogin', { harness, slot }) } })
+  const onboarding = new Onboarding({ root, cli, ...(seatRuntime ? { path: join(root, 'state/onboarding.json') } : {}), bots, auth: harnessAuth, subscriptions,
     projectFiles: { appendInstructions: (bot, text) => callEffect('onboarding.prepareStartup', { botId: bot.id, text }) },
     startConversation: (bot, message) => callEffect('onboarding.startConversation', { botId: bot.id, message }) })
   const background = (method, params) => { void callEffect(method, params).catch(() => {}) }
@@ -166,7 +174,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'auth.list': options => harnessAuth.list(options), 'auth.status': ({ harness, slot, terminalId }) => harnessAuth.status(harness, { slot, terminalId }),
     'auth.start': ({ harness, ...options }) => harnessAuth.start(harness, options), 'auth.input': ({ harness, input, slot, terminalId }) => harnessAuth.input(harness, input, { slot, terminalId }),
     'auth.cancel': ({ harness, slot, terminalId }) => harnessAuth.cancel(harness, { slot, terminalId }),
-    'auth.remove': ({ harness, slot }) => harnessAuth.remove(harness, { slot }),
+    'auth.remove': ({ harness, slot, terminalId }) => harnessAuth.remove(harness, { slot, terminalId }),
     'secrets.create': (params, actor) => secretRequests.create({ ...params, botId: actor.botId }),
     'secrets.requestTerminalKey': params => secretRequests.requestTerminalKey(params),
     'secrets.current': ({ scope }) => secretRequests.currentCredential(scope),
@@ -196,13 +204,6 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'subscriptions.completeSetup': ({ botId }) => subscriptions.completeSetup(botId),
     'subscriptions.runSetupTest': ({ botId }) => subscriptions.runSetupTest(botId, () => callEffect('subscription.setupTest', { botId })),
   }
-  const harnessAuth = new HarnessAuth({ bots, client, cli, accounts: { prepare: async (harness, slot) => {
-    try { return await callEffect('auth.prepareAccount', { harness, slot, tokenFile: true }) }
-    // A body older than one-login-per-slot refuses the flag before running it; the root alone keeps that body's login.
-    catch (error) { if (error?.code !== 'USAGE_IPC_INVALID' || error.outcome !== 'not_accepted') throw error }
-    return callEffect('auth.prepareAccount', { harness, slot })
-  },
-    list: () => callEffect('auth.listAccounts', {}) } })
   const publish = (record, { quiet = false } = {}) => {
     const row = clone({ ...record, revision: ++revision }), previous = projectionTail
     const result = scoped(async () => { await previous; await onProjection(row) })
@@ -268,7 +269,12 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
         for (const [id, epoch] of state.epochs) if (epochs.has(id)) epochs.set(id, epoch)
         if (Object.hasOwn(settings, 'routingEpoch')) settings.routingEpoch = epochs.get('routing')
         for (const [id, code] of state.errors) if (epochs.has(id)) settings.setError(id, { code })
-        harnessAuth.sessions = state.sessions; harnessAuth.receipts = state.receipts; onboarding.auth = receipt(state.onboardingAuth, onboarding.state.authSession)
+        harnessAuth.sessions = state.sessions; harnessAuth.receipts = state.receipts
+        // An older child kept the setup login in its own field; it becomes the driver's receipt for the chosen AI.
+        if (state.onboardingAuth && onboarding.state.harness && onboarding.state.authSession && !harnessAuth.receipts.has(onboarding.state.harness)) {
+          harnessAuth.sessions.set(onboarding.state.harness, onboarding.state.authSession); harnessAuth.receipts.set(onboarding.state.harness, state.onboardingAuth)
+        }
+        onboarding.restore()
       }
       await cli.probeAll()
       initialized = true; accepting = true
@@ -298,7 +304,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
       if (!initialized || !quiesced || pending.size) throw usageError('USAGE_NOT_QUIESCED', 409)
       return clone({ schema: 'bellteam.usage-volatile.v1', epochs: [...epochs], errors: [...settings.errors].map(([id, error]) => [id, error.code]),
         sessions: [...harnessAuth.sessions], receipts: [...harnessAuth.receipts].map(([h, value]) => [h, receipt(value, harnessAuth.sessions.get(h))]),
-        onboardingAuth: receipt(onboarding.auth, onboarding.state.authSession) })
+        onboardingAuth: null })
     },
     *snapshot() {
       if (!initialized || stopped) throw usageError('USAGE_UNAVAILABLE')

@@ -65,6 +65,22 @@ export function authResponse(input, session, ui) {
   return { expected_binding: input.binding, expected_prompt_digest: input.prompt_digest, response }
 }
 
+const INPUT_KEYS = ['Enter', 'Up', 'Down', 'Left', 'Right', 'Escape', 'Tab', 'Backspace', 'Ctrl+C', 'Space']
+// Live-terminal input {session_id, text, submit?} xor {session_id, key}: the running session id is the only gate (no prompt digest, no stage).
+// A request for another session is refused before anything is sent.
+export function authInput(input, session) {
+  const fail = () => { throw Object.assign(new Error('AUTH_RESPONSE_INVALID'), { code: 'AUTH_RESPONSE_INVALID', status: 409,
+    publicMessage: '認証の状態を更新してから、表示された手順で操作してください。' }) }
+  if (!input || typeof input !== 'object' || Array.isArray(input) || !text(input.session_id)) fail()
+  const typing = Object.hasOwn(input, 'text'), pressing = Object.hasOwn(input, 'key')
+  if (typing === pressing || Object.keys(input).some(name => !['session_id', 'text', 'submit', 'key'].includes(name))
+    || pressing && (Object.hasOwn(input, 'submit') || !INPUT_KEYS.includes(input.key))
+    || typing && (typeof input.text !== 'string' || !input.text.length || input.text.length > 8192 || /[\u0000-\u001f\u007f]/u.test(input.text)
+      || Object.hasOwn(input, 'submit') && typeof input.submit !== 'boolean')) fail()
+  if (input.session_id !== session) throw Object.assign(new Error('認証の入力は送信されませんでした。状態を更新してください。'), { code: 'AUTH_RESPONSE_NOT_ISSUED', status: 409, effect: 'not_issued' })
+  return typing ? { text: input.text, ...(input.submit === undefined ? {} : { submit: input.submit }) } : { key: input.key }
+}
+
 export function authResponseFailure(result, session) {
   const value = result?.structuredContent
   if (!result?.isError || value?.schema !== 'aiterm.auth-response-error.v1') return

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { BotRegistry } from '../src/bot-registry.mjs'
 import { Onboarding, GUIDE_BOT_ID } from '../src/onboarding.mjs'
+import { HarnessAuth } from '../src/harness-auth.mjs'
 import { Subscriptions } from '../src/subscriptions.mjs'
 
 async function fixture(t) {
@@ -25,10 +26,11 @@ async function fixture(t) {
       status, session_id: 'auth-session', url: status === 'waiting' ? 'https://example.com/login' : null,
       user_code: status === 'waiting' ? 'TEST-CODE' : null, input_required: false, message: null } }
   } }
-  const options = { root, bots, client, subscriptions, startConversation: async (bot, message) => conversations.push({ bot, message }) }
+  // A getter: every Onboarding built from these options gets a fresh driver, like a restarted process (its sessions are re-adopted from the setup state).
+  const options = { root, bots, get auth() { return new HarnessAuth({ bots, client }) }, subscriptions, startConversation: async (bot, message) => conversations.push({ bot, message }) }
   const onboarding = new Onboarding(options)
   await onboarding.initialize()
-  return { onboarding, bots, subscriptions, calls, conversations, options, authenticate: () => { status = 'authenticated' } }
+  return { onboarding, bots, subscriptions, calls, conversations, options, client, authenticate: () => { status = 'authenticated' } }
 }
 
 test('空の環境ではハーネスだけを選び、公式認証を確かめてから案内役が会話を始める', async t => {
@@ -112,7 +114,7 @@ test('既存のBotがある環境は初期設定へ戻さない', async t => {
 
 test('認証ツールの異常な応答は成功扱いにしない', async t => {
   const f = await fixture(t)
-  f.options.client.call = async () => ({ structuredContent: { status: 'authenticated' } })
+  f.client.call = async () => ({ structuredContent: { status: 'authenticated' } })
   await assert.rejects(f.onboarding.select('cursor'), { code: 'SETUP_AUTH_RESPONSE_INVALID' })
   assert.equal(f.onboarding.snapshot().phase, 'authenticate')
   assert.equal(f.conversations.length, 0)
@@ -124,7 +126,7 @@ test('認証確認中のハーネス変更は前の応答を待ち、新しい�
   const calls = []
   let finishStatus
   const oldStatus = new Promise(resolve => { finishStatus = resolve })
-  f.options.client.call = async (name, args) => {
+  f.client.call = async (name, args) => {
     calls.push({ name, args })
     if (args.action === 'status') return oldStatus
     return { structuredContent: { schema: 'aiterm.agent-auth-result.v1', harness: args.harness,
@@ -141,7 +143,7 @@ test('認証確認中のハーネス変更は前の応答を待ち、新しい�
   await Promise.all([checking, selecting])
   assert.equal(f.onboarding.state.harness, 'grok')
   assert.equal(f.onboarding.state.authSession, 'new-auth-session')
-  assert.equal(f.onboarding.auth.harness, 'grok-cli')
+  assert.equal(calls.at(-1).args.harness, 'grok-cli')
   const saved = JSON.parse(await readFile(f.onboarding.path, 'utf8'))
   assert.equal(saved.harness, 'grok')
   assert.equal(saved.authSession, 'new-auth-session')
@@ -151,7 +153,7 @@ test('初期設定のコードも同じ専用respondへ一回だけ送り、設�
   const f = await fixture(t)
   const binding = { session_id: 'auth-session', launch_id: null, metadata_identity: 'dev:ino:birth:mtime',
     native_id: 'own-native', pane_id: '%1', server_pid: 100, server_started: 'birth-server', pane_pid: 101, pane_started: 'birth-pane' }
-  f.options.client.call = async (name, args) => {
+  f.client.call = async (name, args) => {
     f.calls.push({ name, args })
     assert.equal(name, 'agent_auth')
     return { structuredContent: { schema: 'aiterm.agent-auth-result.v1', status: args.action === 'respond' ? 'authenticated' : 'waiting', session_id: 'auth-session',

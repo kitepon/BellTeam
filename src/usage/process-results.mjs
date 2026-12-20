@@ -9,8 +9,17 @@ import { credentialDtoValid } from './secret-credentials.mjs'
 const object = value => value && typeof value === 'object' && !Array.isArray(value)
 const exact = (value, names) => object(value) && Object.keys(value).length === names.length && names.every(key => Object.hasOwn(value, key))
 const record = (type, value) => usageProjectionRecordValid({ type, value, revision: 0 })
-const auth = value => value === null || exact(value, ['status', 'url', 'user_code', 'input_required', 'message', 'session_id', 'auth_ui'])
+const named = (value, required, optional = []) => object(value) && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => [...required, ...optional].includes(key))
+// terminal: Aiterm's live login screen (redacted there); only what the clients read is checked, so a field Aiterm adds later is not refused.
+const terminalValid = value => object(value) && typeof value.screen === 'string' && value.screen.length <= 65536 && typeof value.alive === 'boolean'
+  && (value.seq === undefined || Number.isSafeInteger(value.seq))
+const auth = value => value === null || named(value, ['status', 'url', 'user_code', 'input_required', 'message', 'session_id', 'auth_ui'], ['terminal'])
   && ['waiting', 'authenticated', 'blocked', 'failed'].includes(value.status) && typeof value.input_required === 'boolean'
+  && (!Object.hasOwn(value, 'terminal') || terminalValid(value.terminal))
+// removable / startWarning ride on every snapshot (uniform sign-out and the relogin warning); a body older than this reads neither.
+const snapshotExtras = ['removable', 'startWarning']
+const extrasValid = value => (!Object.hasOwn(value, 'removable') || typeof value.removable === 'boolean')
+  && (!Object.hasOwn(value, 'startWarning') || value.startWarning === null || typeof value.startWarning === 'string')
 const timeline = (kind, value) => Array.isArray(value) && value.every(row => exact(row, ['id', 'kind', 'direction', 'at', 'message', 'sender', kind])
   && row.kind === kind && row.direction === 'incoming' && typeof row.message === 'string'
   && exact(row.sender, ['id', 'name']) && typeof row.sender.name === 'string' && record(kind === 'secret_request' ? 'secret' : 'question', row[kind]))
@@ -58,15 +67,15 @@ export function usageResultValid(method, value, params = {}) {
   if (method === 'auth.list') return record('auth', value)
   if (method.startsWith('auth.')) {
     const slot = params.slot ?? '1st'
-    const legacy = exact(value, ['harness', 'auth']) && slot === '1st'
-    const scoped = params.harness === 'claude' && exact(value, ['harness', 'slot', 'account_label', 'auth'])
+    const legacy = named(value, ['harness', 'auth'], snapshotExtras) && slot === '1st'
+    const scoped = params.harness === 'claude' && named(value, ['harness', 'slot', 'account_label', 'auth'], snapshotExtras)
       && value.slot === slot && (value.account_label === null || typeof value.account_label === 'string')
     // A terminal's answer names the terminal (not a slot); reloginSupported rides along only for Antigravity's relogin.
     const terminal = typeof params.terminalId === 'string' && object(value) && value.terminalId === params.terminalId
-      && Object.keys(value).every(key => ['harness', 'terminalId', 'reloginSupported', 'auth'].includes(key))
+      && Object.keys(value).every(key => ['harness', 'terminalId', 'reloginSupported', 'auth', ...snapshotExtras].includes(key))
       && ['harness', 'terminalId', 'auth'].every(key => Object.hasOwn(value, key))
       && (!Object.hasOwn(value, 'reloginSupported') || typeof value.reloginSupported === 'boolean')
-    return (legacy || scoped || terminal) && value.harness === params.harness && auth(value.auth)
+    return (legacy || scoped || terminal) && extrasValid(value) && value.harness === params.harness && auth(value.auth)
   }
   if (['secrets.resolve', 'secrets.resolveRequest'].includes(method)) return typeof value === 'string' && value.length > 0 && Buffer.byteLength(value) <= 16384 && !value.includes('\0')
   if (['secrets.bind', 'secrets.credential', 'secrets.replace', 'secrets.unbind', 'secrets.put'].includes(method)) return credentialDtoValid(value) && (!params.handle || value.handle === params.handle)
