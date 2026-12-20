@@ -7,6 +7,7 @@ export const GEMINI_URL = 'https://gemini.google.com/app'
 export function createGeminiTab({ browser, developerAccessAllowed, seatExists = () => true, reconcileMs = 60_000, idleMs = 600_000, now = () => Date.now() }) {
   const tabs = new Map() // botId -> { targetId, driver, cdp, unwatch, handoff }
   const lastUsed = new Map() // botId -> ms of the last acquire or CDP call through the tab handle
+  const forkTabs = new Map() // botId -> Set<{ forkId, targetId, driver, raw, unwatch, closed, close }>: ephemeral extra pages in the seat's slot, never in `tabs`
   const stopping = new Map() // botId -> Promise: a stop in flight; acquire waits for it, then starts the slot again
 
   const slotFree = botId => browser.releaseGeminiSlot?.(botId)?.catch?.(() => {})
@@ -23,10 +24,12 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
     forget(botId)
     await tab.driver.closeTab(tab.targetId).catch(() => {})
   }
+  const forkCount = botId => forkTabs.get(botId)?.size ?? 0
+  const closeForks = botId => Promise.all([...(forkTabs.get(botId) ?? [])].map(entry => entry.shut(true)))
   // Seats deleted while their tab was open: nothing calls release for them.
   // Tab closed first, then the seat's Xvfb + Chromium stop; the profile dir stays on disk, so the Google login survives and the next acquire starts the slot again.
   const stop = async botId => {
-    const p = (async () => { await discard(botId); await slotFree(botId); lastUsed.delete(botId) })()
+    const p = (async () => { await closeForks(botId); await discard(botId); await slotFree(botId); lastUsed.delete(botId) })()
     stopping.set(botId, p)
     try { await p } finally { stopping.delete(botId) }
   }
@@ -36,10 +39,12 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
     return wedge
   }
   // Seats deleted while their tab was open, and seats with no turn for idleMs (never while the Owner is handling a login in that tab, and never the id being acquired right now).
+  // GF-01: a seat with an active fork page never idles out; a deleted seat loses main tab and forks alike.
   const reconcile = async (skipBotId = null) => {
-    for (const [botId, tab] of [...tabs]) {
+    for (const botId of new Set([...tabs.keys(), ...forkTabs.keys()])) {
       if (botId === skipBotId) continue
-      if (!seatExists(botId) || (!tab.handoff && now() - (lastUsed.get(botId) ?? 0) >= idleMs)) await stop(botId)
+      const tab = tabs.get(botId)
+      if (!seatExists(botId) || (!tab?.handoff && !forkCount(botId) && now() - (lastUsed.get(botId) ?? 0) >= idleMs)) await stop(botId)
     }
   }
   let timer = null
@@ -105,6 +110,66 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
       })
       tabs.set(botId, entry)
       return { tabId: entry.targetId, cdp: entry.cdp }
+    },
+
+    // Ephemeral extra page in the seat's signed-in slot (gemini-<botId>); never touches tabs.get(botId).
+    async acquireFork({ botId, forkId }) {
+      check(botId)
+      if (typeof forkId !== 'string' || !forkId) throw browserError('GEMINI_TAB_BAD_REQUEST', 400, 'forkId is required')
+      await stopping.get(botId)
+      lastUsed.set(botId, now())
+      timer ??= setInterval(() => { void reconcile().catch(() => {}) }, reconcileMs).unref()
+      await reconcile(botId)
+      for (const old of [...(forkTabs.get(botId) ?? [])]) if (old.forkId === forkId) await old.close() // same fork re-acquired: no orphan page
+      const open = async () => {
+        const drv = await browser.geminiProfileDriver(botId)
+        const created = await drv.createTab(GEMINI_URL)
+        return { drv, created, raw: await drv.cdpForTarget(created.targetId) }
+      }
+      // GF-01: freeing the slot kills every page in it, so only when no live main tab, no Owner handoff and no sibling fork depend on it.
+      const mayFreeSlot = async () => {
+        if (forkCount(botId)) return false
+        const main = tabs.get(botId)
+        if (!main) return true
+        if (main.handoff) return false
+        if (await main.cdp.send('Runtime.evaluate', { expression: '1' }).then(() => true, () => false)) return false
+        forget(botId)
+        return true
+      }
+      let opened
+      try {
+        opened = await open()
+      } catch (err) {
+        if (!isCdpWedge(err) || !(await mayFreeSlot())) throw err
+        await slotFree(botId)
+        opened = await open()
+      }
+      const { drv, created, raw } = opened
+      const entry = {
+        forkId, targetId: created.targetId, driver: drv, closed: false, unwatch: null,
+        raw: { ...raw, send: (...args) => { lastUsed.set(botId, now()); return raw.send(...args) } },
+        // Idempotent; closes only this fork's page. The last page of a slot goes with the slot (Chromium exits on its last window), so the next acquire starts clean.
+        close: () => entry.shut(false),
+        shut: async skipSlot => {
+          if (entry.closed) return
+          entry.closed = true
+          entry.unwatch?.(); raw.dispose()
+          const set = forkTabs.get(botId)
+          set?.delete(entry)
+          if (set && !set.size) forkTabs.delete(botId)
+          if (!skipSlot && !tabs.has(botId) && !forkCount(botId) && !stopping.has(botId)) {
+            const p = (async () => { await drv.closeTab(entry.targetId).catch(() => {}); await slotFree(botId); lastUsed.delete(botId) })()
+            stopping.set(botId, p)
+            try { await p } finally { stopping.delete(botId) }
+          } else await drv.closeTab(entry.targetId).catch(() => {})
+        },
+      }
+      entry.unwatch = drv.onTargetEvent(event => {
+        if (event.type === 'closed' || (event.type === 'destroyed' && event.targetId === entry.targetId)) void entry.close()
+      })
+      if (!forkTabs.has(botId)) forkTabs.set(botId, new Set())
+      forkTabs.get(botId).add(entry)
+      return { tabId: entry.targetId, cdp: entry.raw, close: entry.close }
     },
 
     async release({ botId }) {
