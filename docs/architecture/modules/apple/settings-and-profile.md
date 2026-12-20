@@ -98,7 +98,7 @@ OwnerResponseを受けても、その戻り値を直接store.ownerへ適用し�
 
 ### チームの決まり（規範）
 
-`Views/UserRulesView.swift`。テキストの正本はサーバーの`/api/user-rules`で、`SettingsHomeState.rulesText`が一か所で持つ（ホームの行・ページ・編集sheetが共有）。ページは`UserRulesDocument.parse`（`Core/UserRules.swift`）でRULES形式を読む：`SECTION <topic>`の見出し、`RULE <id>`の項目、`PURPOSE/FACT/WHEN/DO/MAY/NEVER/WHY/DEFAULT/YOU ARE`の節の行（字下げした続きの行は直前の節へ連結、`FORMAT`の説明と`RULES … v1`の行は決まりでない）。形式でない行（普通の箇条書き）はそのまま出す。「編集する」は全文エディタのsheetを開き、保存は`PUT /api/user-rules`（診断pathは`/api/user-rules`、PUT）。失敗は「決まりを保存できませんでした。入力は残っています。プロフィールには影響しません」とボタンの下に出す。節の複数が1行に並ぶ書き方は1つの節として出す（形式が区切りを定めるまで）。
+`Views/UserRulesView.swift`。テキストの正本はサーバーの`/api/user-rules`で、`SettingsHomeState.rulesText`が一か所で持つ（ホームの行・ページ・編集sheetが共有）。ページは`UserRulesDocument.parse`（`Core/UserRules.swift`）でRULES形式を読む：`SECTION <topic>`の見出し、`RULE <id>`の項目、`PURPOSE/FACT/WHEN/DO/MAY/NEVER/EXCEPT/WHY/DEFAULT/YOU ARE`の節の行（1行に並ぶ節は`; KEYWORD:`か空白2つ＋`KEYWORD:`で分ける）（字下げした続きの行は直前の節へ連結、`FORMAT`の説明と`RULES … v1`の行は決まりでない）。形式でない行（普通の箇条書き）はそのまま出す。「編集する」は全文エディタのsheetを開き、保存は`PUT /api/user-rules`（診断pathは`/api/user-rules`、PUT）。失敗は「決まりを保存できませんでした。入力は残っています。プロフィールには影響しません」とボタンの下に出す。ページは`SECTION <topic>`を見出し（`#`の注記付き）、`RULE <id>`をカードの頭に、すべての節を札付きで英文のまま出す。`NEVER`の札は赤。
 
 ### 禁止ルール（Ratchet）
 

@@ -2,12 +2,15 @@ import Foundation
 
 /// The user rules text (`GET /api/user-rules`) read for display. The text itself stays the source of truth: this only splits the
 /// RULES format (`SECTION <topic>`, `RULE <id>`, clause lines) so the settings page can show it as rules instead of one text block.
-/// shortcut: several clauses on one line stay one clause (the format does not say how they are separated); upgrade when it does.
+/// Several clauses on one line are split at `; KEYWORD:` or two spaces before `KEYWORD:` (the separators the rules text uses).
 struct UserRulesDocument: Equatable {
     struct Clause: Equatable {
         /// The clause word as written, e.g. `DO`, `DEFAULT (codex)`.
         let keyword: String
         var text: String
+
+        /// A prohibition: shown in red so it is never read as an instruction.
+        var isProhibition: Bool { keyword == "NEVER" }
 
         /// The plain Japanese label of the clause word.
         var label: String {
@@ -18,6 +21,7 @@ struct UserRulesDocument: Equatable {
             case "PURPOSE": base = String(localized: "目的")
             case "FACT": base = String(localized: "前提")
             case "WHEN": base = String(localized: "いつ")
+            case "EXCEPT": base = String(localized: "例外")
             case "DO": base = String(localized: "する")
             case "MAY": base = String(localized: "してよい")
             case "NEVER": base = String(localized: "しない")
@@ -34,10 +38,6 @@ struct UserRulesDocument: Equatable {
         let id: String
         var clauses: [Clause] = []
 
-        /// The clause that titles the rule's card: its PURPOSE, else its first clause. The id is never shown.
-        var headline: Clause? { clauses.first { $0.keyword == "PURPOSE" } ?? clauses.first }
-        /// The clauses under the title.
-        var details: [Clause] { clauses.filter { $0 != headline } }
     }
 
     struct Section: Equatable {
@@ -53,8 +53,20 @@ struct UserRulesDocument: Equatable {
     var ruleCount: Int { sections.reduce(0) { $0 + $1.rules.count } }
     var isEmpty: Bool { sections.isEmpty && plainLines.isEmpty }
 
-    private static let clausePattern = try! NSRegularExpression(
-        pattern: #"^(PURPOSE|FACT|WHEN|DO|MAY|NEVER|WHY|DEFAULT(?: \([^)]*\))?|YOU ARE):\s*(.*)$"#)
+    private static let clauseStart = try! NSRegularExpression(
+        pattern: #"(?:^|;\s+|\s{2,})(PURPOSE|FACT|WHEN|DO|MAY|NEVER|EXCEPT|WHY|DEFAULT(?: \([^)]*\))?|YOU ARE):\s*"#)
+
+    /// Every clause on one line; empty when the line does not start with a clause word.
+    static func clauses(in line: String) -> [Clause] {
+        let text = line as NSString
+        let starts = clauseStart.matches(in: line, range: NSRange(location: 0, length: text.length))
+        guard starts.first?.range.location == 0 else { return [] }
+        return starts.enumerated().map { index, start in
+            let end = index + 1 < starts.count ? starts[index + 1].range.location : text.length
+            let body = text.substring(with: NSRange(location: start.range.upperBound, length: end - start.range.upperBound))
+            return Clause(keyword: text.substring(with: start.range(at: 1)), text: body.trimmingCharacters(in: .whitespaces))
+        }
+    }
 
     static func parse(_ text: String) -> UserRulesDocument {
         var document = UserRulesDocument()
@@ -80,11 +92,9 @@ struct UserRulesDocument: Equatable {
                 inRule = true; inContinuation = false
                 continue
             }
-            if inRule, let match = clausePattern.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
-               let keyword = Range(match.range(at: 1), in: line), let body = Range(match.range(at: 2), in: line) {
+            if inRule, case let found = clauses(in: line), !found.isEmpty {
                 let lastSection = document.sections.count - 1
-                document.sections[lastSection].rules[document.sections[lastSection].rules.count - 1]
-                    .clauses.append(Clause(keyword: String(line[keyword]), text: String(line[body])))
+                document.sections[lastSection].rules[document.sections[lastSection].rules.count - 1].clauses.append(contentsOf: found)
                 inContinuation = true
                 continue
             }

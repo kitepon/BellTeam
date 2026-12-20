@@ -1207,7 +1207,7 @@ TerminalsUITestsの`call(_:)`は`fixtureCall`へ委譲し、`launch(_:)`は`fixt
 
 ## SettingsStatusTests.swift
 
-設定ホームの一行と札（`SettingsSummary`の純関数：AIの最も悪い段階と行き先、通知の4状態、端末の台数と鍵、1Password、要約のAI、全体停止、規範、更新）と、`UserRulesDocument.parse`（SECTION/RULE/節・続きの行・FORMATの説明・形式でない箇条書き）。
+設定ホームの一行と札（`SettingsSummary`の純関数：AIの最も悪い段階と行き先、通知の4状態、端末の台数と鍵、1Password、要約のAI、全体停止、規範、更新）と、`UserRulesDocument.parse`（SECTION/RULE/節・EXCEPT・1行に並ぶ節の分割・NEVERの札・続きの行・FORMATの説明・形式でない箇条書き）。
 
 ## RatchetRulesTests.swift
 

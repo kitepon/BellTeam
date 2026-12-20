@@ -256,8 +256,32 @@ final class SettingsStatusTests: XCTestCase {
         XCTAssertEqual(fallback.keyword, "DEFAULT (codex)")
         XCTAssertEqual(fallback.label, "既定 (codex)")
         XCTAssertEqual(document.sections[1].rules[0].clauses[0].label, "しない")
-        XCTAssertEqual(review.headline?.keyword, "WHEN", "目的が無い決まりは最初の節が題になる")
-        XCTAssertEqual(review.details.map(\.keyword), ["DO", "WHY"])
+    }
+
+    func testExceptAndInlineClausesAreSplitAndProhibitionsStayProhibitions() {
+        let text = """
+        SECTION specialists
+          RULE specialists.once
+            NEVER: repeat an audit already established.
+          RULE specialists.root
+            WHEN: a bug occurs
+            DO: have Enikk find it.
+            EXCEPT: a log already shows it.
+          RULE specialists.inline
+            WHEN: taking on work  DO: read docs first; NEVER: skip them
+        """
+        let document = UserRulesDocument.parse(text)
+        XCTAssertEqual(document.sections.map(\.topic), ["specialists"])
+        let once = document.sections[0].rules[0]
+        XCTAssertEqual(once.clauses.map(\.keyword), ["NEVER"], "a NEVER-only rule keeps its NEVER clause")
+        XCTAssertTrue(once.clauses[0].isProhibition)
+        let root = document.sections[0].rules[1]
+        XCTAssertEqual(root.clauses.map(\.keyword), ["WHEN", "DO", "EXCEPT"])
+        XCTAssertEqual(root.clauses[1].text, "have Enikk find it.", "EXCEPT is not glued onto DO")
+        XCTAssertEqual(root.clauses[2].label, "例外")
+        let inline = document.sections[0].rules[2]
+        XCTAssertEqual(inline.clauses.map(\.keyword), ["WHEN", "DO", "NEVER"])
+        XCTAssertEqual(inline.clauses.map(\.text), ["taking on work", "read docs first", "skip them"])
     }
 
     func testPlainBulletsStayPlainAndEmptyIsEmpty() {
