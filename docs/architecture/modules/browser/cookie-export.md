@@ -18,7 +18,7 @@ Owner decision: a consumer tool takes its Google login automatically from the si
 | Signed-in test | `SID`, `HSID`, `SSID`, `APISID`, `SAPISID` each present with a non-empty value and unexpired: `cookie.session === true`, or `expires <= 0`, or `expires * 1000 > now()`. Else `login_required` |
 | `expiresAt` | Smallest `expires` (epoch seconds) among the five that are not session cookies; `null` if none |
 | Failures (reasons) | `disabled`, `login_required`, `slot_unavailable` (`acquireFork` rejects), `cdp_failed`, `write_failed`. Never thrown, no retry inside a call |
-| Never | A cookie name or value in a result, `last-export.json`, log or `status()`. The cookie bytes travel only on the runner child's stdin, never argv or env |
+| Never | A cookie value, or a URL path or query, in a result, `last-export.json`, log or `status()`. Cookie names and domains and the final hostname are allowed in `last-export.json` only. The cookie bytes travel only on the runner child's stdin, never argv or env |
 
 ## 2. Inbox files (fixed names in `inboxDir`)
 
@@ -80,7 +80,7 @@ Self-exit: every failure returns to `Idle`; recovery is a new marker. Named prot
 | CE-5 | The parent wiring in `application-services` (hoist one `createGeminiTab` shared with the Gemini seat; start/stop the export) belongs to the integration module and is handed to Molly with the branch; the inbox directory must exist and be writable by uid 1000 (the consumer's `setup.sh`) | Molly, F.A. |
 | not verified | Real Chromium, real `createUserPlaceRunner` as uid 1000 and the sidecar; tests use a fake fork and `localRunFor()` | Molly/Centi live run |
 
-## 7. Revision t3c: exported session rejected on replay (proposed, awaiting audit `t3c2`)
+## 7. Revision t3c: exported session rejected on replay (implemented in t3c3; audit `t3c2` CONDITIONAL_PASS folded)
 
 Evidence (F.A., live 2026-12-21 00:07-00:09 JST): export ok, 15 cookies, the five required names present, all on `.google.com`, none expired; replayed over HTTP from the main-server container, Google answers 302 to ServiceLogin on the consumer host and `myaccount.google.com`; `nlm login --manual` says rejected.
 
@@ -100,3 +100,5 @@ Delta (all optional-by-input, so the file name, format and requestId handshake o
 5. Not changed: file names, requestId, uid-1000 writes, marker-only trigger, no route.
 
 Protection check: secret exposure (diagnostics carry names only; accounts host cookies go only into the same 0600 file), wrong target (host regex confines navigation to Google-owned names, in the reserved profile's fork tab, never the main tab). Risk to name: navigating the reserved profile to a Google service host adds a normal user-like visit to `quolu@kitepon.dev`'s session; the `gemini-web-models` tab already does that on Gemini.
+
+Audit items folded (Eternity `t3c2`): CE-01 the warm-up waits for the document that is really the navigated one: it ignores `about:blank` and the Gemini page, treats `accounts.google.com` as a verdict only after the page is ready, not on `/CheckCookie`, `/SetSID`, `/RotateCookies`, and unchanged for 3 polls (250 ms each), reads the settled hostname as `finalHost` (the named host may redirect to another google.com host), keeps cookies of both hosts, and ends in `login_required` (sign-in host, or a sign-in link on the settled page) or `cdp_failed` (15 s, or `Page.navigate` error); `host=accounts.google.com` and anything off the regex is ignored (plain export). CE-02 cookies come from `Storage.getCookies` (all paths), falling back to `Network.getCookies` over the urls; expired cookies are dropped before writing. CE-03 diagnostics are projected as `{name, domain}` sorted and the settled hostname only. CE-04 warm-up is modelled inside `CookieExport.Exporting` (rows `ce-warm-login-required`, `ce-warm-timeout`; `ce-stop-inflight` already covers stop).
