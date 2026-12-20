@@ -11,6 +11,26 @@ public sealed record AuthenticationState
     [JsonPropertyName("input_required")] public bool InputRequired { get; init; }
     public string? Message { get; init; }
     [JsonPropertyName("auth_ui")] public AuthenticationUi? AuthUi { get; init; }
+    // Live-PTY login (usage u4): the id every typed input is bound to, and the redacted screen of the official CLI. Null from a server without the seam: auth_ui stays the whole UI then.
+    [JsonPropertyName("session_id")] public string? SessionId { get; init; }
+    public AuthenticationTerminal? Terminal { get; init; }
+    public bool CanType => Status == "waiting" && Terminal is { Alive: true } && !string.IsNullOrEmpty(SessionId);
+}
+// aiterm.agent-auth-result.v1 terminal: Aiterm strips control codes and masks printed secrets before BellTeam sees the screen; seq grows on every screen change.
+public sealed record AuthenticationTerminal(string Screen = "", int Cols = 0, int Rows = 0, int Seq = 0, bool Alive = false, bool Redacted = false)
+{
+    public static readonly string[] Keys = ["Enter", "Up", "Down", "Left", "Right", "Escape", "Tab", "Backspace", "Ctrl+C", "Space"];
+}
+// The one body of POST .../input: {session_id, text, submit?} or {session_id, key}. Without a session id it is the older raw form ({text} / {key}).
+public static class AuthenticationInput
+{
+    public static Dictionary<string, object> Body(string? text, string? key, string? sessionId = null, bool submit = false)
+    {
+        var body = new Dictionary<string, object>();
+        if (sessionId is not null) body["session_id"] = sessionId;
+        if (text is null) body["key"] = key!; else { body["text"] = text; if (submit) body["submit"] = true; }
+        return body;
+    }
 }
 // The server (src/auth-ui.mjs bindingKeys) accepts a reply only with all nine keys echoed back unchanged, like the Mac AuthenticationBinding.
 public sealed record AuthenticationBinding(
@@ -61,7 +81,7 @@ public sealed class SetupApi(BellApi api)
 {
     public Task<SetupState> StatusAsync(CancellationToken token = default) => api.GetAsync<SetupState>("/api/setup", token);
     public Task<SetupState> SelectAsync(string harness, CancellationToken token = default) => api.PostAsync<SetupState>("/api/setup/harness", new { harness }, token);
-    public Task<SetupState> InputAsync(string? text, string? key, CancellationToken token = default) => PostAsync("/api/setup/auth/input", text is null ? new Dictionary<string, string> { ["key"] = key! } : new Dictionary<string, string> { ["text"] = text }, token);
+    public Task<SetupState> InputAsync(string? text, string? key, CancellationToken token = default, string? sessionId = null, bool submit = false) => PostAsync("/api/setup/auth/input", AuthenticationInput.Body(text, key, sessionId, submit), token);
     public Task<SetupState> RespondAsync(AuthenticationUi ui, object response, CancellationToken token = default)
         => PostAsync("/api/setup/auth/input", new { binding = ui.Binding, prompt_digest = ui.PromptDigest, response }, token);
     // The server mounts onboarding at /api/setup (harness-cli.md calls the module "onboarding"); one constant for the path.

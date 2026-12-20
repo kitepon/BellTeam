@@ -16,6 +16,8 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private readonly StackPanel column = new();
     private readonly PasswordBox code = new() { FontSize = 13, Padding = new Thickness(8, 6, 8, 6), MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock codeHint = MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_14, 13, new SolidColorBrush(Color.FromRgb(0xC4, 0xC4, 0xC8)));
+    // The live-PTY mini terminal (usage u4); shown whenever the snapshot carries a terminal, else the auth_ui form stays.
+    private readonly AuthenticationTerminalPane pane;
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private Window? window;
     private SetupState state;
@@ -29,6 +31,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     public string CodeInput => code.Password;
     public OnboardingView(SetupApi api, SetupState initial, Func<SetupState, Task> ready, Action changeServer, CancellationToken lifetime = default)
     {
+        pane = new(SendLiveAsync, SettingsUi.Ink, SettingsUi.Fill);
         this.api = api; state = initial; this.ready = ready; this.changeServer = changeServer; this.lifetime = lifetime;
         Children.Add(Scroll(column, 560, new Thickness(28, 56, 28, 28)));
         code.PasswordChanged += (_, _) => codeHint.Visibility = code.Password.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -39,7 +42,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         timer.Tick += async (_, _) => { if (Window.GetWindow(this) is { IsActive: true }) await PollAsync(); };
         Render(); UpdatePolling();
     }
-    private void Deactivated(object? sender, EventArgs args) => code.Clear();
+    private void Deactivated(object? sender, EventArgs args) { code.Clear(); pane.ClearInput(); }
     public void Dispose() { disposed = true; timer.Stop(); code.Clear(); if (window is not null) window.Deactivated -= Deactivated; window = null; }
     private bool Locked => busy || needsRefresh || ErrorText is not null;
 
@@ -47,6 +50,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     {
         if (code.Parent is Panel holder) holder.Children.Remove(code);
         if (codeHint.Parent is Panel hintHolder) hintHolder.Children.Remove(codeHint);
+        if (pane.Parent is Panel paneHolder) paneHolder.Children.Remove(pane);
         column.Children.Clear();
         column.Children.Add(MacUi.Text(AppStrings.OnboardingView_Render_1, 34, MacUi.Ink, FontWeights.Bold));
         column.Children.Add(MacUi.Text(AppStrings.OnboardingView_Render_2, 13, MacUi.Muted, margin: new Thickness(0, 22, 0, 0)));
@@ -95,22 +99,17 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private UIElement Instructions(AuthenticationState auth)
     {
         var panel = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
+        if (auth.Terminal is not null)
+        {
+            Hints(panel, auth.AuthUi?.OfficialUrl ?? (Uri.TryCreate(auth.Url, UriKind.Absolute, out var hint) && hint.Scheme == "https" ? hint : null), auth.AuthUi?.UserCode ?? auth.UserCode);
+            pane.Show(auth); panel.Children.Add(pane); return panel;
+        }
         if (auth.AuthUi is { } ui)
         {
             panel.Children.Add(MacUi.Text(ui.Title ?? "", 13, MacUi.Ink, FontWeights.Bold));
             panel.Children.Add(MacUi.Text(ui.Message ?? "", 12, MacUi.Ink, margin: new Thickness(0, 12, 0, 0)));
-            if (ui.OfficialUrl is { } address)
-            {
-                var link = MacUi.Link(AppStrings.HarnessAuthenticationWindow_Render_17, () => MacUi.OpenUrl(address, message => { writeError = message; Render(); })); link.Margin = new Thickness(0, 12, 0, 0);
-                System.Windows.Automation.AutomationProperties.SetAutomationId(link, "harness-auth-link"); panel.Children.Add(link);
-            }
-            else if (ui.Stage is "open_url" or "device_code" or "paste_code") panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_12, 12, MacUi.Red, margin: new Thickness(0, 12, 0, 0)));
-            if (!string.IsNullOrEmpty(ui.UserCode))
-            {
-                panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_19, 12, margin: new Thickness(0, 12, 0, 0)));
-                var shown = new TextBox { Text = ui.UserCode, IsReadOnly = true, Style = null, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0), FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 15, Foreground = MacUi.Ink, Margin = new Thickness(0, 12, 0, 0) };
-                System.Windows.Automation.AutomationProperties.SetAutomationId(shown, "harness-auth-code"); System.Windows.Automation.AutomationProperties.SetName(shown, AppStrings.HarnessAuthenticationWindow_Render_19); panel.Children.Add(shown);
-            }
+            Hints(panel, ui.OfficialUrl, ui.UserCode);
+            if (ui.OfficialUrl is null && ui.Stage is "open_url" or "device_code" or "paste_code") panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_12, 12, MacUi.Red, margin: new Thickness(0, 12, 0, 0)));
             if (ui.CanReply)
             {
                 var locked = Locked;
@@ -136,6 +135,43 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         }
         else if (!string.IsNullOrEmpty(auth.Message)) panel.Children.Add(MacUi.Text(auth.Message, 12, MacUi.Ink));
         return panel;
+    }
+
+    // The official page and the device code, shown above whatever takes the answer; best-effort, never gating input.
+    private void Hints(StackPanel panel, Uri? address, string? userCode)
+    {
+        if (address is not null)
+        {
+            var link = MacUi.Link(AppStrings.HarnessAuthenticationWindow_Render_17, () => MacUi.OpenUrl(address, message => { writeError = message; Render(); })); link.Margin = new Thickness(0, 12, 0, 0);
+            System.Windows.Automation.AutomationProperties.SetAutomationId(link, "harness-auth-link"); panel.Children.Add(link);
+        }
+        if (!string.IsNullOrEmpty(userCode))
+        {
+            panel.Children.Add(MacUi.Text(AppStrings.HarnessAuthenticationWindow_Render_19, 12, margin: new Thickness(0, 12, 0, 0)));
+            var shown = new TextBox { Text = userCode, IsReadOnly = true, Style = null, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0), FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 15, Foreground = MacUi.Ink, Margin = new Thickness(0, 12, 0, 0) };
+            System.Windows.Automation.AutomationProperties.SetAutomationId(shown, "harness-auth-code"); System.Windows.Automation.AutomationProperties.SetName(shown, AppStrings.HarnessAuthenticationWindow_Render_19); panel.Children.Add(shown);
+        }
+    }
+
+    // Only the screen differs from what is drawn: redraw the text in place (a full render would take focus from the input field).
+    private bool TerminalOnly(SetupState next) => readError is null && writeError is null && next.Phase == state.Phase && next.Harness == state.Harness && next.Install == state.Install
+        && state.Auth is { Terminal: not null } before && next.Auth is { Terminal: not null } after && before.SessionId == after.SessionId && before with { Terminal = null } == after with { Terminal = null };
+    // One press or line of the mini terminal: no busy render (it would take focus from the field); the answer carries the fresh screen. revision drops a read that began earlier.
+    private async Task SendLiveAsync(string? text, string? key, bool submit)
+    {
+        if (busy || needsRefresh || state.Auth is not { CanType: true, SessionId: { } session }) return;
+        revision++;
+        try
+        {
+            var next = await api.InputAsync(text, key, lifetime, session, submit);
+            if (state.Auth is { Terminal: { } was } && next.Auth is { Terminal: { } now } && state.Auth.SessionId == next.Auth.SessionId && now.Seq < was.Seq) return;
+            var only = TerminalOnly(next);
+            Accept(next); writeError = null;
+            if (only) pane.Show(next.Auth!); else Render();
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception error) { writeError = WriteFailure(error); needsRefresh = true; Render(); }
+        finally { revision++; UpdatePolling(); }
     }
 
     // harness-cli.md: choose -> install -> login. The sentence is the server's, shown as given; the button installs the chosen AI and the server then starts its login.
@@ -207,7 +243,8 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
             var next = await api.StatusAsync(lifetime);
             if (seen != revision || busy || needsRefresh) return;
             var changed = readError is not null || next.Phase != state.Phase || next.Harness != state.Harness || next.Auth != state.Auth || next.Install != state.Install || !next.Harnesses.SequenceEqual(state.Harnesses);
-            readError = null; Accept(next); if (changed) Render();
+            var only = changed && TerminalOnly(next) && next.Harnesses.SequenceEqual(state.Harnesses);
+            readError = null; Accept(next); if (only) pane.Show(next.Auth!); else if (changed) Render();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) { if (seen == revision) { readError = UserError.Text(error); Render(); } }
