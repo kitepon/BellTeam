@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T07:01:47Z",
-  "expiresAt": "2026-12-27T07:01:47Z",
+  "publishedAt": "2026-12-20T08:13:42Z",
+  "expiresAt": "2026-12-27T08:13:42Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d",
-      "versionId": "sha256:757b6678e265bee3d2bdf63ec1da83f67432396fa5c5cb8eddf5bff4af7ce282",
+      "sourceCommit": "e7de40274ebb9013b3afa0a0f2791e4d53b5dd26",
+      "versionId": "sha256:04324317dfea5b2df45fdee5a4a039e5f0e6df501fba3ae3cf9e7d46cbc25ce6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:757b6678e265bee3d2bdf63ec1da83f67432396fa5c5cb8eddf5bff4af7ce282"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:04324317dfea5b2df45fdee5a4a039e5f0e6df501fba3ae3cf9e7d46cbc25ce6"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの席から読み取り専用の分身（ask_readonly）を呼べるようにし、分身の道具の呼び出し回数を本席と分けて数えます。ほかのメンバーの work/ を読み取り専用で見る道具と、画像を複数まとめて読む機能を追加しました。"
+        "Gemini Webで、Taskモードへの切り替えが新しい画面のタブでも効くようにし、日本語表示のTask用モデル選択（上限に達した項目やバージョンのない項目を含む）を読み取れるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d",
-      "versionId": "sha256:757b6678e265bee3d2bdf63ec1da83f67432396fa5c5cb8eddf5bff4af7ce282",
+      "sourceCommit": "e7de40274ebb9013b3afa0a0f2791e4d53b5dd26",
+      "versionId": "sha256:04324317dfea5b2df45fdee5a4a039e5f0e6df501fba3ae3cf9e7d46cbc25ce6",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:757b6678e265bee3d2bdf63ec1da83f67432396fa5c5cb8eddf5bff4af7ce282"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:04324317dfea5b2df45fdee5a4a039e5f0e6df501fba3ae3cf9e7d46cbc25ce6"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの席から読み取り専用の分身（ask_readonly）を呼べるようにし、分身の道具の呼び出し回数を本席と分けて数えます。ほかのメンバーの work/ を読み取り専用で見る道具と、画像を複数まとめて読む機能を追加しました。"
+        "Gemini Webで、Taskモードへの切り替えが新しい画面のタブでも効くようにし、日本語表示のTask用モデル選択（上限に達した項目やバージョンのない項目を含む）を読み取れるようにしました。"
       ]
     },
     {
