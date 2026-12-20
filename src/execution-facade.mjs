@@ -69,6 +69,10 @@ export function createExecutionFacade({ getController, client, membersAdmission,
     try { judged = current().project({ method: 'transport.runningState', args: [botId] }) } catch { /* older engine: not supplied */ }
     return typeof judged === 'string' ? judged : legacyRunningState(botId)
   }
+  // current-work.md "Last turn end": epoch ms of the seat's last transition out of working, or null (older engine, mid-exchange, never ended since start): the nudge cooldown then fails open.
+  result.transport.lastTurnEndedAt = botId => {
+    try { const at = current().project({ method: 'transport.lastTurnEndedAt', args: [botId] }); return Number.isFinite(at) ? at : null } catch { return null }
+  }
   // after_turn (current-work.md): every currentTurn change per listener, over the exchange-surviving queue stream.
   result.transport.watchCurrentTurn = listener => watchCurrentTurn(watchQueue,
     botId => current().project({ method: 'transport.currentTurn', args: [botId, { startedAt: true }] }), listener)

@@ -235,6 +235,7 @@
     "test/current-turn.test.mjs",
     "test/current-work-all-five.test.mjs",
     "test/current-work-transport.test.mjs",
+    "test/last-turn-ended-at.test.mjs",
     "test/current-work.test.mjs",
     "test/cursor-models.test.mjs",
     "test/delivery-job.test.mjs",

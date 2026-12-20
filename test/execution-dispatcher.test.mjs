@@ -241,6 +241,19 @@ test('handoff keeps session, stop versions, original request identity and Curren
   assert.equal(after.requests.latest.get(bot.id).preparation, undefined)
 })
 
+test('handoff carries lastTurnEndedAt; a predecessor that exports none starts the successor empty (null)', async t => {
+  const f = await fixture(t)
+  await f.engine.control('quiesce')
+  const state = f.engine.exportState()
+  assert.ok(state.metadata.lastTurnEndedAt instanceof Map)
+  state.metadata.lastTurnEndedAt.set(bot.id, 1_800_000_000_000)
+  const n = await fixture(t, null, { generation: 'second', handoff: state })
+  assert.equal(n.engine.project(request('transport.lastTurnEndedAt', bot.id)), 1_800_000_000_000)
+  const older = f.engine.exportState(); delete older.metadata.lastTurnEndedAt
+  const o = await fixture(t, null, { generation: 'third', handoff: older })
+  assert.equal(o.engine.project(request('transport.lastTurnEndedAt', bot.id)), null)
+})
+
 test('retirement cancels producer timers and old callback handles cannot issue new native work', async t => {
   const listeners = new Set()
   const f = await fixture(t, null, { harnessCli: { watch(listener) {
