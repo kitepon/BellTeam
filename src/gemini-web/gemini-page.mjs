@@ -45,7 +45,7 @@ const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => /^(?:�
 // gw43: an actionable card is a visible, enabled allow button, whenever it appeared. send() refuses to paste into a thread that still has one (the thread would answer with a canned refusal), awaitReply() ends the wait on one.
 export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0); if (!b.length) return ''; let e = b[0], text = (e.innerText ?? '').trim(); for (let i = 0; i < 6 && e.parentElement && !/^(?:BODY|MAIN|SECTION)$/iu.test(e.parentElement.tagName ?? ''); i++) { e = e.parentElement; const t = (e.innerText ?? '').trim(); if (!t) continue; if (t.length > 600) break; text = t; if (/[?？]/u.test(t)) break } return text.slice(0, 200) })()`
 // gw47 (Owner K-V8SEGH): the only button pressed automatically is a visible, enabled 常に許可 / Always allow, scrolled into view; never 許可しない / Don't allow, never 今回のみ許可.
-export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0 && /^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim())); b?.scrollIntoView({ block: 'center' }); return b ?? null })()`
+export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0 && /^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim())); b?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return b ?? null })()`
 const MAX_CLICKS_PER_CARD = 2
 // gw49: a reply that has finished (thumb_up, no aria-busy) while Stop is still on screen is a ghost Stop; THOUGHTS_OF is part of the progress signature.
 export const FINISHED_OF = `(last => !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up') && !last.closest('[aria-busy="true"]') && !last.querySelector('[aria-busy="true"]'))`
@@ -79,19 +79,18 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   const q = JSON.stringify
   const until = async (check, tries = 20) => { for (let i = 0; i < tries; i++) { if (await check()) return true; await sleep(pollMs) } return false }
   // A real CDP mouse press at the centre of the element found by expr; if the page did not change (done() false) one in-page click, else false.
-  const press = async (expr, done) => {
-    const at = await evaluate(`(() => { const e = ${expr}; if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null })()`)
-    if (!at) return false
-    return foreground(async () => {
+  // gw69: the rect is read in the foreground window, after bringToFront and a scroll, so a tab that was hidden or scrolled away does not hand over a stale or zero rect.
+  const press = (expr, done) => foreground(async () => {
+      try { await cdp.send('Page.bringToFront') } catch { /* a handle without Input.*: the in-page click below is the only try */ }
+      const at = await evaluate(`(() => { const e = ${expr}; if (!e) return null; e.scrollIntoView?.({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null })()`)
+      if (!at) return false
       try {
-        await cdp.send('Page.bringToFront')
         for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
       } catch { /* a handle without Input.*: the in-page click below is the only try */ }
       if (await until(done, 6)) return true
       await evaluate(`(${expr})?.click()`)
       return until(done, 6)
     })
-  }
   // gw47: press the card's 常に許可 / Always allow with a trusted mouse press. Bounded self-exit per card: the click count lives on the live button element (data-bt-allow-clicks), so a stuck button fails after 2 clicks even across awaitReply poll ticks, while any number of distinct cards in one turn is allowed (README section 4).
   let pressed = 0, pressSeq = 0 // pressed: all auto-allow presses of this tab, for the turn-end diagnostic line
   const allowConsent = async (card, tail) => {
@@ -205,7 +204,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await sleep(every)
       }
     },
-    async send(text, images = []) {
+    async send(text, images = [], onReady) {
       const files = images.map(i => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: 'image.' + IMAGE_EXT[mime] } }) // g0e: { data, mime } or a legacy base64 string (png)
       // dry: only look (card / generating) and paste nothing. gw48: a generating thread has Stop where Send should be, so nothing is pasted until it is idle.
       const prepare = dry => evaluate(`(async () => {
@@ -250,6 +249,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await sleep(pollMs)
         look = await prepare(true)
       }
+      onReady?.() // the thread is clear: the paste is next (gw69)
       const prep = await prepare(false)
       if (prep?.consent) throw fail('GEMINI_WEB_CONNECTOR_CONSENT', 'unanswered connector consent card in the thread, nothing sent ' + JSON.stringify(prep.consent))
       if (prep?.busy) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'the thread started generating before the paste')

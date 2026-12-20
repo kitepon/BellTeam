@@ -23,6 +23,8 @@ export const CAP_CONTINUE = 'If your task is not finished, continue it from wher
 const MODELS_DEADLINE_MS = 30_000
 export const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
 const fail = code => Object.assign(new Error(code), { code })
+export const GEMINI_WEB_CONNECTOR_CONSENT = 'GEMINI_WEB_CONNECTOR_CONSENT'
+const ROLLOVER = Symbol('rollover')
 export const GEMINI_WEB_REPLY_TIMEOUT = 'GEMINI_WEB_REPLY_TIMEOUT' // gw66: Gemini did not finish (a hung generation or a thread that stays busy): not a broken selector
 
 // Parts of at most max chars, cut at a line break when one lies in the second half of the window.
@@ -74,24 +76,45 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
         let sendImages = images
         let repaired = false, sent = false, followUps = 0, held = null, refused = false
         const allowedBefore = page.consentPresses?.() ?? 0
-        for (;;) {
+        // onSent (execution's acceptance point) fires once per turn, when the page reports the thread clear and the paste is next (gw69); the call after send covers a page whose send takes no callback.
+        const ready = () => { if (!sent) { sent = true; onSent() } }
+        // gw69: the first send of a turn into a resumed chat may find a dead card or a stuck generation there (nothing is pasted yet). That chat is abandoned: Stop, forget its URL, open a blank chat, and send the whole message again with the start context.
+        const sendOne = async (t, imgs) => {
+          const resumed = !sent && Boolean(session.chatUrl)
+          try { await page.send(t, imgs, ready); ready(); return null } catch (e) {
+            if (!resumed || (e?.code !== GEMINI_WEB_REPLY_TIMEOUT && e?.code !== GEMINI_WEB_CONNECTOR_CONSENT)) throw e
+          }
+          if (stop.stopped) return { state: 'stopped' }
+          try { await page.stop?.() } catch { /* best effort: the blank chat below does not need the old one stopped */ }
+          session.chatUrl = null; session.chars = 0; await store.save(botId, session)
+          url = await page.open(null)
+          if (await page.loginRequired()) return { state: 'awaiting_login' }
+          try { await configure() } catch (ce) { if (ce?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }; throw ce }
+          prompt = `${await preamble()}\n\n${text}`
+          return ROLLOVER
+        }
+        turn: for (;;) {
           if (stop.stopped) return { state: 'stopped' }
           if (session.chars > maxChars) { // Rollover: a new chat that carries the start context and a Throughline summary
+            session.chatUrl = null // the old chat is left: a first-send failure below must not count it as a resumed chat
             url = await page.open(null); await configure()
             prompt = `${await preamble()}\n\n${prompt}`
             session.chars = 0
           }
           const parts = splitMessage(prompt)
           // A message longer than one paste goes in parts on the same chat; Gemini answers OK to every part but the last (README §4).
-          if (!sent) { sent = true; onSent() } // once per turn, not per tool round: the page is open and signed in: the first text goes in now (execution's acceptance point)
           for (const [i, part] of parts.slice(0, -1).entries()) {
-            await page.send(`This is part ${i + 1} of ${parts.length} of one long message. Please do not answer yet, just say OK.\n${part}`)
+            const r = await sendOne(`This is part ${i + 1} of ${parts.length} of one long message. Please do not answer yet, just say OK.\n${part}`, [])
+            if (r === ROLLOVER) continue turn
+            if (r) return r
             await page.awaitReply()
             if (stop.stopped) return { state: 'stopped' }
           }
           const last = parts.length > 1 ? `This is the last part, part ${parts.length} of ${parts.length}. The message is complete, so please answer it now.\n${parts.at(-1)}` : prompt
           const callsBefore = callCount?.(botId) ?? 0
-          await page.send(connectorMention ? `${connectorMention} ${seatCue(botId)} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
+          const r = await sendOne(connectorMention ? `${connectorMention} ${seatCue(botId)} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
+          if (r === ROLLOVER) continue turn
+          if (r) return r
           let reply = await page.awaitReply()
           if (stop.stopped) return { state: 'stopped' }
           if (await page.loginRequired()) return { state: 'awaiting_login' }
@@ -136,8 +159,8 @@ export function createDriver({ acquire, store, hubFor, callCount = null, keepAli
         }
       } catch (e) {
         if (e?.code === 'GEMINI_WEB_STOPPED' && stop.stopped) return { state: 'stopped' }
-        // gw62: a thread that stays busy is abandoned (Stop pressed, saved chat dropped): the next turn starts a blank chat instead of reopening the same stuck one (live 2026-12-19: after a reply timeout every later delivery waited 10 min and failed 'thread still busy').
-        if (e?.code === GEMINI_WEB_REPLY_TIMEOUT && session) {
+        // gw62/gw69: a thread that stays busy or holds a dead consent card is abandoned (Stop pressed, saved chat dropped): the next turn starts a blank chat instead of reopening the same stuck one (live 2026-12-19: after a reply timeout every later delivery waited 10 min and failed 'thread still busy').
+        if ((e?.code === GEMINI_WEB_REPLY_TIMEOUT || e?.code === GEMINI_WEB_CONNECTOR_CONSENT) && session) {
           try { await stop.page?.stop?.(); await store.save(botId, { ...session, chatUrl: null, chars: 0 }) } catch { /* the original failure is the one to report */ }
         }
         throw e

@@ -24,7 +24,7 @@ const localRun = (command, args = [], { input } = {}) => new Promise(resolve => 
 const fakePage = (replies, { login = false } = {}) => {
   const sent = []
   return { sent, stopped: false, open: async url => url ?? 'https://gemini.google.com/app/new', url: () => 'https://gemini.google.com/app/abc',
-    loginRequired: async () => login, send: async (text, images) => { sent.push({ text, images }) }, awaitReply: async () => replies.shift(), stop: async function () { this.stopped = true } }
+    loginRequired: async () => login, send: async (text, images, onReady) => { onReady?.(); sent.push({ text, images }) }, awaitReply: async () => replies.shift(), stop: async function () { this.stopped = true } }
 }
 const mk = async (page, backend) => {
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))
@@ -716,7 +716,7 @@ test('gw46: English connector consent cards (Allow once) are caught like the Jap
 // gw47: fake page where a card has 許可しない / 今回のみ許可 / 常に許可 (or EN); a real mouse press on a button runs its onPress.
 const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs } = {}) => {
   
-  const state = { cards: [labels], pressed: [], pasted: 0, reply: null }
+  const state = { cards: [labels], pressed: [], calls: [], pasted: 0, reply: null }
   // gw68: a live button keeps its attributes across Runtime.evaluate calls (one element per card array and position, as in the real DOM); a replaced card is a new array.
   const els = new Map()
   const mk = (text, i, card, k) => { const e = (els.get(card) ?? els.set(card, []).get(card))[k] ??= { innerText: text, disabled: false, isConnected: true, attrs: {}, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute(n) { return this.attrs[n] ?? null }, setAttribute(n, v) { this.attrs[n] = String(v) }, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect() { return { left: 100 * this.i, top: 10, width: 50, height: 20 } } }; e.i = i; return e }
@@ -730,6 +730,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
     querySelectorAll: s => (s === SEL.reply && state.ghostNode ? [ghostNode] : s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
     querySelector: s => (s.includes('ql-editor') ? input : /^button\[data-bt-allow-press=/u.test(s) ? buttons().find(e => s === `button[data-bt-allow-press="${e.attrs['data-bt-allow-press']}"]`) ?? null : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
+    state.calls.push(m + (m === 'Runtime.evaluate' && /behavior: 'instant'/u.test(p.expression) ? ':rect' : ''))
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
   return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs, ...(replyTimeoutMs ? { replyTimeoutMs } : {}) }) }
@@ -796,6 +797,43 @@ test('gw68: CONSENT_OF is never empty while an allow button is visible: it walks
   assert.equal(run(btn({ innerText: 'whole page', tagName: 'MAIN', parentElement: null })), '常に許可', 'MAIN is never read')
   assert.equal(run(btn(null)), '常に許可')
 })
+test('gw69: press reads the button rect inside the foreground window, after bringToFront and a scroll, right before the real mouse press (gw69-press-rect)', async () => {
+  const warn = console.warn; console.warn = () => {}
+  try {
+    const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { onAlways: s => { s.cards = []; s.reply = true } })
+    assert.equal(await page.awaitReply(), 'the real reply')
+    const i = state.calls.indexOf('Input.dispatchMouseEvent')
+    assert.deepEqual(state.calls.slice(i - 2, i), ['Page.bringToFront', 'Runtime.evaluate:rect'])
+  } finally { console.warn = warn }
+})
+test('gw69: a resumed chat whose first send finds a dead card or a stuck thread is abandoned in place: Stop, blank chat, start context, one clean send; onSent fires only once the paste is next (gw69-orphan-rollover)', async () => {
+  const stuckUrl = 'https://gemini.google.com/app/stuck'
+  for (const code of ['GEMINI_WEB_CONNECTOR_CONSENT', 'GEMINI_WEB_REPLY_TIMEOUT']) {
+    const dir = await mkdtemp(join(tmpdir(), 'gw-')); const store = createSessionStore(() => dir, () => localRun)
+    await store.save('b', { chatUrl: stuckUrl, chars: 9, turns: 4 })
+    const page = fakePage(['ok']), opened = [], open = page.open, send = page.send
+    let tries = 0, early = null, fired = 0
+    page.open = async u => { opened.push(u); return open(u) }
+    page.send = async (t, i, onReady) => { if (!tries++) { early = fired; throw Object.assign(new Error('dead card'), { code }) } return send(t, i, onReady) }
+    const driver = createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }) })
+    assert.deepEqual(await driver.run({ botId: 'b', text: 'hello', launchContext: 'CTX', onSent: () => { fired++ } }), { state: 'done', text: 'ok' })
+    assert.deepEqual(opened, [stuckUrl, null]); assert.equal(page.stopped, true); assert.equal(early, 0, 'onSent has not fired for the failed first send'); assert.equal(fired, 1)
+    assert.equal(page.sent.length, 1); assert.match(page.sent[0].text, /CTX[\s\S]*hello/u)
+  }
+  // a blank chat that fails the same way is not retried: nothing there to abandon
+  const dir = await mkdtemp(join(tmpdir(), 'gw-')); const page = fakePage(['ok']); let tries = 0
+  page.send = async () => { tries++; throw Object.assign(new Error('dead card'), { code: 'GEMINI_WEB_CONNECTOR_CONSENT' }) }
+  await assert.rejects(createDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), hubFor: async () => ({ hub: createToolHub([]) }) }).run({ botId: 'b', text: 'x' }), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT')
+  assert.equal(tries, 1)
+})
+test('gw69: a consent card that kills a turn mid-way abandons the chat like a reply timeout: Stop, saved chat URL dropped (gw69-stuck-exit-consent)', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw-')); const store = createSessionStore(() => dir, () => localRun)
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/keep', chars: 1, turns: 1 })
+  const page = { ...fakePage([]), awaitReply: async () => { throw Object.assign(new Error('card stays'), { code: 'GEMINI_WEB_CONNECTOR_CONSENT' }) } }
+  await assert.rejects(createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }) }).run({ botId: 'b', text: 'x' }), /card stays/u)
+  assert.equal(page.stopped, true); assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 1 })
+})
+
 const capDriver = async (replies, usedPerRound) => {
   const page = fakePage(replies); const dir = await mkdtemp(join(tmpdir(), 'gw-')); let n = 0, round = 0; const lines = []
   const send = page.send; page.send = async (t, i) => { await send(t, i); n += usedPerRound[round++] ?? 0 } // the seat's calls land while the reply is generated
