@@ -140,6 +140,26 @@ public sealed class AccessSetupTests
             view.Dispose();
         });
     }
+    // Live-PTY login on the first-run screen (usage u4): the screen of the official CLI, a session-bound key, and an in-place redraw.
+    [Fact]
+    public void OnboardingLiveTerminalSendsSessionBoundKeysAndRedrawsInPlace()
+    {
+        RunSta(() =>
+        {
+            var seq = 1; var screen = "Choose login"; var sent = new List<string>();
+            string Json() => JsonSerializer.Serialize(new { phase = "authenticate", harness = "codex", harnesses = new[] { new { id = "codex", name = "Codex" } }, complete = false, auth = new { status = "waiting", session_id = "s9", terminal = new { screen, cols = 120, rows = 40, seq, alive = true, redacted = false } } });
+            using var api = new BellApi(new("http://localhost/"), new StubHandler(async (request, token) =>
+            {
+                if (request.Method == HttpMethod.Post) { Assert.Equal("/api/setup/auth/input", request.RequestUri!.AbsolutePath); sent.Add(await request.Content!.ReadAsStringAsync(token)); seq++; screen = "Opened"; }
+                return StubHandler.Json(Json());
+            }));
+            var view = new OnboardingView(new SetupApi(api), JsonSerializer.Deserialize<SetupState>(Json(), BellApi.Json)!, _ => Task.CompletedTask, () => { });
+            var terminal = Descendants<TextBox>(view).Single(box => System.Windows.Automation.AutomationProperties.GetAutomationId(box) == "harness-auth-terminal"); Assert.Equal("Choose login", terminal.Text);
+            Click(view, "Tab"); var until = DateTime.UtcNow.AddSeconds(5); while (terminal.Text != "Opened") { if (DateTime.UtcNow > until) throw new TimeoutException(); Pump(); Thread.Sleep(1); }
+            Assert.Equal(["""{"session_id":"s9","key":"Tab"}"""], sent); Assert.Equal("Opened", terminal.Text);
+            Assert.Same(terminal, Descendants<TextBox>(view).Single(box => System.Windows.Automation.AutomationProperties.GetAutomationId(box) == "harness-auth-terminal")); view.Dispose();
+        });
+    }
     [Fact]
     public void OnboardingRefreshKeepsUnsubmittedInputAndStartLeavesOnlyOnReady()
     {

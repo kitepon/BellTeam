@@ -120,25 +120,6 @@ struct ServerSetupView: View {
                     if let errorText {
                         Text(errorText).font(.footnote).foregroundStyle(.red)
                     }
-                    Button {
-                        Task {
-                            do {
-                                errorText = nil
-                                try await store.setServerAddress(address)
-                            } catch { errorText = error.localizedDescription }
-                        }
-                    } label: {
-                        HStack {
-                            Text("続ける")
-                            Spacer()
-                            Image(systemName: "arrow.right")
-                        }
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 23)
-                        .frame(height: 60)
-                        .background(BellTheme.violet, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    }
                 }
                 .padding(.horizontal, 30)
                 .frame(maxWidth: 520)
@@ -146,6 +127,30 @@ struct ServerSetupView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
+            // The primary button rides above the keyboard: it was hidden behind it on iPhone (S7 F2).
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    Task {
+                        do {
+                            errorText = nil
+                            try await store.setServerAddress(address)
+                        } catch { errorText = error.localizedDescription }
+                    }
+                } label: {
+                    HStack {
+                        Text("続ける")
+                        Spacer()
+                        Image(systemName: "arrow.right")
+                    }
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 23)
+                    .frame(height: 60)
+                    .background(BellTheme.violet, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                }
+                .padding(.horizontal, 30).padding(.vertical, 12).frame(maxWidth: 520).frame(maxWidth: .infinity)
+                .background(.ultraThinMaterial)
+            }
         }
         .sheet(isPresented: $showingInstallationGuide) { ServerInstallationGuide() }
         #if targetEnvironment(macCatalyst)

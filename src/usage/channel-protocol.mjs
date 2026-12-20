@@ -1,5 +1,5 @@
 import { isAbsolute } from 'node:path'
-import { HARNESS, GUIDE_BOT_ID } from '../onboarding.mjs'
+import { HARNESS, HARNESS_KIND, GUIDE_BOT_ID } from '../onboarding.mjs'
 import { usageError, validateUsageActor } from './process-schema.mjs'
 import { usageProjectionRecordValid } from './projection.mjs'
 import { backgroundHarnesses, backgroundRecordValid, backgroundModelsValid } from './background-agent-settings.mjs'
@@ -25,14 +25,24 @@ export const marker = value => exact(value, 'streamed,collection,count') && valu
   && Number.isSafeInteger(value.count) && value.count >= 0 && (value.collection || value.count === 1)
 export const publicationValid = value => exact(value, 'phase,row') && ['seed', 'snapshot', 'update'].includes(value.phase) && usageProjectionRecordValid(value.row)
 // a399 (module-ipc.md): effect results are data the other half only reads; a field a newer body adds is not refused.
-export const usageKnownHarness = harness => harness === null || Object.hasOwn(HARNESS, harness) || harness === 'antigravity'
+export const usageKnownHarness = harness => harness === null || Object.hasOwn(HARNESS_KIND, harness)
 const metadata = value => object(value) && Object.hasOwn(value, 'harness') && typeof value.id === 'string' && typeof value.name === 'string' && usageKnownHarness(value.harness)
 const text = value => typeof value === 'string'
 const named = (value, required, optional = []) => object(value) && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => [...required, ...optional].includes(key))
 const authActions = {
-  'auth.status': ['status', 'cancel'], 'auth.start': ['start', 'cancel', 'status'], 'auth.input': ['respond', 'cancel'], 'auth.cancel': ['cancel'], 'auth.remove': ['cancel', 'logout'],
-  'onboarding.status': ['status'], 'onboarding.select': ['start', 'cancel'], 'onboarding.input': ['respond'], 'onboarding.start': ['status', 'cancel'],
+  'auth.status': ['status', 'cancel'], 'auth.start': ['start', 'cancel', 'status'], 'auth.input': ['respond', 'input', 'cancel'], 'auth.cancel': ['cancel'], 'auth.remove': ['cancel', 'logout'],
+  // The setup roots drive the same HarnessAuth: a status poll closes a finished login (cancel); select starts, install starts after the CLI arrives.
+  'onboarding.status': ['status', 'cancel'], 'onboarding.select': ['start', 'cancel'], 'onboarding.input': ['respond', 'input', 'cancel'], 'onboarding.start': ['status', 'cancel'],
+  'onboarding.install': ['start', 'cancel'],
 }
+const INPUT_KEYS = ['Enter', 'Up', 'Down', 'Left', 'Right', 'Escape', 'Tab', 'Backspace', 'Ctrl+C', 'Space']
+// action `input`: a session, and exactly one of {text, submit?} or {key}; none of text/submit/key on any other action.
+const inputParamsValid = params => params.action !== 'input'
+  ? !['text', 'submit', 'key'].some(key => Object.hasOwn(params, key))
+  : text(params.session_id) && params.session_id.length > 0 && Object.hasOwn(params, 'text') !== Object.hasOwn(params, 'key')
+    && (Object.hasOwn(params, 'text') ? typeof params.text === 'string' && params.text.length > 0 && params.text.length <= 8192 && !params.text.includes('\0')
+      && (!Object.hasOwn(params, 'submit') || typeof params.submit === 'boolean')
+      : !Object.hasOwn(params, 'submit') && INPUT_KEYS.includes(params.key))
 const allowed = {
   'backgroundAgent.models': ['settings.updateBackgroundAgent'], 'backgroundAgent.changed': ['settings.updateBackgroundAgent'],
   'memoryBudget.changed': ['settings.updateMemoryBudget'],
@@ -51,34 +61,40 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     if (probing && context.kind === 'control') return Object.hasOwn(HARNESS, params.harness)
       && context.method === 'initialize' && ['services', 'restore'].includes(context.mode)
     if (context.kind !== 'root') return false
-    if (context.method === 'onboarding.install') return Object.hasOwn(HARNESS, params.harness)
+    if (context.method === 'onboarding.install') return Object.hasOwn(HARNESS_KIND, params.harness)
     return (probing ? ['harnessCli.install', 'harnessCli.recheck'] : ['harnessCli.install']).includes(context.method) && params.harness === rootParams.harness
   }
   if (method === 'members.read') return exact(params, '') && (context.kind === 'control' && context.method === 'initialize' && ['services', 'restore'].includes(context.mode)
     || context.kind === 'root' && ['secrets.create', 'questions.create', 'onboarding.prepareStartup'].includes(context.method))
   if (context.kind !== 'root') return false
+  // A setup root (onboarding.*) names no harness of its own for status/input; the setup login is always the '1st' one.
+  const setup = context.method.startsWith('onboarding.')
   if (method === 'auth.prepareAccount') return (exact(params, 'harness,slot') || exact(params, 'harness,slot,tokenFile') && params.tokenFile === true) && params.harness === 'claude'
-    && ['1st', '2nd'].includes(params.slot) && params.harness === rootParams.harness && params.slot === (rootParams.slot ?? '1st')
-    && ['auth.start', 'auth.status', 'auth.input', 'auth.cancel'].includes(context.method) && !Object.hasOwn(rootParams, 'terminalId')
+    && ['1st', '2nd'].includes(params.slot) && (setup ? params.slot === '1st' : params.harness === rootParams.harness && params.slot === (rootParams.slot ?? '1st'))
+    && (setup || ['auth.start', 'auth.status', 'auth.input', 'auth.cancel', 'auth.remove'].includes(context.method)) && !Object.hasOwn(rootParams, 'terminalId')
+  // Claude's login is the slot's token file: deleted by the accounts port, from the remove root only (owner), for the root's own slot.
+  if (method === 'auth.removeAccountLogin') return exact(params, 'harness,slot') && context.method === 'auth.remove' && context.actor.kind === 'owner'
+    && params.harness === 'claude' && params.harness === rootParams.harness && params.slot === (rootParams.slot ?? '1st') && !Object.hasOwn(rootParams, 'terminalId')
   if (method === 'auth.geminiWebReady') return (exact(params, '') || exact(params, 'members') && params.members === true) && context.method === 'auth.geminiWebRow'
   if (method === 'auth.listAccounts') return exact(params, '')
-    && ['auth.start', 'auth.status', 'auth.input'].includes(context.method) && rootParams.harness === 'claude' && !Object.hasOwn(rootParams, 'terminalId')
-  if (method === 'auth.call') return named(params, ['harness', 'action'], ['session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId'])
+    && (setup || ['auth.start', 'auth.status', 'auth.input'].includes(context.method) && rootParams.harness === 'claude') && !Object.hasOwn(rootParams, 'terminalId')
+  if (method === 'auth.call') return named(params, ['harness', 'action'], ['session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId', 'text', 'submit', 'key'])
+    && inputParamsValid(params)
     // A terminal call is the Owner's, names exactly the root's terminal, and carries no server path; a root without a terminal never names one.
     && Object.hasOwn(params, 'terminalId') === Object.hasOwn(rootParams, 'terminalId')
     && (!Object.hasOwn(params, 'terminalId') || text(params.terminalId) && params.terminalId === rootParams.terminalId && context.actor.kind === 'owner'
       && !['configuration_root', 'login', 'token_file'].some(key => Object.hasOwn(params, key)))
     && Object.hasOwn(params, 'login') === Object.hasOwn(params, 'token_file')
-    && (!Object.hasOwn(params, 'login') || params.login === 'oauth_token' && rootParams.harness === 'claude'
+    && (!Object.hasOwn(params, 'login') || params.login === 'oauth_token' && (setup || rootParams.harness === 'claude')
       && params.harness === HARNESS.claude && typeof params.token_file === 'string' && isAbsolute(params.token_file) && !params.token_file.includes('\0'))
-    && (Object.values(HARNESS).includes(params.harness) || params.harness === 'antigravity-cli') && authActions[context.method]?.includes(params.action)
+    && Object.values(HARNESS_KIND).includes(params.harness) && authActions[context.method]?.includes(params.action)
     && (context.method !== 'auth.start' || params.action !== 'status'
       || params.harness === 'antigravity-cli' && rootParams.antigravityRelogin === true)
     && (params.harness !== 'antigravity-cli' || (!context.method.startsWith('auth.') || rootParams.harness === 'antigravity')
       && (!Object.hasOwn(params, 'relogin') || context.actor.kind === 'owner' && context.method === 'auth.start'
         && params.action === 'start' && rootParams.antigravityRelogin === true && params.relogin === true))
     && (!params.session_id || text(params.session_id)) && (!Object.hasOwn(params, 'relogin') || typeof params.relogin === 'boolean')
-    && (!Object.hasOwn(params, 'configuration_root') || rootParams.harness === 'claude' && params.harness === HARNESS.claude
+    && (!Object.hasOwn(params, 'configuration_root') || (setup || rootParams.harness === 'claude') && params.harness === HARNESS.claude
       && typeof params.configuration_root === 'string' && isAbsolute(params.configuration_root) && !params.configuration_root.includes('\0'))
     && (params.action !== 'respond' || object(params.expected_binding) && text(params.expected_prompt_digest) && object(params.response))
   if (!allowed[method]?.includes(context.method)) return false
@@ -88,7 +104,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
   if (method === 'memoryBudget.changed') return exact(params, 'configuration') && memoryBudgetRecordValid(params.configuration)
     && ['limitGb', 'softPercent', 'holdPercent', 'idleMinutes'].every(key => params.configuration.settings[key] === rootParams[key])
   if (method === 'settings.changed') return exact(params, 'id,configuration,epoch') && params.id === rootParams.id && object(params.configuration) && Number.isSafeInteger(params.epoch) && params.epoch >= 0
-  if (method === 'onboarding.ensureGuide') return exact(params, 'harness') && Object.hasOwn(HARNESS, params.harness) && params.harness === rootParams.harness
+  if (method === 'onboarding.ensureGuide') return exact(params, 'harness') && Object.hasOwn(HARNESS_KIND, params.harness) && params.harness === rootParams.harness
   if (method === 'onboarding.prepareStartup') return exact(params, 'botId,text') && params.botId === rootParams.botId && text(params.text)
   if (method === 'onboarding.startConversation') return exact(params, 'botId,message') && params.botId === GUIDE_BOT_ID && text(params.message)
   if (method === 'rooms.read') return exact(params, '')
@@ -108,6 +124,7 @@ export function usageEffectResultValid(method, value) {
   if (method === 'auth.prepareAccount') return named(value, ['configurationRoot'], ['tokenFile'])
     && [value.configurationRoot, value.tokenFile ?? '/'].every(path => typeof path === 'string' && isAbsolute(path) && !path.includes('\0'))
   if (method === 'auth.geminiWebReady') return named(value, ['listed', 'login'], ['members']) && typeof value.listed === 'boolean' && (value.members === undefined || Number.isInteger(value.members) && value.members >= 0) && (value.login === null || exact(value.login, 'state,notice') && ['ready', 'login_required'].includes(value.login.state) && (value.login.notice === null || typeof value.login.notice === 'string'))
+  if (method === 'auth.removeAccountLogin') return exact(value, 'harness,slot,loggedIn') && value.harness === 'claude' && ['1st', '2nd'].includes(value.slot) && value.loggedIn === false
   if (method === 'auth.listAccounts') return exact(value, 'harnesses') && Array.isArray(value.harnesses) && value.harnesses.length <= 1
     && value.harnesses.every(row => exact(row, 'harness,slots') && row.harness === 'claude' && Array.isArray(row.slots) && row.slots.length <= 2
       && row.slots.every(slot => exact(slot, 'slot,loggedIn,label') && ['1st', '2nd'].includes(slot.slot)

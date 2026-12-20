@@ -10,9 +10,13 @@ struct AuthenticationInstructions: View {
     /// The code is being sent: the send button says so.
     var sending = false
     let onRespond: (AuthenticationReply.Response, AuthenticationUI) -> Void
+    /// Set: the live screen is drawn whenever `auth.terminal` exists; without it (older server) the stage form below stays.
+    var onTerminal: ((_ text: String?, _ submit: Bool?, _ key: String?) -> Void)? = nil
 
     var body: some View {
-        if let ui = auth.authUi {
+        if let terminal = auth.terminal, let onTerminal {
+            AuthenticationTerminalPanel(auth: auth, terminal: terminal, busy: busy, onSend: onTerminal)
+        } else if let ui = auth.authUi {
             VStack(alignment: .leading, spacing: 12) {
                 if showsServerText {
                     Text(ui.title).font(.headline)

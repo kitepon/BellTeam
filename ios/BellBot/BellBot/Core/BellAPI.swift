@@ -234,11 +234,11 @@ final class BellAPI {
         return result
     }
 
-    func submitAuthenticationInput(_ body: AuthenticationReply) async throws -> SetupResponse {
+    func submitAuthenticationInput(_ body: some Encodable) async throws -> SetupResponse {
         try await protectedJSON(path: "/api/setup/auth/input", method: "POST", body: body)
     }
 
-    func submitHarnessAuthenticationInput(harness: String, slot: String? = nil, terminalId: String? = nil, body: AuthenticationReply) async throws -> HarnessAuthenticationResponse {
+    func submitHarnessAuthenticationInput(harness: String, slot: String? = nil, terminalId: String? = nil, body: some Encodable) async throws -> HarnessAuthenticationResponse {
         try await protectedJSON(path: "/api/harness-auth/\(harness)/input" + HarnessAuthenticationFlow.query(slot: slot, terminalId: terminalId), method: "POST", body: body)
     }
 

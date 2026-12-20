@@ -3,7 +3,7 @@ import SwiftUI
 /// What the first screen says while this device is not yet approved or paid (Owner 2026-11-24, row first-screen-parent-approval; 決裁箱 is the model). Same entry and layout on every client.
 enum FirstScreenWords {
     static var purpose: String { String(localized: "AIのチームに、スマホやPCから指示できます。") }
-    static var requirement: String { String(localized: "BellTeamは、ご自身のサーバー（Docker）で動かし、ご自身のAI（Claude CodeやCodexなど）のアカウントをつないで使うアプリです。購読料はこのアプリの利用料で、サーバーとAIの費用は別にかかります。") }
+    static var requirement: String { String(localized: "BellTeamは、ご自身のサーバー（Docker）で動かし、ご自身のAI（Claude CodeやCodexなど）のアカウントをつないで使うアプリです。") }
     static var waitingTitle: String { String(localized: "使っている端末の承認を待っています") }
 }
 

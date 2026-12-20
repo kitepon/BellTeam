@@ -709,6 +709,25 @@ struct SetupAuthentication: Decodable, Equatable {
     let authUi: AuthenticationUI?
     /// 進行中の公式認証。旧本体には無い（nil）。
     var sessionId: String? = nil
+    /// Aitermの生の認証画面（live-PTY）。nilは旧本体で、`authUi`の従来の画面を使う。
+    var terminal: AuthenticationTerminal? = nil
+}
+
+/// The official login's live screen (auth-unification D3). `alive` false: the CLI exited; `screen` keeps its last (redacted) text.
+struct AuthenticationTerminal: Decodable, Equatable {
+    let screen: String
+    let alive: Bool
+    var seq: Int? = nil
+}
+
+/// `POST .../input` of the live screen: exactly one of `text` (with `submit`) or `key`.
+struct AuthenticationTerminalInput: Encodable {
+    static let keys = ["Enter", "Up", "Down", "Left", "Right", "Escape", "Tab", "Backspace", "Ctrl+C", "Space"]
+    let sessionId: String
+    var text: String? = nil
+    var submit: Bool? = nil
+    var key: String? = nil
+    private enum CodingKeys: String, CodingKey { case sessionId = "session_id", text, submit, key }
 }
 
 struct AuthenticationBinding: Codable, Equatable {
@@ -779,7 +798,8 @@ struct AuthenticationUI: Decodable, Equatable {
     let choices: [Choice]
     let promptDigest: String?
 
-    var officialURL: URL? {
+    var officialURL: URL? { Self.officialURL(url) }
+    static func officialURL(_ url: String?) -> URL? {
         guard let url, let value = URL(string: url), value.scheme == "https", value.host != nil,
               value.user == nil, value.password == nil else { return nil }
         return value
@@ -855,12 +875,15 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
     let members: Int
     let startWarning: String?
     let reloginSupported: Bool?
+    /// Whether the saved login can be removed here. nil from an older server (the legacy rules apply).
+    let removable: Bool?
     /// a451: nil from a server that does not return it.
     let install: CLIInstall?
     /// Only the gemini-web row. When present the state comes from here and nothing else is read for the row.
     let login: HarnessLogin?
 
-    init(id: String, name: String, members: Int, startWarning: String?, reloginSupported: Bool? = nil, install: CLIInstall? = nil, login: HarnessLogin? = nil) {
+    init(id: String, name: String, members: Int, startWarning: String?, reloginSupported: Bool? = nil, install: CLIInstall? = nil, login: HarnessLogin? = nil, removable: Bool? = nil) {
+        self.removable = removable
         self.id = id
         self.name = name
         self.members = members
@@ -870,7 +893,7 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
         self.login = login
     }
 
-    private enum CodingKeys: String, CodingKey { case id, name, members, startWarning, reloginSupported, install, login }
+    private enum CodingKeys: String, CodingKey { case id, name, members, startWarning, reloginSupported, removable, install, login }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
@@ -878,6 +901,7 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
         members = try c.decode(Int.self, forKey: .members)
         startWarning = try c.decodeIfPresent(String.self, forKey: .startWarning)
         reloginSupported = try c.decodeIfPresent(Bool.self, forKey: .reloginSupported)
+        removable = try c.decodeIfPresent(Bool.self, forKey: .removable)
         // A body this app cannot read reads as absent (an older server), never as a failed list.
         install = try? c.decodeIfPresent(CLIInstall.self, forKey: .install)
         login = try? c.decodeIfPresent(HarnessLogin.self, forKey: .login)
@@ -889,14 +913,30 @@ struct HarnessAuthenticationOption: Decodable, Identifiable {
         guard reloginSupported == false else { return true }
         return auth != nil && auth?.status != .authenticated
     }
-    func needsStartConfirmation(_ auth: SetupAuthentication?) -> Bool {
-        reloginSupported != false && startWarning?.isEmpty == false && auth?.status != .blocked
+    func needsStartConfirmation(_ auth: SetupAuthentication?) -> Bool { needsStartConfirmation(auth, warning: startWarning) }
+    func needsStartConfirmation(_ auth: SetupAuthentication?, warning: String?) -> Bool {
+        reloginSupported != false && warning?.isEmpty == false && auth?.status != .blocked
     }
 }
 struct HarnessAuthenticationsResponse: Decodable { let harnesses: [HarnessAuthenticationOption] }
 struct HarnessAuthenticationResponse: Decodable {
     let harness: String
     let auth: SetupAuthentication?
+    /// Absent from an older server: the list row's value and the legacy rules apply.
+    let removable: Bool?
+    /// `hasStartWarning` false: an older server (use the row's). True with nil: the server says there is nothing to warn about.
+    let startWarning: String?
+    let hasStartWarning: Bool
+
+    private enum CodingKeys: String, CodingKey { case harness, auth, removable, startWarning }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        harness = try c.decode(String.self, forKey: .harness)
+        auth = try c.decodeIfPresent(SetupAuthentication.self, forKey: .auth)
+        removable = try c.decodeIfPresent(Bool.self, forKey: .removable)
+        hasStartWarning = c.contains(.startWarning)
+        startWarning = try c.decodeIfPresent(String.self, forKey: .startWarning)
+    }
 }
 struct FeatureField: Decodable, Identifiable, Equatable {
     let key: String

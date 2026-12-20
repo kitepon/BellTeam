@@ -1119,7 +1119,7 @@ I want to set this up</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Press again to stop the current work and restart</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Conversations and settings on this server will remain. You must sign in to use it again.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Delete “{0}”?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs on your own Docker server and connects to your own AI accounts, such as Claude Code, Codex, Antigravity, Cursor, and Grok. Server and AI charges are billed under their respective plans.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Enter the URL of BellTeam on your LAN. External connections use HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Something went wrong. Check your connection, wait a moment, and try again.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blocked List</value></data>

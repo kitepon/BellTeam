@@ -371,7 +371,7 @@ public sealed partial class SettingsWindow
             var (row, state) = AuthRow(HarnessBadge.Row(harness.Id, names), harness, auth, slot.Slot, reload, token);
             row.Margin = new Thickness(0, 8, 0, 0);
             AddAccountLimits(row, accounts, harness.Id, harness.Name, slot, reload, token);
-            if (slot.LoggedIn == true)
+            if (slot.LoggedIn == true && harness.Removable != false)
             {
                 var slotName = slot.Slot; var remove = QuietButton(LinuxStrings.ClaudeLogin_Remove, () => _ = RemoveLoginAsync(slotName), new Thickness(0, 6, 0, 0));
                 AutomationProperties.SetAutomationId(remove, "claude-login-remove-" + slotName); AutomationProperties.SetName(remove, LinuxStrings.ClaudeLogin_Remove + " " + slotTitle); row.Children.Add(remove);

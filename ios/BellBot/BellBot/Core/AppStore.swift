@@ -558,6 +558,15 @@ final class AppStore: ObservableObject {
         catch { setupAuthNeedsRefresh = true; throw error }
     }
 
+    /// Live screen input of the first login (not part of the busy/refresh gate of the stage form; the answer is the fresh setup).
+    func submitTerminalInput(text: String?, submit: Bool?, key: String?) async throws {
+        guard let sessionId = setup?.auth?.sessionId else { throw BellAPIError.server(String(localized: "認証画面が更新されました。状態を確認してから操作してください。")) }
+        setupAuthRevision += 1
+        defer { setupAuthRevision += 1 }
+        do { setup = try await api.submitAuthenticationInput(AuthenticationTerminalInput(sessionId: sessionId, text: text, submit: submit, key: key)) }
+        catch { setupAuthNeedsRefresh = true; throw error }
+    }
+
     func startGuide() async throws {
         setupAuthRevision += 1
         setupAuthUpdating = true

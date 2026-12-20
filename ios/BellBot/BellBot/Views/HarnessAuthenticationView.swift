@@ -327,7 +327,7 @@ struct HarnessAuthenticationView: View {
         .alert("AIの認証をやり直しますか？", isPresented: $confirming) {
             Button("始めない", role: .cancel) { }
             Button("今の認証を手放して始める", role: .destructive) { run(.start) { try await flow.start() } }
-        } message: { Text(flow.harness.startWarning ?? "") }
+        } message: { Text(flow.startWarning ?? "") }
         .alert("認証を削除しますか？", isPresented: $confirmingRemoval) {
             Button("削除しない", role: .cancel) { }
             Button("認証を削除", role: .destructive) { run(.remove) { try await flow.remove() } }
@@ -347,7 +347,7 @@ struct HarnessAuthenticationView: View {
         }
         .task(id: polling) {
             while polling && !Task.isCancelled {
-                do { try await Task.sleep(for: .seconds(3)) }
+                do { try await Task.sleep(for: .seconds(flow.auth?.terminal?.alive == true ? 1 : 3)) }
                 catch is CancellationError { return }
                 catch { errorText = error.localizedDescription; return }
                 if polling && !Task.isCancelled { await perform(method: "GET") { try await flow.poll() } }
@@ -381,12 +381,14 @@ struct HarnessAuthenticationView: View {
             startButton(String(localized: "認証し直す"), blocked: blocked)
             refreshButton
             errorLine
-        case .waitingSite, .waitingCode, .sendingCode:
+        case .waitingSite, .waitingCode, .sendingCode, .inTerminal:
             if let auth = flow.auth {
                 AuthenticationInstructions(auth: auth, code: $input, busy: flow.busy || blocked,
-                                           showsServerText: false, sending: flow.sendingCode) { response, ui in
+                                           showsServerText: false, sending: flow.sendingCode, onRespond: { response, ui in
                     run { try await flow.respond(response, for: ui) }
-                }
+                }, onTerminal: { text, submit, key in
+                    Task { await perform { try await flow.sendTerminal(text: text, submit: submit, key: key) } }
+                })
             }
             errorLine
             if blocked { refreshButton }
@@ -399,12 +401,12 @@ struct HarnessAuthenticationView: View {
             if flow.harness.canStart(flow.auth) {
                 startButton(String(localized: "認証し直す"), blocked: blocked, quiet: true)
             } else {
-                Text(flow.harness.startWarning.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "このAIは認証済みの間は入り直せません。"))
+                Text(flow.startWarning.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "このAIは認証済みの間は入り直せません。"))
                     .foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("harness-auth-unavailable")
             }
-            // The server has no remote remove (terminals: login only).
-            if flow.terminalId == nil {
+            // The server says whether this login can be removed (an older server: not on a remote terminal).
+            if flow.canRemove {
                 Button(acting == .remove ? "削除しています…" : "認証を削除", role: .destructive) { confirmingRemoval = true }
                     .buttonStyle(.borderless)
                     .disabled(blocked)

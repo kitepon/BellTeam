@@ -197,6 +197,7 @@
     "test/harness-auth-slots-usage.test.mjs",
     "test/harness-auth-slots.test.mjs",
     "test/harness-auth-terminal.test.mjs",
+    "test/auth-unification.test.mjs",
     "test/harness-auth.test.mjs",
     "test/harness-cli.test.mjs",
     "test/helpers/notifications-real-boundary.py",

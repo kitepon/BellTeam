@@ -1119,7 +1119,7 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>Πατήστε ξανά για διακοπή της εργασίας και επανεκκίνηση</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Οι συνομιλίες και οι ρυθμίσεις αυτού του διακομιστή δεν θα διαγραφούν. Απαιτείται σύνδεση για νέα χρήση.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Να διαγραφεί το «{0}»;</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>Το BellTeam χρησιμοποιείται με δικό σας διακομιστή Docker και τους δικούς σας λογαριασμούς AI (Claude Code・Codex・Antigravity・Cursor・Grok κ.ά.). Οι χρεώσεις διακομιστή και AI εξαρτώνται από τις αντίστοιχες συμβάσεις.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Εισαγάγετε το URL του BellTeam στο LAN. Οι εξωτερικές συνδέσεις χρησιμοποιούν HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Κάτι πήγε στραβά. Ελέγξτε τη σύνδεση, περιμένετε λίγο και δοκιμάστε ξανά.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Μπλοκαρισμένα</value></data>

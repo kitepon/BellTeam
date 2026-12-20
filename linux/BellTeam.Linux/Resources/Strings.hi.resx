@@ -1119,7 +1119,7 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>चल रहा काम रोककर पुनः शुरू करने के लिए फिर दबाएँ</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>इस सर्वर की बातचीत और सेटिंग नहीं मिटेंगी। फिर उपयोग करने के लिए लॉगिन करना होगा।</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>क्या「{0}」हटाएँ？</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam ऐसा ऐप है जिसमें आप अपना Docker सर्वर तैयार करके अपना AI（Claude Code・Codex・Antigravity・Cursor・Grok आदि का खाता）जोड़ते हैं। सर्वर और AI के शुल्क उनके अलग-अलग अनुबंधों के अनुसार लगेंगे।</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN पर BellTeam का URL दर्ज करें। बाहरी कनेक्शन के लिए HTTPS उपयोग होता है।</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>काम नहीं हुआ। कनेक्शन जाँचें, थोड़ा रुकें और फिर प्रयास करें।</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>ब्लॉक सूची</value></data>

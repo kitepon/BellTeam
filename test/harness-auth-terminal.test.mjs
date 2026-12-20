@@ -15,7 +15,8 @@ function fixture() {
   const client = { calls, authOptions: () => ({}), async call(name, args) {
     calls.push(args)
     if (args.action === 'start') return receipt({ status: 'waiting', session_id: `s-${args.terminalId ?? 'local'}`, url: 'https://auth.example.invalid/x', ...(args.login ? { login: args.login } : {}) })
-    return receipt({ status: 'blocked', ...(args.login ? { login: args.login } : {}) })
+    // A live session is echoed by its status (as Aiterm does); without one the official state is blocked.
+    return receipt({ status: args.session_id ? 'waiting' : 'blocked', ...(args.session_id ? { session_id: args.session_id } : {}), ...(args.login ? { login: args.login } : {}) })
   } }
   const accounts = { async prepare() { prepared.push(1); return { configurationRoot: '/srv/accounts/claude/1st', tokenFile: '/srv/accounts/claude/1st/oauth-token' } }, async list() { return { harnesses: [] } } }
   return { calls, prepared, auth: new HarnessAuth({ bots, client, accounts }) }
@@ -46,11 +47,12 @@ test('a terminal login names the terminal on every call, sends no server path or
   assert.equal(codex.terminalId, 'term-1')
 })
 
-test('a terminal is refused with a slot, with a bad id, and for remove; the wrong-target error forgets the session', async () => {
+test('a terminal is refused with a slot and with a bad id; remove signs out through the own CLI of the terminal; the wrong-target error forgets the session', async () => {
   const { auth } = fixture()
   await assert.rejects(auth.start('claude', {}, { terminalId: 'term-1', slot: '2nd' }), { code: 'HARNESS_AUTH_TERMINAL_SLOT_CONFLICT', status: 400 })
   for (const terminalId of ['', 'a b', 'x'.repeat(201), 5]) await assert.rejects(auth.status('codex', {}, { terminalId }), { code: 'HARNESS_AUTH_TERMINAL_INVALID', status: 400 })
-  await assert.rejects(auth.remove('codex', {}, { terminalId: 'term-1' }), { code: 'HARNESS_AUTH_REMOVE_TERMINAL', status: 400 })
+  const removed = await auth.remove('codex', {}, { terminalId: 'term-1' })
+  assert.deepEqual([removed.harness, removed.terminalId, removed.auth.status, removed.removable], ['codex', 'term-1', 'blocked', false])
   const calls = []
   const changed = new HarnessAuth({ bots, accounts: null, client: { authOptions: () => ({}), async call(name, args) {
     calls.push(args)
@@ -126,25 +128,25 @@ async function http(api, path, { method = 'GET', language } = {}) {
   return response
 }
 
-test('HTTP: ?terminalId= is Owner-only, single, never with ?slot=, and not for install or remove', async () => {
+test('HTTP: ?terminalId= is Owner-only, single, never with ?slot=, and not for install', async () => {
   const seen = []
   const harnessAuth = { list: () => ({ harnesses: [{ id: 'codex' }] }), prepareAntigravity: async () => {},
     status: async (harness, ctx, options) => { seen.push(['status', harness, options]); return { harness, auth: null } },
     start: async (harness, ctx, options) => { seen.push(['start', harness, options]); return { harness, auth: null } },
-    remove: async () => { throw new Error('never') } }
+    remove: async (harness, ctx, options) => { seen.push(['remove', harness, options]); return { harness, auth: null } } }
   const make = internal => createUsageApi({ harnessAuth, internal, captureUsageContext: () => ({ kind: 'owner', botId: null }) })
   const api = make(false)
   assert.equal((await http(api, '/api/harness-auth/codex?terminalId=term-1')).status, 200)
   assert.equal((await http(api, '/api/harness-auth/codex/start?terminalId=term-1', { method: 'POST' })).status, 200)
   assert.equal((await http(api, '/api/harness-auth/antigravity/start?terminalId=term-1', { method: 'POST' })).status, 200)
-  assert.deepEqual(seen, [['status', 'codex', { terminalId: 'term-1' }], ['start', 'codex', { terminalId: 'term-1' }], ['start', 'antigravity', { terminalId: 'term-1', antigravityRelogin: true }]])
+  assert.equal((await http(api, '/api/harness-auth/codex/remove?terminalId=term-1', { method: 'POST' })).status, 200)
+  assert.deepEqual(seen, [['status', 'codex', { terminalId: 'term-1' }], ['start', 'codex', { terminalId: 'term-1' }], ['start', 'antigravity', { terminalId: 'term-1', antigravityRelogin: true }], ['remove', 'codex', { terminalId: 'term-1' }]])
   for (const [path, method, code] of [
     ['/api/harness-auth/codex?terminalId=a&terminalId=b', 'GET', 'HARNESS_AUTH_TERMINAL_INVALID'],
     ['/api/harness-auth/codex?terminalId=a%20b', 'GET', 'HARNESS_AUTH_TERMINAL_INVALID'],
     ['/api/harness-auth?terminalId=a', 'GET', 'HARNESS_AUTH_TERMINAL_INVALID'],
     ['/api/harness-auth/codex/install?terminalId=a', 'POST', 'HARNESS_AUTH_TERMINAL_INVALID'],
     ['/api/harness-auth/claude?terminalId=a&slot=2nd', 'GET', 'HARNESS_AUTH_TERMINAL_SLOT_CONFLICT'],
-    ['/api/harness-auth/codex/remove?terminalId=a', 'POST', 'HARNESS_AUTH_REMOVE_TERMINAL'],
   ]) { const got = await http(api, path, { method }); assert.deepEqual([got.status, got.body.error], [400, code], path) }
   const refused = await http(make(true), '/api/harness-auth/codex?terminalId=term-1')
   assert.deepEqual([refused.status, refused.body.error], [403, 'HARNESS_AUTH_OWNER_REQUIRED'])

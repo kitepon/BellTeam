@@ -1119,7 +1119,7 @@ Ezt szeretném beállítani</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Nyomja meg újra a futó munka leállításához és az újraindításhoz</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>A szerver beszélgetései és beállításai nem törlődnek. Az újbóli használathoz be kell jelentkeznie.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Törli ezt: „{0}”?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>A BellTeam saját Docker szerverrel és saját AI-fiókkal (például Claude Code, Codex, Antigravity, Cursor, Grok) használható. A szerver és az AI díja külön előfizetés szerint fizetendő.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Adja meg a BellTeam URL-címét a LAN hálózaton. Külső kapcsolathoz HTTPS szükséges.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Valami nem sikerült. Ellenőrizze a kapcsolatot, várjon egy kicsit, majd próbálja újra.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blokkolások listája</value></data>

@@ -4,20 +4,18 @@
 // 認証の画面の出し方と資格情報は、Aitermと公式CLIが持つ。BellTeamは進行を中継するだけで、資格情報に触れない。
 import { isAbsolute, join } from 'node:path'
 import { runtimeEnvironment } from './runtime-home.mjs'
-import { HARNESS, HARNESSES } from './onboarding.mjs'
-import { authUi, authResponse, authReceipt } from './auth-ui.mjs'
+import { HARNESS_KIND, HARNESSES } from './onboarding.mjs'
+import { authUi, authResponse, authInput, authReceipt } from './auth-ui.mjs'
 import { message } from './usage/messages.mjs'
 
-const SETTINGS_HARNESS = { ...HARNESS, antigravity: 'antigravity-cli' }
-const SETTINGS_HARNESSES = [...HARNESSES, { id: 'antigravity', name: 'Antigravity' }]
-
-// 認証し直しを始める前に、利用者へ知らせる事。公式CLIの動きで、Aiterm 0.53.1 で確かめた範囲（エレグ、2026-10-06）。
-// Codexの公式ログインは、始めた時点で今の資格情報を消す。ClaudeとCursorは、途中でやめれば残る。Grokは確かめられていない。
+// 認証し直しを始める前に、利用者へ知らせる事。Antigravityは常に専用アカウントの案内。
+// Codex: Aiterm >= 0.70.183 は relogin_safety を返す（destructive の時だけ警告）。返さない古いAitermでは、従来どおり常に警告する。
+// Grokは 1.0.106 で途中でやめても残ると確認済み（エレグ、2026-12-20）なので警告しない。
 const START_WARNING = {
   codex: message('auth.startWarning.codex'),
-  grok: message('auth.startWarning.grok'),
   antigravity: message('auth.startWarning.antigravity'),
 }
+const SAFETY = ['destructive', 'non_destructive']
 
 // 公式の状態を見ただけの時に、利用者へ出す文。Aitermの文は道具を呼ぶ側（AI）へ向けた物なので、設定の画面にはこちらを出す。
 const STATUS_MESSAGE = {
@@ -45,7 +43,7 @@ export function harnessAuthTarget(harness, selected = {}) {
   return `@${selected.terminalId}`
 }
 export const harnessAuthKey = (harness, slot) => slot.startsWith('@') ? `${harness}${slot}` : slot === '2nd' ? `${harness}:2nd` : harness
-export const harnessAuthStateKeyValid = key => Object.hasOwn(SETTINGS_HARNESS, key) || key === 'claude:2nd'
+export const harnessAuthStateKeyValid = key => Object.hasOwn(HARNESS_KIND, key) || key === 'claude:2nd'
   || /^(claude|codex|grok|cursor|antigravity)@[\w.:-]{1,200}$/u.test(key)
 
 // Who a snapshot is about: a terminal by id, a Claude slot by slot + account label, others by harness alone.
@@ -63,18 +61,24 @@ export class HarnessAuth {
     this.receipts = new Map()
     // Per terminal: whether its Aiterm can relogin (antigravity); the parent decides from the terminal's os and Aiterm version.
     this.reloginByKey = new Map()
+    // Aiterm >= 0.70.183 says per login whether starting it again would erase the current one (relogin_safety on start/status receipts).
+    this.safetyByKey = new Map()
     this.pending = Promise.resolve()
   }
 
   list({ antigravityRelogin = false } = {}) {
     const members = id => [...this.bots.values()].filter(bot => bot.harness === id).length
-    return { harnesses: SETTINGS_HARNESSES.flatMap(({ id, name }) => {
+    return { harnesses: HARNESSES.flatMap(({ id, name }) => {
       const install = this.cli?.view(id)
       if (id === 'antigravity' && !install) return []
-      return [{ id, name, members: members(id), startWarning: START_WARNING[id] ?? null, reloginSupported: id !== 'antigravity' || antigravityRelogin,
+      return [{ id, name, members: members(id), startWarning: this.warning(id, id), removable: this.removable(id), reloginSupported: id !== 'antigravity' || antigravityRelogin,
         ...(install ? { install } : {}) }]
     }) }
   }
+
+  warning(harness, key) { return harness === 'codex' && this.safetyByKey.get(key) === 'non_destructive' ? null : START_WARNING[harness] ?? null }
+  // Whether this body can sign the AI out: Claude's login is a token file the accounts port deletes; the others go through Aiterm's logout.
+  removable(harness, slot = '1st') { return harness !== 'claude' || slot.startsWith('@') || typeof this.accounts?.removeLogin === 'function' }
 
   // gemini-web (README §6/§7): a row only the parent can allow, built on request and never held in the projection; no CLI, so no install,
   // relogin or start/input (require() refuses the id).
@@ -100,8 +104,9 @@ export class HarnessAuth {
       const previous = this.receipts.get(key)
       if (this.sessions.has(key)) await this.end(harness, slot)
       // 認証済みに見える時も公式ログインを始める。
-      const relogin = harness !== 'antigravity' || selected.antigravityRelogin === true
-        && (await this.call(harness, 'status', {}, slot)).status === 'authenticated'
+      // relogin: false (setup) never restarts a login that already works.
+      const relogin = selected.relogin !== false && (harness !== 'antigravity' || selected.antigravityRelogin === true
+        && (await this.call(harness, 'status', {}, slot)).status === 'authenticated')
       const receipt = await this.call(harness, 'start', relogin ? { relogin: true } : {}, slot, previous)
       // relogin を知らないAitermは引数を捨て、認証済みなら何も始めずに返す。始まっていない事を、認証済みと取り違えない。
       if (relogin && receipt.status === 'authenticated' && !receipt.session_id)
@@ -117,9 +122,11 @@ export class HarnessAuth {
       const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
       const session = this.sessions.get(key)
       if (!session) throw new HarnessAuthError('HARNESS_AUTH_NOT_RUNNING', 409, message('auth.notRunning'))
-      const responseOptions = authResponse(input, session, authUi(this.receipts.get(key) ?? {}, session))
+      // The live-terminal form {session_id, text, submit?} / {session_id, key} is gated by the session id only; the older bound form keeps its binding and digest.
+      const live = input && typeof input === 'object' && ['session_id', 'text', 'key'].some(name => Object.hasOwn(input, name))
+      const responseOptions = live ? authInput(input, session) : authResponse(input, session, authUi(this.receipts.get(key) ?? {}, session))
       let receipt
-      try { receipt = await this.call(harness, 'respond', responseOptions, slot) }
+      try { receipt = await this.call(harness, live ? 'input' : 'respond', responseOptions, slot) }
       catch (cause) {
         const error = new HarnessAuthError('HARNESS_AUTH_RESPONSE_UNCONFIRMED', 502, message('auth.responseUnconfirmed'))
         error.cause = cause
@@ -127,10 +134,7 @@ export class HarnessAuth {
         if (cause.code === 'AUTH_RESPONSE_NOT_ISSUED') { error.code = cause.code; error.status = 409; error.message = cause.message }
         throw error
       }
-      if (receipt.status === 'authenticated') {
-        await this.end(harness, slot)
-        if (harness === 'claude' && !slot.startsWith('@')) await this.accounts?.list?.().catch(() => {})
-      }
+      await this.settle(harness, slot, receipt)
       return this.snapshot(harness, receipt, slot)
     })
   }
@@ -144,22 +148,27 @@ export class HarnessAuth {
     })
   }
 
-  // Owner 2026-12-06: sign out an authenticated AI through the official CLI (Aiterm agent_auth logout, aiterm-mcp >= 0.70.153).
-  // Claude is not here: its login is a token file execution deletes (DELETE /api/accounts/claude/:slot/login).
+  // Owner 2026-12-06 / 2026-12-20: sign an AI out, one policy for all five AIs and for terminals.
+  // Local Claude: its login is the slot's token file, deleted by the accounts port (execution accounts.removeLogin).
+  // Everything else (and a terminal's Claude, which logs in with the terminal's own CLI): Aiterm agent_auth logout (aiterm-mcp >= 0.70.153).
   remove(harness, options = {}, selected = options) {
     return this.change(async () => {
-      this.require(harness)
-      if (selected?.terminalId !== undefined) throw new HarnessAuthError('HARNESS_AUTH_REMOVE_TERMINAL', 400, message('auth.removeTerminal'))
-      if (harness === 'claude')
-        throw new HarnessAuthError('HARNESS_AUTH_REMOVE_CLAUDE', 400, message('auth.removeClaude'))
-      this.requireInstalled(harness)
-      const slot = harnessAuthSlot(harness, selected?.slot)
-      if (this.sessions.has(harnessAuthKey(harness, slot))) await this.end(harness, slot)
+      this.require(harness, selected)
+      this.requireInstalled(harness, selected)
+      const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
+      if (this.sessions.has(key)) await this.end(harness, slot)
+      if (harness === 'claude' && !slot.startsWith('@')) {
+        if (typeof this.accounts?.removeLogin !== 'function') throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', 503, message('auth.accountsUnavailable'))
+        await this.accounts.removeLogin(harness, slot)
+        const receipt = { schema: 'aiterm.agent-auth-result.v1', status: 'blocked', loggedIn: false, slot, account_label: null }
+        this.receipts.set(key, receipt)
+        return this.snapshot(harness, receipt, slot)
+      }
       let receipt
       try { receipt = await this.call(harness, 'logout', {}, slot) }
       catch (cause) {
         // shortcut: an older Aiterm's refusal of an unknown action is recognised by its message, not a code; tighten when Aiterm names one.
-        if (/action/iu.test(String(cause?.message)) && !/LOGOUT_REJECTED/u.test(String(cause?.code))) {
+        if (cause?.code === 'REMOTE_AITERM_TOO_OLD' || /action/iu.test(String(cause?.message)) && !/LOGOUT_REJECTED/u.test(String(cause?.code))) {
           const error = new HarnessAuthError('HARNESS_AUTH_LOGOUT_UNSUPPORTED', 409, message('auth.logoutUnsupported'))
           error.cause = cause
           throw error
@@ -179,19 +188,26 @@ export class HarnessAuth {
   }
 
   require(harness, selected) {
-    if (!Object.hasOwn(SETTINGS_HARNESS, harness) || harness === 'antigravity' && selected?.terminalId === undefined && !this.cli?.view(harness))
+    if (!Object.hasOwn(HARNESS_KIND, harness) || harness === 'antigravity' && selected?.terminalId === undefined && !this.cli?.view(harness))
       throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, message('auth.harnessInvalid'))
   }
 
   // 公式の状態を見る。進行中の認証が通っていたら、その端末を閉じる。
   async observe(harness, slot) {
-    const key = harnessAuthKey(harness, slot)
     const receipt = await this.call(harness, 'status', {}, slot)
-    if (receipt.status === 'authenticated' && this.sessions.has(key)) {
+    await this.settle(harness, slot, receipt)
+    return this.snapshot(harness, receipt, slot)
+  }
+
+  // Self-exit of Running (state table): authenticated closes the terminal; a failed login, or a blocked answer without a session (expired idle/absolute TTL, pane gone),
+  // means Aiterm no longer holds it, so the id is forgotten and never polled again. The final receipt (with its last screen) is returned once by the caller.
+  async settle(harness, slot, receipt) {
+    const key = harnessAuthKey(harness, slot)
+    if (!this.sessions.has(key)) return
+    if (receipt.status === 'authenticated') {
       await this.end(harness, slot)
       if (harness === 'claude' && !slot.startsWith('@')) await this.accounts?.list?.().catch(() => {})
-    }
-    return this.snapshot(harness, receipt, slot)
+    } else if (receipt.status === 'failed' || receipt.status === 'blocked' && !receipt.session_id) this.sessions.delete(key)
   }
 
   async end(harness, slot) {
@@ -240,7 +256,7 @@ export class HarnessAuth {
     let result
     try {
       result = await this.client.call('agent_auth', {
-        harness: SETTINGS_HARNESS[harness], action, ...options, ...tokenLogin,
+        harness: HARNESS_KIND[harness], action, ...options, ...tokenLogin,
         ...(configurationRoot ? { configuration_root: configurationRoot } : {}),
         ...(terminalId ? { terminalId } : {}),
         ...(session ? { session_id: session } : {}),
@@ -253,6 +269,7 @@ export class HarnessAuth {
     }
     if (terminalId && typeof result?.reloginSupported === 'boolean') this.reloginByKey.set(key, result.reloginSupported)
     const receipt = authReceipt(result, session, () => new HarnessAuthError('HARNESS_AUTH_RESPONSE_INVALID', 502, message('auth.responseInvalid')))
+    if (SAFETY.includes(receipt.relogin_safety)) this.safetyByKey.set(key, receipt.relogin_safety)
     // An older Aiterm drops login/token_file and would run `claude auth login`, which never makes the slot usable for seats.
     if (tokenLogin.login && receipt.login !== 'oauth_token')
       throw new HarnessAuthError('HARNESS_AUTH_LOGIN_UNSUPPORTED', 409, message(`auth.loginUnsupported.${slot}`))
@@ -278,11 +295,14 @@ export class HarnessAuth {
       : receipt.status === 'authenticated' ? (harness === 'claude' ? CLAUDE_AUTHENTICATED_MESSAGE : null)
         : STATUS_MESSAGE[receipt.status] ?? receipt.message ?? null
     return { harness, ...identity(harness, slot, receipt.account_label ?? null),
-      ...(slot.startsWith('@') && this.reloginByKey.has(key) ? { reloginSupported: this.reloginByKey.get(key) } : {}), auth: {
+      ...(slot.startsWith('@') && this.reloginByKey.has(key) ? { reloginSupported: this.reloginByKey.get(key) } : {}),
+      removable: receipt.status === 'authenticated' && this.removable(harness, slot), startWarning: this.warning(harness, key), auth: {
       status: receipt.status, url: receipt.url ?? null, user_code: receipt.user_code ?? null,
       input_required: receipt.input_required === true, message,
       session_id: this.sessions.get(key) ?? null,
       auth_ui: authUi({ ...receipt, message }, this.sessions.get(key) ?? receipt.session_id),
+      // The live screen (redacted by Aiterm). Volatile: never in a handoff, never persisted.
+      ...(receipt.terminal ? { terminal: receipt.terminal } : {}),
     } }
   }
 

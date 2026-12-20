@@ -131,18 +131,18 @@ test('Onboarding: choose an absent AI -> blocked sentence, install, then the log
   const subscriptions = new Subscriptions({ path: join(root, 'shared/subscription.json') }); await subscriptions.initialize()
   const b = box(), calls = []
   const cli = new HarnessCli({ probe: b.probe, install: b.install }); await cli.probeAll()
-  const onboarding = new Onboarding({ root, bots, subscriptions, cli, startConversation: async () => {},
-    client: { async call(name, args) {
-      calls.push(args.action)
-      return { structuredContent: { schema: 'aiterm.agent-auth-result.v1', harness: args.harness, status: 'waiting', session_id: 'auth-session', url: 'https://example.com/login', user_code: 'TEST-CODE', input_required: false, message: null } }
-    } } })
+  const client = { async call(name, args) {
+    calls.push(args.action)
+    return { structuredContent: { schema: 'aiterm.agent-auth-result.v1', harness: args.harness, status: 'waiting', session_id: 'auth-session', url: 'https://example.com/login', user_code: 'TEST-CODE', input_required: false, message: null } }
+  } }
+  const onboarding = new Onboarding({ root, bots, subscriptions, cli, startConversation: async () => {}, auth: new HarnessAuth({ bots, cli, client }) })
   await onboarding.initialize()
   assert.equal(onboarding.snapshot().harnesses.find(item => item.id === 'claude').install.state, 'installed')
   const selected = await onboarding.select('codex')
   assert.equal(selected.phase, 'authenticate'); assert.equal(selected.install.state, 'not_installed')
   assert.equal(selected.auth.status, 'blocked'); assert.equal(selected.auth.message, 'Codexがまだ入っていません。AIの認証から入れてください')
   assert.equal(selected.auth.session_id, null); assert.deepEqual(calls, [])
-  await assert.rejects(new Onboarding({ root, bots, subscriptions, cli, client: {}, startConversation: async () => {} }).install(), { code: 'SETUP_HARNESS_REQUIRED' })
+  await assert.rejects(new Onboarding({ root, bots, subscriptions, cli, auth: new HarnessAuth({ bots, cli, client: {} }), startConversation: async () => {} }).install(), { code: 'SETUP_HARNESS_REQUIRED' })
   const press = onboarding.install(); await settle()
   assert.equal(onboarding.snapshot().install.state, 'installing')
   assert.equal((await onboarding.status()).auth.status, 'blocked', 'status polls answer while the install runs')

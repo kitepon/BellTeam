@@ -15,6 +15,10 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     private readonly string title;
     private readonly Func<string, bool> confirm;
     private readonly PasswordBox input = new();
+    // The live-PTY mini terminal (usage u4); shown whenever the snapshot carries a terminal, else the auth_ui form below stays.
+    private readonly AuthenticationTerminalPane pane;
+    // removable of the last snapshot (usage u6): null until a server that sends it has answered.
+    private bool? canRemove;
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private CancellationTokenSource? reading;
     private bool pollingFailed;
@@ -34,12 +38,13 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     {
         // On a terminal the install fact and the start warning are this BellTeam's own; the terminal answers its own relogin support (reloginSupported).
         this.terminalId = terminalId; if (terminalId is not null) harness = harness with { Install = null, StartWarning = null };
+        pane = new(SendLiveAsync, SettingsUi.Ink, SettingsUi.Fill);
         api = new(workspace.Management.Api); this.harness = harness; this.slot = slot; title = name ?? (slot is null ? harness.Name : harness.Name + " " + AccountText.SlotName(slot));
         this.accountLabel = accountLabel; this.limitLine = limitLine; this.signedOut = signedOut;
         installer = new(api, harness.Id, harness.Install, Token); installer.Changed += InstallChanged;
         this.confirm = confirm ?? (warning => new AuthenticationConfirmationWindow(warning) { Owner = host ?? this }.ShowDialog() == true);
         SaveButton.Visibility = Visibility.Collapsed; CloseButton.Content = AppStrings.ApprovalsWindow_NotUsable_1; Body.MaxWidth = 650;
-        Deactivated += (_, _) => { input.Clear(); StopReading(); }; Closed += (_, _) => { input.Clear(); StopReading(); CancelRemoteSession(); };
+        Deactivated += (_, _) => { input.Clear(); pane.ClearInput(); StopReading(); }; Closed += (_, _) => { input.Clear(); StopReading(); CancelRemoteSession(); };
         Activated += (_, _) => UpdatePolling(); timer.Tick += async (_, _) => await PollAsync(); Render();
     }
     // An AI that is not installed has no login to read (409 HARNESS_NOT_INSTALLED): the page shows the install sentence and button instead, and follows a running install.
@@ -59,7 +64,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     public override FrameworkElement AsPage(Action close, bool keepActions = false)
     {
         var page = base.AsPage(close, keepActions);
-        EventHandler activated = (_, _) => UpdatePolling(), deactivated = (_, _) => { input.Clear(); StopReading(); };
+        EventHandler activated = (_, _) => UpdatePolling(), deactivated = (_, _) => { input.Clear(); pane.ClearInput(); StopReading(); };
         page.Loaded += (_, _) => { if (host is null && Window.GetWindow(page) is { } window) { host = window; host.Activated += activated; host.Deactivated += deactivated; UpdatePolling(); } };
         page.Unloaded += (_, _) => { input.Clear(); StopReading(); CancelRemoteSession(); if (host is not null) { host.Activated -= activated; host.Deactivated -= deactivated; host = null; } };
         return page;
@@ -72,6 +77,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     private void Render()
     {
         if (input.Parent is Panel parent) parent.Children.Remove(input);
+        if (pane.Parent is Panel paneParent) paneParent.Children.Remove(pane);
         Body.Children.Clear();
         var progress = Progress;
         var head = new Grid { Margin = new Thickness(0, 0, 0, 12) };
@@ -95,15 +101,19 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
             case AuthenticationStage.Checking: card.Children.Add(SettingsUi.Text(AppStrings.HarnessAuthenticationWindow_Render_3, 13, SettingsUi.Secondary, null, new Thickness(0, 10, 0, 0))); break;
             case AuthenticationStage.Unknown: card.Children.Add(Refresh()); break;
             case AuthenticationStage.NeedsLogin: AddStart(AppStrings.HarnessAuthenticationWindow_Render_4, quiet: false); if (blocked) card.Children.Add(Refresh()); break;
-            case AuthenticationStage.Failed: AddStart(AppStrings.HarnessAuthenticationWindow_Render_5, quiet: false); card.Children.Add(Refresh()); break;
+            case AuthenticationStage.Failed:
+                // A failed login keeps the CLI's last screen: the user sees its real error.
+                if (Authentication?.Terminal is not null) { pane.Show(Authentication); card.Children.Add(pane); }
+                AddStart(AppStrings.HarnessAuthenticationWindow_Render_5, quiet: false); card.Children.Add(Refresh()); break;
             case AuthenticationStage.WaitingSite or AuthenticationStage.WaitingCode or AuthenticationStage.SendingCode:
                 Instructions(); if (blocked) card.Children.Add(Refresh()); AddCancel(); break;
             // An older server without the typed stage reads as confirming; its raw input stays reachable while this window started the login.
-            case AuthenticationStage.Confirming: if (Authentication?.AuthUi is null) Instructions(); if (blocked) card.Children.Add(Refresh()); AddCancel(); break;
+            case AuthenticationStage.Confirming: if (Authentication?.AuthUi is null || Authentication.Terminal is not null) Instructions(); if (blocked) card.Children.Add(Refresh()); AddCancel(); break;
             default:
                 if (CanStart) AddStart(AppStrings.HarnessAuthenticationWindow_Render_5, quiet: true);
                 else card.Children.Add(SettingsUi.Text(string.IsNullOrEmpty(harness.StartWarning) ? AppStrings.HarnessAuthenticationWindow_Render_7 : harness.StartWarning, 13, SettingsUi.Muted, null, new Thickness(0, 10, 0, 0)));
                 if (blocked) card.Children.Add(Refresh());
+                AddRemove();
                 break;
         }
         AddInstall(quiet: true); Place();
@@ -130,6 +140,13 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
             start.IsEnabled = !Busy && !blocked; System.Windows.Automation.AutomationProperties.SetAutomationId(start, "harness-auth-start");
             start.Click += async (_, _) => await StartAsync(); card.Children.Add(start);
         }
+        // usage u6: the server says whether this login can be signed out (Claude's slots keep their own row in the AI list); never a button that can only fail.
+        void AddRemove()
+        {
+            if (canRemove != true || progress.Stage != AuthenticationStage.Done || harness.Id == "claude" && terminalId is null) return;
+            var remove = SettingsUi.Capsule(AppStrings.ClaudeLogin_Remove, SettingsUi.Fill, SettingsUi.Ink, 8, 13, new Thickness(12, 6, 12, 6)); remove.HorizontalAlignment = HorizontalAlignment.Left; remove.Margin = new Thickness(0, 10, 0, 0); remove.FontWeight = FontWeights.Normal; remove.IsEnabled = !Busy;
+            System.Windows.Automation.AutomationProperties.SetAutomationId(remove, "harness-auth-remove"); remove.Click += async (_, _) => await RemoveAsync(); card.Children.Add(remove);
+        }
         Button Refresh()
         {
             var refresh = SettingsUi.Capsule(AppStrings.GoalViews_Render_10, SettingsUi.Fill, SettingsUi.Ink, 8, 13, new Thickness(12, 6, 12, 6)); refresh.HorizontalAlignment = HorizontalAlignment.Left; refresh.Margin = new Thickness(0, 10, 0, 0); refresh.FontWeight = FontWeights.Normal;
@@ -147,6 +164,13 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         void Instructions()
         {
             if (Authentication is not { } auth) return;
+            // url / user_code are best-effort hints above the terminal; the terminal takes input whether or not they exist.
+            if (auth.Terminal is not null)
+            {
+                if (Uri.TryCreate(auth.AuthUi?.Url ?? auth.Url, UriKind.Absolute, out var hint) && hint.Scheme == "https") card.Children.Add(OpenSite(hint));
+                if (!string.IsNullOrEmpty(auth.AuthUi?.UserCode ?? auth.UserCode)) AddUserCode(auth.AuthUi?.UserCode ?? auth.UserCode!);
+                pane.Show(auth); card.Children.Add(pane); return;
+            }
             if (auth.AuthUi is not { } ui)
             {
                 // An older server without the typed stage: the raw input and keys, while this window started the login.
@@ -216,6 +240,20 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if (refusal.Code == "HARNESS_AUTH_REMOTE_TARGET_CHANGED") Started = false;
         return refusal.Message;
     }
+    private async Task RemoveAsync()
+    {
+        if (Busy || canRemove != true) return;
+        if (new ConfirmationWindow(AppStrings.ClaudeLogin_Remove, title, AppStrings.ClaudeLogin_Remove) { Owner = host ?? this }.ShowDialog() != true) return;
+        await PerformAsync(async () => { await api.RemoveAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = false; return await api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId); });
+    }
+    // One press or line of the mini terminal. No busy render and no focus loss: the answer carries the fresh screen and Apply redraws it in place.
+    private async Task SendLiveAsync(string? text, string? key, bool submit)
+    {
+        if (Busy || Authentication is not { CanType: true, SessionId: { } session }) return;
+        try { var next = await api.InputAsync(harness.Id, text, key, Token, slot: slot, terminalId: terminalId, sessionId: session, submit: submit); Token.ThrowIfCancellationRequested(); Apply(next); }
+        catch (OperationCanceledException) when (Token.IsCancellationRequested) { }
+        catch (Exception error) { Status.Text = Refusal(error) ?? UserError.Text(error); }
+    }
     public async Task StartAsync()
     {
         if (Busy || harness.ReloginSupported == false && Authentication is not { Status: not "authenticated" }) return;
@@ -242,7 +280,15 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         // An older server ignores ?terminalId= and would answer this BellTeam's own login: only the terminal's own snapshot is shown for it.
         if (next.TerminalId != terminalId) throw new BellApiException(AppStrings.HarnessAuthenticationWindow_Apply_3);
         if (terminalId is not null && next.ReloginSupported is { } relogin) harness = harness with { ReloginSupported = relogin };
+        if (next.Removable is { } removable) { canRemove = removable; if (terminalId is null) harness = harness with { StartWarning = next.StartWarning }; }
+        if (Authentication is { Terminal: { } was } && next.Auth is { Terminal: { } now } && Authentication.SessionId == next.Auth.SessionId)
+        {
+            // A read that began before the last input must not bring the older screen back.
+            if (now.Seq < was.Seq) return;
+            if (Authentication with { Terminal = null } == next.Auth with { Terminal = null }) { Authentication = next.Auth; pane.Show(Authentication); return; }
+        }
         var changed = Authentication != next.Auth; Authentication = next.Auth; loaded = true;
+        timer.Interval = TimeSpan.FromSeconds(Authentication?.Terminal is null ? 3 : 1);
         // A login finished here replaces the signed-out credentials the row reported.
         if (Authentication?.Status == "authenticated") { if (Started) signedOut = false; Started = false; }
         if (Authentication?.Status != "waiting") timer.Stop();

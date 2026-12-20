@@ -395,7 +395,7 @@ public sealed partial class SettingsWindow
             if (slot.History == "separate") lines.Add((AppStrings.SettingsPages_LoadClaudeAsync_4, Muted));
             var (row, state) = AuthRow(AccountText.SlotName(slot.Slot), lines, harness, auth, slot.Slot == "1st" ? null : slot.Slot, slot.SignedOutAt is not null, AccountText.Login(slot), JoinLimits(limits), token, showInstall: false);
             host.Children.Add(row); ready.Add(state);
-            if (slot.LoggedIn == true)
+            if (slot.LoggedIn == true && harness.Removable != false)
             {
                 var remove = Capsule(AppStrings.ClaudeLogin_Remove, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6));
                 remove.HorizontalAlignment = HorizontalAlignment.Left;

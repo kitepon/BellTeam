@@ -222,6 +222,58 @@ public sealed class HarnessAuthenticationTests
             window.Close(); Pump(); Assert.Contains("POST /api/harness-auth/codex/cancel?terminalId=fox", paths);
         });
     }
+    // Live-PTY login (usage u4/u6): the wire shape of the terminal snapshot and the two input bodies of POST .../input.
+    [Fact]
+    public void LiveTerminalSnapshotAndInputBodiesMatchTheContract()
+    {
+        var snapshot = JsonSerializer.Deserialize<HarnessAuthenticationResponse>("""{"harness":"codex","removable":true,"startWarning":null,"auth":{"status":"waiting","session_id":"s1","terminal":{"screen":"Pick one","cols":120,"rows":40,"seq":3,"alive":true,"redacted":true}}}""", BellApi.Json)!;
+        Assert.True(snapshot.Removable); Assert.Null(snapshot.StartWarning); Assert.Equal("s1", snapshot.Auth!.SessionId); Assert.Equal(new AuthenticationTerminal("Pick one", 120, 40, 3, true, true), snapshot.Auth.Terminal); Assert.True(snapshot.Auth.CanType);
+        Assert.False(snapshot.Auth with { SessionId = null } is { CanType: true }); Assert.False(snapshot.Auth with { Terminal = snapshot.Auth.Terminal! with { Alive = false } } is { CanType: true });
+        Assert.Equal("""{"session_id":"s1","text":"abc","submit":true}""", JsonSerializer.Serialize(AuthenticationInput.Body("abc", null, "s1", true), BellApi.Json));
+        Assert.Equal("Ctrl+C", JsonDocument.Parse(JsonSerializer.Serialize(AuthenticationInput.Body(null, "Ctrl+C", "s1"), BellApi.Json)).RootElement.GetProperty("key").GetString());
+        Assert.Equal("""{"key":"Enter"}""", JsonSerializer.Serialize(AuthenticationInput.Body(null, "Enter"), BellApi.Json));
+        Assert.Equal(10, AuthenticationTerminal.Keys.Length);
+        Assert.False(JsonSerializer.Deserialize<HarnessAuthenticationsResponse>("""{"harnesses":[{"id":"claude","name":"Claude","members":1,"startWarning":null,"removable":false}]}""", BellApi.Json)!.Harnesses[0].Removable ?? true);
+    }
+    [Fact]
+    public void LiveTerminalShowsTheScreenAndSendsSessionBoundInputInPlace()
+    {
+        Sta(() =>
+        {
+            var screen = "Pick one\n> 1. Login"; var seq = 3; var sent = new List<string>();
+            string Snapshot() => JsonSerializer.Serialize(new { harness = "codex", removable = true, startWarning = (string?)null, auth = new { status = "waiting", session_id = "s1", url = "https://example.com/login", terminal = new { screen, cols = 120, rows = 40, seq, alive = true, redacted = false } } });
+            using var workspace = CreateWorkspace(async (request, token) =>
+            {
+                if (request.Method == HttpMethod.Post) { Assert.EndsWith("/codex/input", request.RequestUri!.AbsolutePath); sent.Add(await request.Content!.ReadAsStringAsync(token)); screen = "Next screen"; seq++; }
+                return StubHandler.Json(Snapshot());
+            });
+            var window = new HarnessAuthenticationWindow(workspace, Option, _ => true); Await(window.InitializeAsync());
+            string Id(DependencyObject item) => System.Windows.Automation.AutomationProperties.GetAutomationId(item);
+            var terminal = Find<TextBox>(window).Single(box => Id(box) == "harness-auth-terminal"); Assert.Equal("Pick one\n> 1. Login", terminal.Text);
+            Assert.Equal(AuthenticationTerminal.Keys, Find<Button>(window).Where(button => Id(button).StartsWith("harness-auth-key-")).Select(button => (string)button.Content));
+            // The URL stays a hint above the terminal; the legacy raw input is not drawn next to it.
+            Assert.Contains(Find<Button>(window), button => Id(button) == "harness-auth-link"); Assert.Empty(Find<PasswordBox>(window));
+            void WaitFor(Func<bool> done) { var until = DateTime.UtcNow.AddSeconds(5); while (!done()) { if (DateTime.UtcNow > until) throw new TimeoutException(); Pump(); Thread.Sleep(1); } }
+            Find<Button>(window).Single(button => Id(button) == "harness-auth-key-Down").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); WaitFor(() => sent.Count == 1);
+            Assert.Equal("""{"session_id":"s1","key":"Down"}""", sent[0]); WaitFor(() => terminal.Text == "Next screen");
+            var field = Find<TextBox>(window).Single(box => Id(box) == "harness-auth-terminal-input"); field.Text = "hello";
+            Find<Button>(window).Single(button => Id(button) == "harness-auth-terminal-send").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); WaitFor(() => sent.Count == 2);
+            Assert.Equal("""{"session_id":"s1","text":"hello","submit":true}""", sent[1]); WaitFor(() => field.Text.Length == 0);
+            // Redraws replace the text in place: the same box, never a new one.
+            Assert.Same(terminal, Find<TextBox>(window).Single(box => Id(box) == "harness-auth-terminal")); window.Close();
+        });
+    }
+    [Theory]
+    [InlineData("codex", true, true)] [InlineData("codex", false, false)] [InlineData("codex", null, false)] [InlineData("claude", true, false)]
+    public void RemoveButtonFollowsTheSnapshotsRemovable(string id, bool? removable, bool shown)
+    {
+        Sta(() =>
+        {
+            using var workspace = CreateWorkspace((_, _) => Task.FromResult(StubHandler.Json(JsonSerializer.Serialize(new { harness = id, removable, auth = new { status = "authenticated" } }))));
+            var window = new HarnessAuthenticationWindow(workspace, Option with { Id = id }, _ => true); Await(window.InitializeAsync());
+            Assert.Equal(shown, Find<Button>(window).Any(button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) == "harness-auth-remove")); window.Close();
+        });
+    }
     private static Workspace CreateWorkspace(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> authentication)
     {
         var workspace = new Workspace(origin => new BellApi(origin, new StubHandler((request, token) => request.RequestUri!.AbsolutePath.StartsWith("/api/harness-auth") ? authentication(request, token) : Task.FromResult(StubHandler.Json(request.RequestUri.AbsolutePath switch { "/api/session" => """{"authenticated":true,"authMode":"local"}""", "/api/bots" => ApiTests.Bots, "/api/rooms" => ApiTests.Rooms, "/api/queue" => """{"items":[]}""", "/api/owner" => """{"owner":{"name":"利用者"}}""", _ => ApiTests.Page })))));

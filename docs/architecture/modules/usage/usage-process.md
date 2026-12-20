@@ -56,8 +56,9 @@ settings先行initializeから始め、subscriptions/members→notifications/tra
 | method | params | 成功result/親が保持するもの |
 | --- | --- | --- |
 | settings.changed | id, configuration, epoch | null。既onChange/listener/CLI/通知applyの実completionをawait。configurationは当該featureだけprivate |
-| auth.prepareAccount / auth.listAccounts | selected slot / {} | [Slot authentication](harness-accounts.md) owns the closed private execution-root and login-metadata projections; native roots and credential files never enter public account cards. |
-| auth.call | harness(native enum。`antigravity-cli`は`auth.*`の根からだけ受け、Aitermの`antigravity`へ渡す。初期設定の根からは受けない), action、必要session/relogin/binding/digest/response | `{structuredContent,isError?}`だけ。content/log/envは渡さず、同parent client/authOptionsと固定projectからcwdを解決 |
+| auth.removeAccountLogin | {harness:claude,slot} (Owner `auth.remove` root, the root's own slot) -> {harness,slot,loggedIn:false} | [Slot authentication](harness-accounts.md): execution accounts.removeLogin deletes the slot's token file |
+| auth.prepareAccount / auth.listAccounts (also from `onboarding.*` roots, slot 1st) | selected slot / {} | [Slot authentication](harness-accounts.md) owns the closed private execution-root and login-metadata projections; native roots and credential files never enter public account cards. |
+| auth.call | harness(native enum。`antigravity-cli`は`auth.*`と`onboarding.*`の根から受け（再認証`relogin`は`auth.start`だけ）、Aitermの`antigravity`へ渡す。action `input`は`auth.input`/`onboarding.input`の根だけで、session_idと{text,submit?}か{key}のどちらか一つ), action、必要session/relogin/binding/digest/response | `{structuredContent,isError?}`だけ。content/log/envは渡さず、同parent client/authOptionsと固定projectからcwdを解決 |
 | onboarding.prepareStartup | botId, text | null。親はlive contextと正規projectFilesでappend。任意pathなし |
 | onboarding.startConversation | botId, message | null。既recordUser:falseの同messenger受付をawait |
 | secret.created / question.created | item（保存済みmetadataだけ） | null。既notifications facadeへ渡す。秘密値を含めない |
