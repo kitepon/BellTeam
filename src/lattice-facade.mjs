@@ -32,6 +32,8 @@ const BACKGROUND = new Set(['nudge', 'deliver'])
 export const MAX_WRITES = 4
 // Background writes and unblock: a write queued longer is never sent (nobody can read its answer late).
 export const QUEUE_WAIT_MS = 50_000
+// Extension writes keep their place in the lane until sent, however long the lane was busy (L20: a queued ownerTask is not discarded by age).
+const NO_AGE_EXPIRY = new Set(['ownerTask', 'link', 'unlink'])
 // Seat writes: Claude Code aborts the MCP call at 60 s ("The operation timed out."), so the seat gets a definite answer first (a162).
 export const SEAT_ANSWER_MS = 40_000
 
@@ -76,7 +78,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
         if (job.answered) { queue.splice(i, 1); continue }
         if (busyLanes.has(job.lane)) { i++; continue }
         queue.splice(i, 1)
-        if (!job.waitForCompletion && !job.pending && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
+        if (!job.waitForCompletion && !job.pending && !NO_AGE_EXPIRY.has(job.method) && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
         busyLanes.add(job.lane); job.sent = true
         const finish = () => { busyLanes.delete(job.lane); pump() }
         const sendJob = params => {
