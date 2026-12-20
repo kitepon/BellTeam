@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-19T22:20:46Z",
-  "expiresAt": "2026-12-26T22:20:46Z",
+  "publishedAt": "2026-12-20T01:18:20Z",
+  "expiresAt": "2026-12-27T01:18:20Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2d7b73e2b45d9c9ed6fc832717743aa76737da6b",
-      "versionId": "sha256:e99536779c138395ffaf1a835f59a58771ce99f60e0d999dc8b951d717933e63",
+      "sourceCommit": "219b30f843dceb6a6c8d3584f467617b13437148",
+      "versionId": "sha256:ee7068f4f4138379427b2ddb9451d0aeb8786ea09d635318927b717a03873d3d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e99536779c138395ffaf1a835f59a58771ce99f60e0d999dc8b951d717933e63"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ee7068f4f4138379427b2ddb9451d0aeb8786ea09d635318927b717a03873d3d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの自動ログインの連打防止の印を席ごとに分け、送信開始で実行中と報告するようにしました。"
+        "Approval Boxの依頼が、Latticeの順番待ちが長引いても捨てられず、誤った障害の記録も残らないようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2d7b73e2b45d9c9ed6fc832717743aa76737da6b",
-      "versionId": "sha256:e99536779c138395ffaf1a835f59a58771ce99f60e0d999dc8b951d717933e63",
+      "sourceCommit": "219b30f843dceb6a6c8d3584f467617b13437148",
+      "versionId": "sha256:ee7068f4f4138379427b2ddb9451d0aeb8786ea09d635318927b717a03873d3d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e99536779c138395ffaf1a835f59a58771ce99f60e0d999dc8b951d717933e63"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ee7068f4f4138379427b2ddb9451d0aeb8786ea09d635318927b717a03873d3d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの自動ログインの連打防止の印を席ごとに分け、送信開始で実行中と報告するようにしました。"
+        "Approval Boxの依頼が、Latticeの順番待ちが長引いても捨てられず、誤った障害の記録も残らないようにしました。"
       ]
     },
     {
