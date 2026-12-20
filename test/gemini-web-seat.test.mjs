@@ -417,3 +417,24 @@ test('an Owner stop leaves a fork running; an update stop aborts it and waits fo
   assert.equal(transport.activity.forks.size, 0)
 })
 
+
+test('IT-01: the image tray opens at a main turn, flushes after delivered with the seat free, discards on failure, and a fork never opens it', async () => {
+  const log = []
+  const f = fixture({ run: async ({ mode }) => { if (mode === 'main' && f.fail) throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }); return { text: 'ok' } } })
+  f.transport.geminiWebSeats.imageTray = { beginTurn: id => { log.push('begin'); return 7 },
+    flushTurn: async (id, token) => { log.push(['flush', token, f.transport.geminiWebSeats.tails.has(id), f.transport.geminiWebSeats.ends.has(id)]); throw new Error('send failed') },
+    discardTurn: async (id, token) => { log.push(['discard', token]) }, forget: async id => { log.push('forget') } }
+  const statuses = []
+  await f.transport.notify(bot, 'hello', { onStatus: s => statuses.push(s) }) // a flush failure must not reject the delivered turn
+  await f.transport.idle(bot.id)
+  assert.deepEqual(statuses, ['running', 'delivered'])
+  assert.deepEqual(log, ['begin', ['flush', 7, false, false]])
+  f.fail = true; log.length = 0
+  await f.transport.notify(bot, 'again', { onStatus: () => {} }).catch(() => {})
+  await f.transport.idle(bot.id)
+  assert.deepEqual(log, ['begin', ['discard', 7]])
+  log.length = 0
+  f.transport.geminiWebSeats.forget(bot.id)
+  assert.deepEqual(log, ['forget'])
+})
+

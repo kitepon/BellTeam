@@ -215,7 +215,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       }
     },
     async send(text, images = [], onReady) {
-      const files = images.map(i => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: 'image.' + IMAGE_EXT[mime] } }) // g0e: { data, mime } or a legacy base64 string (png)
+      const files = images.map((i, n) => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: `image-${n + 1}.${IMAGE_EXT[mime]}` } }) // g0e: { data, mime } or a legacy base64 string (png)
       // dry: only look (card / generating) and paste nothing. gw48: a generating thread has Stop where Send should be, so nothing is pasted until it is idle.
       const prepare = dry => evaluate(`(async () => {
         const card = ${CONSENT_OF}
@@ -228,14 +228,14 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         if (!input) return 'input'
         input.focus(); document.execCommand('selectAll'); document.execCommand('delete') // text left by a failed send must not join this message
         const data = new DataTransfer(); data.setData('text/plain', ${q(text)})
-        for (const f of ${q(files)}) { const bin = Uint8Array.from(atob(f.data), c => c.charCodeAt(0)); data.items.add(new File([bin], f.name, { type: f.mime })) }
+        for (const f of ${q(files)}) { const bin = Uint8Array.fromBase64?.(f.data) ?? (raw => { const u = new Uint8Array(raw.length); for (let k = 0; k < raw.length; k++) u[k] = raw.charCodeAt(k); return u })(atob(f.data)); data.items.add(new File([bin], f.name, { type: f.mime })) }
         input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
         await new Promise(r => setTimeout(r, 800))
         const len = () => (input.innerText || '').trim().length
         // Turn 2 on a reused tab: the synthetic paste can leave the composer empty (gw10n); type the text in instead.
         if (${q(text)} && !len()) { input.focus(); document.execCommand('insertText', false, ${q(text)}); await new Promise(r => setTimeout(r, 300)) }
         // The send button appears (and enables) after Angular has seen the input: poll for a visible, enabled one (gw10o: a hidden or stale match is not the button).
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < ${Math.max(50, files.length * 30)}; i++) { // 10 s, and 6 s more per extra image: a 10-image upload takes longer than a single paste
           for (const send of document.querySelectorAll(${q(SEL.send)})) {
             const r = send.getBoundingClientRect()
             if (send.offsetParent !== null && r.width > 0 && r.height > 0 && !send.disabled && send.getAttribute('aria-disabled') !== 'true' && !/disabled/u.test(String(send.className)))

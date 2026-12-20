@@ -34,6 +34,8 @@ export const EXECUTION_REMOTE_USER_TOOLS = true
 export const EXECUTION_HARNESS_CLI = true
 // gw05 (gemini-web-seat.md): this engine accepts ports.geminiWebSeat ({ ready, watch, run, stop }); a parent passes it only when this is true.
 export const EXECUTION_GEMINI_WEB_SEAT = true
+// IT-04 (gemini-web-seat.md "Image tray"): this engine accepts ports.geminiWebImageTray ({ beginTurn, flushTurn, discardTurn, forget }); a parent passes it only when this is true.
+export const EXECUTION_GEMINI_WEB_IMAGE_TRAY = true
 // a471 (machine-stream.md): this engine accepts ports.seatStream ({ cursor, ingest }) and the dispatch method transport.streamSend; a parent passes the port only when this is true.
 export const EXECUTION_SEAT_STREAM = true
 // a471-chat-from-stream: this engine reads the port flag seatStream.displayFromStream; a parent passes it only to an engine that declares this.
@@ -64,7 +66,7 @@ export const EXECUTION_METHODS = Object.freeze({
   project: Object.freeze(Object.entries(syncMethods).flatMap(([owner, names]) => names.map(name => `${owner}.${name}`))),
 })
 const portNames = ['native', 'membersAdmission', 'conversationAdmission', 'moduleOperations', 'bots', 'rooms', 'configurationStorage',
-  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'geminiWebSeat', 'seatStream', 'localSeatMcp', 'memoryBudget']
+  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'geminiWebSeat', 'geminiWebImageTray', 'seatStream', 'localSeatMcp', 'memoryBudget']
 
 export const EXECUTION_NATIVE_METHODS = new Set(['pty_list', 'pty_read', 'pty_observe', 'pty_send', 'pty_close', 'pty_key',
   'agent_launch', 'agent_configure', 'agent_stop', 'agent_goal', 'stream_read', 'stream_send', 'image_read', 'ensure_forward', 'claude_approval', 'agent_approval', 'agent_wait'])
@@ -91,7 +93,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     seat: ['waitProcess', 'handoffContext', 'seatActivity', 'writeTemporaryImage', 'removeTemporaryImage', 'tempRoot'],
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
-    terminals: ['connection', 'watch'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
+    terminals: ['connection', 'watch'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
     localSeatMcp: ['internalPort', 'callBridgeEnabled'],
   }
   for (const [name, allowed] of Object.entries(groups))
@@ -191,7 +193,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   }
   const launchGate = new LaunchGate({ pressure, hold: holdThreshold, record: memoryRecord })
   const transport = createManagedTransport({
-    launchGate, memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, geminiWebSeat: ports.geminiWebSeat ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
+    launchGate, memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, geminiWebSeat: ports.geminiWebSeat ?? null, geminiWebImageTray: ports.geminiWebImageTray ?? null, seatStream: ports.seatStream ?? null, localSeatMcp,
     ...(remoteSeats ? { waitProcess: remoteSeats.waitProcess(ports.seat?.waitProcess ?? runWaitProcess) } : {}), ...Object.fromEntries(Object.entries(ports.storage ?? {}).filter(([key]) => key !== 'deliveryAnchor')), backgroundSummary,
     activityPath: join(dirname(root), 'execution-activity.json'), configurationLock,
     runtimeLaunchesPath: join(dirname(root), 'execution-runtime-launches.json'),
