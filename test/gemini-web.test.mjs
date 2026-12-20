@@ -575,11 +575,17 @@ test('gw10m: awaitReply sees a new reply by the stop button when no unmarked nod
 
 // gw20: reply settle (E1-E4) and mcp_call parsing (D1-D2)
 const awaitPage = (frames, opts = {}, seen = []) => {
+  let clicks = 0
   const cdp = { send: async (m, p) => {
     if (m !== 'Runtime.evaluate') return {}
     const e = p.expression
     seen.push(e)
     if (e.includes('const input')) return { result: { value: { x: 5, y: 5, inputLenBefore: 1, sendAria: 'Send', sendClass: 'b' } } }
+    // gw68: one consent button that never goes away, with its click count kept on the element
+    if (e.includes("getAttribute('data-bt-allow-clicks')")) return { result: { value: clicks } }
+    const stamp = e.match(/setAttribute\('data-bt-allow-clicks', '(\d+)'\)/u); if (stamp) { clicks = Number(stamp[1]); return { result: { value: null } } }
+    if (e.includes('isConnected')) return { result: { value: false } }
+    if (e.includes('return r.width > 0 && r.height > 0 ? {')) return { result: { value: { x: 1, y: 1 } } }
     if (e.includes('querySelectorAll')) return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } }
     return { result: { value: 'complete' } }
   } }
@@ -711,8 +717,10 @@ test('gw46: English connector consent cards (Allow once) are caught like the Jap
 const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs } = {}) => {
   
   const state = { cards: [labels], pressed: [], pasted: 0, reply: null }
-  const mk = (text, i) => ({ innerText: text, disabled: false, i, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect: () => ({ left: 100 * i, top: 10, width: 50, height: 20 }) })
-  const buttons = () => [...state.cards.flat(), ...(state.late && !state.late.done && Date.now() >= state.late.at ? labels : [])].map(mk)
+  // gw68: a live button keeps its attributes across Runtime.evaluate calls (one element per card array and position, as in the real DOM); a replaced card is a new array.
+  const els = new Map()
+  const mk = (text, i, card, k) => { const e = (els.get(card) ?? els.set(card, []).get(card))[k] ??= { innerText: text, disabled: false, isConnected: true, attrs: {}, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute(n) { return this.attrs[n] ?? null }, setAttribute(n, v) { this.attrs[n] = String(v) }, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect() { return { left: 100 * this.i, top: 10, width: 50, height: 20 } } }; e.i = i; return e }
+  const buttons = () => { let n = 0; return [...state.cards, ...(state.late && !state.late.done && Date.now() >= state.late.at ? [state.late.card ??= [...labels]] : [])].flatMap(card => card.map((l, k) => mk(l, n++, card, k))) }
   const stopEl = { getBoundingClientRect: () => ({ width: 5, height: 5 }) }
   let grown = 0
   const ghostNode = { get innerText() { return 'finished answer' + 'x'.repeat(state.grow ? grown++ : 0) }, setAttribute() {}, querySelectorAll: () => [{ textContent: 'thumb_up' }], querySelector: () => null, closest: () => null }
@@ -720,7 +728,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
   const node = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'the real reply' }), querySelectorAll: () => [], querySelector: () => null, closest: () => null }
   const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, getComputedStyle: () => ({ visibility: 'visible' }), document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
     querySelectorAll: s => (s === SEL.reply && state.ghostNode ? [ghostNode] : s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
-    querySelector: s => (s.includes('ql-editor') ? input : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
+    querySelector: s => (s.includes('ql-editor') ? input : /^button\[data-bt-allow-press=/u.test(s) ? buttons().find(e => s === `button[data-bt-allow-press="${e.attrs['data-bt-allow-press']}"]`) ?? null : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
@@ -755,6 +763,39 @@ for (const labels of [['許可しない', '今回のみ許可', '常に許可'],
     } finally { console.warn = warn }
   })
 }
+test('gw68: more than 10 distinct consent cards in one turn are each allowed once; only a card that stays is a failure (gw68-many-cards)', async () => {
+  const labels = ['許可しない', '今回のみ許可', '常に許可'], warn = console.warn; console.warn = () => {}
+  const { state, page } = consentPage(labels, { onAlways: s => { s.n = (s.n ?? 0) + 1; if (s.n < 12) s.cards = [[...labels]]; else { s.cards = []; s.reply = true } } })
+  try { assert.equal(await page.awaitReply(), 'the real reply'); assert.equal(page.consentPresses(), 12) } finally { console.warn = warn }
+  assert.deepEqual([...new Set(state.pressed)], ['常に許可'])
+})
+test('gw68: the click count is on the live button: a card that stays fails at the 2nd click even when each press sits in its own awaitReply tick (gw68-stuck-element)', async () => {
+  const warn = console.warn; console.warn = () => {}
+  try {
+    const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
+    await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /stays after auto-allow/u.test(err.message) && /sendmessage/u.test(err.message))
+    assert.equal(state.pressed.length, 2); assert.equal(page.consentPresses(), 2)
+  } finally { console.warn = warn }
+})
+test('gw68: a page that swaps the card element on every press cannot keep awaitReply alive: the repeated card stops counting as progress and replyTimeoutMs ends the wait (gw68-replaced-card)', async () => {
+  const labels = ['許可しない', '今回のみ許可', '常に許可'], warn = console.warn; console.warn = () => {}
+  try {
+    const { state, page } = consentPage(labels, { replyTimeoutMs: 150, onAlways: s => { s.cards = [[...labels]] } })
+    await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_REPLY_TIMEOUT')
+    assert.ok(state.pressed.length >= 2)
+  } finally { console.warn = warn }
+})
+test('gw68: CONSENT_OF is never empty while an allow button is visible: it walks up to the prompt sentence, and falls back to the button label (gw68-consent-text)', async () => {
+  const { runInNewContext } = await import('node:vm')
+  const { CONSENT_OF } = await import('../src/gemini-web/gemini-page.mjs')
+  const btn = (parentElement, text = '常に許可') => ({ innerText: text, disabled: false, parentElement, getAttribute: () => null, getBoundingClientRect: () => ({ width: 5 }) })
+  const run = b => runInNewContext(CONSENT_OF, { document: { querySelectorAll: () => [b] } })
+  const card = { innerText: 'Gemini に lattice の使用を許可しますか？\n常に許可', tagName: 'DIV', parentElement: { innerText: 'x'.repeat(700), tagName: 'DIV', parentElement: null } }
+  assert.match(run(btn({ innerText: '', tagName: 'SPAN', parentElement: card })), /許可しますか？/u, 'an empty wrapper is skipped, the sentence is found')
+  assert.equal(run(btn({ innerText: '常に許可 and a long list', tagName: 'DIV', parentElement: { innerText: 'z'.repeat(700), tagName: 'DIV', parentElement: null } })), '常に許可 and a long list', 'a too long ancestor stops the walk')
+  assert.equal(run(btn({ innerText: 'whole page', tagName: 'MAIN', parentElement: null })), '常に許可', 'MAIN is never read')
+  assert.equal(run(btn(null)), '常に許可')
+})
 const capDriver = async (replies, usedPerRound) => {
   const page = fakePage(replies); const dir = await mkdtemp(join(tmpdir(), 'gw-')); let n = 0, round = 0; const lines = []
   const send = page.send; page.send = async (t, i) => { await send(t, i); n += usedPerRound[round++] ?? 0 } // the seat's calls land while the reply is generated
