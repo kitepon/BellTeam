@@ -4,7 +4,7 @@ import { returnedMcpError } from './returned-mcp-error.mjs'
 import { deliveryTracking } from './delivery-tracking.mjs'
 
 export const DELIVERY_ERROR_CODES = Object.freeze(['BOT_OBSERVATION_FAILED', 'BOT_CONFIGURATION_FAILED',
-  'BOT_LAUNCH_FAILED', 'BOT_SEND_FAILED', 'BOT_DELIVERY_FAILED', 'BOT_SESSION_UNCONFIRMED'])
+  'BOT_LAUNCH_FAILED', 'BOT_SEND_FAILED', 'BOT_DELIVERY_FAILED', 'BOT_SESSION_UNCONFIRMED', 'FORK_UNAVAILABLE', 'FORK_FAILED'])
 
 export function deliveryError(delivery, value) {
   return delivery === 'failed' && DELIVERY_ERROR_CODES.includes(value?.code) ? { code: value.code } : null
