@@ -51,3 +51,14 @@ test('done gate passes a bug task whose has_cause is true without 原因:', asyn
   assert.ok(runs.includes('todo done --plan p --task t'))
   await assert.rejects(latticeToolHandlers.lattice({ lattice: mk(false), from: 'owner', args, addGate }), { code: 'TODO_DONE_ROOT_CAUSE_REQUIRED' })
 })
+
+test('a PENDING todo cause writes nothing at accept time; onLate records it when it lands', async () => {
+  const src = await (await import('node:fs/promises')).readFile(new URL('../src/application-services.mjs', import.meta.url), 'utf8')
+  assert.match(src, /recordBugLock\(\{ from: late\.from, project: late\.projectId, args: late\.args, result: late\.value \}\)/u)
+  const root = setup()
+  call(root, ['todo', 'start', '--plan', 'p', '--task', 't'], { task_kind: 'bug', has_cause: false })
+  assert.equal(call(root, ['todo', 'cause', '--plan', 'p', '--task', 't'], { code: 'LATTICE_WRITE_PENDING' }, null), false)
+  assert.equal(ledger(root).locks.length, 1)
+  assert.equal(call(root, ['todo', 'cause', '--plan', 'p', '--task', 't'], { has_cause: true }), true)
+  assert.deepEqual(ledger(root).locks, [])
+})

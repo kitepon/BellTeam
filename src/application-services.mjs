@@ -42,6 +42,7 @@ import { createDiagnosticsFacade } from './diagnostics-facade.mjs'
 import { createWorkGraphFacade, createWorkGraphEffects } from './work-graph-facade.mjs'
 import { createLatticeFacade, createLatticeEffects, lateAnswerText } from './lattice-facade.mjs'
 import { createLatticeReminders } from './lattice/reminders.mjs'
+import { recordBugLock } from './lattice/bug-lock.mjs'
 import { createLatticeDecisions } from './lattice-decisions.mjs'
 import { createApprovalBoxClientPort } from './approval-box-client.mjs'
 import { createSeatEntryPublisher } from './approval-box-entries.mjs'
@@ -698,7 +699,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
         refusedAt.set(key, at)
         void Promise.resolve().then(() => diagnostics.record({ code: 'LATTICE_UNAVAILABLE', module: 'integration', diagnostic_log: key })).catch(() => {})
       },
-      onLate: late => latticeEffects('messages.send', { from: 'scheduler', target: late.from, message: lateAnswerText(late) }) })
+      onLate: late => {
+        // A write answered LATTICE_WRITE_PENDING skipped the bug-lock ledger at accept time (exitCode null); record it when it really lands.
+        if (late.value) recordBugLock({ from: late.from, project: late.projectId, args: late.args, result: late.value })
+        return latticeEffects('messages.send', { from: 'scheduler', target: late.from, message: lateAnswerText(late) })
+      } })
     void latticeModule.start().catch(() => {})
   }
   // R5: Approval Box extension child (runtime/approval-box-extension-child.md). Optional like lattice; its routes answer APPROVALS_UNAVAILABLE until the child serves.
