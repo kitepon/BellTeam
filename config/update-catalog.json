@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T11:42:16Z",
-  "expiresAt": "2026-12-27T11:42:16Z",
+  "publishedAt": "2026-12-20T12:07:42Z",
+  "expiresAt": "2026-12-27T12:07:42Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "2c75f68538ce31da20ab0835e531a8fd9755cddb",
-      "versionId": "sha256:2a994283f9b72d1304e02c0316d07c9fb64bbeeb1689dd7652728a50923ecc01",
+      "sourceCommit": "cfe687131cb8c82597dc21ffb8e3eb0fa22aa692",
+      "versionId": "sha256:2a46a8e4b1f11a310dcaf8d0454ff5e4418e4c3c770e25a64946284e95a7537b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2a994283f9b72d1304e02c0316d07c9fb64bbeeb1689dd7652728a50923ecc01"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2a46a8e4b1f11a310dcaf8d0454ff5e4418e4c3c770e25a64946284e95a7537b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの同意カードの自動許可で、ボタンの有無を1つの判定で見るようにしました。押せなかった回数は押した回数に数えず、ボタンのないカードは次の確認まで待ってから扱います。"
+        "認証仲介の呼び出し元の保護ソケットを、auctionbot でも本体が受け持つようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "2c75f68538ce31da20ab0835e531a8fd9755cddb",
-      "versionId": "sha256:2a994283f9b72d1304e02c0316d07c9fb64bbeeb1689dd7652728a50923ecc01",
+      "sourceCommit": "cfe687131cb8c82597dc21ffb8e3eb0fa22aa692",
+      "versionId": "sha256:2a46a8e4b1f11a310dcaf8d0454ff5e4418e4c3c770e25a64946284e95a7537b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2a994283f9b72d1304e02c0316d07c9fb64bbeeb1689dd7652728a50923ecc01"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2a46a8e4b1f11a310dcaf8d0454ff5e4418e4c3c770e25a64946284e95a7537b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの同意カードの自動許可で、ボタンの有無を1つの判定で見るようにしました。押せなかった回数は押した回数に数えず、ボタンのないカードは次の確認まで待ってから扱います。"
+        "認証仲介の呼び出し元の保護ソケットを、auctionbot でも本体が受け持つようにしました。"
       ]
     },
     {
