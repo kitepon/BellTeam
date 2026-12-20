@@ -343,3 +343,27 @@ test('a login refusal before the port sent anything reports no running status an
   await sent.transport.idle(bot.id)
   assert.deepEqual(seen, ['running', 'delivered'])
 })
+
+// BugHub 7681ba25 r33: the driver's stop aborts port.run before port.stop resolves, so the turn threw BOT_STOPPED while the job was not yet marked stopped and a tracking failure was filed.
+test('a deliberate stop that aborts the run before port.stop resolves ends stopped and files no tracking failure; a real failure after acceptance still files', async () => {
+  let abort, entered
+  const f = fixture({ run: ({ signal, emit }) => new Promise((resolve, reject) => { emit({ kind: 'sent' }); entered = true; signal.addEventListener('abort', () => reject(Object.assign(new Error('abort'), { code: 'ABORT_ERR' }))); abort = () => reject(Object.assign(new Error('abort'), { code: 'ABORT_ERR' })) }),
+    stop: async () => { abort(); await new Promise(resolve => setTimeout(resolve, 20)) } })
+  const reports = [], statuses = []
+  f.transport.reportError = report => reports.push(report)
+  const turn = f.transport.notify(bot, 'long', { onStatus: s => statuses.push(s) }).catch(error => error)
+  while (!entered) await new Promise(resolve => setTimeout(resolve, 5))
+  await f.transport.interruptMany([bot])
+  await turn
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(statuses.at(-1), 'stopped')
+  assert.deepEqual(reports, [])
+  // A genuine post-acceptance failure (the run raised something other than a stop) still files.
+  const g = fixture({ run: async ({ emit }) => { emit({ kind: 'sent' }); throw Object.assign(new Error('cdp'), { code: 'BROWSER_CDP_CLOSED' }) } })
+  const filed = []
+  g.transport.reportError = report => filed.push(report)
+  await g.transport.notify(bot, 'x', {}).catch(() => {})
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(filed.length, 1)
+  assert.match(filed[0].diagnostic_log, /BROWSER_CDP_CLOSED/)
+})

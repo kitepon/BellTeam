@@ -99,6 +99,8 @@ export function executionFailureReport(botId, phase, error, context = {}) {
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu
 // An accepted delivery that failed before its end: which step, and a code token only (wait-contract.md).
 function completionFailureReport(botId, error, context) {
+  // A deliberate stop (update shutdown, browser hold, Owner stop/pause, restart, delete) ends the turn as stopped: the status records it, not a tracking failure.
+  if (error?.code === 'BOT_STOPPED' || error?.code === 'AI_GLOBAL_PAUSED') return null
   const detail = { schema: 'bellteam.execution-failure.v1',
     botId: typeof botId === 'string' && /^bot-[a-z0-9-]{1,100}$/u.test(botId) ? botId : null, phase: 'delivery_completion',
     step: ['answer', 'delivered', 'turn_end'].includes(context?.step) ? context.step : 'other' }
