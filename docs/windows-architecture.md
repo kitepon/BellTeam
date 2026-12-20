@@ -557,6 +557,22 @@ count limit; a refusal (owner only, old server) stops. A write whose answer was
 lost is never resent: the view reads the rules and compares. The [web contract](architecture/modules/web/ratchet-rules-api.md)
 owns validation, the hash and persistence.
 
+## MCP inventory in Settings
+
+```mermaid
+flowchart LR
+  Page[Settings / MCP page] --> View[McpInventoryView]
+  View -->|GET| Core[Shared Core McpInventory client]
+  Core <-->|GET, POST, DELETE /api/mcp-servers, POST /sync| Body[Body mcp-inventory API, Owner only]
+  Core -->|items + sync| View
+  View -->|Commercial section: rows only| Rows[read-only rows]
+  View -->|Personal section: add form, delete with a second press| Core
+  Core -->|every write is followed by GET| View
+  View -->|sync.state apply_failed| Resync[Sync again: POST /sync]
+```
+
+State x event -> next state: Loaded x add/delete/sync -> Working -> Loaded (always re-read); Working x failure -> Loaded with the mapped message (MCP_ID_RESERVED, MCP_ID_CONFLICT, MCP_NOT_EDITABLE, MCP_NOT_FOUND, 400/422 text); Loaded x read failure -> retry on the capped backoff (a 401/403/404 stops). The list shows what the server holds; env and header values are never read back (key names only). The shared client (`BellTeam.Core/McpInventory.cs`) is used as is by Linux and Android; the contract is owned by [mcp-inventory-contract](https://github.com/kitepon/bellteam) Rev 2 §2.1 and §5.
+
 ## Rate-limit fallback in Settings
 
 ```mermaid

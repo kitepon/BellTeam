@@ -216,9 +216,20 @@ public sealed class SettingsStatusTests
     }
 
     [Fact]
+    public void McpInputsBecomeBodiesAndBadLinesNameThemselves()
+    {
+        Assert.Equal("MCP", SettingsPage.Mcp.Title());
+        Assert.Equal(new() { ["A"] = "b=c", ["X"] = "" }, McpInventory.Pairs("A=b=c\n\n X = ", '='));
+        Assert.Equal(new() { ["Authorization"] = "Bearer t:1" }, McpInventory.Pairs("Authorization: Bearer t:1", ':'));
+        Assert.Null(McpInventory.Pairs("  \n", '='));
+        Assert.Equal(["-y", "pkg"], McpInventory.Lines("-y\r\npkg\n")!);
+        Assert.Equal("oops", Assert.Throws<FormatException>(() => McpInventory.Pairs("oops", '=')).Message);
+    }
+
+    [Fact]
     public void PagesKeepTheMacOrderAndWording()
     {
-        Assert.Equal(20, Enum.GetValues<SettingsPage>().Length);
+        Assert.Equal(21, Enum.GetValues<SettingsPage>().Length);
         Assert.Equal("メモリ制御", SettingsPage.Memory.Title()); // a sub-page of 詳細設定, not a row of the list
         Assert.DoesNotContain(SettingsPage.Memory, SettingsPages.Groups.SelectMany(group => group));
         Assert.Equal(["チームの決まり", "禁止ルール", "役職"], SettingsPages.Groups[0].Select(SettingsPages.Title));
@@ -314,7 +325,7 @@ public sealed class SettingsStatusTests
         Assert.Equal([SettingsPage.Profile, SettingsPage.Rules, SettingsPage.RatchetRules, SettingsPage.JobTitles], sections[0].Pages);
         Assert.Equal([SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals], sections[1].Pages);
         Assert.Equal([SettingsPage.Notifications, SettingsPage.Display], sections[2].Pages);
-        Assert.Equal([SettingsPage.Connection, SettingsPage.Integrations], sections[3].Pages);
+        Assert.Equal([SettingsPage.Connection, SettingsPage.Integrations, SettingsPage.Mcp], sections[3].Pages);
         Assert.Equal([SettingsPage.Update, SettingsPage.Advanced], sections[4].Pages);
         Assert.Equal([SettingsPage.Billing, SettingsPage.About], sections[5].Pages);
         Assert.Equal([SettingsPage.Stop], sections[6].Pages);

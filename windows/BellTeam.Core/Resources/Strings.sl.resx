@@ -1141,4 +1141,5 @@ Skupno delo v tej sobi
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modeli drugih ponudnikov</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Vloge</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Pravila vlog in zahteve za spremembo</value></data>
+  <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
 </root>
