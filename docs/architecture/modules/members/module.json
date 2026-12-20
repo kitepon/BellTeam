@@ -192,6 +192,8 @@
     "test/member-docs-batch.test.mjs",
     "src/member-docs.mjs",
     "test/member-evidence.test.mjs",
+    "src/member-work.mjs",
+    "test/member-work.test.mjs",
     "test/process-wait-settle-refusal.test.mjs"
   ]
 }

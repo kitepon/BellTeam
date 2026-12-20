@@ -5,6 +5,8 @@ import { MEMBER_HARNESSES } from './harnesses.mjs'
 import { resolveBotImagePath } from '../bot-image-path.mjs'
 import { normalizeUserRules, userRulesDiff } from '../user-rules.mjs'
 import { listEvidence, readEvidenceText, verifySha256sums, readEvidenceImage } from '../member-docs.mjs'
+import { listMemberWork, readMemberWork, diffMemberWork } from '../member-work.mjs'
+import { MAX_IMAGE_BYTES } from '../message-assets.mjs'
 
 // A tool result may carry one image under this key. JSON.stringify skips symbols, so only the seat (seat-mcp.mjs) turns it into an MCP image block.
 export const MCP_IMAGE = Symbol.for('bellteam.mcp.image')
@@ -51,23 +53,45 @@ export const memberReadTools = [
   },
   {
     name: 'list_evidence',
+    annotations: { readOnlyHint: true },
     description: 'Botのdocs/evidence/配下の証拠ファイルを一覧する（読み取りのみ。最大2000件）。botId省略時は自分。pathでサブフォルダを指定できる。シークレット名のファイルとシンボリックリンクは出ない。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', maxLength: 4096 } }),
   },
   {
     name: 'read_evidence_text',
+    annotations: { readOnlyHint: true },
     description: 'Botのdocs/evidence/配下のテキストを読む（読み取りのみ）。pathはdocs/evidence/からの相対パス。maxBytes（既定64KiB、最大256KiB）で切り、truncatedで切れたかを返す。バイナリ、シークレット名、秘密鍵を含むファイルは断る。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 }, maxBytes: { type: 'integer', minimum: 1, maximum: 262144 } }, ['path']),
   },
   {
     name: 'verify_sha256sums',
+    annotations: { readOnlyHint: true },
     description: 'docs/evidence/配下のSHA256SUMSファイル（pathで指定）の各行を、同じフォルダ基準のファイルのsha256と突き合わせる（読み取りのみ）。行ごとにok/mismatch/missing/refused/malformedを返す。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 } }, ['path']),
   },
   {
     name: 'read_evidence_image',
-    description: 'docs/evidence/配下のpng/jpeg/webp画像を、呼び出した席自身の会話へ添付ファイルとしてそのまま届ける（読み取りのみ、100MiBまで）。結果は文字だけで、path・mimeType・bytes・naturalWidth・naturalHeight・deliveryIdを返す。',
+    annotations: { readOnlyHint: true },
+    description: 'docs/evidence/配下のpng/jpeg/webp画像を、呼び出した席自身の会話へ添付ファイルとしてそのまま届ける（読み取りのみ。合計100MiBまで）。pathかpaths（複数を1回で、1通の添付にまとめる）のどちらか一方を渡す。pathの結果は文字だけで、path・mimeType・bytes・naturalWidth・naturalHeight・deliveryIdを返す。pathsの結果は{files:[上と同じ情報],queued,deliveryId}。1つでも断られたら何も届けない。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 }, paths: { type: 'array', minItems: 1, items: { type: 'string', minLength: 1, maxLength: 4096 } } }),
+  },
+  {
+    name: 'list_member_work',
+    annotations: { readOnlyHint: true },
+    description: 'Botの<project>/work/配下の1フォルダの中身を一覧する（読み取りのみ。最大2000件）。botId省略時は自分。pathでサブフォルダを指定（省略でwork/直下）。リモート席のworkは端末側にあるので、terminalIdを返し、本体にwork/が無ければWORK_ON_REMOTE_TERMINALで断る。シークレット名とシンボリックリンクは出ない。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', maxLength: 4096 } }),
+  },
+  {
+    name: 'read_member_work',
+    annotations: { readOnlyHint: true },
+    description: 'Botの<project>/work/配下のテキストファイルを全文読む（読み取りのみ、100MiBまで。超えるとWORK_TOO_LARGE）。pathはwork/からの相対パス。バイナリ（WORK_NOT_TEXT）、シークレット名（.git/config、.env*、*.pem、id_rsa*など）、秘密鍵を含むファイルは断る。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 } }, ['path']),
+  },
+  {
+    name: 'diff_member_work',
+    annotations: { readOnlyHint: true },
+    description: 'Botのwork/配下のgitリポジトリ（pathはwork/からの相対パス）の、作業ツリーとHEAD（baseRef指定ならそのref）との差分を返す（読み取りのみ）。シークレット名・シンボリックリンク・読めないファイル・秘密鍵を含む差分は除き、refusedに理由を付けて返す。未追跡ファイルは名前だけ。大きすぎればWORK_DIFF_TOO_LARGE、15秒を超えればWORK_DIFF_TIMEOUT。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 }, baseRef: { type: 'string', minLength: 1, maxLength: 256 } }, ['path']),
   },
 ]
 
@@ -162,11 +186,13 @@ export const memberWriteTools = [
   },
   {
     name: 'list_member_docs',
+    annotations: { readOnlyHint: true },
     description: '自分のBellTeamプロジェクトにある手順書（docs/配下）とAGENTS.local.mdの一覧を返す。リモート席でもBellTeam側の正本を読む。botIdを渡すと他のBotの一覧を読む（読み取りのみ）。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 } }),
   },
   {
     name: 'read_member_doc',
+    annotations: { readOnlyHint: true },
     description: '自分のBellTeamプロジェクトの手順書を読む。botIdを渡すと他のBotの手順書を読む（読み取りのみ。省略時は自分）。pathはAGENTS.local.mdかdocs/からの相対パス。pathの代わりにpaths（最大20件）を渡すと、複数を1回で読む（{files:[{path,content,modifiedAt}|{path,error}]}）。pathとpathsは同時に渡さない。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 }, paths: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'string', minLength: 1, maxLength: 4096 } } }),
   },
@@ -233,16 +259,28 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
   }
   if (name === 'get_avatar') return getAvatar({ args, from, registry })
   // Evidence reader (members/evidence-reader.md): read-only, <project of botId>/docs/evidence/**; the project folder comes from the registry.
-  if (['list_evidence', 'read_evidence_text', 'verify_sha256sums', 'read_evidence_image'].includes(name)) {
-    const project = requireBot(registry, args.botId ?? from).project
+  if (['list_evidence', 'read_evidence_text', 'verify_sha256sums', 'read_evidence_image', 'list_member_work', 'read_member_work', 'diff_member_work'].includes(name)) {
+    // The target is a registered Bot only (never user/owner/a path); work/ is <project>/work (members/work-reader.md).
+    const bot = requireBot(registry, args.botId ?? from)
+    const project = bot.project
+    if (name === 'list_member_work') return listMemberWork(bot, args.path)
+    if (name === 'read_member_work') return readMemberWork(bot, args.path)
+    if (name === 'diff_member_work') return diffMemberWork(bot, args)
     if (name === 'list_evidence') return listEvidence(project, args.path)
     if (name === 'read_evidence_text') return readEvidenceText(project, args.path, args.maxBytes)
     if (name === 'verify_sha256sums') return verifySha256sums(project, args.path)
     // The file is delivered as an attachment of the caller's own conversation (same delivery as show_image); the answer is metadata only, no bytes and no image block.
     if (!deliverAttachment) throw Object.assign(new Error('EVIDENCE_DELIVERY_UNAVAILABLE: this seat cannot receive an attachment'), { code: 'EVIDENCE_DELIVERY_UNAVAILABLE', status: 403 })
-    const { path, meta } = await readEvidenceImage(project, args.path)
-    const receipt = await deliverAttachment({ from: 'scheduler', target: from, message: 'Evidence image ' + meta.path + ' (' + meta.naturalWidth + 'x' + meta.naturalHeight + ', ' + meta.bytes + ' bytes), attached.', images: [{ path }] })
-    return { ...meta, deliveryId: receipt?.delivery_id ?? receipt?.deliveryId ?? null }
+    if (Array.isArray(args.paths) === (args.path !== undefined) || (Array.isArray(args.paths) && !args.paths.length)) throw Object.assign(new Error('EVIDENCE_ARGS_INVALID: give exactly one of path or a non-empty paths'), { code: 'EVIDENCE_ARGS_INVALID', status: 400 })
+    // Every file is checked first and the total is held to the one ceiling; nothing is delivered unless all pass.
+    const items = await Promise.all((args.paths ?? [args.path]).map(path => readEvidenceImage(project, path)))
+    const total = items.reduce((sum, item) => sum + item.meta.bytes, 0)
+    if (total > MAX_IMAGE_BYTES) throw Object.assign(new Error('EVIDENCE_TOO_LARGE: ' + total + ' bytes is over the ' + MAX_IMAGE_BYTES + ' byte limit'), { code: 'EVIDENCE_TOO_LARGE', status: 413 })
+    const describe = ({ meta }) => meta.path + ' (' + meta.naturalWidth + 'x' + meta.naturalHeight + ', ' + meta.bytes + ' bytes)'
+    const message = args.paths ? items.map((item, index) => (index + 1) + '. ' + describe(item)).join('\n') : 'Evidence image ' + describe(items[0]) + ', attached.'
+    const receipt = await deliverAttachment({ from: 'scheduler', target: from, message, images: items.map(({ path }) => ({ path })) })
+    const deliveryId = receipt?.delivery_id ?? receipt?.deliveryId ?? null
+    return args.paths ? { files: items.map(item => item.meta), queued: items.length, deliveryId } : { ...items[0].meta, deliveryId }
   }
   // C6: write is always the caller's own project (`from` is the ingress-resolved botId); list/read may name a peer's botId, validated by docs.* currentBot.
   if (name === 'list_member_docs') return { files: await registry.docs.list(args.botId ?? from) }
