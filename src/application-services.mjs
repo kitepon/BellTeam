@@ -6,7 +6,7 @@ import { TurnReports, judgeOwnerReport } from './turn-reports.mjs'
 import { createDirectReceiptAssembly, directFailureReport } from './direct-receipt-assembly.mjs'
 import { createModuleChildExitReporter } from './module-child-exit-reporter.mjs'
 import { mkdir } from 'node:fs/promises'
-import { createSeatProcessRunner } from './seat-process.mjs'
+import { createSeatProcessRunner, createUserPlaceRunner } from './seat-process.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
 import { createUserToolRelay } from './remote-user-tools.mjs'
 import { aitermCallerReplaceSupported } from './aiterm-hooks.mjs'
@@ -93,6 +93,7 @@ import { createRemoteSeatListener, remoteSeatPort } from './remote-seat-port.mjs
 import { createWorkspaceService } from './workspace/http-api.mjs'
 import { createBrowserService } from './browser/engine.mjs'
 import { createGeminiTab } from './browser/gemini-tab.mjs'
+import { createCookieExport, DEFAULT_COOKIE_INBOX } from './browser/cookie-export.mjs'
 import { createGeminiWebSeat, MODELS_TAB } from './gemini-web/assemble.mjs'
 import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebImageTrayPort, geminiWebReady, geminiResetBeforeRestart } from './gemini-web-mount.mjs'
 import { createSeatImageTray } from './seat-image-tray.mjs'
@@ -262,7 +263,7 @@ export function approvalBoxSecrets(usageAssembly, usage) {
 }
 export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, seatRuntime = null, seatRunner = createSeatProcessRunner, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, hasViewer = () => true, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
   let authMediationBrowserLogin = null, providerIngress = null, terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, authMediationCallerSockets = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
-  let scheduleTurns = null, browser = null // declared here: the catch below closes it, and a const inside the try is out of its scope
+  let scheduleTurns = null, browser = null, cookieExport = null // declared here: the catch below closes it, and a const inside the try is out of its scope
   // a164: the members assembly reads the scheduler lazily; it is built after the members child starts.
   let scheduler = null, processWaits = null // processWaits: the members process-wait host (L30), built beside the scheduler
   const membersAdmission = new MembersAdmission()
@@ -459,8 +460,10 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // IT-01: one tray for every seat; its sender is the scheduler message that show_image used (messenger is assigned below, read on the first call).
   const imageTray = createSeatImageTray({ spoolDir: join(root, 'state/image-tray'),
     deliver: input => conversationAssembly ? conversationAssembly.run({ kind: 'scheduler' }, () => messenger.sendmessage(input)) : messenger.sendmessage(input) })
+  // One tab port for the Gemini seat and the cookie export: fork-slot accounting is shared.
+  const geminiTab = createGeminiTab({ developerAccessAllowed, seatExists: botId => botId === MODELS_TAB || bots.has(botId), browser: { geminiProfileDriver: botId => browser.geminiProfileDriver(botId), releaseGeminiSlot: botId => browser.releaseGeminiSlot(botId), adoptOwnerSession: input => browser.adoptOwnerSession(input), ensureGoogleLogin: input => browser.ensureGoogleLogin(input) } })
   const geminiSeat = () => geminiWebSeat ??= createGeminiWebSeat({
-    geminiTab: createGeminiTab({ developerAccessAllowed, seatExists: botId => botId === MODELS_TAB || bots.has(botId), browser: { geminiProfileDriver: botId => browser.geminiProfileDriver(botId), releaseGeminiSlot: botId => browser.releaseGeminiSlot(botId), adoptOwnerSession: input => browser.adoptOwnerSession(input), ensureGoogleLogin: input => browser.ensureGoogleLogin(input) } }),
+    geminiTab,
     launchContext: botId => geminiLaunchText(bots)(botId),
     // The conversation store is built below; the closure reads it on the first new thread, long after that.
     summary: geminiSummary({ timeline: botId => conversationAssembly ? conversationAssembly.run({ kind: 'observer' }, () => (store.timelineView ?? store.timeline).call(store, botId)) : (store.timelineView ?? store.timeline).call(store, botId) }),
@@ -767,6 +770,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     googleAutoLogin: () => authMediationBrowserLogin ? authMediationBrowserLogin.browserLogin({ item: 'browser-login google-quolu', origin: 'https://accounts.google.com' }) : Promise.reject(Object.assign(new Error('the authentication module is not running'), { code: 'AUTH_MEDIATION_UNAVAILABLE' })),
   })
   await browser.initialize()
+  // browser-cookie-export (developer builds only): the Body never touches the inbox; uid 1000 does, through the user-place runner.
+  if (developerAccessAllowed) { cookieExport = createCookieExport({ geminiTab, sourceBotId: MODELS_TAB, developerAccessAllowed, seatRun: createUserPlaceRunner(environment), inboxDir: environment.BELLTEAM_COOKIE_EXPORT_INBOX ?? DEFAULT_COOKIE_INBOX }); cookieExport.start() }
   const updateClients = hostClient ? { container: hostClient, module: hostClient } : await createUpdateClients()
   const containerMemoryControl = createContainerMemoryControl({ client: updateClients.container })
   const hostUpdate = createHostUpdateAdapter({ root, client: updateClients.container })
@@ -814,7 +819,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,
-    bindSeatMcpCallCount, imageTray, scheduler, processWaits, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
+    cookieExport, bindSeatMcpCallCount, imageTray, scheduler, processWaits, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
     // Saved direct input drains after listen (Z-c). Starting before the hold release is safe and needs no bound:
     // executionReady is false while held, and the release's hold.watch → requestDrain drains it.
     lifecycle: { ...execution?.lifecycle,
@@ -822,7 +827,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   }
   } catch (error) {
     const failures = []
-    for (const close of [() => browser?.close(), () => terminalKeyLoader?.stop(), () => credentialRefresh?.stop(), () => terminals?.close?.(), () => directMessages?.close(), () => backgroundSummary?.close(), () => moduleChildExitReporter.close(), () => updateCenter?.close(), () => seatRuntime?.memoryModule?.close(),
+    for (const close of [() => cookieExport?.stop(), () => browser?.close(), () => terminalKeyLoader?.stop(), () => credentialRefresh?.stop(), () => terminals?.close?.(), () => directMessages?.close(), () => backgroundSummary?.close(), () => moduleChildExitReporter.close(), () => updateCenter?.close(), () => seatRuntime?.memoryModule?.close(),
       () => conversationAssembly?.close(), () => execution?.controller.close(), () => execution && executionClient?.close(),
       () => members?.close(), () => usageAssembly?.close(), () => diagnosticsModule?.close(), () => workGraphModule?.close(), () => approvals?.close(), () => approvalsModule?.close(), () => authMediationRelay?.close(), () => authMediationCallerSockets?.close(), () => authMediationModule?.close(), () => latticeModule?.close()]) {
       try { await close() } catch (cleanupError) { failures.push(cleanupError) }
