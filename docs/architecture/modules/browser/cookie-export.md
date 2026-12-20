@@ -24,7 +24,7 @@ Owner decision: a consumer tool takes its Google login automatically from the si
 
 | File | Writer → reader | Content |
 |---|---|---|
-| `export-request` | consumer → Body | marker; first line = requestId (characters `A-Za-z0-9._:-`, 128 max, others dropped). The Body deletes it when it starts the export |
+| `export-request` | consumer → Body | marker; first line = requestId (revision t3c: optional second line `host=<name>`, §7) (characters `A-Za-z0-9._:-`, 128 max, others dropped). The Body deletes it when it starts the export |
 | `google-session.json` | Body → consumer | JSON array of the allowlisted CDP cookie objects as `Network.getCookies` returned them. The consumer imports it and deletes it; this module never writes the consumer's own profile files |
 | `last-export.json` | Body → consumer | `{ schema:1, requestId, at, ok, count, expiresAt }` or `{ schema:1, requestId, at, ok:false, reason }`. Written after the cookie file; a consumer correlates with its own requestId |
 
@@ -79,3 +79,22 @@ Self-exit: every failure returns to `Idle`; recovery is a new marker. Named prot
 | CE-3 | The reserved profile is signed in only after gemini-web's own autoLogin/handoff ran; this module reports `login_required` and never logs in | gemini-web owner |
 | CE-5 | The parent wiring in `application-services` (hoist one `createGeminiTab` shared with the Gemini seat; start/stop the export) belongs to the integration module and is handed to Molly with the branch; the inbox directory must exist and be writable by uid 1000 (the consumer's `setup.sh`) | Molly, F.A. |
 | not verified | Real Chromium, real `createUserPlaceRunner` as uid 1000 and the sidecar; tests use a fake fork and `localRunFor()` | Molly/Centi live run |
+
+## 7. Revision t3c: exported session rejected on replay (proposed, awaiting audit `t3c2`)
+
+Evidence (F.A., live 2026-12-21 00:07-00:09 JST): export ok, 15 cookies, the five required names present, all on `.google.com`, none expired; replayed over HTTP from the main-server container, Google answers 302 to ServiceLogin on the consumer host and `myaccount.google.com`; `nlm login --manual` says rejected.
+
+| Cause candidate | Status | Basis |
+|---|---|---|
+| C1 The export drops the `accounts.google.com` host cookies (names such as `LSID`, `__Host-1PLSID`, `__Host-GAPS`) | **Code fact**: the allowlist keeps only `.google.com` / `google.com`. Whether Google needs them for the silent sign-in leg is **not proven** | F.A. observed none on that domain |
+| C2 The fork tab only opens the Gemini page, so no cookie exists that Google sets while visiting the consumer's host (service cookies such as `OSID`) | **Code fact**: `acquireFork` opens `gemini.google.com/app` and nothing navigates further. Need is **not proven** | F.A. observed none on that host |
+| C3 Session bound to device or egress IP | **Not proven, not disproven**. Needs the same replay from inside the browser sidecar's network; a seat has no access to the sidecar's cookies or network, so this is not something I can run | — |
+
+Delta (all optional-by-input, so the file name, format and requestId handshake of §2 are unchanged):
+1. **Allowlist**: also keep cookies whose `domain` is exactly `accounts.google.com` (host cookies incl. `__Host-`). `urls` already lists that host.
+2. **Warm-up host (consumer-named)**: `export-request` may carry a second line `host=<name>`. The Body accepts it only if it matches `^[a-z0-9-]+(\.[a-z0-9-]+)*\.google\.com$` (lower case, no port, no path), then in the fork: `Page.navigate https://<host>/`, wait until `document.readyState === 'complete'` (poll, 15 s limit), read `location.hostname`, add `https://<host>/` to the `urls`, and also keep cookies whose domain is exactly `<host>` or `.<host>`. The consumer chooses the host, so no consumer name is in the code. Invalid line → ignored (plain export as before). Final hostname `accounts.google.com` means Google sent the profile to sign-in: `login_required` (no cookie file). No other navigation, no page script beyond the hostname read.
+3. **Names-only diagnostics** in `last-export.json`: `cookies: [{ name, domain }]` (never values, sorted) and, when a host was named, `finalHost`. Lets the consumer and Owner see which cookies exist without reading the cookie file.
+4. State table: `Exporting` gains one transient step `Warming` (navigate, wait); every failure there returns to `Idle` as `slot_unavailable` / `cdp_failed` / `login_required`, fork closed (same exits as today). No new guard: navigation limit 15 s is the existing time-out class, not a protection.
+5. Not changed: file names, requestId, uid-1000 writes, marker-only trigger, no route.
+
+Protection check: secret exposure (diagnostics carry names only; accounts host cookies go only into the same 0600 file), wrong target (host regex confines navigation to Google-owned names, in the reserved profile's fork tab, never the main tab). Risk to name: navigating the reserved profile to a Google service host adds a normal user-like visit to `quolu@kitepon.dev`'s session; the `gemini-web-models` tab already does that on Gemini.
