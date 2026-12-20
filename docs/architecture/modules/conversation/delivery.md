@@ -205,7 +205,7 @@ Conversation owner: N102. Observation/configuration/launch/send, callback-before
 
 | Function | Input / output and ownership | Failure rule |
 | --- | --- | --- |
-| Existing deliveryFailureFields | Runtime error → optional stored delivery_error:{code} | Fixed codes: BOT_OBSERVATION_FAILED, BOT_CONFIGURATION_FAILED, BOT_LAUNCH_FAILED, BOT_SEND_FAILED, BOT_DELIVERY_FAILED (fallback). BOT_SESSION_UNCONFIRMED remains legacy-compatible display data. Never copy message/stack or infer no-input proof from a code |
+| Existing deliveryFailureFields | Runtime error → optional stored delivery_error:{code} | Fixed codes: BOT_OBSERVATION_FAILED, BOT_CONFIGURATION_FAILED, BOT_LAUNCH_FAILED, BOT_SEND_FAILED, BOT_DELIVERY_FAILED (fallback), FORK_UNAVAILABLE (fork refused before accept; its `reason` token stays on the callback error) and FORK_FAILED (fork failed after accept). A fork code is never coerced to BOT_DELIVERY_FAILED (GF-04). BOT_SESSION_UNCONFIRMED remains legacy-compatible display data. Never copy message/stack or infer no-input proof from a code |
 | Callback/channel and direct-log validators | Existing delivery.status error and channel error → same closed optional delivery_error | Allow these fixed callback codes and validate the nested code-only tuple. Reject unknown/extra nested fields. Preserve same delivery ID, outcome and delivery_tracking |
 | ConversationStore | Latest same-ID status → direct item.delivery_error (a room shows the member's row as written to the unified log) | Expose only failed plus the canonical code. A later status clears an old reason |
 
