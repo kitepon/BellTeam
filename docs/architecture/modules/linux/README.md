@@ -23,5 +23,6 @@
 - **更新画面のブラウザ行（n1、2026-12-19）：** サーバーの更新の部品 `browser-runtime`（種別 `companion`）を1行で出し、「再起動」は `status.actionRequired` が真で `action` が `restart` の時だけ。版・スロット・直近の詰まりは閉じた「詳細」の中。Coreの計画と読み取りはアニス所有（a2c）。詳細は[Linuxアーキテクチャ](../../../linux-architecture.md)。
 - **最古ゴールの木（n2、2026-12-19）：** Coreの `LatticeSnapshot.Focus`（アニス a3、配線は不変）から `LatticeChart.Oldest` が goal／tree／なしを返し、盤面と木の札に橙の太枠と「最古ゴール／最古ゴールの木」の札、木の内側の線に橙を描く（色だけにしない）。Androidは同じ画面部品を共用する。
 - **チームの決まりの表示（2026-12-20）：** 設定の「チームの決まり」は、Coreの `UserRulesDocument`（アニス所有、Windowsと同じ契約）で `SECTION <topic>` の見出し、`RULE <id>` を札の題、全項目をバッジ付きで出し、下に全文の編集欄を置く。`NEVER` は赤、`EXCEPT` は橙、`FACT`/`WHY`/`PURPOSE` は紫、ほかは灰。
+- **MCP設定（t3d、2026-12-20）：** 設定の「接続と外部連携」の「MCP」（`SettingsPage.Mcp`）は、Coreの `McpInventory`（アニス所有、契約 `docs/mcp-inventory-contract.md` Rev 2 §2.1）で `GET/POST /api/mcp-servers`・`DELETE …/:id`・`POST …/sync` を呼ぶ。商用標準（変更不可）と個人用を分けて並べ、個人用は追加フォームと削除（2押し）、`host_file` は「ホスト配置」、`cli_config` は「CLI直接登録」の札で読み取り専用、`sync.state` が `apply_failed` の時だけエラー行と「再同期」を出す。Androidは同じ`SettingsWindow`の頁を共用する。
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)

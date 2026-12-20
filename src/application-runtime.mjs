@@ -8,6 +8,7 @@ import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
+import { createMcpInventory } from './mcp-inventory.mjs'
 import { createDeviceRoleApi } from './usage/device-roles.mjs'
 import { createMcpBridgeServer, createRemoteSeatIngress, createRemoteSeatServer, createSeatMcp, internalApi, mcpBridgeConfig } from './seat-mcp.mjs'
 import { createBugHubSecurity } from './bughub-security.mjs'
@@ -40,6 +41,19 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller,
   } = services
   const { aiterm } = bootstrap
+  // MCP inventory (runtime/mcp-inventory.md): applying means configureHarnesses with the stored personal MCPs; idle seats restart on their own so the next start reads the new registration.
+  const mcpInventory = bootstrap.seatRuntime && bootstrap.personalMcpStore ? createMcpInventory({
+    store: bootstrap.personalMcpStore,
+    userToolNames: () => bootstrap.seatRuntime.userToolNames(),
+    callBridgeEnabled: () => settings.configuration('callBridge').enabled === true,
+    apply: () => services.members
+      ? transport.membersAdmission.withLease(membersLease => bootstrap.seatRuntime.configureMembersHarnesses(() => services.members.readCurrentBotIds({ membersLease }), aiterm, () => settings.configuration('callBridge')))
+      : bootstrap.seatRuntime.configureHarnesses(bots, aiterm, settings.configuration('callBridge')),
+    restartIdleSeats: async () => {
+      const running = await transport.runningBots([...bots.values()], { liveOnly: true })
+      for (const bot of bots.values()) if (running.has(bot.id)) transport.stopForConfiguration(bot).catch(() => process.stderr.write('BellTeam: MCP設定をメンバーへ反映できませんでした (' + bot.id + ')\n'))
+    },
+  }) : null
   const webGatewayControl = createWebGatewayControl({ gateway: () => gateway, notify: () => services.updateCenter.notify() })
   const serverOptions = {
     webGatewayControl,
@@ -47,6 +61,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     updateCenter: services.updateCenter,
     containerMemoryControl: services.containerMemoryControl,
     workGraph: services.workGraph,
+    mcpInventory,
     lattice: services.lattice,
     approvals: services.approvals,
     providerIngress: services.providerIngress,

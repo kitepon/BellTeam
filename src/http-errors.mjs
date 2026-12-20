@@ -20,7 +20,7 @@ const PUBLIC_MESSAGES = {
 const safeCode = /^[A-Z][A-Z0-9_]{2,63}$/u
 const httpStages = new Set(['url', 'authorize', 'members_authorization', 'seat_mcp', 'control', 'members_refresh', 'feature', 'static'])
 // 8c6fded6: the route families of this server, fixed (a path outside them stays '/api/other', so a request can never invent a type).
-const routeFamilies = new Set(['workspace', 'settings', 'bots', 'setup', 'browser', 'updates', 'deliveries', 'owner', 'notifications', 'secret-requests', 'subscription', 'user-rules', 'rooms', 'ratchet-rules', 'models', 'home', 'schedules', 'queue', 'oauth', 'admin', 'work-graph', 'owner-questions', 'diagnostics', 'accounts', 'session', 'security', 'message-images', 'lattice', 'goals', 'web-gateway-release', 'seat-mcp', 'seat-approvals', 'notifications-release', 'message-files', 'harness-auth', 'device-roles', 'approvals', 'ai-control'])
+const routeFamilies = new Set(['workspace', 'settings', 'bots', 'setup', 'browser', 'updates', 'deliveries', 'owner', 'notifications', 'secret-requests', 'subscription', 'user-rules', 'rooms', 'ratchet-rules', 'mcp-servers', 'models', 'home', 'schedules', 'queue', 'oauth', 'admin', 'work-graph', 'owner-questions', 'diagnostics', 'accounts', 'session', 'security', 'message-images', 'lattice', 'goals', 'web-gateway-release', 'seat-mcp', 'seat-approvals', 'notifications-release', 'message-files', 'harness-auth', 'device-roles', 'approvals', 'ai-control'])
 const unavailableRoutes = new Set(['/api/bots', '/api/rooms', '/api/owner', '/api/queue', '/api/models', '/api/settings', '/api/schedules'])
 // The route TYPE only (never an id, query or body), shared by the 503 and slow/aborted request records.
 export function httpRouteType(url) {

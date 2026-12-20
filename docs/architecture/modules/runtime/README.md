@@ -21,6 +21,7 @@ bootstrap、席側短命処理、CLI登録、状態移行、backup/restore、設
 - [executionの固定host factory読込](execution-loader.md)
 - [execution親の選択保存ACK](execution-adoption.md)
 - [CLI登録・共有設定の所有と完了](cli-registration.md)
+- [MCP inventory and personal MCP registry (t3a, 2026-12-20)](mcp-inventory.md)
 - [installer・状態移行・backup/restore](recovery.md)
 - [利用者が入れたAI CLIの置き場と、公式インストーラーの実行（a451）](user-cli-place.md)
 - [Runtime hot updates: CLIs/Throughline; Aiterm via body image](runtime-updates.md)（Z-b2、slice Aを実装）

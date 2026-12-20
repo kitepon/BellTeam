@@ -217,6 +217,26 @@ flowchart LR
 The budget saves only on the Save button. The container limit is applied only after the restart confirmation, with one POST; a lost answer is settled by reading the change by its `requestId` (a 404 means it never started), never by sending it again. While the server restarts the page keeps reading the operation with the shared back-off and shows that it is waiting; it ends only when the updater reports `completed` or `failed`, and a failure shows the code and what happened to the old limit (rollback). A change already running when the page opens is watched the same way, and a second one cannot be started until it ends.
 
 
+## MCP settings
+
+Settings / 接続と外部連携 / MCP (`SettingsPage.Mcp`, `McpInventoryView` in `SettingsMcp.cs`) follows the Windows view and the contract `docs/mcp-inventory-contract.md` Rev 2 §2.1 and §5 on the shared Core client `BellTeam.Core/McpInventory.cs` (owner Anis, not changed here). Android opens the same page through the shared `SettingsWindow`.
+
+```mermaid
+flowchart LR
+  page[SettingsWindow MCP page] --> view[McpInventoryView]
+  view --> core[Core McpInventory: ReadAsync, AddAsync, DeleteAsync, SyncAsync]
+  core --> api[BellApi: GET, POST /api/mcp-servers, DELETE /:id, POST /sync]
+  api --> core
+  core --> view
+  view --> commercial[商用標準: read-only rows, no add or delete]
+  view --> personal[個人用: rows, add form, delete in two presses]
+  personal --> badges[host_file = ホスト配置, cli_config = CLI直接登録: read-only]
+  view --> failed[sync.state apply_failed: error line and 再同期]
+  view --> read[Every write is followed by a read]
+```
+
+State x event -> next: Loading x read ok -> Shown; Loading x refused (401/403/404) -> Refused (no retry); Loading x other failure -> Retrying (capped backoff, then Loading); Shown x add/delete/再同期 -> Working -> read -> Shown (a failed write keeps the form and shows the server's reason); Shown x sync apply_failed -> 再同期 -> Working. Nothing is persisted on the client.
+
 ## Prohibition Rules settings
 
 Linux and Android open the same Avalonia view from the Profile page, below the team rules. It follows the Windows view ([Prohibition Rules in Settings](windows-architecture.md)) and the [web contract](architecture/modules/web/ratchet-rules-api.md), on the shared Core client `BellTeam.Core/RatchetRules.cs` (not changed here).
@@ -307,7 +327,7 @@ The reminder sheet owns only the last confirmed value for its open chart. It kee
 
 ## 画面構成
 
-Mac版・Windows版と同じ共通6セクション設定構造（最上段「要対応」＋見出し付き6セクション：あなたとチーム［プロフィール / チームの決まり / 禁止ルール］・AIとメンバー［AIの認証と切替 / チーム補助AI / 端末］・通知と表示［通知 / 表示］・接続と外部連携［接続 / 外部連携］・サーバー管理［アップデート / 詳細設定］・アカウントと端末引き継ぎ［利用と課金・機種変更 / このアプリについて］＋最下部単独「全体停止」）および、[Windowsアーキテクチャ](windows-architecture.md)の「画面構成」の図と同じ部品・窓・シートを持つ（主窓1280×820・最小1100×640、サイドバー320〜420、詳細パネル、設定の項目一覧、主窓に重ねるシート、工程表と相関図の別窓）。Linuxでの置き換えは次だけとする。
+Mac版・Windows版と同じ共通6セクション設定構造（最上段「要対応」＋見出し付き6セクション：あなたとチーム［プロフィール / チームの決まり / 禁止ルール］・AIとメンバー［AIの認証と切替 / チーム補助AI / 端末］・通知と表示［通知 / 表示］・接続と外部連携［接続 / 外部連携 / MCP］・サーバー管理［アップデート / 詳細設定］・アカウントと端末引き継ぎ［利用と課金・機種変更 / このアプリについて］＋最下部単独「全体停止」）および、[Windowsアーキテクチャ](windows-architecture.md)の「画面構成」の図と同じ部品・窓・シートを持つ（主窓1280×820・最小1100×640、サイドバー320〜420、詳細パネル、設定の項目一覧、主窓に重ねるシート、工程表と相関図の別窓）。Linuxでの置き換えは次だけとする。
 
 | Mac | Linux |
 | --- | --- |

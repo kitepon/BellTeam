@@ -270,7 +270,7 @@ flowchart LR
 | [記憶・知識](modules/memory/README.md) | ビスケット | memory |
 | [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) |
 | [RTK](modules/rtk/README.md) | ドリリー | hook / harness-entries.json |
-| [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host |
+| [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host / mcp-inventory |
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / workspace / docs-transfer / tool-mirror / project-instructions / privilege / maintenance |
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |

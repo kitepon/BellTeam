@@ -122,7 +122,7 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
             {
                 SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token), SettingsPage.JobTitles => JobTitlesPageAsync(token),
                 SettingsPage.Ai => AiPageAsync(token), SettingsPage.Summary => SummaryPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token),
-                SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token),
+                SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Mcp => McpPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token),
                 SettingsPage.Fallback => FallbackPageAsync(token), SettingsPage.Memory => MemoryPageAsync(token), SettingsPage.Exclusions => ExclusionsPageAsync(token), SettingsPage.Notifications => NotificationsPageAsync(token), SettingsPage.Connection => ConnectionPageAsync(token), SettingsPage.Display => DisplayPageAsync(token),
                 SettingsPage.Billing => BillingPage(), SettingsPage.Update => UpdatePageAsync(), SettingsPage.About => AboutPage(), _ => StopPageAsync(token)
             });

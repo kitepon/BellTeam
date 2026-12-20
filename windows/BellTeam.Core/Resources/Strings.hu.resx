@@ -1141,4 +1141,5 @@ Résztvevők
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Külső szolgáltatók modelljei</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Beosztások</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Beosztási szabályok, módosítás kérése</value></data>
+  <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
 </root>

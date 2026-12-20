@@ -21,6 +21,7 @@ flowchart TD
   Page --> OnePw["1Password: OnePasswordPage / OnePasswordSettingEditor"]
   Page --> Rules["チームの決まり: UserRulesPage<br/>読む表示 + 全文編集のsheet"]
   Page --> Ratchet["禁止ルール: RatchetRulesPage<br/>組み込み（読むだけ）と追加（全文編集のsheet）"]
+  Page --> Mcp["MCP: McpInventoryPage<br/>商用標準（読むだけ）と個人用（追加・削除）"]
   Page --> Features["追加機能: FeatureSettingsList / Editor（1Passwordを除く）"]
   Page --> Push["通知: NotificationSettingsPage<br/>4状態と状態ごとの主ボタン1つ"]
   Page --> Session["接続: host・ログイン方法<br/>AppStore.changeServer / signOut"]
@@ -117,6 +118,26 @@ flowchart LR
 ```
 
 保存の答えは`BellAPI.saveRatchetRules`が`loginResponse`で状態と本文を取り、`RatchetSaveOutcome.read`が200/409/422だけを契約の答えとして読む（既存の`put`は409/422の本文を捨てるため使わない）。401は認証切れ、ほかの状態は設定の保存と同じ文のエラー（結果が確かでない時は「操作の結果を確認できませんでした」）。保存成功は`PUT`の`hash`・`rules`と送った全文でページを更新して閉じ、ページに「保存しました。次のツール呼び出しから効きます。」を出す。要求の間は入力欄と閉じるボタンを止める。読み込みの失敗は理由と「読み直す」。ホームの一覧の行は固定の一行（ライブ状態なし）。iPhone・iPad・Macは同じ画面（`SettingsPage.ratchet`、`settings-row-ratchet`）。
+
+### MCP（Mcp inventory）
+
+`Views/McpInventoryView.swift`・`Core/McpInventory.swift`。契約の正本はアドミの`docs/mcp-inventory-contract.md` Rev 2（`bellteam.mcp-inventory.v1`）。ページが自分の状態（`McpInventory`）を持ち、`GET /api/mcp-servers`で`items`と`sync`を読む。環境変数・ヘッダーの値は来ない（キー名だけ）。Ownerだけが使える（Botの口は`403 MCP_INVENTORY_OWNER_REQUIRED`）。置き場は設定の「接続と外部連携」の「MCP」（`SettingsPage.mcp`、`settings-row-mcp`）。iPhone・iPad・Macは同じ画面。
+
+```mermaid
+flowchart LR
+  Page["McpInventoryPage<br/>GET /api/mcp-servers"] --> Com["商用標準（変更不可）<br/>origin=commercial。追加・削除なし"]
+  Page --> Per["個人用<br/>origin=personal"]
+  Per -->|"managedBy=host_file / cli_config"| RO["札「ホスト配置」「CLI直接登録」。読むだけ"]
+  Per -->|"editable=true"| Del["削除（確認）: DELETE /api/mcp-servers/:id"]
+  Page -->|"個人用MCPを追加"| Add["McpAddSheet<br/>id・名前・stdio(command+args+env) / http(url+headers)"]
+  Add -->|"POST /api/mcp-servers"| Out{"McpWriteOutcome"}
+  Del --> Out
+  Page -->|"sync.state=apply_failed: 再同期"| Sync["POST /api/mcp-servers/sync"] --> Out
+  Out -->|"200/201"| Reload["GETし直す（sync.stateを読む）"]
+  Out -->|"400/403/404/409/413/422"| Why["理由を日本語で表示。入力は残る。何も変わらない"]
+```
+
+状態は持たずサーバーが持つ（`McpInventorySync`: Synced / Applying / ApplyFailed）。書き込みの後は必ず`GET`し直して`sync`を表示し、`apply_failed`ならエラー文と「再同期」を出す（次の追加・削除やBot再起動でも自動で抜ける）。書き込みは`BellAPI.loginResponse`で状態と本文を取り、`McpWriteOutcome.read`が200系と契約の拒否（`MCP_ID_RESERVED`・`MCP_ID_CONFLICT`・`MCP_NOT_EDITABLE`・`MCP_NOT_FOUND`・`MCP_INPUT_INVALID`）を読み分ける。401は認証切れ、ほかの状態は設定の保存と同じ文のエラー。追加フォームは引数を1行1つ、環境変数を`KEY=値`、ヘッダーを`名前: 値`で1行ずつ書き、形が違う行は送らずに行番号を示す。IDの形・予約語・ループバックのポートなどの検査はサーバーが持ち、クライアントは複製しない。要求の間は入力欄とボタンを止める。注記: 変更は待機中・新しく起動する席へ自動で反映される／gemini-webの席は個人用MCPでなくクラウドの`@Bellteam Mcp`を使う／MCPの本体の置き場はこの画面では扱わない。
 
 ### 役職（Job titles）
 

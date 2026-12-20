@@ -252,6 +252,8 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [UserRulesResponse / UserRulesRequest / OwnerRequest / OwnerLinkRequest / LinkDraft](../../../../ios/BellBot/BellBot/Views/SettingsView.swift#L164) | Owner・規範の入出力とリンクdraft |
 | [RatchetRulesPage / RatchetRulesEditor](../../../../ios/BellBot/BellBot/Views/RatchetRulesView.swift) | 禁止ルールの表示・検査・保存（409は最新を読み直し、422は行ごとの誤り） |
 | [RatchetRulesSnapshot / RatchetSaveOutcome / BellAPI.saveRatchetRules](../../../../ios/BellBot/BellBot/Core/RatchetRules.swift) | 禁止ルールの入出力と、PUTの200/409/422の読み分け |
+| [McpInventoryPage / McpAddSheet](../../../../ios/BellBot/BellBot/Views/McpInventoryView.swift) | MCPの商用標準（読むだけ）と個人用（追加・削除・再同期）の表示 |
+| [McpInventory / McpAddForm / McpWriteOutcome / BellAPI.addMcpServer・deleteMcpServer・resyncMcpServers](../../../../ios/BellBot/BellBot/Core/McpInventory.swift) | MCP一覧の入出力、追加フォームの本文化、書き込みの200系と拒否の読み分け |
 | [ProfileEditor.body](../../../../ios/BellBot/BellBot/Views/SettingsView.swift#L198) | Owner・リンク・規範・画像の編集 |
 | [ProfileEditor.load](../../../../ios/BellBot/BellBot/Views/SettingsView.swift#L259) | Owner複製と規範GET |
 | [ProfileEditor.save](../../../../ios/BellBot/BellBot/Views/SettingsView.swift#L277) | Owner PATCH → 規範PUT → 一覧refresh |

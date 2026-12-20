@@ -1,0 +1,106 @@
+# MCP inventory and personal MCP registry (t3a, 2026-12-20)
+
+Owner: Molly (runtime). Canonical design contract Rev 2 (Trony, Eternity CONDITIONAL_PASS MI-01..MI-04): `/srv/bellteam/bots/bot-7b140b27/docs/mcp-inventory-contract.md`. This file is the current-state diagram of the Body side; the HTTP API shape is in that contract and in the test names below.
+
+## Function diagram
+
+```mermaid
+flowchart LR
+  C[native client Settings -> MCP] -->|Owner HTTP /api/mcp-servers, /sync| A[http-mcp-servers-api.mjs]
+  A --> I[mcp-inventory.mjs: projection + McpInventorySync]
+  I --> S[personal-mcp-store.mjs: state/personal-mcps.json 0600 uid 1001]
+  I -->|applyHarnesses| R[SeatRuntime.configureHarnesses]
+  S -->|personalMcps list()| R
+  R -->|stdin JSON personalMcps, uid 1001 -> 1000| E[run-seat-runtime.mjs -> configureHarnessEntries]
+  E --> H[5 harness configs: claude codex grok cursor antigravity]
+  E --> AP[applied.json personal-mcps entries and tombstones]
+  I -->|list-user-tools| U[SeatRuntime.call: listUserTools names and kinds only]
+  I -->|idle seats| T[transport.stopForConfiguration]
+  O[config/harness-products.json commercial only + optional harness-products.local.json overlay] --> E
+```
+
+## Ports
+
+| Port | Entry | I/O | State owner | Failure |
+| --- | --- | --- | --- | --- |
+| `GET /api/mcp-servers` | Owner HTTP; the internal (Bot) port gets 403 MCP_INVENTORY_OWNER_REQUIRED | `bellteam.mcp-inventory.v1`: commercial, host_file, personal_registry, cli_config items; env/header values never returned (`envKeys`, `headerKeys`) | none (projection) | unreadable overlay or user-tool listing: that source is omitted, never a 500 |
+| `POST /api/mcp-servers` | Owner HTTP, 64 KiB | validated record -> store -> apply; 201 item + sync | personal-mcp-store | 400 MCP_INPUT_INVALID, 409 MCP_ID_RESERVED / MCP_ID_CONFLICT; apply failure keeps the record and answers sync.state=apply_failed |
+| `DELETE /api/mcp-servers/:id` | Owner HTTP | store minus id -> apply; 200 `{removed, sync}` | personal-mcp-store | 403 MCP_NOT_EDITABLE, 404 MCP_NOT_FOUND |
+| `POST /api/mcp-servers/sync` | Owner HTTP, empty body | re-apply current store; 200 `{sync}` | McpInventorySync | stays apply_failed with the reason |
+| `personalMcps` handoff | SeatRuntime.call stdin | list of validated records, never argv/env/log | personal-mcp-store | n/a |
+| overlay `/srv/bellteam/shared/tools/harness-products.local.json` | read by configureHarnessEntries | array of E2 items; same `product` replaces in place, else `after: <product>`, else appended; absent = silent | host (Trony/Emma place it) | invalid item reported and skipped |
+
+## McpInventorySync (state x event -> next state)
+
+| State | Event | Next state | Exit / persistence |
+| --- | --- | --- | --- |
+| Synced | add/remove valid | Applying | store written atomically before apply |
+| Synced | invalid, reserved, non-editable | Synced | rejected, nothing written |
+| Applying | another add/remove/sync | Applying | queued on the same chain, never interleaved |
+| Applying | configureHarnesses ok | Synced | lastAppliedAt set, idle seats stopped without waiting |
+| Applying | configureHarnesses throws | ApplyFailed | store kept, error is safeMessage only |
+| ApplyFailed | POST /sync, next add/remove | Applying | self-exit: retry re-applies all harnesses including removal tombstones |
+| any | Body restart | Synced (or ApplyFailed if the boot configure failed) | boot configure reads the store (absent = none) |
+
+## Per-harness delta pruning
+
+`applied.json` `personal-mcps.entries` holds `<harness>:<id>` for every applied or still-pending personal MCP. A pass computes removed = previous minus wanted and removes each from its harness (claude `mcp remove --scope user`, grok `mcp remove --scope user`, codex `config/batchWrite` value null replace with read-back, cursor/antigravity JSON key). A removal that fails keeps its entry, so the next pass retries it (no silent loss).
+
+## Guards (named protection)
+
+- Internal port 403: Bots cannot add commands to every seat (privilege escalation).
+- 409 MCP_ID_RESERVED / MCP_NOT_EDITABLE: commercial standard MCPs cannot be overwritten or deleted.
+- Loopback 4180-4183 blocked, env keys LD_*, DYLD_*, NODE_OPTIONS, BELLTEAM_*, AITERM_*, PATH, HOME refused: no SSRF to the seat port and no runtime hijack.
+- Self-exit of every guard: 4xx rejections change nothing; ApplyFailed exits by retry or restart.
+
+## Host overlay (to place at `/srv/bellteam/shared/tools/harness-products.local.json`, Trony/Emma)
+
+The internal products that used to sit in `config/harness-products.json`. Same `product` replaces the commercial item in place (`rtk`: the internal E1 takes the commercial rtk slot, right after throughline, so aiterm stays the last E2 item on commercial and internal hosts); `after` inserts after that product; otherwise appended. Without this file an internal host loses these entries (commercial hosts never had them).
+
+```json
+[
+ {
+  "product": "xarticle",
+  "file": "/srv/bellteam/shared/tools/xarticle/harness-entries.json",
+  "after": "lattice"
+ },
+ {
+  "product": "typesafe",
+  "file": "/srv/bellteam/shared/tools/typesafe/harness-entries.json",
+  "after": "xarticle"
+ },
+ {
+  "product": "rtk",
+  "file": "/srv/bellteam/shared/tools/rtk/harness-entries.json"
+ },
+ {
+  "product": "caveat",
+  "command": [
+   "node",
+   "/srv/bellteam/shared/tools/caveat/current/node_modules/caveat-cli/dist/caveat.js",
+   "harness-entries",
+   "--json",
+   "--harness",
+   "codex",
+   "--harness",
+   "grok"
+  ],
+  "after": "rtk"
+ },
+ {
+  "product": "ratchet",
+  "file": "/srv/bellteam/shared/tools/ratchet/current/harness-entries.json",
+  "after": "aiterm"
+ },
+ {
+  "product": "internal-extras",
+  "file": "/srv/bellteam/shared/tools/internal-extras/harness-entries.json",
+  "optional": true,
+  "after": "caveat"
+ }
+]
+```
+
+## Tests (named consumers)
+
+`test/personal-mcp-store.test.mjs`, `test/mcp-inventory.test.mjs`, `test/http-mcp-servers-api.test.mjs`, `test/harness-entries.test.mjs` (overlay, personal prune), `test/seat-runtime-personal-mcps.test.mjs` (stdin handoff), `test/commercial-purity.test.mjs` (no internal product name in `config/harness-products.json`; configure succeeds with overlay and store absent).

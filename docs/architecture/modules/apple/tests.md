@@ -1209,6 +1209,10 @@ TerminalsUITestsの`call(_:)`は`fixtureCall`へ委譲し、`launch(_:)`は`fixt
 
 設定ホームの一行と札（`SettingsSummary`の純関数：AIの最も悪い段階と行き先、通知の4状態、端末の台数と鍵、1Password、要約のAI、全体停止、規範、更新）と、`UserRulesDocument.parse`（SECTION/RULE/節・EXCEPT・1行に並ぶ節の分割・NEVERの札・続きの行・FORMATの説明・形式でない箇条書き）。
 
+## McpInventoryTests.swift
+
+MCP一覧：GETの本文（商用標準と個人用の分け・札の語・キー名だけ・sync）、追加フォームの本文化（stdio/http・行ごとの引数/環境変数/ヘッダー・形の違う行の行番号）、書き込みの200系と拒否の読み分け（予約語・重複・変更不可の語、401は誤り、503は誤り）。画面操作の試験は持たない（契約はアドミのAPI試験が持つ）。
+
 ## RatchetRulesTests.swift
 
 禁止ルール：GETの本文（組み込み・追加・`none`の版）、levelとwhenの言葉、PUTの200/409/422の読み分け（本文を保つ）、503・401は誤り。画面操作の試験は持たない（契約はアドミのAPI試験が持つ）。
