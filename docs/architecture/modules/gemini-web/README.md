@@ -198,7 +198,7 @@ stateDiagram-v2
 
 許可ボタンは、見えて有効な `button` のうち、`innerText` を `trim()` した全体が次のどれかに一致するもの（大文字小文字は無視）。`今回のみ許可` / `常に許可` / `Allow once` / `Always allow`。拒否側（`許可しない` / `Don't allow`）は数えず、決して押さない。検出は `CONSENT_ALL` 1 か所で、`send` と `awaitReply` が同じ式（`CONSENT_OF`）を使う。
 
-自動許可（gw47、オーナー承認 2026-12-18 15:25 JST `K-V8SEGH`：前回中止した「自動の常に許可」を再採用。Gemini Web は、ツールを「許可」にしてあっても確認カードを出す）：押すのは、見えて有効な `常に許可` / `Always allow` だけ。ボタンを `scrollIntoView` で画面内に入れ、`foreground` の中で CDP の実マウス（`isTrusted: true`）で押す。`今回のみ許可` / `Allow once` しか無いカードは押さない（自動許可の対象外）。押すたびに `[gemini-web] connector consent auto-allow` を 1 行出す。1 つの turn（`send` の開始から次の `send` まで）で押す回数は 10 回まで。同じカードが 2 回押しても残るなら失敗にする（無限に押さない）。
+自動許可（gw47、オーナー承認 2026-12-18 15:25 JST `K-V8SEGH`：前回中止した「自動の常に許可」を再採用。Gemini Web は、ツールを「許可」にしてあっても確認カードを出す）：押すのは、見えて有効な `常に許可` / `Always allow` だけ。ボタンを `scrollIntoView` で画面内に入れ、`foreground` の中で CDP の実マウス（`isTrusted: true`）で押す。`今回のみ許可` / `Allow once` しか無いカードは押さない（自動許可の対象外）。押すたびに `[gemini-web] connector consent auto-allow` を 1 行出す。1 つの turn で押す回数に上限は置かない（gw68：実機 BugHub 7681ba25 で、別々の 11 枚目のカードが「上限」で失敗した。各カードは 1 回で消えていた）。止めるのは 1 枚のカードだけ：押す前にボタン要素の `data-bt-allow-clicks` を読み、すでに 2 以上なら（同じ要素が 2 回押しても残っている）押さずに失敗にする（要素に付けるので、`awaitReply` の別の巡回をまたいでも数え続ける）。押すたびに、そのボタンに `data-bt-allow-press` の連番を付け、消える・無効になる・見えなくなるのを待つのは、そのボタンだけ（次のカードが積まれていても、それを答えとはみなさない）。押した後は `send` / `awaitReply` の外側の巡回へ戻り、残ったカードはそこで改めて見る。ページが巡回のたびにボタン要素を作り替えても終わるように、`awaitReply` は、同じカード（進みの署名と文言が同じ）への押下が 2 回続いたら、押下を進みとして数え直さない（`replyTimeoutMs` で終わる）。カードの文言（`CONSENT_OF`）は、ボタンから最大 6 段まで祖先をたどり（`BODY` / `MAIN` / `SECTION` では止める）、`?` / `？` を含む最初の祖先の文を使う。空の祖先は飛ばし、600 文字を超える祖先で止め、見つからなければボタンの文言にする（ボタンが見えている間は空にならない）。
 
 ### 停止の信号と、消えない停止ボタン（gw49）
 
@@ -216,7 +216,7 @@ stateDiagram-v2
 | Row ID | State | Event | Next State | Exit/Abort | Test ID |
 | --- | --- | --- | --- | --- | --- |
 | gw-send-allow | Sending | 押せる `常に許可` / `Always allow` つきのカードがある | AllowWait | なし（押す：スクロール＋実マウス） | gw47-send-auto-allow, fixture-jp-consent, fixture-en-consent |
-| gw-send-card-stuck | Sending | 押せるボタンが無い（`今回のみ許可` だけ）／同じカードが 2 回押しても残る／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（何も貼らない・失敗） | gw47-stuck-card |
+| gw-send-card-stuck | Sending | 押せるボタンが無い（`今回のみ許可` だけ）／同じボタン要素が 2 回押しても残る（`data-bt-allow-clicks` が 2） | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（何も貼らない・失敗） | gw47-stuck-card, gw68-stuck-element |
 | gw-send-busy | Sending | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | Sending | なし（待つ。貼ると停止ボタンが送信ボタンの場所を取る） | gw48-send-busy-entry |
 | gw-send-ghost | Sending | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない） | Sending | なし（停止ボタンを押す・最大 2 回） | gw49-send-ghost-stop, fixture-ghost-stop |
 | gw-send-timeout | Sending | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（thread still busy・時間切れ） | gw48-send-timeout |
@@ -231,8 +231,9 @@ stateDiagram-v2
 | gw-sub-ok | Submitting | 入力欄が空になった | Waiting | なし | gw49-verify-emptied |
 | gw-sub-fail | Submitting | 入力欄に本文が残る（停止ボタンの有無に関わらず）。ボタンでの再試行でも残る | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted・失敗） | gw49-verify-emptied |
 | gw-sub-stop | Submitting | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED` | gw49-driver-stopped |
-| gw-wait-allow | Waiting | 押せる `常に許可` / `Always allow` のカードが出た | Waiting | なし（押す→進みとして上限を数え直す） | gw47-await-allow, fixture-jp-consent, fixture-en-consent |
-| gw-wait-card-stuck | Waiting | カードが 2 回押しても残る／押せるボタンが無い／turn の上限 10 回 | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗） | gw47-stuck-card |
+| gw-wait-allow | Waiting | 押せる `常に許可` / `Always allow` のカードが出た（1 turn に何枚でも） | Waiting | なし（押す→進みとして上限を数え直す。同じカードの 2 回目までで、3 回目以降は数え直さない） | gw47-await-allow, gw68-many-cards, fixture-jp-consent, fixture-en-consent |
+| gw-wait-card-stuck | Waiting | 同じボタン要素が 2 回押しても残る／押せるボタンが無い | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗） | gw47-stuck-card, gw68-stuck-element |
+| gw-wait-card-replaced | Waiting | 巡回のたびにボタン要素が作り替えられ、同じカード（署名と文言が同じ）への押下が 2 回続く | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（押下を進みとして数え直さないので `replyTimeoutMs` で終わる） | gw68-replaced-card |
 | gw-wait-progress | Waiting | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | Waiting | なし（上限の数え始めを今に戻す） | gw49-progress-limit |
 | gw-wait-timeout | Waiting | 返信ノードが 1 つ以上ある状態で、進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
 | gw-stuck-exit | Failed | `gw-send-timeout` / `gw-allow-timeout` / `gw-wait-timeout` で終わった turn（コード `GEMINI_WEB_REPLY_TIMEOUT`。gw66 で `GEMINI_WEB_SELECTOR_BROKEN` から分けた：Gemini が終わらせなかった時間切れで、画面の部品の故障ではない。停止はこのコードだけで判定し、文言は見ない） | Idle | 停止ボタンを 1 回押し、保存した chat URL を捨てる（`chars` も 0）。次の turn は `gw-newchat` と同じく空のチャットを起動文脈つきで開く。固まったスレッドを開き直して毎回 10 分待つ出口なしを断つ（本番 2026-12-19 08:31 の reply timeout のあと、次の配送は 08:41 まで `thread still busy` で待って失敗した。gw62） | gw62-stuck-thread-exit |

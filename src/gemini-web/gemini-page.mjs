@@ -43,10 +43,10 @@ export const BUSY_OF = `(last => { const vis = e => { const r = e.getBoundingCli
 // Gemini asks before a connector tool runs (live 2026-12-16: 'Gemini に lattice の使用を許可しますか？' with 許可しない / 今回のみ許可 / 常に許可) and stays generating until a person answers.
 const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => /^(?:今回のみ許可|常に許可|Allow once|Always allow)$/iu.test((e.innerText ?? '').trim()))`
 // gw43: an actionable card is a visible, enabled allow button, whenever it appeared. send() refuses to paste into a thread that still has one (the thread would answer with a canned refusal), awaitReply() ends the wait on one.
-export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0); return b.length ? (b[0].parentElement?.parentElement?.innerText ?? '').slice(0, 200) : '' })()`
+export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0); if (!b.length) return ''; let e = b[0], text = (e.innerText ?? '').trim(); for (let i = 0; i < 6 && e.parentElement && !/^(?:BODY|MAIN|SECTION)$/iu.test(e.parentElement.tagName ?? ''); i++) { e = e.parentElement; const t = (e.innerText ?? '').trim(); if (!t) continue; if (t.length > 600) break; text = t; if (/[?？]/u.test(t)) break } return text.slice(0, 200) })()`
 // gw47 (Owner K-V8SEGH): the only button pressed automatically is a visible, enabled 常に許可 / Always allow, scrolled into view; never 許可しない / Don't allow, never 今回のみ許可.
 export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0 && /^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim())); b?.scrollIntoView({ block: 'center' }); return b ?? null })()`
-const MAX_ALLOW_PER_TURN = 10, MAX_CLICKS_PER_CARD = 2
+const MAX_CLICKS_PER_CARD = 2
 // gw49: a reply that has finished (thumb_up, no aria-busy) while Stop is still on screen is a ghost Stop; THOUGHTS_OF is part of the progress signature.
 export const FINISHED_OF = `(last => !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up') && !last.closest('[aria-busy="true"]') && !last.querySelector('[aria-busy="true"]'))`
 const THOUGHTS_OF = `[...document.querySelectorAll('model-thoughts')].reduce((a, e) => a + (e.innerText || '').length, 0)`
@@ -92,19 +92,20 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       return until(done, 6)
     })
   }
-  // gw47: press the card's 常に許可 / Always allow with a trusted mouse press; bounded self-exit: 2 clicks per card episode and 10 per turn, then GEMINI_WEB_CONNECTOR_CONSENT (README section 4).
-  let allowed = 0, pressed = 0 // pressed: all auto-allow presses of this tab, for the turn-end diagnostic line
+  // gw47: press the card's 常に許可 / Always allow with a trusted mouse press. Bounded self-exit per card: the click count lives on the live button element (data-bt-allow-clicks), so a stuck button fails after 2 clicks even across awaitReply poll ticks, while any number of distinct cards in one turn is allowed (README section 4).
+  let pressed = 0, pressSeq = 0 // pressed: all auto-allow presses of this tab, for the turn-end diagnostic line
   const allowConsent = async (card, tail) => {
     const stuck = why => fail('GEMINI_WEB_CONNECTOR_CONSENT', `connector consent card ${why}${tail} ${JSON.stringify(card)}`)
-    for (let clicks = 0; ; clicks++) {
-      if (clicks >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
-      if (allowed >= MAX_ALLOW_PER_TURN) throw stuck('auto-allow limit reached')
-      if (!(await evaluate(`!!${ALWAYS_BTN}`))) throw stuck('has no 常に許可 / Always allow button')
-      allowed++; pressed++
-      console.warn('[gemini-web] connector consent auto-allow' + (tag ? ' ' + tag : ''))
-      if (await press(ALWAYS_BTN, async () => !(await evaluate(CONSENT_OF)))) return
-      if (!(card = await evaluate(CONSENT_OF))) return
-    }
+    const prev = await evaluate(`(() => { const b = ${ALWAYS_BTN}; return b ? Number(b.getAttribute('data-bt-allow-clicks') || 0) : null })()`)
+    if (prev === null) throw stuck('has no 常に許可 / Always allow button')
+    if (prev >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
+    const seq = String(++pressSeq), mine = `button[data-bt-allow-press="${seq}"]`
+    await evaluate(`(() => { const b = ${ALWAYS_BTN}; b?.setAttribute('data-bt-allow-clicks', '${prev + 1}'); b?.setAttribute('data-bt-allow-press', '${seq}') })()`)
+    pressed++
+    console.warn('[gemini-web] connector consent auto-allow' + (tag ? ' ' + tag : ''))
+    // Wait for the button this press stamped to go away, not for any card: a stacked next card must not count as the answer.
+    const gone = async () => evaluate(`(() => { const e = document.querySelector(${q(mine)}); if (!e || !e.isConnected) return true; const r = e.getBoundingClientRect(); return !!e.disabled || e.getAttribute('aria-disabled') === 'true' || !(r.width > 0 && r.height > 0) })()`)
+    if (!(await press(`document.querySelector(${q(mine)})`, gone)) && prev + 1 >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
   }
   const segmentTask = SEGMENT_TASK
   const isTask = () => evaluate(`${segmentTask}?.getAttribute('aria-pressed') === 'true'`)
@@ -206,7 +207,6 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     },
     async send(text, images = []) {
       const files = images.map(i => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: 'image.' + IMAGE_EXT[mime] } }) // g0e: { data, mime } or a legacy base64 string (png)
-      allowed = 0
       // dry: only look (card / generating) and paste nothing. gw48: a generating thread has Stop where Send should be, so nothing is pasted until it is idle.
       const prepare = dry => evaluate(`(async () => {
         const card = ${CONSENT_OF}
@@ -290,16 +290,24 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     async awaitReply() {
       const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: ${BUSY_OF}(last), ghost: (${BUSY_OF})(null) && ${FINISHED_OF}(last), thoughts: ${THOUGHTS_OF}, consent: ${CONSENT_OF}, login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
       const start = Date.now()
-      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, busyAt = start, progress = null, noReplySince = null
+      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, busyAt = start, progress = null, noReplySince = null, cardKey = null, cardRepeats = 0
       const trace = () => JSON.stringify({ count: state.count, busy: state.busy, href: state.href, lastTextLen: state.text?.length })
       // gw49: the limit counts from the last progress (reply nodes, reply text, thoughts, a consent press), not from a Stop button merely being visible: a ghost Stop on a frozen page must not hang the turn (live 2026-12-18). Real thinking keeps changing model-thoughts.
       while (Date.now() - busyAt < replyTimeoutMs) {
         state = await read()
         const sig = state.count + ':' + String(state.text ?? '').length + ':' + (state.thoughts ?? 0)
         // Busy with no reply node yet (a long tool or thinking phase) is not a frozen page: nothing exists to judge as ghost (live 2026-12-18: 10 min of it, then the answer).
-        if (sig !== progress || (state.busy && !state.count)) { progress = sig; busyAt = Date.now() }
+        if (sig !== progress || (state.busy && !state.count && !state.consent)) { progress = sig; busyAt = Date.now() }
         // Named protection: a consent card never ends by itself, so waiting on it would hang the Bot. Allow it (gw47), keep waiting for the real reply; a card that stays throws.
-        if (state.consent) { await allowConsent(state.consent, ''); busyAt = since = Date.now(); continue }
+        if (state.consent) {
+          // Self-exit if the page replaced the button each tick: the same card (sig + text) pressed MAX_CLICKS_PER_CARD times in a row no longer counts as progress, so replyTimeoutMs ends the wait.
+          const key = sig + '|' + state.consent
+          cardRepeats = key === cardKey ? cardRepeats + 1 : 1; cardKey = key
+          await allowConsent(state.consent, ''); since = Date.now()
+          if (cardRepeats < MAX_CLICKS_PER_CARD) busyAt = since
+          continue
+        }
+        cardKey = null
         if (state.login) return ''
         lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
         // A running stop button is a new reply too, whatever the node count (live: stop appears right after a submit).
