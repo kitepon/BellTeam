@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T13:45:17Z",
-  "expiresAt": "2026-12-27T13:45:17Z",
+  "publishedAt": "2026-12-20T14:19:57Z",
+  "expiresAt": "2026-12-27T14:19:57Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "de25d33ee1dbb01c669b6e21157a8a5f38ecffc4",
-      "versionId": "sha256:b36c37e013688038be98ad3e6f515e570902ae3786870d2d5d91f7685b59cc3f",
+      "sourceCommit": "343cf7c6eaeb0e6fc389032c96b85d6c5c547adb",
+      "versionId": "sha256:821b21ad359b1e9615e3361fe3cb21a37b1e7ec71d0d16a0df097b586f2aa955",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b36c37e013688038be98ad3e6f515e570902ae3786870d2d5d91f7685b59cc3f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:821b21ad359b1e9615e3361fe3cb21a37b1e7ec71d0d16a0df097b586f2aa955"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "開発者向けの機能の追加です（ブラウザの cookie の書き出し、内部拡張の読み込み、Antigravity の利用者ツール）。通常の利用者には変化はありません。"
+        "設定に「MCP」の一覧を足しました（商用標準は変更不可、個人用は追加と削除ができます）。開発者向けにブラウザの cookie の書き出しと Antigravity の利用者ツールを足しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "de25d33ee1dbb01c669b6e21157a8a5f38ecffc4",
-      "versionId": "sha256:b36c37e013688038be98ad3e6f515e570902ae3786870d2d5d91f7685b59cc3f",
+      "sourceCommit": "343cf7c6eaeb0e6fc389032c96b85d6c5c547adb",
+      "versionId": "sha256:821b21ad359b1e9615e3361fe3cb21a37b1e7ec71d0d16a0df097b586f2aa955",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b36c37e013688038be98ad3e6f515e570902ae3786870d2d5d91f7685b59cc3f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:821b21ad359b1e9615e3361fe3cb21a37b1e7ec71d0d16a0df097b586f2aa955"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "開発者向けの機能の追加です（ブラウザの cookie の書き出し、内部拡張の読み込み、Antigravity の利用者ツール）。通常の利用者には変化はありません。"
+        "設定に「MCP」の一覧を足しました（商用標準は変更不可、個人用は追加と削除ができます）。開発者向けにブラウザの cookie の書き出しと Antigravity の利用者ツールを足しました。"
       ]
     },
     {
