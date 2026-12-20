@@ -57,7 +57,7 @@ test('ce-ok: allowlisted cookies only, urls include accounts and no leftover tem
   assert.equal(res.ok, true)
   const [method, params] = calls.send[0]
   assert.equal(method, 'Network.getCookies')
-  assert.deepEqual(params.urls, ['https://www.google.com/', 'https://accounts.google.com/', 'https://notebooklm.google.com/', 'https://notebook.google.com/'])
+  assert.deepEqual(params.urls, ['https://www.google.com/', 'https://accounts.google.com/'])
   const saved = JSON.parse(await readFile(join(dir, 'google-session.json'), 'utf8'))
   assert.deepEqual(saved.map(c => c.name), ['SID', 'HSID', 'SSID', 'APISID', 'SAPISID'])
   assert.equal(calls.close, 1)

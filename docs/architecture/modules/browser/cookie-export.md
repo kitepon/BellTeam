@@ -13,8 +13,8 @@ Owner decision: a consumer tool takes its Google login automatically from the si
 | Calls | `start()` (poll timer, unref), `stop()` (timer cleared, flight finished first), `exportGoogleSession({requestId}) -> {ok:true,count,expiresAt} \| {ok:false,reason}`, `poll()`, `status()` (no values). Held by the parent wiring and tests only |
 | Trigger | Only the marker: `poll()` (every `pollMs`) consumes `export-request` in `inboxDir` and exports. **No autonomous or boot export.** A second trigger during a flight joins it (one fork) |
 | Source | `acquireFork({ botId: sourceBotId, forkId: 'cookie-export' })` (disposable page; main tab entry untouched; wedge isolation and last-window rules of `browser-gemini-tab` apply); the fork is closed in `finally` on every path |
-| Read | One call: `Network.getCookies { urls: [https://www.google.com/, https://accounts.google.com/, https://notebooklm.google.com/, https://notebook.google.com/] }`. No navigation, no page script |
-| Allowlist | Keep a cookie only if its `domain` is `.google.com`, `google.com`, `notebooklm.google.com`, `.notebooklm.google.com`, `notebook.google.com` or `.notebook.google.com` (so host-only `accounts.google.com` cookies are dropped) |
+| Read | One call: `Network.getCookies { urls: [https://www.google.com/, https://accounts.google.com/] }`. No navigation, no page script |
+| Allowlist | Keep a cookie only if its `domain` is `.google.com` or `google.com`: the five required cookies are domain cookies there and reach every google.com subdomain; host-only cookies of other hosts (including `accounts.google.com`) are dropped. No consumer hostname appears in the code (NLM-R3) |
 | Signed-in test | `SID`, `HSID`, `SSID`, `APISID`, `SAPISID` each present with a non-empty value and unexpired: `cookie.session === true`, or `expires <= 0`, or `expires * 1000 > now()`. Else `login_required` |
 | `expiresAt` | Smallest `expires` (epoch seconds) among the five that are not session cookies; `null` if none |
 | Failures (reasons) | `disabled`, `login_required`, `slot_unavailable` (`acquireFork` rejects), `cdp_failed`, `write_failed`. Never thrown, no retry inside a call |
