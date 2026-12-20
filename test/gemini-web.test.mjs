@@ -1526,3 +1526,48 @@ test('gw64: signed out, listModels signs the models tab in within one budget and
   await assert.rejects(mk(null).listModels(), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
   assert.deepEqual(logins, ['gemini-web-models'])
 })
+
+test('GF-02: a fork runs in its own tab, never reads or writes SessionStore, keys count/cue/stop by sessionName and closes the tab (gw-fork-run)', async () => {
+  const forkPage = fakePage(['fork answer']), saves = [], loads = [], counted = []
+  let closed = 0, acquired = null
+  const store = { load: async id => { loads.push(id); return { chatUrl: null, chars: 0, turns: 0 } }, save: async id => { saves.push(id) } }
+  const driver = createFrozenDriver({ store, hubFor: async () => ({}), connectorMention: '@Bellteam Mcp', callCount: id => { counted.push(id); return 0 }, acquire: async () => { throw new Error('the main tab must not be acquired') },
+    acquireFork: async args => { acquired = args; return { page: forkPage, close: async () => { closed++ } } } })
+  const r = await driver.run({ botId: 'bot-p', sessionName: 'fork-1', mode: 'fork', text: 'q', launchContext: 'CTX bot-p' })
+  assert.deepEqual(r, { state: 'done', text: 'fork answer' })
+  assert.deepEqual(acquired, { botId: 'bot-p', forkId: 'fork-1' })
+  assert.deepEqual([loads, saves], [[], []])
+  assert.deepEqual([...new Set(counted)], ['fork-1'])
+  assert.match(forkPage.sent[0].text, /^@Bellteam Mcp \(seatId: fork-1\) This is a read-only side session/u)
+  assert.match(forkPage.sent[0].text, /CTX bot-p/u)
+  assert.equal(closed, 1)
+})
+
+test('GF-02: stopping a fork stops only that fork; the parent turn keeps running (gw-fork-stop)', async () => {
+  const slow = name => { let release; const gate = new Promise(resolve => { release = resolve }); return { ...fakePage(['x']), awaitReply: async () => { await gate; return name }, stop: async function () { this.stopped = true; release() } } }
+  const parent = slow('p'), forkPage = slow('f')
+  const store = { load: async () => ({ chatUrl: null, chars: 0, turns: 0 }), save: async () => {} }
+  const driver = createFrozenDriver({ store, hubFor: async () => ({}), connectorMention: '', acquire: async () => parent, acquireFork: async () => ({ page: forkPage }) })
+  const p1 = driver.run({ botId: 'b', text: 'a' }), p2 = driver.run({ botId: 'b', sessionName: 'f1', mode: 'fork', text: 'a' })
+  await new Promise(resolve => setTimeout(resolve, 20))
+  await driver.stop('f1')
+  assert.deepEqual(await p2, { state: 'stopped' }); assert.equal(parent.stopped, false)
+  await driver.stop('b'); assert.deepEqual(await p1, { state: 'stopped' })
+})
+
+test('GF-02: a fork that finds the login page throws GEMINI_WEB_AUTH_REQUIRED and never touches the main tab login state (gw-fork-login)', async () => {
+  const touched = []
+  const driver = { run: async () => ({ state: 'awaiting_login' }), stop: async () => {} }
+  const port = createGeminiWebSeatPort({ driver, instructions: async () => '', ensureGoogleLogin: async () => { touched.push('ensure'); return { ok: true } }, requestLogin: async () => { touched.push('request') }, waitLogin: async () => { touched.push('wait') } })
+  await assert.rejects(port.run({ botId: 'b', sessionName: 'f1', mode: 'fork', text: 'q' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.deepEqual(touched, []); assert.deepEqual(port.ready('b'), { state: 'ready', notice: null })
+  await assert.rejects(port.run({ botId: 'b', mode: 'fork', text: 'q' }), { code: 'GEMINI_WEB_FORK_NAME_REQUIRED' })
+})
+
+test('GF-02: the port aborts a fork by sessionName, not botId (gw-fork-stop-key)', async () => {
+  const stops = [], ac = new AbortController()
+  const driver = { run: async () => { ac.abort(); return { state: 'done', text: 't' } }, stop: async key => { stops.push(key) } }
+  const port = createGeminiWebSeatPort({ driver, instructions: async () => '' })
+  await port.run({ botId: 'b', sessionName: 'f1', mode: 'fork', text: 'q', signal: ac.signal })
+  assert.deepEqual(stops, ['f1'])
+})

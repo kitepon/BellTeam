@@ -29,6 +29,7 @@ export function bindRatchet(r, botId, project) {
   }
 }
 
+// geminiTab.acquireFork({ botId, forkId }) -> { cdp, close() }: a fresh tab of the seat's browser for one fork (browser-gemini-tab, Ink).
 export function createGeminiWebSeat({ callCount = null, pseudoMcp = false, connectorMention, geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, mcpBackend = createMcpBackend, loginPollMs = 3000, ensureGoogleLogin = geminiTab?.ensureGoogleLogin?.bind(geminiTab), userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project) }) {
   let port
   // Every file read and command of a seat runs as the seat user (runtime seat-process); a failed command is a result, not a throw.
@@ -51,6 +52,7 @@ export function createGeminiWebSeat({ callCount = null, pseudoMcp = false, conne
   }
   const driver = createDriver({
     store, hubFor, pseudoMcp, connectorMention, summary, callCount,
+    acquireFork: async ({ botId, forkId }) => { const { cdp, close } = await geminiTab.acquireFork({ botId, forkId }); return { page: createGeminiPage({ cdp, foreground, tag: `${botId}/${forkId}` }), close } }, // no onLoginDone: a fork's login never reaches the parent port
     acquire: async botId => { const { cdp } = await geminiTab.acquire({ botId }); return createGeminiPage({ cdp, foreground, onLoginDone: () => port.loginDone(botId), tag: botId }) },
   })
   port = createGeminiWebSeatPort({ driver, instructions: launchContext, requestLogin: ({ botId }) => geminiTab.requestOwnerLogin({ botId }), ensureGoogleLogin,

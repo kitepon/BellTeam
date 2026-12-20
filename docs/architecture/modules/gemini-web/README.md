@@ -136,6 +136,7 @@ sequenceDiagram
 | --- | --- | --- |
 | タブ表 Map<botId, targetId>、CDP 接続 | browser | メモリ（本体再起動で消える。孤児タブは既存のスロット掃除が閉じる） |
 | botId ごとの chat URL・使用量（文字数・往復数） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
+| fork の停止の鍵・タブ | gemini-web `driver`（`stops` は fork では `sessionName` 鍵）・`browser`（`acquireFork` のタブ） | メモリのみ。`SessionStore` には何も書かない。終われば `finally` で消える |
 | Google ログイン状態 | Google（Chromium の cookie） | gemini-web は読むだけ。`ready` として公開 |
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
 | 前面 UI ロック（1 つ、全タブで共有） | gemini-web（`createForegroundLock`） | メモリ。前面で行う短い CDP 入力の区間（`Page.bringToFront` + マウス・キー入力）だけを 1 つずつにする。turn の数は制限しない |
@@ -218,6 +219,9 @@ stateDiagram-v2
 | gw-send-allow | Sending | 押せる `常に許可` / `Always allow` つきのカードがある | AllowWait | なし（押す：スクロール＋実マウス） | gw47-send-auto-allow, fixture-jp-consent, fixture-en-consent |
 | gw-send-card-stuck | Sending | 押せるボタンが無い（`今回のみ許可` だけ）／同じボタン要素が 2 回押しても残る（`data-bt-allow-clicks` が 2）。再開したチャットの最初の送信ではない（空のチャット、または 2 回目以降の送信） | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（何も貼らない・失敗。turn は `gw-stuck-exit` へ） | gw47-stuck-card, gw68-stuck-element, gw69-orphan-rollover |
 | gw-send-rollover | Sending | 再開したチャット（保存した chat URL がある・この turn でまだ何も貼っていない）の最初の送信（長文なら先頭の 1 つ目）が `GEMINI_WEB_CONNECTOR_CONSENT` または `GEMINI_WEB_REPLY_TIMEOUT` で失敗した（本体の入れ替えで残った効かない許可カード、固まった生成） | Opening | 停止の信号が立っていれば `Stopped`。そうでなければ停止ボタンを 1 回押し（失敗は無視）、保存した chat URL を捨て（`chars` も 0）、空のチャットを開いてログインを確かめ、`configure` し、起動文脈つきの最初のプロンプトで同じ 1 通を割り直して送る。空のチャットは再開ではないので、2 回目は入れ替えない（失敗はそのまま `Failed`）。`onSent` は貼る直前（貼る前の待ちが済んだ時）に 1 回だけ鳴らす | gw69-orphan-rollover |
+| gw-fork-run | Idle | `port.run({ mode: 'fork', sessionName })`（`ask_readonly` の分身。`execution` が渡す。`sessionName` が無ければ `GEMINI_WEB_FORK_NAME_REQUIRED` で即失敗） | Opening | 親の turn・`SessionStore`（`load` / `save` しない）・親のタブには触れない。`geminiTab.acquireFork({ botId, forkId: sessionName })` の新しいタブで空の `/app` を開き、起動文脈 `launchContext(botId)` + `summary(botId)` を付けて 1 通だけ送る。送る文は `@Bellteam Mcp (seatId: <sessionName>) <fork 用の注意> …`（注意は、文脈にある親の botId を seatId に写さないよう自然な文で言う）。`callCount` と `seatCue` は `sessionName` で数える。終わり（成功・失敗・停止）はどれもフォークのタブを `finally` で閉じる | gw-fork-run |
+| gw-fork-login | Opening | fork のタブが未ログインの表示（`awaiting_login`） | Failed | `GEMINI_WEB_AUTH_REQUIRED` を即座に投げる。`triedAt`・`ensureGoogleLogin`・`requestLogin`・`waitLogin`・`ready` / `login_required` の通知には触れない（親のタブと親の席のログイン状態を乱さない） | gw-fork-login |
+| gw-fork-stop | Opening / Sending / Waiting | fork の停止（`port.run` の `signal` が立つ） | Stopped | `driver.stop(sessionName)`。停止の鍵（`stops`）は fork では `sessionName`、親では `botId` で、親の turn は止まらない。`port.run` は `ABORT_ERR` | gw-fork-stop, gw-fork-stop-key |
 | gw-send-busy | Sending | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | Sending | なし（待つ。貼ると停止ボタンが送信ボタンの場所を取る） | gw48-send-busy-entry |
 | gw-send-ghost | Sending | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない） | Sending | なし（停止ボタンを押す・最大 2 回） | gw49-send-ghost-stop, fixture-ghost-stop |
 | gw-send-timeout | Sending | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（thread still busy・時間切れ） | gw48-send-timeout |
@@ -287,7 +291,7 @@ stateDiagram-v2
 - **Ratchet kind:"bug" 事前ロック**：Lattice が `<席の project>/.bellteam/bug-cause-lock.json` に書く未記録原因のロックを、`SeatFs` の `bash` が書き込む先（`>` `>>` `tee` `sed -i`）ごとに `bugLockIssue(file)`、コマンド全体に `bugLockCommandIssue(command)` で確かめ、ロック中の製品コードなら実行せずその文面を返す。`bindRatchet` が席の project を第3引数で受け、読む場所をその席のものにする（本体プロセスの `BELLTEAM_PROJECT` は使わない）。関数が入っていない Ratchet では無いものとして素通りし、ファイルが無い・壊れている・別席のものならロック無し（Ratchet 側の規則どおり）。`commandIssue()` の判定より前に確かめる。
 - **Ratchet diagram-first**：CLI のフックに頼れないので、書き込みになり得る `bash` の前に `bellteam-ratchet.mjs` の `diagramIssue()` を直接呼び、指摘があれば実行せずその文面を返す。`bash` のコマンドは `commandIssue()` と `prCommandIssue()`（`gh pr create` / `gh pr merge` の検証。どちらか入っていれば、先に指摘したほうの文面を返す）の順に確かめる（`bindRatchet`、`ratchet` の設計図に合わせる）。
 - **bash の時間切れ**：`bash` は任意の `timeout_sec`（既定 180、上限 1800。数でない・0 以下は 180、1800 超は 1800）を取る。`SeatFs` が `AbortSignal.timeout` を作り、turn の停止信号と合成して seat-process に渡す（プロセスグループごと終了）。時間切れで終わったら例外にせず `timed out after <N>s (pass timeout_sec up to 1800 for long builds)` を結果として返し、AI が続けられるようにする。停止ボタンによる中止は従来どおり turn を止める。
-- **fork 席**：今は配送されない（execution が `FORK_UNAVAILABLE` で断る。`ask_readonly` の分身も gemini-web は受けない）。`SeatFs` の `mode: 'fork'` は、書き込みのツール（`bash` / `write_file` / `edit_file`）を目録に載せず読み取りツールだけを出す形を持つが、いま使う呼び出しは無い。fork を配送するときに使う。
+- **fork 席**：`port.run({ mode: 'fork', sessionName })` で動く（`ask_readonly` の分身。`src/gemini-web-mount.mjs` の `exactPort` は変えない。execution が `mode: 'fork'` を配送する経路は `f3` が足すまで `FORK_UNAVAILABLE`）。状態表の `gw-fork-*` が正本：空の `/app` を fork 専用のタブで開き、`SessionStore` は読み書きせず、停止・`callCount`・`seatId` の鍵は `sessionName`、ログイン切れは親に触れず `GEMINI_WEB_AUTH_REQUIRED`、タブは `finally` で閉じる。`SeatFs` の `mode: 'fork'` は、書き込みのツール（`bash` / `write_file` / `edit_file`）を目録に載せず読み取りツールだけを出す形を持つが、いま使う呼び出しは無い。fork を配送するときに使う。
 
 ## 6. 開発者環境限定（G2）：実行時ゲート
 
