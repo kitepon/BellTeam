@@ -247,6 +247,35 @@ States: none. `show_image` is one call to one delivery; a restart loses nothing 
 
 Boundary: every seat-mcp ingress (Bearer bridge, loopback :4181, :4183, `/api/seat-mcp`) takes one body ceiling, `SEAT_MCP_BODY_BYTES` = message-assets `MESSAGE_MAX_BYTES` (the Owner-ruled 100 MiB image as base64 plus JSON), named "protects the body parent from out-of-memory (INC-OOM 2026-11-10)": the parent holds the whole request for every seat. A request over it alone gets 413 and the process keeps serving. The auth-mediation relay frame and the auth-mediation module IPC carry the same ceiling from the module's own export (`HTTP_LINE_CEILING`); `MODULE_BUFFER_LIMIT` is unchanged. What Gemini Web accepts as an attachment is the platform's own error, returned to the seat.
 
+## Seat image tray (IT-01..IT-05, 2026-12-20, `bug-gemini-web-image-turn-storm-20261220`)
+
+One Gemini Web turn that calls `show_image` / `read_evidence_image` many times used to queue one scheduler message per call, so the seat answered a storm of follow-up turns. The tray (`src/seat-image-tray.mjs`, built once in `application-services`, `services.imageTray`) stages the images of one open seat turn and sends them as ONE follow-up when the turn ends. Execution (Kiro, `t2-kiro-turn-end-flush-integrate`) owns calling the turn port; integration owns the tray.
+
+```mermaid
+flowchart LR
+  S[show_image: callShowImage tray.stage] --> T[tray per botId]
+  E[read_evidence_image: deliverAttachment = tray.stageDelivery, labels without N. / Evidence image / , attached.] --> T
+  X[execution gemini-web turn] -- beginTurn(botId) token --> T
+  X -- flushTurn(botId, token) --> T
+  X -- discardTurn(botId, token) --> T
+  T -- turn open: spool bytes 0600 under state/image-tray, keep path,bytes,label --> M[(turn items)]
+  T -- no turn: send now --> D[scheduler message: conversationAssembly.run kind scheduler, messenger.sendmessage]
+  M -- flush: chunks of at most 10 images and 100 MiB --> D
+  D --> Q[conversation queue]
+```
+
+| Port | Provider | Input -> output | State owner | Failure |
+|---|---|---|---|---|
+| `beginTurn(botId)` | tray | -> token; keeps images already staged, clears the abort window | tray memory | none |
+| `stage(botId, images)` / `stageDelivery({target,message,images})` | tray (tools only) | open turn -> `{queued:n, staged:n, pendingTotal, deliveryId:null}`; no turn -> one message at once `{queued:n, deliveryId}`; no turn and inside the abort window -> `{queued:0, staged:0, dropped:true, deliveryId:null}` | tray memory + spool files | delivery error returns to the caller; temp files are unlinked in every case |
+| `flushTurn(botId, token)` | execution | -> `{delivered, deliveryIds}` (batches `Batch k of M: images a–b` only when more than 10 images or 100 MiB); a stale token -> `{delivered:0, stale:true}` | tray | a send error rethrows after the temp files are unlinked |
+| `discardTurn(botId, token)` | execution | -> `{discarded}`, unlinks the files, drops tool calls for 60 s or until the next `beginTurn` | tray | stale token -> `{discarded:0}` |
+| `forget(botId)` | execution | removes turn, files and abort window | tray | none |
+
+State x event -> next state per Bot: `Closed` --beginTurn--> `Open`; `Open` --stage--> `Open`; `Open` --flushTurn(token)--> `Closed` (one message or batches); `Open` --discardTurn(token)--> `Aborted(60 s)`; `Aborted` --stage--> `Aborted` (dropped); `Aborted` --beginTurn or 60 s--> `Closed`/`Open`; `Closed` --stage--> `Closed` (sent at once, so an Aiterm seat or an idle call never strands an image); any --forget--> `Closed`; process restart --> every turn gone and `state/image-tray/` swept at startup (the turn that owned them died with the process). Self-exit: every open turn ends by flush, discard or forget from execution; a turn execution never closes keeps only its spool files until the process restarts.
+
+Rules: the port goes to execution only when the engine exports `EXECUTION_GEMINI_WEB_IMAGE_TRAY` (loader flag `supportsGeminiWebImageTray`, runtime/execution-loader.md; IT-04). Spool files are 0600 in a 0700 directory (INC-OOM: no image bytes stay in parent memory while a turn is open; unit tests without a `spoolDir` keep them in memory). `show_image` still returns `queued: images.length` (IT-05) and now also `staged` / `pendingTotal` mid-turn; the seat is told in the tool description that staged images arrive together in one follow-up turn. Not covered: the browser tools' own images and `read_image` reach the tray only through the same two tools.
+
 ## Seat tool-call counter port `callCount` (t1m, 2026-12-18)
 
 Gemini Web stops a turn at a tool-call cap (11 on 4-neon, 22 on 4-carbon) that is invisible in the page. The gemini-web driver (gemini-web README) reads `callCount(botId)` before a send and after the reply to learn whether the turn may have been capped.
