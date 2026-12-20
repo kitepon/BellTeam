@@ -201,7 +201,7 @@ extension View {
 
 /// The colour of a state in the one settings vocabulary (docs/architecture/modules/apple/settings-user-flow.md §3).
 enum SettingsTone: Equatable {
-    case gray, green, violet, orange
+    case gray, green, violet, orange, red
 
     var color: Color {
         switch self {
@@ -209,6 +209,7 @@ enum SettingsTone: Equatable {
         case .green: .green
         case .violet: BellTheme.violet
         case .orange: .orange
+        case .red: .red
         }
     }
 }

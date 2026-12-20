@@ -32,23 +32,27 @@ private struct UserRulesDocumentView: View {
                 Text("まだ決まりがありません。「編集する」から書けます。").font(BellTheme.detailFont).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            // Sections are only grouping in the text; the cards are the rules, each titled by its own purpose (the ids stay out of sight).
+            // The text as written: each `SECTION <topic>` is a visible heading over its `RULE <id>` cards, and every clause keeps its badge.
             ForEach(Array(document.sections.enumerated()), id: \.offset) { _, section in
-                ForEach(Array(section.rules.enumerated()), id: \.offset) { _, rule in
-                    VStack(alignment: .leading, spacing: 10) {
-                        if let headline = rule.headline {
-                            Text(headline.text).font(.headline).fixedSize(horizontal: false, vertical: true)
-                        }
-                        ForEach(Array(rule.details.enumerated()), id: \.offset) { _, clause in
-                            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                BellBadge(text: clause.label, tone: .violet)
-                                Text(clause.text).font(BellTheme.detailFont).fixedSize(horizontal: false, vertical: true)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(verbatim: "SECTION \(section.topic)").font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                    if let note = section.note {
+                        Text(verbatim: note).font(BellTheme.detailFont).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(Array(section.rules.enumerated()), id: \.offset) { _, rule in
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(verbatim: "RULE \(rule.id)").font(.headline).fixedSize(horizontal: false, vertical: true)
+                            ForEach(Array(rule.clauses.enumerated()), id: \.offset) { _, clause in
+                                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                    BellBadge(text: clause.label, tone: clause.isProhibition ? .red : .violet)
+                                    Text(verbatim: clause.text).font(BellTheme.detailFont).fixedSize(horizontal: false, vertical: true)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16).bellCard()
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16).bellCard()
                 }
             }
             if !document.plainLines.isEmpty {
