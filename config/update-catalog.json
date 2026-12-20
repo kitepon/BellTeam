@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T14:19:57Z",
-  "expiresAt": "2026-12-27T14:19:57Z",
+  "publishedAt": "2026-12-20T16:27:06Z",
+  "expiresAt": "2026-12-27T16:27:06Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "020e2b7ac6b5fc3ae16caaf0ebbfbcfffa5b8881",
-      "versionId": "53a96be95f36be557b55855711a5ac123535ce6f59e18a4fc04809e22f0d3c7d",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "0988a31ea63fd903970b6b8aa7a87507413dcc6c1213174ffdd70241c43d73cb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T173021Z/usage-020e2b7ac6b5fc3ae16caaf0ebbfbcfffa5b8881-linux-amd64.tar.gz",
-          "bytes": 252039,
-          "sha256": "53a96be95f36be557b55855711a5ac123535ce6f59e18a4fc04809e22f0d3c7d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162425Z/usage-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz",
+          "bytes": 251335,
+          "sha256": "0988a31ea63fd903970b6b8aa7a87507413dcc6c1213174ffdd70241c43d73cb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T173021Z/usage-020e2b7ac6b5fc3ae16caaf0ebbfbcfffa5b8881-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10824,
-          "sha256": "60f6c57abd144f067749f21ec7d36e99f34e82dd2d8f97217cdb8f516da74187"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162425Z/usage-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10859,
+          "sha256": "6f4abb3529676da60321b8ee3813ce442cb4df5eddebe326d78b4523a98ec53d"
         },
-        "signerCommit": "020e2b7ac6b5fc3ae16caaf0ebbfbcfffa5b8881"
+        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "Gemini Web の認証の行が、席の数を正しく数えるようになります。"
+        "初回設定と設定のログイン画面が、ログインの画面をそのまま表示し、文字やキーを直接入力できるようになります。初回設定で Antigravity を選べます。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "020e2b7ac6b5fc3ae16caaf0ebbfbcfffa5b8881",
-      "versionId": "bef7640436bbfcd2b8c7f4d1de7223f7516424092a26fb424e5f825b57e60d39",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "e99124a62ba1403afb503ccc49274a02917b157980f24d8cf2d530748315fa77",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T173021Z/usage-020e2b7ac6b5fc3ae16caaf0ebbfbcfffa5b8881-linux-arm64.tar.gz",
-          "bytes": 252039,
-          "sha256": "bef7640436bbfcd2b8c7f4d1de7223f7516424092a26fb424e5f825b57e60d39"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162425Z/usage-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz",
+          "bytes": 251336,
+          "sha256": "e99124a62ba1403afb503ccc49274a02917b157980f24d8cf2d530748315fa77"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T173021Z/usage-020e2b7ac6b5fc3ae16caaf0ebbfbcfffa5b8881-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10761,
-          "sha256": "e1df03e661ce5b37e9cffd5640e72bf2793209888d840a59cbe17b5c267c5a50"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162425Z/usage-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10914,
+          "sha256": "4e731ce77cd4716209d95af18b4e7db5495404f0301748b97068af865e613104"
         },
-        "signerCommit": "020e2b7ac6b5fc3ae16caaf0ebbfbcfffa5b8881"
+        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "Gemini Web の認証の行が、席の数を正しく数えるようになります。"
+        "初回設定と設定のログイン画面が、ログインの画面をそのまま表示し、文字やキーを直接入力できるようになります。初回設定で Antigravity を選べます。"
       ]
     },
     {
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "439103eeb2cba5d722117df48a37d8063d2ede03",
-      "versionId": "122b413806b48c87cbc272fb96daab2a46e05a947a2c625b2054bd821fe3762a",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "5dc566d62203cc50241966fd9a1ef9a477ae1bf0de0a6197a01f894fc75a3be2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T104933Z/execution-439103eeb2cba5d722117df48a37d8063d2ede03-linux-amd64.tar.gz",
-          "bytes": 4092010,
-          "sha256": "122b413806b48c87cbc272fb96daab2a46e05a947a2c625b2054bd821fe3762a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162524Z/execution-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz",
+          "bytes": 4089138,
+          "sha256": "5dc566d62203cc50241966fd9a1ef9a477ae1bf0de0a6197a01f894fc75a3be2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T104933Z/execution-439103eeb2cba5d722117df48a37d8063d2ede03-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11111,
-          "sha256": "98c68d6f6b226d5f7c8e3d7ba8a04db36f49d43f208e8962f47818e7ad1b9dd7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162524Z/execution-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10876,
+          "sha256": "11cf7bb02a6411427cef25bf5815ef6409f4b60273ac92dd9244adae47e53321"
         },
-        "signerCommit": "439103eeb2cba5d722117df48a37d8063d2ede03"
+        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの1ターンの中で画像を何度出しても、ターンの終わりに1通のメッセージにまとめて届くようにしました。"
+        "直近のターンの終了時刻を、ほかの部品へ返せるようになりました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "439103eeb2cba5d722117df48a37d8063d2ede03",
-      "versionId": "2277d5cd12c85437079f995f8acc9be84660bb729448f37fe97aedb647d214be",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "31c0d5b03fa512d50c51c067d26f56c49da3a9390f80661bdba6cebede254238",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T104933Z/execution-439103eeb2cba5d722117df48a37d8063d2ede03-linux-arm64.tar.gz",
-          "bytes": 4092010,
-          "sha256": "2277d5cd12c85437079f995f8acc9be84660bb729448f37fe97aedb647d214be"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162524Z/execution-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz",
+          "bytes": 4089134,
+          "sha256": "31c0d5b03fa512d50c51c067d26f56c49da3a9390f80661bdba6cebede254238"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T104933Z/execution-439103eeb2cba5d722117df48a37d8063d2ede03-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10927,
-          "sha256": "4f83f260b8b96a586406cd370906aa2aebc08620e6f15b73f346adbcbb42011b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162524Z/execution-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11017,
+          "sha256": "2c98f0359e0660669661e1bbfbce8e3601c285b24d3e5d0cebd091c54bbaaad5"
         },
-        "signerCommit": "439103eeb2cba5d722117df48a37d8063d2ede03"
+        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,13 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの1ターンの中で画像を何度出しても、ターンの終わりに1通のメッセージにまとめて届くようにしました。"
+        "直近のターンの終了時刻を、ほかの部品へ返せるようになりました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d",
-      "versionId": "ac3cde2e8841372d9358530e65ca3dadb2a40c25643746f28ef9d1d58b5b781a",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "eacd3a977a30b752b391191af8e72d2251d9163c19099075c34164eacf5a91a9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070020Z/members-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-amd64.tar.gz",
-          "bytes": 5425573,
-          "sha256": "ac3cde2e8841372d9358530e65ca3dadb2a40c25643746f28ef9d1d58b5b781a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162541Z/members-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz",
+          "bytes": 5441069,
+          "sha256": "eacd3a977a30b752b391191af8e72d2251d9163c19099075c34164eacf5a91a9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070020Z/members-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "ad0a4223ff18202fa82a752e8b1ff4a2274b870c129be3b379fc798a5780dbf9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162541Z/members-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11095,
+          "sha256": "b2f0dd4a15382e95513b2a93a39368973067db720947334e939673961bb340a9"
         },
-        "signerCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d"
+        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "ほかのメンバーの work/ を読み取り専用で見る道具（一覧・読み取り・差分）と、画像を複数まとめて読む機能を追加しました。"
+        "待機（プロセス待ち）の完了の処理を直しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d",
-      "versionId": "e680b218de9be9c3bb5e1998b3ebdc4a8baf7081318669bdc248c33bfad615fb",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "8a4e67e60ecdd399ce0fb64b111c1de8bf099aa1f39442c8df04905c484af6ed",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070020Z/members-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-arm64.tar.gz",
-          "bytes": 5425573,
-          "sha256": "e680b218de9be9c3bb5e1998b3ebdc4a8baf7081318669bdc248c33bfad615fb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162541Z/members-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz",
+          "bytes": 5441070,
+          "sha256": "8a4e67e60ecdd399ce0fb64b111c1de8bf099aa1f39442c8df04905c484af6ed"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070020Z/members-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10993,
-          "sha256": "68d9d23faedd6922085c325b34ace7e9fbed650145b7d52b0e56b10cfa2b911b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162541Z/members-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "2bffe944126ff68859263f3dda5c930ffee855319cbb1c60c31c1d38928fd83b"
         },
-        "signerCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d"
+        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "ほかのメンバーの work/ を読み取り専用で見る道具（一覧・読み取り・差分）と、画像を複数まとめて読む機能を追加しました。"
+        "待機（プロセス待ち）の完了の処理を直しました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "343cf7c6eaeb0e6fc389032c96b85d6c5c547adb",
-      "versionId": "sha256:821b21ad359b1e9615e3361fe3cb21a37b1e7ec71d0d16a0df097b586f2aa955",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "sha256:ebd545c33b25ebd88357c941cea48e68889823294b243bcb5918dbdd7d53dd58",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:821b21ad359b1e9615e3361fe3cb21a37b1e7ec71d0d16a0df097b586f2aa955"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ebd545c33b25ebd88357c941cea48e68889823294b243bcb5918dbdd7d53dd58"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "設定に「MCP」の一覧を足しました（商用標準は変更不可、個人用は追加と削除ができます）。開発者向けにブラウザの cookie の書き出しと Antigravity の利用者ツールを足しました。"
+        "ログインの画面（初回設定と設定）を、ログイン用のターミナル画面をそのまま表示する形に変えました。Antigravity を初回設定で選べます。Claude のログイン削除を、アカウントの管理から呼べるようになりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "343cf7c6eaeb0e6fc389032c96b85d6c5c547adb",
-      "versionId": "sha256:821b21ad359b1e9615e3361fe3cb21a37b1e7ec71d0d16a0df097b586f2aa955",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "sha256:ebd545c33b25ebd88357c941cea48e68889823294b243bcb5918dbdd7d53dd58",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:821b21ad359b1e9615e3361fe3cb21a37b1e7ec71d0d16a0df097b586f2aa955"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ebd545c33b25ebd88357c941cea48e68889823294b243bcb5918dbdd7d53dd58"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "設定に「MCP」の一覧を足しました（商用標準は変更不可、個人用は追加と削除ができます）。開発者向けにブラウザの cookie の書き出しと Antigravity の利用者ツールを足しました。"
+        "ログインの画面（初回設定と設定）を、ログイン用のターミナル画面をそのまま表示する形に変えました。Antigravity を初回設定で選べます。Claude のログイン削除を、アカウントの管理から呼べるようになりました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "be7a203fee973d466ba128d6735f662aa06f855c",
-      "versionId": "e7721467ae27812290f3776d7c7c5771a6259f1795f6d6995a3ab05068b4ca24",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "25021adc36ed6c82c7a0f9b25371965c5f18907128b0f4dce0f6ad98896f8b8b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T160437Z/lattice-be7a203fee973d466ba128d6735f662aa06f855c-linux-amd64.tar.gz",
-          "bytes": 15527958,
-          "sha256": "e7721467ae27812290f3776d7c7c5771a6259f1795f6d6995a3ab05068b4ca24"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162559Z/lattice-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz",
+          "bytes": 15528383,
+          "sha256": "25021adc36ed6c82c7a0f9b25371965c5f18907128b0f4dce0f6ad98896f8b8b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T160437Z/lattice-be7a203fee973d466ba128d6735f662aa06f855c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10715,
-          "sha256": "ff1130fcae84b6b14761019b41c3f0f1263e351bd522ac27bc803586114f4214"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162559Z/lattice-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10946,
+          "sha256": "40c5658707e70efab3a1656da04ec9b868ddfaf7833f6a5aeb2764c67e038842"
         },
-        "signerCommit": "be7a203fee973d466ba128d6735f662aa06f855c"
+        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "オレンジ色の木の並びが、重さの順、次に最古のゴールの順にそろいます。"
+        "催促に冷却時間を入れ、短い間に同じ催促が重なって届かないようにしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "be7a203fee973d466ba128d6735f662aa06f855c",
-      "versionId": "026a38504cca49df15d3d8d0e192fa9c30e79df5d2107e52a94865106eebd606",
+      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
+      "versionId": "7a67229e73c4a67045d3eaec27b23243fe574d9455fba961c15622246030d0a7",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T160437Z/lattice-be7a203fee973d466ba128d6735f662aa06f855c-linux-arm64.tar.gz",
-          "bytes": 15527972,
-          "sha256": "026a38504cca49df15d3d8d0e192fa9c30e79df5d2107e52a94865106eebd606"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162559Z/lattice-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz",
+          "bytes": 15528398,
+          "sha256": "7a67229e73c4a67045d3eaec27b23243fe574d9455fba961c15622246030d0a7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T160437Z/lattice-be7a203fee973d466ba128d6735f662aa06f855c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10621,
-          "sha256": "2fa5b3f94e85cbba65ef7ccd6ec46461828bcd0199a5cfd3fded2ea50c1af0a3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162559Z/lattice-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10997,
+          "sha256": "2e9b36287445bc8880f1dedec43d1f491c46dce793dce7ffc9ccf08f622ce231"
         },
-        "signerCommit": "be7a203fee973d466ba128d6735f662aa06f855c"
+        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "オレンジ色の木の並びが、重さの順、次に最古のゴールの順にそろいます。"
+        "催促に冷却時間を入れ、短い間に同じ催促が重なって届かないようにしました。"
       ]
     },
     {
