@@ -5,7 +5,7 @@ import test from 'node:test'
 import { HarnessAuth } from '../src/harness-auth.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
 
-const legacy = value => { const { session_id, auth_ui, ...auth } = value.auth; return { ...value, auth } }
+const legacy = value => { const { session_id, auth_ui, ...auth } = value.auth; const { removable, startWarning, ...rest } = value; return { ...rest, auth } }
 const receipt = value => ({ structuredContent: { schema: 'aiterm.agent-auth-result.v1', session_id: null, url: null, user_code: null, input_required: false, message: null, ...value } })
 
 // Aitermの agent_auth の代わり。relogin を知っている版（true）と、引数を捨てる古い版（false）。
@@ -54,10 +54,11 @@ test('AIの種類と、それを使うメンバーの数を返す。公式の状
     { id: 'claude', name: 'Claude', members: 1 }, { id: 'codex', name: 'Codex', members: 2 },
     { id: 'grok', name: 'Grok', members: 0 }, { id: 'cursor', name: 'Cursor', members: 0 },
   ])
-  // 始めた時点で今の認証が消えるAI（Codex）と、残るかを確かめられていないAI（Grok）には、始める前の知らせを付ける。
+  // 始めた時点で今の認証が消えるAI（Codex）には始める前の知らせを付ける。Grokは途中でやめても残ると確かめた（1.0.106）ので付けない。
   assert.match(harnesses.find(item => item.id === 'codex').startWarning, /始めた時点で今の認証が消えます。途中でやめても元に戻りません。/u)
-  assert.match(harnesses.find(item => item.id === 'grok').startWarning, /確かめられていません/u)
-  assert.deepEqual(harnesses.filter(item => item.startWarning === null).map(item => item.id), ['claude', 'cursor'])
+  assert.deepEqual(harnesses.filter(item => item.startWarning === null).map(item => item.id), ['claude', 'grok', 'cursor'])
+  // 削除できる行: Claudeは口座の部品が無い所では出来ない。他は公式のログアウト。
+  assert.deepEqual(harnesses.map(item => item.removable), [false, true, true, true])
   assert.deepEqual(client.calls, [])
 })
 
@@ -203,9 +204,95 @@ test('認証の削除：Claude以外は公式のログアウトを呼び、Claud
   assert.deepEqual(client.calls.at(-1)[1].action, 'logout')
   assert.equal(removed.harness, 'codex')
   assert.equal(removed.auth.status, 'blocked')
-  await assert.rejects(auth.remove('claude'), { code: 'HARNESS_AUTH_REMOVE_CLAUDE', status: 400 })
+  await assert.rejects(auth.remove('claude'), { code: 'HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', status: 503 })
   client.state.logout = 'old'
   await assert.rejects(auth.remove('codex'), { code: 'HARNESS_AUTH_LOGOUT_UNSUPPORTED', status: 409 })
   client.state.logout = 'fail'
   await assert.rejects(auth.remove('codex'), { code: 'HARNESS_AUTH_LOGOUT_FAILED', status: 502 })
+})
+
+test('Claudeの削除は口座の部品が持つ認証ファイルを消し、削除後の状態を返す。端末のClaudeは端末のCLIでログアウトする', async () => {
+  const client = aiterm(), removed = []
+  const accounts = { prepare: async () => ({ configurationRoot: '/srv/claude-1st', tokenFile: '/srv/claude-1st/oauth-token' }), list: async () => ({ harnesses: [] }),
+    removeLogin: async (harness, slot) => { removed.push([harness, slot]); return { harness, slot, loggedIn: false } } }
+  const auth = new HarnessAuth({ bots, client, accounts })
+  assert.equal(auth.list().harnesses.find(item => item.id === 'claude').removable, true)
+  const snapshot = await auth.remove('claude', { slot: '2nd' })
+  assert.deepEqual(removed, [['claude', '2nd']])
+  assert.deepEqual([snapshot.slot, snapshot.auth.status, snapshot.removable], ['2nd', 'blocked', false])
+  assert.equal(client.calls.some(call => call[1].action === 'logout'), false)
+  // A terminal's Claude logs in with the terminal's own CLI: the same logout as every other AI, never the server's token file.
+  const terminal = await auth.remove('claude', { terminalId: 'term-1' })
+  assert.equal(client.calls.at(-1)[1].action, 'logout')
+  assert.equal(client.calls.at(-1)[1].terminalId, 'term-1')
+  assert.equal(terminal.terminalId, 'term-1')
+  assert.equal(removed.length, 1)
+})
+
+test('生の端末の入力は、走っているsession_idだけを門にして一回送る。別のsessionは送らず、形が違えば断る', async () => {
+  const sent = []
+  let screen = 'Paste code here:'
+  const client = { async call(name, args) {
+    sent.push(args)
+    if (args.action === 'start') return receipt({ status: 'waiting', session_id: 'live-1', terminal: { screen, cols: 120, rows: 40, seq: 1, alive: true, redacted: false } })
+    if (args.action === 'input') { screen = 'checking'; return receipt({ status: 'waiting', session_id: 'live-1', terminal: { screen, cols: 120, rows: 40, seq: 2, alive: true, redacted: false } }) }
+    return receipt({ status: 'waiting', session_id: 'live-1' })
+  } }
+  const auth = new HarnessAuth({ bots, client })
+  const started = await auth.start('codex')
+  assert.equal(started.auth.terminal.screen, 'Paste code here:')
+  const typed = await auth.input('codex', { session_id: 'live-1', text: 'abc-123', submit: true })
+  assert.deepEqual(sent.at(-1), { harness: 'codex-cli', action: 'input', text: 'abc-123', submit: true, session_id: 'live-1', cwd: '/srv/bellteam/bots/bot-a' })
+  assert.equal(typed.auth.terminal.seq, 2)
+  await auth.input('codex', { session_id: 'live-1', key: 'Ctrl+C' })
+  assert.deepEqual([sent.at(-1).action, sent.at(-1).key, Object.hasOwn(sent.at(-1), 'text')], ['input', 'Ctrl+C', false])
+  const before = sent.length
+  await assert.rejects(auth.input('codex', { session_id: 'other', key: 'Enter' }), { code: 'AUTH_RESPONSE_NOT_ISSUED', status: 409 })
+  for (const bad of [{ session_id: 'live-1' }, { session_id: 'live-1', text: 'a', key: 'Enter' }, { session_id: 'live-1', key: 'F5' }, { session_id: 'live-1', key: 'Enter', submit: true },
+    { session_id: 'live-1', text: 'a\nb' }, { session_id: 'live-1', text: '' }, { session_id: 'live-1', text: 'x'.repeat(8193) }, { session_id: 'live-1', text: 'a', submit: 'yes' }, { text: 'a' }]) {
+    await assert.rejects(auth.input('codex', bad), { code: 'AUTH_RESPONSE_INVALID', status: 409 })
+  }
+  assert.equal(sent.length, before)
+})
+
+test('Aitermがもう持たない認証（期限切れ・失敗）は忘れ、同じidを二度と呼ばない。通れば端末を閉じる', async () => {
+  let answer = { status: 'waiting', session_id: 'live-1' }
+  const calls = []
+  const client = { async call(name, args) { calls.push(args.action); return args.action === 'start' ? receipt({ status: 'waiting', session_id: 'live-1' }) : receipt(answer) } }
+  const auth = new HarnessAuth({ bots, client })
+  await auth.start('codex')
+  assert.equal((await auth.status('codex')).auth.session_id, 'live-1')
+  answer = { status: 'blocked', session_id: null, message: 'timed out' }
+  const expired = await auth.status('codex')
+  assert.deepEqual([expired.auth.status, expired.auth.session_id], ['blocked', null])
+  await assert.rejects(auth.input('codex', { session_id: 'live-1', key: 'Enter' }), { code: 'HARNESS_AUTH_NOT_RUNNING' })
+  await auth.start('codex')
+  answer = { status: 'failed', session_id: null }
+  assert.equal((await auth.status('codex')).auth.status, 'failed')
+  await assert.rejects(auth.input('codex', { session_id: 'live-1', key: 'Enter' }), { code: 'HARNESS_AUTH_NOT_RUNNING' })
+  await auth.start('codex')
+  answer = { status: 'authenticated', session_id: null }
+  await auth.status('codex')
+  assert.equal(calls.at(-1), 'cancel')
+})
+
+test('Codexの始める前の知らせは、Aitermのrelogin_safetyがあればそれに従い、無い古いAitermでは従来どおり付ける', async () => {
+  let safety
+  const client = { async call() { return receipt({ status: 'authenticated', ...(safety ? { relogin_safety: safety } : {}) }) } }
+  const auth = new HarnessAuth({ bots, client })
+  assert.match((await auth.status('codex')).startWarning, /認証が消えます/u)
+  safety = 'non_destructive'
+  assert.equal((await auth.status('codex')).startWarning, null)
+  assert.equal(auth.list().harnesses.find(item => item.id === 'codex').startWarning, null)
+  safety = 'destructive'
+  assert.match((await auth.status('codex')).startWarning, /認証が消えます/u)
+  assert.equal((await auth.status('grok')).startWarning, null)
+})
+
+test('初期設定のrelogin: falseは、認証済みの所からログインを始め直さない', async () => {
+  const client = aiterm()
+  const auth = new HarnessAuth({ bots, client })
+  const snapshot = await auth.start('codex', { slot: '1st', relogin: false })
+  assert.equal(snapshot.auth.status, 'authenticated')
+  assert.equal(Object.hasOwn(client.calls.at(-1)[1], 'relogin'), false)
 })

@@ -207,3 +207,10 @@ test('auth.removeAccountLogin delegates Claude slot removal to accounts.removeLo
   assert.ok(answer === 'USAGE_EFFECT_RESULT_INVALID' || answer?.loggedIn === false)
   assert.deepEqual(removed, [['claude', '2nd']])
 })
+
+test('onboarding.ensureGuide accepts every setup harness kind including antigravity', async () => {
+  const f = fixture()
+  const guide = await f.effect('onboarding.ensureGuide', { harness: 'antigravity' }, { ...context, method: 'onboarding.select' })
+  assert.equal(guide.harness, 'antigravity')
+  await assert.rejects(f.effect('onboarding.ensureGuide', { harness: 'gemini-cli' }, { ...context, method: 'onboarding.select' }), { code: 'USAGE_EFFECT_INVALID' })
+})

@@ -189,9 +189,11 @@ function bodyServices(root, aiterm) {
   const bots = new Map([['bot-guide', guide(root)]])
   bots.refresh = async () => {}
   bots.update = async (id, changes) => Object.assign(bots.get(id), changes)
-  return { bots, rooms: Object.assign(new Map(), { refresh: async () => {} }), notifications: {}, messenger: {},
+  // The setup login of Claude is the slot's token login (the same driver as Settings): the body names the slot's files and Aiterm echoes the login mode.
+  const accounts = { prepare: async () => ({ configurationRoot: join(root, 'claude-1st'), tokenFile: join(root, 'claude-1st/oauth-token') }), list: async () => ({ harnesses: [] }) }
+  return { bots, accounts, rooms: Object.assign(new Map(), { refresh: async () => {} }), notifications: {}, messenger: {},
     transport: { client: { call: async (_name, params) => { aiterm.push(`${params.harness}:${params.action}`)
-      return { structuredContent: { schema: 'aiterm.agent-auth-result.v1', harness: params.harness, status: 'waiting', session_id: 's1', url: null, user_code: null, input_required: false, message: null } } } } } }
+      return { structuredContent: { schema: 'aiterm.agent-auth-result.v1', harness: params.harness, status: 'waiting', session_id: 's1', url: null, user_code: null, input_required: false, message: null, ...(params.login ? { login: params.login } : {}) } } } } } }
 }
 
 for (const started of [false, true]) test(`Antigravityが残る保存領域で、実物のusageの部品が本体の組み立てで起動する（初期設定${started ? '開始済み' : '開始前'}）`, { timeout: 60000 }, async t => {

@@ -162,18 +162,26 @@ test('Antigravity Settings supports first sign-in and offers account switching o
     { code: 'HARNESS_AUTH_RELOGIN_UNSUPPORTED' })
   assert.equal(native.length, callsBeforeDowngrade)
 
-  assert.equal((await http(api, 'GET', '/api/setup')).body.harnesses.some(row => row.id === harness), false)
-  // Onboarding is HarnessAuth's second caller (live-PTY auth unification): the parent no longer refuses Antigravity from onboarding roots (usage's channel validator decides per root).
+  // The setup card follows the host agy facts: offered while agy is probed on this host.
+  assert.equal((await http(api, 'GET', '/api/setup')).body.harnesses.some(row => row.id === harness), true)
+  // Onboarding is HarnessAuth's second caller: the parent accepts Antigravity from onboarding roots (usage's channel validator decides per root).
   const callsBeforeOnboarding = native.length
   await effects('auth.call', { harness: 'antigravity-cli', action: 'status' }, context('onboarding.status')).catch(error => assert.equal(error.code, 'BOT_NOT_FOUND'))
   assert.ok(native.length <= callsBeforeOnboarding + 1)
 })
 
-test('Antigravity effects are limited to the Settings operation and retain the legacy first-run contract', () => {
+test('Antigravity is a setup choice; relogin and the control-time probe stay Settings-only', () => {
   assert.doesNotThrow(() => validateUsageRequest('harnessCli.install', params, owner))
-  assert.throws(() => validateUsageRequest('onboarding.select', params, owner), { code: 'USAGE_INPUT_INVALID' })
+  assert.doesNotThrow(() => validateUsageRequest('onboarding.select', params, owner))
   assert.equal(usageEffectValid('cli.probe', params, context('initialize', 'control', 'services')), false)
-  assert.equal(usageEffectValid('cli.install', params, context('onboarding.install')), false)
+  assert.equal(usageEffectValid('cli.install', params, context('onboarding.install')), true)
+  // Setup roots start, poll and type into the same login as Settings, but never ask for a relogin.
+  for (const root of ['onboarding.select', 'onboarding.status', 'onboarding.input']) {
+    assert.equal(usageEffectValid('auth.call', { harness: 'antigravity-cli', action: 'status' }, context(root), root === 'onboarding.status' ? {} : { harness: 'antigravity' }), root === 'onboarding.status', root)
+  }
+  assert.equal(usageEffectValid('auth.call', { harness: 'antigravity-cli', action: 'start' }, context('onboarding.select'), { harness: 'antigravity' }), true)
+  assert.equal(usageEffectValid('auth.call', { harness: 'antigravity-cli', action: 'start', relogin: true }, context('onboarding.select'), { harness: 'antigravity' }), false)
+  assert.equal(usageEffectValid('auth.call', { harness: 'antigravity-cli', action: 'input', session_id: 's', key: 'Enter' }, context('onboarding.input'), {}), true)
   assert.equal(usageEffectValid('cli.probe', params, context('harnessCli.recheck'), params), true)
   const auth = { harness: 'antigravity-cli', action: 'start' }
   assert.equal(usageEffectValid('auth.call', auth, context('auth.start'), params), true)

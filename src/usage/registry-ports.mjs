@@ -1,4 +1,4 @@
-import { HARNESS, GUIDE_BOT_ID } from '../onboarding.mjs'
+import { HARNESS_KIND, GUIDE_BOT_ID } from '../onboarding.mjs'
 import { usageError } from './process-schema.mjs'
 
 const object = value => value && typeof value === 'object' && !Array.isArray(value)
@@ -8,7 +8,7 @@ function members(value) {
   const result = new Map()
   for (const item of value) {
     if (!object(item) || !Object.hasOwn(item, 'harness') || !text(item.id) || !text(item.name)
-      || !(item.harness === null || Object.hasOwn(HARNESS, item.harness) || item.harness === 'antigravity') || result.has(item.id)) throw usageError('USAGE_MEMBERS_INVALID')
+      || !(item.harness === null || Object.hasOwn(HARNESS_KIND, item.harness)) || result.has(item.id)) throw usageError('USAGE_MEMBERS_INVALID')
     result.set(item.id, { id: item.id, name: item.name, harness: item.harness })
   }
   return result
@@ -18,7 +18,7 @@ function members(value) {
 export function createUsageRegistryPorts({ effect, initialMembers }) {
   let profiles = members(initialMembers), currentRooms = new Map()
   const ensureGuide = async harness => {
-    if (!Object.hasOwn(HARNESS, harness)) throw usageError('USAGE_INPUT_INVALID', 400)
+    if (!Object.hasOwn(HARNESS_KIND, harness)) throw usageError('USAGE_INPUT_INVALID', 400)
     const result = members([await effect('onboarding.ensureGuide', { harness })])
     if (!result.has(GUIDE_BOT_ID) || result.get(GUIDE_BOT_ID).harness !== harness) throw usageError('USAGE_MEMBERS_INVALID')
     const item = result.get(GUIDE_BOT_ID); profiles.set(item.id, item); return { ...item }

@@ -18,11 +18,20 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
   }
   const handle = async (request, response, url) => {
     const context = method => captureUsageContext?.(request, method)
-    if (url.pathname === '/api/setup' && request.method === 'GET') return json(response, 200, onboarding ? await onboarding.status(await context('onboarding.status')) : { phase: 'ready', harness: null, harnesses: [], guideBotId: null, complete: true, auth: null })
+    if (url.pathname === '/api/setup' && request.method === 'GET') {
+      if (!onboarding) return json(response, 200, { phase: 'ready', harness: null, harnesses: [], guideBotId: null, complete: true, auth: null })
+      let setup = await onboarding.status(await context('onboarding.status'))
+      // A fresh body has not looked for a host agy yet: ask once while the user is still choosing, then offer the card only if it exists (the projection copy is current after the probe).
+      if (!internal && setup?.phase === 'select_harness' && harnessAuth?.prepareAntigravity) {
+        await harnessAuth.prepareAntigravity(() => context('harnessCli.recheck'))
+        if (typeof onboarding.snapshot === 'function') setup = onboarding.snapshot()
+      }
+      return json(response, 200, setup)
+    }
     if (url.pathname.startsWith('/api/setup/') && request.method === 'POST') {
       if (!onboarding) return json(response, 404, { error: 'NOT_FOUND' })
       if (internal && ['/api/setup/harness', '/api/setup/auth/input', '/api/setup/install'].includes(url.pathname)) return json(response, 403, { error: 'HARNESS_AUTH_OWNER_REQUIRED' })
-      const body = await readJson(request, 8192)
+      const body = await readJson(request, 16384)
       const actions = {
         '/api/setup/harness': async () => {
           const selected = await onboarding.select(body.harness, await context('onboarding.select'))
@@ -55,7 +64,6 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         if (terminalIds.length > 1 || !harness || !harnessAuthTerminalValid(terminalIds[0]) || ['install'].includes(action))
           throw new HarnessAuthError('HARNESS_AUTH_TERMINAL_INVALID', 400, message('auth.terminalInvalid'))
         if (url.searchParams.has('slot')) throw new HarnessAuthError('HARNESS_AUTH_TERMINAL_SLOT_CONFLICT', 400, message('auth.terminalSlotConflict'))
-        if (action === 'remove') throw new HarnessAuthError('HARNESS_AUTH_REMOVE_TERMINAL', 400, message('auth.removeTerminal'))
       }
       if (!internal && !terminalIds.length && (harness === 'antigravity' || !harness && request.method === 'GET'))
         await harnessAuth.prepareAntigravity?.(() => context('harnessCli.recheck'))
@@ -110,7 +118,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         return json(response, 200, await plain(() => withRelogin(harnessAuth.listWithAntigravityRelogin,
           () => start({ ...options, antigravityRelogin: true }), () => start(options))))
       }
-      if (request.method === 'POST' && action === 'input') return json(response, 200, await plain(async () => harnessAuth.input(harness, await readJson(request, 8192), await context('auth.input'), options)))
+      if (request.method === 'POST' && action === 'input') return json(response, 200, await plain(async () => harnessAuth.input(harness, await readJson(request, 16384), await context('auth.input'), options)))
       if (request.method === 'POST' && action) return json(response, 200, await plain(async () => harnessAuth[action](harness, await context('auth.' + action), options)))
       return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
     }

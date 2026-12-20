@@ -1,7 +1,7 @@
 import { appendFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import guide from '../config/setup-guide.json' with { type: 'json' }
-import { HARNESS, GUIDE_BOT_ID } from './onboarding.mjs'
+import { HARNESS, HARNESS_KIND, GUIDE_BOT_ID } from './onboarding.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { usageError } from './usage/process-schema.mjs'
 import { usageEffectResultValid, usageKnownHarness } from './usage/channel-protocol.mjs'
@@ -209,7 +209,7 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         result = [...rooms.values()].map(({ id, memberIds }) => ({ id, memberIds: [...memberIds] }))
         break
       case 'onboarding.ensureGuide': {
-        if (!Object.hasOwn(HARNESS, params.harness)) throw usageError('USAGE_EFFECT_INVALID')
+        if (!Object.hasOwn(HARNESS_KIND, params.harness)) throw usageError('USAGE_EFFECT_INVALID')
         await complete(bots.refresh(context))
         const bot = bots.has(GUIDE_BOT_ID)
           ? await complete(bots.update(GUIDE_BOT_ID, { harness: params.harness }, context))

@@ -1,5 +1,5 @@
 import { rateLimitFallbackInputValid } from '../feature-settings.mjs'
-import { HARNESS } from '../onboarding.mjs'
+import { HARNESS_KIND } from '../onboarding.mjs'
 import { backgroundInputValid } from './background-agent-settings.mjs'
 import { memoryBudgetInputValid } from './memory-budget-settings.mjs'
 import { credentialContextValid, credentialScopeValid } from './secret-credentials.mjs'
@@ -9,7 +9,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const text = value => typeof value === 'string' && value.length > 0 && !value.includes('\0')
 const id = value => text(value) && value.length <= 200
 const feature = value => ['routing', 'callBridge', 'cloudflare', 'diagnostics', 'notifications', 'webPush', 'onePassword', 'thinkingDisplay'].includes(value)
-const harness = value => Object.hasOwn(HARNESS, value)
+const harness = value => Object.hasOwn(HARNESS_KIND, value)
 const settingsHarness = value => CLI_IDS.includes(value)
 const accountSlot = value => ['1st', '2nd'].includes(value)
 // A remote terminal (registry id) is named instead of a slot: the two never travel together.
@@ -52,7 +52,7 @@ export const usageMethods = {
     && (!value.antigravityRelogin || value.harness === 'antigravity'), kinds.owner),
   'auth.input': spec(authTarget({ harness: settingsHarness, input: object }), kinds.owner),
   'auth.cancel': spec(authTarget({ harness: settingsHarness }), kinds.owner),
-  'auth.remove': spec(shape({ harness: settingsHarness }, { slot: accountSlot }), kinds.owner),
+  'auth.remove': spec(authTarget({ harness: settingsHarness }), kinds.owner),
   'harnessCli.install': spec(shape({ harness: settingsHarness }), kinds.owner),
   'harnessCli.recheck': spec(shape({ harness: settingsHarness }), ['owner', 'system']),
   'onboarding.install': spec(none, kinds.owner),
