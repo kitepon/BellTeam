@@ -1119,7 +1119,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Pritisnite ponovno za prekid trenutačnog rada i ponovno pokretanje</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Razgovori i postavke na ovom poslužitelju neće se izbrisati. Za ponovnu uporabu morate se prijaviti.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Izbrisati „{0}“?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam je aplikacija za vlastiti Docker poslužitelj i vlastiti AI (račun za Claude Code, Codex, Antigravity, Cursor, Grok itd.). Poslužitelj i AI plaćaju se zasebno prema vašim ugovorima.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Unesite URL za BellTeam na LAN-u. Za vanjsku vezu koristite HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Nešto nije uspjelo. Provjerite vezu, pričekajte malo i pokušajte ponovno.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Popis blokada</value></data>

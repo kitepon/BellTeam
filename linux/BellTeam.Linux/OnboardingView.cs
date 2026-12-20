@@ -20,6 +20,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private readonly Action changeServer;
     private readonly CancellationToken lifetime;
     private readonly StackPanel column = new();
+    private readonly LiveTerminalPanel live;
     private readonly TextBox code = new() { PasswordChar = '•', PlaceholderText = LinuxStrings.OnboardingView_code_1, FontSize = 13, MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private Window? window;
@@ -34,23 +35,23 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     public string CodeInput => code.Text ?? "";
     public OnboardingView(SetupApi api, SetupState initial, Func<SetupState, Task> ready, Action changeServer, CancellationToken lifetime = default)
     {
-        this.api = api; state = initial; this.ready = ready; this.changeServer = changeServer; this.lifetime = lifetime;
+        this.api = api; live = new(SendText, SendKey); state = initial; this.ready = ready; this.changeServer = changeServer; this.lifetime = lifetime;
         Children.Add(Scroll(column, 560, new Thickness(28, 56, 28, 28)));
         AutomationProperties.SetName(code, LinuxStrings.OnboardingView_code_1); code.Name = "harness-auth-input";
         AttachedToVisualTree += (_, _) => { window = OwnerWindow.Of(this); if (window is not null) window.Deactivated += Deactivated; };
-        DetachedFromVisualTree += (_, _) => { if (window is not null) window.Deactivated -= Deactivated; window = null; code.Clear(); };
+        DetachedFromVisualTree += (_, _) => { if (window is not null) window.Deactivated -= Deactivated; window = null; code.Clear(); live.Clear(); };
         // Mac: polls only while the app is active; the Linux window is the app.
         timer.Tick += async (_, _) => { if (OwnerWindow.IsActive(this)) await PollAsync(); };
         Render(); UpdatePolling();
     }
     // The pasted code leaves the field as soon as the window loses focus.
-    private void Deactivated(object? sender, EventArgs args) => code.Clear();
+    private void Deactivated(object? sender, EventArgs args) { code.Clear(); live.Clear(); }
     public void Dispose() { disposed = true; timer.Stop(); code.Clear(); if (window is not null) window.Deactivated -= Deactivated; window = null; }
     private bool Locked => busy || needsRefresh || ErrorText is not null;
 
     private void Render()
     {
-        (code.Parent as Panel)?.Children.Remove(code);
+        (code.Parent as Panel)?.Children.Remove(code); (live.Parent as Panel)?.Children.Remove(live);
         column.Children.Clear();
         column.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Render_1, 34, BellTheme.Ink, FontWeight.Bold));
         column.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Render_2, 13, BellTheme.Muted, margin: new Thickness(0, 22, 0, 0)));
@@ -101,6 +102,20 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private Control Instructions(AuthenticationState auth)
     {
         var panel = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
+        if (auth.Terminal is { } terminal)
+        {
+            // The best-effort hints stay on top; the terminal below is the real login.
+            if (Uri.TryCreate(auth.AuthUi?.Url ?? auth.Url, UriKind.Absolute, out var hint) && hint.Scheme == "https" && hint.UserInfo.Length == 0)
+            {
+                var open = MacUi.Link(LinuxStrings.OnboardingView_Instructions_1, () => MacUi.OpenUrl(hint, message => { writeError = message; Render(); })); open.Name = "harness-auth-link"; panel.Children.Add(open);
+            }
+            if (!string.IsNullOrEmpty(auth.AuthUi?.UserCode ?? auth.UserCode))
+            {
+                var shown = new TextBox { Classes = { "bare" }, Text = auth.AuthUi?.UserCode ?? auth.UserCode, IsReadOnly = true, FontFamily = BellTheme.Mono, FontSize = 15, Margin = new Thickness(0, 12, 0, 0), Name = "harness-auth-code" };
+                AutomationProperties.SetName(shown, LinuxStrings.HarnessAuthenticationWindow_Render_11); panel.Children.Add(shown);
+            }
+            live.Margin = new Thickness(0, 12, 0, 0); live.Update(terminal, auth.CanType); panel.Children.Add(live); return panel;
+        }
         if (auth.AuthUi is { } ui)
         {
             panel.Children.Add(MacUi.Text(ui.Title ?? "", 13, BellTheme.Ink, FontWeight.Bold));
@@ -162,8 +177,12 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     {
         if (next.Auth is { Status: not ("waiting" or "authenticated" or "blocked" or "failed") }) throw new BellApiException(LinuxStrings.HarnessAuthenticationWindow_Render_8);
         if (next.Auth != state.Auth) code.Clear();
+        var screenOnly = LiveTerminalPanel.OnlyScreenChanged(state.Auth, next.Auth);
         state = next;
+        if (screenOnly && next.Auth is { Terminal: { } terminal } auth) live.Update(terminal, auth.CanType);
     }
+    private Task SendText(string value, bool submit) => PerformAsync(async () => Accept(await api.InputAsync(value, null, lifetime, state.Auth?.SessionId, submit)));
+    private Task SendKey(string key) => PerformAsync(async () => Accept(await api.InputAsync(null, key, lifetime, state.Auth?.SessionId)));
     private Task ChooseAsync(string harness) => PerformAsync(async () => Accept(await api.SelectAsync(harness, lifetime)));
     private Task InstallAsync() => PerformAsync(async () => Accept(await api.InstallAsync(lifetime)));
     private Task RefreshAsync() => PerformAsync(async () => Accept(await api.StatusAsync(lifetime)), read: true);
@@ -181,11 +200,11 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         Accept(await api.RespondAsync(ui, response, lifetime));
     }, authReply: true);
 
-    // Every three seconds while the official authentication is pending or the server is installing the AI.
+    // Every three seconds (every second with a live terminal) while the official authentication is pending or the server is installing the AI.
     private bool Pending => state.Auth?.Status == "waiting" || state.Install is { Busy: true } || state.Install?.State is "installing" or "checking";
     private void UpdatePolling()
     {
-        if (!disposed && Pending) { if (!timer.IsEnabled) timer.Start(); }
+        if (!disposed && Pending) { timer.Interval = TimeSpan.FromSeconds(state.Auth?.Terminal is null ? 3 : 1); if (!timer.IsEnabled) timer.Start(); }
         else timer.Stop();
     }
     // A failed read is shown and the next success clears it; the polling itself goes on.
@@ -197,7 +216,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         {
             var next = await api.StatusAsync(lifetime);
             if (seen != revision || busy || needsRefresh) return;
-            var changed = readError is not null || next.Phase != state.Phase || next.Harness != state.Harness || next.Auth != state.Auth || next.Install != state.Install || !next.Harnesses.SequenceEqual(state.Harnesses);
+            var changed = readError is not null || next.Phase != state.Phase || next.Harness != state.Harness || (next.Auth != state.Auth && !LiveTerminalPanel.OnlyScreenChanged(state.Auth, next.Auth)) || next.Install != state.Install || !next.Harnesses.SequenceEqual(state.Harnesses);
             readError = null; Accept(next); if (changed) Render();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }

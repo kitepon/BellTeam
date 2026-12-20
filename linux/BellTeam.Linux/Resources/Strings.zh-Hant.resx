@@ -1119,7 +1119,7 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>再按一次將停止執行中的工作並重新啟動</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>此伺服器的對話與設定不會消失。再次使用時需要登入。</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>要刪除「{0}」嗎？</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam需自行準備Docker伺服器，並連接自己的AI帳號（Claude Code、Codex、Antigravity、Cursor、Grok等）使用。伺服器與AI費用依各自方案計費。</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>請輸入LAN上BellTeam的URL。外部連線使用HTTPS。</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>發生問題。請確認連線，稍候再試。</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>受阻清單</value></data>

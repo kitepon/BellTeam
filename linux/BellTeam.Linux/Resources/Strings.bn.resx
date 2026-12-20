@@ -1119,7 +1119,7 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>আবার চাপলে চলমান কাজ থামিয়ে পুনরায় চালু হবে</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>এই সার্ভারের কথোপকথন ও সেটিংস মুছবে না। আবার ব্যবহার করতে লগইন করতে হবে।</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}” মুছবেন?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam ব্যবহার করতে নিজের Docker সার্ভার তৈরি করে নিজের AI (Claude Code, Codex, Antigravity, Cursor, Grok ইত্যাদির অ্যাকাউন্ট) সংযুক্ত করতে হয়। সার্ভার ও AI-এর খরচ নিজ নিজ চুক্তি অনুযায়ী প্রযোজ্য।</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN-এর BellTeam URL লিখুন। বাহ্যিক সংযোগে HTTPS ব্যবহার করুন।</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>কাজটি হয়নি। সংযোগ পরীক্ষা করে কিছুক্ষণ পর আবার চেষ্টা করুন।</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>ব্লক তালিকা</value></data>

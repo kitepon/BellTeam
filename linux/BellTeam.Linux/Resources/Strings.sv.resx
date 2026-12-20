@@ -1119,7 +1119,7 @@ Jag vill konfigurera det här</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Tryck igen för att stoppa pågående arbete och starta om</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Serverns konversationer och inställningar raderas inte. Du måste logga in för att använda den igen.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Ta bort ”{0}”?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam är en app där du använder en egen Docker-server och ansluter egna AI-konton, som Claude Code, Codex, Antigravity, Cursor, Grok. Kostnader för servern och AI-tjänsterna tillkommer enligt respektive avtal.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Ange URL:en till BellTeam på ditt LAN. Extern åtkomst använder HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Något gick fel. Kontrollera anslutningen, vänta en stund och försök igen.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blockeringar</value></data>

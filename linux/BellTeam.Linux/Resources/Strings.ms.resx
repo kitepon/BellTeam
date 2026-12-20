@@ -1119,7 +1119,7 @@ Saya mahu menyediakan ini</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Tekan lagi untuk menghentikan kerja aktif dan mula semula</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Perbualan dan tetapan pada pelayan ini tidak akan dipadam. Anda perlu log masuk untuk menggunakannya lagi.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Padam “{0}”?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam ialah aplikasi yang digunakan dengan menyediakan pelayan Docker anda sendiri dan menyambungkan AI anda sendiri (akaun seperti Claude Code, Codex, Antigravity, Cursor, Grok). Caj pelayan dan AI tertakluk pada pelan masing-masing.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Masukkan URL BellTeam pada LAN. Akses luaran menggunakan HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Tidak berjaya. Semak sambungan, tunggu sebentar, kemudian cuba lagi.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Senarai Disekat</value></data>

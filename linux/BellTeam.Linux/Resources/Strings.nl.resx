@@ -1119,7 +1119,7 @@ Ik wil dit instellen</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Nogmaals drukken stopt het lopende werk en start opnieuw</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Gesprekken en instellingen op deze server blijven behouden. U moet inloggen om deze weer te gebruiken.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>‘{0}’ verwijderen?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam gebruikt u met uw eigen Docker-server en eigen AI-accounts (zoals Claude Code, Codex, Antigravity, Cursor, Grok). Voor server en AI gelden de kosten van uw eigen abonnementen.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Voer de URL van BellTeam op het LAN in. Externe toegang gebruikt HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Er ging iets mis. Controleer de verbinding, wacht even en probeer het opnieuw.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blokkades</value></data>

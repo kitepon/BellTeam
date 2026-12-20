@@ -1119,7 +1119,7 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>Натисніть ще раз, щоб зупинити поточну роботу й перезапустити</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Розмови й налаштування цього сервера не буде видалено. Для повторного використання потрібно ввійти.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Видалити «{0}»?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam працює з вашим власним сервером Docker і вашими обліковими записами AI, як-от Claude Code, Codex, Antigravity, Cursor, Grok. Сервер і AI оплачуються окремо за вашими тарифами.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Введіть URL BellTeam у LAN. Для зовнішнього підключення використовуйте HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Не вдалося. Перевірте підключення, трохи зачекайте й повторіть спробу.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Список блокувань</value></data>
