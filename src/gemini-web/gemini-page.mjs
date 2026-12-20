@@ -10,18 +10,23 @@ export const SEL = {
   // The signed-out gemini.google.com landing page carries a sign-in link instead of the input.
   signin: 'a[href*="accounts.google.com/ServiceLogin"]',
   // Chat / Task switch and the mode picker (live signed-in probe, gw12). In Task mode the picker has only the three models; the menu's uploader menuitems sit outside it.
-  segment: 'button.gem-segmented-button-action',
+  // gw70: live 2026-12-20 the switch is button[role=tab][aria-selected] (the older form was button.gem-segmented-button-action[aria-pressed]); both are read.
+  segment: 'button.gem-segmented-button-action, button[role="tab"]',
   picker: 'button[data-test-id="bard-mode-menu-button"]',
   // gw23: the live items are div[role=menuitemradio][data-test-id^=bard-mode-option-]; the older gem-menu-item form is kept.
   menuItem: '[role="menuitemradio"][data-test-id^="bard-mode-option-"], [data-test-id="bard-mode-desktop-gem-menu"] gem-menu-item[role="menuitemradio"][data-mode-id]',
 }
 // One picker item { text: '説明 | 4 | Hydrogen', checked } -> { id: '4-hydrogen', label: '4 Hydrogen', efforts: [] }; Task mode has no thinking level, so efforts is always [].
 const MODEL_NAME = /^[A-Z][A-Za-z]*$/u
+// gw70: the Japanese UI shows the Task models by a localized name (live: ヘリウム). They are mapped to the English names the seat settings and the catalog use ('4-carbon'); an unmapped name is kept as shown.
+// shortcut: the table is the element names in katakana / kanji, not read off the live picker (signed-in ja items were not captured); the miss log now carries each item's text, add what it shows.
+const JA_MODEL = { ハイドロジェン: 'Hydrogen', 水素: 'Hydrogen', ヘリウム: 'Helium', リチウム: 'Lithium', カーボン: 'Carbon', 炭素: 'Carbon', ナイトロジェン: 'Nitrogen', 窒素: 'Nitrogen', オキシジェン: 'Oxygen', 酸素: 'Oxygen', ネオン: 'Neon' }
+const JA_MODEL_RE = new RegExp(`^(\\d+\\s+)?(${Object.keys(JA_MODEL).join('|')})$`, 'u')
 // shortcut: an English Auto item whose description is one capitalized word would read as a model; the live picker is Japanese, revisit if English shows it.
 const isModel = label => /^(?:\d+\s+)?[A-Z][A-Za-z]*$/u.test(label) && !/^auto$/iu.test(label)
 const bare = id => String(id).replace(/^\d+-/u, '') // a seat setting '4-carbon' still names 'carbon' (gw60)
 export const modelOf = ({ modeId, text, checked }) => {
-  const parts = String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).filter(p => p && !/^(?:New|新機能)$/iu.test(p))
+  const parts = String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).filter(p => p && !/^(?:New|新機能)$/iu.test(p)).map(p => p.replace(JA_MODEL_RE, (_, n = '', name) => n + JA_MODEL[name]))
   if (parts.length > 1 && /^[a-z][a-z_]*$/u.test(parts[0])) parts.shift() // the selected item starts with its icon's text (check_small)
   // The first part is the localized description (live innerText is 'desc\n4 Hydrogen', also seen as 'desc | 4 | Hydrogen'); a trailing New badge is not part of the name.
   // No part that starts with a digit (the Auto item, title first): the title is the name; the models read 'N Name' after their description.
@@ -107,7 +112,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     if (!(await press(`document.querySelector(${q(mine)})`, gone)) && prev + 1 >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
   }
   const segmentTask = SEGMENT_TASK
-  const isTask = () => evaluate(`${segmentTask}?.getAttribute('aria-pressed') === 'true'`)
+  const isTask = () => evaluate(`(b => b?.getAttribute('aria-selected') === 'true' || b?.getAttribute('aria-pressed') === 'true')(${segmentTask})`)
   const items = () => evaluate(ITEMS_OF)
   const closeMenu = async () => {
     if (!(await items()).length) return
@@ -144,7 +149,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       const models = await readMenu()
       const target = model ? models.find(m => bare(m.id) === bare(model)) : models.find(m => m.checked)
       // A selection miss never fails the delivery (no named protection): warn, close the menu, run on the model the picker shows.
-      const miss = async why => { console.warn('gemini-web: model not selected', JSON.stringify({ why, target: model ?? 'current', effort: reasoningEffort, items: (await items()).map(i => [i.modeId, i.checked]), visibility: await evaluate('document.visibilityState').catch(() => null) })); await closeMenu() }
+      const miss = async why => { console.warn('gemini-web: model not selected', JSON.stringify({ why, target: model ?? 'current', effort: reasoningEffort, items: (await items()).map(i => [i.modeId, i.checked, String(i.text).replace(/\s+/gu, ' ').slice(0, 60)]), visibility: await evaluate('document.visibilityState').catch(() => null) })); await closeMenu() }
       if (!target || (reasoningEffort && !target.efforts.includes(reasoningEffort))) return miss('unavailable')
       if (!target.checked) {
         const item = `document.querySelector(${q(`[data-test-id="bard-mode-option-${target.modeId}"]`)})`

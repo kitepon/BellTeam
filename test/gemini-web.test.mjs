@@ -1571,3 +1571,8 @@ test('GF-02: the port aborts a fork by sessionName, not botId (gw-fork-stop-key)
   await port.run({ botId: 'b', sessionName: 'f1', mode: 'fork', text: 'q', signal: ac.signal })
   assert.deepEqual(stops, ['f1'])
 })
+
+test('gw70-ja-model-names: localized Japanese Task model names map to the English ids; unknown names stay as shown', () => {
+  assert.deepEqual(['説明文\nヘリウム', '説明文\n4 カーボン', '説明文\nネオン\n新機能', 'コード向け\n4 | ハイドロジェン'].map(text => modelOf({ text }).id), ['helium', '4-carbon', 'neon', '4-hydrogen'])
+  assert.equal(modelOf({ text: '説明文\nXenon' }).id, 'xenon')
+})

@@ -114,3 +114,19 @@ test('every fixture under test/fixtures/gemini-web is scrubbed: no real email, c
     assert.deepEqual(text.match(/\b(?:ya29|AIza|eyJ)[\w-]{8,}/gu) ?? [], [], name + ': token')
   }
 })
+
+// gw70: live 2026-12-20 the Chat/Task switch is button[role=tab][aria-selected]; the old class + aria-pressed form is gone.
+const asTabs = (taskSelected) => s => { for (const e of [findSpec(s, e => e.x === 'Chat'), findSpec(s, e => e.x === 'Task')]) { delete e.a.class; delete e.a['aria-pressed']; e.a.role = 'tab'; e.a['aria-selected'] = String(e.x === 'Task' && taskSelected) } }
+test('gw70-task-role-tab: SEGMENT_TASK finds the role=tab Task button, and configure() reads aria-selected: already selected = no press, not selected = a press that must switch it', async () => {
+  const on = await page('mode-picker', asTabs(true)), off = await page('mode-picker', asTabs(false))
+  assert.equal(runInNewContext(SEGMENT_TASK, on.sandbox).getAttribute('aria-selected'), 'true')
+  const drive = async ({ sandbox }) => {
+    const sent = []
+    const cdp = { send: async (m, p) => { sent.push(m); return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
+    return { sent, run: createGeminiPage({ cdp, pollMs: 1, foreground: fn => fn() }).configure({}) }
+  }
+  const a = await drive(on); await a.run
+  assert.ok(!a.sent.some(m => m.startsWith('Input.dispatchMouse')), 'Task is selected: nothing is pressed')
+  const b = await drive(off)
+  await assert.rejects(b.run, /click is not a function/u) // the fixture buttons cannot be clicked: the point is that the press was reached, not skipped as a no-op
+})
