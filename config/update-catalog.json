@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T08:13:42Z",
-  "expiresAt": "2026-12-27T08:13:42Z",
+  "publishedAt": "2026-12-20T10:50:32Z",
+  "expiresAt": "2026-12-27T10:50:32Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d",
-      "versionId": "5b6a571aa4d302431857b56947bac3ff20fec5a5d22de2b631221875cbddb22d",
+      "sourceCommit": "439103eeb2cba5d722117df48a37d8063d2ede03",
+      "versionId": "122b413806b48c87cbc272fb96daab2a46e05a947a2c625b2054bd821fe3762a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070002Z/execution-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-amd64.tar.gz",
-          "bytes": 4091552,
-          "sha256": "5b6a571aa4d302431857b56947bac3ff20fec5a5d22de2b631221875cbddb22d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T104933Z/execution-439103eeb2cba5d722117df48a37d8063d2ede03-linux-amd64.tar.gz",
+          "bytes": 4092010,
+          "sha256": "122b413806b48c87cbc272fb96daab2a46e05a947a2c625b2054bd821fe3762a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070002Z/execution-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10892,
-          "sha256": "d5e111b109016dd6a8594d29abc8d38872bde20f617895ac5da181aea4f17c8b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T104933Z/execution-439103eeb2cba5d722117df48a37d8063d2ede03-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11111,
+          "sha256": "98c68d6f6b226d5f7c8e3d7ba8a04db36f49d43f208e8962f47818e7ad1b9dd7"
         },
-        "signerCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d"
+        "signerCommit": "439103eeb2cba5d722117df48a37d8063d2ede03"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの席が、読み取り専用の分身（ask_readonly）の問い合わせに答えられるようにしました。"
+        "Gemini Webの1ターンの中で画像を何度出しても、ターンの終わりに1通のメッセージにまとめて届くようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d",
-      "versionId": "e0bfa22007622e5b8ccbe53f2087daf5dd06fe0de9987eae484eaa2dac1c0577",
+      "sourceCommit": "439103eeb2cba5d722117df48a37d8063d2ede03",
+      "versionId": "2277d5cd12c85437079f995f8acc9be84660bb729448f37fe97aedb647d214be",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070002Z/execution-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-arm64.tar.gz",
-          "bytes": 4091552,
-          "sha256": "e0bfa22007622e5b8ccbe53f2087daf5dd06fe0de9987eae484eaa2dac1c0577"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T104933Z/execution-439103eeb2cba5d722117df48a37d8063d2ede03-linux-arm64.tar.gz",
+          "bytes": 4092010,
+          "sha256": "2277d5cd12c85437079f995f8acc9be84660bb729448f37fe97aedb647d214be"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070002Z/execution-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10923,
-          "sha256": "f63dc4a5eb33a667d2ae8c4849203850b1b7908a96bb44863afb56625f9df9b7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T104933Z/execution-439103eeb2cba5d722117df48a37d8063d2ede03-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10927,
+          "sha256": "4f83f260b8b96a586406cd370906aa2aebc08620e6f15b73f346adbcbb42011b"
         },
-        "signerCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d"
+        "signerCommit": "439103eeb2cba5d722117df48a37d8063d2ede03"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの席が、読み取り専用の分身（ask_readonly）の問い合わせに答えられるようにしました。"
+        "Gemini Webの1ターンの中で画像を何度出しても、ターンの終わりに1通のメッセージにまとめて届くようにしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e7de40274ebb9013b3afa0a0f2791e4d53b5dd26",
-      "versionId": "sha256:04324317dfea5b2df45fdee5a4a039e5f0e6df501fba3ae3cf9e7d46cbc25ce6",
+      "sourceCommit": "f661db1a84dac58af7c8fb926f4edc1e3fcc098d",
+      "versionId": "sha256:cfb9e048dadea0123d3fc5fbe7fd65d5e3647cd50718c6feb008f8a52c4570fd",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:04324317dfea5b2df45fdee5a4a039e5f0e6df501fba3ae3cf9e7d46cbc25ce6"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cfb9e048dadea0123d3fc5fbe7fd65d5e3647cd50718c6feb008f8a52c4570fd"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webで、Taskモードへの切り替えが新しい画面のタブでも効くようにし、日本語表示のTask用モデル選択（上限に達した項目やバージョンのない項目を含む）を読み取れるようにしました。"
+        "Gemini Webの席が、1ターンの間に出した画像（show_image、read_evidence_image）を貯めて、ターンの終わりに1通でまとめて受け取れるようにしました。10枚を超える場合は分けて届け、複数の画像の貼り付けも安定させました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e7de40274ebb9013b3afa0a0f2791e4d53b5dd26",
-      "versionId": "sha256:04324317dfea5b2df45fdee5a4a039e5f0e6df501fba3ae3cf9e7d46cbc25ce6",
+      "sourceCommit": "f661db1a84dac58af7c8fb926f4edc1e3fcc098d",
+      "versionId": "sha256:cfb9e048dadea0123d3fc5fbe7fd65d5e3647cd50718c6feb008f8a52c4570fd",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:04324317dfea5b2df45fdee5a4a039e5f0e6df501fba3ae3cf9e7d46cbc25ce6"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:cfb9e048dadea0123d3fc5fbe7fd65d5e3647cd50718c6feb008f8a52c4570fd"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webで、Taskモードへの切り替えが新しい画面のタブでも効くようにし、日本語表示のTask用モデル選択（上限に達した項目やバージョンのない項目を含む）を読み取れるようにしました。"
+        "Gemini Webの席が、1ターンの間に出した画像（show_image、read_evidence_image）を貯めて、ターンの終わりに1通でまとめて受け取れるようにしました。10枚を超える場合は分けて届け、複数の画像の貼り付けも安定させました。"
       ]
     },
     {
