@@ -222,6 +222,13 @@ flowchart LR
 - gemini-web edge: the parent also passes `ensureGoogleLogin: input => browser.ensureGoogleLogin(input)` in the `browser` argument of `createGeminiTab` (late-bound like the other two calls, because the browser service is built after the seat). Without it `geminiTab.ensureGoogleLogin` answers `credentials_unavailable` and the Owner handoff stays.
 - Protection: the credential path must not become a seat tool. `browserLogin` is not on the facade object that the MCP tools, caller sockets and relay receive, so no seat, socket or HTTP path can call it; `test/auth-mediation-browser-login-wiring.test.mjs` pins this.
 
+## Browser cookie export wiring (2026-12-20, t3b)
+
+- Contract (entry): after `browser.initialize()`, only when `developerAccessAllowed === true`, the parent builds `createCookieExport({ geminiTab, sourceBotId: MODELS_TAB, developerAccessAllowed, seatRun: createUserPlaceRunner(environment), inboxDir: BELLTEAM_COOKIE_EXPORT_INBOX ?? DEFAULT_COOKIE_INBOX })` and calls `start()`. The facade is in-process only (browser `browser-cookie-export`, [cookie-export.md](../browser/cookie-export.md)); it is not on any route, MCP tool, caller socket or services object a seat reaches.
+- I/O: the parent passes one `geminiTab` instance, the same one the gemini-web seat receives, so fork-slot accounting is shared. The inbox is read and written only as the user place (uid 1000) through `createUserPlaceRunner`; the Body (uid 1001) never opens it. No compose mount or group change.
+- State owner: the cookie-export facade owns its poll timer and status; the parent only holds the handle (`cookieExport`) to stop it. The inbox directory must exist and be writable by uid 1000 (host setup, not the Body).
+- Failure impact: a failing export answers through `last-export.json` reasons and never blocks start-up. Shutdown calls `cookieExport.stop()` before `browser.close()` (start-up failure list in `application-services`, normal list in `application-runtime`).
+
 ## Wave 2 seat tool `show_image` and the browser tools (2026-12-18, Trony ruling `docs/wave2-image-contract.md`)
 
 Gemini Web drops MCP image blocks on the official connector, so a tool image the model must see reaches a gemini-web seat only as a follow-up message with composer attachments. The aggregator (BellTeamMCP, Sin) hands each image block to `show_image` for the same seat; `show_image` queues one message to that seat over the conversation port. The browser tools already live on this entrance (`browser :: browser-mcp`, bound to the calling seat); a new browser tool (Ink's `browser_ux_audit`) reaches the aggregator through the same list with no integration change.
