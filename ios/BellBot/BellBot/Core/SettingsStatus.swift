@@ -80,7 +80,7 @@ enum SettingsSummary {
         case .done: 0
         case .checking: 1
         case .confirming, .sendingCode: 2
-        case .waitingSite: 3
+        case .waitingSite, .inTerminal: 3
         case .waitingCode: 4
         case .unknown: 5
         case .needsLogin: 6
@@ -106,7 +106,7 @@ enum SettingsSummary {
         case .done: line = String(localized: "すべて認証済み")
         case .checking: line = String(localized: "認証の状態を確認しています")
         case .confirming, .sendingCode: line = String(localized: "\(worst.name)の認証を確認しています\(more)")
-        case .waitingSite: line = String(localized: "\(worst.name)は公式サイトでの認証の途中です\(more)")
+        case .waitingSite, .inTerminal: line = String(localized: "\(worst.name)は公式サイトでの認証の途中です\(more)")
         case .waitingCode: line = String(localized: "\(worst.name)は認証コードの入力待ちです\(more)")
         case .unknown: line = String(localized: "\(worst.name)の状態を確認できません\(more)")
         case .needsLogin: line = ""  // filtered out above

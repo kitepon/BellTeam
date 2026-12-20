@@ -101,7 +101,9 @@ flowchart TD
   Input -->|"成功"| Setup
   Input -->|"失敗"| Hold["setupAuthNeedsRefresh=true<br/>自動GETと再入力を止める"]
   Hold --> Explicit["明示GET /api/setup<br/>成功でneedsRefresh解除"]
-  Setup --> Poll["waiting中3秒ごと<br/>active・非busy時GET /api/setup"]
+  Setup --> Terminal["auth.terminal有り: 画面+入力/キー<br/>POST /api/setup/auth/input {session_id,text,submit?|key}"]
+  Terminal --> Setup
+  Setup --> Poll["waiting中3秒ごと（terminal alive中は1秒）<br/>active・非busy時GET /api/setup"]
   Poll --> Setup
   Setup --> Start["authenticatedで開始ボタン<br/>POST /api/setup/start"]
   Start --> Ready["phase=ready応答を確認<br/>名簿取得→会話・guideへ→SSE/購読/通知"]
@@ -137,7 +139,7 @@ flowchart TD
   Cancel --> Auth
 ```
 
-[HarnessAuthenticationFlow](../../../../ios/BellBot/BellBot/Core/HarnessAuthenticationFlow.swift#L6)がauth/started/busy/needsRefresh/requestSequenceを所有する。Owner の「認証を削除」は`flow.remove()`で、Claudeは`DELETE /api/accounts/claude/{slot ?? 1st}/login`のあと状態をGETし直し、他のAIは`POST /api/harness-auth/:harness/remove`が返す未認証の状態を適用する（確認の文言に、Claudeでは動いているメンバーは再起動まで今の認証で動くと書く。旧本体の404などは操作の失敗として画面に理由を出す）。Claudeの2ndアカウントはflowの`slot`で、GET・start・input・cancelのすべてに`?slot=2nd`を付ける（1stは付けず従来どおり）。アカウントの形・文言は[harness-accounts](../execution/harness-accounts.md)が正本で、表示は`Core/HarnessAccounts.swift`の`AccountText`（各制限に範囲と端末時刻の復旧日時。日時が不明なら「解除時刻不明」）。使い分けの規則・切替は無い（Owner裁定 2026-11-09）：1stが上限のモデルだけ2ndで動き、解除か上限でないモデルで1stへ戻るのは本体が決め、アプリは表示だけ。`rules`と`preferredSlot`は読まない。SSEの変化（eventRevision）でアカウントを読み直す。404は旧本体で従来の1行、それ以外の失敗は前に読めた行を残して理由を出し、2・4・8…秒（上限60秒）で読み直し続ける（「一覧を更新」は待たずに読む）。行に使用中のメンバーの人数を表示する。メンバーのプロフィールのAI欄は、Bot項目に`account`がある時だけ「アカウント」行（いま動いているアカウント）を出す。Rowの失敗はunavailable（未認証とは表示しない）、認証失敗はrequireLogin。開始可否と警告はHarnessAuthenticationOptionのreloginSupported/startWarningと現在statusから決める。
+[HarnessAuthenticationFlow](../../../../ios/BellBot/BellBot/Core/HarnessAuthenticationFlow.swift#L6)がauth/started/busy/needsRefresh/requestSequenceを所有する。Owner の「認証を削除」は`flow.remove()`で、新本体（`GET /api/harness-auth/:harness`の応答に`removable`がある）は全AIと端末で`POST /api/harness-auth/:harness/remove`が返す未認証の状態を適用し、ボタンは`removable == true`の時だけ出す（false=隠す）。`removable`が無い旧本体は従来どおりClaudeが`DELETE /api/accounts/claude/{slot ?? 1st}/login`のあと状態をGETし直し、他のAIは同POST、端末は出さない（確認の文言に、Claudeでは動いているメンバーは再起動まで今の認証で動くと書く。旧本体の404などは操作の失敗として画面に理由を出す）。Claudeの2ndアカウントはflowの`slot`で、GET・start・input・cancelのすべてに`?slot=2nd`を付ける（1stは付けず従来どおり）。アカウントの形・文言は[harness-accounts](../execution/harness-accounts.md)が正本で、表示は`Core/HarnessAccounts.swift`の`AccountText`（各制限に範囲と端末時刻の復旧日時。日時が不明なら「解除時刻不明」）。使い分けの規則・切替は無い（Owner裁定 2026-11-09）：1stが上限のモデルだけ2ndで動き、解除か上限でないモデルで1stへ戻るのは本体が決め、アプリは表示だけ。`rules`と`preferredSlot`は読まない。SSEの変化（eventRevision）でアカウントを読み直す。404は旧本体で従来の1行、それ以外の失敗は前に読めた行を残して理由を出し、2・4・8…秒（上限60秒）で読み直し続ける（「一覧を更新」は待たずに読む）。行に使用中のメンバーの人数を表示する。メンバーのプロフィールのAI欄は、Bot項目に`account`がある時だけ「アカウント」行（いま動いているアカウント）を出す。Rowの失敗はunavailable（未認証とは表示しない）、認証失敗はrequireLogin。開始可否と警告はHarnessAuthenticationOptionのreloginSupportedと現在statusから決め、警告文は`GET /api/harness-auth/:harness`の応答が`startWarning`を返す時（nullを含む。nullは警告なし）はその値、返さない旧本体は一覧行の`startWarning`を使う。
 
 - refreshはbusyならthrow。sequenceを進め、成功でneedsRefreshを消す。pollはbusy/needsRefresh中はreturnし、GET後に取消とsequenceを確認。古い成功/失敗は採用しない。
 - start/respond/cancelはperformがbusyを立て、mutationでsequenceを進める。start応答でstartedを決定。respondは失敗でneedsRefreshを立て、明示更新まで操作を止める。
@@ -177,6 +179,11 @@ stateDiagram-v2
   checking --> waitingSite: status=waiting（または開いているblocked）、stage=open_url / device_code / select
   checking --> waitingCode: status=waiting（または開いているblocked）、stage=paste_code
   checking --> confirming: status=waiting（または開いているblocked）、上以外のstage（waiting・complete・unavailable）
+  checking --> inTerminal: status=waiting（または開いているblocked）かつ auth.terminal.alive（auth_ui.stageより優先。terminal無しは従来のstageのまま）
+  inTerminal --> inTerminal: 画面の入力/キーを POST input {session_id,text,submit?|key}（busyを立てず、応答のsnapshotを適用。1秒ごとのpollで画面seq更新）
+  inTerminal --> done: poll/応答 status=authenticated
+  inTerminal --> failed: poll/応答 status=failed または terminal.alive=false（最後の画面を理由に残す）
+  inTerminal --> checking: 「やめる」POST cancel → GET
   needsLogin --> waitingCode: 「認証する」POST start
   done --> waitingCode: 「認証し直す」POST start
   done --> blocked: 「認証を削除」（確認後。Claude は DELETE /api/accounts/claude/:slot/login、他は POST /api/harness-auth/:harness/remove）
@@ -203,6 +210,7 @@ stateDiagram-v2
 | waitingCode | コード待ち | 続ける | まだ終わっていません。公式サイトに表示された認証コードを下に貼り付けて「認証コードを送る」を押してください。 |
 | sendingCode | （画面のみ） | — | 認証コードを送っています。 |
 | confirming | 確認中 | なし | 公式の応答を待っています。終わるまでこの画面で待ってください。 |
+| inTerminal | 認証の途中 | 続ける | 下の画面に公式の案内が出ています。案内に従って入力してください。（画面＝`auth.terminal.screen`の等幅スクロール、常に使える入力欄＋キー10個。`auth.url`/`auth.user_code`は画面の上のベストエフォートの開く/コピー帯で、nullでも入力を止めない） |
 | done | 認証済み | なし（矢印だけ。入り直しは画面の中） | 認証済みです。画面では続けて「（N人が使用。）メンバーが認証の誤りで止まった時や、別のアカウントに替える時に認証し直します。」と控えめな「認証し直す」 |
 | failed | 失敗 | 認証し直す | 認証できませんでした。理由：サーバーの`message`（無ければ「理由は返されませんでした。」） |
 | needsLogin | ログインが必要 | 認証する | ログインし直してください。「認証する」から公式サイトで認証します。 |

@@ -11,6 +11,8 @@ final class HarnessAuthenticationFlow: ObservableObject {
     let terminalId: String?
     private let api: BellAPI
     @Published private(set) var auth: SetupAuthentication?
+    /// The last `GET/POST /api/harness-auth/:h` answer: `removable` and `startWarning` come from it.
+    @Published private(set) var snapshot: HarnessAuthenticationResponse?
     @Published private(set) var started = false
     @Published private(set) var busy = false
     @Published private(set) var needsRefresh = false
@@ -25,7 +27,11 @@ final class HarnessAuthenticationFlow: ObservableObject {
         self.api = api
     }
 
-    var needsStartConfirmation: Bool { harness.needsStartConfirmation(auth) }
+    /// The snapshot's warning when it carries the key (null = none, e.g. non-destructive Codex/Grok); an older server falls back to the row.
+    var startWarning: String? { snapshot?.hasStartWarning == true ? snapshot?.startWarning : harness.startWarning }
+    var needsStartConfirmation: Bool { harness.needsStartConfirmation(auth, warning: startWarning) }
+    /// Hidden when the server says false. An older server (no key) keeps the legacy rule: not on a remote terminal.
+    var canRemove: Bool { snapshot?.removable ?? harness.removable ?? (terminalId == nil) }
     /// サーバーに公式認証の端末が開いているか。旧本体はsession_idを返さないので、この画面で始めたかで補う。
     var sessionOpen: Bool { started || auth?.sessionId != nil }
     var progress: AuthenticationProgress { AuthenticationProgress(auth, loaded: auth != nil, sending: sendingCode) }
@@ -71,7 +77,7 @@ final class HarnessAuthenticationFlow: ObservableObject {
     /// Owner-only deletion of the saved login. Claude: integration DELETE /api/accounts/claude/:slot/login (1st when no slot); the other AIs: HarnessAuth POST remove, which answers the signed-out snapshot.
     func remove() async throws {
         try await perform(mutation: true) {
-            if harness.id == "claude" {
+            if harness.id == "claude", snapshot?.removable == nil {
                 try await api.delete("/api/accounts/claude/\(slot ?? "1st")/login")
                 started = false
                 return try await api.get(path)
@@ -98,6 +104,15 @@ final class HarnessAuthenticationFlow: ObservableObject {
         }
     }
 
+    /// Live screen input. Not busy-gated (keys come fast and the field must keep focus); the answer is the fresh snapshot, and the sequence bump drops an older poll.
+    func sendTerminal(text: String? = nil, submit: Bool? = nil, key: String? = nil) async throws {
+        guard let sessionId = auth?.sessionId else { throw BellAPIError.server(String(localized: "認証画面が更新されました。状態を確認してから操作してください。")) }
+        requestSequence += 1
+        let next = try await api.submitHarnessAuthenticationInput(harness: harness.id, slot: slot, terminalId: terminalId,
+                                                                   body: AuthenticationTerminalInput(sessionId: sessionId, text: text, submit: submit, key: key))
+        apply(next)
+    }
+
     func cancel() async throws {
         try await perform(mutation: true) {
             let _: HarnessAuthenticationResponse = try await api.post(route("/cancel"), body: SetupEmptyBody())
@@ -116,6 +131,7 @@ final class HarnessAuthenticationFlow: ObservableObject {
     }
 
     private func apply(_ next: HarnessAuthenticationResponse) {
+        snapshot = next
         auth = next.auth
         if auth?.status == .authenticated { started = false }
     }

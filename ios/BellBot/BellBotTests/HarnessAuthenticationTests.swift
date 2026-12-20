@@ -356,6 +356,64 @@ final class HarnessAuthenticationTests: XCTestCase {
         }
     }
 
+    private func terminalResponse(alive: Bool = true, extra: String = "") -> String {
+        #"{"harness":"codex","auth":{"status":"waiting","url":null,"user_code":null,"input_required":false,"message":null,"session_id":"s1","terminal":{"screen":"Paste code:","alive":\#(alive),"seq":3}}\#(extra)}"#
+    }
+
+    /// auth-unification D3: the live screen wins over the scraped stage; without it the old stages stay.
+    func testLiveTerminalStageInputAndOldServerFallback() async throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let live = try decoder.decode(HarnessAuthenticationResponse.self, from: Data(terminalResponse().utf8)).auth
+        XCTAssertEqual(AuthenticationProgress(live), .inTerminal)
+        XCTAssertTrue(AuthenticationProgress.inTerminal.inProgress)
+        XCTAssertEqual(live?.terminal?.screen, "Paste code:")
+        let exited = try decoder.decode(HarnessAuthenticationResponse.self, from: Data(terminalResponse(alive: false).utf8)).auth
+        XCTAssertEqual(AuthenticationProgress(exited), .confirming, "the CLI left: no input, the final screen stays visible")
+        XCTAssertNil(try decoder.decode(HarnessAuthenticationResponse.self, from: Data(response("waiting").utf8)).auth?.terminal, "old server: no terminal")
+
+        let log = RequestLog()
+        let flow = makeFlow(log) { _, _ in (200, self.terminalResponse()) }
+        try await flow.refresh()
+        try await flow.sendTerminal(text: "abc", submit: true)
+        try await flow.sendTerminal(key: "Up")
+        XCTAssertFalse(flow.busy, "keys must not disable the field")
+        XCTAssertEqual(log.paths, ["GET /api/harness-auth/codex", "POST /api/harness-auth/codex/input", "POST /api/harness-auth/codex/input"])
+        let first = try JSONSerialization.jsonObject(with: Data(log.bodies[1].utf8)) as? [String: AnyHashable]
+        XCTAssertEqual(first, ["session_id": "s1", "text": "abc", "submit": true])
+        let second = try JSONSerialization.jsonObject(with: Data(log.bodies[2].utf8)) as? [String: AnyHashable]
+        XCTAssertEqual(second, ["session_id": "s1", "key": "Up"])
+    }
+
+    /// The snapshot's startWarning (null = none) and removable override the row; an older server keeps the legacy rules.
+    func testSnapshotStartWarningAndRemovable() async throws {
+        let log = RequestLog()
+        let current = makeFlow(log) { _, _ in (200, self.terminalResponse(extra: #","start_warning":null,"removable":false"#)) }
+        XCTAssertTrue(current.needsStartConfirmation, "before the first read the row's warning applies")
+        try await current.refresh()
+        XCTAssertNil(current.startWarning)
+        XCTAssertFalse(current.needsStartConfirmation, "non-destructive: no warning")
+        XCTAssertFalse(current.canRemove)
+        let warned = makeFlow(log) { _, _ in (200, self.terminalResponse(extra: #","start_warning":"今の認証が消えます（keyring）。","removable":true"#)) }
+        try await warned.refresh()
+        XCTAssertEqual(warned.startWarning, "今の認証が消えます（keyring）。")
+        XCTAssertTrue(warned.canRemove)
+        let old = makeFlow(log) { _, _ in (200, self.response("authenticated")) }
+        try await old.refresh()
+        XCTAssertEqual(old.startWarning, "今の認証が消えます。")
+        XCTAssertTrue(old.canRemove)
+        let terminal = HarnessAuthenticationFlow(harness: codex, api: makeAPI(log) { _, _ in (200, self.response("authenticated")) }, terminalId: "mac")
+        try await terminal.refresh()
+        XCTAssertFalse(terminal.canRemove, "older server: no remote remove")
+
+        let claudeLog = RequestLog()
+        let claude = HarnessAuthenticationFlow(harness: HarnessAuthenticationOption(id: "claude", name: "Claude", members: 1, startWarning: nil),
+            api: makeAPI(claudeLog) { _, _ in (200, self.terminalResponse(extra: #","removable":true"#)) })
+        try await claude.refresh()
+        try await claude.remove()
+        XCTAssertEqual(claudeLog.paths, ["GET /api/harness-auth/claude", "POST /api/harness-auth/claude/remove"], "new server: one remove route for every AI")
+    }
+
     private func auth(_ status: OfficialAuthenticationStatus) -> SetupAuthentication {
         SetupAuthentication(status: status, url: nil, userCode: nil, inputRequired: false, message: nil, authUi: nil)
     }
