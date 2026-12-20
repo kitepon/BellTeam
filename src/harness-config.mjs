@@ -18,7 +18,7 @@ import { isNativeRegistration } from './aiterm-native.mjs'
 const appRoot = dirname(dirname(fileURLToPath(import.meta.url)))
 const execFileAsync = promisify(execFile)
 
-export async function configureHarnesses(bots, home = runtimeHome(), { run = execFileAsync, aitermHooks = configureAitermHooks, entryVars = aitermEntryVars, aiterm = aitermRegistration, relay = aitermRelay, cursorInstructions = configureCursorInstructions, productEntries = configureHarnessEntries, callBridge, report = message => process.stderr.write(`${message}\n`) } = {}) {
+export async function configureHarnesses(bots, home = runtimeHome(), { run = execFileAsync, aitermHooks = configureAitermHooks, entryVars = aitermEntryVars, aiterm = aitermRegistration, relay = aitermRelay, cursorInstructions = configureCursorInstructions, productEntries = configureHarnessEntries, callBridge, personalMcps = [], report = message => process.stderr.write(`${message}\n`) } = {}) {
   const registration = await aiterm().catch(() => null)
   await writeHarnessConfig(bots, home, { callBridge, aiterm: async () => registration, relay, report })
   // bd14 step 3 (Throughline >= 0.21.0): install places only Throughline's own files (commands, codex skill); its hooks come from its E1 below.
@@ -42,7 +42,7 @@ export async function configureHarnesses(bots, home = runtimeHome(), { run = exe
     }
   }
   try {
-    await productEntries(home, { run, report, relay: await relay(), ...(vars ? { vars } : {}) })
+    await productEntries(home, { run, report, relay: await relay(), personalMcps, ...(vars ? { vars } : {}) })
   } catch (error) {
     report(`BellTeam products: 製品のMCP・hook登録を適用できませんでした（${safeMessage(error)}）`)
   }

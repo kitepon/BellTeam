@@ -10,6 +10,7 @@ import { aitermExecutionRegistration } from './aiterm-hooks.mjs'
 import { CharacterSheets } from './character-sheets.mjs'
 import { operateMembersProject } from './members-project-files.mjs'
 import { migrateThroughlineStorage } from './runtime-home.mjs'
+import { listUserTools } from './user-tools.mjs'
 
 function temporaryImagePath(path) {
   if (typeof path !== 'string' || !isAbsolute(path)
@@ -33,7 +34,9 @@ async function operate(request) {
       return projects[request.method](...request.args)
     }
     case 'configure-harnesses':
-      return configureHarnesses(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge })
+      return configureHarnesses(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge, personalMcps: request.personalMcps ?? [] })
+    case 'list-user-tools':
+      return ['claude', 'codex', 'grok', 'cursor', 'antigravity'].flatMap(harness => { try { return listUserTools(harness, request.home).map(tool => ({ harness, ...tool })) } catch { return [] } })
     case 'write-harness-config':
       return writeHarnessConfig(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge })
     case 'throughline-storage':

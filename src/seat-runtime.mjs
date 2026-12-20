@@ -16,7 +16,8 @@ export class SeatRuntime {
   #harnessConfiguration = Promise.resolve()
 
   constructor({ root, home, run = createSeatProcessRunner(root, { environment: 'base' }),
-    stream = createSeatStreamRunner(root, { environment: 'base' }), onModuleRestartLimit }) {
+    stream = createSeatStreamRunner(root, { environment: 'base' }), onModuleRestartLimit, personalMcps = () => [] }) {
+    this.personalMcps = personalMcps // the Owner's personal MCP records; they cross to uid 1000 only inside the stdin JSON of configure-harnesses
     this.root = root
     this.home = home
     this.run = run
@@ -54,7 +55,7 @@ export class SeatRuntime {
   #configureHarnesses(action, bots, aiterm, callBridge) {
     // Bootstrap and feature changes share this owner, including all child hook writers.
     const pending = this.#harnessConfiguration.then(() => this.call(action, {
-      profiles: projects(bots), aiterm, callBridge: { enabled: callBridge.enabled },
+      profiles: projects(bots), aiterm, callBridge: { enabled: callBridge.enabled }, personalMcps: this.personalMcps(),
     }))
     this.#harnessConfiguration = pending.catch(() => {})
     return pending
@@ -72,10 +73,15 @@ export class SeatRuntime {
         || botIds.some(id => typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(id)))
         throw Object.assign(new Error('MEMBERS_PROJECT_INVALID'), { code: 'MEMBERS_PROJECT_INVALID' })
       return this.call('configure-harnesses', { profiles: botIds.map(id => ({ id, project: join(this.root, 'bots', id) })),
-        aiterm, callBridge: { enabled: Boolean(callBridge().enabled) } })
+        aiterm, callBridge: { enabled: Boolean(callBridge().enabled) }, personalMcps: this.personalMcps() })
     })
     this.#harnessConfiguration = pending.catch(() => {})
     return pending
+  }
+
+  // Names and kinds of the MCP servers the seat user configured by hand, per harness (no command, env, url or header).
+  userToolNames() {
+    return this.call('list-user-tools', {})
   }
 
   migrateThroughlineStorage() {

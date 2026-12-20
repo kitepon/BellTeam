@@ -1,0 +1,80 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createMcpInventory } from '../src/mcp-inventory.mjs'
+import { createPersonalMcpStore } from '../src/personal-mcp-store.mjs'
+
+const stdio = { id: 'my-tool', name: 'My tool', transport: 'stdio', command: 'my-mcp', env: { TOKEN: 'secret-canary' } }
+async function rig(options = {}) {
+  const root = await mkdtemp(join(tmpdir(), 'mcp-inventory-'))
+  const store = createPersonalMcpStore({ root })
+  const applied = []
+  const inventory = createMcpInventory({ store, overlayPath: join(root, 'absent-overlay.json'), apply: async () => { applied.push(store.list().map(record => record.id)); if (options.fail?.()) throw new Error('boom') },
+    userToolNames: async () => options.cli ?? [], restartIdleSeats: async () => { applied.push('restart') }, now: () => 'T', ...options.extra })
+  return { root, store, inventory, applied }
+}
+const code = promise => promise.then(() => null, error => error.code)
+
+test('list: commercial standard items are read-only, nothing personal when empty, sync starts synced', async () => {
+  const { inventory } = await rig()
+  const list = await inventory.list()
+  assert.equal(list.schema, 'bellteam.mcp-inventory.v1')
+  assert.deepEqual(list.items.map(item => item.id), ['bellteam', 'aiterm', 'call-bridge', 'lattice-code-graph', 'approval-box'])
+  assert.ok(list.items.every(item => item.origin === 'commercial' && item.editable === false))
+  assert.deepEqual(list.sync, { state: 'synced', lastAppliedAt: null, error: null })
+})
+
+test('add: stores, applies once, restarts idle seats, never returns env or header values; remove undoes it', async () => {
+  const { inventory, applied, store } = await rig()
+  const added = await inventory.add({ ...stdio, headers: undefined })
+  assert.equal(added.item.editable, true)
+  assert.deepEqual(added.item.envKeys, ['TOKEN'])
+  assert.equal(added.sync.state, 'synced')
+  assert.doesNotMatch(JSON.stringify(await inventory.list()), /secret-canary/u)
+  assert.deepEqual(store.list().map(record => record.id), ['my-tool'])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(applied, [['my-tool'], 'restart'])
+  assert.equal((await inventory.remove('my-tool')).removed, 'my-tool')
+  assert.deepEqual(store.list(), [])
+})
+
+test('add/remove guards: reserved 409, conflict 409, cli and unknown ids, nothing written on a rejection', async () => {
+  const { inventory, store } = await rig({ cli: [{ harness: 'claude', name: 'hand-made', kind: 'stdio' }, { harness: 'codex', name: 'hand-made', kind: 'stdio' }] })
+  assert.equal(await code(inventory.add({ ...stdio, id: 'bellteam' })), 'MCP_ID_RESERVED')
+  assert.equal(await code(inventory.add({ ...stdio, id: 'hand-made' })), 'MCP_ID_CONFLICT')
+  assert.equal(await code(inventory.add({ ...stdio, command: '' })), 'MCP_INPUT_INVALID')
+  await inventory.add(stdio)
+  assert.equal(await code(inventory.add(stdio)), 'MCP_ID_CONFLICT')
+  assert.equal(await code(inventory.remove('bellteam')), 'MCP_NOT_EDITABLE')
+  assert.equal(await code(inventory.remove('hand-made')), 'MCP_NOT_EDITABLE')
+  assert.equal(await code(inventory.remove('nothing')), 'MCP_NOT_FOUND')
+  assert.deepEqual(store.list().map(record => record.id), ['my-tool'])
+  const cli = (await inventory.list()).items.find(item => item.id === 'hand-made')
+  assert.deepEqual([cli.origin, cli.editable, cli.managedBy, cli.harnesses], ['personal', false, 'cli_config', ['claude', 'codex']])
+})
+
+test('host overlay servers are listed read-only as host_file', async () => {
+  const { inventory, root } = await rig()
+  const e1 = join(root, 'e1.json'), overlay = join(root, 'overlay.json')
+  await writeFile(e1, JSON.stringify({ mcpServers: { xarticle: { claude: { type: 'http', url: 'https://x' }, codex: { url: 'https://x' } } } }))
+  await writeFile(overlay, JSON.stringify([{ product: 'xarticle', file: e1 }, { product: 'cmd', command: ['x'] }]))
+  const hosted = createMcpInventory({ store: createPersonalMcpStore({ root }), overlayPath: overlay, apply: async () => {} })
+  const item = (await hosted.list()).items.find(entry => entry.id === 'xarticle')
+  assert.deepEqual([item.managedBy, item.editable, item.transport, item.harnesses], ['host_file', false, 'http', ['claude', 'codex']])
+})
+
+test('apply failure: the record stays, sync is apply_failed with a safe message, resync recovers; calls never interleave', async () => {
+  let failing = true
+  const { inventory, store } = await rig({ fail: () => failing })
+  const result = await inventory.add(stdio)
+  assert.deepEqual([result.sync.state, result.sync.error], ['apply_failed', 'boom'])
+  assert.deepEqual(store.list().map(record => record.id), ['my-tool'])
+  failing = false
+  assert.equal((await inventory.resync()).sync.state, 'synced')
+  const order = []
+  const slow = createMcpInventory({ store, overlayPath: '/nonexistent', apply: async () => { order.push('start'); await new Promise(resolve => setTimeout(resolve, 5)); order.push('end') } })
+  await Promise.all([slow.resync(), slow.resync(), slow.resync()])
+  assert.deepEqual(order, ['start', 'end', 'start', 'end', 'start', 'end'])
+})
