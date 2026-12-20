@@ -3,8 +3,9 @@
 // The Body (uid 1001) never touches the inbox itself: every read, delete and write runs as the user place (uid 1000) through seatRun, the cookie bytes on stdin only.
 
 export const DEFAULT_COOKIE_INBOX = '/srv/bellteam/shared/tools/internal-extras/cookie-inbox'
-const URLS = ['https://www.google.com/', 'https://accounts.google.com/', 'https://notebooklm.google.com/', 'https://notebook.google.com/']
-const DOMAINS = new Set(['.google.com', 'google.com', 'notebooklm.google.com', '.notebooklm.google.com', 'notebook.google.com', '.notebook.google.com'])
+const URLS = ['https://www.google.com/', 'https://accounts.google.com/']
+// The five required cookies are all domain cookies of .google.com, which every google.com subdomain already receives; host-only subdomain cookies are not exported.
+const DOMAINS = new Set(['.google.com', 'google.com'])
 const REQUIRED = ['SID', 'HSID', 'SSID', 'APISID', 'SAPISID']
 const COOKIE_FILE = 'google-session.json'
 const RESULT_FILE = 'last-export.json'
