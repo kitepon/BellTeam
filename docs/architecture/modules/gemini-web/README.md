@@ -237,6 +237,7 @@ stateDiagram-v2
 | gw-sub-fail | Submitting | 入力欄に本文が残る（停止ボタンの有無に関わらず）。ボタンでの再試行でも残る | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted・失敗） | gw49-verify-emptied |
 | gw-sub-stop | Submitting | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED` | gw49-driver-stopped |
 | gw-wait-allow | Waiting | 押せる `常に許可` / `Always allow` のカードが出た（1 turn に何枚でも） | Waiting | なし（押す→進みとして上限を数え直す。同じカードの 2 回目までで、3 回目以降は数え直さない） | gw47-await-allow, gw68-many-cards, fixture-jp-consent, fixture-en-consent |
+| gw-consent-nobox | Waiting / Sending | 許可カードのボタンが開閉の動き中で、幅はあるが高さが 0（約 200ms。BugHub 7681ba25 r34、マリアン 2026-12-20 11:08:04Z で 194ms・押下 0 回の失敗） | 同じ状態 | 何も押さず、押した回数にも数えない（カードの探し方も押す前の確認も、幅・高さが正で `visibility` が `hidden` でない、という同じ 1 つの判定）。`awaitReply` は `pollMs` 待ってから見直す。箱ができたら、その同じ画面の呼び出しの中で押下回数を数えて押す（2 回押して残れば `gw-wait-card-stuck` のまま） | gw72-consent-box |
 | gw-wait-card-stuck | Waiting | 同じボタン要素が 2 回押しても残る／押せるボタンが無い | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗。turn は `gw-stuck-exit` へ） | gw47-stuck-card, gw68-stuck-element, gw69-stuck-exit-consent |
 | gw-wait-card-replaced | Waiting | 巡回のたびにボタン要素が作り替えられ、同じカード（署名と文言が同じ）への押下が 2 回続く | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（押下を進みとして数え直さないので `replyTimeoutMs` で終わる） | gw68-replaced-card |
 | gw-wait-progress | Waiting | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | Waiting | なし（上限の数え始めを今に戻す） | gw49-progress-limit |

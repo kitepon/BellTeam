@@ -672,13 +672,13 @@ test('gw30: a connector consent card ends the wait at once with GEMINI_WEB_CONNE
 test('gw43: send fails fast with GEMINI_WEB_CONNECTOR_CONSENT, pasting nothing, while the thread still has a visible enabled consent card; a hidden/disabled one or none lets it through (gw43-self-recover)', async () => {
   const { runInNewContext } = await import('node:vm')
   const { CONSENT_OF } = await import('../src/gemini-web/gemini-page.mjs')
-  const btn = (text, { width = 50, disabled = false } = {}) => ({ innerText: text, disabled, parentElement: { parentElement: { innerText: 'Gemini に sendmessage の使用を許可しますか？' } }, getAttribute: () => null, getBoundingClientRect: () => ({ width }) })
+  const btn = (text, { width = 50, disabled = false } = {}) => ({ innerText: text, disabled, parentElement: { parentElement: { innerText: 'Gemini に sendmessage の使用を許可しますか？' } }, getAttribute: () => null, getBoundingClientRect: () => ({ width, height: 10 }) })
   const buttons = [btn('許可しない'), btn('今回のみ許可')] // gw47: no 常に許可 here, so nothing can be auto-allowed and the card is the failure
   let pasted = 0
   const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { pasted++; input.innerText = 'x'; return true } }
   const sandbox = { document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '' },
     querySelectorAll: s => (s === 'button' ? buttons : s.includes('send-button') ? [{ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
-    querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
+    querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, getComputedStyle: () => ({ visibility: 'visible' }), setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => (m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {}) }
   const page = createGeminiPage({ cdp })
   assert.match(runInNewContext(CONSENT_OF, sandbox), /sendmessage/u)
@@ -695,12 +695,12 @@ test('gw43: send fails fast with GEMINI_WEB_CONNECTOR_CONSENT, pasting nothing, 
 })
 test('gw46: English connector consent cards (Allow once) are caught like the Japanese ones, in send and in awaitReply, and nothing is pressed', async () => {
   const { runInNewContext } = await import('node:vm')
-  const btn = text => ({ innerText: text, disabled: false, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, getBoundingClientRect: () => ({ width: 50 }), click() { throw new Error('must not press') } })
+  const btn = text => ({ innerText: text, disabled: false, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute: () => null, getBoundingClientRect: () => ({ width: 50, height: 10 }), click() { throw new Error('must not press') } })
   const buttons = [btn("Don't allow"), btn('Allow once')] // gw47: no Always allow, so nothing can be auto-allowed
   let pasted = 0
   const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { pasted++; return true } }
   const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '' },
-    querySelectorAll: s => (s === 'button' ? buttons : []), querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
+    querySelectorAll: s => (s === 'button' ? buttons : []), querySelector: s => (s.includes('ql-editor') ? input : null) }, atob, getComputedStyle: () => ({ visibility: 'visible' }), setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class {}, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => (m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {}) }
   const page = createGeminiPage({ cdp, pollMs: 1, settleMs: 5 })
   await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /sendmessage/u.test(err.message) && /nothing sent/u.test(err.message))
@@ -719,7 +719,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
   const state = { cards: [labels], pressed: [], calls: [], pasted: 0, reply: null }
   // gw68: a live button keeps its attributes across Runtime.evaluate calls (one element per card array and position, as in the real DOM); a replaced card is a new array.
   const els = new Map()
-  const mk = (text, i, card, k) => { const e = (els.get(card) ?? els.set(card, []).get(card))[k] ??= { innerText: text, disabled: false, isConnected: true, attrs: {}, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute(n) { return this.attrs[n] ?? null }, setAttribute(n, v) { this.attrs[n] = String(v) }, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect() { return { left: 100 * this.i, top: 10, width: 50, height: 20 } } }; e.i = i; return e }
+  const mk = (text, i, card, k) => { const e = (els.get(card) ?? els.set(card, []).get(card))[k] ??= { innerText: text, disabled: false, isConnected: true, attrs: {}, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute(n) { return this.attrs[n] ?? null }, setAttribute(n, v) { this.attrs[n] = String(v) }, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect() { return { left: 100 * this.i, top: 10, width: 50, height: Date.now() < (state.flatUntil ?? 0) ? 0 : 20 } } }; e.i = i; return e }
   const buttons = () => { let n = 0; return [...state.cards, ...(state.late && !state.late.done && Date.now() >= state.late.at ? [state.late.card ??= [...labels]] : [])].flatMap(card => card.map((l, k) => mk(l, n++, card, k))) }
   const stopEl = { getBoundingClientRect: () => ({ width: 5, height: 5 }) }
   let grown = 0
@@ -728,7 +728,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
   const node = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'the real reply' }), querySelectorAll: () => [], querySelector: () => null, closest: () => null }
   const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, getComputedStyle: () => ({ visibility: 'visible' }), document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
     querySelectorAll: s => (s === SEL.reply && state.ghostNode ? [ghostNode] : s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s.includes('send-button') ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
-    querySelector: s => (s.includes('ql-editor') ? input : /^button\[data-bt-allow-press=/u.test(s) ? buttons().find(e => s === `button[data-bt-allow-press="${e.attrs['data-bt-allow-press']}"]`) ?? null : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
+    querySelector: s => (s.includes('ql-editor') ? input : /^button\[data-bt-allow-press=/u.test(s) ? buttons().find(e => s === `button[data-bt-allow-press="${e.attrs['data-bt-allow-press']}"]`) ?? null : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, getComputedStyle: () => ({ visibility: 'visible' }), setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
     state.calls.push(m + (m === 'Runtime.evaluate' && /behavior: 'instant'/u.test(p.expression) ? ':rect' : ''))
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
@@ -789,8 +789,8 @@ test('gw68: a page that swaps the card element on every press cannot keep awaitR
 test('gw68: CONSENT_OF is never empty while an allow button is visible: it walks up to the prompt sentence, and falls back to the button label (gw68-consent-text)', async () => {
   const { runInNewContext } = await import('node:vm')
   const { CONSENT_OF } = await import('../src/gemini-web/gemini-page.mjs')
-  const btn = (parentElement, text = '常に許可') => ({ innerText: text, disabled: false, parentElement, getAttribute: () => null, getBoundingClientRect: () => ({ width: 5 }) })
-  const run = b => runInNewContext(CONSENT_OF, { document: { querySelectorAll: () => [b] } })
+  const btn = (parentElement, text = '常に許可') => ({ innerText: text, disabled: false, parentElement, getAttribute: () => null, getBoundingClientRect: () => ({ width: 5, height: 5 }) })
+  const run = b => runInNewContext(CONSENT_OF, { document: { querySelectorAll: () => [b] }, getComputedStyle: () => ({ visibility: 'visible' }) })
   const card = { innerText: 'Gemini に lattice の使用を許可しますか？\n常に許可', tagName: 'DIV', parentElement: { innerText: 'x'.repeat(700), tagName: 'DIV', parentElement: null } }
   assert.match(run(btn({ innerText: '', tagName: 'SPAN', parentElement: card })), /許可しますか？/u, 'an empty wrapper is skipped, the sentence is found')
   assert.equal(run(btn({ innerText: '常に許可 and a long list', tagName: 'DIV', parentElement: { innerText: 'z'.repeat(700), tagName: 'DIV', parentElement: null } })), '常に許可 and a long list', 'a too long ancestor stops the walk')
@@ -1592,4 +1592,14 @@ test('gw71-multi-image-paste: every pasted image has its own name, the base64 is
   const paste = exprs.filter(e => e.includes('ClipboardEvent'))
   assert.match(paste[0], /"name":"image-10\.png"/u); assert.match(paste[0], /i < 300;/u); assert.match(paste[1], /i < 50;/u)
   assert.match(paste[0], /new Uint8Array\(raw\.length\)/u); assert.doesNotMatch(paste[0], /Uint8Array\.from\(atob/u)
+})
+
+test('gw72-consent-box: a card that is still animating (width > 0, height 0) is not pressed and spends no click credit; once it has a box it is pressed once and the reply is read', async () => {
+  const warn = console.warn; console.warn = () => {}
+  try {
+    const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { onAlways: s => { s.cards = []; s.reply = true } })
+    state.flatUntil = Date.now() + 60
+    assert.equal(await page.awaitReply(), 'the real reply')
+    assert.equal(state.pressed.length, 1); assert.equal(page.consentPresses(), 1)
+  } finally { console.warn = warn }
 })

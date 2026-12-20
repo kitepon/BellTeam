@@ -51,11 +51,13 @@ const TEXT_OF = `(n => { const c = n.cloneNode(true); for (const b of c.querySel
 export const BUSY_OF = `(last => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' }; const stop = [...document.querySelectorAll(${JSON.stringify(SEL.stop)})].some(vis); const done = !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up'); const node = !!last && !done && (!!last.closest('[aria-busy="true"]') || !!last.querySelector('[aria-busy="true"]')); return stop || node })`
 // Signed out: the sign-in link, or a link/button that says only Sign in. The signed-out /app still renders the composer and the Chat/Task switch, so the input proves nothing.
 // Gemini asks before a connector tool runs (live 2026-12-16: 'Gemini に lattice の使用を許可しますか？' with 許可しない / 今回のみ許可 / 常に許可) and stays generating until a person answers.
+// gw72: one box test for the card finders and for press(): a card that is animating open or closed has width > 0 and height 0; it is not there yet (BugHub 7681ba25 r34: CONSENT_OF matched it, press() refused it in 0 ms and the click credit was already spent).
+const BOX_VISIBLE = `(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' })`
 const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => /^(?:今回のみ許可|常に許可|Allow once|Always allow)$/iu.test((e.innerText ?? '').trim()))`
 // gw43: an actionable card is a visible, enabled allow button, whenever it appeared. send() refuses to paste into a thread that still has one (the thread would answer with a canned refusal), awaitReply() ends the wait on one.
-export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0); if (!b.length) return ''; let e = b[0], text = (e.innerText ?? '').trim(); for (let i = 0; i < 6 && e.parentElement && !/^(?:BODY|MAIN|SECTION)$/iu.test(e.parentElement.tagName ?? ''); i++) { e = e.parentElement; const t = (e.innerText ?? '').trim(); if (!t) continue; if (t.length > 600) break; text = t; if (/[?？]/u.test(t)) break } return text.slice(0, 200) })()`
+export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e)); if (!b.length) return ''; let e = b[0], text = (e.innerText ?? '').trim(); for (let i = 0; i < 6 && e.parentElement && !/^(?:BODY|MAIN|SECTION)$/iu.test(e.parentElement.tagName ?? ''); i++) { e = e.parentElement; const t = (e.innerText ?? '').trim(); if (!t) continue; if (t.length > 600) break; text = t; if (/[?？]/u.test(t)) break } return text.slice(0, 200) })()`
 // gw47 (Owner K-V8SEGH): the only button pressed automatically is a visible, enabled 常に許可 / Always allow, scrolled into view; never 許可しない / Don't allow, never 今回のみ許可.
-export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && e.getBoundingClientRect().width > 0 && /^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim())); b?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return b ?? null })()`
+export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e) && /^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim())); b?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return b ?? null })()`
 const MAX_CLICKS_PER_CARD = 2
 // gw49: a reply that has finished (thumb_up, no aria-busy) while Stop is still on screen is a ghost Stop; THOUGHTS_OF is part of the progress signature.
 export const FINISHED_OF = `(last => !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up') && !last.closest('[aria-busy="true"]') && !last.querySelector('[aria-busy="true"]'))`
@@ -90,10 +92,11 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   const until = async (check, tries = 20) => { for (let i = 0; i < tries; i++) { if (await check()) return true; await sleep(pollMs) } return false }
   // A real CDP mouse press at the centre of the element found by expr; if the page did not change (done() false) one in-page click, else false.
   // gw69: the rect is read in the foreground window, after bringToFront and a scroll, so a tab that was hidden or scrolled away does not hand over a stale or zero rect.
-  const press = (expr, done) => foreground(async () => {
+  const press = (expr, done, { stamp = '', beforeClick = () => {} } = {}) => foreground(async () => {
       try { await cdp.send('Page.bringToFront') } catch { /* a handle without Input.*: the in-page click below is the only try */ }
-      const at = await evaluate(`(() => { const e = ${expr}; if (!e) return null; e.scrollIntoView?.({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null })()`)
+      const at = await evaluate(`(() => { const e = ${expr}; if (!e) return null; e.scrollIntoView?.({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return null; ${stamp}; return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`)
       if (!at) return false
+      beforeClick() // only now is a click certain: a skipped press (no box yet) must not spend a click credit
       try {
         for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
       } catch { /* a handle without Input.*: the in-page click below is the only try */ }
@@ -109,12 +112,13 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     if (prev === null) throw stuck('has no 常に許可 / Always allow button')
     if (prev >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
     const seq = String(++pressSeq), mine = `button[data-bt-allow-press="${seq}"]`
-    await evaluate(`(() => { const b = ${ALWAYS_BTN}; b?.setAttribute('data-bt-allow-clicks', '${prev + 1}'); b?.setAttribute('data-bt-allow-press', '${seq}') })()`)
-    pressed++
-    console.warn('[gemini-web] connector consent auto-allow' + (tag ? ' ' + tag : ''))
+    await evaluate(`(() => { const b = ${ALWAYS_BTN}; b?.setAttribute('data-bt-allow-press', '${seq}') })()`)
+    let clicked = false
+    const count = { stamp: `e.setAttribute('data-bt-allow-clicks', '${prev + 1}')`, beforeClick: () => { clicked = true; pressed++; console.warn('[gemini-web] connector consent auto-allow' + (tag ? ' ' + tag : '')) } } // the credit is spent in the same page call that proves the box exists
     // Wait for the button this press stamped to go away, not for any card: a stacked next card must not count as the answer.
     const gone = async () => evaluate(`(() => { const e = document.querySelector(${q(mine)}); if (!e || !e.isConnected) return true; const r = e.getBoundingClientRect(); return !!e.disabled || e.getAttribute('aria-disabled') === 'true' || !(r.width > 0 && r.height > 0) })()`)
-    if (!(await press(`document.querySelector(${q(mine)})`, gone)) && prev + 1 >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
+    if (!(await press(`document.querySelector(${q(mine)})`, gone, count)) && clicked && prev + 1 >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
+    return clicked // false = the card had no box yet: nothing was pressed, the caller waits one poll and looks again
   }
   const segmentTask = SEGMENT_TASK
   const isTask = () => evaluate(`(b => b?.getAttribute('aria-selected') === 'true' || b?.getAttribute('aria-pressed') === 'true')(${segmentTask})`)
@@ -250,7 +254,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       let quietSince = Date.now(), afterClick = false, look = await prepare(true), ghostSig = null, ghostSince = 0, ghostPresses = 0
       while (look?.consent || look?.busy || (afterClick && Date.now() - quietSince < settleMs)) {
         if (Date.now() >= giveUpAt) throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
-        if (look?.consent) { await allowConsent(look.consent, ' in the thread, nothing sent'); afterClick = true }
+        if (look?.consent && await allowConsent(look.consent, ' in the thread, nothing sent')) afterClick = true
         if (look?.consent || look?.busy) quietSince = Date.now()
         if (look?.busy && look.ghost) {
           if (look.sig !== ghostSig) { ghostSig = look.sig; ghostSince = Date.now() }
@@ -312,8 +316,9 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         if (state.consent) {
           // Self-exit if the page replaced the button each tick: the same card (sig + text) pressed MAX_CLICKS_PER_CARD times in a row no longer counts as progress, so replyTimeoutMs ends the wait.
           const key = sig + '|' + state.consent
+          if (!(await allowConsent(state.consent, ''))) { await sleep(pollMs); continue }
           cardRepeats = key === cardKey ? cardRepeats + 1 : 1; cardKey = key
-          await allowConsent(state.consent, ''); since = Date.now()
+          since = Date.now()
           if (cardRepeats < MAX_CLICKS_PER_CARD) busyAt = since
           continue
         }
