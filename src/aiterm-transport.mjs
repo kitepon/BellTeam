@@ -1,4 +1,4 @@
-import { CurrentWork, watchCurrentTurn, interimStartCursor } from './current-work.mjs'
+import { CurrentWork, watchCurrentTurn, interimStartCursor, dormantSeats } from './current-work.mjs'
 import { parseLimitText } from './claude-limit-text.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { MembersAdmission } from './members-admission.mjs'
@@ -94,7 +94,14 @@ const PROMPT_CACHE_MS = 60 * 60_000
 const SEAT_REFUSALS = new Set(['AGENT_BUSY', 'AGENT_HIBERNATE_UNAVAILABLE'])
 // A remote seat's refusal can arrive with the code only in the "aiterm: CODE: text" message (BugHub 829de1dc, 1,659: reason=none, AGENT_BUSY).
 const aitermCode = error => error?.aitermErrorCode ?? error?.code ?? /^(?:aiterm: )?([A-Z][A-Z0-9_]{2,63}):/u.exec(String(error?.message ?? ''))?.[1] ?? null
-// pty_list current_command of a listed seat that is not running (Aiterm agent lifecycle/resume states and "vanished").
+// The model / effort / fast a launch or configure applied (delivery-details.md "Hibernated seat after a settings change"): a record that differs from the saved ones means a resume would use stale ones.
+const seatSettings = bot => ({ model: bot?.model ?? null, reasoningEffort: bot?.reasoningEffort ?? null, fastMode: bot?.fastMode === true })
+// configuration-requests.md "Hibernated seat": Aiterm refused agent_configure before touching a seat that is not running (AGENT_RESUME_REQUIRED, not_started);
+// the saved settings apply at the next wake, so this is a deferral, not a failure. The code rides the error (tracked) or its "aiterm: CODE:" message (untracked remote).
+const resumeRequiredRefusal = error => aitermCode(error) === 'AGENT_RESUME_REQUIRED'
+  && (error?.effect === 'not_started' || error?.aitermResponseReturned === true
+    && error.agentConfigureResult?.outcome === 'not_applied' && error.agentConfigureResult?.effect === 'not_started')
+// dormantSeats (current-work.mjs): pty_list current_command of a listed seat that is not running (Aiterm agent lifecycle/resume states and "vanished").
 // shortcut: a state name Aiterm adds later reads as a running seat (goal read failure shape), extend this set when one appears.
 // a442b (remote-seat.md "Code Mode for every Claude seat"): every claude-code launch asks for Code Mode through Aiterm's settings_env.
 const CODE_MODE_ENV = Object.freeze({ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE: '1' })
@@ -238,7 +245,6 @@ async function launchWithMachine(args, call, codeModeSkipped = () => {}, machine
     return launched
   }
 }
-const dormantSeats = new Set(['stopping', 'hibernated', 'resuming', 'failed', 'unknown', 'vanished'])
 // 起こした直後の席へ同じ文を送る回数の上限（sendToWokenSession）。
 const WOKEN_SEND_ATTEMPTS = 3
 // Pre-input refusals of a live seat that clear by themselves (slow readiness, previous input still being taken).
@@ -476,7 +482,8 @@ export class AitermTransport {
   // A plain, shared pty_list still answers local members. Operational checks can read unobserved remote seats.
   async runningBots(bots, { liveOnly = false, refreshRemote = liveOnly } = {}) {
     const remote = bots.filter(isRemoteBot), local = bots.filter(bot => !isRemoteBot(bot))
-    const listed = bot => this.workState.listed(bot.id, this.session(bot))
+    // remote-seat.md "Seat liveness": liveOnly asks the row's current_command (a hibernated seat is listed but not live); the roster's online stays listed.
+    const listed = bot => liveOnly ? this.workState.live(bot.id, this.session(bot)) : this.workState.listed(bot.id, this.session(bot))
     const unread = refreshRemote ? remote.filter(bot => listed(bot) === null) : []
     const [sessions] = await Promise.all([local.length ? this.localSessions({ liveOnly }) : new Set(),
       unread.length ? this.seatTurns(unread).catch(() => null) : null])
@@ -903,7 +910,7 @@ export class AitermTransport {
         }
         // delivery-details.md (a67): a launch that met a hibernated record of the same name whose resume Aiterm refused
         // (it answered) closes that record and starts fresh once; reached by every wake, also when the record was not observed.
-        if (!execution && !selectedAcp && resumeRefusal(error)) {
+        if (!execution && resumeRefusal(error)) {
           // A stop or admission change seen before the close keeps the hibernated record (its conversation) untouched.
           this.membersAdmission.assertLease(membersLease)
           this.requireStopVersion(bot.id, version)
@@ -997,7 +1004,8 @@ export class AitermTransport {
     // rules-relaunch.md: the revision of the rules this launch read, so a later render can be told from it.
     const rules = remote ? remote.rules : startupRules
     await this.recordRuntimeLaunch(session, runtime, harness,
-      { ...(/^[a-f0-9]{16}$/u.test(rules) ? { rules } : {}), ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}) })
+      { ...(/^[a-f0-9]{16}$/u.test(rules) ? { rules } : {}), ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}),
+        settings: seatSettings(this.resolveBot?.(bot.id) ?? bot) })
     try {
       this.membersAdmission.assertLease(membersLease)
       await this.updateSession(bot.id, session, { membersLease })
@@ -1132,7 +1140,7 @@ export class AitermTransport {
       if (machine && (saved.interactionMode === 'plan' || saved.runtimeMode === 'supervised')) await this.applyModesOrClose(bot, reference.sessionId, receipt?.harness ?? launchHarness, saved)
       this.seatHarnesses.set(bot.id, { session: reference.sessionId, harness })
       if (acp) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
-        { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null })
+        { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null, settings: seatSettings(saved) })
       if (machine) this.machineStreams.start(bot, reference.sessionId, { harness: receipt?.harness, launchId: receipt?.launch_id })
       if ((!acp || launchHarness === 'cursor-machine') && !fallbackSession(bot.id, reference.sessionId)
         && resumedRunningFastKept(this.resolveBot?.(bot.id) ?? bot, receipt)) this.refastAfterResume(bot, reference.sessionId)
@@ -1283,7 +1291,7 @@ export class AitermTransport {
           // and Aiterm refused the apply without issuing it. Apply again when the turns running now end; any other failure ends here.
           const running = this.activity.of(current.id).filter(turn => !turn.nativeTerminal)
           // a78: a picker refusal (Aiterm's configure_error) is not a running-turn refusal; it ends here, visible with its reason.
-          if (error?.code !== 'CONFIGURATION_NOT_APPLIED' || error.effect !== 'not_started' || error.refusal || !running.length) throw error
+          if (error?.code !== 'CONFIGURATION_NOT_APPLIED' || error.effect !== 'not_started' || error.refusal || error.aitermErrorCode === 'AGENT_RESUME_REQUIRED' || !running.length) throw error
           process.stderr.write(`BellTeam configuration: not applied while a turn runs, again at its end: ${current.id}\n`)
           turns = running
           applying = undefined
@@ -1332,7 +1340,9 @@ export class AitermTransport {
         const key = tracked ? null : await this.configurationLock?.key(next.id).catch(() => null)
         receipt = tracked ? await this.applyConfigurationRequest(current, configuration, version, requestId)
           : await this.changeSession(current, 'agent_configure', key ? { ...configuration, configuration_lock_key: key } : configuration)
+        if (receipt?.deferred) return { botId: next.id, session: this.session(next), mode: 'deferred', reason: receipt.deferred }
       } catch (error) {
+        if (resumeRequiredRefusal(error)) return { botId: next.id, session: this.session(next), mode: 'deferred', reason: 'hibernated' }
         // configuration-lock.md: a lock BellTeam did not set refuses even the keyed call. The Owner's change must land, so the
         // relaunch (which drops that lock and starts with the saved model/effort) takes it; the launch locks again if the switch is on.
         if ((error?.refusal ?? error?.configureRefusal)?.code !== 'AGENT_CONFIGURATION_LOCKED') throw error
@@ -1341,6 +1351,7 @@ export class AitermTransport {
       }
       // A model change keeps the seat; its account follows the new model's limit state at the next idle boundary.
       if (configuration.model !== undefined && this.claudeAccountBot(next) && !this.accountMoves.has(next.id)) this.moveAtBoundary(next.id)
+      await this.recordSeatSettings(this.session(next), next)
       return { botId: next.id, session: this.session(next), mode: 'configure',
         ...(tracked ? { configurationRequest: receipt } : {}) }
     }, { expected })
@@ -1351,6 +1362,8 @@ export class AitermTransport {
     const { session_id, ...settings } = configuration
     const observed = expectedLaunch ? { launch_id: expectedLaunch } : await this.observe(bot)
     this.requireStopVersion(bot.id, stopVersion)
+    // A hibernated/resuming seat takes no tracked intent: the saved settings apply at its next wake (configuration-requests.md "Hibernated seat").
+    if (!expectedLaunch && dormantSeats.has(observed?.state)) return { deferred: 'hibernated' }
     if (!/^[a-f0-9]{32}$/u.test(observed?.launch_id ?? ''))
       return { request_state: 'not_recorded', outcome: 'outcome_unknown' }
     return this.configurationRequests.apply(bot.id, session_id, observed.launch_id, settings, requestId)
@@ -2346,6 +2359,8 @@ export class AitermTransport {
         continue
       }
       const row = rows.find(item => item?.session_id === session), route = Date.parse(row?.route_since)
+      // A hibernated/resuming seat is not woken by a Body restart (remote-seat.md "Seat liveness").
+      if (dormantSeats.has(row?.current_command)) continue
       if (!Number.isFinite(route) || !Number.isFinite(launched) || route <= launched) continue
       const seen = this.seatMcpSeen(session)
       if (Number.isFinite(seen) && seen >= route) continue
@@ -2809,6 +2824,29 @@ export class AitermTransport {
     return observed
   }
 
+  // The last launch of this local seat ran other model / effort / fast than the saved ones: a hibernated record would resume on the old ones inside pty_send, so wake it instead.
+  async hibernatedStaleSettings(bot, session) {
+    if (isRemoteBot(bot) || fallbackSession(bot.id, session)) return false
+    const recorded = (await this.readRuntimeLaunches())[session]?.settings
+    if (!recorded || JSON.stringify(recorded) === JSON.stringify(seatSettings(bot))) return false
+    return (await this.observeForDispatch(bot))?.state === 'hibernated'
+  }
+
+  // A configure that landed moves the recorded settings (capturedAt and the rest of the launch record stay).
+  recordSeatSettings(session, bot) {
+    const pending = this.runtimeLaunchQueue.then(async () => {
+      const launches = await this.readRuntimeLaunches()
+      if (!launches[session]) return
+      launches[session] = { ...launches[session], settings: seatSettings(bot) }
+      if (this.runtimeLaunchesPath) {
+        await mkdir(dirname(this.runtimeLaunchesPath), { recursive: true, mode: 0o700 })
+        await writeAtomic(this.runtimeLaunchesPath, { schema: 'bellteam.runtime-launches.v1', launches })
+      }
+    })
+    this.runtimeLaunchQueue = pending.catch(() => this.reportError({ code: 'RUNTIME_LAUNCH_RECORD_UNAVAILABLE', module: 'execution' }))
+    return this.runtimeLaunchQueue
+  }
+
   // The last launch of this session ran another base harness than the saved one: only then is the seat observed before the send.
   async hibernatedOtherHarness(bot, session) {
     const recorded = (await this.readRuntimeLaunches())[session]?.harness
@@ -2894,7 +2932,7 @@ export class AitermTransport {
         if (executionJob) executionJob.nativeSession = session
         // Aiterm's pty_send resumes a hibernated record under its SAVED harness and accepts the input, so a harness change never meets
         // the refusal below: a hibernated seat of another harness takes the refusal's recovery (close, start fresh) before any send.
-        if (await this.hibernatedOtherHarness(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness'),
+        if (await this.hibernatedOtherHarness(bot, session) || await this.hibernatedStaleSettings(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness or settings'),
           { code: 'AGENT_SESSION_REQUIRED', aitermResponseReturned: true, effect: 'not_started' })
         result = await this.sendToSession(session, message, imageFiles, check, executionJob?.native?.client, executionJob)
       } catch (error) {

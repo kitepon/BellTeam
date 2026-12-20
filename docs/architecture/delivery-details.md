@@ -205,3 +205,7 @@ flowchart LR
 | 型付き復帰拒否（`agentResumeResult`）、受付後の不明（`BOT_SEND_OUTCOME_UNKNOWN`）、動いていない席 | 変更なし（それぞれ従来の出口） |
 
 この待ちの出口は、ターンの終了と60秒ごとの見直しで、期限は無い（質問画面の待ちと同じ。`BOT_AWAITING_USER`の既存の仕組みを使い、新しい符号・保存・port・試験用の分岐は足さない）。席が本当に壊れて入力を受けなくなった場合は、`observe`が`busy`でなくなり、通常の回復（起こす／閉じて起こす）に入る。
+
+## Hibernated seat after a settings change (BugHub b5159a79)
+
+`runtimeLaunches` records `{model, reasoningEffort, fastMode}` at launch, ACP resume and successful configure. At dispatch, a local seat whose saved settings differ and whose observed state is `hibernated` takes the wake route (like `hibernatedOtherHarness`) instead of a pty_send resume. ACP seats follow the same close-and-fresh fallback as others on a resume refusal.

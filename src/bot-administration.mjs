@@ -153,6 +153,8 @@ export class BotAdministration {
     })()
 
       .then(result => {
+        // The seat is not running (hibernated before the apply reached it): the saved settings apply at its next wake, nothing failed.
+        if (result?.mode === 'deferred') { if (this.applications.get(current.id) === application) this.applications.delete(current.id); return }
         if (this.applications.get(current.id) === application) {
           application.state = 'accepted'
           if (result?.configurationRequest) application.requestId = result.configurationRequest.binding.id

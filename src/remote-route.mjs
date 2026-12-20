@@ -20,7 +20,7 @@ export function viewRows(sessions) {
     const turn = row.turn.state === 'running'
       ? { state: 'running', turn_id: row.turn.turn_id, started_at: row.turn.started_at, event_cursor: null, interim_from: row.turn.interim_from ?? null, wait_process: null }
       : row.turn
-    rows.push({ session_id: row.session_id, harness: row.harness, launch_id: row.launch_id, turn, own_work: row.own_work ?? null, limit_end: row.limit_end })
+    rows.push({ session_id: row.session_id, harness: row.harness, launch_id: row.launch_id, current_command: row.current_command, turn, own_work: row.own_work ?? null, limit_end: row.limit_end })
   }
   return { rows, unread }
 }
