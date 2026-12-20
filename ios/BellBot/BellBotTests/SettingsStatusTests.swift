@@ -183,7 +183,7 @@ final class SettingsStatusTests: XCTestCase {
         XCTAssertEqual(SettingsPage.sections[0].pages, [.profile, .rules, .ratchet, .jobTitles])
         XCTAssertEqual(SettingsPage.sections[1].pages, [.ai, .summary, .terminals])
         XCTAssertEqual(SettingsPage.sections[2].pages, [.notifications, .display])
-        XCTAssertEqual(SettingsPage.sections[3].pages, [.connection, .integrations])
+        XCTAssertEqual(SettingsPage.sections[3].pages, [.connection, .integrations, .mcp])
         XCTAssertEqual(SettingsPage.sections[4].pages, [.update, .advanced])
         XCTAssertEqual(SettingsPage.sections[5].pages, [.billing, .about])
         XCTAssertEqual(SettingsPage.sections[6].pages, [.stop])
