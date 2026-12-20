@@ -12,7 +12,8 @@
     "module-runner",
     "update",
     "module-runner",
-    "process-wait-host"
+    "process-wait-host",
+    "mcp-inventory"
   ],
   "uses": [
     {
@@ -94,6 +95,9 @@
     "src/run-user-tool.mjs",
     "src/run-aiterm-mcp.mjs",
     "src/harness-entries.mjs",
+    "src/personal-mcp-store.mjs",
+    "src/mcp-inventory.mjs",
+    "src/http-mcp-servers-api.mjs",
     "config/harness-products.json",
     "src/run-seat-aiterm-launch.mjs",
     "src/rtk-hooks.mjs",
@@ -284,6 +288,11 @@
     "test/harness-config-atomic.test.mjs",
     "test/harness-config.test.mjs",
     "test/harness-entries.test.mjs",
+    "test/personal-mcp-store.test.mjs",
+    "test/mcp-inventory.test.mjs",
+    "test/http-mcp-servers-api.test.mjs",
+    "test/commercial-purity.test.mjs",
+    "test/seat-runtime-personal-mcps.test.mjs",
     "test/helpers/configuration-state-guest.mjs",
     "test/helpers/configuration-state-image.py",
     "test/helpers/ipc-burst-child.mjs",

@@ -172,7 +172,7 @@ test('native登録の値を用意できない時は、報告してvarsなしで�
     report: message => reported.push(message),
   })
   assert.deepEqual(reported, ['BellTeam Aiterm: hookの登録に使う値を用意できませんでした（EXECUTION_INVALID）'])
-  assert.deepEqual(calls, [['run', 'report', 'relay']])
+  assert.deepEqual(calls, [['run', 'report', 'relay', 'personalMcps']])
 })
 
 test('旧登録（native以外）の席は、旧hook関数で登録し、varsは渡さない', async () => {
@@ -187,7 +187,7 @@ test('旧登録（native以外）の席は、旧hook関数で登録し、varsは
     run: async () => {}, cursorInstructions: async () => {},
     aitermHooks: async (_, options) => { calls.push(['legacy hooks', options]) },
   })
-  assert.deepEqual(calls, [['products', ['run', 'report', 'relay']], ['legacy hooks', { registration }]])
+  assert.deepEqual(calls, [['products', ['run', 'report', 'relay', 'personalMcps']], ['legacy hooks', { registration }]])
 })
 
 test('製品のMCP・hookを登録できなくても設定の反映は止めず、理由を記録する', async () => {

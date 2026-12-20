@@ -14,6 +14,7 @@ import { createModuleExchangeMutex } from './module-exchange-mutex.mjs'
 import { createUsageParentEffects } from './usage-parent-effects.mjs'
 import { defaultCallBridgeMcpUrl } from './distribution-profile.mjs'
 import { SeatRuntime } from './seat-runtime.mjs'
+import { createPersonalMcpStore } from './personal-mcp-store.mjs'
 import { LiveModelCatalog } from './model-catalog.mjs'
 import { AitermClient } from './aiterm-client.mjs'
 import { MEMBER_HARNESSES } from './members/harnesses.mjs'
@@ -32,7 +33,8 @@ const configPath = process.env.BELLTEAM_BOTS_CONFIG ?? join(appRoot, 'config/bot
 // Supervisorと5CLIは同じnative入口を使う。通常18ツールの入口では停止を提供できない。
 // 登録の読取失敗を通常入口へのfallbackで隠さず、起動時に返す。
 export const moduleChildExitReporter = createModuleChildExitReporter()
-export const seatRuntime = new SeatRuntime({ root, home, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit })
+export const personalMcpStore = createPersonalMcpStore({ root })
+export const seatRuntime = new SeatRuntime({ root, home, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, personalMcps: () => personalMcpStore.list() })
 // Before anything runs Throughline. A failure keeps the old files, boots on, and retries next boot.
 for (const result of await seatRuntime.migrateThroughlineStorage().catch(error => [{ status: 'failed', code: error.code ?? error.message }]))
   if (result.status !== 'nothing' && result.status !== 'kept') console.error('THROUGHLINE_STORAGE_MIGRATION', JSON.stringify(result))

@@ -1,7 +1,6 @@
 // bd14: BellTeam is the one writer of the MCP entries and hooks of the products in config/harness-products.json (E1/E2, cli-registration.md).
 // Each (product, server, harness) entry and each hook event is applied only when the seat's current content differs; an invalid product file keeps that product's state.
 import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,14 +15,43 @@ const HOOK_HARNESSES = ['claude', 'codex', 'cursor', 'grok', 'antigravity']
 const HOOK_FILES = { claude: '.claude/settings.json', codex: '.codex/hooks.json', cursor: '.cursor/hooks.json', antigravity: '.gemini/config/hooks.json' }
 const CURSOR_CLI_CONFIG = '.cursor/cli-config.json'
 const REGISTRY = fileURLToPath(new URL('../config/harness-products.json', import.meta.url))
-// Commercial containers also have a /srv/bellteam/shared/tools directory (settings, apns and runtime mounts), so only a file the owner's overlay alone carries marks an internal host.
-const INTERNAL_MARKER = '/srv/bellteam/shared/tools/rtk/harness-entries.json'
+// Host-only products (internal tools) live in this optional overlay, never in the image (docs/architecture/modules/runtime/mcp-inventory.md). Absent = silent.
+const OVERLAY = '/srv/bellteam/shared/tools/harness-products.local.json'
+// Personal MCPs (the Owner's own list) go to every harness but gemini, whose entry is antigravity's.
+const PERSONAL = 'personal-mcps'
+const PERSONAL_HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'antigravity']
 const execFileAsync = promisify(execFile)
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 // E1 merge rule (contract v1.1): the product's declared keys win; existing keys it does not declare stay; env merges by key (E1 wins), so env:{} clears nothing.
 export const mergeEntry = (current, entry) => isObject(current)
   ? { ...current, ...entry, ...(isObject(current.env) || isObject(entry.env) ? { env: { ...current.env, ...entry.env } } : {}) }
   : entry
+
+// Overlay item: the same `product` replaces the commercial item in place; else `after: <product>` inserts after it; else it is appended.
+export function mergeProducts(commercial, overlay, report = () => {}) {
+  const list = [...commercial]
+  if (overlay === null || overlay === undefined) return list
+  if (!Array.isArray(overlay)) { report('BellTeam products: host overlayが配列ではないので使いません'); return list }
+  for (const item of overlay) {
+    if (!isObject(item) || typeof item.product !== 'string') { report('BellTeam products: host overlayの項目にproductがないので飛ばします'); continue }
+    const { after, ...entry } = item
+    const same = list.findIndex(other => other.product === entry.product)
+    if (same >= 0) { list[same] = entry; continue }
+    const at = typeof after === 'string' ? list.findIndex(other => other.product === after) : -1
+    list.splice(at >= 0 ? at + 1 : list.length, 0, entry)
+  }
+  return list
+}
+
+// One personal MCP record -> the harness's native entry (secrets stay in the seat's own config; only the Body's store and this write carry them).
+const personalEntry = (harness, record) => {
+  const optional = (key, value) => value === undefined ? {} : { [key]: value }
+  if (record.transport === 'stdio') return { ...(harness === 'claude' ? { type: 'stdio' } : {}), command: record.command, ...optional('args', record.args), ...optional('env', record.env) }
+  if (harness === 'claude') return { type: 'http', url: record.url, ...optional('headers', record.headers) }
+  if (harness === 'codex') return { url: record.url, ...optional('http_headers', record.headers) }
+  if (harness === 'antigravity') return { serverUrl: record.url, ...optional('headers', record.headers) }
+  return { url: record.url, ...optional('headers', record.headers) }
+}
 
 // Reports reach the body log (docker logs): a failed CLI call carries its whole argv (entries with tokens/headers/env) and a JSON
 // parse error quotes the file text, so only our own messages pass through as written.
@@ -121,18 +149,17 @@ async function wrapEntry(run, relay, env, home, product, harness, entry, idleSto
   return wrapped
 }
 
-export async function configureHarnessEntries(home, { vars = {}, relay = null, registry = REGISTRY, run = execFileAsync, appServer = codexAppServer, report = message => process.stderr.write(`${message}\n`), internal = existsSync(INTERNAL_MARKER) } = {}) {
+export async function configureHarnessEntries(home, { vars = {}, relay = null, registry = REGISTRY, run = execFileAsync, appServer = codexAppServer, report = message => process.stderr.write(`${message}\n`), overlay = OVERLAY, personalMcps = [] } = {}) {
   const env = runtimeEnvironment(process.env, home)
   const recordPath = join(home, '.bellteam-cli-registration/applied.json')
   const applied = (await readJson(recordPath).catch(() => null)) ?? {}
   const items = [], hookProducts = [], settingItems = [], permissionProducts = []
   // A missing E2 is a packaging fault (Z4 lab 2026-11-14): fail loudly; configureHarnesses reports it and writes nothing.
-  const products = await readJson(registry)
-  if (!Array.isArray(products)) throw new Error(`E2 ${registry} がありません`)
+  const commercial = await readJson(registry)
+  if (!Array.isArray(commercial)) throw new Error(`E2 ${registry} がありません`)
+  const products = mergeProducts(commercial, await readJson(overlay).catch(() => { report('BellTeam products: host overlayをJSONとして読めないので使いません'); return null }), report)
   // An E2 item is a shared-tool file or a command (`{home}` becomes the seat home in the program and its arguments, `{name}` becomes `vars[name]` in the arguments) that prints the E1; a failed command, an unresolved `{name}` or unreadable output is the same "E1 unusable" as a bad file.
-  for (const { product, file, command, wrap, idleStop = '0', scope, optional } of products) {
-    // scope 'internal' = the owner's shared-tools overlay (only where that directory exists); 'commercial' = baked in the image; no scope = both. A skipped item is silent.
-    if (scope !== undefined && (scope === 'internal') !== internal) continue
+  for (const { product, file, command, wrap, idleStop = '0', optional } of products) {
     try {
       const value = command ? await readCommandEntries(product, command, { vars, home, run, env }) : await readJson(file)
       // optional: a file the body itself publishes later (approval-box seat entries); absent on a first boot is normal, not a fault.
@@ -161,6 +188,13 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     }
   }
 
+  // Personal MCPs: upserted like E1 servers; the previous pass's entries minus the wanted ones are removed below (a failed removal stays recorded and is retried).
+  const previousPersonal = applied[PERSONAL]?.entries ?? []
+  if (personalMcps.length || previousPersonal.length) applied[PERSONAL] = { version: 1, entries: [] }
+  for (const record of personalMcps) for (const harness of PERSONAL_HARNESSES) items.push({ name: record.id, harness, product: PERSONAL, entry: personalEntry(harness, record) })
+  const wantedPersonal = new Set(personalMcps.flatMap(record => PERSONAL_HARNESSES.map(harness => `${harness}:${record.id}`)))
+  const removedPersonal = previousPersonal.filter(key => !wantedPersonal.has(key)).map(key => ({ harness: key.split(':')[0], name: key.slice(key.indexOf(':') + 1), key }))
+  const tombstone = ({ key, harness, name }, error) => { applied[PERSONAL].entries.push(key); report(`BellTeam MCP ${PERSONAL}: ${harness} の ${name} を外せませんでした（${safeMessage(error)}）`) }
   let grokList
   const syncAntigravity = item => mergeJson(join(home, '.gemini/config/mcp_config.json'), item)
   const sync = {
@@ -195,6 +229,15 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
   }
   // No Codex binary in this home is normal (users install their own CLIs): the Codex step is reported as skipped, never as a failure, and the next pass after Codex is installed does it (a532b2s5f).
   const noCodex = error => error?.code === 'ENOENT' && error?.syscall === 'spawn codex'
+  const remove = {
+    async claude({ name }) { if ((await readJson(join(home, '.claude.json')))?.mcpServers?.[name] !== undefined) await run('claude', ['mcp', 'remove', name, '--scope', 'user'], { env }) },
+    async grok({ name }) {
+      const list = JSON.parse((await run('grok', ['mcp', 'list', '--json'], { env, cwd: home })).stdout)
+      if (list.some(server => server.name === name && server.scope === 'user')) await run('grok', ['mcp', 'remove', name, '--scope', 'user'], { env, cwd: home })
+    },
+    cursor: ({ name }) => removeJson(join(home, '.cursor/mcp.json'), name),
+    antigravity: ({ name }) => removeJson(join(home, '.gemini/config/mcp_config.json'), name),
+  }
   const done = item => applied[item.product].entries.push(`${item.harness}:${item.name}`)
   const failed = (item, error) => report(`BellTeam MCP ${item.product}: ${item.harness} の ${item.name} を適用できませんでした（${safeMessage(error)}${error?.restoreFailure ?? ''}）`)
 
@@ -203,8 +246,12 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
       try { await sync[harness](item); done(item) } catch (error) { failed(item, error) }
     }
   }
+  for (const gone of removedPersonal.filter(({ harness }) => harness !== 'codex')) {
+    try { await (remove[gone.harness] ?? (() => { throw new Error('未対応のharnessです') }))(gone) } catch (error) { tombstone(gone, error) }
+  }
   const codexItems = items.filter(item => item.harness === 'codex')
-  if (codexItems.length || settingItems.length) {
+  const codexGone = removedPersonal.filter(({ harness }) => harness === 'codex')
+  if (codexItems.length || settingItems.length || codexGone.length) {
     try {
       await appServer(env, async request => {
         const readConfig = async () => (await request('config/read', { cwd: join(home, '.codex'), includeLayers: false }))?.config ?? {}
@@ -221,6 +268,16 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
             done(item)
           } catch (error) { failed(item, error) }
         }
+        // Codex removal: a null replace deletes the table; the read-back proves it (a failed one is a tombstone, retried next pass).
+        for (const gone of codexGone) {
+          try {
+            if (current[gone.name] !== undefined) {
+              const keyPath = /^[\w-]+$/u.test(gone.name) ? `mcp_servers.${gone.name}` : `mcp_servers.${JSON.stringify(gone.name)}`
+              await request('config/batchWrite', { edits: [{ keyPath, value: null, mergeStrategy: 'replace' }], filePath: join(home, '.codex/config.toml') })
+              if ((await read())[gone.name] !== undefined) throw new Error('消した後の読み戻しが一致しません')
+            }
+          } catch (error) { tombstone(gone, error) }
+        }
         // features.hooks is set only while the key is absent (an explicit false stays false, so it is not recorded).
         for (const item of settingItems) {
           try {
@@ -231,6 +288,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
         }
       })
     } catch (error) {
+      for (const gone of codexGone) if (!applied[PERSONAL].entries.includes(gone.key)) applied[PERSONAL].entries.push(gone.key)
       report(noCodex(error) ? 'BellTeam MCP: Codex が入っていないため、codex の設定を省きました' : `BellTeam MCP: Codexのapp-serverを使えませんでした（${safeMessage(error)}）`)
     }
   }
@@ -349,6 +407,13 @@ async function replaceOrRestore(add, restore) {
     if (restore) await restore().catch(cause => { error.restoreFailure = `; 元の登録も戻せませんでした（${safeMessage(cause)}）` })
     throw error
   }
+}
+
+async function removeJson(path, name) {
+  const current = await readJson(path)
+  if (current?.mcpServers?.[name] === undefined) return
+  const { [name]: _gone, ...rest } = current.mcpServers
+  await writeAtomic(path, { ...current, mcpServers: rest })
 }
 
 async function mergeJson(path, { name, entry }) {

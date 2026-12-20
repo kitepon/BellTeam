@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 
-import { configureHarnessEntries, parseEntries } from '../src/harness-entries.mjs'
+import { configureHarnessEntries, mergeProducts, parseEntries } from '../src/harness-entries.mjs'
 
 const xarticle = {
   claude: { type: 'http', url: 'http://x.invalid/mcp', headersHelper: '/x/headers.sh' },
@@ -717,7 +717,8 @@ test('an E2 wrap value other than mcp-lazy makes that product E1 unusable', asyn
 // bd14 sixth switch: Caveat's E1 (0.21.20, run from shared/tools/caveat/current) and the production seat's codex hooks.json before and after one real pass
 // (real Caveat, grok and Codex app-server on a temp copy of the seat) are frozen in the fixture. The three old Caveat hooks sit at post_tool_use:2:0, user_prompt_submit:1:0 and stop:2:0.
 const CV = JSON.parse(await readFile(new URL('./fixtures/caveat-switch.json', import.meta.url), 'utf8'))
-const E2_CV = JSON.parse(await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8')).find(item => item.product === 'caveat')
+// The Caveat item lives in the host overlay now (runtime/mcp-inventory.md), not in config/harness-products.json.
+const E2_CV = {"product":"caveat","command":["node","/srv/bellteam/shared/tools/caveat/current/node_modules/caveat-cli/dist/caveat.js","harness-entries","--json","--harness","codex","--harness","grok"]}
 const snake = event => event.replace(/(?<=.)[A-Z]/gu, letter => `_${letter.toLowerCase()}`).toLowerCase()
 
 async function caveatSeat() {
@@ -755,15 +756,15 @@ async function caveatSeat() {
       else if (keyPath.endsWith('.trusted_hash')) trusted.set(JSON.parse(keyPath.slice('hooks.state.'.length, -'.trusted_hash'.length)), value)
     }
   })
-  // The Caveat item is scoped 'internal'; the default reads the host's marker file, which a bare runner lacks.
-  const apply = () => configureHarnessEntries(home, { internal: true, registry: join(dir, 'registry.json'), run, appServer, report: message => reports.push(message) })
+  const apply = () => configureHarnessEntries(home, { overlay: join(dir, 'absent-overlay.json'), registry: join(dir, 'registry.json'), run, appServer, report: message => reports.push(message) })
   const read = file => readFile(join(home, file), 'utf8').catch(() => null)
   return { home, calls, requests, reports, apply, read, text, trusted, grok: () => grok, codex: () => codex }
 }
 
-test('Caveat: E2 item sits after rtk and before approval-box and names the current link with codex and grok only', async () => {
-  const products = JSON.parse(await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8')).map(item => item.product)
-  assert.deepEqual(products.slice(products.indexOf('rtk'), products.indexOf('approval-box') + 1), ['rtk', 'caveat', 'approval-box'])
+test('Caveat: the host overlay puts the E2 item after rtk and it names the current link with codex and grok only', async () => {
+  const commercial = JSON.parse(await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8'))
+  const products = mergeProducts(commercial, [{ ...E2_CV, after: 'rtk' }]).map(item => item.product)
+  assert.deepEqual(products.slice(products.indexOf('rtk')), ['rtk', 'caveat', 'approval-box', 'aiterm'])
   assert.deepEqual(E2_CV.command, ['node', '/srv/bellteam/shared/tools/caveat/current/node_modules/caveat-cli/dist/caveat.js', 'harness-entries', '--json', '--harness', 'codex', '--harness', 'grok'])
 })
 
@@ -835,32 +836,24 @@ test('production E2 item for approval-box reads the published seat entry of the 
   assert.deepEqual(E2_AB, { product: 'approval-box', file: '/srv/bellteam/state/approval-box-entries/harness-entries.json', wrap: 'mcp-lazy', optional: true })
 })
 
-// Commercial split (t08): items with scope 'internal' need the owner's shared-tools overlay and are skipped silently where it is absent; scope 'commercial' is baked in the image.
-test('scope: an internal item is skipped without a report where the shared-tools overlay is absent, a commercial item only there; no scope = both', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'bellteam-scope-'))
-  const registry = join(dir, 'registry.json')
-  await writeFile(registry, JSON.stringify([
-    { product: 'inside', file: join(dir, 'inside.json'), scope: 'internal' },
-    { product: 'baked', file: join(dir, 'baked.json'), scope: 'commercial' },
-    { product: 'both', file: join(dir, 'both.json') },
-  ]))
-  for (const [internal, expected] of [[false, ['baked', 'both']], [true, ['inside', 'both']]]) {
-    const reports = []
-    await configureHarnessEntries(join(dir, 'home'), { registry, internal, run: async () => ({ stdout: '[]' }), report: message => reports.push(message) })
-    // each present item reports its missing file (the files are absent on purpose); a skipped item reports nothing
-    assert.deepEqual(expected.map(name => reports.some(line => line.includes(name + ' ') || line.includes('MCP ' + name))), [true, true], reports.join('\n'))
-    assert.equal(reports.length, expected.length, reports.join('\n'))
-  }
+// Host overlay (runtime/mcp-inventory.md): the same product replaces in place, `after` inserts after that product, otherwise the item is appended; absent or broken = commercial only.
+test('mergeProducts: replace in place, insert after, append; absent, non-array and bad items leave the commercial list', () => {
+  const commercial = [{ product: 'a' }, { product: 'rtk', file: 'commercial' }, { product: 'z' }]
+  const reports = []
+  const merged = mergeProducts(commercial, [{ product: 'rtk', file: 'internal' }, { product: 'x', after: 'a' }, { product: 'tail', after: 'missing' }, { nope: true }], message => reports.push(message))
+  assert.deepEqual(merged.map(item => item.product), ['a', 'x', 'rtk', 'z', 'tail'])
+  assert.equal(merged[2].file, 'internal')
+  assert.equal(reports.length, 1)
+  assert.deepEqual(mergeProducts(commercial, null), commercial)
+  assert.deepEqual(mergeProducts(commercial, undefined), commercial)
+  assert.deepEqual(mergeProducts(commercial, { not: 'an array' }, message => reports.push(message)), commercial)
+  assert.equal(reports.length, 2)
 })
 
-test('config/harness-products.json: shared-tools items are internal; exactly one rtk item per scope; the commercial rtk E1 hooks the baked binary for every hook harness', async () => {
+test('config/harness-products.json is commercial only: no shared-tools host file or command, exactly one rtk item, and the rtk E1 hooks the baked binary for every hook harness', async () => {
   const products = JSON.parse(await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8'))
-  for (const item of products) {
-    assert.ok([undefined, 'internal', 'commercial'].includes(item.scope), item.product)
-    const usesTools = JSON.stringify([item.file, item.command]).includes('/srv/bellteam/shared/tools/')
-    assert.equal(usesTools, item.scope === 'internal', item.product)
-  }
-  assert.deepEqual(products.filter(item => item.product === 'rtk').map(item => item.scope).sort(), ['commercial', 'internal'])
+  for (const item of products) assert.doesNotMatch(JSON.stringify([item.file, item.command]), /\/srv\/bellteam\/shared\/tools\//u, item.product)
+  assert.deepEqual(products.filter(item => item.product === 'rtk').length, 1)
   const e1 = JSON.parse(await readFile(new URL('../config/rtk-harness-entries.json', import.meta.url), 'utf8'))
   const parsed = parseEntries('rtk', e1)
   assert.deepEqual(Object.keys(parsed.hooks).sort(), ['antigravity', 'claude', 'codex', 'cursor'])
@@ -874,9 +867,64 @@ test('optional: a missing file of an optional item is silent; a missing file of 
   const registry = join(dir, 'registry.json')
   await writeFile(registry, JSON.stringify([{ product: 'later', file: join(dir, 'later.json'), optional: true }, { product: 'needed', file: join(dir, 'needed.json') }]))
   const reports = []
-  await configureHarnessEntries(join(dir, 'home'), { registry, internal: true, run: async () => ({ stdout: '[]' }), report: message => reports.push(message) })
+  await configureHarnessEntries(join(dir, 'home'), { registry, run: async () => ({ stdout: '[]' }), report: message => reports.push(message) })
   assert.equal(reports.length, 1, reports.join('\n'))
   assert.match(reports[0], /needed/u)
   const products = JSON.parse(await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8'))
   assert.equal(products.find(item => item.product === 'approval-box').optional, true)
+})
+
+test('personal MCPs: upserted into every harness, removed when dropped, a failed removal stays recorded and is retried', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'bellteam-personal-'))
+  const home = join(dir, 'home')
+  await writeFile(join(dir, 'registry.json'), '[]')
+  const reports = [], codexServers = {}
+  let grokDown = false
+  const run = async (program, args) => {
+    if (program === 'grok' && args[1] === 'list') { if (grokDown) throw new Error('grok down'); return { stdout: '[]' } }
+    return { stdout: '' }
+  }
+  const appServer = async (_env, use) => use(async (method, params) => {
+    if (method === 'config/read') return { config: { mcp_servers: codexServers } }
+    if (method === 'config/batchWrite') for (const { keyPath, value } of params.edits) {
+      const name = keyPath.replace(/^mcp_servers\./u, '')
+      if (value === null) delete codexServers[name]; else codexServers[name] = { ...codexServers[name], ...value }
+    }
+  })
+  const apply = personalMcps => configureHarnessEntries(home, { registry: join(dir, 'registry.json'), overlay: join(dir, 'none.json'), run, appServer, personalMcps, report: message => reports.push(message) })
+  const record = { id: 'my-tool', name: 'My tool', transport: 'stdio', command: 'my-mcp', args: ['--x'], env: { K: 'v' } }
+  const recorded = async () => JSON.parse(await readFile(join(home, '.bellteam-cli-registration/applied.json'), 'utf8'))['personal-mcps']?.entries
+  await apply([record])
+  assert.deepEqual((await recorded()).sort(), ['antigravity:my-tool', 'claude:my-tool', 'codex:my-tool', 'cursor:my-tool', 'grok:my-tool'])
+  assert.deepEqual(JSON.parse(await readFile(join(home, '.cursor/mcp.json'), 'utf8')).mcpServers['my-tool'], { command: 'my-mcp', args: ['--x'], env: { K: 'v' } })
+  assert.equal(codexServers['my-tool'].command, 'my-mcp')
+  grokDown = true
+  await apply([])
+  assert.deepEqual(JSON.parse(await readFile(join(home, '.cursor/mcp.json'), 'utf8')).mcpServers, {})
+  assert.deepEqual(JSON.parse(await readFile(join(home, '.gemini/config/mcp_config.json'), 'utf8')).mcpServers, {})
+  assert.deepEqual(codexServers, {})
+  assert.deepEqual(await recorded(), ['grok:my-tool'], 'only the failed grok removal stays recorded')
+  assert.equal(reports.length, 1)
+  assert.match(reports[0], /grok の my-tool を外せませんでした/u)
+  grokDown = false
+  await apply([])
+  assert.deepEqual(await recorded(), [])
+})
+
+test('host overlay: a configured overlay file replaces and appends E2 items; a broken one is reported and the commercial list still applies', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'bellteam-overlay-'))
+  await writeFile(join(dir, 'registry.json'), JSON.stringify([{ product: 'base', file: join(dir, 'base.json') }]))
+  await writeFile(join(dir, 'overlay.json'), JSON.stringify([{ product: 'extra', file: join(dir, 'extra.json') }]))
+  const reports = []
+  const apply = overlay => configureHarnessEntries(join(dir, 'home'), { registry: join(dir, 'registry.json'), overlay, run: async () => ({ stdout: '' }), report: message => reports.push(message) })
+  await apply(join(dir, 'overlay.json'))
+  assert.deepEqual(['base', 'extra'].map(name => reports.some(line => line.includes('MCP ' + name))), [true, true])
+  reports.length = 0
+  await writeFile(join(dir, 'broken.json'), '{nope')
+  await apply(join(dir, 'broken.json'))
+  assert.ok(reports.some(line => line.includes('host overlayをJSONとして読めない')))
+  assert.ok(reports.some(line => line.includes('MCP base')) && !reports.some(line => line.includes('MCP extra')))
+  reports.length = 0
+  await apply(join(dir, 'absent.json'))
+  assert.deepEqual(reports.map(line => /MCP base/u.test(line)), [true])
 })
