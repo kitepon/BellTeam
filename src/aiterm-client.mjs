@@ -325,6 +325,8 @@ export class AitermClient {
     const issue = async () => {
       try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, name === 'pty_send' ? { timeout: SEND_TIMEOUT_MS }
         : name === 'agent_launch' && args.require_existing_resume === true ? { timeout: RESUME_LAUNCH_TIMEOUT_MS }
+        // A cold launch on a loaded remote machine passed the SDK's 60 s default (fork.ask -> CONVERSATION_IPC_TIMEOUT, bug-95bbb8b629ab): same budget as the send that follows it.
+        : name === 'agent_launch' ? { timeout: SEND_TIMEOUT_MS }
         // agent_wait holds the request for wait_ms (up to 600 s), far past the SDK's 60 s default.
         : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000 } : undefined) }
       catch (error) {
