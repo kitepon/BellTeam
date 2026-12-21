@@ -13,6 +13,11 @@ if (Test-Path -LiteralPath $taskShare) {
     try { & $taskShare -Unregister }
     catch { throw "共有先の登録を外せませんでした（管理者の確認を断った場合を含む）。BellTeamはまだ削除していません。もう一度アンインストールを実行してください。理由: $($_.Exception.Message)" }
 }
+$taskFirewall = Join-Path $taskInstall 'register-windows-firewall.ps1'
+if (Test-Path -LiteralPath $taskFirewall) {
+    try { & $taskFirewall -Exe $taskExe -Remove }
+    catch { Write-Warning 'ファイアウォールの規則（BellTeam）を外せませんでした。残しても害はありません。必要なら管理者のPowerShellで Remove-NetFirewallRule -DisplayName BellTeam を実行してください。' }
+}
 $taskMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'BellTeam.lnk'
 if (Test-Path -LiteralPath $taskMenu) { Remove-Item -LiteralPath $taskMenu }
 $taskRegistry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\BellTeam'

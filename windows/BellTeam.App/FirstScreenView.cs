@@ -78,14 +78,14 @@ internal sealed class FirstScreenView : StackPanel
     internal void ShowApproval(string qr, DateTimeOffset expiry, string? code = null, Func<string, Task<string?>>? take = null) { Children.Clear(); Approval(qr, expiry, code, take); }   // the screen a request on the account draws (the library makes the request after a real sign-in)
     private void Approval(string qr, DateTimeOffset expiry, string? code, Func<string, Task<string?>>? take)
     {
-        var title = Text(LocalFormText.WaitingTitle, 24, Ink, FontWeights.Bold, new Thickness(0, 24, 0, 0)); title.TextAlignment = TextAlignment.Center; title.HorizontalAlignment = HorizontalAlignment.Center;
+        var title = Text(LocalFormText.WaitingTitle, 24, Ink, FontWeights.Bold, new Thickness(0, 12, 0, 0)); title.TextAlignment = TextAlignment.Center; title.HorizontalAlignment = HorizontalAlignment.Center;
         System.Windows.Automation.AutomationProperties.SetAutomationId(title, "first-screen-waiting-title"); Children.Add(title);
-        Children.Add(new QrView(qr, 280, LocalFormText.QrLabel) { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 18, 0, 12) });
+        Children.Add(new QrView(qr, 280, LocalFormText.QrLabel) { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 8) });
         var valid = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         valid.Children.Add(new Spinner { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         valid.Children.Add(Text(LocalFormText.ValidUntil(expiry), 14, Muted)); Children.Add(valid);
+        ChildJoinView.AddCodeBlock(this, code, "first-screen");   // right under the QR, before the sentence: it must show without scrolling
         var guidance = Text(LocalFormText.Qr, 15, Ink, FontWeights.SemiBold, new Thickness(0, 14, 0, 0)); System.Windows.Automation.AutomationProperties.SetAutomationId(guidance, "first-screen-qr-guidance"); Children.Add(guidance);
-        ChildJoinView.AddCodeBlock(this, code, "first-screen");
         // The return link (lbr1) pasted by hand: the way in when the phone's reply over the LAN cannot reach this PC (the same field as Settings, Apple, Android and Linux).
         if (take is not null) LocalRequestView.AddPaste(this, take, (label, click) => Button(label, Fill, Ink, () => _ = click(), "first-screen-paste", bordered: true), "first-screen");
         foreach (var note in NetworkNotes.Lines()) Children.Add(Text(note, 12, Muted, null, new Thickness(0, 8, 0, 0)));

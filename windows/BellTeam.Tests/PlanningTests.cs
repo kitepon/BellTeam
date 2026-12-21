@@ -293,7 +293,7 @@ public sealed class PlanningTests
             Await(workspace.ConnectAsync("http://localhost", listen: false));
             var editor = new SettingsWindow(workspace); Await(editor.InitializeAsync(SettingsPage.Rules)); Pump();
             var texts = Descendants<TextBlock>(editor).Select(text => text.Text).ToList();
-            Assert.Contains("keep times readable.", texts); Assert.Contains("state times in JST.", texts); Assert.Contains("する", texts); Assert.DoesNotContain(texts, text => text.Contains("voice.time"));
+            Assert.Contains("keep times readable.", texts); Assert.Contains("state times in JST.", texts); Assert.Contains("する", texts); Assert.Contains("SECTION voice", texts); Assert.Contains("RULE voice.time", texts);   // w1: the headings carry the SECTION topic and the RULE id
             Assert.Equal("1件の決まり", editor.ItemStatus(SettingsPage.Rules).Line);
             Descendants<Button>(editor).Single(button => button.Content as string == "編集する").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump();
             var box = Descendants<TextBox>(editor).Single(text => text.AcceptsReturn); Assert.Equal(Rules, box.Text);

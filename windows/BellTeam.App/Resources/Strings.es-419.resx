@@ -1161,38 +1161,38 @@ Quiero configurar esto</value></data>
   <data name="JobTitles_Changed" xml:space="preserve"><value>Ya hubo otro cambio. Se recargaron los datos. Intenta de nuevo.</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Esta solicitud ya se resolvió.</value></data>
   <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Cargo</value></data>
-  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Every MCP active in this BellTeam. Commercial standard entries are read-only; personal ones can be added and removed. Changes reach idle and newly started seats automatically. Placing binaries on the host is not done here.</value></data>
-  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web seats use the cloud @Bellteam Mcp, so personal MCPs added here do not reach them.</value></data>
-  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Loading the MCP list…</value></data>
-  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Only the Owner can see the MCP list.</value></data>
-  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>This server does not support the MCP list yet.</value></data>
-  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Could not read the MCP list: {0}</value></data>
-  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Commercial standard (read-only)</value></data>
-  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personal</value></data>
-  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>No personal MCPs yet.</value></data>
-  <data name="SettingsMcp_Add" xml:space="preserve"><value>Add a personal MCP</value></data>
-  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Close</value></data>
-  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Add</value></data>
-  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirm delete</value></data>
-  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lowercase letters, digits, _ -)</value></data>
-  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (one per line)</value></data>
-  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Environment (KEY=VALUE per line)</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Lista de MCP activos. Los comerciales estándar son de solo lectura. Puedes agregar y eliminar los personales. Los cambios se aplican automáticamente a las instancias en espera y a las nuevas. Aquí no se gestiona la instalación de ejecutables en el host.</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>Las instancias de gemini-web usan @Bellteam Mcp en la nube, por lo que no reciben los MCP personales de aquí.</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Cargando la lista de MCP…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Solo el propietario puede ver la lista de MCP.</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>Este servidor aún no admite la lista de MCP.</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>No se pudo leer la lista de MCP: {0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Comerciales estándar (solo lectura)</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personales</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>Aún no hay MCP personales.</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>Agregar MCP personal</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Agregar</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirmar eliminación</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (a-z, 0-9, _ -)</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Comando</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Argumentos (uno por línea)</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Variables de entorno (KEY=VALUE por línea)</value></data>
   <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL (https://)</value></data>
-  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Headers (Name: value per line)</value></data>
-  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Host file</value></data>
-  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Added in CLI</value></data>
-  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Managed by External Connection</value></data>
-  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sync again</value></data>
-  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Applying the settings failed: {0}</value></data>
-  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Applying the settings failed.</value></data>
-  <data name="SettingsMcp_Working" xml:space="preserve"><value>Applying…</value></data>
-  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" is not in the expected form.</value></data>
-  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>This ID is used by a commercial standard MCP.</value></data>
-  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>This ID is already in use.</value></data>
-  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>This MCP cannot be changed.</value></data>
-  <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
-  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Encabezados (Name: value por línea)</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Instalado en el host</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Registro directo en CLI</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Se gestiona en Integraciones externas</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Resincronizar</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>No se pudo aplicar la configuración: {0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>No se pudo aplicar la configuración.</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>Aplicando cambios…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>El formato de «{0}» es incorrecto.</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>Este ID ya se usa en los MCP comerciales estándar.</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>Este ID ya está en uso.</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>No se puede modificar este MCP.</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>No se encontró este MCP (ya se eliminó).</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>No se aceptaron los datos ingresados: {0}</value></data>
 </root>

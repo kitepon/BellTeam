@@ -1161,38 +1161,38 @@
   <data name="JobTitles_Changed" xml:space="preserve"><value>Έγινε άλλη αλλαγή. Τα δεδομένα ανανεώθηκαν. Δοκιμάστε ξανά.</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Έχει ήδη ληφθεί απόφαση για αυτό το αίτημα.</value></data>
   <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Ρόλος</value></data>
-  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Every MCP active in this BellTeam. Commercial standard entries are read-only; personal ones can be added and removed. Changes reach idle and newly started seats automatically. Placing binaries on the host is not done here.</value></data>
-  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web seats use the cloud @Bellteam Mcp, so personal MCPs added here do not reach them.</value></data>
-  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Loading the MCP list…</value></data>
-  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Only the Owner can see the MCP list.</value></data>
-  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>This server does not support the MCP list yet.</value></data>
-  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Could not read the MCP list: {0}</value></data>
-  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Commercial standard (read-only)</value></data>
-  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personal</value></data>
-  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>No personal MCPs yet.</value></data>
-  <data name="SettingsMcp_Add" xml:space="preserve"><value>Add a personal MCP</value></data>
-  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Close</value></data>
-  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Add</value></data>
-  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirm delete</value></data>
-  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lowercase letters, digits, _ -)</value></data>
-  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (one per line)</value></data>
-  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Environment (KEY=VALUE per line)</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Λίστα ενεργών MCP. Τα προεπιλεγμένα εμπορικά MCP είναι μόνο για ανάγνωση. Μπορείτε να προσθέτετε και να διαγράφετε προσωπικά MCP. Οι αλλαγές εφαρμόζονται αυτόματα στις θέσεις σε αναμονή και σε όσες ξεκινούν εκ νέου. Η εγκατάσταση εκτελέσιμων αρχείων στον κεντρικό υπολογιστή δεν γίνεται εδώ.</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>Οι θέσεις gemini-web χρησιμοποιούν το @Bellteam Mcp στο cloud, οπότε δεν λαμβάνουν τα προσωπικά MCP που ορίζετε εδώ.</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Φόρτωση λίστας MCP…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Μόνο ο ιδιοκτήτης μπορεί να δει τη λίστα MCP.</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>Ο διακομιστής δεν υποστηρίζει ακόμη τη λίστα MCP.</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Αποτυχία ανάγνωσης λίστας MCP: {0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Εμπορικά προεπιλεγμένα (μόνο ανάγνωση)</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Προσωπικά</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>Δεν υπάρχουν ακόμη προσωπικά MCP.</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>Προσθήκη προσωπικού MCP</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Επιβεβαίωση διαγραφής</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (a-z, αριθμοί, _ -)</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Εντολή</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Ορίσματα (ένα ανά γραμμή)</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Μεταβλητές περιβάλλοντος (KEY=VALUE ανά γραμμή)</value></data>
   <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL (https://)</value></data>
-  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Headers (Name: value per line)</value></data>
-  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Host file</value></data>
-  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Added in CLI</value></data>
-  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Managed by External Connection</value></data>
-  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sync again</value></data>
-  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Applying the settings failed: {0}</value></data>
-  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Applying the settings failed.</value></data>
-  <data name="SettingsMcp_Working" xml:space="preserve"><value>Applying…</value></data>
-  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" is not in the expected form.</value></data>
-  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>This ID is used by a commercial standard MCP.</value></data>
-  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>This ID is already in use.</value></data>
-  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>This MCP cannot be changed.</value></data>
-  <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
-  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Κεφαλίδες (Name: value ανά γραμμή)</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Εγκατάσταση στον κεντρικό υπολογιστή</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Άμεση καταχώριση στο CLI</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Διαχείριση από τις ρυθμίσεις εξωτερικών συνδέσεων</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Επανασυγχρονισμός</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Αποτυχία εφαρμογής ρυθμίσεων: {0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Αποτυχία εφαρμογής ρυθμίσεων.</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>Εφαρμογή ρυθμίσεων…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>Μη έγκυρη μορφή για «{0}».</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>Αυτό το ID χρησιμοποιείται από προεπιλεγμένο εμπορικό MCP.</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>Αυτό το ID χρησιμοποιείται ήδη.</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Αυτό το MCP δεν μπορεί να τροποποιηθεί.</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>Το MCP δεν βρέθηκε (έχει ήδη διαγραφεί).</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Τα στοιχεία δεν έγιναν δεκτά: {0}</value></data>
 </root>

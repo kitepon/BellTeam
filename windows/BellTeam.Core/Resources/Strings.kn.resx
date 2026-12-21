@@ -1141,5 +1141,5 @@ AI ಪ್ರಕಾರ: {7}
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>ಮೂರನೇ ಪಕ್ಷದ ಮಾದರಿಗಳು</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>ಹುದ್ದೆಗಳು</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>ಹುದ್ದೆಯ ನಿಯಮಗಳು ಮತ್ತು ಬದಲಾವಣೆಗೆ ಅರ್ಜಿ</value></data>
-  <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
+  <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP ಪಟ್ಟಿ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸೇರ್ಪಡೆ</value></data>
 </root>
