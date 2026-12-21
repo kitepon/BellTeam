@@ -1119,7 +1119,7 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>నడుస్తున్న పనిని ఆపి పునఃప్రారంభించడానికి మళ్లీ నొక్కండి</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>ఈ సర్వర్‌లోని సంభాషణలు, సెట్టింగ్‌లు తొలగవు. మళ్లీ ఉపయోగించడానికి లాగిన్ కావాలి.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>「{0}」ను తొలగించాలా?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam మీ స్వంత వాతావరణంలో (Docker) నడుస్తుంది మరియు Claude Code లేదా Codex వంటి మీ స్వంత AI ఖాతాలకు కనెక్ట్ అవుతుంది.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LANలోని BellTeam URLను నమోదు చేయండి. బాహ్య కనెక్షన్‌కు HTTPS ఉపయోగించండి.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>పని కాలేదు. కనెక్షన్‌ను తనిఖీ చేసి, కాసేపు ఆగి మళ్లీ ప్రయత్నించండి.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>బ్లాక్ అయినవి</value></data>
@@ -1149,39 +1149,39 @@
   <data name="AccessLogin_NoApplication" xml:space="preserve"><value>ఈ సర్వర్ Cloudflare Access సైన్ ఇన్ అడగదు.</value></data>
   <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access సైన్ ఇన్‌కు https:// సర్వర్ చిరునామా అవసరం.</value></data>
   <data name="AccessLogin_Failed" xml:space="preserve"><value>సైన్ ఇన్ పూర్తికాలేదు. మళ్లీ ప్రయత్నించండి.</value></data>
-  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Every MCP active in this BellTeam. Commercial standard entries are read-only; personal ones can be added and removed. Changes reach idle and newly started seats automatically. Placing binaries on the host is not done here.</value></data>
-  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web seats use the cloud @Bellteam Mcp, so personal MCPs added here do not reach them.</value></data>
-  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Loading the MCP list…</value></data>
-  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Only the Owner can see the MCP list.</value></data>
-  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>This server does not support the MCP list yet.</value></data>
-  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Could not read the MCP list: {0}</value></data>
-  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Commercial standard (read-only)</value></data>
-  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personal</value></data>
-  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>No personal MCPs yet.</value></data>
-  <data name="SettingsMcp_Add" xml:space="preserve"><value>Add a personal MCP</value></data>
-  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Close</value></data>
-  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Add</value></data>
-  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirm delete</value></data>
-  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lowercase letters, digits, _ -)</value></data>
-  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (one per line)</value></data>
-  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Environment (KEY=VALUE per line)</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>ఈ BellTeam లో సక్రియంగా ఉన్న అన్ని MCPలు. వాణిజ్య ప్రమాణ ఎంట్రీలు చదవడానికి మాత్రమే; వ్యక్తిగతమైనవాటిని జోడించవచ్చు మరియు తొలగించవచ్చు. మార్పులు నిష్క్రియ సీట్లకు మరియు కొత్తగా ప్రారంభమైన సీట్లకు స్వయంచాలకంగా చేరతాయి. హోస్ట్‌లో బైనరీలను ఉంచడం ఇక్కడ చేయబడదు.</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web సీట్లు క్లౌడ్ @Bellteam Mcp ని ఉపయోగిస్తాయి, కాబట్టి ఇక్కడ జోడించిన వ్యక్తిగత MCPలు వాటికి చేరవు.</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>MCP జాబితా లోడ్ అవుతోంది…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>MCP జాబితాను యజమాని మాత్రమే చూడగలరు.</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>ఈ సర్వర్ MCP జాబితాకు ఇంకా మద్దతు ఇవ్వదు.</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>MCP జాబితాను చదవడం సాధ్యం కాలేదు: {0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>వాణిజ్య ప్రమాణం (చదవడానికి మాత్రమే)</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>వ్యక్తిగతం</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>ఇంకా వ్యక్తిగత MCPలు లేవు.</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>వ్యక్తిగత MCP ను జోడించండి</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>మూసివేయి</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>జోడించు</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>తొలగించు</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>తొలగింపును నిర్ధారించండి</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (చిన్న అక్షరాలు, అంకెలు, _ -)</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>పేరు</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>ఆదేశం</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>ఆర్గ్యుమెంట్‌లు (ఒక్కో లైన్‌కు ఒకటి)</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>ఎన్విరాన్‌మెంట్ (ఒక్కో లైన్‌కు KEY=VALUE)</value></data>
   <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL (https://)</value></data>
-  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Headers (Name: value per line)</value></data>
-  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Host file</value></data>
-  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Added in CLI</value></data>
-  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Managed by External Connection</value></data>
-  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sync again</value></data>
-  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Applying the settings failed: {0}</value></data>
-  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Applying the settings failed.</value></data>
-  <data name="SettingsMcp_Working" xml:space="preserve"><value>Applying…</value></data>
-  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" is not in the expected form.</value></data>
-  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>This ID is used by a commercial standard MCP.</value></data>
-  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>This ID is already in use.</value></data>
-  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>This MCP cannot be changed.</value></data>
-  <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
-  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
-  <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>హెడర్‌లు (ఒక్కో లైన్‌కు Name: value)</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>హోస్ట్ ఫైల్</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>CLI లో జోడించబడింది</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>బాహ్య కనెక్షన్ ద్వారా నిర్వహించబడుతుంది</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>మళ్లీ సమకాలీకరించు</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>సెట్టింగ్‌లను వర్తింపజేయడం విఫలమైంది: {0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>సెట్టింగ్‌లను వర్తింపజేయడం విఫలమైంది.</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>వర్తింపజేస్తోంది…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" ఆశించిన రూపంలో లేదు.</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>ఈ ID ఒక వాణిజ్య ప్రమాణ MCP ద్వారా ఉపయోగించబడుతోంది.</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>ఈ ID ఇప్పటికే వాడుకలో ఉంది.</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>ఈ MCP ని మార్చడం సాధ్యం కాదు.</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>ఈ MCP కనుగొనబడలేదు (ఇప్పటికే తొలగించబడింది).</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ఇన్‌పుట్ ఆమోదించబడలేదు: {0}</value></data>
+  <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP జాబితా మరియు వ్యక్తిగత చేర్పులు</value></data>
 </root>

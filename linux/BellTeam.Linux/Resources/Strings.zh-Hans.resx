@@ -1119,7 +1119,7 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>再次按下将停止进行中的工作并重启</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>此服务器上的对话和设置不会删除。如需再次使用，必须登录。</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>要删除“{0}”吗？</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam 在您自己的环境（Docker）中运行，并连接您自己的 AI（如 Claude Code 或 Codex）的账户。</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>请输入LAN上的BellTeam URL。外部连接使用HTTPS。</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>操作失败。请检查连接，稍等后重试。</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>阻塞列表</value></data>
@@ -1149,39 +1149,39 @@
   <data name="AccessLogin_NoApplication" xml:space="preserve"><value>此服务器不要求 Cloudflare Access 登录。</value></data>
   <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access 登录需要 https:// 服务器地址。</value></data>
   <data name="AccessLogin_Failed" xml:space="preserve"><value>登录未完成。请重试。</value></data>
-  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Every MCP active in this BellTeam. Commercial standard entries are read-only; personal ones can be added and removed. Changes reach idle and newly started seats automatically. Placing binaries on the host is not done here.</value></data>
-  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web seats use the cloud @Bellteam Mcp, so personal MCPs added here do not reach them.</value></data>
-  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Loading the MCP list…</value></data>
-  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Only the Owner can see the MCP list.</value></data>
-  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>This server does not support the MCP list yet.</value></data>
-  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Could not read the MCP list: {0}</value></data>
-  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Commercial standard (read-only)</value></data>
-  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personal</value></data>
-  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>No personal MCPs yet.</value></data>
-  <data name="SettingsMcp_Add" xml:space="preserve"><value>Add a personal MCP</value></data>
-  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Close</value></data>
-  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Add</value></data>
-  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirm delete</value></data>
-  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lowercase letters, digits, _ -)</value></data>
-  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (one per line)</value></data>
-  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Environment (KEY=VALUE per line)</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>此 BellTeam 中所有已启用的 MCP。商用标准条目为只读；个人条目可以添加和删除。更改会自动应用到空闲的席位和新启动的席位。在主机上放置二进制文件不在此处进行。</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web 席位使用云端的 @Bellteam Mcp，因此在此添加的个人 MCP 不会应用到这些席位。</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>正在加载 MCP 列表…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>只有所有者可以查看 MCP 列表。</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>此服务器尚不支持 MCP 列表。</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>无法读取 MCP 列表：{0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>商用标准（只读）</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>个人</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>暂无个人 MCP。</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>添加个人 MCP</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>关闭</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>添加</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>确认删除</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID（小写字母、数字、_ -）</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>名称</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>命令</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>参数（每行一个）</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>环境变量（每行一个 KEY=VALUE）</value></data>
   <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL (https://)</value></data>
-  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Headers (Name: value per line)</value></data>
-  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Host file</value></data>
-  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Added in CLI</value></data>
-  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Managed by External Connection</value></data>
-  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sync again</value></data>
-  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Applying the settings failed: {0}</value></data>
-  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Applying the settings failed.</value></data>
-  <data name="SettingsMcp_Working" xml:space="preserve"><value>Applying…</value></data>
-  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" is not in the expected form.</value></data>
-  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>This ID is used by a commercial standard MCP.</value></data>
-  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>This ID is already in use.</value></data>
-  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>This MCP cannot be changed.</value></data>
-  <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
-  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
-  <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>标头（每行一个 Name: value）</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>主机文件</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>已在 CLI 中添加</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>由外部连接管理</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>重新同步</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>应用设置失败：{0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>应用设置失败。</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>正在应用…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>“{0}”的格式不符合要求。</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>此 ID 已被商用标准 MCP 使用。</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>此 ID 已被使用。</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>无法更改此 MCP。</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>未找到此 MCP（已被删除）。</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>输入未被接受：{0}</value></data>
+  <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP 列表和个人添加项</value></data>
 </root>
