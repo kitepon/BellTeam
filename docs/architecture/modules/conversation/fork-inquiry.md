@@ -224,7 +224,7 @@ A fork may message peers (Owner 23:0x). It is disposable and cannot receive a la
 
 `askerSeat` is accepted only on the internal delivery body that Molly's seat MCP builds from the resolved seat. It is never a tool argument (the tool schemas reject extra keys).
 
-Wait limit: conversation adds none. Codex and Grok seats register the BellTeam and call-bridge MCP with `tool_timeout_sec = 2592000` (30 days, `src/harness-config.mjs`), so the CLI does not cut the asking fork's wait (it was 120 s before). Claude seats keep the CLI's own MCP tool timeout.
+Wait limit: conversation adds none. The channel's 60 s no-progress deadline on a root `fork.ask` is extended by the same native-continuation proof as `user.turn` ([process.md](process.md) continuation), so a slow `execution.fork` launch or a fork-to-fork wait over 60 s is not cut. When `execution.fork` still rejects with `outcome:'unknown'` (e.g. `CONVERSATION_IPC_TIMEOUT`), the tool error stays for the asker but the inquiry is neither refused nor failed: it stays live and a later answer or terminal status relays once (owed fallback as usual). Only a confirmed non-start (`outcome` not `unknown`, `effect:'not_started'`, 4xx, `BOT_STOPPED`/`AI_GLOBAL_PAUSED`) refuses it and never relays. Codex and Grok seats register the BellTeam and call-bridge MCP with `tool_timeout_sec = 2592000` (30 days, `src/harness-config.mjs`), so the CLI does not cut the asking fork's wait (it was 120 s before). Claude seats keep the CLI's own MCP tool timeout.
 
 ## Read-only enforcement (spec item 3; launch, not instructions)
 

@@ -121,7 +121,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     if (task.timeout > 0) {
       task.timer = setTimeout(() => {
         let continuation
-        if (side === 'parent' && task.kind === 'root' && task.method === 'user.turn' && task.admittedSeen) {
+        if (side === 'parent' && task.kind === 'root' && ['user.turn', 'fork.ask'].includes(task.method) && task.admittedSeen) {
           try { continuation = task.getNativeContinuation?.() } catch {}
         }
         if (!(continuation instanceof Promise)) { task.result.reject(conversationChannelError('CONVERSATION_IPC_TIMEOUT')); return }
