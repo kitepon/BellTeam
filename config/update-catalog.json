@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-21T00:52:35Z",
-  "expiresAt": "2026-12-28T00:52:35Z",
+  "publishedAt": "2026-12-21T01:55:34Z",
+  "expiresAt": "2026-12-28T01:55:34Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "8c6d9a747edfd5cbc93688a0bd83a4d83332a77d",
-      "versionId": "f5d4f1bacbc861ce8e51b78cb95c5655dbe015684a4d8206fb47ec638ea265cd",
+      "sourceCommit": "2264615c424fbf09c4cf2794ffeca60d82af0512",
+      "versionId": "e9b3865b6fc1f8116036b353720230096a365d62b945106e35cc47cc4bc65331",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T005224Z/execution-8c6d9a747edfd5cbc93688a0bd83a4d83332a77d-linux-amd64.tar.gz",
-          "bytes": 4089504,
-          "sha256": "f5d4f1bacbc861ce8e51b78cb95c5655dbe015684a4d8206fb47ec638ea265cd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T015523Z/execution-2264615c424fbf09c4cf2794ffeca60d82af0512-linux-amd64.tar.gz",
+          "bytes": 4089600,
+          "sha256": "e9b3865b6fc1f8116036b353720230096a365d62b945106e35cc47cc4bc65331"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T005224Z/execution-8c6d9a747edfd5cbc93688a0bd83a4d83332a77d-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10708,
-          "sha256": "eadefa9bd02701dc3c322796fa0be5d391584767d1e0944ff1a48e70da413e56"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T015523Z/execution-2264615c424fbf09c4cf2794ffeca60d82af0512-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10688,
+          "sha256": "a45e695b8d76547f3b03e36173b52bcaa6710d050b3d06096591e4c443bbfa12"
         },
-        "signerCommit": "8c6d9a747edfd5cbc93688a0bd83a4d83332a77d"
+        "signerCommit": "2264615c424fbf09c4cf2794ffeca60d82af0512"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -520,8 +520,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "8c6d9a747edfd5cbc93688a0bd83a4d83332a77d",
-      "versionId": "1a66df9b4be58db828328d7f912b416d6610681ed3e8c841d471f43619c7c083",
+      "sourceCommit": "2264615c424fbf09c4cf2794ffeca60d82af0512",
+      "versionId": "a1a60d7afe2f43b902aaf20e28e00aa6247c57b0ab8b947aae98ea058e25eeac",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T005224Z/execution-8c6d9a747edfd5cbc93688a0bd83a4d83332a77d-linux-arm64.tar.gz",
-          "bytes": 4089502,
-          "sha256": "1a66df9b4be58db828328d7f912b416d6610681ed3e8c841d471f43619c7c083"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T015523Z/execution-2264615c424fbf09c4cf2794ffeca60d82af0512-linux-arm64.tar.gz",
+          "bytes": 4089598,
+          "sha256": "a1a60d7afe2f43b902aaf20e28e00aa6247c57b0ab8b947aae98ea058e25eeac"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T005224Z/execution-8c6d9a747edfd5cbc93688a0bd83a4d83332a77d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10974,
-          "sha256": "3f4f40dc65789a5d068c0bc8e020a01a7764d6b0112752b9bf3b041912593525"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T015523Z/execution-2264615c424fbf09c4cf2794ffeca60d82af0512-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "1e69ecaf7e0176fbd7dddffb6ebc45660311338073d20e7a184067acee07d1d1"
         },
-        "signerCommit": "8c6d9a747edfd5cbc93688a0bd83a4d83332a77d"
+        "signerCommit": "2264615c424fbf09c4cf2794ffeca60d82af0512"
       },
       "compatibility": {
         "nodeMajor": 26,
