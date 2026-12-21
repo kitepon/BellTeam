@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-20T16:27:06Z",
-  "expiresAt": "2026-12-27T16:27:06Z",
+  "publishedAt": "2026-12-21T00:52:35Z",
+  "expiresAt": "2026-12-28T00:52:35Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "5dc566d62203cc50241966fd9a1ef9a477ae1bf0de0a6197a01f894fc75a3be2",
+      "sourceCommit": "8c6d9a747edfd5cbc93688a0bd83a4d83332a77d",
+      "versionId": "f5d4f1bacbc861ce8e51b78cb95c5655dbe015684a4d8206fb47ec638ea265cd",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162524Z/execution-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz",
-          "bytes": 4089138,
-          "sha256": "5dc566d62203cc50241966fd9a1ef9a477ae1bf0de0a6197a01f894fc75a3be2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T005224Z/execution-8c6d9a747edfd5cbc93688a0bd83a4d83332a77d-linux-amd64.tar.gz",
+          "bytes": 4089504,
+          "sha256": "f5d4f1bacbc861ce8e51b78cb95c5655dbe015684a4d8206fb47ec638ea265cd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162524Z/execution-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10876,
-          "sha256": "11cf7bb02a6411427cef25bf5815ef6409f4b60273ac92dd9244adae47e53321"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T005224Z/execution-8c6d9a747edfd5cbc93688a0bd83a4d83332a77d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10708,
+          "sha256": "eadefa9bd02701dc3c322796fa0be5d391584767d1e0944ff1a48e70da413e56"
         },
-        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
+        "signerCommit": "8c6d9a747edfd5cbc93688a0bd83a4d83332a77d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "直近のターンの終了時刻を、ほかの部品へ返せるようになりました。"
+        "AIの席が入力を受け付けなくなったとき、席を一度閉じて開き直し、メッセージを届け直すようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "31c0d5b03fa512d50c51c067d26f56c49da3a9390f80661bdba6cebede254238",
+      "sourceCommit": "8c6d9a747edfd5cbc93688a0bd83a4d83332a77d",
+      "versionId": "1a66df9b4be58db828328d7f912b416d6610681ed3e8c841d471f43619c7c083",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162524Z/execution-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz",
-          "bytes": 4089134,
-          "sha256": "31c0d5b03fa512d50c51c067d26f56c49da3a9390f80661bdba6cebede254238"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T005224Z/execution-8c6d9a747edfd5cbc93688a0bd83a4d83332a77d-linux-arm64.tar.gz",
+          "bytes": 4089502,
+          "sha256": "1a66df9b4be58db828328d7f912b416d6610681ed3e8c841d471f43619c7c083"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162524Z/execution-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11017,
-          "sha256": "2c98f0359e0660669661e1bbfbce8e3601c285b24d3e5d0cebd091c54bbaaad5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T005224Z/execution-8c6d9a747edfd5cbc93688a0bd83a4d83332a77d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10974,
+          "sha256": "3f4f40dc65789a5d068c0bc8e020a01a7764d6b0112752b9bf3b041912593525"
         },
-        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
+        "signerCommit": "8c6d9a747edfd5cbc93688a0bd83a4d83332a77d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "直近のターンの終了時刻を、ほかの部品へ返せるようになりました。"
+        "AIの席が入力を受け付けなくなったとき、席を一度閉じて開き直し、メッセージを届け直すようにしました。"
       ]
     },
     {
