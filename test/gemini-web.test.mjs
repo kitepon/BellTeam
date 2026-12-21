@@ -875,6 +875,24 @@ test('gw54: below the threshold or without callCount no follow-up is sent; there
   const b = await capDriver(['1', '2', '3', '4', '5', '6', '7'], [10, 10, 10, 10, 10, 10, 3]); assert.deepEqual(await b.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: '6\n\n7' }); assert.equal(b.page.sent.length, 7) // 6 follow-ups, past the old limit of 4
   const page = fakePage(['x']); const { store } = await mk(page); assert.deepEqual(await createFrozenDriver({ acquire: async () => page, store, hubFor: async () => ({}) }).run({ botId: 'b', text: 't' }), { state: 'done', text: 'x' }); assert.equal(page.sent.length, 1)
 })
+test('gw-wait-noreply: a tool-cap cut with no reply node and seat calls this round enters CAP_CONTINUE; used 0 stays SELECTOR_BROKEN; a held answer survives an empty round (gw-noreply-cap)', async () => {
+  const run = async (rounds, used) => { // rounds: frames per Gemini round, real createGeminiPage().awaitReply; used: seat calls per round
+    const sent = []; let n = 0, round = 0; const dir = await mkdtemp(join(tmpdir(), 'gw-')); let cur
+    const page = { ...fakePage([]), send: async text => { sent.push(text); cur = awaitPage(rounds[round], { noReplyMs: 10, replyTimeoutMs: 5_000 }); await cur.send('x'); n += used[round++] ?? 0 }, awaitReply: () => cur.awaitReply() }
+    const driver = createFrozenDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), hubFor: async () => ({}), callCount: () => n, log: () => {} })
+    return { sent, driver }
+  }
+  const cut = () => [{ count: 0, text: '', busy: true, thoughts: 1, href: 'h' }, { count: 0, text: '', busy: false, thoughts: 1, href: 'h' }] // fresh per round: awaitPage consumes it
+  const ok = txt => [{ count: 1, text: txt, busy: false, href: 'h' }]
+  const a = await run([cut(), ok('finished')], [14, 0])
+  assert.deepEqual(await a.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'finished' }); assert.match(a.sent[1], /continue it from where you stopped/u)
+  const b = await run([cut(), ok('done')], [3, 0]) // RepoPeek + seat-mcp calls below CAP_SUSPECT_CALLS
+  assert.deepEqual(await b.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'done' }); assert.equal(b.sent.length, 2)
+  const c = await run([cut()], [0])
+  await assert.rejects(c.driver.run({ botId: 'b', text: 't' }), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /"thoughts":1/u.test(err.message)); assert.equal(c.sent.length, 1)
+  const d = await run([ok('real answer'), cut(), ok('finished')], [11, 12, 0]) // an empty capped round must not erase the held answer
+  assert.deepEqual(await d.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'real answer' }); assert.equal(d.sent.length, 3)
+})
 test('gw48: send enters a generating thread: nothing is pasted while Stop is visible, the paste follows once it is idle (gw48-send-busy-entry)', async () => {
   const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
   const until = Date.now() + 60; state.cards = []; state.stopAt = t => t < until

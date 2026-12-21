@@ -121,7 +121,12 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
           const r = await sendOne(connectorMention ? `${connectorMention} ${seatCue(actorId)}${fork ? ` ${FORK_SEAT_NOTE}` : ''} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
           if (r === ROLLOVER) continue turn
           if (r) return r
-          let reply = await page.awaitReply()
+          let reply, capCut = false
+          try { reply = await page.awaitReply() } catch (e) {
+            // gw-wait-noreply: Gemini cut a turn at its tool cap and no reply node mounted; if the seat made calls this round it is a cap cut, not a broken selector (README gw-wait-noreply). used === 0 keeps the bounded SELECTOR_BROKEN exit.
+            if (!e?.noReply || stop.stopped || await page.loginRequired() || pseudoMcp || !callCount || callCount(actorId) - callsBefore <= 0) throw e
+            reply = ''; capCut = true
+          }
           if (stop.stopped) return { state: 'stopped' }
           if (await page.loginRequired()) return { state: 'awaiting_login' }
           session.chars += prompt.length + reply.length; session.turns++
@@ -130,9 +135,9 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
             if (bare && !repaired) { repaired = true; prompt = REPAIR_HINT; sendImages = []; continue }
             const used = callCount ? callCount(actorId) - callsBefore : 0
             // A turn that used >= CAP_SUSPECT_CALLS calls may have been cut by Gemini's per-turn cap: continue in the same chat until a round stays below it (no count limit: stopping while work may be unfinished is a give-up guard) (README gw-wait-capped).
-            if (!pseudoMcp && callCount && !stop.stopped && used >= CAP_SUSPECT_CALLS) { followUps++; held = reply; prompt = CAP_CONTINUE; sendImages = []; continue }
+            if (!pseudoMcp && callCount && !stop.stopped && (used >= CAP_SUSPECT_CALLS || capCut)) { followUps++; if (reply.trim()) held = reply; prompt = CAP_CONTINUE; sendImages = []; continue }
             // The round-1 answer is the member's real reply: a follow-up that only said 'finished' (no calls) adds nothing, one that worked (gw65) is delivered after it.
-            if (held !== null) reply = used === 0 ? held : `${held}\n\n${reply}`
+            if (held !== null) reply = used === 0 || !reply.trim() ? held : `${held}\n\n${reply}`
             else if (!pseudoMcp && used === 0 && reply.trim().length <= GEMINI_REFUSAL_MAX_CHARS && GEMINI_REFUSAL.test(reply)) refused = true
             log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore, ...(refused && { refused: reply.trim() }) }))
             await save(botId, { ...session, chatUrl: page.url?.() ?? url })
