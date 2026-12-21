@@ -284,6 +284,25 @@ public sealed class AppLoginTests
         Assert.Contains(Descendants<Button>(view), b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code-copy");
     });
 
+    // login-billing 1.60: a keyed request has no plain code; the button asks for it, a cancel leaves the QR waiting, the code stays through a repaint of the same QR, a failure gets its line.
+    [Fact]
+    public void ABoundCodeIsAskedForByTheButtonAndKeptForTheSameQr() => RunSta(() =>
+    {
+        var done = new TaskCompletionSource<string>(); var asked = 0;
+        Task<string> Bound(CancellationToken ct) { asked++; return done.Task.WaitAsync(ct); }
+        var view = new FirstScreenView(new AccountView(Local())); view.ShowApproval("BOUND-QR", DateTimeOffset.Now.AddMinutes(10), null, null, Bound);
+        Assert.DoesNotContain(Descendants<TextBox>(view), b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code");
+        Click(view, ChildJoinText.CodeLabel); Assert.Equal(1, asked);
+        done.SetResult("BOUND-CODE"); Until(() => Descendants<TextBox>(view).Any(b => b.Text == "BOUND-CODE"));
+        Assert.DoesNotContain(Descendants<Button>(view), b => System.Windows.Automation.AutomationProperties.GetName(b) == ChildJoinText.CodeLabel);
+        var again = new FirstScreenView(new AccountView(Local())); again.ShowApproval("BOUND-QR", DateTimeOffset.Now.AddMinutes(10), null, null, Bound);
+        Assert.Contains(Descendants<TextBox>(again), b => b.Text == "BOUND-CODE");   // the same QR repainted keeps the code without asking again
+        Assert.Equal(1, asked);
+        var other = new FirstScreenView(new AccountView(Local())); other.ShowApproval("OTHER-QR", DateTimeOffset.Now.AddMinutes(10), null, null, _ => Task.FromException<string>(new InvalidOperationException("x")));
+        Click(other, ChildJoinText.CodeLabel); Until(() => Texts(other).Contains(ChildJoinText.FailedLine(null)));
+        Assert.Contains(Descendants<Button>(other), b => System.Windows.Automation.AutomationProperties.GetName(b) == ChildJoinText.CodeLabel);   // the QR stays and the person may try again
+    });
+
     // Contract 1.46: Apple's page returns to the library's page, which posts to this PC's loopback with the state; Apple's own error code is shown at that moment only, and the person's own cancel says nothing.
     [Theory]
     [InlineData("access_denied", true)]

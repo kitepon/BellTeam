@@ -20,6 +20,7 @@ internal sealed class ClientChildJoin : IChildJoin
     public string? QrLink => State.QrLink;
     public DateTimeOffset? ExpiresAt => State.ExpiresAt;
     public string? Code => State.Code;
+    public Task<string> BoundCodeAsync(CancellationToken ct) => client.BoundCodeAsync(ct);
     public string? Words => State.Status == JoinStatus.Failed ? State.Words : null;
     public string? FailedCode => State.Status == JoinStatus.Failed ? State.Reason : null;
     public bool Removed => State is { Status: JoinStatus.NotJoined, Reason: "removed" };

@@ -82,7 +82,7 @@ internal sealed class AccountView : StackPanel, IDisposable
         {
             var made = await local.MakeRequestAsync(provider, AccountStore.OpenBrowser, mine.Token);
             if (mine.IsCancellationRequested) { made.Dispose(); return; }
-            Take = text => TakeAsync(text, mine); request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code, Take); Render();
+            Take = text => TakeAsync(text, mine); request = made; signingIn = false; requestView.ShowRequest(made.Qr, made.ExpiresAt, made.Code, Take, made.BoundCodeAsync); Render();
             var outcome = await made.AwaitOutcomeAsync(mine.Token); DeviceRegistration.SavePending(outcome.Add); Paid = outcome.Paid; justPaid = Paid is not null;
         }
         catch (OperationCanceledException) { Sentence = null; requestView.ShowIdle(); }
