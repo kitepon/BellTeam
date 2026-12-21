@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-21T05:37:41Z",
-  "expiresAt": "2026-12-28T05:37:41Z",
+  "publishedAt": "2026-12-21T06:57:37Z",
+  "expiresAt": "2026-12-28T06:57:37Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d",
-      "versionId": "b34252feaa7b03367d95d7d5505bb4f3de7a83cbc7c8ba2406a1625974b4e85e",
+      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
+      "versionId": "58e0e6c0e348ef6626393ba4ccc8371aa64fae58cc2ba3ab45edb01af6834f85",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070036Z/conversation-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-amd64.tar.gz",
-          "bytes": 3815756,
-          "sha256": "b34252feaa7b03367d95d7d5505bb4f3de7a83cbc7c8ba2406a1625974b4e85e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065619Z/conversation-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-amd64.tar.gz",
+          "bytes": 3816093,
+          "sha256": "58e0e6c0e348ef6626393ba4ccc8371aa64fae58cc2ba3ab45edb01af6834f85"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070036Z/conversation-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10936,
-          "sha256": "85013a6a4fa8450be2de06cb4de83e43b2032f64f8de25a136476ffbd31e785f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065619Z/conversation-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10901,
+          "sha256": "f9b4e6375015b005f01793f450111592ec23e37ef0a0bc1f669cebd10c2bbc1a"
         },
-        "signerCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d"
+        "signerCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "分身への問い合わせが失敗したとき、失敗の理由（FORK_UNAVAILABLE / FORK_FAILED）を配送失敗に丸めず、そのまま残すようにしました。"
+        "分身への問い合わせ（fork.ask）で、遠い席の起動に時間がかかっても、タイムアウトで失敗せず、あとから届く答えも落とさないようにしました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d",
-      "versionId": "db30cec912ba6112f01289f654f2eb296c0cb3b1662323a2df35482b4dd949c0",
+      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
+      "versionId": "7778c4a72658671a54d77200ca01452a822805c574996b7b64b565da12e0fe9a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070036Z/conversation-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-arm64.tar.gz",
-          "bytes": 3815762,
-          "sha256": "db30cec912ba6112f01289f654f2eb296c0cb3b1662323a2df35482b4dd949c0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065619Z/conversation-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-arm64.tar.gz",
+          "bytes": 3816094,
+          "sha256": "7778c4a72658671a54d77200ca01452a822805c574996b7b64b565da12e0fe9a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T070036Z/conversation-45bd0ab1b33b9299c4cd384eaf08c7180b47913d-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10983,
-          "sha256": "526ec526f3f78d5f548098182baec8793c10b73198bded2ac4eba605f832728c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065619Z/conversation-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10901,
+          "sha256": "763cf5b3fb90cbce779e50d59644848325df36c74a7ff3e28bdb88cea08e401b"
         },
-        "signerCommit": "45bd0ab1b33b9299c4cd384eaf08c7180b47913d"
+        "signerCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "分身への問い合わせが失敗したとき、失敗の理由（FORK_UNAVAILABLE / FORK_FAILED）を配送失敗に丸めず、そのまま残すようにしました。"
+        "分身への問い合わせ（fork.ask）で、遠い席の起動に時間がかかっても、タイムアウトで失敗せず、あとから届く答えも落とさないようにしました。"
       ]
     },
     {
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "2264615c424fbf09c4cf2794ffeca60d82af0512",
-      "versionId": "e9b3865b6fc1f8116036b353720230096a365d62b945106e35cc47cc4bc65331",
+      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
+      "versionId": "c902dcd96cfebded81ebe691534056a23927f1d3975ad63c997242898fa0791d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T015523Z/execution-2264615c424fbf09c4cf2794ffeca60d82af0512-linux-amd64.tar.gz",
-          "bytes": 4089600,
-          "sha256": "e9b3865b6fc1f8116036b353720230096a365d62b945106e35cc47cc4bc65331"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065635Z/execution-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-amd64.tar.gz",
+          "bytes": 4089691,
+          "sha256": "c902dcd96cfebded81ebe691534056a23927f1d3975ad63c997242898fa0791d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T015523Z/execution-2264615c424fbf09c4cf2794ffeca60d82af0512-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10688,
-          "sha256": "a45e695b8d76547f3b03e36173b52bcaa6710d050b3d06096591e4c443bbfa12"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065635Z/execution-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10798,
+          "sha256": "68d9131254f868a5983fcfff84f237ea3628285766f942e3011b2e031f7a8d32"
         },
-        "signerCommit": "2264615c424fbf09c4cf2794ffeca60d82af0512"
+        "signerCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "AIの席が入力を受け付けなくなったとき、席を一度閉じて開き直し、メッセージを届け直すようにしました。"
+        "分身の起動を待つ上限を、180秒へ広げました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "2264615c424fbf09c4cf2794ffeca60d82af0512",
-      "versionId": "a1a60d7afe2f43b902aaf20e28e00aa6247c57b0ab8b947aae98ea058e25eeac",
+      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
+      "versionId": "cdb5060f8a7eadbaff7076def622aa3361a51b9560dc1b8e27d8f360af931898",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T015523Z/execution-2264615c424fbf09c4cf2794ffeca60d82af0512-linux-arm64.tar.gz",
-          "bytes": 4089598,
-          "sha256": "a1a60d7afe2f43b902aaf20e28e00aa6247c57b0ab8b947aae98ea058e25eeac"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065635Z/execution-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-arm64.tar.gz",
+          "bytes": 4089691,
+          "sha256": "cdb5060f8a7eadbaff7076def622aa3361a51b9560dc1b8e27d8f360af931898"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T015523Z/execution-2264615c424fbf09c4cf2794ffeca60d82af0512-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10923,
-          "sha256": "1e69ecaf7e0176fbd7dddffb6ebc45660311338073d20e7a184067acee07d1d1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065635Z/execution-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10896,
+          "sha256": "904b420a84f51bb64fba736a4c12765fd6ee699ab2064c9d303217d0d6a2b892"
         },
-        "signerCommit": "2264615c424fbf09c4cf2794ffeca60d82af0512"
+        "signerCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "AIの席が入力を受け付けなくなったとき、席を一度閉じて開き直し、メッセージを届け直すようにしました。"
+        "分身の起動を待つ上限を、180秒へ広げました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b2d056430aa9ef2f25898ef9388a69c907942fa7",
-      "versionId": "sha256:2803c2aa4d9549e22714ec6d49649572bd815a9c01cb1811e4e1948a85151444",
+      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
+      "versionId": "sha256:8a88bd911875bfef5c0455e1aee314de870e9be6a54a1e16206a8164293c2121",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2803c2aa4d9549e22714ec6d49649572bd815a9c01cb1811e4e1948a85151444"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8a88bd911875bfef5c0455e1aee314de870e9be6a54a1e16206a8164293c2121"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席で、ツールの上限で返信が途中で切れたときに、選択子の異常として失敗せず、続きの処理へ進むようにしました。"
+        "分身への問い合わせ（fork.ask）が、遠い席の起動に時間がかかっても、60秒で失敗しないようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b2d056430aa9ef2f25898ef9388a69c907942fa7",
-      "versionId": "sha256:2803c2aa4d9549e22714ec6d49649572bd815a9c01cb1811e4e1948a85151444",
+      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
+      "versionId": "sha256:8a88bd911875bfef5c0455e1aee314de870e9be6a54a1e16206a8164293c2121",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2803c2aa4d9549e22714ec6d49649572bd815a9c01cb1811e4e1948a85151444"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8a88bd911875bfef5c0455e1aee314de870e9be6a54a1e16206a8164293c2121"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web の席で、ツールの上限で返信が途中で切れたときに、選択子の異常として失敗せず、続きの処理へ進むようにしました。"
+        "分身への問い合わせ（fork.ask）が、遠い席の起動に時間がかかっても、60秒で失敗しないようにしました。"
       ]
     },
     {
