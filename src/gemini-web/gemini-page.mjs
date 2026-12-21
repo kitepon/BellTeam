@@ -305,7 +305,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: ${BUSY_OF}(last), ghost: (${BUSY_OF})(null) && ${FINISHED_OF}(last), thoughts: ${THOUGHTS_OF}, consent: ${CONSENT_OF}, login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
       const start = Date.now()
       let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, busyAt = start, progress = null, noReplySince = null, cardKey = null, cardRepeats = 0
-      const trace = () => JSON.stringify({ count: state.count, busy: state.busy, href: state.href, lastTextLen: state.text?.length })
+      const trace = () => JSON.stringify({ count: state.count, busy: state.busy, href: state.href, lastTextLen: state.text?.length, thoughts: state.thoughts })
       // gw49: the limit counts from the last progress (reply nodes, reply text, thoughts, a consent press), not from a Stop button merely being visible: a ghost Stop on a frozen page must not hang the turn (live 2026-12-18). Real thinking keeps changing model-thoughts.
       while (Date.now() - busyAt < replyTimeoutMs) {
         state = await read()
@@ -336,7 +336,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         // A finished reply with a ghost Stop still settles: press the Stop once and return the text.
         if (text.trim() && (!state.busy || state.ghost) && Date.now() - since >= settleMs) { if (state.busy) await page.stop(); return text }
         // Generation ended and no reply node ever appeared: fail soon, not after replyTimeoutMs.
-        if (seenBusy && !state.busy && !state.count && !text.trim()) { noReplySince ??= Date.now(); if (Date.now() - noReplySince >= noReplyMs) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'no reply after generation ended ' + trace()) } else noReplySince = null
+        if (seenBusy && !state.busy && !state.count && !text.trim()) { noReplySince ??= Date.now(); if (Date.now() - noReplySince >= noReplyMs) throw Object.assign(fail('GEMINI_WEB_SELECTOR_BROKEN', 'no reply after generation ended ' + trace()), { noReply: true }) } else noReplySince = null
         await sleep(pollMs)
       }
       throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'reply timeout ' + trace())
