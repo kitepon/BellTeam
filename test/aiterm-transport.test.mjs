@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { AitermTransport, completedThroughlineTurns, latestThroughlineHandoffContext, cleanScreen } from '../src/aiterm-transport.mjs'
+import { AitermClient, AitermTransport, completedThroughlineTurns, latestThroughlineHandoffContext, cleanScreen } from '../src/aiterm-transport.mjs'
 
 const noMemory = async () => ''
 
@@ -1601,4 +1601,48 @@ test('runningBots/isRunning: 既定はhibernatedを含み、liveOnlyではhibern
   assert.equal(await transport.isRunning(sleep), true)
   assert.equal(await transport.isRunning(sleep, { liveOnly: true }), false)
   assert.equal(await transport.isRunning(live, { liveOnly: true }), true)
+})
+
+// BugHub b740c850 / 7681ba25 (2026-12-21 00:01Z, Aiterm 0.70.183): pty_send refused before any keystroke (nothing typed), so the seat is closed, relaunched and the same words sent once.
+for (const [code, text, state] of [
+  ['AGENT_TUI_BACKGROUNDED', 'aiterm: AGENT_TUI_BACKGROUNDED session=bot-a\npane tty 上に agent が実在するが前面プロセスグループでなく、fg でも前面へ戻りません。打鍵は shell に落ちるため送信していません。pty_read(screen:true) で画面を確認してください。'],
+  ['AGENT_TTY_COOKED', 'aiterm: AGENT_TTY_COOKED session=bot-a\ntty が icanon/echo のままで raw へ戻せません: x。送信していません。'],
+].flatMap(row => [[...row, 'idle'], [...row, 'busy']])) test(`${code} (seat observed ${state}): nothing was typed, so the seat is closed, relaunched and the same words sent once`, async () => {
+  const calls = [], classifier = new AitermClient()
+  let sends = 0
+  classifier.client = { async callTool({ name, arguments: args }) {
+    calls.push([name, args])
+    if (name === 'pty_send' && ++sends === 1) return { isError: true, content: [{ type: 'text', text }] }
+    if (name === 'pty_send') return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, launch_id: 'a'.repeat(32), state } }
+    if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tclaude' }] }
+    if (name === 'pty_close') return { content: [{ type: 'text', text: 'closed' }] }
+    if (name === 'agent_launch') return { structuredContent: { session_id: 'bot-a' } }
+    if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '了解' } }
+    throw new Error(`unexpected tool: ${name}`)
+  } }
+  const transport = new AitermTransport({ client: { call: (name, args) => classifier.call(name, args) }, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', project: await mkdtemp(join(tmpdir(), 'bellteam-tui-backgrounded-')) }
+
+  await transport.turn(bot, '再現用の本文')
+
+  assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'agent_launch', 'pty_send', 'pty_read'])
+  assert.deepEqual(calls.filter(([name]) => name === 'pty_send').map(([, args]) => args.text), ['再現用の本文', '再現用の本文'])
+})
+
+test('AGENT_TUI_BACKGROUNDED after the relaunch fails the delivery as unsent: one relaunch, no loop, input never counted as started', async () => {
+  const calls = [], classifier = new AitermClient(), text = 'aiterm: AGENT_TUI_BACKGROUNDED session=bot-a\n打鍵は shell に落ちるため送信していません。'
+  classifier.client = { async callTool({ name, arguments: args }) {
+    calls.push(name)
+    if (name === 'pty_send') return { isError: true, content: [{ type: 'text', text }] }
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, launch_id: 'a'.repeat(32), state: 'busy' } }
+    if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tclaude' }] }
+    if (name === 'pty_close') return { content: [{ type: 'text', text: 'closed' }] }
+    if (name === 'agent_launch') return { structuredContent: { session_id: 'bot-a' } }
+    throw new Error(`unexpected tool: ${name}`)
+  } }
+  const transport = new AitermTransport({ client: { call: (name, args) => classifier.call(name, args) }, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', project: await mkdtemp(join(tmpdir(), 'bellteam-tui-backgrounded-')) }
+  await assert.rejects(transport.turn(bot, '再現用の本文'), /AGENT_TUI_BACKGROUNDED/u)
+  assert.deepEqual(calls.filter(name => name === 'agent_launch' || name === 'pty_send'), ['pty_send', 'agent_launch', 'pty_send'])
 })

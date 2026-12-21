@@ -258,8 +258,10 @@ const outcomeUnknown = error => error.effect === 'possible' || error.executionEr
 const recoveryExit = (bot, exit, refusal, observed) => process.stderr.write(`BellTeam Aiterm send recovery: ${bot.id} exit=${exit} refusal=${refusal?.aitermErrorCode ?? refusal?.code ?? 'unknown'} seat=${observed ? `${observed.exists === true ? 'live' : 'absent'}/${observed.state ?? 'none'}` : 'unobserved'}\n`)
 const seatTurnRunning = refusal => Object.assign(new Error(refusal.publicMessage ?? refusal.message, { cause: refusal }),
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
+// Aiterm refused before any keystroke and the seat cannot take input until it is closed and relaunched (client maps the code from the message).
+const SEAT_INPUT_UNUSABLE = ['AGENT_TUI_BACKGROUNDED', 'AGENT_TTY_COOKED']
 const explicitlyUnsent = error => !outcomeUnknown(error)
-  && (['AGENT_SESSION_REQUIRED', 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', 'AGENT_RESUME_PENDING', ...RESENDABLE].includes(error.code) || String(error.message).includes('送信していません'))
+  && (['AGENT_SESSION_REQUIRED', ...SEAT_INPUT_UNUSABLE, 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', 'AGENT_RESUME_PENDING', ...RESENDABLE].includes(error.code) || String(error.message).includes('送信していません'))
 // A conversation lease or an execution generation closed under the job (module swap).
 // BOT_UPDATE_HOLD (update-hold.md H2): refused before typing, so the saved receipt waits queued and the release drains it.
 const SWAP_CODES = ['CONVERSATION_NOT_ACCEPTED', 'EXECUTION_GENERATION_RETIRED', 'BOT_UPDATE_HOLD']
@@ -2983,14 +2985,16 @@ export class AitermTransport {
         if (!result) {
           // Never close a terminal whose turn is running; that turn ends and the next delivery is taken.
           // An unreadable native identity (Aiterm reason identity_unknown) is not a replaced seat: nothing typed, so it is neither closed nor relaunched.
-          if (turnRunning || refusal.agentResumeResult?.reason === 'identity_unknown') {
+          // delivery-details.md "Seat input unusable": Aiterm proved the agent cannot take input (not foreground after fg / cooked tty), so its turn cannot be progressing: close (hibernate keeps the conversation) and relaunch.
+          const unusable = SEAT_INPUT_UNUSABLE.includes(refusal.code)
+          if ((turnRunning && !unusable) || refusal.agentResumeResult?.reason === 'identity_unknown') {
             recoveryExit(bot, turnRunning ? 'turn_running' : 'identity_unknown_kept', refusal, observed)
             // delivery-details.md "動いているターンで入力を受けない席": nothing typed and the turn will end, so the receipt keeps the same ID queued (BugHub 3beb1932 / b740c850).
             throw turnRunning && refusal.code === 'BOT_INPUT_NOT_READY' && !refusal.agentResumeResult ? seatTurnRunning(refusal) : refusal
           }
           // a443: a live seat of a terminal that is not answering is kept (RemoteSeats.holdLiveSeat); its turn may only be frozen by the host.
           // A hibernated record has no turn to freeze: it takes wake_hibernated below (delivery-details.md, bug-ad25bad2bdce-r5).
-          const held = live && observed.state !== 'hibernated' && isRemoteBot(bot) ? this.remoteSeats?.holdLiveSeat(bot, refusal) : null
+          const held = live && !unusable && observed.state !== 'hibernated' && isRemoteBot(bot) ? this.remoteSeats?.holdLiveSeat(bot, refusal) : null
           if (held) { recoveryExit(bot, 'remote_seat_held', refusal, observed); throw held }
           // Close what Aiterm still holds: a live terminal, or a launch record kept after its terminal vanished
           // (2026-11-08 body swap). An unreadable observation closes nothing; agent_launch refuses a live seat.
