@@ -64,6 +64,8 @@ internal sealed class ApprovalsFixture(string scene) : HttpMessageHandler
         public DateTimeOffset? ExpiresAt { get; set; }
         public string? FailedCode { get; set; }
         public string? Code { get; set; }
+        public Func<CancellationToken, Task<string>> BoundCode { get; set; } = _ => throw new InvalidOperationException("no bound code in this scene");
+        public Task<string> BoundCodeAsync(CancellationToken ct) => BoundCode(ct);
         public string? Words { get; set; }
         public bool Removed { get; set; }
         public bool UpdateRequired { get; set; }

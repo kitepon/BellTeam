@@ -23,6 +23,8 @@ internal interface IChildJoin
     string? FailedCode { get; }
     /// <summary>Waiting: the join code (a link with an identity token) the person may copy beside the QR; null when the library gave none.</summary>
     string? Code { get; }
+    /// <summary>Waiting: asks the library for the join code of this request (login-billing 1.60: a keyed request has none until the person asks). Cancelling leaves the request and the QR waiting.</summary>
+    Task<string> BoundCodeAsync(CancellationToken ct);
     /// <summary>Failed: the library's own Japanese text for a local-network cause (local_network_denied, not_answering, unreachable_same_wifi); null for any other failure.</summary>
     string? Words { get; }
     /// <summary>The parent removed this device while it was joined (a /v1 401): NotJoined, with the word for it.</summary>
@@ -73,15 +75,19 @@ internal sealed class ChildJoinView : StackPanel
         var valid = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         valid.Children.Add(new Spinner { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         valid.Children.Add(Id(Text(LocalFormText.ValidUntil(until), 14, Muted), "child-join-valid")); Children.Add(valid);
-        AddCodeBlock(this, join.Code, "child-join");   // right under the QR, before the sentence: it must show without scrolling
+        AddCodeBlock(this, join.Code, "child-join", join.BoundCodeAsync, link);   // right under the QR, before the sentence: it must show without scrolling
         var guidance = Text(LocalFormText.Qr, 15, Ink, FontWeights.SemiBold, new Thickness(0, 14, 0, 0)); Id(guidance, "child-join-qr-guidance"); Children.Add(guidance);
         var cancel = FirstScreenView.Button(ChildJoinText.LeaveNo, Fill, Ink, join.CancelJoin, "child-join-cancel"); cancel.HorizontalAlignment = HorizontalAlignment.Center; Children.Add(cancel);
     }
 
     /// <summary>The join code beside the QR: read-only text the person can select, and one button that copies it (the same code the QR carries; the parent app takes it pasted).</summary>
-    internal static void AddCodeBlock(Panel into, string? code, string id)   // contract 1.70 s11.12: every QR screen shows its text code beside it; id = the screen's automation prefix
+    private static (string Key, string Code)? made;   // the code the person asked for, kept while the same QR is on screen (a repaint must not lose it); a new QR drops it
+
+    /// <summary>boundCode + qr: no plain code (a keyed request) -> the button that asks for it (the same code the QR carries; contract 1.70 s11.12, 1.60).</summary>
+    internal static void AddCodeBlock(Panel into, string? code, string id, Func<CancellationToken, Task<string>>? boundCode = null, string? qr = null)   // contract 1.70 s11.12: every QR screen shows its text code beside it; id = the screen's automation prefix
     {
-        if (code is not { Length: > 0 }) return;
+        if (code is not { Length: > 0 } && made is { } kept && qr is not null && kept.Key == qr) code = kept.Code;
+        if (code is not { Length: > 0 }) { if (boundCode is not null) AddBoundCodeButton(into, boundCode, id, qr); return; }
         var lead = Text(ChildJoinText.CodeLead, 14, Muted, null, new Thickness(0, 10, 0, 4)); Id(lead, id + "-code-lead"); into.Children.Add(lead);
         // One row (text beside the copy button) so the code stays in view under the QR in a 640 px window.
         var box = new System.Windows.Controls.TextBox { Text = code, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 48, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontSize = 12, VerticalContentAlignment = VerticalAlignment.Center };
@@ -90,6 +96,35 @@ internal sealed class ChildJoinView : StackPanel
         copy.HorizontalAlignment = HorizontalAlignment.Right; copy.Margin = new Thickness(8, 0, 0, 0);
         var row = new Grid(); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.Children.Add(box); Grid.SetColumn(copy, 1); row.Children.Add(copy); into.Children.Add(row);
+    }
+
+    private static void AddBoundCodeButton(Panel into, Func<CancellationToken, Task<string>> boundCode, string id, string? qr)
+    {
+        var holder = new StackPanel(); var cancel = new CancellationTokenSource(); holder.Unloaded += (_, _) => cancel.Cancel();
+        var failure = Text("", 13, Red, null, new Thickness(0, 6, 0, 0)); failure.Visibility = Visibility.Collapsed; Id(failure, id + "-code-make-error");
+        var busy = new Spinner { Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed };
+        Button? make = null;
+        make = FirstScreenView.Button(ChildJoinText.CodeLabel, Fill, Ink, async () =>
+        {
+            make!.IsEnabled = false; busy.Visibility = Visibility.Visible; failure.Visibility = Visibility.Collapsed;
+            try
+            {
+                var code = await boundCode(cancel.Token);
+                if (cancel.IsCancellationRequested) return;
+                if (qr is not null) made = (qr, code);
+                holder.Children.Clear(); AddCodeBlock(holder, code, id);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception error)
+            {
+                // The second sign-in can fail like the first: the person's own cancel says nothing, any other failure gets its sentence (Linux's BoundCodeFailure).
+                var sentence = error is Kitepon.LoginBilling.Desktop.LoginBillingException { Code: "signin_cancelled" } ? null : error is Kitepon.LoginBilling.Desktop.LoginBillingException e ? LocalFormText.Failure(e.Code, e.Status, e.Detail) : ChildJoinText.FailedLine(null);
+                failure.Text = sentence ?? ""; failure.Visibility = sentence is null ? Visibility.Collapsed : Visibility.Visible;
+            }
+            finally { make!.IsEnabled = true; busy.Visibility = Visibility.Collapsed; }
+        }, id + "-code-make");
+        make.HorizontalAlignment = HorizontalAlignment.Left;
+        holder.Children.Add(make); holder.Children.Add(busy); holder.Children.Add(failure); into.Children.Add(holder);
     }
 
     private static T Id<T>(T element, string id) where T : DependencyObject { System.Windows.Automation.AutomationProperties.SetAutomationId(element, id); return element; }
