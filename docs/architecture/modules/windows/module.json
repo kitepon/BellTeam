@@ -38,6 +38,7 @@
     "scripts/install-windows.ps1",
     "scripts/package-windows-app.ps1",
     "scripts/publish-windows-app.ps1",
+    "scripts/register-windows-firewall.ps1",
     "scripts/register-windows-share-target.ps1",
     "scripts/uninstall-windows.ps1"
   ]
