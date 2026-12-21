@@ -195,8 +195,12 @@ export class BellTeamMessenger extends ConversationWriter {
       if (fromSeat) return { delivery: 'answered', answer: await answered.promise, ...receipt }
       return { delivery: result?.delivery ?? 'running', ...receipt }
     } catch (error) {
-      acceptance.resolve(false)
-      await refused(['BOT_STOPPED', 'AI_GLOBAL_PAUSED'].includes(error.code) ? 'stopped' : 'failed', error)
+      // An unknown outcome (a lost reply, CONVERSATION_IPC_TIMEOUT) may still start the fork: keep the inquiry live so its
+      // later answer is relayed. Only a confirmed non-start refuses it. The tool error stays for the asker either way.
+      const notStarted = error?.outcome !== 'unknown' || error.effect === 'not_started' || (error.status >= 400 && error.status < 500)
+        || ['BOT_STOPPED', 'AI_GLOBAL_PAUSED'].includes(error.code)
+      acceptance.resolve(!notStarted)
+      if (notStarted) await refused(['BOT_STOPPED', 'AI_GLOBAL_PAUSED'].includes(error.code) ? 'stopped' : 'failed', error)
       throw error
     }
   }

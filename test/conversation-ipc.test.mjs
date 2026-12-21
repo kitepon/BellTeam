@@ -351,6 +351,31 @@ test('fork.ask root carries execution.fork as a registered delivery and its answ
   h.admission.finish(h.lease)
 })
 
+test('fork.ask root and its execution.fork effect get the 240s IPC timeout, and a callback refreshes the root timer', { timeout: 4000 }, async t => {
+  const delays = []; const real = globalThis.setTimeout
+  t.mock.method(globalThis, 'setTimeout', (fn, ms, ...rest) => { delays.push(ms); return real(fn, ms, ...rest) })
+  const slow = Promise.withResolvers(), forked = Promise.withResolvers()
+  const h = await setup(t, { bots: [{ id: 'bot-asker', name: 'Asker' }], effect: async (method, params, context) => {
+    if (method !== 'execution.fork') return
+    h.native.push({ delivery: context.conversationDelivery, context, params }); forked.resolve(); await slow.promise
+    return { delivery: 'running', forkId: params.forkId }
+  } })
+  const long = () => delays.filter(ms => ms === 240_000).length
+  const pending = h.request('fork.ask', { from: 'bot-asker', target: h.fixture.bots[0].id, message: 'What is X?' }, { kind: 'bot', botId: 'bot-asker' })
+  t.after(() => slow.resolve())
+  await forked.promise
+  assert(long() >= 2, 'root fork.ask and execution.fork effect both use 240000 ms')
+  const before = long()
+  const answered = h.admission.invoke(h.native[0].delivery, 'delivery.answer', { text: 'X is Y.' })
+  for (let i = 0; i < 20; i++) await settle()
+  assert(long() > before, 'a delivery callback re-arms the still pending root timer (peer.progress(root.id))')
+  slow.resolve(); await pending; await answered
+  await h.admission.invoke(h.native[0].delivery, 'delivery.status', { delivery: 'delivered', error: null, tracking: null })
+  while (h.native.length < 2) await new Promise(resolve => setImmediate(resolve))
+  for (const entry of h.native) h.admission.finish(entry.delivery)
+  h.admission.finish(h.lease)
+})
+
 test('native deadline hook is bound to the original RPC and delivery, not another RPC or caller options', async t => {
   const h = await setup(t), actual = Promise.withResolvers(), lookups = []
   let selected = null, pending = true, callerInjection = 0

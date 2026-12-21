@@ -99,6 +99,28 @@ test('a rejected fork launch is the tool error, recorded failed, never relayed a
   assert.ok((await rows()).some(row => row.schema === 'bellteam.delivery-status.v1' && row.delivery === 'failed'))
 })
 
+test('an unknown-outcome launch error (IPC timeout) is the tool error but the fork answer that follows is still relayed once', async t => {
+  let callbacks
+  const timeout = Object.assign(new Error('CONVERSATION_IPC_TIMEOUT'), { code: 'CONVERSATION_IPC_TIMEOUT', outcome: 'unknown', status: 503 })
+  const { messenger, notified, rows } = await setup(t, async (bot, text, options) => { callbacks = options; throw timeout })
+  await assert.rejects(messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' }), { code: 'CONVERSATION_IPC_TIMEOUT' })
+  assert.ok(!(await rows()).some(row => row.schema === 'bellteam.delivery-status.v1' && row.delivery === 'failed'), 'not refused')
+  await callbacks.onAnswer('late answer'); await settle(); await settle()
+  assert.equal(notified.length, 1)
+  assert.match(notified[0].text, /late answer/)
+})
+
+test('a confirmed non-start (4xx or effect not_started) never relays a later answer', async t => {
+  for (const extra of [{ status: 409 }, { effect: 'not_started', status: 503 }]) {
+    let callbacks
+    const error = Object.assign(new Error('X'), { code: 'FORK_SOURCE_UNAVAILABLE', outcome: 'unknown', ...extra })
+    const { messenger, notified } = await setup(t, async (bot, text, options) => { callbacks = options; throw error })
+    await assert.rejects(messenger.askReadonly({ from: asker.id, target: owner.id, message: 'Q' }))
+    await callbacks.onAnswer('ghost'); await settle(); await settle()
+    assert.equal(notified.length, 0)
+  }
+})
+
 test('the Owner is never a fork target, and the tool carries no image input', async t => {
   const { messenger } = await setup(t, async () => assert.fail('must not fork'))
   await assert.rejects(messenger.askReadonly({ from: asker.id, target: 'user', message: 'Q' }), /FORK_TARGET_USER/)
@@ -423,7 +445,7 @@ test('in the conversation child a forkInquiry refusal with an effect error code 
   const messenger = new BellTeamMessenger({
     bots: new Map([[asker.id, asker], [owner.id, owner]]), logPath: join(root, 'direct.jsonl'), deliveryId: () => `id-${++n}`,
     failureFields: conversationCallbackFailureFields, // the child's strict status fields
-    transport: { async forkInquiry() { throw Object.assign(new Error('CONVERSATION_OPERATION_FAILED'), { code: 'CONVERSATION_OPERATION_FAILED', outcome: 'unknown', status: 503 }) } },
+    transport: { async forkInquiry() { throw Object.assign(new Error('CONVERSATION_OPERATION_FAILED'), { code: 'CONVERSATION_OPERATION_FAILED', outcome: 'not_accepted', status: 503 }) } },
   })
   await assert.rejects(messenger.askReadonly({ from: asker.id, target: owner.id, message: 'What is X?' }), /CONVERSATION_OPERATION_FAILED/)
   const rows = (await readFile(join(root, 'direct.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line))

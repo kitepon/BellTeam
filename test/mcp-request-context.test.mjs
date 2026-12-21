@@ -52,6 +52,17 @@ test('pty_send waits longer than the SDK default so a cold seat wake cannot expi
   assert.equal(seen.pty_read, undefined)
 })
 
+test('agent_launch waits as long as a send, a resume launch longer, so a cold launch on a loaded machine cannot hit the 60 s SDK default', async () => {
+  const seen = []
+  const client = new AitermClient()
+  client.client = { async callTool({ name, arguments: args }, schema, options) { seen.push([name, args.require_existing_resume === true, options?.timeout]); return { content: [], structuredContent: {} } },
+    async request() { return { tools: [{ name: 'agent_launch', inputSchema: { properties: { require_existing_resume: { type: 'boolean' } } } }] } } }
+  await client.call('agent_launch', { session_name: 'bot-a' })
+  await client.call('agent_launch', { session_name: 'bot-a', require_existing_resume: true }).catch(() => {})
+  assert.deepEqual(seen[0], ['agent_launch', false, 180_000])
+  assert.deepEqual(seen.find(row => row[1]), ['agent_launch', true, 660_000])
+})
+
 test('connection failure precedes call and carries no outcome', async () => {
   const client = new AitermClient(), error = new Error('connect')
   let calls = 0
