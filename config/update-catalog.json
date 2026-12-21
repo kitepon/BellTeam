@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-21T06:57:37Z",
-  "expiresAt": "2026-12-28T06:57:37Z",
+  "publishedAt": "2026-12-21T12:18:03Z",
+  "expiresAt": "2026-12-28T12:18:03Z",
   "releases": [
     {
       "componentId": "usage",
@@ -749,8 +749,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "25021adc36ed6c82c7a0f9b25371965c5f18907128b0f4dce0f6ad98896f8b8b",
+      "sourceCommit": "f20310d86c2b30ba38bed931cf01549f21cd4ab3",
+      "versionId": "1dbbf8aadfb5340f41070f91df2c82065dad2bc722fb901933c67cd2039c9461",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162559Z/lattice-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz",
-          "bytes": 15528383,
-          "sha256": "25021adc36ed6c82c7a0f9b25371965c5f18907128b0f4dce0f6ad98896f8b8b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T121742Z/lattice-f20310d86c2b30ba38bed931cf01549f21cd4ab3-linux-amd64.tar.gz",
+          "bytes": 15546757,
+          "sha256": "1dbbf8aadfb5340f41070f91df2c82065dad2bc722fb901933c67cd2039c9461"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162559Z/lattice-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "40c5658707e70efab3a1656da04ec9b868ddfaf7833f6a5aeb2764c67e038842"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T121742Z/lattice-f20310d86c2b30ba38bed931cf01549f21cd4ab3-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10954,
+          "sha256": "2930c31c55d935983477d7d3e5dfef3fa0763516f81b3aeca7bff5eab6ee9013"
         },
-        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
+        "signerCommit": "f20310d86c2b30ba38bed931cf01549f21cd4ab3"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "催促に冷却時間を入れ、短い間に同じ催促が重なって届かないようにしました。"
+        "Lattice を 0.136.1 に更新しました。表示の見やすさ、整合性、速度の改善と、外部コマンドを絶対パスで安全に呼ぶ修正が入っています。保存形式とコマンドの形は変わりません。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "7a67229e73c4a67045d3eaec27b23243fe574d9455fba961c15622246030d0a7",
+      "sourceCommit": "f20310d86c2b30ba38bed931cf01549f21cd4ab3",
+      "versionId": "fd3b847f618550f3dc59f0cceead3d8577b9f623b88b109293f892180f7cad61",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162559Z/lattice-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz",
-          "bytes": 15528398,
-          "sha256": "7a67229e73c4a67045d3eaec27b23243fe574d9455fba961c15622246030d0a7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T121742Z/lattice-f20310d86c2b30ba38bed931cf01549f21cd4ab3-linux-arm64.tar.gz",
+          "bytes": 15546746,
+          "sha256": "fd3b847f618550f3dc59f0cceead3d8577b9f623b88b109293f892180f7cad61"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162559Z/lattice-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10997,
-          "sha256": "2e9b36287445bc8880f1dedec43d1f491c46dce793dce7ffc9ccf08f622ce231"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T121742Z/lattice-f20310d86c2b30ba38bed931cf01549f21cd4ab3-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10805,
+          "sha256": "ea7612de4a86e699b3285659e97a9e35b404a56581aa31d362eaebfccd9eec2f"
         },
-        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
+        "signerCommit": "f20310d86c2b30ba38bed931cf01549f21cd4ab3"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "催促に冷却時間を入れ、短い間に同じ催促が重なって届かないようにしました。"
+        "Lattice を 0.136.1 に更新しました。表示の見やすさ、整合性、速度の改善と、外部コマンドを絶対パスで安全に呼ぶ修正が入っています。保存形式とコマンドの形は変わりません。"
       ]
     },
     {
