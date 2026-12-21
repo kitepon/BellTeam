@@ -260,6 +260,12 @@ const seatTurnRunning = refusal => Object.assign(new Error(refusal.publicMessage
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
 // Aiterm refused before any keystroke and the seat cannot take input until it is closed and relaunched (client maps the code from the message).
 const SEAT_INPUT_UNUSABLE = ['AGENT_TUI_BACKGROUNDED', 'AGENT_TTY_COOKED']
+// Aiterm 0.70.183 words: "aiterm: AGENT_TUI_BACKGROUNDED session=<id> foreground=<shell>\n...送信していません。" and "aiterm: AGENT_TTY_COOKED session=<id>\n...".
+// Read here, not in AitermClient: the module's client is the Body's, so only code in the execution module reaches a hot-swapped release (BugHub b740c850, rabbit pre-acceptance of 8c6d9a74).
+const seatInputUnusable = (error, session) => {
+  const [, code, id] = /^aiterm: (AGENT_TUI_BACKGROUNDED|AGENT_TTY_COOKED) session=(\S+)/u.exec(String(error?.message ?? '')) ?? []
+  return code && id === session && String(error.message).includes('送信していません。') ? code : null
+}
 const explicitlyUnsent = error => !outcomeUnknown(error)
   && (['AGENT_SESSION_REQUIRED', ...SEAT_INPUT_UNUSABLE, 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', 'AGENT_RESUME_PENDING', ...RESENDABLE].includes(error.code) || String(error.message).includes('送信していません'))
 // A conversation lease or an execution generation closed under the job (module swap).
@@ -3107,6 +3113,8 @@ export class AitermTransport {
       if (job) job.inputMayHaveStarted = true
       return result
     } catch (error) {
+      const unusable = seatInputUnusable(error, session)
+      if (unusable) error.code = unusable
       if (job && issued && !explicitlyUnsent(error)) job.inputMayHaveStarted = true
       throw error
     }
