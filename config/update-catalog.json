@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-21T01:55:34Z",
-  "expiresAt": "2026-12-28T01:55:34Z",
+  "publishedAt": "2026-12-21T05:37:41Z",
+  "expiresAt": "2026-12-28T05:37:41Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "sha256:ebd545c33b25ebd88357c941cea48e68889823294b243bcb5918dbdd7d53dd58",
+      "sourceCommit": "b2d056430aa9ef2f25898ef9388a69c907942fa7",
+      "versionId": "sha256:2803c2aa4d9549e22714ec6d49649572bd815a9c01cb1811e4e1948a85151444",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ebd545c33b25ebd88357c941cea48e68889823294b243bcb5918dbdd7d53dd58"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2803c2aa4d9549e22714ec6d49649572bd815a9c01cb1811e4e1948a85151444"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ログインの画面（初回設定と設定）を、ログイン用のターミナル画面をそのまま表示する形に変えました。Antigravity を初回設定で選べます。Claude のログイン削除を、アカウントの管理から呼べるようになりました。"
+        "Gemini Web の席で、ツールの上限で返信が途中で切れたときに、選択子の異常として失敗せず、続きの処理へ進むようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "sha256:ebd545c33b25ebd88357c941cea48e68889823294b243bcb5918dbdd7d53dd58",
+      "sourceCommit": "b2d056430aa9ef2f25898ef9388a69c907942fa7",
+      "versionId": "sha256:2803c2aa4d9549e22714ec6d49649572bd815a9c01cb1811e4e1948a85151444",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ebd545c33b25ebd88357c941cea48e68889823294b243bcb5918dbdd7d53dd58"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2803c2aa4d9549e22714ec6d49649572bd815a9c01cb1811e4e1948a85151444"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ログインの画面（初回設定と設定）を、ログイン用のターミナル画面をそのまま表示する形に変えました。Antigravity を初回設定で選べます。Claude のログイン削除を、アカウントの管理から呼べるようになりました。"
+        "Gemini Web の席で、ツールの上限で返信が途中で切れたときに、選択子の異常として失敗せず、続きの処理へ進むようにしました。"
       ]
     },
     {
