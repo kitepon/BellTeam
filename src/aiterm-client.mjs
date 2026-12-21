@@ -498,6 +498,12 @@ export class AitermClient {
       if (name === 'pty_send'
         && message.startsWith('aiterm: AGENT_SESSION_REQUIRED:')
         && message.includes('文字列は送信していません。')) error.code = 'AGENT_SESSION_REQUIRED'
+      // Aiterm 0.70.183: the agent is a background job of its shell (fg did not bring it back) or its tty stays cooked; nothing was typed and
+      // the seat cannot take input until it is closed and relaunched (BugHub b740c850 / 7681ba25). The code rides the error like AGENT_SESSION_REQUIRED.
+      if (name === 'pty_send' && message.includes('送信していません。')) {
+        const unusable = ['AGENT_TUI_BACKGROUNDED', 'AGENT_TTY_COOKED'].find(code => message.startsWith(`aiterm: ${code} session=${args.session_id}\n`))
+        if (unusable) error.code = unusable
+      }
       // 同じ席への先の送信が終わるのを待ち切れず、Aitermが打つ前に断った（Aiterm 0.52.1、待ちは60秒）。
       // 登録を確かめた後の断りなので席は生きている。送っていないので、後から送り直せる。
       if (name === 'pty_send'

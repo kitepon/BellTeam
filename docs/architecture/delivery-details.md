@@ -206,6 +206,21 @@ flowchart LR
 
 この待ちの出口は、ターンの終了と60秒ごとの見直しで、期限は無い（質問画面の待ちと同じ。`BOT_AWAITING_USER`の既存の仕組みを使い、新しい符号・保存・port・試験用の分岐は足さない）。席が本当に壊れて入力を受けなくなった場合は、`observe`が`busy`でなくなり、通常の回復（起こす／閉じて起こす）に入る。
 
+## Seat input unusable: AGENT_TUI_BACKGROUNDED / AGENT_TTY_COOKED are relaunched even while the seat reads busy (bug-ad25bad2bdce-r7, 2026-12-21)
+
+Primary evidence (BugHub b740c850 / 7681ba25, 2026-12-21 00:01Z, delivery `3ed274b3` to `bot-bc754929`, session `...-1st-fallback...`): `pty_send` returned `aiterm: AGENT_TUI_BACKGROUNDED session=... foreground=bash` (Aiterm 0.70.183 tried `fg` and the agent still was not the foreground process group; "送信していません"). Aiterm 0.70.183 has one sibling with the same shape, `AGENT_TTY_COOKED` (tty cannot be set back to raw, "送信していません"); every other "送信していません" refusal is already mapped (`BOT_INPUT_NOT_READY`, `BOT_SEND_BUSY`, `AGENT_SESSION_REQUIRED`, `BOT_AWAITING_USER`, resume refusals).
+
+Cause: `AitermClient.call` mapped neither code, so the refusal reached the send-refusal recovery as an untyped error. A seat whose agent is stopped or in the background still reads `busy` in Aiterm's observation (its turn never ends), so the `turn_running` exit ("never close a seat whose turn runs") rethrew the raw refusal: `BOT_SEND_FAILED`, `error_type: unknown`, and no later delivery could leave that state. Reproduced in `test/aiterm-transport.test.mjs` (observed `busy` threw; observed `idle` already relaunched).
+
+| State x event | Next state / exit |
+| --- | --- |
+| `pty_send` refused with `AGENT_TUI_BACKGROUNDED` or `AGENT_TTY_COOKED` for the requested session, text says "送信していません。" | client sets `error.code` to that code; `explicitlyUnsent` is true, so the job never counts as input started |
+| that refusal, seat live (idle or busy, local or remote) | no `turn_running` and no `remote_seat_held`: Aiterm proved the input cannot reach the agent, so its turn cannot be progressing. `close_and_wake` (hibernate close keeps the conversation, else plain close), then the same words once |
+| the send after the relaunch is refused again | the refusal is thrown as is (only `BOT_INPUT_NOT_READY` is resent after a wake): one relaunch, no loop |
+| any other refusal | unchanged |
+
+Named protection kept: a running turn is still never closed on any other refusal; the hibernate close keeps the conversation. Self-exit: one relaunch per delivery, then the typed failure; the next delivery decides again from a new observation.
+
 ## Hibernated seat after a settings change (BugHub b5159a79)
 
 `runtimeLaunches` records `{model, reasoningEffort, fastMode}` at launch, ACP resume and successful configure. At dispatch, a local seat whose saved settings differ and whose observed state is `hibernated` takes the wake route (like `hibernatedOtherHarness`) instead of a pty_send resume. Antigravity (ACP) seats follow the same close-and-fresh fallback as others on a resume refusal; Grok/Cursor machine seats keep their no-retry contract.
