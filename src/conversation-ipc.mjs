@@ -11,6 +11,8 @@ import { CONVERSATION_STATE_COMPATIBILITY, assertConversationStateCompatibility 
 export { verifyConversationLocks } from './conversation-locks.mjs'
 export { waitNotificationsChildClose as waitConversationChildClose } from './notifications-ipc.mjs'
 
+// A remote fork launch (RemoteSeats.prepare + agent_launch on a loaded host) can take >60s; stays above aiterm-client's 180s launch bound.
+const FORK_IPC_TIMEOUT = 240_000
 const deferred = () => { const d = Promise.withResolvers(); d.promise.catch(() => {}); return d }
 const bindingKey = value => JSON.stringify([value.generation, value.operationId, value.deliveryId, value.target])
 const validEvent = value => {
@@ -195,6 +197,7 @@ export function createConversationParentChannel(child, { generation, admission, 
     }
     const nativeTarget = kind === 'root' && method === 'user.turn' ? params.target : null
     return peer.call(kind, method, params, {
+      timeout: method === 'fork.ask' ? FORK_IPC_TIMEOUT : undefined,
       context: Object.freeze({ generation, operationId: lease.correlation, actor: Object.freeze({ ...actor }), continuation: lease.epoch !== admission.capture().epoch }),
       onChunk: options.onChunk,
       getNativeContinuation: () => {
@@ -219,6 +222,7 @@ export function createConversationParentChannel(child, { generation, admission, 
     const context = admission.binding(conversationDelivery, method)
     admission.assertCallback(conversationDelivery, context); validateConversationCallback(method, params)
     const root = info.record.root ?? info.record
+    peer.progress(root.id)
     return peer.call('callback', method, params, { context, source: info.record.id,
       beforeSend: (completion, context, id) => { attach(method, info.record.options, context, completion, id, root); admission.trackCompletion(conversationDelivery, completion) },
     })
@@ -318,6 +322,7 @@ export function createConversationChildChannel({ dispatcher, endpoint = process,
       check(!deliveries.has(key)); deliveries.set(key, { record, finish: hold(record) })
     }
     const attempt = peer.call(kind, method, params, { context, source: record.id,
+      timeout: method === 'execution.fork' ? FORK_IPC_TIMEOUT : undefined,
       beforeSend: completion => { const finish = hold(record); completion.then(finish, finish) } })
     if (kind === 'effect') {
       const result = attempt.then(value => {
