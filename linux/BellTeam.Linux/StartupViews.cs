@@ -156,6 +156,7 @@ internal sealed class ServerSetupView : StartupBackdrop
     public ServerSetupView(Action<string> connect, Action openGuide, string initial = "", Func<CancellationToken, Task<bool>>? probeLocal = null)
     {
         this.connect = connect; address.Text = initial; error.IsVisible = false;
+        address.TextChanged += (_, _) => error.IsVisible = false;   // an edit makes the last refusal stale
         var column = new StackPanel();
         // The same brand tile, size and centre axis as the account screen that follows.
         var icon = Round.Clip(new Image { Source = EmbeddedAsset.Icon(176), Stretch = Stretch.UniformToFill, Width = 88, Height = 88 }, 22); icon.HorizontalAlignment = HorizontalAlignment.Center; column.Children.Add(icon);

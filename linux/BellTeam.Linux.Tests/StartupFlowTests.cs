@@ -60,6 +60,18 @@ public sealed class StartupFlowTests
     });
 
     [Fact]
+    public Task ServerSetupClearsTheRefusalWhenTheAddressIsEdited() => Ui.Run(() =>
+    {
+        var view = new ServerSetupView(_ => throw new ArgumentException("bad address"), () => { }, probeLocal: _ => Task.FromResult(false));
+        view.Address = "nope"; view.Continue();
+        Assert.Equal("bad address", view.ErrorText);
+        view.Address = "http://192.168.1.5:18891";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(view.ErrorText);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task ServerSetupHidesLocalOfferWhenLocalhostDoesNotRespond() => Ui.Run(async () =>
     {
         var view = new ServerSetupView(_ => { }, () => { }, probeLocal: _ => Task.FromResult(false));

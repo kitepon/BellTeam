@@ -238,7 +238,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     }
 
     // First run order (app-sessions.md 7e): the account (this phone's own Play purchase, or the QR answered by a paying phone, contract 1.36 s10) comes before any server. A phone whose purchase or kept period holds goes
-    // straight on; when the form is not configured (LocalFormIds) or Play cannot be asked, the app goes on too: an unknown state is not a reason to stop.
+    // straight on; a build with no form (LocalFormIds: an open-source build, which carries no gate) goes on too, but a store that cannot be asked on an official build shows the gate (Marian intake).
     private bool readOnly;
     private async Task BeginAfterAccountAsync(bool forceGate = false)
     {
@@ -247,12 +247,12 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         ShowAccountGate();
     }
 
-    // The kept period holds, or this phone's own Play purchase; a store that cannot be asked is not a reason to stop.
+    // The kept period holds, or this phone's own Play purchase. No form = an open-source build, no gate (app-sessions.md 7e); a failed store read on an official build is not entitled.
     private static async Task<bool> EntitledAsync()
     {
         if (AccountStore.Local is not { } local) return true;
         try { return local.PaidUntil() is not null || (await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId)); }
-        catch (Kitepon.LoginBilling.LoginBillingException) { return true; }
+        catch (Kitepon.LoginBilling.LoginBillingException) { return false; }
     }
 
     // Expired or never subscribed: sign in or buy, or read and export conversations without sending (readOnly).
