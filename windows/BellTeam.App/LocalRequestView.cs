@@ -47,8 +47,9 @@ internal sealed class LocalRequestView : StackPanel
     // The return-link paste (F11) shared by the Settings card and the first screen: hint, field, button, a spinner while the text is checked (contract 1.73) and the refusal right under the button.
     internal static void AddPaste(Panel host, Func<string, Task<string?>> take, Func<string, Func<Task>, Button> makeButton, string id)
     {
-        host.Children.Add(Text(AppStrings.Audit_PasteHint, 13, Ink, null, new Thickness(0, 4, 0, 0)));
-        var (field, box) = SettingsUi.Field(AppStrings.Audit_PasteHint, ""); host.Children.Add(field);
+        // The hint is the field's own placeholder (drawn once); the border makes the box visible on the card.
+        var (field, box) = SettingsUi.Field(AppStrings.Audit_PasteHint, "");
+        host.Children.Add(new Border { Child = field, BorderBrush = Secondary, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Background = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 14, 0, 0) });
         var note = Text("", 13, Red, null, new Thickness(0, 4, 0, 0)); note.Visibility = Visibility.Collapsed; System.Windows.Automation.AutomationProperties.SetAutomationId(note, id + "-paste-error");
         var busy = new Spinner { Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed }; System.Windows.Automation.AutomationProperties.SetAutomationId(busy, id + "-paste-busy");
         var go = makeButton(AppStrings.Audit_PasteGo, async () => { var text = box.Text.Trim(); if (text.Length == 0) return; busy.Visibility = Visibility.Visible; try { var sentence = await take(text); note.Text = sentence ?? ""; note.Visibility = sentence is null ? Visibility.Collapsed : Visibility.Visible; } finally { busy.Visibility = Visibility.Collapsed; } });

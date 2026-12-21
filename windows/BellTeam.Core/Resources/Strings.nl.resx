@@ -1141,5 +1141,5 @@ Deelnemende leden
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modellen van derden</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Functies</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Regels per functie en wijzigingsaanvragen</value></data>
-  <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
+  <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP-lijst en persoonlijke toevoegingen</value></data>
 </root>

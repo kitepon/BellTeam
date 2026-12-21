@@ -69,12 +69,12 @@ internal sealed class ChildJoinView : StackPanel
     private void Waiting(IChildJoin join, string link, DateTimeOffset until)
     {
         var title = Text(ChildJoinText.WaitingTitle, 24, Ink, FontWeights.Bold); title.TextAlignment = TextAlignment.Center; title.HorizontalAlignment = HorizontalAlignment.Center; Id(title, "child-join-waiting-title"); Children.Add(title);
-        Children.Add(new QrView(link, 280, ChildJoinText.QrLabel) { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 18, 0, 12) });
+        Children.Add(new QrView(link, 280, ChildJoinText.QrLabel) { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 8) });
         var valid = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         valid.Children.Add(new Spinner { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         valid.Children.Add(Id(Text(LocalFormText.ValidUntil(until), 14, Muted), "child-join-valid")); Children.Add(valid);
+        AddCodeBlock(this, join.Code, "child-join");   // right under the QR, before the sentence: it must show without scrolling
         var guidance = Text(LocalFormText.Qr, 15, Ink, FontWeights.SemiBold, new Thickness(0, 14, 0, 0)); Id(guidance, "child-join-qr-guidance"); Children.Add(guidance);
-        AddCodeBlock(this, join.Code, "child-join");
         var cancel = FirstScreenView.Button(ChildJoinText.LeaveNo, Fill, Ink, join.CancelJoin, "child-join-cancel"); cancel.HorizontalAlignment = HorizontalAlignment.Center; Children.Add(cancel);
     }
 
@@ -82,11 +82,14 @@ internal sealed class ChildJoinView : StackPanel
     internal static void AddCodeBlock(Panel into, string? code, string id)   // contract 1.70 s11.12: every QR screen shows its text code beside it; id = the screen's automation prefix
     {
         if (code is not { Length: > 0 }) return;
-        var lead = Text(ChildJoinText.CodeLead, 14, Muted, null, new Thickness(0, 14, 0, 6)); Id(lead, id + "-code-lead"); into.Children.Add(lead);
-        var box = new System.Windows.Controls.TextBox { Text = code, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 64, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontSize = 12 };
-        System.Windows.Automation.AutomationProperties.SetName(box, ChildJoinText.CodeLabel); Id(box, id + "-code"); into.Children.Add(box);
+        var lead = Text(ChildJoinText.CodeLead, 14, Muted, null, new Thickness(0, 10, 0, 4)); Id(lead, id + "-code-lead"); into.Children.Add(lead);
+        // One row (text beside the copy button) so the code stays in view under the QR in a 640 px window.
+        var box = new System.Windows.Controls.TextBox { Text = code, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 48, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontSize = 12, VerticalContentAlignment = VerticalAlignment.Center };
+        System.Windows.Automation.AutomationProperties.SetName(box, ChildJoinText.CodeLabel); Id(box, id + "-code");
         var copy = FirstScreenView.Button(ChildJoinText.CopyCode, Fill, Ink, () => { try { System.Windows.Clipboard.SetText(code); } catch (Exception) { return; } }, id + "-code-copy");
-        copy.HorizontalAlignment = HorizontalAlignment.Center; copy.Margin = new Thickness(0, 8, 0, 0); into.Children.Add(copy);
+        copy.HorizontalAlignment = HorizontalAlignment.Right; copy.Margin = new Thickness(8, 0, 0, 0);
+        var row = new Grid(); row.ColumnDefinitions.Add(new ColumnDefinition()); row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.Children.Add(box); Grid.SetColumn(copy, 1); row.Children.Add(copy); into.Children.Add(row);
     }
 
     private static T Id<T>(T element, string id) where T : DependencyObject { System.Windows.Automation.AutomationProperties.SetAutomationId(element, id); return element; }
