@@ -1605,7 +1605,7 @@ test('runningBots/isRunning: 既定はhibernatedを含み、liveOnlyではhibern
 
 // BugHub b740c850 / 7681ba25 (2026-12-21 00:01Z, Aiterm 0.70.183): pty_send refused before any keystroke (nothing typed), so the seat is closed, relaunched and the same words sent once.
 for (const [code, text, state] of [
-  ['AGENT_TUI_BACKGROUNDED', 'aiterm: AGENT_TUI_BACKGROUNDED session=bot-a\npane tty 上に agent が実在するが前面プロセスグループでなく、fg でも前面へ戻りません。打鍵は shell に落ちるため送信していません。pty_read(screen:true) で画面を確認してください。'],
+  ['AGENT_TUI_BACKGROUNDED', 'aiterm: AGENT_TUI_BACKGROUNDED session=bot-a foreground=bash\npane tty 上に agent が実在するが前面プロセスグループでなく、fg でも前面へ戻りません。打鍵は shell に落ちるため送信していません。pty_read(screen:true) で画面を確認してください。'],
   ['AGENT_TTY_COOKED', 'aiterm: AGENT_TTY_COOKED session=bot-a\ntty が icanon/echo のままで raw へ戻せません: x。送信していません。'],
 ].flatMap(row => [[...row, 'idle'], [...row, 'busy']])) test(`${code} (seat observed ${state}): nothing was typed, so the seat is closed, relaunched and the same words sent once`, async () => {
   const calls = [], classifier = new AitermClient()
@@ -1631,7 +1631,7 @@ for (const [code, text, state] of [
 })
 
 test('AGENT_TUI_BACKGROUNDED after the relaunch fails the delivery as unsent: one relaunch, no loop, input never counted as started', async () => {
-  const calls = [], classifier = new AitermClient(), text = 'aiterm: AGENT_TUI_BACKGROUNDED session=bot-a\n打鍵は shell に落ちるため送信していません。'
+  const calls = [], classifier = new AitermClient(), text = 'aiterm: AGENT_TUI_BACKGROUNDED session=bot-a foreground=bash\n打鍵は shell に落ちるため送信していません。'
   classifier.client = { async callTool({ name, arguments: args }) {
     calls.push(name)
     if (name === 'pty_send') return { isError: true, content: [{ type: 'text', text }] }
