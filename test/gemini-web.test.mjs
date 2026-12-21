@@ -893,6 +893,12 @@ test('gw-wait-noreply: a tool-cap cut with no reply node and seat calls this rou
   const d = await run([ok('real answer'), cut(), ok('finished')], [11, 12, 0]) // an empty capped round must not erase the held answer
   assert.deepEqual(await d.driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'real answer' }); assert.equal(d.sent.length, 3)
 })
+test('gw-wait-noreply: a sign-out seen at the noReply cut ends as awaiting_login, not SELECTOR_BROKEN (gw-noreply-login)', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw-')); let out = false, cur
+  const page = { ...fakePage([]), loginRequired: async () => out, send: async () => { cur = awaitPage([{ count: 0, text: '', busy: true, href: 'h' }, { count: 0, text: '', busy: false, href: 'h' }], { noReplyMs: 10 }); await cur.send('x'); out = true }, awaitReply: () => cur.awaitReply() }
+  const driver = createFrozenDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), hubFor: async () => ({}), callCount: () => 5, log: () => {} })
+  assert.deepEqual(await driver.run({ botId: 'b', text: 't' }), { state: 'awaiting_login' })
+})
 test('gw48: send enters a generating thread: nothing is pasted while Stop is visible, the paste follows once it is idle (gw48-send-busy-entry)', async () => {
   const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
   const until = Date.now() + 60; state.cards = []; state.stopAt = t => t < until
