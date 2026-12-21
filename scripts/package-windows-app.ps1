@@ -31,6 +31,7 @@ try {
             if (!(Test-Path -LiteralPath $taskDll) -or (Get-FileHash -LiteralPath $taskDll -Algorithm SHA256).Hash.ToLowerInvariant() -ne $taskDllHash) { throw 'datachannel.dllがありません、またはSHA-256が一致しません。' }
         }
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'uninstall-windows.ps1') -Destination $taskApp -Force
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'register-windows-firewall.ps1') -Destination $taskApp -Force
         [IO.Compression.ZipFile]::CreateFromDirectory($taskApp, (Join-Path $taskWork "BellTeam-$taskRid.zip"), [IO.Compression.CompressionLevel]::Optimal, $false)
     }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'install-windows.ps1') -Destination $taskWork -Force
