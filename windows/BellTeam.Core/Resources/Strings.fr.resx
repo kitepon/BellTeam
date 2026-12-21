@@ -1054,12 +1054,12 @@
   <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Au travail</value></data>
   <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>En ligne · En attente</value></data>
   <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Hors ligne</value></data>
-  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>I want conversations to be easy to read on Windows too.</value></data>
-  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Previewing images and cards.**</value></data>
-  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Preview input</value></data>
-  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Where should we start?</value></data>
-  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>View image</value></data>
-  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Export conversation</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Je voudrais aussi faciliter la lecture des conversations sous Windows.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Test d’affichage des images et des cartes.**</value></data>
+  <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Saisie test</value></data>
+  <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Par quoi commencer ?</value></data>
+  <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>Voir l’image</value></data>
+  <data name="Workspace_PreviewMessages_7" xml:space="preserve"><value>Exporter la conversation</value></data>
   <data name="Workspace_Profile_4" xml:space="preserve"><value>{0}
 {1}
 
@@ -1141,5 +1141,5 @@ Membres participants
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modèles tiers</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Postes</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Règles par poste et demandes de changement</value></data>
-  <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
+  <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>Liste des MCP et ajouts personnels</value></data>
 </root>

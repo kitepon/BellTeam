@@ -1119,7 +1119,7 @@ Vull configurar-ho</value></data>
   <data name="Confirm_Restart" xml:space="preserve"><value>Torna a prémer per aturar la tasca activa i reiniciar</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Les converses i la configuració d’aquest servidor no s’esborraran. Per tornar-lo a fer servir, caldrà iniciar sessió.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Voleu eliminar «{0}»?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam s'executa al vostre propi entorn (Docker) i es connecta als comptes de la vostra pròpia IA, com ara Claude Code o Codex.</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Introduïu l’URL de BellTeam a la LAN. Les connexions externes utilitzen HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>No ha funcionat. Comproveu la connexió, espereu una mica i torneu-ho a provar.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Llista de bloquejos</value></data>
@@ -1149,39 +1149,39 @@ Vull configurar-ho</value></data>
   <data name="AccessLogin_NoApplication" xml:space="preserve"><value>Aquest servidor no demana inici de sessió amb Cloudflare Access.</value></data>
   <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>L’inici de sessió amb Cloudflare Access requereix una adreça de servidor "https://".</value></data>
   <data name="AccessLogin_Failed" xml:space="preserve"><value>No s’ha completat l’inici de sessió. Torneu-ho a provar.</value></data>
-  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Every MCP active in this BellTeam. Commercial standard entries are read-only; personal ones can be added and removed. Changes reach idle and newly started seats automatically. Placing binaries on the host is not done here.</value></data>
-  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web seats use the cloud @Bellteam Mcp, so personal MCPs added here do not reach them.</value></data>
-  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Loading the MCP list…</value></data>
-  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Only the Owner can see the MCP list.</value></data>
-  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>This server does not support the MCP list yet.</value></data>
-  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Could not read the MCP list: {0}</value></data>
-  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Commercial standard (read-only)</value></data>
-  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personal</value></data>
-  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>No personal MCPs yet.</value></data>
-  <data name="SettingsMcp_Add" xml:space="preserve"><value>Add a personal MCP</value></data>
-  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Close</value></data>
-  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Add</value></data>
-  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirm delete</value></data>
-  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lowercase letters, digits, _ -)</value></data>
-  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (one per line)</value></data>
-  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Environment (KEY=VALUE per line)</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Tots els MCP actius en aquest BellTeam. Les entrades estàndard comercials són només de lectura; les personals es poden afegir i eliminar. Els canvis arriben automàticament als seients inactius i als que s'acaben d'iniciar. La col·locació de binaris al host no es fa aquí.</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>Els seients de gemini-web utilitzen el @Bellteam Mcp al núvol, així que els MCP personals afegits aquí no hi arriben.</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>S'està carregant la llista d'MCP…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Només l'Owner pot veure la llista d'MCP.</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>Aquest servidor encara no admet la llista d'MCP.</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>No s'ha pogut llegir la llista d'MCP: {0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Estàndard comercial (només lectura)</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personals</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>Encara no hi ha cap MCP personal.</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>Afegeix un MCP personal</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Tanca</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Afegeix</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Elimina</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirma l'eliminació</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lletres minúscules, dígits, _ -)</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Nom</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Ordre</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (un per línia)</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Entorn (KEY=VALUE per línia)</value></data>
   <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL (https://)</value></data>
-  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Headers (Name: value per line)</value></data>
-  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Host file</value></data>
-  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Added in CLI</value></data>
-  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Managed by External Connection</value></data>
-  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sync again</value></data>
-  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Applying the settings failed: {0}</value></data>
-  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Applying the settings failed.</value></data>
-  <data name="SettingsMcp_Working" xml:space="preserve"><value>Applying…</value></data>
-  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" is not in the expected form.</value></data>
-  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>This ID is used by a commercial standard MCP.</value></data>
-  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>This ID is already in use.</value></data>
-  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>This MCP cannot be changed.</value></data>
-  <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
-  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
-  <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Capçaleres (Name: value per línia)</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Fitxer al host</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Afegit a la CLI</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Gestionat per Connexió externa</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sincronitza de nou</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>No s'ha pogut aplicar la configuració: {0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>No s'ha pogut aplicar la configuració.</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>S'està aplicant…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>«{0}» no té el format esperat.</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>Aquest ID l'utilitza un MCP estàndard comercial.</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>Aquest ID ja està en ús.</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Aquest MCP no es pot modificar.</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>No s'ha trobat aquest MCP (ja s'ha eliminat).</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>No s'ha acceptat l'entrada: {0}</value></data>
+  <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Llista d'MCP i addicions personals</value></data>
 </root>

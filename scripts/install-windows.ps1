@@ -75,7 +75,11 @@ Get-ChildItem -LiteralPath $taskPublish | Copy-Item -Destination $taskInstall -R
 if (!$taskFromRelease) {   # the published zip already carries uninstall-windows.ps1; the share-in registration needs this checkout (windows\Packaging) and the Windows SDK, so a downloaded install has none
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'uninstall-windows.ps1') -Destination (Join-Path $taskInstall 'uninstall-windows.ps1') -Force
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'register-windows-share-target.ps1') -Destination (Join-Path $taskInstall 'register-windows-share-target.ps1') -Force
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'register-windows-firewall.ps1') -Destination (Join-Path $taskInstall 'register-windows-firewall.ps1') -Force
 }
+# The QR sign-in and the child join listen on the LAN: without this rule Windows Firewall drops the phone's reply (one UAC prompt, Private networks only). A refusal leaves the app usable (Windows asks again on the first listen).
+try { & (Join-Path $taskInstall 'register-windows-firewall.ps1') -Exe $taskExe }
+catch { Write-Warning "スマホの返事を受けるためのファイアウォール規則を作れませんでした（管理者の確認を断った場合を含む）。BellTeam本体は導入済みです。あとから作るには $taskInstall\register-windows-firewall.ps1 -Exe $taskExe を実行してください。" }
 $taskShortcutInstall = Start-Process -FilePath $taskExe -ArgumentList '--install-shortcut' -WindowStyle Hidden -Wait -PassThru
 if ($taskShortcutInstall.ExitCode -ne 0) { throw 'BellTeamのスタートメニュー登録に失敗しました。' }
 

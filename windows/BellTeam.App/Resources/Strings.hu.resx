@@ -1161,38 +1161,38 @@ Szeretném ezt beállítani.</value></data>
   <data name="JobTitles_Changed" xml:space="preserve"><value>Közben más módosítás történt. Frissítettük az adatokat, próbáld újra.</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Erről a kérelemről már döntöttek.</value></data>
   <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Beosztás</value></data>
-  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Every MCP active in this BellTeam. Commercial standard entries are read-only; personal ones can be added and removed. Changes reach idle and newly started seats automatically. Placing binaries on the host is not done here.</value></data>
-  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web seats use the cloud @Bellteam Mcp, so personal MCPs added here do not reach them.</value></data>
-  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Loading the MCP list…</value></data>
-  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Only the Owner can see the MCP list.</value></data>
-  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>This server does not support the MCP list yet.</value></data>
-  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Could not read the MCP list: {0}</value></data>
-  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Commercial standard (read-only)</value></data>
-  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personal</value></data>
-  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>No personal MCPs yet.</value></data>
-  <data name="SettingsMcp_Add" xml:space="preserve"><value>Add a personal MCP</value></data>
-  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Close</value></data>
-  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Add</value></data>
-  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirm delete</value></data>
-  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lowercase letters, digits, _ -)</value></data>
-  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (one per line)</value></data>
-  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Environment (KEY=VALUE per line)</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Az engedélyezett MCP-k listája. A kereskedelmi alapcsomag csak olvasható, személyes MCP-ket hozzáadhat és törölhet. A módosítások automatikusan érvényesülnek a várakozó és az újonnan induló helyeken. A gazdagép futtatható fájljainak telepítése itt nem kezelhető.</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>A gemini-web helyei a felhőbeli @Bellteam Mcp szolgáltatást használják, így az itt megadott személyes MCP-k nem jutnak el hozzájuk.</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>MCP-lista betöltése…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Az MCP-listát csak a tulajdonos láthatja.</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>Ez a szerver még nem támogatja az MCP-listát.</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Az MCP-lista nem olvasható: {0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Kereskedelmi alapcsomag (csak olvasható)</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Személyes</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>Még nincs személyes MCP.</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>Személyes MCP hozzáadása</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Bezárás</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Hozzáadás</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Törlés</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Törlés megerősítése</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (a–z, 0–9, _ -)</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Név</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Parancs</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Argumentumok (soronként egy)</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Környezeti változók (soronként egy KEY=VALUE)</value></data>
   <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL (https://)</value></data>
-  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Headers (Name: value per line)</value></data>
-  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Host file</value></data>
-  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Added in CLI</value></data>
-  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Managed by External Connection</value></data>
-  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sync again</value></data>
-  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Applying the settings failed: {0}</value></data>
-  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Applying the settings failed.</value></data>
-  <data name="SettingsMcp_Working" xml:space="preserve"><value>Applying…</value></data>
-  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" is not in the expected form.</value></data>
-  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>This ID is used by a commercial standard MCP.</value></data>
-  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>This ID is already in use.</value></data>
-  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>This MCP cannot be changed.</value></data>
-  <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
-  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Fejlécek (soronként egy Name: value)</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Gazdagépre telepítve</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Közvetlen CLI-regisztráció</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Kezelés a külső integrációk beállításaiban</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Újraszinkronizálás</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>A beállítások alkalmazása sikertelen: {0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>A beállítások alkalmazása sikertelen.</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>Alkalmazás…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>Hibás formátum: „{0}”.</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>Ezt az ID-t a kereskedelmi alapcsomag használja.</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>Ez az ID már foglalt.</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Ez az MCP nem módosítható.</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>Ez az MCP nem található (már törölték).</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>A megadott adatok nem fogadhatók el: {0}</value></data>
 </root>

@@ -1161,38 +1161,38 @@ Saya mahu sediakan ini</value></data>
   <data name="JobTitles_Changed" xml:space="preserve"><value>Perubahan lain dibuat dahulu. Data sudah dimuat semula. Sila cuba lagi.</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>Keputusan untuk permohonan ini sudah dibuat.</value></data>
   <data name="MemberEditors_JobTitle" xml:space="preserve"><value>Jawatan</value></data>
-  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Every MCP active in this BellTeam. Commercial standard entries are read-only; personal ones can be added and removed. Changes reach idle and newly started seats automatically. Placing binaries on the host is not done here.</value></data>
-  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web seats use the cloud @Bellteam Mcp, so personal MCPs added here do not reach them.</value></data>
-  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Loading the MCP list…</value></data>
-  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Only the Owner can see the MCP list.</value></data>
-  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>This server does not support the MCP list yet.</value></data>
-  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Could not read the MCP list: {0}</value></data>
-  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Commercial standard (read-only)</value></data>
-  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personal</value></data>
-  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>No personal MCPs yet.</value></data>
-  <data name="SettingsMcp_Add" xml:space="preserve"><value>Add a personal MCP</value></data>
-  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Close</value></data>
-  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Add</value></data>
-  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirm delete</value></data>
-  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lowercase letters, digits, _ -)</value></data>
-  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (one per line)</value></data>
-  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Environment (KEY=VALUE per line)</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Senarai MCP yang aktif. MCP standard komersial hanya boleh dibaca. MCP peribadi boleh ditambah dan dipadam. Perubahan digunakan secara automatik pada tempat duduk yang menunggu dan yang baru dimulakan. Penempatan fail boleh laku pada hos tidak diurus di sini.</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>Tempat duduk gemini-web menggunakan @Bellteam Mcp di awan, jadi MCP peribadi di sini tidak tersedia untuknya.</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Memuatkan senarai MCP…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Hanya pemilik boleh melihat senarai MCP.</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>Pelayan ini belum menyokong senarai MCP.</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Gagal membaca senarai MCP: {0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Standard komersial (baca sahaja)</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Peribadi</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>Belum ada MCP peribadi.</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>Tambah MCP peribadi</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Tutup</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Tambah</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Padam</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Sahkan pemadaman</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (a-z, 0-9, _ -)</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Nama</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Perintah</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Argumen (satu setiap baris)</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Pemboleh ubah persekitaran (satu KEY=VALUE setiap baris)</value></data>
   <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL (https://)</value></data>
-  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Headers (Name: value per line)</value></data>
-  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Host file</value></data>
-  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Added in CLI</value></data>
-  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Managed by External Connection</value></data>
-  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sync again</value></data>
-  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Applying the settings failed: {0}</value></data>
-  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Applying the settings failed.</value></data>
-  <data name="SettingsMcp_Working" xml:space="preserve"><value>Applying…</value></data>
-  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" is not in the expected form.</value></data>
-  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>This ID is used by a commercial standard MCP.</value></data>
-  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>This ID is already in use.</value></data>
-  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>This MCP cannot be changed.</value></data>
-  <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
-  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Pengepala (satu Name: value setiap baris)</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Diletakkan pada hos</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Daftar terus di CLI</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Diurus dalam tetapan integrasi luaran</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Segerakkan semula</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Gagal menggunakan tetapan: {0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Gagal menggunakan tetapan.</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>Menggunakan tetapan…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>Format “{0}” salah.</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>ID ini digunakan oleh MCP standard komersial.</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>ID ini sudah digunakan.</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>MCP ini tidak boleh diubah.</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>MCP ini tidak ditemui (sudah dipadam).</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Input tidak dapat diterima: {0}</value></data>
 </root>

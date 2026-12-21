@@ -1119,7 +1119,7 @@
   <data name="Confirm_Restart" xml:space="preserve"><value>আবার চাপলে চলমান কাজ থামিয়ে পুনরায় চালু হবে</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>এই সার্ভারের কথোপকথন ও সেটিংস মুছবে না। আবার ব্যবহার করতে লগইন করতে হবে।</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}” মুছবেন?</value></data>
-  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
+  <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam আপনার নিজের পরিবেশে (Docker) চলে এবং আপনার নিজস্ব AI-এর (যেমন Claude Code বা Codex) অ্যাকাউন্টের সাথে সংযুক্ত হয়।</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN-এর BellTeam URL লিখুন। বাহ্যিক সংযোগে HTTPS ব্যবহার করুন।</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>কাজটি হয়নি। সংযোগ পরীক্ষা করে কিছুক্ষণ পর আবার চেষ্টা করুন।</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>ব্লক তালিকা</value></data>
@@ -1149,39 +1149,39 @@
   <data name="AccessLogin_NoApplication" xml:space="preserve"><value>এই সার্ভার Cloudflare Access সাইন-ইন চায় না।</value></data>
   <data name="AccessLogin_HttpsOnly" xml:space="preserve"><value>Cloudflare Access সাইন-ইনের জন্য https:// সার্ভার ঠিকানা লাগবে।</value></data>
   <data name="AccessLogin_Failed" xml:space="preserve"><value>সাইন-ইন সম্পূর্ণ হয়নি। আবার চেষ্টা করুন।</value></data>
-  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Every MCP active in this BellTeam. Commercial standard entries are read-only; personal ones can be added and removed. Changes reach idle and newly started seats automatically. Placing binaries on the host is not done here.</value></data>
-  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web seats use the cloud @Bellteam Mcp, so personal MCPs added here do not reach them.</value></data>
-  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Loading the MCP list…</value></data>
-  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Only the Owner can see the MCP list.</value></data>
-  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>This server does not support the MCP list yet.</value></data>
-  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Could not read the MCP list: {0}</value></data>
-  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Commercial standard (read-only)</value></data>
-  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personal</value></data>
-  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>No personal MCPs yet.</value></data>
-  <data name="SettingsMcp_Add" xml:space="preserve"><value>Add a personal MCP</value></data>
-  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Close</value></data>
-  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Add</value></data>
-  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirm delete</value></data>
-  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lowercase letters, digits, _ -)</value></data>
-  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (one per line)</value></data>
-  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Environment (KEY=VALUE per line)</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>এই BellTeam-এ সক্রিয় সব MCP। বাণিজ্যিক স্ট্যান্ডার্ড এন্ট্রিগুলো শুধু পড়া যায়; ব্যক্তিগতগুলো যোগ ও মুছে ফেলা যায়। পরিবর্তনগুলো নিষ্ক্রিয় এবং নতুন শুরু হওয়া সিটে স্বয়ংক্রিয়ভাবে পৌঁছায়। হোস্টে বাইনারি রাখার কাজ এখানে করা হয় না।</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web সিট ক্লাউডের @Bellteam Mcp ব্যবহার করে, তাই এখানে যোগ করা ব্যক্তিগত MCP সেগুলোতে পৌঁছায় না।</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>MCP তালিকা লোড হচ্ছে…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>শুধু মালিক MCP তালিকা দেখতে পারেন।</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>এই সার্ভার এখনো MCP তালিকা সমর্থন করে না।</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>MCP তালিকা পড়া যায়নি: {0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>বাণিজ্যিক স্ট্যান্ডার্ড (শুধু পঠনযোগ্য)</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>ব্যক্তিগত</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>এখনো কোনো ব্যক্তিগত MCP নেই।</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>ব্যক্তিগত MCP যোগ করুন</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>বন্ধ করুন</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>যোগ করুন</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>মুছুন</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>মুছে ফেলা নিশ্চিত করুন</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (ইংরেজি ছোট হাতের অক্ষর, সংখ্যা, _ -)</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>নাম</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>কমান্ড</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>আর্গুমেন্ট (প্রতি লাইনে একটি)</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>এনভায়রনমেন্ট (প্রতি লাইনে KEY=VALUE)</value></data>
   <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL (https://)</value></data>
-  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Headers (Name: value per line)</value></data>
-  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Host file</value></data>
-  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Added in CLI</value></data>
-  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Managed by External Connection</value></data>
-  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sync again</value></data>
-  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Applying the settings failed: {0}</value></data>
-  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Applying the settings failed.</value></data>
-  <data name="SettingsMcp_Working" xml:space="preserve"><value>Applying…</value></data>
-  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" is not in the expected form.</value></data>
-  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>This ID is used by a commercial standard MCP.</value></data>
-  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>This ID is already in use.</value></data>
-  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>This MCP cannot be changed.</value></data>
-  <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
-  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
-  <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>হেডার (প্রতি লাইনে Name: value)</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>হোস্ট ফাইল</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>CLI-তে যোগ করা</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>বহিঃসংযোগ দ্বারা পরিচালিত</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>আবার সিঙ্ক করুন</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>সেটিংস প্রয়োগ ব্যর্থ হয়েছে: {0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>সেটিংস প্রয়োগ ব্যর্থ হয়েছে।</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>প্রয়োগ হচ্ছে…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" প্রত্যাশিত ফরম্যাটে নেই।</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>এই ID একটি বাণিজ্যিক স্ট্যান্ডার্ড MCP ব্যবহার করছে।</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>এই ID ইতিমধ্যে ব্যবহৃত হচ্ছে।</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>এই MCP পরিবর্তন করা যায় না।</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>এই MCP পাওয়া যায়নি (ইতিমধ্যে মুছে ফেলা হয়েছে)।</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ইনপুট গ্রহণ করা হয়নি: {0}</value></data>
+  <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP তালিকা ও ব্যক্তিগত সংযোজন</value></data>
 </root>

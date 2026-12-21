@@ -239,6 +239,19 @@ public sealed class AppLoginTests
         Render(view, "04c-waiting-qr-paste-error");
     });
 
+    // Marian L1: the paste hint is drawn once (the field's own placeholder), the field has a visible border, and the join code stays inside a 640 px window under the QR (no scrolling).
+    [Fact]
+    public void TheWaitingQrScreenShowsThePasteHintOnceInABorderedFieldAndTheCodeWithoutScrolling() => RunSta(() =>
+    {
+        var view = new FirstScreenView(new AccountView(Local())); view.ShowApproval("QR-LINK", DateTimeOffset.Now.AddMinutes(10), "QR-CODE", text => Task.FromResult<string?>(null));
+        view.Measure(new Size(520, double.PositiveInfinity)); view.Arrange(new Rect(0, 0, 520, view.DesiredSize.Height)); view.UpdateLayout();
+        Assert.Single(Texts(view), text => text == AppStrings.Audit_PasteHint);
+        var box = Descendants<TextBox>(view).Single(b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) != "first-screen-code");
+        var border = Assert.IsType<Border>(((FrameworkElement)box.Parent).Parent); Assert.True(border.BorderThickness.Left > 0 && border.BorderBrush is not null);
+        var code = Descendants<TextBox>(view).Single(b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code");
+        Assert.True(code.TransformToAncestor(view).Transform(new Point(0, code.ActualHeight)).Y <= 560, "the join code is below the 640 px window's fold");
+    });
+
     // L4: the paid device's gate (サーバーにつなぐ) drawn to PNG; no assertion beyond the button being shown.
     [Fact]
     public void TheGateOfAPaidDeviceShowsTheConnectButton() => RunSta(() =>

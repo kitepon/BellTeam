@@ -143,6 +143,17 @@ public sealed class DeviceRoleCardTests
         }
     }
 
+    // A PC is never a parent and cannot be promoted (contract 1.70 11.13, 1.75 11.12): its role card has no action, so it draws nothing (no lone heading).
+    [Theory]
+    [InlineData("child")]
+    [InlineData("parent")]
+    public Task PcRoleWithoutActionsDrawsNoCard(string role) => Ui.Run(async () =>
+    {
+        var card = new DeviceRoleCard(() => new DeviceRoleOperations(() => Task.FromResult(role), null, null), error => error.Message, CancellationToken.None);
+        await card.LoadAsync();
+        Assert.Empty(card.Children);
+    });
+
     private static void Click(DeviceRoleCard card, string label)
     {
         card.Children.OfType<Button>().Single(button => Equals(label, button.Content))

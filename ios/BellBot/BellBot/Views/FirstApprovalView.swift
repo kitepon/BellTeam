@@ -61,7 +61,7 @@ struct FirstApprovalView: View {
             if joining { joinChoice } else {
                 VStack(alignment: .leading, spacing: 14) {
                     Button { Task { await account.startHere { try await account.openEntry(for: store) } } } label: { Text("この端末で始める・再開").frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .buttonStyle(.bellPrimary).controlSize(.large)
                         .disabled(account.busy).accessibilityIdentifier("first-screen-start")
                     if let notice = offer.notice {
                         Text(notice).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)

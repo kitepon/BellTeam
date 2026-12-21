@@ -1161,38 +1161,38 @@
   <data name="JobTitles_Changed" xml:space="preserve"><value>ಅಷ್ಟರಲ್ಲಿ ಬೇರೊಂದು ಬದಲಾವಣೆ ಆಗಿದೆ. ಮತ್ತೆ ಲೋಡ್ ಮಾಡಲಾಗಿದೆ. ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
   <data name="JobTitles_Decided" xml:space="preserve"><value>ಈ ಅರ್ಜಿಯ ಬಗ್ಗೆ ಈಗಾಗಲೇ ನಿರ್ಧಾರವಾಗಿದೆ.</value></data>
   <data name="MemberEditors_JobTitle" xml:space="preserve"><value>ಹುದ್ದೆ</value></data>
-  <data name="SettingsMcp_Intro" xml:space="preserve"><value>Every MCP active in this BellTeam. Commercial standard entries are read-only; personal ones can be added and removed. Changes reach idle and newly started seats automatically. Placing binaries on the host is not done here.</value></data>
-  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web seats use the cloud @Bellteam Mcp, so personal MCPs added here do not reach them.</value></data>
-  <data name="SettingsMcp_Loading" xml:space="preserve"><value>Loading the MCP list…</value></data>
-  <data name="SettingsMcp_Denied" xml:space="preserve"><value>Only the Owner can see the MCP list.</value></data>
-  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>This server does not support the MCP list yet.</value></data>
-  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>Could not read the MCP list: {0}</value></data>
-  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>Commercial standard (read-only)</value></data>
-  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>Personal</value></data>
-  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>No personal MCPs yet.</value></data>
-  <data name="SettingsMcp_Add" xml:space="preserve"><value>Add a personal MCP</value></data>
-  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>Close</value></data>
-  <data name="SettingsMcp_Submit" xml:space="preserve"><value>Add</value></data>
-  <data name="SettingsMcp_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>Confirm delete</value></data>
-  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (lowercase letters, digits, _ -)</value></data>
-  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>Name</value></data>
-  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>Command</value></data>
-  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>Arguments (one per line)</value></data>
-  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>Environment (KEY=VALUE per line)</value></data>
+  <data name="SettingsMcp_Intro" xml:space="preserve"><value>ಇದು ಸಕ್ರಿಯ MCP ಗಳ ಪಟ್ಟಿ. ವಾಣಿಜ್ಯ ಆವೃತ್ತಿಯ ಪ್ರಮಾಣಿತ MCP ಗಳನ್ನು ನೋಡಲು ಮಾತ್ರ ಸಾಧ್ಯ. ವೈಯಕ್ತಿಕ MCP ಗಳನ್ನು ಸೇರಿಸಬಹುದು ಮತ್ತು ಅಳಿಸಬಹುದು. ಬದಲಾವಣೆಗಳು ಕಾಯುತ್ತಿರುವ ಮತ್ತು ಹೊಸದಾಗಿ ಆರಂಭವಾಗುವ ಸೀಟ್‌ಗಳಿಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಅನ್ವಯಿಸುತ್ತವೆ. ಹೋಸ್ಟ್‌ನಲ್ಲಿ ಕಾರ್ಯಗತ ಫೈಲ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸುವ ಕೆಲಸ ಇಲ್ಲಿ ನಡೆಯುವುದಿಲ್ಲ.</value></data>
+  <data name="SettingsMcp_Note" xml:space="preserve"><value>gemini-web ಸೀಟ್‌ಗಳು ಕ್ಲೌಡ್‌ನ @Bellteam Mcp ಬಳಸುವುದರಿಂದ ಇಲ್ಲಿನ ವೈಯಕ್ತಿಕ MCP ಗಳು ಅವುಗಳಿಗೆ ಲಭ್ಯವಿಲ್ಲ.</value></data>
+  <data name="SettingsMcp_Loading" xml:space="preserve"><value>MCP ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="SettingsMcp_Denied" xml:space="preserve"><value>ಮಾಲೀಕರು ಮಾತ್ರ MCP ಪಟ್ಟಿಯನ್ನು ನೋಡಬಹುದು.</value></data>
+  <data name="SettingsMcp_NotFound" xml:space="preserve"><value>ಈ ಸರ್ವರ್ ಇನ್ನೂ MCP ಪಟ್ಟಿಯನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.</value></data>
+  <data name="SettingsMcp_ReadFailed" xml:space="preserve"><value>MCP ಪಟ್ಟಿಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ: {0}</value></data>
+  <data name="SettingsMcp_CommercialHeader" xml:space="preserve"><value>ವಾಣಿಜ್ಯ ಪ್ರಮಾಣಿತ (ಬದಲಿಸಲಾಗದು)</value></data>
+  <data name="SettingsMcp_PersonalHeader" xml:space="preserve"><value>ವೈಯಕ್ತಿಕ</value></data>
+  <data name="SettingsMcp_PersonalNone" xml:space="preserve"><value>ಇನ್ನೂ ವೈಯಕ್ತಿಕ MCP ಗಳಿಲ್ಲ.</value></data>
+  <data name="SettingsMcp_Add" xml:space="preserve"><value>ವೈಯಕ್ತಿಕ MCP ಸೇರಿಸಿ</value></data>
+  <data name="SettingsMcp_Cancel" xml:space="preserve"><value>ಮುಚ್ಚಿ</value></data>
+  <data name="SettingsMcp_Submit" xml:space="preserve"><value>ಸೇರಿಸಿ</value></data>
+  <data name="SettingsMcp_Delete" xml:space="preserve"><value>ಅಳಿಸಿ</value></data>
+  <data name="SettingsMcp_DeleteConfirm" xml:space="preserve"><value>ಅಳಿಸುವುದನ್ನು ದೃಢೀಕರಿಸಿ</value></data>
+  <data name="SettingsMcp_FieldId" xml:space="preserve"><value>ID (ಇಂಗ್ಲಿಷ್ ಸಣ್ಣಕ್ಷರಗಳು, ಅಂಕೆಗಳು, _ -)</value></data>
+  <data name="SettingsMcp_FieldName" xml:space="preserve"><value>ಹೆಸರು</value></data>
+  <data name="SettingsMcp_FieldCommand" xml:space="preserve"><value>ಕಮಾಂಡ್</value></data>
+  <data name="SettingsMcp_FieldArgs" xml:space="preserve"><value>ಆರ್ಗ್ಯುಮೆಂಟ್‌ಗಳು (ಸಾಲಿಗೆ ಒಂದು)</value></data>
+  <data name="SettingsMcp_FieldEnv" xml:space="preserve"><value>ಪರಿಸರ ವೇರಿಯೇಬಲ್‌ಗಳು (ಸಾಲಿಗೆ ಒಂದು KEY=VALUE)</value></data>
   <data name="SettingsMcp_FieldUrl" xml:space="preserve"><value>URL (https://)</value></data>
-  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>Headers (Name: value per line)</value></data>
-  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>Host file</value></data>
-  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>Added in CLI</value></data>
-  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>Managed by External Connection</value></data>
-  <data name="SettingsMcp_Resync" xml:space="preserve"><value>Sync again</value></data>
-  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>Applying the settings failed: {0}</value></data>
-  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>Applying the settings failed.</value></data>
-  <data name="SettingsMcp_Working" xml:space="preserve"><value>Applying…</value></data>
-  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>"{0}" is not in the expected form.</value></data>
-  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>This ID is used by a commercial standard MCP.</value></data>
-  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>This ID is already in use.</value></data>
-  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>This MCP cannot be changed.</value></data>
-  <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
-  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
+  <data name="SettingsMcp_FieldHeaders" xml:space="preserve"><value>ಹೆಡರ್‌ಗಳು (ಸಾಲಿಗೆ ಒಂದು Name: value)</value></data>
+  <data name="SettingsMcp_HostFile" xml:space="preserve"><value>ಹೋಸ್ಟ್‌ನಲ್ಲಿ ಸ್ಥಾಪನೆ</value></data>
+  <data name="SettingsMcp_CliConfig" xml:space="preserve"><value>CLI ನಲ್ಲಿ ನೇರ ನೋಂದಣಿ</value></data>
+  <data name="SettingsMcp_FeatureSetting" xml:space="preserve"><value>ಬಾಹ್ಯ ಸಂಯೋಜನೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ನಿರ್ವಹಿಸಿ</value></data>
+  <data name="SettingsMcp_Resync" xml:space="preserve"><value>ಮರುಸಿಂಕ್ ಮಾಡಿ</value></data>
+  <data name="SettingsMcp_SyncFailed" xml:space="preserve"><value>ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗಲಿಲ್ಲ: {0}</value></data>
+  <data name="SettingsMcp_SyncFailedPlain" xml:space="preserve"><value>ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="SettingsMcp_Working" xml:space="preserve"><value>ಅನ್ವಯಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="SettingsMcp_BadLine" xml:space="preserve"><value>“{0}” ನ ಸ್ವರೂಪ ತಪ್ಪಾಗಿದೆ.</value></data>
+  <data name="SettingsMcp_Reserved" xml:space="preserve"><value>ಈ ID ವಾಣಿಜ್ಯ ಆವೃತ್ತಿಯ ಪ್ರಮಾಣಿತ MCP ಗೆ ಬಳಕೆಯಲ್ಲಿದೆ.</value></data>
+  <data name="SettingsMcp_Conflict" xml:space="preserve"><value>ಈ ID ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ.</value></data>
+  <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>ಈ MCP ಅನ್ನು ಬದಲಿಸಲಾಗದು.</value></data>
+  <data name="SettingsMcp_Gone" xml:space="preserve"><value>ಈ MCP ಕಂಡುಬಂದಿಲ್ಲ (ಈಗಾಗಲೇ ಅಳಿಸಲಾಗಿದೆ).</value></data>
+  <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ಇನ್‌ಪುಟ್ ಸ್ವೀಕರಿಸಲಾಗಲಿಲ್ಲ: {0}</value></data>
 </root>
