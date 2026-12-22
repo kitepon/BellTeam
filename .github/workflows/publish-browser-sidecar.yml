@@ -55,7 +55,7 @@
         },
         {
           "name": "登録する",
-          "run": "docker push \"$IMAGE:$GITHUB_SHA-${{ matrix.arch }}\""
+          "run": "# GHCR can answer \"unknown blob\" mid-push. Layers already pushed stay, so pushing again in this job resumes; a job rerun rebuilds new layer digests and starts over.\nfor attempt in 1 2 3 4 5 6; do\n  docker push \"$IMAGE:$GITHUB_SHA-${{ matrix.arch }}\" && break\n  [ \"$attempt\" = 6 ] && exit 1\n  sleep 20\ndone"
         }
       ]
     },
