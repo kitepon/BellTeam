@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-22T17:18:46Z",
-  "expiresAt": "2026-12-29T17:18:46Z",
+  "publishedAt": "2026-12-22T23:20:53Z",
+  "expiresAt": "2026-12-29T23:20:53Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "fdfa6857b8bef94a0cfafdf5a8783f195ea9bc66",
-      "versionId": "sha256:e4d9fac685b91f9a33bae186bb7aab64414492479f2358cfdf1e722c79f8ea6f",
+      "sourceCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457",
+      "versionId": "sha256:a82a7725ff20ca33b689844068114076cae8a85d487053096d48a6fa09c13823",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e4d9fac685b91f9a33bae186bb7aab64414492479f2358cfdf1e722c79f8ea6f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a82a7725ff20ca33b689844068114076cae8a85d487053096d48a6fa09c13823"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "共有の道具と仕事フォルダを読む道具を追加しました。役割を確認した相手には、確認の一手間なしで送れます。更新の確認で毎分起動していた短いコンテナを止めました。"
+        "内蔵ブラウザの操作口を、本体からだけ使えるようにしました。使っている部品の脆弱性を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "fdfa6857b8bef94a0cfafdf5a8783f195ea9bc66",
-      "versionId": "sha256:e4d9fac685b91f9a33bae186bb7aab64414492479f2358cfdf1e722c79f8ea6f",
+      "sourceCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457",
+      "versionId": "sha256:a82a7725ff20ca33b689844068114076cae8a85d487053096d48a6fa09c13823",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e4d9fac685b91f9a33bae186bb7aab64414492479f2358cfdf1e722c79f8ea6f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a82a7725ff20ca33b689844068114076cae8a85d487053096d48a6fa09c13823"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "共有の道具と仕事フォルダを読む道具を追加しました。役割を確認した相手には、確認の一手間なしで送れます。更新の確認で毎分起動していた短いコンテナを止めました。"
+        "内蔵ブラウザの操作口を、本体からだけ使えるようにしました。使っている部品の脆弱性を直しました。"
       ]
     },
     {
@@ -891,8 +891,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
-      "versionId": "a6982a8d9c29fe6c30c161ff90bcb5b3dc18858f364c71ea41621316df0bda76",
+      "sourceCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457",
+      "versionId": "028b0f98a09e70af7ad6a68074f57c4ab54a3ec9233af0f645a541342446ca66",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -900,16 +900,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055816Z/auth-mediation-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-amd64.tar.gz",
-          "bytes": 3759531,
-          "sha256": "a6982a8d9c29fe6c30c161ff90bcb5b3dc18858f364c71ea41621316df0bda76"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T231953Z/auth-mediation-4b5227976e4d3456d3a47e510cddb2d15c16d457-linux-amd64.tar.gz",
+          "bytes": 3764385,
+          "sha256": "028b0f98a09e70af7ad6a68074f57c4ab54a3ec9233af0f645a541342446ca66"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055816Z/auth-mediation-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11309,
-          "sha256": "8b219313c30e559126fb6ce0ddd9a69628d22b28232729284b939fee558c81d3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T231953Z/auth-mediation-4b5227976e4d3456d3a47e510cddb2d15c16d457-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10933,
+          "sha256": "35dd5e108167943b70fd7495a9128b2b4b23ddbfbc69aa4a9afe0028ea76eb4e"
         },
-        "signerCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756"
+        "signerCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -921,14 +921,13 @@
         }
       },
       "changes": [
-        "先頭が 0x00 の Ed25519 鍵でも、署名できるようになります。",
-        "http の答えを、固定の総時間で切らなくなります。"
+        "ログインしていない接続が居座れないようにしました。秘密の保管先が一時的に失敗した時は、失敗の種類が分かるエラーを返します。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756",
-      "versionId": "0c4f6f9271c945ed0d57b8a64d0cfc37654b13cd25855b71880fb3ee8fe51ff8",
+      "sourceCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457",
+      "versionId": "0c761b172f31244bbfd71834a21e2560973c19f7b3535eafd6f354f43f0a8104",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -936,16 +935,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055816Z/auth-mediation-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-arm64.tar.gz",
-          "bytes": 3759525,
-          "sha256": "0c4f6f9271c945ed0d57b8a64d0cfc37654b13cd25855b71880fb3ee8fe51ff8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T231953Z/auth-mediation-4b5227976e4d3456d3a47e510cddb2d15c16d457-linux-arm64.tar.gz",
+          "bytes": 3764386,
+          "sha256": "0c761b172f31244bbfd71834a21e2560973c19f7b3535eafd6f354f43f0a8104"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261219T055816Z/auth-mediation-2f1254a91400c40a0fcb53c6e7ee8717e04b0756-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11223,
-          "sha256": "d1c9af2e565a05d4f678573f2b4e43901cc719a9db5438a4e120be4a05994e26"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T231953Z/auth-mediation-4b5227976e4d3456d3a47e510cddb2d15c16d457-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10894,
+          "sha256": "1ec553bbe784c94ce8d7032e14714d21ed38e3d6a4f4e85986cb645c23912f18"
         },
-        "signerCommit": "2f1254a91400c40a0fcb53c6e7ee8717e04b0756"
+        "signerCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -957,8 +956,7 @@
         }
       },
       "changes": [
-        "先頭が 0x00 の Ed25519 鍵でも、署名できるようになります。",
-        "http の答えを、固定の総時間で切らなくなります。"
+        "ログインしていない接続が居座れないようにしました。秘密の保管先が一時的に失敗した時は、失敗の種類が分かるエラーを返します。"
       ]
     }
   ],
