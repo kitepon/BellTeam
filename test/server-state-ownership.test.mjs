@@ -41,6 +41,7 @@ test('本体5状態とAPNsだけを専用owner/modeへ準備し、席の文書�
   const before = await Promise.all(untouched.map(path => f.mode(path)))
   const result = await f.run('to-server'); assert.equal(result.files, 7)
   for (const path of ['state', 'rooms', 'owner', 'logs', 'shared/tools/bellteam-settings', 'shared/tools/apns', 'state/call-bridge', 'state/call-bridge-socket']) assert.equal(await f.mode(path), 0o711)
+  for (const path of ['bots', 'shared/tools']) assert.equal(await f.mode(path), 0o755)
   assert.equal(await f.mode('state/bots'), 0o700); assert.equal(await f.mode('state/bots/bot-a/bot.json'), 0o600)
   for (const path of ['', 'bots', 'shared', 'shared/tools']) assert.ok(f.owners.some(record => record.path === join(f.root, path) && record.uid === 1000 && record.gid === 1000))
   assert.ok(f.owners.some(record => record.path === join(f.root, 'state/bots/bot-a/bot.json') && record.uid === 1001 && record.gid === 1001))

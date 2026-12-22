@@ -44,7 +44,8 @@ export async function prepareServerStateOwnership({ root, privateRoot = root, di
   }
   for (const name of ['bots', 'shared', 'shared/tools']) {
     const path = join(root, name)
-    add(path, await directory(path), 1000, name === 'bots' ? 0o755 : 0o711)
+    // shared/tools is world-readable so the Body user can list it (list_shared_tools); secrets inside keep their own 0700/0600.
+    add(path, await directory(path), 1000, name === 'shared' ? 0o711 : 0o755)
   }
   for (const name of protectedRoots) {
     const path = privateRoot === root ? join(root, name) : join(privateRoot, name.split('/').at(-1))

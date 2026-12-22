@@ -303,6 +303,20 @@ flowchart LR
 
 Counted: every non-fork, non-owner `tools/call` resolved to that Bot, on arrival. A fork `tools/call` counts under its own session name (the seat header), never under the Bot id, so a fork's count does not mix with the main seat's concurrent turn (GF-02); the fork map keeps at most `FORK_CALL_KEYS` names and drops the oldest. Not counted (a lower bound): aggregator calls that bypass seat-mcp (RepoPeek) and Google search calls. A restart resets the count, so the consumer treats a lower value than before as a reset.
 
+## Read-to-Arm and shared tools wiring (audit-mcp-efficiency-20261222, t3d)
+
+```mermaid
+flowchart LR
+  T["mcp-tools callBellTeamTool"] -- "get_bot / list_bots: onRolesRead (not fork)" --> M["members callMemberTool"]
+  M -- "onRolesRead(from, botIds) after a successful read" --> T
+  T -- armRead --> S["conversation sendGate"]
+  T -- armRead --> A["lattice addGate"]
+  T -- "fork flag" --> L["latticeToolHandlers (a fork never arms start)"]
+  C["application-runtime"] -- "sharedToolsRoot = root/shared/tools" --> T --> M
+```
+
+The gates are `context.sendGate` / `context.addGate`, else the module singletons. `get_self` and the Owner seat arm nothing. State lives in the two gates (their READMEs); integration holds none. `shared/tools` itself is mode 0755 (server-state ownership) so the Body user can list it.
+
 ## 席のMCPのセッションと道具一覧の更新（C5）
 
 本体の更新を越えて動き続ける席のCLIが、古い道具一覧を持ち続けないための接続。`src/seat-mcp.mjs`の`/mcp`（内部入口と`/api/seat-mcp`の両方）が持つ。

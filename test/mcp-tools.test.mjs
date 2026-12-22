@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { callBellTeamTool, bellTeamTools, resolveBotImagePath } from '../src/mcp-tools.mjs'
 import { openSendGate } from '../src/conversation/send-gate.mjs'
+import { callMemberTool } from '../src/members/profiles-mcp.mjs'
 import { MEMBER_HARNESSES } from '../src/members/harnesses.mjs'
 
 test('Grokが返す相対画像パスを現在のprojectに対応する最新sessionから解決する', async () => {
@@ -25,6 +26,22 @@ test('Grokが返す相対画像パスを現在のprojectに対応する最新ses
   await writeFile(join(project, 'images/1.jpg'), 'project')
   assert.equal(await resolveBotImagePath({ id: 'bot-a', harness: 'grok', project }, 'images/1.jpg', { home }), join(project, 'images/1.jpg'))
   await assert.rejects(resolveBotImagePath({ id: 'bot-a', harness: 'grok', project }, '../secret.png', { home }), /IMAGE_PATH_INVALID/u)
+})
+
+// The callback comes from members (t3a); the case runs once that branch is integrated.
+test('a role read arms both owner-check gates, but not from a fork or get_self', { skip: !String(callMemberTool).includes('onRolesRead') }, async () => {
+  const registry = new Map([['bot-a', { id: 'bot-a', name: 'あ', role: '' }], ['bot-b', { id: 'bot-b', name: 'い', role: '' }]])
+  registry.refresh = async () => registry
+  const run = async (name, args, fork) => {
+    const armed = []
+    await callBellTeamTool({ name, arguments: args, from: 'bot-a', registry, rooms: null, fork,
+      sendGate: { armRead: (_from, ids) => armed.push(['send', ...ids]) }, addGate: { armRead: (_from, ids) => armed.push(['add', ...ids]) } })
+    return armed
+  }
+  assert.deepEqual(await run('get_bot', { botId: 'bot-b' }), [['send', 'bot-b'], ['add', 'bot-b']])
+  assert.deepEqual(await run('list_bots', { query: 'bot-b' }), [['send', 'bot-b'], ['add', 'bot-b']])
+  assert.deepEqual(await run('get_bot', { botId: 'bot-b' }, 'bot-a-fork'), [])
+  assert.deepEqual(await run('get_self', {}), [])
 })
 
 test('get_owner_profileは全Botへ共通のオーナー正本を返す', async () => {
