@@ -15,7 +15,7 @@ flowchart LR
 
 ## Canonical location
 
-The Body's own `<server root>/shared/tools` (`/srv/bellteam/shared/tools`), fixed by composition and never taken from an argument or a Bot record. Every caller, including a remote-terminal seat, reads this canonical copy, not its terminal mirror.
+The Body's own `<server root>/shared/tools`, passed by composition as `callMemberTool`'s `sharedToolsRoot` (default `/srv/bellteam/shared/tools`) and never taken from an argument or a Bot record. Every caller, including a remote-terminal seat, reads this canonical copy, not its terminal mirror.
 
 ## Ports (`annotations.readOnlyHint = true`, `additionalProperties: false`, no `botId`)
 
@@ -29,7 +29,7 @@ The Body's own `<server root>/shared/tools` (`/srv/bellteam/shared/tools`), fixe
 An entry is listed or read only when all hold:
 
 1. No symlink in any component, and a regular file or directory (so `ratchet/current` is reached by its real release path).
-2. **World-readable**: every directory from `shared/tools` down has `o+rx`, and the file has `o+r` (checked with `lstat`, again with `fstat` on the opened file). Credentials and state there are kept `0600`, `0700` or `0711` (`github`, `call-bridge`, `apns`, `fcm`, `bellteam-settings`, `auth-mediation`, `*/secrets/`); `apns`, `fcm` and `bellteam-settings` are owned by the Body user, so UID permissions alone would not stop it. A new tool that keeps its secrets private is excluded without a list to maintain.
+2. **World-readable**: every directory passed through from `shared/tools` down has `o+x`; a listed directory (the one asked for and each directory entry) has `o+rx`; a file has `o+r` (checked with `lstat`, again with `fstat` on the opened file). Listing the root needs `shared/tools` itself at `0755` (runtime's state ownership; at `0711` it answers `SHARED_PERMISSION_DENIED` while reads by path work). Credentials and state there are kept `0600`, `0700` or `0711` (`github`, `call-bridge`, `apns`, `fcm`, `bellteam-settings`, `auth-mediation`, `*/secrets/`); `apns`, `fcm` and `bellteam-settings` are owned by the Body user, so UID permissions alone would not stop it. A new tool that keeps its secrets private is excluded without a list to maintain.
 3. The [secret rule](work-reader.md) on every segment and, for reads, no private-key block.
 
 Protections named: secret exposure and wrong target. Exit: a public path succeeds on the next call; publishing a file is the tool owner's chmod. State: none.

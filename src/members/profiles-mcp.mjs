@@ -5,12 +5,23 @@ import { MEMBER_HARNESSES } from './harnesses.mjs'
 import { resolveBotImagePath } from '../bot-image-path.mjs'
 import { normalizeUserRules, userRulesDiff } from '../user-rules.mjs'
 import { listEvidence, readEvidenceText, verifySha256sums, readEvidenceImage } from '../member-docs.mjs'
-import { listMemberWork, readMemberWork, diffMemberWork } from '../member-work.mjs'
+import { listMemberWork, readMemberWork, grepMemberWork, diffMemberWork } from '../member-work.mjs'
+import { SHARED_TOOLS_ROOT, listSharedTools, readSharedTool } from '../member-shared-tools.mjs'
 import { MAX_IMAGE_BYTES } from '../message-assets.mjs'
 
 // A tool result may carry one image under this key. JSON.stringify skips symbols, so only the seat (seat-mcp.mjs) turns it into an MCP image block.
 export const MCP_IMAGE = Symbol.for('bellteam.mcp.image')
 const AVATAR_KINDS = ['small', 'large']
+
+// read_member_work / read_shared_tool input: flat at the top (arguments are checked against these keys), anyOf only inside paths.
+const linePath = { type: 'string', minLength: 1, maxLength: 4096 }
+const lineNumber = { type: 'integer', minimum: 1 }
+const readInput = {
+  path: linePath,
+  paths: { type: 'array', minItems: 1, maxItems: 20, items: { anyOf: [linePath, objectSchema({ path: linePath, start_line: lineNumber, end_line: lineNumber }, ['path'])] } },
+  start_line: lineNumber,
+  end_line: lineNumber,
+}
 
 export const memberReadTools = [
   {
@@ -84,8 +95,26 @@ export const memberReadTools = [
   {
     name: 'read_member_work',
     annotations: { readOnlyHint: true },
-    description: 'Botの<project>/work/配下のテキストファイルを全文読む（読み取りのみ、100MiBまで。超えるとWORK_TOO_LARGE）。pathはwork/からの相対パス。バイナリ（WORK_NOT_TEXT）、シークレット名（.git/config、.env*、*.pem、id_rsa*など）、秘密鍵を含むファイルは断る。',
-    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 } }, ['path']),
+    description: 'Botの<project>/work/配下のテキストファイルを読む（読み取りのみ、1回の合計100MiBまで）。pathはwork/からの相対パス。pathかpaths（最大20件）のどちらか一方を渡す。start_line/end_line（1始まり、両端を含む）で行の範囲を指定できる（pathsでは各要素に指定）。全体のsha256・totalLines・size・modifiedAtを常に返す。pathsの結果は{files:[…]}で、失敗はファイルごとにerrorを返す。バイナリ、シークレット名、秘密鍵の本体を含むファイルは断る。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, ...readInput }),
+  },
+  {
+    name: 'grep_member_work',
+    annotations: { readOnlyHint: true },
+    description: 'Botの<project>/work/配下を検索する（読み取りのみ）。queryは固定文字列、regex:trueで正規表現。pathは検索するフォルダかファイル（省略でwork/全体）。globで対象ファイルを絞る。context（0〜20）で前後の行、max_results（1〜500、既定200）で件数を指定。.git・node_modules・target・バイナリ・シークレット名・秘密鍵を含むファイルは出ない。15秒を超えるとWORK_GREP_TIMEOUT。',
+    inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', maxLength: 4096 }, query: { type: 'string', minLength: 1, maxLength: 1000 }, regex: { type: 'boolean' }, glob: { type: 'string', minLength: 1, maxLength: 200 }, context: { type: 'integer', minimum: 0, maximum: 20 }, max_results: { type: 'integer', minimum: 1, maximum: 500 } }, ['query']),
+  },
+  {
+    name: 'list_shared_tools',
+    annotations: { readOnlyHint: true },
+    description: '本体の共有ツール（shared/tools/）の1フォルダを一覧する（読み取りのみ。最大2000件）。pathでサブフォルダを指定（省略で直下）。誰でも読める権限のものだけが出る。シークレット名とシンボリックリンクは出ない。',
+    inputSchema: objectSchema({ path: { type: 'string', maxLength: 4096 } }),
+  },
+  {
+    name: 'read_shared_tool',
+    annotations: { readOnlyHint: true },
+    description: '本体の共有ツール（shared/tools/）のテキストファイルを読む（読み取りのみ、1回の合計100MiBまで）。pathかpaths（最大20件）のどちらか一方を渡す。start_line/end_lineで行の範囲を指定できる（pathsでは各要素に指定）。全体のsha256・totalLines・size・modifiedAtを常に返す。誰でも読める権限のファイルだけで、シークレット名と秘密鍵の本体を含むファイルは断る。',
+    inputSchema: objectSchema(readInput),
   },
   {
     name: 'diff_member_work',
@@ -216,7 +245,7 @@ function refuseJobTitleInput(args) {
   if (Object.hasOwn(args, 'position')) throw refused('BOT_UPDATE_FIELD_INVALID', 'position was renamed; use assignment')
 }
 
-export async function callMemberTool({ name, args = {}, from, registry, botView = bot => bot, configure, memory, ownerProfile, userRules, jobTitles = userRules?.jobTitles, store, deliverMessage, deliverAttachment }) {
+export async function callMemberTool({ name, args = {}, from, registry, botView = bot => bot, configure, memory, ownerProfile, userRules, jobTitles = userRules?.jobTitles, store, deliverMessage, deliverAttachment, onRolesRead, sharedToolsRoot = SHARED_TOOLS_ROOT }) {
   if (name === 'list_bots') {
     // The ingress already refreshed the registry (mcp-tools callBellTeamTool / callOwnerSeatTool).
     const query = typeof args.query === 'string' ? args.query.trim().toLowerCase() : ''
@@ -225,13 +254,22 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
       ...(args.detail === 'full' ? { profileText: bot.profileText ?? '', personality: bot.personality, speechStyle: bot.speechStyle ?? '' } : {}),
       ...(bot.terminalId ? { terminalId: bot.terminalId, projectRoot: bot.projectRoot } : {}),
     }))
-    return { bots: query ? rows.filter(bot => [bot.id, bot.name, bot.assignment, bot.jobTitle?.name, bot.role].some(text => String(text ?? '').toLowerCase().includes(query))) : rows }
+    const bots = query ? rows.filter(bot => [bot.id, bot.name, bot.assignment, bot.jobTitle?.name, bot.role].some(text => String(text ?? '').toLowerCase().includes(query))) : rows
+    // A role read is the owner check the send/plan gates ask for (members/README.md "Read-to-arm").
+    onRolesRead?.(from, bots.map(bot => bot.id))
+    return { bots }
   }
   // The summary read carries hasAvatar, not up to four image bodies that botView would drop anyway (F32).
   const readSummary = id => (registry.readMemberSummary ?? registry.readMember).call(registry, id)
   if (name === 'list_job_titles') return requireJobTitles(jobTitles).read()
   if (name === 'request_job_title_change') return requestJobTitleChange({ args, from, registry, jobTitles: requireJobTitles(jobTitles), deliverMessage })
-  if (name === 'get_bot') return { bot: mcpBot(botView(registry.readMember ? await readSummary(args.botId) : requireBot(registry, args.botId))) }
+  if (name === 'get_bot') {
+    const bot = mcpBot(botView(registry.readMember ? await readSummary(args.botId) : requireBot(registry, args.botId)))
+    onRolesRead?.(from, [args.botId])
+    return { bot }
+  }
+  if (name === 'list_shared_tools') return listSharedTools(sharedToolsRoot, args.path)
+  if (name === 'read_shared_tool') return readSharedTool(sharedToolsRoot, args)
   if (name === 'get_self') return { bot: mcpBot(botView(registry.readMember ? await readSummary(from) : registry.get(from))) }
   if (name === 'get_owner_profile') return { owner: await ownerProfile.get() }
   if (name === 'get_user_rules') return { text: await userRules.get() }
@@ -259,12 +297,13 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
   }
   if (name === 'get_avatar') return getAvatar({ args, from, registry })
   // Evidence reader (members/evidence-reader.md): read-only, <project of botId>/docs/evidence/**; the project folder comes from the registry.
-  if (['list_evidence', 'read_evidence_text', 'verify_sha256sums', 'read_evidence_image', 'list_member_work', 'read_member_work', 'diff_member_work'].includes(name)) {
+  if (['list_evidence', 'read_evidence_text', 'verify_sha256sums', 'read_evidence_image', 'list_member_work', 'read_member_work', 'grep_member_work', 'diff_member_work'].includes(name)) {
     // The target is a registered Bot only (never user/owner/a path); work/ is <project>/work (members/work-reader.md).
     const bot = requireBot(registry, args.botId ?? from)
     const project = bot.project
     if (name === 'list_member_work') return listMemberWork(bot, args.path)
-    if (name === 'read_member_work') return readMemberWork(bot, args.path)
+    if (name === 'read_member_work') return readMemberWork(bot, args)
+    if (name === 'grep_member_work') return grepMemberWork(bot, args)
     if (name === 'diff_member_work') return diffMemberWork(bot, args)
     if (name === 'list_evidence') return listEvidence(project, args.path)
     if (name === 'read_evidence_text') return readEvidenceText(project, args.path, args.maxBytes)

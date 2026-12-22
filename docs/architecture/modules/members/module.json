@@ -194,6 +194,11 @@
     "test/member-evidence.test.mjs",
     "src/member-work.mjs",
     "test/member-work.test.mjs",
-    "test/process-wait-settle-refusal.test.mjs"
+    "test/process-wait-settle-refusal.test.mjs",
+    "src/member-secrets.mjs",
+    "src/member-read.mjs",
+    "src/member-shared-tools.mjs",
+    "test/member-shared-tools.test.mjs",
+    "docs/architecture/modules/members/shared-tools-reader.md"
   ]
 }
