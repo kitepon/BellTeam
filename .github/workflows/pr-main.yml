@@ -55,6 +55,10 @@ jobs:
           node-version: '26'
       - if: steps.diff.outputs.code == 'true'
         run: npm ci --ignore-scripts
+      # grep_member_work spawns rg: the Body image ships it (Dockerfile), the bare runner does not.
+      - name: ripgrep
+        if: steps.diff.outputs.code == 'true'
+        run: command -v rg || { sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep; }
       # testgate (kitepon/testgate v0.3.42), pinned to its commit; it picks the tests that relate to the pull request's changes.
       - name: testgate (pinned)
         if: steps.diff.outputs.code == 'true' && github.event_name == 'pull_request'
