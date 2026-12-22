@@ -301,7 +301,7 @@ Effects (valid only inside a pending root call): `members.roots {}` -> `{roots:{
 
 ## Item read outcomes
 
-Target contract of bug-auth-mediation-op-error-20261223: a failed read is not a missing registration. It applies to every request that reads an item after the grant check.
+A failed read is not a missing registration. This applies to every request that reads an item after the grant check.
 
 ```mermaid
 flowchart LR
@@ -318,7 +318,7 @@ flowchart LR
 
 | Port inside the module | Contract |
 | --- | --- |
-| `opRunner(args)` (items.mjs) | Resolves to stdout. Rejects with exactly one of four fixed errors: not found, `op_timeout`, `no_token`, `op_failed`. The error carries no stderr, argument or value. |
+| `opRunner(args)` (items.mjs) | Resolves to stdout. Rejects with exactly one of four fixed errors: not found, `op_timeout`, `no_token`, `op_failed`. Not found is `op`'s `"<name>" isn't an item`, matched after the unescaped closing quote; `op_timeout` is the kill at the limit (an output over 1 MiB is `op_failed`). The error carries no stderr, argument or value. |
 | `items.get(name, vault, ttl)` | `{fields, hit}`; `null` only when 1Password says the item does not exist; otherwise throws the class. Requests waiting on the same read get the same result. Neither `null` nor a failure is cached; no retry. |
 | Lab item source | A refused item name (`AUTH_LAB_ITEM_REFUSED`) is not found; no token is `no_token`. |
 

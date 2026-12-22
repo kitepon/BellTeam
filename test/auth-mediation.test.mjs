@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createAuthCore } from '../src/auth-mediation/core.mjs'
-import { createItemCache } from '../src/auth-mediation/items.mjs'
+import { createItemCache, itemNotFound } from '../src/auth-mediation/items.mjs'
 import { emptyPolicy, importV1, authorize } from '../src/auth-mediation/policy.mjs'
 import { envReturn, runEnv } from '../src/auth-mediation/env.mjs'
 import { redact } from '../src/auth-mediation/redact.mjs'
@@ -13,7 +13,7 @@ const itemJson = fields => JSON.stringify({ fields: Object.entries(fields).map((
 function setup({ policy = {}, items = { 'gh release list -R a/b': { credential: SECRET }, 'node app.mjs': { API_KEY: SECRET, lower_case: 'x' }, 'bad env': { PATH: '/x' } } } = {}) {
   let clock = 1_000_000, calls = 0
   const store = { policy: { ...emptyPolicy(), vault: 'v', admins: ['bot-admin'], ...policy }, read: async () => structuredClone(store.policy), write: async p => { store.policy = p } }
-  const cache = createItemCache({ now: () => clock, runOp: async args => { calls++; if (!items[args[2]]) throw new Error('x'); return itemJson(items[args[2]]) } })
+  const cache = createItemCache({ now: () => clock, runOp: async args => { calls++; if (!items[args[2]]) throw itemNotFound(); return itemJson(items[args[2]]) } })
   const lines = []
   const core = createAuthCore({ realpath: async p => ({ '/srv/bellteam/bots/bot-a/link': '/etc' })[p] ?? p, store, items: cache, audit: l => lines.push(l), roots: () => ({ 'bot-a': '/srv/bellteam/bots/bot-a', 'bot-b': '/srv/bellteam/bots/bot-b' }), now: () => new Date(clock) })
   return { core, store, lines, calls: () => calls, tick: ms => { clock += ms } }
@@ -139,5 +139,5 @@ test('item reads are coalesced: simultaneous first requests for one item cost on
   const second = c3.get('w', 'v', 3600); await new Promise(r => setImmediate(r)); go(); await Promise.all([first, second])
   assert.equal(n, 2)
   const fail = createItemCache({ runOp: async () => { throw new Error('x') } })
-  assert.deepEqual(await Promise.all([fail.get('z', 'v', 1), fail.get('z', 'v', 1)]), [null, null])
+  for (const waited of await Promise.allSettled([fail.get('z', 'v', 1), fail.get('z', 'v', 1)])) assert.equal(waited.reason?.opClass, 'op_failed')
 })
