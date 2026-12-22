@@ -29,6 +29,22 @@ test('first sendmessage to a Bot is refused and stores nothing, the next one for
   await assert.rejects(send('bot-b'), { code: OWNER_CHECK_CODE }, 'a pass is for one message')
 })
 
+test('a read arms only the returned targets for one delivery within 30 minutes, and never shortens a refusal', () => {
+  let at = 0
+  const gate = createSendGate({ now: () => at })
+  const b = registry.get('bot-b'), c = registry.get('bot-c')
+  gate.armRead('bot-a', ['bot-b'])
+  gate.admit('bot-a', b)()
+  assert.throws(() => gate.admit('bot-a', b), { code: OWNER_CHECK_CODE }, 'a read pass is for one message')
+  assert.throws(() => gate.admit('bot-a', c), { code: OWNER_CHECK_CODE }, 'an unread target is refused')
+  gate.armRead('bot-a', ['bot-b', 'bot-c'])
+  at = 24 * 60 * 60 * 1000
+  gate.admit('bot-a', b)(); gate.admit('bot-a', c)()
+  gate.armRead('bot-a', ['bot-b'])
+  at += 30 * 60 * 1000
+  assert.throws(() => gate.admit('bot-a', b), { code: OWNER_CHECK_CODE }, 'expired')
+})
+
 test('each target is judged on its own, and user and unknown targets are not gated', async () => {
   const { sent, send } = setup()
   await assert.rejects(send('bot-b'), { code: OWNER_CHECK_CODE })

@@ -18,6 +18,55 @@ Why: senders hand work to the wrong party without reading the owner map. The che
 - A refusal is a guard (common rule guards.give-up-is-a-guard). Self-exit: **the next call for the same sender and target is delivered** (state diagram below). No timer, no Owner action, no other tool is needed. A body restart empties the state: the guard is armed again by the first call, never stuck.
 - A refused call stores nothing: no direct JSONL row, no delivery id, no queue item, no push. The sender's tool call returns an error that says "not sent". The message is never silently dropped.
 
+## Read-to-Arm (design, chart audit-mcp-efficiency-20261222 t1b; Owner-approved via Eternity/Trony 2026-12-22; design audit passed. The gate side is in `send-gate.mjs`; the callers are members and integration)
+
+A read that already shows the caller the target's role arms the pair, so the first `sendmessage` is delivered. An unread target is refused exactly as below. No tool argument, flag or message text can arm.
+
+**Port** (conversation provides `conversation-read-arm`; caller: integration): `sendGate.armRead(from: string, botIds: string[]) -> void`. Synchronous, never throws, ignores nothing else to report. Same signature as `addGate.armRead` (lattice, t1c). Members emits `onRolesRead(from, botIds)` after a successful read (t1a) and imports no gate; integration (`src/mcp-tools.mjs`) passes it to both gates.
+
+| Read by a seat | Arms |
+| --- | --- |
+| `get_bot` succeeded | that Bot id |
+| `list_bots` succeeded | exactly the ids in the returned rows (a `query` arms only the matches; without it, every Bot) |
+| `get_self`, a failed read, a fork seat, the Owner seat | nothing |
+
+**Lifetime.** D1 becomes `key -> expiresAt`. A read-armed pair expires 30 minutes after its latest read (reading again renews it). A refusal-armed pair keeps no expiry (ruling 5), and a read never shortens it. Expiry is checked lazily in `admit`; expired entries are dropped when new ones are armed. No timer, no persistence, no size cap (at most Bots x Bots). Consumption is unchanged: one accepted delivery deletes the key, a refused delivery keeps it (and its expiry).
+
+| State (one pair) | Event | Next / result |
+| --- | --- | --- |
+| Open | read that returns the target | ReadArmed (now + 30 min) |
+| Open | failed or unrelated read | Open |
+| Open | `sendmessage` | Armed (no expiry), refused; with `replyOwed`: delivered, stays Open (A2) |
+| ReadArmed | read again | ReadArmed (renewed) |
+| ReadArmed | `sendmessage` before expiry, accepted | Open, delivered |
+| ReadArmed | `sendmessage` before expiry, delivery refused | ReadArmed, pass kept |
+| ReadArmed | `sendmessage` after expiry | same as Open |
+| Armed | read | Armed (no expiry) |
+| Armed | `sendmessage` accepted / refused | Open / Armed |
+| any | body restart | Open |
+
+```mermaid
+stateDiagram-v2
+  [*] --> Open
+  Open --> ReadArmed: read returns the target
+  ReadArmed --> ReadArmed: read again, or delivery refused
+  ReadArmed --> Open: accepted delivery, or 30 min passed
+  Open --> Armed: first sendmessage, refused
+  Armed --> Open: accepted delivery, or body restart
+```
+
+Multi-target (B3): read-armed pairs pass; only the unarmed ones are named in the single refusal (nothing is sent), and they become Armed.
+
+```mermaid
+flowchart LR
+  Read["seat get_bot / list_bots (integration)"] --> M["members: onRolesRead(from, botIds)"] --> I["integration"] --> Arm["sendGate.armRead"] --> D1[("D1 key -> expiresAt, send-gate.mjs only")]
+  Send["sendmessage"] --> Admit["sendGate.admit"] <--> D1
+```
+
+Known consequence, approved by the design audit: one unfiltered `list_bots` arms every pair of the caller for 30 minutes. It shows the same name, assignment and role the refusal would show, so it is within the approved rule, but it does skip the `assign-owner` prompt for those sends.
+
+Tests in `test/send-gate.test.mjs`: a read-armed pair delivers on the first call and is spent; an unread target is refused; expiry; a read does not shorten a refusal-armed pair.
+
 ## Function map
 
 ```mermaid
