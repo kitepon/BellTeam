@@ -37,16 +37,16 @@ Reading a Bot's role is the owner check those gates ask for, so the read arms th
 
 ```mermaid
 flowchart LR
-  Tool["profiles-mcp get_bot / list_bots"] -->|"onBotsRead(botIds), after a successful result"| C["composition: src/mcp-tools.mjs (integration)"]
-  C -->|"arm(from, botId)"| S["conversation send-gate"]
-  C -->|"arm(from, botId)"| A["lattice add-gate (plan lane pair)"]
+  Tool["profiles-mcp get_bot / list_bots"] -->|"onRolesRead(from, botIds), after a successful result"| C["composition: src/mcp-tools.mjs (integration)"]
+  C -->|"armRead(from, botIds)"| S["conversation send-gate"]
+  C -->|"armRead(from, botIds)"| A["lattice add-gate (plan lane pairs)"]
 ```
 
-- Members port: `callMemberTool({..., onBotsRead})`, optional `(botIds: string[]) => void`. `get_bot` passes that Bot; `list_bots` passes exactly the returned rows (after `query`). The caller's own id is left out. Not called on a refused or failed read, nor by `get_self`.
-- Composition: passes the hook only for a Bot caller that is not a fork (a fork's read must not arm its parent's pairs) and never on the Owner seat path (no `from`).
-- Gate ports (owned by N102 and Flora): `arm(from, botId): void`, synchronous, idempotent, memory only; it adds the same key the refusal would have added (`from|botId`, `plan|from|botId`) and is consumed by the next accepted send or write as today. Open gates take a no-op `arm`.
-- Unread targets keep the first-call refusal. A `list_bots` without `query` returns every role and therefore arms every pair once.
-- State: not armed --read--> armed --accepted send/write--> not armed; body restart -> not armed.
+- Members port: `callMemberTool({..., onRolesRead})`, optional `(from: string, botIds: string[]) => void`. `get_bot` passes that id; `list_bots` passes exactly the returned ids (after `query`). Not called on a refused or failed read, nor by `get_self`.
+- Composition: passes the hook only for a Bot caller that is not a fork (a fork's read must not arm its parent's pairs); the Owner seat arms nothing.
+- Gate ports (conversation and lattice own them): `armRead(from, botIds): void`, synchronous, never throws; open gates take a no-op. A read-armed key expires 30 minutes after the latest read (a re-read renews it); a refusal-armed key keeps today's no-expiry rule and a read never shortens it. Consumption is unchanged: deleted on the accepted send or write. Lattice side: [lattice README](../lattice/README.md) "Read-to-Arm".
+- Unread targets keep the first-call refusal. A `list_bots` without `query` returns every role and therefore arms every pair.
+- State: not armed --read--> read-armed (30 min) --accepted send/write or expiry--> not armed; body restart -> not armed.
 
 ## source分離の成立範囲
 
