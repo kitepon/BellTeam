@@ -288,7 +288,7 @@ Owner 2026-12-04 19:34 JST (`plan backchain` draft lanes), Owner 2026-12-10 21:4
 - **Task-start gate (`addGate.admitStart`, `TODO_START_OWNER_CHECK_REQUIRED`)**:
   - Trigger: `args` start `todo start` (not `--help`/`-h`, not `--dry-run`) with both `--plan <P>` and `--task <T>` (`--flag value` or `--flag=value`). Incomplete arguments fall through to Lattice's own CLI argument validation.
   - First call of a `(caller Bot from, projectId, plan, task)` tuple (key `start|from|projectId|plan|task`): nothing runs; the tool errors `TODO_START_OWNER_CHECK_REQUIRED` asking the Bot to verify with skill `assign-owner` (`who-owns.mjs`) that the task belongs to its own scope, that target diagrams exist and reflect prior steps (common rules `SECTION diagrams`), and—for bug/incident fixes—to prove the upstream root cause with primary evidence before editing code (`RULE completion.root-cause`), remanding to the coordinator/creator without starting if out of scope or missing diagrams, or calling the same `todo start` again to proceed. Next call for the tuple runs; the pass is spent when Lattice accepts the start (`exitCode === 0` or `LATTICE_WRITE_PENDING`), and kept if Lattice refuses (e.g. undeclared `witness` or unfinished predecessor).
-- **Read-to-Arm (design, task `audit-mcp-efficiency-20261222/t1c`; Owner direction 2026-12-22 via Eternity/Trony; not implemented yet)**: a read that already shows the caller what the refusal would have told it arms the same key, so the first write runs. An unread key is refused exactly as above. Port (lattice provides `lattice-read-arm`; caller: integration): `addGate.armRead(from, botIds: string[]) -> void` for the plan-write gate and `addGate.armStart(from, {projectId, plan, task}) -> void` for the start gate. Both are synchronous and never throw.
+- **Read-to-Arm (task `audit-mcp-efficiency-20261222`; Owner direction 2026-12-22 via Eternity/Trony; audited `t2`)**: a read that already shows the caller what the refusal would have told it arms the same key, so the first write runs. An unread key is refused exactly as above. Port (lattice provides `lattice-read-arm`; caller: integration): `addGate.armRead(from, botIds: string[]) -> void` for the plan-write gate and `addGate.armStart(from, {projectId, plan, task}) -> void` for the start gate. Both are synchronous and never throw.
   - **Start**: a seat `todo show` with both `--plan` and `--task` (not `--help`) that Lattice answers with `exitCode === 0` calls `armStart` with the call's `project`. A refused or failed show arms nothing. The module's own internal `todo show` (bug-done check) and the refusal's dry run or task card never arm.
   - **Lanes**: a successful seat `get_bot` / `list_bots` calls `armRead(from, ids)` with exactly the Bot ids in the returned result (a filtered `list_bots` arms only the matches; `get_self`, errors and the Owner seat arm nothing). Members emits `onRolesRead(from, botIds)` (Belorta, `t1a`); integration (`src/mcp-tools.mjs`, Molly) passes it to `addGate.armRead` and to the send gate's `armRead` of the same signature (N102, `t1b`). Members imports neither gate.
   - **Forks**: a fork seat (`context.fork`) arms nothing: its reads are not the parent Bot's reads. Integration skips the callback and passes `fork` to the lattice handler.
@@ -304,7 +304,7 @@ Owner 2026-12-04 19:34 JST (`plan backchain` draft lanes), Owner 2026-12-10 21:4
 - **Non-blocking acceptance-lane advisory (`releaseAcceptanceAdvisory`)**: on an accepted publishing `plan create` / `plan revise` (not `plan backchain` partial additions, not `--dry-run`/`--template`), if `registry` contains an active product-test / pre-acceptance Bot (`製品試験` / `事前受入` in `assignment` or `role`; dynamic lookup so standalone installs without such a seat emit nothing) and the plan's `plan_key` / `title` / `goal` / task `title` or `owns` targets a production rollout / `update-catalog` / train / swap / deploy without that Bot's lane in `input.tasks`, the tool never refuses (`SECTION guards` `stopping-is-not-safety`) and instead returns a 1-line `advisory` string on the accepted response.
 - Named protections: (1) work assigned to or started by the wrong party, or started with missing/stale diagrams (wrong target connection / out-of-scope write); (2) sealing an active bug/incident state as `done` on symptom-only first aid without causal identification or an open root-cause follow-up task (overwriting unresolved fault state). Self-exit: (1) for the two-step armed gates, the next call with the same key runs (memory only; body restart arms again; known limit: two parallel first calls to one key let the second pass); (2) for `admitDone`, stateless pure check on `(args, open chart cards)`—passing concrete `原因:` or creating an open `kind: 'bug'` follow-up task and passing `止血: ... / 根治工程: ...` succeeds immediately on the next call.
 
-Read-to-Arm, one key (`plan|from|laneBot` or `start|from|project|plan|task`), state x event -> next state (design):
+Read-to-Arm, one key (`plan|from|laneBot` or `start|from|project|plan|task`), state x event -> next state:
 
 | State | Event | Next / action |
 | --- | --- | --- |
@@ -324,9 +324,9 @@ A write naming several lane Bots is refused if any lane key is Open or expired, 
 ```mermaid
 stateDiagram-v2
   [*] --> Open
-  Open --> ReadArmed: matching read (design)
-  ReadArmed --> Open: accepted write, or 30 min passed (design)
-  ReadArmed --> ReadArmed: refused write, or read again (design)
+  Open --> ReadArmed: matching read
+  ReadArmed --> Open: accepted write, or 30 min passed
+  ReadArmed --> ReadArmed: refused write, or read again
   Open --> Armed: first plan write (plan|from|laneBot) or todo start (start|from|project|plan|task)<br/>not run, check error returns, key stored
   Armed --> Open: second call with same key<br/>runs, key deleted when accepted (exit 0 or LATTICE_WRITE_PENDING)
   Armed --> Armed: call refused by Lattice<br/>(pass kept for retry)
@@ -343,7 +343,7 @@ flowchart LR
   H --> G1{"draftLaneBots: plan create/revise/backchain<br/>publish + lane Bot?"}
   G1 -- yes --> Gate1{"addGate.admit(from, bots, sender)"}
   Armed[("armed set: plan|from|laneBot &<br/>start|from|project|plan|task<br/>memory, add-gate.mjs only")] <--> Gate1
-  Reads["seat get_bot / list_bots (integration)<br/>seat todo show (lattice mcp.mjs)<br/>design: armRead / armStart"] --> Armed
+  Reads["seat get_bot / list_bots (integration)<br/>seat todo show (lattice mcp.mjs)<br/>armRead / armStart"] --> Armed
   Gate1 -- first call --> Err1["error TODO_ADD_OWNER_CHECK_REQUIRED<br/>skill path = ownerSkillPath(sender) (send-gate.mjs)<br/>nothing runs"]
   Gate1 -- armed --> Run["facade.run (L2)"]
   G1 -- no --> G2{"todoStartTarget: todo start<br/>with --plan & --task?"}
