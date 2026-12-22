@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { createAuthMediationService } from '../src/auth-mediation/service.mjs'
 import { createProviderClient } from '../src/auth-mediation/direct-entry.mjs'
+import { createProviderIngress } from '../src/auth-mediation-provider-ingress.mjs'
+import { EventEmitter } from 'node:events'
 import { authMediationRootTimeout } from '../src/auth-mediation-ipc.mjs'
 import { validateAuthMediationEffect, validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
 
@@ -37,6 +39,30 @@ test('provider ingress through the service: open stays pending, frames travel as
   assert.deepEqual(await seat, { status: 'indeterminate' })
   await open; assert.deepEqual(closed, { closed: true }) // F26 closed the session: provider-open ends
   assert.deepEqual(await t.service['provider-data']({ handle: 7, bytes: 'AAAA' }, t.effect), { accepted: false })
+})
+
+test('SEC-277: eight idle unauthenticated connections on the real ingress do not keep the registered client out', async () => {
+  const t = await boot(), sockets = []
+  const socket = () => Object.assign(new EventEmitter(), { sent: [], closed: false, send(b) { this.sent.push(b) }, close() { if (this.closed) return; this.closed = true; this.emit('close') } })
+  // The parent facade over the service; a child frame goes back out through the ingress, as in the Body.
+  let ingress
+  const effect = async (method, params) => method === 'provider.frame' ? ingress.frame(params) : t.effect(method, params)
+  ingress = createProviderIngress({ facade: () => ({ providerOpen: p => t.service['provider-open'](p, effect), providerData: p => t.service['provider-data'](p, effect), providerClose: p => t.service['provider-close'](p, effect) }) })
+  const seat = t.service['direct-entry']({ device: 'mac-1', account: 'qa-main', field: 'password', botId: 'bot-a', via: 'mcp' }, t.effect)
+  await tick()
+  for (let i = 0; i < 8; i++) { sockets.push(socket()); ingress.accept(sockets.at(-1)); await tick() }
+  assert.deepEqual(sockets.map(s => s.closed), [true, true, false, false, false, false, false, false])
+  const real = socket(); ingress.accept(real); await tick()
+  assert.equal(real.closed, false)
+  const client = createProviderClient({ device: 'mac-1', deviceKey: device.privateKey, serverPublicKey: t.server, services: [{ type: 'url', identifier: 'https://example.test/' }] })
+  real.emit('message', client.hello(real.sent.shift())); await tick()
+  const listed = client.open(real.sent.shift())
+  for (let i = 0; i < 8; i++) { sockets.push(socket()); ingress.accept(sockets.at(-1)); await tick() }
+  assert.equal(real.closed, false) // bound: never evicted
+  real.emit('message', client.seal({ t: 'select', challenge: listed.challenge })); await tick()
+  assert.equal(client.open(real.sent.shift()).password, SECRET)
+  assert.deepEqual(await seat, { status: 'indeterminate' })
+  t.service.closeProviders()
 })
 
 test('a handle opened twice or closed by the parent, and quiesce, end the session without a leak', async () => {

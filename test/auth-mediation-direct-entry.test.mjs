@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import { createAuthCore } from '../src/auth-mediation/core.mjs'
-import { createProviderClient, serviceOrigin } from '../src/auth-mediation/direct-entry.mjs'
+import { createDirectEntry, createProviderClient, serviceOrigin } from '../src/auth-mediation/direct-entry.mjs'
 import { authMediationToolHandlers, authMediationTools } from '../src/auth-mediation/mcp.mjs'
 import { createItemCache } from '../src/auth-mediation/items.mjs'
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
@@ -49,6 +49,28 @@ test('independent evidence upgrades the answer; human_required is kept', async (
   }
   const t = setup(), seat = ask(t), p = provider(t); await p.tick(); await p.connect(); p.client.open(p.frames.shift())
   await p.session.receive(p.client.seal({ t: 'human' })); assert.deepEqual(await seat, { status: 'human_required' }); assert.equal(t.reads.length, 0); assert.equal(t.store.policy.bots['bot-a'].grants.length, 1)
+})
+
+test('provider sessions without a device proof are evicted oldest first and time out; a proven one stays', async () => {
+  const t = setup(), seat = ask(t), real = provider(t); await real.tick(); await real.connect()
+  const { challenge } = real.client.open(real.frames.shift())
+  const closed = [], idle = Array.from({ length: 8 }, (_, i) => t.core.openProviderSession(() => {}, () => closed.push(i)))
+  assert.deepEqual(closed, [0, 1, 2]) // one proven + five unproven stay open
+  await real.session.receive(real.client.seal({ t: 'select', challenge })); await real.tick()
+  assert.equal(real.client.open(real.frames.shift()).password, SECRET); assert.deepEqual(await seat, { status: 'indeterminate' })
+  for (const session of idle) session.close()
+
+  const short = createDirectEntry({ store: t.store, items: null, serverKey: server.privateKey, authorize: () => 'denied', helloSeconds: 0.01 })
+  let gone = false; short.openSession(() => {}, () => { gone = true }); await real.tick()
+  assert.equal(gone, true)
+})
+
+test('a refused origin closes its session', async () => {
+  const t = setup(), seat = ask(t); let gone = false
+  const frames = [], session = t.core.openProviderSession(f => frames.push(f), () => { gone = true })
+  const client = createProviderClient({ device: 'mac-1', deviceKey: device.privateKey, serverPublicKey: server.publicKey, services: [{ type: 'url', identifier: 'https://other.test/' }] })
+  await new Promise(r => setTimeout(r, 20)); await session.receive(client.hello(frames.shift()))
+  assert.deepEqual(await seat, { status: 'target_mismatch' }); assert.equal(gone, true)
 })
 
 test('refusals before selection read no custody and spend nothing', async () => {
