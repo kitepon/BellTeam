@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
-import { tmpdir } from 'node:os'
+import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { pathToFileURL } from 'node:url'
+import { createPeerCheck } from '../distribution/browser-sidecar/runtime.mjs'
 import { createCdpSidecarDriver } from '../src/browser/drivers.mjs'
 import { connectWebSocketClient } from '../src/browser/ws-protocol.mjs'
 
@@ -146,4 +147,51 @@ setInterval(() => {}, 1000)
   await assert.rejects(connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/gemini-orphan'))
   const ownerConn = await connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/owner')
   ownerConn.close()
+})
+
+test('sc-peer-allowed sc-peer-refused sc-peer-unresolved the peer check admits loopback without DNS and only the addresses the Body name resolves to now', async () => {
+  let answers = [{ address: '172.18.0.2' }, { address: '::ffff:172.18.0.9' }], lookups = 0
+  const check = createPeerCheck('bellteam', async () => { lookups += 1; if (!answers) throw new Error('ENOTFOUND'); return answers })
+  for (const address of ['127.0.0.1', '::ffff:127.0.0.2', '::1']) assert.equal(await check(address), true)
+  assert.equal(lookups, 0)
+  assert.deepEqual(await Promise.all(['::ffff:172.18.0.2', '172.18.0.9', '172.18.0.3'].map(check)), [true, true, false])
+  assert.equal(lookups, 1) // simultaneous connections share one lookup
+  answers = [{ address: '172.18.0.7' }] // the Body was recreated: the next connection sees it
+  assert.equal(await check('172.18.0.2'), false)
+  assert.equal(await check('172.18.0.7'), true)
+  answers = null
+  assert.equal(await check('172.18.0.7'), false)
+  assert.equal(await check(undefined), false)
+})
+
+// A real non-loopback address of this host, so the launcher sees a peer that is not loopback.
+const outward = Object.values(networkInterfaces()).flat().find(a => a && a.family === 'IPv4' && !a.internal)?.address
+for (const allowed of [false, true]) test(`sc-peer-${allowed ? 'allowed' : 'refused'} the TCP control port ${allowed ? 'serves the Body address' : 'answers another container 403 on every route and on the CDP upgrade, with no slot'}; the unix socket is unaffected`, { skip: !outward && 'no non-loopback address' }, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sidecar-peer-'))
+  const port = await freePort(), socketPath = join(dir, 'run/sidecar.sock')
+  const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {
+    PATH: process.env.PATH, BELLTEAM_BROWSER_PROFILES: join(dir, 'profiles'), BELLTEAM_BROWSER_SOCKET: socketPath,
+    BELLTEAM_BROWSER_LISTEN: '0.0.0.0:' + port, BELLTEAM_BROWSER_PEER_HOST: allowed ? outward : '192.0.2.1' } })
+  t.after(() => { launcher.kill('SIGKILL') })
+  const call = (options, body) => new Promise((resolve, reject) => {
+    const r = request(options, res => { let text = ''; res.on('data', c => { text += c }); res.on('end', () => resolve({ status: res.statusCode, text })) })
+    r.on('error', reject); r.end(body)
+  })
+  const remote = (path, method = 'GET') => ({ host: outward, port, path, method })
+  for (let i = 0; i < 50; i++) {
+    if (await call({ host: '127.0.0.1', port, path: '/healthz' }).then(r => r.status === 200, () => false) && existsSync(socketPath)) break
+    await new Promise(r => setTimeout(r, 100))
+  }
+  if (allowed) {
+    assert.equal((await call(remote('/v1/status'))).status, 200)
+  } else {
+    for (const [path, method] of [['/healthz', 'GET'], ['/v1/status', 'GET'], ['/v1/profiles/ensure', 'POST'], ['/v1/profiles/release', 'POST'], ['/v1/files/stage?slot=owner&name=a', 'POST'], ['/v1/downloads/take?slot=owner&guid=a', 'GET']]) {
+      const res = await call(remote(path, method), method === 'POST' ? JSON.stringify({ profileSlot: 'owner' }) : undefined)
+      assert.equal(res.status, 403, path)
+      assert.deepEqual(JSON.parse(res.text), { error: 'PEER_FORBIDDEN' })
+    }
+    await assert.rejects(connectWebSocketClient(`ws://${outward}:${port}/v1/cdp/owner`), /403/u)
+  }
+  const status = JSON.parse((await call({ socketPath, path: '/v1/status' })).text)
+  assert.deepEqual(status.slots, [])
 })
