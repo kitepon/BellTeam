@@ -3,6 +3,8 @@ import { usageTools, usageToolHandlers } from './usage/mcp-tools.mjs'
 import { bugHubSecurityTools } from './bughub-security.mjs'
 import { objectSchema, assertKeys } from './mcp-schema.mjs'
 import { conversationTools, callConversationTool } from './mcp-conversation-tools.mjs'
+import { sendGate as defaultSendGate } from './conversation/send-gate.mjs'
+import { addGate as defaultAddGate } from './lattice/add-gate.mjs'
 import { botScheduleTools, scheduleToolHandlers } from './members/schedules-mcp.mjs'
 import { processWaitTools, processWaitToolHandlers } from './members/process-waits-mcp.mjs'
 import { memberReadTools, memberWriteTools, callMemberTool } from './members/profiles-mcp.mjs'
@@ -164,6 +166,12 @@ export async function callBellTeamTool({ internalUrl = '', ...context }) {
   return shaped
 }
 
+// The singletons are what the conversation and lattice handlers fall back to when composition injects none.
+function armRoleReaders({ sendGate = defaultSendGate, addGate = defaultAddGate }, from, botIds) {
+  sendGate.armRead?.(from, botIds)
+  addGate.armRead?.(from, botIds)
+}
+
 async function runBellTeamTool(context) {
   const { name, arguments: args = {}, from, registry, botView = bot => bot, bugHubSecurity, messenger, store, rooms, memory, ownerProfile, userRules, scheduledMessage, deliverMessage, deliverForkInquiry, listQueued, restart, remove, configure, getModels } = context
   const tool = bellTeamTools.find(item => item.name === name)
@@ -198,7 +206,9 @@ async function runBellTeamTool(context) {
   if (browserTools.some(tool => tool.name === name)) return callBrowserTool({ name, args, from, browser: typeof context.browser === 'function' ? context.browser() : context.browser })
   if (terminalTools.some(tool => tool.name === name)) return callTerminalTool({ name, args, terminals: context.terminals, terminalKeys: context.terminalKeys })
   if ([...memberReadTools, ...memberWriteTools].some(tool => tool.name === name))
-    return callMemberTool({ name, args, from, registry, botView, configure, memory, ownerProfile, userRules, store,
+    return callMemberTool({ name, args, from, registry, botView, configure, memory, ownerProfile, userRules, store, sharedToolsRoot: context.sharedToolsRoot,
+      // Read-to-arm: a Bot's role read arms its own owner-check gates; a fork's read must not arm its parent's (members README).
+      ...(context.fork ? {} : { onRolesRead: (reader, botIds) => armRoleReaders(context, reader, botIds) }),
       deliverMessage: deliverMessage ?? (value => messenger.sendmessage(value)),
       // read_evidence_image sends the checked file the way show_image does; a fork seat cannot receive a follow-up (no delivery -> EVIDENCE_DELIVERY_UNAVAILABLE).
       ...(context.fork ? {} : { deliverAttachment: tray ? input => tray.stageDelivery(input) : scheduledMessage ?? (value => messenger.sendmessage(value)) }) })
@@ -208,7 +218,7 @@ async function runBellTeamTool(context) {
   if (Object.hasOwn(latticeToolHandlers, name)) {
     if (!context.lattice) throw Object.assign(new Error('LATTICE_UNAVAILABLE (cause FACADE_ABSENT)'), { code: 'LATTICE_UNAVAILABLE', status: 503, cause: 'FACADE_ABSENT' })
     // from is the seat resolved by seat-mcp (a fork resolves to its parent Bot), never a tool argument.
-    return latticeToolHandlers[name]({ lattice: context.lattice, from, args, registry, ...(context.addGate && { addGate: context.addGate }) })
+    return latticeToolHandlers[name]({ lattice: context.lattice, from, args, registry, fork: Boolean(context.fork), ...(context.addGate && { addGate: context.addGate }) })
   }
   if (conversationTools.some(tool => tool.name === name))
     return callConversationTool({ name, args, from, registry, messenger, store, rooms, deliverMessage, deliverForkInquiry, listQueued, sendGate: context.sendGate })

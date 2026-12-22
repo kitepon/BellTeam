@@ -20,7 +20,7 @@ async function fixture() {
   await writeFile(join(peer, 'docs/evidence/sub/bin.dat'), Buffer.from([1, 0, 2]))
   await writeFile(join(peer, 'docs/evidence/.env'), 'TOKEN=x')
   await writeFile(join(peer, 'docs/evidence/id_rsa.txt'), 'x')
-  await writeFile(join(peer, 'docs/evidence/key.txt'), '-----BEGIN OPENSSH PRIVATE KEY-----\nabc')
+  await writeFile(join(peer, 'docs/evidence/key.txt'), '-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAA')
   await writeFile(join(peer, 'docs/evidence/SHA256SUMS'), [sha(image) + '  shot.png', sha('nope') + '  note.txt', '0'.repeat(64) + '  gone.txt', '0'.repeat(64) + '  ../../../etc/passwd', 'junk', sha('hello evidence') + '  ./note.txt', '0'.repeat(64) + '  ./../etc/passwd', '0'.repeat(64) + '  ./.env'].join('\n'))
   await writeFile(join(root, 'outside.txt'), 'outside')
   await symlink(join(root, 'outside.txt'), join(peer, 'docs/evidence/link.txt'))

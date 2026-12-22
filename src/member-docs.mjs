@@ -5,6 +5,7 @@ import { constants } from 'node:fs'
 import { lstat, open, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { MAX_IMAGE_BYTES } from './message-assets.mjs'
+import { hasPrivateKey, isSecretName, isSecretPath } from './member-secrets.mjs'
 
 export const EVIDENCE_TEXT_DEFAULT = 64 * 1024
 // The one image ceiling is the Owner-ruled MAX_IMAGE_BYTES of message-assets (INC-OOM 2026-11-10), the same size its delivery accepts; this reader never loads the image.
@@ -14,19 +15,14 @@ const LIST_MAX = 2000
 const SUMS_MAX_LINES = 5000
 
 const refuse = (code, detail) => Object.assign(new Error(detail ? code + ': ' + detail : code), { code, status: 400 })
-// shortcut: filename and private-key-header patterns only, no content scan of every file; upgrade if evidence starts carrying secrets in plain text bodies.
-const SECRET_NAME = /(^|[._-])(env|secrets?|credentials?|tokens?|passw(or)?d|api[._-]?keys?|private[._-]?keys?|id_rsa|id_ed25519|kdbx)([._-]|$)|\.(pem|key|p12|pfx|keystore|jks)$/iu
-const PRIVATE_KEY = /-----BEGIN [A-Z ]*PRIVATE KEY-----/u
-export const isSecretName = name => SECRET_NAME.test(name)
-
 // Accepts a path relative to docs/evidence or one that starts with docs/evidence/.
-export function evidenceSegments(path, { allowEmpty = false } = {}) {
+export function evidenceSegments(path, { allowEmpty = false, file = false } = {}) {
   if (typeof path !== 'string' || path.length > 4096 || path.includes('\0') || path.includes('\\')) throw refuse('EVIDENCE_PATH_INVALID')
   const trimmed = path.startsWith('docs/evidence/') ? path.slice('docs/evidence/'.length) : path === 'docs/evidence' ? '' : path
   if (trimmed === '' && allowEmpty) return []
   const segments = trimmed.split('/')
   if (segments.some(part => !part || part === '.' || part === '..')) throw refuse('EVIDENCE_PATH_INVALID')
-  if (segments.some(isSecretName)) throw refuse('EVIDENCE_SECRET_REFUSED')
+  if (isSecretPath(segments, { file })) throw refuse('EVIDENCE_SECRET_REFUSED')
   return segments
 }
 
@@ -62,7 +58,7 @@ export async function listEvidence(project, path = '') {
   const walk = async segments => {
     const entries = await readdir(await directory(project, segments), { withFileTypes: true })
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-      if (isSecretName(entry.name)) continue
+      if (isSecretName(entry.name, { file: entry.isFile() })) continue
       const next = [...segments, entry.name]
       if (entry.isDirectory()) await walk(next)
       else if (entry.isFile()) {
@@ -78,7 +74,7 @@ export async function listEvidence(project, path = '') {
 
 export async function readEvidenceText(project, path, maxBytes = EVIDENCE_TEXT_DEFAULT) {
   if (!Number.isInteger(maxBytes) || maxBytes < 1 || maxBytes > EVIDENCE_TEXT_MAX) throw refuse('EVIDENCE_ARGS_INVALID', 'maxBytes 1..' + EVIDENCE_TEXT_MAX)
-  const segments = evidenceSegments(path)
+  const segments = evidenceSegments(path, { file: true })
   const { fd, info } = await openRegular(project, segments, Number.MAX_SAFE_INTEGER)
   try {
     const buffer = Buffer.alloc(Math.min(info.size, maxBytes))
@@ -86,7 +82,7 @@ export async function readEvidenceText(project, path, maxBytes = EVIDENCE_TEXT_D
     const head = buffer.subarray(0, bytesRead)
     if (head.includes(0)) throw refuse('EVIDENCE_NOT_TEXT')
     const content = head.toString('utf8')
-    if (PRIVATE_KEY.test(content)) throw refuse('EVIDENCE_SECRET_REFUSED')
+    if (hasPrivateKey(content)) throw refuse('EVIDENCE_SECRET_REFUSED')
     return { path: segments.join('/'), size: info.size, bytes: bytesRead, truncated: bytesRead < info.size, content, modifiedAt: info.mtime.toISOString() }
   } finally { await fd.close() }
 }
@@ -102,7 +98,7 @@ async function sha256(project, segments) {
 
 // A SHA256SUMS file (a leading "./" from `sha256sum ./*` is dropped; "./" elsewhere, "..", and secrets stay refused): "<64 hex>  <name>" or "<64 hex> *<name>", names relative to the sums file's directory; each name goes through the same path checks.
 export async function verifySha256sums(project, path) {
-  const sums = evidenceSegments(path)
+  const sums = evidenceSegments(path, { file: true })
   const { content, truncated } = await readEvidenceText(project, path, EVIDENCE_TEXT_MAX)
   if (truncated) throw refuse('EVIDENCE_TOO_LARGE', 'sums file')
   const lines = content.split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#'))
@@ -113,7 +109,7 @@ export async function verifySha256sums(project, path) {
     if (!match) { results.push({ line, status: 'malformed' }); continue }
     const [, expected, name] = match
     try {
-      const actual = await sha256(project, evidenceSegments([...sums.slice(0, -1), name.replace(/^(\.\/)+/u, '')].join('/')))
+      const actual = await sha256(project, evidenceSegments([...sums.slice(0, -1), name.replace(/^(\.\/)+/u, '')].join('/'), { file: true }))
       results.push({ name, status: actual === expected.toLowerCase() ? 'ok' : 'mismatch', expected: expected.toLowerCase(), actual })
     } catch (error) {
       results.push({ name, status: error.code === 'ENOENT' ? 'missing' : 'refused', reason: error.code ?? error.message })
@@ -158,7 +154,7 @@ async function dimensions(fd, mime) {
 // Returns the checked file's absolute path plus metadata; the caller delivers the file itself, no bytes pass through here.
 // shortcut: the delivery re-opens the path with O_NOFOLLOW (message-assets); a regular file swapped in between the two opens is delivered as it is, upgrade if evidence folders get a second writer.
 export async function readEvidenceImage(project, path) {
-  const segments = evidenceSegments(path)
+  const segments = evidenceSegments(path, { file: true })
   const mimeType = IMAGE_MIME.get(segments.at(-1).split('.').pop().toLowerCase())
   if (!mimeType) throw refuse('EVIDENCE_NOT_IMAGE', 'png, jpeg or webp')
   const { fd, info } = await openRegular(project, segments, MAX_IMAGE_BYTES)

@@ -1,5 +1,5 @@
 import { posix, win32 } from 'node:path'
-// send-gate.md: the first sendmessage from a sender to a Bot is refused, the next one for the same pair is delivered.
+// send-gate.md: the first sendmessage from a sender to a Bot is refused unless a read armed the pair; the next one for the same pair is delivered.
 // shortcut: memory only, so a body restart arms every pair again; two parallel first calls to one pair let the second pass (the Owner's design has no token).
 export const OWNER_SKILL = 'assign-owner'
 export const OWNER_SKILL_PATH = '/srv/bellteam/shared/tools/assign-owner/SKILL.md'
@@ -41,15 +41,26 @@ export function ownerCheckRefusal(bot, sender = null) {
 }
 
 // admit(from, bot) throws the refusal on the first call of a pair and arms it; on the next call it returns settle(), to run once the delivery is accepted.
-export function createSendGate() {
-  const armed = new Set()
+export const READ_ARM_MS = 30 * 60 * 1000
+export function createSendGate({ now = Date.now } = {}) {
+  // key -> expiresAt: Infinity after a refusal, a time after a read (send-gate.md Read-to-Arm).
+  const armed = new Map()
   return {
+    // Integration calls this after a successful get_bot / list_bots by a Bot seat; a read never shortens a refusal's pass.
+    armRead(from, botIds) {
+      const at = now()
+      for (const [key, expiresAt] of armed) if (expiresAt <= at) armed.delete(key)
+      for (const id of botIds) {
+        const key = `${from}|${id}`
+        if (armed.get(key) !== Infinity) armed.set(key, at + READ_ARM_MS)
+      }
+    },
     // replyOwed: the target's newest DM to the sender is newer than the sender's last send to it (one exempt reply per inbound DM); the pair is then delivered at once, unarmed.
     admit(from, bot, sender = null, { replyOwed = false } = {}) {
       const key = `${from}|${bot.id}`
-      if (!armed.has(key)) {
+      if (!(armed.get(key) > now())) {
         if (replyOwed) return Object.assign(() => {}, { exempt: true })
-        armed.add(key); throw ownerCheckRefusal(bot, sender)
+        armed.set(key, Infinity); throw ownerCheckRefusal(bot, sender)
       }
       return () => armed.delete(key)
     },
@@ -66,7 +77,7 @@ export function createSendGate() {
 }
 
 export const sendGate = createSendGate()
-export const openSendGate = Object.freeze({ admit: () => () => {}, admitAll: (_from, bots) => bots.map(() => () => {}) })
+export const openSendGate = Object.freeze({ armRead: () => {}, admit: () => () => {}, admitAll: (_from, bots) => bots.map(() => () => {}) })
 
 // A2: the one reply exempt from the first-call check. Scans the caller's rows newest first; the first one between the caller and the target decides (received: owed; sent: not).
 export function replyOwed(index, caller, target) {

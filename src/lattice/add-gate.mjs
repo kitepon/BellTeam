@@ -2,6 +2,7 @@
 // (1) the first publishing `plan create` / `plan revise` / `plan backchain` naming a Bot lane for a (caller Bot, lane Bot) pair is refused, the next one runs;
 // (2) the first `todo start` for a (caller Bot, project, plan, task) tuple is refused so the receiver checks `assign-owner`, `SECTION diagrams`, and `RULE completion.root-cause`, the next one runs;
 // (3) `kind: 'bug'` `todo done` is checked statelessly so symptom-only band-aids cannot close a bug without a proven `原因:` (`cause:`) or an emergency `止血:` (`mitigation:`) linked to an open `kind: 'bug'` root-cause task.
+// Read-to-Arm: a seat read that shows what the refusal would tell (armRead / armStart) passes the first write; such a pass lasts READ_ARM_TTL_MS.
 // shortcut: armed start/plan keys live in memory only, so a body restart arms every key again; two parallel first calls to one key let the second pass (same limit as send-gate.mjs).
 import { latticeError } from '../lattice-protocol.mjs'
 import { OWNER_SKILL, ownerSkillPath } from '../conversation/send-gate.mjs'
@@ -101,9 +102,9 @@ export function releaseAcceptanceAdvisory(args, input, registry) {
   return `本番更新・配布計画に製品試験・受入担当「${tester.name}」（${tester.id}）の工程が含まれていません（緊急障害等の例外を除き事前受入工程を確認してください）。`
 }
 
-// The target `{projectId, plan, task}` of a `todo start` call (not --help, not --dry-run); null when another command or when --plan/--task is missing so Lattice validates args itself.
-export function todoStartTarget(projectId, args) {
-  if (!Array.isArray(args) || args[0] !== 'todo' || args[1] !== 'start'
+// The target `{projectId, plan, task}` of a `todo <verb>` call (not --help, not --dry-run); null when another command or when --plan/--task is missing so Lattice validates args itself.
+function todoTarget(verb, projectId, args) {
+  if (!Array.isArray(args) || args[0] !== 'todo' || args[1] !== verb
     || args.some(arg => ['--help', '-h', '--dry-run'].includes(arg))) return null
   let plan = null, task = null
   for (let i = 2; i < args.length; i++) {
@@ -116,6 +117,8 @@ export function todoStartTarget(projectId, args) {
   if (!plan || !task || typeof projectId !== 'string' || !projectId) return null
   return { projectId, plan: String(plan), task: String(task) }
 }
+export const todoStartTarget = (projectId, args) => todoTarget('start', projectId, args)
+export const todoShowTarget = (projectId, args) => todoTarget('show', projectId, args)
 
 // The target `{projectId, plan, task, message}` of a `todo done` call (not --help, not --dry-run); null when another command or incomplete --plan/--task.
 export function todoDoneTarget(projectId, args) {
@@ -184,19 +187,30 @@ export async function assertBugFixDone(target, readCards, web = false) {
 }
 
 // admit(from, bots, sender) gates plan writes by (caller, laneBot); admitStart(from, target, sender) gates todo start by (caller, projectId, plan, task); admitDone(target, readCards) statelessly checks `kind: 'bug'` todo done.
-export function createAddGate() {
-  const armed = new Set()
+export const READ_ARM_TTL_MS = 30 * 60_000
+export function createAddGate({ clock = Date.now } = {}) {
+  const armed = new Map() // key -> expiresAt; Infinity for a pass armed by a refusal
+  const live = key => clock() < (armed.get(key) ?? 0)
+  const read = keys => {
+    const now = clock()
+    for (const [key, at] of armed) if (now >= at) armed.delete(key)
+    for (const key of keys) armed.set(key, Math.max(armed.get(key) ?? 0, now + READ_ARM_TTL_MS))
+  }
+  const startKey = (from, target) => `start|${from}|${target.projectId}|${target.plan}|${target.task}`
   return {
     admit(from, bots, sender = null) {
-      const keys = bots.map(bot => `plan|${from}|${bot.id}`), fresh = bots.filter((_, i) => !armed.has(keys[i]))
-      if (fresh.length) { keys.forEach(key => armed.add(key)); throw addCheckRefusal(fresh, sender) }
+      const keys = bots.map(bot => `plan|${from}|${bot.id}`), fresh = bots.filter((_, i) => !live(keys[i]))
+      if (fresh.length) { keys.forEach(key => armed.set(key, Infinity)); throw addCheckRefusal(fresh, sender) }
       return () => keys.forEach(key => armed.delete(key))
     },
     admitStart(from, target, sender = null) {
-      const key = `start|${from}|${target.projectId}|${target.plan}|${target.task}`
-      if (!armed.has(key)) { armed.add(key); throw startCheckRefusal(target, sender) }
+      const key = startKey(from, target)
+      if (!live(key)) { armed.set(key, Infinity); throw startCheckRefusal(target, sender) }
       return () => armed.delete(key)
     },
+    // lattice-read-arm port (caller: integration for lane reads, mcp.mjs for todo show); synchronous, never throws.
+    armRead(from, botIds) { if (Array.isArray(botIds)) read(botIds.map(id => `plan|${from}|${id}`)) },
+    armStart(from, target) { if (target) read([startKey(from, target)]) },
     admitDone: assertBugFixDone,
   }
 }
