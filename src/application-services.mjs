@@ -5,7 +5,7 @@ import { goalFailureCause } from './execution-failure-report.mjs'
 import { TurnReports, judgeOwnerReport } from './turn-reports.mjs'
 import { createDirectReceiptAssembly, directFailureReport } from './direct-receipt-assembly.mjs'
 import { createModuleChildExitReporter } from './module-child-exit-reporter.mjs'
-import { mkdir } from 'node:fs/promises'
+import { lstat, mkdir } from 'node:fs/promises'
 import { createSeatProcessRunner, createUserPlaceRunner } from './seat-process.mjs'
 import { seatCommandSpec } from './seat-command.mjs'
 import { createUserToolRelay } from './remote-user-tools.mjs'
@@ -261,6 +261,15 @@ export function createApplicationTerminalKeyHolder({ configuration, bots, report
 export function approvalBoxSecrets(usageAssembly, usage) {
   return usageAssembly && usage?.secretRequests?.watchLifecycle ? { requests: usage.secretRequests, capture: operation => usageAssembly.capture(operation, { kind: 'owner', botId: null }) } : null
 }
+// A Body swap never runs install.sh's state transfer, so an updated install keeps shared/tools 0711 and the Body user cannot list it.
+export async function makeSharedToolsListable(root, run) {
+  const shared = join(root, 'shared'), tools = join(shared, 'tools')
+  try {
+    // chmod follows symlinks, so both levels must be real directories.
+    for (const path of [shared, tools]) if (!(await lstat(path)).isDirectory()) throw new Error(`not a directory: ${path}`)
+    await run('/usr/bin/chmod', ['0755', '--', tools])
+  } catch (error) { console.warn('shared/tools mode repair failed; listing its root stays refused until the next start:', error.message) }
+}
 export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, seatRuntime = null, seatRunner = createSeatProcessRunner, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, hasViewer = () => true, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
   let authMediationBrowserLogin = null, providerIngress = null, terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, authMediationCallerSockets = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
   let scheduleTurns = null, browser = null, cookieExport = null // declared here: the catch below closes it, and a const inside the try is out of its scope
@@ -327,8 +336,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   })
   await aiControl.initialize()
   const summaryProject = join(root, 'shared/tools/bellteam-background-agent')
-  if (seatRuntime) await seatRunner(root, { environment: 'base' })('/usr/bin/mkdir', ['-p', '-m', '700', '--', summaryProject])
-  else await mkdir(summaryProject, { recursive: true, mode: 0o700 })
+  if (seatRuntime) {
+    const run = seatRunner(root, { environment: 'base' })
+    await run('/usr/bin/mkdir', ['-p', '-m', '700', '--', summaryProject])
+    await makeSharedToolsListable(root, run)
+  } else await mkdir(summaryProject, { recursive: true, mode: 0o700 })
   // a451 (cli-not-installed.md): usage's harnessCli window, read lazily; absent (older usage module) reads every CLI as installed.
   const harnessCli = () => usageAssembly?.harnessCli ?? null
   backgroundSummary = createTeamBackgroundSummary({ project: summaryProject, settings, models, harnessCli,

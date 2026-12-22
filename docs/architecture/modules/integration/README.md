@@ -1277,11 +1277,13 @@ Optional 7th key `reason` (a41, 2026-11-13, contract with Kiro): why a working B
 flowchart LR
   Parent[親UID1001 / application-services] --> Prepare[既seat runner / cwdは既存root / base環境]
   Prepare --> Mkdir[固定mkdir / UID1000 / shared/tools下のproject0700]
-  Mkdir -->|実終了成功をawait| Worker[同じ背景worker一実体を生成]
+  Mkdir -->|実終了成功をawait| Chmod[固定chmod 0755 / UID1000 / shared/toolsの1つだけ]
   Mkdir -->|失敗| Cleanup[既起動失敗cleanupへ伝播]
+  Chmod -->|成功| Worker[同じ背景worker一実体を生成]
+  Chmod -->|失敗・実directoryでない| Warn[警告して起動を続ける / 次の起動で再実行] --> Worker
 ```
 
-shared/toolsは1000:1000/0711のため通常本体から直接作成しない。既[runtime席実行窓口](../runtime/execution.md)で固定`/usr/bin/mkdir -p -m 700 --`を実行する。未作成projectをcwdにせず既存rootを使い、env.shを評価しない。既存directoryのmode/所有権は変更しない。seatRuntime無しの開発graphは従来の直接mkdirを使う。共有親の権限・projectのpath・summary.lock・業務入出力は不変。
+shared/toolsはUID1000所有のため通常本体（UID1001）から直接作成せず、modeも変えられない。既[runtime席実行窓口](../runtime/execution.md)で固定`/usr/bin/mkdir -p -m 700 --`を実行する。未作成projectをcwdにせず既存rootを使い、env.shを評価しない。project directoryの既存mode/所有権は変更しない。seatRuntime無しの開発graphは従来の直接mkdirを使う。続けて`/usr/bin/chmod 0755 -- <root>/shared/tools`を毎起動実行する（`makeSharedToolsListable`）。0755への変更は`install.sh`の状態引き継ぎだけにあり、本体の入れ替えでは走らないため、更新した導入でも本体が一覧できるようにする。非再帰で`shared`は0711のまま、`shared`と`shared/tools`が実directoryの時だけ行う。projectのpath・summary.lock・業務入出力は不変。
 
 ## 提出済secretの管理caller
 
