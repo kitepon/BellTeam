@@ -407,8 +407,17 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         write({'image':pin['image'],'mem_limit':'17179869184','shm_size':'4294967296'});self.assertTrue(self.updater.sidecar_converged(self.current))
         write({'image':pin['image'],'mem_limit':'17179869184','shm_size':'1073741824'});self.assertFalse(self.updater.sidecar_converged(self.current))
         write(None);self.assertTrue(self.updater.sidecar_converged(self.current))     # no sidecar installed
-        write(old);cat[0]=None;self.assertTrue(self.updater.sidecar_converged(self.current))  # running Body ships no pin
+        write(old);cat[0]=None;self.assertTrue(self.updater.sidecar_converged({**self.current,'imageId':'sha256:'+'9'*64}))  # another Body that ships no pin
         cat[0]=pin;(self.prefix/'installation/normal.json').write_text('x');self.assertTrue(self.updater.sidecar_converged(self.current))  # unreadable normal
+    def test_sidecar_pin_reads_an_image_id_once_and_keeps_no_failure(self):
+        runs=[];self.updater.config['docker']='docker'
+        answers=[module.subprocess.CalledProcessError(1,'docker'),module.subprocess.CalledProcessError(75,'docker')]
+        def command(args,**_):
+            runs.append(args);raise answers.pop(0)
+        self.updater.command=command;ref='sha256:'+'d'*64
+        with self.assertRaises(module.Failure):module.sidecar_pin(self.updater,ref)
+        self.assertIsNone(module.sidecar_pin(self.updater,ref));self.assertIsNone(module.sidecar_pin(self.updater,ref))
+        self.assertEqual(len(runs),2)
     def test_shipped_sidecar_pin_matches_the_compose_limits(self):
         pin=json.loads((Path(__file__).resolve().parent.parent/'scripts/browser-sidecar-service.json').read_text())
         compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.browser-sidecar.yaml').read_text()

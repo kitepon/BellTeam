@@ -50,6 +50,8 @@ workerは固定image/entry/元UUIDの別Docker containerとして起動し、res
 
 Why: `execute_installer` changed only `services.bellteam.image` of the frozen `installation/normal.json`; `services.bellteam-browser` (image digest and limits, frozen at install time) never moved, and the signed catalog has no sidecar row, so an installed host never got a sidecar security fix or the compose limits of a Body release. Constraint: no catalog schema change (every validator uses `exact()` field lists) and no hand edit of `normal.json`.
 
+Read cost: the running updater reads that file once per image id (`sha256:<64 hex>`) and keeps the answer, including "no file", in memory; a failed read is not kept, and other refs are read every time.
+
 Contract: the Body image carries `/app/scripts/browser-sidecar-service.json` = `{schema:"bellteam.browser-sidecar-service.v1", image:"ghcr.io/kitepon/bellteam-browser@sha256:<index>", mem_limit, shm_size}`. The Body image is selected by a signed catalog row (digest-pinned), so the pin inherits that trust.
 
 | state | event | next state |
