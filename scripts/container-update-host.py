@@ -1192,7 +1192,18 @@ def sidecar_bytes(value):
 
 
 def sidecar_pin(updater, ref):
-    """The sidecar image and limits the target Body ships (t2s); None when the target predates the file."""
+    """The sidecar image and limits the target Body ships (t2s); None when the target predates the file.
+    An image id never changes its content, so the answer is kept (capabilities asks every minute); failures are not kept."""
+    if not re.fullmatch('sha256:[a-f0-9]{64}', ref): return read_sidecar_pin(updater, ref)
+    cache = updater.__dict__.setdefault('sidecar_pins', {})
+    if ref not in cache:
+        pin = read_sidecar_pin(updater, ref)
+        if len(cache) >= 8: cache.clear()
+        cache[ref] = pin
+    return cache[ref]
+
+
+def read_sidecar_pin(updater, ref):
     config = updater.config
     try:
         # exit 75 = the file is absent (an older Body); any other failure must not look like an older Body (t2s: Centi 41842efe).
