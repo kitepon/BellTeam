@@ -13,6 +13,8 @@
 - [メンバー・予定・指示](registry.md)：Botのprofile/schedule、専用project構造・個別指示・画像、Owner profile/rulesと指示生成。全製品共通テンプレート`config/common-agents.md`はmembersが持つ。
 - [削除](deletion.md)：通常DELETE/MCPの受付、activeからの退役、既pendingの再開、専用データ削除、CLI同期との独立した成否。
 - [予定](schedules.md)：Bot/部屋予定のMCP説明/schema/handler、HTTP受付、共通定義と発行。部屋の公開資格helperを使用する。
+- Read-only audit readers: [peer work/](work-reader.md) (also owns the shared secret rule), [shared tools](shared-tools-reader.md), [docs/evidence](evidence-reader.md).
+- [Read-to-arm](#read-to-arm-get_bot--list_bots): a role read arms the caller's owner-check gates.
 - [Process waits](process-waits.md)：lease付きの背景command待ち。専用store、状態遷移、Lattice接続3結果、persisted `pgid`/`told`、4 MCP道具。`bellteam.schedule.v1`とは別。
 - [プロフィール・画像](profiles.md)：9つのMCP説明/schema/handlerと一覧/profile/画像のHTTP受付。実行設定はexecutionへ委譲する。
 - [Owner個別規範・起動指示](instructions.md)：読取/更新の専用窓口、保存後の生成、共通テンプレートとの境界。
@@ -28,6 +30,23 @@
 | instructions | owner-httpと既専用mcp-owner-tools、profiles-mcpのOwner読取。ProjectFiles個別指示/startup context、OwnerProfile/UserRules保存。保存成功と生成失敗を区別。共通テンプレートは統合担当。remote seatの起動文はfacade `bots.launchContext` → `profile.launchContext`（[remote-seat.md](remote-seat.md)） |
 
 使用する公開窓口はexecution.stop/configuration/observation、runtime.project-files/cli-registration、conversation.membership-cleanup/messages/room-access/history、memory.memory。共有CLI JSON、RoomRegistryの部屋正本、native停止の内部へ直接書き込まない。
+
+## Read-to-arm (`get_bot` / `list_bots`)
+
+Reading a Bot's role is the owner check those gates ask for, so the read arms the pair. Members only reports which Bots were read; it imports neither gate.
+
+```mermaid
+flowchart LR
+  Tool["profiles-mcp get_bot / list_bots"] -->|"onBotsRead(botIds), after a successful result"| C["composition: src/mcp-tools.mjs (integration)"]
+  C -->|"arm(from, botId)"| S["conversation send-gate"]
+  C -->|"arm(from, botId)"| A["lattice add-gate (plan lane pair)"]
+```
+
+- Members port: `callMemberTool({..., onBotsRead})`, optional `(botIds: string[]) => void`. `get_bot` passes that Bot; `list_bots` passes exactly the returned rows (after `query`). The caller's own id is left out. Not called on a refused or failed read, nor by `get_self`.
+- Composition: passes the hook only for a Bot caller that is not a fork (a fork's read must not arm its parent's pairs) and never on the Owner seat path (no `from`).
+- Gate ports (owned by N102 and Flora): `arm(from, botId): void`, synchronous, idempotent, memory only; it adds the same key the refusal would have added (`from|botId`, `plan|from|botId`) and is consumed by the next accepted send or write as today. Open gates take a no-op `arm`.
+- Unread targets keep the first-call refusal. A `list_bots` without `query` returns every role and therefore arms every pair once.
+- State: not armed --read--> armed --accepted send/write--> not armed; body restart -> not armed.
 
 ## source分離の成立範囲
 
