@@ -78,6 +78,8 @@ flowchart LR
   m_gemini_web -->|"instructions"| m_members
   m_gemini_web -->|"seat-process"| m_runtime
   m_gemini_web -->|"bellteam.ratchet-rules.v1 (ratchet)"| m_ratchet
+  m_integration -->|"conversation-read-arm"| m_conversation
+  m_integration -->|"lattice-read-arm"| m_lattice
   m_integration -->|"turn"| m_execution
   m_integration -->|"messages"| m_conversation
   m_integration -->|"registry"| m_members
@@ -256,13 +258,13 @@ flowchart LR
 | [BugHub](modules/bughub/README.md) | フラジャイル | public |
 | [Caveat](modules/caveat/README.md) | ノア | public |
 | [Chrome Ops MCP](modules/chrome-ops/README.md) | イサベル | chrome-ops.mcp (page/snapshot/interact/devtools/extensions) |
-| [会話・履歴](modules/conversation/README.md) | N102 | messages / history / membership-cleanup / room-access / durable-messages / fork-inquiry / reply-reference / seatStream (cursor, ingest) / call-bridge delivery (/v0/directory, /v0/deliver) |
+| [会話・履歴](modules/conversation/README.md) | N102 | messages / history / membership-cleanup / room-access / durable-messages / fork-inquiry / conversation-read-arm / reply-reference / seatStream (cursor, ingest) / call-bridge delivery (/v0/directory, /v0/deliver) |
 | [診断](modules/diagnostics/README.md) | シグナル | diagnostics |
 | [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact / distribution-profile |
 | [AI実行制御](modules/execution/README.md) | キロ | turn / configuration / stop / observation / members-admission / accounts / fork |
 | [Gemini Web席ハーネス](modules/gemini-web/README.md) | フリージア | gemini-web-seat (developerAccessAllowed only) |
 | [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / HTTP/SSE / diagnostics / remote-seat-port / lattice-effect: schedules.read (extended, process_wait entries) / lattice-effect: schedules.selfRemoved |
-| [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-chart / lattice-seat / lattice-read-arm (addGate.armRead / armStart; caller: integration mcp-tools) / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
+| [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-chart / lattice-seat / lattice-read-arm / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
 | [Lattice（製品 @quolu/lattice）](modules/lattice-product/README.md) | スノーホワイト | contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo |
 | [Linuxアプリ](modules/linux/README.md) | ネオン | public |
 | [mcp-lazy](modules/mcp-lazy/README.md) | レオナ | relay |
