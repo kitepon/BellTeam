@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-21T12:18:03Z",
-  "expiresAt": "2026-12-28T12:18:03Z",
+  "publishedAt": "2026-12-22T16:39:13Z",
+  "expiresAt": "2026-12-29T16:39:13Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
-      "versionId": "58e0e6c0e348ef6626393ba4ccc8371aa64fae58cc2ba3ab45edb01af6834f85",
+      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
+      "versionId": "f837fb66151df83f125de2883655c77723ecc53b6e20d86f8bb83bcfc9456b29",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065619Z/conversation-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-amd64.tar.gz",
-          "bytes": 3816093,
-          "sha256": "58e0e6c0e348ef6626393ba4ccc8371aa64fae58cc2ba3ab45edb01af6834f85"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163730Z/conversation-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-amd64.tar.gz",
+          "bytes": 3816335,
+          "sha256": "f837fb66151df83f125de2883655c77723ecc53b6e20d86f8bb83bcfc9456b29"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065619Z/conversation-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163730Z/conversation-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-amd64.tar.gz.sigstore.json",
           "bytes": 10901,
-          "sha256": "f9b4e6375015b005f01793f450111592ec23e37ef0a0bc1f669cebd10c2bbc1a"
+          "sha256": "a346156ad27f2169937376d98f1acd5975ee88f9873a552148942ba23869c817"
         },
-        "signerCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60"
+        "signerCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "分身への問い合わせ（fork.ask）で、遠い席の起動に時間がかかっても、タイムアウトで失敗せず、あとから届く答えも落とさないようにしました。"
+        "相手の役割を確認したあとの最初の送信は、確認の一手間なしで届くようになりました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
-      "versionId": "7778c4a72658671a54d77200ca01452a822805c574996b7b64b565da12e0fe9a",
+      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
+      "versionId": "f6f8d750711c486a0777df6557b161de99b687774fc1190a37de79af0b9eb517",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065619Z/conversation-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-arm64.tar.gz",
-          "bytes": 3816094,
-          "sha256": "7778c4a72658671a54d77200ca01452a822805c574996b7b64b565da12e0fe9a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163730Z/conversation-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-arm64.tar.gz",
+          "bytes": 3816336,
+          "sha256": "f6f8d750711c486a0777df6557b161de99b687774fc1190a37de79af0b9eb517"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065619Z/conversation-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10901,
-          "sha256": "763cf5b3fb90cbce779e50d59644848325df36c74a7ff3e28bdb88cea08e401b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163730Z/conversation-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10748,
+          "sha256": "472d65565b8a35a8d0231961cc9fca0070e86d3b57a0b178e58984d1d3e689ec"
         },
-        "signerCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60"
+        "signerCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "分身への問い合わせ（fork.ask）で、遠い席の起動に時間がかかっても、タイムアウトで失敗せず、あとから届く答えも落とさないようにしました。"
+        "相手の役割を確認したあとの最初の送信は、確認の一手間なしで届くようになりました。"
       ]
     },
     {
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "eacd3a977a30b752b391191af8e72d2251d9163c19099075c34164eacf5a91a9",
+      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
+      "versionId": "c07549d86054a202a26ebd49aaf536f797c671ef216dc7280eab8c254e241f0b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162541Z/members-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz",
-          "bytes": 5441069,
-          "sha256": "eacd3a977a30b752b391191af8e72d2251d9163c19099075c34164eacf5a91a9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163747Z/members-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-amd64.tar.gz",
+          "bytes": 5447931,
+          "sha256": "c07549d86054a202a26ebd49aaf536f797c671ef216dc7280eab8c254e241f0b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162541Z/members-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11095,
-          "sha256": "b2f0dd4a15382e95513b2a93a39368973067db720947334e939673961bb340a9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163747Z/members-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10852,
+          "sha256": "e61e217902acf637bb49198c7314e93d6558473ae942b27f673104c2edd1158b"
         },
-        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
+        "signerCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "待機（プロセス待ち）の完了の処理を直しました。"
+        "共有の道具の一覧と読み取り、仕事フォルダの検索と範囲指定の読み取りができるようになりました。秘密の値の判定の誤りを直しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "8a4e67e60ecdd399ce0fb64b111c1de8bf099aa1f39442c8df04905c484af6ed",
+      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
+      "versionId": "277d0acc78550f8baf75df4f43d30030f5b658c06d77bededf89388f6db921a6",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162541Z/members-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz",
-          "bytes": 5441070,
-          "sha256": "8a4e67e60ecdd399ce0fb64b111c1de8bf099aa1f39442c8df04905c484af6ed"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163747Z/members-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-arm64.tar.gz",
+          "bytes": 5447932,
+          "sha256": "277d0acc78550f8baf75df4f43d30030f5b658c06d77bededf89388f6db921a6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162541Z/members-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "2bffe944126ff68859263f3dda5c930ffee855319cbb1c60c31c1d38928fd83b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163747Z/members-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10668,
+          "sha256": "c80e1307567ef305a64d049dc48ab6882b229bc06a445fe21cebd4666c8f77b5"
         },
-        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
+        "signerCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "待機（プロセス待ち）の完了の処理を直しました。"
+        "共有の道具の一覧と読み取り、仕事フォルダの検索と範囲指定の読み取りができるようになりました。秘密の値の判定の誤りを直しました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
-      "versionId": "sha256:8a88bd911875bfef5c0455e1aee314de870e9be6a54a1e16206a8164293c2121",
+      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
+      "versionId": "sha256:5938b2bff5a4bc35a94ee6c9ba50bdd0e2b4353646fe78a770e6554188d72107",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8a88bd911875bfef5c0455e1aee314de870e9be6a54a1e16206a8164293c2121"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5938b2bff5a4bc35a94ee6c9ba50bdd0e2b4353646fe78a770e6554188d72107"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身への問い合わせ（fork.ask）が、遠い席の起動に時間がかかっても、60秒で失敗しないようにしました。"
+        "共有の道具と仕事フォルダを読む道具を追加しました。役割を確認した相手には、確認の一手間なしで送れます。更新の確認で毎分起動していた短いコンテナを止めました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
-      "versionId": "sha256:8a88bd911875bfef5c0455e1aee314de870e9be6a54a1e16206a8164293c2121",
+      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
+      "versionId": "sha256:5938b2bff5a4bc35a94ee6c9ba50bdd0e2b4353646fe78a770e6554188d72107",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8a88bd911875bfef5c0455e1aee314de870e9be6a54a1e16206a8164293c2121"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:5938b2bff5a4bc35a94ee6c9ba50bdd0e2b4353646fe78a770e6554188d72107"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身への問い合わせ（fork.ask）が、遠い席の起動に時間がかかっても、60秒で失敗しないようにしました。"
+        "共有の道具と仕事フォルダを読む道具を追加しました。役割を確認した相手には、確認の一手間なしで送れます。更新の確認で毎分起動していた短いコンテナを止めました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "f20310d86c2b30ba38bed931cf01549f21cd4ab3",
-      "versionId": "1dbbf8aadfb5340f41070f91df2c82065dad2bc722fb901933c67cd2039c9461",
+      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
+      "versionId": "cd7bb566d1b044888f9ef27b2aa39355b5bbe4d85b84219a5543bc933f4a4d51",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T121742Z/lattice-f20310d86c2b30ba38bed931cf01549f21cd4ab3-linux-amd64.tar.gz",
-          "bytes": 15546757,
-          "sha256": "1dbbf8aadfb5340f41070f91df2c82065dad2bc722fb901933c67cd2039c9461"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163807Z/lattice-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-amd64.tar.gz",
+          "bytes": 15546818,
+          "sha256": "cd7bb566d1b044888f9ef27b2aa39355b5bbe4d85b84219a5543bc933f4a4d51"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T121742Z/lattice-f20310d86c2b30ba38bed931cf01549f21cd4ab3-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10954,
-          "sha256": "2930c31c55d935983477d7d3e5dfef3fa0763516f81b3aeca7bff5eab6ee9013"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163807Z/lattice-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10758,
+          "sha256": "62e7c1f02b5e600576c740e4e16435b2c6f4cd5c763a0f6b6325eff1afc2e1aa"
         },
-        "signerCommit": "f20310d86c2b30ba38bed931cf01549f21cd4ab3"
+        "signerCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "Lattice を 0.136.1 に更新しました。表示の見やすさ、整合性、速度の改善と、外部コマンドを絶対パスで安全に呼ぶ修正が入っています。保存形式とコマンドの形は変わりません。"
+        "役割や工程を読んだあとの工程表の書き込みは、確認の一手間なしで進むようになりました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "f20310d86c2b30ba38bed931cf01549f21cd4ab3",
-      "versionId": "fd3b847f618550f3dc59f0cceead3d8577b9f623b88b109293f892180f7cad61",
+      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
+      "versionId": "7692f355e7b758700f11102759e3eadd62f94e51aae82de15f91f336b5722896",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T121742Z/lattice-f20310d86c2b30ba38bed931cf01549f21cd4ab3-linux-arm64.tar.gz",
-          "bytes": 15546746,
-          "sha256": "fd3b847f618550f3dc59f0cceead3d8577b9f623b88b109293f892180f7cad61"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163807Z/lattice-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-arm64.tar.gz",
+          "bytes": 15546798,
+          "sha256": "7692f355e7b758700f11102759e3eadd62f94e51aae82de15f91f336b5722896"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T121742Z/lattice-f20310d86c2b30ba38bed931cf01549f21cd4ab3-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10805,
-          "sha256": "ea7612de4a86e699b3285659e97a9e35b404a56581aa31d362eaebfccd9eec2f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163807Z/lattice-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10762,
+          "sha256": "4bb2d5fa25edc109992ba02a36b8db3d86881ecce9484119a047fd7ff6258aee"
         },
-        "signerCommit": "f20310d86c2b30ba38bed931cf01549f21cd4ab3"
+        "signerCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "Lattice を 0.136.1 に更新しました。表示の見やすさ、整合性、速度の改善と、外部コマンドを絶対パスで安全に呼ぶ修正が入っています。保存形式とコマンドの形は変わりません。"
+        "役割や工程を読んだあとの工程表の書き込みは、確認の一手間なしで進むようになりました。"
       ]
     },
     {
