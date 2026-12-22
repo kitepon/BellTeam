@@ -340,7 +340,34 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 | サイドカー → 外 | 起動時に `entrypoint.sh` が iptables の OUTPUT で 10/8・172.16/12・192.168/16・169.254/16・100.64/10・127/8（lo 以外）・0/8・multicast を拒否し、確認してから uid 1002・権限なしに落とす。失敗すれば終了する（規則なしで Chromium は起動しない） |
 | 配布 | `distribution/server/compose.browser-sidecar.yaml` を `COMPOSE_FILE` へ足す（既定オフ）。画像 `ghcr.io/kitepon/bellteam-browser` は `publish-browser-sidecar.yml`（main の手動実行）。本体のサービスへは環境変数1つだけで、保存先は足さない（更新側の保存先検査は `bellteam` サービスだけを読む）。プロファイルは専用 volume `browser-profiles` |
 
-既知の限り：Chromium のサンドボックスは Docker 既定の seccomp で動かないため `--no-sandbox`（コンテナを境界とする）。同じ Compose ネットワーク上の他コンテナは制御口へ届く（本体とサイドカーだけの網）。
+既知の限り：Chromium のサンドボックスは Docker 既定の seccomp で動かないため `--no-sandbox`（コンテナを境界とする）。制御口はプロジェクトの既定ネットワークにあり、同じネットワークの他コンテナ（`run-host`、設置者が足したサービス）からも TCP は届く。応えるのは本体だけ（下の「制御口の呼び手の確認」）。
+
+### Control-port caller check (SEC-276; design, awaiting audit)
+
+Real membership of the sidecar's network: the Compose project's default network, shared with `bellteam`, `bellteam-browser`, the opt-in `run-host` / `run-host-prepare`, and anything an installer adds. TCP to 7788 is therefore reachable from all of them.
+
+```
+bellteam (Body) --TCP 7788--> launcher --allowed peer--> routes + /v1/cdp relay --> slot Chromium
+run-host / other --TCP 7788--> launcher --403 / upgrade closed (no slot, no relay)
+healthcheck (same container) --127.0.0.1--> launcher (loopback always allowed)
+launcher --DNS 127.0.0.11--> "bellteam" (the Body service name)
+```
+
+| Item | Contract |
+|---|---|
+| Where | `distribution/browser-sidecar/launcher.mjs`, TCP listener only, first thing on every request and on every upgrade. The unix socket listener (file access is the boundary) is unchanged |
+| Allowed | Peer address is loopback, or is one of the addresses the name `BELLTEAM_BROWSER_PEER_HOST` (default `bellteam`) resolves to **at that moment**. No cache |
+| Refused | HTTP `403 {"error":"PEER_FORBIDDEN"}`; an upgrade gets `403` and is closed. Nothing is created, ensured, released or relayed |
+| Why not a shared secret or a second network | Existing installs run the saved model (`installation/normal.json`); compose-file changes do not reach them, a sidecar image does (moved with the Body swap by `apply_sidecar`). No secret to provision, no Body or compose change |
+| Protection (named) | Privilege escalation: a container with no mount or credential for the profile volume must not drive the Owner's signed-in browser |
+| Self-exit | Stateless per connection. Body recreated with a new address: the next connection resolves it. DNS failure: that connection is refused; the Body's existing 15 s probe and next call retry, nothing latches |
+| Limit | Trusts the Docker network's name resolution and source addresses; an actor able to create containers or hold NET_ADMIN on the network is outside this check (it already owns the host) |
+
+| State | Event | Next state | Effect |
+|---|---|---|---|
+| Sidecar.Listening | request or upgrade from loopback or a resolved Body address | Sidecar.Listening | served as today |
+| Sidecar.Listening | request or upgrade from any other address | Sidecar.Listening | 403, no side effect |
+| Sidecar.Listening | name does not resolve | Sidecar.Listening | 403 for that connection only |
 
 ## Managed browser runtime `browser-runtime` (design d1, implemented i2, 2026-12-19; audit BR-01..06 and Trony's BR-06 ruling)
 
