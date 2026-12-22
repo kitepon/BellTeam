@@ -18,7 +18,7 @@ Why: senders hand work to the wrong party without reading the owner map. The che
 - A refusal is a guard (common rule guards.give-up-is-a-guard). Self-exit: **the next call for the same sender and target is delivered** (state diagram below). No timer, no Owner action, no other tool is needed. A body restart empties the state: the guard is armed again by the first call, never stuck.
 - A refused call stores nothing: no direct JSONL row, no delivery id, no queue item, no push. The sender's tool call returns an error that says "not sent". The message is never silently dropped.
 
-## Read-to-Arm (design, chart audit-mcp-efficiency-20261222 t1b; Owner-approved via Eternity/Trony 2026-12-22; not implemented yet)
+## Read-to-Arm (design, chart audit-mcp-efficiency-20261222 t1b; Owner-approved via Eternity/Trony 2026-12-22; design audit passed. The gate side is in `send-gate.mjs`; the callers are members and integration)
 
 A read that already shows the caller the target's role arms the pair, so the first `sendmessage` is delivered. An unread target is refused exactly as below. No tool argument, flag or message text can arm.
 
@@ -63,9 +63,9 @@ flowchart LR
   Send["sendmessage"] --> Admit["sendGate.admit"] <--> D1
 ```
 
-Known consequence, for the design audit: one unfiltered `list_bots` arms every pair of the caller for 30 minutes. It shows the same name, assignment and role the refusal would show, so it is within the approved rule, but it does skip the `assign-owner` prompt for those sends.
+Known consequence, approved by the design audit: one unfiltered `list_bots` arms every pair of the caller for 30 minutes. It shows the same name, assignment and role the refusal would show, so it is within the approved rule, but it does skip the `assign-owner` prompt for those sends.
 
-Tests to add with the code (t3b), in `test/send-gate.test.mjs`: a read-armed pair delivers on the first call and is spent; an unread target is refused; expiry; a read does not shorten a refusal-armed pair.
+Tests in `test/send-gate.test.mjs`: a read-armed pair delivers on the first call and is spent; an unread target is refused; expiry; a read does not shorten a refusal-armed pair.
 
 ## Function map
 
