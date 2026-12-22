@@ -11,6 +11,7 @@ import { BellTeamMessenger } from '../src/messenger.mjs'
 import { harnessCliWait } from '../src/harness-cli-wait.mjs'
 import { LiveModelCatalog } from '../src/model-catalog.mjs'
 import { createBackgroundSummaryRunner } from '../src/background-summary-runner.mjs'
+import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
 // a451 (docs/architecture/modules/execution/cli-not-installed.md): usage's harnessCli window, faked.
 const window = (state = 'not_installed') => {
@@ -40,7 +41,7 @@ test('N2-N4: a local seat waits queued with a notice, no launch and no filing, a
   const client = { call: (name, args) => classifier.call(name, args) }
   classifier.client = { async callTool({ name }) {
     calls.push(name)
-    if (name === 'pty_send') return { isError: true, content: [{ type: 'text', text: "aiterm: AGENT_SESSION_REQUIRED: agent session 'bot-a' がありません。文字列は送信していません。" }] }
+    if (name === 'pty_send') return sendRefusal("aiterm: AGENT_SESSION_REQUIRED: agent session 'bot-a' がありません。文字列は送信していません。", 'bot-a')
     if (name === 'pty_list') return { content: [{ type: 'text', text: '' }] }
     if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: false } }
     if (name === 'agent_launch') return { isError: true, content: [{ type: 'text', text: 'aiterm: PTY_BACKEND_FAILED' }] }

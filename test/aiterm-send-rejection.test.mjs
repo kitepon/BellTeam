@@ -8,6 +8,7 @@ import test from 'node:test'
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
+import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
 const refusal = "aiterm: agent session 'bot-a' の Codex TUI が入力受付状態になりません。文字列は送信していません。少し後で pty_read(screen:true) を確認し、TUI が起動済みなら再度 pty_send してください。"
 
@@ -28,7 +29,8 @@ for (const [label, failure, status, code, { sends, relaunch }] of [
   ['0.70.72の質問の画面による拒否', "aiterm: CLAUDE_SELECT_MENU_OPEN vendor=claude session=bot-a\nClaude Codeの選ぶ画面が開いています（見出し: 質問）。打った文字は選択の操作として読まれるため、文字列は送信していません。pty_read(screen:true) で画面を確かめてください。", 409, 'BOT_AWAITING_USER', { sends: 1, relaunch: false }],
   // a463: an image for a remote seat is refused before anything is typed; the seat is fine, so no observe, close or launch follows and no resend.
   ['別端末の席への画像の拒否', "aiterm: REMOTE_IMAGE_UNSUPPORTED: 別端末への画像添付には未対応です", 409, 'BOT_IMAGE_UNSUPPORTED', { sends: 1, relaunch: false }],
-  ['それ以外のAiterm障害', 'aiterm: PTY_BACKEND_FAILED', 500, 'INTERNAL_ERROR', { sends: 2, relaunch: true }],
+  // An unexpected failure is send_effect possible (fail-closed): unknown outcome, so no resend and no relaunch.
+  ['それ以外のAiterm障害', 'aiterm: PTY_BACKEND_FAILED', 500, 'INTERNAL_ERROR', { sends: 1, relaunch: false }],
 ]) {
   test(`${label}は未配送を保持し、APIで入力受付拒否とサーバー障害を区別する`, async t => {
     const root = await mkdtemp(join(tmpdir(), 'bellteam-send-rejection-'))
@@ -39,7 +41,7 @@ for (const [label, failure, status, code, { sends, relaunch }] of [
     const client = { call: (name, args) => classifier.call(name, args) }
     classifier.client = { async callTool({ name }) {
       calls.push(name)
-      if (name === 'pty_send') return { isError: true, content: [{ type: 'text', text: failure }] }
+      if (name === 'pty_send') return sendRefusal(failure, 'bot-a')
       if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tcodex' }] }
       if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, launch_id: 'a'.repeat(32), state: 'idle', pane_alive: true } }
       if (name === 'pty_close') return { content: [{ type: 'text', text: 'closed' }] }
@@ -144,7 +146,7 @@ for (const prefix of ['', 'AGENT_INPUT_NOT_READY: ', 'AGENT_INPUT_TARGET_UNAVAIL
     const client = new AitermClient()
     const message = `${refusal.replace('aiterm: ', `aiterm: ${prefix}`)}\nstate=blocked reason=hooks_review`
     client.client = { async callTool() {
-      return { isError: true, content: [{ type: 'text', text: message }] }
+      return sendRefusal(message, 'bot-a')
     } }
     await assert.rejects(client.call('pty_send', { session_id: 'bot-a', text: '本文' }), error => {
       assert.equal(error.status, 409)
@@ -155,7 +157,7 @@ for (const prefix of ['', 'AGENT_INPUT_NOT_READY: ', 'AGENT_INPUT_TARGET_UNAVAIL
     await assert.rejects(client.call('pty_send', { session_id: 'bot-b', text: '本文' }), error => error.status === undefined)
     await assert.rejects(client.call('pty_read', { session_id: 'bot-a' }), error => error.status === undefined)
     client.client = { async callTool() {
-      return { isError: true, content: [{ type: 'text', text: message.replace('文字列は送信していません。', '') }] }
+      return sendRefusal(message.replace('文字列は送信していません。', ''), 'bot-a')
     } }
     await assert.rejects(client.call('pty_send', { session_id: 'bot-a', text: '本文' }), error => error.status === undefined)
   })
@@ -163,7 +165,7 @@ for (const prefix of ['', 'AGENT_INPUT_NOT_READY: ', 'AGENT_INPUT_TARGET_UNAVAIL
 
 test('順番待ちの断りの分類は該当する席へのpty_sendだけに限定し、元の理由を保持する', async () => {
   const client = new AitermClient()
-  client.client = { async callTool() { return { isError: true, content: [{ type: 'text', text: busy }] } } }
+  client.client = { async callTool() { return sendRefusal(busy) } }
   await assert.rejects(client.call('pty_send', { session_id: 'bot-a', text: '本文' }), error => {
     assert.equal(error.status, 409)
     assert.equal(error.code, 'BOT_SEND_BUSY')
@@ -175,7 +177,7 @@ test('順番待ちの断りの分類は該当する席へのpty_sendだけに限
   await assert.rejects(client.call('agent_launch', { session_id: 'bot-a' }), error => error.status === undefined)
   // 「送信していません」が無い文は、打った後かもしれないので分類しない。
   client.client = { async callTool() {
-    return { isError: true, content: [{ type: 'text', text: "aiterm: AGENT_SEND_BUSY: agent session 'bot-a' は別プロセス（pid 4242）の処理中です。" }] }
+    return sendRefusal("aiterm: AGENT_SEND_BUSY: agent session 'bot-a' は別プロセス（pid 4242）の処理中です。", 'bot-a')
   } }
   await assert.rejects(client.call('pty_send', { session_id: 'bot-a', text: '本文' }), error => error.status === undefined)
 })
@@ -191,7 +193,7 @@ function registrationLostClient({ refusals, sessions = 'bot-a\tclaude' }) {
   const client = { call: (name, args) => classifier.call(name, args) }
   classifier.client = { async callTool({ name, arguments: args }) {
     calls.push([name, args])
-    if (name === 'pty_send' && ++sends <= refusals) return { isError: true, content: [{ type: 'text', text: unregistered }] }
+    if (name === 'pty_send' && ++sends <= refusals) return sendRefusal(unregistered, args.session_id)
     if (name === 'pty_send') return { structuredContent: {
       mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] },
     } }
@@ -271,11 +273,11 @@ test('打った後に返るmode=sentは、送り直さず追う手がかりの�
 test('登録なしの分類は、打つ前に断ったpty_sendだけに限定する', async () => {
   const client = new AitermClient()
   let text = unregistered
-  client.client = { async callTool() { return { isError: true, content: [{ type: 'text', text }] } } }
+  client.client = { async callTool() { return sendRefusal(text) } }
   await assert.rejects(client.call('pty_send', { session_id: 'bot-a', text: '本文' }), error => error.code === 'AGENT_SESSION_REQUIRED' && error.status === undefined)
   await assert.rejects(client.call('pty_read', { session_id: 'bot-a' }), error => error.code === undefined)
   text = 'aiterm: AGENT_SESSION_REQUIRED: 理由不明'
-  await assert.rejects(client.call('pty_send', { session_id: 'bot-a', text: '本文' }), error => error.code === undefined)
+  await assert.rejects(client.call('pty_send', { session_id: 'bot-a', text: '本文' }), error => error.code === 'BOT_SEND_OUTCOME_UNKNOWN')
 })
 
 // Aiterm 0.52.0のClaude席の振り分けをなぞる。印が無ければ新しいターンとして入力受付を待ち、待った後で印を取る。
@@ -293,10 +295,10 @@ function wakingClaudeClient() {
     if (name === 'agent_launch') { await tick(); launched = true; return { structuredContent: { session_id: 'bot-a' } } }
     if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '了解' } }
     if (name !== 'pty_send') throw new Error(`unexpected tool: ${name}`)
-    if (!launched) return { isError: true, content: [{ type: 'text', text: unregistered }] }
+    if (!launched) return sendRefusal(unregistered, args.session_id)
     if (marker) return { structuredContent: { mode: 'agent_steer', event_cursor: null, wait_process: null } }
     await tick()
-    if (marker) return { isError: true, content: [{ type: 'text', text: 'aiterm: operation_idなしのClaude turn が未解決です。Stop結果を回収するかsessionをcloseするまで次のturnを送れません。' }] }
+    if (marker) return sendRefusal('aiterm: operation_idなしのClaude turn が未解決です。Stop結果を回収するかsessionをcloseするまで次のturnを送れません。')
     marker = true
     return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
   } }
@@ -371,7 +373,7 @@ for (const code of ['STEER_NOT_QUEUED', 'STEER_STILL_QUEUED']) {
     const client = new AitermClient()
     client.client = { async callTool({ name }) {
       calls.push(name)
-      if (name === 'pty_send') return { isError: true, content: [{ type: 'text', text: `aiterm: ${code} vendor=grok session=bot-a\n入力後の確認失敗` }] }
+      if (name === 'pty_send') return sendRefusal(`aiterm: ${code} vendor=grok session=bot-a\n入力後の確認失敗`)
       if (name === 'pty_list') return { content: [{ type: 'text', text: '(セッション無し)' }] }
       throw new Error(`unexpected tool: ${name}`)
     } }

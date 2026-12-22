@@ -439,12 +439,6 @@ export class AitermClient {
           error.status = 409
           error.publicMessage = 'このBotの復帰状態を確認できないため、今回のメッセージは送信されませんでした。再送せず、席の状態を確認してください。'
         }
-      } else if (name === 'pty_send' && !executionError && !pending && /^aiterm: AGENT_RESUME_UNCONFIRMED: /u.test(message) && !message.includes('送信していません')) {
-        // Older Aiterm: a native-identity refusal with no typed receipt (also an unreadable tmux listing reported as "replaced", BugHub 7681ba25).
-        // It says neither sent nor not sent: unknown, so no replay and no close of the seat.
-        error.code = 'BOT_SEND_OUTCOME_UNKNOWN'
-        error.effect = 'possible'
-        error.publicMessage = 'メッセージを受け付けたか確認できません。重複送信を避けるため、会話を確認してから再送してください。'
       }
       // A resume still pending (Aiterm 0.70.168): nothing typed; the seat finishes it by itself, so it is neither closed nor relaunched.
       if (name === 'pty_send' && pending?.schema === 'aiterm.agent-resume-pending.v1' && pending.code === 'AGENT_RESUME_PENDING'
@@ -456,59 +450,7 @@ export class AitermClient {
       if (name === 'agent_launch' && result.structuredContent?.schema === 'aiterm.agent-launch-result.v1') {
         error.launch = result.structuredContent
       }
-      if (name === 'pty_send' && ['STEER_NOT_QUEUED', 'STEER_STILL_QUEUED'].some(code =>
-        message.startsWith(`aiterm: ${code} vendor=`))) {
-        error.code = 'BOT_SEND_OUTCOME_UNKNOWN'
-        error.publicMessage = 'メッセージを受け付けたか確認できません。重複送信を避けるため、会話を確認してから再送してください。'
-      }
-      // Aitermが未送信を明示した入力受付の拒否は、その席の状態との衝突。
-      // その他の送信失敗や受付後の不明な結果まで成功・未送信と決めない。
-      if (name === 'pty_send'
-        && ['', 'AGENT_INPUT_NOT_READY: ', 'AGENT_INPUT_TARGET_UNAVAILABLE: '].some(prefix =>
-          message.startsWith(`aiterm: ${prefix}agent session '${args.session_id}' の `))
-        && message.includes(' TUI が入力受付状態になりません。文字列は送信していません。')) {
-        error.code = 'BOT_INPUT_NOT_READY'
-        error.status = 409
-        error.publicMessage = 'このBotは現在入力を受け付けられず、メッセージは送信されませんでした。Botの画面を確認してください。'
-      }
-      // a413: a Claude question dialog is open (Aiterm 0.70.72, nothing typed). The seat waits on its user; it is not dead.
-      if (name === 'pty_send' && message.includes('文字列は送信していません。')
-        && (error.aitermErrorCode === 'CLAUDE_SELECT_MENU_OPEN' || message.startsWith('aiterm: CLAUDE_SELECT_MENU_OPEN vendor='))) {
-        error.code = 'BOT_AWAITING_USER'
-        error.status = 409
-        error.effect = 'not_started'
-        error.publicMessage = 'このBotは質問の画面で答えを待っていて、メッセージは送信されませんでした。答えが済んだ後に届けます。'
-      }
-      // a463: a remote seat takes no image (Aiterm sendRemote refuses first, nothing typed). The seat is fine and a resend fails alike,
-      // so the delivery ends failed here: no observe, close or launch, and the typed not-started frame keeps the receipt `failed` (not queued).
-      if (name === 'pty_send'
-        && (error.aitermErrorCode === 'REMOTE_IMAGE_UNSUPPORTED' || message.startsWith('aiterm: REMOTE_IMAGE_UNSUPPORTED:'))) {
-        error.code = 'BOT_IMAGE_UNSUPPORTED'
-        error.status = 409
-        error.executionError = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_UNSUPPORTED', effect: 'not_started', follow_up: 'none' }
-        error.publicMessage = '送り先の席は別の端末にあるため、画像を添付できません。メッセージは送信されませんでした。画像を外して送り直してください。'
-      }
-      // i02: an image file over Aiterm's image size limit is refused before typing; same handling as a463, the resend line differs.
-      if (name === 'pty_send' && message.startsWith('aiterm: 画像ファイルが上限サイズを超えています')) {
-        error.code = 'BOT_IMAGE_UNSUPPORTED'
-        error.imageRefusal = 'too-large'
-        error.status = 409
-        error.executionError = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_UNSUPPORTED', effect: 'not_started', follow_up: 'none' }
-        error.publicMessage = '画像が大きさの上限を超えているため、メッセージは送信されませんでした。画像を小さくして送り直してください。'
-      }
-      // 席の登録が無いsessionを、Aitermが打つ前に断った（require_agent、Aiterm 0.52.0）。送っていないので、起こし直して送り直せる。
-      if (name === 'pty_send'
-        && message.startsWith('aiterm: AGENT_SESSION_REQUIRED:')
-        && message.includes('文字列は送信していません。')) error.code = 'AGENT_SESSION_REQUIRED'
-      // 同じ席への先の送信が終わるのを待ち切れず、Aitermが打つ前に断った（Aiterm 0.52.1、待ちは60秒）。
-      // 登録を確かめた後の断りなので席は生きている。送っていないので、後から送り直せる。
-      if (name === 'pty_send'
-        && message.startsWith(`aiterm: AGENT_SEND_BUSY: agent session '${args.session_id}' は`)
-        && message.includes('文字列は送信していません。')) {
-        error.code = 'BOT_SEND_BUSY'
-        error.status = 409
-        error.publicMessage = 'このBotは先に届いた送信を受け付けている途中で、メッセージは送信されませんでした。少し待ってから送り直してください。'
-      }
+      if (name === 'pty_send') classifySendRefusal(error, result._meta?.['aiterm/send_effect'], args.session_id)
       throw error
     }
     return result
@@ -521,6 +463,40 @@ export class AitermClient {
     this.client = null
     this.transport = null
   }
+}
+
+const OUTCOME_UNKNOWN_MESSAGE = 'メッセージを受け付けたか確認できません。重複送信を避けるため、会話を確認してから再送してください。'
+const NOT_READY = { code: 'BOT_INPUT_NOT_READY', status: 409,
+  publicMessage: 'このBotは現在入力を受け付けられず、メッセージは送信されませんでした。Botの画面を確認してください。' }
+const imageRefused = publicMessage => ({ code: 'BOT_IMAGE_UNSUPPORTED', status: 409, publicMessage,
+  executionError: { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_UNSUPPORTED', effect: 'not_started', follow_up: 'none' } })
+// Pre-input refusals by aiterm/error_code (delivery-details.md "Typed pty_send refusals"). Other codes keep no BellTeam code.
+const SEND_REFUSALS = {
+  AGENT_INPUT_NOT_READY: NOT_READY,
+  AGENT_INPUT_TARGET_UNAVAILABLE: NOT_READY,
+  // Another send to the same seat is still being taken; the seat is alive.
+  AGENT_SEND_BUSY: { code: 'BOT_SEND_BUSY', status: 409,
+    publicMessage: 'このBotは先に届いた送信を受け付けている途中で、メッセージは送信されませんでした。少し待ってから送り直してください。' },
+  AGENT_SESSION_REQUIRED: { code: 'AGENT_SESSION_REQUIRED' },
+  // a413: a Claude question dialog is open. The seat waits on its user; it is not dead.
+  CLAUDE_SELECT_MENU_OPEN: { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started',
+    publicMessage: 'このBotは質問の画面で答えを待っていて、メッセージは送信されませんでした。答えが済んだ後に届けます。' },
+  // a463 / i02: the refusal is about the image, the seat is fine; the typed not-started frame keeps the receipt `failed`.
+  REMOTE_IMAGE_UNSUPPORTED: imageRefused('送り先の席は別の端末にあるため、画像を添付できません。メッセージは送信されませんでした。画像を外して送り直してください。'),
+  IMAGE_TOO_LARGE: { ...imageRefused('画像が大きさの上限を超えているため、メッセージは送信されませんでした。画像を小さくして送り直してください。'), imageRefusal: 'too-large' }
+}
+
+// No error prose is read. A refusal that does not prove "nothing typed" for this session is unknown: never replayed, never relaunched.
+function classifySendRefusal(error, meta, session) {
+  const sent = meta?.schema === 'aiterm.send-effect.v1' && Object.keys(meta).sort().join() === 'effect,schema,session_id'
+    && meta.session_id === session && ['not_started', 'possible'].includes(meta.effect) ? meta.effect : null
+  if (sent) error.sendEffect = sent
+  const unsent = sent === 'not_started' || error.effect === 'not_started' || error.executionError?.effect === 'not_started'
+    || error.agentResumeResult?.input === 'not_sent'
+  if (sent === 'possible' || error.executionError?.effect === 'possible' || error.agentResumeResult?.input === 'unknown' || !unsent)
+    Object.assign(error, { code: 'BOT_SEND_OUTCOME_UNKNOWN', effect: 'possible', publicMessage: OUTCOME_UNKNOWN_MESSAGE })
+  else if (sent && !error.code && Object.hasOwn(SEND_REFUSALS, error.aitermErrorCode ?? ''))
+    Object.assign(error, structuredClone(SEND_REFUSALS[error.aitermErrorCode]))
 }
 
 export function textResult(result) {
