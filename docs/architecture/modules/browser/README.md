@@ -169,6 +169,9 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | ce-warm-timeout | CookieExport.Exporting | warm-up never settles on a google.com host within 15 s, or navigation fails | CookieExport.Idle | timeout: cdp_failed, fork closed | ce-warm-timeout |
 | ce-stop | CookieExport.Idle | stop() | Stopped | stop: timer cleared | ce-stop |
 | ce-stop-inflight | CookieExport.Exporting | stop() | Stopped | stop: timer cleared, flight finished and fork closed | ce-stop |
+| sc-peer-allowed | Sidecar.Listening | TCP request or upgrade from loopback or a resolved Body address | Sidecar.Listening | none (served as today) | sc-peer-allowed |
+| sc-peer-refused | Sidecar.Listening | TCP request or upgrade from any other address | Sidecar.Listening | error: 403 PEER_FORBIDDEN, no slot, no relay | sc-peer-refused |
+| sc-peer-unresolved | Sidecar.Listening | the Body name does not resolve | Sidecar.Listening | error: 403 for that connection only, the next one resolves again | sc-peer-unresolved |
 | ux-invalid | UxAudit.Requested | url, viewports or zoomPercent out of range | Failed | error: BROWSER_UX_AUDIT_INVALID / BROWSER_URL_INVALID (no tab) | ux-input |
 | ux-ssrf-refused | UxAudit.Requested | internal host, private IP or non-http(s) URL | Failed | error: BROWSER_SSRF_BLOCKED / BROWSER_URL_SCHEME_FORBIDDEN (refused before any tab) | ux-ssrf-refused |
 | ux-unsupported | UxAudit.Requested | external Chrome driver (no isolated tab) | Failed | error: BROWSER_UX_AUDIT_UNSUPPORTED | ux-unsupported |
@@ -342,7 +345,7 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 
 既知の限り：Chromium のサンドボックスは Docker 既定の seccomp で動かないため `--no-sandbox`（コンテナを境界とする）。制御口はプロジェクトの既定ネットワークにあり、同じネットワークの他コンテナ（`run-host`、設置者が足したサービス）からも TCP は届く。応えるのは本体だけ（下の「制御口の呼び手の確認」）。
 
-### Control-port caller check (SEC-276; design, awaiting audit)
+### Control-port caller check (SEC-276)
 
 Real membership of the sidecar's network: the Compose project's default network, shared with `bellteam`, `bellteam-browser`, the opt-in `run-host` / `run-host-prepare`, and anything an installer adds. TCP to 7788 is therefore reachable from all of them.
 
@@ -356,18 +359,14 @@ launcher --DNS 127.0.0.11--> "bellteam" (the Body service name)
 | Item | Contract |
 |---|---|
 | Where | `distribution/browser-sidecar/launcher.mjs`, TCP listener only, first thing on every request and on every upgrade. The unix socket listener (file access is the boundary) is unchanged |
-| Allowed | Peer address is loopback, or is one of the addresses the name `BELLTEAM_BROWSER_PEER_HOST` (default `bellteam`) resolves to **at that moment**. No cache |
-| Refused | HTTP `403 {"error":"PEER_FORBIDDEN"}`; an upgrade gets `403` and is closed. Nothing is created, ensured, released or relayed |
+| Allowed | Peer address (leading `::ffff:` stripped) is loopback (never touches DNS), or is one of **all** addresses the name `BELLTEAM_BROWSER_PEER_HOST` (default `bellteam`) resolves to **at that moment** (an IP literal is compared as is). No cache; simultaneous connections share one lookup |
+| Refused | HTTP `403 {"error":"PEER_FORBIDDEN"}` with `Connection: close`; an upgrade gets `403` and is closed. A socket that closes during the lookup is never counted as a CDP client. Nothing is created, ensured, released or relayed |
 | Why not a shared secret or a second network | Existing installs run the saved model (`installation/normal.json`); compose-file changes do not reach them, a sidecar image does (moved with the Body swap by `apply_sidecar`). No secret to provision, no Body or compose change |
 | Protection (named) | Privilege escalation: a container with no mount or credential for the profile volume must not drive the Owner's signed-in browser |
 | Self-exit | Stateless per connection. Body recreated with a new address: the next connection resolves it. DNS failure: that connection is refused; the Body's existing 15 s probe and next call retry, nothing latches |
 | Limit | Trusts the Docker network's name resolution and source addresses; an actor able to create containers or hold NET_ADMIN on the network is outside this check (it already owns the host) |
 
-| State | Event | Next state | Effect |
-|---|---|---|---|
-| Sidecar.Listening | request or upgrade from loopback or a resolved Body address | Sidecar.Listening | served as today |
-| Sidecar.Listening | request or upgrade from any other address | Sidecar.Listening | 403, no side effect |
-| Sidecar.Listening | name does not resolve | Sidecar.Listening | 403 for that connection only |
+States and events: rows `sc-peer-*` of the stateful table above.
 
 ## Managed browser runtime `browser-runtime` (design d1, implemented i2, 2026-12-19; audit BR-01..06 and Trony's BR-06 ruling)
 

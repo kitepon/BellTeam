@@ -1,6 +1,7 @@
 // Zero-dependency helpers of the launcher (copied into the image next to launcher.mjs): the UI-thread probe, the boot record and the L3 bound.
 import { createHash, randomBytes } from 'node:crypto'
-import { connect } from 'node:net'
+import { connect, isIP } from 'node:net'
+import { lookup } from 'node:dns/promises'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
@@ -91,4 +92,18 @@ export function selfExitAllowed({ now, startedAtMs, previous, minUptimeMs = 60_0
   if (now - startedAtMs < minUptimeMs) return false
   const last = previous?.reason?.startsWith('self_exit:') ? Date.parse(previous.endedAt ?? '') : NaN
   return !(Number.isFinite(last) && now - last < cooldownMs)
+}
+
+// Named protection: a container of the project network without the profile volume must not drive the Owner's browser (browser README "Control-port caller check").
+// Allowed: loopback, or an address the Body's name resolves to right now. No cache; simultaneous connections share one lookup so a flood cannot starve the fs threadpool.
+const plain = address => String(address ?? '').replace(/^::ffff:/iu, '')
+export function createPeerCheck(peerHost, resolve = host => lookup(host, { all: true, verbatim: true })) {
+  let inflight = null
+  return async remoteAddress => {
+    const peer = plain(remoteAddress)
+    if (peer === '::1' || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/u.test(peer)) return true
+    if (isIP(peerHost)) return peer === peerHost
+    inflight ??= Promise.resolve().then(() => resolve(peerHost)).finally(() => { inflight = null })
+    try { return (await inflight).some(entry => plain(entry.address) === peer) } catch { return false }
+  }
 }

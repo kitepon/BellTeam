@@ -7,12 +7,15 @@ import { createServer, request as httpRequest } from 'node:http'
 import { connect as netConnect } from 'node:net'
 import { chmod, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import { createStuckSlots, previousBoot, probeBrowserWs, readBootRecord, selfExitAllowed, stopProcess, writeBootRecord } from './runtime.mjs'
+import { createPeerCheck, createStuckSlots, previousBoot, probeBrowserWs, readBootRecord, selfExitAllowed, stopProcess, writeBootRecord } from './runtime.mjs'
 
 const PROFILES_ROOT = process.env.BELLTEAM_BROWSER_PROFILES ?? '/srv/bellteam/state/browser-profiles'
 const SOCKET_PATH = process.env.BELLTEAM_BROWSER_SOCKET ?? '/run/bellteam-browser/sidecar.sock'
 const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? '/usr/bin/chromium'
 const LISTEN = process.env.BELLTEAM_BROWSER_LISTEN ?? null // host:port; set by compose.browser-sidecar.yaml so the parent reaches us over the project network
+// The only TCP caller answered besides loopback: the Body's compose service name.
+const peerAllowed = createPeerCheck(process.env.BELLTEAM_BROWSER_PEER_HOST || 'bellteam')
+const FORBIDDEN = JSON.stringify({ error: 'PEER_FORBIDDEN' })
 // The launcher's own CDP link leaves from this loopback address: entrypoint.sh lets only 127.0.0.2 -> 127.0.0.1 through lo, so page traffic to 127.0.0.1 is refused.
 const CDP_SOURCE = process.env.BELLTEAM_BROWSER_CDP_SOURCE ?? '127.0.0.2'
 const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 16) // one slot per Gemini seat (~7) + owner + up to 8 Bot sessions; eviction kills a live slot, so size it above that
@@ -356,7 +359,12 @@ const onRequest = async (req, res) => {
 }
 
 // Relay a CDP WebSocket upgrade to the slot's Chromium (Host rewritten to loopback; Origin dropped so Chromium accepts it).
-const onUpgrade = (req, socket, head) => {
+const onUpgrade = async (req, socket, head, checkPeer) => {
+  socket.on('error', () => socket.destroy()) // before any await: a reset during the lookup must not crash the launcher
+  if (checkPeer && !await peerAllowed(req.socket.remoteAddress)) {
+    return socket.end(`HTTP/1.1 403 Forbidden\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: ${FORBIDDEN.length}\r\n\r\n${FORBIDDEN}`, () => socket.destroy())
+  }
+  if (socket.destroyed || !socket.writable) return // closed during the lookup: never count it as a client
   const m = /^\/v1\/cdp\/([a-z0-9][a-z0-9_-]{0,63})$/u.exec(req.url ?? '')
   const entry = m && instances.get(m[1])
   if (!entry || entry.proc.exitCode !== null) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); return }
@@ -405,7 +413,13 @@ const sweepIdleProfiles = async () => {
   }
 }
 setInterval(() => { void sweepStaleFiles(); void sweepIdleProfiles() }, Math.min(60_000, Math.max(100, Math.min(STALE_FILE_MS, IDLE_PROFILE_MS) / 2))).unref()
-const serve = () => createServer(onRequest).on('upgrade', onUpgrade)
+const guard = async (req, res) => {
+  if (await peerAllowed(req.socket.remoteAddress)) return onRequest(req, res)
+  res.writeHead(403, { 'content-type': 'application/json', connection: 'close' })
+  res.end(FORBIDDEN, () => { if (!req.complete) req.destroy() })
+}
+// checkPeer: the TCP listener only; on the unix socket, file access is the boundary (and there is no peer address).
+const serve = ({ checkPeer = false } = {}) => createServer(checkPeer ? guard : onRequest).on('upgrade', (req, socket, head) => { void onUpgrade(req, socket, head, checkPeer) })
 
 // The parent runs as another user in another container and has no shared group, so the socket must be connectable by it.
 serve().listen(SOCKET_PATH, async () => {
@@ -414,5 +428,5 @@ serve().listen(SOCKET_PATH, async () => {
 if (LISTEN) {
   const [host, port] = [LISTEN.slice(0, LISTEN.lastIndexOf(':')), Number(LISTEN.slice(LISTEN.lastIndexOf(':') + 1))]
   if (!host || !Number.isInteger(port)) throw new Error('BELLTEAM_BROWSER_LISTEN_INVALID')
-  serve().listen(port, host)
+  serve({ checkPeer: true }).listen(port, host)
 }
