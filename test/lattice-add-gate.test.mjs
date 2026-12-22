@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createAddGate, openAddGate, ADD_CHECK_CODE, START_CHECK_CODE, DONE_ROOT_CAUSE_CODE, TASK_KIND_CODE } from '../src/lattice/add-gate.mjs'
+import { createAddGate, openAddGate, ADD_CHECK_CODE, START_CHECK_CODE, DONE_ROOT_CAUSE_CODE, TASK_KIND_CODE, READ_ARM_TTL_MS } from '../src/lattice/add-gate.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
 import { OWNER_SKILL, OWNER_SKILL_PATH } from '../src/conversation/send-gate.mjs'
 
@@ -367,4 +367,37 @@ test('C5: the tool description states the process-wait / schedule rule once and 
   assert.equal(text.split('start_process_wait').length - 1, 1)
   assert.equal(text.split('数分〜数十分で終わる外部の待ち').length - 1, 1)
   for (const word of ['set_schedule', 'checkAfterMinutes', 'extend_process_wait', 'cancel_process_wait', 'todo retract', 'gh run watch --exit-status', 'command="true"']) assert.ok(text.includes(word), word)
+})
+
+test('Read-to-Arm: a successful seat todo show passes the first todo start; unread, failed and fork reads do not', async () => {
+  const start = ['todo', 'start', '--plan', 'p1', '--task', 't1'], show = ['todo', 'show', '--plan=p1', '--task', 't1', '--json']
+  const run = async (answer, fork, args = show) => {
+    const addGate = createAddGate()
+    const lattice = { run: async () => answer }
+    const call = a => latticeToolHandlers.lattice({ lattice, from: 'bot-a', registry, addGate, fork, args: { project: 'p', args: a } })
+    await call(args)
+    return call(start)
+  }
+  assert.deepEqual(await run({ exitCode: 0 }, false), { exitCode: 0 })
+  await assert.rejects(run({ exitCode: 1 }, false), { code: START_CHECK_CODE })
+  await assert.rejects(run({ exitCode: 0 }, true), { code: START_CHECK_CODE })
+  await assert.rejects(run({ exitCode: 0 }, false, ['todo', 'note', '--plan', 'p1', '--task', 't1']), { code: START_CHECK_CODE })
+  await assert.rejects(run({ exitCode: 0 }, false, [...show, '--help']), { code: START_CHECK_CODE })
+})
+
+test('Read-to-Arm: armRead passes exactly the read lanes, expires after 30 min, and never shortens a refusal pass', () => {
+  let now = 0
+  const gate = createAddGate({ clock: () => now }), b = registry.get('bot-b'), c = registry.get('bot-c')
+  gate.armRead('bot-a', ['bot-b'])
+  gate.armRead('bot-a', undefined)
+  assert.throws(() => gate.admit('bot-x', [b]), { code: ADD_CHECK_CODE }) // another caller
+  now = READ_ARM_TTL_MS - 1
+  gate.admit('bot-a', [b])() // passes, consumed
+  assert.throws(() => gate.admit('bot-a', [b]), { code: ADD_CHECK_CODE }) // now refusal-armed
+  gate.armRead('bot-a', ['bot-b'])
+  now += READ_ARM_TTL_MS * 10
+  gate.admit('bot-a', [b]) // refusal pass has no expiry
+  gate.armRead('bot-a', ['bot-c'])
+  now += READ_ARM_TTL_MS
+  assert.throws(() => gate.admit('bot-a', [c]), { code: ADD_CHECK_CODE })
 })

@@ -1,7 +1,7 @@
 import { latticeError } from '../lattice-protocol.mjs'
 import { objectSchema } from '../mcp-schema.mjs'
 import { recordBugLock } from './bug-lock.mjs'
-import { ADD_CHECK_CODE, START_CHECK_CODE, DONE_ROOT_CAUSE_CODE, addGate as defaultAddGate, draftLaneBots, isGeminiWeb, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoStartTarget } from './add-gate.mjs'
+import { ADD_CHECK_CODE, START_CHECK_CODE, DONE_ROOT_CAUSE_CODE, addGate as defaultAddGate, draftLaneBots, isGeminiWeb, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoShowTarget, todoStartTarget } from './add-gate.mjs'
 
 const WAIT_FORMS_WEB = 'Link the wait instead: other AI work needs a 前工程 or a connection to the task of the other chart. An Owner decision needs an approval-box 前工程; tell the Owner in your reply. External review or a fixed time needs a schedule connection.'
 const WAIT_FORMS = 'Other AI work needs a 前工程 or cross-chart task 接続. Owner judgment, device action or input needs an approval-box 前工程 and exactly one Approval Box card (request_decision). External review or a fixed time needs a schedule 接続 and no card.'
@@ -17,12 +17,12 @@ export const latticeTools = [
       '例: ["session-context"]、["status"]、["plan","create","--template","--json"]（plan create の input のひな形。--json が要る）、["todo","start","--plan","p1","--task","t01"]、' +
       '["todo","note","--plan","p1","--task","t01","--message","..."]。' +
       '工程を足す（todo add は廃止。Lattice が断る）: 下書きで足す。まず ["plan","backchain","--template","--plan","p1","--json"] でひな形を取り、input に下書き（steps[]）を入れて ["plan","backchain","--dry-run","--json"] で試す（書かない。--plan が付くのは --template だけで、公開と --dry-run では plan_key を下書きに書く）。指摘（draft_findings）を見て直し、--dry-run を外して公開する。step は {before: その結果を必要とする工程, task: {task_id, title, kind, design_memo, lane, phase_id, done, reason, owns, reads}, result, after, unlink}。バグ・障害・差し戻し・脆弱性修正の工程は kind: "bug"（通常工程は "task"）を、plan create / revise / backchain のすべての工程に必ず明示する（省略は TASK_KIND_REQUIRED で拒否される）。lane・phase・設計メモ・完了条件・触るコードは todo add と同じく残る。' +
-      '担当が Bot の工程を含む計画書き込み（plan create / plan revise / plan backchain。--dry-run と --template は対象外）の最初の一回は、書き込まずに TODO_ADD_OWNER_CHECK_REQUIRED が返る（担当Botごと、sendmessage と同じ二段構え）。担当の名前・担当・役割が出るので、スキル assign-owner で正しい担当か判定し、正しければ同じ入力でもう一度呼ぶと書き込まれる。' +
+      '担当が Bot の工程を含む計画書き込み（plan create / plan revise / plan backchain。--dry-run と --template は対象外）の最初の一回は、書き込まずに TODO_ADD_OWNER_CHECK_REQUIRED が返る（担当Botごと、sendmessage と同じ二段構え）。担当の名前・担当・役割が出るので、スキル assign-owner で正しい担当か判定し、正しければ同じ入力でもう一度呼ぶと書き込まれる。先に get_bot / list_bots で担当の役割を読んでいれば（30分以内）一回目で書き込まれる。' +
       '工程には必ず設計メモ（plan の input では各 task の design_memo、下書きでは steps[].task.design_memo）を書く。空だと DESIGN_MEMO_REQUIRED で断られる。--template のひな形は設計メモが空なので、そのまま送らない。本当に計画が無い時だけ自分で NO_PLAN と書く。1件取り下げる: ["todo","retire","--plan","p1","--task","t23","--reason","..."]。' +
       '作業がぶつからないかの確かめ（witness の計画）で自分の工程が触るコードを、関数で申告する: ["todo","independence","witness","declare","--plan","p1","--task","t23","--owns","src/a.mjs#fn,src/a.mjs#Cls.method","--reads","src/b.mjs#g"]（自分の行だけ書く。全員がそろうと自動で判定し、そろうまでは waiting_for に未申告の工程が出る）。ファイルだけ（#なし）の申告はそのファイル全体を押さえるので、関数のないファイルと新しいファイルにだけ使う。まだ main に無い関数も名前で申告でき、新しい関数として残る（結果の declaration.new_names に近い名前が出るので、書き間違いがないか見る）。' +
       '前工程（同じ工程表の工程の完了を待つ）: ["todo","predecessor","add","--plan","p1","--task","t23","--after","p1/t10","--reason","..."]。他の工程表の工程を待つ時は 他条件に接続: ["todo","connect","condition","add","--plan","p1","--task","t23","--to","task:<工程表ID>/<plan>/<task>","--reason","..."]。set_schedule は、数時間〜数日にわたり再起動をまたぐ待ち（ストア審査、数日かかるnpm公開待ち）と指定時刻待ちだけに使う: template（until必須）と connect {project, plan, task} を渡し、指定時刻は kind="once"・at・command="true" と connect を渡す。非同期ジョブの確認用に、推測した遅延を kind="once" の at に置かない（自由記述 command による反復 connect は不可。誰かの作業や席の起動待ちは予定に逃がさず、その担当の lane に前工程を足す。終了コード0で接続解消・予定停止、75は次回再確認、非0や期限切れは担当レーンのBotへ一回だけ通知して予定停止）。接続は自分で ["todo","connect","condition","add","--to","schedule:<予定ID>"] と足さない（set_schedule が足す）。main-server の Body コンテナ内で走らせるコマンド（ビルド・テストなど）と、数分〜数十分で終わる外部の待ち（CI は gh run watch --exit-status を包んだ command、auto-merge設定済みPRのマージ、すぐ終わるnpm公開・URL開通の確認）を待つ時は start_process_wait {name, command, checkAfterMinutes, connect {project, plan, task}} を使う（connect は必須。その工程が in-progress なら先に todo retract。接続は本体が足すので schedule:pw-… を自分で足さない）。確認時刻を過ぎても動いていると催促が届くので、extend_process_wait か cancel_process_wait を呼ぶ。リモート席のローカルビルドは席の CLI で待つ。待っている相手の工程が既にあるならそれにつなぐ。無い時だけ、その人の lane に工程を足す。todo block is retired. ' + WAIT_FORMS +
       '優先接続: ["todo","connect","priority","--plan","p1","--task","t23","--reason","..."]。着手できたらすぐ動きたいという意思表示で、付けると、着手できるようになった時に作業中でも割り込んで知らせが届く。割り込まれて構わない時だけ付ける。付けなくても、手が空いていれば1分ごとの見回りが着手を促す（もう着手できる時は startable_now が返る。やめる時は --cancel）。' +
-      '迷ったら ["help"] を呼ぶ。着手（todo start）も工程ごとの最初の一回は TODO_START_OWNER_CHECK_REQUIRED が返るので、スキル assign-owner で自分の担当範囲か・対象設計図（SECTION diagrams）が揃っているか・バグ修正なら上流原因を一次根拠で特定してから編集するか確認し、問題なければ同じ todo start をもう一度呼んで着手する（担当外や図の欠落は着手せず差し戻す）。kind: "bug" のバグ・障害修正工程の完了（todo done）は --message に①「原因: <発生メカニズムと一次根拠>」または②緊急止血のみ先行時に未完の kind: "bug" 根治工程を先に追加した上で「止血: <暫定措置> / 根治工程: <plan/task>」のいずれかが無いと TODO_DONE_ROOT_CAUSE_REQUIRED で拒否される。' +
+      '迷ったら ["help"] を呼ぶ。着手（todo start）も工程ごとの最初の一回は TODO_START_OWNER_CHECK_REQUIRED が返るので、スキル assign-owner で自分の担当範囲か・対象設計図（SECTION diagrams）が揃っているか・バグ修正なら上流原因を一次根拠で特定してから編集するか確認し、問題なければ同じ todo start をもう一度呼んで着手する（担当外や図の欠落は着手せず差し戻す）。先に todo show でその工程を読んでいれば（30分以内）一回目で着手できるが、同じ確認は着手前に行う。kind: "bug" のバグ・障害修正工程の完了（todo done）は --message に①「原因: <発生メカニズムと一次根拠>」または②緊急止血のみ先行時に未完の kind: "bug" 根治工程を先に追加した上で「止血: <暫定措置> / 根治工程: <plan/task>」のいずれかが無いと TODO_DONE_ROOT_CAUSE_REQUIRED で拒否される。' +
       'input は JSON ファイルを受け取るコマンド（plan create / plan revise / plan backchain）に渡す JSON オブジェクト。args に --input を書かない（自動で付く）。工程の lane は担当で、メンバーのBot ID（例: bot-09e6225c）を書くと画面に顔と名前が出る。オーナーの決裁待ちは lane approval-box（決裁箱）の工程にする（lane owner の工程は足さない）。lane は英数字と . _ - だけで、日本語の名前は Lattice に断られる（identifier_invalid）。それ以外の英数字はそのまま担当として出る。' +
       '結果は {exitCode, result, stdout, stderr}。result は Lattice 自身の JSON で、断られた時も通常の結果として code と next_action（次にすること。detail.next_action のこともある）が入るので、その指示に従って呼び直す。result が null の時は stdout の文章を読む。' +
       '書き込みは数十秒かかることがある。result.code が LATTICE_WRITE_PENDING なら書き込みは受け付けられていて、実行中か他の書き込みの順番待ちなので、再送せず、todo show や todo note list で確かめにも行かない（大きな計画では1回20秒・1.6GBかかる）。終わると、その結果（成功か、断られた理由）が1通のメッセージで届く。',
@@ -55,7 +55,7 @@ async function taskCard(lattice, start) {
 }
 
 export const latticeToolHandlers = {
-  async lattice({ lattice, from, args, registry, addGate = defaultAddGate }) {
+  async lattice({ lattice, from, args, registry, addGate = defaultAddGate, fork = false }) {
     const sender = registry?.get(from) ?? null, web = isGeminiWeb(sender)
     if (args.args?.[0] === 'todo' && args.args[1] === 'block')
       throw Object.assign(new Error(web ? `Blocking a task is retired. ${WAIT_FORMS_WEB}` : `todo block is retired. ${WAIT_FORMS}`), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE', status: 400 })
@@ -92,6 +92,9 @@ export const latticeToolHandlers = {
       }
     }
     const result = await lattice.run({ from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) })
+    // Read-to-Arm: the seat's own successful todo show passes its first todo start; a fork's read is not the Bot's (integration passes fork).
+    const shownTarget = !fork && result?.exitCode === 0 ? todoShowTarget(args.project, args.args) : null
+    if (shownTarget) addGate.armStart?.(from, shownTarget)
     // A refused or failed write/start keeps the pass, so fixing and retrying is not refused twice.
     const accepted = result?.exitCode === 0 || result?.result?.code === 'LATTICE_WRITE_PENDING'
     if (accepted) {
