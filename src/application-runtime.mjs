@@ -144,7 +144,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     tools: { processWaits: () => services.processWaits, imageTray: () => services.imageTray, registry: bots,
       // show_image's follow-up is the scheduler's message to the calling seat; the seat's own bot actor scope may only send as itself (conversation-assembly captureReceipt).
       scheduledMessage: input => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'scheduler' }, () => messenger.sendmessage(input)) : messenger.sendmessage(input),
-      botView: bot => administration.view(bot), messenger, store, rooms, roomMessenger, memory, ownerProfile, userRules, bugHubSecurity: createBugHubSecurity({ root }), terminals: () => services.terminals, terminalKeys: () => services.terminalKeys, runningExclusions: () => services.runningExclusions, authMediation: () => services.authMediation, browser: () => services.browser, internalUrl: `http://127.0.0.1:${internalPort}`, lattice: services.lattice, ...internalApi(internalPort) },
+      botView: bot => administration.view(bot), sharedToolsRoot: join(root, 'shared/tools'), messenger, store, rooms, roomMessenger, memory, ownerProfile, userRules, bugHubSecurity: createBugHubSecurity({ root }), terminals: () => services.terminals, terminalKeys: () => services.terminalKeys, runningExclusions: () => services.runningExclusions, authMediation: () => services.authMediation, browser: () => services.browser, internalUrl: `http://127.0.0.1:${internalPort}`, lattice: services.lattice, ...internalApi(internalPort) },
     callBridge: () => {
       const config = settings.configuration('callBridge')
       return config.enabled ? { url: config.url, open: callBridgeOpen } : null

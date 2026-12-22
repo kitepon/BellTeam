@@ -14,6 +14,14 @@
   ],
   "uses": [
     {
+      "module": "conversation",
+      "port": "conversation-read-arm"
+    },
+    {
+      "module": "lattice",
+      "port": "lattice-read-arm"
+    },
+    {
       "module": "execution",
       "port": "turn"
     },
