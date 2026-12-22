@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createAuthCore } from '../src/auth-mediation/core.mjs'
-import { createItemCache } from '../src/auth-mediation/items.mjs'
+import { createItemCache, itemNotFound } from '../src/auth-mediation/items.mjs'
 import { totpCode } from '../src/auth-mediation/browser-login.mjs'
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import { validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
@@ -13,7 +13,7 @@ const itemJson = fields => JSON.stringify({ fields: Object.entries(fields).map((
 function setup({ grants = [ITEM], stopped = [], item = GOOD, now = new Date('2026-12-17T00:00:59Z') } = {}) {
   const store = { policy: { ...emptyPolicy(), vault: 'v', units: { [WHO]: { grants: grants.map(command => ({ command })) } }, stopped }, read: async () => structuredClone(store.policy), write: async p => { store.policy = p } }
   let reads = 0
-  const items = createItemCache({ runOp: async args => { reads++; if (args[2] !== ITEM) throw new Error('x'); return itemJson(item) } })
+  const items = createItemCache({ runOp: async args => { reads++; if (args[2] !== ITEM) throw itemNotFound(); return itemJson(item) } })
   const lines = []
   const core = createAuthCore({ store, items, audit: l => lines.push(l), roots: () => ({}), now: () => now })
   return { core, lines, reads: () => reads }

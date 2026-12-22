@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createAuthCore } from '../src/auth-mediation/core.mjs'
-import { createItemCache } from '../src/auth-mediation/items.mjs'
+import { createItemCache, itemNotFound } from '../src/auth-mediation/items.mjs'
 import { useKey } from '../src/auth-mediation/keyuse.mjs'
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import { validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
@@ -19,7 +19,7 @@ const plain = Buffer.alloc(32, 9).toString('base64')
 function setup({ grants = ['wrapkey mm-v1 wrap', 'wrapkey mm-v1 unwrap'], stopped = [], item = { wrap_key: KEY } } = {}) {
   let reads = 0, clock = 1_000_000
   const store = { policy: { ...emptyPolicy(), vault: 'v', units: { [UNIT]: { grants: grants.map(command => ({ command })) } }, stopped }, read: async () => structuredClone(store.policy), write: async p => { store.policy = p } }
-  const items = createItemCache({ now: () => clock, runOp: async args => { reads++; if (args[2] !== 'wrapkey mm-v1') throw new Error('x'); return itemJson(item) } })
+  const items = createItemCache({ now: () => clock, runOp: async args => { reads++; if (args[2] !== 'wrapkey mm-v1') throw itemNotFound(); return itemJson(item) } })
   const lines = []
   const core = createAuthCore({ store, items, audit: l => lines.push(l), roots: () => ({}) })
   return { core, lines, reads: () => reads, tick: ms => { clock += ms } }

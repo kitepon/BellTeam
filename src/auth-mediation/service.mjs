@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline'
 import { createAuthCore } from './core.mjs'
 import { createRunHostClient } from './runhost-client.mjs'
 import { createTokenState, forgetTokens } from './http.mjs'
-import { createItemCache, opRunner } from './items.mjs'
+import { createItemCache, itemNotFound, itemUnreadable, opRunner } from './items.mjs'
 import { botForCwd } from './identity.mjs'
 import { createPolicyStore } from './policy.mjs'
 import { redact } from './redact.mjs'
@@ -23,13 +23,13 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, first
   let adminTail = Promise.resolve(), mcpRuns = 0
   const providers = new Map() // the parent's handle -> {session, ended, tail}; frames of one handle run in order
   const withToken = async consume => {
-    const got = await current('secret.get', {})
-    if (got.unavailable) throw new Error('AUTH_NO_TOKEN')
+    const got = await current('secret.get', {}).catch(() => ({ unavailable: true }))
+    if (got.unavailable) throw itemUnreadable('no_token')
     return consume(got.value)
   }
   // Lab: the single secret of the existing custody slot (token.set on stdin, token.clear) is the one approved key item; no op, no other item.
   const labOp = async args => {
-    if (args[0] !== 'item' || args[1] !== 'get' || args[2] !== lab.item) throw new Error('AUTH_LAB_ITEM_REFUSED')
+    if (args[0] !== 'item' || args[1] !== 'get' || args[2] !== lab.item) throw itemNotFound() // the lab serves one item: any other does not exist here
     return withToken(value => JSON.stringify({ fields: [{ label: 'ssh_key', value }] }))
   }
   const items = createItemCache({ runOp: args => (runOp ?? (lab ? labOp : opRunner({ exe: opExe, withToken })))(args) })

@@ -24,7 +24,7 @@ Owner direction (2026-11-26): fully built in (no relays on rabbit, Mac or fox; s
 | Grants | Per caller identity, a list of `{command, cwd?, expires?}`. No grant, expired, or stopped means refused **before any secret read**. |
 | Fields | Label `VAR` is passed as that variable. `credential` is passed as the executable's own variable (`gh` -> `GH_TOKEN`). Other fields never leave. `file:VAR` (the secret goes into a per-run 0700 temp folder, RAM when there is one, and VAR holds the path; a trailing newline is added when missing) and `ssh-key` (an OpenSSH private key goes into a per-run `ssh-agent`; the command gets `SSH_AUTH_SOCK`) leave on the two sockets and the client does the hand-over, as the old broker's client did; the folder and the agent are removed when the command ends, also on SIGINT/SIGTERM. The MCP run path takes plain `VAR` labels only and refuses an item with these labels (outcome `error`). Built 2026-11-27 for Sakura's vault deletion (Apple `.p8`, Google OAuth client JSON, the rabbit SSH key); none of the 43 first grants uses them. |
 | Names collide vault-wide | Callers whose command text is equal but need different values make the command distinct with a no-op option they already use. |
-| Audit | One JSON line per request: time, request id, caller, item, outcome (`granted`, `denied`, `stopped`, `unknown-caller`, `not-registered`, `error`), cache hit/miss. Never values. Added fields: `via` (`mcp`, `container-socket`, `host-socket`) and `cwd`. |
+| Audit | One JSON line per request: time, request id, caller, item, outcome (`granted`, `denied`, `stopped`, `unknown-caller`, `not-registered`, `error`), cache hit/miss. Never values. Added fields: `via` (`mcp`, `container-socket`, `host-socket`) and `cwd`; `op_class` (`op_failed`, `op_timeout`, `no_token`) on an `error` line whose item could not be read ([Item read outcomes](#item-read-outcomes)). |
 | Admin | grant / revoke / stop / resume / show / flush / import / audit (last N audit lines, 500 at most; optional `since` (ISO time) and `match` (text the line must contain, e.g. a caller or an outcome) are applied before the cut, so an older event is reachable), plus `entry.set` {path, sha256} (register the grant entry program), plus `token.set`/`token.clear` (new). `store` (writing items) stays Sakura's separate admin path and is **not** in this module (Tronie ruling 1). |
 
 ## Placement
@@ -244,7 +244,7 @@ flowchart LR
 | F1 | Identify | Transport identity (seat Bot ID; peer-derived Bot ID; unit folder) | A caller key `bot:<id>` or `unit:<folder>`. Unknown caller = `unknown-caller`, no secret read. |
 | F2 | Split command | Words before the first `--` (item name) and ARGS | Item name = words joined by one space. ARGS never reach F3. |
 | F3 | Authorize | `policy.json` re-read on every request; `stopped`; grant `{command, cwd?, expires?}` | `denied` / `stopped` before any read. `cwd` restricts a grant to a folder (used to keep today's folder-bound container grants exactly as narrow as before). |
-| F4 | Resolve item | Item name; vault; in-memory cache | Cache hit: no 1Password call. Miss: one `op item get` with the read token; kept for the key's own cache period: an item field `cache_seconds` (whole seconds, 0 = never kept, at most 86400; the lower-case label never leaves the module) decided per key by what it protects (Owner 2026-11-28), else the policy's `cache_seconds` (default 3600 = 1 h, Owner 2026-11-27: a value edited in the 1Password app reaches products within an hour; the account is on Business, 50,000 requests a day and 10,000 reads an hour per token, and the 93 grants cost about 2,200 reads a day at this setting). An entry's age is judged against the **current** `cache_seconds` at every lookup, so changing the setting also changes entries already cached. For a 24 h hold (an exhausted quota) set `cache_seconds` with a no-grant `import`; no restart. Missing item or error = `not-registered` / `error`; nothing starts. |
+| F4 | Resolve item | Item name; vault; in-memory cache | Cache hit: no 1Password call. Miss: one `op item get` with the read token; kept for the key's own cache period: an item field `cache_seconds` (whole seconds, 0 = never kept, at most 86400; the lower-case label never leaves the module) decided per key by what it protects (Owner 2026-11-28), else the policy's `cache_seconds` (default 3600 = 1 h, Owner 2026-11-27: a value edited in the 1Password app reaches products within an hour; the account is on Business, 50,000 requests a day and 10,000 reads an hour per token, and the 93 grants cost about 2,200 reads a day at this setting). An entry's age is judged against the **current** `cache_seconds` at every lookup, so changing the setting also changes entries already cached. For a 24 h hold (an exhausted quota) set `cache_seconds` with a no-grant `import`; no restart. 1Password says there is no such item = `not-registered`; any other read failure = `error` with a class ([Item read outcomes](#item-read-outcomes)). Either way nothing starts. |
 | F5 | Build env | Cached item | Fields labelled `VAR`; `credential` to the executable's variable (table: `gh` -> `GH_TOKEN`). Other fields never leave. |
 | F6 | Deliver | Env; transport | Seat MCP: run through `runtime.seat-process`, bounded output (64 KiB each of stdout and stderr, default timeout 600 s, max 3600 s), redact. Sockets: send env. |
 | F7 | Redact (MCP path only) | Returned stdout/stderr and the env values (length >= 6) | Exact matches replaced by `[redacted:VAR]`. Protects the AI conversation and transcripts from secret exposure. |
@@ -276,10 +276,10 @@ flowchart LR
 | A1 | caller -> body | command words, ARGS, `cwd`, transport identity | The body resolves the seat; the child never trusts a self-declared Bot ID. |
 | A2 | body -> child | `exec {caller, command, args, cwd, via}` | One root call. The child answers with env (sockets) or a run result (MCP). |
 | A3 | child -> usage | `secrets.withResolved` for scope `{terminalId:'auth-mediation', purpose:'auth-mediation.op-read'}` | System-only. The value is used inside the callback and never stored by the child. |
-| A4 | child -> 1Password | `op item get <item> --vault <id> --format json`, token in the `op` process environment only | Fixed executable, argument array, no shell. Stderr is not forwarded. |
+| A4 | child -> 1Password | `op item get <item> --vault <id> --format json`, token in the `op` process environment only | Fixed executable, argument array, no shell. Stderr is matched inside the child for one thing only (1Password's "isn't an item") and never forwarded, stored or logged. |
 | A5 | child -> parent effect | `seat.run {botId, cwd, argv, env}` (MCP path) | Env travels over the IPC channel only. Open item O2: the runner must take env without argv or files. |
 | A6 | child -> state | `policy.json` (child writes, atomic), `audit.jsonl` (append) | `state/auth-mediation/`, 0600. No other module reads these files. |
-| A7 | child -> diagnostics | State transitions only (token missing/replaced, `op` failing, child restart); no values | Through `integration.diagnostics`. |
+| A7 | child -> diagnostics | State transitions only (token missing/replaced, child restart); no values | Through `integration.diagnostics`. A failed item read is recorded in the audit (`op_class`), not here. |
 | A9 | relay -> body -> child (admin only) | `peer.program {path, sha256, sealed}`: the relay reads `/proc/PID/cmdline` (`python3 /abs/script`: the script is the peer's program), hashes the file and checks that nothing seats own is on its path | Not part of the client's line; the relay's client cannot set it. Null when the peer is not `interpreter /abs/script` |
 | A10 | entry program -> child | `admin grant|revoke {…, decision {id, role, record, need, reason}}` | No secret values. The audit keeps `decision` (known keys only, 500 characters each), `target`, `expires`, `grant_cwd` with the verb |
 | A11 | container caller -> its caller socket -> relay -> body -> child (key use only) | `{op: wrap|unwrap, name, data, aad?}`; the relay adds `unit` = the socket's own path and `via: 'caller-socket'` | One socket per container caller (`callers/<name>/<name>.sock`, 0666, relay list in `relay.py`); a caller socket accepts wrap / unwrap / sign / http only, never exec or admin. Whoever can open that socket is that caller; mount only its folder into the product's container |
@@ -298,6 +298,39 @@ Secret values appear only in: the `op` process (during one `op item get`), the c
 Root requests (up to 8 run side by side per channel and up to 256 are accepted in all, so a burst waits in order and is not answered "not running" (each audit line of a call carries `wait_ms`, the milliseconds it waited for a free slot); a long MCP run must not hold up the socket callers; admin verbs are serialized inside the child because they rewrite `policy.json`): `resolve {command[], cwd, via, args?, botId?, unit?, timeoutSec?}` (`mcp` requires `botId`) -> `{outcome, error?, env?, cache?, exit_code?, stdout?, stderr?, truncated?}` (`env` only for the two socket transports; the MCP path returns redacted run output); `admin {botId|cwd, verb, args?, program?}` (verbs grant, revoke, stop, resume, show, flush, import, audit, entry.set, token.set, token.clear; `program {path, sha256, sealed}` is the peer program the relay read) -> `{outcome, error?, count?, policy?}`; `status {}` -> `{state: 'ready'|'no-token'}`; `keyuse {action: wrap|unwrap|sign|sign-digest|ssh-identity|ssh-sign, name, data?, aad?, flags?, via?, cwd?, unit?}` (the caller is named by the transport: a caller socket's unit, the host socket's folder, or the container socket's peer folder) -> `{outcome, error?, data?}` (`data` is the only value that leaves: the wrapped blob or the unwrapped bytes, base64); `http {name, method, path, headers?, body?, timeoutSec?, via, cwd?, unit?, botId?}` -> `{outcome, error?, status?, headers?, body?, truncated?}`. `browserLogin.acquire {item, origin}` (internal caller only, F27) -> `{ok: true, username, password, totpCode}` or `{ok: false, outcome}`.
 
 Effects (valid only inside a pending root call): `members.roots {}` -> `{roots:{botId: absolute root}}`; `secret.get {}` -> `{value}` or `{unavailable:true}`; `secret.put {value}` -> `{stored:true}`; `secret.erase {}` -> `{erased:true}`; `seat.run {botId, cwd, argv, env, timeoutMs}` -> `{exitCode, stdout, stderr, truncated, timedOut}` (the parent starts the command through `runtime.seat-process` with the env on the runner's stdin line, never argv or files). State compatibility `{state:'policy-v2'}`; controls initialize/quiesce/resume/exit; ready carries `versionId`, protocol version and state compatibility.
+
+## Item read outcomes
+
+A failed read is not a missing registration. This applies to every request that reads an item after the grant check.
+
+```mermaid
+flowchart LR
+  Auth["authorize: granted"] --> Cache{"cached?"}
+  Cache -->|hit| Use["use fields"]
+  Cache -->|miss| Token{"read token obtained?"}
+  Token -->|no| NoTok["error, op_class no_token"]
+  Token -->|yes| Op["one op item get (30 s limit)"]
+  Op -->|item JSON| Use
+  Op -->|"stderr says: isn't an item"| Missing["not-registered"]
+  Op -->|killed at the 30 s limit| Slow["error, op_class op_timeout"]
+  Op -->|"any other failure, or output that is not item JSON"| Failed["error, op_class op_failed"]
+```
+
+| Port inside the module | Contract |
+| --- | --- |
+| `opRunner(args)` (items.mjs) | Resolves to stdout. Rejects with exactly one of four fixed errors: not found, `op_timeout`, `no_token`, `op_failed`. Not found is `op`'s `"<name>" isn't an item`, matched after the unescaped closing quote; `op_timeout` is the kill at the limit (an output over 1 MiB is `op_failed`). The error carries no stderr, argument or value. |
+| `items.get(name, vault, ttl)` | `{fields, hit}`; `null` only when 1Password says the item does not exist; otherwise throws the class. Requests waiting on the same read get the same result. Neither `null` nor a failure is cached; no retry. |
+| Lab item source | A refused item name (`AUTH_LAB_ITEM_REFUSED`) is not found; no token is `no_token`. |
+
+| Request | Item does not exist | Read failed (`C` = the class) |
+| --- | --- | --- |
+| exec / auth_exec, keyuse (keeps `request_id`), http, http-stream, run | `not-registered`, "This command is not registered." | `error`, "The secret could not be read (C)." |
+| mail | same | `error: 'MAIL_NOT_SUBMITTED'`, `detail: 'item'` (nothing was sent; retry is safe) |
+| gmail | same | `error: 'GMAIL_FAILED'`, `detail: 'item'` (no Gmail call was made) |
+| browser-login | `{ok: false, outcome: 'not-registered'}` | `{ok: false, outcome: 'error'}` |
+| direct-entry | `{status: 'unavailable'}` | `{status: 'unavailable'}` (unchanged: it never reported a missing registration) |
+
+The audit line of a failed read (except direct-entry) is `outcome: 'error'` with `op_class: C`; `class` keeps its meaning (the mail / gmail code). Outcomes, response fields and protocol v1 are unchanged. Callers see the change only through `error` where they used to see `not-registered`: the client exits 2 instead of 1, `auth serve` answers 502 instead of 403, and callers that treat `not-registered` as a refusal (call-bridge stream, APNs signing) now treat a failed read as a failure.
 
 ## Waiting rules (timeouts)
 
@@ -322,7 +355,7 @@ stateDiagram-v2
   Starting --> Ready: policy loaded, token present
   NoToken --> Ready: token.set
   Ready --> NoToken: token.clear
-  Ready --> OpDegraded: op fails (rate limit, revoked token, network)
+  Ready --> OpDegraded: item read fails (op_failed, op_timeout)
   OpDegraded --> Ready: next miss succeeds
   Ready --> Unavailable: child exit
   NoToken --> Unavailable: child exit
@@ -333,8 +366,8 @@ stateDiagram-v2
 | State | Behavior |
 | --- | --- |
 | Ready | Normal. |
-| NoToken | Cache is empty after a restart, so every miss is `error` ("not registered"); `token.set` is the exit. |
-| OpDegraded | Cached items (<= 1 h old) keep serving; misses fail with the 1Password error class and a diagnostic. Exit: the next miss that succeeds. |
+| NoToken | Cache is empty after a restart, so every miss is `error` (`no_token`); `token.set` is the exit. |
+| OpDegraded | Cached items (<= 1 h old) keep serving; misses answer `error` with `op_failed` or `op_timeout` in the audit. Exit: the next miss that succeeds. |
 | Unavailable | Sockets and MCP answer "the authentication module is not running"; **no client reads 1Password itself**, so a restart loop cannot burn the account limit. Exit: the shared child lifecycle restarts it, no attempt limit. |
 
 Admin request: `Received -> Identified (admin) -> EntryChecked (grant, revoke, import only, when an entry is registered) -> Applied`, with `Refused(denied)` at either check (audited). Entry: `Unregistered -> Registered(path, sha256)` by `entry.set` (an admin; never cleared, only replaced). A changed entry program is `Registered` with a stale sha256 and every grant / revoke is refused until Rai re-registers it (`auth-admin entry-set`).
@@ -367,7 +400,8 @@ Known limit, stated plainly: seats and the module child share one OS account, an
 | Module child not running | Clients refuse with "The authentication module is not running." (non-zero). Main-server starts/deploys fail; running servers unaffected | Shared child restart |
 | Run host not running or restarted | `run_survive` items are refused (`The run host is not running.`), their runs end with the host; other runs and all other operations are unaffected; a Body swap alone never ends a survive run | Restart the host unit (its image updates only by a deliberate unit update) |
 | Unknown caller / no grant / expired / stopped | Refused before any read; audit line | Admin grants or resumes |
-| Item missing or 1Password error | "This command is not registered." exit 1; nothing started | Fix item/token; cache serves items read in the last hour |
+| Item missing | "This command is not registered." exit 1; nothing started | Fix the item title or the grant |
+| Item read failed (1Password error, timeout, no token) | "The secret could not be read (class)." exit 2; nothing started | The caller asks again later; fix the token if it persists; cache serves items read in the last hour |
 | Token deleted or revoked | Every cache miss fails | `token.set` with a new token (secret input + `use_secret`); no host unit restart needed |
 | 1Password account limit | Misses fail until it recovers | Cache limits reads to one per item per hour (now one host, not two) |
 

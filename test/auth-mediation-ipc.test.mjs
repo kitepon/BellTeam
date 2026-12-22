@@ -64,13 +64,13 @@ test('MCP path runs the one command, redacts the secret, audits without values',
   assert.equal(denied.outcome, 'denied')
 })
 
-test('container socket gets env back, identity from peer cwd; no token = not-registered until token.set', async () => {
+test('container socket gets env back, identity from peer cwd; no token = error until token.set', async () => {
   const f = await fixture({ token: false })
   const req = { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'container-socket' }
   assert.deepEqual(await f.call('status', {}), { state: 'no-token' })
   const noToken = await (async () => { const g = createAuthMediationService({ policyPath: join(f.dir, 'policy.json'), auditPath: join(f.dir, 'a2.jsonl'), opExe: '/nonexistent' })
     return g.resolve(req, async (m) => m === 'members.roots' ? { roots: { 'bot-a': '/srv/bellteam/bots/bot-a' } } : { unavailable: true }) })()
-  assert.equal(noToken.outcome, 'not-registered')
+  assert.deepEqual(noToken, { outcome: 'error', error: 'The secret could not be read (no_token).' })
   assert.equal((await f.call('admin', { botId: 'bot-a', verb: 'token.set', args: { value: 'x' } })).outcome, 'denied'); assert.equal(f.stored(), null)
   assert.equal((await f.call('admin', { botId: 'bot-admin', verb: 'token.set', args: { value: 'tok2' } })).outcome, 'ok'); assert.equal(f.stored(), 'tok2')
   assert.deepEqual(await f.call('status', {}), { state: 'ready' })

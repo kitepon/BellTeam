@@ -48,7 +48,7 @@ test('lab: the approved member is the only admin, one key item is served from th
   const id = await ask('rabbit-acp-lab'); assert.equal(id.outcome, 'granted'); assert.match(id.data, /^[A-Za-z0-9+/]+=*$/u)
   // one-key boundary: even a granted second item cannot be read, and no 1Password path exists
   assert.equal((await admin(MEMBER, 'grant', { bot: 'bot-87654321', command: 'sshkey other sign', cwd: CALLER })).outcome, 'ok')
-  assert.notEqual((await ask('other')).outcome, 'granted')
+  assert.equal((await ask('other')).outcome, 'not-registered')
   const shown = JSON.stringify((await admin(MEMBER, 'show')).policy); assert.ok(!shown.includes('PRIVATE KEY'))
   // revoke readback
   assert.equal((await admin(MEMBER, 'revoke', { bot: 'bot-87654321', command: 'sshkey rabbit-acp-lab sign', cwd: CALLER })).outcome, 'ok')
