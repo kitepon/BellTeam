@@ -2,7 +2,7 @@
 // environment, in 0600 files on a tmpfs folder that is deleted at the end, and in a per-run ssh-agent; never in argv and never in the answer.
 import { spawn as nodeSpawn } from 'node:child_process'
 import { connect as netConnect } from 'node:net'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { appendFile, chmod, lstat, mkdir, mkdtemp, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -91,7 +91,8 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
   if (!plan.parallel && [...live.values()].some(run => run.item === item)) throw refuse('This key is already in use.')
   await mkdir(root, { recursive: true, mode: 0o700 })
   const dir = await mkdtemp(join(root, 'run-')), id = dir.slice(-12), agents = []
-  const record = async group => writeFile(join(dir, 'pids.json'), JSON.stringify({ procs: [...agents.map(a => ({ pid: a.pid, start: startOf(a.pid), group: false })), ...(group ? [{ pid: group, start: startOf(group), group: true }] : [])] }), { mode: 0o600 })
+  const record = group => writeFileSync( // sync: a yield between spawn and its listeners loses a quick command's output and close
+    join(dir, 'pids.json'), JSON.stringify({ procs: [...agents.map(a => ({ pid: a.pid, start: startOf(a.pid), group: false })), ...(group ? [{ pid: group, start: startOf(group), group: true }] : [])] }), { mode: 0o600 })
   let finish; const done = new Promise(resolve => { finish = resolve })
   const cleanup = async () => { for (const a of agents) try { a.kill('SIGKILL') } catch {}; await rm(dir, { recursive: true, force: true }).catch(() => {}) }
   let socket
@@ -108,7 +109,7 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
       for (let i = 0; i < 60 && !existsSync(sock); i++) await new Promise(r => setTimeout(r, 50))
       await new Promise((resolve, reject) => { const add = spawn('ssh-add', ['-q', '-'], { stdio: ['pipe', 'ignore', 'ignore'], env: { PATH: PATH_ENV, SSH_AUTH_SOCK: sock } }); add.on('exit', code => code === 0 ? resolve() : reject(refuse('The key item has no usable ssh key.'))); add.on('error', () => reject(refuse('The key item has no usable ssh key.'))); add.stdin.end(plan.sshKey.endsWith('\n') ? plan.sshKey : plan.sshKey + '\n') })
       env.SSH_AUTH_SOCK = sock
-      await record(null)
+      record(null)
     }
     socket = await new Promise((resolve, reject) => { const s = connect({ path: stream, allowHalfOpen: true }); s.once('connect', () => resolve(s)); s.once('error', () => reject(refuse('The caller is gone.'))) })
     const log = plan.log ? await openRunLog(logRoot, folder, plan.secrets, logMax) : null // before spawn: an await after it could miss the child's close
@@ -125,7 +126,7 @@ export async function startRun(plan, { item, stream, onEnd, holder = null, spawn
     // A stream that ends kills the run (hangup), except a survive run: it detaches and a later attach takes the next stream.
     const watch = s => { const lost = () => { if (out === s) out = null; if (!plan.survive) kill('hangup') }; s.on('close', lost); s.on('error', lost) }
     const attach = next => { const old = out; out = next; watch(next); try { old?.destroy() } catch {} }
-    live.set(id, { item, kill, done, survive: plan.survive, holder, attach }); await record(child.pid)
+    live.set(id, { item, kill, done, survive: plan.survive, holder, attach }); record(child.pid)
     // A heartbeat frame (tag 4, empty) every 15 s: when the caller is gone, the relay's write fails and it closes the stream, so a silent long-lived command (cloudflared) still ends with its caller.
     const beat = setInterval(() => { try { out?.write(frame(4, Buffer.alloc(0))) } catch {} }, HEARTBEAT_MS)
     const timer = plan.seconds ? setTimeout(() => kill('time'), plan.seconds * 1000) : null
