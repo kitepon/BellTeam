@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-23T13:46:27Z",
-  "expiresAt": "2026-12-30T13:46:27Z",
+  "publishedAt": "2026-12-23T14:05:30Z",
+  "expiresAt": "2026-12-30T14:05:30Z",
   "releases": [
     {
       "componentId": "usage",
@@ -47,7 +47,7 @@
         }
       },
       "changes": [
-        "リモート端末のAIログイン画面が、端末の対応AI一覧を読み込めるようにしました。"
+        "使っている部品を新しい版にしました。"
       ]
     },
     {
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "リモート端末のAIログイン画面が、端末の対応AI一覧を読み込めるようにしました。"
+        "使っている部品を新しい版にしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457",
-      "versionId": "sha256:a82a7725ff20ca33b689844068114076cae8a85d487053096d48a6fa09c13823",
+      "sourceCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9",
+      "versionId": "sha256:b70558699d87eecf9f9c9e6b9428e0a779f3a888fad9d3cdf801131eb6d6f280",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a82a7725ff20ca33b689844068114076cae8a85d487053096d48a6fa09c13823"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b70558699d87eecf9f9c9e6b9428e0a779f3a888fad9d3cdf801131eb6d6f280"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの操作口を、本体からだけ使えるようにしました。使っている部品の脆弱性を直しました。"
+        "リモート端末のAIログイン画面が、端末の対応AI一覧を読み込めるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457",
-      "versionId": "sha256:a82a7725ff20ca33b689844068114076cae8a85d487053096d48a6fa09c13823",
+      "sourceCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9",
+      "versionId": "sha256:b70558699d87eecf9f9c9e6b9428e0a779f3a888fad9d3cdf801131eb6d6f280",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a82a7725ff20ca33b689844068114076cae8a85d487053096d48a6fa09c13823"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b70558699d87eecf9f9c9e6b9428e0a779f3a888fad9d3cdf801131eb6d6f280"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの操作口を、本体からだけ使えるようにしました。使っている部品の脆弱性を直しました。"
+        "リモート端末のAIログイン画面が、端末の対応AI一覧を読み込めるようにしました。"
       ]
     },
     {
