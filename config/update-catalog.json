@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-23T14:29:21Z",
-  "expiresAt": "2026-12-30T14:29:21Z",
+  "publishedAt": "2026-12-23T22:59:24Z",
+  "expiresAt": "2026-12-30T22:59:24Z",
   "releases": [
     {
       "componentId": "usage",
@@ -891,8 +891,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457",
-      "versionId": "028b0f98a09e70af7ad6a68074f57c4ab54a3ec9233af0f645a541342446ca66",
+      "sourceCommit": "ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a",
+      "versionId": "e440d080d836023bf01355dc739f3fe3e2b538fe4150daaa421690a8d1e08a69",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -900,16 +900,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T231953Z/auth-mediation-4b5227976e4d3456d3a47e510cddb2d15c16d457-linux-amd64.tar.gz",
-          "bytes": 3764385,
-          "sha256": "028b0f98a09e70af7ad6a68074f57c4ab54a3ec9233af0f645a541342446ca66"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T225915Z/auth-mediation-ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a-linux-amd64.tar.gz",
+          "bytes": 3764430,
+          "sha256": "e440d080d836023bf01355dc739f3fe3e2b538fe4150daaa421690a8d1e08a69"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T231953Z/auth-mediation-4b5227976e4d3456d3a47e510cddb2d15c16d457-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10933,
-          "sha256": "35dd5e108167943b70fd7495a9128b2b4b23ddbfbc69aa4a9afe0028ea76eb4e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T225915Z/auth-mediation-ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10984,
+          "sha256": "65d728a50d44c49e0eeb5bb3170cbf550cff90746ef3d2981fa05a9cec09ce71"
         },
-        "signerCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457"
+        "signerCommit": "ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -921,13 +921,13 @@
         }
       },
       "changes": [
-        "ログインしていない接続が居座れないようにしました。秘密の保管先が一時的に失敗した時は、失敗の種類が分かるエラーを返します。"
+        "すぐに終わるコマンドの出力や終了が、失われないようにしました。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457",
-      "versionId": "0c761b172f31244bbfd71834a21e2560973c19f7b3535eafd6f354f43f0a8104",
+      "sourceCommit": "ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a",
+      "versionId": "91e7a6e3a9d89b36e27df56381b7e64b4e88fd928174f4fcedb5936d677340b3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -935,16 +935,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T231953Z/auth-mediation-4b5227976e4d3456d3a47e510cddb2d15c16d457-linux-arm64.tar.gz",
-          "bytes": 3764386,
-          "sha256": "0c761b172f31244bbfd71834a21e2560973c19f7b3535eafd6f354f43f0a8104"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T225915Z/auth-mediation-ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a-linux-arm64.tar.gz",
+          "bytes": 3764429,
+          "sha256": "91e7a6e3a9d89b36e27df56381b7e64b4e88fd928174f4fcedb5936d677340b3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T231953Z/auth-mediation-4b5227976e4d3456d3a47e510cddb2d15c16d457-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10894,
-          "sha256": "1ec553bbe784c94ce8d7032e14714d21ed38e3d6a4f4e85986cb645c23912f18"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T225915Z/auth-mediation-ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10980,
+          "sha256": "20e938c470f146329f528cbba1fe6ea10c3a65e2fcc212f09ff3c565548f0149"
         },
-        "signerCommit": "4b5227976e4d3456d3a47e510cddb2d15c16d457"
+        "signerCommit": "ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -956,7 +956,7 @@
         }
       },
       "changes": [
-        "ログインしていない接続が居座れないようにしました。秘密の保管先が一時的に失敗した時は、失敗の種類が分かるエラーを返します。"
+        "すぐに終わるコマンドの出力や終了が、失われないようにしました。"
       ]
     }
   ],
