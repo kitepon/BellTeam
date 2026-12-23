@@ -677,7 +677,10 @@ usage's `/api/harness-auth` takes an optional `terminalId`; its parent effect as
 ```mermaid
 flowchart LR
   Use[usage: harness-auth, Owner session, terminalId] -->|resolveAuthTarget terminalId| Res[terminals.connection.resolveAuthTarget]
-  Res --> Remote[remoteForNow: pinned known_hosts + module agent socket]
+  Res --> Remote[remoteForNow auth: pinned known_hosts + module agent socket, no launch switch]
+  Remote -->|copy missing or older than the registry's trust revision| Copy[trust.copy: export --ref R, awaited]
+  Copy --> Remote
+  Res -->|probe: remote Aiterm absent or too old| Prov[provision in the background, same run as a launch's]
   Res -->|aiterm-remote probe| Term[the registered terminal]
   Res -->|remote os accountOwner revision aitermVersion, or reason| Use
   Use -->|agent_auth remote| Aiterm[Aiterm]
@@ -686,9 +689,11 @@ flowchart LR
 | Piece | Contract |
 | --- | --- |
 | Call | `connection.resolveAuthTarget({terminalId}) -> {remote, os, accountOwner, revision, aitermVersion} \| {reason}`. `remote` = `remoteFor`'s object (`{host, user, port, ssh: {known_hosts_file, host_key_alias?, identity_agent, strict_host_key: true}}`), `revision` = `remoteFor`'s, `os`/`accountOwner` from the registry, `aitermVersion` = the receiver's version from one `aiterm-remote probe` (closed before returning) |
-| Conditions | `remoteFor`'s (terminal switched to `remote`, trust copy, key in the module agent) plus a reachable probe and a version >= 0.70.113 (`REMOTE_ROUTE_MINIMUM`) |
-| Reasons (fixed, no native text) | `TERMINAL_NOT_FOUND`, `NOT_SWITCHED`, `TRUST_COPY_MISSING`, `TRUST_FILE_FAILED`, `KEY_NOT_IN_AGENT`, `AGENT_EMPTY`, `CREDENTIAL_UNAVAILABLE`, `TERMINAL_UNAVAILABLE` (also a failed probe, dispose or a registry change meanwhile), `AITERM_TOO_OLD` |
-| Protections kept | Host, user, port, known_hosts file and agent socket come from the registry and the host trust; the caller supplies only the terminal id. Key bytes are never in the answer. Nothing existing changes: no registry field, no change to launch, check, C8, folder, `remoteFor` or `runOnTerminalStdin`. `antigravity` (`antigravity-machine`) keeps C8 skipped; whether its login needs `agy` installed on the terminal is Aiterm's (Elegg), not decided here |
+| Conditions | A handle key in the module agent, the host trust the registry holds, a reachable probe and a version >= 0.70.113 (`REMOTE_ROUTE_MINIMUM`). **Not** `launchInput`: that switch chooses a seat's launch input, and harness auth has no other route than `remote`, so a newly registered terminal (key set, check passed) can sign in |
+| Trust copy | When `trustCopy` is missing or does not match the binding ref and the registry's trust revision, this call runs stage 2's `trust.copy` (shared per terminal) and waits for it, then reads the record again. A failed export (or Aiterm's trust already at another revision) answers `TRUST_COPY_MISSING`; the next call tries again, and a changed host key exits through the check's `HOST_TRUST_STALE` rebind |
+| Old or absent remote Aiterm | Answers `AITERM_TOO_OLD` or `TERMINAL_UNAVAILABLE` as today and starts the existing provision (one per terminal) in the background, so the next call after it succeeds. Only for Aiterm's provision codes or a probed version below the minimum |
+| Reasons (fixed, no native text) | `TERMINAL_NOT_FOUND`, `TRUST_COPY_MISSING`, `TRUST_FILE_FAILED`, `KEY_NOT_IN_AGENT`, `AGENT_EMPTY`, `CREDENTIAL_UNAVAILABLE`, `TERMINAL_UNAVAILABLE` (also a failed probe, dispose or a registry change meanwhile), `AITERM_TOO_OLD` |
+| Protections kept | Host, user, port, known_hosts file and agent socket come from the registry and the host trust; the caller supplies only the terminal id. Key bytes are never in the answer. No new registry field; launch, check, C8, folder, `remoteFor` (still `NOT_SWITCHED` for an unswitched terminal) and `runOnTerminalStdin` are unchanged. The copy is the public host trust Aiterm already holds for this binding: nothing is trusted here that the Owner or the first-use rule did not. `antigravity` (`antigravity-machine`) keeps C8 skipped; whether its login needs `agy` installed on the terminal is Aiterm's (Elegg), not decided here |
 
 ## Terminal workspace root and container-mirrored Bot layout (Owner ruling 2026-12-09 19:14 JST)
 
