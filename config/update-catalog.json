@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-23T22:59:24Z",
-  "expiresAt": "2026-12-30T22:59:24Z",
+  "publishedAt": "2026-12-23T23:29:05Z",
+  "expiresAt": "2026-12-30T23:29:05Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
-      "versionId": "c902dcd96cfebded81ebe691534056a23927f1d3975ad63c997242898fa0791d",
+      "sourceCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85",
+      "versionId": "cbada4c4bde15dcfdd9bfcefccf8f438d6ae59207378c554c43f550754e71c3c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065635Z/execution-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-amd64.tar.gz",
-          "bytes": 4089691,
-          "sha256": "c902dcd96cfebded81ebe691534056a23927f1d3975ad63c997242898fa0791d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T232802Z/execution-66af7ebc99ad9037bfbf8202cd109adfde0d3d85-linux-amd64.tar.gz",
+          "bytes": 4094683,
+          "sha256": "cbada4c4bde15dcfdd9bfcefccf8f438d6ae59207378c554c43f550754e71c3c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065635Z/execution-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10798,
-          "sha256": "68d9131254f868a5983fcfff84f237ea3628285766f942e3011b2e031f7a8d32"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T232802Z/execution-66af7ebc99ad9037bfbf8202cd109adfde0d3d85-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "5c2ae0a0dda5a3780463396c6b1599c7102eecec8ecc945ffa7e0bf9b7daae1a"
         },
-        "signerCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60"
+        "signerCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "分身の起動を待つ上限を、180秒へ広げました。"
+        "席に入力を受け付けてもらえなかった時の見分け方を、新しいAitermに合わせました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60",
-      "versionId": "cdb5060f8a7eadbaff7076def622aa3361a51b9560dc1b8e27d8f360af931898",
+      "sourceCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85",
+      "versionId": "a6fda46ec7c7132371010b7ee5ac8655d6d6469a15b1c0e93cd472218ea52d23",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065635Z/execution-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-arm64.tar.gz",
-          "bytes": 4089691,
-          "sha256": "cdb5060f8a7eadbaff7076def622aa3361a51b9560dc1b8e27d8f360af931898"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T232802Z/execution-66af7ebc99ad9037bfbf8202cd109adfde0d3d85-linux-arm64.tar.gz",
+          "bytes": 4094681,
+          "sha256": "a6fda46ec7c7132371010b7ee5ac8655d6d6469a15b1c0e93cd472218ea52d23"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261221T065635Z/execution-f259676c2ec9480bc61f0d7fcbdee63c79046c60-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10896,
-          "sha256": "904b420a84f51bb64fba736a4c12765fd6ee699ab2064c9d303217d0d6a2b892"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T232802Z/execution-66af7ebc99ad9037bfbf8202cd109adfde0d3d85-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10986,
+          "sha256": "4224877f464f00da8d80b2d60da4ad3722537b9afff403c44e845d9aeb83e478"
         },
-        "signerCommit": "f259676c2ec9480bc61f0d7fcbdee63c79046c60"
+        "signerCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "分身の起動を待つ上限を、180秒へ広げました。"
+        "席に入力を受け付けてもらえなかった時の見分け方を、新しいAitermに合わせました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8c4f757460ef0bd507109341afd02c672b26a034",
-      "versionId": "sha256:2f9badb8e478da89d4d39b5fe446c1c38ea70d84ae9f8899b190bbe5033a5a1e",
+      "sourceCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85",
+      "versionId": "sha256:451c992cbedafbab3de26403ff57c4e0905267eba08d532217119c127b3dbb65",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2f9badb8e478da89d4d39b5fe446c1c38ea70d84ae9f8899b190bbe5033a5a1e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:451c992cbedafbab3de26403ff57c4e0905267eba08d532217119c127b3dbb65"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート端末のAIログイン画面が、端末の対応AI一覧を読み込めるようにしました。アプリで登録しただけの端末でも、AIにログインできるようにしました。"
+        "同梱のAitermを0.70.184にしました。席へ送れなかった時に、二重に送らないように見分けます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8c4f757460ef0bd507109341afd02c672b26a034",
-      "versionId": "sha256:2f9badb8e478da89d4d39b5fe446c1c38ea70d84ae9f8899b190bbe5033a5a1e",
+      "sourceCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85",
+      "versionId": "sha256:451c992cbedafbab3de26403ff57c4e0905267eba08d532217119c127b3dbb65",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2f9badb8e478da89d4d39b5fe446c1c38ea70d84ae9f8899b190bbe5033a5a1e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:451c992cbedafbab3de26403ff57c4e0905267eba08d532217119c127b3dbb65"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "リモート端末のAIログイン画面が、端末の対応AI一覧を読み込めるようにしました。アプリで登録しただけの端末でも、AIにログインできるようにしました。"
+        "同梱のAitermを0.70.184にしました。席へ送れなかった時に、二重に送らないように見分けます。"
       ]
     },
     {
