@@ -251,23 +251,19 @@ const WOKEN_SEND_ATTEMPTS = 3
 const RESENDABLE = ['BOT_INPUT_NOT_READY', 'BOT_SEND_BUSY']
 // The periodic Lattice sweep prompt (src/lattice/nudge.mjs HEAD / REASSIGN); other Lattice notices are not it.
 const SWEEP_PROMPT = /^Lattice: (?:you are not running|on charts you created)\b/u
-// The words may already be in the CLI: Aiterm or the RPC could not tell, or Aiterm says not to resend.
+// The words may already be in the CLI: Aiterm or the RPC could not tell.
 const outcomeUnknown = error => error.effect === 'possible' || error.executionError?.effect === 'possible' || error.code === 'BOT_SEND_OUTCOME_UNKNOWN' || mcpRequestContext(error)?.outcome === 'unknown'
-  || String(error.message).includes('再送しないでください')
 // One stderr line per exit of the send-refusal recovery in dispatch, so a failed delivery names the branch it left by (BugHub b740c850, delivery-details.md).
 const recoveryExit = (bot, exit, refusal, observed) => process.stderr.write(`BellTeam Aiterm send recovery: ${bot.id} exit=${exit} refusal=${refusal?.aitermErrorCode ?? refusal?.code ?? 'unknown'} seat=${observed ? `${observed.exists === true ? 'live' : 'absent'}/${observed.state ?? 'none'}` : 'unobserved'}\n`)
 const seatTurnRunning = refusal => Object.assign(new Error(refusal.publicMessage ?? refusal.message, { cause: refusal }),
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
-// Aiterm refused before any keystroke and the seat cannot take input until it is closed and relaunched (client maps the code from the message).
+// Aiterm refused before any keystroke and the seat cannot take input until it is closed and relaunched.
 const SEAT_INPUT_UNUSABLE = ['AGENT_TUI_BACKGROUNDED', 'AGENT_TTY_COOKED']
-// Aiterm 0.70.183 words: "aiterm: AGENT_TUI_BACKGROUNDED session=<id> foreground=<shell>\n...送信していません。" and "aiterm: AGENT_TTY_COOKED session=<id>\n...".
-// Read here, not in AitermClient: the module's client is the Body's, so only code in the execution module reaches a hot-swapped release (BugHub b740c850, rabbit pre-acceptance of 8c6d9a74).
-const seatInputUnusable = (error, session) => {
-  const [, code, id] = /^aiterm: (AGENT_TUI_BACKGROUNDED|AGENT_TTY_COOKED) session=(\S+)/u.exec(String(error?.message ?? '')) ?? []
-  return code && id === session && String(error.message).includes('送信していません。') ? code : null
-}
+// sendEffect is the client's reading of aiterm/send_effect for the requested session (delivery-details.md "Typed pty_send refusals").
+const seatInputUnusable = error => error?.sendEffect === 'not_started' && SEAT_INPUT_UNUSABLE.includes(error.aitermErrorCode) ? error.aitermErrorCode : null
 const explicitlyUnsent = error => !outcomeUnknown(error)
-  && (['AGENT_SESSION_REQUIRED', ...SEAT_INPUT_UNUSABLE, 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', 'AGENT_RESUME_PENDING', ...RESENDABLE].includes(error.code) || String(error.message).includes('送信していません'))
+  && (error.sendEffect === 'not_started' || error.effect === 'not_started' || error.executionError?.effect === 'not_started'
+    || ['AGENT_SESSION_REQUIRED', ...SEAT_INPUT_UNUSABLE, 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', 'AGENT_RESUME_PENDING', ...RESENDABLE].includes(error.code))
 // A conversation lease or an execution generation closed under the job (module swap).
 // BOT_UPDATE_HOLD (update-hold.md H2): refused before typing, so the saved receipt waits queued and the release drains it.
 const SWAP_CODES = ['CONVERSATION_NOT_ACCEPTED', 'EXECUTION_GENERATION_RETIRED', 'BOT_UPDATE_HOLD']
@@ -3113,7 +3109,7 @@ export class AitermTransport {
       if (job) job.inputMayHaveStarted = true
       return result
     } catch (error) {
-      const unusable = seatInputUnusable(error, session)
+      const unusable = seatInputUnusable(error)
       if (unusable) error.code = unusable
       if (job && issued && !explicitlyUnsent(error)) job.inputMayHaveStarted = true
       throw error

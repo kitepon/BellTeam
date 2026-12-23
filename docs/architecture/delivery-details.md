@@ -81,15 +81,15 @@ flowchart TD
 失敗で終わる分岐、それぞれが守る物、そこからの出口：
 | 分岐 | 守る物 | 出口 |
 |---|---|---|
-| 送信結果が不明（通信断・応答喪失、`BOT_SEND_OUTCOME_UNKNOWN`、「再送しないでください」） | 打った文を二度実行させない（応答喪失後に端末が消えていても未送信の証明にはならない） | 席には触れない。次の配送は通常どおり進む。この記録はunknownのまま残り、送り手が会話を見て新しく送る |
+| 送信結果が不明（通信断・応答喪失、`BOT_SEND_OUTCOME_UNKNOWN`、`effect=possible`） | 打った文を二度実行させない（応答喪失後に端末が消えていても未送信の証明にはならない） | 席には触れない。次の配送は通常どおり進む。この記録はunknownのまま残り、送り手が会話を見て新しく送る |
 | 質問の画面（AskUserQuestionなど）が開いた席がAitermに断られた（`CLAUDE_SELECT_MENU_OPEN`、何も打っていない。a413） | 席の前の質問への答えを、届いた文で代わりに出さない（7681）。作業中のターンを閉じて起動し直さない | `BOT_AWAITING_USER`（409）。席は死んだのではなく利用者の答えを待っているので、観測も閉じも起動もしない。保存済みの受領はqueuedのまま（`not_started`、診断なし、`failed`の履歴も作らない）。画面が閉じるか、60秒ごとの見直しで同じIDをもう一度送る。席のターンの終わりでも見直す |
 | 起こす席のAI CLIが入っていない（利用設定の`harnessCli`が`installed`以外。a451、[cli-not-installed.md](modules/execution/cli-not-installed.md)）。端末側の席は対象外 | 入っていないCLIを起動して失敗として記録する（BugHubへ出す）ことと、何も無い所へ文を打つこと | `BOT_AWAITING_USER`（not_started）で起動の前に止め、受信箱は待ち行列に残す。席の表示に「<AI>がまだ入っていません。AIの認証から入れてください」を出す。入れ終わると`watch`が通知し、同じIDが流れる |
-| 別端末の席へ画像を付けた送信がAitermに断られた（`REMOTE_IMAGE_UNSUPPORTED`、何も打っていない。a463、a521）、または画像ファイルがAitermの画像の大きさの上限を超えて断られた（「画像ファイルが上限サイズを超えています」、何も打っていない。2026-12-13 配送5708731fでBugHub 7681ba25・b740c850の原因。i02） | 断りは入力の話で席は正常。生きている席を閉じて会話を捨てない。本文まで失わない（a521以前は配達失敗になり本文も届かなかった） | `sendToSession`が、同じ`pty_send`を`image`なしで**一度だけ**送り直す。本文の末尾に、別端末の席なら「画像が添付されましたが、この席は別の端末にあるため、まだ画像を届けられません。」、上限超えなら「画像が大きさの上限を超えているため、届けられませんでした。」の一行を足す（どちらも`BOT_IMAGE_UNSUPPORTED`で、`error.imageRefusal`が`too-large`かどうかで文を選ぶ。上限超えの断りは席も送信も正常なので失敗にしない。上限そのもの（Owner裁定2026-12-13で100 MiB）はAitermと会話側の持ち物で、execution側に大きさの数値は持たない。断りの文面の頭「画像ファイルが上限サイズを超えています」で見分ける）（添付ファイルのパスは本文に残る）。失敗の状態も、観測も、閉じも、起動も、`recordDeliveryFailure`も無い。動いているターンへの差し込み（`agent_steer`）も同じ一通。画像を付けていない送信が`BOT_IMAGE_UNSUPPORTED`で断られた時だけ、従来どおり失敗（409、`failed`のまま）。画像を別端末の席へ渡す機能はAiterm側の持ち物で、Aitermが断りをやめたら、この送り直しの枝は外す（Elegg a521-aiterm-remote-image） |
+| 別端末の席へ画像を付けた送信がAitermに断られた（`REMOTE_IMAGE_UNSUPPORTED`、何も打っていない。a463、a521）、または画像ファイルがAitermの画像の大きさの上限を超えて断られた（`IMAGE_TOO_LARGE`、何も打っていない。2026-12-13 配送5708731fでBugHub 7681ba25・b740c850の原因。i02） | 断りは入力の話で席は正常。生きている席を閉じて会話を捨てない。本文まで失わない（a521以前は配達失敗になり本文も届かなかった） | `sendToSession`が、同じ`pty_send`を`image`なしで**一度だけ**送り直す。本文の末尾に、別端末の席なら「画像が添付されましたが、この席は別の端末にあるため、まだ画像を届けられません。」、上限超えなら「画像が大きさの上限を超えているため、届けられませんでした。」の一行を足す（どちらも`BOT_IMAGE_UNSUPPORTED`で、`error.imageRefusal`が`too-large`かどうかで文を選ぶ。上限超えの断りは席も送信も正常なので失敗にしない。上限そのもの（Owner裁定2026-12-13で100 MiB）はAitermと会話側の持ち物で、execution側に大きさの数値は持たない。`aiterm/error_code`の`IMAGE_TOO_LARGE`で見分ける）（添付ファイルのパスは本文に残る）。失敗の状態も、観測も、閉じも、起動も、`recordDeliveryFailure`も無い。動いているターンへの差し込み（`agent_steer`）も同じ一通。画像を付けていない送信が`BOT_IMAGE_UNSUPPORTED`で断られた時だけ、従来どおり失敗（409、`failed`のまま）。画像を別端末の席へ渡す機能はAiterm側の持ち物で、Aitermが断りをやめたら、この送り直しの枝は外す（Elegg a521-aiterm-remote-image） |
 | 席が入力を受け、そのターンが利用上限で止まった（`rate_limited`、受領あり。a526） | 届いた文を「配達失敗」にして、オーナーに送り直させない（2026-11-22 15:06Z、11件、オーナー本人の2件を含む） | 配送は`delivered`（以前は`failed`）。席のことばに「利用上限に達したため、このターンはここで止まりました。」が出る。上限の記録と継続（上限が戻る時刻か、空いたアカウントで一度だけ）は変わらない（[harness-accounts.md](modules/execution/harness-accounts.md)）。席を起動できない、文を打てない、上限以外のターン異常は、従来どおり`failed` |
 | 動いているターンがある席が、送り直しても受けない | 動いているターンを壊さない | ターンが終われば、次の配送が受理される（差し込みか新しいターン） |
 | 起動の失敗、または起こした席が3回の送信で受けない | 同じ席への後の配送の順番（無限の送り直しでその席の後続を止めない） | 次の配送が観測からやり直し、閉じて起こす。Aitermの元のエラーを返す |
 
-モジュールの入れ替えで、会話のleaseか実行の世代が閉じた配送（`CONVERSATION_NOT_ACCEPTED` / `EXECUTION_GENERATION_RETIRED`）を考える。文がまだCLIに届き得ない時は、型付きの未開始`{schema:'aiterm.execution-error.v1', code:'EXECUTION_STALE_GENERATION', effect:'not_started', follow_up:'none'}`を`error.executionError`に付ける。失敗の状態（`onStatus('failed')`）は、どの呼び手にも従来どおり書く。出口は呼び手ごとに次のとおり（エピネル指摘 2026-11-08）。直接配送（messenger）と部屋（room-messenger）の行は`failed`になり、明示の回復（#549）で同じIDのまま届け直せる。保存配送（durable receipts、N102）は、この印を見て同じIDを`queued`へ戻し、入れ替えの後に届ける。「届き得ない」とは、このjobの`pty_send`が一度も発行されていないか、発行した全てが明示の未送信（`AGENT_SESSION_REQUIRED`/`BOT_INPUT_NOT_READY`/`BOT_SEND_BUSY`、または「送信していません」）で断られたこと（`job.inputMayHaveStarted`）。それ以外は印を付けない。
+モジュールの入れ替えで、会話のleaseか実行の世代が閉じた配送（`CONVERSATION_NOT_ACCEPTED` / `EXECUTION_GENERATION_RETIRED`）を考える。文がまだCLIに届き得ない時は、型付きの未開始`{schema:'aiterm.execution-error.v1', code:'EXECUTION_STALE_GENERATION', effect:'not_started', follow_up:'none'}`を`error.executionError`に付ける。失敗の状態（`onStatus('failed')`）は、どの呼び手にも従来どおり書く。出口は呼び手ごとに次のとおり（エピネル指摘 2026-11-08）。直接配送（messenger）と部屋（room-messenger）の行は`failed`になり、明示の回復（#549）で同じIDのまま届け直せる。保存配送（durable receipts、N102）は、この印を見て同じIDを`queued`へ戻し、入れ替えの後に届ける。「届き得ない」とは、このjobの`pty_send`が一度も発行されていないか、発行した全てが明示の未送信（`AGENT_SESSION_REQUIRED`/`BOT_INPUT_NOT_READY`/`BOT_SEND_BUSY`、または`sendEffect` / `effect` が`not_started`）で断られたこと（`job.inputMayHaveStarted`）。それ以外は印を付けない。
 
 2026-11-13（a46、同じ操作の4回目の失敗）。本体の入れ替えで端末が消えたClaude席へ送ると、Aiterm 0.70.41以降は記録を休止として引き取り、ログインが要るので再開を断る（`AGENT_RESUME_SECRETS_REQUIRED`、未送信）。MCP SDKのClientは`listTools()`を一度呼ぶと各道具の出力schemaで`structuredContent`を検証し、合わない返りを`callTool`の例外（-32602）に変える。この断りは`isError`の返りに型付きの`structuredContent`を載せていたので、例外になって答えごと失われ、「結果不明」として席に触れずに終わった。席は休止のまま残り、後の配送もすべて同じ形で失敗した（出口が無かった）。4回の失敗に共通する原因は、起こすかどうかを「見ないで送った文の断られ方」から読み取っていたことにある。読めない断り（新しい符号、一覧に無い符号、途中で失われた答え）が来るたびに配送が止まった。直しは二つ。答えが届かなかった時は席を観測し、端末が無ければ起こす（断りの中身に依らない）。`AitermClient`の機能確認は`tools/list`を直接読み、共有するClientに検証を入れない（型付きの断りを読める状態に保つ）。
 
@@ -145,16 +145,42 @@ Aitermが受け付けた後の返りに追う手がかり（event_cursor/wait_pr
 
 型付き復帰拒否は`pty_send`の`aiterm.agent-resume-error.v1`（Aiterm 0.70.43以降は`_meta["aiterm/resume_error"]`、それより前は`structuredContent`）を同session・固定enum・ID型・未送信/席確認の契約で検証する。本文や旧版の文言から推測せず、相反するexecution errorを優先する。型付き復帰拒否は明示の未送信なので、動いているターンが無ければ起こす（休止中の席は閉じずに再開、それ以外は閉じて起こす）。この分岐は新契約を返すAitermの正式供給が必要であり、席のlive世代や復旧成功の証明にはしない。
 
-native本人性の拒否（Elegg裁定 2026-12-12、BugHub 7681ba25 / b740c850）: Aitermが新しく返す型は、`input`が`not_sent`（最初の入力の前）か`unknown`（後）、任意の`reason`が`native_replaced`か`identity_unknown`である。`input=unknown`は`BOT_SEND_OUTCOME_UNKNOWN`（effect possible）で、再送も閉じも起こし直しもしない。`reason=identity_unknown`の未送信は席の本人性が読めないだけなので、席を閉じず起こし直さず、`BOT_INPUT_NOT_READY`のまま同じ文を一度送り直した後に断る。型を持たない旧版の`AGENT_RESUME_UNCONFIRMED`（`pty_send`、「送信していません」を含まないもの）は、送った/送っていないが分からない結果として同じく`BOT_SEND_OUTCOME_UNKNOWN`にする。席が健全でも一覧が読めないだけで「置き換わり」と返る旧版の欠陥があるため、これを閉じて起こし直す理由にしない。
+native本人性の拒否（Elegg裁定 2026-12-12、BugHub 7681ba25 / b740c850）: Aitermが新しく返す型は、`input`が`not_sent`（最初の入力の前）か`unknown`（後）、任意の`reason`が`native_replaced`か`identity_unknown`である。`input=unknown`は`BOT_SEND_OUTCOME_UNKNOWN`（effect possible）で、再送も閉じも起こし直しもしない。`reason=identity_unknown`の未送信は席の本人性が読めないだけなので、席を閉じず起こし直さず、`BOT_INPUT_NOT_READY`のまま同じ文を一度送り直した後に断る。型付きの未送信の証明が無い`pty_send`の拒否は、同じく`BOT_SEND_OUTCOME_UNKNOWN`にする（"Typed pty_send refusals"）。席が健全でも一覧が読めないだけで「置き換わり」と返る旧版の欠陥があるため、これを閉じて起こし直す理由にしない。
 
 通常構成は`createApplicationServices → createManagedTransport`で、直接`pty_send/agent_stop`を使う（旧ExecutionBridgeは本番で使われておらず、a532b2 stage 1で削除済み）。通常構成の`resumeDelivery/closeDeliveryLaunch`（2026-11-08、トロニー「失敗記録から出られない」の修理）では、`BotSessionState.reconcileLaunch`が席の一致だけを確かめ、通常経路の回復値`{ordinary:true, reservation:{request}, binding:{target:{launch:target}}}`を返す（親の`conversation-execution-effects`が照合する`binding.target.launch`を持つ。nullは親で読めず落ちる）。`submit`はこの値を`job.execution`にせず、通常のdispatchで届ける。保存済みの配送は同じdelivery_idのまま通常の`notify`で再配送され、席が無ければ起こしてから届ける。同じ席への順番は`dispatchInOrder`が保つ。`closeLaunch`は動いているターンが無い時に席を`pty_close`し、次の配送で起こす。残る拒否は二つ。席の不一致（`BOT_RECOVERY_TARGET_INVALID`）は別の席を閉じないため。出口は正しい席を指定し直すこと。動いているターンがある席のclose（`EXECUTION_BUSY`、未実行）はそのターンを壊さないため。出口はターンが終わった後のclose。再配送してよいか（結果不明の文を送り直すか）は、明示の回復を求めた送り手が判断する。
 
 旧adapter（`ExecutionBridge`、`reserveExecution`、`dispatchExecution`、`interruptExecutions`）は、a532b2 stage 1（2026-11-23）で削除した。参照IDの組み立て（`deliveryExecutionRef`など）だけが`execution-bridge.mjs`に残る。
 
-`AitermClient.call`がnativeの厳密な未入力拒否を`BOT_INPUT_NOT_READY/BOT_SEND_BUSY/AGENT_SESSION_REQUIRED`へ写す。質問の画面が開いている席への拒否（Aiterm 0.70.72の`CLAUDE_SELECT_MENU_OPEN`、本文に「文字列は送信していません。」。`_meta["aiterm/error_code"]`にこの符号が付く版ではそれも見る）は`BOT_AWAITING_USER`（409、`not_started`）へ写す（a413）。別端末の席への画像（Aiterm `sendRemote`の`REMOTE_IMAGE_UNSUPPORTED`、何も打たずに最初に断る）は`BOT_IMAGE_UNSUPPORTED`（409、型付きの`EXECUTION_UNSUPPORTED`/`not_started`付き）へ写す（a463、2026-11-19 20:32 JST、BugHub 3beb1932・7681ba25）。拒否は入力の話で席の不調ではないので、`dispatch`は観測・`pty_close`・起こし直しをせず、そのまま失敗にする（以前は生きている席を閉じて起こし直し、同じ拒否でまた失敗していた）。段階は`BOT_SEND_FAILED`、受領は型付きの未送信により`failed`のまま（`queued`で再配送もせず、`unknown`にもしない）。送り手は失敗の状態と`mcp_error`の文で知る。設計済みの拒否なので`SERVER_DELIVERY_*_FAILED`も`SERVER_TURN_TRACKING_FAILED`も出さない。残る限界: 画像を別端末の席へ渡す機能はAiterm側（エレグ）の持ち物で、BellTeamは断りを正しく返すだけ。
+## Typed pty_send refusals (aiterm-mcp >= 0.70.184, contract agreed with Elegg 2026-12-22)
+
+BellTeam reads no error prose. Every `pty_send` `isError` result carries `_meta["aiterm/error_code"]` (`aiterm.error-code.v1`, never null; uncoded = `PTY_SEND_FAILED`) and `_meta["aiterm/send_effect"]` (`{schema:"aiterm.send-effect.v1", effect:"not_started"|"possible", session_id}`). Remote-seat relay forwards `_meta` unchanged.
+
+```mermaid
+flowchart LR
+  A["Aiterm pty_send isError<br/>_meta error_code + send_effect"] --> C["AitermClient.call (Body)<br/>aitermErrorCode, sendEffect (requested session_id only), effect=possible, BellTeam code"]
+  C --> T["AitermTransport.sendToSession (execution)<br/>TUI_BACKGROUNDED / TTY_COOKED -> error.code"]
+  T --> R["send-refusal recovery / receipt<br/>reads error.code, sendEffect, effect"]
+```
+
+| `send_effect` x code | BellTeam result | Recovery |
+| --- | --- | --- |
+| `possible` (any code, incl. `STEER_NOT_QUEUED`, `STEER_STILL_QUEUED`, `PTY_SEND_FAILED`) | `effect=possible`, `BOT_SEND_OUTCOME_UNKNOWN` | no resend, no observe / close / relaunch |
+| `not_started`, `AGENT_INPUT_NOT_READY` / `AGENT_INPUT_TARGET_UNAVAILABLE` | `BOT_INPUT_NOT_READY` (409) | resend, else turn_running / relaunch exits |
+| `not_started`, `AGENT_SEND_BUSY` | `BOT_SEND_BUSY` (409) | resend later |
+| `not_started`, `AGENT_SESSION_REQUIRED` | `AGENT_SESSION_REQUIRED` | relaunch, send once |
+| `not_started`, `CLAUDE_SELECT_MENU_OPEN` | `BOT_AWAITING_USER` (409, `not_started`) | same ID stays queued |
+| `not_started`, `AGENT_TUI_BACKGROUNDED` / `AGENT_TTY_COOKED` | code kept | close (hibernate) + relaunch once, even while busy |
+| `not_started`, `REMOTE_IMAGE_UNSUPPORTED` / `IMAGE_TOO_LARGE` | `BOT_IMAGE_UNSUPPORTED` (409; `IMAGE_TOO_LARGE` adds `imageRefusal=too-large`) | with an image attached, the text is resent once without it; else fail. Seat untouched |
+| `not_started`, any other code | code unchanged | existing send-refusal recovery; input not counted as started |
+| `aiterm/resume_error` / `aiterm/resume_pending` | unchanged typed handling (`input` not_sent / unknown, `AGENT_RESUME_PENDING`) | unchanged |
+| `send_effect` absent, malformed or for another session, and no typed not-started proof (`resume_error` `input:not_sent`, `resume_pending`, `effect:not_started`) | `effect=possible`, `BOT_SEND_OUTCOME_UNKNOWN` | no resend, no close / relaunch |
+
+Precedence: any `possible` (send_effect, `resume_error` `input:unknown`, `executionError`) wins; then typed `resume_error` / `resume_pending` keep their own result; then the code mapping. The transport counts a job as unsent from `sendEffect` / `effect` / `executionError` `not_started` or a known BellTeam code.
+
+Release condition: this consumer ships only in a Body whose pinned aiterm-mcp is >= 0.70.184 (0.70.183 sends no `send_effect`, so refusals would lose their classification). Do not publish it as a module-only execution row to an older Body: the client that reads `_meta` is the Body's.
+
 `BOT_SEND_OUTCOME_UNKNOWN`は起動復旧より先に拒否する。認証/起動はtyped receiptと安全enumだけを残し、`captureMcpError`の通常本文記録の対象外。席側の短命起動でも`run-seat-aiterm-launch`が選別したエラーfieldsを返す（再開診断の閉じた語`resumeFailure`/`metaKeys`を含む。BugHub d23c7c27）。
 
-Aiterm 0.63.12 prefixes `AGENT_INPUT_NOT_READY` and `AGENT_INPUT_TARGET_UNAVAILABLE` identify pre-input refusal branches. The client accepts those prefixes alongside the legacy text only for the requested session's `pty_send` and the explicit unsent phrase, preserving the original diagnostic message and existing `BOT_INPUT_NOT_READY` classification. This adds no wait, replay, or structured input-effect certificate.
 
 ## 部屋は全員への配送と返信担当を分ける
 
@@ -214,7 +240,7 @@ Cause: neither code was mapped (Aiterm's text puts ` foreground=<shell>` between
 
 | State x event | Next state / exit |
 | --- | --- |
-| `pty_send` refused with `AGENT_TUI_BACKGROUNDED` or `AGENT_TTY_COOKED` for the requested session, text says "送信していません。" | `sendToSession` (execution module, matches `^aiterm: CODE session=<requested id>`) sets `error.code` to that code; `explicitlyUnsent` is true, so the job never counts as input started |
+| `pty_send` refused with `AGENT_TUI_BACKGROUNDED` or `AGENT_TTY_COOKED` (typed, see "Typed pty_send refusals") | `sendToSession` sets `error.code` from `aitermErrorCode`; the job never counts as input started |
 | that refusal, seat live (idle or busy, local or remote) | no `turn_running` and no `remote_seat_held`: Aiterm proved the input cannot reach the agent, so its turn cannot be progressing. `close_and_wake` (hibernate close keeps the conversation, else plain close), then the same words once |
 | the send after the relaunch is refused again | the refusal is thrown as is (only `BOT_INPUT_NOT_READY` is resent after a wake): one relaunch, no loop |
 | any other refusal | unchanged |

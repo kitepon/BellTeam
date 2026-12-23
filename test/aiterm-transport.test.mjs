@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { AitermClient, AitermTransport, completedThroughlineTurns, latestThroughlineHandoffContext, cleanScreen } from '../src/aiterm-transport.mjs'
+import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
 const noMemory = async () => ''
 
@@ -1612,7 +1613,7 @@ for (const [code, text, state] of [
   let sends = 0
   classifier.client = { async callTool({ name, arguments: args }) {
     calls.push([name, args])
-    if (name === 'pty_send' && ++sends === 1) return { isError: true, content: [{ type: 'text', text }] }
+    if (name === 'pty_send' && ++sends === 1) return sendRefusal(text, args.session_id)
     if (name === 'pty_send') return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
     if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, launch_id: 'a'.repeat(32), state } }
     if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tclaude' }] }
@@ -1634,7 +1635,7 @@ test('AGENT_TUI_BACKGROUNDED after the relaunch fails the delivery as unsent: on
   const calls = [], classifier = new AitermClient(), text = 'aiterm: AGENT_TUI_BACKGROUNDED session=bot-a foreground=bash\n打鍵は shell に落ちるため送信していません。'
   classifier.client = { async callTool({ name, arguments: args }) {
     calls.push(name)
-    if (name === 'pty_send') return { isError: true, content: [{ type: 'text', text }] }
+    if (name === 'pty_send') return sendRefusal(text, args.session_id)
     if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, launch_id: 'a'.repeat(32), state: 'busy' } }
     if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tclaude' }] }
     if (name === 'pty_close') return { content: [{ type: 'text', text: 'closed' }] }

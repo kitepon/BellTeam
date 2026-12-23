@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js'
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
 import { captureMcpRequest, mcpRequestContext } from '../src/mcp-request-context.mjs'
+import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
 const bot = { id: 'bot-fixture', session: 'fixture', harness: 'codex', project: process.cwd() }
 for (const [label, error] of [
@@ -76,14 +77,13 @@ test('connection failure precedes call and carries no outcome', async () => {
 test('returned refusal remains returned; explicit not-sent recovery still runs once', async () => {
   let sends = 0, wakes = 0
   const client = new AitermClient()
-  client.client = { async callTool({ name }) {
+  client.client = { async callTool({ name, arguments: args }) {
     // The recovery's own observation (delivery-details.md wake-first) is not a send.
     if (name === 'pty_observe') return { content: [], structuredContent: { exists: false } }
-    if (++sends === 1) return { isError: true, content: [{ type: 'text', text:
-      'aiterm: AGENT_SESSION_REQUIRED: 文字列は送信していません。' }] }
+    if (++sends === 1) return sendRefusal('aiterm: AGENT_SESSION_REQUIRED: 文字列は送信していません。', args.session_id)
     return { content: [], structuredContent: { mode: 'agent_steer' } }
   } }
-  const first = await client.call('pty_send').catch(error => error)
+  const first = await client.call('pty_send', { session_id: 'bot-a' }).catch(error => error)
   assert.equal(first.aitermResponseReturned, true)
   assert.equal(first.code, 'AGENT_SESSION_REQUIRED')
   assert.equal(mcpRequestContext(first), null)

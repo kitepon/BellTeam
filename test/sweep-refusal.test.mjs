@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
+import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
 const SWEEP = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now.'
 const transport = tight => new AitermTransport({ client: { call: async () => ({}) }, launchGate: tight === undefined ? null : { tight: async () => tight, launched() {} } })
@@ -48,7 +49,7 @@ function neverLaunchedClient() {
   const client = { call: (name, args) => classifier.call(name, args) }
   classifier.client = { async callTool({ name, arguments: args }) {
     calls.push(name)
-    if (name === 'pty_send' && !calls.includes('agent_launch')) return { isError: true, content: [{ type: 'text', text: unregistered }] }
+    if (name === 'pty_send' && !calls.includes('agent_launch')) return sendRefusal(unregistered, 'bot-a')
     if (name === 'pty_send') return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
     if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: false, launch_id: null } }
     if (name === 'pty_list') return { content: [{ type: 'text', text: '' }] }
