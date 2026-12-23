@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
+import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
 // BugHub 7681ba25 / b740c850: how a pty_send native-identity refusal is classified (Aiterm 0.70.169 typed, older untyped).
 const typed = (input, reason) => ({ schema: 'aiterm.agent-resume-error.v1', code: 'AGENT_RESUME_UNCONFIRMED', session_id: 'bot-a', launch_id: 'a'.repeat(32),
@@ -8,7 +9,7 @@ const typed = (input, reason) => ({ schema: 'aiterm.agent-resume-error.v1', code
 const sendError = async (meta, text) => {
   const client = new AitermClient()
   client.client = { async request() { return { tools: [] } },
-    async callTool() { return { isError: true, content: [{ type: 'text', text }], ...(meta ? { _meta: { 'aiterm/resume_error': meta } } : {}) } } }
+    async callTool() { return sendRefusal(text, 'bot-a', meta ?? undefined) } }
   return client.call('pty_send', { session_id: 'bot-a', text: 'x' }).then(() => null, error => error)
 }
 const REPLACED = 'aiterm: AGENT_RESUME_UNCONFIRMED: 作成したnative端末が置き換わっています。'
@@ -22,8 +23,7 @@ test('dispatch retries identity_unknown once only for typed not_sent on a live s
         calls.push([name, args])
         if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', launch_id: 'a'.repeat(32), exists: true, state: 'idle', pane_alive: true } }
         assert.equal(name, 'pty_send')
-        if (calls.length === 1 || repeat) return { isError: true, content: [{ type: 'text', text: REPLACED }],
-          _meta: { 'aiterm/resume_error': typed(input, 'identity_unknown') } }
+        if (calls.length === 1 || repeat) return sendRefusal(REPLACED, args.session_id, typed(input, 'identity_unknown'))
         return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
       },
     }

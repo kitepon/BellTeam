@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
 import { IMAGE_NOT_DELIVERED_LINE, IMAGE_TOO_LARGE_LINE } from '../src/execution-transport.mjs'
+import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
 const refused = 'aiterm: REMOTE_IMAGE_UNSUPPORTED: 別端末への画像添付には未対応です'
 const png = { mime: 'image/png', data: Buffer.from('synthetic image bytes').toString('base64') }
@@ -19,7 +20,7 @@ function seatClient(mode, refusedText = refused) {
     calls.push(name)
     if (name === 'pty_send') {
       sends.push(args)
-      if (args.image) return { isError: true, content: [{ type: 'text', text: refusedText }] }
+      if (args.image) return sendRefusal(refusedText, args.session_id)
       return { structuredContent: { mode, event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
     }
     if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: 'ok' } }
@@ -69,7 +70,7 @@ test('a send WITHOUT an image refused with the same error still fails (no resend
   const classifier = new AitermClient()
   const client = { call: (name, args) => classifier.call(name, args) }
   classifier.client = { async callTool({ name, arguments: args }) {
-    if (name === 'pty_send') { sends.push(args); return { isError: true, content: [{ type: 'text', text: refused }] } }
+    if (name === 'pty_send') { sends.push(args); return sendRefusal(refused, args.session_id) }
     throw new Error(`unexpected tool: ${name}`)
   } }
   const transport = new AitermTransport({ client, tempRoot: root, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })

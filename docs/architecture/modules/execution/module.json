@@ -203,6 +203,8 @@
     "docs/terminal-history.md",
     "runtime-live-delivery-adoption/",
     "scripts/update-models.mjs",
+    "test/helpers/aiterm-send-refusal.mjs",
+    "test/aiterm-send-effect.test.mjs",
     "test/a505b-members-lease-no-cap.test.mjs",
     "test/account-login-env.test.mjs",
     "test/accounts-limit-hold.test.mjs",

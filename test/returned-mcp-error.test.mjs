@@ -15,7 +15,8 @@ test('返却済みMCP拒否をHTTP診断と同じ配送の失敗へ残す', asyn
   t.after(() => rm(root, { recursive: true, force: true }))
   const nativeMessage = 'aiterm: 送信文字列が65536 bytesを超えています（191813 bytes）'
   const client = new AitermClient()
-  client.client = { async callTool() { return { isError: true, content: [{ type: 'text', text: nativeMessage }] } } }
+  client.client = { async callTool() { return { isError: true, content: [{ type: 'text', text: nativeMessage }], _meta: {
+    'aiterm/send_effect': { schema: 'aiterm.send-effect.v1', effect: 'not_started', session_id: 'fixture' } } } } }
   const transport = new AitermTransport({ client })
   transport.dispatchInOrder = async () => client.call('pty_send', { session_id: 'fixture', text: 'private-notification' })
   const bot = { id: 'bot-a', name: 'fixture', session: 'fixture', harness: 'codex', project: root }

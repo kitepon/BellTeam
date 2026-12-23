@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
 import { aitermFailureCause } from '../src/agent-launch-error.mjs'
+import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
 // Aiterm 0.63.xは復帰に失敗した席を一覧と観測に残す（exists=true, state=unknown, reason=agent_failed）。
 const observation = (reason, state = reason === 'agent_failed' ? 'unknown' : 'idle') => ({ schema: 'aiterm.pty-observe-result.v1',
@@ -21,12 +22,12 @@ function seatClient(reason, state, { notReadySends = 0, firstError = null, obser
   classifier.client = { async callTool({ name, arguments: args }) {
     calls.push([name, args])
     if (name === 'pty_send' && firstError && calls.filter(([tool]) => tool === 'pty_send').length === 1)
-      return { isError: true, content: [{ type: 'text', text: firstError }] }
+      return sendRefusal(firstError, args.session_id)
     if (name === 'pty_observe' && observed) return { structuredContent: observed }
     if (name === 'pty_send' && reason === 'agent_failed' && state !== 'busy' && !calls.some(([tool]) => tool === 'agent_launch'))
-      return { isError: true, content: [{ type: 'text', text: notReady }] }
+      return sendRefusal(notReady, args.session_id)
     if (name === 'pty_send' && calls.slice(calls.findIndex(([tool]) => tool === 'agent_launch') + 1).filter(([tool]) => tool === 'pty_send').length <= notReadySends)
-      return { isError: true, content: [{ type: 'text', text: notReady }] }
+      return sendRefusal(notReady, args.session_id)
     if (name === 'pty_observe') return { structuredContent: observation(reason, state) }
     if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tcodex' }] }
     if (name === 'agent_configure') return { structuredContent: { schema: 'aiterm.agent-configure-result.v1', session_id: 'bot-a' } }
@@ -118,8 +119,8 @@ function scripted({ sends, observed = observation('idle_timeout'), launches = []
     if (name === 'pty_send') {
       const next = sends.length ? sends.shift() : null
       if (next instanceof Error) throw next
-      if (typeof next === 'string' && next !== 'untracked') return { isError: true, content: [{ type: 'text', text: next }] }
-      if (next?.meta) return { isError: true, content: [{ type: 'text', text: next.text }], _meta: { 'aiterm/resume_error': next.meta } }
+      if (typeof next === 'string' && next !== 'untracked') return sendRefusal(next, args.session_id)
+      if (next?.meta) return sendRefusal(next.text, args.session_id, next.meta)
       return { structuredContent: next === 'untracked' ? { mode: 'agent_dispatch' }
         : { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
     }

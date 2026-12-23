@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
+import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
 // Z220 11/27: 18 terminal seats failed to launch (CREDENTIAL_UNAVAILABLE) every minute; each attempt counted 0.75 GB of the container for 30 s,
 // the gate read "tight" at 26 % real use, and every Lattice nudge was refused with BOT_MEMORY_PRESSURE.
@@ -14,7 +15,7 @@ async function attempt(t, { remote, launchFails }) {
   t.after(() => rm(root, { recursive: true, force: true }))
   const classifier = new AitermClient()
   classifier.client = { async callTool({ name }) {
-    if (name === 'pty_send') return { isError: true, content: [{ type: 'text', text: unregistered }] }
+    if (name === 'pty_send') return sendRefusal(unregistered, 'bot-a')
     if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: false, launch_id: null } }
     if (name === 'pty_list') return { content: [{ type: 'text', text: '' }] }
     if (name === 'agent_launch') { if (launchFails) return { isError: true, content: [{ type: 'text', text: 'aiterm: LAUNCH_FAILED' }] }; return { structuredContent: { session_id: 'bot-a' } } }
