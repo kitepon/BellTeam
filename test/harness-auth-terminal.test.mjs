@@ -144,10 +144,18 @@ test('HTTP: ?terminalId= is Owner-only, single, never with ?slot=, and not for i
   for (const [path, method, code] of [
     ['/api/harness-auth/codex?terminalId=a&terminalId=b', 'GET', 'HARNESS_AUTH_TERMINAL_INVALID'],
     ['/api/harness-auth/codex?terminalId=a%20b', 'GET', 'HARNESS_AUTH_TERMINAL_INVALID'],
-    ['/api/harness-auth?terminalId=a', 'GET', 'HARNESS_AUTH_TERMINAL_INVALID'],
+    ['/api/harness-auth?terminalId=a%20b', 'GET', 'HARNESS_AUTH_TERMINAL_INVALID'],
+    ['/api/harness-auth?terminalId=a&terminalId=b', 'GET', 'HARNESS_AUTH_TERMINAL_INVALID'],
+    ['/api/harness-auth?terminalId=a', 'POST', 'HARNESS_AUTH_TERMINAL_INVALID'],
+    ['/api/harness-auth?terminalId=a&slot=1st', 'GET', 'HARNESS_AUTH_TERMINAL_SLOT_CONFLICT'],
     ['/api/harness-auth/codex/install?terminalId=a', 'POST', 'HARNESS_AUTH_TERMINAL_INVALID'],
     ['/api/harness-auth/claude?terminalId=a&slot=2nd', 'GET', 'HARNESS_AUTH_TERMINAL_SLOT_CONFLICT'],
   ]) { const got = await http(api, path, { method }); assert.deepEqual([got.status, got.body.error], [400, code], path) }
+  const listed = await http(api, '/api/harness-auth?terminalId=rabbit-linux')
+  assert.equal(listed.status, 200)
+  assert.deepEqual(listed.body.harnesses.map(row => row.id), ['claude', 'codex', 'grok', 'cursor', 'antigravity'])
+  assert.ok(listed.body.harnesses.every(row => !('install' in row)))
+  assert.equal((await http(make(true), '/api/harness-auth?terminalId=rabbit-linux')).status, 403)
   const refused = await http(make(true), '/api/harness-auth/codex?terminalId=term-1')
   assert.deepEqual([refused.status, refused.body.error], [403, 'HARNESS_AUTH_OWNER_REQUIRED'])
   assert.equal((await http(api, '/api/harness-auth/codex?terminalId=a&slot=1st', { language: 'de' })).body.message, (await import('../src/usage/messages.mjs')).message('auth.terminalSlotConflict', {}, 'de'))

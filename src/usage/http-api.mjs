@@ -2,6 +2,7 @@ import { rateLimitFallbackError, rateLimitFallbackInputValid } from '../feature-
 import { json, readJson } from '../http-response.mjs'
 import { SubscriptionAccessError } from '../subscriptions.mjs'
 import { harnessAuthSlot, harnessAuthTerminalValid, HarnessAuthError } from '../harness-auth.mjs'
+import { HARNESSES } from '../onboarding.mjs'
 import { backgroundAgentError, backgroundInputValid } from './background-agent-settings.mjs'
 import { memoryBudgetError, memoryBudgetInputValid } from './memory-budget-settings.mjs'
 import { cliNotice } from './harness-cli-notice.mjs'
@@ -61,7 +62,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       const terminalIds = url.searchParams.getAll('terminalId')
       if (terminalIds.length) {
         if (internal) return json(response, 403, { error: 'HARNESS_AUTH_OWNER_REQUIRED' })
-        if (terminalIds.length > 1 || !harness || !harnessAuthTerminalValid(terminalIds[0]) || ['install'].includes(action))
+        if (terminalIds.length > 1 || !harness && (request.method !== 'GET' || action) || !harnessAuthTerminalValid(terminalIds[0]) || ['install'].includes(action))
           throw new HarnessAuthError('HARNESS_AUTH_TERMINAL_INVALID', 400, message('auth.terminalInvalid'))
         if (url.searchParams.has('slot')) throw new HarnessAuthError('HARNESS_AUTH_TERMINAL_SLOT_CONFLICT', 400, message('auth.terminalSlotConflict'))
       }
@@ -102,6 +103,11 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       }
       if (request.method === 'GET' && !action) {
         if (harness) return json(response, 200, await plain(async () => harnessAuth.status(harness, await context('auth.status'), options)))
+        // A terminal's list is its own five official CLIs: the Body's install state and a missing local agy do not apply to it.
+        if (terminalIds.length) {
+          const local = new Map(harnessAuth.list().harnesses.map(row => [row.id, row]))
+          return json(response, 200, { harnesses: HARNESSES.map(({ id, name }) => { const { install, ...row } = local.get(id) ?? { id, name, members: 0, startWarning: null, removable: true, reloginSupported: true }; return row }) })
+        }
         const list = harnessAuth.list()
         const listed = await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && list.harnesses.some(row => row.id === 'antigravity'),
           async () => harnessAuth.listWithAntigravityRelogin(await context('auth.list')), () => list)
