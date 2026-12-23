@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-22T23:20:53Z",
-  "expiresAt": "2026-12-29T23:20:53Z",
+  "publishedAt": "2026-12-23T13:46:27Z",
+  "expiresAt": "2026-12-30T13:46:27Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "0988a31ea63fd903970b6b8aa7a87507413dcc6c1213174ffdd70241c43d73cb",
+      "sourceCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9",
+      "versionId": "2d4ca312c14a175cec17d1a76bba7dafb1b5f37c6b792eeea37f8942d77ae571",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162425Z/usage-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz",
-          "bytes": 251335,
-          "sha256": "0988a31ea63fd903970b6b8aa7a87507413dcc6c1213174ffdd70241c43d73cb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T134619Z/usage-337890d390abb7906a7bea63d8eab97777dfbeb9-linux-amd64.tar.gz",
+          "bytes": 251338,
+          "sha256": "2d4ca312c14a175cec17d1a76bba7dafb1b5f37c6b792eeea37f8942d77ae571"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162425Z/usage-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10859,
-          "sha256": "6f4abb3529676da60321b8ee3813ce442cb4df5eddebe326d78b4523a98ec53d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T134619Z/usage-337890d390abb7906a7bea63d8eab97777dfbeb9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10773,
+          "sha256": "640905363624838f5df5a5bfdfe96a2c0872628683cff87a1ad9a6ed168158eb"
         },
-        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
+        "signerCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -47,13 +47,13 @@
         }
       },
       "changes": [
-        "初回設定と設定のログイン画面が、ログインの画面をそのまま表示し、文字やキーを直接入力できるようになります。初回設定で Antigravity を選べます。"
+        "リモート端末のAIログイン画面が、端末の対応AI一覧を読み込めるようにしました。"
       ]
     },
     {
       "componentId": "usage",
-      "sourceCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9",
-      "versionId": "e99124a62ba1403afb503ccc49274a02917b157980f24d8cf2d530748315fa77",
+      "sourceCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9",
+      "versionId": "230bc234822eefeedb875530cec3da56578d2aee75b986e2407e80add7e19065",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162425Z/usage-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz",
-          "bytes": 251336,
-          "sha256": "e99124a62ba1403afb503ccc49274a02917b157980f24d8cf2d530748315fa77"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T134619Z/usage-337890d390abb7906a7bea63d8eab97777dfbeb9-linux-arm64.tar.gz",
+          "bytes": 251338,
+          "sha256": "230bc234822eefeedb875530cec3da56578d2aee75b986e2407e80add7e19065"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261220T162425Z/usage-9da42ca3223caf49ee14b2b2942466f3f33a73a9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10914,
-          "sha256": "4e731ce77cd4716209d95af18b4e7db5495404f0301748b97068af865e613104"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T134619Z/usage-337890d390abb7906a7bea63d8eab97777dfbeb9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10820,
+          "sha256": "aed644039637e146503fcefd922950da630f084219cf9f107dd3f24b840e62ac"
         },
-        "signerCommit": "9da42ca3223caf49ee14b2b2942466f3f33a73a9"
+        "signerCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -94,7 +94,7 @@
         }
       },
       "changes": [
-        "初回設定と設定のログイン画面が、ログインの画面をそのまま表示し、文字やキーを直接入力できるようになります。初回設定で Antigravity を選べます。"
+        "リモート端末のAIログイン画面が、端末の対応AI一覧を読み込めるようにしました。"
       ]
     },
     {
