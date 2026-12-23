@@ -423,11 +423,52 @@ test('resolveAuthTarget: pinned remote + os + accountOwner + version for a switc
   assert.deepEqual(await ask({ connectRemote: probe('0.70.100') }), { reason: 'AITERM_TOO_OLD' })
   assert.deepEqual(await ask({ connectRemote: probe(null, 'REMOTE_AITERM_TOO_OLD') }), { reason: 'AITERM_TOO_OLD' })
   assert.deepEqual(await ask({ connectRemote: probe(null, 'CONNECTION_LOST') }), { reason: 'TERMINAL_UNAVAILABLE' })
-  assert.deepEqual(await ask({ connectRemote: probe('0.70.114') }, { launchInput: null }), { reason: 'NOT_SWITCHED' })
-  assert.deepEqual(await ask({ connectRemote: probe('0.70.114') }, { trustCopy: false }), { reason: 'TRUST_COPY_MISSING' })
+  assert.deepEqual(await ask({ connectRemote: probe('0.70.114'), async exportBinding() { throw new Error('no export') } }, { trustCopy: false }), { reason: 'TRUST_COPY_MISSING' })
   const { connection } = await switchedSetup(t, { native: switched({ connectRemote: probe('0.70.114') }) })
   assert.deepEqual(await connection.resolveAuthTarget({ terminalId: 'nope' }), { reason: 'TERMINAL_NOT_FOUND' })
   assert.deepEqual(await connection.resolveAuthTarget({}), { reason: 'TERMINAL_UNAVAILABLE' })
+})
+
+test('resolveAuthTarget: a newly registered terminal (no launch switch, no trust copy) signs in; concurrent calls share one run', async t => {
+  let exports = 0, probes = 0
+  const native = switched({
+    async exportBinding({ ref }) { exports++; return exported({ ref }) },
+    async connectRemote() { probes++; return { remoteVersion: '0.70.114', localVersion: '0.70.114', close: async () => {} } },
+    async provision() { throw new Error('current Aiterm is never provisioned') }
+  })
+  const { registry, connection } = await switchedSetup(t, { native, launchInput: null, trustCopy: false })
+  const answers = await Promise.all([1, 2, 3].map(() => connection.resolveAuthTarget({ terminalId: 'owner-macbook' })))
+  assert.ok(answers.every(answer => answer.remote && answer === answers[0]))
+  assert.deepEqual([exports, probes, Boolean((await registry.target('owner-macbook')).trustCopy)], [1, 1, true])
+  assert.deepEqual(await connection.remoteFor('owner-macbook'), { reason: 'NOT_SWITCHED' }, 'the seat route still needs the switch')
+})
+
+test('resolveAuthTarget: an absent or older remote Aiterm is updated in the background over the pinned remote', async t => {
+  for (const [version, fail, expected] of [['0.70.114', null, null], ['0.70.100', null, 'AITERM_TOO_OLD'], [null, 'REMOTE_AITERM_UNAVAILABLE', 'TERMINAL_UNAVAILABLE']]) {
+    const runs = []
+    const native = switched({
+      async connectRemote() { if (fail) throw Object.assign(new Error('x'), { code: fail }); return { remoteVersion: version, localVersion: '0.70.200', close: async () => {} } },
+      async provision(request) { runs.push(request); throw new Error('background failures stay quiet') }
+    })
+    const { connection } = await switchedSetup(t, { native })
+    const answer = await connection.resolveAuthTarget({ terminalId: 'owner-macbook' })
+    assert.equal(answer.reason ?? null, expected)
+    assert.equal(runs.length, 1)
+    assert.equal(runs[0].remote.ssh.strict_host_key, true)
+  }
+})
+
+test('resolveAuthTarget: a trust revision Aiterm moved past the registry is rebound and the next call succeeds', async t => {
+  const next = `sha256:${'c'.repeat(64)}`
+  const native = switched({
+    async exportBinding({ ref }) { return { ...exported({ ref }), trust_revision: next } },
+    async trust() { return { provider: base.hostTrust.provider, revision: next } },
+    async connectRemote() { return { remoteVersion: '0.70.114', localVersion: '0.70.114', close: async () => {} } }
+  })
+  const { registry, connection } = await switchedSetup(t, { native, trustCopy: false })
+  assert.deepEqual(await connection.resolveAuthTarget({ terminalId: 'owner-macbook' }), { reason: 'TRUST_COPY_MISSING' })
+  assert.equal((await registry.target('owner-macbook')).hostTrust.revision, next)
+  assert.ok((await connection.resolveAuthTarget({ terminalId: 'owner-macbook' })).remote)
 })
 
 test('runOnTerminalStdin: the value is the ssh stdin only, on the Bot\'s own terminal and folder; any other terminal or folder is refused before a connection', async t => {

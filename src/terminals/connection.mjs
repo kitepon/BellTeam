@@ -243,6 +243,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     Object.assign(trust, { revision, outcome: 'copying' })
     run.then(() => Object.assign(trust, { outcome: 'copied' }),
       error => Object.assign(trust, { outcome: 'failed', ...(typeof error?.code === 'string' && CODE.test(error.code) ? { reason: error.code } : {}) }))
+    return run // only harness auth waits for it; a launch never does
   }
 
   // The conditions that do not depend on a launch: the copy, the key in the agent, the known_hosts file. {fields} or {reason}.
@@ -300,22 +301,32 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // at launch and rebuilt from here after a body restart. By terminal id, any time: no launch, no C8, no member. The agent dies with the
   // container, so an empty agent gets the key again first (the same Mika callback as a launch). The Aiterm version gate is not repeated: an
   // existing seat passed it at launch. `revision` changes when the registry or the host trust does (the known_hosts file name carries it).
-  async function remoteForNow(terminalId) {
+  // `auth` (harness sign-in): no launch switch (there is no other route), the missing trust copy is made now, and the binding ref comes back.
+  async function remoteForNow(terminalId, { auth = false } = {}) {
     const generation = generations.get(terminalId) ?? 0
     const current = () => !disposed && (generations.get(terminalId) ?? 0) === generation
-    const record = await registry.target(terminalId).catch(() => null)
+    let record = await registry.target(terminalId).catch(() => null)
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
     if (!record) return { reason: 'TERMINAL_NOT_FOUND' }
-    if (record.launchInput !== 'remote') return { reason: 'NOT_SWITCHED' }
+    if (!auth && record.launchInput !== 'remote') return { reason: 'NOT_SWITCHED' }
     let binding
     try { binding = await resolveBinding(record, null) } catch (error) { return { reason: typeof error?.code === 'string' && CODE.test(error.code) ? error.code : 'TERMINAL_UNAVAILABLE' } }
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
+    if (auth) {
+      try { await copyTrustOnce(record, binding.ref, {}) } catch (error) {
+        // Aiterm trusts a newer revision than the registry holds: bind it, so the next call copies it.
+        if (error?.code === 'TRUST_REVISION_CHANGED') await rebindTrust(record, binding.ref)
+        return { reason: 'TRUST_COPY_MISSING' }
+      }
+      record = await registry.target(terminalId).catch(() => null)
+      if (!record || !current()) return { reason: 'TERMINAL_UNAVAILABLE' }
+    }
     let built = await assembleRemote(record, binding)
     if (built.reason === 'AGENT_EMPTY') {
       try { await loadKey(record, binding, current) } catch { return { reason: 'AGENT_EMPTY' } }
       built = await assembleRemote(record, binding)
     }
-    return built.fields ? { ...built.fields, revision: built.revision } : { reason: built.reason }
+    return built.fields ? { ...built.fields, revision: built.revision, ...(auth ? { ref: binding.ref } : {}) } : { reason: built.reason }
   }
 
   // One transient remote process; closed before returning. Classified like a launch would be.
@@ -421,24 +432,38 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     return native.runRemote({ remote: built.remote, cwd, command, args, input: stdin, timeoutMs: Math.min(timeoutMs, RUN_MAX_MS) })
   })
   // Owner-approved harness auth on a registered terminal (2026-12-07): the pinned remote, the OS and the receiver's Aiterm version for usage's
-  // agent_auth(remote=...), by terminal id only. remoteForNow's conditions plus one aiterm-remote probe (reachable, version >= the route minimum).
-  // Fixed reasons only; the key never leaves (the agent holds it).
-  const resolveAuthTarget = ({ terminalId } = {}) => track(async () => {
-    if (disposed || typeof terminalId !== 'string' || typeof native.connectRemote !== 'function') return { reason: 'TERMINAL_UNAVAILABLE' }
+  // agent_auth(remote=...), by terminal id only. remoteForNow's conditions (without the launch switch) plus one aiterm-remote probe
+  // (reachable, version >= the route minimum). An absent or older remote Aiterm is updated in the background, as C8 does: an unlaunched
+  // terminal has no other update. Fixed reasons only; the key never leaves (the agent holds it).
+  async function authTargetNow(terminalId) {
     const generation = generations.get(terminalId) ?? 0
     const current = () => !disposed && (generations.get(terminalId) ?? 0) === generation
-    const built = await remoteForNow(terminalId)
+    const built = await remoteForNow(terminalId, { auth: true })
     if (!built.remote) return { reason: built.reason }
     const record = await registry.target(terminalId).catch(() => null)
     if (!record || !current()) return { reason: 'TERMINAL_UNAVAILABLE' }
+    const update = () => { if (typeof native.provision === 'function') provisionOnce(terminalId, built.ref, built.remote).catch(() => {}) }
     let session
-    try { session = await native.connectRemote({ remote: built.remote }) } catch (error) { return { reason: error?.code === 'REMOTE_AITERM_TOO_OLD' ? 'AITERM_TOO_OLD' : 'TERMINAL_UNAVAILABLE' } }
-    const aitermVersion = session?.remoteVersion
+    try { session = await native.connectRemote({ remote: built.remote }) } catch (error) {
+      if (PROVISION_CODES.has(error?.code) && current()) update()
+      return { reason: error?.code === 'REMOTE_AITERM_TOO_OLD' ? 'AITERM_TOO_OLD' : 'TERMINAL_UNAVAILABLE' }
+    }
+    const aitermVersion = session?.remoteVersion, local = session?.localVersion
     await Promise.resolve(session?.close?.()).catch(() => {})
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
-    if (!atLeast(aitermVersion, REMOTE_ROUTE_MINIMUM)) return { reason: 'AITERM_TOO_OLD' }
+    const enough = atLeast(aitermVersion, REMOTE_ROUTE_MINIMUM)
+    if (!enough || isOlder(aitermVersion, local)) update()
+    if (!enough) return { reason: 'AITERM_TOO_OLD' }
     return { remote: built.remote, os: record.os, accountOwner: record.accountOwner, revision: built.revision, aitermVersion }
-  })
+  }
+  // Overlapping calls (Settings asks five harnesses at once) share one run, so one agent reload never wipes a sibling's key.
+  const authRuns = new Map()
+  const resolveAuthTarget = ({ terminalId } = {}) => {
+    if (disposed || typeof terminalId !== 'string' || typeof native.connectRemote !== 'function') return Promise.resolve({ reason: 'TERMINAL_UNAVAILABLE' })
+    let run = authRuns.get(terminalId)
+    if (!run) { run = track(() => authTargetNow(terminalId)).finally(() => authRuns.delete(terminalId)); authRuns.set(terminalId, run) }
+    return run
+  }
   // One run per terminal at a time: overlapping callers share the answer, so two reloads of the agent (delete, then add) never race and
   // a caller never sees AGENT_EMPTY for a moment after a body restart (Epinel, #2426).
   const remoteForRuns = new Map()
