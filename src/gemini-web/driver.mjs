@@ -49,7 +49,7 @@ export const CONNECTOR_MENTION = '@Bellteam Mcp'
 export const seatCue = botId => `(seatId: ${botId})`
 // A fork (ask_readonly side session) tells the connector its own sessionName; the start context above it names the parent botId, which Gemini must not copy.
 export const FORK_SEAT_NOTE = 'This is a read-only side session. For every @Bellteam Mcp call use exactly the seatId above, not any other seatId or botId that appears in the context.'
-export function createDriver({ acquire, acquireFork = null, store, hubFor, callCount = null, keepAliveMs = KEEPALIVE_MS, log = console.info, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', maxChars = MAX_CHARS, newId = randomUUID }) {
+export function createDriver({ acquire, acquireFork = null, store, hubFor, callCount = null, keepAliveMs = KEEPALIVE_MS, log = console.info, pseudoMcp = false, connectorMention = CONNECTOR_MENTION, summary = async () => '', memory = null, maxChars = MAX_CHARS, newId = randomUUID }) {
   const stops = new Map()
   return {
     // -> { state: 'done', text } | { state: 'awaiting_login' } | { state: 'stopped' }
@@ -57,7 +57,8 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
     async run({ botId, sessionName = null, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {} }) {
       // mode 'fork' (ask_readonly side session): sessionName is its identity for stop, call count and seatId; a fresh chat in its own tab; no SessionStore read or write, so the parent's chat and abort state are never touched.
       const fork = mode === 'fork', actorId = fork ? sessionName : botId
-      const save = fork ? async () => {} : (id, state) => store.save(id, state)
+      let saving = Promise.resolve() // one write at a time: two at once share the .tmp file and the older one can win
+      const save = fork ? async () => {} : (id, state) => { const snapshot = { ...state }; return (saving = saving.catch(() => {}).then(() => store.save(id, snapshot))) }
       let finish; const stop = { stopped: false, page: null, close: null, abort: new AbortController(), done: new Promise(resolve => { finish = resolve }) } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(actorId, stop)
       let session = null, forked = null
@@ -65,6 +66,8 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
         session = fork ? { chatUrl: null, chars: 0, turns: 0 } : await store.load(botId)
         const { hub, close = async () => {} } = pseudoMcp ? await hubFor(botId, mode, stop.abort.signal) : {}
         stop.close = close
+        // Turn start: what a fallback or an outage left unsent goes first, so the handoff read below sees the true order (GW1).
+        if (!fork && memory && session.outbox?.length) { await memory.flush(botId, session); await save(botId, session) }
         forked = fork ? await acquireFork({ botId, forkId: sessionName }) : null
         const page = stop.page = forked ? forked.page : await acquire(botId)
         page.useSignal?.(stop.abort.signal) // a stop ends open / configure / send / awaitReply at once (README gw49)
@@ -77,14 +80,32 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
         if (session.chatUrl && chatIdOf(url) !== chatIdOf(session.chatUrl)) { session.chatUrl = null; session.chars = 0 }
         const configure = () => page.configure?.({ model, reasoningEffort }) // Task mode + model; every chat opened by this turn needs it
         try { await configure() } catch (e) { if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }; throw e } // pressing Task while signed out lands on the signed-out page
-        const preamble = async () => pseudoMcp ? buildPreamble({ launchContext, catalog: hub.catalog(), summary: await summary(botId) }) : [launchContext, await summary(botId)].filter(Boolean).join('\n\n')
+        const carried = async () => (await memory?.read(botId))?.context || await summary(botId)
+        const preamble = async () => pseudoMcp ? buildPreamble({ launchContext, catalog: hub.catalog(), summary: await carried() }) : [launchContext, await carried()].filter(Boolean).join('\n\n')
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
+        // Return from a fallback: this chat was recorded and nothing of it is pending, yet the newest work in the project is another session's. Its memory goes in once.
+        let bridge = null, bridged = null
+        if (!fork && session.chatUrl && session.ingested === chatIdOf(session.chatUrl) && !session.outbox?.length) {
+          const h = await memory?.read(botId)
+          if (h && h.sessionId !== `gemini-web:${session.ingested}` && h.stamp !== session.bridgedFrom) { bridge = h.stamp; prompt = bridged = `${h.context}\n\n${text}` }
+        }
+        // A finished reply is recorded in Throughline; the raw request only, never the context carried with it.
+        const userText = text.trim() || (images.length ? '(attachment)' : '/new')
+        const record = async (reply, chatUrl) => {
+          const threadId = chatIdOf(chatUrl)
+          if (!fork && memory && threadId && reply.trim()) {
+            memory.queue(session, { threadId, turnNumber: session.turns, user: userText, assistant: reply, completedAt: new Date().toISOString() })
+            await save(botId, { ...session, chatUrl })
+            await memory.flush(botId, session)
+          }
+          await save(botId, { ...session, chatUrl })
+        }
         let sendImages = images
         let repaired = false, sent = false, followUps = 0, held = null, refused = false
         const given = [] // every capped round's answer: delivered together only when the next round cannot run (gw73)
         const allowedBefore = page.consentPresses?.() ?? 0
         // onSent (execution's acceptance point) fires once per turn, when the page reports the thread clear and the paste is next (gw69); the call after send covers a page whose send takes no callback.
-        const ready = () => { if (!sent) { sent = true; onSent() } }
+        const ready = () => { if (!sent) { sent = true; if (bridge) { session.bridgedFrom = bridge; save(botId, session).catch(() => {}) } onSent() } }
         // gw69: the first send of a turn into a resumed chat may find a dead card or a stuck generation there (nothing is pasted yet). That chat is abandoned: Stop, forget its URL, open a blank chat, and send the whole message again with the start context.
         const sendOne = async (t, imgs) => {
           const resumed = !sent && Boolean(session.chatUrl)
@@ -93,7 +114,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
           }
           if (stop.stopped) return { state: 'stopped' }
           try { await page.stop?.() } catch { /* best effort: the blank chat below does not need the old one stopped */ }
-          session.chatUrl = null; session.chars = 0; await save(botId, session)
+          session.chatUrl = null; session.chars = 0; bridge = null; await save(botId, session)
           url = await page.open(null)
           if (await page.loginRequired()) return { state: 'awaiting_login' }
           try { await configure() } catch (ce) { if (ce?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }; throw ce }
@@ -105,6 +126,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
           if (session.chars > maxChars) { // Rollover: a new chat that carries the start context and a Throughline summary
             session.chatUrl = null // the old chat is left: a first-send failure below must not count it as a resumed chat
             url = await page.open(null); await configure()
+            if (prompt === bridged) { prompt = text; bridge = null } // the new chat's preamble carries the memory: never twice
             prompt = `${await preamble()}\n\n${prompt}`
             session.chars = 0
           }
@@ -145,7 +167,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
                 if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }
                 if (held === null || e?.code === 'GEMINI_WEB_STOPPED') throw e
                 log('[gemini-web] turn end', JSON.stringify({ botId, followUps, notContinued: e?.code }))
-                await save(botId, { ...session, chatUrl: page.url?.() ?? url })
+                await record(given.join('\n\n'), page.url?.() ?? url)
                 return { state: 'done', text: `${given.join('\n\n')}\n\n（Gemini の ${model ?? 'モデル'} で続きを実行できなかったため、ここまでの返信です。）` }
               }
               prompt = CAP_CONTINUE; sendImages = []; continue
@@ -154,7 +176,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
             if (held !== null) reply = used === 0 || !reply.trim() ? held : `${held}\n\n${reply}`
             else if (!pseudoMcp && !followUps && used === 0 && reply.trim().length <= GEMINI_REFUSAL_MAX_CHARS && GEMINI_REFUSAL.test(reply)) refused = true
             log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore, ...(refused && { refused: reply.trim() }) }))
-            await save(botId, { ...session, chatUrl: page.url?.() ?? url })
+            await record(refused ? '' : reply, page.url?.() ?? url) // Google's canned refusal is not the member's turn
             return { state: 'done', text: refused ? GEMINI_REFUSAL_NOTICE : reply } // the delivery succeeded and the turn ran: a notice, not a failed row; the refusal stays in the turn-end log
           }
           // supervised without an approval function: nothing of this reply runs (reads are fine, a change is not).
@@ -189,7 +211,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
           try { await stop.page?.stop?.(); await save(botId, { ...session, chatUrl: null, chars: 0 }) } catch { /* the original failure is the one to report */ }
         }
         throw e
-      } finally { stop.page?.useSignal?.(null); if (stops.get(actorId) === stop) stops.delete(actorId); await stop.close?.(); try { await forked?.close?.() } catch { /* the fork tab is gone or closing already */ } finish() }
+      } finally { await saving.catch(() => {}); stop.page?.useSignal?.(null); if (stops.get(actorId) === stop) stops.delete(actorId); await stop.close?.(); try { await forked?.close?.() } catch { /* the fork tab is gone or closing already */ } finish() }
     },
     // -> { state: 'done', models } | { state: 'awaiting_login' }
     // Read on a request path (GET /api/models), so it never waits like a turn: the page wait is short and the whole read has a deadline (production hung >60 s here).
@@ -211,7 +233,9 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
     async reset(botId) {
       const s = stops.get(botId)
       await this.stop(botId); await s?.done
-      await store.save(botId, { chatUrl: null, chars: 0, turns: 0 })
+      // turns only grows (it numbers the recorded turns) and the unsent ones stay.
+      const { ingested, bridgedFrom, ...kept } = await store.load(botId)
+      await store.save(botId, { ...kept, chatUrl: null, chars: 0 })
     },
   }
 }
