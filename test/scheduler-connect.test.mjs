@@ -185,6 +185,9 @@ test('releaseConnection removes the connection as the owner Bot and notifies the
   const failed = harness({ outcome: done, answer: { exitCode: 1, result: { code: 'LATTICE_INVALID' } } })
   await failed.scheduler.releaseConnection(bot.id, schedule)
   assert.deepEqual(failed.sent.map(input => input.target), ['bot-lane'])
+  const gone = harness({ outcome: done, answer: { exitCode: 1, result: { code: 'CONNECTION_INVALID', detail: { reason: 'connection_not_found' } } } })
+  await gone.scheduler.releaseConnection(bot.id, schedule)
+  assert.deepEqual(gone.sent, [])
 })
 
 test('a done, retired or missing task: no run, no notice, the schedule is removed once', async () => {
