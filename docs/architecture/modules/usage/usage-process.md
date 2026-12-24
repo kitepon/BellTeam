@@ -64,7 +64,7 @@ settings先行initializeから始め、subscriptions/members→notifications/tra
 | secret.created / question.created | item（保存済みmetadataだけ） | null。既notifications facadeへ渡す。秘密値を含めない |
 | secret.completed / question.answered | botId, message | null。同messenger.enqueueUserTurnの実受付。秘密は場所と結果だけ |
 | subscription.setupTest | botId | reply:string。親はfresh member/idleを確認し、同transport.setupTestを実行 |
-| members.read | {} | `{id,name,harness}`だけの配列。parentの同members fresh口。usageが知らないharness(gemini-web等)の行はparentが落とす(1行で全回答が無効になり全botの起動が失敗するため)。profile本文/path/画像なし |
+| members.read | {} | `{id,name,harness}`だけの配列。parentの同members fresh口。usageが知らないharness(gemini-web等)はparentが`harness: null`にして行を残す(そのままだと全回答が無効になる。行を落とすと、そのBotのフォールバック席の`onboarding.prepareStartup`がBOT_NOT_FOUNDになる)。profile本文/path/画像なし |
 | onboarding.ensureGuide | harness | 同3fieldのbot-guide一件。親はGUIDE_BOT_IDだけ既create/update |
 | rooms.read | {} | `{id,memberIds}`だけの配列。既room fresh読取、本文/pathなし |
 

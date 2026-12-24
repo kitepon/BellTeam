@@ -39,11 +39,11 @@ function fixture() {
   return { services, bots, calls, effect, options, seatRuntime, setFeatures: value => { features = value } }
 }
 
-test('members.read drops a roster row of a harness usage does not know instead of failing the whole answer', async () => {
+test('members.read keeps a member of a harness usage does not know, with harness null', async () => {
   const { effect, bots } = fixture()
   bots.set('bot-g', { id: 'bot-g', name: 'G', harness: 'gemini-web' })
   bots.set('bot-n', { id: 'bot-n', name: 'N', harness: null })
-  assert.deepEqual(await effect('members.read', {}, context), [{ id: 'bot-a', name: 'A', harness: 'codex' }, { id: 'bot-n', name: 'N', harness: null }])
+  assert.deepEqual(await effect('members.read', {}, context), [{ id: 'bot-a', name: 'A', harness: 'codex' }, { id: 'bot-g', name: 'G', harness: null }, { id: 'bot-n', name: 'N', harness: null }])
 })
 
 test('all twelve parent effects use the same resources, closed metadata and fixed guide/native project', async () => {

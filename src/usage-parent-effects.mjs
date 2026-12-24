@@ -113,7 +113,7 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         // The parent answers (gw06d): listed = MEMBER_HARNESSES has gemini-web, login = geminiWebSeat.ready. Without the reader: not listed.
         const answer = services.geminiWebReady ? await complete(services.geminiWebReady()) : null
         const listed = answer?.listed === true
-        // members.read drops gemini-web for old-archive compatibility, so usage's own map never holds them: count from the parent's refreshed registry,
+        // members.read sends gemini-web as harness null for old-archive compatibility, so usage cannot count them: count from the parent's refreshed registry,
         // only when the child asks (an older usage validates exactly listed,login and would drop the whole row).
         const wantMembers = listed && params.members === true
         if (wantMembers) await complete(bots.refresh(context))
@@ -201,8 +201,9 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
       }
       case 'members.read':
         await complete(bots.refresh(context))
-        // A row of a harness usage does not know (gemini-web) would invalidate the whole answer and fail every launch; an older usage archive rejects it too, so the parent drops it. Usage never lists it here.
-        result = [...bots.values()].map(metadata).filter(row => usageKnownHarness(row.harness))
+        // A harness usage does not know (gemini-web) would invalidate the whole answer, older archives included, so it is sent as null.
+        // The row stays: usage looks members up by id (a gemini-web Bot's fallback seat runs onboarding.prepareStartup).
+        result = [...bots.values()].map(metadata).map(row => usageKnownHarness(row.harness) ? row : { ...row, harness: null })
         break
       case 'rooms.read':
         await complete(rooms.refresh(context))
