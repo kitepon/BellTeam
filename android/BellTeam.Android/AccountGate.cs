@@ -27,6 +27,7 @@ public sealed class AccountGate : ScrollViewer, IDisposable
         column.Children.Add(next);
         // Before any server: the free way in (guide chat, reading, export). After a connection (revocation): reading and export (F10).
         var leave = Capsule(preServer ? LinuxStrings.AccountGate_ContinueFree : LinuxStrings.AccountGate_ReadOnly, SettingsUi.Fill, SettingsUi.Ink, 12, 14, new Thickness(18, 12)); leave.HorizontalAlignment = HorizontalAlignment.Stretch; leave.HorizontalContentAlignment = HorizontalAlignment.Center; leave.Margin = new Thickness(0, 14, 0, 0); leave.IsVisible = !card.Entitled; leave.Click += (_, _) => onLeave(); column.Children.Add(leave);
+        leave.Content = new TextBlock { Text = (string)leave.Content!, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };   // long in every language: wrap, never clip
         card.EntitledChanged += () => leave.IsVisible = !card.Entitled;
         Content = new Border { Padding = new Thickness(16, 40, 16, 24), Background = SettingsUi.Canvas, Child = column };
     }

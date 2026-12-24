@@ -58,7 +58,8 @@ public sealed class AccountCard : StackPanel
             owned = (await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId));
             if (!owned && product is null) product = (await local.ProductDetailsAsync([LocalFormIds.ProductId], subscription: true)).FirstOrDefault();
         }
-        catch (LoginBillingException error) { owned = false; failure = StoreAccountText.Failure(error.Code, error.Reason); }
+        // Nobody is buying here: a failed lookup is a status check, not a failed purchase.
+        catch (LoginBillingException error) { owned = false; failure = error.Code == "product_unknown" ? StoreAccountText.Failure(error.Code, error.Reason) : LinuxStrings.PurchaseEntry_LoadAsync_1("").TrimEnd(); }
         AccountStore.OwnsPurchase = owned;
         if (owned) try { AccountStore.EnsureParentKey(); } catch (LoginBillingException error) { failure = LocalFormText.Failure(error.Code, null); }   // contract 1.73 (11.2): the parent's key is made with no sign-in
         if (token.IsCancellationRequested) return;

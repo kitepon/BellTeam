@@ -21,7 +21,9 @@ internal sealed class LinuxAccountGate : StartupBackdrop, IDisposable
         var column = new StackPanel { Children = { Card } };
         if (preServer) column.Children.Add(SettingsUi.Text(LinuxStrings.AccountGate_SelfHost, 13, BellTheme.Muted, null, new Thickness(4, 14, 4, 0)));
         column.Children.Add(next);
-        var leave = MacUi.Bordered(preServer ? LinuxStrings.AccountGate_ContinueFree : LinuxStrings.AccountGate_ReadOnly, onLeave); leave.HorizontalAlignment = HorizontalAlignment.Center; leave.Margin = new Thickness(0, 14, 0, 0); leave.IsVisible = !Card.Entitled; column.Children.Add(leave);
+        var way = preServer ? LinuxStrings.AccountGate_ContinueFree : LinuxStrings.AccountGate_ReadOnly;
+        var leave = MacUi.Bordered(way, onLeave); leave.HorizontalAlignment = HorizontalAlignment.Center; leave.Margin = new Thickness(0, 14, 0, 0); leave.IsVisible = !Card.Entitled; column.Children.Add(leave);
+        leave.Content = new TextBlock { Text = way, FontSize = 13, FontWeight = FontWeight.Normal, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };   // long in every language: wrap, never clip
         Card.EntitledChanged += () => leave.IsVisible = !Card.Entitled;
         Children.Add(Scroll(column, 520, new Thickness(30, 40)));
     }
