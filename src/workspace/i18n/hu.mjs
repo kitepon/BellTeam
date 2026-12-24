@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Adja meg a fájlt és az utasítást',
   'toast.instructSent': 'Javítási/ellenőrzési utasítás elküldve a Botnak',
   'search.placeholderJump': 'Fájlnév keresése (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep szövegkeresés...',
+  'search.placeholderGrep': 'Szövegkeresés...',
   'toast.handoffDone': 'Az átadás kész, a Bot értesítve',
   'err.aboveRoot': 'Ez a mappa innen nem nyitható meg',
   'err.noPermission': 'Ez a mappa jogosultság hiányában nem nyitható meg',

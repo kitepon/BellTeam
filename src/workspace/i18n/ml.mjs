@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'ലക്ഷ്യ ഫയലും നിർദേശവും നൽകുക',
   'toast.instructSent': 'തിരുത്തൽ/പരിശോധന നിർദേശം Bot-ന് അയച്ചു',
   'search.placeholderJump': 'ഫയൽ പേര് തിരയൽ (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep പൂർണ ടെക്സ്റ്റ് തിരയൽ...',
+  'search.placeholderGrep': 'പൂർണ ടെക്സ്റ്റ് തിരയൽ...',
   'toast.handoffDone': 'ഹാൻഡ്-ബാക്ക് പൂർത്തിയായത് Bot-നെ അറിയിച്ചു',
   'err.aboveRoot': 'ഈ ഫോൾഡർ ഇവിടെനിന്ന് തുറക്കാനാവില്ല',
   'err.noPermission': 'അനുമതിയില്ലാത്തതിനാൽ ഈ ഫോൾഡർ തുറക്കാനാവില്ല',

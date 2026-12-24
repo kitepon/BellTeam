@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'ਟੀਚਾ ਫ਼ਾਈਲ ਅਤੇ ਹਦਾਇਤ ਦਰਜ ਕਰੋ',
   'toast.instructSent': 'ਸੋਧ/ਜਾਂਚ ਦੀ ਹਦਾਇਤ Bot ਨੂੰ ਭੇਜੀ ਗਈ',
   'search.placeholderJump': 'ਫ਼ਾਈਲ ਨਾਂ ਖੋਜ (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep ਪੂਰਾ ਟੈਕਸਟ ਖੋਜ...',
+  'search.placeholderGrep': 'ਪੂਰਾ ਟੈਕਸਟ ਖੋਜ...',
   'toast.handoffDone': 'ਹੈਂਡ-ਬੈਕ ਪੂਰਾ ਹੋਣ ਦੀ ਸੂਚਨਾ Bot ਨੂੰ ਭੇਜੀ ਗਈ',
   'err.aboveRoot': 'ਇਹ ਫੋਲਡਰ ਇੱਥੋਂ ਨਹੀਂ ਖੋਲ੍ਹਿਆ ਜਾ ਸਕਦਾ',
   'err.noPermission': 'ਇਜਾਜ਼ਤ ਨਾ ਹੋਣ ਕਰਕੇ ਇਹ ਫੋਲਡਰ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਦਾ',

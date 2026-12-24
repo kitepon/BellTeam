@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'ಗುರಿ ಫೈಲ್ ಮತ್ತು ಸೂಚನೆಯನ್ನು ನಮೂದಿಸಿ',
   'toast.instructSent': 'ತಿದ್ದುಪಡಿ/ಪರಿಶೀಲನೆ ಸೂಚನೆಯನ್ನು Botಗೆ ಕಳುಹಿಸಲಾಗಿದೆ',
   'search.placeholderJump': 'ಫೈಲ್ ಹೆಸರು ಹುಡುಕಾಟ (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep ಪೂರ್ಣ ಪಠ್ಯ ಹುಡುಕಾಟ...',
+  'search.placeholderGrep': 'ಪೂರ್ಣ ಪಠ್ಯ ಹುಡುಕಾಟ...',
   'toast.handoffDone': 'ಹ್ಯಾಂಡ್-ಬ್ಯಾಕ್ ಪೂರ್ಣಗೊಂಡಿದ್ದನ್ನು Botಗೆ ತಿಳಿಸಲಾಗಿದೆ',
   'err.aboveRoot': 'ಈ ಫೋಲ್ಡರ್ ಅನ್ನು ಇಲ್ಲಿಂದ ತೆರೆಯಲಾಗುವುದಿಲ್ಲ',
   'err.noPermission': 'ಅನುಮತಿ ಇಲ್ಲದ ಕಾರಣ ಈ ಫೋಲ್ಡರ್ ತೆರೆಯಲಾಗುವುದಿಲ್ಲ',

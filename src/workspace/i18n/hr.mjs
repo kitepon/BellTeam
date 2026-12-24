@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Unesite datoteku i uputu',
   'toast.instructSent': 'Uputa je poslana Botu',
   'search.placeholderJump': 'Traži datoteku (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Pretraga cijelog teksta (ripgrep)...',
+  'search.placeholderGrep': 'Pretraga cijelog teksta...',
   'toast.handoffDone': 'Bot je obaviješten o povratu upravljanja',
   'err.aboveRoot': 'Ova se mapa odavde ne može otvoriti',
   'err.noPermission': 'Nemate dopuštenje za otvaranje ove mape',

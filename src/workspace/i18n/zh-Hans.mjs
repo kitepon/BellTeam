@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': '请输入目标文件和指示内容',
   'toast.instructSent': '已向 Bot 发送修改/确认指示',
   'search.placeholderJump': '文件名模糊搜索 (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep 全文搜索关键词...',
+  'search.placeholderGrep': '全文搜索关键词...',
   'toast.handoffDone': '已通知 Bot 操作已交还',
   'err.aboveRoot': '无法从此处打开该文件夹',
   'err.noPermission': '没有权限，无法打开该文件夹',

@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': '대상 파일과 지시 내용을 입력하세요',
   'toast.instructSent': 'Bot에게 수정·확인 지시를 보냈습니다',
   'search.placeholderJump': '파일명 퍼지 검색 (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep 전체 텍스트 검색어...',
+  'search.placeholderGrep': '전체 텍스트 검색어...',
   'toast.handoffDone': 'Bot에게 인계 완료를 알렸습니다',
   'err.aboveRoot': '여기서는 이 폴더를 열 수 없습니다',
   'err.noPermission': '권한이 없어 이 폴더를 열 수 없습니다',

@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'లక్ష్య ఫైల్ మరియు సూచనను నమోదు చేయండి',
   'toast.instructSent': 'సవరణ/పరిశీలన సూచన Botకు పంపబడింది',
   'search.placeholderJump': 'ఫైల్ పేరు శోధన (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep పూర్తి టెక్స్ట్ శోధన...',
+  'search.placeholderGrep': 'పూర్తి టెక్స్ట్ శోధన...',
   'toast.handoffDone': 'హ్యాండ్‌బ్యాక్ పూర్తయినట్లు Botకు తెలియజేశాం',
   'err.aboveRoot': 'ఈ ఫోల్డర్‌ను ఇక్కడి నుండి తెరవలేరు',
   'err.noPermission': 'అనుమతి లేనందున ఈ ఫోల్డర్ తెరవలేము',

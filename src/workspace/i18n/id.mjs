@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Isi file tujuan dan instruksinya',
   'toast.instructSent': 'Instruksi perbaikan/pengecekan dikirim ke Bot',
   'search.placeholderJump': 'Cari nama file (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Kata kunci pencarian teks penuh ripgrep...',
+  'search.placeholderGrep': 'Kata kunci pencarian teks penuh...',
   'toast.handoffDone': 'Bot diberi tahu bahwa kendali dikembalikan',
   'err.aboveRoot': 'Folder ini tidak bisa dibuka dari sini',
   'err.noPermission': 'Folder ini tidak bisa dibuka karena tidak ada izin',

@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': '請輸入目標檔案與指示內容',
   'toast.instructSent': '已向 Bot 傳送修改/確認指示',
   'search.placeholderJump': '檔名模糊搜尋 (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep 全文搜尋關鍵字...',
+  'search.placeholderGrep': '全文搜尋關鍵字...',
   'toast.handoffDone': '已通知 Bot 操作已交還',
   'err.aboveRoot': '無法從此處開啟此資料夾',
   'err.noPermission': '沒有權限，無法開啟此資料夾',

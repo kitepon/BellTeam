@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Isi fail sasaran dan arahan',
   'toast.instructSent': 'Arahan pembetulan/semakan dihantar kepada Bot',
   'search.placeholderJump': 'Cari nama fail (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Kata kunci carian teks penuh ripgrep...',
+  'search.placeholderGrep': 'Kata kunci carian teks penuh...',
   'toast.handoffDone': 'Bot dimaklumkan bahawa kawalan dipulangkan',
   'err.aboveRoot': 'Folder ini tidak boleh dibuka dari sini',
   'err.noPermission': 'Folder ini tidak boleh dibuka kerana tiada kebenaran',

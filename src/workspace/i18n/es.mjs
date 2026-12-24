@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Indica el archivo y las instrucciones',
   'toast.instructSent': 'Instrucción de edición enviada al Bot',
   'search.placeholderJump': 'Buscar archivo por nombre (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Palabras para buscar con ripgrep en todo el texto...',
+  'search.placeholderGrep': 'Palabras para buscar en todo el texto...',
   'toast.handoffDone': 'Aviso de devolución enviado al Bot',
   'err.aboveRoot': 'Esta carpeta no se puede abrir desde aquí',
   'err.noPermission': 'Sin permiso para abrir esta carpeta',

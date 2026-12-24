@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'લક્ષ્ય ફાઇલ અને સૂચના દાખલ કરો',
   'toast.instructSent': 'સુધારા/તપાસની સૂચના Botને મોકલી',
   'search.placeholderJump': 'ફાઇલ નામ શોધ (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep સંપૂર્ણ ટેક્સ્ટ શોધ...',
+  'search.placeholderGrep': 'સંપૂર્ણ ટેક્સ્ટ શોધ...',
   'toast.handoffDone': 'હેન્ડ-બેક પૂર્ણ થયાની Botને જાણ કરી',
   'err.aboveRoot': 'આ ફોલ્ડર અહીંથી ખોલી શકાતું નથી',
   'err.noPermission': 'પરવાનગી ન હોવાથી આ ફોલ્ડર ખોલી શકાતું નથી',

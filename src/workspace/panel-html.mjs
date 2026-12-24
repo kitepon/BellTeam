@@ -232,14 +232,14 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
     <div class="main">
       <aside class="sidebar hidden" id="sidebar">
         <div class="side-header">
-          <button id="upDirBtn" title="${t('tree.up')}">←</button>
+          <button id="upDirBtn" title="${t('tree.up')}" aria-label="${t('tree.up')}">←</button>
           <span id="curDirName" class="cur-dir"></span>
-          <button id="refreshTreeBtn" title="${t('tree.refresh')}">↻</button>
+          <button id="refreshTreeBtn" title="${t('tree.refresh')}" aria-label="${t('tree.refresh')}">↻</button>
           <details class="more" id="sideMore"><summary aria-label="${t('tree.newFile')} / ${t('tree.newFolder')} / ${t('tree.quickOpen')}">…</summary><div>
             <button id="newFileBtn">${t('tree.newFile')}</button>
             <button id="newFolderBtn">${t('tree.newFolder')}</button>
             <button id="quickOpenBtn" title="Cmd/Ctrl+P">${t('tree.quickOpen')}</button>
-            <button id="globalSearchBtn" title="ripgrep">${t('tree.globalSearch')}</button>
+            <button id="globalSearchBtn">${t('tree.globalSearch')}</button>
             <div class="roots" id="quickRoots"></div>
           </div></details>
         </div>
@@ -259,7 +259,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <div class="spacer"></div>
             <div class="pill" data-htmlpill style="display:none"><button data-view="preview">${t('editor.preview')}</button><button data-view="code">${t('editor.code')}</button></div>
             <button id="saveFileBtn" class="primary">${t('editor.save')}</button>
-            <details class="more"><summary>⋯</summary><div><button id="renameFileBtn">${t('editor.rename')}</button><button id="deleteFileBtn" class="danger">${t('editor.delete')}</button></div></details>
+            <details class="more"><summary aria-label="${t('editor.rename')} / ${t('editor.delete')}">⋯</summary><div><button id="renameFileBtn">${t('editor.rename')}</button><button id="deleteFileBtn" class="danger">${t('editor.delete')}</button></div></details>
           </div>
           <div class="editor-wrap" id="editorWrap">
             <div class="gutter" id="lineGutter">1</div>

@@ -56,7 +56,7 @@ export const JA = {
   'toast.instructNeedsInput': '対象ファイルと指示内容を入力してください',
   'toast.instructSent': 'Botへ修正・確認指示を送信しました',
   'search.placeholderJump': 'ファイル名ファジー検索 (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep 全文検索キーワード...',
+  'search.placeholderGrep': '全文検索キーワード...',
   'toast.handoffDone': '引き継ぎ完了をBotへ通知しました',
   'err.aboveRoot': 'このフォルダはここからは開けません',
   'err.noPermission': 'このフォルダは権限がないため開けません',

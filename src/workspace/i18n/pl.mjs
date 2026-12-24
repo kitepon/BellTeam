@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Podaj plik docelowy i treść polecenia',
   'toast.instructSent': 'Wysłano polecenie do Bota',
   'search.placeholderJump': 'Szukaj pliku (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Wyszukiwanie ripgrep...',
+  'search.placeholderGrep': 'Wyszukiwanie pełnotekstowe...',
   'toast.handoffDone': 'Powiadomiono Bota o zakończeniu przekazania',
   'err.aboveRoot': 'Tego folderu nie można stąd otworzyć',
   'err.noPermission': 'Brak uprawnień do otwarcia tego folderu',
