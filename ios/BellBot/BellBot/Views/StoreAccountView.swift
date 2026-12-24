@@ -97,10 +97,13 @@ struct ReturnLinkPasteBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField(ChildJoinWords.pasteReturn, text: $pasted, axis: .vertical)
-                .lineLimit(1...4)
+            // A placeholder never wraps, so the sentence stands above the field.
+            Text(ChildJoinWords.pasteReturn).font(.footnote).foregroundStyle(BellTheme.muted)
+                .fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
+            TextField("", text: $pasted)
                 .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .focused($focused)
+                .accessibilityLabel(ChildJoinWords.pasteReturn)
                 .accessibilityIdentifier("return-link-field")
             Button(ChildJoinWords.useReturn) {
                 let text = pasted.trimmingCharacters(in: .whitespacesAndNewlines)
