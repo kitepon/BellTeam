@@ -263,6 +263,29 @@ public sealed class AppLoginTests
         Render(gate, "05-post-approval-connect"); gate.Dispose();
     });
 
+    // Stage-1 F4: a sign-in kept on an unpaid PC (idle, expired or revoked) keeps サインアウト and アカウントを削除 on the first screen.
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("""{"provider":"apple","sub":"s1"}""", true)]
+    public void TheIdleFirstScreenOffersSignOutAndDeletionOnlyWithAKeptSignIn(string? record, bool shown) => RunSta(() =>
+    {
+        var store = new Kitepon.LoginBilling.Desktop.MemoryPassStore();
+        if (record is not null) store.Write(new Kitepon.LoginBilling.Desktop.StoredPass(record, "local", "k"));
+        var view = new FirstScreenView(new AccountView(AccountStore.Create(store), () => { }));
+        var ids = Descendants<Button>(view).Select(System.Windows.Automation.AutomationProperties.GetAutomationId).ToArray();
+        Assert.Equal(shown, ids.Contains("first-screen-signout")); Assert.Equal(shown, ids.Contains("first-screen-delete"));
+    });
+
+    // Stage-1 F6(2): a long join code is shown whole, no line cut by the box.
+    [Fact]
+    public void ALongJoinCodeIsNotClippedByItsBox() => RunSta(() =>
+    {
+        var view = new FirstScreenView(new AccountView(Local())); view.ShowApproval("QR-LINK", DateTimeOffset.Now.AddMinutes(10), "#lbc1:" + new string('A', 160));
+        view.Measure(new Size(520, double.PositiveInfinity)); view.Arrange(new Rect(0, 0, 520, view.DesiredSize.Height)); view.UpdateLayout();
+        var code = Descendants<TextBox>(view).Single(b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code");
+        Assert.True(code.LineCount > 2 && code.ExtentHeight <= code.ViewportHeight + 0.5, $"lines {code.LineCount}, extent {code.ExtentHeight}, viewport {code.ViewportHeight}");
+    });
+
     // L4 render helper: cold-start child screens to PNG when BT_RENDER_DIR is set, else nothing.
     private static void Render(FrameworkElement view, string name)
     {

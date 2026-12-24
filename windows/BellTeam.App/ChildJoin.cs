@@ -90,7 +90,7 @@ internal sealed class ChildJoinView : StackPanel
         if (code is not { Length: > 0 }) { if (boundCode is not null) AddBoundCodeButton(into, boundCode, id, qr, hint); return; }
         var lead = Text(hint, 14, Muted, null, new Thickness(0, 10, 0, 4)); Id(lead, id + "-code-lead"); into.Children.Add(lead);
         // One row (text beside the copy button) so the code stays in view under the QR in a 640 px window.
-        var box = new System.Windows.Controls.TextBox { Text = code, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 48, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontSize = 12, VerticalContentAlignment = VerticalAlignment.Center };
+        var box = new System.Windows.Controls.TextBox { Text = code, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 12, VerticalContentAlignment = VerticalAlignment.Center };
         System.Windows.Automation.AutomationProperties.SetName(box, ChildJoinText.CodeLabel); Id(box, id + "-code");
         var copy = FirstScreenView.Button(ChildJoinText.CopyCode, Fill, Ink, () => { try { System.Windows.Clipboard.SetText(code); } catch (Exception) { return; } }, id + "-code-copy");
         copy.HorizontalAlignment = HorizontalAlignment.Right; copy.Margin = new Thickness(8, 0, 0, 0);

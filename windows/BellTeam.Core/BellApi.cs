@@ -109,6 +109,13 @@ public sealed class BellApi : IDisposable
         => new Uri(Origin, (await PostAsync<PanelTicket>("/api/workspace/panel-ticket", new { botId, roomId, path }, token)).OpenPath);
     public async Task<T> PostAsync<T>(string path, object body, CancellationToken token = default, TimeSpan? limit = null)
         => await WriteAsync<T>(HttpMethod.Post, path, body, token, limit);
+    // Following the OS language sends no Accept-Language; a write whose stored text depends on it names the UI culture in effect.
+    public async Task<T> PostInUiLanguageAsync<T>(string path, object body, CancellationToken token = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body, options: Json) };
+        if (AppLanguage.Current is null && System.Globalization.CultureInfo.CurrentUICulture.Name is { Length: > 0 } ui) request.Headers.AcceptLanguage.ParseAdd(ui);
+        return await JsonAsync<T>(request, token);
+    }
     public async Task<T> WriteAsync<T>(HttpMethod method, string path, object body, CancellationToken token = default, TimeSpan? limit = null)
     {
         using var request = new HttpRequestMessage(method, path) { Content = JsonContent.Create(body, options: Json) };

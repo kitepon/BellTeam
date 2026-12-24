@@ -82,7 +82,8 @@ public sealed record SetupState
 public sealed class SetupApi(BellApi api)
 {
     public Task<SetupState> StatusAsync(CancellationToken token = default) => api.GetAsync<SetupState>("/api/setup", token);
-    public Task<SetupState> SelectAsync(string harness, CancellationToken token = default) => api.PostAsync<SetupState>("/api/setup/harness", new { harness }, token);
+    // The server writes the seeded Guide Bot in this request's language, so it is named even when the OS language is followed (F5).
+    public Task<SetupState> SelectAsync(string harness, CancellationToken token = default) => api.PostInUiLanguageAsync<SetupState>("/api/setup/harness", new { harness }, token);
     public Task<SetupState> InputAsync(string? text, string? key, CancellationToken token = default, string? sessionId = null, bool submit = false) => PostAsync("/api/setup/auth/input", AuthenticationInput.Body(text, key, sessionId, submit), token);
     public Task<SetupState> RespondAsync(AuthenticationUi ui, object response, CancellationToken token = default)
         => PostAsync("/api/setup/auth/input", new { binding = ui.Binding, prompt_digest = ui.PromptDigest, response }, token);

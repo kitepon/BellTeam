@@ -47,7 +47,7 @@ internal sealed class FirstScreenView : StackPanel
             if (account.Sentence is { } sentence) { var failed = Text(sentence, 13, Red, null, new Thickness(0, 12, 0, 0)); System.Windows.Automation.AutomationProperties.SetAutomationId(failed, "first-screen-error"); card.Children.Add(failed); }
         }
         var holder = Card(card); holder.Padding = new Thickness(20); Children.Add(holder);
-        Footer(false);
+        Footer(!account.SigningInWithBrowser && account.KeptSignIn);
     }
 
     // F10/F5: the free way in (guide chat, reading and export need no subscription), a compact way out once signed in, and the legal links of the store listing.
