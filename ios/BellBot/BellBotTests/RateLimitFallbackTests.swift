@@ -95,7 +95,7 @@ final class RateLimitFallbackTests: XCTestCase {
         XCTAssertEqual(step.harness, .geminiWeb)
         XCTAssertEqual(try JSONDecoder().decode([String: String].self, from: JSONEncoder().encode(step)), ["harness": "gemini-web", "model": "m"])
 
-        let listed = try JSONDecoder().decode([String: HarnessModels].self, from: Data(#"{"gemini-web":{"models":[]}}"#.utf8))
+        let listed = try JSONDecoder().decode([String: HarnessModels].self, from: Data(#"{"gemini-web":{"models":[],"efforts":[]}}"#.utf8))
         let clis: [RateLimitFallbackHarness] = [.claude, .codex, .grok, .cursor, .antigravity]
         XCTAssertEqual(RateLimitFallbackHarness.choices(home: true, catalog: listed, current: .claude), clis + [.geminiWeb])
         XCTAssertEqual(RateLimitFallbackHarness.choices(home: true, catalog: [:], current: .geminiWeb), clis + [.geminiWeb])
