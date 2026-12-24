@@ -62,7 +62,7 @@ public sealed class ScrollFollowTests
     public Task OpeningShowsTheNewestAtOnce() => Ui.Run(async () =>
     {
         var model = new LinuxWorkspace(origin => new BellApi(origin, new Server()));
-        var window = new MainWindow(model, persistPlacement: false) { AutoRetry = false }; window.Show();
+        var window = new MainWindow(model, persistPlacement: false) { AutoRetry = false, AccountCheck = () => false }; window.Show();
         using (model)
         {
             await model.ConnectAsync("http://localhost:1/", listen: false);
@@ -161,7 +161,7 @@ public sealed class ScrollFollowTests
     private async Task<(LinuxWorkspace Model, MainWindow Window, ScrollViewer Scroll)> OpenAsync()
     {
         var model = new LinuxWorkspace(origin => new BellApi(origin, new Server()));
-        var window = new MainWindow(model, persistPlacement: false) { AutoRetry = false }; window.Show();
+        var window = new MainWindow(model, persistPlacement: false) { AutoRetry = false, AccountCheck = () => false }; window.Show();
         await model.ConnectAsync("http://localhost:1/", listen: false);
         await model.SelectAsync(model.Entries.Single());
         await Settle(60);

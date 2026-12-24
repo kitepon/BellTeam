@@ -82,7 +82,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     public void Retire()
     {
         retired = true; generation++; retry?.Cancel(); EndSettings();
-        (startupHost.Child as IDisposable)?.Dispose(); approvals.Dispose(); _ = approvalBox?.DisposeAsync(); model.Dispose();
+        (startupHost.Child as IDisposable)?.Dispose(); AccountStore.Foreground -= RefreshEntitlement; approvals.Dispose(); _ = approvalBox?.DisposeAsync(); model.Dispose();
     }
     private CancellationTokenSource? retry;
     private bool syncingComposer, listQueued;
@@ -91,6 +91,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     {
         this.reopenSettings = reopenSettings;
         model = new LinuxWorkspace(origin => new BellApi(origin, cookies: access.Cookies) { SessionToken = tokens.Load(origin) }, access.PrepareAsync);
+        model.Paid = AccountStore.Paid; AccountStore.Foreground += RefreshEntitlement;
         replyTarget = new ReplyTargetButton(model);
         // The Approval Box client of this phone (client-v0.5.md): /v1 now, the device session when the server says peer_channel; the server decides, no switch file.
         approvalBox = AndroidApprovalBoxDevice.Create(() => [.. model.Bots.Select(bot => (bot.Id, bot.DisplayName))]);
@@ -151,7 +152,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         Grid.SetRow(messageScroll, 1); Grid.SetRow(latest, 1);
         latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; };
         composer.TextChanged += (_, _) => { if (syncingComposer) return; syncingComposer = true; try { model.DraftText = composer.Text ?? ""; } finally { syncingComposer = false; } };
-        send.Click += async (_, _) => { if (readOnly) return; await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox) DismissKeyboard(); };   // the send is asynchronous: a field the user moved on to keeps its focus
+        send.Click += async (_, _) => { await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox) DismissKeyboard(); };   // the send is asynchronous: a field the user moved on to keeps its focus
         // The single-line search field's Done key ends the entry; the multiline composer keeps Enter as a new line.
         search.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; DismissKeyboard(); } };
         Avalonia.Automation.AutomationProperties.SetName(stopCurrent, LinuxStrings.MainWindow_MainWindow_4);
@@ -239,26 +240,30 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
 
     // First run order (app-sessions.md 7e): the account (this phone's own Play purchase, or the QR answered by a paying phone, contract 1.36 s10) comes before any server. A phone whose purchase or kept period holds goes
     // straight on; a build with no form (LocalFormIds: an open-source build, which carries no gate) goes on too, but a store that cannot be asked on an official build shows the gate (Marian intake).
-    private bool readOnly;
+    // Layer 1 stands before the server only on a first start that is not entitled, with the free way in; a saved server opens at once and AI use is gated at each use (Workspace.EnsureAiAsync, login-billing 1.76 D1.5).
+    // forceGate is the parent's revocation.
     private async Task BeginAfterAccountAsync(bool forceGate = false)
     {
-        // F10 (Mint's ruling): the account gate no longer stands before the server screen and the free guide-Bot onboarding; it comes when the app is ready for full use (EnterAsync) or when the parent revoked this device.
-        if (!forceGate || await EntitledAsync()) { Begin(); return; }
-        ShowAccountGate();
+        var entitled = await EntitledAsync();
+        if (entitled || !forceGate && !string.IsNullOrWhiteSpace(settings.Load().ServerUrl)) { Begin(); return; }
+        ShowAccountGate(preServer: !forceGate);
     }
 
     // The kept period holds, or this phone's own Play purchase. No form = an open-source build, no gate (app-sessions.md 7e); a failed store read on an official build is not entitled.
     private static async Task<bool> EntitledAsync()
     {
         if (AccountStore.Local is not { } local) return true;
-        try { return local.PaidUntil() is not null || (await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId)); }
-        catch (Kitepon.LoginBilling.LoginBillingException) { return false; }
+        try { AccountStore.OwnsPurchase = (await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId)); }
+        catch (Kitepon.LoginBilling.LoginBillingException) { AccountStore.OwnsPurchase = false; }
+        return AccountStore.Paid();
     }
 
-    // Expired or never subscribed: sign in or buy, or read and export conversations without sending (readOnly).
-    private void ShowAccountGate()
+    private void RefreshEntitlement() => Dispatcher.UIThread.Post(() => { _ = EntitledAsync(); if (phase == StartupPhase.Ready && model.Connected) _ = SyncRoleAsync(); });
+
+    private void ShowAccountGate(bool preServer)
     {
-        startupHost.Child = new AccountGate(() => { readOnly = false; _ = ConnectAsync(model.Server); }, CancellationToken.None, () => { readOnly = true; _ = ConnectAsync(model.Server); }); startupHost.IsVisible = true;
+        (startupHost.Child as IDisposable)?.Dispose();
+        startupHost.Child = new AccountGate(Begin, Begin, preServer); startupHost.IsVisible = true;
     }
 
     // 「アカウントを削除」 (a540; Rapi's final table, Poli approved; docs/architecture/modules/apple/account-deletion.md): BellTeam holds nothing on any server, so the deletion is a local sign-out plus Approval Box's sign-out.
@@ -709,8 +714,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) attempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready when !readOnly && !await EntitledAsync(): ShowAccountGate(); break;
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); composer.IsReadOnly = readOnly; MainActivity.Current.AskNotificationPermission(); /* F18: asked once the account gate is passed (or skipped read-only), not at launch */ ShowList(); _ = SyncRoleAsync(); if (reopenSettings) { reopenSettings = false; ShowSettings(); } break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); MainActivity.Current.AskNotificationPermission(); /* F18: asked once the workspace opens, not at launch */ ShowList(); _ = SyncRoleAsync(); if (reopenSettings) { reopenSettings = false; ShowSettings(); } break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;

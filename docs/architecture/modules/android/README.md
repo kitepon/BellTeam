@@ -12,7 +12,7 @@
 ## アカウントの関門・子端末の取り消し・鍵穴（2026-12-13 UX修理 u08）
 
 契約の入口と出口（詳細な図は[Androidアーキテクチャ](../../../android-architecture.md)）。
-- **起動順（F10、ミント裁定）：** アカウントの関門は、サーバー画面と案内ボットの無料オンボーディングの前に立たない。セットアップ完了後の本格利用に入る時（`EnterAsync` の Ready）、または親に取り消された後に出る。期限切れの端末は「読み取り専用で会話を見る・書き出す」で入れて、送信だけ止まる（`readOnly`）。関門にはサインインが残る間だけサインアウトと「アカウントを削除」を置く。
+- **起動順とAI利用の門：** [modules/linux](../linux/README.md)の表（LinuxとAndroid共通）。
 - **子端末の取り消し（F9）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`）。状態の所有者は`AccountStore`（`pending-add.json`）と`PhoneShell.SyncRoleAsync`。本体接続のたびに保留の add を送り、自分の項目を読む。401 `not_signed_in` は「親にほかの端末としてサインアウトされた」ので、`SignOutLocal` して最初の画面へ戻る。それ以外の失敗は設定の役割カードが見せる。
 - **鍵穴の接続先（F8）：** login-billing 0.31.11（契約1.76 §11.8）で、https と、loopback・私設LAN（RFC1918・リンクローカル・`.local`）の http。ほかの http はライブラリが `bad_request` で拒む。
 - **Cloudflare Accessのログイン：** 従来どおりシステムのWebViewのCookie（`AccessSession`）。Linux版の転送方式（F11）はAndroidでは使わない。

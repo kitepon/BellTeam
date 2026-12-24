@@ -46,7 +46,7 @@ public sealed class ForwardTests
     private static async Task<(LinuxWorkspace Model, MainWindow Window)> OpenAsync(List<string> posted)
     {
         var model = new LinuxWorkspace(origin => new BellApi(origin, new Server(posted)));
-        var window = new MainWindow(model, persistPlacement: false) { AutoRetry = false }; window.Show();
+        var window = new MainWindow(model, persistPlacement: false) { AutoRetry = false, AccountCheck = () => false }; window.Show();
         await model.ConnectAsync("http://localhost:1/", listen: false);
         await model.SelectAsync(model.Entries.Single());
         for (var round = 0; round < 10 && model.Opening; round++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
