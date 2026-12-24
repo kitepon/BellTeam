@@ -104,6 +104,7 @@ public sealed class LocalFormTests
     {
         var view = new LocalRequestView(_ => { }, () => { }); view.ShowRequest("QR-TEXT", DateTimeOffset.Now.AddMinutes(10), "QR-CODE");
         Assert.Equal("QR-CODE", Descendants<TextBox>(view).Single(b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "local-request-code").Text);
+        Assert.Contains(LocalFormText.CodeHint, Texts(view));
         Assert.Contains(Descendants<Button>(view), b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "local-request-code-copy");
     });
 
