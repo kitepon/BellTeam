@@ -149,7 +149,8 @@ struct SettingsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // iPad portrait leaves the detail column too narrow for the 300pt category list plus a page; stack them there.
-        .onGeometryChange(for: Bool.self) { $0.size.width < 660 } action: { narrow = $0 }
+        // A pushed page reports width 0 for this covered container; keep the last real width then.
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if $0 > 0 { narrow = $0 < 660 } }
         .environmentObject(home)
         .task {
             home.attach(store)
@@ -162,6 +163,7 @@ struct SettingsView: View {
 
 /// iPhone: the iOS Settings pattern — a category list, each row opening its own page.
 private struct SettingsPhoneView: View {
+    @EnvironmentObject private var home: SettingsHomeState
     @State private var path: [SettingsRoute] = SettingsPage.preview.map { [.page($0)] } ?? []
 
     var body: some View {
@@ -187,7 +189,8 @@ private struct SettingsPhoneView: View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle("設定")
-            .navigationDestination(for: SettingsRoute.self) { SettingsRouteView(route: $0) }
+            // Inside the iPad split view's detail column a pushed page does not inherit the object set around this stack.
+            .navigationDestination(for: SettingsRoute.self) { SettingsRouteView(route: $0).environmentObject(home) }
         }
     }
 }
