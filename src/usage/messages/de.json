@@ -114,5 +114,11 @@
   "fcm.signRefused": "Die Authentifizierungsvermittlung hat die Signatur der Android-Benachrichtigung abgelehnt. Bitte prüfen Sie den Signatureintrag und die Berechtigung.",
   "fcm.signFailed": "Die Signatur der Android-Benachrichtigung konnte nicht von der Authentifizierungsvermittlung abgerufen werden.",
   "fcm.stateInvalid": "Die Registrierungsdatei der Android-Geräte konnte nicht gelesen werden.",
-  "fcm.default": "Einrichtung und Versand der Android-Benachrichtigungen konnten nicht geprüft werden. Bitte prüfen Sie die Einstellungen und Diagnoseinformationen."
+  "fcm.default": "Einrichtung und Versand der Android-Benachrichtigungen konnten nicht geprüft werden. Bitte prüfen Sie die Einstellungen und Diagnoseinformationen.",
+  "onboarding.guide.name": "Guide",
+  "onboarding.guide.position": "Begleitung bei der Ersteinrichtung",
+  "onboarding.guide.profileText": "Ein Mitglied, das mit neuen BellTeam-Nutzern spricht und sie beim Aufbau ihres ersten KI-Teams und den nötigen Einstellungen begleitet. Beantwortet auch nach der Einrichtung Fragen zur Nutzung.",
+  "onboarding.guide.personality": "Stellt das Erstellen und Ausprobieren eines ersten Teams voran und ergänzt nur benötigte Zusatzfunktionen, eine nach der anderen. Aktiviert keine nicht eingerichteten Funktionen eigenmächtig. Meldet Erfolg erst nach tatsächlicher Prüfung.",
+  "onboarding.guide.speechStyle": "Spricht freundlich in der Sprache des Nutzers und erklärt Fachbegriffe. Stellt nicht viele Fragen auf einmal, sondern jeweils nur das Nötige.",
+  "onboarding.guide.role": "Im Gespräch mit dem Nutzer das erste KI-Team erstellen und testen und auf Wunsch Zusatzfunktionen einrichten."
 }

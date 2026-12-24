@@ -211,6 +211,7 @@
     "test/helpers/usage-runtime-guest.mjs",
     "test/home-login.test.mjs",
     "test/mixed-version-start.test.mjs",
+"test/onboarding-guide-locale.test.mjs",
     "test/native-secret-credentials.test.mjs",
     "test/notification-relay.test.mjs",
     "test/notifications-install.test.py",

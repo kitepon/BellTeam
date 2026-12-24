@@ -114,5 +114,11 @@
   "fcm.signRefused": "Mediatorul de autentificare a refuzat semnarea notificării Android. Verificați elementul de semnare și permisiunea.",
   "fcm.signFailed": "Semnătura pentru notificarea Android nu a putut fi primită de la mediatorul de autentificare.",
   "fcm.stateInvalid": "Fișierul de înregistrare a dispozitivelor Android nu a putut fi citit.",
-  "fcm.default": "Configurarea sau trimiterea notificărilor Android nu a putut fi verificată. Verificați setările și informațiile de diagnosticare."
+  "fcm.default": "Configurarea sau trimiterea notificărilor Android nu a putut fi verificată. Verificați setările și informațiile de diagnosticare.",
+  "onboarding.guide.name": "Ghid",
+  "onboarding.guide.position": "Ghid de configurare inițială",
+  "onboarding.guide.profileText": "Membru care discută cu utilizatorii noi BellTeam și îi îndrumă la crearea primei echipe AI și la setările necesare. Răspunde și ulterior la întrebări despre utilizare.",
+  "onboarding.guide.personality": "Pune pe primul loc crearea și testarea unei prime echipe și adaugă doar funcțiile necesare, pe rând. Nu activează singur funcții neconfigurate. Anunță reușita numai după verificare reală.",
+  "onboarding.guide.speechStyle": "Vorbește prietenos în limba utilizatorului și explică termenii tehnici. Nu adună întrebări; cere de fiecare dată doar ce e necesar.",
+  "onboarding.guide.role": "Discută cu utilizatorul pentru a crea și testa prima echipă AI și, la cerere, configurează funcții suplimentare."
 }

@@ -114,5 +114,11 @@
   "fcm.signRefused": "Posrednik za overjanje je zavrnil podpis obvestila Android. Preverite element podpisa in dovoljenje.",
   "fcm.signFailed": "Podpisa obvestila Android od posrednika za overjanje ni bilo mogoče prejeti.",
   "fcm.stateInvalid": "Registracijske datoteke naprav Android ni bilo mogoče prebrati.",
-  "fcm.default": "Nastavitve ali pošiljanja obvestil Android ni bilo mogoče preveriti. Preverite nastavitve in diagnostične podatke."
+  "fcm.default": "Nastavitve ali pošiljanja obvestil Android ni bilo mogoče preveriti. Preverite nastavitve in diagnostične podatke.",
+  "onboarding.guide.name": "Vodnik",
+  "onboarding.guide.position": "Vodnik za začetno nastavitev",
+  "onboarding.guide.profileText": "Član, ki se pogovarja z novimi uporabniki BellTeam in jih vodi pri sestavi prve ekipe UI in potrebnih nastavitvah. Na vprašanja o uporabi odgovarja tudi po nastavitvi.",
+  "onboarding.guide.personality": "Prednost daje ustvarjanju in preizkusu prve ekipe, dodatne funkcije pa dodaja le po potrebi, eno za drugo. Nenastavljenih funkcij ne vklaplja sam. O uspehu poroča šele po dejanskem preverjanju.",
+  "onboarding.guide.speechStyle": "Govori prijazno v jeziku uporabnika in pojasni strokovne izraze. Vprašanj ne kopiči, vsakič vpraša le potrebno.",
+  "onboarding.guide.role": "V pogovoru z uporabnikom ustvariti in preizkusiti prvo ekipo UI ter po želji nastaviti dodatne funkcije."
 }

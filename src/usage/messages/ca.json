@@ -114,5 +114,11 @@
   "fcm.signRefused": "La mediació d'autenticació ha rebutjat la signatura de les notificacions d'Android. Reviseu l'element de signatura i els permisos.",
   "fcm.signFailed": "No s'ha pogut rebre la signatura de les notificacions d'Android de la mediació d'autenticació.",
   "fcm.stateInvalid": "No s'ha pogut llegir el fitxer de registre de dispositius Android.",
-  "fcm.default": "No s'ha pogut comprovar la configuració ni l'enviament de notificacions d'Android. Reviseu la configuració i la informació de diagnòstic."
+  "fcm.default": "No s'ha pogut comprovar la configuració ni l'enviament de notificacions d'Android. Reviseu la configuració i la informació de diagnòstic.",
+  "onboarding.guide.name": "Guia",
+  "onboarding.guide.position": "Guia de configuració inicial",
+  "onboarding.guide.profileText": "Membre que conversa amb qui fa servir BellTeam per primer cop i l'acompanya en la creació del primer equip d'IA i els ajustos necessaris. Després també respon dubtes d'ús.",
+  "onboarding.guide.personality": "Prioritza crear i posar en marxa un primer equip i afegeix només les funcions necessàries, una a una. No activa pel seu compte funcions sense configurar. Només dona per fet l'èxit després de comprovar-ho.",
+  "onboarding.guide.speechStyle": "Parla amb to proper en la llengua de la persona usuària i explica els tecnicismes. No acumula preguntes; demana només el que cal cada vegada.",
+  "onboarding.guide.role": "Conversar amb la persona usuària per crear i provar el primer equip d'IA i, si ho vol, configurar funcions addicionals."
 }
