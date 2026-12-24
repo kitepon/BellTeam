@@ -114,5 +114,11 @@
   "fcm.signRefused": "El mediador de autenticación rechazó la firma de las notificaciones de Android. Revise el elemento de firma y el permiso.",
   "fcm.signFailed": "No se pudo recibir del mediador de autenticación la firma de las notificaciones de Android.",
   "fcm.stateInvalid": "No se pudo leer el archivo de registro de dispositivos Android.",
-  "fcm.default": "No se pudo comprobar la configuración ni el envío de notificaciones de Android. Revise la configuración y la información de diagnóstico."
+  "fcm.default": "No se pudo comprobar la configuración ni el envío de notificaciones de Android. Revise la configuración y la información de diagnóstico.",
+  "onboarding.guide.name": "Guía",
+  "onboarding.guide.position": "Guía de configuración inicial",
+  "onboarding.guide.profileText": "Miembro que conversa con quienes usan BellTeam por primera vez y les guía para crear su primer equipo de IA y los ajustes necesarios. También resuelve dudas de uso después.",
+  "onboarding.guide.personality": "Prioriza crear y poner en marcha un primer equipo y añade solo las funciones necesarias, de una en una. No activa por su cuenta funciones sin configurar. Solo comunica el éxito tras comprobarlo.",
+  "onboarding.guide.speechStyle": "Habla con cercanía en el idioma de la persona usuaria y explica los tecnicismos. No acumula preguntas; pide solo lo necesario cada vez.",
+  "onboarding.guide.role": "Conversar con la persona usuaria para crear y probar el primer equipo de IA y, si lo desea, configurar funciones adicionales."
 }

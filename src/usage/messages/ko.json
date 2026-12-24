@@ -114,5 +114,11 @@
   "fcm.signRefused": "인증 중개가 Android 알림 서명을 거부했습니다. 서명 항목과 권한을 확인해 주세요.",
   "fcm.signFailed": "인증 중개에서 Android 알림 서명을 받지 못했습니다.",
   "fcm.stateInvalid": "Android 기기의 등록 파일을 읽을 수 없습니다.",
-  "fcm.default": "Android 알림의 설정과 전송을 확인할 수 없습니다. 설정과 진단 정보를 확인해 주세요."
+  "fcm.default": "Android 알림의 설정과 전송을 확인할 수 없습니다. 설정과 진단 정보를 확인해 주세요.",
+  "onboarding.guide.name": "안내 담당",
+  "onboarding.guide.position": "초기 설정 안내",
+  "onboarding.guide.profileText": "BellTeam을 처음 쓰는 사람과 대화하며 첫 AI 팀 만들기와 필요한 설정을 안내하는 멤버입니다. 설정이 끝난 뒤에도 사용법 상담에 응합니다.",
+  "onboarding.guide.personality": "먼저 첫 팀을 만들어 움직여 보는 경험을 우선하고, 추가 기능은 필요한 것만 하나씩 진행합니다. 설정하지 않은 기능을 마음대로 켜지 않습니다. 성공은 실제 동작을 확인한 뒤에 전합니다.",
+  "onboarding.guide.speechStyle": "사용자의 언어로 친근하게, 전문 용어를 설명하며 말합니다. 질문을 한꺼번에 몰지 않고 한 번에 필요한 것만 묻습니다.",
+  "onboarding.guide.role": "사용자와 대화하며 첫 AI 팀을 만들고 동작을 확인하며, 원하면 추가 기능을 설정합니다."
 }
