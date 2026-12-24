@@ -766,6 +766,26 @@ flowchart LR
 
 Callers: Members (projection refresh, provisioning at assign/startup), Execution (`workspace` then `target` with the pin), HTTP `POST /api/terminals/:id/workspace`. State owner: terminals (`terminals.json`); no new store.
 
+
+### Folder command failures after the terminal was reached (bug-0a8125e875ae r15)
+
+`onFolder` (folder, folders, workspace, workspaceRoot check) opened the session and then a command failed. The answer is a reason, never a throw.
+
+```mermaid
+flowchart LR
+  Run[run: session.command in onFolder] -->|transport or timeout code, or no code| Un[TERMINAL_UNAVAILABLE + want terminalId]
+  Run -->|FOLDER_NOT_PERMITTED, path and other coded command failures| Keep[that code, folder action, as before]
+  Un --> Obs[observer: check, 30 s doubling to 5 min]
+  Obs -->|reachable| Edge[availability edge: queued deliveries retry]
+```
+
+| Failure of a command on the open session | Answer | Next state |
+| --- | --- | --- |
+| `AITERM_FAILED` (Aiterm's catch-all, e.g. its 60 s MCP timeout), `CONNECTION_FAILED`, `CONNECTION_LOST`, `CONNECTION_REFUSED`, `UNREACHABLE`, `REMOTE_TERMINAL_CALL_FAILED`, or an error without a code | `TERMINAL_UNAVAILABLE` (execution: not started, the message stays queued) | `wanted` (observer) -> reachable -> edge -> not wanted; unchanged registry change / dispose exits |
+| `FOLDER_NOT_PERMITTED`, `PATH_INVALID`, `PATH_UNAVAILABLE`, `INVALID_PATH`, and every other code (`COMMAND_FAILED`, `REMOTE_AITERM_*`, ...) | the code, as before | unchanged: the observer is not armed |
+
+A command that keeps timing out while the open succeeds is retried once per availability edge (30 s first delay), with no added guard: each round is one delivery attempt.
+
 ## Save-time workspaceRoot check and docs/ transfer (remote-seat-workspace-hardening h01)
 
 ```mermaid
