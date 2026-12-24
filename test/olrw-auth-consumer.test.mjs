@@ -17,7 +17,8 @@ function result(stage = 'paste_code', b = binding, overrides = {}) {
 }
 const cleanup = { structuredContent: { schema: 'aiterm.agent-auth-result.v1', harness: 'claude-code', session_id: null, status: 'blocked' } }
 async function until(predicate) {
-  for (let n = 0; n < 10000; n++) { if (await predicate()) return; await setImmediate() }
+  // Wall clock, not turns: fixture file I/O is slow under load. performance.now() is not moved by mocked Date.
+  for (const end = performance.now() + 30000; performance.now() < end;) { if (await predicate()) return; await setImmediate() }
   assert.fail('synthetic fixture did not reach state')
 }
 async function fixture(t, { native = {}, authorization = async () => {}, expiry = 900000, prepare = async () => {}, signal } = {}) {
