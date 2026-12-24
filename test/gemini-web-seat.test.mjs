@@ -71,6 +71,23 @@ test('an accepted delivery that fails tells its sending Bot once, and never a us
   assert.match(sent[0].message, /d1.*BOT_DELIVERY_FAILED.*Resend/s)
 })
 
+test('a sent turn that times out or hits the limit is a turn-end failure; before sent or for other codes it is not', async () => {
+  for (const [code, sent, outcome] of [['GEMINI_WEB_REPLY_TIMEOUT', true, 'error'], ['GEMINI_WEB_RATE_LIMITED', true, 'rate_limited'],
+    ['GEMINI_WEB_REPLY_TIMEOUT', false, undefined], ['GEMINI_WEB_SELECTOR_BROKEN', true, undefined]]) {
+    const f = fixture({ run: async ({ emit }) => { if (sent) emit({ kind: 'sent' }); throw Object.assign(new Error('x'), { code }) } })
+    const statuses = []
+    const completion = f.transport.submit(bot, 'hello', { onStatus: (...values) => statuses.push(values) })
+    completion.accepted.catch(() => {})
+    const error = await completion.then(() => assert.fail('must reject'), e => e)
+    await f.transport.idle(bot.id).catch(() => {})
+    assert.equal(error.code, code)
+    assert.equal(error.waitOutcome, outcome)
+    assert.equal(error.turnCompleted, outcome ? true : undefined)
+    assert.equal(statuses.at(-1)[0], 'failed')
+    assert.equal(statuses.at(-1)[1].turnCompleted, outcome ? true : undefined)
+  }
+})
+
 test('displayFromStream true: no onAnswer item, stream flag true, the final ingest finishes before delivered; false: onAnswer and stream false', async () => {
   for (const display of [true, false]) {
     const order = []

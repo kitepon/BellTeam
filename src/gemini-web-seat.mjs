@@ -121,8 +121,17 @@ export class GeminiWebSeats {
             throw rateLimitWait(error.notice, resetAt)
           }
         }
+        // wait-contract.md "Turn-end failure": a sent turn that ran out of time or hit the limit ended on Gemini's side, not in our tracking.
+        if (started && (error?.code === 'GEMINI_WEB_REPLY_TIMEOUT' || error?.code === GEMINI_WEB_RATE_LIMITED)) {
+          const limited = error.code === GEMINI_WEB_RATE_LIMITED
+          Object.assign(error, { turnCompleted: true, waitOutcome: limited ? 'rate_limited' : 'error', failureCategory: limited ? 'rate_limited' : 'other' })
+        }
         throw error
-      } finally { this.running.delete(bot.id); this.onWork(bot.id); this.project(stream, null); await stream.tail }
+      } finally {
+        this.running.delete(bot.id); this.onWork(bot.id); this.project(stream, null); await stream.tail
+        // A failed turn too: acceptance settles before the failure path reads it.
+        if (running) await running.catch(() => {})
+      }
       if (!started) accept()
       await running
       const text = typeof result?.text === 'string' ? result.text : ''
