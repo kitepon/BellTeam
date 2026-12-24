@@ -232,16 +232,16 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         DockPanel.SetDock(top, Dock.Top);
 
         // Footer: 予定 and 設定 at the ends, ゴール, 相関図 and 工程表 spaced between (Mac footer). 予定, ゴール and 設定 open an empty placeholder page in this stage.
-        var footerGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,*,Auto,*,Auto,*,Auto") };
-        void Add(Button button, int column) { button.IsEnabled = false; Grid.SetColumn(button, column); footerGrid.Children.Add(button); navButtons.Add(button); }
-        Add(NavButton(Icons.Calendar, LinuxStrings.MainWindow_BuildSidebar_4, LinuxStrings.MainWindow_BuildSidebar_5, ShowSchedules), 0);
-        Add(NavButton(Icons.Target, LinuxStrings.GoalViews_Render_3, LinuxStrings.MainWindow_BuildSidebar_7, ShowGoals), 2);
-        Add(NavButton(GraphIcon.Draw(18, BellTheme.Ink), LinuxStrings.MainWindow_BuildSidebar_8, LinuxStrings.MainWindow_BuildSidebar_9, () => ShowWorkGraph()), 4);
-        Add(NavButton(LatticeLook.Icon(LatticeLook.ListGlyph, 18, LatticeLook.Ink), LinuxStrings.LatticeWindow_LatticeWindow_1, LinuxStrings.MainWindow_BuildSidebar_11, () => ShowLattice()), 6);
-        Add(NavButton(Icons.Gear, LinuxStrings.FeatureEditor_InitializeAsync_5, LinuxStrings.MainWindow_BuildSidebar_13, () => ShowSettings()), 8);
+        var footerRow = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, ItemSpacing = 10 };   // long labels wrap to a second row instead of clipping 設定
+        void Add(Button button) { button.IsEnabled = false; footerRow.Children.Add(button); navButtons.Add(button); }
+        Add(NavButton(Icons.Calendar, LinuxStrings.MainWindow_BuildSidebar_4, LinuxStrings.MainWindow_BuildSidebar_5, ShowSchedules));
+        Add(NavButton(Icons.Target, LinuxStrings.GoalViews_Render_3, LinuxStrings.MainWindow_BuildSidebar_7, ShowGoals));
+        Add(NavButton(GraphIcon.Draw(18, BellTheme.Ink), LinuxStrings.MainWindow_BuildSidebar_8, LinuxStrings.MainWindow_BuildSidebar_9, () => ShowWorkGraph()));
+        Add(NavButton(LatticeLook.Icon(LatticeLook.ListGlyph, 18, LatticeLook.Ink), LinuxStrings.LatticeWindow_LatticeWindow_1, LinuxStrings.MainWindow_BuildSidebar_11, () => ShowLattice()));
+        Add(NavButton(Icons.Gear, LinuxStrings.FeatureEditor_InitializeAsync_5, LinuxStrings.MainWindow_BuildSidebar_13, () => ShowSettings()));
         var summaryRow = new DockPanel { Margin = new Thickness(4, 0), Children = { ownerName, new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { new Avalonia.Controls.Shapes.Ellipse { Width = 6, Height = 6, Fill = BellTheme.Mint, Margin = new Thickness(0, 0, 7, 0) }, onlineSummary } } } };
         DockPanel.SetDock(ownerName, Dock.Right);
-        var footer = new StackPanel { Margin = new Thickness(14), Children = { new Border { BorderBrush = BellTheme.Line, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(0, 8), Child = footerGrid }, summaryRow } };
+        var footer = new StackPanel { Margin = new Thickness(14), Children = { new Border { BorderBrush = BellTheme.Line, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(0, 8), Child = footerRow }, summaryRow } };
         DockPanel.SetDock(footer, Dock.Bottom);
 
         notFound.IsVisible = false; notFound.VerticalAlignment = VerticalAlignment.Top; notFound.IsHitTestVisible = false;
