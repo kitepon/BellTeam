@@ -81,6 +81,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
         let prompt = session.chatUrl ? text : `${await preamble()}\n\n${text}`
         let sendImages = images
         let repaired = false, sent = false, followUps = 0, held = null, refused = false
+        const given = [] // every capped round's answer: delivered together only when the next round cannot run (gw73)
         const allowedBefore = page.consentPresses?.() ?? 0
         // onSent (execution's acceptance point) fires once per turn, when the page reports the thread clear and the paste is next (gw69); the call after send covers a page whose send takes no callback.
         const ready = () => { if (!sent) { sent = true; onSent() } }
@@ -138,7 +139,17 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
             if (bare && !repaired) { repaired = true; prompt = REPAIR_HINT; sendImages = []; continue }
             const used = callCount ? callCount(actorId) - callsBefore : 0
             // A turn that used >= CAP_SUSPECT_CALLS calls may have been cut by Gemini's per-turn cap: continue in the same chat until a round stays below it (no count limit: stopping while work may be unfinished is a give-up guard) (README gw-wait-capped).
-            if (!pseudoMcp && callCount && !stop.stopped && (used >= CAP_SUSPECT_CALLS || capCut)) { followUps++; if (reply.trim()) held = reply; prompt = CAP_CONTINUE; sendImages = []; continue }
+            if (!pseudoMcp && callCount && !stop.stopped && (used >= CAP_SUSPECT_CALLS || capCut)) { followUps++; if (reply.trim()) { held = reply; given.push(reply) }
+              // gw73: the quota can run out between rounds. A round's answer already given is delivered, not lost.
+              try { await configure() } catch (e) {
+                if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }
+                if (held === null || e?.code === 'GEMINI_WEB_STOPPED') throw e
+                log('[gemini-web] turn end', JSON.stringify({ botId, followUps, notContinued: e?.code }))
+                await save(botId, { ...session, chatUrl: page.url?.() ?? url })
+                return { state: 'done', text: `${given.join('\n\n')}\n\n（Gemini の ${model ?? 'モデル'} で続きを実行できなかったため、ここまでの返信です。）` }
+              }
+              prompt = CAP_CONTINUE; sendImages = []; continue
+            }
             // The round-1 answer is the member's real reply: a follow-up that only said 'finished' (no calls) adds nothing, one that worked (gw65) is delivered after it.
             if (held !== null) reply = used === 0 || !reply.trim() ? held : `${held}\n\n${reply}`
             else if (!pseudoMcp && !followUps && used === 0 && reply.trim().length <= GEMINI_REFUSAL_MAX_CHARS && GEMINI_REFUSAL.test(reply)) refused = true

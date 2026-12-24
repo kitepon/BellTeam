@@ -23,7 +23,20 @@ const MODEL_NAME = /^[A-Z][A-Za-z]*$/u
 const JA_MODEL = { ハイドロジェン: 'Hydrogen', ハイドロゲン: 'Hydrogen', 水素: 'Hydrogen', ヘリウム: 'Helium', リチウム: 'Lithium', カーボン: 'Carbon', 炭素: 'Carbon', ナイトロジェン: 'Nitrogen', 窒素: 'Nitrogen', オキシジェン: 'Oxygen', 酸素: 'Oxygen', ネオン: 'Neon' }
 // A model whose short-window quota is used up shows no name line: 'description\n上限は 12月20日 8:31にリセットされます' (live 2026-12-20 17:01 JST). Its description still says which model it is (the pairs seen with their names in gw13).
 // shortcut: only the two descriptions seen paired with a name more than once; the third (日々の暮らしをサポート) was Hydrogen and is Helium now, so it is not guessed.
-const QUOTA_NOTICE = /^上限は.*リセットされます$/u
+const QUOTA_NOTICE = /^(?:上限は.*リセットされます|(?:Usage )?limit\b.*reset.*)$/iu
+const quotaLine = text => String(text).split(/\s*\|\s*|\s*\n\s*/u).map(s => s.trim()).find(s => QUOTA_NOTICE.test(s)) ?? null
+// gw73: the notice's time is in the browser's time zone, so this runs in the page (its source is sent there). Only a future time is returned.
+export function resetIso(month, day, hour, minute, now = new Date()) {
+  const at = new Date(now)
+  if (month) {
+    at.setMonth(month - 1, day); at.setHours(hour, minute, 0, 0)
+    if (now - at > 86_400_000) at.setFullYear(at.getFullYear() + 1)
+  } else {
+    at.setHours(hour, minute, 0, 0)
+    if (now - at > 60_000) at.setDate(at.getDate() + 1) // under a minute past = the reset is arriving, not tomorrow's
+  }
+  return at > now ? at.toISOString() : null
+}
 const JA_DESCRIPTION_MODEL = { 詳細な分析: 'Neon', コードと複雑な作業: 'Carbon' }
 const JA_MODEL_RE = new RegExp(`^(\\d+\\s+)?(${Object.keys(JA_MODEL).join('|')})$`, 'u')
 // shortcut: an English Auto item whose description is one capitalized word would read as a model; the live picker is Japanese, revisit if English shows it.
@@ -65,7 +78,7 @@ const THOUGHTS_OF = `[...document.querySelectorAll('model-thoughts')].reduce((a,
 const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
 // gw50: the in-page expressions below are exported so the fixture replay tests run the production strings, not copies.
 export const SEGMENT_TASK = `[...document.querySelectorAll(${JSON.stringify(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
-export const ITEMS_OF = `[...document.querySelectorAll(${JSON.stringify(SEL.menuItem)})].map(i => ({ modeId: i.getAttribute('data-mode-id') || (i.getAttribute('data-test-id') ?? '').replace('bard-mode-option-', ''), text: i.innerText, checked: i.getAttribute('aria-checked') === 'true' }))`
+export const ITEMS_OF = `[...document.querySelectorAll(${JSON.stringify(SEL.menuItem)})].map(i => ({ modeId: i.getAttribute('data-mode-id') || (i.getAttribute('data-test-id') ?? '').replace('bard-mode-option-', ''), text: i.innerText, checked: i.getAttribute('aria-checked') === 'true', disabled: !!i.disabled || i.getAttribute('aria-disabled') === 'true' }))`
 export const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -141,36 +154,51 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   const readMenu = async () => {
     if (!(await items()).length) await until(async () => (await evaluate(`!!document.querySelector(${q(SEL.picker)})`)) === true) // not mounted yet right after load
     if (!(await items()).length && !(await press(`document.querySelector(${q(SEL.picker)})`, async () => (await items()).length > 0))) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'mode picker did not open')
-    return (await items()).map(modelOf).filter(m => isModel(m.label)) // gw23: Auto is a mode, not one of the Task models
+    return (await items()).map(i => ({ ...modelOf(i), notice: quotaLine(i.text), limited: Boolean(i.disabled || quotaLine(i.text)) }))
+  }
+  // gw73: never run a requested model's turn on another one (README "上限とモデルの守り").
+  const refuse = async (code, model, notice = null) => {
+    console.warn('gemini-web: model not selected', JSON.stringify({ code, target: model, items: (await items()).map(i => [i.modeId, i.checked, i.disabled, String(i.text).replace(/\s+/gu, ' ').slice(0, 60)]), visibility: await evaluate('document.visibilityState').catch(() => null), resumed: Boolean(chatUrlOf(await evaluate('location.href').catch(() => null))) }))
+    await closeMenu()
+    let resetAt = null
+    const at = /^上限は\s*(?:(\d{1,2})月(\d{1,2})日\s*)?(\d{1,2}):(\d{2})にリセット/u.exec(notice ?? '')
+    if (at) resetAt = (await evaluate(`(${resetIso})(${at.slice(1).map(n => Number(n ?? 0)).join(',')})`)) ?? null
+    throw Object.assign(fail(code, code === 'GEMINI_WEB_SELECTOR_BROKEN' ? 'model read-back mismatch' : model), { model, ...(code === 'GEMINI_WEB_RATE_LIMITED' && { resetAt, notice }) })
   }
   const page = {
     // -> [{ id, label, efforts }] live from the picker (Task mode)
     async listModels() {
       await ensureTask()
-      const models = await readMenu()
+      const models = (await readMenu()).filter(m => isModel(m.label)) // gw23: Auto is a mode, not one of the Task models
       await closeMenu()
       return models.map(({ id, label, efforts }) => ({ id, label, efforts }))
     },
-    // Task mode on every run; model (an id from listModels) and reasoningEffort only when given. Nothing is typed when the picker cannot give them.
+    // Task mode on every run; model (an id from listModels) and reasoningEffort only when given. Nothing is typed when the requested model cannot run.
     async configure({ model = null, reasoningEffort = null } = {}) {
       await ensureTask()
       if (!model && !reasoningEffort) return
-      const models = await readMenu()
-      const target = model ? models.find(m => bare(m.id) === bare(model)) : models.find(m => m.checked)
-      // A selection miss never fails the delivery (no named protection): warn, close the menu, run on the model the picker shows.
-      const miss = async why => { console.warn('gemini-web: model not selected', JSON.stringify({ why, target: model ?? 'current', effort: reasoningEffort, items: (await items()).map(i => [i.modeId, i.checked, String(i.text).replace(/\s+/gu, ' ').slice(0, 60)]), visibility: await evaluate('document.visibilityState').catch(() => null) })); await closeMenu() }
-      if (!target || (reasoningEffort && !target.efforts.includes(reasoningEffort))) return miss('unavailable')
-      if (!target.checked) {
-        const item = `document.querySelector(${q(`[data-test-id="bard-mode-option-${target.modeId}"]`)})`
-        if (!(await press(item, async () => !(await items()).length || (await items()).some(i => i.modeId === target.modeId && i.checked)))) return miss('press')
+      let menu = await readMenu()
+      const target = model ? menu.find(m => isModel(m.label) && bare(m.id) === bare(model)) : menu.find(m => m.checked)
+      // Task mode has no thinking level: an effort it does not offer protects nothing, so it only warns (gw56).
+      if (reasoningEffort && !target?.efforts.includes(reasoningEffort)) console.warn('gemini-web: effort not offered', JSON.stringify({ effort: reasoningEffort, target: model ?? 'current' }))
+      if (!model) return closeMenu()
+      if (!target) {
+        // A limited item may show no name (an unmapped description): the requested model could be that one.
+        const nameless = menu.find(m => m.limited && !isModel(m.label))
+        await refuse(nameless ? 'GEMINI_WEB_RATE_LIMITED' : 'GEMINI_WEB_MODEL_UNAVAILABLE', model, nameless?.notice)
+      }
+      const item = `document.querySelector(${q(`[data-test-id="bard-mode-option-${target.modeId}"]`)})`
+      for (let presses = 0; ; presses++) {
+        const now = menu.find(m => m.modeId === target.modeId)
+        if (now?.limited) await refuse('GEMINI_WEB_RATE_LIMITED', model, now.notice)
+        if (now?.checked) break
+        // One re-press, then it is the page that is broken, not a limit (no quota notice shown).
+        if (presses === 2) await refuse('GEMINI_WEB_SELECTOR_BROKEN', model)
+        await press(item, async () => !(await items()).length || (await items()).some(i => i.modeId === target.modeId && i.checked))
         await closeMenu()
-        // Read back: the picker must now show the target as the selected one.
-        const now = await readMenu(); await closeMenu()
-        if (!now.find(m => m.modeId === target.modeId)?.checked) {
-          // Cause still open (live 2026-12-18 12:46Z): one line with what the picker showed, for the next capture.
-          console.warn('gemini-web: model read-back failed', JSON.stringify({ target: target.id, items: now.map(m => [m.modeId, m.checked]), visibility: await evaluate('document.visibilityState').catch(() => null) }))
-        }
-      } else await closeMenu()
+        menu = await readMenu()
+      }
+      await closeMenu()
     },
     // maxMs bounds the whole wait (a request path such as the model list must not hang a minute); the default is the turn's.
     async open(url, { maxMs = 90_000 } = {}) {

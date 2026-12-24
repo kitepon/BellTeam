@@ -16,6 +16,10 @@
   ],
   "uses": [
     {
+      "module": "distribution",
+      "port": "distribution-profile"
+    },
+    {
       "module": "members",
       "port": "registry"
     },

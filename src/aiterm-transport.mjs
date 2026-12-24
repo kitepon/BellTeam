@@ -20,7 +20,7 @@ import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
 import { executionFailureReport, reportExecutionFailure, statusExecutionFailure } from './execution-failure-report.mjs'
 import { continuationKeyOf, recoverableTurnFailure } from './capacity-continuation.mjs'
 import { isLimitText } from './claude-limit-text.mjs'
-import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel } from './harness-accounts.mjs'
+import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel, bareModel } from './harness-accounts.mjs'
 import { quietSession } from './idle-sessions.mjs'
 import { LaunchGate } from './launch-gate.mjs'
 import { memoryPressure } from './memory-pressure.mjs'
@@ -71,11 +71,13 @@ function nextFallback(steps, after, exhausted, skipped) {
       previous.harness === step.harness && previous.model === step.model
       && (previous.reasoningEffort === undefined || step.reasoningEffort === undefined || previous.reasoningEffort === step.reasoningEffort)))
 }
+// A gemini-web home is the model alone: the picker may add or drop a version prefix, and it has no effort.
+const homeModelMatches = (harness, a, b) => harness === 'gemini-web' ? bareModel(a) === bareModel(b) : a === b
 const patternSteps = record => record?.patterns?.flatMap(pattern => pattern.steps) ?? []
 function configuredFallback(bot, record, skipped) {
   const home = { harness: bot.harness, model: bot.model, reasoningEffort: bot.reasoningEffort ?? null }
-  const steps = record?.patterns.find(({ steps: [first] }) => first.harness === home.harness && first.model === home.model
-    && (first.reasoningEffort === undefined || first.reasoningEffort === home.reasoningEffort))?.steps
+  const steps = record?.patterns.find(({ steps: [first] }) => first.harness === home.harness && homeModelMatches(home.harness, first.model, home.model)
+    && (home.harness === 'gemini-web' || first.reasoningEffort === undefined || first.reasoningEffort === home.reasoningEffort))?.steps
   if (!steps) return null
   const index = nextFallback(steps, 0, null, skipped)
   return index === -1 ? null : { home, steps: structuredClone(steps), index }
@@ -399,7 +401,8 @@ export class AitermTransport {
       emitChange: () => this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] }),
       imageFiles: (images, files) => this.imageFiles(images, files), removeImages: files => this.removeTemporaryImages(files),
       jobsOf: botId => [...this.activity.jobs].filter(job => job.bot.id === botId),
-      onWork: id => { this.activity.emit({ bot: { id } }); this.#stampEnded(id) } })
+      onWork: id => { this.activity.emit({ bot: { id } }); this.#stampEnded(id) },
+      limits: { current: bot => this.accounts ? this.providerLimit(bot) : null, record: (bot, error) => this.recordGeminiWebLimit(bot, error) } })
     // t29 (remote-seat.md "Resume after the route came back"): SM10 last seat-MCP request (ms) and refusals per (session, route).
     this.seatMcpSeen = seatMcpSeen; this.routeResumes = new Map(); this.routeWakes = new Map(); this.routeReported = new Set()
     this.accountMoves = new Map()
@@ -744,7 +747,17 @@ export class AitermTransport {
     if (!membersLease) return this.memberOperation(bot, lease => this.wakeNow(bot, { setupTest, execution, membersLease: lease, admissionCheck, sessionName, job, allowFreshAcp, priorObservation }))
     this.membersAdmission.assertLease(membersLease)
     // gw05: no Aiterm session to launch; the login and the driver are judged per turn (gemini-web-seat.md "Entry points").
-    if (this.geminiWebSeats.owns(bot)) return this.session(bot)
+    // A fallback session is an Aiterm seat; a fallback name with no live plan (the home model changed) returns to the home name.
+    if (this.geminiWebSeats.owns(bot)) {
+      const name = sessionName ?? this.session(bot)
+      if (!fallbackSession(bot.id, name)) return this.session(bot)
+      if (!await this.currentFallback(bot, name)) {
+        await this.updateSession(bot.id, bot.id, { membersLease })
+        this.sessions.set(bot.id, bot.id)
+        this.activity.emitChange({ all: false, topics: ['bots'], botIds: [bot.id], roomIds: [] })
+        return bot.id
+      }
+    }
     // a505d (memory-budget.md): the one place every cold launch and resume passes; a Lattice sweep prompt is refused here while memory is full.
     if (job) await this.refuseSweepUnderPressure(job)
     const version = this.captureStopVersion(bot)
@@ -1327,7 +1340,8 @@ export class AitermTransport {
       admissionCheck?.()
       this.requireStopVersion(current.id, version)
       // gw05: a model / effort / fast change of a gemini-web seat has no Aiterm process to configure (gemini-web-seat.md "Entry points").
-      if (this.geminiWebSeats.owns(current) && this.geminiWebSeats.owns(next)) return { botId: next.id, session: this.session(next), mode: 'configure' }
+      // On a fallback session only a model change restarts it (to leave the old plan).
+      if (this.geminiWebSeats.owns(current) && this.geminiWebSeats.owns(next) && (this.onGeminiWeb(current) || current.model === next.model)) return { botId: next.id, session: this.session(next), mode: 'configure' }
       const requiresRestart = this.needsRestart(current, next, reapply)
       if (requiresRestart) {
         const session = await this.restartNow(next, version, undefined, membersLease, admissionCheck)
@@ -1389,7 +1403,8 @@ export class AitermTransport {
   async stop(bot, version = this.captureStopVersion(bot), { membersLease, expected = this.membersAdmission.capture(), allSessions = false } = {}) {
     // harness-accounts.md "Member DELETE": deletion does not wait for the running turn; it closes like an explicit restart.
     // gw05: no Aiterm session to close; the driver stops a running turn.
-    if (this.geminiWebSeats.owns(bot)) { await this.geminiWebSeats.stop(bot); this.geminiWebSeats.forget(bot.id); if (allSessions) this.lastEndedAt.delete(bot.id); return { session_id: null, closed: false } }
+    if (this.geminiWebSeats.owns(bot) && !this.onGeminiWeb(bot)) this.geminiWebSeats.forget(bot.id)
+    if (this.onGeminiWeb(bot)) { await this.geminiWebSeats.stop(bot); this.geminiWebSeats.forget(bot.id); if (allSessions) this.lastEndedAt.delete(bot.id); return { session_id: null, closed: false } }
     const retiring = allSessions ? this.retireSeatWork(bot) : null
     if (retiring) version = retiring.version
     // harness-accounts.md: a stop ends the member's interrupted turn, so no continuation is sent for it later.
@@ -1466,7 +1481,7 @@ export class AitermTransport {
   interruptMany(bots, options = {}) {
     for (const bot of bots) this.modelHandoff?.ownerStop(bot.id)
     // gw05: a gemini-web seat has no Aiterm session; its driver stops the turn (gemini-web-seat.md).
-    const own = bots.filter(bot => this.geminiWebSeats.owns(bot))
+    const own = bots.filter(bot => this.onGeminiWeb(bot))
     if (own.length) {
       const rest = bots.filter(bot => !own.includes(bot))
       const done = Promise.all(own.map(bot => this.geminiWebSeats.stop(bot, options).then(() => this.geminiWebSeats.unwound(bot.id)).then(() => null, () => bot.id)))
@@ -1899,7 +1914,13 @@ export class AitermTransport {
         check()
         dispatchStarted = true
         // gw05: no Aiterm session; the callbacks, failure path and release below are the same as for any delivery.
-        if (this.geminiWebSeats.owns(bot)) {
+        if (this.geminiWebSeats.owns(bot)) await this.routeGeminiWeb(bot, { check, membersLease })
+        if (this.onGeminiWeb(bot)) {
+          if (!setupTest && this.accounts && this.providerLimit(bot)) {
+            const { resetAt } = await this.rateLimitHold(bot, null)
+            throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: the Gemini Web model is limited and no fallback step is usable'),
+              { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
+          }
           const answer = await this.geminiWebSeats.turn(job, message, { check, images, files, onStatus, onAnswer, onTurnEnd, transcript,
             accepted: () => { acknowledged = true; this.activity.failed.delete(bot.id); accept({ delivery: 'running' }); endAdmission() } })
           return answer
@@ -2635,7 +2656,7 @@ export class AitermTransport {
     if (typeof forkId !== 'string' || !forkId || forkId.length > 200 || typeof envelope !== 'string' || !envelope.trim())
       throw Object.assign(new Error('FORK_INVALID'), { code: 'FORK_INVALID', effect: 'not_started', status: 400 })
     // gemini-web serves its own fork (GeminiWebSeats.forkInquiry); an ACP machine main still refuses.
-    if (!this.geminiWebSeats.owns(bot) && await this.seatAcpEvidence(bot))
+    if (!this.onGeminiWeb(bot) && await this.seatAcpEvidence(bot))
       throw Object.assign(new Error('FORK_UNAVAILABLE: unsupported_harness'), { code: 'FORK_UNAVAILABLE', reason: 'unsupported_harness', effect: 'not_started', status: 409 })
     // fork.md B7: from the conversation child the callbacks and the lifetime are the registered delivery's, as for notify.
     let finishDelivery = () => {}
@@ -2653,7 +2674,7 @@ export class AitermTransport {
     }
     try { check() } catch (error) { finishDelivery(); throw error }
     const main = this.session(bot)
-    const gemini = this.geminiWebSeats.owns(bot)
+    const gemini = this.onGeminiWeb(bot)
     const fallback = gemini ? null : await this.currentFallback(bot, main)
     if (fallback) bot = fallbackBot(bot, fallback)
     else if (!gemini && codexAccountSession(bot.id, main)) bot = { ...bot, harness: 'codex', model: null, reasoningEffort: null }
@@ -2909,7 +2930,8 @@ export class AitermTransport {
             { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt: limited.resetAt })
         }
         const renew = !fallback && this.claudeAccountBot(bot) && await this.accounts.renewDue(bot.id, 'claude', bot.model)
-        if (fallback !== current || !fallback && fallbackSession(bot.id, session) || renew) {
+        // The return to a gemini-web home has no Aiterm launch: routeGeminiWeb and the review do it, never this dispatch.
+        if (!(this.geminiWebSeats.owns(bot) && !fallback) && (fallback !== current || !fallback && fallbackSession(bot.id, session) || renew)) {
           const observed = await this.observeForDispatch(bot, check)
           // A limit-ended seat (Claude keeps the cut turn on hold) can read busy or unobservable; Aiterm's limit_end proves its boundary.
           const held = !earlierFallback(current, fallback) && await this.limitHeldBoundary(bot)
@@ -3260,6 +3282,30 @@ export class AitermTransport {
 
   claudeAccountBot(bot) { return Boolean(this.accounts && bot && HARNESS.get(bot.harness) === 'claude-code') }
 
+  // gemini-web-seat.md "Rate limit and configured fallback": the seat is in the browser unless its pointer is on a fallback session.
+  onGeminiWeb(bot) { return this.geminiWebSeats.owns(bot) && !fallbackSession(bot.id, this.session(bot)) }
+
+  // Before a gemini-web delivery: move to the fallback while the model is limited, back once it is not (idle seat only).
+  async routeGeminiWeb(bot, { check, membersLease }) {
+    const onFallback = fallbackSession(bot.id, this.session(bot))
+    if (!this.accounts || !onFallback && !this.providerLimit(bot)) return
+    if (onFallback) {
+      const fallback = await this.accountFallback(bot, { refreshOrder: true })
+      if (fallback && fallback === await this.currentFallback(bot)) return
+      if (!fallbackIdle(await this.observeForDispatch(bot, check))) return
+    }
+    await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder: true })
+    check()
+  }
+
+  // resetAt for the waiting receipt: at once (2 s) when a fallback step can take it, else when the limit ends.
+  async recordGeminiWebLimit(bot, error) {
+    if (!this.accounts) return { resetAt: error.resetAt ?? null }
+    await this.accounts.recordLimit({ harness: 'gemini-web', slot: '1st', model: bot.model, resetAt: error.resetAt, text: error.notice ?? error.code })
+    const fallback = await this.accountFallback(bot)
+    return { resetAt: fallback ? new Date(this.accounts.now() + BUSY_FALLBACK_RETRY_MS).toISOString() : this.providerLimit(bot)?.resetAt ?? null }
+  }
+
   async ownerAccountDomain(bot, harness = 'claude') {
     if (!isRemoteBot(bot)) return true
     const target = await this.remoteSeats?.terminals?.connection?.target?.({
@@ -3270,8 +3316,8 @@ export class AitermTransport {
 
   async currentFallback(bot, session = this.session(bot)) {
     const plan = (await this.readRuntimeLaunches())[session]?.fallback
-    if (plan?.steps?.[plan.index] && plan.home?.harness === bot.harness && plan.home.model === bot.model
-      && plan.home.reasoningEffort === (bot.reasoningEffort ?? null)) return plan
+    if (plan?.steps?.[plan.index] && plan.home?.harness === bot.harness && homeModelMatches(bot.harness, plan.home.model, bot.model)
+      && (bot.harness === 'gemini-web' || plan.home.reasoningEffort === (bot.reasoningEffort ?? null))) return plan
     return null
   }
 
@@ -3457,7 +3503,7 @@ export class AitermTransport {
     throw harnessCliRefusal(bot.harness, wait)
   }
 
-  streamDisplays(bot) { return this.geminiWebSeats.owns(bot) ? this.geminiWebSeats.displays() : this.machineStreams.displays(this.session(bot)) }
+  streamDisplays(bot) { return this.onGeminiWeb(bot) ? this.geminiWebSeats.displays() : this.machineStreams.displays(this.session(bot)) }
 
   clearCliWait(botId) {
     if (this.cliWaits.delete(botId)) this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] })
@@ -3561,14 +3607,17 @@ export class AitermTransport {
     const slotStamp = typeof this.accounts.stamp === 'function'
       ? slot => stamps.get(slot) ?? stamps.set(slot, this.accounts.stamp('claude', slot)).get(slot)
       : null
-    for (const botId of only ?? new Set([...Object.keys(this.accounts.state.seats), ...ends.keys()])) {
+    // gemini-web members on a fallback session have no account seat row; their launch records name them.
+    const onFallback = only ? [] : Object.values(await this.readRuntimeLaunches())
+      .filter(record => record?.fallback?.home?.harness === 'gemini-web').map(record => record.botId)
+    for (const botId of only ?? new Set([...Object.keys(this.accounts.state.seats), ...ends.keys(), ...onFallback])) {
       const bot = this.resolveBot?.(botId)
       // Every recorded seat, also one launched by an earlier engine (the session map starts empty after an exchange).
       const claude = this.claudeAccountBot(bot)
       if (this.accountMoves.has(botId) || !claude && !(this.homeAccountBot(bot) && fallbackSession(botId, this.session(bot)))) continue
       const fallback = await this.accountFallback(bot), current = await this.currentFallback(bot)
       if (!claude) {
-        if (earlierFallback(current, fallback)) this.moveAtBoundary(botId)
+        if (earlierFallback(current, fallback) || !fallback && this.geminiWebSeats.owns(bot)) this.moveAtBoundary(botId)
         else this.moveFailures.delete(botId)
         continue
       }
@@ -3648,7 +3697,8 @@ export class AitermTransport {
         const wasFallback = fallbackSession(botId, this.session(bot))
         const current = await this.currentFallback(bot)
         const promotion = earlierFallback(current, fallback)
-        if (!claude && !promotion) return
+        const geminiReturn = !fallback && wasFallback && this.geminiWebSeats.owns(bot)
+        if (!claude && !promotion && !geminiReturn) return
         const providerChanged = fallback !== current || !fallback && wasFallback
         const slot = fallback ? null : await this.accounts.freeSlot('claude', bot.model)
         const recover = (slot || fallback) && this.recoveryDue(botId, seats)

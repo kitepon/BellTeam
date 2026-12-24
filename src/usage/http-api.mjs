@@ -1,3 +1,4 @@
+import { developerAccessAllowed as distributionDeveloperAccess } from '../distribution-profile.mjs'
 import { rateLimitFallbackError, rateLimitFallbackInputValid } from '../feature-settings.mjs'
 import { json, readJson } from '../http-response.mjs'
 import { SubscriptionAccessError } from '../subscriptions.mjs'
@@ -9,7 +10,7 @@ import { cliNotice } from './harness-cli-notice.mjs'
 import { errorText, localizeJsonText, message, resolveLocale } from './messages.mjs'
 import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
 
-export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat }) {
+export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, developerAccessAllowed = distributionDeveloperAccess }) {
   // a374: the setup record crosses the usage IPC with its six fields; the notice for a retired AI is added here.
   // a451: an install takes minutes and is one long usage operation. Answer when it has visibly started (the parent copy shows busy) or has ended.
   const started = pending => {
@@ -149,7 +150,8 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
           if (!/^application\/json(?:\s*;|$)/iu.test(request.headers['content-type'] ?? ''))
             throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_INPUT_INVALID')
           const input = await readJson(request, 192 * 1024)
-          if (!rateLimitFallbackInputValid(input)) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_INPUT_INVALID')
+          if (!rateLimitFallbackInputValid(input)
+            || !developerAccessAllowed && input.patterns.some(({ steps: [home] }) => home.harness === 'gemini-web')) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_INPUT_INVALID')
           rateLimitFallback = await settings.updateRateLimitFallback(input, { usageContext: await context('settings.updateRateLimitFallback') })
         }
       } catch (error) {
