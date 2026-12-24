@@ -123,7 +123,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         attach = CircleOrFlat(Icons.Paperclip, 22, BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_2, AttachAsync, LinuxStrings.MainWindow_MainWindow_3);
         stopCurrent = Circle(BellTheme.Red, LinuxStrings.MainWindow_MainWindow_4, () => _ = model.StopCurrentAsync(), LinuxStrings.MainWindow_MainWindow_4);
         stopCurrent.Content = new Border { Width = 13, Height = 13, CornerRadius = new CornerRadius(2.5), Background = Brushes.White };
-        send = Circle(BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_6, () => { if (!readOnly) _ = model.SendAsync(); }, LinuxStrings.MainWindow_MainWindow_7); send.Content = Icons.Draw(Icons.Send, 20, Brushes.White, thickness: 2.4);
+        send = Circle(BellTheme.Violet, LinuxStrings.MainWindow_MainWindow_6, () => _ = model.SendAsync(), LinuxStrings.MainWindow_MainWindow_7); send.Content = Icons.Draw(Icons.Send, 20, Brushes.White, thickness: 2.4);
         replyTarget = new ReplyTargetButton(model);
         reconnect = StripButton(LinuxStrings.MainWindow_MainWindow_8, () => { if (model.Server.Length != 0) { ShowConversation(); _ = ConnectAsync(model.Server); } });
         changeServer = StripButton(LinuxStrings.MainWindow_MainWindow_9, OpenConnectionSettings);
@@ -137,8 +137,9 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         // The separate windows read through this workspace, so they end with the main window.
         Closed += (_, _) => { _ = approvalBox?.DisposeAsync(); CancelStartupRetry(); CloseGallery(); CloseSheet(); CloseMemberWindows(); LatticeWindow.Current?.Close(); WorkGraphWindow.Current?.Close(); ApprovalsWindow.Current?.Close(); approvals.Dispose(); (startupHost.Child as IDisposable)?.Dispose(); };
         // Mac scenePhase .active: coming back to the window reads the goals again.
+        model.Paid = () => !AccountCheck();
         LinuxAccountStore.Revoked += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = StartAfterAccountAsync(model.Server, forceGate: true));
-        Activated += (_, _) => { goalPill.Reload(); (pageArea.Child as GoalsPage)?.Reload(); LinuxAccountStore.NoteForeground(); };
+        Activated += (_, _) => { goalPill.Reload(); (pageArea.Child as GoalsPage)?.Reload(); LinuxAccountStore.NoteForeground(); if (!startupHost.IsVisible && model.Connected) _ = SyncRoleAsync(); };
         if (persistPlacement) RestorePlacement();
     }
 
@@ -603,7 +604,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private void ComposerKeyDown(object? sender, KeyEventArgs e)
     {
         // Enter alone sends; Shift+Enter keeps the new line. A conversion confirmed in the IME never reaches this key handler.
-        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None) { e.Handled = true; if (!readOnly) _ = model.SendAsync(); }
+        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None) { e.Handled = true; _ = model.SendAsync(); }
         else if (e.Key == Key.V && e.KeyModifiers == KeyModifiers.Control) { e.Handled = true; _ = PasteAsync(); }
     }
     // A pasted image or image file becomes an attachment; anything else pastes as text.
@@ -817,8 +818,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         if (route != StartupPhase.Failure) startupAttempt = 0;
         switch (route)
         {
-            case StartupPhase.Ready when !readOnly && AccountCheck(): ShowAccountGate(model.Server); break;
-            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); composer.IsReadOnly = readOnly; _ = SyncRoleAsync(); await FinishEntryAsync(setup!); break;
+            case StartupPhase.Ready: ShowStartup(StartupPhase.Ready); _ = SyncRoleAsync(); await FinishEntryAsync(setup!); break;
             case StartupPhase.Onboarding: ShowStartup(StartupPhase.Onboarding, setup: setup); break;
             case StartupPhase.SignIn: ShowStartup(StartupPhase.SignIn); break;
             case StartupPhase.Paywall: ShowStartup(StartupPhase.Paywall); break;

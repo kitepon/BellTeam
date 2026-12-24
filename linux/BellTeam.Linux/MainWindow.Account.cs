@@ -6,23 +6,20 @@ namespace BellTeam.Linux;
 
 public sealed partial class MainWindow
 {
-    // First run order (app-sessions.md 7e): the account (the phone's QR, contract 1.36 s10) comes before any server. A device whose kept period holds goes straight on; when the form is not configured yet
-    // (LocalFormIds) the app goes on too: an unknown state is not a reason to stop. Android does the same.
+    // Layer 1 (the account) stands before the server only on a first start that is not entitled, with the free way in; a saved server opens at once (the guide chat, reading and export are free),
+    // and AI use is gated at each use by Workspace.EnsureAiAsync (login-billing 1.76 D1.5), as on Windows. forceGate is the parent's revocation.
     public async Task StartAfterAccountAsync(string? savedServer, bool forceGate = false)
     {
         AccountDeletion.Run = DeleteAccountAsync;
-        // F10 (Mint's ruling): the account gate no longer stands before the server screen and the free guide-Bot onboarding; it comes when the app is ready for full use (EnterAsync) or when the parent revoked this device.
-        if (!forceGate) { await Begin(savedServer); return; }
-        ShowAccountGate(savedServer);
+        if (!forceGate && (!string.IsNullOrWhiteSpace(savedServer) || !AccountCheck())) { await Begin(savedServer); return; }
+        ShowAccountGate(savedServer, preServer: !forceGate);
     }
 
-    // Expired or never subscribed: sign in or buy, or read and export conversations without sending (readOnly).
-    private bool readOnly;
-    internal Func<bool> AccountCheck { get; set; } = NeedsAccount;   // a test that connects straight to Ready stands in for an entitled device
-    private void ShowAccountGate(string? savedServer)
+    internal Func<bool> AccountCheck { get; set; } = NeedsAccount;   // a test stands in for the device's entitlement
+    private void ShowAccountGate(string? savedServer, bool preServer)
     {
         (startupHost.Child as IDisposable)?.Dispose();
-        startupHost.Child = new LinuxAccountGate(() => { readOnly = false; _ = Begin(savedServer); }, () => { readOnly = true; _ = Begin(savedServer); }); startupHost.IsVisible = true;
+        startupHost.Child = new LinuxAccountGate(() => _ = Begin(savedServer), () => _ = Begin(savedServer), preServer); startupHost.IsVisible = true;
     }
 
     // 「アカウントを削除」 (a540; Rapi's final table, Poli approved; docs/architecture/modules/apple/account-deletion.md): BellTeam holds nothing on any server, so the deletion is a local sign-out plus Approval Box's sign-out.

@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Dacă nu puteți scana codul QR, copiați acest cod și lipiți-l în „Lipiți codul” pe dispozitivul părinte.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Celălalt dispozitiv nu a primit răspunsul. Afișați un cod QR nou pe ecranul lui.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Conectarea a eșuat. Încercați din nou.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Nu s-a putut procesa ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Nu s-a putut procesa.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Acest dispozitiv nu poate confirma. Scanați codul QR cu camera dispozitivului părinte.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Conexiunea cu celălalt dispozitiv s-a întrerupt. Încercați din nou cu un cod QR nou.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Achiziția nu a putut fi finalizată. Încercați din nou.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Achiziția nu a putut fi verificată ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Achiziția nu a putut fi verificată.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Nu vă puteți conecta cu acel cont pe acest dispozitiv.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Conectarea a eșuat. Verificați rețeaua și încercați din nou.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Conectați-vă și încercați din nou.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Autentificați-vă din nou.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Autentificarea a fost anulată.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Datele de autentificare ale acestui dispozitiv nu pot fi citite. Deconectați-vă, apoi autentificați-vă din nou.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>A apărut o eroare ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>A apărut o eroare.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Conectare la server</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Transferă prin telefon</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Transferul a fost anulat.</value></data>

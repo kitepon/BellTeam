@@ -76,7 +76,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
             var menu = MacUi.Bordered(LinuxStrings.OnboardingView_Render_6, () => { }); menu.IsEnabled = !Locked; menu.Margin = new Thickness(0, 22, 0, 0); ChooseMenu(menu); column.Children.Add(menu);
         }
         if (busy) column.Children.Add(new Spinner(BellTheme.Secondary, 16) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 22, 0, 0) });
-        if (ErrorText is { } error) column.Children.Add(MacUi.Text(error, 10, BellTheme.Red, margin: new Thickness(0, 22, 0, 0)));
+        if (ErrorText is { } error) column.Children.Add(MacUi.Text(error, 12, BellTheme.Red, margin: new Thickness(0, 22, 0, 0)));
         var server = MacUi.Bordered(LinuxStrings.ConnectView_ConnectView_5, changeServer); server.IsEnabled = !busy; server.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(server);
     }
     private static string Description(AuthenticationState auth) => auth.Status switch
@@ -125,10 +125,10 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
                 var link = MacUi.Link(LinuxStrings.OnboardingView_Instructions_1, () => MacUi.OpenUrl(address, message => { writeError = message; Render(); })); link.Margin = new Thickness(0, 12, 0, 0);
                 link.FontWeight = FontWeight.Normal; link.Name = "harness-auth-link"; panel.Children.Add(link);
             }
-            else if (ui.Stage is "open_url" or "device_code" or "paste_code") panel.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Instructions_2, 10, BellTheme.Red, margin: new Thickness(0, 12, 0, 0)));
+            else if (ui.Stage is "open_url" or "device_code" or "paste_code") panel.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Instructions_2, 12, BellTheme.Red, margin: new Thickness(0, 12, 0, 0)));
             if (!string.IsNullOrEmpty(ui.UserCode))
             {
-                panel.Children.Add(MacUi.Text(LinuxStrings.HarnessAuthenticationWindow_Render_11, 10, margin: new Thickness(0, 12, 0, 0)));
+                panel.Children.Add(MacUi.Text(LinuxStrings.HarnessAuthenticationWindow_Render_11, 12, margin: new Thickness(0, 12, 0, 0)));
                 var shown = new TextBox { Classes = { "bare" }, Text = ui.UserCode, IsReadOnly = true, FontFamily = BellTheme.Mono, FontSize = 15, Margin = new Thickness(0, 12, 0, 0) };
                 shown.Name = "harness-auth-code"; AutomationProperties.SetName(shown, LinuxStrings.HarnessAuthenticationWindow_Render_11); panel.Children.Add(shown);
             }
@@ -151,7 +151,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
                         option.Name = "harness-auth-choice-" + choice.Id; panel.Children.Add(option);
                     }
             }
-            else if (ui.Input is not null) panel.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Instructions_6, 10, BellTheme.Red, margin: new Thickness(0, 12, 0, 0)));
+            else if (ui.Input is not null) panel.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Instructions_6, 12, BellTheme.Red, margin: new Thickness(0, 12, 0, 0)));
         }
         else if (!string.IsNullOrEmpty(auth.Message)) panel.Children.Add(MacUi.Text(auth.Message, 11, BellTheme.Ink));
         return panel;

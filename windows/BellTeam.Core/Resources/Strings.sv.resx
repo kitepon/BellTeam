@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Om QR-koden inte kan skannas, kopiera koden och klistra in den i ”Klistra in kod” på huvudenheten.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Svaret nådde inte den andra enheten. Visa en ny QR-kod där.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Kunde inte logga in. Försök igen.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Kunde inte behandla ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Kunde inte behandla.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Det går inte att verifiera på den här enheten. Skanna QR-koden med huvudenhetens kamera.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Anslutningen till den andra enheten bröts. Försök igen med en ny QR-kod.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Köpet kunde inte slutföras. Försök igen.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Köpet kunde inte verifieras ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Köpet kunde inte verifieras.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Det går inte att logga in med det kontot på den här enheten.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Ingen anslutning. Kontrollera nätverket och försök igen.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Logga in och försök igen.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Logga in igen.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Inloggningen avbröts.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Enhetens inloggningsuppgifter kan inte läsas. Logga ut och sedan in igen.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Det gick inte ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Det gick inte.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Anslut till servern</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Överför via mobilen</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Överföringen avbröts.</value></data>

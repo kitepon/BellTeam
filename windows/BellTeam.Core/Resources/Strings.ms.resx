@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Jika QR tidak dapat diimbas, salin kod ini dan tampalkannya pada “Tampal kod” di peranti induk.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Peranti satu lagi tidak menerima balasan. Paparkan QR baharu pada skrinnya.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Tidak dapat log masuk. Cuba lagi.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Tidak dapat diproses ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Tidak dapat diproses.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Tidak dapat disahkan pada peranti ini. Imbas kod QR menggunakan kamera peranti induk.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Sambungan ke peranti satu lagi terputus. Cuba lagi dengan QR baharu.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Pembelian tidak dapat diselesaikan. Cuba lagi.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Pembelian tidak dapat disahkan ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Pembelian tidak dapat disahkan.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Tidak dapat log masuk dengan akaun itu pada peranti ini.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Tidak dapat bersambung. Semak rangkaian dan cuba lagi.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Log masuk, kemudian cuba lagi.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Sila daftar masuk semula.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Daftar masuk dibatalkan.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Maklumat daftar masuk peranti ini tidak dapat dibaca. Daftar keluar, kemudian daftar masuk semula.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Tidak berjaya ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Tidak berjaya.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Sambung ke pelayan</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Pindah melalui telefon</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Pemindahan dibatalkan.</value></data>

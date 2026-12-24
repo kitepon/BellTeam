@@ -149,7 +149,7 @@ public sealed class MessageCard : ContentControl
             else BuildRow(message);
         }
         if (layout is not null) UpdateRow(message);
-        else if (machineCard is not null) machineCard.Update(message.MachineEvent!, MachineName(message));
+        else if (machineCard is not null) { machineCard.BotId = message.HeaderMember?.Id ?? (workspace.Selected is { Target: { IsRoom: false, Id: var selectedId } } ? selectedId : null); machineCard.Update(message.MachineEvent!, MachineName(message)); }
         else if (machineLine is not null) machineLine.Update(message);
         else if (machineWords is not null) machineWords.Text = message.MachineEvent!.Text;
         else if (secret is not null || question is not null) UpdateRequest(message);

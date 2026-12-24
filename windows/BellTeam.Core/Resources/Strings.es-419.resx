@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Si no puedes leer el QR, copia este código y pégalo en «Pegar código» en el dispositivo principal.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>El otro dispositivo no recibió la respuesta. Muestra un QR nuevo en él.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>No se pudo iniciar sesión. Inténtalo de nuevo.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>No se pudo procesar ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>No se pudo procesar.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>No se puede verificar en este dispositivo. Escanea el código QR con la cámara del dispositivo principal.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Se interrumpió la conexión. Inténtalo de nuevo con un QR nuevo.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>No se pudo completar la compra. Inténtalo de nuevo.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>No se pudo verificar la compra ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>No se pudo verificar la compra.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>No puedes iniciar sesión con esa cuenta en este dispositivo.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>No hay conexión. Revisa la red e inténtalo de nuevo.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Inicia sesión e inténtalo de nuevo.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Vuelve a iniciar sesión.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Se canceló el inicio de sesión.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>No se pudo leer la información de inicio de sesión de este dispositivo. Cierra sesión y vuelve a iniciarla.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>No funcionó ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>No funcionó.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Conectar al servidor</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Transferir con el celular</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Se canceló la transferencia.</value></data>

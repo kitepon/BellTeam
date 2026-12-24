@@ -266,7 +266,7 @@ public sealed class ProfileView : StackPanel
     {
         if (restart is { Busy: true } && restart.Id == id) return;
         var token = workspace.ConnectionToken; restart = new(id, Busy: true); RenderRestart(id);
-        try { await workspace.Management.RestartBotAsync(id, token); await workspace.RefreshManagementAsync(); restart = new(id, Note: LinuxStrings.ProfileView_RestartAsync_1); }
+        try { await workspace.RestartBotAsync(id, token); await workspace.RefreshManagementAsync(); restart = new(id, Note: LinuxStrings.ProfileView_RestartAsync_1); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { restart = null; }
         catch (Exception failure) { restart = new(id, Error: failure.Message); }
         RenderRestart(id);

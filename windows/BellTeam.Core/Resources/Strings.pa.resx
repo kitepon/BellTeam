@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>ਜੇ QR ਸਕੈਨ ਨਾ ਹੋਵੇ, ਇਹ ਕੋਡ ਕਾਪੀ ਕਰਕੇ ਮੁੱਖ ਡਿਵਾਈਸ ਦੇ “ਕੋਡ ਚਿਪਕਾਓ” ਵਿੱਚ ਚਿਪਕਾਓ।</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>ਦੂਜੇ ਡਿਵਾਈਸ ਨੂੰ ਜਵਾਬ ਨਹੀਂ ਮਿਲਿਆ।ਉਸਦੀ ਸਕ੍ਰੀਨ ’ਤੇ ਨਵਾਂ QR ਦਿਖਾਓ।</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>ਸਾਈਨ ਇਨ ਨਹੀਂ ਹੋ ਸਕਿਆ।ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>ਕਾਰਵਾਈ ਨਹੀਂ ਹੋ ਸਕੀ ({0})।</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>ਕਾਰਵਾਈ ਨਹੀਂ ਹੋ ਸਕੀ।</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕਦੀ।ਮੁੱਖ ਡਿਵਾਈਸ ਦੇ ਕੈਮਰੇ ਨਾਲ QR ਕੋਡ ਸਕੈਨ ਕਰੋ।</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>ਦੂਜੇ ਡਿਵਾਈਸ ਨਾਲ ਕਨੈਕਸ਼ਨ ਟੁੱਟ ਗਿਆ।ਨਵੇਂ QR ਨਾਲ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>ਖਰੀਦ ਪੂਰੀ ਨਹੀਂ ਹੋ ਸਕੀ।ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>ਖਰੀਦ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ ({0})।</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>ਖਰੀਦ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ।</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਉਸ ਖਾਤੇ ਨਾਲ ਸਾਈਨ ਇਨ ਨਹੀਂ ਹੋ ਸਕਦਾ।</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>ਕਨੈਕਟ ਨਹੀਂ ਹੋ ਸਕਿਆ।ਨੈੱਟਵਰਕ ਜਾਂਚ ਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>ਸਾਈਨ ਇਨ ਕਰਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>ਮੁੜ ਸਾਈਨ ਇਨ ਕਰੋ।</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>ਸਾਈਨ ਇਨ ਰੱਦ ਕੀਤਾ।</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ਦੀ ਸਾਈਨ ਇਨ ਜਾਣਕਾਰੀ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਸਾਈਨ ਆਉਟ ਕਰਕੇ ਮੁੜ ਸਾਈਨ ਇਨ ਕਰੋ।</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>ਕਾਰਵਾਈ ਅਸਫਲ ਰਹੀ ({0}{1})।</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>ਕਾਰਵਾਈ ਅਸਫਲ ਰਹੀ।</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>ਸਰਵਰ ਨਾਲ ਜੁੜੋ</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>ਫ਼ੋਨ ਰਾਹੀਂ ਲਿਆਓ</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>ਟ੍ਰਾਂਸਫ਼ਰ ਰੱਦ ਕੀਤਾ।</value></data>

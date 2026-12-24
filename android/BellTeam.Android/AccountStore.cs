@@ -110,6 +110,14 @@ public static class AccountStore
     private static void AppleReturnLine(string line) => AppleReturnLog.Append(AppleReturnLogPath, line);
 
     // Raised on every foreground: the account card reads the kept period and Play's purchases again.
+    // What AI use asks at every use (Workspace.Paid): the kept period, or this phone's own Play purchase as last read (launch, foreground, account card).
+    internal static bool OwnsPurchase;
+    internal static bool Paid()
+    {
+        if (Local is not { } form) return true;
+        try { return OwnsPurchase || form.PaidUntil() is not null; }
+        catch (Kitepon.LoginBilling.LoginBillingException) { return false; }
+    }
     public static event Action? Foreground;
     public static void NoteForeground() => Foreground?.Invoke();
 }

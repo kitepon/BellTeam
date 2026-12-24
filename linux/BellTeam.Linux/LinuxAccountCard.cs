@@ -223,7 +223,7 @@ public sealed class LinuxAccountCard : StackPanel
         };
         var button = Capsule(label, background, foreground, 12, 14, new Thickness(16, 10));
         button.FontWeight = look == Look.Secondary ? FontWeight.Normal : FontWeight.SemiBold; button.HorizontalAlignment = HorizontalAlignment.Left; button.Margin = new Thickness(0, 12, 0, 0); button.IsEnabled = !busy;
-        if (look == Look.Google) { button.BorderBrush = Hairline; button.BorderThickness = new Thickness(1); }
+        if (look == Look.Google) { button.Classes.Add("google"); button.BorderBrush = Hairline; button.BorderThickness = new Thickness(1); }
         button.Click += async (_, _) => await click();
         return button;
     }

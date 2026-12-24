@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Ak QR nemožno načítať, skopírujte tento kód a vložte ho do poľa „Vložiť kód“ na rodičovskom zariadení.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Druhé zariadenie nedostalo odpoveď. Zobrazte na ňom nový QR.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Prihlásenie zlyhalo. Skúste to znova.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Spracovanie zlyhalo ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Spracovanie zlyhalo.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Na tomto zariadení to nemožno overiť. Naskenujte QR kód fotoaparátom rodičovského zariadenia.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Spojenie s druhým zariadením sa prerušilo. Skúste to znova s novým QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Nákup sa nepodarilo dokončiť. Skúste to znova.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nákup sa nepodarilo overiť ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nákup sa nepodarilo overiť.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Na tomto zariadení sa nemožno prihlásiť týmto účtom.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Nemožno sa pripojiť. Skontrolujte sieť a skúste to znova.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Prihláste sa a skúste to znova.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Prihláste sa znova.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Prihlásenie bolo zrušené.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Prihlasovacie údaje tohto zariadenia sa nedajú načítať. Odhláste sa a potom sa znova prihláste.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Akcia zlyhala ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Akcia zlyhala.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Pripojiť k serveru</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Preniesť telefónom</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Prenos bol zrušený.</value></data>

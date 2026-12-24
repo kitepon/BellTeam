@@ -1120,6 +1120,7 @@ Vull configurar-ho</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Les converses i la configuració d’aquest servidor no s’esborraran. Per tornar-lo a fer servir, caldrà iniciar sessió.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Voleu eliminar «{0}»?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam s'executa al vostre propi entorn (Docker) i es connecta als comptes de la vostra pròpia IA, com ara Claude Code o Codex.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continua sense subscripció (xatejar amb el guia, consultar i exportar és gratuït)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Introduïu l’URL de BellTeam a la LAN. Les connexions externes utilitzen HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>No ha funcionat. Comproveu la connexió, espereu una mica i torneu-ho a provar.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Llista de bloquejos</value></data>

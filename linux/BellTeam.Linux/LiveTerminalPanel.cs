@@ -20,7 +20,8 @@ internal sealed class LiveTerminalPanel : StackPanel
     private readonly StackPanel controls = new();
     public LiveTerminalPanel(Func<string, bool, Task> sendText, Func<string, Task> sendKey)
     {
-        scroll = new ScrollViewer { MaxHeight = 320, MinHeight = 120, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = screen };
+        scroll = new ScrollViewer { MaxHeight = 320, MinHeight = 120, HorizontalScrollBarVisibility = OperatingSystem.IsAndroid() ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = screen };
+        if (OperatingSystem.IsAndroid()) screen.TextWrapping = TextWrapping.Wrap;   // a phone card cuts OAuth URLs off at its edge
         AutomationProperties.SetName(screen, LinuxStrings.HarnessAuthenticationWindow_Render_14); screen.Name = "harness-auth-terminal";
         AutomationProperties.SetName(text, LinuxStrings.OnboardingView_code_1); text.Name = "harness-auth-input";
         box = new Border { Background = BellTheme.ButtonFill, CornerRadius = new CornerRadius(8), Child = scroll, IsVisible = false };

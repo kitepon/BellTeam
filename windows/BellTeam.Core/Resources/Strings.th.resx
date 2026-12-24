@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>หากสแกน QR ไม่ได้ ให้คัดลอกรหัสนี้แล้ววางใน “วางรหัส” บนอุปกรณ์หลัก</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>อีกฝ่ายไม่ได้รับการตอบกลับ โปรดแสดง QR ใหม่บนหน้าจอของอีกฝ่าย</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>ลงชื่อเข้าใช้ไม่ได้ โปรดลองอีกครั้ง</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>ดำเนินการไม่ได้ ({0})</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>ดำเนินการไม่ได้</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>ตรวจสอบบนอุปกรณ์นี้ไม่ได้ โปรดใช้กล้องของอุปกรณ์หลักสแกนรหัส QR</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>การเชื่อมต่อกับอีกฝ่ายขาดหาย โปรดลองอีกครั้งด้วย QR ใหม่</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>ซื้อไม่สำเร็จ โปรดลองอีกครั้ง</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>ตรวจสอบการซื้อไม่ได้ ({0})</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>ตรวจสอบการซื้อไม่ได้</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>ลงชื่อเข้าใช้ด้วยบัญชีนั้นบนอุปกรณ์นี้ไม่ได้</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>เชื่อมต่อไม่ได้ ตรวจสอบเครือข่ายแล้วลองอีกครั้ง</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>โปรดลงชื่อเข้าใช้แล้วลองอีกครั้ง</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>โปรดลงชื่อเข้าใช้อีกครั้ง</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>ยกเลิกการลงชื่อเข้าใช้แล้ว</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>อ่านข้อมูลการลงชื่อเข้าใช้ของอุปกรณ์นี้ไม่ได้ โปรดลงชื่อออกแล้วลงชื่อเข้าใช้อีกครั้ง</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>ไม่สำเร็จ（{0}{1}）</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>ไม่สำเร็จ</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>เชื่อมต่อเซิร์ฟเวอร์</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>โอนผ่านมือถืออีกครั้ง</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>ยกเลิกการโอนแล้ว</value></data>

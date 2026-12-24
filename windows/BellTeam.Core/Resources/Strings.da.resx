@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Hvis QR-koden ikke kan scannes, skal du kopiere denne kode og indsætte den i »Indsæt kode« på den primære enhed.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Den anden enhed modtog ikke svaret. Vis en ny QR-kode på den anden enhed.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Kunne ikke logge ind. Prøv igen.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Kunne ikke behandle ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Kunne ikke behandle.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Kan ikke bekræftes på denne enhed. Scan QR-koden med kameraet på den primære enhed.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Forbindelsen til den anden enhed blev afbrudt. Prøv igen med en ny QR-kode.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Købet kunne ikke gennemføres. Prøv igen.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Købet kunne ikke bekræftes ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Købet kunne ikke bekræftes.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Du kan ikke logge ind med den konto på denne enhed.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Kan ikke oprette forbindelse. Kontrollér netværket, og prøv igen.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Log ind, og prøv igen.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Log ind igen.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Login blev annulleret.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Kan ikke læse loginoplysningerne på denne enhed. Log ud, og log derefter ind igen.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Det mislykkedes ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Det mislykkedes.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Forbind til server</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Overfør via mobil</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Overførslen blev annulleret.</value></data>

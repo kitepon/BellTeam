@@ -130,13 +130,16 @@ public sealed class MachineRequestCard(LinuxWorkspace workspace, string author) 
         else Children.Add(SecretCard.CardStatus(Icons.Close, LinuxStrings.MachineCards_Closed_2));
     }
 
+    // Whose seat asked: the guide Bot of an unfinished first setup is free.
+    internal string? BotId { get; set; }
+
     private async Task AnswerAsync(MachineAnswer[]? answers, string? decision)
     {
         if (sending) return;
         sending = true; foreach (var control in inputs) control.IsEnabled = false; error.Text = ""; error.IsVisible = false;
         try
         {
-            var reply = await workspace.AnswerSeatRequestAsync(Request.Key(), answers, decision);
+            var reply = await workspace.AnswerSeatRequestAsync(Request.Key(), answers, decision, BotId);
             var done = Request with { Status = reply.Status, Answers = answers ?? [], Decision = decision };
             Update(current! with { Request = done }, currentAuthor);
         }
@@ -144,6 +147,7 @@ public sealed class MachineRequestCard(LinuxWorkspace workspace, string author) 
         {
             Update(current! with { Request = Request with { Status = "expired" } }, currentAuthor);
         }
+        catch (AiNotAllowedException refusal) { error.Text = refusal.Message; error.IsVisible = true; }
         catch (Exception exception) { error.Text = LinuxStrings.MachineCards_AnswerAsync_1(exception.Message); error.IsVisible = true; }
         finally { sending = false; if (Request.IsPending()) { foreach (var control in inputs) control.IsEnabled = true; Refresh(); } }
     }

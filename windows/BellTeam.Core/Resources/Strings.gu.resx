@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR સ્કૅન ન થાય તો આ કોડ કૉપિ કરી મુખ્ય ઉપકરણના “કોડ પેસ્ટ કરો”માં પેસ્ટ કરો.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>સામેના ઉપકરણને જવાબ મળ્યો નથી. તેની સ્ક્રીન પર નવો QR બતાવો.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>સાઇન ઇન થઈ શક્યું નથી. ફરી પ્રયાસ કરો.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>પ્રક્રિયા થઈ શકી નહીં ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>પ્રક્રિયા થઈ શકી નહીં.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>આ ઉપકરણથી પુષ્ટિ થઈ શકતી નથી. મુખ્ય ઉપકરણના કેમેરાથી QR કોડ સ્કૅન કરો.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>સામેના ઉપકરણ સાથેનું જોડાણ વચ્ચે તૂટી ગયું. નવા QRથી ફરી પ્રયાસ કરો.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>ખરીદી પૂર્ણ થઈ શકી નહીં. ફરી પ્રયાસ કરો.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>ખરીદી ચકાસી શકાઈ નહીં ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>ખરીદી ચકાસી શકાઈ નહીં.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>આ ઉપકરણ પર તે એકાઉન્ટથી સાઇન ઇન થઈ શકતું નથી.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>જોડાઈ શકતું નથી. નેટવર્ક તપાસીને ફરી પ્રયાસ કરો.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>સાઇન ઇન કર્યા પછી ફરી પ્રયાસ કરો.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>ફરી સાઇન ઇન કરો.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>સાઇન ઇન રદ કર્યું.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>આ ઉપકરણની સાઇન-ઇન માહિતી વાંચી શકાતી નથી. સાઇન આઉટ કરીને ફરી સાઇન ઇન કરો.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>પ્રક્રિયા નિષ્ફળ ગઈ ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>પ્રક્રિયા નિષ્ફળ ગઈ.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>સર્વર સાથે જોડો</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>સ્માર્ટફોનથી ટ્રાન્સફર કરો</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>ટ્રાન્સફર રદ કર્યું.</value></data>

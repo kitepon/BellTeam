@@ -1120,6 +1120,7 @@ Ezt szeretném beállítani</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>A szerver beszélgetései és beállításai nem törlődnek. Az újbóli használathoz be kell jelentkeznie.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Törli ezt: „{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>A BellTeam saját környezetben (Docker) fut, és a saját MI-szolgáltatás fiókjaihoz (például Claude Code vagy Codex) csatlakozik.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Folytatás előfizetés nélkül (a beszélgetés az útmutatóval, a megtekintés és az exportálás ingyenes)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Adja meg a BellTeam URL-címét a LAN hálózaton. Külső kapcsolathoz HTTPS szükséges.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Valami nem sikerült. Ellenőrizze a kapcsolatot, várjon egy kicsit, majd próbálja újra.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blokkolások listája</value></data>

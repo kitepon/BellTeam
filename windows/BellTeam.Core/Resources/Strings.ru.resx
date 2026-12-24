@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Если QR не сканируется, скопируйте этот код и вставьте его в поле «Вставить код» на родительском устройстве.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Другое устройство не получило ответ. Покажите на нём новый QR.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Не удалось войти. Повторите попытку.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Не удалось выполнить операцию ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Не удалось выполнить операцию.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Подтвердить на этом устройстве нельзя. Отсканируйте QR-код камерой родительского устройства.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Соединение с другим устройством прервано. Повторите попытку с новым QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Не удалось завершить покупку. Повторите попытку.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Не удалось проверить покупку ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Не удалось проверить покупку.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>На этом устройстве нельзя войти с этой учётной записью.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Нет соединения. Проверьте сеть и повторите попытку.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Войдите и повторите попытку.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Войдите снова.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Вход отменён.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Не удалось прочитать данные входа на этом устройстве. Выйдите и войдите снова.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Не удалось ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Не удалось.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Подключиться к серверу</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Перенести со смартфона</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Перенос отменён.</value></data>

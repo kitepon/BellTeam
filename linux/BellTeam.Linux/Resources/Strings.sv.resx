@@ -1120,6 +1120,7 @@ Jag vill konfigurera det här</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Serverns konversationer och inställningar raderas inte. Du måste logga in för att använda den igen.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Ta bort ”{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam körs i din egen miljö (Docker) och ansluter till kontona för din egen AI, till exempel Claude Code eller Codex.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Fortsätt utan abonnemang (chatta med guiden, läsa och exportera gratis)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Ange URL:en till BellTeam på ditt LAN. Extern åtkomst använder HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Något gick fel. Kontrollera anslutningen, vänta en stund och försök igen.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blockeringar</value></data>

@@ -1120,6 +1120,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Razgovori i postavke na ovom poslužitelju neće se izbrisati. Za ponovnu uporabu morate se prijaviti.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Izbrisati „{0}“?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam radi u vašem vlastitom okruženju (Docker) i povezuje se s računima vaše vlastite umjetne inteligencije, poput Claude Codea ili Codexa.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Nastavi bez pretplate (razgovor s vodičem, pregled i izvoz su besplatni)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Unesite URL za BellTeam na LAN-u. Za vanjsku vezu koristite HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Nešto nije uspjelo. Provjerite vezu, pričekajte malo i pokušajte ponovno.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Popis blokada</value></data>

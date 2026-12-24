@@ -28,6 +28,7 @@ internal sealed class ConnectView : StartupBackdrop, IDisposable
     public ConnectView(BellApi api, Uri origin, ISessionTokenStore tokens, Action loggedIn, Action changeServer)
     {
         this.api = api; this.origin = origin; this.tokens = tokens; this.loggedIn = loggedIn;
+        Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(code, false);
         var frame = new Grid { MaxWidth = 520, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(30, 40), RowDefinitions = new RowDefinitions("*,Auto") };
         var body = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 10 };
         body.Children.Add(Centered(MacUi.Text(LinuxStrings.ConnectView_ConnectView_1, 28, BellTheme.Ink, FontWeight.Bold)));

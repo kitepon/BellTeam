@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR न पढ़ पाएँ तो यह कोड कॉपी करें और पैरेंट डिवाइस में “कोड पेस्ट करें” पर पेस्ट करें।</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>दूसरे डिवाइस को जवाब नहीं मिला।वहाँ नया QR दिखाएँ।</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>साइन इन नहीं हुआ।फिर कोशिश करें।</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>प्रक्रिया पूरी नहीं हुई（{0}）。</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>प्रक्रिया पूरी नहीं हुई。</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>इस डिवाइस से पुष्टि नहीं हो सकती।पैरेंट डिवाइस के कैमरे से QR कोड स्कैन करें।</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>दूसरे डिवाइस से कनेक्शन टूट गया।नए QR से फिर कोशिश करें।</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>खरीद पूरी नहीं हुई।फिर कोशिश करें।</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>खरीद सत्यापित नहीं हुई（{0}）。</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>खरीद सत्यापित नहीं हुई。</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>इस डिवाइस पर उस खाते से साइन इन नहीं हो सकता।</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>कनेक्ट नहीं हो सका।नेटवर्क जाँचकर फिर कोशिश करें।</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>साइन इन करके फिर कोशिश करें।</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>फिर से साइन इन करें।</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>साइन-इन रद्द किया।</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>इस डिवाइस की साइन-इन जानकारी पढ़ी नहीं जा सकी। साइन आउट करके फिर से साइन इन करें।</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>काम नहीं हुआ ({0}{1})।</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>काम नहीं हुआ।</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>सर्वर से जुड़ें</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>फ़ोन से ट्रांसफ़र</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>ट्रांसफ़र रद्द किया।</value></data>

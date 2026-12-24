@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Falls der QR-Code nicht lesbar ist, kopieren Sie diesen Code und fügen Sie ihn auf dem Hauptgerät unter „Code einfügen“ ein.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Das andere Gerät hat die Antwort nicht erhalten. Zeigen Sie dort einen neuen QR-Code an.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Verarbeitung fehlgeschlagen ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Verarbeitung fehlgeschlagen.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Auf diesem Gerät ist keine Bestätigung möglich. Scannen Sie den QR-Code mit der Kamera des Hauptgeräts.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Die Verbindung zum anderen Gerät wurde unterbrochen. Versuchen Sie es mit einem neuen QR-Code erneut.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Der Kauf konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Der Kauf konnte nicht bestätigt werden ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Der Kauf konnte nicht bestätigt werden.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Auf diesem Gerät ist keine Anmeldung mit diesem Konto möglich.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Keine Verbindung. Prüfen Sie das Netzwerk und versuchen Sie es erneut.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Melden Sie sich an und versuchen Sie es erneut.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Bitte erneut anmelden.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Anmeldung abgebrochen.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Die Anmeldedaten dieses Geräts sind nicht lesbar. Melden Sie sich ab und erneut an.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Fehlgeschlagen ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Fehlgeschlagen.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Mit Server verbinden</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Per Smartphone übertragen</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Übertragung abgebrochen.</value></data>
