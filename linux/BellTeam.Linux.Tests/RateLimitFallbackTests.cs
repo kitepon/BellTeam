@@ -120,6 +120,42 @@ public sealed class RateLimitFallbackTests
     });
 
     [Fact]
+    public Task AGeminiWebHomeIsShownByNameAndCannotBeMovedIntoATarget() => Ui.Run(async () =>
+    {
+        var backend = new Backend { Record = new(Backend.InitialRevision, [new([new("gemini-web", "4-carbon"), new("claude", "opus")])]) };
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, backend));
+        await workspace.ConnectAsync("http://localhost:1/", listen: false);
+        var window = new SettingsWindow(workspace, compactHidden: []) { Width = 420, Height = 830 };
+        window.Show();
+        try
+        {
+            await window.SelectAsync(SettingsPage.Fallback);
+            Layout();
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text?.Contains("Gemini Web · ", StringComparison.Ordinal) == true);
+            Buttons(LinuxStrings.Fallback_Edit).Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Layout();
+            var harnesses = window.GetVisualDescendants().OfType<ComboBox>()
+                .Select(combo => ((IEnumerable<FormOption>)combo.ItemsSource!).Select(option => option.Id).ToArray())
+                .Where(ids => ids.Contains("antigravity")).ToArray();
+            Assert.Equal(2, harnesses.Length);
+            Assert.Contains("gemini-web", harnesses[0]);
+            Assert.DoesNotContain("gemini-web", harnesses[1]);
+            // One pair moves the pattern (only one, so disabled), one pair each step (blocked by the web home).
+            var moves = Buttons(LinuxStrings.Fallback_Up).Concat(Buttons(LinuxStrings.Fallback_Down)).ToArray();
+            Assert.Equal(6, moves.Length);
+            Assert.DoesNotContain(moves, button => button.IsEffectivelyEnabled);
+        }
+        finally { window.Close(); }
+
+        Button[] Buttons(string label) => window.GetVisualDescendants().OfType<Button>().Where(button => Equals(button.Content, label)).ToArray();
+        void Layout()
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+        }
+    });
+
+    [Fact]
     public async Task FirstSaveSendsAnExplicitNullRevisionAndOmitsUnspecifiedEffort()
     {
         var backend = new Backend();
@@ -143,6 +179,7 @@ public sealed class RateLimitFallbackTests
         private FallbackRecord record = new(InitialRevision,
             [new([new("claude", "sonnet")]), new([new("grok", "grok-4"), new("codex", "gpt", "high")])]);
         internal JsonElement? LastPatch { get; private set; }
+        internal FallbackRecord Record { init => record = value; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {

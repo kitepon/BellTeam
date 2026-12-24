@@ -257,7 +257,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
         for (var i = 0; i < pattern.Steps.Length; i++)
         {
             var step = pattern.Steps[i];
-            var harness = RateLimitFallback.Harnesses.FirstOrDefault(item => item.Id == step.Harness).Label ?? step.Harness;
+            var harness = RateLimitFallback.Label(step.Harness);
             var model = catalog.GetValueOrDefault(step.Harness)?.Models.FirstOrDefault(item => item.Id == step.Model)?.Label ?? step.Model;
             var effort = step.ReasoningEffort is { } effortId ? EffortText.Label(effortId) : i == 0 ? AppStrings.SettingsFallback_PatternCard_1 : null;
             var title = Text(StepTitle(i), 12, i == 0 || i == active ? Violet : Secondary, FontWeights.SemiBold, new Thickness(0, 0, 0, 2));
@@ -327,7 +327,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     {
         var panel = new StackPanel();
         panel.Children.Add(Text(StepTitle(index), 15, index == 0 ? Violet : Ink, FontWeights.SemiBold));
-        var harness = EditorFormView.Popup("CLI", RateLimitFallback.Harnesses.Select(item => new FormOption(item.Id, item.Label)), draft[index].Harness);
+        var harness = EditorFormView.Popup("CLI", RateLimitFallback.Choices(index, catalog.ContainsKey(SeatControlApi.GeminiWebId), draft[index].Harness).Select(item => new FormOption(item.Id, item.Label)), draft[index].Harness);
         var model = EditorFormView.Popup(AppStrings.MemberEditors_ModelPicker_2, [], null);
         var effort = EditorFormView.Popup(AppStrings.MemberEditors_ModelPicker_3, [], null);
         var missing = Text(AppStrings.SettingsFallback_EditStep_3, 12, Secondary);
@@ -360,7 +360,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
             if (updating || harness.SelectedValue is not string id || id == draft[index].Harness) return;
             draft[index] = new(id, "");
             Fill();
-            validate();
+            if (index == 0 && draft.Count > 1) Render(); else validate();   // the move buttons depend on the home harness
         };
         model.SelectionChanged += (_, _) =>
         {
@@ -378,8 +378,10 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
         if (draft.Count > 1)
         {
             var actions = Commands();
-            actions.Children.Add(Command(AppStrings.SettingsFallback_PatternList_3, () => Move(draft, index, -1), index > 0));
-            actions.Children.Add(Command(AppStrings.SettingsFallback_PatternList_4, () => Move(draft, index, 1), index + 1 < draft.Count));
+            // A move must not put gemini-web (home only) into a fallback target.
+            var webHome = draft[0].Harness == SeatControlApi.GeminiWebId;
+            actions.Children.Add(Command(AppStrings.SettingsFallback_PatternList_3, () => Move(draft, index, -1), index > 0 && !(webHome && index == 1)));
+            actions.Children.Add(Command(AppStrings.SettingsFallback_PatternList_4, () => Move(draft, index, 1), index + 1 < draft.Count && !(webHome && index == 0)));
             actions.Children.Add(Command(AppStrings.MemberEditors_AskDelete_1, () => { draft.RemoveAt(index); Render(); }));
             panel.Children.Add(actions);
         }
