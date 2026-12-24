@@ -73,7 +73,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         if (ErrorText is { } error) column.Children.Add(MacUi.Text(error, 12, MacUi.Red, margin: new Thickness(0, 22, 0, 0)));
         var server = MacUi.Bordered(AppStrings.OnboardingView_Render_7, changeServer); server.IsEnabled = !busy; server.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(server);
     }
-    private static string Description(AuthenticationState auth) => auth.Status switch
+    private static string Description(AuthenticationState auth) => (auth.InProgress ? "waiting" : auth.Status) switch
     {
         "authenticated" => AppStrings.OnboardingView_Description_1, "blocked" => AppStrings.OnboardingView_Description_2,
         "failed" => AppStrings.OnboardingView_Description_3, _ => AppStrings.OnboardingView_Description_4
@@ -227,7 +227,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     }, authReply: true);
 
     // The official login is pending, or the server is still checking or installing the chosen AI.
-    private bool WantsPolling => state.Auth?.Status == "waiting" || state.Install is { } install && HarnessInstallRunner.Waiting(install);
+    private bool WantsPolling => state.Auth?.InProgress == true || state.Install is { } install && HarnessInstallRunner.Waiting(install);
     private void UpdatePolling()
     {
         if (!disposed && WantsPolling) { if (!timer.IsEnabled) timer.Start(); }

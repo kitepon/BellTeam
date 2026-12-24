@@ -14,7 +14,9 @@ public sealed record AuthenticationState
     // Live-PTY login (usage u4): the id every typed input is bound to, and the redacted screen of the official CLI. Null from a server without the seam: auth_ui stays the whole UI then.
     [JsonPropertyName("session_id")] public string? SessionId { get; init; }
     public AuthenticationTerminal? Terminal { get; init; }
-    public bool CanType => Status == "waiting" && Terminal is { Alive: true } && !string.IsNullOrEmpty(SessionId);
+    // The server keeps "blocked" for a slot with no login yet while its official login is open (requests-and-auth.md, same as web/auth-flow.js).
+    public bool InProgress => Status == "waiting" || Status == "blocked" && (!string.IsNullOrEmpty(SessionId) || AuthUi?.Binding is not null);
+    public bool CanType => InProgress && Terminal is { Alive: true } && !string.IsNullOrEmpty(SessionId);
 }
 // aiterm.agent-auth-result.v1 terminal: Aiterm strips control codes and masks printed secrets before BellTeam sees the screen; seq grows on every screen change.
 public sealed record AuthenticationTerminal(string Screen = "", int Cols = 0, int Rows = 0, int Seq = 0, bool Alive = false, bool Redacted = false)
