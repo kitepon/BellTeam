@@ -61,7 +61,8 @@ export const notStarted = error => {
 // remote-seat.md "Remote-seat not-started proof": the durable receipt requeues the same ID only on this delivery-bound field.
 export const remoteSeatNotStarted = (bot, deliveryId, error) =>
   isRemoteBot(bot) && typeof deliveryId === 'string' && deliveryId && error?.effect === 'not_started'
-    && (NOT_STARTED.has(error.code) || reachability(error.code) || authenticationPreflightCodes.includes(error.code) || refused(error))
+    && (NOT_STARTED.has(error.code) || reachability(error.code) || authenticationPreflightCodes.includes(error.code) || refused(error)
+      || error.preLaunch === true && /^[A-Z][A-Z0-9_]{0,63}$/u.test(error.code))
     ? { schema: 'bellteam.remote-seat-not-started.v1', code: error.code, deliveryId, botId: bot.id, terminalId: bot.terminalId } : null
 
 // Throughline's public CLI runs on the server as the seat user (Rivalin remote-ingest.md, Throughline >= 0.17.0). The seat
@@ -222,11 +223,15 @@ export class RemoteSeats {
       // A fork's refusal goes back to its asker; the main seat's queue and launch notice are not touched (execution/fork.md).
       // terminals' C8 auth check (codex/grok) refuses in Aiterm's shape: notice only, no observer (exit = the member's next drain).
       const refusal = refused(error)
+      // remote-seat.md "preLaunch": a not_started raised here precedes agent_launch whatever its code (reloadKey's closures never pass here).
+      if (error?.effect === 'not_started') error.preLaunch = true
+      const listed = NOT_STARTED.has(error?.code) || reachability(error?.code)
       if (kind !== 'fork' && refusal) this.notice(bot, refusal)
-      else if (kind !== 'fork' && (NOT_STARTED.has(error?.code) || reachability(error?.code))) {
+      else if (kind !== 'fork' && (listed || error?.preLaunch)) {
         this.wait(bot)
         this.notice(bot, error)
-        if (error.code === 'TERMINAL_TARGET_CHANGED') this.terminals.connection.observe?.(bot.terminalId)
+        // An unlisted code has no observer armed by its raiser, so this edge is its exit.
+        if (!listed || error.code === 'TERMINAL_TARGET_CHANGED') this.terminals.connection.observe?.(bot.terminalId)
       }
       throw notStarted(error)
     }
