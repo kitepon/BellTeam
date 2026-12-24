@@ -251,16 +251,18 @@ The deadline is the only requirement on a repeating wait: an open 接続 stops t
 
 | State | Event | Next state |
 | --- | --- | --- |
-| none | save with `until` / `template` | enabled, 接続 added |
+| none | save with `until` / `template` | enabled, 接続 added (`condition add` refused `not_accepted`: back to none; `unknown`: kept) |
 | none | save without a deadline | none (`SCHEDULE_UNTIL_REQUIRED`) |
 | enabled | exit 75 before the deadline | enabled |
 | enabled | exit 0, resolve succeeds | disabled, 接続 resolved |
 | enabled | other exit / signal / failed resolve | disabled, 接続 open, one lane notice |
 | enabled | deadline reached (command not run) | disabled, 接続 open, one lane notice |
-| enabled | lane notice undeliverable | enabled, settled again on the next tick |
+| enabled | disable fails | enabled, no notice sent, settled again on the next tick |
+| enabled | lane notice fails after the disable | enabled again, settled and noticed on the next tick (a `once` stays disabled) |
 | enabled | task done, retired or gone | removed, 接続 closed |
 | enabled | restart | enabled (`until` is persisted; an expired one is handled on the first tick) |
-| disabled | 24 h later (03:00 JST maintenance) | removed, 接続 closed, the task is nudged again |
+| disabled | `remove_schedule` / HTTP DELETE | removed, 接続 closed, the task is nudged again |
+| disabled | 24 h after `lastRunAt` / `until` (03:00 JST maintenance) | removed, 接続 closed, the task is nudged again |
 | stored before the requirement, no deadline | rename / disable / enable, same kind and command | unchanged rules, no deadline asked |
 
 Release order: body first (its `members/protocol.mjs` and `schedule-definition.mjs` accept `connect`/`template` and the `schedules.connectionRemoved` effect, and `members-assembly` calls `scheduler.releaseConnection`), then members. Add-after-save is the parent facade's (Molly).

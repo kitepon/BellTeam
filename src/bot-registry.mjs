@@ -685,15 +685,12 @@ export class BotRegistry extends Map {
         revision: nextScheduleRevision(existing),
         ...(input.kind === 'after_turn' ? { afterTurn } : {}),
       }, this.now(), { enforceTemplateCommand: true, strictUntil: !unchangedLegacyUntil, strictTemplateUntil: !unchangedLegacyTemplateUntil })
-      if (schedule.connect && schedule.kind !== 'once' && !schedule.template) {
-        const legacyConnect = Boolean(existing?.connect) && !existing.template
+      // An open 接続 stops task nudges and a result watch wakes nobody on 75, so a repeating wait needs a deadline to end by itself.
+      const waits = item => item?.connect ? 'connect' : item?.notify === 'result' ? 'result' : null
+      if (waits(schedule) && schedule.kind !== 'once' && !scheduleDeadline(schedule)) {
+        const legacy = waits(existing) === waits(schedule) && !scheduleDeadline(existing)
           && existing.kind === schedule.kind && existing.command === schedule.command
-        if (!legacyConnect) throw registryError('SCHEDULE_CONNECT_TEMPLATE_REQUIRED')
-      }
-      if (schedule.notify === 'result' && schedule.kind !== 'once' && !scheduleDeadline(schedule)) {
-        const legacyResult = existing?.notify === 'result' && !scheduleDeadline(existing)
-          && existing.kind === schedule.kind && existing.command === schedule.command
-        if (!legacyResult) throw registryError('SCHEDULE_UNTIL_REQUIRED')
+        if (!legacy) throw registryError('SCHEDULE_UNTIL_REQUIRED')
       }
       return { schedules: existing ? schedules.map(item => item.id === schedule.id ? schedule : item) : [...schedules, schedule], value: schedule }
     }))
