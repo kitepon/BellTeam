@@ -254,9 +254,10 @@ function fallbackPatternsValid(patterns) {
   return Array.isArray(patterns) && patterns.length <= 10 && patterns.every(pattern => object(pattern)
     && Object.keys(pattern).length === 1 && Object.hasOwn(pattern, 'steps')
     && Array.isArray(pattern.steps) && pattern.steps.length >= 1 && pattern.steps.length <= 5
-    && pattern.steps.every(step => object(step) && Object.hasOwn(step, 'harness') && Object.hasOwn(step, 'model')
+    && pattern.steps.every((step, index) => object(step) && Object.hasOwn(step, 'harness') && Object.hasOwn(step, 'model')
       && Object.keys(step).every(key => ['harness', 'model', 'reasoningEffort'].includes(key))
-      && CLI_IDS.includes(step.harness) && fallbackText(step.model, 200)
+      // gemini-web is a home only; the Owner HTTP entrance also gates it to the developer distribution.
+      && (CLI_IDS.includes(step.harness) || index === 0 && step.harness === 'gemini-web') && fallbackText(step.model, 200)
       && (!Object.hasOwn(step, 'reasoningEffort') || fallbackText(step.reasoningEffort, 50))))
 }
 
