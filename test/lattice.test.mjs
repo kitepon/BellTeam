@@ -1268,6 +1268,7 @@ test('cli: code chart maintenance never holds one of the gate slots (d0a42588)',
   })
   const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl, maxChildren: 1 })
   const syncs = [cli.repoSync('alpha'), cli.repoSync('beta')]
+  while (!held.length) await new Promise(resolve => setImmediate(resolve))
   assert.equal((await cli.run({ id: 'alpha', args: ['status'] })).exitCode, 0, 'a seat run goes through while a sync runs')
   assert.equal(held.length, 1, 'one maintenance child at a time')
   held.shift()()
