@@ -424,6 +424,16 @@ final class BellAPI {
         }
     }
 
+    /// Failures that mean the pooled connection is dead, so one retry on a new connection can succeed.
+    /// - timedOut before the request's own timer: the shared connection died (its requests fail at the same instant).
+    /// - timedOut on a reused connection: the app kept waiting on a connection nobody answers.
+    /// - secureConnectionFailed on a reused connection: it already passed the handshake and dropped mid-body (b043a77c). On a new one it is a real TLS failure.
+    static func isDeadConnection(_ code: URLError.Code, reused: Bool, beforeTimeout: Bool) -> Bool {
+        code == .networkConnectionLost
+            || code == .timedOut && (beforeTimeout || reused)
+            || code == .secureConnectionFailed && reused
+    }
+
     private func load(_ request: URLRequest, callerContext: String? = nil) async throws -> (Data, URLResponse, BellRequestTrace) {
         let startedAt = Date()
         let startedState = diagnostics.requestStartAppState()
@@ -457,12 +467,10 @@ final class BellAPI {
                     startedContinuousTick: firstStartedContinuousTick, startedState: firstState,
                     returnedResponse: true, errorCode: nil, metrics: metrics.snapshot()))
             }
-            // A timedOut before the request's own timer is a dead shared connection (its requests fail at the same instant), handled like connection lost.
-            // A timedOut on a reused connection is the same dead leg (the app kept waiting on a connection nobody answers), so the retry opens a new one.
-            catch let error as URLError where request.httpMethod == "GET" && (error.code == .networkConnectionLost
-                || error.code == .timedOut && (Double(DispatchTime.now().uptimeNanoseconds - firstStartedTick) / 1e9
-                    < min(request.timeoutInterval, session.configuration.timeoutIntervalForRequest)
-                    || metrics.snapshot()?.transactionMetrics.last?.isReusedConnection == true)) {
+            catch let error as URLError where request.httpMethod == "GET" && Self.isDeadConnection(error.code,
+                reused: metrics.snapshot()?.transactionMetrics.last?.isReusedConnection == true,
+                beforeTimeout: Double(DispatchTime.now().uptimeNanoseconds - firstStartedTick) / 1e9
+                    < min(request.timeoutInterval, session.configuration.timeoutIntervalForRequest)) {
                 attemptDetails.append(recordedAttempt(startedAt: firstStartedAt, startedTick: firstStartedTick,
                     startedContinuousTick: firstStartedContinuousTick, startedState: firstState,
                     returnedResponse: false, errorCode: error.errorCode, metrics: metrics.snapshot()))

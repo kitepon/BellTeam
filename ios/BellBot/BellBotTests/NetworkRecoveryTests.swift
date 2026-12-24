@@ -87,6 +87,11 @@ final class NetworkRecoveryTests: XCTestCase {
         XCTAssertEqual(scenario.reports.count, 0)
     }
 
+    func testSecureConnectionFailureIsADeadConnectionOnlyWhenReused() {
+        XCTAssertTrue(BellAPI.isDeadConnection(.secureConnectionFailed, reused: true, beforeTimeout: false))
+        XCTAssertFalse(BellAPI.isDeadConnection(.secureConnectionFailed, reused: false, beforeTimeout: true))
+    }
+
     func testEarlyTimedOutGETIsRetriedOnceLikeALostConnection() async throws {
         let scenario = NetworkScenario(failures: 1, failureCode: .timedOut, earlyTimeout: true)
         let api = makeAPI(scenario)
