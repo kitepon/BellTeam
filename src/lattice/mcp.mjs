@@ -44,18 +44,21 @@ async function dryRunFindings({ lattice, from, args }) {
     return dry?.result ? `\n\n同じ入力を --dry-run で検証した結果（何も書き込んでいません）: ${JSON.stringify(dry.result).slice(0, 3500)}` : ''
   } catch { return '' }
 }
-// B2: the task the caller is about to start, from the body's chart memo; nothing when the memo is not readable.
-async function taskCard(lattice, start) {
+// B2: the task the caller is about to start, from the body's chart memo; nothing when the memo is not readable or does not answer in time.
+async function taskCard(lattice, start, waitMs) {
+  let timer
   try {
-    const snapshot = await lattice.chart?.(start.projectId)
+    // The catch is on the read itself: a rejection after the wait ended must not go unhandled.
+    const read = Promise.resolve(lattice.chart?.(start.projectId)).catch(() => null)
+    const snapshot = await Promise.race([read, new Promise(resolve => { timer = setTimeout(resolve, waitMs, null) })])
     const card = Array.isArray(snapshot?.cards) ? snapshot.cards.find(item => item.plan === start.plan && item.taskId === start.task) : null
     if (!card) return ''
     return `\n\n着手する工程: 題「${card.title}」 / lane ${card.lane ?? '(なし)'} / 種別 ${card.kind ?? 'task'} / 完了条件: ${card.doneCondition ?? '(なし)'} / 設計メモ: ${String(card.designMemo ?? '(なし)').slice(0, 1500)}`
-  } catch { return '' }
+  } catch { return '' } finally { clearTimeout(timer) }
 }
 
 export const latticeToolHandlers = {
-  async lattice({ lattice, from, args, registry, addGate = defaultAddGate, fork = false }) {
+  async lattice({ lattice, from, args, registry, addGate = defaultAddGate, fork = false, cardWaitMs = 5000 }) {
     const sender = registry?.get(from) ?? null, web = isGeminiWeb(sender)
     if (args.args?.[0] === 'todo' && args.args[1] === 'block')
       throw Object.assign(new Error(web ? `Blocking a task is retired. ${WAIT_FORMS_WEB}` : `todo block is retired. ${WAIT_FORMS}`), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE', status: 400 })
@@ -68,7 +71,7 @@ export const latticeToolHandlers = {
     try { settle = bots.length ? addGate.admit(from, bots, sender) : start ? addGate.admitStart(from, start, sender) : null } catch (error) {
       // B1/B2 (tool-efficiency t02c): the refusal itself carries what the caller would fetch next; the gate, its key and its consumption are untouched.
       if (error?.code === ADD_CHECK_CODE && !web) error.message += await dryRunFindings({ lattice, from, args })
-      if (error?.code === START_CHECK_CODE) error.message += await taskCard(lattice, start)
+      if (error?.code === START_CHECK_CODE) error.message += await taskCard(lattice, start, cardWaitMs)
       throw error
     }
     if (done && typeof addGate.admitDone === 'function') {
