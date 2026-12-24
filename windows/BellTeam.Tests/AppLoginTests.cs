@@ -276,14 +276,16 @@ public sealed class AppLoginTests
         Assert.Equal(shown, ids.Contains("first-screen-signout")); Assert.Equal(shown, ids.Contains("first-screen-delete"));
     });
 
-    // Stage-1 F6(2): a long join code is shown whole, no line cut by the box.
+    // Stage-1 F6(2): the real join code is about 1,600 characters; the box shows two whole lines (the rest scrolls), neither cut nor as tall as the code.
     [Fact]
-    public void ALongJoinCodeIsNotClippedByItsBox() => RunSta(() =>
+    public void ALongJoinCodeShowsTwoWholeLines() => RunSta(() =>
     {
-        var view = new FirstScreenView(new AccountView(Local())); view.ShowApproval("QR-LINK", DateTimeOffset.Now.AddMinutes(10), "#lbc1:" + new string('A', 160));
+        var view = new FirstScreenView(new AccountView(Local())); view.ShowApproval("QR-LINK", DateTimeOffset.Now.AddMinutes(10), "#lbc1:" + new string('A', 1600));
         view.Measure(new Size(520, double.PositiveInfinity)); view.Arrange(new Rect(0, 0, 520, view.DesiredSize.Height)); view.UpdateLayout();
         var code = Descendants<TextBox>(view).Single(b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code");
-        Assert.True(code.LineCount > 2 && code.ExtentHeight <= code.ViewportHeight + 0.5, $"lines {code.LineCount}, extent {code.ExtentHeight}, viewport {code.ViewportHeight}");
+        Assert.Equal(1, code.GetLastVisibleLineIndex());
+        var second = code.GetRectFromCharacterIndex(code.GetCharacterIndexFromLineIndex(1));
+        Assert.True(second.Bottom <= code.ActualHeight && code.ActualHeight < 80, $"line 2 bottom {second.Bottom}, box {code.ActualHeight}");
     });
 
     // L4 render helper: cold-start child screens to PNG when BT_RENDER_DIR is set, else nothing.
