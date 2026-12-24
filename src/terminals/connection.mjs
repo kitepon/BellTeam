@@ -50,6 +50,8 @@ const APP_ATTESTS = new Set(['macos', 'windows'])
 const trustAction = (target, reason) => message(APP_ATTESTS.has(target.os) && reason === 'HOST_TRUST_MISSING' ? 'trust.attest' : 'trust.web', { host: target.host, os: label(target.os) })
 // resolveBinding's own reasons: the Owner sets the key, a registry change.
 const REGISTRY_REASONS = new Set(['SSH_KEY_UNSET', 'BINDING_UNSET'])
+// A folder command that failed in transport (README "Folder command failures"): not a statement about the folder.
+const TRANSPORT_CODES = new Set(['REMOTE_CALL_TIMEOUT', 'AITERM_FAILED', 'CONNECTION_FAILED', 'CONNECTION_LOST', 'CONNECTION_REFUSED', 'UNREACHABLE'])
 const PROVISION_CODES = new Set(['REMOTE_AITERM_UNAVAILABLE', 'REMOTE_AITERM_TOO_OLD'])
 const CODE = /^[A-Z][A-Z0-9_]{0,63}$/
 const REMOTE_ROUTE_MINIMUM = '0.70.113'
@@ -800,8 +802,15 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const binding = await resolveBinding(record, null)
       const reason = await withProcess(record, binding, async session => {
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
-        const first = op ? read(await session.command(op, args), os) : null
-        return first ?? (extra ? extra(session, record, current) : null)
+        try {
+          const first = op ? read(await session.command(op, args), os) : null
+          return first ?? (extra ? await extra(session, record, current) : null)
+        } catch (error) {
+          const code = typeof error?.code === 'string' && CODE.test(error.code) ? error.code : null
+          if (code && !TRANSPORT_CODES.has(code)) throw error
+          if (current()) want(terminalId)
+          throw failure('TERMINAL_UNAVAILABLE', code ? message('folder.aitermFailed', { os: label(os), code }) : undefined)
+        }
       }, current)
       // withProcess awaits the session close after the work: a change during it makes the whole answer stale, ready included.
       if (!current()) { if (observation.botDir) observation.botDir.ready = false; return done('TERMINAL_UNAVAILABLE') }
