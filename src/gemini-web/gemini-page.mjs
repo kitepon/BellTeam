@@ -90,7 +90,7 @@ export function createForegroundLock() {
   return fn => { const run = tail.then(fn); tail = run.then(() => {}, () => {}); return run }
 }
 
-export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000, noReplyMs = 20_000, tag = '' }) {
+export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = () => {}, pollMs = 500, replyTimeoutMs = 600_000, settleMs = 1500, warnAfterMs = 60_000, noReplyMs = 20_000, neverStartedMs = 90_000, tag = '' }) {
   let lastUrl = null, signal = null // gw49: driver.run() hands over its stop signal; a stopped turn ends every wait at once
   const stopped = () => fail('GEMINI_WEB_STOPPED', 'stopped')
   const sleep = ms => new Promise((resolve, reject) => { if (signal?.aborted) return reject(stopped()); const onAbort = () => { clearTimeout(t); reject(stopped()) }; const t = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve() }, ms); signal?.addEventListener('abort', onAbort, { once: true }) })
@@ -356,6 +356,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         // A running stop button is a new reply too, whatever the node count (live: stop appears right after a submit).
         if (!state.count && !seenBusy && !state.busy) {
           if (!warned && Date.now() - start >= warnAfterMs) { warned = true; console.warn('gemini-web: no new reply yet ' + trace()) }
+          // gw74: the composer emptied but no Stop button and no reply node ever appeared: the submit was swallowed. Same code as a hang, so the chat is dropped (gw-stuck-exit).
+          if (Date.now() - start >= neverStartedMs) throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'generation never started within ' + neverStartedMs + 'ms of the submit ' + trace())
           await sleep(pollMs); continue // the new reply has not appeared yet
         }
         seenBusy ||= state.busy

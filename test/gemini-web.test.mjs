@@ -1276,6 +1276,16 @@ test('gw73-cap-held: a limit before a later follow-up delivers every round so fa
   const { text } = await result
   assert.match(text, /^one\n\ntwo\n\n（/u); assert.equal(page.sent.length, 2)
 })
+test('gw74-never-started: a submit that starts no generation fails fast as a reply timeout; a visible Stop button without a reply node does not', async () => {
+  const at = state => ({ send: async () => ({ result: { value: state } }) })
+  const idle = { count: 0, busy: false, text: '', thoughts: 0, consent: '', login: false, href: 'https://gemini.google.com/app/x' }
+  const page = createGeminiPage({ cdp: at(idle), pollMs: 1, replyTimeoutMs: 10_000, neverStartedMs: 20 })
+  await assert.rejects(page.awaitReply(), e => e.code === 'GEMINI_WEB_REPLY_TIMEOUT' && /never started/u.test(e.message))
+  const busy = createGeminiPage({ cdp: at({ ...idle, busy: true }), pollMs: 1, replyTimeoutMs: 40, neverStartedMs: 5, settleMs: 1 })
+  const stop = new AbortController(); busy.useSignal(stop.signal); setTimeout(() => stop.abort(), 80)
+  await assert.rejects(busy.awaitReply(), { code: 'GEMINI_WEB_STOPPED' })
+})
+
 test('gw73-cap-empty: a limit before a follow-up with no earlier answer is the failure itself', async () => {
   const { result } = await capRun([''], 2)
   await assert.rejects(result, { code: 'GEMINI_WEB_RATE_LIMITED' })
