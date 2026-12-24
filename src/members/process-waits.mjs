@@ -3,12 +3,16 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { validConnect } from '../schedule-definition.mjs'
-import { connectionAlreadyGone, tokyoMaintenanceDate } from '../scheduler.mjs'
+import { tokyoMaintenanceDate } from '../scheduler.mjs'
 
 const MAX_MINUTES = 1440
 const RETAIN_MS = 24 * 60 * 60 * 1000
 const ACTIVE = ['connecting', 'running', 'needs_decision']
 const LIVE = [...ACTIVE, 'settling']
+// A remove for a target that was never added counts as settled (R4).
+const NEVER_ADDED = /NOT_FOUND|NOT_ADDED|NOT_CONNECTED/i
+// Lattice answers a missing connection as code CONNECTION_INVALID with the cause only in message/detail.reason, so all three are read.
+const refusalText = out => [out.reason, out.value?.result?.message, out.value?.result?.detail?.reason].filter(Boolean).join(' ')
 const fail = (code, status) => Object.assign(new Error(code), { code, status })
 const tailOf = (stdout = '', stderr = '') => (stdout.trim() || stderr.trim()).split('\n').slice(-20).join('\n').slice(-4096)
 
@@ -231,7 +235,7 @@ export class ProcessWaitHost {
           : [...base, '--reason', record.reason]
         const out = await this.runLattice(record.ownerId, project, args)
         record.lastLatticeOutcome = out.ok ? 'ok' : out.reason ?? 'failed'
-        record.latticeDone = out.ok || (record.settleAction === 'remove' && connectionAlreadyGone(out))
+        record.latticeDone = out.ok || (record.settleAction === 'remove' && NEVER_ADDED.test(refusalText(out)))
       }
       if (!record.told && this.registry.get(record.ownerId)) {
         try { await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: finalNotice(record, this.now(), natural(this.registry.get(record.ownerId))) }); record.told = true }

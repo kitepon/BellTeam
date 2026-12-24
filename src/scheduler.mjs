@@ -359,7 +359,10 @@ export class BotScheduler {
     // Remembered before the Lattice write so the resulting news can already be recognised as the Bot's own doing.
     if (removedBy === botId) this.#rememberSelfRemoved(schedule.id)
     const removed = await this.runLattice(botId, project, ['todo', 'connect', 'condition', 'remove', '--plan', plan, '--task', task, '--to', `schedule:${schedule.id}`, '--reason', 'schedule removed'])
-    if (!removed.ok && !connectionAlreadyGone(removed)) await this.notifyLane(botId, schedule.connect, natural => natural ? `予定「${schedule.name || '名前のない予定'}」（ID: ${schedule.id}）を削除したが、待ち（${plan}/${task}）を外せなかった。待ちは開いたまま。` : `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」を削除したが、接続（${plan}/${task}）を外せなかった（${removed.reason}）。接続は開いたまま。`, options)
+    // Lattice refuses removing an absent 接続 as CONNECTION_INVALID with the cause in message/detail.reason: it is already released.
+    const result = removed.value?.result
+    const gone = [result?.message, result?.detail?.reason].includes('connection_not_found')
+    if (!removed.ok && !gone) await this.notifyLane(botId, schedule.connect, natural => natural ? `予定「${schedule.name || '名前のない予定'}」（ID: ${schedule.id}）を削除したが、待ち（${plan}/${task}）を外せなかった。待ちは開いたまま。` : `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」を削除したが、接続（${plan}/${task}）を外せなかった（${removed.reason}）。接続は開いたまま。`, options)
   }
 
   // shortcut: in-memory only (lost on parent restart, then one news line as before); upgrade if Flora needs it durable.
@@ -516,11 +519,6 @@ function expiredScheduleDeadline(schedule, now) {
   const deadline = Date.parse(scheduleDeadline(schedule))
   return Number.isFinite(deadline) && deadline <= now.getTime() ? deadline : null
 }
-
-// A refused remove of a 接続 that is not there counts as removed. Lattice answers it as code CONNECTION_INVALID
-// with the cause only in message/detail.reason, so all three are read.
-export const connectionAlreadyGone = out => /NOT_FOUND|NOT_ADDED|NOT_CONNECTED/i
-  .test([out.reason, out.value?.result?.message, out.value?.result?.detail?.reason].filter(Boolean).join(' '))
 
 export function tokyoMaintenanceDate(now) {
   const values = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
