@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-24T06:28:45Z",
-  "expiresAt": "2026-12-31T06:28:45Z",
+  "publishedAt": "2026-12-24T07:30:55Z",
+  "expiresAt": "2026-12-31T07:30:55Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "93d45aab38786a46dab157d21ed027d9fe70556d",
-      "versionId": "sha256:9e558eee79334abe43379fa5fc9dcecdcd14f75533781d76e0afdaa62ca2728e",
+      "sourceCommit": "f498ab51b800d7ef1b48c015fd72258b21320ce8",
+      "versionId": "sha256:2262e0a298ed7bda88fd1e7fc191405b8608f5d1b96340a8c83ab77a533bcbb8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e558eee79334abe43379fa5fc9dcecdcd14f75533781d76e0afdaa62ca2728e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2262e0a298ed7bda88fd1e7fc191405b8608f5d1b96340a8c83ab77a533bcbb8"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -727,15 +727,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "93d45aab38786a46dab157d21ed027d9fe70556d",
-      "versionId": "sha256:9e558eee79334abe43379fa5fc9dcecdcd14f75533781d76e0afdaa62ca2728e",
+      "sourceCommit": "f498ab51b800d7ef1b48c015fd72258b21320ce8",
+      "versionId": "sha256:2262e0a298ed7bda88fd1e7fc191405b8608f5d1b96340a8c83ab77a533bcbb8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e558eee79334abe43379fa5fc9dcecdcd14f75533781d76e0afdaa62ca2728e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2262e0a298ed7bda88fd1e7fc191405b8608f5d1b96340a8c83ab77a533bcbb8"
       },
       "compatibility": {
         "nodeMajor": null,
