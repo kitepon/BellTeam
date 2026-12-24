@@ -5,6 +5,7 @@ Usage owns one shared, ordered configuration through its existing settings port.
 ```mermaid
 flowchart LR
   Apps[Native Settings apps] -->|GET or PATCH /api/settings/rateLimitFallback| HTTP[Owner Settings HTTP]
+  Profile[Distribution profile: developerAccessAllowed] -->|gate gemini-web on PATCH| HTTP
   HTTP -->|Captured Owner context| Facade[Usage settings facade]
   Execution[Execution] -->|Read with captured system context| Facade
   Facade -->|Validated settings RPC| Service[Usage settings service]
@@ -22,7 +23,7 @@ flowchart LR
 Record  = { revision: UUIDv4 | null, patterns: Pattern[0..10] }
 Update  = { expectedRevision: UUIDv4 | null, patterns: Pattern[0..10] }
 Pattern = { steps: Step[1..5] }
-Step    = { harness: "claude" | "codex" | "grok" | "cursor" | "antigravity",
+Step    = { harness: "claude" | "codex" | "grok" | "cursor" | "antigravity" | "gemini-web" (developer distribution only),
             model: string, reasoningEffort?: string }
 ```
 
@@ -55,9 +56,23 @@ Execution reads the identical unwrapped `Record` through `usageAssembly.facade.s
 
 Usage stores `{schema:"bellteam.rate-limit-fallback.v1",revision,patterns}` under `shared/tools/bellteam-settings/rate-limit-fallback.json`. Changes are serialized, compare the current revision, and atomically replace the file before the record is published to callers. An identical replacement returns the existing revision. Startup and exchange read the persisted record. A missing file yields the empty default. An invalid file surfaces a typed failure for this setting and stays intact.
 
+### Developer-only `gemini-web` (design, `feat-gemini-web-ratelimit-fallback-20261224/t1c`, not implemented)
+
+| Contact | Contract |
+| --- | --- |
+| Gate owner | The Body: `createUsageApi` (`src/usage/http-api.mjs`) reads the `distribution-profile` port's `developerAccessAllowed` (injectable option, for tests). The Usage child never reads its own profile: a published usage archive carries the general profile even on a developer server |
+| PATCH | `developerAccessAllowed` false and any step names `gemini-web`: `400 RATE_LIMIT_FALLBACK_INPUT_INVALID` before the Usage call, the same answer as today. True: accepted in any step. This is the only write entrance |
+| Shape validators | `rateLimitFallbackInputValid` / `rateLimitFallbackRecordValid` (channel, result and store checks) accept `CLI_IDS` plus `gemini-web`. `CLI_IDS` itself is unchanged |
+| GET, execution read | Unchanged: the stored record. A commercial server cannot have saved `gemini-web` |
+| Overlap, limits, apps | Unchanged. No native client change |
+| Mixed versions | New Body, older Usage child: the child refuses a `gemini-web` update (`USAGE_INPUT_INVALID`), nothing is written; other settings work |
+| Rollback | An older Body or Usage child treats a saved record holding `gemini-web` as invalid: the setting fails typed, the file stays, no fallback runs. Exit: roll forward. Before a lasting rollback, the Owner saves the list without `gemini-web` |
+
+Execution owns what a step does ([gemini-web seat](../execution/gemini-web-seat.md)). Its t1b design covers a `gemini-web` home; a `gemini-web` fallback target (second or later step) needs execution to run or skip it.
+
 ### JSON Schema
 
-The PATCH request uses `$defs.update`; GET and PATCH success use `$defs.response`. Home overlap is checked separately as described above.
+The `gemini-web` enum value is accepted only as described above. The PATCH request uses `$defs.update`; GET and PATCH success use `$defs.response`. Home overlap is checked separately as described above.
 
 ```json
 {
@@ -80,7 +95,7 @@ The PATCH request uses `$defs.update`; GET and PATCH success use `$defs.response
       "additionalProperties": false,
       "required": ["harness", "model"],
       "properties": {
-        "harness": {"enum": ["claude", "codex", "grok", "cursor", "antigravity"]},
+        "harness": {"enum": ["claude", "codex", "grok", "cursor", "antigravity", "gemini-web"]},
         "model": {"$ref": "#/$defs/identifier", "maxLength": 200},
         "reasoningEffort": {"$ref": "#/$defs/identifier", "maxLength": 50}
       }
