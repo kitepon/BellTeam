@@ -152,11 +152,11 @@ export function createUsageAssembly({ root, exchangeMutex, environment = {}, sea
   credentials.watchCredentials = credentials.watch
   controller = createProcess({ root, admission, exchangeMutex, onModuleChildExit, onModuleRestartLimit, authorizeActor: authority.authorizeActor, onState,
     probeCandidate: channel => {
-      const token = authority.capture('onboarding.status', { kind: 'system', botId: null })
+      const token = authority.capture('onboarding.snapshot', { kind: 'system', botId: null })
       let lease
       try {
         lease = admission.enter()
-        const result = channel.request('onboarding.status', {}, { usageLease: lease, capturedAuthorization: token })
+        const result = channel.request('onboarding.snapshot', {}, { usageLease: lease, capturedAuthorization: token })
         const completion = result.completion ?? result
         admission.trackCompletion(lease, completion)
         completion.then(() => authority.release(token), () => authority.release(token))
