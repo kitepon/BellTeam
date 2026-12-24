@@ -2,6 +2,12 @@ import Foundation
 
 enum RateLimitFallbackHarness: String, CaseIterable, Codable {
     case claude, codex, grok, cursor, antigravity
+    case geminiWeb = "gemini-web"
+
+    /// Gemini Web is a home only, offered by developer servers (/api/models lists it) or kept when already chosen.
+    static func choices(home: Bool, catalog: [String: HarnessModels], current: Self) -> [Self] {
+        allCases.filter { $0 != .geminiWeb || (home && (catalog[$0.rawValue] != nil || current == $0)) }
+    }
 
     var label: String {
         switch self {
@@ -10,6 +16,7 @@ enum RateLimitFallbackHarness: String, CaseIterable, Codable {
         case .grok: "Grok"
         case .cursor: "Cursor"
         case .antigravity: "Antigravity"
+        case .geminiWeb: "Gemini Web"
         }
     }
 }
