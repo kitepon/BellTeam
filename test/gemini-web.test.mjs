@@ -833,7 +833,7 @@ test('gw69: a consent card that kills a turn mid-way abandons the chat like a re
   await store.save('b', { chatUrl: 'https://gemini.google.com/app/keep', chars: 1, turns: 1 })
   const page = { ...fakePage([]), awaitReply: async () => { throw Object.assign(new Error('card stays'), { code: 'GEMINI_WEB_CONNECTOR_CONSENT' }) } }
   await assert.rejects(createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }) }).run({ botId: 'b', text: 'x' }), /card stays/u)
-  assert.equal(page.stopped, true); assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 1 })
+  assert.equal(page.stopped, true); assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 1, chatTurns: 0 })
 })
 
 const capDriver = async (replies, usedPerRound) => {
@@ -1520,10 +1520,10 @@ test('gw15b: reset stops the running turn, waits for it, and clears the saved ch
   await eventually(() => waiting)
   await driver.reset('b')
   assert.equal(page.stopped, true); assert.deepEqual(await run, { state: 'stopped' })
-  assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 3 })
+  assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 3, chatTurns: 0 })
   const next = fakePage(['ok']); await createDriver({ acquire: async () => next, store, hubFor: async () => ({ hub: createToolHub([]) }), summary: async () => 'SUM' }).run({ botId: 'b', text: 'again' })
   assert.match(next.sent[0].text, /SUM/u, 'the cleared seat opens a new thread with the summary')
-  await driver.reset('idle'); assert.deepEqual(await store.load('idle'), { chatUrl: null, chars: 0, turns: 0 }) // nothing running: it only clears
+  await driver.reset('idle'); assert.deepEqual(await store.load('idle'), { chatUrl: null, chars: 0, turns: 0, chatTurns: 0 }) // nothing running: it only clears
   const port = createGeminiWebSeatPort({ driver: { reset: async botId => botId + ' cleared', stop: async () => {} }, instructions: async () => '' })
   assert.equal(await port.reset('z'), 'z cleared')
 })
@@ -1759,4 +1759,45 @@ test('gw75-ingest-drop: a turn Throughline can never take is dropped with a warn
   await seat.turn('hi')
   assert.deepEqual((await seat.store.load('b')).outbox, [])
   assert.ok(seat.warnings.some(w => w.includes('dropped')))
+})
+
+test('gw76: a chat that reached 20 rounds is left at the head of the next delivery, never between its rounds (gw76-turn-rollover)', async () => {
+  const URL0 = 'https://gemini.google.com/app/abc'
+  const dir = await mkdtemp(join(tmpdir(), 'gw76-'))
+  const store = createSessionStore(botId => join(dir, botId), () => localRun)
+  const go = async (botId, replies, { extra = {}, text = 'hi', used = null } = {}) => {
+    const page = fakePage(replies), opened = []
+    page.open = async url => { opened.push(url); return url ?? URL0 }
+    let calls = 0
+    const awaitReply = page.awaitReply
+    if (used) page.awaitReply = async () => { calls += used.shift() ?? 0; return awaitReply() }
+    const driver = createFrozenDriver({ acquire: async () => page, store, hubFor: async () => ({}), summary: async () => 'SUM', ...(used && { callCount: () => calls }), ...extra })
+    await driver.run({ botId, text })
+    return { opened, sent: page.sent.map(s => s.text), state: await store.load(botId) }
+  }
+  // a file written before chatTurns existed counts from 0
+  await store.save('a', { chatUrl: URL0, chars: 0, turns: 40 })
+  const first = await go('a', ['ok'])
+  assert.deepEqual([first.opened, first.state.chatTurns, first.state.turns], [[URL0], 1, 41])
+  await store.save('a', { ...first.state, chatTurns: 19 })
+  const twentieth = await go('a', ['ok'])
+  assert.deepEqual([twentieth.opened, twentieth.state.chatTurns], [[URL0], 20])
+  const next = await go('a', ['ok'])
+  assert.deepEqual([next.opened, next.state.chatTurns, next.state.turns], [[null], 1, 43])
+  assert.equal(next.sent[0].match(/SUM/gu).length, 1)
+  // cap-continuation rounds of one delivery pass 20 without a switch
+  await store.save('b', { chatUrl: URL0, chars: 0, turns: 19, chatTurns: 19 })
+  const capped = await go('b', ['one', 'two'], { used: [10, 0] })
+  assert.deepEqual([capped.opened, capped.sent.length, capped.state.chatTurns], [[URL0], 2, 21])
+  // a delivery that fails after the switch leaves the saved state; the next one switches once
+  await store.save('c', { chatUrl: URL0, chars: 0, turns: 20, chatTurns: 20 })
+  await assert.rejects(go('c', [], { extra: { acquire: async () => ({ ...fakePage([]), send: async () => { throw new Error('boom') } }) } }), /boom/u)
+  assert.equal((await store.load('c')).chatTurns, 20)
+  const retried = await go('c', ['ok'])
+  assert.deepEqual([retried.opened, retried.state.chatTurns], [[null], 1])
+  // the other ways into a blank chat restart the count too
+  await store.save('d', { chatUrl: URL0, chars: 0, turns: 5, chatTurns: 5 })
+  assert.equal((await go('d', ['ok'], { text: '/new x' })).state.chatTurns, 1)
+  await store.save('e', { chatUrl: URL0, chars: 99, turns: 5, chatTurns: 5 })
+  assert.equal((await go('e', ['ok'], { extra: { maxChars: 5 } })).state.chatTurns, 1)
 })
