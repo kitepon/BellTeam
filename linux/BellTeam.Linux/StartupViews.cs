@@ -235,6 +235,7 @@ var next = MacUi.Bare(fill, Continue, LinuxStrings.StartupViews_ServerSetupView_
 // Windows has no share sheet: the Mac "share" buttons become "open the repository in the browser" and "copy the guide URL".
 internal sealed class ServerGuideView : ScrollViewer
 {
+    protected override Type StyleKeyOverride => typeof(ScrollViewer);   // without it a subclass gets no scrolling template
     public static string AiRequest => LinuxStrings.StartupViews_AiRequest_1(EmbeddedAsset.ProductUrl("repositoryUrl").AbsoluteUri);
     private readonly Func<string, Task> copy;
     private readonly Action<Uri> open;

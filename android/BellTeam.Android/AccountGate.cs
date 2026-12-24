@@ -11,6 +11,7 @@ namespace BellTeam.Android;
 // First run of an official app (app-sessions.md 7e, Tronie's ruling): sign in, buy or be handed a contract, and only then connect a server. This screen is the account card with one way on.
 public sealed class AccountGate : ScrollViewer, IDisposable
 {
+    protected override Type StyleKeyOverride => typeof(ScrollViewer);   // without it a subclass gets no scrolling template
     private readonly CancellationTokenSource life = new();
     public void Dispose() { life.Cancel(); life.Dispose(); }
     private readonly AccountCard card;

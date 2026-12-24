@@ -11,6 +11,7 @@ namespace BellTeam.Linux;
 // which answers null when accepted or the refusal in plain words (the sheet stays open then, with the comment).
 public sealed class DestinationSheet : ScrollViewer, ISheetSave
 {
+    protected override Type StyleKeyOverride => typeof(ScrollViewer);   // without it a subclass gets no scrolling template
     private readonly Func<ChatTarget, string, Task<string?>> send;
     private readonly Action close;
     private readonly string label, busyLabel;
