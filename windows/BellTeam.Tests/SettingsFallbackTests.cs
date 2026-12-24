@@ -49,6 +49,42 @@ public sealed class SettingsFallbackTests
         Assert.Null(RateLimitFallback.ActiveStep(new([home, gemini]), new() { Harnesses = [Harness("claude", Slot("all", false))] }));
     }
 
+    [Fact]
+    public void GeminiWebIsAHomeChoiceOnlyAndNeverAFallbackTarget()
+    {
+        string[] Ids(int index, bool listed, string current) => [.. RateLimitFallback.Choices(index, listed, current).Select(item => item.Id)];
+        string[] five = ["claude", "codex", "grok", "cursor", "antigravity"];
+        Assert.Equal([.. five, "gemini-web"], Ids(0, true, "claude"));
+        Assert.Equal([.. five, "gemini-web"], Ids(0, false, "gemini-web"));
+        Assert.Equal(five, Ids(0, false, "claude"));
+        Assert.Equal(five, Ids(1, true, "claude"));
+        Assert.Equal("Gemini Web", RateLimitFallback.Label("gemini-web"));
+        Assert.Null(RateLimitFallback.ActiveStep(new([new("gemini-web", "4-carbon"), new("claude", "opus")]), new() { Harnesses = [] }));
+    }
+
+    [Fact]
+    public void AGeminiWebHomeIsShownByNameAndCannotBeMovedIntoATarget()
+    {
+        RunSta(() =>
+        {
+            var server = new Fixture { Record = new(Original, [new([new("gemini-web", "4-carbon"), new("claude", "opus")])]) };
+            using var workspace = server.Workspace();
+            var settings = OpenSettings(workspace);
+            try
+            {
+                Click(settings, Title);
+                Assert.Contains(Texts(settings), text => text.StartsWith("Gemini Web · ", StringComparison.Ordinal));
+                Click(settings, "編集");
+                var pickers = Controls<ComboBox>(settings).ToArray();
+                Assert.Equal("gemini-web", pickers[0].SelectedValue);
+                Assert.Equal(6, pickers[0].Items.Count);
+                Assert.Equal(5, pickers[3].Items.Count);
+                Assert.DoesNotContain(Controls<Button>(settings), button => (Equals(button.Content, "上へ移動") || Equals(button.Content, "下へ移動")) && button.IsEnabled);
+            }
+            finally { settings.Close(); }
+        });
+    }
+
     [Theory]
     [InlineData("", null, null)]
     [InlineData(",\"knownLimited\":[]", null, 1)]

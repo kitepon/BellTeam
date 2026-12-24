@@ -90,6 +90,19 @@ final class RateLimitFallbackTests: XCTestCase {
         XCTAssertEqual(codexHome.activeStep(in: [limitedCodex, held]), 2)
     }
 
+    func testGeminiWebIsAHomeOnlyChoiceAndRoundTrips() throws {
+        let step = try JSONDecoder().decode(RateLimitFallbackStep.self, from: Data(#"{"harness":"gemini-web","model":"m"}"#.utf8))
+        XCTAssertEqual(step.harness, .geminiWeb)
+        XCTAssertEqual(try JSONDecoder().decode([String: String].self, from: JSONEncoder().encode(step)), ["harness": "gemini-web", "model": "m"])
+
+        let listed = try JSONDecoder().decode([String: HarnessModels].self, from: Data(#"{"gemini-web":{"models":[],"efforts":[]}}"#.utf8))
+        let clis: [RateLimitFallbackHarness] = [.claude, .codex, .grok, .cursor, .antigravity]
+        XCTAssertEqual(RateLimitFallbackHarness.choices(home: true, catalog: listed, current: .claude), clis + [.geminiWeb])
+        XCTAssertEqual(RateLimitFallbackHarness.choices(home: true, catalog: [:], current: .geminiWeb), clis + [.geminiWeb])
+        XCTAssertEqual(RateLimitFallbackHarness.choices(home: true, catalog: [:], current: .claude), clis)
+        XCTAssertEqual(RateLimitFallbackHarness.choices(home: false, catalog: listed, current: .geminiWeb), clis)
+    }
+
     private func account(_ harness: RateLimitFallbackHarness, limits: [String] = [], known: [KnownLimitedScope]? = nil) -> HarnessAccounts {
         .init(harness: harness.rawValue,
               slots: [.init(slot: "1st", loggedIn: nil, label: nil, history: nil,

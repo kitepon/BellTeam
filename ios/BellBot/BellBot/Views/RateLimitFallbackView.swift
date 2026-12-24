@@ -318,9 +318,9 @@ private struct RateLimitFallbackEditor: View {
                             if pattern.steps.count > 1 {
                                 Menu {
                                     Button("上へ移動", systemImage: "arrow.up") { pattern.steps.swapAt(index, index - 1) }
-                                        .disabled(index == 0)
+                                        .disabled(index == 0 || (index == 1 && pattern.steps[0].harness == .geminiWeb))
                                     Button("下へ移動", systemImage: "arrow.down") { pattern.steps.swapAt(index, index + 1) }
-                                        .disabled(index == pattern.steps.count - 1)
+                                        .disabled(index == pattern.steps.count - 1 || (index == 0 && pattern.steps[0].harness == .geminiWeb))
                                     Button("削除", systemImage: "trash", role: .destructive) { pattern.steps.remove(at: index) }
                                 } label: {
                                     Image(systemName: "ellipsis.circle").font(.body).padding(.vertical, 4)
@@ -361,7 +361,7 @@ private struct RateLimitFallbackPickers: View {
         Picker("CLI", selection: Binding(get: { step.harness }, set: {
             if step.harness != $0 { step = RateLimitFallbackStep(harness: $0) }
         })) {
-            ForEach(RateLimitFallbackHarness.allCases, id: \.self) { Text($0.label).tag($0) }
+            ForEach(RateLimitFallbackHarness.choices(home: home, catalog: catalog, current: step.harness), id: \.self) { Text($0.label).tag($0) }
         }
         Picker("モデル", selection: Binding(get: { step.model }, set: {
             if step.model != $0 {

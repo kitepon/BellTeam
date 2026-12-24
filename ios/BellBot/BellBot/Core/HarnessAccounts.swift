@@ -55,7 +55,7 @@ struct AccountLimitResetRequest: Encodable {
     private enum CodingKeys: String, CodingKey { case observedLimits }
 
     init?(harness: String = "claude", slot: AccountSlot) {
-        guard let harness = RateLimitFallbackHarness(rawValue: harness),
+        guard let harness = RateLimitFallbackHarness(rawValue: harness), harness != .geminiWeb,
               slot.slot == "1st" || (harness == .claude && slot.slot == "2nd"),
               !slot.limits.isEmpty else { return nil }
         let observations = slot.limits.compactMap { limit in

@@ -346,7 +346,7 @@ public sealed partial class SettingsWindow
                 SetSteps(pattern, changed);
             }
 
-            var cli = FallbackPicker(LinuxStrings.Fallback_Harness, RateLimitFallback.Harnesses.Select(item => new FormOption(item.Id, item.Label)),
+            var cli = FallbackPicker(LinuxStrings.Fallback_Harness, RateLimitFallback.Choices(index, catalog.ContainsKey(SeatControlApi.GeminiWebId), step.Harness).Select(item => new FormOption(item.Id, item.Label)),
                 step.Harness, LinuxStrings.Fallback_Choose, value => Update(new(value, "")));
             var model = FallbackPicker(LinuxStrings.Fallback_Model, BackgroundAgentChoices.Models(catalog, step.Harness).Select(item => new FormOption(item.Id, item.Label)),
                 step.Model, LinuxStrings.Fallback_Choose, value => Update(new(step.Harness, value)));
@@ -355,8 +355,10 @@ public sealed partial class SettingsWindow
                 step.ReasoningEffort ?? "", index == 0 ? LinuxStrings.Fallback_AnyEffort : LinuxStrings.Fallback_DefaultEffort,
                 value => Update(step with { ReasoningEffort = value.Length == 0 ? null : value }));
             var actions = new WrapPanel();
-            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Up, () => Move(-1), index > 0));
-            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Down, () => Move(1), index + 1 < steps.Length));
+            // A move must not put gemini-web (home only) into a fallback target.
+            var webHome = steps[0].Harness == SeatControlApi.GeminiWebId;
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Up, () => Move(-1), index > 0 && !(webHome && index == 1)));
+            actions.Children.Add(ActionButton(LinuxStrings.Fallback_Down, () => Move(1), index + 1 < steps.Length && !(webHome && index == 0)));
             actions.Children.Add(ActionButton(LinuxStrings.Fallback_Delete, () => SetSteps(pattern, steps.Where((_, position) => position != index).ToArray()), steps.Length > 1));
             return FormSection(StepTitle(index), new GroupCard(cli, model, effort, Row(actions)));
         }
@@ -364,7 +366,7 @@ public sealed partial class SettingsWindow
         string Describe(FallbackStep step, int index)
         {
             if (step.Harness.Length == 0 || step.Model.Length == 0) return LinuxStrings.Fallback_Choose;
-            var name = RateLimitFallback.Harnesses.First(item => item.Id == step.Harness).Label;
+            var name = RateLimitFallback.Label(step.Harness);
             var model = BackgroundAgentChoices.Models(catalog, step.Harness).FirstOrDefault(item => item.Id == step.Model)?.Label ?? step.Model;
             var effort = step.ReasoningEffort is { } selected ? EffortText.Label(selected)
                 : index == 0 ? LinuxStrings.Fallback_AnyEffort : LinuxStrings.Fallback_DefaultEffort;

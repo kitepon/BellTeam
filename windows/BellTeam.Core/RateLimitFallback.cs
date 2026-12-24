@@ -17,6 +17,14 @@ public static class RateLimitFallback
     public static readonly (string Id, string Label)[] Harnesses =
         [("claude", "Claude"), ("codex", "Codex"), ("grok", "Grok"), ("cursor", "Cursor"), ("antigravity", "Antigravity")];
 
+    // gemini-web is a home (steps[0]) only, on developer servers; fallback targets stay the five CLIs (rate-limit-fallback.md).
+    public static IEnumerable<(string Id, string Label)> Choices(int index, bool geminiWebListed, string current)
+        => index == 0 && (geminiWebListed || current == SeatControlApi.GeminiWebId)
+            ? Harnesses.Append((SeatControlApi.GeminiWebId, Label(SeatControlApi.GeminiWebId))) : Harnesses;
+
+    public static string Label(string id) => id == SeatControlApi.GeminiWebId ? "Gemini Web"
+        : Harnesses.FirstOrDefault(item => item.Id == id).Label ?? id;
+
     public static async Task<FallbackRecord> ReadAsync(BellApi api, CancellationToken token = default)
         => (await api.GetAsync<FallbackResponse>(Path, token)).RateLimitFallback;
 
