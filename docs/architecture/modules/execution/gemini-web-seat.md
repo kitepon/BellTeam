@@ -40,7 +40,7 @@ A limited model is never replaced by another Gemini model. The seat uses the Own
 
 Self-exit: every limit has a finite resetAt. Known limits of this design: the Gemini chat and the fallback seat do not see each other's turns beyond the Throughline handoff.
 
-**Needs before implementation (usage, not execution).** `rate-limit-fallback` accepts only `claude | codex | grok | cursor | antigravity`, so a `gemini-web` home cannot be saved today. Usage and the settings editors must accept `gemini-web` as a home (first) step.
+**Depends on usage (Trony ruling 2026-12-24, plan task `t1c-mika-usage-fallback-design`).** Today `rate-limit-fallback` accepts only `claude | codex | grok | cursor | antigravity`. Usage will accept `gemini-web` only when `developerAccessAllowed === true`; commercial builds stay as they are. The native settings editors do not change: a developer pattern is saved through the settings API.
 
 ## Function diagram
 
