@@ -195,6 +195,25 @@ test('a164: set_schedule with connect adds the 接続 for a new schedule or a ch
   assert.deepEqual(calls, ['schedules.list', 'schedules.set'])
 })
 
+test('schedules.connectionRemoved releases as the scheduler, so its notice is not refused as the removing Bot', async () => {
+  const gate = new MembersAdmission(), seen = []
+  let hooks, scope = { actor: { kind: 'bot', botId: 'bot-test' } }
+  const within = async (next, operation) => { const before = scope; scope = next; try { return await operation() } finally { scope = before } }
+  const conversationAssembly = { run: (actor, operation, parent) => within({ actor, parent }, operation),
+    memberEffect: (context, operation) => within(scope, () => operation('captured-operation')) }
+  const assembly = createMembersAssembly({ root: '/synthetic', membersAdmission: gate, membersAuthorization: createMembersOwnerAuthorization(),
+    diagnostics: { record() {} }, aiterm: {}, settings: { configuration: () => ({}) }, models: { forHarness: async () => ({ efforts: [], models: [] }) },
+    dependencies: () => ({ conversationAssembly, scheduler: { releaseConnection: async (botId, schedule, operationContext) => { seen.push([scope.actor.kind, scope.parent.operationContext, operationContext]) } } }),
+    createProcess(options) { hooks = options; return { async start() { const ticket = gate.close(); gate.adopt(ticket, 'current'); options.onGeneration('current'); gate.resume(ticket) } } } })
+  await assembly.controller.start()
+  const lease = gate.enter()
+  const context = { generation: 'current', leaseId: lease.leaseId, rootId: 'root', ownerWrite: false, continuation: false, membersLease: lease, membersEffect: Object.freeze({}) }
+  const schedule = { id: 'sch-1', name: 'ci', command: 'x', connect: { project: 'bellteam', plan: 'plan-a', task: 'task-b' } }
+  await hooks.onEffect('schedules.connectionRemoved', { botId: 'bot-test', schedule, removedBy: 'bot-test' }, context)
+  assert.deepEqual(seen, [['scheduler', 'captured-operation', 'captured-operation']])
+  gate.finish(lease)
+})
+
 test('a164: the effect schedules.connectionRemoved calls the parent scheduler once and answers nothing', async () => {
   const gate = new MembersAdmission(), released = []
   let hooks

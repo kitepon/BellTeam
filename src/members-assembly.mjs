@@ -102,8 +102,11 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
     try {
       const conversation = dependencies().conversationAssembly
       const [method, params, context] = args
-      return conversation && (method.startsWith('assets.') || method.startsWith('room.') || method === 'schedules.connectionRemoved')
-        ? await conversation.memberEffect(context, operationContext => onEffect(method, params, { ...context, operationContext })) : await onEffect(...args)
+      if (!conversation || !(method.startsWith('assets.') || method.startsWith('room.') || method === 'schedules.connectionRemoved')) return await onEffect(...args)
+      const run = operationContext => onEffect(method, params, { ...context, operationContext })
+      // The release's failure notice is sent from "scheduler"; in the removing Bot's own actor scope it is refused and lost.
+      return await conversation.memberEffect(context, method !== 'schedules.connectionRemoved' ? run
+        : operationContext => conversation.run({ kind: 'scheduler' }, () => run(operationContext), { operationContext }))
     } catch (error) { throw normalizeMembersError(error) }
   },
     onGeneration: generation => { projection.begin(generation); workspaceRefreshAfterReady = true },
