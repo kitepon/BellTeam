@@ -12,6 +12,7 @@ namespace BellTeam.Android;
 // so the page is written here from the same SettingsUi parts, in the order of the Mac settings list; the other Mac items arrive as pages of their own.
 public sealed class PhoneSettingsPage : ScrollViewer
 {
+    protected override Type StyleKeyOverride => typeof(ScrollViewer);   // without it a subclass gets no scrolling template
     public PhoneSettingsPage(LinuxWorkspace workspace, AccessSession access, ISessionTokenStore tokens, Action changeServer, Action signOut, Action openDetails, CancellationToken token)
     {
         var column = new StackPanel { Margin = new Thickness(16, 8, 16, 24), Spacing = 14 };
