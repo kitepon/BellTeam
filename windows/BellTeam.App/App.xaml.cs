@@ -42,8 +42,8 @@ public partial class App : Application
             {
                 var shareAccess = new DesktopAccess();
                 var shareTokens = DpapiSessionTokenStore.Local;
-                var shareWorkspace = new Workspace(origin => AppLanguage.Api(origin, shareAccess.Cookies, shareTokens.Load(origin)), shareAccess.RestoreAsync);
-                var shareWindow = new ShareWindow(shareWorkspace, shared.Content, shared.Images, shared.Skipped) { Completed = () => shared.Operation?.ReportCompleted() };
+                var shareWorkspace = new Workspace(origin => AppLanguage.Api(origin, shareAccess.Cookies, shareTokens.Load(origin)), shareAccess.RestoreAsync) { Paid = () => AccountStore.Paid is not null };
+                var shareWindow = new ShareWindow(shareWorkspace, shared.Content, shared.Images, shared.Skipped) { SyncDevice = address => DeviceRegistration.SyncQuietlyAsync(address, shareAccess.Cookies), Completed = () => shared.Operation?.ReportCompleted() };
                 shareWindow.Closed += (_, _) => { shareWorkspace.Dispose(); Shutdown(0); };
                 MainWindow = shareWindow; shareWindow.Show();
                 await shareWindow.ConnectAsync(new SettingsStore(SettingsStore.UserDirectory).Load().ServerUrl);
@@ -54,7 +54,7 @@ public partial class App : Application
             if (!instance.IsPrimary) { Shutdown(0); return; }
             var access = new DesktopAccess();
             var tokens = DpapiSessionTokenStore.Local;
-            var workspace = new Workspace(origin => AppLanguage.Api(origin, access.Cookies, tokens.Load(origin)), access.RestoreAsync);
+            var workspace = new Workspace(origin => AppLanguage.Api(origin, access.Cookies, tokens.Load(origin)), access.RestoreAsync) { Paid = () => AccountStore.Paid is not null };
             var notifications = new DesktopNotifications(new WindowsNotificationSink(), new SettingsStore(SettingsStore.UserDirectory), (server, target) => Dispatcher.BeginInvoke(() => _ = main!.OpenNotificationAsync(server, target)));
             var approvalBox = new ApprovalBoxDevice(SettingsStore.UserDirectory);
             // The window is made again when the language changes (MainShell); only the last one ends the app.

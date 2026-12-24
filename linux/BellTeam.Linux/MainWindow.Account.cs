@@ -51,12 +51,12 @@ public sealed partial class MainWindow
         deletedLayer.IsVisible = true;
     }
 
-    // The kept reply checked against this device's clock; a store the library cannot read is not a reason to stop (the card shows it).
-    private static bool NeedsAccount()
+    // The kept reply checked against this device's clock. Fail closed: a record the library cannot read pays nothing and lands on the gate.
+    internal static bool NeedsAccount()
     {
         if (LinuxAccountStore.Local is not { } local) return false;
         try { return local.PaidUntil() is null; }
-        catch (LoginBillingException) { return false; }
+        catch (LoginBillingException) { return true; }
     }
 
     private Task Begin(string? savedServer)

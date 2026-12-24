@@ -42,6 +42,13 @@ internal static class DeviceRegistration
         catch (LoginBillingException error) when (error.Code == "not_signed_in" && error.Status == 401) { local.SignOutLocal(); return true; }
     }
 
+    // F9 for every caller: a failed read says nothing about the pass (traced, not acted on).
+    internal static async Task<bool> SyncQuietlyAsync(string address, System.Net.CookieContainer? cookies)
+    {
+        try { return await SyncAsync(AccountStore.Local, new Uri(address), new HttpClientHandler { AllowAutoRedirect = false, CookieContainer = cookies ?? new System.Net.CookieContainer() }, CancellationToken.None); }
+        catch (Exception error) when (error is HttpRequestException or LoginBillingException or TaskCanceledException or IOException) { System.Diagnostics.Trace.TraceWarning("device registry sync failed: " + error.Message); return false; }
+    }
+
     internal static Task<bool> SyncAsync(DesktopLocal local, Uri origin, HttpMessageHandler handler, CancellationToken token)
         => SyncAsync(local, new KeyholeClient(new Uri(origin, "api/device-roles"), AppId, keys.Value, handler), token);
 }

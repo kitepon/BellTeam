@@ -53,6 +53,9 @@ public interface IImageCodec<TImage>
     (byte[] Png, TImage Preview) Pasted(TImage image);
 }
 
+// Refused here on this device, so nothing was sent: never reported as an unconfirmed result.
+public sealed class AiNotAllowedException() : Exception(LocalFormText.StatusUnpaid);
+
 public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
 {
     private readonly IImageCodec<TImage> codec;
@@ -69,6 +72,28 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         this.retryDelay = retryDelay ?? ((attempt, token) => Task.Delay(ReconnectBackoff.Ms(attempt), token));
     }
     public Task RetryDelayAsync(int attempt, CancellationToken token) => retryDelay(attempt, token);
+    // login-billing 1.76: AI use needs this device's paid period; the first setup's guide Bot is free. Asked at every use, so an expiry applies at once. The Windows app sets it; Linux and Android keep their own gate.
+    public Func<bool> Paid { get; set; } = () => true;
+    public async Task EnsureAiAsync(string? botId)
+    {
+        if (Paid()) return;
+        if (botId is not null && api is not null && connection is not null)
+        {
+            SetupState? setup = null;
+            try { setup = await new SetupApi(api).StatusAsync(connection.Token); }
+            catch (Exception) { }   // an unread setup names no guide: refused
+            if (setup is { Complete: false } && setup.GuideBotId == botId) return;
+        }
+        throw new AiNotAllowedException();
+    }
+    private async Task<string?> AiRefusalAsync(ChatTarget target)
+    {
+        try { await EnsureAiAsync(target.IsRoom ? null : target.Id); return null; }
+        catch (AiNotAllowedException refusal) { return refusal.Message; }
+    }
+    public async Task RestartBotAsync(string id, CancellationToken token) { await EnsureAiAsync(id); await Management.RestartBotAsync(id, token); }
+    public async Task RunScheduleAsync(ScheduledEntry entry, CancellationToken token) { await EnsureAiAsync(null); await Planning.RunScheduleAsync(entry, token); }
+    public async Task SaveScheduleAsync(ChatTarget target, string? id, Dictionary<string, object?> body, CancellationToken token) { await EnsureAiAsync(null); await Planning.SaveScheduleAsync(target, id, body, token); }
     // False when the last failed connection was a refused login: retrying cannot fix it, the login page or the message stays.
     public bool ConnectionRetryable { get; private set; } = true;
     private BellApi? api;
@@ -628,6 +653,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task<string?> ForwardAsync(TimelineMessage message, ChatTarget destination, string comment)
     {
         if (api is null || connection is null || selected is null || !Timeline.IsForwardable(message)) return CoreStrings.Workspace_ForwardAsync_1;
+        if (await AiRefusalAsync(destination) is { } unpaid) return unpaid;
         var current = api; var token = connection.Token; var from = selected.Target;
         try { await current.SendAsync(destination, comment.Trim(), [], null, token, forward: new ForwardSource(from.IsRoom ? "room" : "bot", from.Id, message.Id)); }
         catch (BellApiException error) when (error.Status is not null) { return Timeline.ForwardRefusal(error); }
@@ -642,6 +668,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     {
         if (api is null || connection is null) return CoreStrings.Workspace_ShareAsync_1;
         if (!content.HasContent(images.Length)) return CoreStrings.Workspace_ShareAsync_2;
+        if (await AiRefusalAsync(destination) is { } unpaid) return unpaid;
         var current = api; var token = connection.Token;
         try { await current.SendAsync(destination, comment.Trim(), images, null, token, share: content); }
         catch (BellApiException error) when (error.Status is not null) { return Timeline.ShareRefusal(error); }
@@ -653,8 +680,11 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task SendAsync()
     {
         if (!CanSend) return;
-        var current = api!;
         var target = selected!.Target;
+        // Refused before the draft is touched: the text and attachments stay as typed.
+        if (await AiRefusalAsync(target) is { } unpaid) { if (selected?.Target == target) ReportDraftError(unpaid); return; }
+        if (!CanSend || selected!.Target != target) return;   // a second press or another conversation while the setup was read
+        var current = api!;
         var draft = Draft!;
         draft.Targets = ReplyMembers.Where(item => item.Selected).Select(item => item.Id).ToArray();
         var content = draft.BeginSendContent(); DraftChanged();
@@ -796,13 +826,18 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     }
     // The preview's 2x2 lilac/sand checker as PNG (was encoded from a WPF bitmap; now fixed bytes so Core stays UI-free).
     private static readonly byte[] PreviewImagePng = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 2, 0, 0, 0, 2, 8, 6, 0, 0, 0, 114, 182, 13, 36, 0, 0, 0, 22, 73, 68, 65, 84, 120, 156, 99, 120, 54, 109, 203, 255, 105, 251, 46, 253, 103, 0, 17, 32, 14, 0, 112, 66, 12, 169, 254, 53, 102, 152, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130];
-    public async Task<SecretRequest> FinishSecretAsync(string id, SecretSubmission? submission) => await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).FinishSecretAsync(id, submission, connection!.Token);
+    // A null submission declines the request: that starts no AI use. A terminal-key request has no Bot and is not AI use.
+    public async Task<SecretRequest> FinishSecretAsync(string id, SecretSubmission? submission, string? botId = null)
+    {
+        if (submission is not null && botId is not null) await EnsureAiAsync(botId);
+        return await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).FinishSecretAsync(id, submission, connection!.Token);
+    }
     public async Task<OnePasswordKey[]?> SecretKeysAsync(string id) => await new SecretRequestApi(api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).KeysAsync(id, connection!.Token);
     // The stored raw line of an entry whose text was cut (machine-stream.md).
     public async Task<string> MachineLineAsync(string botId, int seq) => (await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).GetAsync<MachineLine>($"/api/bots/{Uri.EscapeDataString(botId)}/machine-events/{seq}", connection!.Token)).Line;
     public Task<Uri> WorkspacePanelAsync(string? botId, string? path, CancellationToken token = default, string? roomId = null) => (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).WorkspacePanelAsync(botId, path, token, roomId);
-    public async Task<MachineRequest> AnswerSeatRequestAsync(string id, MachineAnswer[]? answers, string? decision) => await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).AnswerSeatRequestAsync(id, answers, decision, connection!.Token);
-    public async Task<OwnerQuestion> AnswerAsync(string id, string? choice, string? text) => await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).AnswerAsync(id, choice, text, connection!.Token);
+    public async Task<MachineRequest> AnswerSeatRequestAsync(string id, MachineAnswer[]? answers, string? decision, string? botId = null) { await EnsureAiAsync(botId); return await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).AnswerSeatRequestAsync(id, answers, decision, connection!.Token); }
+    public async Task<OwnerQuestion> AnswerAsync(string id, string? choice, string? text, string? botId = null) { await EnsureAiAsync(botId); return await (api ?? throw new BellApiException(CoreStrings.Workspace_connectionStatus_1)).AnswerAsync(id, choice, text, connection!.Token); }
     public void ReturnToProfile()
     {
         screenCancellation?.Cancel(); screenCancellation?.Dispose(); screenCancellation = null; screenInput?.Retire(); screenInput = null; ScreenVisible = false;

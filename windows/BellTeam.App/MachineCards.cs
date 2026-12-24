@@ -34,7 +34,7 @@ public sealed class MachineEntry(Workspace workspace) : ContentControl
                 Content = new CappedRow { Child = new Border { Background = new SolidColorBrush(Color.FromArgb(230, 255, 255, 255)), CornerRadius = new CornerRadius(20), BorderBrush = new SolidColorBrush(Color.FromArgb(51, 97, 71, 212)), BorderThickness = new Thickness(1), Padding = new Thickness(20), Child = card }, HorizontalAlignment = HorizontalAlignment.Left };
             }
         }
-        if (card is not null) { card.Update(entry, sender); return; }
+        if (card is not null) { card.BotId = message.HeaderMember?.Id ?? (workspace.Selected is { Target: { IsRoom: false, Id: var selectedId } } ? selectedId : null); card.Update(entry, sender); return; }
         var stack = new StackPanel();
         live = entry.IsFolded && workspace.IsLiveToolRun(message);
         if (entry.IsFolded) stack.Children.Add(Fold(message, [message, .. entry.Folded], live));
@@ -160,6 +160,8 @@ public sealed class MachineRequestCard(Workspace workspace) : StackPanel
     private MachineEvent? current;
     private string signature = "";
     private string sender = "";
+    // The Bot that asked (not the open conversation: in a room it is one member).
+    internal string? BotId { get; set; }
     private bool sending;
     private TextBlock? title;
     private List<HashSet<int>> picked = [];
@@ -285,12 +287,17 @@ public sealed class MachineRequestCard(Workspace workspace) : StackPanel
         sending = true; foreach (var control in inputs) control.IsEnabled = false; error.Visibility = Visibility.Collapsed;
         try
         {
-            var result = await workspace.AnswerSeatRequestAsync(id, answers, decision);
+            var result = await workspace.AnswerSeatRequestAsync(id, answers, decision, BotId);
             if (current is { } entry) Update(entry with { Request = request with { Status = result.Status, Answers = result.Answers ?? answers, Decision = result.Decision ?? decision } }, sender);
         }
         catch (BellApiException failure) when (failure.Code is "REQUEST_NOT_PENDING" or "SEAT_REQUEST_CLOSED")
         {
             if (current is { } entry) Update(entry with { Request = request with { Status = "expired" } }, sender);
+        }
+        catch (AiNotAllowedException refusal)
+        {
+            error.Text = refusal.Message; error.Visibility = Visibility.Visible;
+            foreach (var control in inputs) control.IsEnabled = true;
         }
         catch (Exception failure)
         {

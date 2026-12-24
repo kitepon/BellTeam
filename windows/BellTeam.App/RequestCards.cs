@@ -32,7 +32,7 @@ public sealed class SecretCard(Workspace workspace, string author) : StackPanel
         else Children.Add(CardText(AppStrings.RequestCards_Update_5(request.Status), error: true));
         if (request.Notification == "failed") Children.Add(CardText(AppStrings.RequestCards_Update_6, size: 14, error: true));
     }
-    internal SecretInputWindow CreateInput(SecretRequest request) => new(request, submission => workspace.FinishSecretAsync(request.Id, submission), () => workspace.SecretKeysAsync(request.Id), Update) { Owner = Window.GetWindow(this) };
+    internal SecretInputWindow CreateInput(SecretRequest request) => new(request, submission => workspace.FinishSecretAsync(request.Id, submission, request.BotId), () => workspace.SecretKeysAsync(request.Id), Update) { Owner = Window.GetWindow(this) };
     private void Open(SecretRequest request) => CreateInput(request).ShowDialog();
     private static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
     // Mac BellBadge: the state is a tinted capsule, not a bare line.
@@ -222,6 +222,7 @@ public sealed class SecretInputWindow : Window
         ClearFields();
         SecretRequest result;
         try { result = await finish(submission); }
+        catch (AiNotAllowedException refusal) { ErrorText.Text = refusal.Message; return; }
         catch (Exception)
         {
             // 入力値を含み得る例外の本文・スタックを画面やログへ渡さない。
@@ -292,7 +293,7 @@ public sealed class QuestionCard(Workspace workspace, string author) : StackPane
             var option = question.Options[index];
             var button = new Button { Content = ChoiceContent(index, option), Template = template, HorizontalContentAlignment = HorizontalAlignment.Stretch, IsEnabled = !sending, Margin = new Thickness(0, 0, 0, 8), Cursor = System.Windows.Input.Cursors.Hand };
             System.Windows.Automation.AutomationProperties.SetName(button, option);
-            button.Click += async (_, _) => await AnswerAsync(question.Id, option, null);
+            button.Click += async (_, _) => await AnswerAsync(question, option, null);
             choices.Children.Add(button); inputs.Add(button);
         }
         Children.Add(choices);
@@ -302,7 +303,7 @@ public sealed class QuestionCard(Workspace workspace, string author) : StackPane
             var placeholder = new TextBlock { Text = AppStrings.MachineCards_DrawChoices_1, FontSize = 14, Foreground = new SolidColorBrush(Color.FromRgb(120, 125, 145)), Margin = new Thickness(9, 7, 0, 0), IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Top };
             var send = new Button { Content = AppStrings.MachineCards_DrawQuestions_3, FontWeight = FontWeights.SemiBold, Padding = new Thickness(16, 6, 16, 6), VerticalAlignment = VerticalAlignment.Bottom, IsEnabled = false, Margin = new Thickness(8, 0, 0, 0) }; send.SetResourceReference(StyleProperty, "PrimaryButton");
             other.TextChanged += (_, _) => { placeholder.Visibility = other.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; send.IsEnabled = !sending && !string.IsNullOrWhiteSpace(other.Text); };
-            send.Click += async (_, _) => { if (!string.IsNullOrWhiteSpace(other.Text)) await AnswerAsync(question.Id, null, other.Text); };
+            send.Click += async (_, _) => { if (!string.IsNullOrWhiteSpace(other.Text)) await AnswerAsync(question, null, other.Text); };
             DockPanel.SetDock(send, Dock.Right);
             var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) }; var field = new Grid(); field.Children.Add(other); field.Children.Add(placeholder);
             row.Children.Add(send); row.Children.Add(field);
@@ -336,11 +337,12 @@ public sealed class QuestionCard(Workspace workspace, string author) : StackPane
         "<ControlTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" TargetType=\"Button\"><Border x:Name=\"Chrome\" Background=\"#126147D4\" BorderBrush=\"#386147D4\" BorderThickness=\"1\" CornerRadius=\"12\" Padding=\"14,11\"><ContentPresenter/></Border>"
         + "<ControlTemplate.Triggers><Trigger Property=\"IsMouseOver\" Value=\"True\"><Setter TargetName=\"Chrome\" Property=\"Background\" Value=\"#206147D4\"/></Trigger><Trigger Property=\"IsEnabled\" Value=\"False\"><Setter TargetName=\"Chrome\" Property=\"Opacity\" Value=\"0.5\"/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
     private Button? SendOther; private TextBox? OtherInput;
-    private async Task AnswerAsync(string id, string? choice, string? text)
+    private async Task AnswerAsync(OwnerQuestion question, string? choice, string? text)
     {
         if (sending) return;
         sending = true; foreach (var control in inputs) control.IsEnabled = false; if (SendOther is not null) SendOther.IsEnabled = false; error.Text = ""; errorLine.Visibility = Visibility.Collapsed;
-        try { Update(await workspace.AnswerAsync(id, choice, text)); }
+        try { Update(await workspace.AnswerAsync(question.Id, choice, text, question.BotId)); }
+        catch (AiNotAllowedException refusal) { error.Text = refusal.Message; errorLine.Visibility = Visibility.Visible; }
         catch (Exception exception) { error.Text = AppStrings.MachineCards_SendAsync_1(exception.Message); errorLine.Visibility = Visibility.Visible; }
         finally { sending = false; foreach (var control in inputs) control.IsEnabled = true; if (SendOther is not null) SendOther.IsEnabled = !string.IsNullOrWhiteSpace(OtherInput?.Text); }
     }
