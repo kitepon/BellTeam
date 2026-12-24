@@ -11,17 +11,17 @@ test('usage candidate read keeps its captured authority and matching lease until
     createProcess: value => { options = value; return {} } })
   let captured
   const result = options.probeCandidate({ request(method, params, context) {
-    assert.equal(method, 'onboarding.status'); assert.deepEqual(params, {})
+    assert.equal(method, 'onboarding.snapshot'); assert.deepEqual(params, {})
     assert.deepEqual(options.authorizeActor(method, context.capturedAuthorization), { kind: 'system', botId: null })
     options.admission.assertLease(context.usageLease)
     captured = context
     const result = Promise.resolve({ complete: true }); result.completion = completion; return result
   } })
   await result
-  assert.ok(options.authorizeActor('onboarding.status', captured.capturedAuthorization))
+  assert.ok(options.authorizeActor('onboarding.snapshot', captured.capturedAuthorization))
   options.admission.assertLease(captured.usageLease)
   finish(); await completion
-  assert.throws(() => options.authorizeActor('onboarding.status', captured.capturedAuthorization))
+  assert.throws(() => options.authorizeActor('onboarding.snapshot', captured.capturedAuthorization))
 })
 
 test('conversation candidate read uses owner authority and current generation, releasing only after actual completion', async () => {
