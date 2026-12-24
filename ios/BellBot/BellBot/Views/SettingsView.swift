@@ -227,6 +227,10 @@ private struct SettingsSplitView: View {
             }
             .listStyle(.sidebar)
             .frame(width: 300)
+            #if targetEnvironment(macCatalyst)
+            // Rows stop at the header instead of showing through it (audit F6).
+            .clipped()
+            #endif
             Divider()
             Group {
                 if let selection {
