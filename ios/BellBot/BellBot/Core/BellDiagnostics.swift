@@ -292,15 +292,20 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
         super.init()
     }
 
+    /// Debug and simulator runs report only to an injected observer, or with the explicit UI-test probe argument.
+    static func developmentReportingURL(_ url: URL?, arguments: [String], environment: [String: String], observed: Bool) -> URL? {
+        // A unit-test host must not send to the saved production server, even with the probe argument.
+        let probe = arguments.contains("-bellbot-preview-reporting") && environment["XCTestConfigurationFilePath"] == nil
+        return probe || observed ? url : nil
+    }
+
     @MainActor
     func configure(serverURL: URL?) {
-        #if DEBUG
-        let preview = ProcessInfo.processInfo.arguments.contains { $0.hasPrefix("-bellbot-preview") }
-        let reportingProbe = ProcessInfo.processInfo.arguments.contains("-bellbot-preview-reporting")
-        // A unit-test host must not send to the saved production server: its own crashes reached BugHub as production fatals (05541b84).
-        let testHost = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-        let reportingURL = (preview && !reportingProbe || testHost) && onReport == nil ? nil : serverURL
-        let mayRegister = !preview && !testHost
+        #if DEBUG || targetEnvironment(simulator)
+        // Development runs never reach production: a local simulator crash was filed as a shipped fatal (05541b84).
+        let reportingURL = Self.developmentReportingURL(serverURL, arguments: ProcessInfo.processInfo.arguments,
+                                                        environment: ProcessInfo.processInfo.environment, observed: onReport != nil)
+        let mayRegister = false
         #else
         let reportingURL = serverURL
         let mayRegister = true
