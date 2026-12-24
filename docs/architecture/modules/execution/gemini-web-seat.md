@@ -17,6 +17,31 @@ An absent port (older parent, or developerAccessAllowed false so nothing is moun
 
 **Pure natural language (Owner 2026-12-17).** The turn's `text` never carries a CLI command or a container path (`/tmp/...`) that Gemini Web cannot read. Direct attachments stay: `images` / `files` carry the local paths to the port (the driver uploads them), and the text lists each attached file by name, type and size only (`sendText(message, files, { paths: false })`; Aiterm seats keep the path form). The port is the only reader of those paths.
 
+## Rate limit and configured fallback (design, `feat-gemini-web-ratelimit-fallback-20261224/t1b`, not implemented)
+
+A limited model is never replaced by another Gemini model. The seat uses the Owner's [rate-limit fallback](../usage/rate-limit-fallback.md) through the same routing as the other one-account providers ([harness-accounts.md](harness-accounts.md#shared-rate-limit-fallback)).
+
+**Port (proposed to gemini-web).** `run` (main and fork) rejects `{code: 'GEMINI_WEB_RATE_LIMITED', model, resetAt: ISO | null, notice}`. `model` is the requested model. It is raised before the `sent` event whenever the page can tell (requested model disabled, read-back mismatch, quota notice); raised after `sent`, the text may be in the chat.
+
+**Registry.** `gemini-web` joins the account registry with the one slot `1st` and scope `model:<bot.model>` (`all` for a Bot with no model). `recordLimit` keeps the existing rule: a trusted future `resetAt` (at most 8 days), else one hour. Expiry clears it (existing timer). `accounts.list()` does not add a `gemini-web` row, so the settings contract is unchanged.
+
+**Routing.** `onGeminiWeb(bot)` = home harness is `gemini-web` and the current session is not a fallback session. Every `owns(bot)` decision in `AitermTransport` (wake, configure, stop, update stop, delivery, fork, `streamDisplays`) reads it. A delivery first runs the existing pointer move (`switchAccount`) and then branches, so it never launches Aiterm for `gemini-web` itself.
+
+| State | Event | Next state / effect |
+| --- | --- | --- |
+| home | `run` rejects RATE_LIMITED before `sent` | record limit; `BOT_RATE_LIMIT_WAIT`, not_started (usable step: resetAt = now + 2 s; none: the limit's resetAt). The receipt keeps the same ID queued |
+| home | `run` rejects RATE_LIMITED after `sent` | record limit; the delivery fails visibly and is never resent |
+| home | delivery while limited, usable step | pointer to the fallback session; the delivery runs on that Aiterm seat |
+| home | delivery while limited, no usable step | existing rate-limit hold until resetAt; Gemini is not called |
+| fallback | delivery while limited | stays; a fallback step's own limit advances as for every provider |
+| fallback | delivery or registry review after expiry, seat idle | pointer home; `port.run` again. The seatStream cursor moved meanwhile: the launch rotates on `resync` |
+| fallback | stop, deletion, update stop | the Aiterm seat's path |
+| any | Body restart | limit and fallback record are persisted (registry, runtime launch record); an expired limit returns home |
+
+Self-exit: every limit has a finite resetAt. Known limits of this design: the Gemini chat and the fallback seat do not see each other's turns beyond the Throughline handoff.
+
+**Needs before implementation (usage, not execution).** `rate-limit-fallback` accepts only `claude | codex | grok | cursor | antigravity`, so a `gemini-web` home cannot be saved today. Usage and the settings editors must accept `gemini-web` as a home (first) step.
+
 ## Function diagram
 
 ```mermaid
