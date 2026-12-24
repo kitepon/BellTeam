@@ -81,6 +81,10 @@ public sealed class LinuxAccountCard : StackPanel
         var purpose = Text(LocalFormText.Purpose, 16, Muted, null, new Thickness(0, 8, 0, 24)); purpose.HorizontalAlignment = HorizontalAlignment.Center; purpose.TextAlignment = TextAlignment.Center;
         Children.Add(icon); Children.Add(name); Children.Add(purpose);
         var inner = new StackPanel();
+        // A record that cannot be read throws here (PaidUntil only answers null): the gate says so and keeps the sign-out, which removes the record.
+        bool keptSignIn;
+        try { keptSignIn = Local?.KeptSignIn() is not null; }
+        catch (LoginBillingException error) { keptSignIn = true; failure ??= LocalFormText.Failure(error.Code, error.Status); }
         if (notice is not null) inner.Children.Add(Text(notice, 14, Ink, FontWeight.SemiBold, new Thickness(0, 0, 0, 8)));
         inner.Children.Add(Text(LocalFormText.FirstSignInChildOnly, 14, Secondary));
         // Apple's rule: its button is black and the first, and the only black one; Google's is white with a hairline, as on Windows.
@@ -90,9 +94,9 @@ public sealed class LinuxAccountCard : StackPanel
         if (failure is not null) inner.Children.Add(Banner(failure));
         Children.Add(SettingsUi.Card(inner));
         // F10: a device that still holds a sign-in (its period ended, or the parent signed it out) can leave: sign out, or delete the account (5.1.1(v)).
-        if (!busy && Local?.KeptSignIn() is not null)
+        if (!busy && keptSignIn)
         {
-            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
+            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); failure = null; Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
             RenderDelete();
         }
         // F5: Terms, Privacy and Support are readable before sign-in (Apple's first screen and Android's have them).

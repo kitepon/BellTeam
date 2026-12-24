@@ -9,8 +9,12 @@ namespace BellTeam.Linux;
 internal static class LinuxAccountStore
 {
     private static DesktopLocal? local;
-    public static DesktopLocal? Local => local ??= !LocalFormIds.DesktopReady ? null : new DesktopLocal(
-        Config(), LocalStore.ForApp("BellTeam")) { Log = AppleReturnLine, KeyholeSetup = new LocalKeyholes(LocalFormIds.AppleBundleId, DeviceKeys.ForApp(RoleStorage), LeaveAsync) };
+    public static DesktopLocal? Local
+    {
+        get => local ??= !LocalFormIds.DesktopReady ? null : new DesktopLocal(
+            Config(), LocalStore.ForApp("BellTeam")) { Log = AppleReturnLine, KeyholeSetup = new LocalKeyholes(LocalFormIds.AppleBundleId, DeviceKeys.ForApp(RoleStorage), LeaveAsync) };
+        internal set => local = value;   // a test drops it to rebuild over its own data folder
+    }
     private const string RoleStorage = "BellTeam.DeviceRoles";
     private static Uri? connected;   // the body's origin once an authenticated connection is up
 
