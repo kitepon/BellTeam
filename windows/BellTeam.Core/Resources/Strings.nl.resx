@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Kun je de QR niet scannen, kopieer deze code dan en plak hem bij ‘Code plakken’ op het hoofdapparaat.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Het andere apparaat ontving het antwoord niet. Toon daar een nieuwe QR.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Aanmelden mislukt. Probeer opnieuw.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Verwerking mislukt ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Verwerking mislukt.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Dit kan niet op dit apparaat worden bevestigd. Scan de QR-code met de camera van het hoofdapparaat.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>De verbinding met het andere apparaat werd onderbroken. Probeer opnieuw met een nieuwe QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>De aankoop kon niet worden voltooid. Probeer opnieuw.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>De aankoop kon niet worden geverifieerd ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>De aankoop kon niet worden geverifieerd.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Je kunt je op dit apparaat niet met dat account aanmelden.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Geen verbinding. Controleer het netwerk en probeer opnieuw.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Meld je aan en probeer opnieuw.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Log opnieuw in.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Inloggen geannuleerd.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>De inloggegevens op dit apparaat kunnen niet worden gelezen. Log uit en daarna opnieuw in.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Mislukt ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Mislukt.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Verbinden met server</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Overzetten via telefoon</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Overdracht geannuleerd.</value></data>

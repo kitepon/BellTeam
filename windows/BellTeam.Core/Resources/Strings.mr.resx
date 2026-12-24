@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR वाचता न आल्यास हा कोड कॉपी करून मुख्य डिव्हाइसवरील “कोड पेस्ट करा” मध्ये पेस्ट करा.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>समोरील डिव्हाइसला प्रतिसाद मिळाला नाही. त्याच्या स्क्रीनवर नवीन QR दाखवा.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>साइन इन करता आले नाही. पुन्हा प्रयत्न करा.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>प्रक्रिया करता आली नाही ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>प्रक्रिया करता आली नाही.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>या डिव्हाइसवर पडताळणी करता येत नाही. मुख्य डिव्हाइसच्या कॅमेऱ्याने QR कोड स्कॅन करा.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>समोरील डिव्हाइसशी कनेक्शन तुटले. नवीन QR वापरून पुन्हा प्रयत्न करा.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>खरेदी पूर्ण करता आली नाही. पुन्हा प्रयत्न करा.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>खरेदीची पडताळणी करता आली नाही ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>खरेदीची पडताळणी करता आली नाही.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>या डिव्हाइसवर त्या खात्याने साइन इन करता येत नाही.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>कनेक्ट होत नाही. नेटवर्क तपासून पुन्हा प्रयत्न करा.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>साइन इन करून पुन्हा प्रयत्न करा.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>पुन्हा साइन इन करा.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>साइन इन रद्द केले.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>या डिव्हाइसची साइन-इन माहिती वाचता आली नाही. साइन आउट करून पुन्हा साइन इन करा.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>प्रक्रिया अयशस्वी ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>प्रक्रिया अयशस्वी.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>सर्व्हरशी कनेक्ट करा</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>फोनवरून हस्तांतरित करा</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>हस्तांतरण रद्द केले.</value></data>

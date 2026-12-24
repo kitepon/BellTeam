@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Jika QR tidak dapat dipindai, salin kode ini lalu tempelkan ke “Tempel kode” di perangkat induk.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Perangkat lain tidak menerima respons. Tampilkan QR baru di perangkat tersebut.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Gagal masuk. Coba lagi.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Tidak dapat diproses ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Tidak dapat diproses.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Tidak dapat diverifikasi di perangkat ini. Pindai QR dengan kamera perangkat induk.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Koneksi ke perangkat lain terputus. Coba lagi dengan QR baru.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Pembelian tidak dapat diselesaikan. Coba lagi.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Pembelian tidak dapat diverifikasi ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Pembelian tidak dapat diverifikasi.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Akun tersebut tidak dapat digunakan untuk masuk di perangkat ini.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Tidak dapat terhubung. Periksa jaringan lalu coba lagi.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Masuk lalu coba lagi.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Silakan masuk lagi.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Proses masuk dibatalkan.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Informasi masuk perangkat ini tidak dapat dibaca. Keluar, lalu masuk lagi.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Gagal ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Gagal.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Hubungkan ke server</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Transfer lewat ponsel</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Transfer dibatalkan.</value></data>

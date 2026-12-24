@@ -76,7 +76,7 @@ public sealed class AccountCard : StackPanel
         try { await action(local); }
         catch (OperationCanceledException) { }   // the person pressed やめる, or the screen closed
         catch (LoginBillingException error) when (error.Code == "signin_cancelled") { }   // the person's own choice says nothing
-        catch (LoginBillingException error) { failure = LocalWords.Ja(error.Code) ?? LocalFormText.Failure(error.Code, error.Reason, error.Detail); }
+        catch (LoginBillingException error) { failure = LocalFormText.Failure(error.Code, error.Reason, error.Detail); }
         if (taker is not null) { JoinLink.Takers.Remove(taker); taker = null; } request?.Dispose(); request = null; attempt?.Dispose(); attempt = null; busy = false;
         if (!token.IsCancellationRequested) await ReloadAsync(was);
     }

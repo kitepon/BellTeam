@@ -43,7 +43,7 @@ public sealed class ApprovePanel : StackPanel
         Children.Add(Text(LocalFormText.ApproveLead, 13, Muted, null, new Thickness(0, 6, 0, 0)));
         Children.Add(Button(StoreAccountText.ApproveScan, ScanAsync, true));
         // 1.60: the wanting device's code, pasted, goes the way a scanned text goes.
-        var paste = new TextBox { Text = pasted, Watermark = LocalFormText.PasteLabel, FontSize = 14, Margin = new Thickness(0, 14, 0, 0) };
+        var paste = new TextBox { Text = pasted, TextWrapping = TextWrapping.Wrap, Watermark = LocalFormText.PasteLabel, FontSize = 14, Margin = new Thickness(0, 14, 0, 0) };
         Avalonia.Automation.AutomationProperties.SetName(paste, LocalFormText.PasteLabel); Avalonia.Input.TextInput.TextInputOptions.SetContentType(paste, Avalonia.Input.TextInput.TextInputContentType.Url); Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(paste, false);
         paste.TextChanged += (_, _) => pasted = paste.Text;
         Children.Add(paste);
@@ -76,7 +76,7 @@ public sealed class ApprovePanel : StackPanel
     private void RenderReturn(string link)
     {
         Children.Add(Text(LocalFormText.ReturnLead, 14, Ink, FontWeight.SemiBold, new Thickness(0, 12, 0, 0)));
-        if (returnCause is { } cause && LocalWords.Ja(cause) is { } words) Children.Add(Text(words, 13, Muted, null, new Thickness(0, 6, 0, 0)));
+        if (returnCause is { } cause) Children.Add(Text(LocalFormText.Failure(cause), 13, Muted, null, new Thickness(0, 6, 0, 0)));
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         row.Children.Add(Button(LocalFormText.ReturnOpen, () => { MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(link))); return Task.CompletedTask; }, true));
         row.Children.Add(Button(LocalFormText.ReturnCopy, async () => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } board) await board.SetTextAsync(link); }, false));
@@ -143,7 +143,7 @@ public sealed class ApprovePanel : StackPanel
         busy = true; failure = null; result = null; Render();
         try { await action(local); }
         catch (LoginBillingException error) when (error.Code == "signin_cancelled") { }   // the person's own choice says nothing
-        catch (LoginBillingException error) { failure = LocalWords.Ja(error.Code) ?? LocalFormText.Failure(error.Code, error.Reason, error.Detail); }
+        catch (LoginBillingException error) { failure = LocalFormText.Failure(error.Code, error.Reason, error.Detail); if (error.Code == "unreachable_same_wifi") failure += "\n" + LocalFormText.CodeHint; }
         asking = null; askedRole = null; busy = false;
         if (!token.IsCancellationRequested) Render();
     }

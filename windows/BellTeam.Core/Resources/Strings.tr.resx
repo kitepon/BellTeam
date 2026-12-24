@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR okunamıyorsa bu kodu kopyalayıp ana cihazdaki “Kodu yapıştır” alanına yapıştırın.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Diğer cihaz yanıtı almadı. O cihazda yeni bir QR gösterin.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Oturum açılamadı. Yeniden deneyin.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>İşlenemedi ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>İşlenemedi.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Bu cihazda doğrulanamaz. QR kodunu ana cihazın kamerasıyla tarayın.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Diğer cihazla bağlantı kesildi. Yeni bir QR ile yeniden deneyin.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Satın alma tamamlanamadı. Yeniden deneyin.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Satın alma doğrulanamadı ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Satın alma doğrulanamadı.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Bu cihazda o hesapla oturum açılamıyor.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Bağlanılamıyor. Ağı kontrol edip yeniden deneyin.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Oturum açıp yeniden deneyin.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Tekrar oturum açın.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Oturum açma iptal edildi.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Bu cihazın oturum bilgileri okunamıyor. Oturumu kapatıp tekrar açın.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>İşlem başarısız oldu ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>İşlem başarısız oldu.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Sunucuya bağlan</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Telefonla aktar</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Aktarım iptal edildi.</value></data>

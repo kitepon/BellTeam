@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QRను చదవలేకపోతే, ఈ కోడ్‌ను కాపీ చేసి ప్రధాన పరికరంలోని “కోడ్‌ను అతికించండి”లో అతికించండి.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>ఇతర పరికరానికి స్పందన అందలేదు. దాని స్క్రీన్‌పై కొత్త QR చూపించండి.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>సైన్ ఇన్ కాలేదు. మళ్లీ ప్రయత్నించండి.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>ప్రాసెస్ చేయలేకపోయాం ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>ప్రాసెస్ చేయలేకపోయాం.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>ఈ పరికరంలో నిర్ధారించలేరు. ప్రధాన పరికరం కెమెరాతో QR కోడ్‌ను స్కాన్ చేయండి.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>ఇతర పరికరంతో కనెక్షన్ మధ్యలో తెగింది. కొత్త QRతో మళ్లీ ప్రయత్నించండి.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>కొనుగోలు పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>కొనుగోలును నిర్ధారించలేకపోయాం ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>కొనుగోలును నిర్ధారించలేకపోయాం.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>ఈ పరికరంలో ఆ ఖాతాతో సైన్ ఇన్ చేయలేరు.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>కనెక్ట్ కాలేదు. నెట్‌వర్క్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>సైన్ ఇన్ చేసి మళ్లీ ప్రయత్నించండి.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>మళ్లీ సైన్ ఇన్ చేయండి.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>సైన్ ఇన్ రద్దు చేశారు.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>ఈ పరికరపు సైన్-ఇన్ సమాచారాన్ని చదవలేకపోయాం. సైన్ అవుట్ చేసి, మళ్లీ సైన్ ఇన్ చేయండి.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>విఫలమైంది ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>విఫలమైంది.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>సర్వర్‌కు కనెక్ట్ అవ్వండి</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>ఫోన్ ద్వారా బదిలీ</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>బదిలీ రద్దు చేశారు.</value></data>

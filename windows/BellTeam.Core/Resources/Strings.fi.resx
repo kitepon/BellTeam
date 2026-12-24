@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Jos QR-koodia ei voi lukea, kopioi tämä koodi ja liitä se päälaitteen kohtaan ”Liitä koodi”.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Toinen laite ei saanut vastausta. Näytä siinä uusi QR-koodi.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Kirjautuminen epäonnistui. Yritä uudelleen.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Käsittely epäonnistui ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Käsittely epäonnistui.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Tällä laitteella ei voi vahvistaa. Lue QR-koodi päälaitteen kameralla.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Yhteys toiseen laitteeseen katkesi. Yritä uudelleen uudella QR-koodilla.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Ostoa ei voitu viimeistellä. Yritä uudelleen.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Ostoa ei voitu vahvistaa ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Ostoa ei voitu vahvistaa.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Tällä laitteella ei voi kirjautua kyseiselle tilille.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Yhteyttä ei saada. Tarkista verkko ja yritä uudelleen.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Kirjaudu sisään ja yritä uudelleen.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Kirjaudu uudelleen sisään.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Kirjautuminen peruttiin.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Tämän laitteen kirjautumistietoja ei voitu lukea. Kirjaudu ulos ja uudelleen sisään.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Jokin meni vikaan ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Jokin meni vikaan.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Yhdistä palvelimeen</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Siirrä puhelimella</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Siirto peruttiin.</value></data>

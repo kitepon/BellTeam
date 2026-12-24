@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR വായിക്കാനാകില്ലെങ്കിൽ ഈ കോഡ് പകർത്തി പാരന്റ് ഉപകരണത്തിലെ “കോഡ് ഒട്ടിക്കുക” എന്നതിൽ ഒട്ടിക്കുക.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>മറ്റേ ഉപകരണത്തിന് മറുപടി ലഭിച്ചില്ല. അവിടെ പുതിയ QR കാണിക്കുക.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>സൈൻ ഇൻ ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>പ്രോസസ് ചെയ്യാനായില്ല ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>പ്രോസസ് ചെയ്യാനായില്ല.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>ഈ ഉപകരണത്തിൽ സ്ഥിരീകരിക്കാനാവില്ല. പാരന്റ് ഉപകരണത്തിന്റെ ക്യാമറയിൽ QR കോഡ് സ്കാൻ ചെയ്യുക.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>മറ്റേ ഉപകരണവുമായുള്ള കണക്ഷൻ മുറിഞ്ഞു. പുതിയ QR ഉപയോഗിച്ച് വീണ്ടും ശ്രമിക്കുക.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>വാങ്ങൽ പൂർത്തിയാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>വാങ്ങൽ സ്ഥിരീകരിക്കാനായില്ല ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>വാങ്ങൽ സ്ഥിരീകരിക്കാനായില്ല.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>ഈ ഉപകരണത്തിൽ ആ അക്കൗണ്ട് ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യാനാവില്ല.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>കണക്റ്റ് ചെയ്യാനാവില്ല. നെറ്റ്‌വർക്ക് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>സൈൻ ഇൻ ചെയ്‌ത ശേഷം വീണ്ടും ശ്രമിക്കുക.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>സൈൻ ഇൻ റദ്ദാക്കി.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>ഈ ഉപകരണത്തിലെ സൈൻ ഇൻ വിവരങ്ങൾ വായിക്കാനായില്ല. സൈൻ ഔട്ട് ചെയ്തശേഷം വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>പ്രവർത്തിച്ചില്ല ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>പ്രവർത്തിച്ചില്ല.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>സെർവറുമായി ബന്ധിപ്പിക്കുക</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>ഫോൺ വഴി കൈമാറുക</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>കൈമാറ്റം റദ്ദാക്കി.</value></data>

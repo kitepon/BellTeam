@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Se não conseguir ler o QR, copie este código e cole em “Colar código” no dispositivo principal.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>O outro dispositivo não recebeu a resposta. Gere um novo QR na tela dele.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Não foi possível entrar. Tente novamente.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Não foi possível processar ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Não foi possível processar.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Não é possível confirmar neste dispositivo. Leia o código QR com a câmera do dispositivo principal.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>A conexão com o outro dispositivo foi interrompida. Tente novamente com um novo QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Não foi possível concluir a compra. Tente novamente.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Não foi possível verificar a compra ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Não foi possível verificar a compra.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Não é possível entrar com essa conta neste dispositivo.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Não foi possível conectar. Verifique a rede e tente novamente.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Entre e tente novamente.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Faça login novamente.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Login cancelado.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Não foi possível ler o login deste dispositivo. Saia e faça login novamente.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Não deu certo ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Não deu certo.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Conectar ao servidor</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Transferir pelo celular</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Transferência cancelada.</value></data>

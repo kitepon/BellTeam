@@ -382,11 +382,11 @@ internal static class CoreStrings
     public static string LocalForm_CodeHint_1 => Get("LocalForm_CodeHint_1");
     public static string LocalForm_Failure_1 => Get("LocalForm_Failure_1");
     public static string LocalForm_Failure_10 => Get("LocalForm_Failure_10");
-    public static string LocalForm_Failure_11(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LocalForm_Failure_11"), a0);
+    public static string LocalForm_Failure_11 => Get("LocalForm_Failure_11");
     public static string LocalForm_Failure_12 => Get("LocalForm_Failure_12");
     public static string LocalForm_Failure_2 => Get("LocalForm_Failure_2");
     public static string LocalForm_Failure_3 => Get("LocalForm_Failure_3");
-    public static string LocalForm_Failure_4(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LocalForm_Failure_4"), a0);
+    public static string LocalForm_Failure_4 => Get("LocalForm_Failure_4");
     public static string LocalForm_Failure_5 => Get("LocalForm_Failure_5");
     public static string LocalForm_Failure_6 => Get("LocalForm_Failure_6");
     public static string LocalForm_Failure_7 => Get("LocalForm_Failure_7");
@@ -790,7 +790,7 @@ internal static class CoreStrings
     public static string StoreAccount_Failure_2 => Get("StoreAccount_Failure_2");
     public static string StoreAccount_Failure_3 => Get("StoreAccount_Failure_3");
     public static string StoreAccount_Failure_5 => Get("StoreAccount_Failure_5");
-    public static string StoreAccount_Failure_6(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("StoreAccount_Failure_6"), a0, a1);
+    public static string StoreAccount_Failure_6 => Get("StoreAccount_Failure_6");
     public static string StoreAccount_GateNext_1 => Get("StoreAccount_GateNext_1");
     public static string StoreAccount_HandoffAgain_1 => Get("StoreAccount_HandoffAgain_1");
     public static string StoreAccount_HandoffCancelled_1 => Get("StoreAccount_HandoffCancelled_1");

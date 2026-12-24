@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR পড়া না গেলে, এই কোড কপি করে প্যারেন্ট ডিভাইসের “কোড পেস্ট করুন”-এ পেস্ট করুন।</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>অন্য ডিভাইসটি উত্তর পায়নি।সেখানে নতুন QR দেখান।</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>সাইন ইন করা যায়নি।আবার চেষ্টা করুন।</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>প্রক্রিয়া করা যায়নি ({0})।</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>প্রক্রিয়া করা যায়নি।</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>এই ডিভাইসে যাচাই করা যাবে না।প্যারেন্ট ডিভাইসের ক্যামেরা দিয়ে QR কোড স্ক্যান করুন।</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>অন্য ডিভাইসের সঙ্গে সংযোগ বিচ্ছিন্ন হয়েছে।নতুন QR দিয়ে আবার চেষ্টা করুন।</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>কেনাকাটা সম্পন্ন হয়নি।আবার চেষ্টা করুন।</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>কেনাকাটা যাচাই করা যায়নি ({0})।</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>কেনাকাটা যাচাই করা যায়নি।</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>এই ডিভাইসে ওই অ্যাকাউন্ট দিয়ে সাইন ইন করা যাবে না।</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>সংযোগ হচ্ছে না।নেটওয়ার্ক যাচাই করে আবার চেষ্টা করুন।</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>সাইন ইন করে আবার চেষ্টা করুন।</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>আবার সাইন ইন করুন।</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>সাইন ইন বাতিল হয়েছে।</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>এই ডিভাইসের সাইন-ইন তথ্য পড়া যায়নি। সাইন আউট করে আবার সাইন ইন করুন।</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>ব্যর্থ হয়েছে ({0}{1})।</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>ব্যর্থ হয়েছে।</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>সার্ভারে সংযোগ করুন</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>ফোন দিয়ে স্থানান্তর</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>স্থানান্তর বাতিল হয়েছে।</value></data>

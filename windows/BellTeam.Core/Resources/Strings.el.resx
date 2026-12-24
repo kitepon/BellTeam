@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Αν δεν μπορείτε να σαρώσετε το QR, αντιγράψτε αυτόν τον κωδικό και επικολλήστε τον στο «Επικόλληση κωδικού» της γονικής συσκευής.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Η άλλη συσκευή δεν έλαβε την απάντηση. Εμφανίστε νέο QR στην οθόνη της.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Η σύνδεση απέτυχε. Δοκιμάστε ξανά.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Η επεξεργασία απέτυχε ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Η επεξεργασία απέτυχε.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Δεν είναι δυνατή η επιβεβαίωση από αυτήν τη συσκευή. Σαρώστε τον κωδικό QR με την κάμερα της γονικής συσκευής.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Η σύνδεση με την άλλη συσκευή διακόπηκε. Δοκιμάστε ξανά με νέο QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Η αγορά δεν ολοκληρώθηκε. Δοκιμάστε ξανά.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση της αγοράς ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Δεν ήταν δυνατή η επαλήθευση της αγοράς.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Δεν μπορείτε να συνδεθείτε με αυτόν τον λογαριασμό σε αυτήν τη συσκευή.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση. Ελέγξτε το δίκτυο και δοκιμάστε ξανά.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Συνδεθείτε και δοκιμάστε ξανά.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Συνδεθείτε ξανά.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Η σύνδεση ακυρώθηκε.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Δεν είναι δυνατή η ανάγνωση των στοιχείων σύνδεσης αυτής της συσκευής. Αποσυνδεθείτε και συνδεθείτε ξανά.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Παρουσιάστηκε πρόβλημα ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Παρουσιάστηκε πρόβλημα.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Σύνδεση στον διακομιστή</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Μεταφορά με κινητό</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Η μεταφορά ακυρώθηκε.</value></data>

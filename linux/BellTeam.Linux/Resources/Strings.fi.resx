@@ -1120,6 +1120,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Tämän palvelimen keskusteluja ja asetuksia ei poisteta. Seuraava käyttökerta vaatii kirjautumisen.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Poistetaanko ”{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam toimii omassa ympäristössäsi (Docker) ja yhdistää oman tekoälysi tileihin, kuten Claude Code tai Codex.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Jatka ilman tilausta (keskustelu oppaan kanssa, katselu ja vienti ovat ilmaisia)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Anna LAN-verkossa olevan BellTeamin URL-osoite. Ulkoinen yhteys käyttää HTTPS:ää.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Jokin meni pieleen. Tarkista yhteys, odota hetki ja yritä uudelleen.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Estoluettelo</value></data>

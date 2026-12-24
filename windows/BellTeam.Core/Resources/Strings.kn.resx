@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR ಓದಲಾಗದಿದ್ದರೆ, ಈ ಕೋಡ್ ನಕಲಿಸಿ ಪೋಷಕ ಸಾಧನದ “ಕೋಡ್ ಅಂಟಿಸಿ” ಎಂಬಲ್ಲಿ ಅಂಟಿಸಿ.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>ಇತರ ಸಾಧನಕ್ಕೆ ಪ್ರತಿಕ್ರಿಯೆ ತಲುಪಲಿಲ್ಲ. ಅದರಲ್ಲಿ ಹೊಸ QR ತೋರಿಸಿ.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಯಿತು ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>ಪ್ರಕ್ರಿಯೆ ವಿಫಲವಾಯಿತು.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಗದು. ಪೋಷಕ ಸಾಧನದ ಕ್ಯಾಮೆರಾದಿಂದ QR ಕೋಡ್ ಓದಿ.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>ಇತರ ಸಾಧನದ ಸಂಪರ್ಕ ಮಧ್ಯದಲ್ಲೇ ಕಡಿತವಾಯಿತು. ಹೊಸ QR ಮೂಲಕ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>ಖರೀದಿ ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>ಖರೀದಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>ಖರೀದಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>ಈ ಸಾಧನದಲ್ಲಿ ಆ ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಆಗಲಾಗದು.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>ಸಂಪರ್ಕವಾಗುತ್ತಿಲ್ಲ. ನೆಟ್‌ವರ್ಕ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ರದ್ದುಮಾಡಲಾಗಿದೆ.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>ಈ ಸಾಧನದ ಸೈನ್ ಇನ್ ಮಾಹಿತಿಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಸೈನ್ ಔಟ್ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>ವಿಫಲವಾಗಿದೆ ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>ವಿಫಲವಾಗಿದೆ.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕಿಸಿ</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>ಫೋನ್‌ನಿಂದ ವರ್ಗಾಯಿಸಿ</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>ವರ್ಗಾವಣೆ ರದ್ದುಮಾಡಲಾಗಿದೆ.</value></data>

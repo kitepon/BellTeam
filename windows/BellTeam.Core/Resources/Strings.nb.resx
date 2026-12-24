@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Hvis QR-koden ikke kan skannes, kopierer du koden og limer den inn under «Lim inn kode» på hovedenheten.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Den andre enheten mottok ikke svaret. Vis en ny QR-kode på den andre enheten.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Kunne ikke logge inn. Prøv igjen.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Kunne ikke behandle forespørselen ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Kunne ikke behandle forespørselen.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Kan ikke bekreftes på denne enheten. Skann QR-koden med kameraet på hovedenheten.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Tilkoblingen til den andre enheten ble brutt. Prøv igjen med en ny QR-kode.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Kunne ikke fullføre kjøpet. Prøv igjen.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Kunne ikke bekrefte kjøpet ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Kunne ikke bekrefte kjøpet.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Denne enheten kan ikke logge inn med den kontoen.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Kan ikke koble til. Kontroller nettverket og prøv igjen.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Logg inn og prøv igjen.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Logg på igjen.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Påloggingen ble avbrutt.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Kan ikke lese påloggingsinformasjonen på denne enheten. Logg av og deretter på igjen.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Noe gikk galt ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Noe gikk galt.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Koble til serveren</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Overfør med mobilen</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Overføringen ble avbrutt.</value></data>

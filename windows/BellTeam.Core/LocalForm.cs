@@ -127,13 +127,13 @@ public static class LocalFormText
         "device_refused" => CoreStrings.LocalForm_Failure_1,
         "connection_closed" => CoreStrings.LocalForm_Failure_2,
         "ended" => PeriodEnded,
-        "purchase_failed" or "purchase_unverified" => CoreStrings.LocalForm_Failure_3,   // the Apple app's sentence (LocalAccount.words), no code
-        "not_paid" or "revoked" or "proof_invalid" or "not_this_app" or "product_unknown" or "sandbox_refused" => CoreStrings.LocalForm_Failure_4(code),
+        "purchase_failed" or "purchase_unverified" or "billing_unavailable" => CoreStrings.LocalForm_Failure_3,   // the Apple app's sentence (LocalAccount.words), no code
+        "not_paid" or "revoked" or "proof_invalid" or "not_this_app" or "product_unknown" or "sandbox_refused" => CoreStrings.LocalForm_Failure_4,
         "bad_request" or "provider_unsupported" => CoreStrings.LocalForm_Failure_5,
         "network" or "unreachable" => CoreStrings.LocalForm_Failure_6,
         "signin_required" => CoreStrings.LocalForm_Failure_7,
         "return_not_received" => CoreStrings.LocalForm_Failure_8,
         "signin_failed" => detail is { Length: > 0 } why ? CoreStrings.LocalForm_Failure_9(why) : CoreStrings.LocalForm_Failure_10,
-        _ => CoreStrings.LocalForm_Failure_11(code),
+        _ => CoreStrings.LocalForm_Failure_11,
     };
 }

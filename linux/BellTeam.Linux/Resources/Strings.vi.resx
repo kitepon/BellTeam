@@ -1120,6 +1120,7 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Các cuộc trò chuyện và cài đặt trên máy chủ này sẽ không bị xóa. Bạn cần đăng nhập để dùng lại.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Xóa “{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam chạy trong môi trường của riêng bạn (Docker) và kết nối với tài khoản AI của bạn, chẳng hạn Claude Code hoặc Codex.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Tiếp tục không đăng ký (miễn phí trò chuyện với trợ lý hướng dẫn, xem và xuất dữ liệu)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Nhập URL của BellTeam trên LAN. Kết nối ngoài dùng HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Đã xảy ra lỗi. Hãy kiểm tra kết nối, đợi một chút rồi thử lại.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Danh sách bị chặn</value></data>

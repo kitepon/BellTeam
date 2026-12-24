@@ -95,6 +95,7 @@ public static class StoreAccountText
         "signin_cancelled" => CoreStrings.StoreAccount_Failure_3,
         "return_not_received" => CoreStrings.LocalForm_Failure_8,
         "pass_store_unavailable" => CoreStrings.StoreAccount_Failure_5,
-        _ => CoreStrings.StoreAccount_Failure_6(code, (reason is { } number ? " " + number : "")),
+        "billing_unavailable" => CoreStrings.LocalForm_Failure_3,
+        _ => CoreStrings.StoreAccount_Failure_6,
     };
 }

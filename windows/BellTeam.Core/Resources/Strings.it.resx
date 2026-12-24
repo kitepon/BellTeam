@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Se non riesci a leggere il QR, copia questo codice e incollalo in «Incolla codice» sul dispositivo principale.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>L'altro dispositivo non ha ricevuto la risposta. Mostra un nuovo QR sul suo schermo.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Accesso non riuscito. Riprova.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Operazione non riuscita ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Operazione non riuscita.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Impossibile verificare su questo dispositivo. Scansiona il codice QR con la fotocamera del dispositivo principale.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Connessione con l'altro dispositivo interrotta. Riprova con un nuovo QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Impossibile completare l'acquisto. Riprova.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Impossibile verificare l'acquisto ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Impossibile verificare l'acquisto.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Su questo dispositivo non puoi accedere con quell'account.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Connessione non riuscita. Controlla la rete e riprova.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Accedi e riprova.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Accedi di nuovo.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Accesso annullato.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Impossibile leggere i dati di accesso del dispositivo. Esci, quindi accedi di nuovo.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Operazione non riuscita ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Operazione non riuscita.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Connetti al server</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Trasferisci da smartphone</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Trasferimento annullato.</value></data>

@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QR-ஐப் படிக்க முடியாவிட்டால், இந்தக் குறியீட்டை நகலெடுத்து முதன்மைச் சாதனத்தின் “குறியீட்டை ஒட்டு” என்பதில் ஒட்டவும்.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>மற்ற சாதனம் பதிலைப் பெறவில்லை. அதன் திரையில் புதிய QR-ஐக் காட்டவும்.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>உள்நுழைய முடியவில்லை. மீண்டும் முயலுங்கள்.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>செயலாக்க முடியவில்லை ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>செயலாக்க முடியவில்லை.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>இந்தச் சாதனத்தில் உறுதிப்படுத்த முடியாது. முதன்மைச் சாதனத்தின் கேமராவால் QR குறியீட்டை ஸ்கேன் செய்யவும்.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>மற்ற சாதனத்துடனான இணைப்பு துண்டிக்கப்பட்டது. புதிய QR மூலம் மீண்டும் முயலுங்கள்.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>வாங்குதலை முடிக்க முடியவில்லை. மீண்டும் முயலுங்கள்.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>வாங்குதலைச் சரிபார்க்க முடியவில்லை ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>வாங்குதலைச் சரிபார்க்க முடியவில்லை.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>இந்தச் சாதனத்தில் அந்தக் கணக்கால் உள்நுழைய முடியாது.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>இணைக்க முடியவில்லை. நெட்வொர்க்கைச் சரிபார்த்து மீண்டும் முயலுங்கள்.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>உள்நுழைந்த பின் மீண்டும் முயலுங்கள்.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>மீண்டும் உள்நுழையவும்.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>உள்நுழைவு ரத்தானது.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>இந்தச் சாதனத்தின் உள்நுழைவுத் தகவலைப் படிக்க முடியவில்லை. வெளியேறி மீண்டும் உள்நுழையவும்.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>செயல்படவில்லை ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>செயல்படவில்லை.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>சேவையகத்துடன் இணை</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>போன் மூலம் மாற்று</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>மாற்றம் ரத்தானது.</value></data>

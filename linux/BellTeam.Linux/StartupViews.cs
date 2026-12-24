@@ -27,7 +27,6 @@ internal static class EmbeddedAsset
     }
     // The brand app icon (Assets/bellteam-icon.png), the one the window and launcher use.
     public static Bitmap Icon(int pixelWidth) { using var stream = Open("BellTeam.png"); return Bitmap.DecodeToWidth(stream, pixelWidth); }
-    public static Bitmap Portrait(int pixelWidth) { using var stream = Open("BellPortrait.png"); return Bitmap.DecodeToWidth(stream, pixelWidth); }
 }
 
 // Mac catalyst controls and BellTheme pieces used by the full-window screens.
@@ -92,7 +91,6 @@ internal class StartupBackdrop : Grid
         column.MaxWidth = maxWidth; column.Margin = margin; column.HorizontalAlignment = HorizontalAlignment.Center;
         return new ScrollViewer { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = column };
     }
-    protected static Border Portrait(double side, double radius) => Round.Clip(new Image { Source = EmbeddedAsset.Portrait((int)(side * 2)), Stretch = Stretch.UniformToFill, Width = side, Height = side }, radius);
 }
 
 // Mac RootView .checking.
@@ -141,7 +139,7 @@ internal sealed class ServerSetupView : StartupBackdrop
     internal const string DefaultLocalServerUrl = "http://localhost:18891";
     private readonly Action<string> connect;
     private readonly TextBox address = new() { Classes = { "bare" }, FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center, PlaceholderText = LinuxStrings.StartupViews_address_1, PlaceholderForeground = BellTheme.Muted };
-    private readonly TextBlock error = MacUi.Text("", 10, BellTheme.Red, margin: new Thickness(0, 22, 0, 0));
+    private readonly TextBlock error = MacUi.Text("", 12, BellTheme.Red, margin: new Thickness(0, 22, 0, 0));
     private readonly Border localOfferCard;
     private readonly Button localConnectButton;
     private readonly CancellationTokenSource probeLife = new();
@@ -240,7 +238,7 @@ internal sealed class ServerGuideView : ScrollViewer
     public static string AiRequest => LinuxStrings.StartupViews_AiRequest_1(EmbeddedAsset.ProductUrl("repositoryUrl").AbsoluteUri);
     private readonly Func<string, Task> copy;
     private readonly Action<Uri> open;
-    private readonly TextBlock failure = MacUi.Text("", 10, BellTheme.Red, margin: new Thickness(0, 8, 0, 0));
+    private readonly TextBlock failure = MacUi.Text("", 12, BellTheme.Red, margin: new Thickness(0, 8, 0, 0));
     private readonly TextBlock copyRequestLabel = new() { Text = LinuxStrings.StartupViews_copyRequestLabel_1, FontSize = 13, Foreground = Brushes.White };
     private readonly TextBlock copyGuideLabel = new() { Text = LinuxStrings.StartupViews_copyGuideLabel_1, FontSize = 13, Foreground = BellTheme.Ink };
     public string CopyRequestLabel => copyRequestLabel.Text ?? "";
@@ -281,7 +279,7 @@ internal sealed class LoginView : StartupBackdrop
         var middle = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         var glow = new Grid { Width = 290, Height = 290, Margin = new Thickness(0, 0, 0, 42) };
         glow.Children.Add(new Avalonia.Controls.Shapes.Ellipse { Width = 290, Height = 290, Fill = new SolidColorBrush(Color.FromArgb(41, 0x61, 0x47, 0xD4)), Effect = new BlurEffect { Radius = 45 } });
-        var portrait = Portrait(176, 48);
+        var portrait = Round.Clip(new Image { Source = EmbeddedAsset.Icon(352), Stretch = Stretch.UniformToFill, Width = 176, Height = 176 }, 48);
         glow.Children.Add(new Border { Width = 182, Height = 182, CornerRadius = new CornerRadius(51), BorderBrush = Brushes.White, BorderThickness = new Thickness(3), Child = portrait, BoxShadow = BoxShadows.Parse("0 17 30 0 #386147D4") });
         middle.Children.Add(glow);
         var title = MacUi.Text("BellTeam", 48, BellTheme.Ink, FontWeight.Bold); title.TextAlignment = TextAlignment.Center; middle.Children.Add(title);
@@ -297,7 +295,7 @@ internal sealed class LoginView : StartupBackdrop
         Button? login = null;
         login = MacUi.Bare(fill, () => _ = Run(), LinuxStrings.StartupViews_LoginView_2); bottom.Children.Add(login);
         async Task Run() { login!.IsEnabled = false; notice.Text = ""; if (await signIn() is { } failure) notice.Text = failure; login.IsEnabled = true; }
-        var caption = MacUi.Text(LinuxStrings.StartupViews_LoginView_4, 10, BellTheme.Muted, margin: new Thickness(0, 18, 0, 0)); caption.TextAlignment = TextAlignment.Center; bottom.Children.Add(caption);
+        var caption = MacUi.Text(LinuxStrings.StartupViews_LoginView_4, 12, BellTheme.Muted, margin: new Thickness(0, 18, 0, 0)); caption.TextAlignment = TextAlignment.Center; bottom.Children.Add(caption);
         bottom.Children.Add(notice);
         var change = MacUi.Bordered(LinuxStrings.ConnectView_ConnectView_5, changeServer); change.HorizontalAlignment = HorizontalAlignment.Center; change.Margin = new Thickness(0, 14, 0, 0); bottom.Children.Add(change);
         frame.Children.Add(bottom); Children.Add(frame);

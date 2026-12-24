@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Si no podeu escanejar el QR, copieu aquest codi i enganxeu-lo a «Enganxa el codi» del dispositiu pare.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>L'altre dispositiu no ha rebut la resposta. Mostreu un QR nou a la seva pantalla.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>No s'ha pogut iniciar sessió. Torneu-ho a provar.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>No s'ha pogut processar ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>No s'ha pogut processar.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>No es pot verificar en aquest dispositiu. Escanegeu el codi QR amb la càmera del dispositiu pare.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>S'ha interromput la connexió amb l'altre dispositiu. Torneu-ho a provar amb un QR nou.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>No s'ha pogut completar la compra. Torneu-ho a provar.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>No s'ha pogut verificar la compra ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>No s'ha pogut verificar la compra.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>No es pot iniciar sessió amb aquest compte en aquest dispositiu.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>No es pot connectar. Comproveu la xarxa i torneu-ho a provar.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Inicieu sessió i torneu-ho a provar.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Torna a iniciar sessió.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>S’ha cancel·lat l’inici de sessió.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>No es poden llegir les dades d’inici de sessió d’aquest dispositiu. Tanca la sessió i torna a iniciar-la.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>No ha funcionat ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>No ha funcionat.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Connecta al servidor</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Transfereix amb el mòbil</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>S’ha cancel·lat la transferència.</value></data>
