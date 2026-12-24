@@ -136,13 +136,14 @@ sequenceDiagram
 
 | `code` | フィールド | 条件 |
 | --- | --- | --- |
-| `GEMINI_WEB_RATE_LIMITED` | `model`（要求した id）、`resetAt`（未来の ISO 8601 か `null`）、`notice`（画面の上限の文か `null`） | 下の `gw-pick-limited` / `gw-pick-limited-unknown` / `gw-pick-readback` |
+| `GEMINI_WEB_RATE_LIMITED` | `model`（要求した id）、`resetAt`（未来の ISO 8601 か `null`）、`notice`（画面の上限の文か `null`） | 下の `gw-pick-limited` / `gw-pick-limited-unknown`（押した後の読み直しで上限が出た場合を含む） |
 | `GEMINI_WEB_MODEL_UNAVAILABLE` | `model` | 指定のモデルが項目に無く、上限の表示も無い（`gw-pick-unavailable`） |
+| `GEMINI_WEB_SELECTOR_BROKEN` | `model` | 押し直しても選ばれず、上限の表示も無い（`gw-pick-readback`。上限とは扱わない） |
 
 - **`sent` との前後**：この turn の `{ kind: 'sent' }` より前に投げたら、何も入力していない（execution は同じ依頼を代わりの実行先へ回してよい）。後なら道具が動いた可能性があるので、送り直さない。
-- **`resetAt`**：上限の文 `上限は [M月D日 ]H:MMにリセットされます` を、**ブラウザの時間帯**で読む（ページ内の `new Date(...)`。実機 2026-12-20 17:01 JST の画面が「12月20日 8:31」で、UTC 表示だった）。年は今の年（1 日より前になるなら翌年）、日付が無ければ今日（過ぎていれば明日）。読めない形や過去の時刻は `null`。
+- **`resetAt`**：上限の文 `上限は [M月D日 ]H:MMにリセットされます` を、**ブラウザの時間帯**で読む（ページ内の `new Date(...)`。実機 2026-12-20 17:01 JST の画面が「12月20日 8:31」で、UTC 表示だった）。年は今の年（1 日より前になるなら翌年）、日付が無ければ今日（1 分より前に過ぎていれば明日。1 分以内の過ぎは `null`）。読めない形や過去の時刻は `null`。英語の上限の文（`limit … reset …`）も上限と扱い、`resetAt` は `null`。
 - **出口**：gemini-web は上限の状態を持たない。どの turn もピッカーを読み直すので、上限が解ければその turn は通る。`resetAt`（`null` なら冷却時間）まで別の実行先を使うのは execution の持ち物。
-- **turn の途中**：続きの往復（`CAP_CONTINUE`）を送る前にも `configure` を呼び直す。ここで上の失敗になり、前の往復の返信があれば、その返信に「（Gemini の <model> が上限または選択不可のため、続きは実行していません。）」を足して `done` で返す（次の turn が `sent` の前に失敗する）。返信が無ければそのまま投げる。
+- **turn の途中**：続きの往復（`CAP_CONTINUE`）を送る前にも `configure` を呼び直す。ここで上の失敗になり、前の往復の返信があれば、それまでの往復の返信をつないで「（Gemini の <model> で続きを実行できなかったため、ここまでの返信です。）」を足し `done` で返す（次の turn が `sent` の前に失敗する）。返信が無ければそのまま投げる。
 - shortcut: 1 回の生成の途中や道具ループの往復の間に上限に達した場合は見ない。実機で黙った切り替えが見えたら、返信後の読み直しを足す。
 
 ## 4. 状態遷移図（G5）
@@ -283,8 +284,9 @@ stateDiagram-v2
 | gw-pick-limited | Opening | `model` があり、対象の項目が上限の表示を持つか `disabled` / `aria-disabled="true"`（選択中の項目でも。`check` より先に見る） | Failed | `GEMINI_WEB_RATE_LIMITED`（何も押さず何も貼らない） | gw73-quota-notice, gw73-disabled |
 | gw-pick-limited-unknown | Opening | 対象が項目に無く、説明文からモデルを読めない上限中の項目がある | Failed | `GEMINI_WEB_RATE_LIMITED`（`notice`・`resetAt` はその項目の文） | gw73-quota-unmapped |
 | gw-pick-unavailable | Opening | 対象が項目に無く、上限中の項目も無い | Failed | `GEMINI_WEB_MODEL_UNAVAILABLE` | gw73-unknown-model |
-| gw-pick-readback | Opening | 対象を押しても、読み直しで選ばれていない | Failed | `GEMINI_WEB_RATE_LIMITED`（項目に上限の文が無ければ `resetAt`・`notice` は `null`） | gw73-readback |
-| gw-cap-limited | Waiting | 続きの往復の前の `configure` が上の失敗 | Done / Failed | 前の返信があれば返信＋続きを実行していない旨で `done`、無ければ投げる | gw73-cap-held, gw73-cap-empty |
+| gw-pick-readback | Opening | 対象を押して読み直し、選ばれていなければもう 1 回だけ押しても選ばれず、上限の表示も `disabled` も無い（上限が出たら `gw-pick-limited`） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（model read-back mismatch） | gw73-readback |
+| gw-cap-limited-held | Waiting | 続きの往復の前の `configure` が失敗し、前の返信がある | Done | それまでの返信をつなぎ、続きを実行していない旨を足して返す | gw73-cap-held |
+| gw-cap-limited-empty | Waiting | 同じ失敗で、前の返信が無い | Failed | `configure` の失敗をそのまま投げる（`GEMINI_WEB_RATE_LIMITED` など） | gw73-cap-empty |
 | gw-open-stop | Opening | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED`（何も送らない） | gw50-open-stop |
 | gw-open-fail | Opening | 入力欄やピッカーが描画されない（セレクタ不一致） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない・失敗） | gw50-open-fail |
 | gw-open-blank | Opening | 保存したチャットが空の `/app` に落ちた（期限切れなど） | Sending | なし（保存した URL を捨て、新規扱いで起動文脈を付けて送る） | gw10h-resume-saved-chat |

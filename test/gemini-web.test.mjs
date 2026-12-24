@@ -8,6 +8,7 @@ import { runInNewContext } from 'node:vm'
 import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver as createFrozenDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 import { GEMINI_REFUSAL_NOTICE } from '../src/gemini-web/driver.mjs'
+import { resetIso } from '../src/gemini-web/gemini-page.mjs'
 
 // The tool-loop tests below run the old loop on purpose (pseudoMcp: true); the frozen default is tested at the end.
 const createDriver = options => createFrozenDriver({ pseudoMcp: true, connectorMention: '', ...options })
@@ -1088,16 +1089,17 @@ test('gw20 D2: markdown escapes the renderer added to an unfenced call are remov
 const PICKER = [['56fdd199312815e2', '日々の暮らしをサポート | 4 | Hydrogen'], ['797f3d0293f288ad', '詳細な分析 | 4 | Neon'], ['95a4c0abcba24364', 'コードと複雑な作業 | 4 | Carbon']]
 const NEW_TEXT = { '56fdd199312815e2': '日々の暮らしをサポート\n4 Hydrogen', '797f3d0293f288ad': '詳細な分析\n4 Neon', '95a4c0abcba24364': 'コードと複雑な作業\n4 Carbon' }
 const LIVE = [['1d44b34bcaa1c04d', '自動モード\nユーザーのニーズに適応'], ['56fdd199312815e2', '日々の暮らしをサポート\nHelium'], ['797f3d0293f288ad', '詳細な分析\nNeon'], ['95a4c0abcba24364', 'コードと複雑な作業\nCarbon']] // read live 2026-12-19 02:14 JST: no version number, no Chat/Task segment
-const pickerPage = async ({ live = false, newDom = false, task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ', late = 0, href = 'https://gemini.google.com/app', tab = null, onCdp = null, foreground } = {}) => {
+const pickerPage = async ({ live = false, newDom = false, task = false, noSegment = false, mouseWorks = true, clickWorks = true, join = ' | ', late = 0, href = 'https://gemini.google.com/app', tab = null, onCdp = null, foreground, rows: given = null, selected = null, disabled = null, onPick = null } = {}) => {
   const { runInNewContext } = await import('node:vm')
   const st = { task, open: false, selected: '95a4c0abcba24364', mouse: [], keys: [], clicks: 0 }
+  if (selected) st.selected = selected
   const rect = (x, y) => ({ left: x - 10, top: y - 10, width: 20, height: 20 })
   const el = (x, y, extra) => ({ at: [x, y], getBoundingClientRect: () => rect(x, y), click() { st.clicks++; if (clickWorks) this.act() }, ...extra })
   const chat = el(10, 10, { innerText: 'Chat', getAttribute: k => (k === 'aria-pressed' ? String(!st.task) : null), act() { st.task = false } })
   const taskBtn = el(40, 10, { innerText: 'Task', getAttribute: k => (k === 'aria-pressed' ? String(st.task) : null), act() { st.task = true } })
   const pickerBtn = el(300, 10, { act() { st.open = !st.open } })
-  const rows = live ? LIVE : newDom ? [['1d44b34bcaa1c04d', '自動モード\nユーザーのニーズに適応'], ...PICKER.map(([id]) => [id, NEW_TEXT[id]])] : PICKER
-  const items = () => (st.open ? rows.map(([id, text], i) => el(300, 60 + i * 30, { innerText: (newDom && st.selected === id ? 'check_small\n' : '') + text.replaceAll(' | ', join), getAttribute: k => (k === 'data-mode-id' ? (newDom ? null : id) : k === 'data-test-id' ? (newDom ? 'bard-mode-option-' + id : null) : k === 'aria-checked' ? String(st.selected === id) : null), act() { st.selected = id; st.open = false } })) : [])
+  const rows = given ?? (live ? LIVE : newDom ? [['1d44b34bcaa1c04d', '自動モード\nユーザーのニーズに適応'], ...PICKER.map(([id]) => [id, NEW_TEXT[id]])] : PICKER)
+  const items = () => (st.open ? rows.map(([id, text], i) => el(300, 60 + i * 30, { innerText: (newDom && st.selected === id ? 'check_small\n' : '') + text.replaceAll(' | ', join), getAttribute: k => (k === 'data-mode-id' ? (newDom ? null : id) : k === 'data-test-id' ? (newDom ? 'bard-mode-option-' + id : null) : k === 'aria-checked' ? String(st.selected === id) : k === 'aria-disabled' ? String(disabled === id) : null), act() { if (onPick) onPick(id); else st.selected = id; st.open = false } })) : [])
   const idOf = i => i.getAttribute('data-mode-id') || i.getAttribute('data-test-id').replace('bard-mode-option-', '')
   const all = () => [...(noSegment ? [] : [chat, taskBtn]), pickerBtn, ...items()]
   // late: the segment and the picker are not mounted for the first N look-ups (Angular hydration after the input).
@@ -1131,7 +1133,7 @@ test('gw23: the new picker DOM (no Chat/Task switch, role=menuitemradio items, c
   assert.equal(st.open, false)
   await page.configure({ model: '4-hydrogen' })
   assert.equal(st.selected, '56fdd199312815e2'); assert.equal(st.open, false)
-  await page.configure({ model: '自動モード' }); assert.equal(st.selected, '56fdd199312815e2'); assert.equal(st.open, false) // a miss does not throw
+  await assert.rejects(page.configure({ model: '自動モード' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE' }); assert.equal(st.selected, '56fdd199312815e2'); assert.equal(st.open, false) // Auto is no model
 })
 
 test('gw24: waitLogin sends a Google interstitial back to /app, leaves sign-in and SSO pages alone, reloads a stale signed-out Gemini tab, and ends once signed in', async () => {
@@ -1211,13 +1213,72 @@ test('gw67: the auto-login mark is per seat: a second cold seat inside the windo
     clock += 61_000; assert.equal(port.ready('miranda').state, 'ready', 'only her own window ends it')
   } finally { console.warn = warn }
 })
-test('gw56: an unknown model or an effort Task mode does not offer warns, closes the menu, changes nothing and does not throw', async () => {
+test('gw56: an effort Task mode does not offer only warns (gw73-unknown-model: an unknown model is refused and the menu closed)', async () => {
   const a = await pickerPage()
-  await a.page.configure({ model: '4-argon' })
+  await assert.rejects(a.page.configure({ model: '4-argon' }), { code: 'GEMINI_WEB_MODEL_UNAVAILABLE', model: '4-argon' })
   assert.equal(a.st.selected, '95a4c0abcba24364'); assert.equal(a.st.open, false)
-  await a.page.configure({ model: '4-neon', reasoningEffort: 'high' })
   await a.page.configure({ reasoningEffort: 'low' })
-  assert.equal(a.st.selected, '95a4c0abcba24364'); assert.equal(a.st.open, false)
+  await a.page.configure({ model: '4-neon', reasoningEffort: 'high' })
+  assert.equal(a.st.selected, '797f3d0293f288ad'); assert.equal(a.st.open, false)
+})
+
+const limitedRows = (description, extra = '上限は 12月20日 8:31にリセットされます') => [['h', '日々の暮らしをサポート\nHelium'], ['c', `${description}\n${extra}`]]
+test('gw73-quota-notice: a model showing the quota notice is refused with resetAt, even when it is the selected one, and nothing is pressed', async () => {
+  for (const selected of ['h', 'c']) {
+    const a = await pickerPage({ rows: limitedRows('コードと複雑な作業', '上限は 12月31日 23:59にリセットされます'), selected })
+    const error = await a.page.configure({ model: '4-carbon' }).then(() => assert.fail(), e => e)
+    assert.equal(error.code, 'GEMINI_WEB_RATE_LIMITED'); assert.equal(error.model, '4-carbon'); assert.equal(error.notice, '上限は 12月31日 23:59にリセットされます')
+    assert.ok(Date.parse(error.resetAt) > Date.now()); assert.equal(a.st.selected, selected); assert.equal(a.st.open, false)
+  }
+  const en = await pickerPage({ rows: limitedRows('Code\nCarbon', 'Usage limit reached, resets at 8:31') })
+  await assert.rejects(en.page.configure({ model: 'carbon' }), { code: 'GEMINI_WEB_RATE_LIMITED', resetAt: null })
+})
+
+test('gw73-disabled: a disabled item is refused as a limit, without resetAt', async () => {
+  const a = await pickerPage({ rows: [['h', '日々の暮らしをサポート\nHelium'], ['c', 'コードと複雑な作業\nCarbon']], selected: 'h', disabled: 'c' })
+  await assert.rejects(a.page.configure({ model: 'carbon' }), { code: 'GEMINI_WEB_RATE_LIMITED', resetAt: null, notice: null })
+})
+
+test('gw73-quota-unmapped: a limited item with no readable name may be the requested model', async () => {
+  const a = await pickerPage({ rows: limitedRows('知らない説明'), selected: 'h' })
+  await assert.rejects(a.page.configure({ model: 'carbon' }), { code: 'GEMINI_WEB_RATE_LIMITED' })
+  await a.page.configure({ model: 'helium' }) // the model that is not limited still runs
+})
+
+test('gw73-readback: a press that never selects is SELECTOR_BROKEN (not a limit); a quota notice that appears after the press is a limit', async () => {
+  const a = await pickerPage({ mouseWorks: false, clickWorks: false, noSegment: true })
+  await assert.rejects(a.page.configure({ model: '4-neon' }), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
+  assert.equal(a.st.open, false)
+  const rows = [['h', '日々の暮らしをサポート\nHelium'], ['c', 'コードと複雑な作業\nCarbon']]
+  const b = await pickerPage({ rows, selected: 'h', noSegment: true, onPick: () => { rows[1][1] = 'コードと複雑な作業\n上限は 12月20日 8:31にリセットされます' } })
+  await assert.rejects(b.page.configure({ model: 'carbon' }), { code: 'GEMINI_WEB_RATE_LIMITED' })
+})
+
+test('gw73-resetat: the notice time is read forward only; a dateless time under a minute past is not tomorrow', () => {
+  const now = new Date(2026, 11, 31, 8, 30, 20)
+  assert.equal(resetIso(12, 31, 9, 0, now), new Date(2026, 11, 31, 9, 0).toISOString())
+  assert.equal(resetIso(1, 1, 0, 5, now), new Date(2027, 0, 1, 0, 5).toISOString())
+  assert.equal(resetIso(12, 31, 8, 0, now), null)
+  assert.equal(resetIso(0, 0, 8, 30, now), null)
+  assert.equal(resetIso(0, 0, 8, 0, now), new Date(2027, 0, 1, 8, 0).toISOString())
+})
+
+const capRun = async (replies, failAt) => {
+  let configured = 0
+  const page = Object.assign(fakePage(replies), { configure: async () => { if (++configured === failAt) throw Object.assign(new Error('limit'), { code: 'GEMINI_WEB_RATE_LIMITED' }) } })
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const counts = [0, 11, 11, 22, 22, 22] // callCount before and after each round
+  const driver = createFrozenDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), hubFor: async () => ({}), callCount: () => counts.shift() ?? 22 })
+  return { page, result: driver.run({ botId: 'b', text: 'hi', model: 'carbon' }) }
+}
+test('gw73-cap-held: a limit before a later follow-up delivers every round so far, and nothing more is sent', async () => {
+  const { page, result } = await capRun(['one', 'two'], 3)
+  const { text } = await result
+  assert.match(text, /^one\n\ntwo\n\n（/u); assert.equal(page.sent.length, 2)
+})
+test('gw73-cap-empty: a limit before a follow-up with no earlier answer is the failure itself', async () => {
+  const { result } = await capRun([''], 2)
+  await assert.rejects(result, { code: 'GEMINI_WEB_RATE_LIMITED' })
 })
 
 test('gw12: when real mouse input does not act, one page click is tried; when neither acts the Task switch is SELECTOR_BROKEN (unchanged by gw56)', async () => {
