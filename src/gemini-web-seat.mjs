@@ -6,17 +6,20 @@ import { forkFailureReason } from './aiterm-transport.mjs'
 
 export const GEMINI_WEB = 'gemini-web'
 export const GEMINI_WEB_LOGIN = 'GEMINI_WEB_LOGIN'
+export const GEMINI_WEB_RATE_LIMITED = 'GEMINI_WEB_RATE_LIMITED'
 export const UPDATE_STOP_NOTICE = 'BellTeamの更新で、このターンを中断しました。入力は届いている可能性があるため、自動では送り直しません。'
 const NOTICE = 'Gemini Webにログインしてください。ログインが済むと続きを送ります'
 
 const unavailable = message => Object.assign(new Error(message), { code: 'GEMINI_WEB_UNAVAILABLE', status: 503, effect: 'not_started' })
+const rateLimitWait = (notice, resetAt) => Object.assign(new Error(`BOT_RATE_LIMIT_WAIT: ${notice ?? 'the Gemini Web model is limited'}`),
+  { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
 const loginRefusal = (notice, botId) => Object.assign(new Error(`${notice ?? NOTICE} (${botId})`),
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: GEMINI_WEB_LOGIN })
 
 export class GeminiWebSeats {
   // port: {ready, watch, run, stop} or null; seatStream: conversation's {ingest} or null; jobsOf(botId): the running DeliveryJobs of that Bot.
-  constructor({ port = null, imageTray = null, seatStream = null, assertBrowserInput = () => {}, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], onWork = () => {}, now = () => new Date().toISOString() } = {}) {
-    Object.assign(this, { port, imageTray, seatStream, assertBrowserInput, emitQueue, emitChange, imageFiles, removeImages, jobsOf, onWork, now })
+  constructor({ port = null, imageTray = null, seatStream = null, assertBrowserInput = () => {}, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], onWork = () => {}, limits = null, now = () => new Date().toISOString() } = {}) {
+    Object.assign(this, { port, imageTray, seatStream, assertBrowserInput, emitQueue, emitChange, imageFiles, removeImages, jobsOf, onWork, limits, now })
     this.running = new Set() // botIds whose port.run is in flight: the one fact AitermTransport.runningState reads (this seat has no Aiterm observation)
     this.waits = new Map() // botId -> {code, action, terminalId: null, at}: the Owner has not logged in to Gemini yet
     this.tails = new Set() // botIds with a turn in flight (one turn at a time per Bot)
@@ -107,6 +110,17 @@ export class GeminiWebSeats {
           // Before the first event or 3 s nothing counts as sent and the receipt queues it. After that tools may have run: it fails visibly, never sent twice.
           if (!started) { job.inputMayHaveStarted = false; throw loginRefusal(undefined, bot.id) }
         }
+        if (error?.code === GEMINI_WEB_RATE_LIMITED && this.limits) {
+          const { resetAt } = await this.limits.record(bot, error)
+          // Nothing typed: the receipt keeps the same ID and the next delivery takes the fallback. After sent it fails visibly.
+          if (!started) {
+            job.inputMayHaveStarted = false
+            // Not a discard: an aborted tray would swallow the images of the fallback seat that takes this delivery next.
+            turnToken = null
+            await this.imageTray?.forget(bot.id)
+            throw rateLimitWait(error.notice, resetAt)
+          }
+        }
         throw error
       } finally { this.running.delete(bot.id); this.onWork(bot.id); this.project(stream, null); await stream.tail }
       if (!started) accept()
@@ -142,6 +156,8 @@ export class GeminiWebSeats {
     if (!this.port) throw unavailable('Gemini Webの席はこの本体では使えません')
     this.assertBrowserInput()
     this.gate(bot)
+    const limited = this.limits?.current(bot)
+    if (limited) throw Object.assign(rateLimitWait(undefined, limited.resetAt), { status: 409 })
     const startedAt = this.now(), abort = new AbortController()
     let sent, ended
     const first = new Promise(resolve => { sent = resolve })
@@ -154,6 +170,7 @@ export class GeminiWebSeats {
     if (early?.error) {
       cleanup()
       if (early.error.code === 'GEMINI_WEB_AUTH_REQUIRED') throw loginRefusal(undefined, bot.id)
+      if (early.error.code === GEMINI_WEB_RATE_LIMITED) await this.limits?.record(bot, early.error)
       throw Object.assign(early.error, { effect: 'not_started', status: early.error.status ?? 409 })
     }
     try { await onStatus?.('running') } catch (error) { abort.abort(); await settled; cleanup(); throw error }
