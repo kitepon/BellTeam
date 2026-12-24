@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
+import { HarnessAccounts } from '../src/harness-accounts.mjs'
 
 // gw05 (docs/architecture/modules/execution/gemini-web-seat.md): a gemini-web seat's turn goes to the port, never to Aiterm.
 const bot = { id: 'bot-gw', session: 'bot-gw', harness: 'gemini-web', project: '/tmp/bot-gw', projectRoot: '/tmp/bot-gw' }
@@ -488,3 +492,80 @@ test('IT-01: the image tray opens at a main turn, flushes after delivered with t
   assert.deepEqual(log, ['forget'])
 })
 
+
+// gemini-web-seat.md "Rate limit and configured fallback".
+const NOW = Date.parse('2026-12-24T00:00:00Z')
+const limited = resetAt => Object.assign(new Error('limited'), { code: 'GEMINI_WEB_RATE_LIMITED', model: 'carbon', resetAt, notice: 'limit' })
+
+async function limitFixture(t, { run, steps = true }) {
+  const home = await mkdtemp(join(tmpdir(), 'bellteam-gw-limit-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  let clock = NOW
+  const accounts = new HarnessAccounts({ home, statePath: join(home, 'state.json'), now: () => clock, log: () => {}, timers: { set: () => 1, clear: () => {} } })
+  const member = { ...bot, session: bot.id, model: '4-carbon', project: home, projectRoot: home }
+  const aiterm = [], runs = [], statuses = [], tray = []
+  const client = new AitermClient()
+  client.client = { async callTool({ name }) { aiterm.push(name); throw new Error('aiterm stops here') } }
+  const transport = new AitermTransport({ client, accounts, resolveBot: () => member, handoffContext: async () => '',
+    updateSession: async (id, session) => { member.session = session },
+    rateLimitFallback: async () => ({ patterns: steps ? [{ steps: [{ harness: 'gemini-web', model: 'carbon' }, { harness: 'claude', model: 'sonnet' }] }] : [] }),
+    geminiWebSeat: { ready: () => ({ state: 'ready' }), watch: () => () => {}, stop: async () => {}, run: async request => { runs.push(request); return run(request, runs.length) } },
+    geminiWebImageTray: { beginTurn: () => { tray.push('begin'); return 1 }, flushTurn: async () => {}, discardTurn: async () => { tray.push('discard') }, forget: async () => { tray.push('forget') } } })
+  transport.observeForDispatch = async () => ({ exists: false })
+  const deliver = () => transport.notify(member, 'go', { durableReceipt: true, onStatus: status => statuses.push(status) })
+  return { transport, accounts, member, aiterm, runs, statuses, tray, deliver, advance: ms => { clock += ms } }
+}
+
+test('a rate limit before sent queues the delivery, the next one takes the fallback seat, and Gemini returns after resetAt', async t => {
+  const resetAt = new Date(NOW + 600_000).toISOString()
+  const f = await limitFixture(t, { run: async (request, n) => { if (n === 1) throw limited(resetAt); return { text: 'ok' } } })
+  await assert.rejects(f.deliver(), error => error.code === 'BOT_RATE_LIMIT_WAIT' && error.effect === 'not_started' && error.resetAt === new Date(NOW + 2000).toISOString())
+  assert.deepEqual(f.statuses, [])
+  assert.deepEqual(f.tray, ['begin', 'forget'])
+  assert.equal(f.accounts.limitFor('gemini-web', '1st', 'carbon')[0].resetAt, resetAt)
+  assert.equal((await f.accounts.list()).harnesses.some(row => row.harness === 'gemini-web'), false)
+
+  await f.deliver().catch(() => {})
+  assert.match(f.member.session, /^bot-gw-1st-fallback/u)
+  assert.equal(f.runs.length, 1)
+  assert.ok(f.aiterm.length > 0)
+
+  f.advance(600_001)
+  await f.deliver()
+  assert.equal(f.member.session, 'bot-gw')
+  assert.equal(f.runs.length, 2)
+})
+
+test('on a fallback session: a wake without a live plan returns to the home name, and the registry review brings an idle seat home after expiry', async t => {
+  const resetAt = new Date(NOW + 600_000).toISOString()
+  const f = await limitFixture(t, { run: async () => { throw limited(resetAt) } })
+  await assert.rejects(f.deliver(), { code: 'BOT_RATE_LIMIT_WAIT' })
+  await f.transport.switchAccount(f.member)
+  assert.match(f.member.session, /^bot-gw-1st-fallback/u)
+  f.advance(600_001)
+  await f.transport.reviewAccounts()
+  for (let i = 0; i < 50 && f.member.session !== 'bot-gw'; i++) await new Promise(resolve => setTimeout(resolve, 5))
+  assert.equal(f.member.session, 'bot-gw')
+
+  f.member.session = `bot-gw-1st-fallback${'0'.repeat(32)}`
+  f.transport.sessions.set(f.member.id, f.member.session)
+  assert.equal(await f.transport.wakeNow(f.member), 'bot-gw')
+  assert.equal(f.member.session, 'bot-gw')
+})
+
+test('without a fallback step a limited Gemini delivery waits until resetAt and Gemini is not called again', async t => {
+  const resetAt = new Date(NOW + 600_000).toISOString()
+  const f = await limitFixture(t, { steps: false, run: async () => { throw limited(resetAt) } })
+  for (let i = 0; i < 2; i++) await assert.rejects(f.deliver(), error => error.code === 'BOT_RATE_LIMIT_WAIT' && error.resetAt === resetAt)
+  assert.equal(f.runs.length, 1)
+  assert.equal(f.aiterm.some(name => name === 'agent_launch' || name === 'pty_send'), false)
+})
+
+test('a rate limit after sent records one hour and fails the delivery without a resend', async t => {
+  const f = await limitFixture(t, { run: async ({ emit }) => { emit({ kind: 'sent' }); throw limited(null) } })
+  await f.deliver().catch(() => {})
+  await f.transport.idle(f.member.id).catch(() => {})
+  assert.equal(f.runs.length, 1)
+  assert.equal(f.accounts.limitFor('gemini-web', '1st', 'carbon')[0].resetAt, new Date(NOW + 3_600_000).toISOString())
+  assert.equal(f.statuses.at(-1), 'failed')
+})
