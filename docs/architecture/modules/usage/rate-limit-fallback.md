@@ -22,9 +22,10 @@ flowchart LR
 ```text
 Record  = { revision: UUIDv4 | null, patterns: Pattern[0..10] }
 Update  = { expectedRevision: UUIDv4 | null, patterns: Pattern[0..10] }
-Pattern = { steps: Step[1..5] }
-Step    = { harness: "claude" | "codex" | "grok" | "cursor" | "antigravity" | "gemini-web" (developer distribution only),
+Pattern = { steps: [Home, Step[0..4]] }
+Step    = { harness: "claude" | "codex" | "grok" | "cursor" | "antigravity",
             model: string, reasoningEffort?: string }
+Home    = Step, whose harness may also be "gemini-web" (developer distribution only)
 ```
 
 Object keys are closed. UUIDv4 values are lowercase. Model IDs and effort values are case-sensitive, nonempty, trimmed strings without control characters, limited to 200 and 50 Unicode code points respectively. IDs use the same spelling as member settings and catalog selections. Usage validates the structure and overlap without depending on the live catalog.
@@ -61,14 +62,14 @@ Usage stores `{schema:"bellteam.rate-limit-fallback.v1",revision,patterns}` unde
 | Contact | Contract |
 | --- | --- |
 | Gate owner | The Body: `createUsageApi` (`src/usage/http-api.mjs`) reads the `distribution-profile` port's `developerAccessAllowed` (injectable option, for tests). The Usage child never reads its own profile: a published usage archive carries the general profile even on a developer server |
-| PATCH | `developerAccessAllowed` false and any step names `gemini-web`: `400 RATE_LIMIT_FALLBACK_INPUT_INVALID` before the Usage call, the same answer as today. True: accepted in any step. This is the only write entrance |
-| Shape validators | `rateLimitFallbackInputValid` / `rateLimitFallbackRecordValid` (channel, result and store checks) accept `CLI_IDS` plus `gemini-web`. `CLI_IDS` itself is unchanged |
+| PATCH | `gemini-web` as `steps[0]` needs `developerAccessAllowed` true; otherwise, and for `gemini-web` in `steps[1..]` on either distribution: `400 RATE_LIMIT_FALLBACK_INPUT_INVALID` before the Usage call, the same answer as today. This is the only write entrance |
+| Shape validators | `rateLimitFallbackInputValid` / `rateLimitFallbackRecordValid` (channel, result and store checks) accept `CLI_IDS` plus `gemini-web` in `steps[0]`; `steps[1..]` stay `CLI_IDS`. `CLI_IDS` itself is unchanged |
 | GET, execution read | Unchanged: the stored record. A commercial server cannot have saved `gemini-web` |
 | Overlap, limits, apps | Unchanged. No native client change |
 | Mixed versions | New Body, older Usage child: the child refuses a `gemini-web` update (`USAGE_INPUT_INVALID`), nothing is written; other settings work |
 | Rollback | An older Body or Usage child treats a saved record holding `gemini-web` as invalid: the setting fails typed, the file stays, no fallback runs. Exit: roll forward. Before a lasting rollback, the Owner saves the list without `gemini-web` |
 
-Execution owns what a step does ([gemini-web seat](../execution/gemini-web-seat.md)). Its t1b design covers a `gemini-web` home; a `gemini-web` fallback target (second or later step) needs execution to run or skip it.
+Execution owns what a step does ([gemini-web seat](../execution/gemini-web-seat.md)). `gemini-web` is a home only; fallback targets stay the five CLI harnesses.
 
 ### JSON Schema
 
@@ -95,6 +96,16 @@ The `gemini-web` enum value is accepted only as described above. The PATCH reque
       "additionalProperties": false,
       "required": ["harness", "model"],
       "properties": {
+        "harness": {"enum": ["claude", "codex", "grok", "cursor", "antigravity"]},
+        "model": {"$ref": "#/$defs/identifier", "maxLength": 200},
+        "reasoningEffort": {"$ref": "#/$defs/identifier", "maxLength": 50}
+      }
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["harness", "model"],
+      "properties": {
         "harness": {"enum": ["claude", "codex", "grok", "cursor", "antigravity", "gemini-web"]},
         "model": {"$ref": "#/$defs/identifier", "maxLength": 200},
         "reasoningEffort": {"$ref": "#/$defs/identifier", "maxLength": 50}
@@ -108,7 +119,7 @@ The `gemini-web` enum value is accepted only as described above. The PATCH reque
         "additionalProperties": false,
         "required": ["steps"],
         "properties": {
-          "steps": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"$ref": "#/$defs/step"}}
+          "steps": {"type": "array", "minItems": 1, "maxItems": 5, "prefixItems": [{"$ref": "#/$defs/home"}], "items": {"$ref": "#/$defs/step"}}
         }
       }
     },
