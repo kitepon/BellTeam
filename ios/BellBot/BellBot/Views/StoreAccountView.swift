@@ -210,14 +210,19 @@ struct StoreAccountCard: View {
                 Button("やめる") { account.cancelRequest() }.buttonStyle(.bordered).accessibilityIdentifier("store-request-cancel")
             } else {
                 Text(LocalAccount.signInGuidance).font(BellTheme.secondaryFont).accessibilityIdentifier("store-signin-guidance")
-                HStack {
-                    Button("QRを出す（Apple）") { Task { await account.showRequest("apple") } }
-                        .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("store-request-apple")
-                    if account.offersGoogle {
-                        Button("QRを出す（Google）") { Task { await account.showRequest("google") } }
-                            .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("store-request-google")
-                    }
+                ViewThatFits(in: .horizontal) {
+                    HStack { requestButtons }
+                    VStack(alignment: .leading) { requestButtons }
                 }
+            }
+        }
+
+        @ViewBuilder private var requestButtons: some View {
+            Button("QRを出す（Apple）") { Task { await account.showRequest("apple") } }
+                .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("store-request-apple")
+            if account.offersGoogle {
+                Button("QRを出す（Google）") { Task { await account.showRequest("google") } }
+                    .buttonStyle(.bordered).disabled(account.busy).accessibilityIdentifier("store-request-google")
             }
         }
 

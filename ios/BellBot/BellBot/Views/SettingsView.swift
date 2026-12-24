@@ -141,11 +141,15 @@ struct SettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var store: AppStore
     @StateObject private var home = SettingsHomeState()
+    @State private var narrow = false
 
     var body: some View {
         Group {
-            if sizeClass == .regular { SettingsSplitView() } else { SettingsPhoneView() }
+            if sizeClass == .regular && !narrow { SettingsSplitView() } else { SettingsPhoneView() }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // iPad portrait leaves the detail column too narrow for the 300pt category list plus a page; stack them there.
+        .onGeometryChange(for: Bool.self) { $0.size.width < 660 } action: { narrow = $0 }
         .environmentObject(home)
         .task {
             home.attach(store)
