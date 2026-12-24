@@ -174,7 +174,7 @@ flowchart LR
 | 状態 | 持ち主 | 置き場所 |
 | --- | --- | --- |
 | タブ表 Map<botId, targetId>、CDP 接続 | browser | メモリ（本体再起動で消える。孤児タブは既存のスロット掃除が閉じる） |
-| botId ごとの chat URL・使用量（文字数・往復数） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
+| botId ごとの chat URL・使用量（文字数・通算の往復数 `turns`・今のチャットの往復数 `chatTurns`） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
 | fork の停止の鍵・タブ | gemini-web `driver`（`stops` は fork では `sessionName` 鍵）・`browser`（`acquireFork` のタブ） | メモリのみ。`SessionStore` には何も書かない。終われば `finally` で消える |
 | Google ログイン状態 | Google（Chromium の cookie） | gemini-web は読むだけ。`ready` として公開 |
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
@@ -197,6 +197,7 @@ stateDiagram-v2
   Waiting --> Rollover: 長すぎるチャット
   Waiting --> NewChat: new_chat ツール
   Idle --> NewChat: 入力の行頭の /new
+  Idle --> Rollover: 次の配送の先頭で chatTurns が 20 以上（gw-turn-rollover）
   NewChat --> Sending: chat URL を消し、空のチャット + 起動文脈 + `summary(botId)` で開始
   Rollover --> Sending: 新チャット + 起動文脈 + `summary(botId)` で再開
   Waiting --> Done: 最終回答
@@ -216,8 +217,8 @@ stateDiagram-v2
   3. オーナーがログインすると、ドライバがタブの URL 変化を見て `watch` を `ready` で発火し、execution が既存の queue edge で turn を流し直す。待ち続ける期限は設けない。
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
 - **停止ボタン（ループ途中、gw49）**：`stop` を受けたら、実行中の turn の停止の信号を立て（`open` / `configure` / `send` / `awaitReply` の待ちはすぐ `GEMINI_WEB_STOPPED` で終わり、`run` は `{ state: 'stopped' }` を返す）、Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
-- **新しいスレッドの引き継ぎ（どの入り口でも同じ）**：新しいチャットを始める 6 つの入り口（初回、保存した URL が空の `/app` に落ちた、`SessionStore` の使用量が上限を超えた・Gemini が長さを理由に応答を拒んだ Rollover〔保存した URL も捨てる〕、行頭の `/new`、`new_chat` ツール、再開したチャットの最初の送信が許可カード・固まった生成で止まった貼る前の入れ替え〔gw69〕）は、すべて同じ最初のプロンプト（起動文脈（members の `launchContext`。短期記憶は空で渡す）+ Compact 目録 + `summary(botId)`）で始める。`/new` だけ要約を省く、といった差は付けない。`summary(botId)` の中身は「Throughline との引き継ぎ」。上限値は実装時に実測して決める。
-- **明示のリセット（`reset(botId)`）**：ドライバと `seat-port` が持つ、親だけが呼ぶ入口（`listModels` と同じく `exactPort` には載せず、execution は呼ばない）。`stop(botId)` で走っている turn を止め、その turn が終わるのを待ってから、`session.json` の `chatUrl` と `chars` を消す（`turns` と `outbox` は残す）。次の turn は空のチャットを起動文脈 + `summary(botId)` で始める。`restart_session` の明示の再起動だけが使い、本体の再起動のあとの再開（保存した chat URL を開き直す）やモデルの変更には影響しない。
+- **新しいスレッドの引き継ぎ（どの入り口でも同じ）**：新しいチャットを始める 6 つの入り口（初回、保存した URL が空の `/app` に落ちた、`SessionStore` の使用量が上限を超えた・Gemini が長さを理由に応答を拒んだ・今のチャットが 20 往復に達した Rollover〔保存した URL も捨てる〕、行頭の `/new`、`new_chat` ツール、再開したチャットの最初の送信が許可カード・固まった生成で止まった貼る前の入れ替え〔gw69〕）は、すべて同じ最初のプロンプト（起動文脈（members の `launchContext`。短期記憶は空で渡す）+ Compact 目録 + `summary(botId)`）で始める。`/new` だけ要約を省く、といった差は付けない。`summary(botId)` の中身は「Throughline との引き継ぎ」。上限値は実装時に実測して決める。
+- **明示のリセット（`reset(botId)`）**：ドライバと `seat-port` が持つ、親だけが呼ぶ入口（`listModels` と同じく `exactPort` には載せず、execution は呼ばない）。`stop(botId)` で走っている turn を止め、その turn が終わるのを待ってから、`session.json` の `chatUrl`・`chars`・`chatTurns` を消す（`turns` と `outbox` は残す）。次の turn は空のチャットを起動文脈 + `summary(botId)` で始める。`restart_session` の明示の再起動だけが使い、本体の再起動のあとの再開（保存した chat URL を開き直す）やモデルの変更には影響しない。
 - **画像の入口（`images`、g0e）**：`seat-port.run` の `images` は、`{ data, mime }`（`data` は base64、`mime` は `image/png` / `image/jpeg` / `image/webp`）か、従来のファイルのパス文字列。`{ data, mime }` はそのままドライバへ渡す（呼び出し側は席のユーザー `uid` で書いた一時ファイルを `seat-port` が別の `uid` で読めず、全部の画像送信が `EACCES` になった。実機 2026-12-18 09:51Z）。パス文字列は従来どおり `readFile` して `{ data, mime: 'image/png' }` にする。`gemini-page.send` は `images` に `{ data, mime }` と、従来の base64 文字列（`image/png` 扱い）のどちらも受け、貼る `File` の型と拡張子を `mime` に合わせる（`image/png` → `image-N.png`、`image/jpeg` → `image-N.jpg`、`image/webp` → `image-N.webp`。ほかの `mime` は `image/png`。`N` は貼る順の 1 から。同じ名前の複数枚は Gemini の添付欄で 1 枚にまとまった。base64 は最初から大きさを決めた配列へ展開し、Send ボタンを待つ回数は 50 回（10 秒）に 1 枚ごと 30 回（6 秒）を足す。10 枚で 60 秒。状態の遷移は変わらない）。状態の遷移は変わらない（状態表の変更なし）。
 - **送信の確認（`send`）**：送信が実際に Gemini へ届いたことを確かめる（gw10n：2 ターン目で `send()` が空の入力欄に対し 1.7 秒で `ok` を返し、新しい応答が始まらないまま待った。実機の警告行 `{count:3, baseline:3, busy:false}` が根拠）。(1) 貼り付け後に入力欄が空なら `execCommand('insertText')` で本文を入れ直す。(2) 送信したあと、入力欄が空になるまで最大 5 秒待つ（停止ボタンが見えるだけでは送信済みとしない：残った停止ボタンが、送れていない送信を成功に見せた、gw49）。空にならなければ `GEMINI_WEB_SELECTOR_BROKEN: send not submitted {…}` で失敗し、空振りの待ちに入らない。
 - **送信は入力欄の Enter で行う（実機の CDP プローブで確認済み、gw10p）**：2 ターン目の実機の記録（`probe-gemini-turn2.mjs`、sidecar ソケット経由）。貼り付けは入力欄に入り（`len: 31`、`hasFocus: true`）、見える有効な `Send message` ボタンも現れる（`disabled: false`、`topInsideSend: true`）。しかし、そのボタンへの本物の CDP マウス入力（`mouseMoved` + `mousePressed` + `mouseReleased`）でも送信されない（`len: 31`、`stop: false`）。一方、入力欄をクリックしてから CDP `Input.dispatchKeyEvent` の `keyDown`（`key`/`code: Enter`、`windowsVirtualKeyCode: 13`、`nativeVirtualKeyCode: 13`、`text: '\r'`）と `keyUp` を送ると、すぐ送信される（`len: 0`、`stop: true`）。gw10o が失敗したのは、`rawKeyDown` に `text: '\r'` と `nativeVirtualKeyCode` が無く、入力欄もクリックしていなかったため。`send()` は、`Page.bringToFront`、入力欄の中心のクリック、`keyDown` + `keyUp` の順で送るのを主経路にする（`src/browser/drivers.mjs` のキー入力と同じ形）。
@@ -321,6 +322,7 @@ stateDiagram-v2
 | gw-wait-tools | Waiting | 返信にツール呼び出しがある | Sending | なし（ツールの結果を同じチャットへ送り返す。停止・上限は上の行） | gw50-turn-loop |
 | gw-boot-resume | Idle | 本体・サイドカーの再起動のあと、または次の turn（`SessionStore` に保存した chat URL がある） | Opening | なし（保存した URL を開き直し、起動文脈なしで同じ turn を送り直す） | gw10h-resume-saved-chat |
 | gw-newchat | Idle | 行頭の `/new`、`new_chat` ツール、または使用量が上限を超えた Rollover | Opening | なし（chat URL を捨て、起動文脈と要約を付けて空のチャットで始める） | gw15b-new-thread |
+| gw-turn-rollover | Idle | 配送の始まりで `chatTurns` が 20（`maxTurns`）以上（オーナー指示 2026-12-25：長いチャットは毎回の読み直しで利用枠を使う） | Opening | chat URL を捨て（`chars` と `chatTurns` は 0）、起動文脈と `summary(botId)` を付けて空のチャットで始める。見るのは配送の先頭だけ：1 通の中の往復（分割・上限の続き）の途中では切り替えないので、配送 1 回で 20 を超えることはある。`chatTurns` は返信を受けた往復ごとに 1 増え、空のチャットに移るたびに 0 に戻る。`turns`（Throughline の `turnNumber`）は増え続ける。保存の前に失敗・停止した配送は保存した値が残り、次の配送がもう一度切り替える | gw76-turn-rollover |
 | gw-reset | Idle | 親が `reset(botId)` を呼ぶ | Idle | なし（走っている turn を停止して終わるのを待ち、保存した chat URL を消す） | gw15b-reset |
 <!-- stateful-table:end -->
 
