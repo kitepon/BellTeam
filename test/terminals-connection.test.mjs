@@ -519,3 +519,39 @@ test('workspace: a registry change while the session closes clears ready on the 
   const receipt = await run
   assert.deepEqual([receipt.reason, receipt.botDir.ready], ['TERMINAL_UNAVAILABLE', false])
 })
+
+test('a transport failure of a folder command is TERMINAL_UNAVAILABLE and watched; a path or other coded failure keeps its code', async t => {
+  for (const [code, transport] of [['AITERM_FAILED', true], ['REMOTE_CALL_TIMEOUT', true], ['CONNECTION_LOST', true], [-32001, true], [undefined, true], ['COMMAND_FAILED', false], ['PATH_UNAVAILABLE', false], ['REMOTE_TERMINAL_CALL_FAILED', false]]) {
+    const native = fakeNative()
+    const connect = native.connect
+    let failing = true
+    native.connect = async request => { const session = await connect(request); const command = session.command; session.command = async (...args) => { if (failing) throw Object.assign(new Error('secret-native-text'), { code }); return command(...args) }; return session }
+    const { connection } = setup(t, { native })
+    const available = []
+    connection.onAvailable(({ terminalId }) => available.push(terminalId))
+    const answer = await connection.workspace({ terminalId: 'owner-macbook', botId: 'bot-1' })
+    assert.equal(answer.reason, transport ? 'TERMINAL_UNAVAILABLE' : code, String(code))
+    assert.equal(JSON.stringify(answer).includes('secret-native-text'), false)
+    if (transport && typeof code === 'string') assert.ok(answer.action.includes(code))
+    failing = false
+    await wait(60)
+    assert.deepEqual(available, transport ? ['owner-macbook'] : [], String(code))
+  }
+})
+
+test('a folder command that fails after the registry changed arms nothing', async t => {
+  const native = fakeNative()
+  const connect = native.connect
+  const gate = deferred()
+  native.connect = async request => { const session = await connect(request); session.command = async () => { await gate.promise; throw Object.assign(new Error('x'), { code: 'AITERM_FAILED' }) }; return session }
+  const { connection } = setup(t, { native })
+  const available = []
+  connection.onAvailable(({ terminalId }) => available.push(terminalId))
+  const pending = connection.workspace({ terminalId: 'owner-macbook' })
+  await wait(10)
+  connection.onRegistryChange({ terminalId: 'owner-macbook' })
+  gate.resolve()
+  assert.equal((await pending).reason, 'TERMINAL_UNAVAILABLE')
+  await wait(60)
+  assert.deepEqual(available, ['owner-macbook'], 'only the registry change\'s own edge; no observer was armed to fire a second one')
+})

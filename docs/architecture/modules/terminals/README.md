@@ -773,7 +773,7 @@ Callers: Members (projection refresh, provisioning at assign/startup), Execution
 
 ```mermaid
 flowchart LR
-  Run[run: session.command in onFolder] -->|transport or timeout code, or no code| Un[TERMINAL_UNAVAILABLE + want terminalId]
+  Run[run: session.command in onFolder] -->|transport or timeout code, or no string code| Un[TERMINAL_UNAVAILABLE + action naming the code + want terminalId while current]
   Run -->|FOLDER_NOT_PERMITTED, path and other coded command failures| Keep[that code, folder action, as before]
   Un --> Obs[observer: check, 30 s doubling to 5 min]
   Obs -->|reachable| Edge[availability edge: queued deliveries retry]
@@ -781,8 +781,11 @@ flowchart LR
 
 | Failure of a command on the open session | Answer | Next state |
 | --- | --- | --- |
-| `AITERM_FAILED` (Aiterm's catch-all, e.g. its 60 s MCP timeout), `CONNECTION_FAILED`, `CONNECTION_LOST`, `CONNECTION_REFUSED`, `UNREACHABLE`, `REMOTE_TERMINAL_CALL_FAILED`, or an error without a code | `TERMINAL_UNAVAILABLE` (execution: not started, the message stays queued) | `wanted` (observer) -> reachable -> edge -> not wanted; unchanged registry change / dispose exits |
-| `FOLDER_NOT_PERMITTED`, `PATH_INVALID`, `PATH_UNAVAILABLE`, `INVALID_PATH`, and every other code (`COMMAND_FAILED`, `REMOTE_AITERM_*`, ...) | the code, as before | unchanged: the observer is not armed |
+| `REMOTE_CALL_TIMEOUT` (Aiterm >= 0.70.186), `AITERM_FAILED` (Aiterm's catch-all; older Aiterm reports its 60 s MCP timeout this way), `CONNECTION_FAILED`, `CONNECTION_LOST`, `CONNECTION_REFUSED`, `UNREACHABLE` | reason `TERMINAL_UNAVAILABLE` + `action` = `folder.aitermFailed` naming the native code (execution: not started, the message stays queued) | `wanted` (observer) -> reachable -> edge -> not wanted; a registry change or dispose also leaves |
+| an error without a string code (the SDK's numeric `McpError`, a plain throw) | reason `TERMINAL_UNAVAILABLE`, no action | same |
+| `FOLDER_NOT_PERMITTED`, `PATH_INVALID`, `PATH_UNAVAILABLE`, `INVALID_PATH`, and every other code (`COMMAND_FAILED`, `REMOTE_TERMINAL_CALL_FAILED` = the terminal answered without a code, `REMOTE_AITERM_*`, ...) | the code, as before | unchanged: the observer is not armed |
+
+The code names are Aiterm's (its `remote-terminal.md` error table). Invariants: (a) "no string code" includes a numeric code (`CODE.test` is the discriminator); (b) `want(terminalId)` is armed only while the run is `current()`, as `check` does, so a failure that crossed a registry change or dispose arms nothing.
 
 A command that keeps timing out while the open succeeds is retried once per availability edge (30 s first delay), with no added guard: each round is one delivery attempt.
 
