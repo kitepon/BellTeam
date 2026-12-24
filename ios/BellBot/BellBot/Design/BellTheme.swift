@@ -220,16 +220,18 @@ struct BellBadge: View {
     let text: String
     let tone: SettingsTone
     var symbol: String? = nil
+    /// On a violet selection fill: white on a darkened capsule stays above 4.5:1.
+    var onSelection = false
 
     var body: some View {
         Group {
             if let symbol { Label(text, systemImage: symbol) } else { Text(text) }
         }
         .font(.caption.weight(.semibold))
-        .foregroundStyle(tone.color)
+        .foregroundStyle(onSelection ? .white : tone.color)
         .lineLimit(1).fixedSize()
         .padding(.horizontal, 9).padding(.vertical, 3)
-        .background(tone.color.opacity(0.13), in: Capsule())
+        .background(onSelection ? Color.black.opacity(0.25) : tone.color.opacity(0.13), in: Capsule())
         .accessibilityElement(children: .combine)
     }
 }

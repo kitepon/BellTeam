@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Indica el fitxer i les instruccions',
   'toast.instructSent': 'Instrucció enviada al Bot',
   'search.placeholderJump': 'Cerca fitxer (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Cerca de text amb ripgrep...',
+  'search.placeholderGrep': 'Cerca de text...',
   'toast.handoffDone': 'S\'ha avisat el Bot que has tornat el control',
   'err.aboveRoot': 'Aquesta carpeta no es pot obrir des d\'aquí',
   'err.noPermission': 'No tens permís per obrir aquesta carpeta',

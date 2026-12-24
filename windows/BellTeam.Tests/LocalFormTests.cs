@@ -35,10 +35,10 @@ public sealed class LocalFormTests
         Assert.All(new[] { "purchase_failed", "purchase_unverified" }, code => Assert.Equal("購入を完了できませんでした。もう一度お試しください。", LocalFormText.Failure(code)));
         Assert.Equal("相手との接続が途中で切れました。新しいQRでもう一度お試しください。", LocalFormText.Failure("connection_closed"));
         Assert.Equal("購読の期間が終わっています。新しいQRを出してください。", LocalFormText.Failure("ended"));
-        Assert.All(new[] { "not_paid", "revoked", "proof_invalid", "not_this_app", "product_unknown", "sandbox_refused" }, code => Assert.Equal("購入を確かめられませんでした（" + code + "）。", LocalFormText.Failure(code)));
+        Assert.All(new[] { "not_paid", "revoked", "proof_invalid", "not_this_app", "product_unknown", "sandbox_refused" }, code => Assert.Equal("購入を確かめられませんでした。", LocalFormText.Failure(code)));
         Assert.All(new[] { "bad_request", "provider_unsupported" }, code => Assert.Equal("この端末ではそのアカウントでサインインできません。", LocalFormText.Failure(code)));
         Assert.Equal("つながりません。ネットワークを確かめて、もう一度お試しください。", LocalFormText.Failure("network"));
-        Assert.Equal("処理できませんでした（brand_new_code）。", LocalFormText.Failure("brand_new_code"));
+        Assert.Equal("処理できませんでした。", LocalFormText.Failure("brand_new_code"));
         Assert.Equal("その端末には購読がありません。購読している端末で読み取ってください。", LocalFormText.Of(LocalFormOutcome.NoPurchase));
         Assert.Contains("プライベート ネットワーク", LocalFormText.Of(LocalFormOutcome.PrivateNetwork)); Assert.DoesNotContain("プライベート", LocalFormText.Of(LocalFormOutcome.SameWifi));   // the one Windows/Linux deviation
         Assert.Throws<ArgumentOutOfRangeException>(() => LocalFormText.Of(LocalFormOutcome.Paid));

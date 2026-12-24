@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Pokud QR nelze načíst, zkopírujte tento kód a vložte ho do pole „Vložit kód“ na hlavním zařízení.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Druhé zařízení odpověď nepřijalo. Zobrazte na něm nový QR.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Přihlášení se nezdařilo. Zkuste to znovu.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Zpracování se nezdařilo ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Zpracování se nezdařilo.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Na tomto zařízení nelze ověření provést. Naskenujte QR fotoaparátem hlavního zařízení.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Spojení s druhým zařízením se přerušilo. Zkuste to znovu s novým QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Nákup se nepodařilo dokončit. Zkuste to znovu.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nákup se nepodařilo ověřit ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nákup se nepodařilo ověřit.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Na tomto zařízení se s daným účtem nelze přihlásit.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Nelze se připojit. Zkontrolujte síť a zkuste to znovu.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Přihlaste se a zkuste to znovu.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Přihlaste se znovu.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Přihlášení bylo zrušeno.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Přihlašovací údaje tohoto zařízení nelze načíst. Odhlaste se a znovu se přihlaste.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Akce se nezdařila ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Akce se nezdařila.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Připojit k serveru</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Přenést přes telefon</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Přenos byl zrušen.</value></data>

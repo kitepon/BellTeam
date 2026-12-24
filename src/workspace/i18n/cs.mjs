@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Zadejte soubor a pokyn',
   'toast.instructSent': 'Pokyn odeslán Botovi',
   'search.placeholderJump': 'Hledat soubor (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Fulltextové hledání (ripgrep)...',
+  'search.placeholderGrep': 'Fulltextové hledání...',
   'toast.handoffDone': 'Botovi bylo oznámeno vrácení ovládání',
   'err.aboveRoot': 'Tuto složku odtud nelze otevřít',
   'err.noPermission': 'Nemáte oprávnění otevřít tuto složku',

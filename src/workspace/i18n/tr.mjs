@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Hedef dosyayı ve talimatı girin',
   'toast.instructSent': 'Talimat Bota gönderildi',
   'search.placeholderJump': 'Dosya adı ara (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep ile tam metin ara...',
+  'search.placeholderGrep': 'Tam metin ara...',
   'toast.handoffDone': 'Bot, devir tamamlandı bilgisiyle bilgilendirildi',
   'err.aboveRoot': 'Bu klasör buradan açılamaz',
   'err.noPermission': 'İzin olmadığından bu klasör açılamıyor',

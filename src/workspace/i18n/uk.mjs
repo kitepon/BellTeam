@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Вкажіть файл і текст доручення',
   'toast.instructSent': 'Доручення надіслано Bot',
   'search.placeholderJump': 'Пошук файлу (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Пошук ripgrep за текстом...',
+  'search.placeholderGrep': 'Пошук за текстом...',
   'toast.handoffDone': 'Bot сповіщено про завершення передачі',
   'err.aboveRoot': 'Цю папку звідси відкрити не можна',
   'err.noPermission': 'Немає прав для відкриття цієї папки',

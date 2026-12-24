@@ -137,7 +137,7 @@ public sealed class SchedulesPage : ListPage
             AutomationProperties.SetName(button, label); button.Click += (_, _) => click(); return button;
         }
         var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        var run = Tinted(LinuxStrings.ScheduleEditors_BuildCard_1, () => _ = ActAsync(() => workspace.Planning.RunScheduleAsync(entry, Token))); run.HorizontalAlignment = HorizontalAlignment.Left; buttons.Children.Add(run);
+        var run = Tinted(LinuxStrings.ScheduleEditors_BuildCard_1, () => _ = ActAsync(() => workspace.RunScheduleAsync(entry, Token))); run.HorizontalAlignment = HorizontalAlignment.Left; buttons.Children.Add(run);
         var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 }; Grid.SetColumn(right, 1);
         right.Children.Add(Tinted(LinuxStrings.GoalViews_Build_2, () => OpenEditor(entry)));
         right.Children.Add(Tinted(LinuxStrings.MemberEditors_AskDelete_1, () => AskDelete(entry), RequestIcons.Trash));
@@ -305,7 +305,7 @@ public sealed class ScheduleEditorView : SheetFormView
         catch (ArgumentException error) { Show(error.Message); return Task.CompletedTask; }
         return RunAsync(async () =>
         {
-            try { await workspace.Planning.SaveScheduleAsync(picked.Target, initial?.Schedule.Id, body, Token); }
+            try { await workspace.SaveScheduleAsync(picked.Target, initial?.Schedule.Id, body, Token); }
             catch (OperationCanceledException) when (Token.IsCancellationRequested) { throw; }
             catch (Exception error) { Show(EditorText.Failure(error)); return; }
             Close();

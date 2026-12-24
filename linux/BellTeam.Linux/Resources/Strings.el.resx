@@ -1120,6 +1120,7 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Οι συνομιλίες και οι ρυθμίσεις αυτού του διακομιστή δεν θα διαγραφούν. Απαιτείται σύνδεση για νέα χρήση.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Να διαγραφεί το «{0}»;</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>Το BellTeam εκτελείται στο δικό σας περιβάλλον (Docker) και συνδέεται με τους λογαριασμούς της δικής σας ΤΝ, όπως το Claude Code ή το Codex.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Συνέχεια χωρίς συνδρομή (δωρεάν συνομιλία με τον οδηγό, προβολή και εξαγωγή)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Εισαγάγετε το URL του BellTeam στο LAN. Οι εξωτερικές συνδέσεις χρησιμοποιούν HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Κάτι πήγε στραβά. Ελέγξτε τη σύνδεση, περιμένετε λίγο και δοκιμάστε ξανά.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Μπλοκαρισμένα</value></data>

@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'लक्ष्य फाइल आणि सूचना लिहा',
   'toast.instructSent': 'दुरुस्ती/तपासणी सूचना Bot ला पाठवली',
   'search.placeholderJump': 'फाइलनाव शोध (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep पूर्ण मजकूर शोध...',
+  'search.placeholderGrep': 'पूर्ण मजकूर शोध...',
   'toast.handoffDone': 'हँड-बॅक पूर्ण झाल्याचे Bot ला कळवले',
   'err.aboveRoot': 'हे फोल्डर येथून उघडता येत नाही',
   'err.noPermission': 'परवानगी नसल्याने हे फोल्डर उघडता येत नाही',

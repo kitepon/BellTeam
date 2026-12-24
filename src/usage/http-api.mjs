@@ -3,12 +3,16 @@ import { rateLimitFallbackError, rateLimitFallbackInputValid } from '../feature-
 import { json, readJson } from '../http-response.mjs'
 import { SubscriptionAccessError } from '../subscriptions.mjs'
 import { harnessAuthSlot, harnessAuthTerminalValid, HarnessAuthError } from '../harness-auth.mjs'
-import { HARNESSES } from '../onboarding.mjs'
+import { HARNESSES, GUIDE_BOT_ID } from '../onboarding.mjs'
+import guide from '../../config/setup-guide.json' with { type: 'json' }
 import { backgroundAgentError, backgroundInputValid } from './background-agent-settings.mjs'
 import { memoryBudgetError, memoryBudgetInputValid } from './memory-budget-settings.mjs'
 import { cliNotice } from './harness-cli-notice.mjs'
 import { errorText, localizeJsonText, message, resolveLocale } from './messages.mjs'
 import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
+
+const GUIDE_TEXT_KEYS = { name: 'onboarding.guide.name', position: 'onboarding.guide.position', profileText: 'onboarding.guide.profileText',
+  personality: 'onboarding.guide.personality', speechStyle: 'onboarding.guide.speechStyle', role: 'onboarding.guide.role' }
 
 export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, developerAccessAllowed = distributionDeveloperAccess }) {
   // a374: the setup record crosses the usage IPC with its six fields; the notice for a retired AI is added here.
@@ -37,6 +41,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       const actions = {
         '/api/setup/harness': async () => {
           const selected = await onboarding.select(body.harness, await context('onboarding.select'))
+          await localizeGuide(request)
           if (selected?.install?.state === 'not_installed' && typeof onboarding.install === 'function') {
             try { await started(onboarding.install(await context('onboarding.install'))) } catch {}
             return typeof onboarding.snapshot === 'function' ? onboarding.snapshot() : selected
@@ -311,6 +316,15 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
     return false
   }
   // The app's language (Accept-Language) reaches the setup and auth answers here: success texts and typed-error texts that match the catalog are restored in that locale.
+  // The guide is seeded in Japanese; a caller in another language gets the fields still holding the seed in its own (renamed fields stay).
+  const localizeGuide = async request => {
+    const locale = resolveLocale(request.headers?.['accept-language']), bot = bots?.get(GUIDE_BOT_ID)
+    if (locale === 'ja' || !bot) return
+    const changes = Object.entries(GUIDE_TEXT_KEYS)
+      .filter(([field]) => (field === 'position' ? bot.assignment ?? bot.position : bot[field]) === guide[field])
+      .map(([field, key]) => [field === 'position' ? 'assignment' : field, message(key, {}, locale)])
+    if (changes.length) await bots.update(bot.id, Object.fromEntries(changes))
+  }
   return async (request, response, url) => {
     const locale = resolveLocale(request.headers?.['accept-language'])
     if (locale === 'ja' || !/^\/api\/(setup|harness-auth|settings|notifications)(\/|$)/u.test(url.pathname)) return handle(request, response, url)

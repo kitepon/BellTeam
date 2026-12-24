@@ -1,6 +1,774 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "ローカルネットワークの使用が許可されていません。設定でこのアプリの「ローカルネットワーク」をオンにして、新しいQRを読み直してください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "লোকাল নেটওয়ার্ক ব্যবহারের অনুমতি নেই। সেটিংসে এই অ্যাপের \"লোকাল নেটওয়ার্ক\" চালু করে নতুন QR কোড স্ক্যান করুন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es permet l’accés a la xarxa local. Activa «Xarxa local» per a aquesta app a Configuració i escaneja un codi QR nou."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přístup k místní síti není povolen. V Nastavení zapněte pro tuto aplikaci „Místní síť“ a naskenujte nový QR kód."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adgang til det lokale netværk er ikke tilladt. Slå \"Lokalt netværk\" til for denne app i Indstillinger, og scan en ny QR-kode."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Zugriff auf das lokale Netzwerk ist nicht erlaubt. Aktiviere in den Einstellungen „Lokales Netzwerk“ für diese App und scanne dann einen neuen QR-Code."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν επιτρέπεται η πρόσβαση στο τοπικό δίκτυο. Ενεργοποιήστε το «Τοπικό δίκτυο» για αυτήν την εφαρμογή στις Ρυθμίσεις και σαρώστε νέο κωδικό QR."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local network access isn't allowed. Turn on \"Local Network\" for this app in Settings, then scan a new QR code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se permite el acceso a la red local. Activa «Red local» para esta app en Ajustes y escanea un nuevo código QR."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se permite el acceso a la red local. Activa \"Red local\" para esta app en Configuración y escanea un código QR nuevo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lähiverkon käyttöä ei ole sallittu. Ota tälle apille käyttöön ”Lähiverkko” Asetuksissa ja skannaa uusi QR-koodi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès au réseau local n’est pas autorisé. Activez « Réseau local » pour cette app dans Réglages, puis scannez un nouveau code QR."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès au réseau local n’est pas autorisé. Activez « Réseau local » pour cette app dans Réglages, puis numérisez un nouveau code QR."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "લોકલ નેટવર્ક ઍક્સેસની મંજૂરી નથી. સેટિંગ્સમાં આ ઍપ માટે \"લોકલ નેટવર્ક\" ચાલુ કરો, પછી નવો QR કોડ સ્કેન કરો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकल नेटवर्क की अनुमति नहीं है। सेटिंग्स में इस ऐप के लिए \"लोकल नेटवर्क\" चालू करें, फिर नया QR कोड स्कैन करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pristup lokalnoj mreži nije dopušten. U Postavkama uključite \"Lokalna mreža\" za ovu aplikaciju i skenirajte novi QR kod."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A helyi hálózat elérése nincs engedélyezve. Kapcsold be a Beállításokban a „Helyi hálózat” lehetőséget ennél az appnál, majd olvass be új QR-kódot."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akses jaringan lokal tidak diizinkan. Aktifkan \"Jaringan Lokal\" untuk aplikasi ini di Pengaturan, lalu pindai kode QR baru."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso alla rete locale non è consentito. Attiva \"Rete locale\" per questa app in Impostazioni, poi scansiona un nuovo codice QR."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಲೋಕಲ್ ನೆಟ್‌ವರ್ಕ್ ಪ್ರವೇಶಕ್ಕೆ ಅನುಮತಿ ಇಲ್ಲ. ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಈ ಆ್ಯಪ್‌ಗೆ \"ಲೋಕಲ್ ನೆಟ್‌ವರ್ಕ್\" ಆನ್ ಮಾಡಿ, ನಂತರ ಹೊಸ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 네트워크 접근이 허용되지 않았습니다. 설정에서 이 앱의 '로컬 네트워크'를 켠 다음 새 QR 코드를 스캔하세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ലോക്കൽ നെറ്റ്‌വർക്ക് ആക്‌സസ് അനുവദിച്ചിട്ടില്ല. ക്രമീകരണത്തിൽ ഈ ആപ്പിന് \"ലോക്കൽ നെറ്റ്‌വർക്ക്\" ഓണാക്കി പുതിയ QR കോഡ് സ്കാൻ ചെയ്യുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकल नेटवर्क वापरण्याची परवानगी नाही. सेटिंग्जमध्ये या अॅपसाठी \"लोकल नेटवर्क\" सुरू करा आणि नवीन QR कोड स्कॅन करा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akses rangkaian setempat tidak dibenarkan. Hidupkan \"Rangkaian Setempat\" untuk app ini dalam Seting, kemudian imbas kod QR baharu."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilgang til lokalt nettverk er ikke tillatt. Slå på «Lokalt nettverk» for denne appen i Innstillinger, og skann en ny QR-kode."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegang tot het lokale netwerk is niet toegestaan. Zet ‘Lokaal netwerk’ voor deze app aan in Instellingen en scan een nieuwe QR-code."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਲੋਕਲ ਨੈੱਟਵਰਕ ਪਹੁੰਚ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ। ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਐਪ ਲਈ \"ਲੋਕਲ ਨੈੱਟਵਰਕ\" ਚਾਲੂ ਕਰੋ, ਫਿਰ ਨਵਾਂ QR ਕੋਡ ਸਕੈਨ ਕਰੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak dostępu do sieci lokalnej. Włącz „Sieć lokalna” dla tej aplikacji w Ustawieniach i zeskanuj nowy kod QR."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso à rede local não está permitido. Ative \"Rede Local\" para este app em Ajustes e escaneie um novo código QR."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso à rede local não é permitido. Ative \"Rede local\" para esta app em Definições e leia um novo código QR."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesul la rețeaua locală nu este permis. Activați „Rețea locală” pentru această aplicație în Configurări, apoi scanați un cod QR nou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ к локальной сети не разрешён. Включите «Локальная сеть» для этого приложения в настройках и отсканируйте новый QR-код."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prístup k miestnej sieti nie je povolený. V Nastaveniach zapnite pre túto aplikáciu „Miestna sieť“ a naskenujte nový QR kód."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostop do lokalnega omrežja ni dovoljen. V nastavitvah za to aplikacijo vklopite »Lokalno omrežje« in skenirajte novo kodo QR."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åtkomst till det lokala nätverket är inte tillåten. Slå på ”Lokalt nätverk” för den här appen i Inställningar och skanna en ny QR-kod."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உள்ளூர் நெட்வொர்க் அணுகல் அனுமதிக்கப்படவில்லை. அமைப்புகளில் இந்த ஆப்பிற்கு \"உள்ளூர் நெட்வொர்க்\" என்பதை இயக்கி, புதிய QR குறியீட்டை ஸ்கேன் செய்யவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "లోకల్ నెట్‌వర్క్ యాక్సెస్‌కు అనుమతి లేదు. సెట్టింగ్‌లలో ఈ యాప్‌కు \"లోకల్ నెట్‌వర్క్\" ఆన్ చేసి, కొత్త QR కోడ్‌ను స్కాన్ చేయండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่อนุญาตให้เข้าถึงเครือข่ายภายใน เปิด \"เครือข่ายภายใน\" สำหรับแอปนี้ในการตั้งค่า แล้วสแกนคิวอาร์โค้ดใหม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerel ağ erişimine izin verilmiyor. Ayarlar'da bu uygulama için \"Yerel Ağ\"ı açıp yeni bir QR kodu tarayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ до локальної мережі не дозволено. Увімкніть «Локальна мережа» для цієї програми в налаштуваннях і відскануйте новий QR-код."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa được phép truy cập mạng cục bộ. Hãy bật \"Mạng cục bộ\" cho ứng dụng này trong Cài đặt rồi quét mã QR mới."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未获得本地网络访问权限。请在“设置”中为此应用开启“本地网络”，然后扫描新的二维码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未取得區域網路存取權限。請在「設定」中為此 App 開啟「區域網路」，然後掃描新的 QR 碼。"
+          }
+        }
+      }
+    },
+    "QRを出している端末が応答しません。その端末のファイアウォールでアプリの通信を許可して、新しいQRを読み直してください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR কোড দেখানো ডিভাইসটি সাড়া দিচ্ছে না। সেই ডিভাইসের ফায়ারওয়ালে অ্যাপটিকে অনুমতি দিয়ে নতুন QR কোড স্ক্যান করুন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositiu que mostra el codi QR no respon. Permet l’app al tallafoc d’aquell dispositiu i escaneja un codi QR nou."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení s QR kódem neodpovídá. Povolte aplikaci ve firewallu daného zařízení a naskenujte nový QR kód."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheden, der viser QR-koden, svarer ikke. Tillad appen i enhedens firewall, og scan en ny QR-kode."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gerät mit dem QR-Code antwortet nicht. Erlaube die App in der Firewall dieses Geräts und scanne dann einen neuen QR-Code."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συσκευή που εμφανίζει τον κωδικό QR δεν ανταποκρίνεται. Επιτρέψτε την εφαρμογή στο τείχος προστασίας της και σαρώστε νέο κωδικό QR."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device showing the QR code isn't responding. Allow the app through that device's firewall, then scan a new QR code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo que muestra el código QR no responde. Permite la app en el cortafuegos de ese dispositivo y escanea un nuevo código QR."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El dispositivo que muestra el código QR no responde. Permite la app en el firewall de ese dispositivo y escanea un código QR nuevo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-koodia näyttävä laite ei vastaa. Salli appi kyseisen laitteen palomuurissa ja skannaa uusi QR-koodi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil qui affiche le code QR ne répond pas. Autorisez l’app dans le pare-feu de cet appareil, puis scannez un nouveau code QR."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil qui affiche le code QR ne répond pas. Autorisez l’app dans le coupe-feu de cet appareil, puis numérisez un nouveau code QR."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR કોડ બતાવતું ડિવાઇસ જવાબ આપતું નથી. તે ડિવાઇસના ફાયરવૉલમાં ઍપને મંજૂરી આપો, પછી નવો QR કોડ સ્કેન કરો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR कोड दिखाने वाला डिवाइस जवाब नहीं दे रहा। उस डिवाइस के फ़ायरवॉल में ऐप को अनुमति दें, फिर नया QR कोड स्कैन करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uređaj koji prikazuje QR kod ne odgovara. Dopustite aplikaciju u vatrozidu tog uređaja i skenirajte novi QR kod."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A QR-kódot mutató eszköz nem válaszol. Engedélyezd az appot az eszköz tűzfalában, majd olvass be új QR-kódot."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat yang menampilkan kode QR tidak merespons. Izinkan aplikasi di firewall perangkat itu, lalu pindai kode QR baru."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il dispositivo che mostra il codice QR non risponde. Consenti l’app nel firewall di quel dispositivo, poi scansiona un nuovo codice QR."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR ಕೋಡ್ ತೋರಿಸುವ ಸಾಧನ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ. ಆ ಸಾಧನದ ಫೈರ್‌ವಾಲ್‌ನಲ್ಲಿ ಆ್ಯಪ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ, ನಂತರ ಹೊಸ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR 코드를 표시한 기기가 응답하지 않습니다. 해당 기기의 방화벽에서 앱 통신을 허용한 다음 새 QR 코드를 스캔하세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR കോഡ് കാണിക്കുന്ന ഉപകരണം പ്രതികരിക്കുന്നില്ല. ആ ഉപകരണത്തിന്റെ ഫയർവാളിൽ ആപ്പ് അനുവദിച്ച് പുതിയ QR കോഡ് സ്കാൻ ചെയ്യുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR कोड दाखवणारे डिव्हाइस प्रतिसाद देत नाही. त्या डिव्हाइसच्या फायरवॉलमध्ये अॅपला परवानगी द्या आणि नवीन QR कोड स्कॅन करा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peranti yang memaparkan kod QR tidak memberi respons. Benarkan app dalam tembok api peranti itu, kemudian imbas kod QR baharu."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheten som viser QR-koden, svarer ikke. Tillat appen i brannmuren på den enheten, og skann en ny QR-kode."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het apparaat met de QR-code reageert niet. Sta de app toe in de firewall van dat apparaat en scan een nieuwe QR-code."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR ਕੋਡ ਦਿਖਾਉਣ ਵਾਲਾ ਡਿਵਾਈਸ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਿਹਾ। ਉਸ ਡਿਵਾਈਸ ਦੀ ਫਾਇਰਵਾਲ ਵਿੱਚ ਐਪ ਨੂੰ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਨਵਾਂ QR ਕੋਡ ਸਕੈਨ ਕਰੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenie z kodem QR nie odpowiada. Zezwól aplikacji w zaporze tego urządzenia i zeskanuj nowy kod QR."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O dispositivo que mostra o código QR não responde. Permita o app no firewall desse dispositivo e escaneie um novo código QR."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O dispositivo que mostra o código QR não responde. Permita a app na firewall desse dispositivo e leia um novo código QR."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispozitivul care afișează codul QR nu răspunde. Permiteți aplicația în firewallul acelui dispozitiv, apoi scanați un cod QR nou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство с QR-кодом не отвечает. Разрешите приложение в брандмауэре этого устройства и отсканируйте новый QR-код."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zariadenie s QR kódom neodpovedá. Povoľte aplikáciu vo firewalle daného zariadenia a naskenujte nový QR kód."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naprava, ki prikazuje kodo QR, se ne odziva. V požarnem zidu te naprave dovolite aplikacijo in skenirajte novo kodo QR."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheten som visar QR-koden svarar inte. Tillåt appen i den enhetens brandvägg och skanna en ny QR-kod."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR குறியீட்டைக் காட்டும் சாதனம் பதிலளிக்கவில்லை. அந்தச் சாதனத்தின் ஃபயர்வாலில் ஆப்பை அனுமதித்து, புதிய QR குறியீட்டை ஸ்கேன் செய்யவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR కోడ్ చూపిస్తున్న పరికరం స్పందించడం లేదు. ఆ పరికరం ఫైర్‌వాల్‌లో యాప్‌ను అనుమతించి, కొత్త QR కోడ్‌ను స్కాన్ చేయండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่แสดงคิวอาร์โค้ดไม่ตอบสนอง อนุญาตแอปในไฟร์วอลล์ของอุปกรณ์นั้น แล้วสแกนคิวอาร์โค้ดใหม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR kodunu gösteren cihaz yanıt vermiyor. O cihazın güvenlik duvarında uygulamaya izin verip yeni bir QR kodu tarayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрій із QR-кодом не відповідає. Дозвольте програму в брандмауері цього пристрою та відскануйте новий QR-код."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị hiển thị mã QR không phản hồi. Hãy cho phép ứng dụng trong tường lửa của thiết bị đó rồi quét mã QR mới."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示二维码的设备没有响应。请在该设备的防火墙中允许此应用通信，然后扫描新的二维码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示 QR 碼的裝置沒有回應。請在該裝置的防火牆中允許此 App 通訊，然後掃描新的 QR 碼。"
+          }
+        }
+      }
+    },
+    "QRを出している端末と同じネットワークにつながっていません。同じネットワークにつないで、新しいQRを読み直してください。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনি QR কোড দেখানো ডিভাইসের নেটওয়ার্কে নেই। একই নেটওয়ার্কে যুক্ত হয়ে নতুন QR কোড স্ক্যান করুন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ets a la mateixa xarxa que el dispositiu que mostra el codi QR. Connecta’t a la mateixa xarxa i escaneja un codi QR nou."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejste ve stejné síti jako zařízení s QR kódem. Připojte se ke stejné síti a naskenujte nový QR kód."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du er ikke på samme netværk som enheden, der viser QR-koden. Opret forbindelse til samme netværk, og scan en ny QR-kode."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist nicht im selben Netzwerk wie das Gerät mit dem QR-Code. Verbinde dich mit demselben Netzwerk und scanne dann einen neuen QR-Code."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν βρίσκεστε στο ίδιο δίκτυο με τη συσκευή που εμφανίζει τον κωδικό QR. Συνδεθείτε στο ίδιο δίκτυο και σαρώστε νέο κωδικό QR."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're not on the same network as the device showing the QR code. Join the same network, then scan a new QR code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estás en la misma red que el dispositivo que muestra el código QR. Conéctate a la misma red y escanea un nuevo código QR."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estás en la misma red que el dispositivo que muestra el código QR. Conéctate a la misma red y escanea un código QR nuevo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et ole samassa verkossa kuin QR-koodia näyttävä laite. Liity samaan verkkoon ja skannaa uusi QR-koodi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’êtes pas sur le même réseau que l’appareil qui affiche le code QR. Connectez-vous au même réseau, puis scannez un nouveau code QR."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’êtes pas sur le même réseau que l’appareil qui affiche le code QR. Connectez-vous au même réseau, puis numérisez un nouveau code QR."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "તમે QR કોડ બતાવતા ડિવાઇસના નેટવર્ક પર નથી. એ જ નેટવર્ક સાથે જોડાઓ, પછી નવો QR કોડ સ્કેન કરો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप QR कोड दिखाने वाले डिवाइस के नेटवर्क पर नहीं हैं। उसी नेटवर्क से जुड़ें, फिर नया QR कोड स्कैन करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niste na istoj mreži kao uređaj koji prikazuje QR kod. Spojite se na istu mrežu i skenirajte novi QR kod."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem ugyanazon a hálózaton vagy, mint a QR-kódot mutató eszköz. Csatlakozz ugyanahhoz a hálózathoz, majd olvass be új QR-kódot."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tidak berada di jaringan yang sama dengan perangkat yang menampilkan kode QR. Sambungkan ke jaringan yang sama, lalu pindai kode QR baru."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sei sulla stessa rete del dispositivo che mostra il codice QR. Collegati alla stessa rete, poi scansiona un nuovo codice QR."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನೀವು QR ಕೋಡ್ ತೋರಿಸುವ ಸಾಧನದ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿಲ್ಲ. ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ಗೆ ಸಂಪರ್ಕಿಸಿ, ನಂತರ ಹೊಸ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR 코드를 표시한 기기와 같은 네트워크에 연결되어 있지 않습니다. 같은 네트워크에 연결한 다음 새 QR 코드를 스캔하세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR കോഡ് കാണിക്കുന്ന ഉപകരണത്തിന്റെ നെറ്റ്‌വർക്കിലല്ല നിങ്ങൾ. അതേ നെറ്റ്‌വർക്കിൽ കണക്റ്റ് ചെയ്ത് പുതിയ QR കോഡ് സ്കാൻ ചെയ്യുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्ही QR कोड दाखवणाऱ्या डिव्हाइसच्या नेटवर्कवर नाही. त्याच नेटवर्कला जोडा आणि नवीन QR कोड स्कॅन करा."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tidak berada pada rangkaian yang sama dengan peranti yang memaparkan kod QR. Sambung ke rangkaian yang sama, kemudian imbas kod QR baharu."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du er ikke på samme nettverk som enheten som viser QR-koden. Koble til samme nettverk, og skann en ny QR-kode."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je zit niet op hetzelfde netwerk als het apparaat met de QR-code. Verbind met hetzelfde netwerk en scan een nieuwe QR-code."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਤੁਸੀਂ QR ਕੋਡ ਦਿਖਾਉਣ ਵਾਲੇ ਡਿਵਾਈਸ ਦੇ ਨੈੱਟਵਰਕ 'ਤੇ ਨਹੀਂ ਹੋ। ਉਸੇ ਨੈੱਟਵਰਕ ਨਾਲ ਜੁੜੋ, ਫਿਰ ਨਵਾਂ QR ਕੋਡ ਸਕੈਨ ਕਰੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie jesteś w tej samej sieci co urządzenie z kodem QR. Połącz się z tą samą siecią i zeskanuj nowy kod QR."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você não está na mesma rede do dispositivo que mostra o código QR. Conecte-se à mesma rede e escaneie um novo código QR."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está na mesma rede do dispositivo que mostra o código QR. Ligue-se à mesma rede e leia um novo código QR."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu sunteți în aceeași rețea cu dispozitivul care afișează codul QR. Conectați-vă la aceeași rețea, apoi scanați un cod QR nou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы не в той же сети, что и устройство с QR-кодом. Подключитесь к той же сети и отсканируйте новый QR-код."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ste v rovnakej sieti ako zariadenie s QR kódom. Pripojte sa k rovnakej sieti a naskenujte nový QR kód."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niste v istem omrežju kot naprava, ki prikazuje kodo QR. Povežite se v isto omrežje in skenirajte novo kodo QR."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du är inte på samma nätverk som enheten som visar QR-koden. Anslut till samma nätverk och skanna en ny QR-kod."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR குறியீட்டைக் காட்டும் சாதனம் உள்ள அதே நெட்வொர்க்கில் நீங்கள் இல்லை. அதே நெட்வொர்க்கில் இணைந்து, புதிய QR குறியீட்டை ஸ்கேன் செய்யவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీరు QR కోడ్ చూపిస్తున్న పరికరం ఉన్న నెట్‌వర్క్‌లో లేరు. అదే నెట్‌వర్క్‌కు కనెక్ట్ అయి, కొత్త QR కోడ్‌ను స్కాన్ చేయండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณไม่ได้อยู่ในเครือข่ายเดียวกับอุปกรณ์ที่แสดงคิวอาร์โค้ด เชื่อมต่อเครือข่ายเดียวกัน แล้วสแกนคิวอาร์โค้ดใหม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR kodunu gösteren cihazla aynı ağda değilsiniz. Aynı ağa bağlanıp yeni bir QR kodu tarayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви не в тій самій мережі, що й пристрій із QR-кодом. Підключіться до тієї самої мережі та відскануйте новий QR-код."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn không ở cùng mạng với thiết bị hiển thị mã QR. Hãy kết nối cùng mạng rồi quét mã QR mới."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未与显示二维码的设备连接到同一网络。请连接到同一网络，然后扫描新的二维码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未與顯示 QR 碼的裝置連上同一網路。請連上同一網路，然後掃描新的 QR 碼。"
+          }
+        }
+      }
+    },
     "%@のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください" : {
       "localizations" : {
         "bn" : {
@@ -238980,258 +239748,258 @@
         }
       }
     },
-    "処理できませんでした（%@）。" : {
+    "処理できませんでした。" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "প্রক্রিয়া করা যায়নি (%@)।"
+            "value" : "প্রক্রিয়া করা যায়নি।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No s'ha pogut processar (%@)."
+            "value" : "No s'ha pogut processar."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nepodařilo se zpracovat (%@)."
+            "value" : "Nepodařilo se zpracovat."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunne ikke behandles (%@)."
+            "value" : "Kunne ikke behandles."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konnte nicht verarbeitet werden (%@)."
+            "value" : "Konnte nicht verarbeitet werden."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν ήταν δυνατή η επεξεργασία (%@)."
+            "value" : "Δεν ήταν δυνατή η επεξεργασία."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't process (%@)."
+            "value" : "Couldn't process."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo procesar (%@)."
+            "value" : "No se pudo procesar."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo procesar (%@)."
+            "value" : "No se pudo procesar."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Käsittely ei onnistunut (%@)."
+            "value" : "Käsittely ei onnistunut."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec du traitement (%@)."
+            "value" : "Échec du traitement."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traitement impossible (%@)."
+            "value" : "Traitement impossible."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "પ્રક્રિયા થઈ શકી નહીં (%@)."
+            "value" : "પ્રક્રિયા થઈ શકી નહીં."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रोसेस नहीं हो सका (%@)।"
+            "value" : "प्रोसेस नहीं हो सका।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nije se moglo obraditi (%@)."
+            "value" : "Nije se moglo obraditi."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nem sikerült feldolgozni (%@)."
+            "value" : "Nem sikerült feldolgozni."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak dapat diproses (%@)."
+            "value" : "Tidak dapat diproses."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile elaborare (%@)."
+            "value" : "Impossibile elaborare."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಪ್ರಕ್ರಿಯೆ ಆಗಲಿಲ್ಲ (%@)."
+            "value" : "ಪ್ರಕ್ರಿಯೆ ಆಗಲಿಲ್ಲ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "처리하지 못했습니다(%@)."
+            "value" : "처리하지 못했습니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "പ്രോസസ്സ് ചെയ്യാനായില്ല (%@)."
+            "value" : "പ്രോസസ്സ് ചെയ്യാനായില്ല."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रक्रिया होऊ शकली नाही (%@)."
+            "value" : "प्रक्रिया होऊ शकली नाही."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak dapat diproses (%@)."
+            "value" : "Tidak dapat diproses."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunne ikke behandles (%@)."
+            "value" : "Kunne ikke behandles."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kan niet worden verwerkt (%@)."
+            "value" : "Kan niet worden verwerkt."
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਪ੍ਰਕਿਰਿਆ ਨਹੀਂ ਹੋ ਸਕੀ (%@)।"
+            "value" : "ਪ੍ਰਕਿਰਿਆ ਨਹੀਂ ਹੋ ਸਕੀ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się przetworzyć (%@)."
+            "value" : "Nie udało się przetworzyć."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível processar (%@)."
+            "value" : "Não foi possível processar."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível processar (%@)."
+            "value" : "Não foi possível processar."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nu s-a putut procesa (%@)."
+            "value" : "Nu s-a putut procesa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось обработать (%@)."
+            "value" : "Не удалось обработать."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nepodarilo sa spracovať (%@)."
+            "value" : "Nepodarilo sa spracovať."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obdelava ni uspela (%@)."
+            "value" : "Obdelava ni uspela."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunde inte behandlas (%@)."
+            "value" : "Kunde inte behandlas."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "செயலாக்க முடியவில்லை (%@)."
+            "value" : "செயலாக்க முடியவில்லை."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ప్రాసెస్ చేయలేకపోయాను (%@)."
+            "value" : "ప్రాసెస్ చేయలేకపోయాను."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ดำเนินการไม่ได้ (%@)"
+            "value" : "ดำเนินการไม่ได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İşlenemedi (%@)."
+            "value" : "İşlenemedi."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося обробити (%@)."
+            "value" : "Не вдалося обробити."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không xử lý được (%@)."
+            "value" : "Không xử lý được."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法处理（%@）。"
+            "value" : "无法处理。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法處理（%@）。"
+            "value" : "無法處理。"
           }
         }
       }
@@ -323484,262 +324252,6 @@
         }
       }
     },
-    "案内役と初期設定をすべて完了すると、購読を開始できます。" : {
-      "localizations" : {
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "গাইডের সঙ্গে সব প্রাথমিক সেটিং শেষ করলে সাবস্ক্রিপশন শুরু করা যায়।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pots començar la subscripció quan acabis tota la configuració inicial amb el guia."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Předplatné lze zahájit po dokončení všeho úvodního nastavení s průvodcem."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kan starte abonnementet, når du har gennemført hele den indledende opsætning med guiden."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sobald Sie mit dem Guide die gesamte Ersteinrichtung abgeschlossen haben, können Sie das Abo starten."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αφού ολοκληρώσετε όλες τις αρχικές ρυθμίσεις με τον οδηγό, μπορείτε να ξεκινήσετε τη συνδρομή."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can start your subscription once you finish all initial setup with the guide."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podrás iniciar la suscripción cuando termines toda la configuración inicial con la guía."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al completar con el guía la configuración inicial, podrás iniciar la suscripción."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voit aloittaa tilauksen, kun olet tehnyt kaikki alkuasetukset oppaan kanssa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminez la configuration initiale avec le guide pour démarrer l'abonnement."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous pourrez démarrer l’abonnement après avoir terminé toute la configuration initiale avec le guide."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "માર્ગદર્શક સાથે શરૂઆતની બધી સેટિંગ પૂર્ણ કરતાં સબ્સ્ક્રિપ્શન શરૂ કરી શકાશે."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "गाइड के साथ शुरुआती सेटअप पूरा करने के बाद सदस्यता शुरू की जा सकती है।"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pretplatu možete započeti nakon što s vodičem dovršite sva početna postavljanja."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Az előfizetés akkor indítható, ha az útmutatóval elvégezted az összes kezdeti beállítást."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Setelah semua pengaturan awal bersama pemandu selesai, Anda dapat memulai langganan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Potrai avviare l'abbonamento dopo aver completato con la guida tutte le impostazioni iniziali."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಮಾರ್ಗದರ್ಶಕರೊಂದಿಗೆ ಎಲ್ಲ ಆರಂಭಿಕ ಸೆಟ್ಟಿಂಗ್ ಪೂರ್ಣಗೊಳಿಸಿದರೆ ಚಂದಾದಾರಿಕೆ ಆರಂಭಿಸಬಹುದು."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "안내 담당과 초기 설정을 모두 마치면 구독을 시작할 수 있습니다."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഗൈഡിനൊപ്പമുള്ള പ്രാഥമിക സജ്ജീകരണം പൂർണ്ണമായി പൂർത്തിയാക്കിയാൽ സബ്സ്ക്രിപ്ഷൻ തുടങ്ങാം."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "मार्गदर्शकासोबत सर्व प्रारंभिक सेटिंग्ज पूर्ण केल्यावर सबस्क्रिप्शन सुरू करता येते."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anda boleh memulakan langganan setelah selesai semua persediaan awal bersama pemandu."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kan starte abonnementet etter at du har fullført hele førsteoppsettet med veilederen."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je kunt het abonnement starten nadat je met de gids alle eerste instellingen hebt afgerond."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਗਾਈਡ ਨਾਲ ਸਾਰੀਆਂ ਸ਼ੁਰੂਆਤੀ ਸੈਟਿੰਗਾਂ ਪੂਰੀਆਂ ਕਰਨ ਤੇ ਗਾਹਕੀ ਸ਼ੁਰੂ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ।"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subskrypcję można rozpocząć po ukończeniu całej konfiguracji początkowej z przewodnikiem."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concluindo toda a configuração inicial com o guia, você pode iniciar a assinatura."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depois de concluir a configuração inicial com o guia, pode iniciar a subscrição."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puteți porni abonamentul după ce terminați toate setările inițiale cu ghidul."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подписку можно начать после завершения всей начальной настройки с проводником."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Predplatné sa dá začať po dokončení celého úvodného nastavenia so sprievodcom."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Naročnino lahko začnete, ko z vodnikom dokončate vse začetne nastavitve."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kan starta prenumerationen när du har slutfört alla grundinställningar med guiden."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "வழிகாட்டியுடன் தொடக்க அமைப்பை முழுமையாக முடித்த பின் சந்தாவைத் தொடங்கலாம்."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "గైడ్‌తో ప్రారంభ సెటప్ మొత్తం పూర్తి చేస్తే సబ్‌స్క్రిప్షన్ ప్రారంభించవచ్చు."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เมื่อตั้งค่าเริ่มต้นกับผู้นำทางครบทั้งหมดแล้ว จะเริ่มสมัครสมาชิกได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rehberle tüm ilk ayarları tamamlayınca abonelik başlatılabilir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Підписку можна почати після завершення початкового налаштування з провідником."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sau khi hoàn tất mọi cài đặt ban đầu với người hướng dẫn, bạn có thể bắt đầu đăng ký."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "与向导完成所有初始设置后，即可开始订阅。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "與引導員完成所有初始設定後，才能開始訂閱。"
-          }
-        }
-      }
-    },
     "検索" : {
       "localizations" : {
         "bn" : {
@@ -396486,258 +396998,258 @@
         }
       }
     },
-    "購入を確かめられませんでした（%@）。" : {
+    "購入を確かめられませんでした。" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ক্রয় যাচাই করা যায়নি (%@)।"
+            "value" : "ক্রয় যাচাই করা যায়নি।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No s'ha pogut comprovar la compra (%@)."
+            "value" : "No s'ha pogut comprovar la compra."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nákup se nepodařilo ověřit (%@)."
+            "value" : "Nákup se nepodařilo ověřit."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunne ikke bekræfte købet (%@)."
+            "value" : "Kunne ikke bekræfte købet."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Kauf konnte nicht geprüft werden (%@)."
+            "value" : "Der Kauf konnte nicht geprüft werden."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν ήταν δυνατός ο έλεγχος της αγοράς (%@)."
+            "value" : "Δεν ήταν δυνατός ο έλεγχος της αγοράς."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't verify the purchase (%@)."
+            "value" : "Couldn't verify the purchase."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo comprobar la compra (%@)."
+            "value" : "No se pudo comprobar la compra."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo verificar la compra (%@)."
+            "value" : "No se pudo verificar la compra."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostoa ei voitu vahvistaa (%@)."
+            "value" : "Ostoa ei voitu vahvistaa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de vérifier l'achat (%@)."
+            "value" : "Impossible de vérifier l'achat."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de vérifier l’achat (%@)."
+            "value" : "Impossible de vérifier l’achat."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ખરીદી ચકાસી શકાઈ નહીં (%@)."
+            "value" : "ખરીદી ચકાસી શકાઈ નહીં."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खरीद जाँची नहीं जा सकी (%@)।"
+            "value" : "खरीद जाँची नहीं जा सकी।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kupnja nije mogla biti provjerena (%@)."
+            "value" : "Kupnja nije mogla biti provjerena."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nem sikerült ellenőrizni a vásárlást (%@)."
+            "value" : "Nem sikerült ellenőrizni a vásárlást."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak dapat memeriksa pembelian (%@)."
+            "value" : "Tidak dapat memeriksa pembelian."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile verificare l'acquisto (%@)."
+            "value" : "Impossibile verificare l'acquisto."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಖರೀದಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ (%@)."
+            "value" : "ಖರೀದಿ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "구매를 확인하지 못했습니다(%@)."
+            "value" : "구매를 확인하지 못했습니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "വാങ്ങൽ പരിശോധിക്കാനായില്ല (%@)."
+            "value" : "വാങ്ങൽ പരിശോധിക്കാനായില്ല."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खरेदी तपासता आली नाही (%@)."
+            "value" : "खरेदी तपासता आली नाही."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak dapat mengesahkan pembelian (%@)."
+            "value" : "Tidak dapat mengesahkan pembelian."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunne ikke bekrefte kjøpet (%@)."
+            "value" : "Kunne ikke bekrefte kjøpet."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kan de aankoop niet controleren (%@)."
+            "value" : "Kan de aankoop niet controleren."
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਖਰੀਦ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ (%@)।"
+            "value" : "ਖਰੀਦ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się sprawdzić zakupu (%@)."
+            "value" : "Nie udało się sprawdzić zakupu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível verificar a compra (%@)."
+            "value" : "Não foi possível verificar a compra."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível verificar a compra (%@)."
+            "value" : "Não foi possível verificar a compra."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Achiziția nu a putut fi verificată (%@)."
+            "value" : "Achiziția nu a putut fi verificată."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось проверить покупку (%@)."
+            "value" : "Не удалось проверить покупку."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nákup sa nepodarilo overiť (%@)."
+            "value" : "Nákup sa nepodarilo overiť."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nakupa ni bilo mogoče preveriti (%@)."
+            "value" : "Nakupa ni bilo mogoče preveriti."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunde inte bekräfta köpet (%@)."
+            "value" : "Kunde inte bekräfta köpet."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "கொள்முதலைச் சரிபார்க்க முடியவில்லை (%@)."
+            "value" : "கொள்முதலைச் சரிபார்க்க முடியவில்லை."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "కొనుగోలును తనిఖీ చేయలేకపోయాను (%@)."
+            "value" : "కొనుగోలును తనిఖీ చేయలేకపోయాను."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ยืนยันการซื้อไม่ได้ (%@)"
+            "value" : "ยืนยันการซื้อไม่ได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satın alma doğrulanamadı (%@)."
+            "value" : "Satın alma doğrulanamadı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося перевірити покупку (%@)."
+            "value" : "Не вдалося перевірити покупку."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không xác nhận được giao dịch mua (%@)."
+            "value" : "Không xác nhận được giao dịch mua."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法确认购买（%@）。"
+            "value" : "无法确认购买。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法確認購買（%@）。"
+            "value" : "無法確認購買。"
           }
         }
       }
@@ -490479,258 +490991,258 @@
         }
       }
     },
-    "最初の1か月無料、その後月%@（税込）" : {
+    "最初の1か月無料、その後月%@" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "প্রথম ১ মাস বিনামূল্যে, তারপর মাসে %@ (কর সহ)"
+            "value" : "প্রথম ১ মাস বিনামূল্যে, তারপর মাসে %@"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primer mes gratuït, després %@ al mes (impostos inclosos)"
+            "value" : "Primer mes gratuït, després %@ al mes"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "První měsíc zdarma, poté %@ měsíčně (včetně daně)"
+            "value" : "První měsíc zdarma, poté %@ měsíčně"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Første måned gratis, derefter %@ om måneden (inkl. moms)"
+            "value" : "Første måned gratis, derefter %@ om måneden"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erster Monat gratis, danach %@ pro Monat (inkl. Steuern)"
+            "value" : "Erster Monat gratis, danach %@ pro Monat"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δωρεάν τον πρώτο μήνα, μετά %@ τον μήνα (με φόρους)"
+            "value" : "Δωρεάν τον πρώτο μήνα, μετά %@ τον μήνα"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First month free, then %@/month (tax included)"
+            "value" : "First month free, then %@/month"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primer mes gratis, después %@ al mes (impuestos incluidos)"
+            "value" : "Primer mes gratis, después %@ al mes"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primer mes gratis, luego %@ al mes (impuestos incluidos)"
+            "value" : "Primer mes gratis, luego %@ al mes"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ensimmäinen kuukausi ilmainen, sen jälkeen %@ kuussa (sis. verot)"
+            "value" : "Ensimmäinen kuukausi ilmainen, sen jälkeen %@ kuussa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premier mois offert, puis %@ par mois (taxes comprises)"
+            "value" : "Premier mois offert, puis %@ par mois"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premier mois gratuit, puis %@ par mois (taxes incluses)"
+            "value" : "Premier mois gratuit, puis %@ par mois"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "પહેલો મહિનો મફત, પછી દર મહિને %@ (કર સહિત)"
+            "value" : "પહેલો મહિનો મફત, પછી દર મહિને %@"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पहला महीना मुफ़्त, फिर %@ प्रति माह (कर सहित)"
+            "value" : "पहला महीना मुफ़्त, फिर %@ प्रति माह"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prvi mjesec besplatno, zatim %@ mjesečno (porez uključen)"
+            "value" : "Prvi mjesec besplatno, zatim %@ mjesečno"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az első hónap ingyenes, utána havi %@ (adóval)"
+            "value" : "Az első hónap ingyenes, utána havi %@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bulan pertama gratis, lalu %@ per bulan (sudah termasuk pajak)"
+            "value" : "Bulan pertama gratis, lalu %@ per bulan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primo mese gratis, poi %@ al mese (tasse incluse)"
+            "value" : "Primo mese gratis, poi %@ al mese"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಮೊದಲ ತಿಂಗಳು ಉಚಿತ, ನಂತರ ತಿಂಗಳಿಗೆ %@ (ತೆರಿಗೆ ಸೇರಿ)"
+            "value" : "ಮೊದಲ ತಿಂಗಳು ಉಚಿತ, ನಂತರ ತಿಂಗಳಿಗೆ %@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "첫 1개월 무료, 이후 월 %@(세금 포함)"
+            "value" : "첫 1개월 무료, 이후 월 %@"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ആദ്യ മാസം സൗജന്യം, പിന്നെ പ്രതിമാസം %@ (നികുതി ഉൾപ്പെടെ)"
+            "value" : "ആദ്യ മാസം സൗജന്യം, പിന്നെ പ്രതിമാസം %@"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पहिला महिना मोफत, नंतर दरमहा %@ (करासह)"
+            "value" : "पहिला महिना मोफत, नंतर दरमहा %@"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bulan pertama percuma, kemudian %@ sebulan (termasuk cukai)"
+            "value" : "Bulan pertama percuma, kemudian %@ sebulan"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Første måned gratis, deretter %@ i måneden (inkl. mva.)"
+            "value" : "Første måned gratis, deretter %@ i måneden"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eerste maand gratis, daarna %@ per maand (incl. btw)"
+            "value" : "Eerste maand gratis, daarna %@ per maand"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ, ਫਿਰ ਹਰ ਮਹੀਨੇ %@ (ਟੈਕਸ ਸਮੇਤ)"
+            "value" : "ਪਹਿਲਾ ਮਹੀਨਾ ਮੁਫ਼ਤ, ਫਿਰ ਹਰ ਮਹੀਨੇ %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pierwszy miesiąc za darmo, potem %@ miesięcznie (z podatkiem)"
+            "value" : "Pierwszy miesiąc za darmo, potem %@ miesięcznie"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primeiro mês grátis, depois %@ por mês (impostos incluídos)"
+            "value" : "Primeiro mês grátis, depois %@ por mês"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primeiro mês grátis, depois %@ por mês (impostos incluídos)"
+            "value" : "Primeiro mês grátis, depois %@ por mês"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prima lună gratuită, apoi %@ pe lună (taxe incluse)"
+            "value" : "Prima lună gratuită, apoi %@ pe lună"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Первый месяц бесплатно, затем %@ в месяц (с налогом)"
+            "value" : "Первый месяц бесплатно, затем %@ в месяц"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prvý mesiac zadarmo, potom %@ mesačne (vrátane dane)"
+            "value" : "Prvý mesiac zadarmo, potom %@ mesačne"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prvi mesec brezplačno, nato %@ na mesec (z davkom)"
+            "value" : "Prvi mesec brezplačno, nato %@ na mesec"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Första månaden gratis, sedan %@ i månaden (inkl. moms)"
+            "value" : "Första månaden gratis, sedan %@ i månaden"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "முதல் மாதம் இலவசம், பின்னர் மாதம் %@ (வரி உட்பட)"
+            "value" : "முதல் மாதம் இலவசம், பின்னர் மாதம் %@"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "మొదటి నెల ఉచితం, తర్వాత నెలకు %@ (పన్నుతో కలిపి)"
+            "value" : "మొదటి నెల ఉచితం, తర్వాత నెలకు %@"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ฟรีเดือนแรก จากนั้น %@ต่อเดือน (รวมภาษี)"
+            "value" : "ฟรีเดือนแรก จากนั้น %@ต่อเดือน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlk ay ücretsiz, sonra aylık %@ (vergiler dahil)"
+            "value" : "İlk ay ücretsiz, sonra aylık %@"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перший місяць безкоштовно, далі %@ на місяць (з податком)"
+            "value" : "Перший місяць безкоштовно, далі %@ на місяць"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miễn phí tháng đầu, sau đó %@/tháng (đã gồm thuế)"
+            "value" : "Miễn phí tháng đầu, sau đó %@/tháng"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "首月免费，之后每月%@（含税）"
+            "value" : "首月免费，之后每月%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "首月免費，之後每月%@（含稅）"
+            "value" : "首月免費，之後每月%@"
           }
         }
       }

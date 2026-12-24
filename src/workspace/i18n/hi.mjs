@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'लक्षित फ़ाइल और निर्देश लिखें',
   'toast.instructSent': 'सुधार/जाँच का निर्देश Bot को भेजा गया',
   'search.placeholderJump': 'फ़ाइल नाम खोजें (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep पूर्ण-पाठ खोज शब्द...',
+  'search.placeholderGrep': 'पूर्ण-पाठ खोज शब्द...',
   'toast.handoffDone': 'Bot को नियंत्रण लौटाने की सूचना दी गई',
   'err.aboveRoot': 'यह फ़ोल्डर यहाँ से नहीं खुल सकता',
   'err.noPermission': 'अनुमति न होने से यह फ़ोल्डर नहीं खुल सकता',

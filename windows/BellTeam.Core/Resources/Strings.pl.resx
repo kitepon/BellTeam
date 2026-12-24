@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Jeśli nie możesz zeskanować QR, skopiuj ten kod i wklej go w polu „Wklej kod” na urządzeniu nadrzędnym.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Drugie urządzenie nie odebrało odpowiedzi. Wyświetl na nim nowy QR.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Nie udało się zalogować. Spróbuj ponownie.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Nie udało się wykonać operacji ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Nie udało się wykonać operacji.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Nie można tego potwierdzić na tym urządzeniu. Zeskanuj QR aparatem urządzenia nadrzędnego.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Połączenie z drugim urządzeniem zostało przerwane. Spróbuj ponownie z nowym QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Nie udało się dokończyć zakupu. Spróbuj ponownie.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nie udało się zweryfikować zakupu ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nie udało się zweryfikować zakupu.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Na tym urządzeniu nie można zalogować się na to konto.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Brak połączenia. Sprawdź sieć i spróbuj ponownie.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Zaloguj się i spróbuj ponownie.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Zaloguj się ponownie.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Anulowano logowanie.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Nie można odczytać danych logowania na tym urządzeniu. Wyloguj się, a potem zaloguj ponownie.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Nie udało się ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Nie udało się.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Połącz z serwerem</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Przenieś ze smartfona</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Anulowano przenoszenie.</value></data>

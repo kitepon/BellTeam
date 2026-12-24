@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Δώστε αρχείο και οδηγία',
   'toast.instructSent': 'Η οδηγία στάλθηκε στο Bot',
   'search.placeholderJump': 'Αναζήτηση αρχείου (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Αναζήτηση κειμένου (ripgrep)...',
+  'search.placeholderGrep': 'Αναζήτηση κειμένου...',
   'toast.handoffDone': 'Το Bot ειδοποιήθηκε για την επιστροφή του ελέγχου',
   'err.aboveRoot': 'Αυτός ο φάκελος δεν ανοίγει από εδώ',
   'err.noPermission': 'Δεν έχετε άδεια για αυτόν τον φάκελο',

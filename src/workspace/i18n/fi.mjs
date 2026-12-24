@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Anna tiedosto ja ohje',
   'toast.instructSent': 'Ohje lähetetty Botille',
   'search.placeholderJump': 'Hae tiedostoa (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Kokotekstihaku (ripgrep)...',
+  'search.placeholderGrep': 'Kokotekstihaku...',
   'toast.handoffDone': 'Botille ilmoitettiin ohjauksen palautuksesta',
   'err.aboveRoot': 'Tätä kansiota ei voi avata täältä',
   'err.noPermission': 'Ei oikeutta avata tätä kansiota',

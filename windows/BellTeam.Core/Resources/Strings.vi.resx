@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Nếu không quét được QR, hãy sao chép mã này rồi dán vào “Dán mã” trên thiết bị cha.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Thiết bị kia không nhận được phản hồi. Hãy tạo QR mới trên thiết bị đó.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Không thể đăng nhập. Vui lòng thử lại.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Không thể xử lý ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Không thể xử lý.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Không thể xác minh trên thiết bị này. Hãy dùng camera của thiết bị cha để quét mã QR.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Kết nối với thiết bị kia bị gián đoạn. Vui lòng thử lại bằng QR mới.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Không thể hoàn tất giao dịch. Vui lòng thử lại.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Không thể xác minh giao dịch ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Không thể xác minh giao dịch.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Không thể đăng nhập bằng tài khoản đó trên thiết bị này.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Không thể kết nối. Hãy kiểm tra mạng rồi thử lại.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Hãy đăng nhập rồi thử lại.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Vui lòng đăng nhập lại.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Đã hủy đăng nhập.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Không thể đọc thông tin đăng nhập trên thiết bị này. Hãy đăng xuất rồi đăng nhập lại.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Không thành công ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Không thành công.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Kết nối máy chủ</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Chuyển bằng điện thoại</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Đã hủy chuyển.</value></data>

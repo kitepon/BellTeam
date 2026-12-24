@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>无法扫描QR时，请复制此代码，并粘贴到主设备的“粘贴代码”中。</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>对方未收到响应。请在对方设备上显示新的QR。</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>登录失败。请重试。</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>无法处理（{0}）。</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>无法处理。</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>无法在此设备上验证。请用主设备的相机扫描QR码。</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>与对方的连接中断。请使用新的QR重试。</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>无法完成购买。请重试。</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>无法验证购买（{0}）。</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>无法验证购买。</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>无法在此设备上登录该账号。</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>无法连接。请检查网络后重试。</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>请登录后重试。</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>请重新登录。</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>已取消登录。</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>无法读取此设备的登录信息。请先退出，再重新登录。</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>操作失败（{0}{1}）。</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>操作失败。</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>连接服务器</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>用手机迁移</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>已取消迁移。</value></data>

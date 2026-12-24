@@ -12,15 +12,17 @@ internal sealed class LinuxAccountGate : StartupBackdrop, IDisposable
     private readonly CancellationTokenSource life = new();
     public LinuxAccountCard Card { get; }
 
-    public LinuxAccountGate(Action onContinue, Action? onReadOnly = null)
+    public LinuxAccountGate(Action onContinue, Action onLeave, bool preServer = false)
     {
         Card = new LinuxAccountCard(life.Token, firstScreen: true);
         var next = MacUi.Prominent(StoreAccountText.GateNext, onContinue); next.HorizontalAlignment = HorizontalAlignment.Center; next.Margin = new Thickness(0, 18, 0, 0); next.IsVisible = Card.Entitled;
         Card.EntitledChanged += () => next.IsVisible = Card.Entitled;
-        // F8: before any sign-in or purchase, say what the app needs (a server of one's own and one's own AI accounts).
-        var column = new StackPanel { Children = { Card, SettingsUi.Text(LinuxStrings.AccountGate_SelfHost, 13, BellTheme.Muted, null, new Thickness(4, 14, 4, 0)), next } };
-        // F10 (Mint's ruling): an expired device still reads and exports its conversations; only sending needs the account.
-        if (onReadOnly is not null) { var read = MacUi.Bordered(LinuxStrings.AccountGate_ReadOnly, onReadOnly); read.HorizontalAlignment = HorizontalAlignment.Center; read.Margin = new Thickness(0, 14, 0, 0); column.Children.Add(read); }
+        // Before any server: say what the app needs (F8) and offer the free way in. After a connection (revocation): reading and export stay (F10).
+        var column = new StackPanel { Children = { Card } };
+        if (preServer) column.Children.Add(SettingsUi.Text(LinuxStrings.AccountGate_SelfHost, 13, BellTheme.Muted, null, new Thickness(4, 14, 4, 0)));
+        column.Children.Add(next);
+        var leave = MacUi.Bordered(preServer ? LinuxStrings.AccountGate_ContinueFree : LinuxStrings.AccountGate_ReadOnly, onLeave); leave.HorizontalAlignment = HorizontalAlignment.Center; leave.Margin = new Thickness(0, 14, 0, 0); leave.IsVisible = !Card.Entitled; column.Children.Add(leave);
+        Card.EntitledChanged += () => leave.IsVisible = !Card.Entitled;
         Children.Add(Scroll(column, 520, new Thickness(30, 40)));
     }
 

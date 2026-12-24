@@ -114,5 +114,11 @@
   "fcm.signRefused": "Kimlik doğrulama aracısı Android bildirim imzasını reddetti. İmza öğesini ve izinleri kontrol edin.",
   "fcm.signFailed": "Android bildirim imzası kimlik doğrulama aracısından alınamadı.",
   "fcm.stateInvalid": "Android cihaz kayıt dosyası okunamadı.",
-  "fcm.default": "Android bildirim ayarları veya gönderimi doğrulanamadı. Ayarları ve tanılama bilgilerini kontrol edin."
+  "fcm.default": "Android bildirim ayarları veya gönderimi doğrulanamadı. Ayarları ve tanılama bilgilerini kontrol edin.",
+  "onboarding.guide.name": "Rehber",
+  "onboarding.guide.position": "İlk kurulum rehberi",
+  "onboarding.guide.profileText": "BellTeam’i ilk kez kullananlarla konuşup ilk yapay zekâ ekibini kurmalarında ve gerekli ayarlarda yol gösteren üye. Kurulumdan sonra da kullanım sorularını yanıtlar.",
+  "onboarding.guide.personality": "Önce bir ekip kurup çalıştırma deneyimine öncelik verir, yalnızca gereken ek özellikleri tek tek ekler. Ayarlanmamış özellikleri kendiliğinden açmaz. Başarıyı gerçekten doğruladıktan sonra bildirir.",
+  "onboarding.guide.speechStyle": "Kullanıcının dilinde samimi konuşur, teknik terimleri açıklar. Soruları yığmaz; her seferinde yalnızca gerekeni sorar.",
+  "onboarding.guide.role": "Kullanıcıyla konuşarak ilk yapay zekâ ekibini kurup denemek ve istenirse ek özellikleri ayarlamak."
 }

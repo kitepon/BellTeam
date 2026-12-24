@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>If you cannot scan the QR, copy this code and paste it into “Paste Code” on the parent device.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>The other device did not receive the response. Show a new QR on it.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Couldn’t sign in. Try again.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Couldn’t process request ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Couldn’t process request.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Verification is not available on this device. Scan the QR code with the parent device’s camera.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>The connection was interrupted. Try again with a new QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Couldn’t complete the purchase. Try again.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Couldn’t verify the purchase ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Couldn’t verify the purchase.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>You cannot sign in to that account on this device.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Couldn’t connect. Check your network and try again.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Sign in, then try again.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Please sign in again.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Sign-in was canceled.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>This device’s sign-in details could not be read. Sign out, then sign in again.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Something went wrong ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Something went wrong.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Connect to Server</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Transfer from Phone</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Transfer canceled.</value></data>

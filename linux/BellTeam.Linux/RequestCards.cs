@@ -33,7 +33,7 @@ public sealed class SecretCard(LinuxWorkspace workspace, string author) : StackP
         else Children.Add(CardText(LinuxStrings.RequestCards_Update_5(request.Status), error: true));
         if (request.Notification == "failed") Children.Add(CardText(LinuxStrings.RequestCards_Update_6, size: 14, error: true));
     }
-    internal SecretInputWindow CreateInput(SecretRequest request) => new(request, submission => workspace.FinishSecretAsync(request.Id, submission), () => workspace.SecretKeysAsync(request.Id), Update);
+    internal SecretInputWindow CreateInput(SecretRequest request) => new(request, submission => workspace.FinishSecretAsync(request.Id, submission, request.BotId), () => workspace.SecretKeysAsync(request.Id), Update);
     private void Open(SecretRequest request)
     {
         var input = CreateInput(request);
@@ -265,6 +265,7 @@ public sealed class SecretInputWindow : Window
         ClearFields();
         SecretRequest result;
         try { result = await finish(submission); }
+        catch (AiNotAllowedException refusal) { ErrorText.Text = refusal.Message; return; }
         catch (Exception)
         {
             // 入力値を含み得る例外の本文・スタックを画面やログへ渡さない。
@@ -313,7 +314,7 @@ public sealed class QuestionCard(LinuxWorkspace workspace, string author) : Stac
         var choices = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
         foreach (var option in question.Options)
         {
-            var button = MacUi.Bordered(option, () => _ = AnswerAsync(question.Id, option, null)); button.IsEnabled = !sending; button.Margin = new Thickness(0, 0, 8, 8);
+            var button = MacUi.Bordered(option, () => _ = AnswerAsync(question.Id, option, null, question.BotId)); button.IsEnabled = !sending; button.Margin = new Thickness(0, 0, 8, 8);
             choices.Children.Add(button); inputs.Add(button);
         }
         Children.Add(choices);
@@ -321,7 +322,7 @@ public sealed class QuestionCard(LinuxWorkspace workspace, string author) : Stac
         {
             var other = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 110, IsEnabled = !sending, FontSize = 14, Padding = new Thickness(8, 6), PlaceholderText = LinuxStrings.MachineCards_DrawChoices_1, PlaceholderForeground = BellTheme.Muted, Background = Brushes.White, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
             ScrollViewer.SetVerticalScrollBarVisibility(other, ScrollBarVisibility.Auto);
-            var send = MacUi.Bordered(LinuxStrings.MachineCards_DrawQuestions_2, () => { if (!string.IsNullOrWhiteSpace(other.Text)) _ = AnswerAsync(question.Id, null, other.Text); }); send.VerticalAlignment = VerticalAlignment.Bottom; send.IsEnabled = false; send.Margin = new Thickness(8, 0, 0, 0);
+            var send = MacUi.Bordered(LinuxStrings.MachineCards_DrawQuestions_2, () => { if (!string.IsNullOrWhiteSpace(other.Text)) _ = AnswerAsync(question.Id, null, other.Text, question.BotId); }); send.VerticalAlignment = VerticalAlignment.Bottom; send.IsEnabled = false; send.Margin = new Thickness(8, 0, 0, 0);
             other.OnText(() => send.IsEnabled = !sending && !string.IsNullOrWhiteSpace(other.Text));
             DockPanel.SetDock(send, Dock.Right);
             var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0), Children = { send, other } };
@@ -332,11 +333,12 @@ public sealed class QuestionCard(LinuxWorkspace workspace, string author) : Stac
         error.IsVisible = (error.Text ?? "").Length != 0;
         Children.Add(error);
     }
-    private async Task AnswerAsync(string id, string? choice, string? text)
+    private async Task AnswerAsync(string id, string? choice, string? text, string botId)
     {
         if (sending) return;
         sending = true; foreach (var control in inputs) control.IsEnabled = false; if (sendOther is not null) sendOther.IsEnabled = false; error.Text = ""; error.IsVisible = false;
-        try { Update(await workspace.AnswerAsync(id, choice, text)); }
+        try { Update(await workspace.AnswerAsync(id, choice, text, botId)); }
+        catch (AiNotAllowedException refusal) { error.Text = refusal.Message; error.IsVisible = true; }
         catch (Exception exception) { error.Text = LinuxStrings.MachineCards_AnswerAsync_1(exception.Message); error.IsVisible = true; }
         finally { sending = false; foreach (var control in inputs) control.IsEnabled = true; if (sendOther is not null) sendOther.IsEnabled = !string.IsNullOrWhiteSpace(otherInput?.Text); }
     }

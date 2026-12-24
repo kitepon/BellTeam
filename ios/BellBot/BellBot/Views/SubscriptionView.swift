@@ -36,8 +36,6 @@ private struct SubscriptionContent: View {
                     Text("初期案内の会話、保存した会話の閲覧・書き出しは無料です。通常のAI送信と予定の作成・編集・実行は、購読が有効な間に使えます。")
                         .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     if billing.status?.setupComplete != true {
-                        Text("案内役と初期設定をすべて完了すると、購読を開始できます。")
-                            .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                         Button("初期案内を開く") { Task { await billing.openSetupGuide() } }
                             .buttonStyle(.bordered)
                     }

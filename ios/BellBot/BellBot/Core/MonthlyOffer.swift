@@ -18,7 +18,7 @@ import StoreKit
 
     /// One line under Button 1 (contract 1.75 11.12): the free month only when this Apple Account is still eligible.
     var notice: String? {
-        price.map { trialEligible ? String(localized: "最初の1か月無料、その後月\($0)（税込）") : "\($0) / \(period)" }
+        price.map { trialEligible ? String(localized: "最初の1か月無料、その後月\($0)") : "\($0) / \(period)" }
     }
 
     var purchaseTitle: String {

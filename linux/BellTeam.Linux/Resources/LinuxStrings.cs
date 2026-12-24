@@ -1118,6 +1118,7 @@ internal static class LinuxStrings
     public static string Confirm_SignOutBody => Get("Confirm_SignOutBody");
     public static string Confirm_ScheduleDelete(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Confirm_ScheduleDelete"), a0);
     public static string AccountGate_SelfHost => Get("AccountGate_SelfHost");
+    public static string AccountGate_ContinueFree => Get("AccountGate_ContinueFree");
     public static string AccountGate_ReadOnly => Get("AccountGate_ReadOnly");
     public static string AccessLogin_NoApplication => Get("AccessLogin_NoApplication");
     public static string AccessLogin_HttpsOnly => Get("AccessLogin_HttpsOnly");

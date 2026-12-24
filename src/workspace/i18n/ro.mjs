@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Indicați fișierul și instrucțiunea',
   'toast.instructSent': 'Instrucțiunea de corectare/verificare a fost trimisă către Bot',
   'search.placeholderJump': 'Căutare nume fișier (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Căutare text integral ripgrep...',
+  'search.placeholderGrep': 'Căutare text integral...',
   'toast.handoffDone': 'Predare finalizată, Bot notificat',
   'err.aboveRoot': 'Acest dosar nu poate fi deschis de aici',
   'err.noPermission': 'Dosarul nu poate fi deschis din lipsă de permisiuni',

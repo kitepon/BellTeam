@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Navedite datoteko in navodilo',
   'toast.instructSent': 'Navodilo za popravek/preverjanje poslano Bot',
   'search.placeholderJump': 'Iskanje imena datoteke (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Celotno besedilno iskanje ripgrep...',
+  'search.placeholderGrep': 'Celotno besedilno iskanje...',
   'toast.handoffDone': 'Predaja končana, Bot obveščen',
   'err.aboveRoot': 'Te mape od tu ni mogoče odpreti',
   'err.noPermission': 'Mape ni mogoče odpreti zaradi manjkajočih pravic',

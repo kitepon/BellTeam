@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>無法掃描QR時，請複製此代碼，貼到主裝置的「貼上代碼」。</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>對方未收到回覆。請在對方畫面顯示新的QR碼。</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>無法登入。請再試一次。</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>無法處理（{0}）。</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>無法處理。</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>無法在此裝置確認。請用主裝置的相機掃描QR碼。</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>與對方的連線中斷。請用新的QR碼再試一次。</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>無法完成購買。請再試一次。</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>無法驗證購買（{0}）。</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>無法驗證購買。</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>此裝置無法使用該帳號登入。</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>無法連線。請檢查網路後再試一次。</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>請登入後再試一次。</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>請重新登入。</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>已取消登入。</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>無法讀取此裝置的登入資訊。請先登出，再重新登入。</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>未能完成（{0}{1}）。</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>未能完成。</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>連線至伺服器</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>用手機轉移</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>已取消轉移。</value></data>

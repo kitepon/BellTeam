@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Si le QR ne peut pas être scanné, copiez ce code et collez-le dans « Coller le code » sur l’appareil parent.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>L’autre appareil n’a pas reçu la réponse. Affichez-y un nouveau QR.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Échec de la connexion. Réessayez.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Traitement impossible ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Traitement impossible.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Vérification impossible sur cet appareil. Scannez le code QR avec la caméra de l’appareil parent.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>La connexion avec l’autre appareil a été interrompue. Réessayez avec un nouveau QR.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Impossible de terminer l’achat. Réessayez.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Impossible de vérifier l’achat ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Impossible de vérifier l’achat.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Impossible de se connecter à ce compte sur cet appareil.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Connexion impossible. Vérifiez le réseau, puis réessayez.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Connectez-vous, puis réessayez.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Reconnectez-vous.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Connexion annulée.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Impossible de lire les données de connexion de cet appareil. Déconnectez-vous, puis reconnectez-vous.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Échec ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Échec.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Se connecter au serveur</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Transférer par téléphone</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Transfert annulé.</value></data>

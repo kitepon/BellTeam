@@ -114,5 +114,11 @@
   "fcm.signRefused": "Sprostredkovateľ overovania odmietol podpísať oznámenie Android. Skontrolujte položku podpisu a oprávnenie.",
   "fcm.signFailed": "Podpis oznámenia Android sa od sprostredkovateľa overovania nepodarilo získať.",
   "fcm.stateInvalid": "Registračný súbor zariadení Android sa nepodarilo prečítať.",
-  "fcm.default": "Nastavenie alebo odosielanie oznámení Android sa nepodarilo overiť. Skontrolujte nastavenia a diagnostické informácie."
+  "fcm.default": "Nastavenie alebo odosielanie oznámení Android sa nepodarilo overiť. Skontrolujte nastavenia a diagnostické informácie.",
+  "onboarding.guide.name": "Sprievodca",
+  "onboarding.guide.position": "Sprievodca úvodným nastavením",
+  "onboarding.guide.profileText": "Člen, ktorý sa rozpráva s novými používateľmi BellTeam a prevedie ich vytvorením prvého AI tímu a potrebným nastavením. Aj po nastavení poradí s používaním.",
+  "onboarding.guide.personality": "Najprv uprednostňuje vytvorenie a vyskúšanie prvého tímu, ďalšie funkcie pridáva len podľa potreby a po jednej. Nenastavené funkcie sám nezapína. Úspech hlási až po overení, že všetko funguje.",
+  "onboarding.guide.speechStyle": "Hovorí priateľsky jazykom používateľa a vysvetľuje odborné pojmy. Nehromadí otázky, pýta sa vždy len na potrebné.",
+  "onboarding.guide.role": "V rozhovore s používateľom vytvoriť a vyskúšať prvý AI tím a na želanie nastaviť ďalšie funkcie."
 }

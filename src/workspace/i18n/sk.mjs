@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Zadajte súbor a pokyn',
   'toast.instructSent': 'Pokyn na úpravu/kontrolu odoslaný Bot',
   'search.placeholderJump': 'Hľadať názov súboru (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Fulltextové hľadanie ripgrep...',
+  'search.placeholderGrep': 'Fulltextové hľadanie...',
   'toast.handoffDone': 'Odovzdanie dokončené, Bot upozornený',
   'err.aboveRoot': 'Tento priečinok sa odtiaľto nedá otvoriť',
   'err.noPermission': 'Priečinok sa nedá otvoriť, chýba oprávnenie',

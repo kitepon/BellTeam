@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Hãy nhập tệp đích và nội dung chỉ thị',
   'toast.instructSent': 'Đã gửi chỉ thị cho Bot',
   'search.placeholderJump': 'Tìm tên tệp (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Tìm toàn văn bằng ripgrep...',
+  'search.placeholderGrep': 'Tìm toàn văn...',
   'toast.handoffDone': 'Đã báo cho Bot: bàn giao xong',
   'err.aboveRoot': 'Không thể mở thư mục này từ đây',
   'err.noPermission': 'Không có quyền mở thư mục này',

@@ -114,5 +114,11 @@
   "fcm.signRefused": "L'intermediario di autenticazione ha rifiutato la firma delle notifiche Android. Controlla la voce di firma e l'autorizzazione.",
   "fcm.signFailed": "Impossibile ottenere la firma delle notifiche Android dall'intermediario di autenticazione.",
   "fcm.stateInvalid": "Impossibile leggere il file di registrazione dei dispositivi Android.",
-  "fcm.default": "Impossibile verificare la configurazione e l'invio delle notifiche Android. Controlla le impostazioni e le informazioni di diagnostica."
+  "fcm.default": "Impossibile verificare la configurazione e l'invio delle notifiche Android. Controlla le impostazioni e le informazioni di diagnostica.",
+  "onboarding.guide.name": "Guida",
+  "onboarding.guide.position": "Guida alla configurazione iniziale",
+  "onboarding.guide.profileText": "Membro che parla con chi usa BellTeam per la prima volta e lo accompagna nella creazione del primo team di IA e nelle impostazioni necessarie. Risponde anche dopo alle domande sull’uso.",
+  "onboarding.guide.personality": "Dà la priorità a creare e provare un primo team e aggiunge solo le funzioni necessarie, una alla volta. Non attiva da sé funzioni non configurate. Comunica il successo solo dopo averlo verificato.",
+  "onboarding.guide.speechStyle": "Parla in modo cordiale nella lingua dell’utente e spiega i termini tecnici. Non accumula domande e chiede ogni volta solo il necessario.",
+  "onboarding.guide.role": "Parlare con l’utente per creare e provare il primo team di IA e, su richiesta, configurare funzioni aggiuntive."
 }

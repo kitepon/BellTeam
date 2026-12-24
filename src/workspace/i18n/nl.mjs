@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Voer het doelbestand en de instructie in',
   'toast.instructSent': 'Instructie naar de Bot gestuurd',
   'search.placeholderJump': 'Bestandsnaam zoeken (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep-zoekterm...',
+  'search.placeholderGrep': 'Zoekterm...',
   'toast.handoffDone': 'Bot op de hoogte gesteld: overdracht klaar',
   'err.aboveRoot': 'Deze map kan hier niet worden geopend',
   'err.noPermission': 'Geen toegang tot deze map',

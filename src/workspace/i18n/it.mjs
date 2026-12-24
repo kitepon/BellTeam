@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Indica il file di destinazione e l\'istruzione',
   'toast.instructSent': 'Istruzione di correzione o verifica inviata al Bot',
   'search.placeholderJump': 'Ricerca approssimata file (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Ricerca full-text ripgrep...',
+  'search.placeholderGrep': 'Ricerca full-text...',
   'toast.handoffDone': 'Restituzione comunicata al Bot',
   'err.aboveRoot': 'Questa cartella non può essere aperta da qui',
   'err.noPermission': 'Cartella non apribile: permessi mancanti',

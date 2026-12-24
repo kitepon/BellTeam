@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Indique o ficheiro de destino e a instrução',
   'toast.instructSent': 'Instrução de correção ou verificação enviada ao Bot',
   'search.placeholderJump': 'Pesquisa aproximada de ficheiros (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Pesquisa de texto integral com ripgrep...',
+  'search.placeholderGrep': 'Pesquisa de texto integral...',
   'toast.handoffDone': 'Bot informado da devolução do controlo',
   'err.aboveRoot': 'Não é possível abrir esta pasta a partir daqui',
   'err.noPermission': 'Sem permissão para abrir esta pasta',

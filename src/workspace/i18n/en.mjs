@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Enter the target file and instructions',
   'toast.instructSent': 'Edit/check instruction sent to the Bot',
   'search.placeholderJump': 'Fuzzy file name search (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep full-text search keywords...',
+  'search.placeholderGrep': 'Full-text search keywords...',
   'toast.handoffDone': 'Hand-back notice sent to the Bot',
   'err.aboveRoot': 'This folder can\'t be opened from here',
   'err.noPermission': 'You don\'t have permission to open this folder',

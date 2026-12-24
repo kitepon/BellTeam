@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Zieldatei und Anweisung eingeben',
   'toast.instructSent': 'Anweisung zur Korrektur oder Prüfung an den Bot gesendet',
   'search.placeholderJump': 'Unscharfe Dateisuche (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep-Volltextsuche...',
+  'search.placeholderGrep': 'Volltextsuche...',
   'toast.handoffDone': 'Bot über Rückgabe informiert',
   'err.aboveRoot': 'Dieser Ordner kann von hier nicht geöffnet werden',
   'err.noPermission': 'Keine Berechtigung für diesen Ordner',

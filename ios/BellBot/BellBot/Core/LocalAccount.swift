@@ -253,6 +253,8 @@ final class LocalAccount: ObservableObject {
 
     var offersGoogle: Bool { rules.googleClientId != nil }
     var hasLiveContract: Bool { paid != nil }
+    /// This device's own Store purchase (a parent's reply does not count): only such a device may start as a parent.
+    var hasOwnStoreContract: Bool { paid?.fromParent == false }
 
     init(productId: String, bundleId: String = Bundle.main.bundleIdentifier ?? "", passStore: PassStore? = nil) {
         self.productId = productId
@@ -515,7 +517,7 @@ final class LocalAccount: ObservableObject {
             case .sent: self.message = String(localized: "確認の返事を送りました。"); self.registeredRecovery?.roleChanged()
             case .noPurchase: self.errorText = String(localized: "この端末には購読がありません。先に購読してください。")
             case .declined: break
-            case .returnLink(let link, let cause): self.returnLink = Return(link: link, words: cause.flatMap(LocalWords.ja))
+            case .returnLink(let link, let cause): self.returnLink = Return(link: link, words: cause.flatMap(Self.localWords))
             }
         }
         if let text = errorText ?? message { outcome = Outcome(text: text, isError: errorText != nil, code: errorText == nil ? nil : errorCode) }
@@ -605,10 +607,22 @@ final class LocalAccount: ObservableObject {
         await start()
     }
 
+    /// LocalWords is Japanese only; other languages get the app's own sentence.
+    static func localWords(_ code: String) -> String? {
+        guard let ja = LocalWords.ja(code) else { return nil }
+        if AppLanguage.isJapanese { return ja }
+        switch code {
+        case "local_network_denied": return String(localized: "ローカルネットワークの使用が許可されていません。設定でこのアプリの「ローカルネットワーク」をオンにして、新しいQRを読み直してください。")
+        case "not_answering": return String(localized: "QRを出している端末が応答しません。その端末のファイアウォールでアプリの通信を許可して、新しいQRを読み直してください。")
+        case "unreachable_same_wifi": return String(localized: "QRを出している端末と同じネットワークにつながっていません。同じネットワークにつないで、新しいQRを読み直してください。")
+        default: return nil
+        }
+    }
+
     static func words(_ error: Error) -> String {
         let code = (error as? LoginBillingError)?.code ?? "unknown"
         // 1.61: the local-network causes carry the library's own sentence.
-        if let text = LocalWords.ja(code) { return text }
+        if let text = localWords(code) { return text }
         switch code {
         case "qr_invalid", "sealed_invalid": return String(localized: "QRが正しくありません。相手の画面で新しいQRを出してください。")
         // 0.21.1: two devices on different versions end here, so the text sends the person to update both devices (Mint; the sentence is Neon's shared Core text, Tronie 2026-11-24).
@@ -620,11 +634,11 @@ final class LocalAccount: ObservableObject {
         case "signin_required": return String(localized: "サインインしてから、もう一度お試しください。")
         case "signin_failed": return String(localized: "サインインできませんでした。もう一度お試しください。")
         case "ended": return String(localized: "購読の期間が終わっています。新しいQRを出してください。")
-        case "not_paid", "revoked", "proof_invalid", "not_this_app", "product_unknown", "sandbox_refused": return String(localized: "購入を確かめられませんでした（\(code)）。")
+        case "not_paid", "revoked", "proof_invalid", "not_this_app", "product_unknown", "sandbox_refused": return String(localized: "購入を確かめられませんでした。")
         case "purchase_failed", "purchase_unverified": return String(localized: "購入を完了できませんでした。もう一度お試しください。")
         case "bad_request", "provider_unsupported": return String(localized: "この端末ではそのアカウントでサインインできません。")
         case "network": return String(localized: "つながりません。ネットワークを確かめて、もう一度お試しください。")
-        default: return String(localized: "処理できませんでした（\(code)）。")
+        default: return String(localized: "処理できませんでした。")
         }
     }
 }

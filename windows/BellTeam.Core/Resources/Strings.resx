@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>QRを読めない時は、このコードをコピーして、親となる端末の「コードを貼り付ける」に貼り付けてください。</value><comment> | sites: LocalForm.cs:77 CodeHint: - | ja chars: 51</comment></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>相手が返事を受け取りませんでした。相手の画面で新しいQRを出してください。</value><comment> | sites: LocalForm.cs:112 Failure: - | ja chars: 37</comment></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>サインインできませんでした。もう一度お試しください。</value><comment> | sites: LocalForm.cs:121 Failure: - | ja chars: 26</comment></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>処理できませんでした（{0}）。</value><comment>{0} = code;  | sites: LocalForm.cs:122 Failure: - | ja chars: 16</comment></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>処理できませんでした。</value><comment> | sites: LocalForm.cs:122 Failure: - | ja chars: 16</comment></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>この端末では確認できません。親となる端末のカメラでQRコードを読んでください。</value><comment>library error signer_not_parent (contract 1.68 11.12); LocalForm.cs Failure</comment></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>相手との接続が途中で切れました。新しいQRでもう一度お試しください。</value><comment> | sites: LocalForm.cs:113 Failure: - | ja chars: 34</comment></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>購入を完了できませんでした。もう一度お試しください。</value><comment> | sites: LocalForm.cs:115 Failure: - | ja chars: 26</comment></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>購入を確かめられませんでした（{0}）。</value><comment>{0} = code;  | sites: LocalForm.cs:116 Failure: - | ja chars: 20</comment></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>購入を確かめられませんでした。</value><comment> | sites: LocalForm.cs:116 Failure: - | ja chars: 20</comment></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>この端末ではそのアカウントでサインインできません。</value><comment> | sites: LocalForm.cs:117 Failure: - | ja chars: 25</comment></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>つながりません。ネットワークを確かめて、もう一度お試しください。</value><comment> | sites: LocalForm.cs:118 Failure: - | ja chars: 32</comment></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>サインインしてから、もう一度お試しください。</value><comment> | sites: LocalForm.cs:119 Failure: - | ja chars: 22</comment></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>サインインし直してください。</value><comment> | sites: StoreAccount.cs:86 Failure: - | ja chars: 14</comment></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>サインインをやめました。</value><comment> | sites: StoreAccount.cs:87 Failure: - | ja chars: 12</comment></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>この端末のサインイン情報を読めません。いったんサインアウトしてから、もう一度サインインしてください。</value><comment> | sites: StoreAccount.cs:89 Failure: - | ja chars: 50</comment></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>うまくいきませんでした（{0}{1}）。</value><comment>{0} = code; {1} = (reason is { } number ? " " + number : "");  | sites: StoreAccount.cs:90 Failure: - | ja chars: 20</comment></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>うまくいきませんでした。</value><comment> | sites: StoreAccount.cs:90 Failure: - | ja chars: 20</comment></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>サーバーにつなぐ</value><comment> | sites: StoreAccount.cs:77 GateNext: - | ja chars: 8</comment></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>スマホで引き継ぐ</value><comment> | sites: StoreAccount.cs:43 HandoffAgain: - | ja chars: 8</comment></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>引き継ぎをやめました。</value><comment> | sites: StoreAccount.cs:39 HandoffCancelled: - | ja chars: 11</comment></data>

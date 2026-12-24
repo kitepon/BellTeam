@@ -59,6 +59,7 @@ public sealed class AccountCard : StackPanel
             if (!owned && product is null) product = (await local.ProductDetailsAsync([LocalFormIds.ProductId], subscription: true)).FirstOrDefault();
         }
         catch (LoginBillingException error) { owned = false; failure = StoreAccountText.Failure(error.Code, error.Reason); }
+        AccountStore.OwnsPurchase = owned;
         if (owned) try { AccountStore.EnsureParentKey(); } catch (LoginBillingException error) { failure = LocalFormText.Failure(error.Code, null); }   // contract 1.73 (11.2): the parent's key is made with no sign-in
         if (token.IsCancellationRequested) return;
         if (before && !Entitled) notice = LocalFormText.PeriodEnded;
@@ -76,7 +77,7 @@ public sealed class AccountCard : StackPanel
         try { await action(local); }
         catch (OperationCanceledException) { }   // the person pressed やめる, or the screen closed
         catch (LoginBillingException error) when (error.Code == "signin_cancelled") { }   // the person's own choice says nothing
-        catch (LoginBillingException error) { failure = LocalWords.Ja(error.Code) ?? LocalFormText.Failure(error.Code, error.Reason, error.Detail); }
+        catch (LoginBillingException error) { failure = LocalFormText.Failure(error.Code, error.Reason, error.Detail); }
         if (taker is not null) { JoinLink.Takers.Remove(taker); taker = null; } request?.Dispose(); request = null; attempt?.Dispose(); attempt = null; busy = false;
         if (!token.IsCancellationRequested) await ReloadAsync(was);
     }

@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'இலக்கு கோப்பையும் அறிவுறுத்தலையும் உள்ளிடவும்',
   'toast.instructSent': 'திருத்த/சரிபார்ப்பு அறிவுறுத்தல் Bot-க்கு அனுப்பப்பட்டது',
   'search.placeholderJump': 'கோப்பு பெயர் தேடல் (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep முழு உரைத் தேடல் சொல்...',
+  'search.placeholderGrep': 'முழு உரைத் தேடல் சொல்...',
   'toast.handoffDone': 'கட்டுப்பாடு திரும்பியதை Bot-க்குத் தெரிவித்தாயிற்று',
   'err.aboveRoot': 'இங்கிருந்து இந்தக் கோப்புறையைத் திறக்க முடியாது',
   'err.noPermission': 'அனுமதி இல்லாததால் இந்தக் கோப்புறையைத் திறக்க முடியாது',

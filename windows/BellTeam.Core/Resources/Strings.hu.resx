@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Ha a QR nem olvasható, másolja ezt a kódot, majd illessze be a szülőeszköz „Kód beillesztése” mezőjébe.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>A másik eszköz nem kapta meg a választ. Jelenítsen meg rajta egy új QR-kódot.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Nem sikerült bejelentkezni. Próbálja újra.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Nem sikerült feldolgozni ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Nem sikerült feldolgozni.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Ezen az eszközön nem ellenőrizhető. Olvassa be a QR-kódot a szülőeszköz kamerájával.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Megszakadt a kapcsolat a másik eszközzel. Próbálja újra egy új QR-kóddal.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Nem sikerült befejezni a vásárlást. Próbálja újra.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nem sikerült ellenőrizni a vásárlást ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Nem sikerült ellenőrizni a vásárlást.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Ezen az eszközön nem lehet bejelentkezni ezzel a fiókkal.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Nem sikerült kapcsolódni. Ellenőrizze a hálózatot, majd próbálja újra.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Jelentkezzen be, majd próbálja újra.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Jelentkezz be újra.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Bejelentkezés megszakítva.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Nem olvashatók az eszköz bejelentkezési adatai. Jelentkezz ki, majd jelentkezz be újra.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Sikertelen ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Sikertelen.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Kapcsolódás a szerverhez</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Átvitel telefonnal</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Átvitel megszakítva.</value></data>

@@ -376,11 +376,11 @@
   <data name="LocalForm_CodeHint_1" xml:space="preserve"><value>Ako ne možete skenirati QR, kopirajte ovaj kôd i zalijepite ga u „Zalijepi kôd” na nadređenom uređaju.</value></data>
   <data name="LocalForm_Failure_1" xml:space="preserve"><value>Drugi uređaj nije primio odgovor. Prikažite novi QR na njemu.</value></data>
   <data name="LocalForm_Failure_10" xml:space="preserve"><value>Prijava nije uspjela. Pokušajte ponovno.</value></data>
-  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Obrada nije uspjela ({0}).</value></data>
+  <data name="LocalForm_Failure_11" xml:space="preserve"><value>Obrada nije uspjela.</value></data>
   <data name="LocalForm_Failure_12" xml:space="preserve"><value>Nije moguće potvrditi na ovom uređaju. Skenirajte QR kôd kamerom nadređenog uređaja.</value></data>
   <data name="LocalForm_Failure_2" xml:space="preserve"><value>Veza s drugim uređajem prekinuta je. Pokušajte ponovno s novim QR-om.</value></data>
   <data name="LocalForm_Failure_3" xml:space="preserve"><value>Kupnja nije dovršena. Pokušajte ponovno.</value></data>
-  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Kupnja nije potvrđena ({0}).</value></data>
+  <data name="LocalForm_Failure_4" xml:space="preserve"><value>Kupnja nije potvrđena.</value></data>
   <data name="LocalForm_Failure_5" xml:space="preserve"><value>Na ovom se uređaju ne možete prijaviti tim računom.</value></data>
   <data name="LocalForm_Failure_6" xml:space="preserve"><value>Nema veze. Provjerite mrežu i pokušajte ponovno.</value></data>
   <data name="LocalForm_Failure_7" xml:space="preserve"><value>Prijavite se pa pokušajte ponovno.</value></data>
@@ -788,7 +788,7 @@
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Prijavite se ponovno.</value></data>
   <data name="StoreAccount_Failure_3" xml:space="preserve"><value>Prijava je otkazana.</value></data>
   <data name="StoreAccount_Failure_5" xml:space="preserve"><value>Podaci za prijavu na ovom uređaju nisu čitljivi. Odjavite se pa se ponovno prijavite.</value></data>
-  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Nije uspjelo ({0}{1}).</value></data>
+  <data name="StoreAccount_Failure_6" xml:space="preserve"><value>Nije uspjelo.</value></data>
   <data name="StoreAccount_GateNext_1" xml:space="preserve"><value>Poveži s poslužiteljem</value></data>
   <data name="StoreAccount_HandoffAgain_1" xml:space="preserve"><value>Prenesi mobitelom</value></data>
   <data name="StoreAccount_HandoffCancelled_1" xml:space="preserve"><value>Prijenos je otkazan.</value></data>

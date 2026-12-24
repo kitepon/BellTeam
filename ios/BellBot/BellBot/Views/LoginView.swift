@@ -46,7 +46,7 @@ struct ServerSetupView: View {
             BellBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Image("BellPortrait")
+                    Image("BellAppIcon")
                         .resizable()
                         .scaledToFill()
                         .frame(width: 106, height: 106)
@@ -176,7 +176,7 @@ struct LoginView: View {
                         .fill(BellTheme.violet.opacity(0.16))
                         .frame(width: 290, height: 290)
                         .blur(radius: 45)
-                    Image("BellPortrait")
+                    Image("BellAppIcon")
                         .resizable()
                         .scaledToFill()
                         .frame(width: 182, height: 182)

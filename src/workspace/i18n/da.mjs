@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Angiv fil og instruktion',
   'toast.instructSent': 'Instruktion sendt til Bot',
   'search.placeholderJump': 'Søg efter fil (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Fuldtekstsøgning (ripgrep)...',
+  'search.placeholderGrep': 'Fuldtekstsøgning...',
   'toast.handoffDone': 'Bot er underrettet om tilbageleveringen',
   'err.aboveRoot': 'Denne mappe kan ikke åbnes herfra',
   'err.noPermission': 'Ingen adgang til at åbne denne mappe',

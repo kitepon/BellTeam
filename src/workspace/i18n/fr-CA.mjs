@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Indiquez le fichier cible et l\'instruction à envoyer',
   'toast.instructSent': 'Instruction de correction ou de vérification envoyée au Bot',
   'search.placeholderJump': 'Recherche approchée de fichier (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'Mot-clé ripgrep (texte intégral)...',
+  'search.placeholderGrep': 'Mot-clé (texte intégral)...',
   'toast.handoffDone': 'Retour de la main notifié au Bot',
   'err.aboveRoot': 'Ce dossier ne peut pas être ouvert d\'ici',
   'err.noPermission': 'Dossier inaccessible : droits insuffisants',

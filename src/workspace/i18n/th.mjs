@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'ใส่ไฟล์เป้าหมายและคำสั่ง',
   'toast.instructSent': 'ส่งคำสั่งแก้ไข/ตรวจสอบให้ Bot แล้ว',
   'search.placeholderJump': 'ค้นหาชื่อไฟล์ (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'คำค้นหาเต็มข้อความ ripgrep...',
+  'search.placeholderGrep': 'คำค้นหาเต็มข้อความ...',
   'toast.handoffDone': 'แจ้ง Bot ว่าคืนการควบคุมแล้ว',
   'err.aboveRoot': 'เปิดโฟลเดอร์นี้จากที่นี่ไม่ได้',
   'err.noPermission': 'ไม่มีสิทธิ์เปิดโฟลเดอร์นี้',

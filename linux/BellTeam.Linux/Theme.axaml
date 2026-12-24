@@ -31,6 +31,11 @@
     <Setter Property="Foreground" Value="{TemplateBinding Foreground}"/>
     <Setter Property="Opacity" Value="0.4"/>
   </Style>
+  <!-- The white Google button stays readable while another sign-in is running (>= 4.5:1). -->
+  <Style Selector="Button.plain.google:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="#5A5F73"/>
+    <Setter Property="Opacity" Value="1"/>
+  </Style>
   <!-- A conversation row of the sidebar: transparent, white while selected, a faint wash on hover. -->
   <Style Selector="Button.row">
     <Setter Property="HorizontalAlignment" Value="Stretch"/>

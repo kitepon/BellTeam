@@ -55,7 +55,7 @@ export default {
   'toast.instructNeedsInput': 'Angi fil og instruks',
   'toast.instructSent': 'Instruks for retting/kontroll sendt til Bot',
   'search.placeholderJump': 'Søk etter filnavn (Cmd/Ctrl+P)...',
-  'search.placeholderGrep': 'ripgrep fulltekstsøk...',
+  'search.placeholderGrep': 'Fulltekstsøk...',
   'toast.handoffDone': 'Overlevering fullført, Bot er varslet',
   'err.aboveRoot': 'Denne mappen kan ikke åpnes herfra',
   'err.noPermission': 'Mappen kan ikke åpnes uten tilgang',
