@@ -36,10 +36,10 @@ test('connect needs a command, not after_turn, not notify=result, and a valid ta
     assert.throws(() => normalizeSchedule({ ...check, id: 'x', connect, ...bad }, now), /SCHEDULE_(CONNECT|NOTIFY|AFTER_TURN)_INVALID/u)
 })
 
-test('repeating connect requires template; once timed connect and legacy disable/rename stay allowed, while raw command edits are refused', async () => {
+test('repeating connect requires a deadline; once timed connect and legacy disable/rename stay allowed, while raw command edits without until are refused', async () => {
   const { registry } = await fixture()
-  await assert.rejects(registry.setSchedule('bot-a', { ...check, connect }), /SCHEDULE_CONNECT_TEMPLATE_REQUIRED/u)
-  await assert.rejects(scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: { ...check, connect } }), /SCHEDULE_CONNECT_TEMPLATE_REQUIRED/u)
+  await assert.rejects(registry.setSchedule('bot-a', { ...check, connect }), /SCHEDULE_UNTIL_REQUIRED/u)
+  await assert.rejects(scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: { ...check, connect } }), /SCHEDULE_UNTIL_REQUIRED/u)
   const timed = await registry.setSchedule('bot-a', { kind: 'once', at: '2026-11-15T01:00:00.000Z', command: 'true', name: 'timed', connect })
   assert.deepEqual([timed.kind, timed.connect], ['once', connect])
 
@@ -49,7 +49,7 @@ test('repeating connect requires template; once timed connect and legacy disable
   assert.deepEqual(created.connect, connect)
   const renamed = await registry.setSchedule('bot-a', { ...check, id: created.id, command: created.command, name: 'edited' })
   assert.deepEqual([renamed.connect, renamed.template], [connect, template])
-  await assert.rejects(registry.setSchedule('bot-a', { ...check, id: created.id, command: 'by-hand' }), /SCHEDULE_CONNECT_TEMPLATE_REQUIRED/u)
+  await assert.rejects(registry.setSchedule('bot-a', { ...check, id: created.id, command: 'by-hand' }), /SCHEDULE_UNTIL_REQUIRED/u)
   await assert.rejects(registry.setSchedule('bot-a', { ...check, id: created.id, connect: { ...connect, task: 't2' } }), /SCHEDULE_CONNECT_CHANGE_REFUSED/u)
   await assert.rejects(registry.setSchedule('bot-a', { id: created.id, kind: 'after_turn', prompt: 'p' }), /SCHEDULE_CONNECT_CHANGE_REFUSED/u)
 
@@ -59,7 +59,21 @@ test('repeating connect requires template; once timed connect and legacy disable
   validateMembersResult('schedules.list', { schedules: await registry.listSchedules('bot-a') })
   const disabledLegacy = await registry.setSchedule('bot-a', { ...check, id: 's-legacy', enabled: false })
   assert.equal(disabledLegacy.enabled, false)
-  await assert.rejects(registry.setSchedule('bot-a', { ...check, id: 's-legacy', command: 'other-raw' }), /SCHEDULE_CONNECT_TEMPLATE_REQUIRED/u)
+  await assert.rejects(registry.setSchedule('bot-a', { ...check, id: 's-legacy', command: 'other-raw' }), /SCHEDULE_UNTIL_REQUIRED/u)
+
+  // A hand-written check is accepted with until; released editors (no connect, explicit notify=failure) can still disable it through IPC and writer.
+  registry.id = () => 's-3'
+  const bounded = await scheduleToolHandlers.set_schedule({ registry, from: 'bot-a', args: { ...check, connect, until } })
+  assert.deepEqual([bounded.schedule.until, bounded.schedule.connect], [until, connect])
+  const edit = { ...check, id: 's-3', notify: 'failure', until, enabled: false }
+  validateMembersRequest('schedules.set', { ownerKind: 'bot', ownerId: 'bot-a', input: edit }, context)
+  const off = await registry.setSchedule('bot-a', edit)
+  assert.deepEqual([off.enabled, off.until, off.connect], [false, until, connect])
+
+  // The legacy exemption never adds a connection without a deadline to a legacy result watch.
+  const watch = normalizeSchedule({ ...check, id: 's-watch', notify: 'result', revision: 1 }, new Date('2026-11-15T00:00:00.000Z'))
+  await registry.writeScheduleDocument('bot-a', [...await registry.listSchedules('bot-a'), watch])
+  await assert.rejects(registry.setSchedule('bot-a', { ...check, id: 's-watch', notify: 'failure', connect }), /SCHEDULE_UNTIL_REQUIRED/u)
   assert.equal(normalizeMembersError(new Error('SCHEDULE_CONNECT_TEMPLATE_REQUIRED')).status, 400)
   assert.equal(normalizeMembersError(new Error('SCHEDULE_UNTIL_REQUIRED')).status, 400)
   assert.equal(normalizeMembersError(new Error('SCHEDULE_UNTIL_INVALID')).status, 400)

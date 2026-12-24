@@ -239,10 +239,30 @@ The signed Members child owns definition, storage and removal reports. The Membe
 
 | Rule | Detail |
 | --- | --- |
-| Fields | `connect` and `template` are optional on Bot command schedules; the hand-written `command` and a `template` cannot be given together. Repeating `connect` schedules (`kind !== 'once'`) require `template` (`SCHEDULE_CONNECT_TEMPLATE_REQUIRED` 400 on new schedules or command/kind edits without `template`, preventing unscheduled producerless shell-polling deadlocks; `kind=once` timed waits and non-command updates/disables on pre-existing legacy connected records remain allowed). `normalizeSchedule` validates `connect`, `template` and `until` (ids are `[a-z0-9-]` for the project, `[\w.-]` for plan/task) and is shared with the body validator, so the body ships first or together with `members`. |
+| Fields | `connect` and `template` are optional on Bot command schedules; the hand-written `command` and a `template` cannot be given together. Every repeating waiting schedule (`connect` or `notify=result`, `kind` cron/interval) needs a hard deadline, `until` with a hand-written `command` or `template.until`; otherwise `SCHEDULE_UNTIL_REQUIRED` 400 (table below). A hand-written command is allowed because checks such as store review have no template (the shared `asc-review-state/query.py` exits 0 / 75 / 1 for exactly this use). `kind=once` needs no deadline. `normalizeSchedule` validates `connect`, `template` and `until` (ids are `[a-z0-9-]` for the project, `[\w.-]` for plan/task) and is shared with the body validator, so the body ships first or together with `members`. |
 | Templates (`src/schedule-templates.mjs`) | kinds `ci` (repo, run), `pr-merged` (repo, number; MERGED 0, OPEN with auto-merge or on a repo without push permission 75, OPEN on a writable repo without auto-merge 1 = fail-fast, nobody merges it unattended), `npm` (package, version), `url` (url). Params are exact keys, regex-validated, then shell-quoted. Expanded ONCE at save into the stored `command` (cap 8000). Exit 0 done, 75 not yet, 1 failed (`npm` checks `dist.tarball` CDN HTTP 2xx with 404 -> 75, plus `dist-tags.latest === version` -> else 75 for non-prerelease versions without `-`). `until` (ISO) is a hard deadline: after it the command exits 1 before any check. No `time` template: `kind=once` with the command `true` does it. shortcut: `url` has no body filter, 2xx = done, 404 = not yet; add a jq check when a caller needs it. |
 | Task ends (2026-11-28, task conn-sched-ends-with-task, Tronie/Owner) | Before each run of a connected command schedule (timer or run-now) the body scheduler reads its task with `todo show` as the owner Bot. Status `done` or `retired`, or `NOTE_TASK_NOT_FOUND`: the command is NOT run, no notice is sent (the task's end is the normal end), and the schedule is removed through the same `removeSchedule` as a Bot's `remove_schedule`, so SC10 and `condition remove` follow (Lattice accepts `remove` on a done or retired task, idempotent; checked on a scratch chart). Any other read result (open task, unreadable, no facade) runs the command as before: an unknown state never stops a check. A schedule whose revision changed since the run was claimed (an editor edit) is not removed; the next run reads the task again. State: enabled -> (exit 0 / failure) disabled; enabled -> (task ended at a run) removed. A connected schedule already disabled (settled or failed) is automatically garbage-collected at the 03:00 JST daily maintenance once 24 h have elapsed since `lastRunAt` / `until` (or once its legacy connected task has ended), triggering SC10 `releaseConnection` on removal. |
 | Removal | One report per removed connected schedule (SC10), after the write. If the report fails the 接続 stays open without a schedule; accepted shortcut (parent down while the child runs is a stop anyway), upgrade only if it recurs. |
 | Disable after a run | The body disables through `setSchedule` with editable fields, after its own revision check (an editor change wins). No CAS on the members protocol; the read-to-save window is milliseconds. `connect`/`template` survive because an update that omits them keeps them. |
+
+### Repeating connected schedule: state and self-exit
+
+The deadline is the only requirement on a repeating wait: an open 接続 stops the task's nudges, so a check that answers 75 forever would stall the task silently. With `until` every such schedule leaves the waiting state by itself.
+
+| State | Event | Next state |
+| --- | --- | --- |
+| none | save with `until` / `template` | enabled, 接続 added (`condition add` refused `not_accepted`: back to none; `unknown`: kept) |
+| none | save without a deadline | none (`SCHEDULE_UNTIL_REQUIRED`) |
+| enabled | exit 75 before the deadline | enabled |
+| enabled | exit 0, resolve succeeds | disabled, 接続 resolved |
+| enabled | other exit / signal / failed resolve | disabled, 接続 open, one lane notice |
+| enabled | deadline reached (command not run) | disabled, 接続 open, one lane notice |
+| enabled | disable fails | enabled, no notice sent, settled again on the next tick |
+| enabled | lane notice fails after the disable | enabled again, settled and noticed on the next tick (a `once` stays disabled) |
+| enabled | task done, retired or gone | removed, 接続 closed |
+| enabled | restart | enabled (`until` is persisted; an expired one is handled on the first tick) |
+| disabled | `remove_schedule` / HTTP DELETE | removed, 接続 closed, the task is nudged again |
+| disabled | 24 h after `lastRunAt` / `until` (03:00 JST maintenance) | removed, 接続 closed, the task is nudged again |
+| stored before the requirement, no deadline | rename / disable / enable, same kind and command | unchanged rules, no deadline asked |
 
 Release order: body first (its `members/protocol.mjs` and `schedule-definition.mjs` accept `connect`/`template` and the `schedules.connectionRemoved` effect, and `members-assembly` calls `scheduler.releaseConnection`), then members. Add-after-save is the parent facade's (Molly).

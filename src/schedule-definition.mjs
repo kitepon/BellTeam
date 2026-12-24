@@ -30,7 +30,7 @@ export function normalizeSchedule(value, now, { partialUpdate = false, enforceTe
   let until
   if (value.until !== undefined) {
     const untilMs = strictUntil ? parseIsoTimestamp(value.until) : (typeof value.until === 'string' ? Date.parse(value.until) : Number.NaN)
-    const deferUntilOwnerCheck = partialUpdate && Boolean(value.id) && value.notify === undefined && connect === undefined
+    const deferUntilOwnerCheck = partialUpdate && Boolean(value.id) && value.notify !== 'result' && connect === undefined
     if (!command || !repeating || (!deferUntilOwnerCheck && connect === undefined && value.notify !== 'result')
       || !Number.isFinite(untilMs))
       throw new Error('SCHEDULE_UNTIL_INVALID')
