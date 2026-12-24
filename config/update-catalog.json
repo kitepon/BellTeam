@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-24T00:59:29Z",
-  "expiresAt": "2026-12-31T00:59:29Z",
+  "publishedAt": "2026-12-24T02:04:26Z",
+  "expiresAt": "2026-12-31T02:04:26Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85",
-      "versionId": "sha256:451c992cbedafbab3de26403ff57c4e0905267eba08d532217119c127b3dbb65",
+      "sourceCommit": "26363ab7257d8a32814e540b59621ffabdb084c1",
+      "versionId": "sha256:63269bdedfe7d0c30dcc63ce823e24f064f1388e05230a9c58a6a1d1b38eeb9e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:451c992cbedafbab3de26403ff57c4e0905267eba08d532217119c127b3dbb65"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:63269bdedfe7d0c30dcc63ce823e24f064f1388e05230a9c58a6a1d1b38eeb9e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱のAitermを0.70.184にしました。席へ送れなかった時に、二重に送らないように見分けます。"
+        "初期設定が途中の状態で、起動と再起動を繰り返すことがある不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85",
-      "versionId": "sha256:451c992cbedafbab3de26403ff57c4e0905267eba08d532217119c127b3dbb65",
+      "sourceCommit": "26363ab7257d8a32814e540b59621ffabdb084c1",
+      "versionId": "sha256:63269bdedfe7d0c30dcc63ce823e24f064f1388e05230a9c58a6a1d1b38eeb9e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:451c992cbedafbab3de26403ff57c4e0905267eba08d532217119c127b3dbb65"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:63269bdedfe7d0c30dcc63ce823e24f064f1388e05230a9c58a6a1d1b38eeb9e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "同梱のAitermを0.70.184にしました。席へ送れなかった時に、二重に送らないように見分けます。"
+        "初期設定が途中の状態で、起動と再起動を繰り返すことがある不具合を直しました。"
       ]
     },
     {
