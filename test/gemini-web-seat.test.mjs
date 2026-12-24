@@ -117,6 +117,56 @@ test('events become Claude stream-json shaped seatStream envelopes with a counti
   assert.equal(ingested[0].session, 'gemini-web:bot-gw')
 })
 
+// bellteam/bug-gemini-web-stream-resync-drop-20261224: another harness moved the chat's cursor while the seat was away.
+test('gemini-web -> other harness -> gemini-web: the reply still reaches the stream; a resync starts a new launch and resends the line once', async () => {
+  let stored = null
+  const rows = []
+  const { transport, ingested } = fixture({
+    run: async ({ emit }) => { emit({ kind: 'text', text: 'reply' }); return { text: 'reply' } },
+    // conversation's acceptance rule (machine-stream.mjs ingestOne)
+    ingest: async ({ launch_id, cursor_from, cursor_after, lines }) => {
+      const next = stored === null ? cursor_from === null
+        : cursor_from === null ? stored.launch_id !== launch_id : cursor_from === stored.cursor && launch_id === stored.launch_id
+      if (!next) return { status: 'resync', cursor: stored?.cursor ?? null }
+      stored = { launch_id, cursor: cursor_after }
+      rows.push(...lines)
+      return { status: 'stored', cursor: cursor_after }
+    },
+  })
+  const turn = async () => {
+    await transport.notify(bot, 'go', {})
+    await transport.idle(bot.id)
+  }
+  await turn()
+  const first = ingested[0].launch_id
+  stored = { launch_id: 'claude-launch', cursor: 'claude:9' }
+  ingested.length = 0
+  await turn()
+  await turn()
+  assert.equal(rows.length, 3)
+  assert.equal(ingested[0].launch_id, first)
+  assert.notEqual(ingested[1].launch_id, first)
+  assert.equal(ingested[1].cursor_from, null)
+  assert.deepEqual(ingested[1].lines, ingested[0].lines)
+  assert.equal(ingested.length, 5) // one refused, then text + turn end for each of the two turns
+})
+
+test('a second resync leaves one stderr line, keeps the turn delivered, and the next envelope recovers', async t => {
+  let refusals = 2
+  const { transport, ingested } = fixture({ run: async ({ emit }) => { emit({ kind: 'text', text: 'a' }); return { text: 'a' } },
+    ingest: async envelope => refusals-- > 0 ? { status: 'resync', cursor: 'other:1' } : { status: 'stored', cursor: envelope.cursor_after } })
+  const errors = [], write = process.stderr.write
+  t.mock.method(process.stderr, 'write', function (text, ...rest) { errors.push(String(text)); return write.call(this, text, ...rest) })
+  const statuses = []
+  await transport.notify(bot, 'go', { onStatus: s => statuses.push(s) })
+  await transport.idle(bot.id)
+  assert.deepEqual(statuses, ['running', 'delivered'])
+  assert.equal(errors.filter(text => text.includes('resync twice')).length, 1)
+  assert.equal(new Set(ingested.map(envelope => envelope.launch_id)).size, 3)
+  assert.equal(ingested[2].cursor_from, null) // the turn end starts the third launch
+  assert.equal(ingested[2].cursor_after, `${ingested[2].launch_id}:0`)
+})
+
 test('a busy seat refuses a second delivery at once (queued, not dispatching); 12 behind a running turn are delivered one by one, none lost', async () => {
   let release
   const gate = new Promise(resolve => { release = resolve })

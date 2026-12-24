@@ -23,6 +23,7 @@ export class GeminiWebSeats {
     this.ends = new Map() // botId -> promise settled when that turn's finally has cleared tails/running (BR-N2: a drain after a stop must not meet SEAT_TURN_RUNNING)
     this.refused = new Set() // botIds that turned a delivery away while busy: the turn's end re-drains the queue
     this.streams = new Map() // botId -> {launch, n, cursor, tail}
+    this.launches = 0
     this.forkRuns = new Map() // sessionName -> {botId, abort, ended}: running forks (fork.md "gemini-web"); never mixed with the main's tails/running/waits/streams
     this.unwatch = port?.watch?.(change => this.changed(change)) ?? null
   }
@@ -202,9 +203,12 @@ export class GeminiWebSeats {
 
   stream(botId) {
     let held = this.streams.get(botId)
-    if (!held) this.streams.set(botId, held = { botId, launch: `gw-${Date.parse(this.now()) || 0}`, n: 0, cursor: null, tail: Promise.resolve() })
+    if (!held) this.streams.set(botId, held = { botId, launch: this.newLaunch(), n: 0, cursor: null, tail: Promise.resolve() })
     return held
   }
+
+  // The counter keeps a renewed launch distinct from the previous one within the same millisecond.
+  newLaunch() { return `gw-${Date.parse(this.now()) || 0}-${++this.launches}` }
 
   // One envelope per event (null = the turn ended: a state-only envelope). Claude stream-json shaped lines, harness identity unknown.
   project(stream, event) {
@@ -212,13 +216,18 @@ export class GeminiWebSeats {
     if (!port?.ingest) return
     const line = event ? lineOf(event) : null
     if (event && !line) return
-    stream.tail = stream.tail.then(async () => {
-      const from = stream.cursor
+    const send = async () => {
       if (line) stream.n += 1
       const after = `${stream.launch}:${stream.n}`
-      const answer = await port.ingest({ botId: stream.botId, session: `gemini-web:${stream.botId}`, launch_id: stream.launch, cursor_from: from, cursor_after: after,
+      const answer = await port.ingest({ botId: stream.botId, session: `gemini-web:${stream.botId}`, launch_id: stream.launch, cursor_from: stream.cursor, cursor_after: after,
         lines: line ? [line] : [], state: { state: line ? 'busy' : 'idle', reason: null, pending: [] } })
-      stream.cursor = answer?.status === 'resync' && typeof answer.cursor === 'string' ? answer.cursor : after
+      if (answer?.status !== 'resync') { stream.cursor = after; return true }
+      // Another writer moved the chat's cursor (a harness switch). Nothing was stored, and only a new launch may start again from cursor_from null.
+      Object.assign(stream, { launch: this.newLaunch(), n: 0, cursor: null })
+      return false
+    }
+    stream.tail = stream.tail.then(async () => {
+      if (!await send() && !await send()) process.stderr.write(`BellTeam gemini-web seatStream: ${stream.botId}: resync twice, line not stored\n`)
     }).catch(error => process.stderr.write(`BellTeam gemini-web seatStream: ${stream.botId}: ${error?.code ?? error?.message}\n`))
   }
 
