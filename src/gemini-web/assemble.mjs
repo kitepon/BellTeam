@@ -1,6 +1,7 @@
 // Assembly: the one place the real backends meet the driver (README §2). execution (Kilo) receives the port this returns.
 import { readFileSync } from 'node:fs'
 import { createDriver, MODELS_TAB } from './driver.mjs'
+import { createMemory } from './memory.mjs'
 export { MODELS_TAB }
 import { createForegroundLock, createGeminiPage } from './gemini-page.mjs'
 import { createMcpBackend } from './mcp-backend.mjs'
@@ -51,7 +52,7 @@ export function createGeminiWebSeat({ callCount = null, pseudoMcp = false, conne
     return { hub: createToolHub([...mcps, ...users, fsBackend(fs)]), close: async () => { await Promise.all([...mcps, ...users].map(backend => backend.close?.())) } }
   }
   const driver = createDriver({
-    store, hubFor, pseudoMcp, connectorMention, summary, callCount,
+    store, hubFor, pseudoMcp, connectorMention, summary, callCount, memory: createMemory({ runFor, projectRoot }),
     acquireFork: async ({ botId, forkId }) => { const { cdp, close } = await geminiTab.acquireFork({ botId, forkId }); return { page: createGeminiPage({ cdp, foreground, tag: `${botId}/${forkId}` }), close } }, // no onLoginDone: a fork's login never reaches the parent port
     acquire: async botId => { const { cdp } = await geminiTab.acquire({ botId }); return createGeminiPage({ cdp, foreground, onLoginDone: () => port.loginDone(botId), tag: botId }) },
   })

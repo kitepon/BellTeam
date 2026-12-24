@@ -77,6 +77,7 @@ flowchart LR
   GW --> AB
   GW --> RAT
   GW --> SEATP
+  GW -->|"context CLI: turn-ingest / handoff-context"| TLN["throughline"]
 ```
 
 呼出の向き：execution → gemini-web → 各ポート。ブラウザと Google へ触れるのはドライバだけ。
@@ -160,10 +161,10 @@ flowchart LR
   Rows["BellTeam の会話（summary）"] -.->|"Throughline が空・失敗のとき"| GW
 ```
 
-- **書く**：fork でない turn が返信を返すたびに、`{ threadId: chat URL の chatId, turnNumber: SessionStore の turns（保存され、増えるだけ）, user: 届いた依頼の本文（`/new` を除く。起動文脈・引き継ぎは含めない）, assistant: 返信, completedAt }` を `outbox` に積み、古い順に 1 件ずつ送る。停止・失敗した turn、断り文の通知、chatId の無いチャットは積まない。
-- **結果**：`ready` なら外して `ingested = threadId`。`E_TURN_INPUT` / `E_TURN_CONFLICT` / `E_TURN_PROJECT` は送り直しても通らないので、警告 1 行を出して外す。それ以外（`E_TURN_STORE`、起動失敗、期限切れ、0.25.0 の「知らないコマンド」）は残し、次の turn の始めと終わりに送り直す。`outbox` は新しい 20 件まで（shortcut: 長く止まると古い分を失う）。どの失敗も配送は失敗にしない。`reset(botId)` は `outbox` を残す。
+- **書く**：fork でない turn が返信を返すたびに、`{ threadId: chat URL の chatId, turnNumber: SessionStore の turns（保存され、増えるだけ）, user: 届いた依頼の本文（`/new` を除く。起動文脈・引き継ぎは含めない）, assistant: 返信, completedAt }` を `outbox` に積み、古い順に 1 件ずつ送る（最初の一時的な失敗で止める）。上限で続きを実行できなかった返信も積む。`/new` を除くと本文が空なら `user` は `(attachment)`（画像あり）か `/new`。停止・失敗した turn、断り文の通知、chatId の無いチャットは積まない。
+- **結果**：`ready` なら外して `ingested = threadId`。`E_TURN_INPUT` / `E_TURN_CONFLICT` / `E_TURN_PROJECT` は送り直しても通らないので、警告 1 行を出して外す。それ以外（`E_TURN_STORE`、起動失敗、期限切れ、0.25.0 の「知らないコマンド」）は残し、次の turn の始め（文脈を読む前）と終わりに送り直す。捨てるのは stderr が `turn_ingest.v1` の上の 3 コードの時だけ。`outbox` は新しい 20 件まで（shortcut: 長く止まると古い分を失う）。どの失敗も配送は失敗にしない。`reset(botId)` は `outbox` と `turns` を残し、`ingested` / `bridgedFrom` は消す。
 - **読む（新しいチャット）**：6 つの入り口の `summary(botId)` は `handoff-context --project <project> --json --disclosure silent --sessions recent` の `context`。空か失敗なら、親が渡す BellTeam の会話の要約（いまの `summary`）を使う。
-- **読む（フォールバックからの復帰）**：保存したチャットを開き直したとき、`ingested` がその chatId で `outbox` が空なのに、`handoff-context` の `sessionId` が `gemini-web:<chatId>` でなければ、別の実行先がそのあと働いている。`context` を依頼の前に 1 回付ける。execution からの合図は要らない。
+- **読む（フォールバックからの復帰）**：保存したチャットを開き直したとき、`ingested` がその chatId で `outbox` が空なのに、`handoff-context` の `sessionId` が `gemini-web:<chatId>` でなければ、別の実行先がそのあと働いている。`context` を依頼の前に 1 回付ける。execution からの合図は要らない。付けた依頼が貼られる時に `bridgedFrom = <sessionId>@<lastTurnAt>` を保存し、同じ値なら付けない（記録できる返信で `ready` になれば消す）。空のチャットへ入れ替える時は、付けた文脈を外して元の依頼から組み直す。
 - fork（`ask_readonly`）は書かない。
 
 ## 4. 状態遷移図（G5）
@@ -216,7 +217,7 @@ stateDiagram-v2
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
 - **停止ボタン（ループ途中、gw49）**：`stop` を受けたら、実行中の turn の停止の信号を立て（`open` / `configure` / `send` / `awaitReply` の待ちはすぐ `GEMINI_WEB_STOPPED` で終わり、`run` は `{ state: 'stopped' }` を返す）、Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
 - **新しいスレッドの引き継ぎ（どの入り口でも同じ）**：新しいチャットを始める 6 つの入り口（初回、保存した URL が空の `/app` に落ちた、`SessionStore` の使用量が上限を超えた・Gemini が長さを理由に応答を拒んだ Rollover〔保存した URL も捨てる〕、行頭の `/new`、`new_chat` ツール、再開したチャットの最初の送信が許可カード・固まった生成で止まった貼る前の入れ替え〔gw69〕）は、すべて同じ最初のプロンプト（起動文脈（members の `launchContext`。短期記憶は空で渡す）+ Compact 目録 + `summary(botId)`）で始める。`/new` だけ要約を省く、といった差は付けない。`summary(botId)` の中身は「Throughline との引き継ぎ」。上限値は実装時に実測して決める。
-- **明示のリセット（`reset(botId)`）**：ドライバと `seat-port` が持つ、親だけが呼ぶ入口（`listModels` と同じく `exactPort` には載せず、execution は呼ばない）。`stop(botId)` で走っている turn を止め、その turn が終わるのを待ってから、`session.json` を `{ chatUrl: null, chars: 0, turns: 0 }` に戻す。次の turn は空のチャットを起動文脈 + `summary(botId)` で始める。`restart_session` の明示の再起動だけが使い、本体の再起動のあとの再開（保存した chat URL を開き直す）やモデルの変更には影響しない。
+- **明示のリセット（`reset(botId)`）**：ドライバと `seat-port` が持つ、親だけが呼ぶ入口（`listModels` と同じく `exactPort` には載せず、execution は呼ばない）。`stop(botId)` で走っている turn を止め、その turn が終わるのを待ってから、`session.json` の `chatUrl` と `chars` を消す（`turns` と `outbox` は残す）。次の turn は空のチャットを起動文脈 + `summary(botId)` で始める。`restart_session` の明示の再起動だけが使い、本体の再起動のあとの再開（保存した chat URL を開き直す）やモデルの変更には影響しない。
 - **画像の入口（`images`、g0e）**：`seat-port.run` の `images` は、`{ data, mime }`（`data` は base64、`mime` は `image/png` / `image/jpeg` / `image/webp`）か、従来のファイルのパス文字列。`{ data, mime }` はそのままドライバへ渡す（呼び出し側は席のユーザー `uid` で書いた一時ファイルを `seat-port` が別の `uid` で読めず、全部の画像送信が `EACCES` になった。実機 2026-12-18 09:51Z）。パス文字列は従来どおり `readFile` して `{ data, mime: 'image/png' }` にする。`gemini-page.send` は `images` に `{ data, mime }` と、従来の base64 文字列（`image/png` 扱い）のどちらも受け、貼る `File` の型と拡張子を `mime` に合わせる（`image/png` → `image-N.png`、`image/jpeg` → `image-N.jpg`、`image/webp` → `image-N.webp`。ほかの `mime` は `image/png`。`N` は貼る順の 1 から。同じ名前の複数枚は Gemini の添付欄で 1 枚にまとまった。base64 は最初から大きさを決めた配列へ展開し、Send ボタンを待つ回数は 50 回（10 秒）に 1 枚ごと 30 回（6 秒）を足す。10 枚で 60 秒。状態の遷移は変わらない）。状態の遷移は変わらない（状態表の変更なし）。
 - **送信の確認（`send`）**：送信が実際に Gemini へ届いたことを確かめる（gw10n：2 ターン目で `send()` が空の入力欄に対し 1.7 秒で `ok` を返し、新しい応答が始まらないまま待った。実機の警告行 `{count:3, baseline:3, busy:false}` が根拠）。(1) 貼り付け後に入力欄が空なら `execCommand('insertText')` で本文を入れ直す。(2) 送信したあと、入力欄が空になるまで最大 5 秒待つ（停止ボタンが見えるだけでは送信済みとしない：残った停止ボタンが、送れていない送信を成功に見せた、gw49）。空にならなければ `GEMINI_WEB_SELECTOR_BROKEN: send not submitted {…}` で失敗し、空振りの待ちに入らない。
 - **送信は入力欄の Enter で行う（実機の CDP プローブで確認済み、gw10p）**：2 ターン目の実機の記録（`probe-gemini-turn2.mjs`、sidecar ソケット経由）。貼り付けは入力欄に入り（`len: 31`、`hasFocus: true`）、見える有効な `Send message` ボタンも現れる（`disabled: false`、`topInsideSend: true`）。しかし、そのボタンへの本物の CDP マウス入力（`mouseMoved` + `mousePressed` + `mouseReleased`）でも送信されない（`len: 31`、`stop: false`）。一方、入力欄をクリックしてから CDP `Input.dispatchKeyEvent` の `keyDown`（`key`/`code: Enter`、`windowsVirtualKeyCode: 13`、`nativeVirtualKeyCode: 13`、`text: '\r'`）と `keyUp` を送ると、すぐ送信される（`len: 0`、`stop: true`）。gw10o が失敗したのは、`rawKeyDown` に `text: '\r'` と `nativeVirtualKeyCode` が無く、入力欄もクリックしていなかったため。`send()` は、`Page.bringToFront`、入力欄の中心のクリック、`keyDown` + `keyUp` の順で送るのを主経路にする（`src/browser/drivers.mjs` のキー入力と同じ形）。

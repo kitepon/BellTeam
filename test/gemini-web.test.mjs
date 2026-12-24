@@ -9,6 +9,7 @@ import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver as createFr
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 import { GEMINI_REFUSAL_NOTICE } from '../src/gemini-web/driver.mjs'
 import { resetIso } from '../src/gemini-web/gemini-page.mjs'
+import { createMemory } from '../src/gemini-web/memory.mjs'
 
 // The tool-loop tests below run the old loop on purpose (pseudoMcp: true); the frozen default is tested at the end.
 const createDriver = options => createFrozenDriver({ pseudoMcp: true, connectorMention: '', ...options })
@@ -1519,7 +1520,7 @@ test('gw15b: reset stops the running turn, waits for it, and clears the saved ch
   await eventually(() => waiting)
   await driver.reset('b')
   assert.equal(page.stopped, true); assert.deepEqual(await run, { state: 'stopped' })
-  assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 0 })
+  assert.deepEqual(await store.load('b'), { chatUrl: null, chars: 0, turns: 3 })
   const next = fakePage(['ok']); await createDriver({ acquire: async () => next, store, hubFor: async () => ({ hub: createToolHub([]) }), summary: async () => 'SUM' }).run({ botId: 'b', text: 'again' })
   assert.match(next.sent[0].text, /SUM/u, 'the cleared seat opens a new thread with the summary')
   await driver.reset('idle'); assert.deepEqual(await store.load('idle'), { chatUrl: null, chars: 0, turns: 0 }) // nothing running: it only clears
@@ -1697,4 +1698,65 @@ test('gw72-consent-box: a card that is still animating (width > 0, height 0) is 
     assert.equal(await page.awaitReply(), 'the real reply')
     assert.equal(state.pressed.length, 1); assert.equal(page.consentPresses(), 1)
   } finally { console.warn = warn }
+})
+
+const memSeat = async ({ handoff = { sessionId: 'cli-1', context: 'CLI WORK', at: 'T1' }, ingest = () => ({ code: 0, stdout: '{"status":"ready"}' }), session = null } = {}) => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw75-'))
+  const store = createSessionStore(() => dir, () => localRun)
+  if (session) await store.save('b', session)
+  const ingested = [], warnings = []
+  const runFor = () => async (command, args, { input }) => {
+    assert.equal(command, 'throughline')
+    if (args[0] === 'turn-ingest') { ingested.push(JSON.parse(input)); return ingest() }
+    if (!handoff) throw Object.assign(new Error('timeout'), { code: 'ABORT_ERR' })
+    return { code: 0, stdout: JSON.stringify({ schema: 'throughline.handoff_context.v1', status: 'ready', sessionId: handoff.sessionId, context: handoff.context, sessions: [{ lastTurnAt: handoff.at }] }) }
+  }
+  const memory = createMemory({ runFor, projectRoot: () => '/p', warn: (...a) => warnings.push(a.join(' ')) })
+  const turn = async (text, reply = 'answer') => {
+    const page = fakePage([reply])
+    await createFrozenDriver({ acquire: async () => page, store, hubFor: async () => ({}), memory, summary: async () => 'ROWS' }).run({ botId: 'b', text })
+    return page.sent[0].text
+  }
+  return { store, ingested, warnings, turn }
+}
+const saved = { chatUrl: 'https://gemini.google.com/app/abc', chars: 1, turns: 1, ingested: 'abc' }
+
+test('gw75-handoff-new: a new chat carries the Throughline context instead of the BellTeam rows', async () => {
+  const seat = await memSeat()
+  const sent = await seat.turn('hi')
+  assert.match(sent, /CLI WORK/u); assert.doesNotMatch(sent, /ROWS/u)
+})
+test('gw75-ingest: the finished turn is recorded with the raw request only and a growing turn number', async () => {
+  const seat = await memSeat()
+  await seat.turn('hi'); await seat.turn('/new')
+  assert.deepEqual(seat.ingested.map(b => [b.projectPath, b.threadId, b.turns[0].turnNumber, b.turns[0].user, b.turns[0].assistant]), [['/p', 'abc', 1, 'hi', 'answer'], ['/p', 'abc', 2, '/new', 'answer']])
+  assert.deepEqual((await seat.store.load('b')).outbox, [])
+})
+test('gw75-handoff-return: another session worked since, so its memory goes into the saved chat once, even if that turn is not recorded', async () => {
+  const seat = await memSeat({ session: saved, ingest: () => ({ code: 1, stderr: 'unknown command' }) })
+  assert.match(await seat.turn('back'), /CLI WORK\n\nback/u)
+  await seat.store.save('b', { ...(await seat.store.load('b')), outbox: [] })
+  assert.doesNotMatch(await seat.turn('again'), /CLI WORK/u)
+  const own = await memSeat({ session: saved, handoff: { sessionId: 'gemini-web:abc', context: 'OWN', at: 'T' } })
+  assert.doesNotMatch(await own.turn('next'), /OWN/u)
+})
+test('gw75-handoff-fallback: an unreadable Throughline never fails the turn; a new chat gets the BellTeam rows', async () => {
+  const seat = await memSeat({ handoff: null })
+  assert.match(await seat.turn('hi'), /ROWS/u)
+  assert.doesNotMatch(await seat.turn('more'), /ROWS/u)
+})
+test('gw75-ingest-keep: a transient failure keeps the turns in order and resends them at the next turn', async () => {
+  let up = false
+  const seat = await memSeat({ ingest: () => (up ? { code: 0, stdout: '{"status":"ready"}' } : { code: 1, stderr: 'error: unknown command turn-ingest' }) })
+  await seat.turn('one'); await seat.turn('two')
+  assert.deepEqual((await seat.store.load('b')).outbox.map(t => t.user), ['one', 'two'])
+  up = true; seat.ingested.length = 0
+  await seat.turn('three')
+  assert.deepEqual(seat.ingested.map(b => b.turns[0].user), ['one', 'two', 'three'])
+})
+test('gw75-ingest-drop: a turn Throughline can never take is dropped with a warning', async () => {
+  const seat = await memSeat({ ingest: () => ({ code: 1, stderr: '{"schema":"throughline.turn_ingest.v1","status":"error","code":"E_TURN_CONFLICT","turnNumber":1}' }) })
+  await seat.turn('hi')
+  assert.deepEqual((await seat.store.load('b')).outbox, [])
+  assert.ok(seat.warnings.some(w => w.includes('dropped')))
 })
