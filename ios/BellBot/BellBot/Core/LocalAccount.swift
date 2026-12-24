@@ -70,8 +70,8 @@ final class RegisteredDeviceRecovery: ObservableObject {
 
     /// Layer 1: the entry this device already has, else a new one (the unbound key exists already).
     func openEntry() async throws {
-        do { _ = try await client.me() }
-        catch let error as LoginBillingError where error.code == "key_missing" || error.code == "not_signed_in" { _ = try await client.start() }
+        do { enrolled = try await client.me() }
+        catch let error as LoginBillingError where error.code == "key_missing" || error.code == "not_signed_in" { enrolled = try await client.start() }
     }
 
     /// handOver: the person's choice to take the parent role from a working old parent (1.75: Settings only).
@@ -253,6 +253,8 @@ final class LocalAccount: ObservableObject {
 
     var offersGoogle: Bool { rules.googleClientId != nil }
     var hasLiveContract: Bool { paid != nil }
+    /// This device's own Store purchase (a parent's reply does not count): only such a device may start as a parent.
+    var hasOwnStoreContract: Bool { paid?.fromParent == false }
 
     init(productId: String, bundleId: String = Bundle.main.bundleIdentifier ?? "", passStore: PassStore? = nil) {
         self.productId = productId
