@@ -150,13 +150,13 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         // A server that knows the live form sends removable with startWarning: the snapshot then owns the warning (null = the re-login is not destructive).
         if (next.Removable is { } removable) harness = harness with { Removable = removable, StartWarning = next.StartWarning };
         var before = Authentication; var changed = before != next.Auth; Authentication = next.Auth;
-        if (changed && LiveTerminalPanel.OnlyScreenChanged(before, Authentication)) { live.Update(Authentication!.Terminal!, Authentication.CanType); if (Authentication.Status != "waiting") timer.Stop(); return; }
+        if (changed && LiveTerminalPanel.OnlyScreenChanged(before, Authentication)) { live.Update(Authentication!.Terminal!, Authentication.CanType); if (!Authentication.InProgress) timer.Stop(); return; }
         if (Authentication?.Status == "authenticated") Started = false;
-        if (Authentication?.Status != "waiting") timer.Stop();
+        if (Authentication is not { InProgress: true }) timer.Stop();
         if (changed) input.Text = ""; Render();
     }
     private void StopReading() { timer.Stop(); reading?.Cancel(); }
-    private void UpdatePolling() { if (!Token.IsCancellationRequested && !pollingFailed && IsActive && Authentication?.Status == "waiting") { timer.Interval = TimeSpan.FromSeconds(Authentication.Terminal is null ? 3 : 1); timer.Start(); } }
+    private void UpdatePolling() { if (!Token.IsCancellationRequested && !pollingFailed && IsActive && Authentication is { InProgress: true }) { timer.Interval = TimeSpan.FromSeconds(Authentication.Terminal is null ? 3 : 1); timer.Start(); } }
     private Task SendText(string value, bool submit) => PerformAsync(() => api.InputAsync(harness.Id, value, null, Token, slot: slot, terminalId: terminalId, sessionId: Authentication?.SessionId, submit: submit), clearInput: false);
     private Task SendKey(string key) => PerformAsync(() => api.InputAsync(harness.Id, null, key, Token, slot: slot, terminalId: terminalId, sessionId: Authentication?.SessionId), clearInput: false);
     private async Task PollAsync()
