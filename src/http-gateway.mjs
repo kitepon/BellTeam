@@ -25,9 +25,18 @@ export async function socketPeer(socket, readTable = () => readFile('/proc/net/t
 
 // a487: the browser UI has ended. Every page that is not /api/* or /healthz answers this one plain notice (no session read, no file);
 // everything the native apps call (/api/*, /healthz) is forwarded as before. The version header lets the exchange tests and the train check see which gateway answers.
-const ENDED_NOTICE = Buffer.from('BellTeamのブラウザ版は終了しました。\nBellTeamはアプリ（iPhone・Mac・Windows・Linux・Android）でお使いください。無料で使うには、公開されているソースコード（https://github.com/kitepon/BellTeam 、MITライセンス）から自分でビルドしてください。\n')
+const ENDED_NOTICE = Buffer.from(`<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BellTeamのブラウザ版は終了しました</title></head>
+<body>
+<h1>BellTeamのブラウザ版は終了しました。</h1>
+<p>BellTeamはアプリ（iPhone・iPad・Mac・Windows・Linux・Android）でお使いください。無料で使うには、公開されているソースコード（<a href="https://github.com/kitepon/BellTeam">https://github.com/kitepon/BellTeam</a> 、MITライセンス）から自分でビルドしてください。</p>
+<p><a href="https://bellteam.kitepon.dev/">BellTeamの案内ページ（https://bellteam.kitepon.dev/）</a></p>
+</body>
+</html>
+`)
 function endedNotice(request, response, assetVersion) {
-  response.writeHead(410, { 'content-type': 'text/plain; charset=utf-8', 'content-length': ENDED_NOTICE.length, 'cache-control': 'no-store', 'x-bellteam-gateway-version': assetVersion })
+  response.writeHead(410, { 'content-type': 'text/html; charset=utf-8', 'content-length': ENDED_NOTICE.length, 'cache-control': 'no-store', 'x-bellteam-gateway-version': assetVersion })
   response.end(request.method === 'HEAD' ? undefined : ENDED_NOTICE)
 }
 
