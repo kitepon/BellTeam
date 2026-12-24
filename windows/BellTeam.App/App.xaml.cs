@@ -9,12 +9,13 @@ namespace BellTeam.App;
 public partial class App : Application
 {
     private SingleInstance? instance;
+    // Loaded before the dispatcher runs: a culture set inside a dispatcher operation (OnStartup) does not hold for later input events, which then drew in the OS language.
+    public App() => AppLanguage.Load();
     // Set by OnStartup once the real windows exist: rebuilds them in the language just chosen (null in the render and check seams).
     internal static Func<Task>? ReplaceMain { get; set; }
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        AppLanguage.Load();
         try
         {
             if (e.Args is ["--smoke-test", var address, var result])

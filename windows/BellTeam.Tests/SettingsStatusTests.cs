@@ -85,6 +85,19 @@ public sealed class SettingsStatusTests
     }
 
     [Fact]
+    public void ABlockedSlotWithAnOpenLoginTakesInput()
+    {
+        var open = new AuthenticationState { Status = "blocked", SessionId = "s", Terminal = new(Alive: true) };
+        Assert.True(open.CanType);
+        Assert.True(open.InProgress);
+        Assert.Equal(AuthenticationProgress.Confirming, AuthenticationProgress.From(open));
+        var closed = open with { SessionId = null };
+        Assert.False(closed.CanType);
+        Assert.False(closed.InProgress);
+        Assert.Equal(AuthenticationProgress.NeedsLogin, AuthenticationProgress.From(closed));
+    }
+
+    [Fact]
     public void AuthenticationProgressFollowsTheServerAnswer()
     {
         static AuthenticationState Auth(string status, string? stage = null, string? uiMessage = null, string? message = null)

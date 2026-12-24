@@ -97,7 +97,7 @@ public sealed record AuthenticationProgress(AuthenticationStage Stage, string? R
     {
         if (sending) return SendingCode;
         if (auth is null) return loaded ? Unknown : Checking;
-        return auth.Status switch
+        return (auth.InProgress ? "waiting" : auth.Status) switch
         {
             "authenticated" => signedOut ? NeedsLogin : Done,
             "blocked" => NeedsLogin,
