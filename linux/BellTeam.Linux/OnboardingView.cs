@@ -200,8 +200,8 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         Accept(await api.RespondAsync(ui, response, lifetime));
     }, authReply: true);
 
-    // Every three seconds (every second with a live terminal) while the official authentication is pending or the server is installing the AI.
-    private bool Pending => state.Auth?.Status == "waiting" || state.Install is { Busy: true } || state.Install?.State is "installing" or "checking";
+    // Every three seconds (every second with a live terminal) while the official authentication is open (InProgress) or the server is installing the AI.
+    private bool Pending => state.Auth is { InProgress: true } || state.Install is { Busy: true } || state.Install?.State is "installing" or "checking";
     private void UpdatePolling()
     {
         if (!disposed && Pending) { timer.Interval = TimeSpan.FromSeconds(state.Auth?.Terminal is null ? 3 : 1); if (!timer.IsEnabled) timer.Start(); }

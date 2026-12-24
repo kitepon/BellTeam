@@ -291,11 +291,11 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         timer.Interval = TimeSpan.FromSeconds(Authentication?.Terminal is null ? 3 : 1);
         // A login finished here replaces the signed-out credentials the row reported.
         if (Authentication?.Status == "authenticated") { if (Started) signedOut = false; Started = false; }
-        if (Authentication?.Status != "waiting") timer.Stop();
+        if (Authentication?.InProgress != true) timer.Stop();
         if (changed) input.Clear(); Render();
     }
     private void StopReading() { timer.Stop(); reading?.Cancel(); }
-    private void UpdatePolling() { if (!Token.IsCancellationRequested && !pollingFailed && (host?.IsActive ?? IsActive) && Authentication?.Status == "waiting") timer.Start(); }
+    private void UpdatePolling() { if (!Token.IsCancellationRequested && !pollingFailed && (host?.IsActive ?? IsActive) && Authentication?.InProgress == true) timer.Start(); }
     private async Task PollAsync()
     {
         if (Busy || reading is not null) return;
