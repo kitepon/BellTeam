@@ -128,6 +128,19 @@ final class BellDiagnosticsTests: XCTestCase {
         XCTAssertTrue(BellDiagnostics.stackLog(json: Data("nope".utf8)).hasPrefix("call_stacks=unreadable"))
     }
 
+    func testDevelopmentRunsReportOnlyWithProbeOrObserver() {
+        let url = URL(string: "https://a.test.invalid")!
+        func target(_ arguments: [String], testHost: Bool = false, observed: Bool = false) -> URL? {
+            BellDiagnostics.developmentReportingURL(url, arguments: arguments,
+                                                    environment: testHost ? ["XCTestConfigurationFilePath": "x"] : [:], observed: observed)
+        }
+        XCTAssertNil(target([]), "a plain simulator run must not reach production")
+        XCTAssertNil(target(["-bellbot-preview"]))
+        XCTAssertNil(target(["-bellbot-preview-reporting"], testHost: true))
+        XCTAssertEqual(target(["-bellbot-preview", "-bellbot-preview-reporting"]), url)
+        XCTAssertEqual(target([], testHost: true, observed: true), url)
+    }
+
     @MainActor func testDiagnosticsBearerStaysOnTheConfiguredOrigin() throws {
         let a = URL(string: "https://a.test.invalid")!, b = URL(string: "https://b.test.invalid")!
         let request = BellDiagnostics.request(baseURL: a, token: "tokA")

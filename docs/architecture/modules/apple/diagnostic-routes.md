@@ -36,6 +36,17 @@ flowchart TD
 
 未確認：過去の記録（f6c057c6・88564ff5）の原因や経路は、この修理で後から決めない。iPhone・iPad・Macの実画面。
 
+## 開発の実行は本番へ送らない（05541b84）
+
+`BellDiagnostics.configure`の送信先とMetricKit購読：
+
+| 実行 | 送信先 | MetricKit購読 |
+| --- | --- | --- |
+| Releaseの実機・Mac | 設定した接続先 | する |
+| DEBUG、またはsimulator | なし | しない |
+| 同上＋`-bellbot-preview-reporting`（UI試験のfixture。unit試験の本体では無効） | 設定した接続先 | しない |
+| 同上＋`onReport`を注入した試験 | 注入先 | しない |
+
 ## 診断送信のBearer（監査 H-08）
 
 `BellAPI.sessionToken`の`didSet`が`BellDiagnostics.updateSessionToken`へ同じ値を渡す。診断は`send`が`serverURL`と`sessionToken`を同じ錠の中で一緒に読み、`BellDiagnostics.request(baseURL:token:)`が`<設定した接続先>/api/diagnostics`へのPOSTを作る。トークンがあれば`Authorization: Bearer`を付ける。
