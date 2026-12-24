@@ -47,6 +47,20 @@ flowchart TD
 | 同上＋`-bellbot-preview-reporting`（UI試験のfixture。unit試験の本体では無効） | 設定した接続先 | しない |
 | 同上＋`onReport`を注入した試験 | 注入先 | しない |
 
+### 別の実行から届くMetricKit診断（05541b84）
+
+`metrickitd`はMac上で同じbundle IDの診断を、別の実行（Xcode Previewsやsimulator）の分もRelease版へ渡す。開発の実行がクラッシュしても本番の障害にしないよう、受け取り側で落とす。
+
+```mermaid
+flowchart TD
+  MK["MetricKit didReceive<br/>hang / crash の各診断"] --> Dev{"isDevelopmentStack<br/>libPlaygrounds / PreviewsFoundationOS / CoreSimulator を含む"}
+  Dev -->|はい| Drop["送らない"]
+  Dev -->|いいえ| Send["send(IOS_HANG / IOS_CRASH)"]
+```
+
+- 所有者: `BellDiagnostics`（入力は`callStackTree.jsonRepresentation()`、状態は持たない）。印のないスタックと読めないJSONは今までどおり送る。
+- 試験: `BellDiagnosticsTests.testPreviewsAndSimulatorStacksAreDroppedAndAppStacksKept`。
+
 ## 診断送信のBearer（監査 H-08）
 
 `BellAPI.sessionToken`の`didSet`が`BellDiagnostics.updateSessionToken`へ同じ値を渡す。診断は`send`が`serverURL`と`sessionToken`を同じ錠の中で一緒に読み、`BellDiagnostics.request(baseURL:token:)`が`<設定した接続先>/api/diagnostics`へのPOSTを作る。トークンがあれば`Authorization: Bearer`を付ける。
