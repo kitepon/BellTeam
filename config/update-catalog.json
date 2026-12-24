@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-24T14:28:31Z",
-  "expiresAt": "2026-12-31T14:28:31Z",
+  "publishedAt": "2026-12-24T15:20:58Z",
+  "expiresAt": "2026-12-31T15:20:58Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
-      "versionId": "c07549d86054a202a26ebd49aaf536f797c671ef216dc7280eab8c254e241f0b",
+      "sourceCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2",
+      "versionId": "5c9be8a51e48253af5d1185face8dcfd1908db2cf8ecb229894c03c27d46f447",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163747Z/members-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-amd64.tar.gz",
-          "bytes": 5447931,
-          "sha256": "c07549d86054a202a26ebd49aaf536f797c671ef216dc7280eab8c254e241f0b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T151554Z/members-b6447fb7382655800a37aa3e622d2e06c7ae1af2-linux-amd64.tar.gz",
+          "bytes": 5458841,
+          "sha256": "5c9be8a51e48253af5d1185face8dcfd1908db2cf8ecb229894c03c27d46f447"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163747Z/members-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "e61e217902acf637bb49198c7314e93d6558473ae942b27f673104c2edd1158b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T151554Z/members-b6447fb7382655800a37aa3e622d2e06c7ae1af2-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10719,
+          "sha256": "41a069a38c5f0866d055c8e0784c6bdd69dc6c6daf39fbd7fae5b4d7103f353b"
         },
-        "signerCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f"
+        "signerCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "共有の道具の一覧と読み取り、仕事フォルダの検索と範囲指定の読み取りができるようになりました。秘密の値の判定の誤りを直しました。"
+        "定期的に確認する予定を、期限を決めて工程に接続できるようにしました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f",
-      "versionId": "277d0acc78550f8baf75df4f43d30030f5b658c06d77bededf89388f6db921a6",
+      "sourceCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2",
+      "versionId": "8250f6f80d0194701bc16216a4aa3b36c3e5259d90b0d95ef7432cc936d79c7e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163747Z/members-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-arm64.tar.gz",
-          "bytes": 5447932,
-          "sha256": "277d0acc78550f8baf75df4f43d30030f5b658c06d77bededf89388f6db921a6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T151554Z/members-b6447fb7382655800a37aa3e622d2e06c7ae1af2-linux-arm64.tar.gz",
+          "bytes": 5458842,
+          "sha256": "8250f6f80d0194701bc16216a4aa3b36c3e5259d90b0d95ef7432cc936d79c7e"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261222T163747Z/members-dafffd7afcaa2dbbc956fce500c8e8de7620535f-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10668,
-          "sha256": "c80e1307567ef305a64d049dc48ab6882b229bc06a445fe21cebd4666c8f77b5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T151554Z/members-b6447fb7382655800a37aa3e622d2e06c7ae1af2-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "ed618e33fd5fc4268b69bf472787e7b0bdb86bb8b366f862fa5ee94e9302067d"
         },
-        "signerCommit": "dafffd7afcaa2dbbc956fce500c8e8de7620535f"
+        "signerCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "共有の道具の一覧と読み取り、仕事フォルダの検索と範囲指定の読み取りができるようになりました。秘密の値の判定の誤りを直しました。"
+        "定期的に確認する予定を、期限を決めて工程に接続できるようにしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b704b57980e50d272f363c6ccf6c13de6c8ac70e",
-      "versionId": "sha256:b6ad97b6f9670f2e855d86de000db44aa4e63b9d3f1a51a819f292b081f3e3bc",
+      "sourceCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2",
+      "versionId": "sha256:f125d56af2c298ad8c85c38d4fdfe98552ad3b3e62fa6de6cd9b0d538f90e35a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b6ad97b6f9670f2e855d86de000db44aa4e63b9d3f1a51a819f292b081f3e3bc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f125d56af2c298ad8c85c38d4fdfe98552ad3b3e62fa6de6cd9b0d538f90e35a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの席と他のAIの間で、会話の記憶を引き継ぐようにしました。端末の接続確認が一時的に失敗した時の扱いを直しました。"
+        "定期的に確認する予定を、期限を決めて工程に接続できるようにしました。AIの操作に使う部品を新しい版にしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b704b57980e50d272f363c6ccf6c13de6c8ac70e",
-      "versionId": "sha256:b6ad97b6f9670f2e855d86de000db44aa4e63b9d3f1a51a819f292b081f3e3bc",
+      "sourceCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2",
+      "versionId": "sha256:f125d56af2c298ad8c85c38d4fdfe98552ad3b3e62fa6de6cd9b0d538f90e35a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b6ad97b6f9670f2e855d86de000db44aa4e63b9d3f1a51a819f292b081f3e3bc"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f125d56af2c298ad8c85c38d4fdfe98552ad3b3e62fa6de6cd9b0d538f90e35a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの席と他のAIの間で、会話の記憶を引き継ぐようにしました。端末の接続確認が一時的に失敗した時の扱いを直しました。"
+        "定期的に確認する予定を、期限を決めて工程に接続できるようにしました。AIの操作に使う部品を新しい版にしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "dce28c4bb317757a5f6ab24abcfe26c5876f4501",
-      "versionId": "c2ee23222d0a46210d0153555b990b576a3f38777d00a776231aacac09cb4213",
+      "sourceCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2",
+      "versionId": "b00b64326f9cedabd315f0e44fe4e74db086022fbacfab7d62ec5e5493cd63aa",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T060355Z/lattice-dce28c4bb317757a5f6ab24abcfe26c5876f4501-linux-amd64.tar.gz",
-          "bytes": 15547415,
-          "sha256": "c2ee23222d0a46210d0153555b990b576a3f38777d00a776231aacac09cb4213"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T151645Z/lattice-b6447fb7382655800a37aa3e622d2e06c7ae1af2-linux-amd64.tar.gz",
+          "bytes": 15547570,
+          "sha256": "b00b64326f9cedabd315f0e44fe4e74db086022fbacfab7d62ec5e5493cd63aa"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T060355Z/lattice-dce28c4bb317757a5f6ab24abcfe26c5876f4501-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10813,
-          "sha256": "f78342d84244fd3df46ae88b023384501bbbc71ea09fede232beecb92927b7df"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T151645Z/lattice-b6447fb7382655800a37aa3e622d2e06c7ae1af2-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10946,
+          "sha256": "7dfcfbb1d376ac01e92a0570622051f165c68e5b1ba8f4056929c00ed5362e45"
         },
-        "signerCommit": "dce28c4bb317757a5f6ab24abcfe26c5876f4501"
+        "signerCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "工程表が混み合っている時に、読み込みがエラーになる不具合を直しました。"
+        "工程表が混み合っている時に、申請の確認がエラーになる不具合を直しました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "dce28c4bb317757a5f6ab24abcfe26c5876f4501",
-      "versionId": "160c5c19a7b123cbc52beb4ddd42d186220d5fe447c8fc5234d75a866107fb7f",
+      "sourceCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2",
+      "versionId": "95dd98e994c50c9bbae664e41be6bf693fbb6fbf1c39bed586c94eb9dda9afab",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T060355Z/lattice-dce28c4bb317757a5f6ab24abcfe26c5876f4501-linux-arm64.tar.gz",
-          "bytes": 15547401,
-          "sha256": "160c5c19a7b123cbc52beb4ddd42d186220d5fe447c8fc5234d75a866107fb7f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T151645Z/lattice-b6447fb7382655800a37aa3e622d2e06c7ae1af2-linux-arm64.tar.gz",
+          "bytes": 15547572,
+          "sha256": "95dd98e994c50c9bbae664e41be6bf693fbb6fbf1c39bed586c94eb9dda9afab"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T060355Z/lattice-dce28c4bb317757a5f6ab24abcfe26c5876f4501-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "c80ea3ca9de558842679b8662c4c9c2f9b969807557d9938ff8838190ab6e9e8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T151645Z/lattice-b6447fb7382655800a37aa3e622d2e06c7ae1af2-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10993,
+          "sha256": "bdb1e1fbff547c6c85b3e13d46f4e7dda8724780869aec48f5399753b1515e51"
         },
-        "signerCommit": "dce28c4bb317757a5f6ab24abcfe26c5876f4501"
+        "signerCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "工程表が混み合っている時に、読み込みがエラーになる不具合を直しました。"
+        "工程表が混み合っている時に、申請の確認がエラーになる不具合を直しました。"
       ]
     },
     {
