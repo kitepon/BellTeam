@@ -15,6 +15,7 @@ internal sealed class LiveTerminalPanel : StackPanel
 {
     private readonly SelectableTextBlock screen = new() { FontFamily = BellTheme.Mono, FontSize = 12, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.NoWrap, Margin = new Thickness(10) };
     private readonly ScrollViewer scroll;
+    private readonly Border box;
     private readonly TextBox text = new() { PlaceholderText = LinuxStrings.OnboardingView_code_1, FontSize = 13, FontFamily = BellTheme.Mono, Margin = new Thickness(0, 10, 0, 0) };
     private readonly StackPanel controls = new();
     public LiveTerminalPanel(Func<string, bool, Task> sendText, Func<string, Task> sendKey)
@@ -22,7 +23,8 @@ internal sealed class LiveTerminalPanel : StackPanel
         scroll = new ScrollViewer { MaxHeight = 320, MinHeight = 120, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = screen };
         AutomationProperties.SetName(screen, LinuxStrings.HarnessAuthenticationWindow_Render_14); screen.Name = "harness-auth-terminal";
         AutomationProperties.SetName(text, LinuxStrings.OnboardingView_code_1); text.Name = "harness-auth-input";
-        Children.Add(new Border { Background = BellTheme.ButtonFill, CornerRadius = new CornerRadius(8), Child = scroll });
+        box = new Border { Background = BellTheme.ButtonFill, CornerRadius = new CornerRadius(8), Child = scroll, IsVisible = false };
+        Children.Add(box);
         void Send() { var value = text.Text ?? ""; if (value.Length == 0) return; text.Clear(); _ = sendText(value, true); }
         // An empty Enter is the Enter key (as on Windows).
         text.KeyDown += (_, args) => { if (args.Key == Key.Enter) { args.Handled = true; if ((text.Text ?? "").Length == 0) _ = sendKey("Enter"); else Send(); } };
@@ -35,9 +37,13 @@ internal sealed class LiveTerminalPanel : StackPanel
     // alive: the CLI still runs, so input is meaningful; a finished (failed) screen stays readable without controls.
     public void Update(AuthenticationTerminal terminal, bool alive)
     {
-        screen.Text = terminal.Screen; controls.IsVisible = alive; scroll.ScrollToEnd();
+        // Aiterm sends the whole viewport: without this, ScrollToEnd lands on the blank rows below the text and the box looks empty.
+        screen.Text = Drawable(terminal.Screen.TrimEnd().TrimStart('\n'), OperatingSystem.IsAndroid()); box.IsVisible = screen.Text.Length > 0; controls.IsVisible = alive; scroll.ScrollToEnd();
     }
     public void Clear() => text.Clear();
+    // Android draws block elements (the CLI's banner art) as missing-glyph boxes; ASCII stand-ins keep the columns.
+    internal static string Drawable(string screen, bool android) => !android ? screen
+        : string.Create(screen.Length, screen, (to, from) => { for (var i = 0; i < from.Length; i++) to[i] = from[i] switch { '\u2591' => '.', >= '\u2580' and <= '\u259F' => '#', var c => c }; });
     // A poll that changed only the screen redraws in place, so the field keeps its text and focus.
     public static bool OnlyScreenChanged(AuthenticationState? before, AuthenticationState? after)
         => before?.Terminal is not null && after?.Terminal is not null && before with { Terminal = null } == after with { Terminal = null };
