@@ -18,6 +18,7 @@ public sealed class ShareWindow : Window
     private readonly Button send = new() { Content = AppStrings.RemoteImages_ImageGallery_5, MinWidth = 96, Padding = new Thickness(14, 7, 14, 7), IsDefault = true, IsEnabled = false };
     private bool sending;
     public Action? Completed { get; init; }
+    public Func<string, Task>? SyncDevice { get; init; }
     public string StatusText => status.Text;
     internal ShareWindow(Workspace workspace, ShareContent content, ImageAttachment[] images, int skipped)
     {
@@ -59,6 +60,7 @@ public sealed class ShareWindow : Window
         if (string.IsNullOrWhiteSpace(server)) { Say(AppStrings.ShareWindow_ConnectAsync_1, true); return; }
         await workspace.ConnectAsync(server, listen: false);
         if (workspace.ConnectionError is { } failure) { Say(failure, true); return; }
+        if (SyncDevice is not null) await SyncDevice(server);   // a device the parent signed out drops its pass here
         destinations.ItemsSource = workspace.Entries; destinations.DisplayMemberPath = nameof(ConversationEntry.Name);
         Say("", false); UpdateButton();
     }

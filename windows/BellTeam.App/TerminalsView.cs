@@ -201,7 +201,7 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     public TerminalDetailView(Workspace workspace, string id, CancellationToken token, Action<SecretRequest, Action<SecretRequest>>? openSecret = null, Action<string>? openLogin = null)
     {
         this.openLogin = openLogin; this.workspace = workspace; model = workspace.Terminals; this.id = id; this.token = token;
-        this.openSecret = openSecret ?? ((request, completed) => new SecretInputWindow(request, submission => workspace.FinishSecretAsync(request.Id, submission), () => workspace.SecretKeysAsync(request.Id), completed) { Owner = Window.GetWindow(this) }.ShowDialog());
+        this.openSecret = openSecret ?? ((request, completed) => new SecretInputWindow(request, submission => workspace.FinishSecretAsync(request.Id, submission, request.BotId), () => workspace.SecretKeysAsync(request.Id), completed) { Owner = Window.GetWindow(this) }.ShowDialog());
         EditButton = Capsule(AppStrings.GoalViews_Build_2, Brushes.White, Ink, 16, 13, new Thickness(14, 6, 14, 6)); System.Windows.Automation.AutomationProperties.SetName(EditButton, AppStrings.GoalViews_Build_2);
         EditButton.Click += (_, _) => { if (model.Find(id) is { } terminal) OpenSheet(AppStrings.TerminalsView_TerminalDetailView_3, new TerminalEditorView(workspace, model, terminal)); };
         var scroller = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };

@@ -6,7 +6,7 @@
 
 本体接続はHTTP APIとSSE。連絡はBellTeamの直接会話を使う。更新センターの表示と操作は共通Update APIを使用し、端末は要求IDと結果を保持する。起動中の通知と終了中の受信は製品図に記載する。
 
-アカウント画面と端末登録：アカウント画面は購読前でも無料の入口（購読なしで続ける）・サインアウト・アカウント削除・規約リンクを持ち、親のサインアウト失効は`DeviceRegistration`がサーバーの`api/device-roles`鍵穴で受けて最初の画面へ戻す（状態遷移と範囲は[製品図](../../../windows-architecture.md)の「起動経路と端末登録」）。Windowsは親になれない子の端末で、`login-billing`の公開API（`DesktopLocal.KeyholeSetup`・`KeyholeClient`）だけを使う。
+アカウント画面と端末登録：アカウント画面は購読前でも無料の入口（購読なしで続ける）・サインアウト・アカウント削除・規約リンクを持ち、親のサインアウト失効は`DeviceRegistration`がサーバーの`api/device-roles`鍵穴で受けて最初の画面へ戻す。AIを使う操作は購読の期間内か初回設定中の案内役だけで、判定は操作のたびに行う（状態遷移と範囲は[製品図](../../../windows-architecture.md)の「起動経路と端末登録」）。Windowsは親になれない子の端末で、`login-billing`の公開API（`DesktopLocal.KeyholeSetup`・`KeyholeClient`）だけを使う。
 
 起動の画面（最初の画面・接続先・コード入力・ログイン）は、BellTeamのアイコン1つを中央に置き、ボタンの外側に灰色の板を敷かず、入力欄の見本文字も含めて文字は白地で4.5:1以上、案内文はOS名を決め打ちしない（`ServerSetupView`）。画面の証拠は実機の実バイナリで撮り、画像はrepoに置かない（`docs/assets/windows-*`は廃止。`--render-*`の模擬描画も無い）。引数は`--install-shortcut`・`--smoke-test`・`--configure`だけ。
 

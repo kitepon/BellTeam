@@ -100,7 +100,7 @@ public partial class MainWindow : Window, IInspectorHost
         PreviewMouseDown += (_, e) => touchDriven = e.StylusDevice is not null;
         Action onSendAccepted = () => { if (touchDriven && Composer.IsKeyboardFocused) Keyboard.ClearFocus(); }; model.SendAccepted += onSendAccepted; unhook.Add(() => model.SendAccepted -= onSendAccepted);
         // Mac scenePhase .active: coming back to the window reads the goals again.
-        Activated += (_, _) => { GoalBar.Reload(); (page as GoalsWindow)?.Reload(); };
+        Activated += (_, _) => { GoalBar.Reload(); (page as GoalsWindow)?.Reload(); _ = CheckRevokedAsync(); };
         StateChanged += (_, _) => { model.ScreenReading = WindowState != WindowState.Minimized; if (WindowState == WindowState.Minimized) model.ReturnToProfile(); };
         if (persistPlacement)
         {
@@ -710,10 +710,11 @@ public partial class MainWindow : Window, IInspectorHost
         finally { if (generation == connectGeneration) connecting = false; }
     }
     // F9: the parent's 「ほかの端末をサインアウト」 reaches this PC through the server's key registry; a failed read here says nothing about the pass (traced, not acted on).
-    private async Task<bool> RevokedAsync(string address)
+    private Task<bool> RevokedAsync(string address) => DeviceRegistration.SyncQuietlyAsync(address, access?.Cookies);
+    // Coming back to the window: a parent's sign-out made meanwhile takes effect without a reconnect.
+    private async Task CheckRevokedAsync()
     {
-        try { return await DeviceRegistration.SyncAsync(AccountStore.Local, new Uri(address), new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false, CookieContainer = access?.Cookies ?? new System.Net.CookieContainer() }, CancellationToken.None); }
-        catch (Exception error) when (error is System.Net.Http.HttpRequestException or Kitepon.LoginBilling.Desktop.LoginBillingException or TaskCanceledException or System.IO.IOException) { System.Diagnostics.Trace.TraceWarning("device registry sync failed: " + error.Message); return false; }
+        if (startup == StartupPhase.Ready && model.Connected && await RevokedAsync(model.Server)) ShowAccount();
     }
     private async Task EnterAsync(int generation, bool openLogin, SetupState? known)
     {
