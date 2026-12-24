@@ -97,7 +97,8 @@ struct ReturnLinkPasteBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField(ChildJoinWords.pasteReturn, text: $pasted)
+            TextField(ChildJoinWords.pasteReturn, text: $pasted, axis: .vertical)
+                .lineLimit(1...4)
                 .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .focused($focused)
                 .accessibilityIdentifier("return-link-field")

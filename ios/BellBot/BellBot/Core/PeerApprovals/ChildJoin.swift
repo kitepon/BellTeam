@@ -142,7 +142,7 @@ struct ChildBoundCodeView: View {
                     guard !Task.isCancelled else { return }
                     let code = (error as? LoginBillingError)?.code
                     if code != "signin_cancelled" {
-                        errorText = ChildJoinWords.failure(code: code ?? "", words: code.flatMap(LocalWords.ja))
+                        errorText = ChildJoinWords.failure(code: code ?? "", words: code.flatMap(LocalAccount.localWords))
                     }
                 }
                 generating = false

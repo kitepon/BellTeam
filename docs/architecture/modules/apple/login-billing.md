@@ -77,7 +77,7 @@ Layer 2・引き継ぎ・端末の役割の登録は、どれも鍵つきの要�
 
 契約 1.70 11.12（QR には必ずコピーできる文字コード）：BellTeam 自身の QR（最初の画面と「利用と課金」）は鍵つきの要求なので、QR の横の「参加コードを作る」で `boundCode()` を呼ぶ（鍵なしの要求は `LocalRequest.code` をそのまま出す）。決裁箱の子の参加（`ChildJoinView`）は、鍵なしならコードを出し、鍵付きなら QR の横の「参加コードを作る」で `boundCode()`（もう一度サインインのシートが出るので、押した時だけ呼ぶ。0.29.2 の読み）。Apple アプリが出すライブラリの QR はこの3画面だけ。
 
-失敗の文は、ライブラリが文を持つ3コード（`LocalWords.ja`）はそのまま、ほかは下の `LocalAccount.words`。
+失敗の文は、ライブラリが文を持つ3コード（`LocalAccount.localWords`）はそれ、ほかは下の `LocalAccount.words`。
 
 ### 開いたリンク
 
@@ -113,7 +113,7 @@ flowchart TD
 
 ## 失敗の言葉（`LocalAccount.words`）
 
-`local_network_denied`・`not_answering`・`unreachable_same_wifi` はライブラリの `LocalWords.ja` の文をそのまま出す（下の列の文は、この3コードには使わない）。別のアカウントです（`other_account`）／QRの待ち時間（10分）が過ぎました（`request_expired`・`request_gone`）／相手が返事を受け取りませんでした（`device_refused`）／購読の期間が終わっています（`ended`）／QRが正しくないか相手のBellTeamが古い（`request_invalid`・`other_request`。0.21.1では版の違う2台はここで終わるので、両方を最新版にするよう言う）／相手との接続が途中で切れました（`connection_closed`）／サインインしてからもう一度お試しください（`signin_required`、承認でサインインをやり直した後にもう一度出た時だけ。やめた時（`signin_cancelled`）は何も出さない：本人の選択）／サインインできませんでした（`signin_failed`）。コードの文字列はそのまま見せない。
+`local_network_denied`・`not_answering`・`unreachable_same_wifi` は、表示言語が日本語ならライブラリの `LocalWords.ja` の文をそのまま、ほかの言語ならアプリの訳文を出す（`LocalAccount.localWords`。下の列の文は、この3コードには使わない）。別のアカウントです（`other_account`）／QRの待ち時間（10分）が過ぎました（`request_expired`・`request_gone`）／相手が返事を受け取りませんでした（`device_refused`）／購読の期間が終わっています（`ended`）／QRが正しくないか相手のBellTeamが古い（`request_invalid`・`other_request`。0.21.1では版の違う2台はここで終わるので、両方を最新版にするよう言う）／相手との接続が途中で切れました（`connection_closed`）／サインインしてからもう一度お試しください（`signin_required`、承認でサインインをやり直した後にもう一度出た時だけ。やめた時（`signin_cancelled`）は何も出さない：本人の選択）／サインインできませんでした（`signin_failed`）。コードの文字列はそのまま見せない。
 
 ## 権限と設定
 
