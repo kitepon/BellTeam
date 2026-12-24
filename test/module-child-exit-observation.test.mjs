@@ -74,7 +74,8 @@ test('one real controller close reports after pipes, ignores callback failure, r
  assert.equal(reports.length,1);assert.equal(validateModuleChildExitDiagnostic(reports[0]),true)
  assert.equal(reports[0].reason,'heap_out_of_memory')
  t.mock.timers.tick(1000)
- for(let i=0;i<200&&!(children.length>=2&&controller.snapshot().available);i++)await new Promise(resolve=>setImmediate(resolve)) // termination stages now await real I/O turns
+ // Recovery does real fs I/O, so bound the wait by time: a turn count runs out first on a loaded host.
+ for(const deadline=Date.now()+30000;Date.now()<deadline&&!(children.length>=2&&controller.snapshot().available);)await new Promise(resolve=>setImmediate(resolve))
  assert.equal(children.length,2);assert.equal(controller.snapshot().available,true)
  await controller.close();assert.equal(reports.length,1);assert.equal(consoleRows.filter(row=>row.code==='MODULE_CHILD_EXITED').length,1) // lifecycle/termination rows are logged too
  const c=child(),read=observeModuleChild(c)
