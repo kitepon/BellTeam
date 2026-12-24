@@ -57,10 +57,11 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
     async run({ botId, sessionName = null, text, launchContext = '', images = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', approve = null, emit = () => {}, onSent = () => {} }) {
       // mode 'fork' (ask_readonly side session): sessionName is its identity for stop, call count and seatId; a fresh chat in its own tab; no SessionStore read or write, so the parent's chat and abort state are never touched.
       const fork = mode === 'fork', actorId = fork ? sessionName : botId
-      const save = fork ? async () => {} : (id, state) => store.save(id, state)
+      let saving = Promise.resolve() // one write at a time: two at once share the .tmp file and the older one can win
+      const save = fork ? async () => {} : (id, state) => { const snapshot = { ...state }; return (saving = saving.catch(() => {}).then(() => store.save(id, snapshot))) }
       let finish; const stop = { stopped: false, page: null, close: null, abort: new AbortController(), done: new Promise(resolve => { finish = resolve }) } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(actorId, stop)
-      let session = null, forked = null, stamping = null
+      let session = null, forked = null
       try {
         session = fork ? { chatUrl: null, chars: 0, turns: 0 } : await store.load(botId)
         const { hub, close = async () => {} } = pseudoMcp ? await hubFor(botId, mode, stop.abort.signal) : {}
@@ -104,7 +105,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
         const given = [] // every capped round's answer: delivered together only when the next round cannot run (gw73)
         const allowedBefore = page.consentPresses?.() ?? 0
         // onSent (execution's acceptance point) fires once per turn, when the page reports the thread clear and the paste is next (gw69); the call after send covers a page whose send takes no callback.
-        const ready = () => { if (!sent) { sent = true; if (bridge) { session.bridgedFrom = bridge; stamping = save(botId, session).catch(() => {}) } onSent() } }
+        const ready = () => { if (!sent) { sent = true; if (bridge) { session.bridgedFrom = bridge; save(botId, session).catch(() => {}) } onSent() } }
         // gw69: the first send of a turn into a resumed chat may find a dead card or a stuck generation there (nothing is pasted yet). That chat is abandoned: Stop, forget its URL, open a blank chat, and send the whole message again with the start context.
         const sendOne = async (t, imgs) => {
           const resumed = !sent && Boolean(session.chatUrl)
@@ -210,7 +211,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
           try { await stop.page?.stop?.(); await save(botId, { ...session, chatUrl: null, chars: 0 }) } catch { /* the original failure is the one to report */ }
         }
         throw e
-      } finally { await stamping; stop.page?.useSignal?.(null); if (stops.get(actorId) === stop) stops.delete(actorId); await stop.close?.(); try { await forked?.close?.() } catch { /* the fork tab is gone or closing already */ } finish() }
+      } finally { await saving.catch(() => {}); stop.page?.useSignal?.(null); if (stops.get(actorId) === stop) stops.delete(actorId); await stop.close?.(); try { await forked?.close?.() } catch { /* the fork tab is gone or closing already */ } finish() }
     },
     // -> { state: 'done', models } | { state: 'awaiting_login' }
     // Read on a request path (GET /api/models), so it never waits like a turn: the page wait is short and the whole read has a deadline (production hung >60 s here).
