@@ -57,11 +57,11 @@ Execution reads the identical unwrapped `Record` through `usageAssembly.facade.s
 
 Usage stores `{schema:"bellteam.rate-limit-fallback.v1",revision,patterns}` under `shared/tools/bellteam-settings/rate-limit-fallback.json`. Changes are serialized, compare the current revision, and atomically replace the file before the record is published to callers. An identical replacement returns the existing revision. Startup and exchange read the persisted record. A missing file yields the empty default. An invalid file surfaces a typed failure for this setting and stays intact.
 
-### Developer-only `gemini-web` (design, `feat-gemini-web-ratelimit-fallback-20261224/t1c`, not implemented)
+### Developer-only `gemini-web` (`feat-gemini-web-ratelimit-fallback-20261224`)
 
 | Contact | Contract |
 | --- | --- |
-| Gate owner | The Body: `createUsageApi` (`src/usage/http-api.mjs`) reads the `distribution-profile` port's `developerAccessAllowed` (injectable option, for tests). The Usage child never reads its own profile: a published usage archive carries the general profile even on a developer server |
+| Gate owner | The Body: `createUsageApi` (`src/usage/http-api.mjs`) reads the `distribution-profile` port's `developerAccessAllowed` (injectable option, for tests; an omitted option takes the running distribution's profile, which is `false` on a commercial build). The Usage child never reads its own profile: a published usage archive carries the general profile even on a developer server |
 | PATCH | `gemini-web` as `steps[0]` needs `developerAccessAllowed` true; otherwise, and for `gemini-web` in `steps[1..]` on either distribution: `400 RATE_LIMIT_FALLBACK_INPUT_INVALID` before the Usage call, the same answer as today. This is the only write entrance |
 | Shape validators | `rateLimitFallbackInputValid` / `rateLimitFallbackRecordValid` (channel, result and store checks) accept `CLI_IDS` plus `gemini-web` in `steps[0]`; `steps[1..]` stay `CLI_IDS`. `CLI_IDS` itself is unchanged |
 | GET, execution read | Unchanged: the stored record. A commercial server cannot have saved `gemini-web` |

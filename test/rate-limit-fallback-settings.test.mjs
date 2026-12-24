@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 import { deserialize, serialize } from 'node:v8'
-import { RateLimitFallbackSettings } from '../src/feature-settings.mjs'
+import { RateLimitFallbackSettings, rateLimitFallbackRecordValid } from '../src/feature-settings.mjs'
 import { respondHttpError } from '../src/http-errors.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
 import { createUsageAuthority } from '../src/usage/authority.mjs'
@@ -152,4 +152,18 @@ test('a new body reports an older Usage child as unsupported', async () => {
   const api = createUsageApi({ settings, captureUsageContext: () => owner })
   assert.equal((await request(api, 'GET')).status, 503)
   assert.equal((await request(api, 'PATCH', initial)).body.error, 'RATE_LIMIT_FALLBACK_UNAVAILABLE')
+})
+
+test('gemini-web is a home only, saved by the developer distribution only', async () => {
+  const saved = []
+  const settings = { rateLimitFallback: async () => empty, updateRateLimitFallback: async input => (saved.push(input), { revision: null, patterns: input.patterns }) }
+  const patch = (developerAccessAllowed, patterns) => request(createUsageApi({ settings, captureUsageContext: () => owner, developerAccessAllowed }),
+    'PATCH', { expectedRevision: null, patterns })
+  const gemini = { harness: 'gemini-web', model: 'carbon' }
+  assert.equal((await patch(true, [series(gemini)])).status, 200)
+  assert.equal((await patch(false, [series(gemini)])).body.error, 'RATE_LIMIT_FALLBACK_INPUT_INVALID')
+  assert.equal((await patch(true, [{ steps: [home, gemini] }])).body.error, 'RATE_LIMIT_FALLBACK_INPUT_INVALID')
+  assert.equal((await patch(false, [series()])).status, 200)
+  assert.equal(saved.length, 2)
+  assert.equal(rateLimitFallbackRecordValid({ revision: '00000000-0000-4000-8000-000000000000', patterns: [series(gemini)] }), true)
 })

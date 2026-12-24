@@ -139,6 +139,7 @@ flowchart LR
   m_runtime -->|"process-waits"| m_members
   m_terminals -->|"settings"| m_usage
   m_terminals -->|"registry"| m_members
+  m_usage -->|"distribution-profile"| m_distribution
   m_usage -->|"registry"| m_members
   m_usage -->|"connection"| m_terminals
   m_usage -->|"messages"| m_conversation
