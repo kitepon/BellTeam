@@ -320,9 +320,9 @@ stateDiagram-v2
 | gw-open-fail | Opening | 入力欄やピッカーが描画されない（セレクタ不一致） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない・失敗） | gw50-open-fail |
 | gw-open-blank | Opening | 保存したチャットが空の `/app` に落ちた（期限切れなど） | Sending | なし（保存した URL を捨て、新規扱いで起動文脈を付けて送る） | gw10h-resume-saved-chat |
 | gw-wait-tools | Waiting | 返信にツール呼び出しがある | Sending | なし（ツールの結果を同じチャットへ送り返す。停止・上限は上の行） | gw50-turn-loop |
-| gw-boot-resume | Idle | 本体・サイドカーの再起動のあと、または次の turn（`SessionStore` に保存した chat URL がある） | Opening | なし（保存した URL を開き直し、起動文脈なしで同じ turn を送り直す） | gw10h-resume-saved-chat |
+| gw-boot-resume | Idle | 本体・サイドカーの再起動のあと、または次の turn（`SessionStore` に保存した chat URL があり、`chatTurns` が 20 未満。20 以上は `gw-turn-rollover` が先） | Opening | なし（保存した URL を開き直し、起動文脈なしで同じ turn を送り直す） | gw10h-resume-saved-chat |
 | gw-newchat | Idle | 行頭の `/new`、`new_chat` ツール、または使用量が上限を超えた Rollover | Opening | なし（chat URL を捨て、起動文脈と要約を付けて空のチャットで始める） | gw15b-new-thread |
-| gw-turn-rollover | Idle | 配送の始まりで `chatTurns` が 20（`maxTurns`）以上（オーナー指示 2026-12-25：長いチャットは毎回の読み直しで利用枠を使う） | Opening | chat URL を捨て（`chars` と `chatTurns` は 0）、起動文脈と `summary(botId)` を付けて空のチャットで始める。見るのは配送の先頭だけ：1 通の中の往復（分割・上限の続き）の途中では切り替えないので、配送 1 回で 20 を超えることはある。`chatTurns` は返信を受けた往復ごとに 1 増え、空のチャットに移るたびに 0 に戻る。`turns`（Throughline の `turnNumber`）は増え続ける。保存の前に失敗・停止した配送は保存した値が残り、次の配送がもう一度切り替える | gw76-turn-rollover |
+| gw-turn-rollover | Idle | 配送の始まりで `chatTurns` が 20（`maxTurns`）以上（オーナー指示 2026-12-25：長いチャットは毎回の読み直しで利用枠を使う） | Opening | chat URL を捨て（`chars` と `chatTurns` は 0）、起動文脈と `summary(botId)` を付けて空のチャットで始める。見るのは配送の先頭だけ：1 通の中の往復（分割・上限の続き）の途中では切り替えないので、配送 1 回で 20 を超えることはある。`chatTurns` は返信を受けた往復ごとに 1 増え、空のチャットに移るたびに 0 に戻る。`turns`（Throughline の `turnNumber`）は増え続ける。保存の前に失敗・停止した配送は保存した値が残り、次の配送がもう一度切り替える。`chatTurns` の無い古いファイルは 0 から数える。限界：`outbox` に未記録の往復が残っていても切り替える（指示どおり）。その分は新しいチャットの引き継ぎに入らない | gw76-turn-rollover |
 | gw-reset | Idle | 親が `reset(botId)` を呼ぶ | Idle | なし（走っている turn を停止して終わるのを待ち、保存した chat URL を消す） | gw15b-reset |
 <!-- stateful-table:end -->
 
