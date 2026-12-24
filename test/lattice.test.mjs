@@ -1279,6 +1279,48 @@ test('cli: code chart maintenance never holds one of the gate slots (d0a42588)',
   await Promise.all(syncs)
 })
 
+test('core + cli: the receipt read goes ahead of background runs and answers unknown at its deadline (d0a42588)', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
+  const held = []
+  const spawned = fakeSpawn(child => {
+    const args = spawned.calls.find(call => call.child === child).args.slice(1)
+    if (args[1] === 'source') { child.stdout.emit('data', Buffer.from('{"charts":{"alpha":"s1"}}')); child.emit('close', 0) }
+    else held.push({ args, child })
+  })
+  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl, maxChildren: 1 })
+  const core = createLatticeCore({ cli, log: () => {}, chartDeadlineMs: 200 })
+  const until = async count => { while (held.length < count) await new Promise(resolve => setImmediate(resolve)) }
+  const receipt = () => core.ownerTaskReceipt({ projectId: 'alpha', operationId: 'op' })
+  const unknown = { projectId: 'alpha', operationId: 'op', invocationId: null, outcome: 'unknown', receipt: null }
+  // One background run holds the slot and two wait. The K2 probe takes a slot of its own, so one waiter may slip in between it and the read; the read then goes ahead of the rest.
+  const first = cli.run({ id: 'alpha', args: ['status'] }); await until(1)
+  const second = cli.run({ id: 'alpha', args: ['help'] }), third = cli.run({ id: 'alpha', args: ['--version'] })
+  const asked = receipt()
+  await new Promise(resolve => setTimeout(resolve, 20))
+  held[0].child.emit('close', 0); await until(2)
+  await new Promise(resolve => setTimeout(resolve, 20)) // the probe has answered; let the read join the queue
+  held[1].child.emit('close', 0); await until(3)
+  assert.equal(held[2].args[1], 'operation')
+  // Running at the deadline: unknown, and its child is killed.
+  assert.deepEqual(await asked, unknown)
+  assert.deepEqual(held[2].child.killed, ['SIGKILL'])
+  held[2].child.emit('close', null); await until(4)
+  // Still queued for a slot at the deadline: unknown, and it never spawns.
+  cli.exists = async () => true
+  assert.deepEqual(await receipt(), unknown)
+  held[3].child.emit('close', 0)
+  await Promise.all([first, second, third])
+  assert.equal(held.length, 4)
+  // A stuck K2 probe: unknown, and no run after the probe answers late.
+  let answer
+  let runs = 0
+  const stuck = createLatticeCore({ cli: { exists: () => new Promise(resolve => { answer = resolve }), run: async () => { runs++ } }, log: () => {}, chartDeadlineMs: 10 })
+  assert.deepEqual(await stuck.ownerTaskReceipt({ projectId: 'alpha', operationId: 'op' }), unknown)
+  answer(true)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(runs, 0)
+})
+
 test('stopping list refresh cancels its active read and drops pending charts', async () => {
   const x = rig({ firstListWaitMs: 20 })
   x.cli.charts.push('beta')

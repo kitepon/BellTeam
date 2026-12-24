@@ -24,7 +24,7 @@ async function pool(ids, fn) {
 const READ_GAP_MS = 10_000, READ_GAP_FACTOR = 4
 // A list asked during the child's first read waits this long for the charts to be read (the body's 60 s request timeout is the outer bound).
 const FIRST_LIST_WAIT_MS = 30_000
-// A root chart read answers inside this, below the parent's 60 s IPC timeout (d0a42588).
+// A root chart or receipt read answers inside this, below the parent's 60 s IPC timeout (d0a42588).
 const CHART_DEADLINE_MS = 50_000
 // The content of a chart never read.
 const UNREAD = Object.freeze({ name: null, createdBy: null, coordinator: false, state: 'unavailable', verifiedAt: null, members: [], cards: [], edges: [], waits: [], phases: [] })
@@ -428,15 +428,30 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     },
     // L20 receipt lookup (extension only): a read beside the project's writes, so no lock; it never creates a chart and never sends a command again.
     // The CLI keys the receipt by project, the Owner actor and the operation; the same call sees a write still in flight as `unknown`.
+    // At the deadline the answer is `unknown` (no evidence, observed again later), never a parent IPC timeout or a filed 503.
     ownerTaskReceipt: async ({ projectId, operationId }) => {
       const out = { projectId, operationId, invocationId: null, outcome: 'unknown', receipt: null }
-      if (!await cli.exists(projectId)) return out
-      const result = await cli.run({ id: projectId, args: ['todo', 'operation', 'show', '--json'], env: { LATTICE_SEAT_ID: 'owner', LATTICE_OPERATION_ID: operationId }, input: null })
-      if (result.exitCode !== 0) throw latticeError('LATTICE_UNAVAILABLE', 503)
-      const receipt = parse(result.stdout)
-      if (receipt?.schema !== 'lattice.operation_receipt.v1' || receipt.operationId !== operationId || receipt.projectId !== projectId) return out
-      const outcome = ['committed', 'refused', 'noop', 'collision'].includes(receipt.status) ? receipt.status : 'unknown'
-      return { ...out, invocationId: typeof receipt.invocationId === 'string' ? receipt.invocationId : null, outcome, receipt }
+      const limit = new AbortController()
+      const read = async () => {
+        if (!await cli.exists(projectId) || limit.signal.aborted) return out
+        const result = await cli.run({ id: projectId, args: ['todo', 'operation', 'show', '--json'], env: { LATTICE_SEAT_ID: 'owner', LATTICE_OPERATION_ID: operationId }, input: null, signal: limit.signal })
+        if (limit.signal.aborted) return out
+        if (result.exitCode !== 0) throw latticeError('LATTICE_UNAVAILABLE', 503)
+        const receipt = parse(result.stdout)
+        if (receipt?.schema !== 'lattice.operation_receipt.v1' || receipt.operationId !== operationId || receipt.projectId !== projectId) return out
+        const outcome = ['committed', 'refused', 'noop', 'collision'].includes(receipt.status) ? receipt.status : 'unknown'
+        return { ...out, invocationId: typeof receipt.invocationId === 'string' ? receipt.invocationId : null, outcome, receipt }
+      }
+      let timer
+      const late = new Promise(resolve => {
+        timer = setTimeout(() => {
+          resolve(out)
+          limit.abort(latticeError('LATTICE_CLI_TIMEOUT', 503))
+          log(`lattice-read ${projectId} LATTICE_RECEIPT_DEADLINE`)
+        }, chartDeadlineMs)
+      })
+      // The race holds the read's handlers, so its rejection after the deadline (the aborted queue wait) is not unhandled.
+      try { return await Promise.race([read(), late]) } finally { clearTimeout(timer) }
     },
     // L20 link observation (extension only): exact status `linked` proves association; no row is `absent`; a legacy row is `unknown`.
     ownerLinkState: async ({ projectId, plan, taskId }) => {
@@ -482,8 +497,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       return answer(unblockOutcome({ exitCode: result.exitCode, out, err: parse(result.stderr) }))
     }),
   }
-  // Calls made for a seat or a screen take a free CLI slot ahead of the background reads (README L3); the rest (refresh, nudge, deliver, blockers) wait their turn.
-  const FOREGROUND = ['charts', 'chart', 'history', 'run', 'ownerTask', 'unblock', 'link']
+  // Calls made for a seat, a screen or the extension take a free CLI slot ahead of the background reads (README L3); the rest (refresh, nudge, deliver, blockers) wait their turn.
+  const FOREGROUND = ['charts', 'chart', 'history', 'run', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'unblock', 'link', 'unlink']
   return Object.fromEntries(Object.entries(api).map(([name, value]) => [name, FOREGROUND.includes(name) ? (...args) => urgently(() => api[name](...args)) : value]))
   async function runOnce({ from, sender = from, projectId, args, input, name, ids = {} }, effect, read = false) {
     if (isPlanList(args) && name === undefined && input == null) {
