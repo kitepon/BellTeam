@@ -38,6 +38,23 @@ public sealed class AppLanguageTests
         Assert.Null(await Header(""));
     }
 
+    // F5(2): the Guide Bot is written in the language of this request, so the OS language is named even without an override.
+    [Fact]
+    public async Task TheHarnessChoiceNamesTheOsLanguageAndNoOtherCallDoes()
+    {
+        Fresh(); AppLanguage.Save("");
+        var seen = new List<string>();
+        using var api = new BellTeam.Core.BellApi(new("http://localhost/"), new StubHandler((request, _) => { seen.Add(request.Headers.AcceptLanguage.ToString()); return Task.FromResult(StubHandler.Json("""{"phase":"ready","harnesses":[],"complete":false}""")); }));
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+            var setup = new BellTeam.Core.SetupApi(api); await setup.SelectAsync("codex"); await setup.StatusAsync();
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
+        Assert.Equal(["de-DE", ""], seen);
+    }
+
     private static async Task<string?> Header(string id)
     {
         AppLanguage.Save(id);
