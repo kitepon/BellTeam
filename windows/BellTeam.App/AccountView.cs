@@ -22,6 +22,8 @@ internal sealed class AccountView : StackPanel, IDisposable
 
     // What the first screen (FirstScreenView) draws from: the browser step before the QR, the request on screen, what the last try ended with.
     public bool SigningInWithBrowser => signingIn && request is null;
+    // A sign-in kept on this PC, paid or not: the first screen offers the way out. An unreadable record counts, since sign-out removes it (Linux does the same).
+    public bool KeptSignIn { get { try { return local.KeptSignIn() is not null; } catch (LoginBillingException) { return true; } } }
     public LocalRequest? Request => request;
     // The return-link paste of the request on screen (null while no request is shown); the first screen draws its field.
     internal Func<string, Task<string?>>? Take { get; private set; }
