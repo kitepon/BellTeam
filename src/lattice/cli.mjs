@@ -104,6 +104,14 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     await acquire(signal)
     try { return await spawnOne(args, cwd, env, limitMs, signal) } finally { release() }
   }
+  // Code chart maintenance runs one at a time on its own slot, never in the gate above: a 120 s sync must not hold a slot chart reads wait for (d0a42588).
+  // It holds no gate slot and the gate never waits for it, so the two cannot deadlock; the peak is maxChildren + 1.
+  let maintenance = Promise.resolve()
+  const spawnMaintenance = (...args) => {
+    const done = maintenance.then(() => spawnOne(...args))
+    maintenance = done.catch(() => {})
+    return done
+  }
   const spawnOne = (args, cwd, env, limitMs = timeoutMs, signal) => new Promise((resolve, reject) => {
     signal?.throwIfAborted()
     const out = [], err = []
@@ -168,9 +176,9 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     async setName(id, name, from) { return host(id, ['chart', 'set', '--name', name, '--json'], { LATTICE_SEAT_ID: from }) },
     // K7: a code chart bound to its repo, kept current on request (fast-forward only; Lattice's own git and sensor).
     // K4 (0.107.0): lanes whose tasks skip the enforced start gates 1-3; the same value again answers `unchanged`.
-    setNoCodeLanes: (id, lanes) => host(id, ['chart', 'set', '--no-code-lane', lanes.join(','), '--json']),
-    repoBind: (id, url, branch) => host(id, ['chart', 'repo', 'bind', '--url', url, '--branch', branch, '--json']),
-    repoSync: id => host(id, ['chart', 'repo', 'sync', '--json'], {}, 120000),
+    setNoCodeLanes: (id, lanes) => host(id, ['chart', 'set', '--no-code-lane', lanes.join(','), '--json'], {}, undefined, spawnMaintenance),
+    repoBind: (id, url, branch) => host(id, ['chart', 'repo', 'bind', '--url', url, '--branch', branch, '--json'], {}, undefined, spawnMaintenance),
+    repoSync: id => host(id, ['chart', 'repo', 'sync', '--json'], {}, 120000, spawnMaintenance),
     // Owner-lane filing record (README L18): one JSON object. Missing = {}.
     // A symlink or malformed file is moved aside (`.invalid-<ms>`) and starts empty; the body adopts a request already filed for the task by its session_label (L18), so nothing is filed twice.
     readOwnerRecord: () => readRecord(recordFile),

@@ -374,7 +374,8 @@ test('core: a chart name is set by a seat, read beside the store, and a failed n
   await assert.rejects(x.core.run({ from: 'bot-a', projectId: 'alpha', args: [], input: null }), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE' })
   await assert.rejects(x.core.run({ from: 'bot-a', projectId: 'nochart', args: [], input: null, name: '名前' }), { code: 'LATTICE_CHART_NOT_FOUND', status: 404 })
   assert.deepEqual([x.cli.named.some(([id]) => id === 'nochart'), 'nochart' in x.cli.metas], [false, false], 'a rename of a missing chart writes nothing')
-  x.cli.fail.add('name'); x.cli.tokens.alpha += 1
+  // A rename drops the kept catalogue row, so the next read lists again.
+  x.cli.fail.add('name'); await x.core.run({ from: 'bot-a', projectId: 'alpha', args: [], input: null, name: 'Lattice組込' })
   const failed = await x.chart()
   assert.deepEqual([failed.name, failed.degraded], ['Lattice組込', ['lattice-read']])
   x.cli.fail.delete('name')
@@ -450,7 +451,7 @@ test('core: a chart waiting on another chart re-reads when that chart changes, n
   assert.equal(alphaReads(), 2, 'stable while neither chart moves')
   x.cli.tokens.other = 2; await x.chart()
   assert.equal(alphaReads(), 3, "the other chart's source moved")
-  x.cli.metas.other = { name: 'Other' }; x.cli.tokens.other = 3; await x.chart('other')
+  await x.core.run({ from: 'bot-a', projectId: 'other', args: [], input: null, name: 'Other' }); x.cli.tokens.other = 3; await x.chart('other')
   const reprojected = await x.chart()
   assert.deepEqual([alphaReads(), reprojected.externals[0].chartName], [4, 'Other'], "the other chart's source moved; its new memo name rides along")
   x.cli.reads.other = chartRead({ status: 'done' }); x.clock.now += 1; await x.core.run({ from: 'bot-a', projectId: 'other', args: ['todo', 'start'], input: null }); await x.chart('other')
@@ -1204,8 +1205,9 @@ test('a stale summary omits its stamp and a fresh detail never joins its backgro
   const run = x.cli.run
   let release
   const gate = new Promise(resolve => { release = resolve })
+  let background // the list refresh's read is the first signalled one; a chart call's own read carries its deadline signal
   x.cli.run = async call => {
-    if (call.signal && call.args.join(' ') === READ) {
+    if (call.signal && call.args.join(' ') === READ && (background ??= call.signal) === call.signal) {
       const response = await run(call)
       await gate
       return response
@@ -1224,6 +1226,57 @@ test('a stale summary omits its stamp and a fresh detail never joins its backgro
   const [current] = (await x.core.charts({}, x.effect)).charts
   assert.deepEqual([current.counts.working, current.updatedAt, current.epoch, current.version],
     [1, at(21), latest.epoch, latest.version], 'an older background result cannot overwrite the fresh detail')
+})
+
+test('core: a chart read answers at its deadline, degraded, and cancels its own display read (d0a42588)', async () => {
+  const x = rig({ chartDeadlineMs: 20 })
+  assert.equal((await x.chart()).degraded.length, 0)
+  const run = x.cli.run
+  let aborted = 0
+  x.cli.run = call => call.args.join(' ') === READ ? new Promise((resolve, reject) => call.signal.addEventListener('abort', () => { aborted++; reject(call.signal.reason) }, { once: true })) : run(call)
+  x.cli.tokens.alpha = 2
+  const kept = await x.chart()
+  validateLatticeResult('chart', kept)
+  assert.deepEqual([kept.state, kept.cards.length > 0, kept.degraded, aborted], ['verified', true, ['lattice-read'], 1])
+  // Never read, and stuck behind a merged probe that nothing cancels.
+  const y = rig({ chartDeadlineMs: 20 })
+  y.cli.sources = () => new Promise(() => {})
+  const unread = await y.chart()
+  validateLatticeResult('chart', unread)
+  assert.deepEqual([unread.state, unread.cards, unread.degraded], ['unavailable', [], ['lattice-read']])
+  // The next read succeeds.
+  x.cli.run = run
+  assert.deepEqual((await x.chart()).degraded, [])
+})
+
+test('core: a write that moves the token does not list every chart again (d0a42588)', async () => {
+  const x = rig()
+  await x.chart()
+  const lists = x.count('list')
+  x.cli.tokens.alpha = 2
+  await x.chart()
+  assert.deepEqual([x.count('list'), x.count(READ)], [lists, 2])
+})
+
+test('cli: code chart maintenance never holds one of the gate slots (d0a42588)', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
+  const held = []
+  const spawned = fakeSpawn(child => {
+    const args = spawned.calls.at(-1).args.slice(1)
+    const finish = () => { child.stdout.emit('data', Buffer.from('{"status":"synced"}')); child.emit('close', 0) }
+    if (args[1] === 'repo') held.push(finish); else finish()
+  })
+  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl, maxChildren: 1 })
+  const syncs = [cli.repoSync('alpha'), cli.repoSync('beta')]
+  while (!held.length) await new Promise(resolve => setImmediate(resolve))
+  assert.equal((await cli.run({ id: 'alpha', args: ['status'] })).exitCode, 0, 'a seat run goes through while a sync runs')
+  assert.equal(held.length, 1, 'one maintenance child at a time')
+  // Either sync may reach the slot first: finish whichever child is held.
+  for (let done = 0; done < 2; done++) {
+    while (!held.length) await new Promise(resolve => setImmediate(resolve))
+    held.shift()()
+  }
+  await Promise.all(syncs)
 })
 
 test('stopping list refresh cancels its active read and drops pending charts', async () => {

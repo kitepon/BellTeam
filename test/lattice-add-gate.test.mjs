@@ -340,6 +340,10 @@ test('B2: the first todo start refusal carries the task card; an unreadable memo
   assert.equal(runs.length, 1)
   const none = setup({ exitCode: 0, result: {} })
   await assert.rejects(none.call(start), error => error.code === START_CHECK_CODE && !/着手する工程/u.test(error.message))
+  // A memo that does not answer in time adds nothing and does not hold the refusal (d0a42588).
+  const stuck = { chart: () => new Promise(() => {}) }
+  await assert.rejects(latticeToolHandlers.lattice({ lattice: stuck, from: 'bot-a', registry, addGate: createAddGate(), cardWaitMs: 10, args: { project: 'p', args: start } }),
+    error => error.code === START_CHECK_CODE && !/着手する工程/u.test(error.message))
 })
 
 test('C6: todo done reads the task once; a task or a recorded cause never reads the chart; a bug is checked against that one card; first aid re-checks the chart; a failed show falls to the chart', async () => {
