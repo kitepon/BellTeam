@@ -60,7 +60,10 @@ export function resumeUnavailable(value, sessionId) {
 // shortcut: a symbol Aiterm adds later reads as null, add it here when one appears.
 const NATIVE_REASONS = new Set(['enclosing_target_differs', 'native_condition_refused', 'nested_creation', 'new_session_not_admitted',
   'receipt_name_differs', 'receipt_not_expected', 'send_target_differs', 'native_pane_gone', 'native_identity_changed',
-  'native_pane_exited', 'native_creation_marker_changed', 'native_condition_unevaluated'])
+  'native_pane_exited', 'native_creation_marker_changed', 'native_condition_unevaluated',
+  // 0.70.187: the native identity probe could not be read.
+  'sessions_list_unreadable', 'display_message_incomplete', 'display_message_failed', 'process_start_unreadable',
+  'creation_process_start_unreadable', 'resume_process_start_unreadable'])
 
 // delivery-details.md (kiro-launch-fail-rapi): only Aiterm's closed tokens leave a refusal Aiterm answered; its text may hold private values.
 export function aitermFailureCause(error) {
