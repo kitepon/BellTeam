@@ -326,6 +326,8 @@ struct RegisteredDeviceRecoveryCard: View {
         .onChange(of: recovery.enrolled) { _, new in if let new { entry = new } }
         .onChange(of: account.hasOwnStoreContract) { _, own in if !own, enrollmentRole == .parent { enrollmentRole = nil } }
         .onChange(of: recovery.roleVersion) { _, _ in Task { await readRole() } }
+        // 「購読する」 starts the entry through its own recovery object, so read the role again once the account's work ends.
+        .onChange(of: account.busy) { _, busy in if !busy { Task { await readRole() } } }
         .confirmationDialog("親端末の役割を引き継ぎますか？", isPresented: $confirmingRecovery, titleVisibility: .visible) {
             Button("Appleで引き継ぐ") { Task { await recover(provider: "apple") } }
             if offersGoogle {
