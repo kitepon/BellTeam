@@ -1,12 +1,12 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-24T06:04:23Z",
-  "expiresAt": "2026-12-31T06:04:23Z",
+  "publishedAt": "2026-12-24T06:28:45Z",
+  "expiresAt": "2026-12-31T06:28:45Z",
   "releases": [
     {
       "componentId": "usage",
-      "sourceCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9",
-      "versionId": "2d4ca312c14a175cec17d1a76bba7dafb1b5f37c6b792eeea37f8942d77ae571",
+      "sourceCommit": "b2ff3d592462de8308096f90fd00eb6b886764f7",
+      "versionId": "6455759fa5d86891dfdc088dab74ca95bd8f3c2398a154c110807fb09e0360e7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -14,16 +14,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T134619Z/usage-337890d390abb7906a7bea63d8eab97777dfbeb9-linux-amd64.tar.gz",
-          "bytes": 251338,
-          "sha256": "2d4ca312c14a175cec17d1a76bba7dafb1b5f37c6b792eeea37f8942d77ae571"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T061126Z/usage-b2ff3d592462de8308096f90fd00eb6b886764f7-linux-amd64.tar.gz",
+          "bytes": 251412,
+          "sha256": "6455759fa5d86891dfdc088dab74ca95bd8f3c2398a154c110807fb09e0360e7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T134619Z/usage-337890d390abb7906a7bea63d8eab97777dfbeb9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10773,
-          "sha256": "640905363624838f5df5a5bfdfe96a2c0872628683cff87a1ad9a6ed168158eb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T061126Z/usage-b2ff3d592462de8308096f90fd00eb6b886764f7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10714,
+          "sha256": "0f1ce9336916970e101434812327d1faacabf06a3482a6d4503f8b4785bc077b"
         },
-        "signerCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9"
+        "signerCommit": "b2ff3d592462de8308096f90fd00eb6b886764f7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -52,8 +52,8 @@
     },
     {
       "componentId": "usage",
-      "sourceCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9",
-      "versionId": "230bc234822eefeedb875530cec3da56578d2aee75b986e2407e80add7e19065",
+      "sourceCommit": "b2ff3d592462de8308096f90fd00eb6b886764f7",
+      "versionId": "c416d7004b4e0bd274cbd59ff8d35b499d5801369a0615e8c1f0217143d74905",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -61,16 +61,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T134619Z/usage-337890d390abb7906a7bea63d8eab97777dfbeb9-linux-arm64.tar.gz",
-          "bytes": 251338,
-          "sha256": "230bc234822eefeedb875530cec3da56578d2aee75b986e2407e80add7e19065"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T061126Z/usage-b2ff3d592462de8308096f90fd00eb6b886764f7-linux-arm64.tar.gz",
+          "bytes": 251414,
+          "sha256": "c416d7004b4e0bd274cbd59ff8d35b499d5801369a0615e8c1f0217143d74905"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T134619Z/usage-337890d390abb7906a7bea63d8eab97777dfbeb9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10820,
-          "sha256": "aed644039637e146503fcefd922950da630f084219cf9f107dd3f24b840e62ac"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T061126Z/usage-b2ff3d592462de8308096f90fd00eb6b886764f7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10855,
+          "sha256": "ab9ad7c0ef89748d67709807dc0f3eeb5ef7f1fa39ffe0c1e76c1679f8e8f380"
         },
-        "signerCommit": "337890d390abb7906a7bea63d8eab97777dfbeb9"
+        "signerCommit": "b2ff3d592462de8308096f90fd00eb6b886764f7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d777e5afe5df8d9e27638207ba91ed8d4e237a82",
-      "versionId": "a69e6c873d299963b5acb3e6813b1214fcabed3387f711a2db30bb90d3709afe",
+      "sourceCommit": "b2ff3d592462de8308096f90fd00eb6b886764f7",
+      "versionId": "b94a679ca28780a433c0aa293f754f0179b6325bad77451ddd5b048b22633e2d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T005920Z/execution-d777e5afe5df8d9e27638207ba91ed8d4e237a82-linux-amd64.tar.gz",
-          "bytes": 4094836,
-          "sha256": "a69e6c873d299963b5acb3e6813b1214fcabed3387f711a2db30bb90d3709afe"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T061211Z/execution-b2ff3d592462de8308096f90fd00eb6b886764f7-linux-amd64.tar.gz",
+          "bytes": 4096345,
+          "sha256": "b94a679ca28780a433c0aa293f754f0179b6325bad77451ddd5b048b22633e2d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T005920Z/execution-d777e5afe5df8d9e27638207ba91ed8d4e237a82-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10845,
-          "sha256": "c2175fdc753c8a624737b0e87259c5d7f26493f37123d64c5e5e451414b5a2d7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T061211Z/execution-b2ff3d592462de8308096f90fd00eb6b886764f7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10970,
+          "sha256": "ff1372a38caa0c73556716bbe191ed27c7122c265f21b29f394e43494c03494b"
         },
-        "signerCommit": "d777e5afe5df8d9e27638207ba91ed8d4e237a82"
+        "signerCommit": "b2ff3d592462de8308096f90fd00eb6b886764f7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの席で、AIを切り替えて戻した後に返事が画面に出なくなる不具合を直しました。"
+        "Gemini Webの席が利用上限に達した時は、設定した切り替え先に回すようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d777e5afe5df8d9e27638207ba91ed8d4e237a82",
-      "versionId": "b9b0be5ee8241bd7cbf0d26defbb174caaae30fa2a9ebc841b5bf2ab19b6cc7a",
+      "sourceCommit": "b2ff3d592462de8308096f90fd00eb6b886764f7",
+      "versionId": "455750c16d3898667128d681807c4c08676ba5e3719c2f3db349d7cca6d89917",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T005920Z/execution-d777e5afe5df8d9e27638207ba91ed8d4e237a82-linux-arm64.tar.gz",
-          "bytes": 4094835,
-          "sha256": "b9b0be5ee8241bd7cbf0d26defbb174caaae30fa2a9ebc841b5bf2ab19b6cc7a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T061211Z/execution-b2ff3d592462de8308096f90fd00eb6b886764f7-linux-arm64.tar.gz",
+          "bytes": 4096349,
+          "sha256": "455750c16d3898667128d681807c4c08676ba5e3719c2f3db349d7cca6d89917"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T005920Z/execution-d777e5afe5df8d9e27638207ba91ed8d4e237a82-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10845,
-          "sha256": "3aecaccbddc8a113b5d6ff3063e572fbd8373a8abbe482aa3efbda8147833ae2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T061211Z/execution-b2ff3d592462de8308096f90fd00eb6b886764f7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10986,
+          "sha256": "c1b5691792a058b6ccf79b06fb4695bd81a2159e87f8f48f2a00725d07794f64"
         },
-        "signerCommit": "d777e5afe5df8d9e27638207ba91ed8d4e237a82"
+        "signerCommit": "b2ff3d592462de8308096f90fd00eb6b886764f7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの席で、AIを切り替えて戻した後に返事が画面に出なくなる不具合を直しました。"
+        "Gemini Webの席が利用上限に達した時は、設定した切り替え先に回すようにしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "26363ab7257d8a32814e540b59621ffabdb084c1",
-      "versionId": "sha256:63269bdedfe7d0c30dcc63ce823e24f064f1388e05230a9c58a6a1d1b38eeb9e",
+      "sourceCommit": "93d45aab38786a46dab157d21ed027d9fe70556d",
+      "versionId": "sha256:9e558eee79334abe43379fa5fc9dcecdcd14f75533781d76e0afdaa62ca2728e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:63269bdedfe7d0c30dcc63ce823e24f064f1388e05230a9c58a6a1d1b38eeb9e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e558eee79334abe43379fa5fc9dcecdcd14f75533781d76e0afdaa62ca2728e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "初期設定が途中の状態で、起動と再起動を繰り返すことがある不具合を直しました。"
+        "Gemini Webの席で、返事が始まらないまま10分止まる不具合を直しました。指定したモデルが使えない時に、黙って別のモデルで答えないようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "26363ab7257d8a32814e540b59621ffabdb084c1",
-      "versionId": "sha256:63269bdedfe7d0c30dcc63ce823e24f064f1388e05230a9c58a6a1d1b38eeb9e",
+      "sourceCommit": "93d45aab38786a46dab157d21ed027d9fe70556d",
+      "versionId": "sha256:9e558eee79334abe43379fa5fc9dcecdcd14f75533781d76e0afdaa62ca2728e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:63269bdedfe7d0c30dcc63ce823e24f064f1388e05230a9c58a6a1d1b38eeb9e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9e558eee79334abe43379fa5fc9dcecdcd14f75533781d76e0afdaa62ca2728e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "初期設定が途中の状態で、起動と再起動を繰り返すことがある不具合を直しました。"
+        "Gemini Webの席で、返事が始まらないまま10分止まる不具合を直しました。指定したモデルが使えない時に、黙って別のモデルで答えないようにしました。"
       ]
     },
     {
