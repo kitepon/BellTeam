@@ -385,6 +385,9 @@ test('診断へ残す理由は、Aitermが返した断りの既知の記号だ�
   assert.deepEqual(aitermFailureCause(new Error('native_reason=privatevalue123')), { cause: null, native_reason: null })
   assert.deepEqual(aitermFailureCause(Object.assign(new Error('aiterm: AGENT_LAUNCH_UNCONFIRMED: x native_reason=privatevalue123'), { aitermResponseReturned: true })),
     { cause: 'AGENT_LAUNCH_UNCONFIRMED', native_reason: null })
+  for (const reason of ['sessions_list_unreadable', 'display_message_incomplete', 'display_message_failed', 'process_start_unreadable',
+    'creation_process_start_unreadable', 'resume_process_start_unreadable'])
+    assert.equal(aitermFailureCause(Object.assign(new Error(`aiterm: X: native_reason=${reason}`), { aitermResponseReturned: true })).native_reason, reason)
 })
 
 // chart-reminder-first-wake (lab 2026-11-25 23:31 JST): a woken seat took the words, then its turn wait ended in an outcome Aiterm did not
