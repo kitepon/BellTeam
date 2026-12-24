@@ -75,7 +75,7 @@ internal sealed class ChildJoinView : StackPanel
         var valid = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         valid.Children.Add(new Spinner { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         valid.Children.Add(Id(Text(LocalFormText.ValidUntil(until), 14, Muted), "child-join-valid")); Children.Add(valid);
-        AddCodeBlock(this, join.Code, "child-join", join.BoundCodeAsync, link);   // right under the QR, before the sentence: it must show without scrolling
+        AddCodeBlock(this, join.Code, "child-join", join.BoundCodeAsync, link, ChildJoinText.CodeLead);   // right under the QR, before the sentence: it must show without scrolling
         var guidance = Text(LocalFormText.Qr, 15, Ink, FontWeights.SemiBold, new Thickness(0, 14, 0, 0)); Id(guidance, "child-join-qr-guidance"); Children.Add(guidance);
         var cancel = FirstScreenView.Button(ChildJoinText.LeaveNo, Fill, Ink, join.CancelJoin, "child-join-cancel"); cancel.HorizontalAlignment = HorizontalAlignment.Center; Children.Add(cancel);
     }
@@ -84,11 +84,11 @@ internal sealed class ChildJoinView : StackPanel
     private static (string Key, string Code)? made;   // the code the person asked for, kept while the same QR is on screen (a repaint must not lose it); a new QR drops it
 
     /// <summary>boundCode + qr: no plain code (a keyed request) -> the button that asks for it (the same code the QR carries; contract 1.70 s11.12, 1.60).</summary>
-    internal static void AddCodeBlock(Panel into, string? code, string id, Func<CancellationToken, Task<string>>? boundCode = null, string? qr = null)   // contract 1.70 s11.12: every QR screen shows its text code beside it; id = the screen's automation prefix
+    internal static void AddCodeBlock(Panel into, string? code, string id, Func<CancellationToken, Task<string>>? boundCode, string? qr, string hint)   // hint: who takes the pasted code (Approval Box or the parent device); contract 1.70 s11.12: every QR screen shows its text code beside it; id = the screen's automation prefix
     {
         if (code is not { Length: > 0 } && made is { } kept && qr is not null && kept.Key == qr) code = kept.Code;
-        if (code is not { Length: > 0 }) { if (boundCode is not null) AddBoundCodeButton(into, boundCode, id, qr); return; }
-        var lead = Text(ChildJoinText.CodeLead, 14, Muted, null, new Thickness(0, 10, 0, 4)); Id(lead, id + "-code-lead"); into.Children.Add(lead);
+        if (code is not { Length: > 0 }) { if (boundCode is not null) AddBoundCodeButton(into, boundCode, id, qr, hint); return; }
+        var lead = Text(hint, 14, Muted, null, new Thickness(0, 10, 0, 4)); Id(lead, id + "-code-lead"); into.Children.Add(lead);
         // One row (text beside the copy button) so the code stays in view under the QR in a 640 px window.
         var box = new System.Windows.Controls.TextBox { Text = code, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 48, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontSize = 12, VerticalContentAlignment = VerticalAlignment.Center };
         System.Windows.Automation.AutomationProperties.SetName(box, ChildJoinText.CodeLabel); Id(box, id + "-code");
@@ -98,7 +98,7 @@ internal sealed class ChildJoinView : StackPanel
         row.Children.Add(box); Grid.SetColumn(copy, 1); row.Children.Add(copy); into.Children.Add(row);
     }
 
-    private static void AddBoundCodeButton(Panel into, Func<CancellationToken, Task<string>> boundCode, string id, string? qr)
+    private static void AddBoundCodeButton(Panel into, Func<CancellationToken, Task<string>> boundCode, string id, string? qr, string hint)
     {
         var holder = new StackPanel(); var cancel = new CancellationTokenSource(); holder.Unloaded += (_, _) => cancel.Cancel();
         var failure = Text("", 13, Red, null, new Thickness(0, 6, 0, 0)); failure.Visibility = Visibility.Collapsed; Id(failure, id + "-code-make-error");
@@ -112,7 +112,7 @@ internal sealed class ChildJoinView : StackPanel
                 var code = await boundCode(cancel.Token);
                 if (cancel.IsCancellationRequested) return;
                 if (qr is not null) made = (qr, code);
-                holder.Children.Clear(); AddCodeBlock(holder, code, id);
+                holder.Children.Clear(); AddCodeBlock(holder, code, id, null, null, hint);
             }
             catch (OperationCanceledException) { }
             catch (Exception error)

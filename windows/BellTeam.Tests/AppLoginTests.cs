@@ -281,6 +281,7 @@ public sealed class AppLoginTests
         var view = new FirstScreenView(new AccountView(Local())); view.ShowApproval("QR-LINK", DateTimeOffset.Now.AddMinutes(10), "QR-CODE");
         var box = Descendants<TextBox>(view).Single(b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code");
         Assert.Equal("QR-CODE", box.Text); Assert.True(box.IsReadOnly);
+        Assert.Contains(LocalFormText.CodeHint, Texts(view)); Assert.DoesNotContain(ChildJoinText.CodeLead, Texts(view));   // BellTeam's own code is pasted into the parent device, not Approval Box
         Assert.Contains(Descendants<Button>(view), b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code-copy");
     });
 
@@ -294,6 +295,7 @@ public sealed class AppLoginTests
         Assert.DoesNotContain(Descendants<TextBox>(view), b => System.Windows.Automation.AutomationProperties.GetAutomationId(b) == "first-screen-code");
         Click(view, ChildJoinText.CodeLabel); Assert.Equal(1, asked);
         done.SetResult("BOUND-CODE"); Until(() => Descendants<TextBox>(view).Any(b => b.Text == "BOUND-CODE"));
+        Assert.Contains(LocalFormText.CodeHint, Texts(view));
         Assert.DoesNotContain(Descendants<Button>(view), b => System.Windows.Automation.AutomationProperties.GetName(b) == ChildJoinText.CodeLabel);
         var again = new FirstScreenView(new AccountView(Local())); again.ShowApproval("BOUND-QR", DateTimeOffset.Now.AddMinutes(10), null, null, Bound);
         Assert.Contains(Descendants<TextBox>(again), b => b.Text == "BOUND-CODE");   // the same QR repainted keeps the code without asking again

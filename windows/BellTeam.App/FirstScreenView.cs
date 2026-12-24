@@ -84,7 +84,7 @@ internal sealed class FirstScreenView : StackPanel
         var valid = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         valid.Children.Add(new Spinner { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         valid.Children.Add(Text(LocalFormText.ValidUntil(expiry), 14, Muted)); Children.Add(valid);
-        ChildJoinView.AddCodeBlock(this, code, "first-screen", boundCode, qr);   // right under the QR, before the sentence: it must show without scrolling
+        ChildJoinView.AddCodeBlock(this, code, "first-screen", boundCode, qr, LocalFormText.CodeHint);   // right under the QR, before the sentence: it must show without scrolling
         var guidance = Text(LocalFormText.Qr, 15, Ink, FontWeights.SemiBold, new Thickness(0, 14, 0, 0)); System.Windows.Automation.AutomationProperties.SetAutomationId(guidance, "first-screen-qr-guidance"); Children.Add(guidance);
         // The return link (lbr1) pasted by hand: the way in when the phone's reply over the LAN cannot reach this PC (the same field as Settings, Apple, Android and Linux).
         if (take is not null) LocalRequestView.AddPaste(this, take, (label, click) => Button(label, Fill, Ink, () => _ = click(), "first-screen-paste", bordered: true), "first-screen");
