@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-24T15:20:58Z",
-  "expiresAt": "2026-12-31T15:20:58Z",
+  "publishedAt": "2026-12-24T15:45:32Z",
+  "expiresAt": "2026-12-31T15:45:32Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2",
-      "versionId": "sha256:f125d56af2c298ad8c85c38d4fdfe98552ad3b3e62fa6de6cd9b0d538f90e35a",
+      "sourceCommit": "e61305ec328f5bf4e8e51438a99e4338fd49076b",
+      "versionId": "sha256:98a01936344969eda76deea109ec1c9d545744362b0c2b7e160b8a12c3e6d059",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f125d56af2c298ad8c85c38d4fdfe98552ad3b3e62fa6de6cd9b0d538f90e35a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:98a01936344969eda76deea109ec1c9d545744362b0c2b7e160b8a12c3e6d059"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "定期的に確認する予定を、期限を決めて工程に接続できるようにしました。AIの操作に使う部品を新しい版にしました。"
+        "定期的に確認する予定を、期限を決めて工程に接続できるようにしました。Gemini Webの席は、20往復で新しいチャットに切り替わります。AIの操作に使う部品を新しい版にしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b6447fb7382655800a37aa3e622d2e06c7ae1af2",
-      "versionId": "sha256:f125d56af2c298ad8c85c38d4fdfe98552ad3b3e62fa6de6cd9b0d538f90e35a",
+      "sourceCommit": "e61305ec328f5bf4e8e51438a99e4338fd49076b",
+      "versionId": "sha256:98a01936344969eda76deea109ec1c9d545744362b0c2b7e160b8a12c3e6d059",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f125d56af2c298ad8c85c38d4fdfe98552ad3b3e62fa6de6cd9b0d538f90e35a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:98a01936344969eda76deea109ec1c9d545744362b0c2b7e160b8a12c3e6d059"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "定期的に確認する予定を、期限を決めて工程に接続できるようにしました。AIの操作に使う部品を新しい版にしました。"
+        "定期的に確認する予定を、期限を決めて工程に接続できるようにしました。Gemini Webの席は、20往復で新しいチャットに切り替わります。AIの操作に使う部品を新しい版にしました。"
       ]
     },
     {
