@@ -332,7 +332,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
     async awaitReply() {
       const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: ${BUSY_OF}(last), ghost: (${BUSY_OF})(null) && ${FINISHED_OF}(last), thoughts: ${THOUGHTS_OF}, consent: ${CONSENT_OF}, login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
       const start = Date.now()
-      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, busyAt = start, progress = null, noReplySince = null, cardKey = null, cardRepeats = 0
+      let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, busyAt = start, progress = null, noReplySince = null, cardKey = null, cardRepeats = 0, carded = false
       const trace = () => JSON.stringify({ count: state.count, busy: state.busy, href: state.href, lastTextLen: state.text?.length, thoughts: state.thoughts })
       // gw49: the limit counts from the last progress (reply nodes, reply text, thoughts, a consent press), not from a Stop button merely being visible: a ghost Stop on a frozen page must not hang the turn (live 2026-12-18). Real thinking keeps changing model-thoughts.
       while (Date.now() - busyAt < replyTimeoutMs) {
@@ -345,7 +345,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           // Self-exit if the page replaced the button each tick: the same card (sig + text) pressed MAX_CLICKS_PER_CARD times in a row no longer counts as progress, so replyTimeoutMs ends the wait.
           const key = sig + '|' + state.consent
           if (!(await allowConsent(state.consent, ''))) { await sleep(pollMs); continue }
-          cardRepeats = key === cardKey ? cardRepeats + 1 : 1; cardKey = key
+          cardRepeats = key === cardKey ? cardRepeats + 1 : 1; cardKey = key; carded = true // a card proves the generation started, even if no Stop button was seen yet
           since = Date.now()
           if (cardRepeats < MAX_CLICKS_PER_CARD) busyAt = since
           continue
@@ -357,7 +357,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         if (!state.count && !seenBusy && !state.busy) {
           if (!warned && Date.now() - start >= warnAfterMs) { warned = true; console.warn('gemini-web: no new reply yet ' + trace()) }
           // gw74: the composer emptied but no Stop button and no reply node ever appeared: the submit was swallowed. Same code as a hang, so the chat is dropped (gw-stuck-exit).
-          if (Date.now() - start >= neverStartedMs) throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'generation never started within ' + neverStartedMs + 'ms of the submit ' + trace())
+          if (!carded && Date.now() - start >= neverStartedMs) throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'generation never started within ' + neverStartedMs + 'ms of the submit ' + trace())
           await sleep(pollMs); continue // the new reply has not appeared yet
         }
         seenBusy ||= state.busy
