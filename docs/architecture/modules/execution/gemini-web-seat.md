@@ -45,7 +45,7 @@ A read-back mismatch without a quota notice or a disabled item is not a limit: g
 
 Self-exit: every limit has a finite resetAt. Known limits of this design: the Gemini chat and the fallback seat do not see each other's turns beyond the Throughline handoff.
 
-**Depends on usage** (plan task `t3c-mika-usage-fallback-impl`): `rate-limit-fallback` accepts `gemini-web` only when `developerAccessAllowed === true`; commercial builds stay as they are. The native settings editors do not change: a developer pattern is saved through the settings API.
+**Depends on usage** (plan task `t3c-mika-usage-fallback-impl`): `rate-limit-fallback` accepts `gemini-web` only when `developerAccessAllowed === true`; commercial builds stay as they are. Native settings editors (Apple, Windows, Linux, Android) offer `gemini-web` as Home (`steps[0]`) only when `/api/models` lists it (or already saved); fallback targets (`steps[1..]`) stay the five CLI harnesses.
 
 ## Function diagram
 
