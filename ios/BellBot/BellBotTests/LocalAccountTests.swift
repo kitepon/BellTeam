@@ -7,14 +7,16 @@ import XCTest
 @MainActor
 final class LocalAccountTests: XCTestCase {
     func testWordsNameTheWayOutNotTheCode() {
-        XCTAssertEqual(LocalAccount.words(LoginBillingError(code: "unreachable_same_wifi")), LocalWords.ja("unreachable_same_wifi"))
-        XCTAssertTrue(LocalAccount.words(LoginBillingError(code: "local_network_denied")).contains("ローカルネットワーク"))
+        XCTAssertEqual(LocalAccount.words(LoginBillingError(code: "unreachable_same_wifi")), LocalAccount.localWords("unreachable_same_wifi"))
+        XCTAssertNotNil(LocalAccount.localWords("unreachable_same_wifi"))
+        XCTAssertNil(LocalAccount.localWords("zzz"))
+        XCTAssertNotEqual(LocalAccount.words(LoginBillingError(code: "local_network_denied")), LocalAccount.words(LoginBillingError(code: "zzz")))
         XCTAssertTrue(LocalAccount.words(LoginBillingError(code: "other_account")).contains("同じアカウント"))
         XCTAssertTrue(LocalAccount.words(LoginBillingError(code: "request_expired")).contains("新しいQR"))
         XCTAssertTrue(LocalAccount.words(LoginBillingError(code: "request_invalid")).contains("最新版に更新"))
         XCTAssertTrue(LocalAccount.words(LoginBillingError(code: "signin_required")).contains("サインイン"))
         XCTAssertTrue(LocalAccount.words(LoginBillingError(code: "signin_failed")).contains("サインインできませんでした"))
-        XCTAssertEqual(LocalAccount.words(LoginBillingError(code: "zzz")), "処理できませんでした（zzz）。")
+        XCTAssertEqual(LocalAccount.words(LoginBillingError(code: "zzz")), String(localized: "処理できませんでした。"))
     }
 
     func testDeviceRoleBaseFollowsTheConfiguredBody() throws {

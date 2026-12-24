@@ -215,7 +215,7 @@ private struct SettingsSplitView: View {
                         ForEach(section.pages) { page in
                             Group {
                                 if page == .profile { SettingsProfileRow(large: false) }
-                                else { SettingsCategoryRow(page: page) }
+                                else { SettingsCategoryRow(page: page, selected: selection == page) }
                             }
                             .tag(page)
                             .accessibilityIdentifier(page.accessibilityID)
@@ -291,6 +291,7 @@ private struct SettingsCategoryRow: View {
     @EnvironmentObject private var home: SettingsHomeState
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
     let page: SettingsPage
+    var selected = false
 
     #if targetEnvironment(macCatalyst)
     // Mac: normal Mac reading sizes, not the compact iOS-scaled ones.
@@ -319,9 +320,18 @@ private struct SettingsCategoryRow: View {
             }
             .layoutPriority(1)
             Spacer(minLength: 6)
-            if let badge = status.badge { BellBadge(text: badge, tone: status.tone) }
+            if let badge = status.badge { BellBadge(text: badge, tone: status.tone, onSelection: onSelection) }
         }
         .padding(.vertical, 3)
+    }
+
+    /// The Mac sidebar fills the selected row with violet; the iPad highlight is pale.
+    private var onSelection: Bool {
+        #if targetEnvironment(macCatalyst)
+        selected
+        #else
+        false
+        #endif
     }
 }
 
@@ -507,6 +517,10 @@ struct SettingsPageView: View {
         }
         .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)
+        #if targetEnvironment(macCatalyst)
+        // Scrolled rows must not show through the pane header.
+        .toolbarBackground(.visible, for: .navigationBar)
+        #endif
     }
 }
 
@@ -538,6 +552,8 @@ struct SettingsCardPage<Actions: View, Content: View>: View {
             .padding(20)
             .frame(maxWidth: .infinity)
         }
+        // Keeps the last card clear of the floating tab bar.
+        .contentMargins(.bottom, 32, for: .scrollContent)
         .background(Color(.systemGroupedBackground))
     }
 }

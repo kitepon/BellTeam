@@ -97,9 +97,13 @@ struct ReturnLinkPasteBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField(ChildJoinWords.pasteReturn, text: $pasted)
+            // A placeholder never wraps, so the sentence stands above the field.
+            Text(ChildJoinWords.pasteReturn).font(.footnote).foregroundStyle(BellTheme.muted)
+                .fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
+            TextField("", text: $pasted)
                 .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .focused($focused)
+                .accessibilityLabel(ChildJoinWords.pasteReturn)
                 .accessibilityIdentifier("return-link-field")
             Button(ChildJoinWords.useReturn) {
                 let text = pasted.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -268,7 +272,7 @@ struct StoreAccountCard: View {
 
 struct RegisteredDeviceRecoveryCard: View {
     @ObservedObject var recovery: RegisteredDeviceRecovery
-    let account: LocalAccount
+    @ObservedObject var account: LocalAccount
     private var offersGoogle: Bool { account.offersGoogle }
     @State private var entry: KeyholeEntry?
     @State private var canEnroll = false
@@ -323,7 +327,10 @@ struct RegisteredDeviceRecoveryCard: View {
         }
         .task { await readRole() }
         .onChange(of: recovery.enrolled) { _, new in if let new { entry = new } }
+        .onChange(of: account.hasOwnStoreContract) { _, own in if !own, enrollmentRole == .parent { enrollmentRole = nil } }
         .onChange(of: recovery.roleVersion) { _, _ in Task { await readRole() } }
+        // 「購読する」 starts the entry through its own recovery object, so read the role again once the account's work ends.
+        .onChange(of: account.busy) { _, busy in if !busy { Task { await readRole() } } }
         .confirmationDialog("親端末の役割を引き継ぎますか？", isPresented: $confirmingRecovery, titleVisibility: .visible) {
             Button("Appleで引き継ぐ") { Task { await recover(provider: "apple") } }
             if offersGoogle {
@@ -413,9 +420,11 @@ struct RegisteredDeviceRecoveryCard: View {
             }
             .disabled(busy)
         } else {
-            Button("この端末から親として始める") { enrollmentRole = .parent }
-                .buttonStyle(.bordered)
-                .disabled(busy)
+            if account.hasOwnStoreContract {
+                Button("この端末から親として始める") { enrollmentRole = .parent }
+                    .buttonStyle(.bordered)
+                    .disabled(busy)
+            }
             Button("子端末として登録する") { enrollmentRole = .child }
                 .buttonStyle(.borderedProminent)
                 .disabled(busy)
@@ -443,6 +452,7 @@ struct RegisteredDeviceRecoveryCard: View {
     private func enroll(_ role: KeyholeRole, provider: String?) async {
         await perform {
             if role == .parent {
+                guard account.hasOwnStoreContract else { return }
                 entry = try await recovery.startParent()
             } else if let provider {
                 try await recovery.requestCode(provider: provider, handOver: false)
