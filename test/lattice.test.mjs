@@ -1271,11 +1271,12 @@ test('cli: code chart maintenance never holds one of the gate slots (d0a42588)',
   while (!held.length) await new Promise(resolve => setImmediate(resolve))
   assert.equal((await cli.run({ id: 'alpha', args: ['status'] })).exitCode, 0, 'a seat run goes through while a sync runs')
   assert.equal(held.length, 1, 'one maintenance child at a time')
-  held.shift()()
-  await syncs[0]
-  while (!held.length) await new Promise(resolve => setImmediate(resolve))
-  held.shift()()
-  await syncs[1]
+  // Either sync may reach the slot first: finish whichever child is held.
+  for (let done = 0; done < 2; done++) {
+    while (!held.length) await new Promise(resolve => setImmediate(resolve))
+    held.shift()()
+  }
+  await Promise.all(syncs)
 })
 
 test('stopping list refresh cancels its active read and drops pending charts', async () => {
