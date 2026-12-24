@@ -19,7 +19,7 @@ import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.m
 const NOT_REGISTERED = 'This command is not registered.'
 const refuse = message => Object.assign(new Error(message), { code: 'RUN_REFUSED' })
 // A reason the caller may see (a server's status code or one of our fixed words): never a value from the item or the request.
-const SAFE_DETAIL = /^(?:unknown|smtp [2-5]\d\d|imap (?:NO|BAD|BYE)|token \d{3}|token request|no AUTH PLAIN|no archive folder|no MOVE|no such message|keywords do not persist|uidvalidity|connect|timeout|connection|io|item|request|keywords|nothing|date|control|q|id|labels|max_results|page_token|format|action)$/u
+const SAFE_DETAIL = /^(?:unknown|smtp [2-5]\d\d|imap (?:NO|BAD|BYE)|token \d{3}|token request|no AUTH PLAIN|no archive folder|no trash folder|no MOVE|no such message|keywords do not persist|uidvalidity|connect|timeout|connection|io|item|request|keywords|nothing|date|control|q|id|labels|max_results|page_token|format|action)$/u
 const ENTRY_ONLY = ['grant', 'revoke', 'import', 'entry.register', 'entry.remove'], DECISION_KEYS = ['id', 'role', 'record', 'need', 'reason']
 const REFUSALS = { stopped: 'This command is stopped by the operator.', denied: 'This command is not permitted.' }
 
@@ -229,12 +229,12 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     } finally { client.close() }
   }
 
-  // Mail sort (F19): keywords from the item's list and a move to the Archive folder, one message, the item's mailbox only.
+  // Mail sort (F19): keywords from the item's list and a move to the Archive (or, when the item says so, Trash) folder, one message, the item's mailbox only.
   async function sortMail(fields, request) {
     const client = await openImap(fields, imapConnect ? { connect: imapConnect } : {})
     try {
       return await sortMessage(client, { folder: fields.mail_sort_mailbox ?? 'INBOX', uid: request.uid, uidvalidity: request.uidvalidity, add: request.add, archive: request.archive === true,
-        allowed: (fields.mail_sort_keywords ?? '').split(',').map(k => k.trim()).filter(Boolean) })
+        moveTo: fields.mail_sort_move_to, allowed: (fields.mail_sort_keywords ?? '').split(',').map(k => k.trim()).filter(Boolean) })
     } finally { client.close() }
   }
 

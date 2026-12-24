@@ -13,7 +13,7 @@ const ITEM = { mail_host: 'imap.example.com', mail_user: 'me@example.com', mail_
 
 // A fake IMAP server that records every command and can lack features (no MOVE, no Archive folder, custom flags not permanent, other uidvalidity).
 async function fakeImap(opts = {}) {
-  const { move = true, archive = true, permanent = '\\Seen \\Deleted \\*', uidvalidity = 777 } = opts, seen = []
+  const { move = true, archive = true, trash = '', permanent = '\\Seen \\Deleted \\*', uidvalidity = 777 } = opts, seen = []
   const server = createServer(socket => {
     let buf = ''; socket.setEncoding('latin1'); socket.on('error', () => {}); socket.write('* OK ready\r\n')
     socket.on('data', d => { buf += d
@@ -22,7 +22,7 @@ async function fakeImap(opts = {}) {
         const line = buf.slice(0, eol); buf = buf.slice(eol + 2); seen.push(line)
         const [tag, cmd, ...rest] = line.split(' ')
         if (cmd === 'LOGIN') socket.write(tag + ' OK ok\r\n')
-        else if (cmd === 'LIST') socket.write('* LIST () "/" "INBOX"\r\n' + (archive ? '* LIST (\\Archive) "/" "Archive"\r\n' : '') + tag + ' OK\r\n')
+        else if (cmd === 'LIST') socket.write('* LIST () "/" "INBOX"\r\n' + (archive ? '* LIST (\\Archive) "/" "Archive"\r\n' : '') + trash + tag + ' OK\r\n')
         else if (cmd === 'CAPABILITY') socket.write(`* CAPABILITY IMAP4rev1 ${move ? 'MOVE ' : ''}UIDPLUS\r\n${tag} OK\r\n`)
         else if (cmd === 'SELECT') socket.write(`* 1 EXISTS\r\n* OK [UIDVALIDITY ${uidvalidity}] ok\r\n* OK [PERMANENTFLAGS (${permanent})] ok\r\n${tag} OK [READ-WRITE] done\r\n`)
         else if (cmd === 'UID' && rest[0] === 'FETCH') socket.write(rest[1] === '9' ? `* 1 FETCH (UID 9)\r\n${tag} OK\r\n` : tag + ' OK\r\n')
@@ -59,6 +59,15 @@ test('sort: the module checks the server first and changes nothing when a check 
     const { s, result } = await sort(args, opts); assert.equal(result.code, 'MAIL_REJECTED', JSON.stringify(opts) + JSON.stringify(args)); assert.equal(writes(s).length, 0)
   }
   assert.equal((await sort({ archive: true }, { permanent: '\\Seen' })).result.moved, true) // MOVE needs no custom keywords
+})
+
+test('sort: only an item with mail_sort_move_to=trash moves to the Trash folder; anything else stays with Archive or is refused before a write', async () => {
+  const trash = '* LIST (\\HasNoChildren \\TRASH) "/" "Deleted Items"\r\n'
+  const moved = await sort({ archive: true, moveTo: 'trash' }, { trash }); assert.deepEqual(writes(moved.s).map(l => l.split(' ').slice(1).join(' ')), ['UID MOVE 9 "Deleted Items"'])
+  assert.match(writes((await sort({ archive: true }, { trash })).s)[0], /"Archive"$/u)
+  for (const [args, opts, why] of [[{ archive: true, moveTo: 'trash' }, {}, 'no trash folder'], [{ add: ['$Phantom_Junk'], moveTo: 'Trash' }, { trash }, 'item']]) {
+    const { s, result } = await sort(args, opts); assert.equal(result.code, 'MAIL_REJECTED', why); assert.equal(writes(s).length, 0)
+  }
 })
 
 function core(server, grants = ['mail box sort', 'mail box check']) {

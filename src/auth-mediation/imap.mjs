@@ -74,9 +74,9 @@ export async function openImap(fields, { connect = defaultConnect } = {}) {
 export async function listFolders(client) {
   const { untagged } = await client.command('LIST "" "*"')
   return untagged.flatMap(r => { const m = /^\* LIST \(([^)]*)\) (?:"[^"]*"|NIL) (?:"((?:[^"\\]|\\.)*)"|(\S+))$/u.exec(r.text); if (!m) return []
-    const attrs = m[1].split(' ').filter(Boolean); if (attrs.includes('\\Noselect') || attrs.includes('\\NonExistent')) return []
-    const role = ['\\Archive', '\\Drafts', '\\Sent', '\\Trash', '\\Junk', '\\All', '\\Flagged'].find(a => attrs.includes(a))
-    return [{ name: (m[2] ?? m[3]).replace(/\\(.)/gu, '$1'), ...(role ? { role: role.slice(1).toLowerCase() } : {}) }] })
+    const attrs = m[1].toLowerCase().split(' ').filter(Boolean); if (attrs.includes('\\noselect') || attrs.includes('\\nonexistent')) return [] // IMAP attributes are case-insensitive
+    const role = ['\\archive', '\\drafts', '\\sent', '\\trash', '\\junk', '\\all', '\\flagged'].find(a => attrs.includes(a))
+    return [{ name: (m[2] ?? m[3]).replace(/\\(.)/gu, '$1'), ...(role ? { role: role.slice(1) } : {}) }] })
 }
 
 const decode = literal => Buffer.from(literal, 'latin1')
@@ -114,15 +114,16 @@ export async function readFolder(client, folder, { search, order = 'newest', lim
   return order === 'oldest' ? messages.sort((a, b) => a.uid - b.uid) : messages.sort((a, b) => b.uid - a.uid)
 }
 
-// Sort (README F19): add keywords from the item's list and/or UID MOVE to the \\Archive folder, one message, after the server checks. Nothing else is ever written.
+// Sort (README F19): add keywords from the item's list and/or UID MOVE to the \\Archive (or the item's Trash) folder, one message, after the server checks. Nothing else is ever written.
 const KEYWORD = /^\$?[A-Za-z0-9_]{1,40}$/u
-export async function sortMessage(client, { folder, uid, uidvalidity, add = [], archive = false, allowed = [] }) {
+export async function sortMessage(client, { folder, uid, uidvalidity, add = [], archive = false, allowed = [], moveTo = 'archive' }) {
+  if (moveTo !== 'archive' && moveTo !== 'trash') throw fail(MAIL_REJECTED, 'item')
   if (!Number.isInteger(uid) || uid < 1 || !Number.isInteger(uidvalidity) || !Array.isArray(add) || add.length > 8 || !add.every(k => typeof k === 'string' && KEYWORD.test(k) && allowed.includes(k))) throw fail(MAIL_REJECTED, 'keywords')
   if (!add.length && !archive) throw fail(MAIL_REJECTED, 'nothing')
   let destination
   if (archive) {
-    destination = (await listFolders(client)).find(f => f.role === 'archive')?.name
-    if (!destination) throw fail(MAIL_REJECTED, 'no archive folder')
+    destination = (await listFolders(client)).find(f => f.role === moveTo)?.name
+    if (!destination) throw fail(MAIL_REJECTED, `no ${moveTo} folder`)
     const caps = (await client.command('CAPABILITY')).untagged.map(r => r.text).join(' ')
     if (!/\bMOVE\b/u.test(caps)) throw fail(MAIL_REJECTED, 'no MOVE')
   }
