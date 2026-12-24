@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-24T13:38:49Z",
-  "expiresAt": "2026-12-31T13:38:49Z",
+  "publishedAt": "2026-12-24T14:28:31Z",
+  "expiresAt": "2026-12-31T14:28:31Z",
   "releases": [
     {
       "componentId": "usage",
@@ -891,8 +891,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a",
-      "versionId": "e440d080d836023bf01355dc739f3fe3e2b538fe4150daaa421690a8d1e08a69",
+      "sourceCommit": "7df4b4d7f7203f3e834d6150a63e2d0f9bdfcdb5",
+      "versionId": "b18cd0d493714e90b23de00a08b80e1f7ff3ca3619988b03f84e325a987834bf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -900,16 +900,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T225915Z/auth-mediation-ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a-linux-amd64.tar.gz",
-          "bytes": 3764430,
-          "sha256": "e440d080d836023bf01355dc739f3fe3e2b538fe4150daaa421690a8d1e08a69"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T142818Z/auth-mediation-7df4b4d7f7203f3e834d6150a63e2d0f9bdfcdb5-linux-amd64.tar.gz",
+          "bytes": 3764513,
+          "sha256": "b18cd0d493714e90b23de00a08b80e1f7ff3ca3619988b03f84e325a987834bf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T225915Z/auth-mediation-ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10984,
-          "sha256": "65d728a50d44c49e0eeb5bb3170cbf550cff90746ef3d2981fa05a9cec09ce71"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T142818Z/auth-mediation-7df4b4d7f7203f3e834d6150a63e2d0f9bdfcdb5-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10839,
+          "sha256": "5a509bea0aafd45232a8427edf36271589220a891f10c827ce59c0271dda9fbb"
         },
-        "signerCommit": "ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a"
+        "signerCommit": "7df4b4d7f7203f3e834d6150a63e2d0f9bdfcdb5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -921,13 +921,13 @@
         }
       },
       "changes": [
-        "すぐに終わるコマンドの出力や終了が、失われないようにしました。"
+        "指定したメール整理の設定では、1通をゴミ箱へ移せるようにしました。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a",
-      "versionId": "91e7a6e3a9d89b36e27df56381b7e64b4e88fd928174f4fcedb5936d677340b3",
+      "sourceCommit": "7df4b4d7f7203f3e834d6150a63e2d0f9bdfcdb5",
+      "versionId": "deb8d43b73ecbcd65b20617ed097a84e3d28e0168a983d320dfb8041f74fa948",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -935,16 +935,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T225915Z/auth-mediation-ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a-linux-arm64.tar.gz",
-          "bytes": 3764429,
-          "sha256": "91e7a6e3a9d89b36e27df56381b7e64b4e88fd928174f4fcedb5936d677340b3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T142818Z/auth-mediation-7df4b4d7f7203f3e834d6150a63e2d0f9bdfcdb5-linux-arm64.tar.gz",
+          "bytes": 3764508,
+          "sha256": "deb8d43b73ecbcd65b20617ed097a84e3d28e0168a983d320dfb8041f74fa948"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T225915Z/auth-mediation-ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10980,
-          "sha256": "20e938c470f146329f528cbba1fe6ea10c3a65e2fcc212f09ff3c565548f0149"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T142818Z/auth-mediation-7df4b4d7f7203f3e834d6150a63e2d0f9bdfcdb5-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10800,
+          "sha256": "f89c10c092b14b7bda36d33751affdd104fd3bba244c6edcfe9b9159cdf4d984"
         },
-        "signerCommit": "ebe97bd60b3f63ee6a4ee8a2b1175379a487dc8a"
+        "signerCommit": "7df4b4d7f7203f3e834d6150a63e2d0f9bdfcdb5"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -956,7 +956,7 @@
         }
       },
       "changes": [
-        "すぐに終わるコマンドの出力や終了が、失われないようにしました。"
+        "指定したメール整理の設定では、1通をゴミ箱へ移せるようにしました。"
       ]
     }
   ],
