@@ -1054,8 +1054,8 @@
   <data name="Workspace_PresenceLabel_1" xml:space="preserve"><value>Lucrează</value></data>
   <data name="Workspace_PresenceLabel_2" xml:space="preserve"><value>Online · în așteptare</value></data>
   <data name="Workspace_PresenceLabel_3" xml:space="preserve"><value>Offline</value></data>
-  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Windows版でも、会話を読みやすくしたい。</value></data>
-  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**画像・カードの表示確認です。**</value></data>
+  <data name="Workspace_PreviewMessages_1" xml:space="preserve"><value>Vreau ca și pe Windows conversațiile să fie ușor de citit.</value></data>
+  <data name="Workspace_PreviewMessages_2" xml:space="preserve"><value>**Verificarea afișării imaginilor și a cardurilor.**</value></data>
   <data name="Workspace_PreviewMessages_3" xml:space="preserve"><value>Text de test</value></data>
   <data name="Workspace_PreviewMessages_5" xml:space="preserve"><value>Cu ce începem?</value></data>
   <data name="Workspace_PreviewMessages_6" xml:space="preserve"><value>Vezi imaginea</value></data>
