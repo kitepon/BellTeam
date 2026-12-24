@@ -149,12 +149,13 @@ test('gatewayは認証・Host・日本語bytes・応答headerを保ち、画面�
   assert.deepEqual(seen.map(({ url }) => url), ['/healthz'])
   assert.equal((await fetch(base + '/api/session')).status, 503)
   // a487: the browser UI has ended. Any page that is not /api/* or /healthz is the one notice: no session read, no file, whatever the method or credentials.
-  const NOTICE = 'BellTeamのブラウザ版は終了しました。\nBellTeamはアプリ（iPhone・Mac・Windows・Linux・Android）でお使いください。無料で使うには、公開されているソースコード（https://github.com/kitepon/BellTeam 、MITライセンス）から自分でビルドしてください。\n'
   const before = seen.length
   for (const path of ['/', '/index.html', '/app.js?v=x', '/missing', '/sw.js']) {
     const page = await fetch(base + path)
-    assert.equal(page.status, 410); assert.equal(await page.text(), NOTICE)
-    assert.match(page.headers.get('content-type'), /^text\/plain; charset=utf-8$/u); assert.ok(page.headers.get('x-bellteam-gateway-version'))
+    assert.equal(page.status, 410)
+    const html = await page.text()
+    for (const part of ['<html lang="ja">', '<title>BellTeamのブラウザ版は終了しました</title>', '（iPhone・iPad・Mac・Windows・Linux・Android）', '<a href="https://bellteam.kitepon.dev/">']) assert.ok(html.includes(part), part)
+    assert.match(page.headers.get('content-type'), /^text\/html; charset=utf-8$/u); assert.ok(page.headers.get('x-bellteam-gateway-version'))
   }
   assert.equal((await fetch(base + '/', { headers: { authorization: 'synthetic' } })).status, 410)
   assert.equal((await fetch(base + '/', { method: 'POST', body: 'x' })).status, 410)
