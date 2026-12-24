@@ -443,16 +443,23 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
 
     func didReceive(_ payloads: [MXDiagnosticPayload]) {
         for payload in payloads {
-            for diagnostic in payload.hangDiagnostics ?? [] {
+            for diagnostic in payload.hangDiagnostics ?? [] where !Self.isDevelopmentStack(json: diagnostic.callStackTree.jsonRepresentation()) {
                 let duration = diagnostic.hangDuration.converted(to: .seconds).value
                 send(code: "IOS_HANG", module: "app", version: diagnostic.applicationVersion,
                      log: "hang_duration_seconds=\(duration)\n\(Self.metaLog(diagnostic.metaData))\n\(Self.stackLog(diagnostic.callStackTree))")
             }
-            for diagnostic in payload.crashDiagnostics ?? [] {
+            for diagnostic in payload.crashDiagnostics ?? [] where !Self.isDevelopmentStack(json: diagnostic.callStackTree.jsonRepresentation()) {
                 send(code: "IOS_CRASH", module: "app", version: diagnostic.applicationVersion,
                      log: Self.crashLog(diagnostic) + "\n" + Self.stackLog(diagnostic.callStackTree))
             }
         }
+    }
+
+    /// macOS metrickitd delivers by bundle ID across the host, so an Xcode Previews / Simulator crash reaches the TestFlight app (05541b84).
+    /// "CoreSimulator" without slashes: the JSON may escape them.
+    static func isDevelopmentStack(json data: Data) -> Bool {
+        let json = String(decoding: data, as: UTF8.self)
+        return ["libPlaygrounds", "PreviewsFoundationOS", "CoreSimulator"].contains { json.contains($0) }
     }
 
     /// The bearer goes only to the configured origin's /api/diagnostics; a redirect is refused by SecretRedirectDelegate.

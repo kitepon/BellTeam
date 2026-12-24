@@ -27,6 +27,16 @@ final class BellDiagnosticsTests: XCTestCase {
         XCTAssertEqual(background.state, "background")
     }
 
+    func testPreviewsAndSimulatorStacksAreDroppedAndAppStacksKept() {
+        func stack(_ binary: String) -> Data {
+            Data(#"{"callStacks":[{"callStackRootFrames":[{"binaryName":"BellTeam","subFrames":[{"binaryName":"\#(binary)"}]}]}]}"#.utf8)
+        }
+        for binary in ["libPlaygrounds.dylib", "PreviewsFoundationOS", #"\/Library\/Developer\/CoreSimulator\/x"#] {
+            XCTAssertTrue(BellDiagnostics.isDevelopmentStack(json: stack(binary)), binary)
+        }
+        XCTAssertFalse(BellDiagnostics.isDevelopmentStack(json: stack("SwiftUI")))
+    }
+
     func testCrashFieldsKeepTheWatchdogReasonOnOneLine() {
         XCTAssertEqual(BellDiagnostics.crashFields(terminationReason: "FRONTBOARD 0x8BADF00D\nscene-create watchdog",
                                                    exceptionType: 10, exceptionCode: 0, signal: 9),
