@@ -209,6 +209,15 @@ test('asleep terminal: not started without a credential, then the availability e
   assert.deepEqual(queued, ['bot-aaaa1111'])
 })
 
+test('an unlisted pre-launch refusal gets the proof and drains on the availability event (BugHub 3beb1932 r15)', async () => {
+  const { seats, queued, emit } = fixture({ targetErrors: ['AITERM_FAILED'] })
+  const error = await seats.prepare(bot, launchArgs, { slot: '1st' }).catch(value => value)
+  assert.equal(remoteSeatNotStarted(bot, 'd-1', error).code, 'AITERM_FAILED')
+  assert.equal(remoteSeatNotStarted(bot, 'd-1', Object.assign(code('AITERM_FAILED'), { effect: 'not_started' })), null, 'not marked by prepare')
+  emit({ terminalId: 'mac-1', reachable: true })
+  assert.deepEqual(queued, ['bot-aaaa1111'])
+})
+
 test('credential release: a successful pty_close of a remote seat revokes it, also after a body restart; other names stay', async () => {
   const { seats, log, records } = fixture()
   seats.launched(bot, { session_id: launchArgs.session_name, launch_id: 'a'.repeat(32) })
