@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-23T23:29:05Z",
-  "expiresAt": "2026-12-30T23:29:05Z",
+  "publishedAt": "2026-12-24T00:59:29Z",
+  "expiresAt": "2026-12-31T00:59:29Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85",
-      "versionId": "cbada4c4bde15dcfdd9bfcefccf8f438d6ae59207378c554c43f550754e71c3c",
+      "sourceCommit": "d777e5afe5df8d9e27638207ba91ed8d4e237a82",
+      "versionId": "a69e6c873d299963b5acb3e6813b1214fcabed3387f711a2db30bb90d3709afe",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T232802Z/execution-66af7ebc99ad9037bfbf8202cd109adfde0d3d85-linux-amd64.tar.gz",
-          "bytes": 4094683,
-          "sha256": "cbada4c4bde15dcfdd9bfcefccf8f438d6ae59207378c554c43f550754e71c3c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T005920Z/execution-d777e5afe5df8d9e27638207ba91ed8d4e237a82-linux-amd64.tar.gz",
+          "bytes": 4094836,
+          "sha256": "a69e6c873d299963b5acb3e6813b1214fcabed3387f711a2db30bb90d3709afe"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T232802Z/execution-66af7ebc99ad9037bfbf8202cd109adfde0d3d85-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10923,
-          "sha256": "5c2ae0a0dda5a3780463396c6b1599c7102eecec8ecc945ffa7e0bf9b7daae1a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T005920Z/execution-d777e5afe5df8d9e27638207ba91ed8d4e237a82-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10845,
+          "sha256": "c2175fdc753c8a624737b0e87259c5d7f26493f37123d64c5e5e451414b5a2d7"
         },
-        "signerCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85"
+        "signerCommit": "d777e5afe5df8d9e27638207ba91ed8d4e237a82"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席に入力を受け付けてもらえなかった時の見分け方を、新しいAitermに合わせました。"
+        "Gemini Webの席で、AIを切り替えて戻した後に返事が画面に出なくなる不具合を直しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85",
-      "versionId": "a6fda46ec7c7132371010b7ee5ac8655d6d6469a15b1c0e93cd472218ea52d23",
+      "sourceCommit": "d777e5afe5df8d9e27638207ba91ed8d4e237a82",
+      "versionId": "b9b0be5ee8241bd7cbf0d26defbb174caaae30fa2a9ebc841b5bf2ab19b6cc7a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T232802Z/execution-66af7ebc99ad9037bfbf8202cd109adfde0d3d85-linux-arm64.tar.gz",
-          "bytes": 4094681,
-          "sha256": "a6fda46ec7c7132371010b7ee5ac8655d6d6469a15b1c0e93cd472218ea52d23"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T005920Z/execution-d777e5afe5df8d9e27638207ba91ed8d4e237a82-linux-arm64.tar.gz",
+          "bytes": 4094835,
+          "sha256": "b9b0be5ee8241bd7cbf0d26defbb174caaae30fa2a9ebc841b5bf2ab19b6cc7a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261223T232802Z/execution-66af7ebc99ad9037bfbf8202cd109adfde0d3d85-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10986,
-          "sha256": "4224877f464f00da8d80b2d60da4ad3722537b9afff403c44e845d9aeb83e478"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261224T005920Z/execution-d777e5afe5df8d9e27638207ba91ed8d4e237a82-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10845,
+          "sha256": "3aecaccbddc8a113b5d6ff3063e572fbd8373a8abbe482aa3efbda8147833ae2"
         },
-        "signerCommit": "66af7ebc99ad9037bfbf8202cd109adfde0d3d85"
+        "signerCommit": "d777e5afe5df8d9e27638207ba91ed8d4e237a82"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席に入力を受け付けてもらえなかった時の見分け方を、新しいAitermに合わせました。"
+        "Gemini Webの席で、AIを切り替えて戻した後に返事が画面に出なくなる不具合を直しました。"
       ]
     },
     {
