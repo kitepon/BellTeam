@@ -177,9 +177,14 @@ final class LocalAccountTests: XCTestCase {
         await account.resumePendingEntry { (server, true, .shared) }
         XCTAssertTrue(account.hasPendingAdd)
         XCTAssertNotNil(recovery.enrollmentFailure)
-        await account.resumePendingEntry { (server, true, .shared) }
+        // The next launch against a server that takes it: the stored add is sent with no button.
+        let (accepting, _, other) = try await roleEnrollmentFixture(host: "accepts.bell.test.invalid")
+        defer { other.invalidateAndCancel() }
+        account.setPaid(nil, recovery: accepting)
+        let accepted = try XCTUnwrap(URL(string: "https://accepts.bell.test.invalid/"))
+        await account.resumePendingEntry { (accepted, true, .shared) }
         XCTAssertFalse(account.hasPendingAdd)
-        XCTAssertNotNil(recovery.enrolled)
+        XCTAssertNotNil(accepting.enrolled)
         XCTAssertNil(UserDefaults.standard.data(forKey: LocalAccount.pendingAddKey))
     }
 
@@ -318,6 +323,9 @@ private final class DeviceRoleRecoveryProtocol: URLProtocol {
             case "lost-reply.bell.test.invalid":
                 client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
                 return
+            case "accepts.bell.test.invalid":
+                status = 200
+                body = #"{"entry":"same-entry","role":"child"}"#
             default:
                 status = 503
                 body = #"{"error":"temporarily_unavailable"}"#
