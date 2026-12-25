@@ -103,9 +103,13 @@ public sealed class AccountCard : StackPanel
     {
         await RunAsync(async local =>
         {
-            if ((await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId))) return;
+            async Task<bool> OwnsAsync() => (await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId));
+            // Contract 1.76 11.12: this press is the explicit parent start; kept once Play holds the purchase, run by the next authenticated connection (or at once).
+            void KeepStart() { AccountStore.EnsureParentKey(); AccountStore.StartRequested = true; DeviceRoleCard.NoteRoleChanged(); }
+            if (await OwnsAsync()) { KeepStart(); return; }
             product ??= (await local.ProductDetailsAsync([LocalFormIds.ProductId], subscription: true)).FirstOrDefault();
             if (product is { } offered) await local.PurchaseAsync(MainActivity.Current, offered.ProductId, (offered.Offers.FirstOrDefault(offer => offer.Phases.Any(phase => phase.PriceMicros == 0)) ?? offered.Offers.FirstOrDefault())?.OfferToken);   // Play lists only the offers this account is eligible for, in no promised order: the offer with a free phase, else the base plan
+            if (await OwnsAsync()) KeepStart();
         });
         if (!Entitled && product is null && failure is null && !token.IsCancellationRequested) { failure = StoreAccountText.NotConfigured; Render(); }
     }
@@ -117,7 +121,7 @@ public sealed class AccountCard : StackPanel
         request = await local.MakeRequestAsync(MainActivity.Current, provider, false, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
         var outcome = await request.AwaitOutcomeAsync().WaitAsync(attempt.Token);   // 1.63: the paying phone's reply, its signed add of this device's key kept for keys/accept (AccountStore.PendingAdd)
         if (outcome.Refused is { } refused) throw AccountStore.Refusal(refused);
-        if (outcome is { Joined: true, Add: { } add }) AccountStore.PendingAdd = add;
+        if (outcome is { Joined: true, Add: { } add }) { AccountStore.PendingAdd = add; AccountStore.StartRequested = false; }
         paid = outcome.Paid ?? throw AccountStore.Refusal("not_paid"); notice = LocalFormText.PaidOk;
     });
 

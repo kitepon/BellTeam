@@ -1185,4 +1185,7 @@ Ik wil dit instellen</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Deze MCP is niet gevonden (al verwijderd).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>De invoer is niet geaccepteerd: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP-lijst en persoonlijke toevoegingen</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Starten als ouder vanaf dit apparaat</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registreren als kindapparaat</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Start de registratie van een nieuw apparaat op de huidige server.</value></data>
 </root>

@@ -9,11 +9,13 @@ using static BellTeam.Linux.SettingsUi;
 namespace BellTeam.Linux;
 
 internal sealed record DeviceRoleOperations(
-    Func<Task<string>> Read,
+    Func<Task<string?>> Read,   // null = this device is in no entry (not registered)
     Func<string, Task<string>>? Recover,   // null on a PC: only a store-capable child (iPhone, iPad, Mac, Android) can be promoted (contract 1.70 11.13 rule 3)
     Func<string, Func<string?, Task<bool>>, Task<string?>>? Approve,   // null on a PC: approving another device is a parent act, and a PC is never a parent
     Func<string, Action<HandOverView>, CancellationToken, Task<string>>? HandOver = null,   // contract 1.75 11.12: a child asks the working old parent to hand the parent role over (makeRequest(provider, handOver: true)); null on a PC; returns the role after the old parent answered
-    Func<Task<int>>? SignOutOthers = null);   // contract 1.75 11: a parent removes every other keyhole of its entry (keys/others) and learns how many; null on a PC (never a parent)
+    Func<Task<int>>? SignOutOthers = null,
+    Func<Task<string?>>? Start = null,   // contract 1.76 11.12: the person's own parent start on an unregistered device that holds the store purchase (keys/start runs from no read path); null on a PC
+    Func<string, Action<HandOverView>, CancellationToken, Task<string>>? Join = null);   // the same device registers as a child of the working parent (makeRequest(provider, handOver: false))   // contract 1.75 11: a parent removes every other keyhole of its entry (keys/others) and learns how many; null on a PC (never a parent)
 
 // What the old parent reads: the request's QR, its join code (on demand), and where a pasted return link goes (the LAN did not take the answer).
 internal sealed record HandOverView(string Qr, Func<CancellationToken, Task<string>>? BoundCode, Func<string, Task<string?>> Take);   // BoundCode: the lbc1 join code, made only when the person asks for it (it signs in; never before the QR shows)
@@ -24,7 +26,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     private DeviceRoleOperations? operations;
     private string? role, error, returnLink;
     private string code = "";
-    private bool busy, confirmRecovery, choosingHandOver;
+    private bool busy, confirmRecovery, choosingHandOver, choosingJoin, confirmStart, unregistered;
     private HandOverView? handOverView;
     private int? signedOut;
     private DateTimeOffset handOverExpiry;
@@ -50,10 +52,24 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     internal event Action? RoleShown;
     private string? shownRole;
 
+    // One read of this device's entry (keys/me). 401 not_signed_in is "in no entry": only an explicit parent start that is still waiting for a server may start one here, otherwise the lost registration is dropped and the answer is null.
+    // notSignedIn: the two apps carry LoginBillingException in different packages, so each names its own.
+    internal static async Task<string?> ReadEntryAsync(Func<Task<string>> me, Func<Exception, bool> notSignedIn, Func<Task<bool>> startWaiting, Func<Task> start, Func<Task> lost, Action entered)
+    {
+        try { var found = await me(); entered(); return found; }
+        catch (Exception error) when (notSignedIn(error))
+        {
+            if (!await startWaiting()) { await lost(); return null; }
+            await start(); return await me();
+        }
+    }
+
     internal Task LoadAsync() => RunAsync(async () =>
     {
+        unregistered = false;
         operations = open();
         role = operations is null ? null : await operations.Read();
+        unregistered = operations is not null && role is null;
     });
 
     private Task RecoverAsync(string provider)
@@ -62,13 +78,19 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         return RunAsync(async () => role = await operations!.Recover!(provider));
     }
 
-    private Task HandOverAsync(string provider)
+    private Task StartAsync()
     {
-        choosingHandOver = false;
+        confirmStart = false;
+        return RunAsync(async () => { role = await operations!.Start!(); unregistered = role is null; });
+    }
+
+    private Task AskParentAsync(Func<string, Action<HandOverView>, CancellationToken, Task<string>> ask, string provider)
+    {
+        choosingHandOver = choosingJoin = false;
         handOverAttempt = CancellationTokenSource.CreateLinkedTokenSource(token);
         return RunAsync(async () =>
         {
-            try { role = await operations!.HandOver!(provider, view => Dispatcher.UIThread.Post(() => { handOverView = view; handOverExpiry = DateTimeOffset.Now.AddMinutes(LocalForm.ListenMinutes); Render(); }), handOverAttempt.Token); }
+            try { role = await ask(provider, view => Dispatcher.UIThread.Post(() => { handOverView = view; handOverExpiry = DateTimeOffset.Now.AddMinutes(LocalForm.ListenMinutes); Render(); }), handOverAttempt.Token); unregistered = false; }
             finally { handOverView = null; handOverAttempt.Dispose(); handOverAttempt = null; }
         });
     }
@@ -107,7 +129,8 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     {
         Children.Clear();
         Spacing = 8;
-        if (role is not null)
+        var choices = unregistered && operations?.Start is not null;
+        if (role is not null || choices)
             Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_1, 16, Ink));
         if (confirmAddition is { } answer)
         {
@@ -126,9 +149,22 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         else if (choosingHandOver)
         {
             Children.Add(Text(LinuxStrings.DeviceRoleCard_HandOverLead, 14, Ink));
-            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_6, () => HandOverAsync("apple")));
-            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_7, () => HandOverAsync("google")));
+            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_6, () => AskParentAsync(operations!.HandOver!, "apple")));
+            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_7, () => AskParentAsync(operations!.HandOver!, "google")));
             Children.Add(ActionButton(LinuxStrings.ApprovalsDetail_Answering_5, () => { choosingHandOver = false; Render(); return Task.CompletedTask; }));
+        }
+        else if (choosingJoin)
+        {
+            Children.Add(Text(LocalFormText.FirstSignIn, 14, Ink));
+            Children.Add(ActionButton(SignInText.Apple, () => AskParentAsync(operations!.Join!, "apple")));
+            Children.Add(ActionButton(SignInText.Google, () => AskParentAsync(operations!.Join!, "google")));
+            Children.Add(ActionButton(LinuxStrings.ApprovalsDetail_Answering_5, () => { choosingJoin = false; Render(); return Task.CompletedTask; }));
+        }
+        else if (confirmStart)
+        {
+            Children.Add(Text(LinuxStrings.DeviceRoleCard_StartLead, 14, Ink));
+            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_StartParent, StartAsync));
+            Children.Add(ActionButton(LinuxStrings.ApprovalsDetail_Answering_5, () => { confirmStart = false; Render(); return Task.CompletedTask; }));
         }
         else if (handOverView is { } view)
         {
@@ -149,6 +185,12 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             Children.Add(qr);
             if (JoinCodeView.Create(link, "") is { } text) Children.Add(text);   // 11.12: the QR's own text beside it, selectable, with copy
             Children.Add(ActionButton(LinuxStrings.ApprovalsViews_NotUsable_1, () => { returnLink = null; return LoadAsync(); }));   // closing the answer shows the role the server holds now (the old parent became a child)
+        }
+        else if (!busy && choices)
+        {
+            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_StartParent, () => { confirmStart = true; Render(); return Task.CompletedTask; }));
+            if (operations!.Join is not null) Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_JoinAsChild, () => { choosingJoin = true; Render(); return Task.CompletedTask; }));
+            if (operations.HandOver is not null) Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_HandOverStart, () => { choosingHandOver = true; Render(); return Task.CompletedTask; }));
         }
         else if (!busy && role == "child" && operations?.Recover is not null)
         {

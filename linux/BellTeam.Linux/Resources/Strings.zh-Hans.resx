@@ -1185,4 +1185,7 @@
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>未找到此 MCP（已被删除）。</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>输入未被接受：{0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP 列表和个人添加项</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>从此设备开始作为父设备</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>注册为子设备</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>开始向当前主程序注册新设备。</value></data>
 </root>

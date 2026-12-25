@@ -1185,4 +1185,7 @@
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Αυτό το MCP δεν βρέθηκε (έχει ήδη αφαιρεθεί).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Η εισαγωγή δεν έγινε δεκτή: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Λίστα MCP και προσωπικές προσθήκες</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Έναρξη ως γονική από αυτήν τη συσκευή</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Καταχώριση ως παιδική συσκευή</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Ξεκινά την καταχώριση νέας συσκευής στον τρέχοντα διακομιστή.</value></data>
 </root>

@@ -1185,4 +1185,7 @@
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>ఈ MCP కనుగొనబడలేదు (ఇప్పటికే తొలగించబడింది).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ఇన్‌పుట్ ఆమోదించబడలేదు: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP జాబితా మరియు వ్యక్తిగత చేర్పులు</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>ఈ పరికరం నుండి పేరెంట్‌గా ప్రారంభించు</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>చైల్డ్ పరికరంగా నమోదు చేయి</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>ప్రస్తుత సర్వర్‌లో కొత్త పరికర నమోదును ప్రారంభిస్తుంది.</value></data>
 </root>

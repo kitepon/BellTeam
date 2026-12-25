@@ -1185,4 +1185,7 @@ Saya ingin menyiapkan ini</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>MCP ini tidak ditemukan (sudah dihapus).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Input tidak diterima: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Daftar MCP dan tambahan pribadi</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Mulai dari perangkat ini sebagai induk</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Daftarkan sebagai perangkat anak</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Mulai mendaftarkan perangkat baru ke server saat ini.</value></data>
 </root>

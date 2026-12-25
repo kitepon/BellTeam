@@ -1185,4 +1185,7 @@ Je veux configurer ceci</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Ce MCP est introuvable (déjà supprimé).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>L’entrée n’a pas été acceptée : {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Liste des MCP et ajouts personnels</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Démarrer comme parent depuis cet appareil</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Enregistrer comme appareil enfant</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Lance l’enregistrement d’un nouvel appareil sur le noyau actuel.</value></data>
 </root>

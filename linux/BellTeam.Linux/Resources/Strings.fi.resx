@@ -1185,4 +1185,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Tätä MCP:tä ei löytynyt (se on jo poistettu).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Syötettä ei hyväksytty: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP-luettelo ja henkilökohtaiset lisäykset</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Aloita päälaitteena tältä laitteelta</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Rekisteröi lapsilaitteeksi</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Aloittaa uuden laitteen rekisteröinnin nykyiselle palvelimelle.</value></data>
 </root>

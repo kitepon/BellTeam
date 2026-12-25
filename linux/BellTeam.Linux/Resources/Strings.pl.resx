@@ -1185,4 +1185,7 @@ Chcę to skonfigurować</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Nie znaleziono tego MCP (został już usunięty).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Dane wejściowe nie zostały zaakceptowane: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Lista MCP i osobiste dodatki</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Zacznij z tego urządzenia jako nadrzędnego</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Zarejestruj jako urządzenie podrzędne</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Rozpocznij rejestrację nowego urządzenia na bieżącym serwerze.</value></data>
 </root>

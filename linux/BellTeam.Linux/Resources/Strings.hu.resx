@@ -1185,4 +1185,7 @@ Ezt szeretném beállítani</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Ez az MCP nem található (már el lett távolítva).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>A bevitelt nem fogadtuk el: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP-lista és személyes kiegészítések</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Indítás szülőként erről az eszközről</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Regisztrálás gyermek eszközként</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Új eszköz regisztrációját indítja a jelenlegi szerveren.</value></data>
 </root>

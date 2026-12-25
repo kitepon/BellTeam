@@ -1185,4 +1185,7 @@ Das möchte ich einrichten</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Dieser MCP wurde nicht gefunden (bereits entfernt).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Die Eingabe wurde nicht akzeptiert: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP-Liste und persönliche Ergänzungen</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Auf diesem Gerät als Eltern-Gerät starten</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Als Kind-Gerät registrieren</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Startet die Registrierung eines neuen Geräts beim aktuellen Server.</value></data>
 </root>

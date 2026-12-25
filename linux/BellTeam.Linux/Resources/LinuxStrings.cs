@@ -180,6 +180,9 @@ internal static class LinuxStrings
     public static string DeviceRoleCard_Render_17 => Get("DeviceRoleCard_Render_17");
     public static string DeviceRoleCard_SignOutOthers => Get("DeviceRoleCard_SignOutOthers");
     public static string DeviceRoleCard_SignedOutOthers => Get("DeviceRoleCard_SignedOutOthers");
+    public static string DeviceRoleCard_StartParent => Get("DeviceRoleCard_StartParent");
+    public static string DeviceRoleCard_JoinAsChild => Get("DeviceRoleCard_JoinAsChild");
+    public static string DeviceRoleCard_StartLead => Get("DeviceRoleCard_StartLead");
     public static string DeviceRoleCard_HandOverStart => Get("DeviceRoleCard_HandOverStart");
     public static string DeviceRoleCard_HandOverLead => Get("DeviceRoleCard_HandOverLead");
     public static string DeviceRoleCard_HandOverWaiting => Get("DeviceRoleCard_HandOverWaiting");

@@ -1185,4 +1185,7 @@ Jeg vil sette opp dette</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Denne MCP-en ble ikke funnet (allerede fjernet).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Inndataene ble ikke godtatt: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP-liste og personlige tillegg</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Start som foreldreenhet fra denne enheten</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registrer som barneenhet</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Starter registrering av en ny enhet på den nåværende serveren.</value></data>
 </root>

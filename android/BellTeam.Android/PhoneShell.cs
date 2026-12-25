@@ -92,6 +92,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         this.reopenSettings = reopenSettings;
         model = new LinuxWorkspace(origin => new BellApi(origin, cookies: access.Cookies) { SessionToken = tokens.Load(origin) }, access.PrepareAsync);
         model.Paid = AccountStore.Paid; AccountStore.Foreground += RefreshEntitlement;
+        AccountStore.Revoked = () => Dispatcher.UIThread.Post(() => _ = BeginAfterAccountAsync(forceGate: true));
         replyTarget = new ReplyTargetButton(model);
         // The Approval Box client of this phone (client-v0.5.md): /v1 now, the device session when the server says peer_channel; the server decides, no switch file.
         approvalBox = AndroidApprovalBoxDevice.Create(() => [.. model.Bots.Select(bot => (bot.Id, bot.DisplayName))]);
@@ -277,6 +278,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (approvalBox is { } device) try { await device.DeleteLocalAsync(); } catch (Exception error) { failed.Add(AndroidStrings.PhoneShell_DeleteAccountAsync_2, error, (error as Kitepon.LoginBilling.LoginBillingException)?.Status ?? 0); }
         try { AccountStore.Local?.SignOutLocal(); } catch (Exception error) { failed.Add(AndroidStrings.PhoneShell_DeleteAccountAsync_3, error); }
         if (failed.Any) { ShowDeletionResult(AccountDeletionText.FailedTitle, failed.Text); return; }
+        AccountStore.StartRequested = false; AccountStore.PendingAdd = null;
         CloseAllPages();
         if (model.Server is { Length: > 0 } server && Uri.TryCreate(server, UriKind.Absolute, out _)) tokens.Clear(ServerOrigin.Parse(server));
         access.SignOut();
@@ -725,8 +727,6 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private async Task SyncRoleAsync()
     {
         try { await AccountStore.SyncRoleAsync(model.Management.Api.Origin, access, tokens, CancellationToken.None); }
-        // 401 not_signed_in: the parent's 「ほかの端末をサインアウト」 removed this device's key. It leaves like Apple's client does (signOutLocal): the local proof goes and the first screen returns.
-        catch (Kitepon.LoginBilling.LoginBillingException error) when (error.Code == "not_signed_in") { AccountStore.Local?.SignOutLocal(); await BeginAfterAccountAsync(forceGate: true); }
         catch (Exception) { }
     }
     // The failure page leaves by itself with the Core backoff (no attempt limit); a new connection or page cancels it.

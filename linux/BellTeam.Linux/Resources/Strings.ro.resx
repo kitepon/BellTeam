@@ -1185,4 +1185,7 @@ Vreau să configurez asta</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Acest MCP nu a fost găsit (deja eliminat).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Datele introduse nu au fost acceptate: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Lista MCP și adăugiri personale</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Începe ca părinte de pe acest dispozitiv</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Înregistrează ca dispozitiv copil</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Începe înregistrarea unui dispozitiv nou pe serverul actual.</value></data>
 </root>
