@@ -223,7 +223,7 @@ public sealed partial class SettingsWindow : EditorWindow
             var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) }); grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.Children.Add(SettingsUi.Tile(page, 30));
             var labels = new StackPanel { Margin = new Thickness(12, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-            var title = SettingsUi.Text(SettingsPageInfo.Title(page), 14, SettingsUi.Ink, FontWeights.Medium); title.TextWrapping = TextWrapping.NoWrap;
+            var title = SettingsUi.Text(SettingsPageInfo.Title(page), 14, SettingsUi.Ink, FontWeights.Medium);
             var line = SettingsUi.Text(status.Line, 12, SettingsUi.Orange, null, new Thickness(0, 2, 0, 0)); line.TextWrapping = TextWrapping.NoWrap; line.TextTrimming = TextTrimming.CharacterEllipsis;
             labels.Children.Add(title); labels.Children.Add(line); Grid.SetColumn(labels, 1); grid.Children.Add(labels);
             if (status.Badge is { } text) { var badge = SettingsUi.Badge(text, status.Tone); Grid.SetColumn(badge, 2); grid.Children.Add(badge); }
