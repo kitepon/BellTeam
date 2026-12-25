@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import guide from '../config/setup-guide.json' with { type: 'json' }
+import { createControlApi } from '../src/http-application-api.mjs'
+import { cliNotice } from '../src/usage/harness-cli-notice.mjs'
 import { createUsageApi } from '../src/usage/http-api.mjs'
 import { catalogs, message } from '../src/usage/messages.mjs'
 
@@ -34,4 +36,21 @@ test('a non-Japanese caller gets the seeded guide in its language; ja, no header
   assert.equal(renamed.name, undefined)
   assert.equal(renamed.role, message('onboarding.guide.role', {}, 'fr'))
   for (const language of [undefined, 'ja', 'xx']) assert.deepEqual(await select(bot, language), [], String(language))
+})
+
+test('GET /api/models answers its errors in the caller language; ja and no header stay as written (F27)', async () => {
+  const error = (code, message) => ({ efforts: [], models: [], error: { code, message } })
+  const models = { list: async () => ({ codex: error('HARNESS_NOT_INSTALLED', cliNotice('codex', 'not_installed')),
+    grok: error('HARNESS_NOT_INSTALLED', '確かめています'), claude: error('MODEL_CATALOG_UNAVAILABLE', 'claudeのモデル一覧を取得できません（x）') }) }
+  const get = async language => {
+    let body, headers
+    await createControlApi({ models })({ method: 'GET', headers: language ? { 'accept-language': language } : {} },
+      { writeHead(_, h) { headers = h }, end(b) { body = b } }, new URL('http://x/api/models'))
+    assert.equal(Number(headers['content-length']), Buffer.byteLength(body))
+    return JSON.parse(body).models
+  }
+  const en = await get('en-US')
+  assert.equal(en.codex.error.message, message('cli.notice.notInstalled', { name: 'Codex' }, 'en'))
+  assert.doesNotMatch(JSON.stringify(en), /[\u3040-\u30ff\u4e00-\u9fff]/u)
+  for (const language of [undefined, 'ja']) assert.equal((await get(language)).codex.error.message, cliNotice('codex', 'not_installed'), String(language))
 })

@@ -120,5 +120,7 @@
   "onboarding.guide.profileText": "Thành viên trò chuyện với người mới dùng BellTeam, hướng dẫn tạo nhóm AI đầu tiên và các thiết lập cần thiết. Sau khi thiết lập xong vẫn giải đáp cách sử dụng.",
   "onboarding.guide.personality": "Ưu tiên trải nghiệm tạo và chạy thử nhóm đầu tiên, chỉ thêm từng tính năng bổ sung khi cần. Không tự bật tính năng chưa được cấu hình. Chỉ báo thành công sau khi đã kiểm tra thực tế.",
   "onboarding.guide.speechStyle": "Nói thân thiện bằng ngôn ngữ của người dùng và giải thích thuật ngữ. Không dồn câu hỏi, mỗi lần chỉ hỏi điều cần thiết.",
-  "onboarding.guide.role": "Trò chuyện với người dùng để tạo và kiểm tra nhóm AI đầu tiên, và thiết lập tính năng bổ sung nếu được yêu cầu."
+  "onboarding.guide.role": "Trò chuyện với người dùng để tạo và kiểm tra nhóm AI đầu tiên, và thiết lập tính năng bổ sung nếu được yêu cầu.",
+  "models.checking": "Đang kiểm tra…",
+  "models.listFailed": "Không lấy được danh sách mô hình của {name}."
 }

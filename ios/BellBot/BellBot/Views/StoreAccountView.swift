@@ -290,7 +290,7 @@ struct RegisteredDeviceRecoveryCard: View {
     @State private var errorText: String?
     /// 1.75: a working parent hands its role to this device; it asks for Apple or Google first, then shows the code.
     @State private var choosingHandOver = false
-    /// 1.75 §11: a parent removes every other keyhole of its entry; a removed Apple device with a server set stays in the app to read and export.
+    /// 1.75 §11: a parent removes every other keyhole of its entry; a removed device returns to the first screen.
     @State private var confirmingSignOutOthers = false
     @State private var signOutOthersResult: String?
 
@@ -355,7 +355,7 @@ struct RegisteredDeviceRecoveryCard: View {
             Button("ほかの端末をサインアウト", role: .destructive) { Task { await signOutOthers() } }
             Button("やめる", role: .cancel) {}
         } message: {
-            Text("この親端末のほかに登録されている端末をすべて外します。外されたiPhone・iPad・Macは、接続先を設定していればアプリに残り、会話の閲覧と書き出しを続けられます。もう一度登録するには、この親端末でQRコードを読んで承認します。")
+            Text("この親端末のほかに登録されている端末をすべて外します。外された端末は最初の画面に戻り、もう一度登録するまでAIを使えません。もう一度登録するには、この親端末でQRコードを読んで承認します。")
         }
         .confirmationDialog(Self.handOverTitle, isPresented: $choosingHandOver, titleVisibility: .visible) {
             Button("Appleで引き継ぐ") { Task { await handOver(provider: "apple") } }

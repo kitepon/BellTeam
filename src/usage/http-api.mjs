@@ -14,6 +14,25 @@ import { antigravityReloginAvailable } from '../usage-parent-effects.mjs'
 const GUIDE_TEXT_KEYS = { name: 'onboarding.guide.name', position: 'onboarding.guide.position', profileText: 'onboarding.guide.profileText',
   personality: 'onboarding.guide.personality', speechStyle: 'onboarding.guide.speechStyle', role: 'onboarding.guide.role' }
 
+// GET /api/models is served by the common entrance; its per-CLI error sentences are restored here in the caller's language (F27).
+export function localizingModelsResponse(response, acceptLanguage) {
+  const locale = resolveLocale(acceptLanguage)
+  if (locale === 'ja') return response
+  let head
+  return { writeHead: (status, headers) => { head = [status, headers] }, end: body => {
+    const value = JSON.parse(body)
+    for (const [name, { error }] of Object.entries(value.models ?? {})) {
+      if (!error) continue
+      // The "not installed" family are catalog sentences; a probe still running and a failed list read are not.
+      error.message = error.message === '確かめています' ? message('models.checking', {}, locale)
+        : error.code === 'HARNESS_NOT_INSTALLED' ? JSON.parse(localizeJsonText(JSON.stringify(error.message), locale))
+          : message('models.listFailed', { name }, locale)
+    }
+    const text = JSON.stringify(value)
+    response.writeHead(head[0], { ...head[1], 'content-length': Buffer.byteLength(text) }); response.end(text)
+  } }
+}
+
 export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, developerAccessAllowed = distributionDeveloperAccess }) {
   // a374: the setup record crosses the usage IPC with its six fields; the notice for a retired AI is added here.
   // a451: an install takes minutes and is one long usage operation. Answer when it has visibly started (the parent copy shows busy) or has ended.

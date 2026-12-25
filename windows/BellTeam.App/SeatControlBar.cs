@@ -267,7 +267,7 @@ public sealed class SeatControlBar : StackPanel
         if (CurrentBot() is not { } bot || workspace is not { } model || api is not { } current) return;
         var version = panelVersion;
         var token = viewToken;
-        panelHost.Child = new TextBlock { Text = EditorText.LoadingModels, Foreground = Brushes.Gray, FontSize = 12 };
+        panelHost.Child = new TextBlock { Text = EditorText.LoadingModels, Foreground = SettingsUi.Muted, FontSize = 12 };
         try
         {
             var catalog = await current.GetAsync<ModelsResponse>("/api/models", token);
@@ -356,7 +356,7 @@ public sealed class SeatControlBar : StackPanel
         if (CurrentBot() is not { } bot || api is not { } current) return;
         var token = viewToken;
         var version = ++panelVersion;
-        panelHost.Child = new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_1, Foreground = Brushes.Gray, FontSize = 12 };
+        panelHost.Child = new TextBlock { Text = AppStrings.SeatControlBar_RenderInspectPanelAsync_1, Foreground = SettingsUi.Muted, FontSize = 12 };
         try
         {
             await ReadCapabilitiesAsync();

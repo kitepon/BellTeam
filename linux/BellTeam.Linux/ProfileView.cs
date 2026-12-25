@@ -108,7 +108,7 @@ public sealed class ProfileView : StackPanel
         rendered = key; Children.Clear(); status = null; epoch++; largeError = false; LoadTask = Task.CompletedTask;
         if (session is not null) session.Changed -= SessionChanged;
         session = null;
-        if (entry is null) { versions = null; Children.Add(new TextBlock { Text = LinuxStrings.ProfileView_Render_1, FontSize = 16, Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap }); return; }
+        if (entry is null) { versions = null; Children.Add(new TextBlock { Text = LinuxStrings.ProfileView_Render_1, FontSize = 16, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap }); return; }
         if (entry.Bot is { } bot)
         {
             session = workspace.ImageSession(bot.Id); session.Changed += SessionChanged;
@@ -169,7 +169,7 @@ public sealed class ProfileView : StackPanel
         hero.Children.Add(new TextBlock { Text = entry.OwnName(), FontSize = 20, FontWeight = FontWeight.Bold, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
         if (bot.Position.Length != 0) hero.Children.Add(new TextBlock { Text = bot.Position, FontSize = 14, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
         var presence = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
-        var color = bot.Online ? BellTheme.Mint : BellTheme.Muted;
+        var color = bot.Online ? BellTheme.MintText : BellTheme.Muted;
         presence.Children.Add(new Shapes.Ellipse { Width = 11, Height = 11, Fill = color, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 7, 0) });
         presence.Children.Add(new TextBlock { Text = bot.Online ? LinuxStrings.ProfileView_Hero_3 : LinuxStrings.ProfileView_Hero_4, FontSize = 14, Foreground = color, VerticalAlignment = VerticalAlignment.Center });
         hero.Children.Add(presence);
@@ -185,7 +185,7 @@ public sealed class ProfileView : StackPanel
         void Add(Control element) { element.Margin = new Thickness(0, 10, 0, 0); status.Children.Add(element); }
         if (largeError) Add(InspectorUi.Note(LinuxStrings.ProfileView_RenderStatus_1, BellTheme.Red));
         if (session.Saving) Add(InspectorUi.Progress(LinuxStrings.ProfileView_RenderStatus_2));
-        if (session.Message is { } message) Add(InspectorUi.Note(message, BellTheme.Mint));
+        if (session.Message is { } message) Add(InspectorUi.Note(message, BellTheme.MintText));
         foreach (var variant in new[] { AvatarVariant.Small, AvatarVariant.Large })
         {
             if (session.Error(variant) is { } error) Add(InspectorUi.Note(BotProfileText.Failed(variant, error), BellTheme.Red));

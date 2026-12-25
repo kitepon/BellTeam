@@ -398,6 +398,9 @@ public sealed class EditorTests
         selection.SelectModel("unlisted"); Assert.Null(selection.FastUnavailableReason);
         selection.SetCatalog(new() { ["codex"] = new HarnessModels { Models = [], Efforts = [], FastUnavailable = new() { Code = "X", Message = "アカウントの都合です。" }, Error = null } }); Assert.Equal("アカウントの都合です。", selection.FastUnavailableReason);
         selection.SetCatalog(new() { ["codex"] = new HarnessModels { Models = [], Efforts = [], Error = new() { Code = "E", Message = "一覧を作れません。" }, FastUnavailable = new() { Code = "X", Message = "アカウントの都合です。" } } }); Assert.Equal("一覧を作れません。", selection.FastUnavailableReason);
+        // /api/models words a missing CLI in Japanese only: the app says it in its own language.
+        selection.SetCatalog(new() { ["codex"] = new HarnessModels { Models = [], Efforts = [], Error = new() { Code = "HARNESS_NOT_INSTALLED", Message = "server words" } } });
+        Assert.True(selection.CliMissing); Assert.NotEqual("server words", selection.FastUnavailableReason); Assert.Contains("Codex", selection.FastUnavailableReason);
         RunSta(() => { var picker = new ModelPicker(new() { Name = "ベル", Harness = "codex" }); Assert.Equal("モデル候補を読み込んでいます。", picker.FastReason.Text); Assert.False(picker.FastToggle.IsEnabled); });
     }
 

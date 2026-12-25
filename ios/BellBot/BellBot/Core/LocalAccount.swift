@@ -33,6 +33,8 @@ final class RegisteredDeviceRecovery: ObservableObject {
     /// Mirrors the one stored add (`LocalAccount.pendingAddKey`): every change is written back through `persist`.
     @Published private(set) var pendingAdd: Add? { didSet { persist?(pendingAdd) } }
     var persist: ((Add?) -> Void)?
+    /// Every successful enrollment (waiter, kept add, retry button), whether or not a card is on screen.
+    var onEnrolled: (() async -> Void)?
     /// True while the open request or the retained add is a parent hand-over (1.75), so the words name the right role.
     @Published private(set) var enrollmentHandOver = false
     /// Set when the LAN (or a pasted link) completed the enrollment; the card shows the new role at once.
@@ -169,6 +171,7 @@ final class RegisteredDeviceRecovery: ObservableObject {
         self.pendingAdd = nil
         enrollmentFailure = nil
         enrollmentHandOver = false
+        await onEnrolled?()
         return entry
     }
 
@@ -221,6 +224,12 @@ final class LocalAccount: ObservableObject {
     private var open: LocalRequest?
     private let form: LocalForm
     private var registeredRecovery: RegisteredDeviceRecovery?
+    /// The role card keeps the parent's reply in a store of its own; `rolesForm` reads and clears it with or without a server.
+    private let rolesStore: PassStore
+    private let rolesForm: LocalForm
+    /// A parent removed this device: the first screen stands even with a server set, until a paid state or the free start.
+    @Published private(set) var removedByParent = UserDefaults.standard.bool(forKey: LocalAccount.removedKey)
+    static let removedKey = "bellbot.localAccount.removedByParent"
     let rules: LocalRules
     /// The parent key of this device, shared by Layer 1 (made unbound, no sign-in) and the roles form (bound in place at the first sign-in).
     private let keys = DeviceKeys(store: KeychainPassStore(service: "dev.kitepon.loginbilling.keyholes.bellteam"))
@@ -278,7 +287,7 @@ final class LocalAccount: ObservableObject {
     /// This device's own Store purchase (a parent's reply does not count): only such a device may start as a parent.
     var hasOwnStoreContract: Bool { paid?.fromParent == false }
 
-    init(productId: String, bundleId: String = Bundle.main.bundleIdentifier ?? "", passStore: PassStore? = nil) {
+    init(productId: String, bundleId: String = Bundle.main.bundleIdentifier ?? "", passStore: PassStore? = nil, rolesPassStore: PassStore? = nil) {
         self.productId = productId
         // shortcut: TestFlight and App Review purchase in the Sandbox, so the Sandbox is accepted in every build; upgrade when a Production-only build exists.
         let google = Self.googleClientId
@@ -289,6 +298,9 @@ final class LocalAccount: ObservableObject {
         // Layer 2 asks for a child key too (1.75): the parent's add for this key is kept and sent to the server once one is entered (`resumePendingEntry`, §11.13 recoverParent). The app id is a valid constant.
         let keyholes = try! LocalKeyholes(appId: "dev.kitepon.bellbot", keys: keys)
         form = LocalForm(rules: rules, anchor: Self.anchor, store: passStore ?? KeychainPassStore(service: "dev.kitepon.loginbilling.local", accessGroup: Self.passGroup), keyholes: keyholes)
+        // An injected main store means a test host with no Keychain: the role card's store is in memory too.
+        rolesStore = rolesPassStore ?? (passStore == nil ? KeychainPassStore(service: "dev.kitepon.loginbilling.local.roles.bellteam") : InMemoryPassStore())
+        rolesForm = LocalForm(rules: rules, anchor: Self.anchor, store: rolesStore)
         // A renewal or restore the Store delivers after launch (the device's copy can be behind on the first launch after an update) opens the app without 購入を復元.
         updates = Task { [weak self] in
             for await result in Transaction.updates {
@@ -328,7 +340,7 @@ final class LocalAccount: ObservableObject {
         let form = LocalForm(
             rules: rules,
             anchor: Self.anchor,
-            store: KeychainPassStore(service: "dev.kitepon.loginbilling.local.roles.bellteam"),
+            store: rolesStore,
             keyholes: keyholes
         )
         let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client, keys: keys)
@@ -339,6 +351,10 @@ final class LocalAccount: ObservableObject {
     private func adopt(_ recovery: RegisteredDeviceRecovery) {
         recovery.hold(UserDefaults.standard.data(forKey: Self.pendingAddKey).flatMap { try? JSONDecoder().decode(Add.self, from: $0) })
         recovery.persist = { [weak self] in self?.setPendingAdd($0) }
+        recovery.onEnrolled = { [weak self] in
+            UserDefaults.standard.removeObject(forKey: Self.signedOutKey)
+            await self?.start()
+        }
         registeredRecovery = recovery
     }
 
@@ -356,6 +372,7 @@ final class LocalAccount: ObservableObject {
 
     /// A signed-out or deleted account must not register on the next server connection.
     private func dropPending() {
+        registeredRecovery?.cancelEnrollment()
         registeredRecovery?.hold(nil)
         setPendingAdd(nil)
         setEntryPending(false)
@@ -381,11 +398,14 @@ final class LocalAccount: ObservableObject {
             guard recovery === registeredRecovery, recovery.roleVersion == version else { throw CancellationError() }
             // A first add awaiting acceptance does not establish a prior registration.
             guard UserDefaults.standard.data(forKey: Self.pendingAddKey) == nil else { throw error }
-            let accepted = await form.paidUntil()
+            let accepted = await receivedPass()
+            let held = paid?.fromParent == true || accepted != nil || recovery.enrolled != nil
             if paid?.fromParent == true || accepted != nil {
-                try await form.signOutLocal()
+                try await signOutPasses()
                 if paid?.fromParent == true { paid = nil }
             }
+            // keys/me answers 401 for any unknown key, so only a device that held a parent's approval and pays nothing itself was removed.
+            if held, paid == nil { setRemovedByParent(true) }
             if recovery.enrolled != nil { recovery.lostRegistration() }
             return nil
         }
@@ -413,7 +433,7 @@ final class LocalAccount: ObservableObject {
         if found == nil, let own = verifiedPurchase, own.until.map({ $0 > now }) ?? true { found = own }
         // A purchase the device holds but this app refuses is shown with its code, not only logged (Owner 2026-12-08).
         if found == nil, errorText == nil, let refusal { errorText = refusal }
-        if found == nil, let accepted = await form.paidUntil(), accepted.productId == productId {
+        if found == nil, let accepted = await receivedPass() {
             found = Paid(productId: accepted.productId, until: accepted.until, store: accepted.store, fromParent: true)
         }
         Self.log.notice("start own=\(own.count, privacy: .public) paid=\(found != nil, privacy: .public)")
@@ -422,7 +442,26 @@ final class LocalAccount: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-bellbot-preview-paid") { found = Paid(productId: productId, until: nil, store: "apple") }
         #endif
         paid = found
+        if found != nil { setRemovedByParent(false) }
         checked = true
+    }
+
+    /// The later of the two kept replies for this product (no end date is the latest).
+    private func receivedPass() async -> LocalPaid? {
+        [await form.paidUntil(), await rolesForm.paidUntil()]
+            .compactMap { $0 }.filter { $0.productId == productId }
+            .max { ($0.until ?? .distantFuture) < ($1.until ?? .distantFuture) }
+    }
+
+    private func signOutPasses() async throws {
+        try await form.signOutLocal()
+        try await (registeredRecovery?.form ?? rolesForm).signOutLocal()
+    }
+
+    func setRemovedByParent(_ removed: Bool) {
+        if removed { UserDefaults.standard.set(true, forKey: Self.removedKey) }
+        else { UserDefaults.standard.removeObject(forKey: Self.removedKey) }
+        if removedByParent != removed { removedByParent = removed }
     }
 
     func purchase() async { await run { try await self.buy() } }
@@ -558,7 +597,10 @@ final class LocalAccount: ObservableObject {
     func open(link url: URL, child: @escaping (String) async throws -> Void) async {
         let text = url.absoluteString
         guard isLibraryQR(text) else { return }
-        switch await JoinLinks.route(text, takers: [{ _ = try await self.form.take($0) }, child]) {
+        var takers: [(String) async throws -> Void] = [{ _ = try await self.form.take($0) }]
+        // A return link can also answer the request the role card left open.
+        if let recovery = registeredRecovery, recovery.enrollmentQR != nil { takers.append({ _ = try await recovery.takeEnrollment($0) }) }
+        switch await JoinLinks.route(text, takers: takers + [child]) {
         case .taken: await start()
         case .refused(let error): outcome = Outcome(text: Self.words(error), isError: true, code: (error as? LoginBillingError)?.code, title: String(localized: "つなげませんでした"))
         case .gone: outcome = Outcome(text: Self.words(LoginBillingError(code: "request_gone")), isError: true, code: "request_gone", title: String(localized: "つなげませんでした"))
@@ -624,7 +666,7 @@ final class LocalAccount: ObservableObject {
         cancelRequest()
         returnLink = nil
         await run {
-            try await self.form.signOutLocal()
+            try await self.signOutPasses()
             UserDefaults.standard.removeObject(forKey: Self.signInKey)
             UserDefaults.standard.set(true, forKey: Self.signedOutKey)
             self.dropPending()
@@ -633,8 +675,9 @@ final class LocalAccount: ObservableObject {
 
     /// 「アカウントを削除」の1段目: この端末のサインインと、受け取った返事を消す。Storeの購入は消えない。失敗は握りつぶさず投げる。
     func removeLocal() async throws {
-        try await form.signOutLocal()
+        try await signOutPasses()
         UserDefaults.standard.removeObject(forKey: Self.signInKey)
+        setRemovedByParent(false)
         dropPending()
         await start()
     }

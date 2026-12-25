@@ -15,7 +15,7 @@ struct ReadyGate<Content: View>: View {
 
     var body: some View {
         // F10: a configured server (expired subscriber: read and export) or the explicit free start passes the gate; AI use stays behind BillingStore.requirePaidAccess.
-        if billing.requiresPurchase && store.serverURL == nil && !store.continuesWithoutSubscription { FirstApprovalView() }
+        if billing.requiresPurchase && (store.localAccount.removedByParent || (store.serverURL == nil && !store.continuesWithoutSubscription)) { FirstApprovalView() }
         else { content.modifier(PendingEntrySync(account: store.localAccount, store: store)) }
     }
 }
@@ -91,7 +91,7 @@ struct FirstApprovalView: View {
                     .font(.footnote).foregroundStyle(BellTheme.muted).accessibilityIdentifier("first-screen-footnote")
                     status
                     legalLinks
-                    Button("購読せずに始める（無料：初期設定中の案内役との会話・閲覧・書き出し）") { store.continuesWithoutSubscription = true }
+                    Button("購読せずに始める（無料：初期設定中の案内役との会話・閲覧・書き出し）") { account.setRemovedByParent(false); store.continuesWithoutSubscription = true }
                         .font(.footnote).multilineTextAlignment(.leading).accessibilityIdentifier("first-screen-free-start")
                     if account.hasSignIn { AccountExitButtons(account: account).controlSize(.small) }
                 }

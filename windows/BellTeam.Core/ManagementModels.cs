@@ -81,12 +81,20 @@ public sealed class ModelSelection(string harness, string model, string effort)
     public void SetCatalog(Dictionary<string, HarnessModels> catalog) => Catalog = catalog;
     public void SelectHarness(string value) { Harness = value; Model = ""; Effort = ""; }
     public void SelectModel(string value) { Model = value; if (!Efforts.Contains(Effort)) Effort = ""; }
+    public bool CliMissing => Catalog.TryGetValue(Harness, out var listed) && listed.Error?.Code is "HARNESS_NOT_INSTALLED" or "HARNESS_INSTALLING" or "HARNESS_INSTALL_FAILED";
     public string[] Efforts => Catalog.TryGetValue(Harness, out var catalog) ? catalog.Models.FirstOrDefault(choice => choice.Id == (Model.Length == 0 ? catalog.DefaultModel : Model))?.Efforts ?? catalog.Efforts : [];
     // The server's FAST_MODE_UNAVAILABLE message carries the code and the CLI's English; the editor says it in one plain line.
     public static string FastUnavailableText(ApiFailure refused) => refused.Code == "FAST_MODE_UNAVAILABLE" ? CoreStrings.ManagementModels_FastUnavailableText_1 : refused.Message;
     // Mac HarnessModels.fastModeUnavailableReason: the catalog error, the account note, then the chosen (or default) model's own support.
     public string? FastUnavailableReason => !Catalog.TryGetValue(Harness, out var catalog) ? CoreStrings.ManagementModels_FastUnavailableReason_1
-        : catalog.Error is not null ? catalog.Error.Message
+        // /api/models words its errors in Japanese whatever the request language, so a missing CLI is said by this app.
+        : catalog.Error is { } failed ? failed.Code switch
+        {
+            "HARNESS_NOT_INSTALLED" => CoreStrings.SettingsStatus_Ai_6(BotProfileText.HarnessName(Harness)),
+            "HARNESS_INSTALLING" => CoreStrings.SettingsModels_FromInstall_2,
+            "HARNESS_INSTALL_FAILED" => CoreStrings.SettingsStatus_Ai_4(BotProfileText.HarnessName(Harness)),
+            _ => failed.Message
+        }
         : catalog.FastUnavailable is { } refused ? FastUnavailableText(refused)
         : Model.Trim().Length == 0 ? (catalog.DefaultModel is { } fallback && catalog.Models.FirstOrDefault(choice => choice.Id == fallback) is { } preferred ? preferred.Fast ? null : CoreStrings.ManagementModels_FastUnavailableReason_2 : CoreStrings.ManagementModels_FastUnavailableReason_3)
         : catalog.Models.FirstOrDefault(choice => choice.Id == Model.Trim())?.Fast == false ? CoreStrings.ManagementModels_FastUnavailableReason_2

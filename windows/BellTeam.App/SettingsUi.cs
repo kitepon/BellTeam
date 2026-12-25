@@ -36,7 +36,7 @@ public static class SettingsPageInfo
 internal static class SettingsUi
 {
     private static SolidColorBrush Solid(string hex) { var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); brush.Freeze(); return brush; }
-    public static readonly Brush Ink = Solid("#21293D"), Muted = Solid("#5F6479"), Secondary = Solid("#636366"), Violet = Solid("#6147D4"), Red = Solid("#B91C1C"), Green = Solid("#34C759"), Orange = Solid("#9A3412");
+    public static readonly Brush Ink = Solid("#21293D"), Muted = Solid("#5F6479"), Secondary = Solid("#636366"), Violet = Solid("#6147D4"), Red = Solid("#B91C1C"), Green = Solid("#1B7530"), Orange = Solid("#9A3412");
     public static readonly Brush Canvas = Solid("#F2F2F7"), Hairline = Solid("#E6E6EB"), Fill = Solid("#F0F0F4"), Selection = Solid("#E3E3E8");
     public static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
@@ -80,7 +80,7 @@ internal static class SettingsUi
         return stack;
     }
 
-    public static Brush ToneBrush(SettingsTone tone) => tone switch { SettingsTone.Green => Solid("#1B7530"), SettingsTone.Violet => Violet, SettingsTone.Orange => Orange, SettingsTone.Red => Red, _ => Muted };
+    public static Brush ToneBrush(SettingsTone tone) => tone switch { SettingsTone.Green => Green, SettingsTone.Violet => Violet, SettingsTone.Orange => Orange, SettingsTone.Red => Red, _ => Muted };
     // Opaque white mix (as Linux), so the badge contrast does not depend on what is behind it.
     private static byte Tint(byte channel) => (byte)(255 - (255 - channel) * 0x21 / 255);
     // BellBadge: the one state badge of the settings, a tinted capsule; a state word is never a bare coloured word.

@@ -120,5 +120,7 @@
   "onboarding.guide.profileText": "Membre que conversa amb qui fa servir BellTeam per primer cop i l'acompanya en la creació del primer equip d'IA i els ajustos necessaris. Després també respon dubtes d'ús.",
   "onboarding.guide.personality": "Prioritza crear i posar en marxa un primer equip i afegeix només les funcions necessàries, una a una. No activa pel seu compte funcions sense configurar. Només dona per fet l'èxit després de comprovar-ho.",
   "onboarding.guide.speechStyle": "Parla amb to proper en la llengua de la persona usuària i explica els tecnicismes. No acumula preguntes; demana només el que cal cada vegada.",
-  "onboarding.guide.role": "Conversar amb la persona usuària per crear i provar el primer equip d'IA i, si ho vol, configurar funcions addicionals."
+  "onboarding.guide.role": "Conversar amb la persona usuària per crear i provar el primer equip d'IA i, si ho vol, configurar funcions addicionals.",
+  "models.checking": "S’està comprovant…",
+  "models.listFailed": "No s’ha pogut obtenir la llista de models de {name}."
 }
