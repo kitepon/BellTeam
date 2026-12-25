@@ -12,7 +12,7 @@ import { HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS } from './auth-mediation-protoco
 // callers' groups can reach (a separate persistent bind: the shared callers parent is owned by the seat uid, so it cannot be the protected place). The frame goes to the same relayAnswer and facade.
 export const CALLER_ROOT = '/srv/bellteam/shared/tools/auth-mediation/callers' // logical units
 export const PROTECTED_ROOT = '/srv/bellteam-auth-callers' // physical sockets
-export const BODY_CALLERS = Object.freeze(['books', 'bellteam-push', 'moomoo-live', 'moomoo-japan', 'moomoo-manual', 'license-server', 'auctionbot'])
+export const BODY_CALLERS = Object.freeze(['books', 'bellteam-push', 'moomoo-live', 'moomoo-japan', 'moomoo-manual', 'license-server', 'auctionbot', 'approval-box'])
 const MAX_LINE = HTTP_LINE_CEILING, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8 // MAX_LINE: the one in-memory ceiling of a request line (protocol file); LINE_MS: no bytes for this long ends the read
 const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 
