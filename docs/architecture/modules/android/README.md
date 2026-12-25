@@ -59,19 +59,24 @@ flowchart LR
 | Surface | One column (phone, as today) | Two columns |
 |---|---|---|
 | Conversation list | Shown when `detail = none` | Always shown on the left |
-| Welcome (Linux `welcome` texts) | Not used | Right, when `detail = none` or no conversation is selected |
+| Welcome (Linux `MainWindow_BuildConversation_6` and `_7` only; `_8` and `_9` name Ctrl+K and Enter-to-send, which this shell does not have) | Not used | Right, when `detail = none` or no conversation is selected |
 | Conversation, settings | Replace the list | Right. Back arrows hidden. Settings column centred, max 720 dp |
-| Pages: approvals, chart, graph, schedules, goals, detailed settings, profile, screen, workspace panel | Full window | Right column only; the list stays usable |
+| Pages: approvals, chart, graph, schedules, goals, detailed settings, profile, screen, workspace panel | Full window | Right column only; the list stays usable. While a member editor is anywhere in the page stack (its chart buttons push the chart above it), the page layer stays full window |
 | Member editor page | Full window | Full window (an unsaved draft must not be discarded by a tap in the list; the iPad editor is modal) |
 | Sheets, gallery, startup views, account gate | Full window | Full window |
 | Selected row | No highlight | White row for the open conversation; none while settings or welcome shows |
 
 | State | Event | Next |
 |---|---|---|
-| any | Rotation, resize, fold, split-screen | Recompute the width class. `detail`, selection, draft, attachments, scroll position, page stack, sheet and running requests are kept; nothing is rebuilt or reloaded |
-| any detail | Row tap or notification tap | Close the pages (workspace-panel open state kept, as today), `detail = conversation` |
-| two columns, any detail | Settings gear | Close the pages, `detail = settings` |
+| any | Rotation, resize, fold, split-screen, keyboard attach | Recompute the width class and change only `Grid` column and span; no control moves to another parent (re-parenting would destroy the workspace WebView and reload its one-time ticket address). `detail`, selection, draft, attachments, scroll position, page stack, sheet and running requests are kept |
+| any detail | Row tap or notification tap on **another** conversation | Close the pages (workspace-panel open state kept, as today), `detail = conversation`, `SelectAsync`, restore the panel |
+| any detail | Row tap or notification tap on the **open** conversation | Close the pages as a user close (the panel does not reopen), `detail = conversation`; messages and scroll position stay, no `SelectAsync`, no restore |
+| two columns, `detail` not `settings` | Settings gear | Close the pages, `detail = settings` |
+| two columns, `settings` | Settings gear | Close the pages above it; the settings page is not rebuilt (typed text and scroll stay) |
 | two columns, any detail | Entry chip (approvals, schedules, goals, chart, graph) | Close the pages, push the chosen page into the right column |
+| two columns, any detail | New member, New room | Sheet over both columns (the pages stay) |
+| any | A page refuses to close (`SettingsWindow` while busy) | Keep `detail` and selection, show `LinuxStrings.MainWindow_Select_1`, as the Linux window does |
+| any | Share intake, join link, update notification | Same result as today; in two columns the settings page or the update page appears on the right |
 | any, overlay open | Back | Gallery, sheet, page, gate step, in that order (unchanged) |
 | one column, `conversation` / `settings` | Back | `detail = none` (the list) |
 | two columns, `settings` | Back | `detail = none` (welcome) |
@@ -81,7 +86,15 @@ flowchart LR
 | process restart | Launch | `detail = none`; the width class comes from the configuration. Nothing about the layout is persisted |
 | any | A connection or read fails | Unchanged: the error strip spans the window under both columns |
 
-`MainActivity` adds `ScreenLayout` and `SmallestScreenSize` to `ConfigurationChanges`, so a fold or split-screen resize does not recreate the Activity. The Linux and Windows layouts are unchanged.
+**Rules for every change of `detail`.** Leaving `settings` always ends it (`EndSettings`), so a hidden approve panel cannot take a join link. Every change updates `PushRouter.Viewing`, so notifications are suppressed only for the conversation on screen.
+
+**Native WebView.** The workspace panel draws above Avalonia content. While a sheet, gallery, startup view, alert or menu overlaps it, the native view is hidden and not destroyed.
+
+**Compact.** Approvals, chart and detailed settings keep `Compact = true` at both widths, so a resize never needs a rebuild.
+
+`MainActivity` adds `ScreenLayout`, `SmallestScreenSize`, `Keyboard`, `KeyboardHidden`, `Navigation` and `Density` to `ConfigurationChanges`, so a fold, split-screen resize, keyboard attach or display move does not recreate the Activity (a recreation would run `BeginAfterAccountAsync` again and end on the list). The Linux and Windows layouts are unchanged.
+
+**Device checks (tablet emulator).** Rotate and split across 600 dp with a draft, a sheet and the workspace panel open, and confirm how `SmallestScreenWidthDp` behaves in split screen; attach and detach a hardware keyboard with a draft; New member with the panel open; editor, chart, then the list; conversation to settings, then a message for that conversation must notify. Captures include exactly 600 dp (detail 320 dp).
 
 Not included: the iPad third column (profile inspector beside the conversation). The profile stays a page.
 
