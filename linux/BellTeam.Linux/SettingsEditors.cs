@@ -159,8 +159,8 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
                 var labels = new StackPanel { Margin = new Thickness(12, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
                 var rowTitle = Compact && page == SettingsPage.Connection ? LinuxStrings.Settings_Heading_Cloudflare : SettingsPageInfo.Title(page);
                 var title = SettingsUi.Text(rowTitle, 14, page == SettingsPage.Stop ? SettingsUi.Red : SettingsUi.Ink, FontWeight.Medium);
-                // Every row is one title line and one state line, so all rows have the same height.
-                var detail = SettingsUi.Text(SettingsPageInfo.Detail(page), 12, SettingsUi.Secondary, null, new Thickness(0, 2, 0, 0)); detail.TextWrapping = TextWrapping.NoWrap; detail.TextTrimming = TextTrimming.CharacterEllipsis;
+                // The state line wraps to a second line before it is cut.
+                var detail = SettingsUi.Text(SettingsPageInfo.Detail(page), 12, SettingsUi.Secondary, null, new Thickness(0, 2, 0, 0)); detail.TextWrapping = TextWrapping.Wrap; detail.MaxLines = 2; detail.TextTrimming = TextTrimming.CharacterEllipsis;
                 labels.Children.Add(title); labels.Children.Add(detail); Track(page, title, detail);
                 Grid.SetColumn(labels, 1); grid.Children.Add(labels);
                 var badge = new ContentControl { VerticalAlignment = VerticalAlignment.Center, Focusable = false }; Grid.SetColumn(badge, 2); grid.Children.Add(badge);
@@ -257,8 +257,8 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("30,*,Auto") };
             var tile = SettingsUi.Tile(page, 30); tile.VerticalAlignment = VerticalAlignment.Center; grid.Children.Add(tile);
             var labels = new StackPanel { Margin = new Thickness(12, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-            var name = SettingsUi.Text(title, 14, SettingsUi.Ink, FontWeight.Medium); name.TextWrapping = TextWrapping.NoWrap;
-            var line = SettingsUi.Text(status.Line, 12, SettingsUi.Orange, null, new Thickness(0, 2, 0, 0)); line.TextWrapping = TextWrapping.NoWrap; line.TextTrimming = TextTrimming.CharacterEllipsis;
+            var name = SettingsUi.Text(title, 14, SettingsUi.Ink, FontWeight.Medium); name.TextWrapping = TextWrapping.Wrap;
+            var line = SettingsUi.Text(status.Line, 12, SettingsUi.Orange, null, new Thickness(0, 2, 0, 0)); line.TextWrapping = TextWrapping.Wrap; line.MaxLines = 2; line.TextTrimming = TextTrimming.CharacterEllipsis;
             labels.Children.Add(name); labels.Children.Add(line); Grid.SetColumn(labels, 1); grid.Children.Add(labels);
             if (status.Badge is { } text) { var badge = SettingsUi.Badge(text, status.Tone); Grid.SetColumn(badge, 2); grid.Children.Add(badge); }
             var row = new Border { Child = grid, Margin = new Thickness(10, 0, 10, 2), Padding = new Thickness(8, 5, 10, 5), CornerRadius = new CornerRadius(8), Background = new SolidColorBrush(Color.FromArgb(0x1A, 0xFF, 0x95, 0x00)), Focusable = true, Cursor = SettingsUi.Hand };

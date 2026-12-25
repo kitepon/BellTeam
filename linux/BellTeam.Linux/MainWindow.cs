@@ -376,7 +376,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         }
     }
     private void UpdateAll() { UpdateApprovalsEntry(); UpdateNav(); UpdateSelection(); UpdateWelcome(); UpdateQueue(); UpdateComposerBand(); UpdateStrip(); UpdateSidebarTexts(); QueueListRebuild(); }
-    private void UpdateNav() { foreach (var button in nav) button.IsEnabled = model.Connected; addMenu.IsEnabled = model.Connected; }
+    private void UpdateNav() { foreach (var button in nav) button.IsEnabled = model.Connected; addMenu.IsEnabled = approvalsEntry.IsEnabled = model.Connected; }
     private void UpdateSidebarTexts()
     {
         onlineSummary.Text = model.OnlineSummary; ownerName.Text = model.OwnerName;
