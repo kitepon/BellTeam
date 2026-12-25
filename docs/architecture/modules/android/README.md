@@ -35,4 +35,54 @@
 - **Gemini Web席（gw07c、2026-12-13）：** 開発者環境限定のハーネス `gemini-web`（[設計](../gemini-web/README.md) §7）。メンバー編集のCLI選択は、サーバーの `/api/models` が `gemini-web` を返した時だけ「Gemini Web」を出す（既にその席なら常に出す）。バッジは `HarnessBadge` の `gemini-web`。設定のAI一覧はサーバーの一覧どおりで、クライアントは出し分けない。Androidは同じLinux画面部品を共用する。表示名の共通部品 `BotProfileText.HarnessName`（Core、アニス所有）は `gemini-web` を知らないので、プロフィールの一行はIDのまま出る。
 - **決裁箱の秘密入力（t03c、2026-12-16）：** Linuxの決裁箱画面と同じ（Kitepon.ApprovalBox.Client 0.10.0。`input_mode: "secret"` の決裁に伏せ字の欄と「答える」「入力を断る」）。詳細は[Linuxアーキテクチャ](../../../linux-architecture.md)。
 
+## Android tablet two-pane layout
+
+A presentation rule inside `PhoneShell`. It adds no screen, port, stored value or model state: the same controls are placed in one or two columns. The iPad reference is `ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift` (`NavigationSplitView`: list sidebar 320–420, ideal 340; conversation, settings, schedules, goals, chart, graph and approvals in the detail column).
+
+**Width class.** `wide := Configuration.SmallestScreenWidthDp >= 600`, read on every size change of the shell. The smallest width (not the current width) keeps a phone in landscape one-column, and the soft keyboard does not change it. A split-screen or folded window narrower than 600 dp is one-column.
+
+**State.** Both widths share the shell's existing state: `detail` (`none` / `conversation` / `settings`, held by the visibility of the conversation and settings pages), the page stack, the sheet and gallery layers, and the startup phase. The width class only decides placement.
+
+```mermaid
+flowchart LR
+  size[Shell size change] --> rule{SmallestScreenWidthDp >= 600}
+  rule -->|no| one[One column: the list, or the detail over it]
+  rule -->|yes| two[Two columns]
+  two --> side[Left: conversation list<br/>width = 40% clamped to 280–340 dp<br/>search, settings gear, entry chips, rows]
+  two --> pane[Right: welcome, conversation, settings,<br/>or a page of the stack]
+  one --> ws[Workspace: unchanged]
+  side --> ws
+  pane --> ws
+  over[Startup gate, sheets, gallery, deletion result, member editor page] -->|cover both columns| two
+```
+
+| Surface | One column (phone, as today) | Two columns |
+|---|---|---|
+| Conversation list | Shown when `detail = none` | Always shown on the left |
+| Welcome (Linux `welcome` texts) | Not used | Right, when `detail = none` or no conversation is selected |
+| Conversation, settings | Replace the list | Right. Back arrows hidden. Settings column centred, max 720 dp |
+| Pages: approvals, chart, graph, schedules, goals, detailed settings, profile, screen, workspace panel | Full window | Right column only; the list stays usable |
+| Member editor page | Full window | Full window (an unsaved draft must not be discarded by a tap in the list; the iPad editor is modal) |
+| Sheets, gallery, startup views, account gate | Full window | Full window |
+| Selected row | No highlight | White row for the open conversation; none while settings or welcome shows |
+
+| State | Event | Next |
+|---|---|---|
+| any | Rotation, resize, fold, split-screen | Recompute the width class. `detail`, selection, draft, attachments, scroll position, page stack, sheet and running requests are kept; nothing is rebuilt or reloaded |
+| any detail | Row tap or notification tap | Close the pages (workspace-panel open state kept, as today), `detail = conversation` |
+| two columns, any detail | Settings gear | Close the pages, `detail = settings` |
+| two columns, any detail | Entry chip (approvals, schedules, goals, chart, graph) | Close the pages, push the chosen page into the right column |
+| any, overlay open | Back | Gallery, sheet, page, gate step, in that order (unchanged) |
+| one column, `conversation` / `settings` | Back | `detail = none` (the list) |
+| two columns, `settings` | Back | `detail = none` (welcome) |
+| two columns, `conversation` or `none` | Back | Not handled: the system leaves the app |
+| any | Sign-out, account deletion, server change | Close the pages, `detail = none`, startup view (unchanged) |
+| any | Language change | New shell with `reopenSettings` (unchanged); the width class is computed again |
+| process restart | Launch | `detail = none`; the width class comes from the configuration. Nothing about the layout is persisted |
+| any | A connection or read fails | Unchanged: the error strip spans the window under both columns |
+
+`MainActivity` adds `ScreenLayout` and `SmallestScreenSize` to `ConfigurationChanges`, so a fold or split-screen resize does not recreate the Activity. The Linux and Windows layouts are unchanged.
+
+Not included: the iPad third column (profile inspector beside the conversation). The profile stays a page.
+
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
