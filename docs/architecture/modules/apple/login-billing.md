@@ -42,11 +42,13 @@ flowchart TD
   L1["Layer 1（根の最初の画面）: 親の「この端末で始める・再開」と子の「他の端末から参加する」だけ。Apple／Googleのサインイン・設定・復旧の操作は置かない"] -->|親| Read["LocalAccount.startHere: Storeのcurrent entitlements（start）を読む"]
   Read -->|有効| Own["0円で再開: ensureUnboundKey → entry（サーバーがあれば me、無ければ start）"]
   Read -->|なし| Buy["中間シートなし・同じ1タップで purchaseLocal（ストアのネイティブ購入シート）→ 返った .purchased(own) をその場で verifyAppleTransaction → ensureUnboundKey → entry"]
-  Own --> Pend["サーバーが未設定なら entryPending を残す。サーバーが入った時、ReadyGate が resumePendingEntry で openEntry を1回だけ実行（承認されただけの端末は印が無いので始めない）"]
+  Own --> Pend["サーバーが未設定、または openEntry が失敗したら entryPending を残す（成功するまで消さない）。自分のStore購入がある端末だけが後で resumePendingEntry で openEntry を実行する"]
   L1 -->|子| L2["Layer 2: Apple／Googleを選ぶ（Googleは本体にGoogleクライアントIDがある時だけ）"]
   L2 -->|1回押す| Req["LocalAccount.showRequest(provider) = makeRequest 1回（サインインはその中の1回、鍵つき）→ QR。参加コードは求めた時だけ boundCode()（ChildBoundCodeView）"]
   Req --> Wait["承認待ち: 「親となる端末…のカメラでQRコードを読んでください」。awaitOutcome の add を pendingAdd（UserDefaults）へ保存"]
-  Wait -->|サーバーが入る| Flush["resumePendingEntry → flushPendingAdd: sendAdd。この端末は子として台帳に載る（§11.13 recoverParent の前提）"]
+  Wait --> Flush["resumePendingEntry: pendingAdd があり、本体のセッションが onboarding／ready になったら sendAdd（順不同・再起動後も）。子として台帳に載る（§11.13 recoverParent の前提）。失敗は add を残し「この端末の役割」に再試行・出し直しと理由を出す。次の変化か起動でもう一度"]
+  Set2["設定の「QRを出す」で受けた add も同じ pendingAdd"] --> Flush
+  Flush -->|signOut／removeLocal| Drop["pendingAdd と entryPending を消す"]
   Set["設定「利用と課金」: 別の端末を承認する（StoreAccountCard の1か所だけ。QR読み取り・貼り付け）・子の recoverParent・購読の管理"] -->|最初の承認でsignin_required| Bind["LocalAccount.pickProvider（Googleがある時だけ Apple／Google を聞く）→ registeredRecovery.form.signInLocal → DeviceKeys.use が unbound の鍵をaccountHashへその場で結ぶ → 同じQRでもう一度answer"]
 ```
 
@@ -64,7 +66,7 @@ iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれな�
 | 2. 親の引き継ぎ（QR） | 設定の静かなリンク「機種変更で親を引き継ぐ」（Layer 2にはない）。Apple／Google選択後に`requestCode(provider, handOver: true)`＝`makeRequest(handOver:)`1回（先の`signInLocal`なし）で、QRだけをすぐ出す。参加コードは「参加コードを作る」を押した時だけ`RegisteredDeviceRecovery.boundCode()`で作る。QRの案内は今の親端末（`handOverQRGuidance`）。払っている古い親は、設定の「別の端末を承認する」（1か所）で読む |
 | 3. 子から親への昇格 | 「利用と課金」の登録済みの子の画面（`RegisteredDeviceRecoveryCard`）が持つ`recoverParent`。通常のサインインでは呼ばない（変更なし） |
 
-Layer 2・引き継ぎ・端末の役割の登録は、どれも鍵つきの要求で、QRの後に`boundCode()`（もう一度サインイン）を求めた時だけ呼ぶ。`LocalAccount.form`も`LocalKeyholes`（親の鍵と同じ`keys`）を持つので、Layer 2の端末は親のadd（`outcome.add`）を受け取り、`pendingAddKey`へ保存して、サーバーが入った時に`sendAdd`する。
+Layer 2・引き継ぎ・端末の役割の登録は、どれも鍵つきの要求で、QRの後に`boundCode()`（もう一度サインイン）を求めた時だけ呼ぶ。`LocalAccount.form`も`LocalKeyholes`（親の鍵と同じ`keys`）を持つので、Layer 2の端末は親のadd（`outcome.add`）を受け取り、`pendingAddKey`へ保存して、本体のセッションが使えるようになった時に`sendAdd`する（`ReadyGate`の`PendingEntrySync`が、サーバー・セッション・購入・`pendingAdd`・`entryPending`の変化で`resumePendingEntry`を呼ぶ）。保存の正本は`pendingAddKey`一つで、`RegisteredDeviceRecovery.pendingAdd`はその写し。
 
 ## 参加コードと戻りのリンク（login-billing 1.60・1.61。Android #2714 と同じ）
 
