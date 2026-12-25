@@ -227,6 +227,19 @@ public sealed class DeviceRoleCardTests
         Assert.Equal(0, lost);
     }
 
+    // The callers pass the whole kept reply as held: a Google one has no Until, and it is read anew each time.
+    [Fact]
+    public async Task AKeptReplyWithNoEndDateIsStillLost()
+    {
+        var lost = 0;
+        await DeviceRoleCard.ReadEntryAsync(
+            () => throw new Kitepon.LoginBilling.Desktop.LoginBillingException("not_signed_in", 401),
+            error => error is Kitepon.LoginBilling.Desktop.LoginBillingException { Code: "not_signed_in" },
+            () => Task.FromResult(false), () => Task.CompletedTask, () => { lost++; return Task.CompletedTask; }, () => { },
+            () => new Kitepon.LoginBilling.Desktop.LocalPaid("product", null, "google"));
+        Assert.Equal(1, lost);
+    }
+
     private sealed class RoleBody : HttpMessageHandler
     {
         public Uri? Path { get; private set; }

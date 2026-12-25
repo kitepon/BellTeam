@@ -50,7 +50,7 @@ internal static class LinuxAccountStore
     // A PC starts no entry. The lost registration is dropped once, with its accepted reply: a later read finds none, so reading and export stay open.
     private static Task<string?> ReadEntryAsync(KeyholeClient client, CancellationToken token) => DeviceRoleCard.ReadEntryAsync(
         async () => (await client.MeAsync(token)).Role, error => error is LoginBillingException { Code: "not_signed_in" }, () => Task.FromResult(false), () => Task.CompletedTask,
-        () => { Local?.SignOutLocal(); Revoked?.Invoke(); return Task.CompletedTask; }, () => { }, () => PendingAdd is null ? Local?.PaidUntil()?.Until : null);
+        () => { Local?.SignOutLocal(); Revoked?.Invoke(); return Task.CompletedTask; }, () => { }, () => PendingAdd is null ? Local?.PaidUntil() : null);
 
     internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token,
         string storage = "BellTeam.DeviceRoles", HttpMessageHandler? transport = null) => new(() =>

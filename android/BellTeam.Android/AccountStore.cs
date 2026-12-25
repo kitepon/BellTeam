@@ -105,7 +105,7 @@ public static class AccountStore
             async () =>
             {
                 await FlushPendingAddAsync();
-                return await DeviceRoleCard.ReadEntryAsync(MeAsync, error => error is LoginBillingException { Code: "not_signed_in" }, async () => StartRequested && await OwnsAsync(), StartEntryAsync, LostAsync, () => StartRequested = false, () => PendingAdd is null ? form.PaidUntil()?.Until : null);
+                return await DeviceRoleCard.ReadEntryAsync(MeAsync, error => error is LoginBillingException { Code: "not_signed_in" }, async () => StartRequested && await OwnsAsync(), StartEntryAsync, LostAsync, () => StartRequested = false, () => PendingAdd is null ? form.PaidUntil() : null);
             },
             async provider =>
             {
