@@ -68,6 +68,7 @@ public sealed class AppLanguageTests
         {
             System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(culture);
             Assert.Equal(document, BellTeam.Core.AppLanguage.ServerGuideDocument);
+            Assert.NotEmpty(BellTeam.App.EmbeddedAsset.Text(BellTeam.Core.AppLanguage.ServerGuideDocument));
             Assert.EndsWith("/docs/" + document, BellTeam.App.EmbeddedAsset.ProductUrl(BellTeam.Core.AppLanguage.ServerGuideUrlKey).AbsoluteUri);
         }
         finally { System.Globalization.CultureInfo.CurrentUICulture = before; }

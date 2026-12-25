@@ -31,6 +31,16 @@ public sealed class AppLanguageTests
         Assert.Throws<ArgumentException>(() => AppLanguage.Start("xx-unknown"));
     }
 
+    // MSBuild reads ".en" as a culture and would move the English guide into en/BellTeam.resources.dll, so a non-Japanese UI crashed on opening it.
+    [Fact]
+    public void TheEnglishServerGuideStaysInTheMainAssembly()
+    {
+        Assert.NotEmpty(EmbeddedAsset.Text("server-installation.en.md"));
+        var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "config", "i18n-locales.json"))) root = root.Parent!;
+        foreach (var project in new[] { "linux/BellTeam.Linux/BellTeam.Linux.csproj", "android/BellTeam.Android/BellTeam.Android.csproj" })   // Android has no test project
+            Assert.Contains("LogicalName=\"server-installation.en.md\" WithCulture=\"false\"", File.ReadAllText(Path.Combine(root.FullName, project)));
+    }
+
     [Fact]
     public async Task AChosenLanguageIsSentAsAcceptLanguageAndTheOsLanguageSendsNone()
     {

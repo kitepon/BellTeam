@@ -25,7 +25,7 @@
     <EmbeddedResource Include="../../linux/BellTeam.Linux/Resources/Strings.*.resx" Link="LinuxViews/Resources/%(Filename)%(Extension)" ManifestResourceName="BellTeam.Linux.Resources.%(Filename)" />
     <EmbeddedResource Include="../../linux/BellTeam.Linux/Assets/bellteam-icon.png" LogicalName="BellTeam.png" />
     <EmbeddedResource Include="../../docs/server-installation.md" LogicalName="server-installation.md" />
-    <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" />
+    <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" WithCulture="false" />
     <EmbeddedResource Include="../../services/subscriptions/product.json" LogicalName="product.json" />
     <AvaloniaResource Include="../../linux/BellTeam.Linux/Theme.axaml" Link="Theme.axaml" />
     <Using Remove="Android.Widget" />
