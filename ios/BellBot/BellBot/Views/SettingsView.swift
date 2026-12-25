@@ -268,7 +268,7 @@ struct SettingsIconTile: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: side * 0.24, style: .continuous)
-            .fill(end.map { AnyShapeStyle(LinearGradient(colors: [tint, $0], startPoint: .top, endPoint: .bottom)) } ?? AnyShapeStyle(tint.gradient))
+            .fill(end.map { AnyShapeStyle(LinearGradient(colors: [tint, $0], startPoint: .top, endPoint: .bottom)) } ?? BellTheme.iconTile(tint))
             .frame(width: side, height: side)
             .overlay(Image(systemName: symbol).font(.system(size: side * 0.52, weight: .semibold)).foregroundStyle(.white))
             .accessibilityHidden(true)
@@ -305,9 +305,11 @@ private struct SettingsCategoryRow: View {
     // Mac: normal Mac reading sizes, not the compact iOS-scaled ones.
     private let titleFont = Font.system(size: 14, weight: .medium)
     private let detailFont = Font.system(size: 12)
+    private let detailLines = 1
     #else
     private let titleFont = Font.body
     private let detailFont = Font.footnote
+    private let detailLines = 2
     #endif
 
     private var status: SettingsStatus {
@@ -322,8 +324,8 @@ private struct SettingsCategoryRow: View {
             SettingsIconTile(symbol: page.symbol, tint: page.tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary).lineLimit(1)
-                // One line for every row, so the list rows are all the same height; a longer state is cut, the page head says it in full.
-                Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted).lineLimit(1).truncationMode(.tail)
+                // Mac's narrow column keeps one line (rows of equal height; the page head says it in full); iPhone and iPad wrap to two.
+                Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted).lineLimit(detailLines).truncationMode(.tail)
                     .accessibilityIdentifier("settings-state-\(page.rawValue)")
             }
             .layoutPriority(1)
@@ -821,11 +823,11 @@ private struct ProfileEditor: View {
                     Spacer()
                 }
                 TextField("名前", text: $name)
-                TextField("プロフィール", text: $profile, axis: .vertical).lineLimit(3...8)
+                TextField("プロフィール", text: $profile, prompt: BellTheme.prompt("プロフィール"), axis: .vertical).lineLimit(3...8)
             }
             Section(header: BellSectionHeader(String(localized: "リンク"))) {
-                TextField("XのURL", text: $xUrl).textInputAutocapitalization(.never)
-                TextField("GitHubのURL", text: $githubUrl).textInputAutocapitalization(.never)
+                TextField("XのURL", text: $xUrl, prompt: BellTheme.prompt("XのURL")).textInputAutocapitalization(.never)
+                TextField("GitHubのURL", text: $githubUrl, prompt: BellTheme.prompt("GitHubのURL")).textInputAutocapitalization(.never)
                 ForEach(links.indices, id: \.self) { index in
                     VStack(spacing: 8) {
                         TextField("名前", text: $links[index].label)

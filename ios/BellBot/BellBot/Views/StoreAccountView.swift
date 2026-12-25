@@ -413,7 +413,7 @@ struct RegisteredDeviceRecoveryCard: View {
             if let expiresAt = recovery.enrollmentExpiresAt {
                 Text(ChildJoinWords.until(expiresAt))
             }
-            TextField("親端末が返したリンク", text: $enrollmentLink)
+            TextField("親端末が返したリンク", text: $enrollmentLink, prompt: BellTheme.prompt("親端末が返したリンク"))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textFieldStyle(.roundedBorder)

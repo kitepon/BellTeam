@@ -254,7 +254,7 @@ struct DesktopWorkspaceView: View {
                 Button { searching = true } label: { Image(systemName: "magnifyingglass") }
                     .buttonStyle(.plain).foregroundStyle(BellTheme.muted)
                     .keyboardShortcut("k", modifiers: .command).accessibilityLabel("検索")
-                TextField("メンバー・ルームを検索", text: $search).focused($searching)
+                TextField("メンバー・ルームを検索", text: $search, prompt: BellTheme.prompt("メンバー・ルームを検索")).focused($searching)
                 if search.isEmpty {
                     Text("⌘K").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 } else {

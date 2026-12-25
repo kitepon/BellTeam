@@ -320,7 +320,7 @@ struct UpdateContent: View {
         }
         var tint: Color {
             switch self {
-            case .upToDate, .normal: BellTheme.mint
+            case .upToDate, .normal: BellTheme.mintText
             case .available, .updating: BellTheme.violet
             case .failed, .needsAttention: .red
             case .incompatible, .unknown: .secondary
