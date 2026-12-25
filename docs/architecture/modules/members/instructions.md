@@ -88,6 +88,8 @@ Webの`createOwnerEditor.save`はprofile PATCH→rules PUTの順であり、一�
 
 `members/owner-http.mjs:createOwnerApi({ownerProfile,userRules})`（保存後の指示の作り直しはmembers側の保存が行う）はGET/PATCH /api/owner、GET /api/owner/avatar、GET/PUT /api/user-rules、GET /api/user-rules/historyを所有する。createApplicationApiはこの窓口と既conversation assetsを接続する。全経路/status/返却と画像整形を維持する。
 
+GET/PATCH /api/ownerの`name`は、保存値が既定の`オーナー`のままの時だけ要求の`Accept-Language`の呼び名（`OWNER_DEFAULT_NAMES`）で返す。保存値は変えず、ja・指定なし・未対応言語は`オーナー`。PATCHの`name`がその呼び名と一致し（trim後）保存値が既定なら、`name`を変更から外して保存する（書き戻しはしない＝並行した改名を残す）。言語を送らない画面には保存値が出る。Bot向け（起動指示・get_owner_profile）は保存値のまま。
+
 通常MCPはprofiles-mcpのget_owner_profile/get_user_rulesの読取と、ユーザーの明示指示がある時だけの`update_user_rules`（Owner 2026-11-10、Trony経由）。専用`mcp-owner-tools.mjs`のownerTools/callOwnerToolは従来どおり残す。本文の型/長さ/余分key検証を保持し、権限を役職の文字列へ置換しない。
 
 ### Botによるユーザー規範の更新（呼出しで即保存）

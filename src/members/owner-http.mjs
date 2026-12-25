@@ -1,9 +1,25 @@
 import { json, readJson } from '../http-response.mjs'
 import { listAvatar, sendAvatar } from '../http-assets.mjs'
 import { jobTitleOwnerMethod } from './job-titles-port.mjs'
+import { DEFAULT_OWNER_NAME } from '../owner-profile.mjs'
+import { resolveLocale } from '../usage/messages.mjs'
 
 const jst = at => `${new Date(at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })} JST`
 const STATE_TEXT = { approved: '承認されました', rejected: '却下されました', stale: '役職の一覧が申請後に変わったため適用されませんでした。list_job_titlesで読み直して申請し直してください' }
+
+// How the untouched default name is shown; the stored value stays DEFAULT_OWNER_NAME.
+export const OWNER_DEFAULT_NAMES = Object.freeze({
+  ja: 'オーナー', en: 'Owner', 'zh-Hans': '所有者', 'zh-Hant': '擁有者', ko: '소유자', es: 'Propietario',
+  'es-419': 'Propietario', fr: 'Propriétaire', 'fr-CA': 'Propriétaire', de: 'Eigentümer', it: 'Proprietario', 'pt-BR': 'Proprietário',
+  'pt-PT': 'Proprietário', nl: 'Eigenaar', ru: 'Владелец', uk: 'Власник', pl: 'Właściciel', tr: 'Sahip',
+  vi: 'Chủ sở hữu', th: 'เจ้าของ', id: 'Pemilik', ms: 'Pemilik', hi: 'ओनर', bn: 'ওনার',
+  ta: 'உரிமையாளர்', te: 'ఓనర్', mr: 'ओनर', gu: 'ઓનર', kn: 'ಓನರ್', ml: 'ഓണർ',
+  pa: 'ਓਨਰ', ca: 'Propietari', cs: 'Vlastník', da: 'Ejer', el: 'Ιδιοκτήτης', fi: 'Omistaja',
+  hr: 'Vlasnik', hu: 'Tulajdonos', nb: 'Eier', ro: 'Proprietar', sk: 'Vlastník', sl: 'Lastnik',
+  sv: 'Ägare',
+})
+const shownDefault = request => OWNER_DEFAULT_NAMES[resolveLocale(request.headers?.['accept-language'])]
+const shownOwner = (owner, request) => owner.name === DEFAULT_OWNER_NAME ? { ...owner, name: shownDefault(request) } : owner
 
 // members re-renders the CLI homes' instructions itself after owner/rules saves (bd14 E4).
 // jobTitles: the members job-title port (job-titles-port.mjs); deliverMessage: the conversation.messages port for the one result message.
@@ -30,12 +46,19 @@ export function createOwnerApi({ ownerProfile, userRules, jobTitles = userRules?
   return async (request, response, url, context) => {
     if (request.method === 'GET' && url.pathname === '/api/owner') {
       const owner = await ownerProfile.get()
-      return json(response, 200, { owner: { ...owner, ...listAvatar(owner.avatar, url) } })
+      return json(response, 200, { owner: { ...shownOwner(owner, request), ...listAvatar(owner.avatar, url) } })
     }
     if (request.method === 'GET' && url.pathname === '/api/owner/avatar') return sendAvatar(request, response, (await ownerProfile.get()).avatar, url)
     if (request.method === 'PATCH' && url.pathname === '/api/owner') {
-      const owner = await ownerProfile.update(await readJson(request), context)
-      return json(response, 200, { owner })
+      let changes = await readJson(request)
+      // An editor that sends the shown default back has not chosen a name: drop it (not rewrite it), so a concurrent rename survives.
+      const shown = shownDefault(request)
+      if (shown !== DEFAULT_OWNER_NAME && typeof changes?.name === 'string' && changes.name.trim() === shown && (await ownerProfile.get()).name === DEFAULT_OWNER_NAME) {
+        const { name, ...rest } = changes
+        changes = rest
+      }
+      const owner = await ownerProfile.update(changes, context)
+      return json(response, 200, { owner: shownOwner(owner, request) })
     }
     if (request.method === 'GET' && url.pathname === '/api/user-rules') return json(response, 200, { text: await userRules.get() })
     if (request.method === 'GET' && url.pathname === '/api/user-rules/history') return json(response, 200, { changes: await userRules.history() })
