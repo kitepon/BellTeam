@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>De första {0} veckorna är gratis.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>De första {0} månaderna är gratis.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>De första {0} åren är gratis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Den första {0} dagen är gratis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Den första {0} veckan är gratis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Den första {0} månaden är gratis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Det första {0} året är gratis.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Godkändes inte.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Produkten har inte lästs in än. Försök igen.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Logga in igen.</value></data>

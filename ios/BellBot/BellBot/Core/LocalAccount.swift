@@ -30,7 +30,9 @@ final class RegisteredDeviceRecovery: ObservableObject {
     @Published private(set) var enrollmentCode: String?
     /// The QR of the open request, shown beside the code: the old parent reads it and the answer comes back over the LAN.
     @Published private(set) var enrollmentQR: String?
-    @Published private(set) var pendingAdd: Add?
+    /// Mirrors the one stored add (`LocalAccount.pendingAddKey`): every change is written back through `persist`.
+    @Published private(set) var pendingAdd: Add? { didSet { persist?(pendingAdd) } }
+    var persist: ((Add?) -> Void)?
     /// True while the open request or the retained add is a parent hand-over (1.75), so the words name the right role.
     @Published private(set) var enrollmentHandOver = false
     /// Set when the LAN (or a pasted link) completed the enrollment; the card shows the new role at once.
@@ -143,6 +145,18 @@ final class RegisteredDeviceRecovery: ObservableObject {
         return try await waiter.value
     }
 
+    func hold(_ add: Add?) { pendingAdd = add }
+
+    /// Sends a kept add with no button press. A failure keeps the add and shows why beside the retry controls.
+    func flush() async {
+        do {
+            enrolled = try await finishEnrollment()
+            roleChanged()
+        } catch { report(error) }
+    }
+
+    func report(_ error: Error) { enrollmentFailure = LocalAccount.words(error) }
+
     func finishEnrollment(_ add: Add? = nil) async throws -> KeyholeEntry {
         if let add { pendingAdd = add }
         guard let pendingAdd else { throw LoginBillingError(code: "request_gone") }
@@ -251,6 +265,9 @@ final class LocalAccount: ObservableObject {
     static var dataNotice: String { String(localized: "BellTeamのデータは、ご自身のサーバーに保存されます。") }
     static var subscriptionNotice: String { String(localized: "購読はApp Storeで管理され、自動で更新されます。解約と復元もApp Storeからできます。") }
 
+    @Published private(set) var hasPendingAdd = UserDefaults.standard.data(forKey: LocalAccount.pendingAddKey) != nil
+    @Published private(set) var hasPendingEntry = UserDefaults.standard.bool(forKey: LocalAccount.entryPendingKey)
+
     var offersGoogle: Bool { rules.googleClientId != nil }
     var hasLiveContract: Bool { paid != nil }
     /// This device's own Store purchase (a parent's reply does not count): only such a device may start as a parent.
@@ -264,7 +281,7 @@ final class LocalAccount: ObservableObject {
         let play = PlayRules(packageName: "dev.kitepon.bellbot", products: [productId], publicKey: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAri9WbSLPgiw3xak9MEg8udMt8egmWdY7T3gM15nxWWPLmdWp08NXaXmDgRcHobfYn003GlaGxCzeZZktrJjjQHM28gteK4p2qnSkuVVkF9N/JIgyubCw7MQtu+jrsg24leLUfGJfOTHB5BO1sxr8g+x3HeKCfAlISaj/XpN0p6e05/lIf/vcQoDV3e72Dd5WXcDdoM9M7YCXhPSUFZ5ydxZSCOc/N/0uAvhXey/kEFjBu8rpth+n/a3gFzNDayXMcUri2yKazEww9EfDGbKoUrXQNGJOV91vpH5SKOV4IfgnHsoglxWkFTerfVUgVqrTUhV2Nh8kMPyEw2RUj/ZWQwIDAQAB")
         rules = LocalRules(apple: AppleRules(bundleIds: [bundleId], products: [productId], sandbox: true), play: play,
                            audiences: [bundleId, Self.appleServicesId] + Self.googleAudiences, googleClientId: google, appId: "dev.kitepon.bellbot")
-        // Layer 2 asks for a child key too (1.75): the parent's add for this key is kept and sent to the server once one is entered (`flushPendingAdd`, §11.13 recoverParent). The app id is a valid constant.
+        // Layer 2 asks for a child key too (1.75): the parent's add for this key is kept and sent to the server once one is entered (`resumePendingEntry`, §11.13 recoverParent). The app id is a valid constant.
         let keyholes = try! LocalKeyholes(appId: "dev.kitepon.bellbot", keys: keys)
         form = LocalForm(rules: rules, anchor: Self.anchor, store: passStore ?? KeychainPassStore(service: "dev.kitepon.loginbilling.local", accessGroup: Self.passGroup), keyholes: keyholes)
         // A renewal or restore the Store delivers after launch (the device's copy can be behind on the first launch after an update) opens the app without 購入を復元.
@@ -281,7 +298,7 @@ final class LocalAccount: ObservableObject {
     #if DEBUG
     /// 試験用: この端末の購読確認の結果を直接置く（StoreKitに触れない）。
     func setPaid(_ value: Paid?, recovery: RegisteredDeviceRecovery? = nil) {
-        if let recovery { registeredRecovery = recovery }
+        if let recovery { adopt(recovery) }
         paid = value
         checked = true
     }
@@ -310,8 +327,33 @@ final class LocalAccount: ObservableObject {
             keyholes: keyholes
         )
         let recovery = RegisteredDeviceRecovery(base: base, form: form, client: client, keys: keys)
-        registeredRecovery = recovery
+        adopt(recovery)
         return recovery
+    }
+
+    private func adopt(_ recovery: RegisteredDeviceRecovery) {
+        recovery.hold(UserDefaults.standard.data(forKey: Self.pendingAddKey).flatMap { try? JSONDecoder().decode(Add.self, from: $0) })
+        recovery.persist = { [weak self] in self?.setPendingAdd($0) }
+        registeredRecovery = recovery
+    }
+
+    private func setPendingAdd(_ add: Add?) {
+        if let add, let data = try? JSONEncoder().encode(add) { UserDefaults.standard.set(data, forKey: Self.pendingAddKey) }
+        else { UserDefaults.standard.removeObject(forKey: Self.pendingAddKey) }
+        hasPendingAdd = add != nil
+    }
+
+    func setEntryPending(_ pending: Bool) {
+        if pending { UserDefaults.standard.set(true, forKey: Self.entryPendingKey) }
+        else { UserDefaults.standard.removeObject(forKey: Self.entryPendingKey) }
+        hasPendingEntry = pending
+    }
+
+    /// A signed-out or deleted account must not register on the next server connection.
+    private func dropPending() {
+        registeredRecovery?.hold(nil)
+        setPendingAdd(nil)
+        setEntryPending(false)
     }
 
     /// Check only actions that depend on the parent's approval. A keyless local approval predates registration.
@@ -319,6 +361,7 @@ final class LocalAccount: ObservableObject {
         guard paid?.fromParent == true, let body = api.baseURL else { return }
         let recovery = try makeRegisteredDeviceRecovery(for: body, cookieStorage: api.cookieStorage)
         guard try recovery.keys.publicKey() != nil else { return }
+        if recovery.pendingAdd != nil { await recovery.flush() }
         _ = try await currentRole(recovery)
         guard api.baseURL == body else { throw CancellationError() }
     }
@@ -414,29 +457,47 @@ final class LocalAccount: ObservableObject {
         try await entry()
     }
 
-    static let entryPendingKey = "bellbot.localAccount.entryPending"
+    nonisolated static let entryPendingKey = "bellbot.localAccount.entryPending"
     /// The parent's add for this device's child key, kept until the server takes it (it is a signed statement, no secret).
-    static let pendingAddKey = "bellbot.localAccount.pendingAdd"
+    nonisolated static let pendingAddKey = "bellbot.localAccount.pendingAdd"
 
-    /// Runs the entry a paid start left open for lack of a server. A device that was only approved by a parent never set the flag, so it never starts an entry of its own.
-    func resumePendingEntry(for store: AppStore) async {
-        guard hasLiveContract, store.serverURL != nil else { return }
-        await flushPendingAdd(for: store)
-        guard UserDefaults.standard.bool(forKey: Self.entryPendingKey) else { return }
-        await run { try await self.openEntry(for: store) }
-        if errorText == nil { UserDefaults.standard.removeObject(forKey: Self.entryPendingKey) }
+    /// What `resumePendingEntry` depends on. The view runs it again when any of these changes, in whatever order they arrive.
+    struct EntryTrigger: Equatable {
+        let server: URL?
+        let bodyReady, live, own, add, entry: Bool
     }
 
-    /// A Layer-2 child's add goes to the server's keyhole ledger as soon as a server is entered, so this device becomes a child with no second enrollment. A failure keeps the add for the next try.
-    private func flushPendingAdd(for store: AppStore) async {
-        guard let body = store.serverURL, let data = UserDefaults.standard.data(forKey: Self.pendingAddKey),
-              let add = try? JSONDecoder().decode(Add.self, from: data) else { return }
-        await run {
-            let recovery = try self.makeRegisteredDeviceRecovery(for: body, cookieStorage: store.api.cookieStorage)
-            _ = try await recovery.finishEnrollment(add)
-            UserDefaults.standard.removeObject(forKey: Self.pendingAddKey)
-            recovery.roleChanged()
-        }
+    private var syncingPendingEntry = false
+    private var resumeAgain = false
+
+    func resumePendingEntry(for store: AppStore) async {
+        await resumePendingEntry { (store.serverURL, store.bodyReady, store.api.cookieStorage) }
+    }
+
+    /// Sends a parent's kept add (this device becomes a child, §11.13 recoverParent) and finishes the entry a paid start left open.
+    /// Not `run`: it must not be dropped while another action is busy, nor wipe that action's words. A failure keeps both for the next change or launch.
+    func resumePendingEntry(_ state: () -> (URL?, Bool, HTTPCookieStorage)) async {
+        if syncingPendingEntry { resumeAgain = true; return }
+        syncingPendingEntry = true
+        defer { syncingPendingEntry = false }
+        repeat {
+            resumeAgain = false
+            let (server, bodyReady, cookies) = state()
+            guard let server, bodyReady, hasPendingAdd || (hasPendingEntry && hasOwnStoreContract),
+                  let recovery = try? makeRegisteredDeviceRecovery(for: server, cookieStorage: cookies) else { continue }
+            if hasPendingAdd {
+                await recovery.flush()
+                if !hasPendingAdd { setEntryPending(false) }
+            }
+            // A device only approved by a parent never set the flag, so it never starts an entry of its own.
+            if hasPendingEntry, hasOwnStoreContract {
+                do {
+                    try await recovery.openEntry()
+                    setEntryPending(false)
+                    recovery.roleChanged()
+                } catch { recovery.report(error) }
+            }
+        } while resumeAgain
     }
 
     /// 「購入を復元」: App Storeの履歴を同期して、読み直す。
@@ -462,7 +523,7 @@ final class LocalAccount: ObservableObject {
             request = Request(qr: made.qr, expiresAt: made.expiresAt, code: made.code)
             busy = false
             let outcome = try await made.awaitOutcome()
-            if let add = outcome.add, let data = try? JSONEncoder().encode(add) { UserDefaults.standard.set(data, forKey: Self.pendingAddKey) }
+            if let add = outcome.add { setPendingAdd(add); registeredRecovery?.hold(add) }
             if let refused = outcome.refused { throw LoginBillingError(code: refused) }
             if outcome.paid != nil { UserDefaults.standard.removeObject(forKey: Self.signedOutKey) }
             message = outcome.paid == nil ? String(localized: "その端末には購読がありません。購読している端末で読み取ってください。") : String(localized: "購読を確認しました。")
@@ -561,6 +622,7 @@ final class LocalAccount: ObservableObject {
             try await self.form.signOutLocal()
             UserDefaults.standard.removeObject(forKey: Self.signInKey)
             UserDefaults.standard.set(true, forKey: Self.signedOutKey)
+            self.dropPending()
         }
     }
 
@@ -568,6 +630,7 @@ final class LocalAccount: ObservableObject {
     func removeLocal() async throws {
         try await form.signOutLocal()
         UserDefaults.standard.removeObject(forKey: Self.signInKey)
+        dropPending()
         await start()
     }
 

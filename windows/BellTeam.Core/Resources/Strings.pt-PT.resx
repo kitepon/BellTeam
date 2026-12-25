@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Primeiras {0} semanas grátis.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Primeiros {0} meses grátis.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Primeiros {0} anos grátis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Primeiro {0} dia grátis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Primeira {0} semana grátis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Primeiro {0} mês grátis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Primeiro {0} ano grátis.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Não foi autorizado.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Este produto ainda não foi carregado. Tente novamente.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Inicie sessão novamente.</value></data>

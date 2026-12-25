@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Percuma untuk {0} minggu pertama.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Percuma untuk {0} bulan pertama.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Percuma untuk {0} tahun pertama.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Percuma untuk {0} hari pertama.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Percuma untuk {0} minggu pertama.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Percuma untuk {0} bulan pertama.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Percuma untuk {0} tahun pertama.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Tidak diluluskan.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Produk ini belum dapat dimuatkan. Cuba lagi.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Sila daftar masuk semula.</value></data>

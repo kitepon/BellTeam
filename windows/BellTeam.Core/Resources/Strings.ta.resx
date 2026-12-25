@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>முதல் {0} வாரங்கள் இலவசம்.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>முதல் {0} மாதங்கள் இலவசம்.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>முதல் {0} ஆண்டுகள் இலவசம்.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>முதல் {0} நாள் இலவசம்.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>முதல் {0} வாரம் இலவசம்.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>முதல் {0} மாதம் இலவசம்.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>முதல் {0} ஆண்டு இலவசம்.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>அனுமதிக்கவில்லை.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>இந்தப் பொருள் இன்னும் ஏற்றப்படவில்லை. மீண்டும் முயலவும்.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>மீண்டும் உள்நுழையவும்.</value></data>

@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Aluksi maksutta {0} viikon ajan.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Aluksi maksutta {0} kuukauden ajan.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Aluksi maksutta {0} vuoden ajan.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Aluksi maksutta {0} päivän ajan.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Aluksi maksutta {0} viikon ajan.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Aluksi maksutta {0} kuukauden ajan.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Aluksi maksutta {0} vuoden ajan.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Ei hyväksytty.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Tuotetta ei ole vielä ladattu. Yritä uudelleen.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Kirjaudu uudelleen sisään.</value></data>

@@ -16,7 +16,19 @@ struct ReadyGate<Content: View>: View {
     var body: some View {
         // F10: a configured server (expired subscriber: read and export) or the explicit free start passes the gate; AI use stays behind BillingStore.requirePaidAccess.
         if billing.requiresPurchase && store.serverURL == nil && !store.continuesWithoutSubscription { FirstApprovalView() }
-        else { content.task(id: store.serverURL) { await store.localAccount.resumePendingEntry(for: store) } }
+        else { content.modifier(PendingEntrySync(account: store.localAccount, store: store)) }
+    }
+}
+
+/// Not `.task(id:)`: a change mid-flight would cancel the request being sent.
+private struct PendingEntrySync: ViewModifier {
+    @ObservedObject var account: LocalAccount
+    @ObservedObject var store: AppStore
+
+    func body(content: Content) -> some View {
+        let trigger = LocalAccount.EntryTrigger(server: store.serverURL, bodyReady: store.bodyReady, live: account.hasLiveContract,
+                                                own: account.hasOwnStoreContract, add: account.hasPendingAdd, entry: account.hasPendingEntry)
+        content.onChange(of: trigger, initial: true) { Task { await account.resumePendingEntry(for: store) } }
     }
 }
 
@@ -159,8 +171,9 @@ struct LegalLinks: View {
 extension LocalAccount {
     /// The entry the product starts once this device is paid: with a server it asks the server, with none it stops at the key.
     func openEntry(for store: AppStore) async throws {
-        guard let body = store.serverURL else { UserDefaults.standard.set(true, forKey: Self.entryPendingKey); return }
-        UserDefaults.standard.removeObject(forKey: Self.entryPendingKey)
-        try await makeRegisteredDeviceRecovery(for: body, cookieStorage: store.api.cookieStorage).openEntry()
+        guard let body = store.serverURL else { setEntryPending(true); return }
+        do { try await makeRegisteredDeviceRecovery(for: body, cookieStorage: store.api.cookieStorage).openEntry() }
+        catch { setEntryPending(true); throw error }
+        setEntryPending(false)
     }
 }

@@ -30,17 +30,17 @@ public sealed class AppLanguageTests
     }
 
     [Fact]
-    public async Task AcceptLanguageIsSentOnlyWhenOverridden()
+    public async Task AReadNamesTheOverrideOrElseTheOsLanguage()
     {
         Fresh(); AppLanguage.Save("");
         // The handler is private; the header is read from a real request through AppLanguage.Api.
         var header = await Header("pt-BR"); Assert.Equal("pt-BR", header);
-        Assert.Null(await Header(""));
+        Assert.Equal(System.Globalization.CultureInfo.CurrentUICulture.Name, await Header(""));
     }
 
     // F5(2): the Guide Bot is written in the language of this request, so the OS language is named even without an override.
     [Fact]
-    public async Task OnlyTheHarnessChoiceAndTheOwnerReadNameTheOsLanguage()
+    public async Task TheHarnessChoiceAndEveryReadNameTheOsLanguage()
     {
         Fresh(); AppLanguage.Save("");
         var seen = new List<string>();
@@ -51,9 +51,23 @@ public sealed class AppLanguageTests
             System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
             var setup = new BellTeam.Core.SetupApi(api); await setup.SelectAsync("codex"); await setup.StatusAsync();
             await api.GetAsync<JsonElement>("/api/owner?avatar=omit"); await api.GetAsync<JsonElement>("/api/owner");
+            await api.PostAsync<JsonElement>("/api/x", new { });
         }
         finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
-        Assert.Equal(["de-DE", "", "de-DE", "de-DE"], seen);
+        Assert.Equal(["de-DE", "de-DE", "de-DE", "de-DE", ""], seen);
+    }
+
+    [Fact]
+    public void AFreePeriodOfOneIsSingularInEnglish()
+    {
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+            Assert.Equal("Free for the first 1 month.", BellTeam.Core.StoreAccountText.FreeFirst("P1M"));
+            Assert.Equal("Free for the first 3 months.", BellTeam.Core.StoreAccountText.FreeFirst("P3M"));
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
     }
 
     // F17: a non-Japanese UI opens the English server guide.

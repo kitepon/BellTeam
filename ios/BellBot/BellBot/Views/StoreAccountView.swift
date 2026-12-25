@@ -473,6 +473,12 @@ struct RegisteredDeviceRecoveryCard: View {
         do {
             entry = try await account.currentRole(recovery)
             canEnroll = entry == nil
+            errorText = nil
+        } catch let error as LoginBillingError where error.code == "not_signed_in" && recovery.pendingAdd != nil {
+            // Approved but not yet on the ledger: keep the card with its retry and discard controls.
+            entry = nil
+            canEnroll = true
+            errorText = nil
         } catch {
             errorText = LocalAccount.words(error)
         }

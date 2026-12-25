@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>सुरुवातीचे {0} आठवडे मोफत.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>सुरुवातीचे {0} महिने मोफत.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>सुरुवातीची {0} वर्षे मोफत.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>सुरुवातीचा {0} दिवस मोफत.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>सुरुवातीचा {0} आठवडा मोफत.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>सुरुवातीचा {0} महिना मोफत.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>सुरुवातीचे {0} वर्ष मोफत.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>परवानगी दिली नाही.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>हे उत्पादन अजून लोड झालेले नाही. पुन्हा प्रयत्न करा.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>पुन्हा साइन इन करा.</value></data>

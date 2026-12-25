@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>প্রথম {0} সপ্তাহ বিনামূল্যে।</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>প্রথম {0} মাস বিনামূল্যে।</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>প্রথম {0} বছর বিনামূল্যে।</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>প্রথম {0} দিন বিনামূল্যে।</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>প্রথম {0} সপ্তাহ বিনামূল্যে।</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>প্রথম {0} মাস বিনামূল্যে।</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>প্রথম {0} বছর বিনামূল্যে।</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>অনুমোদন করা হয়নি।</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>পণ্যটি এখনও লোড হয়নি। আবার চেষ্টা করুন।</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>আবার সাইন ইন করুন।</value></data>

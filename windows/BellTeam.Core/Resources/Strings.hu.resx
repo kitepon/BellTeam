@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Az első {0} hét ingyenes.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Az első {0} hónap ingyenes.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Az első {0} év ingyenes.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Az első {0} nap ingyenes.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Az első {0} hét ingyenes.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Az első {0} hónap ingyenes.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Az első {0} év ingyenes.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Nem lett engedélyezve.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Ez a termék még nem töltődött be. Próbáld újra.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Jelentkezz be újra.</value></data>

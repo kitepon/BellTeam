@@ -90,7 +90,7 @@ internal static class AppLanguage
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
-            if (Current.Length != 0) request.Headers.AcceptLanguage.ParseAdd(Current);
+            if (Current.Length != 0) { request.Headers.AcceptLanguage.Clear(); request.Headers.AcceptLanguage.ParseAdd(Current); }
             return base.SendAsync(request, token);
         }
     }

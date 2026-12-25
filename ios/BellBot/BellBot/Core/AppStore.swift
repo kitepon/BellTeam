@@ -74,6 +74,13 @@ final class AppStore: ObservableObject {
     }
 
     @Published var phase: Phase = .checking
+    /// The server session is usable: device-role requests can be sent.
+    var bodyReady: Bool {
+        switch phase {
+        case .onboarding, .ready: true
+        default: false
+        }
+    }
     /// 「アカウントを削除」が終わった。最初の画面に戻った上で、結果を1回だけ伝える。
     @Published var accountDeleted = false
     /// 終えられなかった時の本文（どの部分が・なぜ）。設定の画面に残り、押し直しで続きから終える。

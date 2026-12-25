@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Οι πρώτες {0} εβδομάδες είναι δωρεάν.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Οι πρώτοι {0} μήνες είναι δωρεάν.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Τα πρώτα {0} έτη είναι δωρεάν.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Η πρώτη {0} ημέρα είναι δωρεάν.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Η πρώτη {0} εβδομάδα είναι δωρεάν.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Ο πρώτος {0} μήνας είναι δωρεάν.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Το πρώτο {0} έτος είναι δωρεάν.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Δεν εγκρίθηκε.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Αυτό το προϊόν δεν έχει φορτωθεί ακόμη. Δοκιμάστε ξανά.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Συνδεθείτε ξανά.</value></data>

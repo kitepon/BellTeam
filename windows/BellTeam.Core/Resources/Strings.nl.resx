@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>De eerste {0} weken zijn gratis.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>De eerste {0} maanden zijn gratis.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>De eerste {0} jaar zijn gratis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>De eerste {0} dag is gratis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>De eerste {0} week is gratis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>De eerste {0} maand is gratis.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Het eerste {0} jaar is gratis.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Niet goedgekeurd.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Dit product is nog niet geladen. Probeer het opnieuw.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Log opnieuw in.</value></data>
