@@ -159,7 +159,7 @@ public static class SettingsIcons
 internal static class SettingsUi
 {
     private static IBrush Solid(string hex) => new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(hex));
-    public static readonly IBrush Ink = BellTheme.Ink, Muted = BellTheme.Muted, Secondary = BellTheme.Secondary, Violet = BellTheme.Violet, Red = BellTheme.Red, Green = Solid("#34C759"), Orange = Solid("#FF9500");
+    public static readonly IBrush Ink = BellTheme.Ink, Muted = BellTheme.Muted, Secondary = BellTheme.Secondary, Violet = BellTheme.Violet, Red = BellTheme.Red, Green = Solid("#34C759"), Orange = Solid("#9A3412");
     public static readonly IBrush Canvas = Solid("#F2F2F7"), Hairline = Solid("#E6E6EB"), Fill = Solid("#F0F0F4");
     public static readonly Cursor Hand = new(StandardCursorType.Hand);
 
@@ -270,11 +270,13 @@ internal static class SettingsUi
 
     public static IBrush ToneBrush(BellTeam.Core.SettingsTone tone) => tone switch { BellTeam.Core.SettingsTone.Green => Solid("#1E7B34"), BellTeam.Core.SettingsTone.Violet => Violet, BellTeam.Core.SettingsTone.Orange => Solid("#9A5700"), BellTeam.Core.SettingsTone.Red => Red, _ => Muted };
     // BellBadge: the one state badge of the settings, a tinted capsule; a state word is never a bare coloured word.
+    // The pale tint is opaque so the badge stays readable on the violet selected row.
+    private static byte Tint(byte channel) => (byte)(255 - (255 - channel) * 0x21 / 255);
     public static Border Badge(string text, BellTeam.Core.SettingsTone tone)
     {
         var color = ((ISolidColorBrush)ToneBrush(tone)).Color;
         var label = new TextBlock { Text = text, FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = ToneBrush(tone), TextWrapping = TextWrapping.NoWrap };
-        var badge = new Border { Child = label, Background = new SolidColorBrush(Color.FromArgb(0x21, color.R, color.G, color.B)), CornerRadius = new CornerRadius(9), Padding = new Thickness(9, 3), VerticalAlignment = VerticalAlignment.Center };
+        var badge = new Border { Child = label, Background = new SolidColorBrush(Color.FromRgb(Tint(color.R), Tint(color.G), Tint(color.B))), CornerRadius = new CornerRadius(9), Padding = new Thickness(9, 3), VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(badge, text);
         return badge;
     }
