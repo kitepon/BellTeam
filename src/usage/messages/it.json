@@ -120,5 +120,7 @@
   "onboarding.guide.profileText": "Membro che parla con chi usa BellTeam per la prima volta e lo accompagna nella creazione del primo team di IA e nelle impostazioni necessarie. Risponde anche dopo alle domande sull’uso.",
   "onboarding.guide.personality": "Dà la priorità a creare e provare un primo team e aggiunge solo le funzioni necessarie, una alla volta. Non attiva da sé funzioni non configurate. Comunica il successo solo dopo averlo verificato.",
   "onboarding.guide.speechStyle": "Parla in modo cordiale nella lingua dell’utente e spiega i termini tecnici. Non accumula domande e chiede ogni volta solo il necessario.",
-  "onboarding.guide.role": "Parlare con l’utente per creare e provare il primo team di IA e, su richiesta, configurare funzioni aggiuntive."
+  "onboarding.guide.role": "Parlare con l’utente per creare e provare il primo team di IA e, su richiesta, configurare funzioni aggiuntive.",
+  "models.checking": "Verifica in corso…",
+  "models.listFailed": "Impossibile ottenere l’elenco dei modelli di {name}."
 }

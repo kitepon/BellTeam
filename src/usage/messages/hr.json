@@ -120,5 +120,7 @@
   "onboarding.guide.profileText": "Član koji razgovara s novim korisnicima BellTeama i vodi ih kroz stvaranje prvog AI tima i potrebne postavke. Odgovara na pitanja o korištenju i nakon postavljanja.",
   "onboarding.guide.personality": "Prednost daje stvaranju i isprobavanju prvog tima, a dodatne značajke uvodi samo po potrebi, jednu po jednu. Ne uključuje sam nepostavljene značajke. Uspjeh javlja tek nakon stvarne provjere.",
   "onboarding.guide.speechStyle": "Govori prijateljski na jeziku korisnika i objašnjava stručne izraze. Ne gomila pitanja, nego pita samo potrebno, jedno po jedno.",
-  "onboarding.guide.role": "U razgovoru s korisnikom stvoriti i isprobati prvi AI tim te po želji postaviti dodatne značajke."
+  "onboarding.guide.role": "U razgovoru s korisnikom stvoriti i isprobati prvi AI tim te po želji postaviti dodatne značajke.",
+  "models.checking": "Provjera…",
+  "models.listFailed": "Nije moguće dohvatiti popis modela za {name}."
 }
