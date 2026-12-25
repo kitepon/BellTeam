@@ -221,7 +221,7 @@ struct ChildJoinView<Source: ChildJoinSource>: View {
     @ViewBuilder private var returnPaste: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(ChildJoinWords.pasteReturn).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
-            TextField("リンク", text: $pasted).accessibilityLabel(ChildJoinWords.pasteReturn)
+            TextField("リンク", text: $pasted, prompt: BellTheme.prompt("リンク")).accessibilityLabel(ChildJoinWords.pasteReturn)
                 .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .accessibilityIdentifier("child-join-return-field")
             Button(ChildJoinWords.useReturn) {

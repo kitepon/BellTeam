@@ -165,7 +165,7 @@ private struct JobTitleEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section { TextField("役職名", text: $name).accessibilityIdentifier("job-title-name") }
+                Section { TextField("役職名", text: $name, prompt: BellTheme.prompt("役職名")).accessibilityIdentifier("job-title-name") }
                 Section("ルール") { TextEditor(text: $rules).frame(minHeight: 220).accessibilityIdentifier("job-title-rules") }
                 if let error { Section { Text(error).foregroundStyle(BellTheme.danger) } }
                 if edit.title != nil {

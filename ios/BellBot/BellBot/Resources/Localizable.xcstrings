@@ -94595,7 +94595,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This server doesn't support the relationship map yet"
+            "value" : "This server doesn't support the Work Graph yet"
           }
         },
         "es" : {
@@ -233127,7 +233127,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shared"
+            "value" : "Share"
           }
         },
         "es" : {
@@ -284345,7 +284345,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Role"
+            "value" : "Roles"
           }
         },
         "es" : {
@@ -355799,7 +355799,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relationship Map"
+            "value" : "Work Graph"
           }
         },
         "es" : {
@@ -356055,7 +356055,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't read the relationship map response. Reconnecting…"
+            "value" : "Couldn't read the Work Graph response. Reconnecting…"
           }
         },
         "es" : {
@@ -361949,7 +361949,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Device"
+            "value" : "Devices"
           }
         },
         "es" : {
@@ -439832,7 +439832,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prohibited rules"
+            "value" : "Restrictions"
           }
         },
         "es" : {
@@ -440344,7 +440344,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Team helper AI"
+            "value" : "Team Assistant AI"
           }
         },
         "es" : {
@@ -441368,7 +441368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prohibited rules the AI must follow before running or writing"
+            "value" : "Restrictions the AI must follow before running or writing"
           }
         },
         "es" : {
@@ -459288,7 +459288,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't load prohibited rules."
+            "value" : "Couldn't load restrictions."
           }
         },
         "es" : {
@@ -462872,7 +462872,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't update prohibited rules. Your input is kept. %@"
+            "value" : "Couldn't update restrictions. Your input is kept. %@"
           }
         },
         "es" : {
@@ -492015,262 +492015,6 @@
         }
       }
     },
-    "購読せずに始める" : {
-      "localizations" : {
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "সাবস্ক্রাইব না করেই শুরু করুন"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comença sense subscriure't"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Začít bez předplatného"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start uden abonnement"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ohne Abo starten"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Έναρξη χωρίς συνδρομή"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start without subscribing"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar sin suscribirse"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar sin suscribirse"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aloita ilman tilausta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer sans s'abonner"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer sans s’abonner"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "સબ્સ્ક્રાઇબ કર્યા વિના શરૂ કરો"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सदस्यता लिए बिना शुरू करें"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Započni bez pretplate"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indítás előfizetés nélkül"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mulai tanpa berlangganan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizia senza abbonarti"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಚಂದಾದಾರರಾಗದೆ ಪ್ರಾರಂಭಿಸಿ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구독 없이 시작"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "സബ്സ്ക്രൈബ് ചെയ്യാതെ തുടങ്ങുക"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सबस्क्राइब न करता सुरू करा"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mula tanpa melanggan"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start uten abonnement"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beginnen zonder abonnement"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਗਾਹਕੀ ਲਏ ਬਿਨਾਂ ਸ਼ੁਰੂ ਕਰੋ"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zacznij bez subskrypcji"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começar sem assinar"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começar sem subscrever"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Începe fără abonament"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Начать без подписки"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Začať bez predplatného"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Začni brez naročnine"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Börja utan prenumeration"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "சந்தா இல்லாமல் தொடங்கு"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "సబ్‌స్క్రైబ్ చేయకుండా ప్రారంభించండి"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เริ่มโดยไม่สมัครสมาชิก"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abone olmadan başla"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Почати без підписки"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bắt đầu mà không đăng ký"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不订阅，直接开始"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不訂閱，直接開始"
-          }
-        }
-      }
-    },
     "秘密情報を入力" : {
       "localizations" : {
         "bn" : {
@@ -504555,6 +504299,1055 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "BellTeam 是執行在你自己的伺服器（Docker）上、並連接你自己的 AI（如 Claude Code 或 Codex）帳號來使用的應用程式。"
+          }
+        }
+      }
+    },
+    "購読せずに始める（無料：初期設定中の案内役との会話・閲覧・書き出し）" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সাবস্ক্রাইব না করেই শুরু করুন (বিনামূল্যে: প্রাথমিক সেটআপের সময় গাইডের সঙ্গে চ্যাট, দেখা, এক্সপোর্ট)"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comença sense subscriure't (gratis: xat amb el guia durant la configuració inicial, consulta i exportació)"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začít bez předplatného (zdarma: chat s průvodcem při úvodním nastavení, prohlížení, export)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start uden abonnement (gratis: chat med guiden under den første opsætning, visning, eksport)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Abo starten (kostenlos: Chat mit dem Assistenten bei der Ersteinrichtung, Anzeigen, Export)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έναρξη χωρίς συνδρομή (δωρεάν: συνομιλία με τον οδηγό στην αρχική ρύθμιση, προβολή, εξαγωγή)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start without subscribing (free: guide chat during initial setup, reading, export)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar sin suscribirse (gratis: chat con el guía durante la configuración inicial, consulta y exportación)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar sin suscribirse (gratis: chat con el guía durante la configuración inicial, consulta y exportación)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aloita ilman tilausta (ilmaista: keskustelu oppaan kanssa käyttöönoton aikana, katselu, vienti)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer sans s'abonner (gratuit : échanges avec le guide à la configuration initiale, consultation, export)"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer sans s’abonner (gratuit : discussion avec le guide à la configuration initiale, consultation, exportation)"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સબ્સ્ક્રાઇબ કર્યા વિના શરૂ કરો (મફત: પ્રારંભિક સેટઅપ દરમિયાન માર્ગદર્શક સાથે ચેટ, જોવું, નિકાસ)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्यता लिए बिना शुरू करें (मुफ़्त: शुरुआती सेटअप के दौरान मार्गदर्शक से चैट, देखना, निर्यात)"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Započni bez pretplate (besplatno: razgovor s vodičem tijekom početnog postavljanja, pregled, izvoz)"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indítás előfizetés nélkül (ingyenes: beszélgetés az útmutatóval a kezdeti beállításkor, megtekintés, exportálás)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai tanpa berlangganan (gratis: obrolan dengan pemandu saat penyiapan awal, baca, ekspor)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia senza abbonarti (gratis: chat con la guida durante la configurazione iniziale, consultazione, esportazione)"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಚಂದಾದಾರರಾಗದೆ ಪ್ರಾರಂಭಿಸಿ (ಉಚಿತ: ಆರಂಭಿಕ ಸೆಟಪ್ ವೇಳೆ ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಚಾಟ್, ವೀಕ್ಷಣೆ, ರಫ್ತು)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독 없이 시작(무료: 초기 설정 중 안내 도우미와의 대화·열람·내보내기)"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സബ്സ്ക്രൈബ് ചെയ്യാതെ തുടങ്ങുക (സൗജന്യം: പ്രാരംഭ സജ്ജീകരണ സമയത്ത് ഗൈഡുമായുള്ള ചാറ്റ്, കാണൽ, എക്‌സ്‌പോർട്ട്)"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबस्क्राइब न करता सुरू करा (मोफत: प्रारंभिक सेटअपदरम्यान मार्गदर्शकाशी चॅट, पाहणे, निर्यात)"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mula tanpa melanggan (percuma: sembang dengan pemandu semasa persediaan awal, lihat, eksport)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start uten abonnement (gratis: chat med veilederen under førstegangsoppsettet, visning, eksport)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginnen zonder abonnement (gratis: chatten met de gids tijdens de eerste configuratie, bekijken, exporteren)"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਗਾਹਕੀ ਲਏ ਬਿਨਾਂ ਸ਼ੁਰੂ ਕਰੋ (ਮੁਫ਼ਤ: ਸ਼ੁਰੂਆਤੀ ਸੈੱਟਅੱਪ ਦੌਰਾਨ ਗਾਈਡ ਨਾਲ ਗੱਲਬਾਤ, ਦੇਖਣਾ, ਨਿਰਯਾਤ)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij bez subskrypcji (za darmo: rozmowa z przewodnikiem podczas pierwszej konfiguracji, przeglądanie, eksport)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar sem assinar (grátis: conversa com o guia na configuração inicial, visualização, exportação)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar sem subscrever (gratuito: conversa com o guia na configuração inicial, consulta, exportação)"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Începe fără abonament (gratuit: chat cu ghidul în timpul configurării inițiale, vizualizare, export)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать без подписки (бесплатно: общение с помощником при первоначальной настройке, просмотр, экспорт)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začať bez predplatného (zadarmo: čet so sprievodcom pri úvodnom nastavení, prezeranie, export)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začni brez naročnine (brezplačno: klepet z vodnikom med začetno nastavitvijo, ogled, izvoz)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja utan prenumeration (gratis: chatt med guiden under den första konfigurationen, läsning, export)"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சந்தா இல்லாமல் தொடங்கு (இலவசம்: ஆரம்ப அமைப்பின்போது வழிகாட்டியுடன் உரையாடல், பார்வையிடல், ஏற்றுமதி)"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సబ్‌స్క్రైబ్ చేయకుండా ప్రారంభించండి (ఉచితం: ప్రారంభ సెటప్ సమయంలో గైడ్‌తో చాట్, వీక్షణ, ఎగుమతి)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มโดยไม่สมัครสมาชิก (ฟรี: แชทกับผู้แนะนำระหว่างการตั้งค่าเริ่มต้น ดู และส่งออก)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abone olmadan başla (ücretsiz: ilk kurulum sırasında rehberle sohbet, görüntüleme, dışa aktarma)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати без підписки (безкоштовно: чат із помічником під час початкового налаштування, перегляд, експорт)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu mà không đăng ký (miễn phí: trò chuyện với trợ lý hướng dẫn khi thiết lập ban đầu, xem, xuất dữ liệu)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不订阅，直接开始（免费：初始设置期间与向导对话、浏览、导出）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不訂閱，直接開始（免費：初始設定期間與導覽助手對話、瀏覽、匯出）"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購読せずに始める（無料：初期設定中の案内役との会話・閲覧・書き出し）"
+          }
+        }
+      }
+    },
+    "message.sharedFrom" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শেয়ার"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparteix"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sdílené"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κοινή χρήση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartido"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaettu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "શેર"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साझा"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dijeli"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megosztás"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagikan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಹಂಚಿಕೆ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പങ്കിടുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेअर"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kongsi"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delen"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਸਾਂਝਾ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wspólne"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partajat"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общее"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdieľané"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deli"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delad"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பகிர்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "షేర్"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แชร์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaş"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спільне"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chia sẻ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共用"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有"
+          }
+        }
+      },
+      "comment" : "Label on a message that was shared into the conversation"
+    },
+    "BellTeamの購読は、この端末のApple Accountで確かめます。サーバーとAIはご自身の契約で利用します。購読していない端末は、購読しているスマホのBellTeamにQRを読み取ってもらって確かめられます。" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeamの購読は、この端末のApple Accountで確かめます。サーバーとAIはご自身の契約で利用します。購読していない端末は、購読しているスマホのBellTeamにQRを読み取ってもらって確かめられます。"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam সাবস্ক্রিপশন এই ডিভাইসের Apple Account দিয়ে যাচাই হয়। সার্ভার ও AI আপনার নিজের চুক্তিতে ব্যবহার করুন। সাবস্ক্রাইব না করা ডিভাইস, সাবস্ক্রাইব করা ফোনের BellTeam-এ QR স্ক্যান করিয়ে যাচাই করতে পারে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La subscripció a BellTeam es comprova amb l'Apple Account d'aquest dispositiu. El servidor i la IA s'usen amb els teus propis contractes. Un dispositiu sense subscripció es pot comprovar fent que el BellTeam d'un mòbil subscrit llegeixi el QR."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předplatné BellTeam se ověřuje přes Apple Account na tomto zařízení. Server a AI používáte na vlastní smlouvu. Zařízení bez předplatného se může ověřit tak, že QR kód naskenuje BellTeam na telefonu s předplatným."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-abonnementet bekræftes med Apple-kontoen på denne enhed. Server og AI bruges med dine egne aftaler. En enhed uden abonnement kan bekræftes ved, at en telefon med abonnement scanner QR i BellTeam."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das BellTeam-Abo wird mit dem Apple-Account dieses Geräts geprüft. Server und KI nutzen Sie mit Ihren eigenen Verträgen. Ein Gerät ohne Abo kann sich prüfen lassen, indem ein Smartphone mit Abo den QR-Code in BellTeam scannt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συνδρομή BellTeam ελέγχεται με τον λογαριασμό Apple αυτής της συσκευής. Ο διακομιστής και το AI χρησιμοποιούνται με τις δικές σας συμβάσεις. Μια συσκευή χωρίς συνδρομή μπορεί να ελεγχθεί αν το BellTeam στο κινητό με συνδρομή σαρώσει ένα QR."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your BellTeam subscription is verified with this device's Apple Account. The server and AI use your own contracts. A device without a subscription can be verified by having BellTeam on a subscribed phone scan its QR."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La suscripción a BellTeam se comprueba con el Apple Account de este dispositivo. El servidor y la IA se usan con tus propios contratos. Un dispositivo sin suscripción puede comprobarla haciendo que el BellTeam de un móvil suscrito lea un QR."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La suscripción a BellTeam se verifica con el Apple Account de este dispositivo. El servidor y la IA se usan con tus propios contratos. Un dispositivo sin suscripción puede verificarse haciendo que BellTeam en un celular suscrito lea el QR."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-tilaus tarkistetaan tämän laitteen Apple Accountilla. Palvelin ja AI käytetään omalla sopimuksellasi. Laite ilman tilausta voidaan tarkistaa niin, että tilaajan puhelimen BellTeam lukee QR-koodin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'abonnement BellTeam est vérifié avec l'Apple Account de cet appareil. Le serveur et l'IA relèvent de vos propres contrats. Un appareil sans abonnement peut être vérifié en faisant scanner un QR par BellTeam sur un téléphone abonné."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abonnement BellTeam est vérifié avec le compte Apple de cet appareil. Le serveur et l’IA relèvent de vos propres contrats. Un appareil sans abonnement peut être vérifié en faisant lire un code QR par BellTeam sur un téléphone abonné."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam સબ્સ્ક્રિપ્શન આ ડિવાઇસના Apple Account વડે તપાસાય છે. સર્વર અને AI તમારા પોતાના કરારથી વપરાય છે. સબ્સ્ક્રાઇબ ન કરેલા ડિવાઇસ પર, સબ્સ્ક્રાઇબ કરેલા ફોનના BellTeam વડે QR સ્કેન કરાવીને ચકાસી શકાય."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam की सदस्यता इस डिवाइस के Apple Account से जाँची जाती है। सर्वर और AI आपके अपने अनुबंध से चलते हैं। जिस डिवाइस पर सदस्यता नहीं है, उसे सदस्यता वाले फ़ोन के BellTeam से QR स्कैन करवाकर जाँचा जा सकता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretplata na BellTeam provjerava se Apple računom ovog uređaja. Poslužitelj i AI koristite prema vlastitim ugovorima. Uređaj bez pretplate može se provjeriti tako da BellTeam na telefonu s pretplatom skenira QR."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A BellTeam előfizetést az eszköz Apple-fiókja alapján ellenőrizzük. A szervert és az AI-t a saját szerződéseddel használod. Előfizetés nélküli eszközön úgy ellenőrizhetsz, hogy egy előfizetéssel rendelkező telefon BellTeamje beolvassa a QR-kódot."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langganan BellTeam diperiksa dengan Apple Account di perangkat ini. Server dan AI memakai kontrak Anda sendiri. Perangkat tanpa langganan dapat diperiksa dengan meminta BellTeam di ponsel yang berlangganan memindai QR."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'abbonamento BellTeam si verifica con l'Apple Account di questo dispositivo. Server e IA si usano con i tuoi contratti. Un dispositivo non abbonato può essere verificato facendo leggere un QR da BellTeam su un telefono abbonato."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam ಚಂದಾದಾರಿಕೆಯನ್ನು ಈ ಸಾಧನದ Apple Account ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. ಸರ್ವರ್ ಮತ್ತು AI ನಿಮ್ಮ ಸ್ವಂತ ಒಪ್ಪಂದದಲ್ಲಿ ಬಳಸಿ. ಚಂದಾದಾರರಲ್ಲದ ಸಾಧನವು ಚಂದಾದಾರರ ಫೋನ್‌ನ BellTeam ಮೂಲಕ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿಸಿ ಪರಿಶೀಲಿಸಬಹುದು."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 구독은 이 기기의 Apple 계정으로 확인합니다. 서버와 AI는 본인의 계약으로 이용합니다. 구독하지 않은 기기는 구독 중인 스마트폰의 BellTeam에서 QR을 읽어 확인할 수 있습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam സബ്സ്ക്രിപ്ഷൻ ഈ ഉപകരണത്തിലെ Apple Account ഉപയോഗിച്ച് പരിശോധിക്കും. സെർവറും AI-യും നിങ്ങളുടെ സ്വന്തം കരാറിലാണ്. സബ്സ്ക്രൈബ് ചെയ്യാത്ത ഉപകരണം, സബ്സ്ക്രൈബ് ചെയ്ത ഫോണിലെ BellTeam-ൽ QR സ്കാൻ ചെയ്യിച്ച് പരിശോധിക്കാം."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam सबस्क्रिप्शन या डिव्हाइसच्या Apple Account वरून तपासले जाते. सर्व्हर आणि AI तुमच्या स्वतःच्या कराराने वापरले जातात. सबस्क्रिप्शन नसलेले डिव्हाइस, सबस्क्राइब केलेल्या फोनवरील BellTeam ला QR वाचायला लावून तपासता येते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langganan BellTeam disemak dengan Apple Account pada peranti ini. Pelayan dan AI digunakan dengan kontrak anda sendiri. Peranti yang tidak melanggan boleh membuat semakan dengan meminta BellTeam pada telefon yang melanggan mengimbas QR."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-abonnementet sjekkes med Apple-kontoen på denne enheten. Server og AI bruker du med dine egne avtaler. En enhet uten abonnement kan sjekkes ved at en mobil med abonnement skanner QR-koden i BellTeam."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je BellTeam-abonnement wordt gecontroleerd met het Apple Account van dit apparaat. Server en AI gebruik je met je eigen abonnementen. Een apparaat zonder abonnement kan zich laten controleren door de QR-code te laten scannen in BellTeam op een telefoon met abonnement."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam ਦੀ ਗਾਹਕੀ ਦੀ ਜਾਂਚ ਇਸ ਡਿਵਾਈਸ ਦੇ Apple Account ਨਾਲ ਹੁੰਦੀ ਹੈ। ਸਰਵਰ ਅਤੇ AI ਤੁਹਾਡੇ ਆਪਣੇ ਇਕਰਾਰਨਾਮੇ ਨਾਲ ਵਰਤੇ ਜਾਂਦੇ ਹਨ। ਜਿਸ ਡਿਵਾਈਸ ਤੇ ਗਾਹਕੀ ਨਹੀਂ, ਉਹ ਗਾਹਕੀ ਵਾਲੇ ਫ਼ੋਨ ਦੇ BellTeam ਤੋਂ QR ਪੜ੍ਹਵਾ ਕੇ ਜਾਂਚ ਕਰਵਾ ਸਕਦਾ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subskrypcję BellTeam sprawdzamy na koncie Apple tego urządzenia. Serwera i AI używasz na własnych umowach. Urządzenie bez subskrypcji można zweryfikować, skanując kod QR w BellTeam na subskrybowanym telefonie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A assinatura do BellTeam é verificada pela Conta Apple deste dispositivo. O servidor e a IA usam os seus próprios contratos. Um dispositivo sem assinatura pode ser verificado pedindo que o BellTeam de um celular assinante leia o QR."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A subscrição BellTeam é verificada com a Apple Account deste dispositivo. O servidor e a IA usam os seus próprios contratos. Um dispositivo sem subscrição pode ser verificado se o BellTeam de um telemóvel subscrito ler o QR."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonamentul BellTeam se verifică cu Apple Account de pe acest dispozitiv. Serverul și AI-ul se folosesc cu contractele dvs. Un dispozitiv fără abonament se poate verifica scanând un QR cu BellTeam de pe un telefon abonat."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка BellTeam проверяется по Apple Account на этом устройстве. Сервер и ИИ вы используете по собственным договорам. Устройство без подписки можно проверить, попросив BellTeam на телефоне с подпиской отсканировать QR."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predplatné BellTeam sa overuje cez Apple Account na tomto zariadení. Server a AI používate vo vlastných zmluvách. Zariadenie bez predplatného môže overiť telefón s predplatným, ktorý naskenuje QR kód v BellTeam."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naročnino BellTeam preverimo z Apple Account na tej napravi. Strežnik in AI uporabljate prek lastnih pogodb. Naprava brez naročnine se lahko preveri tako, da BellTeam na telefonu z naročnino prebere QR."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam-prenumerationen kontrolleras med Apple-kontot på den här enheten. Server och AI använder du via dina egna avtal. En enhet utan prenumeration kan kontrolleras genom att BellTeam på en prenumererande mobil läser av en QR-kod."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam சந்தா இந்தச் சாதனத்தின் Apple Account மூலம் சரிபார்க்கப்படும். சர்வரும் AI-யும் உங்கள் சொந்த ஒப்பந்தத்தில் பயன்படுத்தப்படும். சந்தா இல்லாத சாதனத்தை, சந்தா உள்ள ஃபோனின் BellTeam QR-ஐ ஸ்கேன் செய்து சரிபார்க்கலாம்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam సబ్‌స్క్రిప్షన్‌ను ఈ పరికరంలోని Apple Accountతో తనిఖీ చేస్తుంది. సర్వర్, AI మీ స్వంత ఒప్పందాలతో వాడతారు. సబ్‌స్క్రిప్షన్ లేని పరికరం, సబ్‌స్క్రైబ్ చేసిన ఫోన్‌లోని BellTeamతో QR స్కాన్ చేయించి తనిఖీ చేయవచ్చు."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การสมัครสมาชิก BellTeam ตรวจสอบด้วย Apple Account ของอุปกรณ์เครื่องนี้ เซิร์ฟเวอร์และ AI ใช้ตามสัญญาของคุณเอง อุปกรณ์ที่ไม่ได้สมัครสามารถยืนยันได้โดยให้ BellTeam บนมือถือที่สมัครแล้วสแกน QR"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam aboneliği bu cihazdaki Apple Account ile doğrulanır. Sunucu ve yapay zekâ kendi sözleşmelerinizle kullanılır. Abone olmayan cihaz, abone olan telefondaki BellTeam'e QR okutarak doğrulanabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підписка BellTeam перевіряється через Apple Account на цьому пристрої. Сервер і ШІ використовуються за вашими власними договорами. Пристрій без підписки можна підтвердити, давши смартфону з підпискою відсканувати QR у BellTeam."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng ký BellTeam được kiểm tra bằng Apple Account của thiết bị này. Máy chủ và AI dùng theo hợp đồng của riêng bạn. Thiết bị chưa đăng ký có thể được kiểm tra bằng cách để BellTeam trên điện thoại đã đăng ký quét QR."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 订阅通过此设备的 Apple Account 确认。服务器和 AI 使用你自己的合约。未订阅的设备，可让已订阅手机上的 BellTeam 扫描二维码来确认。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BellTeam 的訂閱會以此裝置的 Apple Account 確認。伺服器與 AI 請使用您自己的合約。未訂閱的裝置，可請已訂閱的手機上的 BellTeam 掃描 QR 來確認。"
+          }
+        }
+      }
+    },
+    "この端末は子端末です。" : {
+      "localizations" : {
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo é um dispositivo secundário."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ಸಾಧನವು ಚೈಲ್ಡ್ ಸಾಧನವಾಗಿದೆ."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acest dispozitiv este un dispozitiv copil."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हे डिव्हाइस चाइल्ड डिव्हाइस आहे."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo é um dispositivo secundário."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät ist ein Kindgerät."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az eszköz gyermekeszköz."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten är en underenhet."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne enheten er en barneenhet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह डिवाइस चाइल्ड डिवाइस है।"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই ডিভাইসটি চাইল্ড ডিভাইস।"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device is a child device."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj je uređaj dječji uređaj."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备是子设备。"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest dispositiu és un dispositiu fill."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto zariadenie je detské zariadenie."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்தச் சாதனம் குழந்தைச் சாதனம்."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne enhed er en underenhed."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz bir çocuk cihazdır."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini adalah perangkat anak."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit apparaat is een kindapparaat."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ పరికరం చైల్డ్ పరికరం."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil est un appareil enfant."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 자녀 기기입니다."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਹ ਡਿਵਾਈਸ ਚਾਈਲਡ ਡਿਵਾਈਸ ਹੈ।"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo es un dispositivo secundario."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie jest urządzeniem podrzędnym."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto zařízení je dětské zařízení."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συσκευή είναι θυγατρική συσκευή."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це дочірній пристрій."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ ઉપકરણ ચાઇલ્ડ ઉપકરણ છે."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peranti ini ialah peranti anak."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์เครื่องนี้เป็นอุปกรณ์ลูก"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末は子端末です。"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ ഉപകരണം ചൈൽഡ് ഉപകരണമാണ്."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это дочернее устройство."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này là thiết bị con."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil est un appareil enfant."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä laite on lapsilaite."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta naprava je otroška naprava."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置是子裝置。"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo è un dispositivo figlio."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo es un dispositivo secundario."
           }
         }
       }

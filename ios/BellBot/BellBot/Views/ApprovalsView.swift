@@ -670,7 +670,7 @@ private struct ApprovalDetailView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("入力した内容は、この端末には保存されません。").font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted)
                 HStack(spacing: 8) {
-                    Group { if secretShown { TextField("秘密情報", text: $secret) } else { SecureField("秘密情報", text: $secret) } }
+                    Group { if secretShown { TextField("秘密情報", text: $secret, prompt: BellTheme.prompt("秘密情報")) } else { SecureField("秘密情報", text: $secret, prompt: BellTheme.prompt("秘密情報")) } }
                         .textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.password)
                         .accessibilityIdentifier("approval-secret-input")
                     Button { secretShown.toggle() } label: { Image(systemName: secretShown ? "eye.slash" : "eye").padding(6) }
@@ -722,7 +722,7 @@ private struct ApprovalDetailView: View {
                 let label = d.options.first { $0.id == id }?.label ?? ""
                 Text(ApprovalText.confirm(label: label, d: d)).font(.system(size: 14, weight: .semibold)).foregroundStyle(LatticePalette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                TextField("コメント（任意）", text: $comment, axis: .vertical).lineLimit(1...5)
+                TextField("コメント（任意）", text: $comment, prompt: BellTheme.prompt("コメント（任意）"), axis: .vertical).lineLimit(1...5)
                     .padding(8).background(LatticePalette.lane, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityIdentifier("approval-comment")
                 attachments()

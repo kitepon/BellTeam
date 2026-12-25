@@ -33,7 +33,7 @@ struct OwnerQuestionCard: View {
                 }
                 if question.allowOther {
                     HStack {
-                        TextField("その他（文章で答える）", text: $state.other, axis: .vertical)
+                        TextField("その他（文章で答える）", text: $state.other, prompt: BellTheme.prompt("その他（文章で答える）"), axis: .vertical)
                             .lineLimit(1...4)
                             .textFieldStyle(.roundedBorder)
                             .accessibilityIdentifier("owner-question-other")

@@ -260,7 +260,7 @@ struct OnePasswordSettingEditor: View {
                     // Inputs are locked while the PATCH is pending (an edit after 保存 is not in the sent request).
                     Toggle("1Passwordと連携する", isOn: $enabled).disabled(saving)
                     if let tokenField {
-                        SecureField(tokenField.configured ? "登録済み・変更するときだけ入力" : "ops_で始まるトークンを貼る", text: $token)
+                        SecureField(tokenField.configured ? "登録済み・変更するときだけ入力" : "ops_で始まるトークンを貼る", text: $token, prompt: BellTheme.prompt(verbatim: tokenField.configured ? "登録済み・変更するときだけ入力" : "ops_で始まるトークンを貼る"))
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .privacySensitive()
                             .disabled(saving)
@@ -408,11 +408,10 @@ struct FeatureSettingEditor: View {
                             VStack(alignment: .leading, spacing: 7) {
                                 Text(field.label).font(.subheadline.weight(.semibold))
                                 if field.secret {
-                                    SecureField(field.label, text: value(for: field.key),
-                                                prompt: Text(field.configured ? "変更するときだけ入力" : "ここに貼り付け"))
+                                    SecureField(field.label, text: value(for: field.key), prompt: BellTheme.prompt(verbatim: field.configured ? "変更するときだけ入力" : "ここに貼り付け"))
                                         .textContentType(.password)
                                 } else {
-                                    TextField(field.label, text: value(for: field.key), prompt: Text("入力してください"))
+                                    TextField(field.label, text: value(for: field.key), prompt: BellTheme.prompt("入力してください"))
                                 }
                             }
                             .textInputAutocapitalization(.never).autocorrectionDisabled()

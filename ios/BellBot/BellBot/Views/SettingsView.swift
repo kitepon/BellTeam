@@ -323,7 +323,7 @@ private struct SettingsCategoryRow: View {
         HStack(spacing: 12) {
             SettingsIconTile(symbol: page.symbol, tint: page.tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary).lineLimit(1)
+                Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary).lineLimit(detailLines).fixedSize(horizontal: false, vertical: true)
                 // Mac's narrow column keeps one line (rows of equal height; the page head says it in full); iPhone and iPad wrap to two.
                 Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted).lineLimit(detailLines).truncationMode(.tail)
                     .accessibilityIdentifier("settings-state-\(page.rawValue)")
@@ -351,7 +351,7 @@ private struct SettingsAttentionSection: View {
                         HStack(spacing: 12) {
                             SettingsIconTile(symbol: item.page.symbol, tint: item.page.tint)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(item.page.title).foregroundStyle(.primary).lineLimit(1)
+                                Text(item.page.title).foregroundStyle(.primary).lineLimit(ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).fixedSize(horizontal: false, vertical: true)
                                 Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).truncationMode(.tail)
                             }
                             .layoutPriority(1)
@@ -822,7 +822,7 @@ private struct ProfileEditor: View {
                     }
                     Spacer()
                 }
-                TextField("名前", text: $name)
+                TextField("名前", text: $name, prompt: BellTheme.prompt("名前"))
                 TextField("プロフィール", text: $profile, prompt: BellTheme.prompt("プロフィール"), axis: .vertical).lineLimit(3...8)
             }
             Section(header: BellSectionHeader(String(localized: "リンク"))) {
@@ -830,8 +830,8 @@ private struct ProfileEditor: View {
                 TextField("GitHubのURL", text: $githubUrl, prompt: BellTheme.prompt("GitHubのURL")).textInputAutocapitalization(.never)
                 ForEach(links.indices, id: \.self) { index in
                     VStack(spacing: 8) {
-                        TextField("名前", text: $links[index].label)
-                        TextField("URL", text: $links[index].url)
+                        TextField("名前", text: $links[index].label, prompt: BellTheme.prompt("名前"))
+                        TextField("URL", text: $links[index].url, prompt: BellTheme.prompt("URL"))
                             .textInputAutocapitalization(.never)
                     }
                 }

@@ -38,7 +38,7 @@ struct AuthenticationTerminalPanel: View {
                 Text("認証の画面は終了しました。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
             }
             HStack {
-                TextField("入力（Returnで送る）", text: $text)
+                TextField("入力（Returnで送る）", text: $text, prompt: BellTheme.prompt("入力（Returnで送る）"))
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .submitLabel(.send).onSubmit(send)
                     .disabled(!enabled).accessibilityIdentifier("auth-terminal-input")

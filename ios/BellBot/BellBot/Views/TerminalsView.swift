@@ -778,7 +778,7 @@ struct TerminalEditor: View {
     private func field(_ title: String, _ key: TerminalDraft.Field, prompt: String, text: Binding<String>, numeric: Bool = false, identifier: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             LabeledContent(title) {
-                TextField(title, text: text, prompt: Text(prompt))
+                TextField(title, text: text, prompt: BellTheme.prompt(verbatim: prompt))
                     .multilineTextAlignment(.trailing)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -842,7 +842,7 @@ private struct HostKeyConfirmSheet: View {
                     }
                 }
                 Section {
-                    TextField("SHA256:…", text: $fingerprint, axis: .vertical)
+                    TextField("SHA256:…", text: $fingerprint, prompt: BellTheme.prompt("SHA256:…"), axis: .vertical)
                         .font(.system(.body, design: .monospaced))
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -1019,7 +1019,7 @@ struct TerminalFolderPickerSheet: View {
                 BellSectionHeader(String(localized: "フォルダ"))
             }
             Section {
-                TextField("フォルダ名", text: $model.newName)
+                TextField("フォルダ名", text: $model.newName, prompt: BellTheme.prompt("フォルダ名"))
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .accessibilityIdentifier("folder-picker-new-name")
                 Button("作る", systemImage: "folder.badge.plus") { Task { await model.createFolder() } }
