@@ -16,13 +16,13 @@ struct CLIInstallSection: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(install.message)
                         .font(BellTheme.secondaryFont)
-                        .foregroundStyle(install.isMissing || install.lastError != nil ? Color.orange : BellTheme.muted)
+                        .foregroundStyle(install.isMissing || install.lastError != nil ? BellTheme.warning : BellTheme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("harness-install-message-\(flow.harness)")
                     if install.busy { ProgressView().controlSize(.small) }
                     if install.canPress { button(install) }
                     if let errorText {
-                        Text(errorText).font(.footnote).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                        Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger).fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("harness-install-error-\(flow.harness)")
                     }
                 }
