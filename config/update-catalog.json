@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-25T05:24:59Z",
-  "expiresAt": "2027-01-01T05:24:59Z",
+  "publishedAt": "2026-12-25T07:45:33Z",
+  "expiresAt": "2027-01-01T07:45:33Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "6fe75fc4c6e30db74ec85598af0df64c489669ba",
-      "versionId": "91719273b891040fe106167054f8e982acd91e25eaad1072f68f7782e69e228b",
+      "sourceCommit": "a6a0a058bc90f4d91222fa4f690efcfcebb41015",
+      "versionId": "d788c5f9796847e9630cb632327894437c4ebb8ccec83ace4ab54028cb430fa6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261225T052122Z/execution-6fe75fc4c6e30db74ec85598af0df64c489669ba-linux-amd64.tar.gz",
-          "bytes": 4108431,
-          "sha256": "91719273b891040fe106167054f8e982acd91e25eaad1072f68f7782e69e228b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261225T074210Z/execution-a6a0a058bc90f4d91222fa4f690efcfcebb41015-linux-amd64.tar.gz",
+          "bytes": 4109313,
+          "sha256": "d788c5f9796847e9630cb632327894437c4ebb8ccec83ace4ab54028cb430fa6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261225T052122Z/execution-6fe75fc4c6e30db74ec85598af0df64c489669ba-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10849,
-          "sha256": "106fb50dc192c5d4194b7974680abaf449d722017cc0a267fc7ef4ff2af9fe87"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261225T074210Z/execution-a6a0a058bc90f4d91222fa4f690efcfcebb41015-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11131,
+          "sha256": "5d0665ad7444b6f26b4a8da94265c866945040492f58cd16a2970f17f24a1282"
         },
-        "signerCommit": "6fe75fc4c6e30db74ec85598af0df64c489669ba"
+        "signerCommit": "a6a0a058bc90f4d91222fa4f690efcfcebb41015"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "利用状況まわりの文言を新しい版にそろえました。"
+        "席の起動に失敗した時の未送信のメッセージが、送ったか分からないまま残らないようにしました。実行制御の入れ替え中も、別の端末の席と作業中の状態を正しく扱います。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "6fe75fc4c6e30db74ec85598af0df64c489669ba",
-      "versionId": "1d07830d56bb81097133b943d978e7bf9e95f5a70772f902c444aa4b094756eb",
+      "sourceCommit": "a6a0a058bc90f4d91222fa4f690efcfcebb41015",
+      "versionId": "8257fdcab590c943c059c2bb72879c74a06ee633ef80ddce75590ea19bebb108",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261225T052122Z/execution-6fe75fc4c6e30db74ec85598af0df64c489669ba-linux-arm64.tar.gz",
-          "bytes": 4108431,
-          "sha256": "1d07830d56bb81097133b943d978e7bf9e95f5a70772f902c444aa4b094756eb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261225T074210Z/execution-a6a0a058bc90f4d91222fa4f690efcfcebb41015-linux-arm64.tar.gz",
+          "bytes": 4109313,
+          "sha256": "8257fdcab590c943c059c2bb72879c74a06ee633ef80ddce75590ea19bebb108"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261225T052122Z/execution-6fe75fc4c6e30db74ec85598af0df64c489669ba-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10798,
-          "sha256": "53431b51b685d8057af671949b497b7ede60af94ecf27a6a586b788ee70677b5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261225T074210Z/execution-a6a0a058bc90f4d91222fa4f690efcfcebb41015-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11131,
+          "sha256": "63c10f21e7c9f050c32bbc9642c85f3c54b8bd68d9733a45da911f4c6a4536c0"
         },
-        "signerCommit": "6fe75fc4c6e30db74ec85598af0df64c489669ba"
+        "signerCommit": "a6a0a058bc90f4d91222fa4f690efcfcebb41015"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "利用状況まわりの文言を新しい版にそろえました。"
+        "席の起動に失敗した時の未送信のメッセージが、送ったか分からないまま残らないようにしました。実行制御の入れ替え中も、別の端末の席と作業中の状態を正しく扱います。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "6fe75fc4c6e30db74ec85598af0df64c489669ba",
-      "versionId": "sha256:19eab2b6d205650d5ea02552684472e6a7575f68f7b5e05189b4e0c8622a1c67",
+      "sourceCommit": "a6a0a058bc90f4d91222fa4f690efcfcebb41015",
+      "versionId": "sha256:91a93d97041c772af8ceebc7cfd35575af50bddc22d3f8cd328031368f4e79d9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:19eab2b6d205650d5ea02552684472e6a7575f68f7b5e05189b4e0c8622a1c67"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:91a93d97041c772af8ceebc7cfd35575af50bddc22d3f8cd328031368f4e79d9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "秘密の受け渡し口の守りを強くし、使っていない口を閉じました。初めの利用者名や案内を、利用者の言語に合わせて表示します。"
+        "送れたか分からないメッセージの判定を直し、送る前に失敗したものは送り直せるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "6fe75fc4c6e30db74ec85598af0df64c489669ba",
-      "versionId": "sha256:19eab2b6d205650d5ea02552684472e6a7575f68f7b5e05189b4e0c8622a1c67",
+      "sourceCommit": "a6a0a058bc90f4d91222fa4f690efcfcebb41015",
+      "versionId": "sha256:91a93d97041c772af8ceebc7cfd35575af50bddc22d3f8cd328031368f4e79d9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:19eab2b6d205650d5ea02552684472e6a7575f68f7b5e05189b4e0c8622a1c67"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:91a93d97041c772af8ceebc7cfd35575af50bddc22d3f8cd328031368f4e79d9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "秘密の受け渡し口の守りを強くし、使っていない口を閉じました。初めの利用者名や案内を、利用者の言語に合わせて表示します。"
+        "送れたか分からないメッセージの判定を直し、送る前に失敗したものは送り直せるようにしました。"
       ]
     },
     {
