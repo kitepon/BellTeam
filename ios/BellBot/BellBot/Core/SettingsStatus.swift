@@ -192,7 +192,7 @@ enum SettingsSummary {
 
     static func notifications(_ state: NotificationState, failed: Bool = false) -> SettingsStatus {
         switch state {
-        case .serverOff: SettingsStatus(line: String(localized: "サーバーで無効です"), badge: String(localized: "サーバーで無効"), tone: .gray)
+        case .serverOff: SettingsStatus(line: String(localized: "サーバーで無効です"), badge: String(localized: "無効"), tone: .gray)
         case .osOff: SettingsStatus(line: String(localized: "端末の通知がオフです"), badge: String(localized: "OSでオフ"), tone: .gray)
         case .unregistered where failed:
             SettingsStatus(line: String(localized: "登録できませんでした"), badge: String(localized: "失敗"), tone: .orange,

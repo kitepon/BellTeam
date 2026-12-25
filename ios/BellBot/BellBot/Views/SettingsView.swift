@@ -822,6 +822,7 @@ private struct ProfileEditor: View {
                     }
                     Spacer()
                 }
+                .padding(.vertical, 8)
                 TextField("名前", text: $name, prompt: BellTheme.prompt("名前"))
                 TextField("プロフィール", text: $profile, prompt: BellTheme.prompt("プロフィール"), axis: .vertical).lineLimit(3...8)
             }
@@ -848,6 +849,10 @@ private struct ProfileEditor: View {
                 if saved { Label("プロフィールを保存しました", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success) }
             }
         }
+        // The Mac detail column insets a Form on the right only; the cards then touch the divider.
+        #if targetEnvironment(macCatalyst)
+        .contentMargins(.horizontal, 20, for: .scrollContent)
+        #endif
         .settingsSubPage()
         .navigationTitle("プロフィール")
         .navigationBarTitleDisplayMode(.inline)

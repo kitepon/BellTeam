@@ -122,7 +122,7 @@ private struct FeatureRow: View {
         HStack(spacing: 14) {
             SettingsIconTile(symbol: setting.look.symbol, tint: setting.look.tint, side: 38)
             VStack(alignment: .leading, spacing: 3) {
-                Text(setting.title).font(.headline).foregroundStyle(BellTheme.ink).lineLimit(1)
+                Text(setting.title).font(.headline).foregroundStyle(BellTheme.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 if let failure = setting.error {
                     // The code stays out of sight; the server's plain sentence is enough to act on.
                     Text(failure.message).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning).lineLimit(2)
