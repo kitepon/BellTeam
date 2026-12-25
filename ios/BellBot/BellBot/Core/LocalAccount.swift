@@ -622,7 +622,8 @@ final class LocalAccount: ObservableObject {
     static func words(_ error: Error) -> String {
         let code = (error as? LoginBillingError)?.code ?? "unknown"
         // 1.61: the local-network causes carry the library's own sentence.
-        if let text = localWords(code) { return text }
+        // F5(1): an off-LAN device cannot reach the QR shower, so name the Join Code too (Android ApprovePanel). Not in localWords: the return-link sheet shares it.
+        if let text = localWords(code) { return code == "unreachable_same_wifi" ? text + "\n" + JoinCodeWords.ownHint : text }
         switch code {
         case "qr_invalid", "sealed_invalid": return String(localized: "QRが正しくありません。相手の画面で新しいQRを出してください。")
         // 0.21.1: two devices on different versions end here, so the text sends the person to update both devices (Mint; the sentence is Neon's shared Core text, Tronie 2026-11-24).

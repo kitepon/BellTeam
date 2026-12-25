@@ -113,7 +113,7 @@ flowchart TD
 
 ## 失敗の言葉（`LocalAccount.words`）
 
-`local_network_denied`・`not_answering`・`unreachable_same_wifi` は、表示言語が日本語ならライブラリの `LocalWords.ja` の文をそのまま、ほかの言語ならアプリの訳文を出す（`LocalAccount.localWords`。下の列の文は、この3コードには使わない）。別のアカウントです（`other_account`）／QRの待ち時間（10分）が過ぎました（`request_expired`・`request_gone`）／相手が返事を受け取りませんでした（`device_refused`）／購読の期間が終わっています（`ended`）／QRが正しくないか相手のBellTeamが古い（`request_invalid`・`other_request`。0.21.1では版の違う2台はここで終わるので、両方を最新版にするよう言う）／相手との接続が途中で切れました（`connection_closed`）／サインインしてからもう一度お試しください（`signin_required`、承認でサインインをやり直した後にもう一度出た時だけ。やめた時（`signin_cancelled`）は何も出さない：本人の選択）／サインインできませんでした（`signin_failed`）。コードの文字列はそのまま見せない。
+`local_network_denied`・`not_answering`・`unreachable_same_wifi` は、表示言語が日本語ならライブラリの `LocalWords.ja` の文をそのまま、ほかの言語ならアプリの訳文を出す（`LocalAccount.localWords`。下の列の文は、この3コードには使わない）。`unreachable_same_wifi` は、`LocalAccount.words`（承認などの失敗の文）で、その下に参加コードを使う案内（`JoinCodeWords.ownHint`）を改行して足す（Android `ApprovePanel` と同じ。戻りのリンクのシートと参加画面の文には足さない）。別のアカウントです（`other_account`）／QRの待ち時間（10分）が過ぎました（`request_expired`・`request_gone`）／相手が返事を受け取りませんでした（`device_refused`）／購読の期間が終わっています（`ended`）／QRが正しくないか相手のBellTeamが古い（`request_invalid`・`other_request`。0.21.1では版の違う2台はここで終わるので、両方を最新版にするよう言う）／相手との接続が途中で切れました（`connection_closed`）／サインインしてからもう一度お試しください（`signin_required`、承認でサインインをやり直した後にもう一度出た時だけ。やめた時（`signin_cancelled`）は何も出さない：本人の選択）／サインインできませんでした（`signin_failed`）。コードの文字列はそのまま見せない。
 
 ## 権限と設定
 
