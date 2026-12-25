@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>ಈ ಸಾಧನದಿಂದ ಪೋಷಕರಾಗಿ ಪ್ರಾರಂಭಿಸಿ</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>ಚೈಲ್ಡ್ ಸಾಧನವಾಗಿ ನೋಂದಾಯಿಸಿ</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>ಈಗಿನ ಸರ್ವರ್‌ನಲ್ಲಿ ಹೊಸ ಸಾಧನದ ನೋಂದಣಿ ಪ್ರಾರಂಭಿಸಿ.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>ಇತರ 1 ಸಾಧನವನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಲಾಗಿದೆ.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>ಈ ಸಾಧನದ ಪಾತ್ರ: ಪೇರೆಂಟ್</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>ಈ ಸಾಧನದ ಪಾತ್ರ: ಚೈಲ್ಡ್</value></data>
 </root>

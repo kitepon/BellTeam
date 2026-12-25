@@ -431,7 +431,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // The inspector follows the same rule: it belongs to the conversation and to a selection.
     private void UpdateCorner() { cornerButtons.IsVisible = conversationArea.IsVisible && model.HasSelection; ProfileLayout(); }
     // F17: with the inspector closed nothing else says who the conversation is with, so the top band names it.
-    private void UpdateConversationTitle() { conversationTitle.Text = model.Selected?.Name ?? ""; conversationTitle.IsVisible = !inspectorVisible && conversationArea.IsVisible && model.HasSelection; }
+    private void UpdateConversationTitle() { conversationTitle.Text = model.Selected?.OwnName() ?? ""; conversationTitle.IsVisible = !inspectorVisible && conversationArea.IsVisible && model.HasSelection; }
 
     // Mac ConversationContent: spinner while the first read runs, then the empty or failed state when there is nothing (not even a queue line) to show.
     private void UpdateWelcome()
@@ -442,7 +442,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         var idle = empty && !model.Loading && !model.HasActivity;
         emptyConversation.IsVisible = idle && !model.LoadFailed;
         failedConversation.IsVisible = idle && model.LoadFailed;
-        emptyTitle.Text = LinuxStrings.MainWindow_UpdateWelcome_1(model.Title);
+        emptyTitle.Text = LinuxStrings.MainWindow_UpdateWelcome_1(model.Selected?.OwnName() ?? model.Title);
     }
     private void UpdateQueue()
     {
@@ -498,7 +498,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private void UpdateComposerBand()
     {
         // F17: a 1-on-1 conversation names its recipient in the composer.
-        composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : LinuxStrings.MainWindow_composer_1;
+        composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.OwnName()) : LinuxStrings.MainWindow_composer_1;
         if ((composer.Text ?? "") != model.DraftText && !syncingComposer)
         {
             syncingComposer = true;

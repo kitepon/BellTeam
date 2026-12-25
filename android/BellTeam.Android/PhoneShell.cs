@@ -86,6 +86,10 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     }
     private CancellationTokenSource? retry;
     private bool syncingComposer, listQueued;
+    // Tablet two-pane (docs/architecture/modules/android): the same controls, placed by margin and width; none moves to another parent.
+    private bool wide;
+    private readonly Border welcome = new() { Background = BellTheme.ConversationBackground, IsVisible = false };
+    private Button back = null!, settingsBack = null!;
 
     public PhoneShell(bool reopenSettings = false)
     {
@@ -105,7 +109,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         WorkspacePanel.Show = address => { var key = WorkspacePanel.ShownFor; var panel = new Window { Title = LinuxStrings.Workspace_Title, Content = new WorkspacePanelPage(address) }; panel.Closed += (_, _) => WorkspacePanel.Closed(key, !switchingConversation); panel.Show(); };
         // Links in messages and guides open in the system browser (there is no shell to execute an address on Android).
         ExternalLink.Opener = uri => MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(uri.AbsoluteUri)));
-        var back = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
+        back = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
         Avalonia.Automation.AutomationProperties.SetName(back, AndroidStrings.PhoneShell_A11y_Back);
         back.Click += (_, _) => ShowList();
         // A member's conversation has its edit form (profile, AI, schedules) as a page of the linked Linux screen.
@@ -129,12 +133,12 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         settingsButton.Click += (_, _) => ShowSettings();
         var searchBar = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(12, 8), Children = { new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 0), Child = search }, settingsButton } };
         Grid.SetColumn(settingsButton, 1);
-        approvalsEntry.Click += (_, _) => ShowApprovals();
-        var chart = SettingsUi.Capsule(AndroidStrings.PhoneShell_PhoneShell_1, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); chart.Click += (_, _) => ShowLattice();
-        var graph = SettingsUi.Capsule(AndroidStrings.PhoneShell_PhoneShell_2, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); graph.Click += (_, _) => ShowWorkGraph();
+        approvalsEntry.Click += (_, _) => { if (!wide || ClearPages()) ShowApprovals(); };
+        var chart = SettingsUi.Capsule(AndroidStrings.PhoneShell_PhoneShell_1, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); chart.Click += (_, _) => { if (!wide || ClearPages()) ShowLattice(); };
+        var graph = SettingsUi.Capsule(AndroidStrings.PhoneShell_PhoneShell_2, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); graph.Click += (_, _) => { if (!wide || ClearPages()) ShowWorkGraph(); };
         chart.Margin = graph.Margin = approvalsEntry.Margin = new Thickness(0, 0, 8, 8);
-        var schedules = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_Schedules, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); schedules.Click += (_, _) => ShowSchedules();
-        var goals = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_Goals, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); goals.Click += (_, _) => ShowGoals();
+        var schedules = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_Schedules, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); schedules.Click += (_, _) => { if (!wide || ClearPages()) ShowSchedules(); };
+        var goals = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_Goals, Brushes.White, BellTheme.Ink, 12, 14, new Thickness(14, 8)); goals.Click += (_, _) => { if (!wide || ClearPages()) ShowGoals(); };
         var newMember = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_NewMember, Brushes.White, BellTeam.Linux.BellTheme.Ink, 12, 14, new Thickness(14, 8)); newMember.Click += (_, _) => ShowMemberSheet();
         var newRoom = SettingsUi.Capsule(AndroidStrings.PhoneShell_Entry_NewRoom, Brushes.White, BellTeam.Linux.BellTheme.Ink, 12, 14, new Thickness(14, 8)); newRoom.Click += (_, _) => ShowRoomSheet(null);
         schedules.Margin = goals.Margin = newMember.Margin = newRoom.Margin = new Thickness(0, 0, 8, 8);
@@ -176,12 +180,16 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var topNotices = new StackPanel { Children = { seatLaunchBar, seatApprovalBar }, VerticalAlignment = VerticalAlignment.Top }; Grid.SetRow(topNotices, 1);
         conversationPage.Children.Add(header); conversationPage.Children.Add(messageScroll); conversationPage.Children.Add(latest); conversationPage.Children.Add(band); conversationPage.Children.Add(topNotices);
 
-        var settingsBack = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
+        settingsBack = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
         Avalonia.Automation.AutomationProperties.SetName(settingsBack, AndroidStrings.PhoneShell_A11y_Back);
         settingsBack.Click += (_, _) => ShowList();
         var settingsHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Background = BellTheme.BandFill, Children = { settingsBack, new TextBlock { Text = AndroidStrings.PhoneShell_PhoneShell_4, FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, VerticalAlignment = VerticalAlignment.Center } } };
         Grid.SetColumn(settingsHeader.Children[1], 1); settingsPage.Children.Add(settingsHeader);
-        var pageHost = new Grid { Children = { listPage, conversationPage, settingsPage } };
+        var hello = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 450, Margin = new Thickness(30), Spacing = 14 };
+        foreach (var (words, size, weight, brush) in new[] { (LinuxStrings.MainWindow_BuildConversation_6, 29d, FontWeight.Bold, BellTheme.Ink), (LinuxStrings.MainWindow_BuildConversation_7, 16d, FontWeight.Normal, BellTheme.Muted) })
+            hello.Children.Add(new TextBlock { Text = words, FontSize = size, FontWeight = weight, Foreground = brush, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap });
+        welcome.Child = hello; settingsBody = null;
+        var pageHost = new Grid { Children = { listPage, conversationPage, settingsPage, welcome } };
         statusStrip.Child = status; Grid.SetRow(statusStrip, 1);
         var column = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Children = { pageHost, statusStrip } };
         var closeSheet = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.Close, 20, BellTheme.Ink), Background = Brushes.Transparent, Width = 52, Height = 52, HorizontalAlignment = HorizontalAlignment.Left };
@@ -196,6 +204,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         pageLayer.Children.Add(pageHeader); Grid.SetRow(pageBody, 1); pageLayer.Children.Add(pageBody);
         root.Child = new Grid { Children = { column, pageLayer, startupHost, sheetLayer, galleryLayer, deletedLayer } };
         Content = root;
+        SizeChanged += (_, _) => Place();
+        foreach (var cover in new Control[] { sheetLayer, galleryLayer, startupHost, deletedLayer }) cover.PropertyChanged += (_, args) => { if (args.Property == IsVisibleProperty) Place(); };
 
         model.PropertyChanged += (_, args) => Dispatcher.UIThread.Post(() => ModelChanged(args.PropertyName));
         model.Entries.CollectionChanged += (_, _) => QueueListRebuild();
@@ -235,7 +245,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             else if (sheetLayer.IsVisible) { if (sheetSaving?.DismissPopup() != true) CloseSheet(); e.Handled = true; }
             else if (pages.Count != 0) { GoBackPage(); e.Handled = true; }
             else if (startupHost.IsVisible && startupHost.Child is AccountGate gate && gate.GoBack()) e.Handled = true;
-            else if (conversationPage.IsVisible || settingsPage.IsVisible) { ShowList(); e.Handled = true; }
+            else if (settingsPage.IsVisible || conversationPage.IsVisible && !wide) { ShowList(); e.Handled = true; }
         };
     }
 
@@ -332,7 +342,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     {
         UpdateViewing();
         if (pages.Count == 0) { pageBody.Content = null; pageLayer.IsVisible = false; return; }
-        var top = pages[^1]; pageTitle.Text = top.Title ?? ""; pageBody.Content = top; pageLayer.IsVisible = true;
+        var top = pages[^1]; pageTitle.Text = top.Title ?? ""; pageBody.Content = top; pageLayer.IsVisible = true; Place();
     }
     private void GoBackPage() { if (pages.Count == 0) return; var top = pages[^1]; if (top is IPageBack back && back.GoBack()) return; top.Close(); }
     private void CloseAllPages() { foreach (var window in pages.ToArray()) window.Close(); }
@@ -340,7 +350,10 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private bool switchingConversation;
     private async Task OpenConversationAsync(ConversationEntry entry)
     {
-        switchingConversation = true; try { CloseAllPages(); } finally { switchingConversation = false; }
+        // The open conversation: the pages close as the person's own close (the panel stays closed); its messages and scroll position stay.
+        if (model.Selected?.Target == entry.Target) { if (ClearPages()) ShowConversation(); return; }
+        switchingConversation = true; var cleared = false; try { cleared = ClearPages(); } finally { switchingConversation = false; }
+        if (!cleared) return;
         ShowConversation(); await model.SelectAsync(entry); _ = WorkspacePanel.RestoreAsync(model);
     }
 
@@ -508,10 +521,40 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     }
     private void CloseGallery() { galleryLayer.Children.Clear(); galleryLayer.IsVisible = false; }
 
-    private void ShowList() { conversationPage.IsVisible = false; settingsPage.IsVisible = false; listPage.IsVisible = true; EndSettings(); UpdateViewing(); }
-    private void ShowConversation() { listPage.IsVisible = false; settingsPage.IsVisible = false; conversationPage.IsVisible = true; UpdateViewing(); }
+    private void ShowList() { conversationPage.IsVisible = false; settingsPage.IsVisible = false; EndSettings(); UpdateViewing(); }
+    private void ShowConversation() { settingsPage.IsVisible = false; conversationPage.IsVisible = true; EndSettings(); UpdateViewing(); }
+    // A page may refuse to close (the settings window while it works): the conversation and the selection then stay, as in the Linux window.
+    private bool ClearPages()
+    {
+        CloseAllPages();
+        if (pages.Count == 0) return true;
+        model.ReportActionError(LinuxStrings.MainWindow_Select_1); return false;
+    }
+    // Where the list, the detail and the pages go. Two columns from a 600 dp smallest width: a phone in landscape and the soft keyboard do not change it.
+    private void Place()
+    {
+        wide = MainActivity.Current.Resources!.Configuration!.SmallestScreenWidthDp >= 600;
+        var side = wide ? Math.Clamp(Bounds.Width * .4, 280, 340) : 0;
+        var detail = new Thickness(side, 0, 0, 0);
+        listPage.Width = wide ? side : double.NaN; listPage.HorizontalAlignment = wide ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+        listPage.IsVisible = wide || !conversationPage.IsVisible && !settingsPage.IsVisible;
+        conversationPage.Margin = settingsPage.Margin = welcome.Margin = detail;
+        welcome.IsVisible = wide && !settingsPage.IsVisible && (!conversationPage.IsVisible || model.Selected is null);
+        // A member editor anywhere in the stack keeps the whole window: a tap in the list must not discard its draft.
+        pageLayer.Margin = pages.Any(page => page is MemberEditorWindow) ? default : detail;
+        // The workspace panel is a native view that draws over everything: hidden, not destroyed, while something covers the page.
+        pageBody.IsVisible = !(sheetLayer.IsVisible || galleryLayer.IsVisible || startupHost.IsVisible || deletedLayer.IsVisible);
+        back.IsVisible = settingsBack.IsVisible = !wide;
+        ((Control)((Grid)settingsBack.Parent!).Children[1]).Margin = new Thickness(wide ? 20 : 0, 0, 0, 0);
+        title.Margin = new Thickness(wide ? 16 : 0, 0, 0, 0);
+        foreach (var (target, row) in rows) row.Classes.Set("selected", wide && conversationPage.IsVisible && model.Selected?.Target == target);
+    }
     // A notification for the conversation on screen shows no banner (iOS rule); anything over it (a page, a sheet) is not that conversation.
-    private void UpdateViewing() => PushRouter.Viewing = conversationPage.IsVisible && pages.Count == 0 && model.Selected is { } entry ? entry.Target : null;
+    private void UpdateViewing()
+    {
+        Place();
+        PushRouter.Viewing = conversationPage.IsVisible && pages.Count == 0 && model.Selected is { } entry ? entry.Target : null;
+    }
 
     // A tap on a notification (or a message that arrived before the connection): open its conversation once connected; another server's message is dropped.
     private async void RoutePush()
@@ -537,10 +580,12 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private void ShowSettings()
     {
         if (!model.Connected) { ShowStartup(StartupPhase.Setup); return; }
+        var open = settingsPage.IsVisible && settingsBody is not null;
+        if (!ClearPages() || open) return;   // already open: not rebuilt, typed text and scroll stay
         EndSettings();
         settingsLife = CancellationTokenSource.CreateLinkedTokenSource(model.ConnectionToken);
-        settingsBody = new PhoneSettingsPage(model, access, tokens, () => ShowStartup(StartupPhase.Setup), async () => { var end = HomeSessionEnd.Begin(model, tokens); await PushRegistration.UnregisterAsync(model); if (await end.EndAsync()) { access.SignOut(); ShowList(); model.SignOut(); } }, ShowDetailedSettings, settingsLife.Token); Grid.SetRow(settingsBody, 1); settingsPage.Children.Add(settingsBody);
-        listPage.IsVisible = false; conversationPage.IsVisible = false; settingsPage.IsVisible = true;
+        settingsBody = new PhoneSettingsPage(model, access, tokens, () => ShowStartup(StartupPhase.Setup), async () => { var end = HomeSessionEnd.Begin(model, tokens); await PushRegistration.UnregisterAsync(model); if (await end.EndAsync()) { access.SignOut(); ShowList(); model.SignOut(); } }, ShowDetailedSettings, settingsLife.Token); Grid.SetRow(settingsBody, 1); settingsBody.MaxWidth = 720; settingsPage.Children.Add(settingsBody);
+        conversationPage.IsVisible = false; settingsPage.IsVisible = true; UpdateViewing();
     }
     // The page's reads end when it is left.
     private void EndSettings() { settingsLife?.Cancel(); settingsLife = null; if (settingsBody is not null) { settingsPage.Children.Remove(settingsBody); settingsBody = null; } }
@@ -600,7 +645,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         {
             case nameof(LinuxWorkspace.ScreenVisible): ScreenVisibleChanged(); break;
             case nameof(LinuxWorkspace.Connected): UpdateSeatControls(); UpdateApprovalsEntry(); if (model.Connected) { RouteJoin(); RouteShare(); approvals.ReadLinks(); PushRouter.CurrentServer = model.Server; _ = PushRegistration.RegisterAsync(model); RoutePush(); } break;
-            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.Name ?? ""; composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : AndroidStrings.PhoneShell_composer_1; edit.IsVisible = model.Selected is not null; exportButton.IsVisible = model.Selected is not null; workspaceButton.IsVisible = model.Selected is not null; screenButton.IsVisible = model.Selected is not null; UpdateSeatControls(); UpdateViewing(); break;
+            case nameof(LinuxWorkspace.Selected): unreadNew = false; title.Text = model.Selected?.OwnName() ?? ""; composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.OwnName()) : AndroidStrings.PhoneShell_composer_1; edit.IsVisible = model.Selected is not null; exportButton.IsVisible = model.Selected is not null; workspaceButton.IsVisible = model.Selected is not null; screenButton.IsVisible = model.Selected is not null; UpdateSeatControls(); UpdateViewing(); break;
             case nameof(LinuxWorkspace.HasActivity) or nameof(LinuxWorkspace.ActivityRows): workingLine.Set(model.DirectWorkingWord); break;
             case nameof(LinuxWorkspace.Quote): UpdateQuoteBar(); break;
             case nameof(LinuxWorkspace.Attachments) or nameof(LinuxWorkspace.CanAttach): UpdateAttachments(); break;
@@ -644,16 +689,19 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             list.Children.Add(SidebarGroups.Header(key, group.Key, group.Count(), group.Count(entry => entry.SeatApproval is not null), QueueListRebuild, new Thickness(18, 8, 18, 2)));
             foreach (var entry in group)
             {
-                if (!rows.TryGetValue(entry.Target, out var row)) rows[entry.Target] = row = new ConversationRow(model, entry, Select); else row.Update(entry);
+                if (rows.TryGetValue(entry.Target, out var row)) row.Update(entry);
+                else
+                {
+                    rows[entry.Target] = row = new ConversationRow(model, entry, Select);
+                    // The long-press menu can reach over the right column, where the native panel would draw above it.
+                    if (row.ContextMenu is { } menu) { menu.Opened += (_, _) => pageBody.IsVisible = false; menu.Closed += (_, _) => Place(); }
+                }
                 if (!SidebarGroups.IsFolded(key)) list.Children.Add(row);
             }
         }
+        Place();
     }
-    private async void Select(ConversationEntry entry)
-    {
-        ShowConversation();
-        if (model.Selected?.Target != entry.Target) await model.SelectAsync(entry);
-    }
+    private async void Select(ConversationEntry entry) => await OpenConversationAsync(entry);
 
     // ---- startup: the phases of the Linux MainWindow, without its separate windows ----
     private void ShowStartup(StartupPhase next, string? message = null, SetupState? setup = null)

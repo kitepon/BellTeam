@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Status von {0} ist nicht prüfbar{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>Anmeldung bei {0} erforderlich{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Authentifizierung von {0} fehlgeschlagen{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(weitere {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (weitere {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} konnte nicht installiert werden</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} ist noch nicht installiert</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Alle authentifiziert</value></data>

@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>{0}: stanja ni mogoče preveriti{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0}: potrebna je prijava{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0}: overitev ni uspela{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(še {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (še {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} ni bilo mogoče namestiti</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>Manjka namestitev: {0}</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Vse overjeno</value></data>

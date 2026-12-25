@@ -1188,4 +1188,7 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Bắt đầu từ thiết bị này làm thiết bị chính</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Đăng ký làm thiết bị con</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Bắt đầu đăng ký thiết bị mới vào máy chủ hiện tại.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Đã đăng xuất 1 thiết bị khác.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Vai trò của thiết bị này: chính</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Vai trò của thiết bị này: phụ</value></data>
 </root>

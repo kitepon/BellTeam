@@ -1188,4 +1188,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Aloita päälaitteena tältä laitteelta</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Rekisteröi lapsilaitteeksi</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Aloittaa uuden laitteen rekisteröinnin nykyiselle palvelimelle.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Kirjattiin ulos 1 muu laite.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Tämän laitteen rooli: päälaite</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Tämän laitteen rooli: alilaite</value></data>
 </root>

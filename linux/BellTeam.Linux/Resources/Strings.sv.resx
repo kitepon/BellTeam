@@ -1188,4 +1188,7 @@ Jag vill konfigurera det här</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Starta som förälder från den här enheten</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registrera som barnenhet</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Startar registrering av en ny enhet på den nuvarande servern.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Loggade ut 1 annan enhet.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Den här enhetens roll: överordnad</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Den här enhetens roll: underordnad</value></data>
 </root>

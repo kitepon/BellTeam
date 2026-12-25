@@ -1188,4 +1188,7 @@ Chcę to skonfigurować</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Zacznij z tego urządzenia jako nadrzędnego</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Zarejestruj jako urządzenie podrzędne</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Rozpocznij rejestrację nowego urządzenia na bieżącym serwerze.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Wylogowano 1 inne urządzenie.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rola tego urządzenia: nadrzędne</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rola tego urządzenia: podrzędne</value></data>
 </root>

@@ -1188,4 +1188,7 @@ Vreau să configurez asta</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Începe ca părinte de pe acest dispozitiv</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Înregistrează ca dispozitiv copil</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Începe înregistrarea unui dispozitiv nou pe serverul actual.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>S-a deconectat 1 alt dispozitiv.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rolul acestui dispozitiv: principal</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rolul acestui dispozitiv: secundar</value></data>
 </root>

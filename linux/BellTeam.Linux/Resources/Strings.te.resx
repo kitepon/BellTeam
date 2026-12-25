@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>ఈ పరికరం నుండి పేరెంట్‌గా ప్రారంభించు</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>చైల్డ్ పరికరంగా నమోదు చేయి</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>ప్రస్తుత సర్వర్‌లో కొత్త పరికర నమోదును ప్రారంభిస్తుంది.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>ఇతర 1 పరికరం నుంచి సైన్ అవుట్ చేశారు.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>ఈ పరికరం పాత్ర: పేరెంట్</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>ఈ పరికరం పాత్ర: చైల్డ్</value></data>
 </root>

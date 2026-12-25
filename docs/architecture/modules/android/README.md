@@ -68,7 +68,7 @@ flowchart LR
 
 | State | Event | Next |
 |---|---|---|
-| any | Rotation, resize, fold, split-screen, keyboard attach | Recompute the width class and change only `Grid` column and span; no control moves to another parent (re-parenting would destroy the workspace WebView and reload its one-time ticket address). `detail`, selection, draft, attachments, scroll position, page stack, sheet and running requests are kept |
+| any | Rotation, resize, fold, split-screen, keyboard attach | Recompute the width class and change only placement (margin and width); no control moves to another parent (re-parenting would destroy the workspace WebView and reload its one-time ticket address). `detail`, selection, draft, attachments, scroll position, page stack, sheet and running requests are kept |
 | any detail | Row tap or notification tap on **another** conversation | Close the pages (workspace-panel open state kept, as today), `detail = conversation`, `SelectAsync`, restore the panel |
 | any detail | Row tap or notification tap on the **open** conversation | Close the pages as a user close (the panel does not reopen), `detail = conversation`; messages and scroll position stay, no `SelectAsync`, no restore |
 | two columns, `detail` not `settings` | Settings gear | Close the pages, `detail = settings` |
@@ -99,3 +99,8 @@ flowchart LR
 Not included: the iPad third column (profile inspector beside the conversation). The profile stays a page.
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
+
+## Platform workarounds
+
+- `AndroidCjkFonts`: Android lists Noto Sans CJK under languages only, so the platform's CJK face is registered as the app's first font fallback. One regular face: CJK bold shows at regular weight (Avalonia 12.1.6).
+- `WebViewHost`: Avalonia disposes the view it was handed before `DestroyNativeControlCore`, so it is handed a `FrameLayout` around the WebView.

@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>{0}ની સ્થિતિ ચકાસી શકાઈ નહીં{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} માટે લૉગ ઇન જરૂરી છે{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0}નું પ્રમાણીકરણ નિષ્ફળ ગયું{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(બીજી {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (બીજી {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} ઇન્સ્ટોલ ન થઈ શક્યું</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} હજી ઇન્સ્ટોલ નથી</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>બધા પ્રમાણિત</value></data>

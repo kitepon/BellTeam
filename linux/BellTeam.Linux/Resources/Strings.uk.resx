@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Почати з цього пристрою як батьківського</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Зареєструвати як дочірній пристрій</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Почати реєстрацію нового пристрою на поточному сервері.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Виконано вихід на 1 іншому пристрої.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Роль цього пристрою: батьківський</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Роль цього пристрою: дочірній</value></data>
 </root>

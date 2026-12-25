@@ -235,7 +235,7 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="Fallback_Title" xml:space="preserve"><value>Fallback</value></data>
   <data name="Fallback_Unavailable" xml:space="preserve"><value>Fallback can’t be configured on this server yet.</value></data>
   <data name="Fallback_Unconfirmed" xml:space="preserve"><value>Couldn’t confirm the save response. Your edits are preserved.</value></data>
-  <data name="Fallback_Up" xml:space="preserve"><value>Up</value></data>
+  <data name="Fallback_Up" xml:space="preserve"><value>Move Up</value></data>
   <data name="Fallback_UseLatest" xml:space="preserve"><value>Use Server Settings</value></data>
   <data name="FeatureEditor_InitializeAsync_1" xml:space="preserve"><value>Loading…</value></data>
   <data name="FeatureEditor_InitializeAsync_10" xml:space="preserve"><value>Couldn’t load additional feature settings. Check your connection and authentication.</value></data>
@@ -847,12 +847,12 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="SettingsPages_StopPageAsync_7" xml:space="preserve"><value>The action failed. Wait a moment and try again.</value></data>
   <data name="SettingsPages_StopPageAsync_8" xml:space="preserve"><value>Could not update the status. {0}</value></data>
   <data name="SettingsPages_StopPageAsync_9" xml:space="preserve"><value>Turning this ON sends a stop command to all members and stops accepting new requests. You can still read conversations.</value></data>
-  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Tool Restrictions</value></data>
+  <data name="SettingsRatchetRules_Title" xml:space="preserve"><value>Restrictions</value></data>
   <data name="SettingsRatchetRules_Intro" xml:space="preserve"><value>These rules are checked before AI uses tools. Built-in rules are read-only; additional rules can be edited here. Changes apply from the next tool call.</value></data>
   <data name="SettingsRatchetRules_Loading" xml:space="preserve"><value>Loading tool restrictions…</value></data>
   <data name="SettingsRatchetRules_Denied" xml:space="preserve"><value>Only the Owner can view tool restrictions.</value></data>
   <data name="SettingsRatchetRules_NotFound" xml:space="preserve"><value>This server does not support tool restrictions yet.</value></data>
-  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Tool restrictions are unavailable. Waiting for the server to be ready.</value></data>
+  <data name="SettingsRatchetRules_Unavailable" xml:space="preserve"><value>Restrictions are unavailable. Waiting for the server to be ready.</value></data>
   <data name="SettingsRatchetRules_ReadFailed" xml:space="preserve"><value>Could not load tool restrictions: {0}</value></data>
   <data name="SettingsRatchetRules_BuiltinHeader" xml:space="preserve"><value>Built-in rules (read-only)  {0}</value></data>
   <data name="SettingsRatchetRules_CustomHeader" xml:space="preserve"><value>Additional rules</value></data>
@@ -877,13 +877,13 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="SettingsRatchetRules_Retry" xml:space="preserve"><value>Load Again</value></data>
   <data name="SettingsRatchetRules_Working" xml:space="preserve"><value>Sending…</value></data>
   <data name="SettingsTerminals_OpenTerminalEditor_1" xml:space="preserve"><value>Cannot open from this screen.</value></data>
-  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>Add Machine</value></data>
+  <data name="SettingsTerminals_OpenTerminalEditor_2" xml:space="preserve"><value>Add Device</value></data>
   <data name="SettingsTerminals_ReadHostKeyAsync_1" xml:space="preserve"><value>This PC's host key cannot be read on Linux.</value></data>
   <data name="SettingsUi_Detail_1" xml:space="preserve"><value>Your name, photo, bio, and rules the team follows</value></data>
   <data name="SettingsUi_Detail_10" xml:space="preserve"><value>App version and connection</value></data>
   <data name="SettingsUi_Detail_11" xml:space="preserve"><value>Stop all AI activity</value></data>
   <data name="SettingsUi_Detail_2" xml:space="preserve"><value>AI accounts and the AI that summarizes work</value></data>
-  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>Machines that run Member Seats and their keys</value></data>
+  <data name="SettingsUi_Detail_3" xml:space="preserve"><value>Devices that run Member Seats and their keys</value></data>
   <data name="SettingsUi_Detail_4" xml:space="preserve"><value>Settings for notifications and other features</value></data>
   <data name="SettingsUi_Detail_5" xml:space="preserve"><value>Get Member messages on this device</value></data>
   <data name="SettingsUi_Detail_6" xml:space="preserve"><value>Connected server and sign-in method</value></data>
@@ -894,7 +894,7 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="SettingsUi_Title_10" xml:space="preserve"><value>About This App</value></data>
   <data name="SettingsUi_Title_11" xml:space="preserve"><value>Stop All</value></data>
   <data name="SettingsUi_Title_2" xml:space="preserve"><value>AI Settings</value></data>
-  <data name="SettingsUi_Title_3" xml:space="preserve"><value>Machines</value></data>
+  <data name="SettingsUi_Title_3" xml:space="preserve"><value>Devices</value></data>
   <data name="SettingsUi_Title_5" xml:space="preserve"><value>Notifications</value></data>
   <data name="SettingsUi_Title_7" xml:space="preserve"><value>Display</value></data>
   <data name="SettingsUi_Title_8" xml:space="preserve"><value>Usage &amp; Billing</value></data>
@@ -926,24 +926,24 @@ I want to set this up</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Copy This Guide's URL</value></data>
   <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Copy GitHub URL and Request</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Remove {1} from “{0}”?</value></data>
-  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>You cannot connect to this machine until the key is set again. Any pending key entry will also be canceled.</value></data>
+  <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>You cannot connect to this device until the key is set again. Any pending key entry will also be canceled.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Work requiring sudo will stop until the key is set again. Any pending key entry will also be canceled.</value></data>
   <data name="TerminalsView_AskRemove_1" xml:space="preserve"><value>Delete the registration for “{0}”?</value></data>
-  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Member settings using this machine and undelivered messages will remain. Reselect each Member's “Machine and Folder” later.</value></data>
+  <data name="TerminalsView_AskRemove_2" xml:space="preserve"><value>Member settings using this device and undelivered messages will remain. Reselect each Member's “Device and Folder” later.</value></data>
   <data name="TerminalsView_AskRemove_3" xml:space="preserve"><value>Delete Registration</value></data>
   <data name="TerminalsView_HostKeyGroup_1" xml:space="preserve"><value>Changed</value></data>
   <data name="TerminalsView_HostKeyGroup_3" xml:space="preserve"><value>Trusted</value></data>
-  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>If that {0} does not have the BellTeam app or cannot verify it, enter the fingerprint read on the machine to verify it.</value></data>
+  <data name="TerminalsView_HostKeyGroup_6" xml:space="preserve"><value>If that {0} does not have the BellTeam app or cannot verify it, enter the fingerprint read on the device to verify it.</value></data>
   <data name="TerminalsView_HostKeyGroup_7" xml:space="preserve"><value>Verify Host Key</value></data>
-  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Verify by fingerprint that you are really connecting to “{0}”. Run the following command on that machine, then enter the displayed fingerprint beginning with “SHA256:”.</value></data>
+  <data name="TerminalsView_HostKeyView_1" xml:space="preserve"><value>Verify by fingerprint that you are really connecting to “{0}”. Run the following command on that device, then enter the displayed fingerprint beginning with “SHA256:”.</value></data>
   <data name="TerminalsView_HostKeyView_2" xml:space="preserve"><value>How to Verify</value></data>
   <data name="TerminalsView_HostKeyView_3" xml:space="preserve"><value>Fingerprint Seen by Server</value></data>
-  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Fingerprint Read on Machine</value></data>
-  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam rereads the machine's key and trusts it again only if it matches the fingerprint entered. If it differs, nothing changes.</value></data>
-  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Set the SSH key first. Without it, BellTeam cannot read the machine's host key.</value></data>
+  <data name="TerminalsView_HostKeyView_4" xml:space="preserve"><value>Fingerprint Read on Device</value></data>
+  <data name="TerminalsView_HostKeyView_6" xml:space="preserve"><value>BellTeam rereads the device's key and trusts it again only if it matches the fingerprint entered. If it differs, nothing changes.</value></data>
+  <data name="TerminalsView_HostKeyView_7" xml:space="preserve"><value>Set the SSH key first. Without it, BellTeam cannot read the device's host key.</value></data>
   <data name="TerminalsView_KeyLook_1" xml:space="preserve"><value>Set</value></data>
-  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Required. Without it, the machine cannot connect.</value></data>
-  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Optional. Not needed for your own machine.</value></data>
+  <data name="TerminalsView_KeyRow_1" xml:space="preserve"><value>Required. Without it, the device cannot connect.</value></data>
+  <data name="TerminalsView_KeyRow_2" xml:space="preserve"><value>Optional. Not needed for your own device.</value></data>
   <data name="TerminalsView_KeyRow_5" xml:space="preserve"><value>Waiting for input. If you closed the field, reopen it with “{0}”.</value></data>
   <data name="TerminalsView_KeyRow_6" xml:space="preserve"><value>Remove</value></data>
   <data name="TerminalsView_ReachabilityGroup_1" xml:space="preserve"><value>Not checked yet</value></data>
@@ -965,9 +965,9 @@ I want to set this up</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Verified At</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code Update</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Remove Device</value></data>
-  <data name="TerminalsView_Render_4" xml:space="preserve"><value>No devices yet. Register a Mac, Windows PC, or Linux machine to run Member seats.</value></data>
+  <data name="TerminalsView_Render_4" xml:space="preserve"><value>No devices yet. Register a Mac, Windows PC, or Linux device to run Member seats.</value></data>
   <data name="TerminalsView_Render_6" xml:space="preserve"><value>Registered Devices</value></data>
-  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Use these to run Member seats on a Mac, Windows PC, or Linux machine outside BellTeam. Only key status is shown, never its contents.</value></data>
+  <data name="TerminalsView_Render_7" xml:space="preserve"><value>Use these to run Member seats on a Mac, Windows PC, or Linux device outside BellTeam. Only key status is shown, never its contents.</value></data>
   <data name="TerminalsView_Render_8" xml:space="preserve"><value>Couldn't load the latest list. Showing the previously loaded list.</value></data>
   <data name="TerminalsView_Render_9" xml:space="preserve"><value>This device registration wasn't found. Return to the list and reload it.</value></data>
   <data name="TerminalsView_SaveAsync_1" xml:space="preserve"><value>Fix the fields in red.</value></data>
@@ -1188,4 +1188,7 @@ I want to set this up</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Start as parent from this device</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Register as a child device</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Starts registering a new device with the current core.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Signed out 1 other device.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>This Device’s Role: Parent</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>This Device’s Role: Child</value></data>
 </root>

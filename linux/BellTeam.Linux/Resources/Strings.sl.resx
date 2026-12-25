@@ -1188,4 +1188,7 @@ To želim nastaviti</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Začni kot nadrejena iz te naprave</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registriraj kot podrejeno napravo</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Začne registracijo nove naprave na trenutnem strežniku.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Odjavljena je 1 druga naprava.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Vloga te naprave: nadrejena</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Vloga te naprave: podrejena</value></data>
 </root>

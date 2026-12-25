@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>เริ่มจากอุปกรณ์นี้เป็นอุปกรณ์หลัก</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>ลงทะเบียนเป็นอุปกรณ์ย่อย</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>เริ่มลงทะเบียนอุปกรณ์ใหม่กับเซิร์ฟเวอร์ปัจจุบัน</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>ออกจากระบบอุปกรณ์อื่น 1 เครื่องแล้ว</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>บทบาทของอุปกรณ์นี้: อุปกรณ์หลัก</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>บทบาทของอุปกรณ์นี้: อุปกรณ์ย่อย</value></data>
 </root>

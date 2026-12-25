@@ -1188,4 +1188,7 @@ Voglio configurarlo</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Inizia come genitore da questo dispositivo</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registra come dispositivo figlio</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Avvia la registrazione di un nuovo dispositivo sull’attuale BellTeam.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Disconnesso 1 altro dispositivo.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Ruolo di questo dispositivo: principale</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Ruolo di questo dispositivo: secondario</value></data>
 </root>

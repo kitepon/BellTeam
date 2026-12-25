@@ -166,7 +166,8 @@ public sealed class ProfileView : StackPanel
         heroButtons = [largeButton, smallButton];
         hero.Children.Add(area);
         status = new StackPanel(); hero.Children.Add(status);
-        hero.Children.Add(new TextBlock { Text = bot.DisplayName, FontSize = 20, FontWeight = FontWeight.Bold, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
+        hero.Children.Add(new TextBlock { Text = entry.OwnName(), FontSize = 20, FontWeight = FontWeight.Bold, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
+        if (bot.Position.Length != 0) hero.Children.Add(new TextBlock { Text = bot.Position, FontSize = 14, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
         var presence = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
         var color = bot.Online ? BellTheme.Mint : BellTheme.Muted;
         presence.Children.Add(new Shapes.Ellipse { Width = 11, Height = 11, Fill = color, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 7, 0) });

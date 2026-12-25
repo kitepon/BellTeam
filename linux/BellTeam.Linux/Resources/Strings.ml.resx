@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>ഈ ഉപകരണത്തിൽ നിന്ന് പാരന്റ് ആയി ആരംഭിക്കുക</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>ചൈൽഡ് ഉപകരണമായി രജിസ്റ്റർ ചെയ്യുക</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>നിലവിലെ സെർവറിൽ പുതിയ ഉപകരണത്തിന്റെ രജിസ്ട്രേഷൻ ആരംഭിക്കുന്നു.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>മറ്റ് 1 ഉപകരണത്തിൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്തു.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>ഈ ഉപകരണത്തിന്റെ റോൾ: പേരന്റ്</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>ഈ ഉപകരണത്തിന്റെ റോൾ: ചൈൽഡ്</value></data>
 </root>

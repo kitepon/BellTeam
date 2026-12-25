@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Stav {0} sa nedá overiť{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} vyžaduje prihlásenie{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Overenie {0} zlyhalo{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(ďalších {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (ďalších {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Inštalácia {0} zlyhala</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>Inštalácia {0} ešte chýba</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Všetko overené</value></data>

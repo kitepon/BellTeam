@@ -1188,4 +1188,7 @@ Ezt szeretném beállítani</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Indítás szülőként erről az eszközről</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Regisztrálás gyermek eszközként</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Új eszköz regisztrációját indítja a jelenlegi szerveren.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Kijelentkezett 1 másik eszközről.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Az eszköz szerepe: szülő</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Az eszköz szerepe: gyermek</value></data>
 </root>

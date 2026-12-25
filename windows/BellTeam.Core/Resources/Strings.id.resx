@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Status {0} tak dapat diperiksa{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} perlu login{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Autentikasi {0} gagal{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>({0} lainnya)</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> ({0} lainnya)</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} gagal diinstal</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} belum diinstal</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Semua terautentikasi</value></data>
