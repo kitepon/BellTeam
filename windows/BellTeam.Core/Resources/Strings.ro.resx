@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Primele {0} săptămâni sunt gratuite.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Primele {0} luni sunt gratuite.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Primii {0} ani sunt gratuiți.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Prima {0} zi este gratuită.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Prima {0} săptămână este gratuită.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Prima {0} lună este gratuită.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Primul {0} an este gratuit.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Permisiune refuzată.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Acest produs nu s-a încărcat încă. Încercați din nou.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Autentificați-vă din nou.</value></data>
