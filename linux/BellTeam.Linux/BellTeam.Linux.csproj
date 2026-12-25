@@ -11,7 +11,7 @@
     <EmbeddedResource Include="Assets/bellteam-icon.png" LogicalName="BellTeam.png" />
     <!-- The Mac app bundles the same three files for its server setup screen. -->
     <EmbeddedResource Include="../../docs/server-installation.md" LogicalName="server-installation.md" />
-    <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" />
+    <EmbeddedResource Include="../../docs/server-installation.en.md" LogicalName="server-installation.en.md" WithCulture="false" />
     <EmbeddedResource Include="../../services/subscriptions/product.json" LogicalName="product.json" />
     <InternalsVisibleTo Include="BellTeam.Linux.Tests" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
