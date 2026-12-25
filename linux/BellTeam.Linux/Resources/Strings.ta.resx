@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>இந்தச் சாதனத்திலிருந்து பெற்றோராகத் தொடங்கு</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>குழந்தை சாதனமாகப் பதிவு செய்</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>தற்போதைய சேவையகத்தில் புதிய சாதனப் பதிவைத் தொடங்கும்.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>மற்ற 1 சாதனம் வெளியேற்றப்பட்டது.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>இந்தச் சாதனத்தின் பங்கு: பெற்றோர்</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>இந்தச் சாதனத்தின் பங்கு: சேய்</value></data>
 </root>

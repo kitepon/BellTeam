@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Starea {0} nu poate fi verificată{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} necesită autentificare{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Autentificarea {0} a eșuat{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(încă {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (încă {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Instalarea {0} a eșuat</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} nu este încă instalat</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Totul este autentificat</value></data>

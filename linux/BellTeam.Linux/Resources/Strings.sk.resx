@@ -1188,4 +1188,7 @@ Chcem to nastaviť</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Začať ako nadradené z tohto zariadenia</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Zaregistrovať ako podriadené zariadenie</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Spustí registráciu nového zariadenia na súčasnom serveri.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Odhlásené 1 ďalšie zariadenie.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rola tohto zariadenia: rodičovské</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rola tohto zariadenia: detské</value></data>
 </root>

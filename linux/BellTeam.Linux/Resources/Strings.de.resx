@@ -1188,4 +1188,7 @@ Das möchte ich einrichten</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Auf diesem Gerät als Eltern-Gerät starten</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Als Kind-Gerät registrieren</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Startet die Registrierung eines neuen Geräts beim aktuellen Server.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>1 anderes Gerät abgemeldet.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rolle dieses Geräts: Hauptgerät</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rolle dieses Geräts: untergeordnetes Gerät</value></data>
 </root>

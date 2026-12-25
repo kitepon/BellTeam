@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Statusen för {0} kan inte verifieras{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} måste logga in{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Autentiseringen av {0} misslyckades{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>({0} till)</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> ({0} till)</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Kunde inte installera {0}</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} är inte installerad än</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Alla är autentiserade</value></data>

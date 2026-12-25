@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>从此设备开始作为父设备</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>注册为子设备</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>开始向当前主程序注册新设备。</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>已退出其他 1 台设备。</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>此设备的角色：主设备</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>此设备的角色：子设备</value></data>
 </root>

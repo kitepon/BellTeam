@@ -1188,4 +1188,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Pokreni kao nadređeni s ovog uređaja</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registriraj kao podređeni uređaj</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Pokreće registraciju novog uređaja na trenutačnom poslužitelju.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Odjavljen je 1 drugi uređaj.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Uloga ovog uređaja: nadređeni</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Uloga ovog uređaja: podređeni</value></data>
 </root>

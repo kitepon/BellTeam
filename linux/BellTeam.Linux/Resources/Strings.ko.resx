@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>이 기기에서 부모로 시작</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>자식 기기로 등록</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>현재 본체에 새 기기 등록을 시작합니다.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>다른 기기 1대에서 로그아웃했습니다.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>이 기기의 역할: 부모</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>이 기기의 역할: 자녀</value></data>
 </root>

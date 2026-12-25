@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Начать с этого устройства как родительского</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Зарегистрировать как дочернее устройство</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Начинает регистрацию нового устройства на текущем сервере.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Выполнен выход на 1 другом устройстве.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Роль этого устройства: родительское</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Роль этого устройства: дочернее</value></data>
 </root>

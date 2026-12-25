@@ -1188,4 +1188,7 @@ Quero configurar isto</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Começar como principal neste dispositivo</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registar como dispositivo secundário</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Inicia o registo de um novo dispositivo no servidor atual.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Sessão terminada em 1 outro dispositivo.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Função deste dispositivo: principal</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Função deste dispositivo: secundário</value></data>
 </root>

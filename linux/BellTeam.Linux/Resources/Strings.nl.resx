@@ -1188,4 +1188,7 @@ Ik wil dit instellen</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Starten als ouder vanaf dit apparaat</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registreren als kindapparaat</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Start de registratie van een nieuw apparaat op de huidige server.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>1 ander apparaat afgemeld.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rol van dit apparaat: hoofdapparaat</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rol van dit apparaat: onderliggend apparaat</value></data>
 </root>

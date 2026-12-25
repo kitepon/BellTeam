@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>この端末から親として始める</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>子端末として登録する</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>現在の本体に、新しい端末の登録を開始します。</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>ほかの端末 1 台をサインアウトしました。</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>このデバイスの役割：親</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>このデバイスの役割：子</value></data>
 </root>

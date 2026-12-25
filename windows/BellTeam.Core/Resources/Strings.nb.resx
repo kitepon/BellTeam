@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Kan ikke kontrollere statusen til {0}{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} krever innlogging{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Autentisering av {0} mislyktes{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(og {0} til)</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (og {0} til)</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} kunne ikke installeres</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} er ikke installert ennå</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Alle er autentisert</value></data>

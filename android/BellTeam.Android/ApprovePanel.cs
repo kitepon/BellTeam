@@ -90,6 +90,8 @@ public sealed class ApprovePanel : StackPanel
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         row.Children.Add(Button(LocalFormText.ReturnOpen, () => { MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(link))); return Task.CompletedTask; }, true));
         row.Children.Add(Button(LocalFormText.ReturnCopy, async () => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } board) await board.SetTextAsync(link); }, false));
+        // The role moves only when the new device takes the link, after the answer: closing reads it again, as the role card does.
+        row.Children.Add(Button(LinuxStrings.ApprovalsViews_NotUsable_1, () => { returnLink = returnCause = null; DeviceRoleCard.NoteRoleChanged(); Render(); return Task.CompletedTask; }, false));
         Children.Add(row);
     }
 
@@ -135,6 +137,7 @@ public sealed class ApprovePanel : StackPanel
     private async Task ApproveAsync(string qr) => await RunAsync(async local =>
     {
         returnLink = returnCause = null;
+        DeviceRoleCard.NoteApprovalStarted();
         LocalAnswerResult answered;
         try { answered = await local.AnswerAsync(MainActivity.Current, qr, Confirm); }
         catch (LoginBillingException error) when (error.Code == "signin_required")

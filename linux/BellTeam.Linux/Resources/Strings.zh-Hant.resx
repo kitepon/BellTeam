@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>從此裝置開始作為父裝置</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>註冊為子裝置</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>開始向目前的主程式註冊新裝置。</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>已登出其他 1 部裝置。</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>此裝置的角色：主要裝置</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>此裝置的角色：子裝置</value></data>
 </root>

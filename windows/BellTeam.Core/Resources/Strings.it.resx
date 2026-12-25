@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Impossibile verificare lo stato di {0}{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>Accesso a {0} richiesto{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Autenticazione di {0} fallita{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(altri {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (altri {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Installazione di {0} fallita</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} non è ancora installato</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Tutti autenticati</value></data>

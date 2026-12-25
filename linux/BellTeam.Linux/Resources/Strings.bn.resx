@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>এই ডিভাইস থেকে প্যারেন্ট হিসেবে শুরু করুন</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>চাইল্ড ডিভাইস হিসেবে নিবন্ধন করুন</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>বর্তমান সার্ভারে নতুন ডিভাইসের নিবন্ধন শুরু করুন।</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>অন্য 1টি ডিভাইস সাইন আউট করা হয়েছে।</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>এই ডিভাইসের ভূমিকা: প্যারেন্ট</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>এই ডিভাইসের ভূমিকা: চাইল্ড</value></data>
 </root>

@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>{0} ची स्थिती तपासता आली नाही{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} साठी लॉगिन आवश्यक आहे{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0} चे प्रमाणीकरण अयशस्वी{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(आणखी {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (आणखी {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} स्थापित करता आले नाही</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} अजून स्थापित नाही</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>सर्व प्रमाणित</value></data>

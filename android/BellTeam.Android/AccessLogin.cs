@@ -45,9 +45,12 @@ internal sealed class WebViewHost : NativeControlHost
         View.Settings.JavaScriptEnabled = true; View.Settings.DomStorageEnabled = true;
         CookieManager.Instance?.SetAcceptCookie(true); CookieManager.Instance?.SetAcceptThirdPartyCookies(View, true);
         Created?.Invoke(View);
-        return new AndroidViewControlHandle(View);
+        // Avalonia disposes the view it was handed before DestroyNativeControlCore runs, so it is handed a frame and the WebView stays usable for Destroy.
+        var frame = new global::Android.Widget.FrameLayout(MainActivity.Current);
+        frame.AddView(View, new global::Android.Views.ViewGroup.LayoutParams(global::Android.Views.ViewGroup.LayoutParams.MatchParent, global::Android.Views.ViewGroup.LayoutParams.MatchParent));
+        return new AndroidViewControlHandle(frame);
     }
-    protected override void DestroyNativeControlCore(IPlatformHandle control) { View?.Destroy(); View = null; base.DestroyNativeControlCore(control); }
+    protected override void DestroyNativeControlCore(IPlatformHandle control) { (View?.Parent as global::Android.Views.ViewGroup)?.RemoveView(View); View?.Destroy(); View = null; base.DestroyNativeControlCore(control); }
 }
 
 // The 「ログイン」 page: Access's login in a WebView; once the session answers authenticated the page calls loggedIn and the shell connects again.

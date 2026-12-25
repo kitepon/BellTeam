@@ -1188,4 +1188,7 @@ Saya ingin menyiapkan ini</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Mulai dari perangkat ini sebagai induk</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Daftarkan sebagai perangkat anak</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Mulai mendaftarkan perangkat baru ke server saat ini.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Berhasil logout dari 1 perangkat lain.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Peran perangkat ini: induk</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Peran perangkat ini: anak</value></data>
 </root>

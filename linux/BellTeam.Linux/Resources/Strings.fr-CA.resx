@@ -1188,4 +1188,7 @@ Je veux configurer ceci</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Démarrer comme parent depuis cet appareil</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Enregistrer comme appareil enfant</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Lance l’enregistrement d’un nouvel appareil sur le noyau actuel.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>1 autre appareil déconnecté.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rôle de cet appareil : parent</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rôle de cet appareil : enfant</value></data>
 </root>

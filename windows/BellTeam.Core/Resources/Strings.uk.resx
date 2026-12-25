@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>{0}: не вдалося перевірити стан{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0}: потрібен вхід{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0}: помилка авторизації{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(ще {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (ще {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Не вдалося встановити {0}</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} ще не встановлено</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Усі авторизовані</value></data>

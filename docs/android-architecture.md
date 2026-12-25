@@ -57,6 +57,8 @@ flowchart LR
 - The phone shell uses the [shared conversation seat controls](linux-architecture.md#conversation-seat-controls). The bar follows the selected member and the active connection, reads capabilities and seat observations through Core, and uses the same catalog and profile write as the Linux bar.
 - The active member’s conversation has a stop button beside the composer. The shared Workspace calls the [public stop API](ai-control.md), then displays the shared receipt above the composer. HTTP 202 reports a sent stop request. HTTP 200 with confirmed interruption and a preserved session reports interruption. The next ordinary message goes to the same conversation through `SendAsync`.
 
+A window whose smallest width is 600 dp or more places the list and the detail side by side; see [Android tablet two-pane layout](architecture/modules/android/README.md#android-tablet-two-pane-layout).
+
 ## データの流れ
 
 ```mermaid

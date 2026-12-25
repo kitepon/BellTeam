@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>{0}: tilaa ei voitu tarkistaa{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} vaatii kirjautumisen{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0}: tunnistautuminen epäonnistui{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(ja {0} muuta)</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (ja {0} muuta)</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0}: asennus epäonnistui</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} ei ole vielä asennettu</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Kaikki tunnistautuneet</value></data>
