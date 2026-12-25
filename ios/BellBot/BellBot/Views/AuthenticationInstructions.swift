@@ -40,7 +40,7 @@ struct AuthenticationInstructions: View {
                 if ui.canRespond {
                     switch ui.input {
                     case .authorizationCode:
-                        SecureField("認証コード", text: $code)
+                        SecureField("認証コード", text: $code, prompt: BellTheme.prompt("認証コード"))
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .textContentType(.oneTimeCode)
                             .disabled(busy)

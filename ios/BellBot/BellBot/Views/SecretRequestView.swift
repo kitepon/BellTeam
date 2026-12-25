@@ -107,7 +107,7 @@ struct SecretInputSheet: View {
                     if useOnePassword, picker {
                         keyPicker
                     } else if useOnePassword {
-                        TextField("op://保管庫/アイテム/フィールド", text: $reference)
+                        TextField("op://保管庫/アイテム/フィールド", text: $reference, prompt: BellTheme.prompt("op://保管庫/アイテム/フィールド"))
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .privacySensitive()
@@ -123,7 +123,7 @@ struct SecretInputSheet: View {
                             .accessibilityIdentifier("secret-value")
                             .disabled(sending)
                     } else {
-                        SecureField(title ?? (login ? String(localized: "ログインパスワード") : request.label), text: $value)
+                        SecureField(title ?? (login ? String(localized: "ログインパスワード") : request.label), text: $value, prompt: BellTheme.prompt(verbatim: title ?? (login ? String(localized: "ログインパスワード") : request.label)))
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .privacySensitive()
@@ -183,7 +183,7 @@ struct SecretInputSheet: View {
         case .loaded(let keys):
             let shown = OnePasswordKey.choices(keys, sudo: sudo, search: search)
             // Narrows a long list by name or vault; the text is not secret and is never sent.
-            TextField("名前や保管庫で絞り込む", text: $search)
+            TextField("名前や保管庫で絞り込む", text: $search, prompt: BellTheme.prompt("名前や保管庫で絞り込む"))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .accessibilityIdentifier("secret-key-search")

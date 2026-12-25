@@ -113,7 +113,7 @@ final class SettingsStatusTests: XCTestCase {
     }
 
     func testNotificationBadgesFollowTheFourStatesAndAFailureIsOnlyOnUnregistered() {
-        XCTAssertEqual(SettingsSummary.notifications(.serverOff).badge, "サーバーで無効")
+        XCTAssertEqual(SettingsSummary.notifications(.serverOff).badge, "無効")
         XCTAssertEqual(SettingsSummary.notifications(.osOff).badge, "OSでオフ")
         XCTAssertEqual(SettingsSummary.notifications(.unregistered).badge, "未登録")
         XCTAssertEqual(SettingsSummary.notifications(.registered).badge, "届きます")

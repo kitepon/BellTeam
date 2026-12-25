@@ -322,17 +322,44 @@ private struct SettingsCategoryRow: View {
         let status = status
         HStack(spacing: 12) {
             SettingsIconTile(symbol: page.symbol, tint: page.tint)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary).lineLimit(1)
+            SettingsRowText {
+                Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary)
+            } detail: {
                 // Mac's narrow column keeps one line (rows of equal height; the page head says it in full); iPhone and iPad wrap to two.
                 Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted).lineLimit(detailLines).truncationMode(.tail)
                     .accessibilityIdentifier("settings-state-\(page.rawValue)")
+            } badge: {
+                if let badge = status.badge { BellBadge(text: badge, tone: status.tone, onSelection: selected) }
             }
-            .layoutPriority(1)
-            Spacer(minLength: 6)
-            if let badge = status.badge { BellBadge(text: badge, tone: status.tone, onSelection: selected) }
         }
         .padding(.vertical, 3)
+    }
+}
+
+/// The name and state of a settings row. The badge sits beside them when the whole name fits on one line with it,
+/// and under them otherwise, so a narrow column never cuts or splits the name (F22).
+private struct SettingsRowText<Title: View, Detail: View, Badge: View>: View {
+    @ViewBuilder let title: Title
+    @ViewBuilder let detail: Detail
+    @ViewBuilder let badge: Badge
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    title.lineLimit(1).fixedSize()
+                    // Ideal width 0: only the name and badge decide whether this shape fits.
+                    detail.frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+                }
+                badge
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                title.lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                detail
+                badge
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
@@ -350,13 +377,13 @@ private struct SettingsAttentionSection: View {
                     Button { open(item.route) } label: {
                         HStack(spacing: 12) {
                             SettingsIconTile(symbol: item.page.symbol, tint: item.page.tint)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.page.title).foregroundStyle(.primary).lineLimit(1)
+                            SettingsRowText {
+                                Text(item.page.title).foregroundStyle(.primary)
+                            } detail: {
                                 Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).truncationMode(.tail)
+                            } badge: {
+                                if let badge = item.status.badge { BellBadge(text: badge, tone: item.status.tone) }
                             }
-                            .layoutPriority(1)
-                            Spacer(minLength: 6)
-                            if let badge = item.status.badge { BellBadge(text: badge, tone: item.status.tone) }
                         }
                         .padding(.vertical, 3)
                         .contentShape(Rectangle())
@@ -822,7 +849,8 @@ private struct ProfileEditor: View {
                     }
                     Spacer()
                 }
-                TextField("名前", text: $name)
+                .padding(.vertical, 8)
+                TextField("名前", text: $name, prompt: BellTheme.prompt("名前"))
                 TextField("プロフィール", text: $profile, prompt: BellTheme.prompt("プロフィール"), axis: .vertical).lineLimit(3...8)
             }
             Section(header: BellSectionHeader(String(localized: "リンク"))) {
@@ -830,8 +858,8 @@ private struct ProfileEditor: View {
                 TextField("GitHubのURL", text: $githubUrl, prompt: BellTheme.prompt("GitHubのURL")).textInputAutocapitalization(.never)
                 ForEach(links.indices, id: \.self) { index in
                     VStack(spacing: 8) {
-                        TextField("名前", text: $links[index].label)
-                        TextField("URL", text: $links[index].url)
+                        TextField("名前", text: $links[index].label, prompt: BellTheme.prompt("名前"))
+                        TextField("URL", text: $links[index].url, prompt: BellTheme.prompt("URL"))
                             .textInputAutocapitalization(.never)
                     }
                 }
@@ -848,6 +876,10 @@ private struct ProfileEditor: View {
                 if saved { Label("プロフィールを保存しました", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success) }
             }
         }
+        // The Mac detail column insets a Form on the right only; the cards then touch the divider.
+        #if targetEnvironment(macCatalyst)
+        .contentMargins(.horizontal, 20, for: .scrollContent)
+        #endif
         .settingsSubPage()
         .navigationTitle("プロフィール")
         .navigationBarTitleDisplayMode(.inline)

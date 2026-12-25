@@ -198,7 +198,7 @@ final class LocalAccount: ObservableObject {
     }
     struct Request: Equatable { let qr: String; let expiresAt: Date; var code: String? = nil }
     /// The answer that did not reach the wanting device over the LAN (login-billing 1.60): the link back to it, and why when the library says.
-    struct Return: Identifiable, Equatable { let link: String; let words: String?; var id: String { link } }
+    struct Return: Identifiable, Equatable { let link: String; var id: String { link } }
     /// role: what the wanting device asks for as its hello says it (.parent = a hand-over of the parent role, 1.54); nil when none.
     struct ApprovalPrompt: Identifiable, Equatable { let id = UUID(); let role: KeyholeRole? }
 
@@ -583,7 +583,7 @@ final class LocalAccount: ObservableObject {
             case .sent: self.message = String(localized: "確認の返事を送りました。"); self.registeredRecovery?.roleChanged()
             case .noPurchase: self.errorText = String(localized: "この端末には購読がありません。先に購読してください。")
             case .declined: break
-            case .returnLink(let link, let cause): self.returnLink = Return(link: link, words: cause.flatMap(Self.localWords))
+            case .returnLink(let link, _): self.returnLink = Return(link: link)
             }
         }
         if let text = errorText ?? message { outcome = Outcome(text: text, isError: errorText != nil, code: errorText == nil ? nil : errorCode) }

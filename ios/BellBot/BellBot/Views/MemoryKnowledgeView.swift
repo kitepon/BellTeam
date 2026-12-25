@@ -194,7 +194,7 @@ struct MemberMemoryScreen: View {
             }
             .accessibilityIdentifier("remember-kind")
             ScopePicker(selection: $model.rememberScope, id: "remember-scope")
-            TextField("覚えさせたい内容", text: $model.rememberContent, axis: .vertical).lineLimit(3...8)
+            TextField("覚えさせたい内容", text: $model.rememberContent, prompt: BellTheme.prompt("覚えさせたい内容"), axis: .vertical).lineLimit(3...8)
                 .accessibilityIdentifier("remember-content")
             PanelButton(title: "記憶する", symbol: "checkmark.circle.fill", busy: model.sending.contains(.remember),
                         enabled: model.canRemember, id: "remember-submit") { Task { await model.remember() } }
@@ -209,7 +209,7 @@ struct MemberMemoryScreen: View {
     private var recallPanel: some View {
         Section(header: PanelHeader(title: String(localized: "長期記憶を検索"), symbol: "magnifyingglass", tint: .indigo)) {
             ScopePicker(selection: $model.recallScope, id: "recall-scope")
-            TextField("検索語", text: $model.recallQuery).submitLabel(.search)
+            TextField("検索語", text: $model.recallQuery, prompt: BellTheme.prompt("検索語")).submitLabel(.search)
                 .onSubmit { Task { await model.recall() } }
                 .accessibilityIdentifier("recall-query")
             PanelButton(title: "検索", symbol: "magnifyingglass", busy: false, enabled: model.canRecall, id: "recall-submit") { Task { await model.recall() } }
@@ -235,8 +235,8 @@ struct MemberMemoryScreen: View {
     private var knowledgePanel: some View {
         Section(header: PanelHeader(title: String(localized: "知識を追加"), symbol: "books.vertical.fill", tint: .orange)) {
             ScopePicker(selection: $model.knowledgeScope, id: "knowledge-scope")
-            TextField("タイトル", text: $model.knowledgeTitle).accessibilityIdentifier("knowledge-title")
-            TextField("内容", text: $model.knowledgeContent, axis: .vertical).lineLimit(4...10)
+            TextField("タイトル", text: $model.knowledgeTitle, prompt: BellTheme.prompt("タイトル")).accessibilityIdentifier("knowledge-title")
+            TextField("内容", text: $model.knowledgeContent, prompt: BellTheme.prompt("内容"), axis: .vertical).lineLimit(4...10)
                 .accessibilityIdentifier("knowledge-content")
             PanelButton(title: "知識を保存", symbol: "tray.and.arrow.down.fill", busy: model.sending.contains(.knowledge),
                         enabled: model.canSaveKnowledge, id: "knowledge-submit") { Task { await model.saveKnowledge() } }
@@ -251,7 +251,7 @@ struct MemberMemoryScreen: View {
     private var searchPanel: some View {
         Section(header: PanelHeader(title: String(localized: "知識を検索"), symbol: "doc.text.magnifyingglass", tint: .teal)) {
             ScopePicker(selection: $model.searchScope, id: "knowledge-search-scope")
-            TextField("検索語", text: $model.searchQuery).submitLabel(.search)
+            TextField("検索語", text: $model.searchQuery, prompt: BellTheme.prompt("検索語")).submitLabel(.search)
                 .onSubmit { Task { await model.searchKnowledge() } }
                 .accessibilityIdentifier("knowledge-query")
             PanelButton(title: "検索", symbol: "magnifyingglass", busy: false, enabled: model.canSearch, id: "knowledge-search-submit") { Task { await model.searchKnowledge() } }

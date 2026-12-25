@@ -404,7 +404,7 @@ private struct ScheduleEditor: View {
                     .disabled(initial != nil)
                 }
                 Section(header: BellSectionHeader(String(localized: "実行内容"))) {
-                    TextField("予定の名前", text: $name)
+                    TextField("予定の名前", text: $name, prompt: BellTheme.prompt("予定の名前"))
                     Picker("種類", selection: $action) {
                             Text("AIへの指示").tag("prompt")
                             Text("コマンド").tag("command")
@@ -413,13 +413,13 @@ private struct ScheduleEditor: View {
                         // Folded by default: the line carries paths and IDs that only matter when changing it.
                         DisclosureGroup("コマンドを表示して編集", isExpanded: Binding(
                             get: { showCommand || command.isEmpty }, set: { showCommand = $0 })) {
-                            TextField("実行するコマンド", text: $command, axis: .vertical).lineLimit(2...8)
+                            TextField("実行するコマンド", text: $command, prompt: BellTheme.prompt("実行するコマンド"), axis: .vertical).lineLimit(2...8)
                                 .font(.system(.footnote, design: .monospaced))
                                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                         }
                         .accessibilityIdentifier("schedule-command-disclosure")
                     } else {
-                        TextField("依頼する内容", text: $prompt, axis: .vertical).lineLimit(3...8)
+                        TextField("依頼する内容", text: $prompt, prompt: BellTheme.prompt("依頼する内容"), axis: .vertical).lineLimit(3...8)
                     }
                 }
                 Section(header: BellSectionHeader(String(localized: "タイミング"))) {
@@ -461,7 +461,7 @@ private struct ScheduleEditor: View {
                             ForEach(0..<60, id: \.self) { Text("\($0)分").tag($0) }
                         }
                     default:
-                        TextField("cron式", text: $expression).textInputAutocapitalization(.never)
+                        TextField("cron式", text: $expression, prompt: BellTheme.prompt("cron式")).textInputAutocapitalization(.never)
                     }
                 }
                 if let errorText { Section { Text(errorText).foregroundStyle(BellTheme.danger) } }

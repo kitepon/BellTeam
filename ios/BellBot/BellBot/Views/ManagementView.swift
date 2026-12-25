@@ -181,8 +181,8 @@ struct BotEditor: View {
                             Spacer()
                         }
                     }
-                    LabeledField(label: String(localized: "名前")) { TextField("名前", text: $name, prompt: Text("呼び名")) }
-                    LabeledField(label: String(localized: "担当")) { TextField("担当", text: $position, prompt: Text("例：BellTeam Appleアプリ")) }
+                    LabeledField(label: String(localized: "名前")) { TextField("名前", text: $name, prompt: BellTheme.prompt("呼び名")) }
+                    LabeledField(label: String(localized: "担当")) { TextField("担当", text: $position, prompt: BellTheme.prompt("例：BellTeam Appleアプリ")) }
                     // Shown only when the master list was read; the choice is applied on 保存, never on selection.
                     if let choices = jobTitleChoices {
                         Picker("役職", selection: $jobTitleId) {
@@ -291,7 +291,7 @@ struct BotEditor: View {
                         }
                         .disabled(catalog[harness]?.error != nil)
                         if model == "__custom__" {
-                            TextField("モデルID", text: $customModel).textInputAutocapitalization(.never)
+                            TextField("モデルID", text: $customModel, prompt: BellTheme.prompt("モデルID")).textInputAutocapitalization(.never)
                         }
                         Picker("思考の深さ", selection: $effort) {
                             Text(EffortText.label("")).tag("")
@@ -441,7 +441,7 @@ struct BotEditor: View {
     private func profileField(_ title: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.caption.weight(.semibold)).foregroundStyle(BellTheme.muted)
-            TextField(title, text: text, axis: .vertical).lineLimit(3...7)
+            TextField(title, text: text, prompt: BellTheme.prompt(verbatim: title), axis: .vertical).lineLimit(3...7)
         }
     }
 
@@ -748,9 +748,9 @@ struct RoomEditor: View {
                         }
                         Spacer()
                     }
-                    LabeledField(label: String(localized: "ルーム名")) { TextField("ルーム名", text: $name, prompt: Text("例：インフラ整備")) }
+                    LabeledField(label: String(localized: "ルーム名")) { TextField("ルーム名", text: $name, prompt: BellTheme.prompt("例：インフラ整備")) }
                     LabeledField(label: String(localized: "この部屋で共有する仕事")) {
-                        TextField("この部屋で共有する仕事", text: $purpose, prompt: Text("この部屋で話し合うこと・進める仕事"), axis: .vertical)
+                        TextField("この部屋で共有する仕事", text: $purpose, prompt: BellTheme.prompt("この部屋で話し合うこと・進める仕事"), axis: .vertical)
                             .lineLimit(3...7)
                     }
                 }
@@ -768,7 +768,7 @@ struct RoomEditor: View {
                 Section {
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass").foregroundStyle(BellTheme.muted)
-                        TextField("名前や役職で探す", text: $memberQuery)
+                        TextField("名前や役職で探す", text: $memberQuery, prompt: BellTheme.prompt("名前や役職で探す"))
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .accessibilityIdentifier("room-member-search")
                     }

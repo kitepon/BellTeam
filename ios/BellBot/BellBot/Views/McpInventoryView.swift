@@ -151,8 +151,8 @@ private struct McpAddSheet: View {
                 }
                 .listRowBackground(Color.clear)
                 Section {
-                    TextField("ID（小文字・数字・- _）", text: $form.id).accessibilityIdentifier("mcp-field-id")
-                    TextField("表示名", text: $form.name).accessibilityIdentifier("mcp-field-name")
+                    TextField("ID（小文字・数字・- _）", text: $form.id, prompt: BellTheme.prompt("ID（小文字・数字・- _）")).accessibilityIdentifier("mcp-field-id")
+                    TextField("表示名", text: $form.name, prompt: BellTheme.prompt("表示名")).accessibilityIdentifier("mcp-field-name")
                     Picker("つなぎ方", selection: $form.transport) {
                         Text("stdio（コマンド）").tag("stdio")
                         Text("http（URL）").tag("http")
@@ -162,13 +162,13 @@ private struct McpAddSheet: View {
                 .autocorrectionDisabled().textInputAutocapitalization(.never).disabled(busy)
                 if form.transport == "http" {
                     Section {
-                        TextField("URL（https://…）", text: $form.url).keyboardType(.URL).accessibilityIdentifier("mcp-field-url")
+                        TextField("URL（https://…）", text: $form.url, prompt: BellTheme.prompt("URL（https://…）")).keyboardType(.URL).accessibilityIdentifier("mcp-field-url")
                         TextEditor(text: $form.headers).frame(minHeight: 70).accessibilityIdentifier("mcp-field-headers")
                     } header: { BellSectionHeader(String(localized: "URLとヘッダー")) } footer: { Group { Text("ヘッダーは「名前: 値」を1行ずつ（省略できます）。") }.foregroundStyle(BellTheme.muted) }
                         .autocorrectionDisabled().textInputAutocapitalization(.never).disabled(busy)
                 } else {
                     Section {
-                        TextField("コマンド", text: $form.command).accessibilityIdentifier("mcp-field-command")
+                        TextField("コマンド", text: $form.command, prompt: BellTheme.prompt("コマンド")).accessibilityIdentifier("mcp-field-command")
                         TextEditor(text: $form.args).frame(minHeight: 70).accessibilityIdentifier("mcp-field-args")
                     } header: { BellSectionHeader(String(localized: "コマンドと引数")) } footer: { Group { Text("引数は1行に1つ書きます（省略できます）。") }.foregroundStyle(BellTheme.muted) }
                         .autocorrectionDisabled().textInputAutocapitalization(.never).disabled(busy)

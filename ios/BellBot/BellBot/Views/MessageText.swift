@@ -50,6 +50,8 @@ struct MessageText: View, Equatable {
                 .foregroundStyle(BellTheme.ink)
                 .lineHeight(UIFont.systemFont(ofSize: fontSize).lineHeight + lineSpacing)
             Link().foregroundStyle(BellTheme.violet)
+            // The library default is #7A7A80 on #DADADC (3.06:1).
+            Code().foregroundStyle(BellTheme.ink).background(BellTheme.line)
             // 既定のtintColorは評価する文脈で値が揺れ、先読みが当たらず描き直しも増える。
             Blockquote().borderColor(BellTheme.violet)
             TaskList().checkedColor(BellTheme.violet)

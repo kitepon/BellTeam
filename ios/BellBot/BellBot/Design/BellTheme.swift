@@ -40,6 +40,7 @@ enum BellTheme {
     }
     /// An empty field's example words, readable where the system placeholder is not (>= 4.5:1).
     static func prompt(_ words: LocalizedStringKey) -> Text { Text(words).foregroundStyle(muted) }
+    static func prompt(verbatim words: String) -> Text { Text(words).foregroundStyle(muted) }
 
     #if targetEnvironment(macCatalyst)
     static let messageFontSize: CGFloat = 18
