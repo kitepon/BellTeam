@@ -490223,262 +490223,6 @@
         }
       }
     },
-    "この親端末のほかに登録されている端末をすべて外します。外された端末は最初の画面に戻ります。もう一度使うには、この親端末でQRコードを読んで承認します。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This removes every other device registered with this parent device. Removed devices go back to the first screen. To use one again, scan its QR code on this parent device and approve it."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এই অভিভাবক ডিভাইসের সঙ্গে নিবন্ধিত অন্য সব ডিভাইস সরানো হবে। সরানো ডিভাইস প্রথম স্ক্রিনে ফিরে যাবে। আবার ব্যবহার করতে এই অভিভাবক ডিভাইসে QR কোড স্ক্যান করে অনুমোদন দিন।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S'eliminaran tots els altres dispositius registrats amb aquest dispositiu pare. Els dispositius eliminats tornen a la primera pantalla. Per tornar-los a usar, escaneja'n el codi QR en aquest dispositiu pare i aprova'ls."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odeberou se všechna ostatní zařízení registrovaná u tohoto rodičovského zařízení. Odebraná zařízení se vrátí na první obrazovku. Chcete-li zařízení znovu použít, naskenujte jeho QR kód na tomto rodičovském zařízení a schvalte ho."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle andre enheder, der er registreret på denne forælderenhed, fjernes. Fjernede enheder vender tilbage til første skærm. For at bruge en igen skal du scanne dens QR-kode på denne forælderenhed og godkende den."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle anderen Geräte, die mit diesem Elterngerät registriert sind, werden entfernt. Entfernte Geräte kehren zum ersten Bildschirm zurück. Um eines wieder zu nutzen, scannen Sie seinen QR-Code auf diesem Elterngerät und bestätigen Sie es."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Θα αφαιρεθούν όλες οι άλλες συσκευές που έχουν καταχωριστεί με αυτήν τη γονική συσκευή. Οι συσκευές που αφαιρούνται επιστρέφουν στην πρώτη οθόνη. Για να τη χρησιμοποιήσετε ξανά, σαρώστε τον κωδικό QR της σε αυτήν τη γονική συσκευή και εγκρίνετέ την."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se quitarán todos los demás dispositivos registrados con este dispositivo principal. Los dispositivos quitados vuelven a la primera pantalla. Para usar uno de nuevo, escanea su código QR en este dispositivo principal y apruébalo."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se quitarán todos los demás dispositivos registrados con este dispositivo principal. Los dispositivos quitados vuelven a la primera pantalla. Para usar uno de nuevo, escanea su código QR en este dispositivo principal y apruébalo."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaikki muut tähän vanhempien laitteeseen rekisteröidyt laitteet poistetaan. Poistetut laitteet palaavat ensimmäiseen näyttöön. Jos haluat käyttää laitetta uudelleen, lue sen QR-koodi tällä vanhempien laitteella ja hyväksy se."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tous les autres appareils enregistrés avec cet appareil parent seront retirés. Les appareils retirés reviennent à l’écran de départ. Pour en réutiliser un, scannez son code QR sur cet appareil parent et approuvez-le."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tous les autres appareils enregistrés avec cet appareil parent seront retirés. Les appareils retirés reviennent à l’écran de départ. Pour en réutiliser un, numérisez son code QR sur cet appareil parent et approuvez-le."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "આ પેરેન્ટ ઉપકરણ સાથે નોંધાયેલા બધા અન્ય ઉપકરણો દૂર થશે. દૂર થયેલા ઉપકરણો પહેલી સ્ક્રીન પર પાછા જશે. ફરી વાપરવા માટે આ પેરેન્ટ ઉપકરણ પર તેનો QR કોડ સ્કેન કરીને મંજૂરી આપો."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इस पैरेंट डिवाइस के साथ पंजीकृत सभी अन्य डिवाइस हटा दिए जाएँगे। हटाए गए डिवाइस पहली स्क्रीन पर लौट जाएँगे। फिर से उपयोग करने के लिए इस पैरेंट डिवाइस पर उसका QR कोड स्कैन करके मंज़ूरी दें।"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uklonit će se svi ostali uređaji registrirani s ovim roditeljskim uređajem. Uklonjeni uređaji vraćaju se na prvi zaslon. Da biste ga ponovno koristili, skenirajte njegov QR kod na ovom roditeljskom uređaju i odobrite ga."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A rendszer eltávolítja az ezzel a szülői eszközzel regisztrált összes többi eszközt. Az eltávolított eszközök az első képernyőre térnek vissza. Újbóli használatukhoz olvasd be a QR-kódjukat ezen a szülői eszközön, és hagyd jóvá."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semua perangkat lain yang terdaftar dengan perangkat induk ini akan dihapus. Perangkat yang dihapus kembali ke layar pertama. Untuk memakainya lagi, pindai kode QR-nya di perangkat induk ini lalu setujui."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutti gli altri dispositivi registrati con questo dispositivo genitore verranno rimossi. I dispositivi rimossi tornano alla prima schermata. Per riusarne uno, inquadra il suo codice QR su questo dispositivo genitore e approvalo."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಈ ಪೋಷಕ ಸಾಧನದೊಂದಿಗೆ ನೋಂದಾಯಿಸಿದ ಎಲ್ಲಾ ಇತರ ಸಾಧನಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ತೆಗೆದ ಸಾಧನಗಳು ಮೊದಲ ಪರದೆಗೆ ಮರಳುತ್ತವೆ. ಮತ್ತೆ ಬಳಸಲು ಈ ಪೋಷಕ ಸಾಧನದಲ್ಲಿ ಅದರ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅನುಮೋದಿಸಿ."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 부모 기기에 등록된 다른 모든 기기를 제거합니다. 제거된 기기는 첫 화면으로 돌아갑니다. 다시 사용하려면 이 부모 기기에서 해당 기기의 QR 코드를 스캔해 승인하세요."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഈ രക്ഷാകർതൃ ഉപകരണത്തിൽ രജിസ്റ്റർ ചെയ്ത മറ്റ് എല്ലാ ഉപകരണങ്ങളും നീക്കം ചെയ്യും. നീക്കിയ ഉപകരണങ്ങൾ ആദ്യ സ്ക്രീനിലേക്ക് മടങ്ങും. വീണ്ടും ഉപയോഗിക്കാൻ ഈ രക്ഷാകർതൃ ഉപകരണത്തിൽ അതിന്റെ QR കോഡ് സ്കാൻ ചെയ്ത് അംഗീകരിക്കുക."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "या पालक डिव्हाइसवर नोंदवलेली इतर सर्व डिव्हाइस काढली जातील. काढलेली डिव्हाइस पहिल्या स्क्रीनवर परत जातील. पुन्हा वापरण्यासाठी या पालक डिव्हाइसवर त्याचा QR कोड स्कॅन करून मंजुरी द्या."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Semua peranti lain yang didaftarkan dengan peranti ibu bapa ini akan dikeluarkan. Peranti yang dikeluarkan kembali ke skrin pertama. Untuk menggunakannya semula, imbas kod QR peranti itu pada peranti ibu bapa ini dan luluskannya."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle andre enheter som er registrert med denne foreldreenheten, fjernes. Fjernede enheter går tilbake til første skjerm. For å bruke en igjen skanner du QR-koden på denne foreldreenheten og godkjenner den."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle andere apparaten die bij dit ouderapparaat zijn geregistreerd, worden verwijderd. Verwijderde apparaten keren terug naar het eerste scherm. Scan om er een weer te gebruiken de QR-code op dit ouderapparaat en keur het goed."
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਇਸ ਮਾਪੇ ਡਿਵਾਈਸ ਨਾਲ ਰਜਿਸਟਰ ਸਾਰੇ ਹੋਰ ਡਿਵਾਈਸ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਹਟਾਏ ਡਿਵਾਈਸ ਪਹਿਲੀ ਸਕ੍ਰੀਨ ’ਤੇ ਵਾਪਸ ਚਲੇ ਜਾਣਗੇ। ਦੁਬਾਰਾ ਵਰਤਣ ਲਈ ਇਸ ਮਾਪੇ ਡਿਵਾਈਸ ’ਤੇ ਉਸਦਾ QR ਕੋਡ ਸਕੈਨ ਕਰਕੇ ਮਨਜ਼ੂਰ ਕਰੋ।"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wszystkie inne urządzenia zarejestrowane z tym urządzeniem rodzica zostaną usunięte. Usunięte urządzenia wracają do pierwszego ekranu. Aby użyć któregoś ponownie, zeskanuj jego kod QR na tym urządzeniu rodzica i zatwierdź je."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os outros dispositivos registrados neste dispositivo principal serão removidos. Os dispositivos removidos voltam à primeira tela. Para usar um de novo, leia o código QR dele neste dispositivo principal e aprove."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os outros dispositivos registados neste dispositivo principal serão removidos. Os dispositivos removidos voltam ao primeiro ecrã. Para voltar a usar um, leia o respetivo código QR neste dispositivo principal e aprove-o."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toate celelalte dispozitive înregistrate cu acest dispozitiv părinte vor fi eliminate. Dispozitivele eliminate revin la primul ecran. Pentru a-l folosi din nou, scanează codul lui QR pe acest dispozitiv părinte și aprobă-l."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Все остальные устройства, зарегистрированные с этим родительским устройством, будут удалены. Удалённые устройства вернутся на первый экран. Чтобы снова использовать устройство, отсканируйте его QR-код на этом родительском устройстве и подтвердите."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odstránia sa všetky ostatné zariadenia zaregistrované s týmto rodičovským zariadením. Odstránené zariadenia sa vrátia na prvú obrazovku. Ak ho chcete znova použiť, naskenujte jeho QR kód na tomto rodičovskom zariadení a schváľte ho."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odstranjene bodo vse druge naprave, registrirane s to starševsko napravo. Odstranjene naprave se vrnejo na prvi zaslon. Če jo želite znova uporabiti, optično preberite njeno kodo QR na tej starševski napravi in jo odobrite."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alla andra enheter som är registrerade med den här föräldraenheten tas bort. Borttagna enheter återgår till första skärmen. För att använda en igen skannar du dess QR-kod på den här föräldraenheten och godkänner den."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "இந்தப் பெற்றோர் சாதனத்தில் பதிவு செய்த மற்ற எல்லா சாதனங்களும் நீக்கப்படும். நீக்கப்பட்ட சாதனங்கள் முதல் திரைக்குத் திரும்பும். மீண்டும் பயன்படுத்த, இந்தப் பெற்றோர் சாதனத்தில் அதன் QR குறியீட்டை ஸ்கேன் செய்து அனுமதிக்கவும்."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ఈ తల్లిదండ్రుల పరికరంతో నమోదైన ఇతర అన్ని పరికరాలు తొలగించబడతాయి. తొలగించిన పరికరాలు మొదటి స్క్రీన్‌కు తిరిగి వెళ్తాయి. మళ్లీ ఉపయోగించడానికి ఈ తల్లిదండ్రుల పరికరంలో దాని QR కోడ్‌ను స్కాన్ చేసి ఆమోదించండి."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "อุปกรณ์อื่นทั้งหมดที่ลงทะเบียนกับอุปกรณ์ผู้ปกครองเครื่องนี้จะถูกนำออก อุปกรณ์ที่ถูกนำออกจะกลับไปที่หน้าจอแรก หากต้องการใช้อีกครั้ง ให้สแกนคิวอาร์โค้ดของอุปกรณ์นั้นบนอุปกรณ์ผู้ปกครองเครื่องนี้แล้วอนุมัติ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu ebeveyn cihazına kayıtlı diğer tüm cihazlar kaldırılır. Kaldırılan cihazlar ilk ekrana döner. Birini yeniden kullanmak için QR kodunu bu ebeveyn cihazında tarayıp onaylayın."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Усі інші пристрої, зареєстровані з цим батьківським пристроєм, буде вилучено. Вилучені пристрої повернуться на перший екран. Щоб знову користуватися пристроєм, скануйте його QR-код на цьому батьківському пристрої та підтвердьте."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mọi thiết bị khác đã đăng ký với thiết bị phụ huynh này sẽ bị gỡ. Các thiết bị bị gỡ quay về màn hình đầu tiên. Để dùng lại, hãy quét mã QR của thiết bị đó trên thiết bị phụ huynh này và phê duyệt."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将移除所有已登记到此家长设备的其他设备。被移除的设备会回到第一个界面。若要再次使用，请在此家长设备上扫描其二维码并批准。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "將移除所有登記到此家長裝置的其他裝置。被移除的裝置會回到第一個畫面。若要再次使用，請在此家長裝置上掃描其 QR 碼並核准。"
-          }
-        }
-      }
-    },
     "ほかの端末を%lld台サインアウトしました。" : {
       "localizations" : {
         "en" : {
@@ -505348,6 +505092,268 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este dispositivo es un dispositivo secundario."
+          }
+        }
+      }
+    },
+    "この親端末のほかに登録されている端末をすべて外します。外されたiPhone・iPad・Macは、接続先を設定していればアプリに残り、会話の閲覧と書き出しを続けられます。もう一度登録するには、この親端末でQRコードを読んで承認します。" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この親端末のほかに登録されている端末をすべて外します。外されたiPhone・iPad・Macは、接続先を設定していればアプリに残り、会話の閲覧と書き出しを続けられます。もう一度登録するには、この親端末でQRコードを読んで承認します。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This removes every other device registered with this parent device. A removed iPhone, iPad or Mac that has a server set stays in the app and can still view and export conversations. To use one again, scan its QR code on this parent device and approve it."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই অভিভাবক ডিভাইসের সঙ্গে নিবন্ধিত অন্য সব ডিভাইস সরানো হবে। সরানো iPhone, iPad বা Mac-এ সার্ভার সেট থাকলে সেটি অ্যাপেই থাকে এবং কথোপকথন দেখা ও এক্সপোর্ট করা চালিয়ে যেতে পারে। আবার ব্যবহার করতে এই অভিভাবক ডিভাইসে QR কোড স্ক্যান করে অনুমোদন দিন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'eliminaran tots els altres dispositius registrats amb aquest dispositiu pare. Un iPhone, iPad o Mac eliminat que tingui un servidor configurat es queda a l’app i encara pot veure i exportar les converses. Per tornar-los a usar, escaneja'n el codi QR en aquest dispositiu pare i aprova'ls."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odeberou se všechna ostatní zařízení registrovaná u tohoto rodičovského zařízení. Odebraný iPhone, iPad nebo Mac s nastaveným serverem zůstane v aplikaci a může dál zobrazovat a exportovat konverzace. Chcete-li zařízení znovu použít, naskenujte jeho QR kód na tomto rodičovském zařízení a schvalte ho."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle andre enheder, der er registreret på denne forælderenhed, fjernes. En fjernet iPhone, iPad eller Mac med en server angivet bliver i appen og kan stadig se og eksportere samtaler. For at bruge en igen skal du scanne dens QR-kode på denne forælderenhed og godkende den."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anderen Geräte, die mit diesem Elterngerät registriert sind, werden entfernt. Ein entferntes iPhone, iPad oder ein entfernter Mac mit eingerichtetem Server bleibt in der App und kann Unterhaltungen weiterhin ansehen und exportieren. Um eines wieder zu nutzen, scannen Sie seinen QR-Code auf diesem Elterngerät und bestätigen Sie es."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα αφαιρεθούν όλες οι άλλες συσκευές που έχουν καταχωριστεί με αυτήν τη γονική συσκευή. Ένα iPhone, iPad ή Mac που αφαιρέθηκε και έχει ορισμένο διακομιστή παραμένει στην εφαρμογή και μπορεί ακόμη να προβάλλει και να εξάγει συνομιλίες. Για να τη χρησιμοποιήσετε ξανά, σαρώστε τον κωδικό QR της σε αυτήν τη γονική συσκευή και εγκρίνετέ την."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitarán todos los demás dispositivos registrados con este dispositivo principal. Un iPhone, iPad o Mac quitado que tenga un servidor configurado permanece en la app y puede seguir viendo y exportando las conversaciones. Para usar uno de nuevo, escanea su código QR en este dispositivo principal y apruébalo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitarán todos los demás dispositivos registrados con este dispositivo principal. Un iPhone, iPad o Mac quitado que tenga un servidor configurado permanece en la app y puede seguir viendo y exportando las conversaciones. Para usar uno de nuevo, escanea su código QR en este dispositivo principal y apruébalo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaikki muut tähän vanhempien laitteeseen rekisteröidyt laitteet poistetaan. Poistettu iPhone, iPad tai Mac, johon on määritetty palvelin, pysyy sovelluksessa ja voi edelleen katsella ja viedä keskusteluja. Jos haluat käyttää laitetta uudelleen, lue sen QR-koodi tällä vanhempien laitteella ja hyväksy se."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les autres appareils enregistrés avec cet appareil parent seront retirés. Un iPhone, iPad ou Mac retiré dont le serveur est configuré reste dans l’app et peut toujours consulter et exporter les conversations. Pour en réutiliser un, scannez son code QR sur cet appareil parent et approuvez-le."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les autres appareils enregistrés avec cet appareil parent seront retirés. Un iPhone, iPad ou Mac retiré dont le serveur est configuré reste dans l’app et peut toujours consulter et exporter les conversations. Pour en réutiliser un, numérisez son code QR sur cet appareil parent et approuvez-le."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "આ પેરેન્ટ ઉપકરણ સાથે નોંધાયેલા બધા અન્ય ઉપકરણો દૂર થશે. દૂર કરેલા iPhone, iPad કે Mac માં સર્વર સેટ હોય તો તે ઍપમાં જ રહે છે અને વાતચીત જોવાનું અને એક્સપોર્ટ કરવાનું ચાલુ રાખી શકે છે. ફરી વાપરવા માટે આ પેરેન્ટ ઉપકરણ પર તેનો QR કોડ સ્કેન કરીને મંજૂરી આપો."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस पैरेंट डिवाइस के साथ पंजीकृत सभी अन्य डिवाइस हटा दिए जाएँगे। हटाया गया iPhone, iPad या Mac, जिसमें सर्वर सेट है, ऐप में ही रहता है और बातचीत देखना व एक्सपोर्ट करना जारी रख सकता है। फिर से उपयोग करने के लिए इस पैरेंट डिवाइस पर उसका QR कोड स्कैन करके मंज़ूरी दें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uklonit će se svi ostali uređaji registrirani s ovim roditeljskim uređajem. Uklonjeni iPhone, iPad ili Mac s postavljenim poslužiteljem ostaje u aplikaciji i i dalje može pregledavati i izvoziti razgovore. Da biste ga ponovno koristili, skenirajte njegov QR kod na ovom roditeljskom uređaju i odobrite ga."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rendszer eltávolítja az ezzel a szülői eszközzel regisztrált összes többi eszközt. Az eltávolított, beállított szerverrel rendelkező iPhone, iPad vagy Mac az appban marad, és továbbra is megtekintheti és exportálhatja a beszélgetéseket. Újbóli használatukhoz olvasd be a QR-kódjukat ezen a szülői eszközön, és hagyd jóvá."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua perangkat lain yang terdaftar dengan perangkat induk ini akan dihapus. iPhone, iPad, atau Mac yang dihapus dan sudah punya server tetap berada di aplikasi dan masih bisa melihat serta mengekspor percakapan. Untuk memakainya lagi, pindai kode QR-nya di perangkat induk ini lalu setujui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti gli altri dispositivi registrati con questo dispositivo genitore verranno rimossi. Un iPhone, iPad o Mac rimosso con un server impostato resta nell’app e può ancora visualizzare ed esportare le conversazioni. Per riusarne uno, inquadra il suo codice QR su questo dispositivo genitore e approvalo."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಈ ಪೋಷಕ ಸಾಧನದೊಂದಿಗೆ ನೋಂದಾಯಿಸಿದ ಎಲ್ಲಾ ಇತರ ಸಾಧನಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ತೆಗೆದುಹಾಕಿದ iPhone, iPad ಅಥವಾ Mac ನಲ್ಲಿ ಸರ್ವರ್ ಹೊಂದಿಸಿದ್ದರೆ ಅದು ಆ್ಯಪ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ ಮತ್ತು ಸಂಭಾಷಣೆಗಳನ್ನು ನೋಡುವುದು ಹಾಗೂ ರಫ್ತು ಮಾಡುವುದನ್ನು ಮುಂದುವರಿಸಬಹುದು. ಮತ್ತೆ ಬಳಸಲು ಈ ಪೋಷಕ ಸಾಧನದಲ್ಲಿ ಅದರ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅನುಮೋದಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 부모 기기에 등록된 다른 모든 기기를 제거합니다. 서버가 설정된 제거된 iPhone, iPad, Mac은 앱에 남아 있으며 대화를 계속 보고 내보낼 수 있습니다. 다시 사용하려면 이 부모 기기에서 해당 기기의 QR 코드를 스캔해 승인하세요."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ രക്ഷാകർതൃ ഉപകരണത്തിൽ രജിസ്റ്റർ ചെയ്ത മറ്റ് എല്ലാ ഉപകരണങ്ങളും നീക്കം ചെയ്യും. നീക്കം ചെയ്ത iPhone, iPad അല്ലെങ്കിൽ Mac-ൽ സെർവർ സജ്ജീകരിച്ചിട്ടുണ്ടെങ്കിൽ അത് ആപ്പിൽ തുടരും, സംഭാഷണങ്ങൾ കാണാനും എക്സ്പോർട്ട് ചെയ്യാനും തുടർന്നും കഴിയും. വീണ്ടും ഉപയോഗിക്കാൻ ഈ രക്ഷാകർതൃ ഉപകരണത്തിൽ അതിന്റെ QR കോഡ് സ്കാൻ ചെയ്ത് അംഗീകരിക്കുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या पालक डिव्हाइसवर नोंदवलेली इतर सर्व डिव्हाइस काढली जातील. काढलेल्या iPhone, iPad किंवा Mac वर सर्व्हर सेट असल्यास ते ॲपमध्येच राहते आणि संभाषणे पाहणे व एक्सपोर्ट करणे सुरू ठेवू शकते. पुन्हा वापरण्यासाठी या पालक डिव्हाइसवर त्याचा QR कोड स्कॅन करून मंजुरी द्या."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua peranti lain yang didaftarkan dengan peranti ibu bapa ini akan dikeluarkan. iPhone, iPad atau Mac yang dikeluarkan dan mempunyai pelayan yang ditetapkan kekal dalam apl dan masih boleh melihat serta mengeksport perbualan. Untuk menggunakannya semula, imbas kod QR peranti itu pada peranti ibu bapa ini dan luluskannya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle andre enheter som er registrert med denne foreldreenheten, fjernes. En fjernet iPhone, iPad eller Mac med en server angitt blir værende i appen og kan fortsatt vise og eksportere samtaler. For å bruke en igjen skanner du QR-koden på denne foreldreenheten og godkjenner den."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle andere apparaten die bij dit ouderapparaat zijn geregistreerd, worden verwijderd. Een verwijderde iPhone, iPad of Mac met een ingestelde server blijft in de app en kan gesprekken nog bekijken en exporteren. Scan om er een weer te gebruiken de QR-code op dit ouderapparaat en keur het goed."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸ ਮਾਪੇ ਡਿਵਾਈਸ ਨਾਲ ਰਜਿਸਟਰ ਸਾਰੇ ਹੋਰ ਡਿਵਾਈਸ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਹਟਾਏ ਗਏ iPhone, iPad ਜਾਂ Mac ਵਿੱਚ ਸਰਵਰ ਸੈੱਟ ਹੋਵੇ ਤਾਂ ਉਹ ਐਪ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ ਅਤੇ ਗੱਲਬਾਤਾਂ ਦੇਖਣਾ ਤੇ ਐਕਸਪੋਰਟ ਕਰਨਾ ਜਾਰੀ ਰੱਖ ਸਕਦਾ ਹੈ। ਦੁਬਾਰਾ ਵਰਤਣ ਲਈ ਇਸ ਮਾਪੇ ਡਿਵਾਈਸ ’ਤੇ ਉਸਦਾ QR ਕੋਡ ਸਕੈਨ ਕਰਕੇ ਮਨਜ਼ੂਰ ਕਰੋ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie inne urządzenia zarejestrowane z tym urządzeniem rodzica zostaną usunięte. Usunięty iPhone, iPad lub Mac z ustawionym serwerem pozostaje w aplikacji i nadal może przeglądać i eksportować rozmowy. Aby użyć któregoś ponownie, zeskanuj jego kod QR na tym urządzeniu rodzica i zatwierdź je."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os outros dispositivos registrados neste dispositivo principal serão removidos. Um iPhone, iPad ou Mac removido que tenha um servidor configurado permanece no app e ainda pode ver e exportar as conversas. Para usar um de novo, leia o código QR dele neste dispositivo principal e aprove."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os outros dispositivos registados neste dispositivo principal serão removidos. Um iPhone, iPad ou Mac removido que tenha um servidor configurado permanece na app e continua a poder ver e exportar as conversas. Para voltar a usar um, leia o respetivo código QR neste dispositivo principal e aprove-o."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toate celelalte dispozitive înregistrate cu acest dispozitiv părinte vor fi eliminate. Un iPhone, iPad sau Mac eliminat care are un server setat rămâne în aplicație și poate în continuare să vadă și să exporte conversațiile. Pentru a-l folosi din nou, scanează codul lui QR pe acest dispozitiv părinte și aprobă-l."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все остальные устройства, зарегистрированные с этим родительским устройством, будут удалены. Удалённый iPhone, iPad или Mac с указанным сервером остаётся в приложении и по-прежнему может просматривать и экспортировать беседы. Чтобы снова использовать устройство, отсканируйте его QR-код на этом родительском устройстве и подтвердите."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstránia sa všetky ostatné zariadenia zaregistrované s týmto rodičovským zariadením. Odstránený iPhone, iPad alebo Mac s nastaveným serverom zostane v aplikácii a môže naďalej zobrazovať a exportovať konverzácie. Ak ho chcete znova použiť, naskenujte jeho QR kód na tomto rodičovskom zariadení a schváľte ho."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranjene bodo vse druge naprave, registrirane s to starševsko napravo. Odstranjeni iPhone, iPad ali Mac z nastavljenim strežnikom ostane v aplikaciji in si lahko še naprej ogleduje in izvaža pogovore. Če jo želite znova uporabiti, optično preberite njeno kodo QR na tej starševski napravi in jo odobrite."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla andra enheter som är registrerade med den här föräldraenheten tas bort. En borttagen iPhone, iPad eller Mac med en inställd server stannar kvar i appen och kan fortfarande visa och exportera konversationer. För att använda en igen skannar du dess QR-kod på den här föräldraenheten och godkänner den."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்தப் பெற்றோர் சாதனத்தில் பதிவு செய்த மற்ற எல்லா சாதனங்களும் நீக்கப்படும். நீக்கப்பட்ட iPhone, iPad அல்லது Mac-இல் சர்வர் அமைக்கப்பட்டிருந்தால் அது ஆப்ஸிலேயே இருக்கும், உரையாடல்களைத் தொடர்ந்து பார்க்கவும் ஏற்றுமதி செய்யவும் முடியும். மீண்டும் பயன்படுத்த, இந்தப் பெற்றோர் சாதனத்தில் அதன் QR குறியீட்டை ஸ்கேன் செய்து அனுமதிக்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఈ తల్లిదండ్రుల పరికరంతో నమోదైన ఇతర అన్ని పరికరాలు తొలగించబడతాయి. తొలగించిన iPhone, iPad లేదా Macలో సర్వర్ సెట్ చేసి ఉంటే అది యాప్‌లోనే ఉంటుంది, సంభాషణలను చూడటం, ఎగుమతి చేయడం కొనసాగించగలదు. మళ్లీ ఉపయోగించడానికి ఈ తల్లిదండ్రుల పరికరంలో దాని QR కోడ్‌ను స్కాన్ చేసి ఆమోదించండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์อื่นทั้งหมดที่ลงทะเบียนกับอุปกรณ์ผู้ปกครองเครื่องนี้จะถูกนำออก iPhone, iPad หรือ Mac ที่ถูกนำออกและตั้งค่าเซิร์ฟเวอร์ไว้จะยังอยู่ในแอป และยังดูและส่งออกบทสนทนาได้ หากต้องการใช้อีกครั้ง ให้สแกนคิวอาร์โค้ดของอุปกรณ์นั้นบนอุปกรณ์ผู้ปกครองเครื่องนี้แล้วอนุมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ebeveyn cihazına kayıtlı diğer tüm cihazlar kaldırılır. Sunucusu ayarlanmış, kaldırılan bir iPhone, iPad veya Mac uygulamada kalır ve konuşmaları görüntülemeye ve dışa aktarmaya devam edebilir. Birini yeniden kullanmak için QR kodunu bu ebeveyn cihazında tarayıp onaylayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі інші пристрої, зареєстровані з цим батьківським пристроєм, буде вилучено. Вилучений iPhone, iPad або Mac із заданим сервером залишається в програмі й надалі може переглядати та експортувати розмови. Щоб знову користуватися пристроєм, скануйте його QR-код на цьому батьківському пристрої та підтвердьте."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mọi thiết bị khác đã đăng ký với thiết bị phụ huynh này sẽ bị gỡ. iPhone, iPad hoặc Mac đã bị gỡ mà có đặt máy chủ vẫn ở lại trong ứng dụng và vẫn có thể xem, xuất các cuộc trò chuyện. Để dùng lại, hãy quét mã QR của thiết bị đó trên thiết bị phụ huynh này và phê duyệt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将移除所有已登记到此家长设备的其他设备。被移除的 iPhone、iPad 或 Mac 如已设置服务器，会留在 App 内，仍可查看和导出对话。若要再次使用，请在此家长设备上扫描其二维码并批准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將移除所有登記到此家長裝置的其他裝置。被移除的 iPhone、iPad 或 Mac 若已設定伺服器，會留在 App 內，仍可查看和匯出對話。若要再次使用，請在此家長裝置上掃描其 QR 碼並核准。"
           }
         }
       }
