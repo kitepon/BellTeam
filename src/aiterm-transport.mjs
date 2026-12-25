@@ -2055,7 +2055,8 @@ export class AitermTransport {
           ? remoteSeatNotStarted(this.resolveBot?.(bot.id) ?? bot, info.groupId, error) : null
         if (remoteProof) error.remoteSeatNotStarted = remoteProof
         // delivery-details.md: nothing was typed, so the durable receipt ends failed (resendable), never unknown.
-        if (!job.receipt && !job.stopped && !job.inputMayHaveStarted && !sendOutcomeUnknown(error) && !returnedExecutionError(error.executionError))
+        // Only for its holder: any other caller's HTTP answer keeps the returned reason.
+        if (durableReceipt && !job.receipt && !job.stopped && !job.inputMayHaveStarted && !sendOutcomeUnknown(error) && !returnedExecutionError(error.executionError))
           (error = writable(error)).executionError = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_UNCONFIRMED', effect: 'not_started', follow_up: 'none' }
         // Accepted input remains accepted when only its completion tracking fails.
         const tracking = job.receipt && !job.stopped && !job.nativeTerminal && !error.turnCompleted

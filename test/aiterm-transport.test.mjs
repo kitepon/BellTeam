@@ -1670,7 +1670,7 @@ for (const [afterClose, delivered] of [['hibernated', true], ['busy', false]]) t
   } }
   const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })
   const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', project: await mkdtemp(join(tmpdir(), 'bellteam-close-timeout-')) }
-  const turn = transport.turn(bot, '再現用の本文')
+  const turn = transport.turn(bot, '再現用の本文', { durableReceipt: true })
   if (delivered) await turn
   else await assert.rejects(turn, error => !sendOutcomeUnknown(error) && error.executionError?.effect === 'not_started' && error.seatOpen === true && error.code === -32001)
   assert.equal(calls.filter(name => name === 'pty_close').length, 0)
