@@ -44,7 +44,7 @@ internal static class GoalUi
     // The raw cause of a failed read, only inside a folded 詳細 (settings-user-flow 4.9 rule for raw text).
     public static Expander? Details(string? text) => string.IsNullOrEmpty(text) ? null : new Expander { Header = AppStrings.GoalViews_Details_1, Content = Text(text, 12, Brush("Muted")), Margin = new Thickness(0, 10, 0, 0), IsExpanded = false };
     public static Brush Brush(string key) => (Brush)Application.Current.FindResource(key);
-    public static readonly Brush Red = Frozen(0xFF, 0x3B, 0x30);
+    public static readonly Brush Red = Frozen(0xB9, 0x1C, 0x1C);
     private static Brush Frozen(byte r, byte g, byte b) { var brush = new SolidColorBrush(Color.FromRgb(r, g, b)); brush.Freeze(); return brush; }
 
     public static TextBlock Text(string text, double size, Brush? foreground = null, FontWeight? weight = null, Thickness? margin = null) => new()

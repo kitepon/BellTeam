@@ -16,7 +16,7 @@ public sealed class MessageCard : ContentControl
     public static readonly DependencyProperty WorkspaceProperty = DependencyProperty.Register(nameof(Workspace), typeof(Workspace), typeof(MessageCard), new PropertyMetadata(null, Changed));
     public Workspace Workspace { get => (Workspace)GetValue(WorkspaceProperty); set => SetValue(WorkspaceProperty, value); }
     private static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
-    private static readonly Brush Muted = Frozen(Color.FromRgb(120, 125, 145)), Failed = Frozen(Color.FromRgb(255, 59, 48));
+    private static readonly Brush Muted = Frozen(Color.FromRgb(120, 125, 145)), Failed = Frozen(Color.FromRgb(0xB9, 0x1C, 0x1C));
     private static Brush Frozen(Color color) { var brush = new SolidColorBrush(color); brush.Freeze(); return brush; }
     private string? messageId;
     private Grid? layout;
