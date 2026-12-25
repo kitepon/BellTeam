@@ -89,6 +89,19 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertFalse(billing.requiresPurchase)
     }
 
+    func testAParentApprovedDeviceRefusedByTheServerIsMarkedRemoved() async throws {
+        defer { UserDefaults.standard.removeObject(forKey: LocalAccount.removedKey) }
+        for fromParent in [true, false] {
+            UserDefaults.standard.removeObject(forKey: LocalAccount.removedKey)
+            let (recovery, _, session) = try await roleEnrollmentFixture(host: "expired.bell.test.invalid")
+            defer { session.invalidateAndCancel() }
+            let account = LocalAccount(productId: "p", passStore: InMemoryPassStore())
+            account.setPaid(.init(productId: "p", until: nil, store: "apple", fromParent: fromParent), recovery: recovery)
+            _ = try await account.currentRole(recovery)
+            XCTAssertEqual(account.removedByParent, fromParent)
+        }
+    }
+
     /// Contract 1.73 (11.2): a parent starts with an unbound key and no sign-in; the first sign-in binds that same key in place, with no leave.
     func testTheFirstSignInBindsTheUnboundKeyInPlace() async throws {
         let keys = DeviceKeys(store: InMemoryPassStore())
