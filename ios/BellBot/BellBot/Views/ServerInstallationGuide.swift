@@ -9,6 +9,16 @@ struct ServerInstallationGuide: View {
         String(localized: "\(BillingStore.configuration.repositoryUrl.absoluteString)\nこれセットアップしたい")
     }
 
+    /// The manual is published per app language; Japanese sits at the root.
+    static func manualURL(language: String) -> URL {
+        let id = AppLanguage.supported.contains(language) ? language : "en"
+        return URL(string: "https://bellteam.kitepon.dev/\(id == "ja" ? "" : id + "/")manual/getting-started/")!
+    }
+
+    private var manualURL: URL {
+        Self.manualURL(language: AppLanguage.selected() ?? Bundle.main.preferredLocalizations.first ?? "en")
+    }
+
     private static var source: String {
         // Only ja and en guides exist; every other language reads the English one.
         let name = AppLanguage.isJapanese ? "server-installation" : "server-installation.en"
@@ -47,9 +57,9 @@ struct ServerInstallationGuide: View {
                     .bellCard()
                     MessageText(source: Self.source, accessibilityIdentifier: "server-installation-content")
                         .markdownTheme { List().fontSize(BellTheme.messageFontSize) }
-                    Link("PCで読む手順と配布ファイルを開く", destination: BillingStore.configuration.serverGuideUrl)
+                    Link("PCで読む手順と配布ファイルを開く", destination: manualURL)
                         .buttonStyle(.bellPrimary)
-                    ShareLink(item: BillingStore.configuration.serverGuideUrl) {
+                    ShareLink(item: manualURL) {
                         Label("この手順をPCへ共有", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(.bordered)

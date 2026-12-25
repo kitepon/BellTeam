@@ -383,9 +383,9 @@ struct FeatureSettingEditor: View {
                 Section {
                     // Inputs are locked while the PATCH is pending, then the screen closes: later edits would be lost.
                     Toggle("有効にする", isOn: $enabled)
-                } footer: {
+                } footer: { Group {
                     // A feature with no fields (thinkingDisplay) is the switch alone: nothing to register, so no guide.
-                    if !fields.isEmpty { Text("必要な項目を登録してから有効にしてください。秘密の値は会話へ送られません。").font(BellTheme.secondaryFont) }
+                    if !fields.isEmpty { Text("必要な項目を登録してから有効にしてください。秘密の値は会話へ送られません。").font(BellTheme.secondaryFont) } }.foregroundStyle(BellTheme.muted)
                 }
                 .disabled(saving)
                 if let failure = currentSetting.error {

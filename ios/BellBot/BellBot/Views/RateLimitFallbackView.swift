@@ -70,15 +70,15 @@ struct RateLimitFallbackView: View {
     private var patterns: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("普段使うAIが利用制限に達したとき、上から順に切り替え先を試します。")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(BellTheme.muted)
             HStack {
                 Text("パターン").font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Text("\(draft.patterns.count) / \(RateLimitFallbackPattern.limit)")
-                    .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                    .font(.subheadline.monospacedDigit()).foregroundStyle(BellTheme.muted)
             }
             if draft.patterns.isEmpty {
-                Text("パターンがありません。").foregroundStyle(.secondary)
+                Text("パターンがありません。").foregroundStyle(BellTheme.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16).background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
             }
@@ -130,7 +130,7 @@ struct RateLimitFallbackView: View {
         VStack(alignment: .leading, spacing: 14) {
             if let latest = draft.latest {
                 Text("現在サーバーに保存されているパターン").font(.headline)
-                if latest.patterns.isEmpty { Text("パターンがありません。").foregroundStyle(.secondary) }
+                if latest.patterns.isEmpty { Text("パターンがありません。").foregroundStyle(BellTheme.muted) }
                 ForEach(latest.patterns.indices, id: \.self) { index in
                     let pattern = latest.patterns[index]
                     RateLimitFallbackCard(pattern: pattern, catalog: catalog, activeStep: pattern.activeStep(in: accounts)) { EmptyView() }
@@ -268,7 +268,7 @@ private struct RateLimitFallbackCard<Actions: View>: View {
                         .frame(width: 20).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(fallbackStepTitle(index))
-                            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            .font(.caption.weight(.semibold)).foregroundStyle(BellTheme.muted)
                         Text(summary(step, home: index == 0)).font(.subheadline.weight(active ? .bold : .medium))
                     }
                     .accessibilityElement(children: .combine)
@@ -281,7 +281,7 @@ private struct RateLimitFallbackCard<Actions: View>: View {
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(active ? Color.accentColor : Color.clear))
             }
             if pattern.steps.count == 1 {
-                Text("切り替え先なし").font(.footnote).foregroundStyle(.secondary).padding(.leading, 32)
+                Text("切り替え先なし").font(.footnote).foregroundStyle(BellTheme.muted).padding(.leading, 32)
             }
         }
         .padding(16)
@@ -376,7 +376,7 @@ private struct RateLimitFallbackPickers: View {
             }
         }
         if models.isEmpty {
-            Text("このCLIのモデル候補がありません。").font(.footnote).foregroundStyle(.secondary)
+            Text("このCLIのモデル候補がありません。").font(.footnote).foregroundStyle(BellTheme.muted)
         }
         Picker("思考の深さ", selection: $step.reasoningEffort) {
             Text(home ? String(localized: "すべての思考の深さ") : String(localized: "指定なし")).tag(nil as String?)

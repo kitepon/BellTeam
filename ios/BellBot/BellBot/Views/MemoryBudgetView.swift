@@ -46,7 +46,7 @@ struct MemoryBudgetView: View {
     private var budget: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("常駐しているAIの数を、メモリの使用割合で抑えます。")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(BellTheme.muted)
             Toggle("メモリの上限を指定する", isOn: Binding(
                 get: { values.limitGb != nil },
                 set: { values.limitGb = $0 ? (values.limitGb ?? 16) : nil }))
@@ -56,7 +56,7 @@ struct MemoryBudgetView: View {
                     LabeledContent("上限", value: String(localized: "\(Int(limit)) GB"))
                 }
             } else {
-                Text("上限なし：コンテナのメモリ上限に従います。").font(.footnote).foregroundStyle(.secondary)
+                Text("上限なし：コンテナのメモリ上限に従います。").font(.footnote).foregroundStyle(BellTheme.muted)
             }
             Stepper(value: $values.softPercent, in: MemoryBudgetValues.softRange) {
                 LabeledContent("早期休止", value: "\(values.softPercent)%")
@@ -88,7 +88,7 @@ struct MemoryBudgetView: View {
                 }
             }
             Text("反映するとBellTeamが再起動します。起動に失敗した時は、元の上限へ自動で戻ります。")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(BellTheme.muted)
             SettingsMainButton(title: String(localized: "BellTeamを再起動して反映"), busyTitle: String(localized: "反映しています…"),
                                busy: applying || running, identifier: "memory-container-apply") { confirming = true }
                 .disabled(applying || running || loading)
@@ -109,7 +109,7 @@ struct MemoryBudgetView: View {
             Label(String(localized: "反映できませんでした。\(op.error?.text ?? "")") + (op.rollback == "succeeded" ? String(localized: " 元の上限へ戻しました。") : ""),
                   systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.footnote)
         } else {
-            HStack(spacing: 8) { ProgressView(); Text(phaseText(op.phase)).font(.footnote).foregroundStyle(.secondary) }
+            HStack(spacing: 8) { ProgressView(); Text(phaseText(op.phase)).font(.footnote).foregroundStyle(BellTheme.muted) }
         }
     }
 

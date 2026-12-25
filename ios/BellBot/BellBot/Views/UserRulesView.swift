@@ -29,7 +29,7 @@ private struct UserRulesDocumentView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if document.isEmpty {
-                Text("まだ決まりがありません。「編集する」から書けます。").font(BellTheme.detailFont).foregroundStyle(.secondary)
+                Text("まだ決まりがありません。「編集する」から書けます。").font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             // The text as written: each `SECTION <topic>` is a visible heading over its `RULE <id>` cards, and every clause keeps its badge.
@@ -37,7 +37,7 @@ private struct UserRulesDocumentView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(verbatim: "SECTION \(section.topic)").font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                     if let note = section.note {
-                        Text(verbatim: note).font(BellTheme.detailFont).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: note).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(Array(section.rules.enumerated()), id: \.offset) { _, rule in
                         VStack(alignment: .leading, spacing: 10) {
@@ -93,8 +93,8 @@ private struct UserRulesEditor: View {
                         .accessibilityIdentifier("rules-text")
                 } header: {
                     BellSectionHeader(String(localized: "決まりの全文"))
-                } footer: {
-                    Text("チーム全員が、あなたについて守る指示です。").font(BellTheme.secondaryFont)
+                } footer: { Group {
+                    Text("チーム全員が、あなたについて守る指示です。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
                 }
                 Section {
                     SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: saving, identifier: "rules-save") { Task { await save() } }

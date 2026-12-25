@@ -118,7 +118,7 @@ struct UpdateContent: View {
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(.title3.weight(.bold)).accessibilityIdentifier("update-status")
-                    Text(detail).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(detail).font(.subheadline).foregroundStyle(BellTheme.muted).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if let note = heroNote {
@@ -458,7 +458,7 @@ struct UpdateContent: View {
     private var partList: some View {
         let components = updates.inventory?.components ?? []
         return VStack(alignment: .leading, spacing: 8) {
-            Text("機能").font(.footnote.weight(.semibold)).foregroundStyle(.secondary).textCase(nil).padding(.leading, 6)
+            Text("機能").font(.footnote.weight(.semibold)).foregroundStyle(BellTheme.muted).textCase(nil).padding(.leading, 6)
             VStack(spacing: 0) {
                 ForEach(Array(components.enumerated()), id: \.element.id) { index, component in
                     partRow(component)
@@ -480,7 +480,7 @@ struct UpdateContent: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(component.name).font(.body.weight(.medium))
                 Text(component.browserRuntime != nil ? (component.status?.line ?? Self.versionLine(component)) : Self.versionLine(component))
-                    .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    .font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(2)
             }
             Spacer(minLength: 8)
             HStack(spacing: 5) {
