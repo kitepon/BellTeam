@@ -6,7 +6,7 @@ Owner: Rapi. Scope: `ReadyGate`, `FirstApprovalView`, `MonthlyOffer`, `AccountEx
 | Function | Input -> output | State owner |
 | --- | --- | --- |
 | ReadyGate (Views/FirstApprovalView.swift) | BillingStore.requiresPurchase, AppStore.serverURL, AppStore.continuesWithoutSubscription, LocalAccount.removedByParent -> first screen or the app | none (reads) |
-| LocalAccount.removedByParent | set: `currentRole` gets 401 not_signed_in from the server for a device that had a parent reply or an enrollment. cleared: `start()` finds a paid state, the "free start" link. Persisted in UserDefaults | LocalAccount |
+| LocalAccount.removedByParent | set: `currentRole` gets 401 not_signed_in for a device that had a parent reply or an enrollment and pays nothing itself (checked on body entry, foreground return, AI use, the role card). cleared: `start()` finds a paid state, the "free start" link, account deletion. Persisted in UserDefaults | LocalAccount |
 | PendingEntrySync (on ReadyGate's app content) | server, session ready, purchase, pendingAdd, entryPending -> LocalAccount.resumePendingEntry ([login-billing.md](login-billing.md)) | LocalAccount |
 | FirstApprovalView.start | Layer 1: Button 1 (start here), one price line, Button 2 (join), footnote, "free start" link; Sign Out / Delete Account when LocalAccount.hasSignIn | LocalAccount (request, busy), AppStore.continuesWithoutSubscription |
 | MonthlyOffer (Core/MonthlyOffer.swift) | StoreKit Product(monthly product id) -> displayPrice, intro-offer eligibility, period unit | MonthlyOffer.shared (price, trialEligible); nil price hides every price line |
