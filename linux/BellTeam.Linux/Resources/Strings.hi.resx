@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>इस डिवाइस से पैरेंट के रूप में शुरू करें</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>चाइल्ड डिवाइस के रूप में रजिस्टर करें</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>मौजूदा सर्वर पर नए डिवाइस का रजिस्ट्रेशन शुरू करें।</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>अन्य 1 डिवाइस से साइन आउट किया।</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>इस डिवाइस की भूमिका: पैरेंट</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>इस डिवाइस की भूमिका: चाइल्ड</value></data>
 </root>

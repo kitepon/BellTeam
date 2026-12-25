@@ -1188,4 +1188,7 @@ Jeg vil sette opp dette</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Start som foreldreenhet fra denne enheten</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registrer som barneenhet</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Starter registrering av en ny enhet på den nåværende serveren.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Logget av 1 annen enhet.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Denne enhetens rolle: hovedenhet</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Denne enhetens rolle: underordnet enhet</value></data>
 </root>

@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>Nie można sprawdzić stanu {0}{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0}: wymagane logowanie{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Uwierzytelnianie {0} nie powiodło się{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(i jeszcze {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (i jeszcze {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>Nie udało się zainstalować {0}</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} nie jest jeszcze zainstalowany</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Uwierzytelniono wszystkie</value></data>

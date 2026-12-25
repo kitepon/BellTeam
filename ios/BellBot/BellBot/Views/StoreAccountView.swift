@@ -261,7 +261,7 @@ struct StoreAccountCard: View {
 
         /// 1.60: the wanting device's code, pasted, goes the way a scanned text goes.
         @ViewBuilder private var paste: some View {
-            TextField(ApproveCodeWords.paste, text: $pasted)
+            TextField(ApproveCodeWords.paste, text: $pasted, prompt: BellTheme.prompt(verbatim: ApproveCodeWords.paste))
                 .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .accessibilityIdentifier("store-code-field")
             Button(ApproveCodeWords.use) {
@@ -290,7 +290,7 @@ struct RegisteredDeviceRecoveryCard: View {
     @State private var errorText: String?
     /// 1.75: a working parent hands its role to this device; it asks for Apple or Google first, then shows the code.
     @State private var choosingHandOver = false
-    /// 1.75 §11: a parent removes every other keyhole of its entry; the removed devices fall back to the start screen.
+    /// 1.75 §11: a parent removes every other keyhole of its entry; a removed Apple device with a server set stays in the app to read and export.
     @State private var confirmingSignOutOthers = false
     @State private var signOutOthersResult: String?
 
@@ -305,8 +305,9 @@ struct RegisteredDeviceRecoveryCard: View {
                         if recovery.enrollmentQR != nil || recovery.pendingAdd != nil {
                             enrollmentControls
                         } else {
+                            Text("この端末は子端末です。")
                             Button("使えない親端末から引き継ぐ") { confirmingRecovery = true }
-                                .buttonStyle(.borderedProminent)
+                                .buttonStyle(.bordered)
                                 .disabled(busy)
                             handOverButton
                         }
@@ -334,6 +335,7 @@ struct RegisteredDeviceRecoveryCard: View {
             }
         }
         .task { await readRole() }
+        .task { await followRole() }
         .onChange(of: entry?.role) { _, new in role = new }
         .onChange(of: recovery.enrolled) { _, new in if let new { entry = new } }
         .onChange(of: account.hasOwnStoreContract) { _, own in if !own, enrollmentRole == .parent { enrollmentRole = nil } }
@@ -353,7 +355,7 @@ struct RegisteredDeviceRecoveryCard: View {
             Button("ほかの端末をサインアウト", role: .destructive) { Task { await signOutOthers() } }
             Button("やめる", role: .cancel) {}
         } message: {
-            Text("この親端末のほかに登録されている端末をすべて外します。外された端末は最初の画面に戻ります。もう一度使うには、この親端末でQRコードを読んで承認します。")
+            Text("この親端末のほかに登録されている端末をすべて外します。外されたiPhone・iPad・Macは、接続先を設定していればアプリに残り、会話の閲覧と書き出しを続けられます。もう一度登録するには、この親端末でQRコードを読んで承認します。")
         }
         .confirmationDialog(Self.handOverTitle, isPresented: $choosingHandOver, titleVisibility: .visible) {
             Button("Appleで引き継ぐ") { Task { await handOver(provider: "apple") } }
@@ -479,8 +481,20 @@ struct RegisteredDeviceRecoveryCard: View {
             entry = nil
             canEnroll = true
             errorText = nil
+        } catch is CancellationError {
+            // A newer read owns the card.
         } catch {
             errorText = LocalAccount.words(error)
+        }
+    }
+
+    /// A hand-over by return link completes on the other device later, with no signal here. Only a changed answer touches the card.
+    private func followRole() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(5))
+            guard entry?.role == .parent, !busy else { continue }
+            guard let next = try? await account.currentRole(recovery), next.role != .parent else { continue }
+            entry = next
         }
     }
 
@@ -527,7 +541,6 @@ struct LocalReturnSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(ApproveCodeWords.returnLead).font(.headline).accessibilityIdentifier("store-return-lead")
-            if let words = back.words { Text(words).font(.subheadline).foregroundStyle(BellTheme.muted) }
             HStack {
                 if let url = URL(string: back.link) {
                     Button(ApproveCodeWords.returnOpen) { openURL(url) }.buttonStyle(.bellPrimary).fixedSize().accessibilityIdentifier("store-return-open")

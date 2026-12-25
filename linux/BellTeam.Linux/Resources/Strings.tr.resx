@@ -1188,4 +1188,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Bu cihazdan ana cihaz olarak başla</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Alt cihaz olarak kaydet</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Mevcut sunucuya yeni cihaz kaydını başlatır.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Diğer 1 cihazdan çıkış yapıldı.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Bu cihazın rolü: ana</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Bu cihazın rolü: alt</value></data>
 </root>

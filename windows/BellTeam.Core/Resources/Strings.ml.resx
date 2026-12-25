@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>{0}-ന്റെ നില പരിശോധിക്കാനായില്ല{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0}-ൽ ലോഗിൻ വേണം{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>{0}-ന്റെ സ്ഥിരീകരണം പരാജയപ്പെട്ടു{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(മറ്റ് {0})</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (മറ്റ് {0})</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>{0} ഇൻസ്റ്റാൾ ചെയ്യാനായില്ല</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} ഇനിയും ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>എല്ലാം സ്ഥിരീകരിച്ചു</value></data>

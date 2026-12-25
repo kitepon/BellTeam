@@ -1188,4 +1188,7 @@ Chci to nastavit</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Začít jako nadřazené z tohoto zařízení</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Zaregistrovat jako podřízené zařízení</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Zahájí registraci nového zařízení na současném serveru.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Odhlášeno 1 další zařízení.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Role tohoto zařízení: rodičovské</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Role tohoto zařízení: podřízené</value></data>
 </root>

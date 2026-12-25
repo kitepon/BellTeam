@@ -529,7 +529,7 @@ private struct GoalEditor: View {
                 }
                 if editsBudget {
                     Section(header: BellSectionHeader(String(localized: "トークン予算（任意）"))) {
-                        TextField("指定しない", text: $budget)
+                        TextField("指定しない", text: $budget, prompt: BellTheme.prompt("指定しない"))
                             .onChange(of: budget) { _, _ in budgetChanged = true }
                             .accessibilityIdentifier("goal-budget-input")
                         if selection.action == "edit" {

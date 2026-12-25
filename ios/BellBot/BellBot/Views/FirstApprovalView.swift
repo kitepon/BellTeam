@@ -91,8 +91,8 @@ struct FirstApprovalView: View {
                     .font(.footnote).foregroundStyle(BellTheme.muted).accessibilityIdentifier("first-screen-footnote")
                     status
                     legalLinks
-                    Button("購読せずに始める") { store.continuesWithoutSubscription = true }
-                        .font(.footnote).accessibilityIdentifier("first-screen-free-start")
+                    Button("購読せずに始める（無料：初期設定中の案内役との会話・閲覧・書き出し）") { store.continuesWithoutSubscription = true }
+                        .font(.footnote).multilineTextAlignment(.leading).accessibilityIdentifier("first-screen-free-start")
                     if account.hasSignIn { AccountExitButtons(account: account).controlSize(.small) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(20).bellCard()

@@ -33,7 +33,7 @@ struct ServerLoginView: View {
     private var codeWay: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("サーバーのコードで入る").font(.headline)
-            TextField("コード（4-4-5文字）", text: $code)
+            TextField("コード（4-4-5文字）", text: $code, prompt: BellTheme.prompt("コード（4-4-5文字）"))
                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
                 .padding(16).bellCard()
                 .accessibilityIdentifier("login-console-code")

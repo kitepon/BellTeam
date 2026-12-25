@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਪੇਰੈਂਟ ਵਜੋਂ ਸ਼ੁਰੂ ਕਰੋ</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>ਚਾਈਲਡ ਡਿਵਾਈਸ ਵਜੋਂ ਰਜਿਸਟਰ ਕਰੋ</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>ਮੌਜੂਦਾ ਸਰਵਰ ’ਤੇ ਨਵੇਂ ਡਿਵਾਈਸ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ।</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>ਹੋਰ 1 ਡਿਵਾਈਸ ਨੂੰ ਸਾਈਨ ਆਉਟ ਕੀਤਾ।</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ਦੀ ਭੂਮਿਕਾ: ਪੇਰੈਂਟ</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ਦੀ ਭੂਮਿਕਾ: ਚਾਈਲਡ</value></data>
 </root>

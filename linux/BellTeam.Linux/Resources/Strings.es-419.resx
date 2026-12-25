@@ -1188,4 +1188,7 @@ Quiero configurar esto</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Empezar como padre desde este dispositivo</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registrar como dispositivo hijo</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Inicia el registro de un dispositivo nuevo en el sistema actual.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Se cerró sesión en 1 dispositivo más.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Función de este dispositivo: principal</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Función de este dispositivo: secundario</value></data>
 </root>

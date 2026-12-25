@@ -88,11 +88,8 @@ struct HomeView: View {
     private var header: some View {
         HStack {
             HStack(spacing: 10) {
-                Image(systemName: "sparkle")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(BellTheme.violet)
-                    .frame(width: 36, height: 36)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                Image("BellAppIcon").resizable().scaledToFit().frame(width: 36, height: 36)
+                    .clipShape(RoundedRectangle(cornerRadius: 8.1, style: .continuous)).accessibilityHidden(true)
                 Text("BellTeam")
                     .font(.system(size: 23, weight: .bold, design: .rounded))
                     .tracking(-0.7)

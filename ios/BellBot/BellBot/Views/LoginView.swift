@@ -109,7 +109,7 @@ struct ServerSetupView: View {
                     Text("サーバーを用意済みの方").font(.headline).padding(.top, 8)
                     Text("同じマシンならhttp://localhost:18891、iPhone・iPadならLAN上のBellTeamのURLを入力してください。外部接続はHTTPSを使います。")
                         .foregroundStyle(BellTheme.muted)
-                    TextField("BellTeamの接続先URL", text: $address)
+                    TextField("BellTeamの接続先URL", text: $address, prompt: BellTheme.prompt("BellTeamの接続先URL"))
                         .textContentType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()

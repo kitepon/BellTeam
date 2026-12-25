@@ -36,16 +36,20 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     protected override void OnLoaded(Avalonia.Interactivity.RoutedEventArgs e)
     {
         base.OnLoaded(e);
-        RoleChanged += Reload;
+        RoleChanged += Reload; ApprovalStarted += ClearResult;
         _ = LoadAsync();
     }
 
-    protected override void OnUnloaded(Avalonia.Interactivity.RoutedEventArgs e) { RoleChanged -= Reload; base.OnUnloaded(e); }
+    protected override void OnUnloaded(Avalonia.Interactivity.RoutedEventArgs e) { RoleChanged -= Reload; ApprovalStarted -= ClearResult; base.OnUnloaded(e); }
 
     // The old parent's other approval path (the QR scan, ApprovePanel) changed this device's role on the server: read it again at once.
     internal static event Action? RoleChanged;
     internal static void NoteRoleChanged() => RoleChanged?.Invoke();
     private void Reload() => Dispatcher.UIThread.Post(() => _ = LoadAsync());
+    // The last sign-out-others line belongs to that action: the next approval, on either path, starts clean.
+    internal static event Action? ApprovalStarted;
+    internal static void NoteApprovalStarted() => ApprovalStarted?.Invoke();
+    private void ClearResult() => Dispatcher.UIThread.Post(() => { if (signedOut is null) return; signedOut = null; Render(); });
 
     // The account card follows this: approving another device is a parent act (F8).
     internal string? Role => role;
@@ -140,7 +144,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         Spacing = 8;
         var choices = unregistered && operations?.Start is not null;
         if (role is not null || choices)
-            Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_1, 16, Ink));
+            Children.Add(Text(role switch { "parent" => LinuxStrings.DeviceRoleCard_HeadingParent, "child" => LinuxStrings.DeviceRoleCard_HeadingChild, _ => LinuxStrings.DeviceRoleCard_Render_1 }, 16, Ink));
         if (confirmAddition is { } answer)
         {
             Children.Add(Text(askedRole == "parent" ? LinuxStrings.DeviceRoleCard_ConfirmParent : LinuxStrings.DeviceRoleCard_Render_2, 14, Ink));
@@ -219,6 +223,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
                 {
                     var request = code.Trim();
                     if (request.Length == 0) return;
+                    signedOut = null;
                     returnLink = await approve(request, ConfirmAdditionAsync);
                     if (returnLink is not null) code = "";
                 })));
@@ -226,7 +231,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             if (operations.SignOutOthers is { } signOut)
             {
                 Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_SignOutOthers, () => RunAsync(async () => { signedOut = null; signedOut = await signOut(); })));
-                if (signedOut is { } removed) Children.Add(Text(string.Format(LinuxStrings.DeviceRoleCard_SignedOutOthers, removed), 14, Muted));
+                if (signedOut is { } removed) Children.Add(Text(string.Format(removed == 1 ? LinuxStrings.DeviceRoleCard_SignedOutOne : LinuxStrings.DeviceRoleCard_SignedOutOthers, removed), 14, Muted));
             }
         }
         if (busy && handOverView is null && confirmAddition is null) Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_17, 14, Muted));   // a wait for the person's own scan or tap is not a check

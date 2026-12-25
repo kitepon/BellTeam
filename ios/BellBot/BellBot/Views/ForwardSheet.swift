@@ -60,7 +60,7 @@ struct ForwardSheet: View {
             }
             Section("転送先") {
                 if destinations.count > 8 || !query.isEmpty {
-                    TextField("名前で探す", text: $query).accessibilityIdentifier("forward-search")
+                    TextField("名前で探す", text: $query, prompt: BellTheme.prompt("名前で探す")).accessibilityIdentifier("forward-search")
                 }
                 ForEach(destinations) { entry in
                     Button {
@@ -82,7 +82,7 @@ struct ForwardSheet: View {
                 if destinations.isEmpty { Text("見つかりません。").foregroundStyle(BellTheme.muted) }
             }
             Section("コメント（なくても送れます）") {
-                TextField("この発言についての依頼や一言", text: $comment, axis: .vertical)
+                TextField("この発言についての依頼や一言", text: $comment, prompt: BellTheme.prompt("この発言についての依頼や一言"), axis: .vertical)
                     .lineLimit(3...6)
                     .accessibilityIdentifier("forward-comment")
             }

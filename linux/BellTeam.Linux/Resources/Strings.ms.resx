@@ -1188,4 +1188,7 @@ Saya mahu menyediakan ini</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Mula dari peranti ini sebagai induk</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Daftar sebagai peranti anak</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Mulakan pendaftaran peranti baharu pada pelayan semasa.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>1 peranti lain telah dilog keluar.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Peranan peranti ini: induk</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Peranan peranti ini: anak</value></data>
 </root>

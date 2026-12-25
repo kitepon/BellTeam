@@ -1188,4 +1188,7 @@ Vull configurar-ho</value></data>
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Comença com a pare des d'aquest dispositiu</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registra com a dispositiu fill</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Inicia el registre d'un dispositiu nou al servidor actual.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>S'ha tancat la sessió en 1 altre dispositiu.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Funció d’aquest dispositiu: principal</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Funció d’aquest dispositiu: secundari</value></data>
 </root>

@@ -1188,4 +1188,7 @@
   <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Έναρξη ως γονική από αυτήν τη συσκευή</value></data>
   <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Καταχώριση ως παιδική συσκευή</value></data>
   <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Ξεκινά την καταχώριση νέας συσκευής στον τρέχοντα διακομιστή.</value></data>
+  <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Αποσυνδέθηκε 1 άλλη συσκευή.</value></data>
+  <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Ρόλος αυτής της συσκευής: γονική</value></data>
+  <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Ρόλος αυτής της συσκευής: θυγατρική</value></data>
 </root>

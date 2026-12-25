@@ -13,11 +13,18 @@ using BellTeam.Core;
 namespace BellTeam.Linux;
 
 // One member or room row of the sidebar (Mac SidebarRow): avatar with the presence dot, name and fast badge, the summary and the red seat-launch line.
+internal static class EntryNames
+{
+    // A member's own name; the server's display name also carries the position ("Guide Initial setup"), which the screens show apart.
+    internal static string OwnName(this ConversationEntry entry) => entry.Bot?.Name is { Length: > 0 } name ? name : entry.Name;
+}
+
 public sealed class ConversationRow : Button
 {
     private readonly AvatarTile avatar = new() { Width = 57.6, Height = 57.6 };
     private readonly Ellipse presence = new() { Width = 9, Height = 9, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Stroke = Brushes.White, StrokeThickness = 2 };
     private readonly Run name = new() { FontSize = 16, FontWeight = FontWeight.SemiBold };
+    private readonly Run position = new() { FontSize = 12, Foreground = BellTheme.Muted };
     private readonly Run badge = new() { FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Violet };
     private readonly Run pinMark = new() { FontSize = 12 };
     private readonly MenuItem pin = new();
@@ -34,7 +41,7 @@ public sealed class ConversationRow : Button
         Classes.Add("plain"); Classes.Add("row"); Background = Brushes.Transparent; Foreground = BellTheme.Ink; FontWeight = FontWeight.Normal; FontSize = 16;
         var texts = new StackPanel { Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         var title = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, };
-        title.Inlines!.Add(name); title.Inlines.Add(badge); title.Inlines.Add(pinMark);
+        title.Inlines!.Add(name); title.Inlines.Add(position); title.Inlines.Add(badge); title.Inlines.Add(pinMark);
         texts.Children.Add(title); texts.Children.Add(summary); texts.Children.Add(seatLaunch); texts.Children.Add(seatApproval);
         var tile = new Grid { Width = 57.6, Height = 57.6, VerticalAlignment = VerticalAlignment.Center, Children = { avatar, presence } };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("57.6,*"), Children = { tile, texts } };
@@ -55,7 +62,7 @@ public sealed class ConversationRow : Button
         var working = entry.Working;
         Entry = entry;
         if (avatar.Entry?.AvatarUrl != entry.AvatarUrl || avatar.Entry?.Name != entry.Name || avatar.Entry?.Bot?.Color != entry.Bot?.Color || avatar.Entry?.Bot?.Avatar != entry.Bot?.Avatar) avatar.Entry = entry;
-        name.Text = entry.Name; badge.Text = entry.FastModeBadge; pinMark.Text = entry.Pinned ? "  📌" : "";
+        name.Text = entry.OwnName(); position.Text = entry.Bot?.Position is { Length: > 0 } held ? "  " + held : ""; badge.Text = entry.FastModeBadge; pinMark.Text = entry.Pinned ? "  📌" : "";
         pin.Header = entry.Pinned ? LinuxStrings.ConversationRow_Update_1 : LinuxStrings.ConversationRow_Update_2; ContextMenu = entry.IsMember ? menu : null;
         summary.Text = entry.PreviewText; summary.MaxLines = entry.IsMember ? 2 : 1;
         seatLaunch.Text = entry.SeatLaunchLine; seatLaunch.IsVisible = entry.SeatLaunchLine is not null;

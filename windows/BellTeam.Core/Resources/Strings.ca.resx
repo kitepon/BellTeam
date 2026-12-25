@@ -647,7 +647,7 @@
   <data name="SettingsStatus_Ai_13" xml:space="preserve"><value>No es pot comprovar l’estat de {0}{1}</value></data>
   <data name="SettingsStatus_Ai_14" xml:space="preserve"><value>{0} ha d’iniciar sessió{1}</value></data>
   <data name="SettingsStatus_Ai_15" xml:space="preserve"><value>Ha fallat l’autenticació de {0}{1}</value></data>
-  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value>(i {0} més)</value></data>
+  <data name="SettingsStatus_Ai_3" xml:space="preserve"><value> (i {0} més)</value></data>
   <data name="SettingsStatus_Ai_4" xml:space="preserve"><value>No s’ha pogut instal·lar {0}</value></data>
   <data name="SettingsStatus_Ai_6" xml:space="preserve"><value>{0} encara no està instal·lat</value></data>
   <data name="SettingsStatus_Ai_8" xml:space="preserve"><value>Tot autenticat</value></data>
