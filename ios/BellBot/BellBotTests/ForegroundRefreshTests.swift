@@ -209,7 +209,7 @@ private final class DelayedForegroundProtocol: URLProtocol {
         switch request.url!.path {
         case "/api/bots": body = "{\"bots\":[]}"
         case "/api/rooms": body = "{\"rooms\":[]}"
-        case "/api/setup/start": body = "{\"phase\":\"ready\"}"
+        case "/api/setup/start": body = "{\"phase\":\"ready\",\"harnesses\":[],\"complete\":true}"
         case "/api/queue": body = "{\"items\":[]}"
         case "/api/subscription":
             body = "{\"subscription\":{\"product_id\":\"test\",\"environment\":\"Sandbox\",\"access_mode\":\"subscription\",\"setup_complete\":true,\"entitled\":false,\"state\":\"inactive\",\"auto_renewing\":false}}"

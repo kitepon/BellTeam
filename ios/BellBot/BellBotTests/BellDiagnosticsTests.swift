@@ -425,7 +425,10 @@ final class BellDiagnosticsTests: XCTestCase {
                                  ("/api/bots/bot-deadbeef/messages/read", "unknown")] {
             var log = ""
             let diagnostics = BellDiagnostics { _, _, _, value in log = value }
-            diagnostics.report(URLError(.timedOut), path: path, method: "PATCH", observation: .write)
+            let trace = BellRequestTrace(route: BellRequestTrace.route(for: path), method: "PATCH",
+                startedAt: Date(), failedAt: Date(), appStateAtStart: "active", attempts: 1, metrics: nil)
+            diagnostics.report(URLError(.timedOut, userInfo: [BellRequestTrace.userInfoKey: trace]),
+                               path: path, method: "PATCH", observation: .write)
             XCTAssertTrue(log.contains("operation=\(expected)\n"), path)
         }
     }
