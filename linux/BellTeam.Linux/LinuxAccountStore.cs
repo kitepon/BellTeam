@@ -25,6 +25,7 @@ internal static class LinuxAccountStore
     // Contract 1.75 11.12 (the Linux twin of Android's PendingAdd): the parent's signed add taken on the first screen (before any server is known) waits in this file until the body's keyholes take it (keys/accept).
     private static string PendingAddPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BellTeam", "pending-add.json");
     internal static void KeepAdd(LocalOutcome outcome) { if (outcome.Add is { } add) { Directory.CreateDirectory(Path.GetDirectoryName(PendingAddPath)!); File.WriteAllText(PendingAddPath, JsonSerializer.Serialize(add)); } }
+    internal static void ForgetAdd() { if (File.Exists(PendingAddPath)) File.Delete(PendingAddPath); }   // account deletion: a kept add must not reach the next server
     private static Add? PendingAdd
     {
         get
