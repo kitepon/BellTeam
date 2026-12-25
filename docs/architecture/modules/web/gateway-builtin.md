@@ -49,7 +49,9 @@ flowchart LR
   Mon[配布・監視] -->|/healthz| Gate
   Old[古いブラウザ・ブックマーク] -->|それ以外の全path・全method| Gate
   Gate{公開受付 http-gateway} -->|/api/* と /healthz: そのまま転送| Biz[業務process 認可・応答]
-  Gate -->|それ以外: 業務processに問い合わせず| Notice[410 text/html（lang=ja・title・https://bellteam.kitepon.dev/ へのリンク）「BellTeamのブラウザ版は終了しました。／アプリ（iPhone・iPad・Mac・Windows・Linux・Android）でお使いください。無料で使うには、公開されているソースコード（MITライセンス）から自分でビルドしてください。」<br/>x-bellteam-gateway-version]
+  Gate -->|それ以外: 業務processに問い合わせず| Lang{Accept-Languageの最優先がja / ja-*}
+  Lang -->|はい| Ja[410 text/html lang=ja 「BellTeamのブラウザ版は終了しました」<br/>x-bellteam-gateway-version]
+  Lang -->|いいえ・指定なし・*| En[410 text/html lang=en 「The BellTeam browser version has ended」<br/>x-bellteam-gateway-version]
   Biz -->|API以外のpath| NotFound[404 NOT_FOUND]
 ```
 
@@ -58,7 +60,7 @@ flowchart LR
 | `/api/*`（一覧・会話・SSE `/api/events`・アバター `/api/bots/:id/avatar`・添付・`/api/session`・設定・更新ほか） | 変えない（そのまま業務processへ転送） | 全ネイティブアプリ。Apple/Windows/Androidのログイン表示は`/api/session`を開き、`/`は開かない（`LoginView.swift`、`AccessLogin.cs`で確認） |
 | `/api/auth-mediation/provider`（WebSocket upgradeのみ。リテラル一致、クエリなし、Cookieも座席の資格情報もなし） | そのまま業務processへ転送。認証は端から端まで子のF26が行い、受付も業務processのこの経路も判断しない。クエリ付き・別パスは410 | Rapiの拡張（プライベートなプロバイダ入口） |
 | `/healthz` | 変えない | 配布・監視 |
-| それ以外（`/`、`/index.html`、`/app.js`、`/sw.js`…） | 画面を返さず、410と終了のお知らせだけ。セッション確認もファイル読みもしない。`x-bellteam-gateway-version`に受付の版を載せ、列車の反映を外から確かめられる | なし |
+| それ以外（`/`、`/index.html`、`/app.js`、`/sw.js`…） | 画面を返さず、410と終了のお知らせだけ。お知らせは日本語と英語の固定ページの2つで、`Accept-Language`のq値が一番高い言語（同じ値は先に書かれた方。q=0と数でないqは無視）が`ja`・`ja-*`なら日本語、それ以外は英語。どちらもtitle・iPadを含むアプリ一覧・ソースコードと https://bellteam.kitepon.dev/ へのリンクを持つ。セッション確認もファイル読みもしない。`x-bellteam-gateway-version`に受付の版を載せ、列車の反映を外から確かめられる | なし |
 
 - 起動・版交換のready確認（`http-gateway-process.mjs`）は、新子専用のportを通じてBodyの `GET /healthz` を1回読む。利用者セッションの初期化前でも、実際の転送経路を確認できる。
 - 版交換の取り決め（子への`asset-version`送信と`asset-version-ack`）は変えない。画面資材が無いので子は形だけ確かめて即ackする（旧親は従来どおり待てる）。第4引数（過去版の資材root）は読まない。
