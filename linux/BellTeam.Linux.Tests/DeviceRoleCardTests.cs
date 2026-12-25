@@ -186,6 +186,14 @@ public sealed class DeviceRoleCardTests
         Assert.Equal(1, started);
     });
 
+    [Fact]
+    public Task AFailedFirstReadKeepsItsErrorBanner() => Ui.Run(async () =>
+    {
+        var card = new DeviceRoleCard(() => new DeviceRoleOperations(() => throw new HttpRequestException("offline"), null, null), error => error.Message, CancellationToken.None);
+        await card.LoadAsync();
+        Assert.Single(card.Children);
+    });
+
     private sealed class RoleBody : HttpMessageHandler
     {
         public Uri? Path { get; private set; }

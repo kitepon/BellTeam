@@ -222,7 +222,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         }
         if (busy && handOverView is null && confirmAddition is null) Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_17, 14, Muted));   // a wait for the person's own scan or tap is not a check
         if (error is not null) Children.Add(Banner(error));
-        if (Children.Count == 1) Children.Clear();   // a PC child or parent has no action: the heading alone would be an empty card
+        if (Children.Count == 1 && role is not null) Children.Clear();   // a PC child or parent has no action: the heading alone would be an empty card
     }
 
     private Button ActionButton(string title, Func<Task> action)
