@@ -45,6 +45,11 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     internal static void NoteRoleChanged() => RoleChanged?.Invoke();
     private void Reload() => Dispatcher.UIThread.Post(() => _ = LoadAsync());
 
+    // The account card follows this: approving another device is a parent act (F8).
+    internal string? Role => role;
+    internal event Action? RoleShown;
+    private string? shownRole;
+
     internal Task LoadAsync() => RunAsync(async () =>
     {
         operations = open();
@@ -81,6 +86,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         {
             busy = false;
             if (!token.IsCancellationRequested) Render();
+            if (role != shownRole) { shownRole = role; RoleShown?.Invoke(); }
         }
     }
 
@@ -149,20 +155,23 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             if (operations.HandOver is not null) Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_HandOverStart, () => { choosingHandOver = true; Render(); return Task.CompletedTask; }));   // the old parent still works
             Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_12, () => { confirmRecovery = true; Render(); return Task.CompletedTask; }));   // the old parent is lost or unusable
         }
-        else if (!busy && role == "parent" && operations?.Approve is not null)
+        else if (!busy && role == "parent" && (operations?.Approve is not null || operations?.SignOutOthers is not null))
         {
-            Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_13, 14, Ink));
-            var input = new TextBox { PlaceholderText = LinuxStrings.DeviceRoleCard_Render_14, Text = code };
-            Avalonia.Automation.AutomationProperties.SetName(input, LinuxStrings.DeviceRoleCard_Render_14); Avalonia.Input.TextInput.TextInputOptions.SetContentType(input, Avalonia.Input.TextInput.TextInputContentType.Url); Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(input, false);
-            input.TextChanged += (_, _) => code = input.Text ?? "";
-            Children.Add(input);
-            Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_16, () => RunAsync(async () =>
+            if (operations.Approve is { } approve)
             {
-                var request = code.Trim();
-                if (request.Length == 0) return;
-                returnLink = await operations.Approve(request, ConfirmAdditionAsync);
-                if (returnLink is not null) code = "";
-            })));
+                Children.Add(Text(LinuxStrings.DeviceRoleCard_Render_13, 14, Ink));
+                var input = new TextBox { PlaceholderText = LinuxStrings.DeviceRoleCard_Render_14, Text = code };
+                Avalonia.Automation.AutomationProperties.SetName(input, LinuxStrings.DeviceRoleCard_Render_14); Avalonia.Input.TextInput.TextInputOptions.SetContentType(input, Avalonia.Input.TextInput.TextInputContentType.Url); Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(input, false);
+                input.TextChanged += (_, _) => code = input.Text ?? "";
+                Children.Add(input);
+                Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_Render_16, () => RunAsync(async () =>
+                {
+                    var request = code.Trim();
+                    if (request.Length == 0) return;
+                    returnLink = await approve(request, ConfirmAdditionAsync);
+                    if (returnLink is not null) code = "";
+                })));
+            }
             if (operations.SignOutOthers is { } signOut)
             {
                 Children.Add(ActionButton(LinuxStrings.DeviceRoleCard_SignOutOthers, () => RunAsync(async () => { signedOut = null; signedOut = await signOut(); })));

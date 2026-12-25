@@ -82,7 +82,8 @@ public static class AccountStore
                 catch (LoginBillingException error) when (error.Code == "signin_required")   // the first sign-in happens on demand, here
                 { await form.SignInLocalAsync(activity, provider).WaitAsync(token); return (await form.RecoverParentAsync(activity, provider, keys).WaitAsync(token)).Role; }
             },
-            async (code, confirm) =>
+            // A phone holding the Play purchase approves in the account card (ApprovePanel); the paste box here is for a parent without one, so only one shows (F8).
+            OwnsPurchase ? null : async (code, confirm) =>
             {
                 try { return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }
                 catch (LoginBillingException error) when (error.Code == "signin_required")

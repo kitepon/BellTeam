@@ -37,6 +37,11 @@
     <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}"/>
     <Setter Property="Opacity" Value="1"/>
   </Style>
+  <!-- The black Apple button under the same wait: white on this grey is >= 4.5:1; black faded to 0.4 was 1.55:1. -->
+  <Style Selector="Button.plain.apple:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#5A5F73"/>
+    <Setter Property="Opacity" Value="1"/>
+  </Style>
   <!-- A conversation row of the sidebar: transparent, white while selected, a faint wash on hover. -->
   <Style Selector="Button.row">
     <Setter Property="HorizontalAlignment" Value="Stretch"/>
