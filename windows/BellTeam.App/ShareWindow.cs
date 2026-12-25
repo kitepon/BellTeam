@@ -49,7 +49,7 @@ public sealed class ShareWindow : Window
         Say(AppStrings.ShareWindow_ShareWindow_12, false);
     }
     private static TextBlock Header(string text) => new() { Text = text, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = (Brush)Application.Current.FindResource("Muted"), Margin = new Thickness(0, 16, 0, 6) };
-    private void Say(string text, bool error) { status.Text = text; status.Foreground = error ? new SolidColorBrush(Color.FromRgb(255, 59, 48)) : (Brush)Application.Current.FindResource("Muted"); status.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible; }
+    private void Say(string text, bool error) { status.Text = text; status.Foreground = error ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : (Brush)Application.Current.FindResource("Muted"); status.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible; }
     private void UpdateButton() => send.IsEnabled = !sending && destinations.SelectedItem is not null && workspace.Connected;
     // Render seam: what a person would have picked and typed, and a refusal.
     internal void SetForRender(int destination, string text, string? failure) { destinations.ItemsSource = workspace.Entries; destinations.DisplayMemberPath = nameof(ConversationEntry.Name); destinations.SelectedIndex = destination; comment.Text = text; Say(failure ?? "", failure is not null); }

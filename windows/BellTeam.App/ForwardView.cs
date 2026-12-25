@@ -13,7 +13,7 @@ public sealed class ForwardView : ScrollViewer, ISheetSave
     private readonly Action close;
     private readonly ListBox destinations = new() { BorderThickness = new Thickness(0), Background = Brushes.Transparent, MaxHeight = 260 };
     private readonly TextBox comment = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 64, MaxHeight = 160, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(10, 8, 10, 8), FontSize = 16 };
-    private readonly TextBlock error = new() { Foreground = new SolidColorBrush(Color.FromRgb(255, 59, 48)), FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), Visibility = Visibility.Collapsed };
+    private readonly TextBlock error = new() { Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), Visibility = Visibility.Collapsed };
     private bool sending;
     public bool CanSave => !sending && destinations.SelectedItem is not null;
     public event Action? CanSaveChanged;

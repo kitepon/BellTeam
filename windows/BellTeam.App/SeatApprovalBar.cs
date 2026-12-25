@@ -14,7 +14,7 @@ public sealed class SeatApprovalBar : StackPanel
     public static readonly DependencyProperty WorkspaceProperty = DependencyProperty.Register(nameof(Workspace), typeof(Workspace), typeof(SeatApprovalBar), new PropertyMetadata(null, (bar, change) => ((SeatApprovalBar)bar).Attach((Workspace?)change.OldValue, (Workspace?)change.NewValue)));
     public Workspace? Workspace { get => (Workspace?)GetValue(WorkspaceProperty); set => SetValue(WorkspaceProperty, value); }
 
-    private static readonly Brush Amber = SecretCard.Frozen(Color.FromRgb(184, 106, 0)), Ink = SecretCard.Frozen(Color.FromRgb(33, 41, 61)), Muted = SecretCard.Frozen(Color.FromRgb(120, 125, 145)), Red = SecretCard.Frozen(Color.FromRgb(255, 59, 48)),
+    private static readonly Brush Amber = SecretCard.Frozen(Color.FromRgb(184, 106, 0)), Ink = SecretCard.Frozen(Color.FromRgb(33, 41, 61)), Muted = SecretCard.Frozen(Color.FromRgb(120, 125, 145)), Red = SecretCard.Frozen(Color.FromRgb(0xB9, 0x1C, 0x1C)),
         Code = SecretCard.Frozen(Color.FromRgb(244, 244, 248));
     private readonly HashSet<string> sending = [];
     private readonly Dictionary<string, string> notes = [];

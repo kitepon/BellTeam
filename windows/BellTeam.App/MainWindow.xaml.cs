@@ -470,7 +470,7 @@ public partial class MainWindow : Window, IInspectorHost
         var notice = model.StopResult;
         StopNoticeBox.Visibility = notice is null ? Visibility.Collapsed : Visibility.Visible;
         StopNoticeText.Text = notice?.Message ?? "";
-        StopNoticeText.Foreground = notice?.IsError == true ? new SolidColorBrush(Color.FromRgb(255, 59, 48)) : (Brush)FindResource("Violet");
+        StopNoticeText.Foreground = notice?.IsError == true ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : (Brush)FindResource("Violet");
     }
     // Jump button: a small circle with a down arrow only; its accessible name is 「新着メッセージ」 once something new arrived while reading older messages, else 「最新へ」; hidden at the bottom.
     private ReplyReference? shownQuote;
