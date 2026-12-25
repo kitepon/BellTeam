@@ -322,17 +322,44 @@ private struct SettingsCategoryRow: View {
         let status = status
         HStack(spacing: 12) {
             SettingsIconTile(symbol: page.symbol, tint: page.tint)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary).lineLimit(detailLines).fixedSize(horizontal: false, vertical: true)
+            SettingsRowText {
+                Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary)
+            } detail: {
                 // Mac's narrow column keeps one line (rows of equal height; the page head says it in full); iPhone and iPad wrap to two.
                 Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted).lineLimit(detailLines).truncationMode(.tail)
                     .accessibilityIdentifier("settings-state-\(page.rawValue)")
+            } badge: {
+                if let badge = status.badge { BellBadge(text: badge, tone: status.tone, onSelection: selected) }
             }
-            .layoutPriority(1)
-            Spacer(minLength: 6)
-            if let badge = status.badge { BellBadge(text: badge, tone: status.tone, onSelection: selected) }
         }
         .padding(.vertical, 3)
+    }
+}
+
+/// The name and state of a settings row. The badge sits beside them when the whole name fits on one line with it,
+/// and under them otherwise, so a narrow column never cuts or splits the name (F22).
+private struct SettingsRowText<Title: View, Detail: View, Badge: View>: View {
+    @ViewBuilder let title: Title
+    @ViewBuilder let detail: Detail
+    @ViewBuilder let badge: Badge
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    title.lineLimit(1).fixedSize()
+                    // Ideal width 0: only the name and badge decide whether this shape fits.
+                    detail.frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+                }
+                badge
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                title.lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                detail
+                badge
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
@@ -350,13 +377,13 @@ private struct SettingsAttentionSection: View {
                     Button { open(item.route) } label: {
                         HStack(spacing: 12) {
                             SettingsIconTile(symbol: item.page.symbol, tint: item.page.tint)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.page.title).foregroundStyle(.primary).lineLimit(ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).fixedSize(horizontal: false, vertical: true)
+                            SettingsRowText {
+                                Text(item.page.title).foregroundStyle(.primary)
+                            } detail: {
                                 Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).truncationMode(.tail)
+                            } badge: {
+                                if let badge = item.status.badge { BellBadge(text: badge, tone: item.status.tone) }
                             }
-                            .layoutPriority(1)
-                            Spacer(minLength: 6)
-                            if let badge = item.status.badge { BellBadge(text: badge, tone: item.status.tone) }
                         }
                         .padding(.vertical, 3)
                         .contentShape(Rectangle())
