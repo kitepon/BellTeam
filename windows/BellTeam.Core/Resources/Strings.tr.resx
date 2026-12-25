@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Bugün {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Dün {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Bazı planlar okunamadı. Yalnızca okunabilenler gösteriliyor.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Yapay zekâ kullanımı için aylık abonelik gerekir. Telefondaki BellTeam uygulamasından abone olun, ardından bu cihazda Ayarlar’daki “{0}” bölümünü kontrol edin. İlk kurulum sırasında rehberle sohbet, görüntüleme ve dışa aktarma ücretsiz kalır.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR göster (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Onaylamak istediğiniz cihazdaki QR'ı tarayın. Yalnızca kendinizin başlattığı işlemleri onaylayın. İki cihazı aynı ağa (aynı LAN'a) bağlayın.</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Yine de yanıt gelmezse güvenlik yazılımınızda BellTeam iletişimine (aynı ağdan gelen bağlantılara) izin verin.</value></data>

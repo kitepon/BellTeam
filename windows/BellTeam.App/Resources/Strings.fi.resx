@@ -1125,7 +1125,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Ajastus ”{0}” poistetaan. Aiemmat tulokset säilyvät, mutta ajastusta ei voi palauttaa.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Käyttöehdot</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Ylläpitäjä: kitepon.dev　Yhteys: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Jatka ilman tilausta (keskustelu oppaan kanssa, katselu ja vienti ovat ilmaisia)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Jatka ilman tilausta (ilmaista: keskustelu oppaan kanssa käyttöönoton aikana, katselu, vienti)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Käyttöehdot</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Tietosuojakäytäntö</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Tuki</value></data>

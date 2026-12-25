@@ -1125,7 +1125,7 @@ I'd like to set this up</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Schedule “{0}” will be deleted permanently. Results from past runs are preserved.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Terms of Service</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Operator: kitepon.dev　Contact: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continue without a subscription (guide chat, reading and export are free)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continue without a subscription (free: guide chat during initial setup, reading, export)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Terms of Use</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>

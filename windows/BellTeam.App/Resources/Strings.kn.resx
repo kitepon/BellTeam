@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>«{0}» ವೇಳಾಪಟ್ಟಿಯನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಈಗಾಗಲೇ ನಡೆಸಿದ ಕಾರ್ಯಗಳ ಫಲಿತಾಂಶಗಳು ಉಳಿಯುತ್ತವೆ. ಅಳಿಸಿದ ವೇಳಾಪಟ್ಟಿಯನ್ನು ಮರಳಿ ಪಡೆಯಲಾಗದು.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ಬಳಕೆಯ ನಿಯಮಗಳು</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>ನಿರ್ವಹಣೆ: kitepon.dev　ಸಂಪರ್ಕ: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಇಲ್ಲದೆ ಮುಂದುವರಿಸಿ (ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಚಾಟ್, ವೀಕ್ಷಣೆ ಮತ್ತು ರಫ್ತು ಉಚಿತ)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಇಲ್ಲದೆ ಮುಂದುವರಿಸಿ (ಉಚಿತ: ಆರಂಭಿಕ ಸೆಟಪ್ ವೇಳೆ ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಚಾಟ್, ವೀಕ್ಷಣೆ, ರಫ್ತು)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ಬಳಕೆಯ ನಿಯಮಗಳು</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>ಗೌಪ್ಯತಾ ನೀತಿ</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>ಬೆಂಬಲ</value></data>

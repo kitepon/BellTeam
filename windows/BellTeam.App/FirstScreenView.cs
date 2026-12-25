@@ -95,6 +95,7 @@ internal sealed class FirstScreenView : StackPanel
     internal static Button Button(string label, Brush background, Brush foreground, Action click, string id, bool bordered = false)
     {
         var button = Capsule(label, background, foreground, 14, 15, new Thickness(18, 13, 18, 13));
+        button.Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };   // long in every language: wrap, never clip
         button.FontWeight = FontWeights.SemiBold; button.HorizontalAlignment = HorizontalAlignment.Stretch; button.Margin = new Thickness(0, 14, 0, 0);
         if (bordered) { button.BorderBrush = Secondary;   /* F1/H1: the white Google button's edge must show on the card */ button.BorderThickness = new Thickness(1); }
         System.Windows.Automation.AutomationProperties.SetName(button, label); System.Windows.Automation.AutomationProperties.SetAutomationId(button, id);

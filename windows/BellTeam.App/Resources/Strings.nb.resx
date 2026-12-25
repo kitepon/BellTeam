@@ -1125,7 +1125,7 @@ Jeg vil sette opp dette</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Planen «{0}» slettes. Tidligere resultater beholdes, men slettingen kan ikke angres.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Bruksvilkår</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Drift: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsett uten abonnement (chat med veilederen, visning og eksport er gratis)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsett uten abonnement (gratis: chat med veilederen under førstegangsoppsettet, visning, eksport)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Bruksvilkår</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Personvernerklæring</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Brukerstøtte</value></data>

@@ -374,6 +374,7 @@ internal static class CoreStrings
     public static string LatticeStops_StopTime_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeStops_StopTime_1"), a0);
     public static string LatticeStops_StopTime_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeStops_StopTime_2"), a0);
     public static string LatticeStops_Unread_1 => Get("LatticeStops_Unread_1");
+    public static string LocalForm_AiRefused_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LocalForm_AiRefused_1"), a0);
     public static string LocalForm_Apple_1 => Get("LocalForm_Apple_1");
     public static string LocalForm_ApproveLead_1 => Get("LocalForm_ApproveLead_1");
     public static string LocalForm_Blocked_1 => Get("LocalForm_Blocked_1");

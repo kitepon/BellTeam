@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>ఈరోజు {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>నిన్న {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>కొన్ని పని చార్ట్‌లను చదవలేకపోయాం. చదివినవే చూపిస్తున్నాం.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>AIని ఉపయోగించడానికి నెలవారీ సబ్‌స్క్రిప్షన్ అవసరం. ఫోన్‌లోని BellTeam యాప్‌లో సబ్‌స్క్రైబ్ చేసి, ఆపై ఈ పరికరంలోని సెట్టింగ్‌లలో “{0}” చూడండి. ప్రారంభ సెటప్ సమయంలో గైడ్‌తో చాట్, వీక్షణ, ఎగుమతి ఉచితంగానే ఉంటాయి.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR చూపు (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>ఆమోదించాల్సిన పరికరంలో కనిపించే QRను స్కాన్ చేయండి. మీరు ప్రారంభించినవాటినే ఆమోదించండి. రెండు పరికరాలను ఒకే నెట్‌వర్క్‌కు (అదే LAN) కనెక్ట్ చేయండి.</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>ఇప్పటికీ స్పందన రాకపోతే, భద్రతా సాఫ్ట్‌వేర్ సెట్టింగ్‌లలో BellTeam కమ్యూనికేషన్‌ను (అదే నెట్‌వర్క్ నుంచి వచ్చే కనెక్షన్లు) అనుమతించండి.</value></data>

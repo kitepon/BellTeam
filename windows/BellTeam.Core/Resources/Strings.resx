@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>今日 {0}</value><comment>{0} = time;  | sites: LatticeStops.cs:55 StopTime: statement | ja chars: 6</comment></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>昨日 {0}</value><comment>{0} = time;  | sites: LatticeStops.cs:55 StopTime: statement | ja chars: 6</comment></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>一部の工程表を読めませんでした。読めた分だけ表示しています。</value><comment> | sites: LatticeStops.cs:42 Unread: - | ja chars: 30</comment></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>AIの利用には月額購読が必要です。購読はスマホのBellTeamアプリで行い、この端末では設定の「{0}」で確認してください。初期設定中の案内役との会話、閲覧、書き出しは無料で使えます。</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QRを出す（Apple）</value><comment> | sites: LocalForm.cs:49 Apple: - | ja chars: 12</comment></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>承認したい端末に出ているQRを読み取ります。自分で始めたものだけ承認してください。2台は同じネットワーク（同じLAN）につないでください。</value><comment> | sites: LocalForm.cs:85 ApproveLead: - | ja chars: 69</comment></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>それでも返事が届かない時は、セキュリティソフトの設定で、BellTeamの通信（同じネットワーク内の受信）を許可してください。</value><comment> | sites: LocalForm.cs:62 Blocked: - | ja chars: 63</comment></data>

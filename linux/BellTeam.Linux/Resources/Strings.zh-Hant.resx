@@ -1120,7 +1120,7 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>此伺服器的對話與設定不會消失。再次使用時需要登入。</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>要刪除「{0}」嗎？</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam 在您自己的環境（Docker）中執行，並連接您自己 AI 的帳號，例如 Claude Code 或 Codex。</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>不訂閱，繼續使用（與導覽助手對話、瀏覽及匯出皆免費）</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>不訂閱，繼續使用（免費：初始設定期間與導覽助手對話、瀏覽、匯出）</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>請輸入LAN上BellTeam的URL。外部連線使用HTTPS。</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>發生問題。請確認連線，稍候再試。</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>受阻清單</value></data>

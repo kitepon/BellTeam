@@ -7,6 +7,7 @@
   "supportEmail": "contact@kitepon.dev",
   "supportUrl": "https://kitepon.dev/support/",
   "serverGuideUrl": "https://github.com/kitepon/BellTeam/blob/main/docs/server-installation.md",
+  "serverGuideUrlEn": "https://github.com/kitepon/BellTeam/blob/main/docs/server-installation.en.md",
   "repositoryUrl": "https://github.com/kitepon/BellTeam",
   "privacyPolicyUrl": "https://kitepon.dev/apps/bellteam/privacy/",
   "termsUrl": "https://kitepon.dev/apps/bellteam/terms/"

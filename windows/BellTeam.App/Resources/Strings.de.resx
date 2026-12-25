@@ -1125,7 +1125,7 @@ Das möchte ich einrichten</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Der Zeitplan „{0}“ wird gelöscht. Bisherige Ergebnisse bleiben erhalten. Das Löschen lässt sich nicht rückgängig machen.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Betreiber: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Ohne Abo fortfahren (Chat mit dem Assistenten, Anzeigen und Exportieren kostenlos)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Ohne Abo fortfahren (kostenlos: Chat mit dem Assistenten bei der Ersteinrichtung, Anzeigen, Export)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Datenschutzrichtlinie</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>

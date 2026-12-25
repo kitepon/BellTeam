@@ -1125,7 +1125,7 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Raspored „{0}” bit će izbrisan. Dosadašnji rezultati ostaju. Brisanje je nepovratno.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Uvjeti korištenja</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Pružatelj usluge: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Nastavi bez pretplate (razgovor s vodičem, pregled i izvoz su besplatni)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Nastavi bez pretplate (besplatno: razgovor s vodičem tijekom početnog postavljanja, pregled, izvoz)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Uvjeti korištenja</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Pravila privatnosti</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Podrška</value></data>

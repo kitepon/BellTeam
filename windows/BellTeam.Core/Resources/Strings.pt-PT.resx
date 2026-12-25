@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>hoje às {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>ontem às {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Não foi possível ler alguns planos. São mostrados apenas os que foram lidos.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>A utilização da IA requer uma subscrição mensal. Subscreva na app BellTeam do telemóvel e depois verifique “{0}” nas Definições deste dispositivo. A conversa com o guia na configuração inicial, a consulta e a exportação continuam gratuitas.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Mostrar QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Leia o QR apresentado no dispositivo que quer aprovar. Aprove apenas pedidos iniciados por si. Ligue ambos à mesma rede (mesma LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Se continuar sem resposta, permita nas definições do software de segurança as comunicações do BellTeam (receção na mesma rede).</value></data>

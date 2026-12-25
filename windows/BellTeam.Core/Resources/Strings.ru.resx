@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Сегодня {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Вчера {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Некоторые планы прочитать не удалось. Показаны только доступные.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Для использования ИИ нужна ежемесячная подписка. Оформите её в приложении BellTeam на телефоне, затем проверьте «{0}» в настройках этого устройства. Общение с помощником при первоначальной настройке, просмотр и экспорт остаются бесплатными.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Показать QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Сканируйте QR на устройстве, которое хотите одобрить. Одобряйте только запросы, начатые вами. Оба устройства должны быть в одной сети (одной LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Если ответа всё равно нет, разрешите в настройках защитного ПО связь BellTeam (входящие подключения в той же сети).</value></data>

@@ -1125,7 +1125,7 @@ Jag vill sätta upp det här</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Schemat ”{0}” tas bort. Resultat från tidigare körningar finns kvar, men schemat kan inte återställas.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Användarvillkor</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Drift: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsätt utan abonnemang (chatta med guiden, läsa och exportera gratis)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsätt utan abonnemang (gratis: chatt med guiden under den första konfigurationen, läsning, export)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Användarvillkor</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Integritetspolicy</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>

@@ -1125,7 +1125,7 @@ Quero configurar isso</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>O agendamento “{0}” será excluído. Os resultados das execuções anteriores serão mantidos. A exclusão é irreversível.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Termos de uso</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Operado por kitepon.dev. Contato: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuar sem assinatura (conversar com o guia, visualizar e exportar é grátis)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuar sem assinatura (grátis: conversa com o guia na configuração inicial, visualização, exportação)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Termos de Uso</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Política de Privacidade</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Suporte</value></data>

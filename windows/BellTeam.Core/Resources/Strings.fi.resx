@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>tänään {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>eilen {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Osaa kaavioista ei voitu lukea. Vain luetut näytetään.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Tekoälyn käyttö vaatii kuukausitilauksen. Tee tilaus puhelimen BellTeam-sovelluksessa ja tarkista sitten tällä laitteella Asetuksista “{0}”. Keskustelu oppaan kanssa käyttöönoton aikana, katselu ja vienti pysyvät ilmaisina.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Näytä QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Skannaa hyväksyttävän laitteen QR-koodi. Hyväksy vain itse aloittamasi pyyntö. Yhdistä laitteet samaan verkkoon (samaan LAN-verkkoon).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Jos vastausta ei silti saada, salli tietoturvaohjelmistossa BellTeam-liikenne (saapuvat yhteydet samasta verkosta).</value></data>

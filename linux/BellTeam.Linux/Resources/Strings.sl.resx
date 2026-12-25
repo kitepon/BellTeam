@@ -1120,7 +1120,7 @@ To želim nastaviti</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Pogovori in nastavitve na tem strežniku ne bodo izbrisani. Za ponovno uporabo se morate prijaviti.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Želite izbrisati »{0}«?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam deluje v vašem lastnem okolju (Docker) in se povezuje z računi vaše lastne umetne inteligence, kot sta Claude Code ali Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Nadaljuj brez naročnine (klepet z vodnikom, ogled in izvoz so brezplačni)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Nadaljuj brez naročnine (brezplačno: klepet z vodnikom med začetno nastavitvijo, ogled, izvoz)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Vnesite URL strežnika BellTeam v omrežju LAN. Za zunanji dostop uporabite HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Prišlo je do napake. Preverite povezavo, počakajte trenutek in poskusite znova.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Seznam blokad</value></data>

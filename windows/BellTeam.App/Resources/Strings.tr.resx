@@ -1125,7 +1125,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>“{0}” zamanlaması silinecek. Önceki çalıştırmaların sonuçları korunur. Silme işlemi geri alınamaz.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Kullanım Koşulları</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>İşleten: kitepon.dev　İletişim: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Abone olmadan devam et (rehberle sohbet, görüntüleme ve dışa aktarma ücretsiz)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Abone olmadan devam et (ücretsiz: ilk kurulum sırasında rehberle sohbet, görüntüleme, dışa aktarma)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Kullanım Koşulları</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Gizlilik Politikası</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Destek</value></data>

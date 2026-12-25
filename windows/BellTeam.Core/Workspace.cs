@@ -54,7 +54,7 @@ public interface IImageCodec<TImage>
 }
 
 // Refused here on this device, so nothing was sent: never reported as an unconfirmed result.
-public sealed class AiNotAllowedException() : Exception(LocalFormText.StatusUnpaid);
+public sealed class AiNotAllowedException() : Exception(LocalFormText.AiRefused);
 
 public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
 {

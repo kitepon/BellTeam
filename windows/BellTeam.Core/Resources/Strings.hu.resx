@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Ma {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Tegnap {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Néhány tervdiagram nem olvasható. Csak az olvashatók jelennek meg.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Az MI használatához havi előfizetés szükséges. Fizessen elő a telefonos BellTeam alkalmazásban, majd ezen az eszközön ellenőrizze a Beállításokban: „{0}”. A kezdeti beállítás alatti beszélgetés az útmutatóval, a megtekintés és az exportálás továbbra is ingyenes.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR megjelenítése (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Olvassa be a jóváhagyandó eszközön látható QR-kódot. Csak azt hagyja jóvá, amit Ön indított. A két eszköz ugyanahhoz a hálózathoz (LAN-hoz) csatlakozzon.</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Ha továbbra sem érkezik válasz, a biztonsági szoftverben engedélyezze a BellTeam kommunikációját, vagyis a helyi hálózatról érkező kapcsolatokat.</value></data>

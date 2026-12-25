@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Заплановане завдання «{0}» буде видалено. Результати попередніх запусків збережуться. Видалення незворотне.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Умови використання</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Оператор: kitepon.dev　Контакт: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Продовжити без підписки (чат із помічником, перегляд і експорт безкоштовні)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Продовжити без підписки (безкоштовно: чат із помічником під час початкового налаштування, перегляд, експорт)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Умови використання</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Політика конфіденційності</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Підтримка</value></data>

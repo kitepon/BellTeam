@@ -1125,7 +1125,7 @@ Mau siapkan ini</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Jadwal “{0}” akan dihapus. Hasil eksekusi sebelumnya tetap ada, tetapi jadwal ini tidak dapat dipulihkan.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Ketentuan Penggunaan</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Pengelola: kitepon.dev　Kontak: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Lanjut tanpa langganan (obrolan dengan pemandu, akses baca, dan ekspor gratis)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Lanjut tanpa langganan (gratis: obrolan dengan pemandu saat penyiapan awal, baca, ekspor)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Ketentuan Penggunaan</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Kebijakan Privasi</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Dukungan</value></data>

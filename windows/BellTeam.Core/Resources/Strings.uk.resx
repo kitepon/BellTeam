@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Сьогодні {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Учора {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Не вдалося прочитати частину планів. Показано лише прочитані.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Для використання ШІ потрібна щомісячна підписка. Оформіть її в застосунку BellTeam на телефоні, а потім перевірте «{0}» у налаштуваннях цього пристрою. Чат із помічником під час початкового налаштування, перегляд і експорт залишаються безкоштовними.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Показати QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Відскануйте QR на пристрої, який хочете схвалити. Схвалюйте лише дії, які почали самі. Обидва пристрої мають бути в одній мережі (одній LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Якщо відповіді досі немає, дозвольте зв’язок BellTeam у налаштуваннях захисту (вхідні з’єднання в тій самій мережі).</value></data>

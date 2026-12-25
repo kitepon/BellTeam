@@ -1120,7 +1120,7 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ನ ಸಂಭಾಷಣೆಗಳು ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಅಳಿಯುವುದಿಲ್ಲ. ಮತ್ತೆ ಬಳಸಲು ಲಾಗಿನ್ ಅಗತ್ಯ.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}” ಅನ್ನು ಅಳಿಸುವುದೇ?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam ನಿಮ್ಮ ಸ್ವಂತ ಪರಿಸರದಲ್ಲಿ (Docker) ಚಲಿಸುತ್ತದೆ ಮತ್ತು Claude Code ಅಥವಾ Codex ನಂತಹ ನಿಮ್ಮ ಸ್ವಂತ AI ಖಾತೆಗಳಿಗೆ ಸಂಪರ್ಕಗೊಳ್ಳುತ್ತದೆ.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಇಲ್ಲದೆ ಮುಂದುವರಿಸಿ (ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಚಾಟ್, ವೀಕ್ಷಣೆ ಮತ್ತು ರಫ್ತು ಉಚಿತ)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>ಚಂದಾದಾರಿಕೆ ಇಲ್ಲದೆ ಮುಂದುವರಿಸಿ (ಉಚಿತ: ಆರಂಭಿಕ ಸೆಟಪ್ ವೇಳೆ ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಚಾಟ್, ವೀಕ್ಷಣೆ, ರಫ್ತು)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LANನಲ್ಲಿರುವ BellTeam URL ನಮೂದಿಸಿ. ಹೊರಗಿನ ಸಂಪರ್ಕಕ್ಕೆ HTTPS ಬಳಸಿ.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>ಏನೋ ತಪ್ಪಾಗಿದೆ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ, ಸ್ವಲ್ಪ ಕಾಯ್ದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>ತಡೆಗಳ ಪಟ್ಟಿ</value></data>

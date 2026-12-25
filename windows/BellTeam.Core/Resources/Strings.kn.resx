@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>ಇಂದು {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>ನಿನ್ನೆ {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>ಕೆಲವು ಚಾರ್ಟ್‌ಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಓದಿದವುಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>AI ಬಳಸಲು ಮಾಸಿಕ ಚಂದಾದಾರಿಕೆ ಅಗತ್ಯ. ಫೋನ್‌ನ BellTeam ಆ್ಯಪ್‌ನಲ್ಲಿ ಚಂದಾದಾರರಾಗಿ, ನಂತರ ಈ ಸಾಧನದ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “{0}” ಪರಿಶೀಲಿಸಿ. ಆರಂಭಿಕ ಸೆಟಪ್ ವೇಳೆ ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಚಾಟ್, ವೀಕ್ಷಣೆ ಮತ್ತು ರಫ್ತು ಉಚಿತವಾಗಿಯೇ ಇರುತ್ತವೆ.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR ತೋರಿಸಿ (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>ಅನುಮೋದಿಸಬೇಕಾದ ಸಾಧನದಲ್ಲಿ ಕಾಣುವ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ನೀವೇ ಆರಂಭಿಸಿದ್ದನ್ನು ಮಾತ್ರ ಅನುಮೋದಿಸಿ. ಎರಡೂ ಸಾಧನಗಳನ್ನು ಒಂದೇ ನೆಟ್‌ವರ್ಕ್‌ಗೆ (ಒಂದೇ LAN) ಸಂಪರ್ಕಿಸಿ.</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>ಆದರೂ ಪ್ರತಿಕ್ರಿಯೆ ಬರದಿದ್ದರೆ, ಭದ್ರತಾ ಸಾಫ್ಟ್‌ವೇರ್‌ನಲ್ಲಿ BellTeam ಸಂವಹನಕ್ಕೆ (ಅದೇ ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ ಒಳಬರುವ ಸಂಪರ್ಕಕ್ಕೆ) ಅನುಮತಿ ನೀಡಿ.</value></data>
