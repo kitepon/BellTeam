@@ -268,6 +268,26 @@ public sealed class DeviceRoleCardTests
         Assert.Empty(card.Children);
     });
 
+    // F8: a poll shows the demotion, and a later promotion on the same card is told again.
+    [Fact]
+    public Task PollDemotesAParentAndARecoveryPromotesItAgain() => Ui.Run(async () =>
+    {
+        var server = "parent";
+        var card = new DeviceRoleCard(() => new DeviceRoleOperations(() => Task.FromResult<string?>(server), _ => Task.FromResult("parent"), null,
+            SignOutOthers: () => Task.FromResult(0)), error => error.Message, CancellationToken.None);
+        var told = new List<string?>();
+        card.RoleShown += () => told.Add(card.Role);
+        await card.LoadAsync();
+        await card.FollowRoleAsync();
+        server = "child";
+        await card.FollowRoleAsync();
+        Assert.Contains(card.Children.OfType<TextBlock>(), text => text.Text == LinuxStrings.DeviceRoleCard_HeadingChild);
+        await card.FollowRoleAsync();
+        Click(card, "使えない親端末から引き継ぐ");
+        Click(card, "Appleで引き継ぐ");
+        Assert.Equal(["parent", "child", "parent"], told);
+    });
+
     private static void Click(DeviceRoleCard card, string label)
     {
         card.Children.OfType<Button>().Single(button => Equals(label, button.Content))
