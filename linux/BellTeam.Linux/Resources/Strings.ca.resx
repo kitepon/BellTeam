@@ -1185,4 +1185,7 @@ Vull configurar-ho</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>No s'ha trobat aquest MCP (ja s'ha eliminat).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>No s'ha acceptat l'entrada: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Llista d'MCP i addicions personals</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Comença com a pare des d'aquest dispositiu</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registra com a dispositiu fill</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Inicia el registre d'un dispositiu nou al servidor actual.</value></data>
 </root>

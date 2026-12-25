@@ -17,7 +17,7 @@ public sealed class DeviceRoleCardTests
         string? recovered = null;
         var approved = new TaskCompletionSource<bool>();
         var card = new DeviceRoleCard(() => new DeviceRoleOperations(
-            () => Task.FromResult("child"),
+            () => Task.FromResult<string?>("child"),
             chosen => { recovered = chosen; return Task.FromResult("parent"); },
             async (code, confirm) =>
             {
@@ -49,7 +49,7 @@ public sealed class DeviceRoleCardTests
     {
         string? asked = null;
         var parentCard = new DeviceRoleCard(() => new DeviceRoleOperations(
-            () => Task.FromResult("parent"), null,
+            () => Task.FromResult<string?>("parent"), null,
             async (code, confirm) => { var yes = await confirm("parent"); return yes ? "https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbr1:fixture" : null; }), error => error.Message, CancellationToken.None);
         await parentCard.LoadAsync();
         Assert.Single(parentCard.Children.OfType<TextBox>()).Text = "pasted-parent-request";
@@ -64,7 +64,7 @@ public sealed class DeviceRoleCardTests
 
         var shown = new TaskCompletionSource();
         var childCard = new DeviceRoleCard(() => new DeviceRoleOperations(
-            () => Task.FromResult("child"),
+            () => Task.FromResult<string?>("child"),
             _ => Task.FromResult("parent"),
             null,
             async (provider, show, cancel) => { asked = provider; show(new HandOverView("lbq4:sample", _ => Task.FromResult("lbc1:sample"), _ => Task.FromResult<string?>(null))); shown.SetResult(); await Task.Delay(Timeout.Infinite, cancel); return "child"; }),
@@ -84,7 +84,7 @@ public sealed class DeviceRoleCardTests
     {
         var calls = 0;
         var parent = new DeviceRoleCard(() => new DeviceRoleOperations(
-            () => Task.FromResult("parent"), null, (_, _) => Task.FromResult<string?>(null),
+            () => Task.FromResult<string?>("parent"), null, (_, _) => Task.FromResult<string?>(null),
             SignOutOthers: () => { calls++; return Task.FromResult(2); }), error => error.Message, CancellationToken.None);
         await parent.LoadAsync();
         Click(parent, "ほかの端末をサインアウト");
@@ -93,7 +93,7 @@ public sealed class DeviceRoleCardTests
         Assert.Contains(parent.Children.OfType<TextBlock>(), text => text.Text == "ほかの端末 2 台をサインアウトしました。");
 
         var child = new DeviceRoleCard(() => new DeviceRoleOperations(
-            () => Task.FromResult("child"), _ => Task.FromResult("parent"), null,
+            () => Task.FromResult<string?>("child"), _ => Task.FromResult("parent"), null,
             SignOutOthers: () => Task.FromResult(0)), error => error.Message, CancellationToken.None);
         await child.LoadAsync();
         Assert.DoesNotContain(child.Children.OfType<Button>(), button => (string?)button.Content == "ほかの端末をサインアウト");
@@ -103,7 +103,7 @@ public sealed class DeviceRoleCardTests
     [Fact]
     public Task ParentApprovingElsewhereShowsNoPasteBoxAndTellsItsRole() => Ui.Run(async () =>
     {
-        var card = new DeviceRoleCard(() => new DeviceRoleOperations(() => Task.FromResult("parent"), null, null,
+        var card = new DeviceRoleCard(() => new DeviceRoleOperations(() => Task.FromResult<string?>("parent"), null, null,
             SignOutOthers: () => Task.FromResult(0)), error => error.Message, CancellationToken.None);
         var told = new List<string?>();
         card.RoleShown += () => told.Add(card.Role);
@@ -141,6 +141,51 @@ public sealed class DeviceRoleCardTests
         finally { storage.Delete(recursive: true); }
     });
 
+    // Contract 1.76 11.12: a read starts no entry. Only a parent start the person already asked for (no server then) runs; otherwise the lost registration is dropped.
+    [Theory]
+    [InlineData(false, null, "lost")]
+    [InlineData(true, "parent", "start,entered-none")]
+    public async Task AReadStartsAnEntryOnlyForAWaitingParentStart(bool waiting, string? expected, string trace)
+    {
+        var steps = new List<string>(); var registered = false;
+        var role = await DeviceRoleCard.ReadEntryAsync(
+            () => registered ? Task.FromResult("parent") : throw new Kitepon.LoginBilling.Desktop.LoginBillingException("not_signed_in", 401),
+            error => error is Kitepon.LoginBilling.Desktop.LoginBillingException { Code: "not_signed_in" },
+            () => Task.FromResult(waiting),
+            () => { registered = true; steps.Add("start"); return Task.CompletedTask; },
+            () => { steps.Add("lost"); return Task.CompletedTask; },
+            () => steps.Add("entered"));
+        Assert.Equal(expected, role);
+        Assert.Equal(trace.Replace(",entered-none", ""), string.Join(',', steps));
+    }
+
+    [Fact]
+    public async Task ARefusalOtherThanNotSignedInIsNotReadAsUnregistered()
+    {
+        var refusal = await Assert.ThrowsAsync<Kitepon.LoginBilling.Desktop.LoginBillingException>(() => DeviceRoleCard.ReadEntryAsync(
+            () => throw new Kitepon.LoginBilling.Desktop.LoginBillingException("bad_request", 400), error => error is Kitepon.LoginBilling.Desktop.LoginBillingException { Code: "not_signed_in" },
+            () => Task.FromResult(true), () => Task.CompletedTask, () => Task.CompletedTask, () => { }));
+        Assert.Equal("bad_request", refusal.Code);
+    }
+
+    [Fact]
+    public Task AnUnregisteredPurchaserIsOfferedTheStartTheChildJoinAndTheHandOver() => Ui.Run(async () =>
+    {
+        var started = 0;
+        var card = new DeviceRoleCard(() => new DeviceRoleOperations(() => Task.FromResult<string?>(null), null, null,
+            HandOver: (_, _, _) => Task.FromResult("parent"), Start: () => { started++; return Task.FromResult<string?>("parent"); }, Join: (_, _, _) => Task.FromResult("child")),
+            error => error.Message, CancellationToken.None);
+        await card.LoadAsync();
+        Button Named(string title) => card.Children.OfType<Button>().Single(button => Equals(button.Content, title));
+        Assert.Equal(new object?[] { LinuxStrings.DeviceRoleCard_StartParent, LinuxStrings.DeviceRoleCard_JoinAsChild, LinuxStrings.DeviceRoleCard_HandOverStart },
+            card.Children.OfType<Button>().Select(button => button.Content).ToArray());
+        Assert.Equal(0, started);
+        Named(LinuxStrings.DeviceRoleCard_StartParent).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(0, started);   // the confirmation stands between the offer and keys/start
+        Named(LinuxStrings.DeviceRoleCard_StartParent).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(1, started);
+    });
+
     private sealed class RoleBody : HttpMessageHandler
     {
         public Uri? Path { get; private set; }
@@ -164,7 +209,7 @@ public sealed class DeviceRoleCardTests
     [InlineData("parent")]
     public Task PcRoleWithoutActionsDrawsNoCard(string role) => Ui.Run(async () =>
     {
-        var card = new DeviceRoleCard(() => new DeviceRoleOperations(() => Task.FromResult(role), null, null), error => error.Message, CancellationToken.None);
+        var card = new DeviceRoleCard(() => new DeviceRoleOperations(() => Task.FromResult<string?>(role), null, null), error => error.Message, CancellationToken.None);
         await card.LoadAsync();
         Assert.Empty(card.Children);
     });

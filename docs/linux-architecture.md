@@ -21,7 +21,7 @@ flowchart LR
   Enter[MainWindow.EnterAsync · Ready] --> Sync[LinuxAccountStore.SyncAsync]
   Pending --> Sync
   Sync -->|keys/accept, then keys/me| Body
-  Sync -->|401 not_signed_in = removed by Sign Out Other Devices| Revoked[SignOutLocal, Revoked event, first screen returns]
+  Sync -->|401 not_signed_in with a kept reply = removed, once| Revoked[SignOutLocal, Revoked event, first screen returns]
 ```
 
 The settings page fixes the selected body origin for this card's lifetime. A stored device key is enough to read its registered role even when the role form has no saved sign-in. A registered child confirms promotion and picks Apple or Google. The library verifies that fresh sign-in against the account bound to the original key. The body retains the entry and its remaining children, and removes the previous parent key. A parent can verify a bound code, confirm adding the child, and copy or show the sealed return link. Key and role sign-in storage are separate from the existing purchase and receipt form. A keyless installation keeps its current access and purchase state. [Body contract](architecture/modules/usage/device-roles.md).

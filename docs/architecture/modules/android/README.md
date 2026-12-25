@@ -13,7 +13,18 @@
 
 契約の入口と出口（詳細な図は[Androidアーキテクチャ](../../../android-architecture.md)）。
 - **起動順とAI利用の門：** [modules/linux](../linux/README.md)の表（LinuxとAndroid共通）。
-- **子端末の取り消し（F9）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`）。状態の所有者は`AccountStore`（`pending-add.json`）と`PhoneShell.SyncRoleAsync`。本体接続のたびに保留の add を送り、自分の項目を読む。401 `not_signed_in` は「親にほかの端末としてサインアウトされた」ので、`SignOutLocal` して最初の画面へ戻る。それ以外の失敗は設定の役割カードが見せる。
+- **登録の読み取りと取り消し（F9、契約1.76 §11.12）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`・`keys/start`）。状態の所有者は`AccountStore`（`pending-add.json`、親の開始待ち`start-parent`）。読み取りは`DeviceRoleCard.ReadEntryAsync`の1つで、本体接続の同期・役割カード・Linux版が共有する。読み取りは、本人の親ボタンが待たせた開始のほかには入口を作らない。
+
+| 状態・出来事 | 次 |
+|---|---|
+| 親ボタン（`AccountCard.ParentAsync`）でPlayの購入が確かめられた | `start-parent`を置く（サーバー接続前でも残る） |
+| 読み取り：保留のaddがある | `keys/accept`で送り、addと`start-parent`を消す |
+| 読み取り：`keys/me` 200 | 役割を出し、`start-parent`を消す |
+| 401 `not_signed_in`・`start-parent`あり・購入あり | `keys/start`（`already_in_entry`は成功扱い）→`keys/me`、`start-parent`を消す。失敗は残して次の接続で再試行 |
+| 401・上以外・受けた返事がある | `SignOutLocal`（1回だけ）。自分の購入が無ければ最初の画面へ。未登録を返す |
+| 401・上以外・返事が無い | 何もしない。未登録を返す（「閲覧・書き出しのみ」のまま使える） |
+| 未登録＋自分の購入（役割カード） | 「この端末から親として始める」（確認→`keys/start`）・「子端末として登録する」・「使える親端末から引き継ぐ」 |
+| アカウントを削除 | `start-parent`と保留のaddを消す |
 - **承認の欄は親だけ：** 設定の利用と課金の「別の端末を承認する」（`ApprovePanel`）は、役割カード（`DeviceRoleCard`）がサーバーから読んだ役割が親の時だけ出す（購入を持つだけでは出さない。引き継ぎ後の旧い親は購入を持ったまま子になる）。購入を持つ親の貼り付け欄は `ApprovePanel` の1つだけで、購入を持たない親は役割カードの欄を使う。サーバーにつなぐ前の関門は役割が無いので、購入を持つ端末に出す。
 - **鍵穴の接続先（F8）：** login-billing 0.31.11（契約1.76 §11.8）で、https と、loopback・私設LAN（RFC1918・リンクローカル・`.local`）の http。ほかの http はライブラリが `bad_request` で拒む。
 - **Cloudflare Accessのログイン：** 従来どおりシステムのWebViewのCookie（`AccessSession`）。Linux版の転送方式（F11）はAndroidでは使わない。

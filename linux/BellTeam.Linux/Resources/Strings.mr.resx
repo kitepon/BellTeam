@@ -1185,4 +1185,7 @@
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>हा MCP सापडला नाही (आधीच काढला गेला आहे).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>इनपुट स्वीकारले गेले नाही: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP यादी आणि वैयक्तिक भर</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>या डिव्हाइसवरून पालक म्हणून सुरू करा</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>चाइल्ड डिव्हाइस म्हणून नोंदवा</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>सध्याच्या सर्व्हरवर नवीन डिव्हाइसची नोंदणी सुरू करा.</value></data>
 </root>

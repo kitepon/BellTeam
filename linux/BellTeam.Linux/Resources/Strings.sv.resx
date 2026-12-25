@@ -1185,4 +1185,7 @@ Jag vill konfigurera det här</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Den här MCP:n hittades inte (den är redan borttagen).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Inmatningen godtogs inte: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP-lista och personliga tillägg</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Starta som förälder från den här enheten</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registrera som barnenhet</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Startar registrering av en ny enhet på den nuvarande servern.</value></data>
 </root>

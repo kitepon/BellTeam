@@ -1185,4 +1185,7 @@ I want to set this up</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>This MCP was not found (already removed).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>The input was not accepted: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP list and personal additions</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Start as parent from this device</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Register as a child device</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Starts registering a new device with the current core.</value></data>
 </root>

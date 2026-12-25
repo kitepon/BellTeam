@@ -1185,4 +1185,7 @@ Quero configurar isto</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Este MCP não foi encontrado (já foi removido).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>A entrada não foi aceite: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Lista de MCP e adições pessoais</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Começar como principal neste dispositivo</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registar como dispositivo secundário</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Inicia o registo de um novo dispositivo no servidor atual.</value></data>
 </root>

@@ -1185,4 +1185,7 @@
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>এই MCP পাওয়া যায়নি (ইতিমধ্যে মুছে ফেলা হয়েছে)।</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ইনপুট গ্রহণ করা হয়নি: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP তালিকা ও ব্যক্তিগত সংযোজন</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>এই ডিভাইস থেকে প্যারেন্ট হিসেবে শুরু করুন</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>চাইল্ড ডিভাইস হিসেবে নিবন্ধন করুন</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>বর্তমান সার্ভারে নতুন ডিভাইসের নিবন্ধন শুরু করুন।</value></data>
 </root>

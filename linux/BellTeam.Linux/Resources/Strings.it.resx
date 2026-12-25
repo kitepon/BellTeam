@@ -1185,4 +1185,7 @@ Voglio configurarlo</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Questo MCP non è stato trovato (già rimosso).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>L’input non è stato accettato: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Elenco MCP e aggiunte personali</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Inizia come genitore da questo dispositivo</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registra come dispositivo figlio</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Avvia la registrazione di un nuovo dispositivo sull’attuale BellTeam.</value></data>
 </root>

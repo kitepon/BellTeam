@@ -1185,4 +1185,7 @@ Saya mahu menyediakan ini</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>MCP ini tidak ditemui (sudah dialih keluar).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Input tidak diterima: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Senarai MCP dan tambahan peribadi</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Mula dari peranti ini sebagai induk</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Daftar sebagai peranti anak</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Mulakan pendaftaran peranti baharu pada pelayan semasa.</value></data>
 </root>

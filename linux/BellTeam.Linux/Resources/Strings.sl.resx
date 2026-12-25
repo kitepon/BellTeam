@@ -1185,4 +1185,7 @@ To želim nastaviti</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Tega MCP-ja ni mogoče najti (je že odstranjen).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Vnos ni bil sprejet: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Seznam MCP-jev in osebni dodatki</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Začni kot nadrejena iz te naprave</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registriraj kot podrejeno napravo</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Začne registracijo nove naprave na trenutnem strežniku.</value></data>
 </root>

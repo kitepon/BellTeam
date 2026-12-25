@@ -44,9 +44,12 @@ internal static class LinuxAccountStore
         connected = origin;
         if (Local is not { } local || Client(origin) is not { } client) return;
         if (PendingAdd is not null) { await client.SendAddAsync(PendingAdd, token); File.Delete(PendingAddPath); }
-        try { await client.MeAsync(token); }
-        catch (LoginBillingException error) when (error.Code == "not_signed_in") { local.SignOutLocal(); Revoked?.Invoke(); }
+        await ReadEntryAsync(client, token);
     }
+    // A PC starts no entry. The lost registration is dropped once, with its accepted reply: a later read finds none, so reading and export stay open.
+    private static Task<string?> ReadEntryAsync(KeyholeClient client, CancellationToken token) => DeviceRoleCard.ReadEntryAsync(
+        async () => (await client.MeAsync(token)).Role, error => error is LoginBillingException { Code: "not_signed_in" }, () => Task.FromResult(false), () => Task.CompletedTask,
+        () => { if (Local is { } local && local.PaidUntil() is not null) { local.SignOutLocal(); Revoked?.Invoke(); } return Task.CompletedTask; }, () => { });
 
     internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token,
         string storage = "BellTeam.DeviceRoles", HttpMessageHandler? transport = null) => new(() =>
@@ -56,7 +59,7 @@ internal static class LinuxAccountStore
         if (keys.Pub is null) return null;
         var client = new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, transport);
         return new DeviceRoleOperations(
-            async () => (await client.MeAsync(token)).Role,
+            () => ReadEntryAsync(client, token),
             null,
             null);
     }, error => error is LoginBillingException billing

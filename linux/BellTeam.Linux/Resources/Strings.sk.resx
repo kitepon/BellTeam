@@ -1185,4 +1185,7 @@ Chcem to nastaviť</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Toto MCP sa nenašlo (už bolo odstránené).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Vstup nebol prijatý: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Zoznam MCP a osobné doplnky</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Začať ako nadradené z tohto zariadenia</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Zaregistrovať ako podriadené zariadenie</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Spustí registráciu nového zariadenia na súčasnom serveri.</value></data>
 </root>

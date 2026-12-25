@@ -1185,4 +1185,7 @@
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>ਇਹ MCP ਨਹੀਂ ਮਿਲਿਆ (ਪਹਿਲਾਂ ਹੀ ਹਟਾਇਆ ਜਾ ਚੁੱਕਾ ਹੈ)।</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ਇਨਪੁੱਟ ਸਵੀਕਾਰ ਨਹੀਂ ਕੀਤੀ ਗਈ: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP ਸੂਚੀ ਅਤੇ ਨਿੱਜੀ ਜੋੜ</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਪੇਰੈਂਟ ਵਜੋਂ ਸ਼ੁਰੂ ਕਰੋ</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>ਚਾਈਲਡ ਡਿਵਾਈਸ ਵਜੋਂ ਰਜਿਸਟਰ ਕਰੋ</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>ਮੌਜੂਦਾ ਸਰਵਰ ’ਤੇ ਨਵੇਂ ਡਿਵਾਈਸ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ।</value></data>
 </root>

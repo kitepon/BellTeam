@@ -1185,4 +1185,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Ovaj MCP nije pronađen (već je uklonjen).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Unos nije prihvaćen: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>Popis MCP-ova i osobni dodaci</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>Pokreni kao nadređeni s ovog uređaja</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>Registriraj kao podređeni uređaj</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>Pokreće registraciju novog uređaja na trenutačnom poslužitelju.</value></data>
 </root>

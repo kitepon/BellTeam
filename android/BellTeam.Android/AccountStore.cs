@@ -45,13 +45,22 @@ public static class AccountStore
         }
         set { if (value is null) File.Delete(PendingAddPath); else File.WriteAllText(PendingAddPath, JsonSerializer.Serialize(new { key = value.Key, role = value.Role, issued = value.Issued, signer = value.Signer, s = value.S })); }
     }
+    // Contract 1.76 11.12: the person's own parent start (AccountCard's parent button) taken before any server; the first authenticated connection runs it. A read starts no entry without it.
+    private static string StartRequestedPath => Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "start-parent");
+    internal static bool StartRequested
+    {
+        get => File.Exists(StartRequestedPath);
+        set { if (value) File.WriteAllText(StartRequestedPath, ""); else File.Delete(StartRequestedPath); }
+    }
+    // The server no longer knows this device and it holds no purchase of its own: the first screen returns (PhoneShell).
+    internal static Action? Revoked;
     internal static LoginBillingException Refusal(string code) => new(code, 0, null, null);
 
     internal static DeviceRoleCard CreateRoleCard(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token) => new(() => RoleOperations(origin, access, tokens, token), error => error is LoginBillingException billing
         ? BellTeam.Core.LocalFormText.Failure(billing.Code, billing.Status)
         : DeviceRoleCard.Unexpected, token);
 
-    // Contract 1.75 11.12: on every authenticated body connection (PhoneShell.EnterAsync) the kept add is sent and an unbound parent starts its entry (both are what Read does), so no visit to Settings is needed.
+    // Contract 1.75 11.12: on every authenticated body connection (PhoneShell.EnterAsync) the kept add is sent and a waiting parent start runs (both are what Read does), so no visit to Settings is needed.
     internal static Task SyncRoleAsync(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token) => RoleOperations(origin, access, tokens, token) is { } operations ? operations.Read() : Task.CompletedTask;
 
     private static DeviceRoleOperations? RoleOperations(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token)
@@ -62,19 +71,42 @@ public static class AccountStore
         var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage, access.Cookies,
             authorization: _ => tokens.Load(origin) is { Length: > 0 } bearer ? new AuthenticationHeaderValue("Bearer", bearer) : null);
         if (keys.PublicKey() is null) return null;
-        async Task FlushPendingAddAsync() { if (PendingAdd is { } add) { await keys.SendAddAsync(add).WaitAsync(token); PendingAdd = null; } }
+        async Task FlushPendingAddAsync() { if (PendingAdd is { } add) { await keys.SendAddAsync(add).WaitAsync(token); PendingAdd = null; StartRequested = false; } }
         var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes(LocalFormIds.AppleBundleId));
+        async Task<bool> OwnsAsync() => (await form.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId));
+        async Task<string> MeAsync() => (await keys.MeAsync().WaitAsync(token)).Role;
+        async Task StartEntryAsync()
+        {
+            try { await keys.StartAsync().WaitAsync(token); }
+            catch (LoginBillingException error) when (error.Code == "already_in_entry") { }   // the connection's sync and the role card ran the same start
+            StartRequested = false;
+        }
+        async Task LostAsync()
+        {
+            if (form.PaidUntil() is null) return;
+            form.SignOutLocal();   // the accepted reply ends with the registration (once: the next read finds none)
+            if (!await OwnsAsync()) Revoked?.Invoke();
+        }
+        Func<string, Action<HandOverView>, CancellationToken, Task<string>> Ask(bool handOver) => async (provider, show, attempt) =>
+        {
+            var request = await form.MakeRequestAsync(activity, provider, handOver, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt);
+            var taker = JoinLink.Taker(link => form.TakeAsync(link)); JoinLink.Takers.Add(taker);
+            try
+            {
+                show(new HandOverView(request.Qr, cancel => request.BoundCodeAsync(activity).WaitAsync(cancel), async pasted => { try { return (await form.TakeAsync(pasted)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
+                var outcome = await request.AwaitOutcomeAsync().WaitAsync(attempt);   // a pasted return link ends the request the same way (the taker above), so one path sends the add
+                if (outcome is not { Joined: true, Add: { } add }) throw Refusal(outcome.Refused ?? "add_missing");
+                await keys.SendAddAsync(add).WaitAsync(attempt);
+                StartRequested = false;
+            }
+            finally { JoinLink.Takers.Remove(taker); request.Dispose(); }
+            return await MeAsync();
+        };
         return new DeviceRoleOperations(
             async () =>
             {
                 await FlushPendingAddAsync();
-                try { return (await keys.MeAsync().WaitAsync(token)).Role; }
-                // A parent that has only its unbound key is not in an entry yet: it starts one (contract 1.73), only when Play holds its own purchase.
-                catch (LoginBillingException error) when (error.Code == "not_signed_in")
-                {
-                    if (!(await form.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId))) throw;
-                    await keys.StartAsync().WaitAsync(token); return (await keys.MeAsync().WaitAsync(token)).Role;
-                }
+                return await DeviceRoleCard.ReadEntryAsync(MeAsync, error => error is LoginBillingException { Code: "not_signed_in" }, async () => StartRequested && await OwnsAsync(), StartEntryAsync, LostAsync, () => StartRequested = false);
             },
             async provider =>
             {
@@ -89,22 +121,12 @@ public static class AccountStore
                 catch (LoginBillingException error) when (error.Code == "signin_required")
                 { await form.SignInLocalAsync(activity, (form.KeptSignIn()?.Provider ?? await ProviderChoice.AskAsync())).WaitAsync(token); return await form.AnswerReplacementCodeAsync(activity, code, confirm).WaitAsync(token); }   // the provider this phone signed in with; none kept = the person chooses Apple or Google in the settings card (ProviderChoice, contract 1.75 11.12)
             },
-            // Contract 1.75 11.12: a child asks the working old parent to hand the parent role over: one makeRequest(provider, handOver: true), the QR and the join code for the old parent, then the wait for its answer.
-            async (provider, show, attempt) =>
-            {
-                var request = await form.MakeRequestAsync(activity, provider, true, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt);
-                var taker = JoinLink.Taker(link => form.TakeAsync(link)); JoinLink.Takers.Add(taker);
-                try
-                {
-                    show(new HandOverView(request.Qr, cancel => request.BoundCodeAsync(activity).WaitAsync(cancel), async pasted => { try { return (await form.TakeAsync(pasted)).Refused; } catch (LoginBillingException error) { return error.Code; } }));
-                    var outcome = await request.AwaitOutcomeAsync().WaitAsync(attempt);   // a pasted return link ends the request the same way (the taker above), so one path sends the add
-                    if (outcome is not { Joined: true, Add: { } add }) throw Refusal(outcome.Refused ?? "add_missing");
-                    await keys.SendAddAsync(add).WaitAsync(attempt);
-                }
-                finally { JoinLink.Takers.Remove(taker); request.Dispose(); }
-                return (await keys.MeAsync().WaitAsync(token)).Role;
-            },
-            SignOutOthers: () => keys.SignOutOthersAsync().WaitAsync(token));   // keys/others: only a parent; the server answers how many other keyholes it removed
+            // Contract 1.75 11.12: a child (or an unregistered device) asks the working old parent to hand the parent role over: one makeRequest(provider, handOver: true), the QR and the join code for the old parent, then the wait for its answer.
+            Ask(true),
+            SignOutOthers: () => keys.SignOutOthersAsync().WaitAsync(token),
+            // Unregistered with the Play purchase: the account card hides its ways then, so the role card offers the start and the child join.
+            Start: OwnsPurchase ? async () => { await StartEntryAsync(); return await MeAsync(); } : null,
+            Join: OwnsPurchase ? Ask(false) : null);   // keys/others: only a parent; the server answers how many other keyholes it removed
     }
     // One line per Apple return (the library builds it: time, fields, Apple's error code; never a token, code or subject) goes to the app's own log file in its private files folder, and nowhere else.
     internal static string AppleReturnLogPath => Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "apple-return.log");

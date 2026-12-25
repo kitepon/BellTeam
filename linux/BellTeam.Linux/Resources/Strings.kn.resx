@@ -1185,4 +1185,7 @@
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>ಈ MCP ಕಂಡುಬಂದಿಲ್ಲ (ಈಗಾಗಲೇ ತೆಗೆದುಹಾಕಲಾಗಿದೆ).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ಇನ್‌ಪುಟ್ ಅನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿಲ್ಲ: {0}</value></data>
   <data name="Settings_Detail_Mcp" xml:space="preserve"><value>MCP ಪಟ್ಟಿ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸೇರ್ಪಡೆಗಳು</value></data>
+  <data name="DeviceRoleCard_StartParent" xml:space="preserve"><value>ಈ ಸಾಧನದಿಂದ ಪೋಷಕರಾಗಿ ಪ್ರಾರಂಭಿಸಿ</value></data>
+  <data name="DeviceRoleCard_JoinAsChild" xml:space="preserve"><value>ಚೈಲ್ಡ್ ಸಾಧನವಾಗಿ ನೋಂದಾಯಿಸಿ</value></data>
+  <data name="DeviceRoleCard_StartLead" xml:space="preserve"><value>ಈಗಿನ ಸರ್ವರ್‌ನಲ್ಲಿ ಹೊಸ ಸಾಧನದ ನೋಂದಣಿ ಪ್ರಾರಂಭಿಸಿ.</value></data>
 </root>
