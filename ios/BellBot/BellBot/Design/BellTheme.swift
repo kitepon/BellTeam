@@ -18,6 +18,19 @@ enum BellTheme {
     static let canvas = Color(red: 0.974, green: 0.971, blue: 0.985)
     static let line = Color(red: 0.90, green: 0.89, blue: 0.94)
 
+    /// A white glyph on these system tints is under 4.5:1, so their tiles use a darker solid of the same hue.
+    static func iconTile(_ tint: Color) -> AnyShapeStyle {
+        switch tint {
+        case .orange: AnyShapeStyle(Color(red: 0.71, green: 0.33, blue: 0.04))
+        case .brown: AnyShapeStyle(Color(red: 0.49, green: 0.33, blue: 0.23))
+        case .cyan: AnyShapeStyle(Color(red: 0.05, green: 0.45, blue: 0.56))
+        case .gray: AnyShapeStyle(Color(red: 0.36, green: 0.38, blue: 0.46))
+        default: AnyShapeStyle(tint.gradient)
+        }
+    }
+    /// An empty field's example words, readable where the system placeholder is not (>= 4.5:1).
+    static func prompt(_ words: LocalizedStringKey) -> Text { Text(words).foregroundStyle(muted) }
+
     #if targetEnvironment(macCatalyst)
     static let messageFontSize: CGFloat = 18
     static let inputFontSize: CGFloat = 18
