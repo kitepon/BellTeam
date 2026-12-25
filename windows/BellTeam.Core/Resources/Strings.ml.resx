@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>ആദ്യ {0} ആഴ്ച സൗജന്യം.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>ആദ്യ {0} മാസം സൗജന്യം.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>ആദ്യ {0} വർഷം സൗജന്യം.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>ആദ്യ {0} ദിവസം സൗജന്യം.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>ആദ്യ {0} ആഴ്ച സൗജന്യം.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>ആദ്യ {0} മാസം സൗജന്യം.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>ആദ്യ {0} വർഷം സൗജന്യം.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>അനുമതി നൽകിയില്ല.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>ഈ ഉൽപ്പന്നം ഇതുവരെ ലോഡ് ചെയ്തിട്ടില്ല. വീണ്ടും ശ്രമിക്കുക.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.</value></data>

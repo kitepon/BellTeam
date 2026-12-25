@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Первые {0} нед. бесплатно.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Первые {0} мес. бесплатно.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Первые {0} г. бесплатно.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Первые {0} дн. бесплатно.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Первые {0} нед. бесплатно.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Первые {0} мес. бесплатно.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Первые {0} г. бесплатно.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Запрос отклонён.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Товар ещё не загружен. Повторите попытку.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Войдите снова.</value></data>

@@ -158,6 +158,36 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertNil(recovery.pendingAdd)
     }
 
+    /// r4: approved while the server is already set, and the relaunch order, both send the kept add.
+    func testAKeptAddIsSentOnceTheServerSessionIsReady() async throws {
+        let (recovery, add, session) = try await roleEnrollmentFixture()
+        defer { session.invalidateAndCancel(); UserDefaults.standard.removeObject(forKey: LocalAccount.pendingAddKey) }
+        UserDefaults.standard.set(try JSONEncoder().encode(add), forKey: LocalAccount.pendingAddKey)
+        let account = LocalAccount(productId: "p", passStore: InMemoryPassStore())
+        XCTAssertTrue(account.hasPendingAdd)
+        account.setPaid(nil, recovery: recovery)
+        XCTAssertEqual(recovery.pendingAdd, add)
+        let server = try XCTUnwrap(URL(string: "https://bell.test.invalid/"))
+        // setPaid injected this recovery under the server's base, so no new one is made.
+        XCTAssertEqual(recovery.base.absoluteString, "https://bell.test.invalid/api/device-roles")
+
+        await account.resumePendingEntry { (server, false, .shared) }
+        XCTAssertTrue(account.hasPendingAdd)
+        // The fixture rejects the first request: the add stays and the card can say why.
+        await account.resumePendingEntry { (server, true, .shared) }
+        XCTAssertTrue(account.hasPendingAdd)
+        XCTAssertNotNil(recovery.enrollmentFailure)
+        // The next launch against a server that takes it: the stored add is sent with no button.
+        let (accepting, _, other) = try await roleEnrollmentFixture(host: "accepts.bell.test.invalid")
+        defer { other.invalidateAndCancel() }
+        account.setPaid(nil, recovery: accepting)
+        let accepted = try XCTUnwrap(URL(string: "https://accepts.bell.test.invalid/"))
+        await account.resumePendingEntry { (accepted, true, .shared) }
+        XCTAssertFalse(account.hasPendingAdd)
+        XCTAssertNotNil(accepting.enrolled)
+        XCTAssertNil(UserDefaults.standard.data(forKey: LocalAccount.pendingAddKey))
+    }
+
     private func roleEnrollmentFixture(host: String = "bell.test.invalid", issued: Date = Date()) async throws
         -> (RegisteredDeviceRecovery, Add, URLSession) {
         let appId = "dev.kitepon.bellbot"
@@ -293,6 +323,9 @@ private final class DeviceRoleRecoveryProtocol: URLProtocol {
             case "lost-reply.bell.test.invalid":
                 client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
                 return
+            case "accepts.bell.test.invalid":
+                status = 200
+                body = #"{"entry":"same-entry","role":"child"}"#
             default:
                 status = 503
                 body = #"{"error":"temporarily_unavailable"}"#

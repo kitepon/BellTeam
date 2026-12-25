@@ -42,7 +42,7 @@ public sealed class AppLanguageTests
     }
 
     [Fact]
-    public async Task AChosenLanguageIsSentAsAcceptLanguageAndTheOsLanguageSendsNone()
+    public async Task AReadCarriesTheChosenLanguageOrTheOsLanguage()
     {
         var echo = new Echo();
         try
@@ -52,7 +52,7 @@ public sealed class AppLanguageTests
             Assert.Equal("ja", echo.Header);
             AppLanguage.Start(null);
             using (var api = new BellApi(new Uri("http://localhost/"), echo)) await api.GetAsync<JsonElement>("/x");
-            Assert.Equal("", echo.Header);
+            Assert.Equal(System.Globalization.CultureInfo.CurrentUICulture.Name, echo.Header);
         }
         finally { AppLanguage.Start(null); }
     }

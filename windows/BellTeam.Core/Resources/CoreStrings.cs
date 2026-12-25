@@ -785,6 +785,10 @@ internal static class CoreStrings
     public static string StoreAccount_FreeFirst_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("StoreAccount_FreeFirst_2"), a0);
     public static string StoreAccount_FreeFirst_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("StoreAccount_FreeFirst_3"), a0);
     public static string StoreAccount_FreeFirst_4(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("StoreAccount_FreeFirst_4"), a0);
+    public static string StoreAccount_FreeFirstOne_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("StoreAccount_FreeFirstOne_1"), a0);
+    public static string StoreAccount_FreeFirstOne_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("StoreAccount_FreeFirstOne_2"), a0);
+    public static string StoreAccount_FreeFirstOne_3(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("StoreAccount_FreeFirstOne_3"), a0);
+    public static string StoreAccount_FreeFirstOne_4(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("StoreAccount_FreeFirstOne_4"), a0);
     public static string StoreAccount_Buy_2(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("StoreAccount_Buy_2"), a0, a1);
     public static string StoreAccount_DeclinedLine_1 => Get("StoreAccount_DeclinedLine_1");
     public static string StoreAccount_Failure_1 => Get("StoreAccount_Failure_1");

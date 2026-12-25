@@ -63,8 +63,8 @@ public sealed class BellApi : IDisposable
             try
             {
                 using var request = new HttpRequestMessage(HttpMethod.Get, path);
-                // The Owner's unset display name is worded by the server in the request's language.
-                if (path == "/api/owner" || path.StartsWith("/api/owner?", StringComparison.Ordinal)) NameUiLanguage(request);
+                // Server-worded text in an answer (Owner's unset name, AI sign-in and switching) is written in the request's language.
+                NameUiLanguage(request);
                 return await JsonAsync<T>(request, timeout.Token, Timeout.InfiniteTimeSpan);
             }
             catch (Exception) when (attempt == 0 && timeout.IsCancellationRequested && !token.IsCancellationRequested) { }

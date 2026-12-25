@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>ಮೊದಲ {0} ವಾರಗಳು ಉಚಿತ.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>ಮೊದಲ {0} ತಿಂಗಳುಗಳು ಉಚಿತ.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>ಮೊದಲ {0} ವರ್ಷಗಳು ಉಚಿತ.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>ಮೊದಲ {0} ದಿನ ಉಚಿತ.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>ಮೊದಲ {0} ವಾರ ಉಚಿತ.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>ಮೊದಲ {0} ತಿಂಗಳು ಉಚಿತ.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>ಮೊದಲ {0} ವರ್ಷ ಉಚಿತ.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>ಅನುಮತಿಸಲಿಲ್ಲ.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>ಈ ಉತ್ಪನ್ನ ಇನ್ನೂ ಲೋಡ್ ಆಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</value></data>

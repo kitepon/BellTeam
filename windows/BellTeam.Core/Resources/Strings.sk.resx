@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Prvých {0} týždňov zdarma.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Prvých {0} mesiacov zdarma.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Prvých {0} rokov zdarma.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Prvý {0} deň zdarma.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Prvý {0} týždeň zdarma.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Prvý {0} mesiac zdarma.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Prvý {0} rok zdarma.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Nebolo povolené.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Tento produkt ešte nie je načítaný. Skúste to znova.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Prihláste sa znova.</value></data>
