@@ -291,10 +291,12 @@ internal sealed class LoginView : StartupBackdrop
         var lockIcon = Icons.Draw(Icons.Lock, 22, Brushes.White); lockIcon.HorizontalAlignment = HorizontalAlignment.Left;
         var text = MacUi.Text(LinuxStrings.StartupViews_LoginView_2, 17, Brushes.White, FontWeight.SemiBold); text.Margin = new Thickness(32, 0, 0, 0); text.VerticalAlignment = VerticalAlignment.Center;
         var arrow = Icons.Draw(Icons.ChevronRight, 18, Brushes.White); arrow.HorizontalAlignment = HorizontalAlignment.Right; row.Children.Add(lockIcon); row.Children.Add(text); row.Children.Add(arrow);
-        var fill = new Border { Child = row, Background = BellTheme.ProminentFill, CornerRadius = new CornerRadius(20), Padding = new Thickness(23, 0), BoxShadow = BoxShadows.Parse("0 8 16 0 #386147D4") };
+        var fill = new Border { Child = row, Background = BellTheme.ProminentFill, CornerRadius = new CornerRadius(20), Padding = new Thickness(23, 0) };
         var notice = MacUi.Text("", 12, BellTheme.Red, margin: new Thickness(0, 8, 0, 0)); notice.TextAlignment = TextAlignment.Center;
         Button? login = null;
-        login = MacUi.Bare(fill, () => _ = Run(), LinuxStrings.StartupViews_LoginView_2); bottom.Children.Add(login);
+        login = MacUi.Bare(fill, () => _ = Run(), LinuxStrings.StartupViews_LoginView_2);
+        // The shadow is outside the button: inside, the button's bounds cut it into pale square corners.
+        bottom.Children.Add(new Border { Child = login, CornerRadius = new CornerRadius(20), BoxShadow = BoxShadows.Parse("0 8 16 0 #386147D4") });
         async Task Run() { login!.IsEnabled = false; notice.Text = ""; if (await signIn() is { } failure) notice.Text = failure; login.IsEnabled = true; }
         var caption = MacUi.Text(LinuxStrings.StartupViews_LoginView_4, 12, BellTheme.Muted, margin: new Thickness(0, 18, 0, 0)); caption.TextAlignment = TextAlignment.Center; bottom.Children.Add(caption);
         bottom.Children.Add(notice);

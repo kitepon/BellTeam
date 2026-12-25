@@ -24,6 +24,10 @@ public sealed class ApprovePanel : StackPanel
     private TaskCompletionSource<bool>? asking;
     private string? askedRole;   // 1.54: the role the wanting device asks for; "parent" = a hand-over, this phone steps down
 
+    // This phone is no longer the parent: only what the last answer left (the result, the return link) stays.
+    private bool closed;
+    public bool Closed { get => closed; set { if (closed != value) { closed = value; Render(); } } }
+
     public ApprovePanel(CancellationToken token)
     {
         this.token = token; Spacing = 0;
@@ -32,22 +36,28 @@ public sealed class ApprovePanel : StackPanel
     // The phone's own camera opened this app with the QR's link (1.49): answer it as if the scanner had read it. The card keeps this panel across its re-renders, so it listens while attached.
     protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); JoinLink.Changed += TakeLink; TakeLink(); }
     protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) { JoinLink.Changed -= TakeLink; base.OnDetachedFromVisualTree(e); }
-    private void TakeLink() => Dispatcher.UIThread.Post(() => { if (!busy && JoinLink.Take() is { } link) _ = ApproveAsync(link); });
+    private void TakeLink() => Dispatcher.UIThread.Post(() => { if (!busy && !closed && JoinLink.Take() is { } link) _ = ApproveAsync(link); });
 
     private void Render()
     {
         Children.Clear();
+        if (closed) { RenderOutcome(); return; }
         Children.Add(new Border { Height = 1, Background = Hairline, Margin = new Thickness(0, 16, 0, 4) });
         Children.Add(Text(StoreAccountText.ApproveTitle, 16, Ink, FontWeight.Bold, new Thickness(0, 8, 0, 0)));
         if (asking is { } answer) { RenderAsking(answer); return; }
         Children.Add(Text(LocalFormText.ApproveLead, 13, Muted, null, new Thickness(0, 6, 0, 0)));
         Children.Add(Button(StoreAccountText.ApproveScan, ScanAsync, true));
         // 1.60: the wanting device's code, pasted, goes the way a scanned text goes.
-        var paste = new TextBox { Text = pasted, TextWrapping = TextWrapping.Wrap, Watermark = LocalFormText.PasteLabel, FontSize = 14, Margin = new Thickness(0, 14, 0, 0) };
+        var paste = new TextBox { Text = pasted, TextWrapping = TextWrapping.Wrap, MaxLines = 4, Watermark = LocalFormText.PasteLabel, FontSize = 14, Margin = new Thickness(0, 14, 0, 0) };
         Avalonia.Automation.AutomationProperties.SetName(paste, LocalFormText.PasteLabel); Avalonia.Input.TextInput.TextInputOptions.SetContentType(paste, Avalonia.Input.TextInput.TextInputContentType.Url); Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(paste, false);
         paste.TextChanged += (_, _) => pasted = paste.Text;
         Children.Add(paste);
         Children.Add(Button(LocalFormText.PasteUse, UsePastedAsync, false));
+        RenderOutcome();
+    }
+
+    private void RenderOutcome()
+    {
         if (returnLink is { } back) RenderReturn(back);
         if (busy && asking is null) Children.Add(new ProgressBar { IsIndeterminate = true, Width = 72, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0) });   // 1.73: a spinner during sign-in and the answer
         if (result is not null) Children.Add(Text(result, 14, Ink, FontWeight.SemiBold, new Thickness(0, 12, 0, 0)));
