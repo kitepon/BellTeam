@@ -70,7 +70,7 @@ struct HomeView: View {
         HStack(spacing: 11) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(BellTheme.muted)
-            TextField("メンバーとルームを探す", text: $search)
+            TextField("メンバーとルームを探す", text: $search, prompt: BellTheme.prompt("メンバーとルームを探す"))
                 .font(.system(size: 15))
                 .textInputAutocapitalization(.never)
             if !search.isEmpty {

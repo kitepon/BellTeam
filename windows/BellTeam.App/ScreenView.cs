@@ -12,7 +12,7 @@ public sealed class ScreenView : Grid
 {
     public static readonly DependencyProperty WorkspaceProperty = DependencyProperty.Register(nameof(Workspace), typeof(Workspace), typeof(ScreenView), new PropertyMetadata(null, WorkspaceChanged));
     public Workspace? Workspace { get => (Workspace?)GetValue(WorkspaceProperty); set => SetValue(WorkspaceProperty, value); }
-    private static readonly Brush Black = Frozen(Colors.Black), BarBackground = Frozen(Color.FromRgb(0x17, 0x17, 0x17)), KeyTint = Frozen(Color.FromArgb(0x24, 255, 255, 255)), Deny = Frozen(Color.FromArgb(0x29, 255, 255, 255)),
+    private static readonly Brush DarkBarRed = Frozen(Color.FromRgb(255, 59, 48)), Black = Frozen(Colors.Black), BarBackground = Frozen(Color.FromRgb(0x17, 0x17, 0x17)), KeyTint = Frozen(Color.FromArgb(0x24, 255, 255, 255)), Deny = Frozen(Color.FromArgb(0x29, 255, 255, 255)),
         Hairline = Frozen(Color.FromArgb(0x1F, 255, 255, 255)), Destructive = Frozen(Color.FromRgb(0xDB, 0x3B, 0x38)), Amber = Frozen(BellColors.Accent("amber")), AmberFill = Frozen(Color.FromArgb(0x2E, 232, 158, 71)),
         AmberLine = Frozen(Color.FromArgb(0xB3, 232, 158, 71)), NoticeRed = Frozen(Color.FromRgb(0xFF, 0x45, 0x3A));
     private static Brush Frozen(Color color) { var brush = new SolidColorBrush(color); brush.Freeze(); return brush; }
@@ -69,7 +69,7 @@ public sealed class ScreenView : Grid
         ShowText(workspace.Screen);
         var line = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         line.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = workspace.ScreenOnline ? InspectorUi.Mint : InspectorUi.Muted, Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center });
-        line.Children.Add(new TextBlock { Text = workspace.ScreenStatus, FontSize = 13, Foreground = workspace.ScreenError is null ? Brushes.White : InspectorUi.Red, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+        line.Children.Add(new TextBlock { Text = workspace.ScreenStatus, FontSize = 13, Foreground = workspace.ScreenError is null ? Brushes.White : DarkBarRed, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
         statusLine.Child = line;
         RenderBar();
     }
