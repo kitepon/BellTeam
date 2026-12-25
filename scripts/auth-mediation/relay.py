@@ -2,7 +2,7 @@
 """Socket relay of the authentication module. Runs as the seat uid (1000), because only that uid can read a seat's cwd
 and can own the main-server user's host.sock. It frames one request line per connection, adds the peer's identity,
 asks the body over one unix socket and returns the body's one reply line unchanged. It holds no policy and no secret."""
-import hashlib, json, os, signal, socket, struct, sys, threading, time, uuid
+import hashlib, json, os, signal, socket, stat, struct, sys, threading, time, uuid
 
 DIR = os.environ.get("AUTH_RELAY_DIR", "/srv/bellteam/shared/tools/auth-mediation")
 BODY = os.environ.get("AUTH_RELAY_BODY", "/srv/bellteam/state/auth-mediation-relay.sock")
@@ -14,8 +14,9 @@ HTTP_ANSWER_SECONDS = 3600  # op http waits this long for the answer: no fixed t
 # A line over it is refused for that request alone ("The request is too large."); the relay keeps serving.
 MAX_REQUEST = MAX_REPLY = -(-(-(-(100 << 20) // 3) * 4 + (4 << 20)) // 3) * 4 + (1 << 20)
 SOCKETS = (("container-socket", "container.sock", 0o666), ("host-socket", "host.sock", 0o600))
-# One socket per container caller of key use (wrap / unwrap): callers/<name>/<name>.sock. Whoever can open it is that caller. A new caller is a body train, on purpose.
-CALLERS = ("mmobank", "auctionbot", "reminderbot", "reminderbot-public", "yuihome", "forklore-web", "forklore-mcp", "poly-daily", "ip-mcp", "call-bridge", "x-article-mcp", "bingo", "bellteam-push", "bughub", "approval-box", "approval-box-test", "books", "bellteam-body", "moomoo-live", "moomoo-japan", "moomoo-manual", "repopeek-mcp", "repopatch-mcp", "bellteam-mcp", "odelic-bridge")
+# Legacy caller sockets: callers/<name>/<name>.sock, and whoever can open one is that caller. This list only shrinks (a test holds it to the 2026-12-25 snapshot):
+# a new caller is a protected folder the body serves (src/auth-mediation-caller-sockets.mjs), never a relay socket.
+CALLERS = ("mmobank", "auctionbot", "reminderbot-public", "yuihome", "forklore-web", "forklore-mcp", "ip-mcp", "call-bridge", "x-article-mcp", "bingo", "bellteam-push", "bughub", "approval-box", "books", "bellteam-body", "moomoo-live", "moomoo-japan", "moomoo-manual", "repopeek-mcp", "repopatch-mcp", "bellteam-mcp", "odelic-bridge")
 # A caller whose socket only its own service account may open: socket 0660 and the folder is NOT re-chmodded (the host prepares it once: group = the service group, setgid, 0750;
 # a socket made there inherits that group). Unprepared, the folder is 0750 owned by the relay's uid: only that uid can open it.
 RESTRICTED = {"bellteam-push": 0o660, "bellteam-body": 0o660, "moomoo-live": 0o660, "moomoo-japan": 0o660, "moomoo-manual": 0o660}  # moomoo-*: the OpenD unlock run, one socket per worker container (host prepares each folder: group = the worker's service group)
@@ -200,6 +201,26 @@ def bind(path, mode):
     return s
 
 
+def drop_retired(folder):
+    """Unlinks the socket a removed caller left behind: nobody listens, but a permission probe would still call it writable."""
+    try:
+        entries = os.listdir(folder)
+    except FileNotFoundError:
+        return
+    for name in entries:
+        if name in CALLERS:
+            continue
+        path = os.path.join(folder, name, name + ".sock")
+        try:
+            st = os.lstat(path)
+            if stat.S_ISSOCK(st.st_mode) and st.st_uid == os.getuid():
+                os.unlink(path)
+        except FileNotFoundError:
+            pass
+        except OSError as e:  # one leftover must not keep the relay from starting
+            print(f"auth-mediation relay: could not remove {path}: {e}", file=sys.stderr, flush=True)
+
+
 def serve(s, via, unit=None):
     while True:
         conn, _ = s.accept()
@@ -225,6 +246,7 @@ def main():
         if name not in RESTRICTED:
             os.chmod(folder, 0o755)
     paths += callers
+    drop_retired(os.path.join(DIR, "callers"))
 
     def stop(*_):
         for p in paths:

@@ -1,7 +1,7 @@
 import { createServer } from 'node:net'
 import { randomUUID } from 'node:crypto'
-import { chmod, lstat, mkdir, rm } from 'node:fs/promises'
-import { join } from 'node:path'
+import { chmod, lstat, mkdir, readdir, rm } from 'node:fs/promises'
+import { join, posix } from 'node:path'
 import { relayAnswer } from './auth-mediation-relay.mjs'
 import { HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS } from './auth-mediation-protocol.mjs'
 
@@ -10,13 +10,14 @@ import { HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS } from './auth-mediation-protoco
 // socket: a process of uid 1000 is "other" unless the host put it in the folder's group (group_add), so a seat is refused by the kernel and cannot chmod or replace the endpoint.
 // The caller's identity stays the LOGICAL unit (the legacy path, a fixed alias per name: grants and audit are unchanged); the socket itself lives in a PHYSICAL root only the body and the
 // callers' groups can reach (a separate persistent bind: the shared callers parent is owned by the seat uid, so it cannot be the protected place). The frame goes to the same relayAnswer and facade.
+// There is no caller list here: the folders the host put under the protected root are the callers, read once at start.
 export const CALLER_ROOT = '/srv/bellteam/shared/tools/auth-mediation/callers' // logical units
 export const PROTECTED_ROOT = '/srv/bellteam-auth-callers' // physical sockets
-export const BODY_CALLERS = Object.freeze(['books', 'bellteam-push', 'moomoo-live', 'moomoo-japan', 'moomoo-manual', 'license-server', 'auctionbot', 'approval-box'])
+const CALLER_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const MAX_LINE = HTTP_LINE_CEILING, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8 // MAX_LINE: the one in-memory ceiling of a request line (protocol file); LINE_MS: no bytes for this long ends the read
 const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 
-export function createAuthMediationCallerSockets({ facade, onFailure = (name, reason) => process.stderr.write(JSON.stringify({ component: 'auth-mediation-caller-sockets', event: 'listener-failed', caller: name, reason }) + '\n'), root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, names = BODY_CALLERS, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createAuthMediationCallerSockets({ facade, onFailure = (name, reason) => process.stderr.write(JSON.stringify({ component: 'auth-mediation-caller-sockets', event: 'listener-failed', caller: name, reason }) + '\n'), root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const servers = new Map(), open = new Set()
   let streams = 0, closed = false
   const unitOf = name => join(root, name, name + '.sock') // logical identity
@@ -24,12 +25,27 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
   // Activated = the host gave this caller a protected folder owned by this uid. Decided once, before any listener is up, and kept for the life of the process: from that moment the logical
   // unit is reserved at every legacy ingress (also while the listener is pending, restarting or stopped), so a restart never reopens the legacy route. Only absence means "not activated".
   const activated = new Set(), failed = new Map()
-  const scanned = (async () => {
-    for (const name of names) {
-      // Anything that exists there (a directory of another owner, a file, a symlink, an unreadable root) reserves the identity: only absence leaves the legacy route open.
-      const info = await lstat(join(physicalRoot, name)).catch(error => (error.code === 'ENOENT' || error.code === 'ENOTDIR' ? null : 'unreadable'))
-      if (info) activated.add(name)
+  const report = (name, reason) => { failed.set(name, reason); try { onFailure(name, reason) } catch {} }
+  // A root that exists but cannot be listed hides which callers are protected, so every caller unit is reserved until it is repaired and the body restarts.
+  let rootFailed = false
+  const failRoot = reason => { rootFailed = true; report('.', reason) }
+  const callerRoot = posix.normalize(root)
+  class ReservedUnits extends Set {
+    has(unit) {
+      if (super.has(unit)) return true
+      if (!rootFailed || typeof unit !== 'string') return false
+      const path = posix.normalize(unit)
+      return path === callerRoot || path.startsWith(callerRoot + '/')
     }
+  }
+  const scanned = (async () => {
+    let info, entries
+    // lstat first: readdir follows a symlink and answers ENOENT for a dangling one, which would read as "absent".
+    try { info = await lstat(physicalRoot) } catch (error) { if (error.code !== 'ENOENT') failRoot(error.code ?? error.message); return }
+    if (!info.isDirectory()) return failRoot('not-a-directory')
+    try { entries = await readdir(physicalRoot) } catch (error) { return failRoot(error.code ?? error.message) }
+    // Anything there under a caller name (a directory of another owner, a file, a symlink) reserves the identity: only absence leaves the legacy route open.
+    for (const name of entries) if (CALLER_NAME.test(name)) activated.add(name); else report(name, 'invalid-name')
   })()
 
   // One connection: one request line in, one answer line out; a run / http-stream then pumps raw bytes between the caller and the module child, as the relay does.
@@ -91,12 +107,12 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
 
   return {
     // The logical units reserved (the relay endpoint refuses frames that name them: they could only be forged). Resolves after the activation scan, never before.
-    units: async () => { await scanned; return new Set([...activated].map(unitOf)) },
+    units: async () => { await scanned; const units = new ReservedUnits(); for (const name of activated) units.add(unitOf(name)); return units },
     status: () => ({ serving: [...servers.keys()], activated: [...activated], failed: Object.fromEntries(failed) }),
     // Only a caller whose protected folder the host gave to this uid is served here; the others stay on the relay (legacy), so nothing is cut before the host moves it.
     async start() {
       await scanned
-      for (const name of names) {
+      for (const name of activated) {
         // One caller's failure (a squatting entry, a failed bind) never stops the others; it stays reserved and shows in status().
         if (closed || servers.has(name) || !(await prepared(name))) continue
         let server = null
@@ -107,10 +123,9 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
           await new Promise((resolve, reject) => { server.once('error', reject); server.listen(path, resolve) })
           await chmod(path, 0o660)
           servers.set(name, server); failed.delete(name)
-        } catch (error) { const reason = error.code ?? error.message; failed.set(name, reason); if (server) server.close(); try { onFailure(name, reason) } catch {} }
+        } catch (error) { if (server) server.close(); report(name, error.code ?? error.message) }
       }
-      for (const name of activated) if (!servers.has(name) && !failed.has(name)) { failed.set(name, 'malformed'); try { onFailure(name, 'malformed') } catch {} // reserved but its folder is not a directory of this uid: visible, not served
-      }
+      for (const name of activated) if (!servers.has(name) && !failed.has(name)) report(name, 'malformed') // reserved but its folder is not a directory of this uid: visible, not served
     },
     async close() {
       closed = true
