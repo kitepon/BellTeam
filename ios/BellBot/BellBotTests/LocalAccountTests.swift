@@ -7,7 +7,8 @@ import XCTest
 @MainActor
 final class LocalAccountTests: XCTestCase {
     func testWordsNameTheWayOutNotTheCode() {
-        XCTAssertEqual(LocalAccount.words(LoginBillingError(code: "unreachable_same_wifi")), LocalAccount.localWords("unreachable_same_wifi"))
+        let unreachable = LocalAccount.words(LoginBillingError(code: "unreachable_same_wifi"))
+        XCTAssertEqual(unreachable, (LocalAccount.localWords("unreachable_same_wifi") ?? "") + "\n" + JoinCodeWords.ownHint)
         XCTAssertNotNil(LocalAccount.localWords("unreachable_same_wifi"))
         XCTAssertNil(LocalAccount.localWords("zzz"))
         XCTAssertNotEqual(LocalAccount.words(LoginBillingError(code: "local_network_denied")), LocalAccount.words(LoginBillingError(code: "zzz")))
