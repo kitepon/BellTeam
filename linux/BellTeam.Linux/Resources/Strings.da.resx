@@ -1120,7 +1120,7 @@ Jeg vil konfigurere dette</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Samtaler og indstillinger på denne server slettes ikke. Du skal logge ind for at bruge den igen.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Vil du slette „{0}“?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam kører i dit eget miljø (Docker) og forbindes til konti til din egen AI, f.eks. Claude Code eller Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Fortsæt uden abonnement (chat med guiden, visning og eksport er gratis)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Fortsæt uden abonnement (gratis: chat med guiden under den første opsætning, visning, eksport)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Indtast URL'en til BellTeam på dit LAN. Ekstern adgang bruger HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Noget gik galt. Kontrollér forbindelsen, vent lidt, og prøv igen.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blokeringer</value></data>

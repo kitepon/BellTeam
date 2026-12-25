@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>dnes {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>včera {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Niektoré plány sa nepodarilo načítať. Zobrazujeme len načítané.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Na používanie AI je potrebné mesačné predplatné. Predplaťte si ho v aplikácii BellTeam v telefóne a potom na tomto zariadení skontrolujte „{0}“ v Nastaveniach. Čet so sprievodcom pri úvodnom nastavení, prezeranie a export zostávajú zadarmo.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Zobraziť QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Naskenujte QR zobrazený na zariadení, ktoré chcete schváliť. Schváľte len požiadavku, ktorú ste sami spustili. Obe zariadenia pripojte k rovnakej sieti (rovnakej LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Ak odpoveď stále neprichádza, povoľte v bezpečnostnom softvéri komunikáciu BellTeam (prichádzajúce spojenia v rovnakej sieti).</value></data>

@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>I dag {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>I går {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Nogle procesplaner kunne ikke læses. Kun de læste vises.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Brug af AI kræver et månedligt abonnement. Tegn abonnement i BellTeam-appen på telefonen, og tjek derefter “{0}” under Indstillinger på denne enhed. Chat med guiden under den første opsætning, visning og eksport er stadig gratis.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Vis QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Scan QR-koden på den enhed, du vil godkende. Godkend kun anmodninger, du selv har startet. Begge enheder skal være på samme netværk (samme LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Hvis der stadig ikke kommer svar, skal sikkerhedssoftwaren tillade BellTeam-kommunikation (indgående trafik på samme netværk).</value></data>

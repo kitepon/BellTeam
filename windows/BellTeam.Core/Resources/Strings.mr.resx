@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>आज {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>काल {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>काही कार्यतक्ते वाचता आले नाहीत. वाचता आलेलेच दाखवत आहे.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>AI वापरण्यासाठी मासिक सदस्यता आवश्यक आहे. फोनवरील BellTeam ॲपमध्ये सदस्यता घ्या, नंतर या डिव्हाइसवर सेटिंग्जमधील “{0}” तपासा. प्रारंभिक सेटअपदरम्यान मार्गदर्शकाशी चॅट, पाहणे व निर्यात मोफतच राहतात.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR दाखवा (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>मंजूर करायच्या डिव्हाइसवर दिसणारा QR स्कॅन करा. स्वतः सुरू केलेल्यालाच मंजुरी द्या. दोन्ही डिव्हाइस एकाच नेटवर्कला (त्याच LAN ला) जोडा.</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>तरीही प्रतिसाद न मिळाल्यास, सुरक्षा सॉफ्टवेअरमध्ये BellTeam च्या संवादाला (त्याच नेटवर्कमधील येणाऱ्या कनेक्शनना) परवानगी द्या.</value></data>

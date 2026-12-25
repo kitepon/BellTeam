@@ -1125,7 +1125,7 @@ Dit wil ik instellen</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Je verwijdert de planning ‘{0}’. Eerdere resultaten blijven bewaard. Je kunt deze planning niet herstellen.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Gebruiksvoorwaarden</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Beheer: kitepon.dev　Contact: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Doorgaan zonder abonnement (chatten met de gids, bekijken en exporteren is gratis)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Doorgaan zonder abonnement (gratis: chatten met de gids tijdens de eerste configuratie, bekijken, exporteren)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Gebruiksvoorwaarden</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Privacybeleid</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Ondersteuning</value></data>

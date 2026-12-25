@@ -1125,7 +1125,7 @@ To želim nastaviti</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Urnik »{0}« bo izbrisan. Rezultati izvedb se ohranijo. Izbrisa ni mogoče razveljaviti.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Pogoji uporabe</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Upravljavec: kitepon.dev　Stik: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Nadaljuj brez naročnine (klepet z vodnikom, ogled in izvoz so brezplačni)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Nadaljuj brez naročnine (brezplačno: klepet z vodnikom med začetno nastavitvijo, ogled, izvoz)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Pogoji uporabe</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Pravilnik o zasebnosti</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Podpora</value></data>

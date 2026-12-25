@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>heute {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>gestern {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Einige Pläne waren nicht lesbar. Angezeigt werden nur die verfügbaren.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Für die KI-Nutzung ist ein monatliches Abo erforderlich. Abonnieren Sie in der BellTeam-App auf dem Smartphone und prüfen Sie dann auf diesem Gerät in den Einstellungen „{0}“. Der Chat mit dem Assistenten bei der Ersteinrichtung, Anzeigen und Export bleiben kostenlos.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR anzeigen (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Scannen Sie den QR-Code auf dem zu genehmigenden Gerät. Genehmigen Sie nur Vorgänge, die Sie selbst gestartet haben. Beide Geräte müssen mit demselben Netzwerk (demselben LAN) verbunden sein.</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Falls weiterhin keine Antwort eintrifft, erlauben Sie in der Sicherheitssoftware die Kommunikation von BellTeam (eingehend im selben Netzwerk).</value></data>

@@ -1120,7 +1120,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Bu sunucudaki konuşmalar ve ayarlar silinmez. Yeniden kullanmak için giriş yapmanız gerekir.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}” silinsin mi?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam kendi ortamınızda (Docker) çalışır ve Claude Code veya Codex gibi kendi yapay zekânızın hesaplarına bağlanır.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Abone olmadan devam et (rehberle sohbet, görüntüleme ve dışa aktarma ücretsiz)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Abone olmadan devam et (ücretsiz: ilk kurulum sırasında rehberle sohbet, görüntüleme, dışa aktarma)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN'daki BellTeam URL'sini girin. Harici bağlantılar HTTPS kullanır.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>İşlem başarısız oldu. Bağlantıyı kontrol edip biraz bekledikten sonra yeniden deneyin.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Engellenenler</value></data>

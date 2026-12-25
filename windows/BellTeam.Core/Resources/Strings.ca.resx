@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>avui a les {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>ahir a les {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>No s'han pogut llegir alguns diagrames. Només es mostren els que s'han pogut llegir.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Per fer servir la IA cal una subscripció mensual. Subscriu-te a l’app BellTeam del mòbil i després consulta «{0}» a la configuració d’aquest dispositiu. El xat amb el guia durant la configuració inicial, la consulta i l’exportació continuen sent gratuïts.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Mostra QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Escanegeu el QR del dispositiu que voleu aprovar. Aproveu només allò que hàgiu iniciat. Connecteu tots dos dispositius a la mateixa xarxa (la mateixa LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Si encara no arriba cap resposta, permeteu les comunicacions de BellTeam (recepció dins de la mateixa xarxa) a la configuració del programari de seguretat.</value></data>

@@ -1120,7 +1120,7 @@ Saya ingin menyiapkan ini</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Percakapan dan pengaturan di server ini tidak akan dihapus. Anda perlu masuk lagi untuk menggunakannya.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Hapus “{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam berjalan di lingkungan Anda sendiri (Docker) dan terhubung ke akun AI milik Anda, seperti Claude Code atau Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Lanjut tanpa langganan (obrolan dengan pemandu, akses baca, dan ekspor gratis)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Lanjut tanpa langganan (gratis: obrolan dengan pemandu saat penyiapan awal, baca, ekspor)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Masukkan URL BellTeam di LAN. Koneksi eksternal menggunakan HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Terjadi masalah. Periksa koneksi, tunggu sebentar, lalu coba lagi.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Daftar Blokir</value></data>

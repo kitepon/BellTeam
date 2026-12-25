@@ -1120,7 +1120,7 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>ਇਸ ਸਰਵਰ ਦੀਆਂ ਗੱਲਬਾਤਾਂ ਅਤੇ ਸੈਟਿੰਗਾਂ ਨਹੀਂ ਮਿਟਣਗੀਆਂ। ਮੁੜ ਵਰਤਣ ਲਈ ਲਾਗਇਨ ਲੋੜੀਂਦਾ ਹੈ।</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>「{0}」 ਨੂੰ ਮਿਟਾਉਣਾ ਹੈ?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam ਤੁਹਾਡੇ ਆਪਣੇ ਵਾਤਾਵਰਣ (Docker) ਵਿੱਚ ਚੱਲਦਾ ਹੈ ਅਤੇ ਤੁਹਾਡੇ ਆਪਣੇ AI (ਜਿਵੇਂ Claude Code ਜਾਂ Codex) ਦੇ ਖਾਤਿਆਂ ਨਾਲ ਜੁੜਦਾ ਹੈ।</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>ਗਾਹਕੀ ਤੋਂ ਬਿਨਾਂ ਜਾਰੀ ਰੱਖੋ (ਗਾਈਡ ਨਾਲ ਗੱਲਬਾਤ, ਦੇਖਣਾ ਤੇ ਨਿਰਯਾਤ ਮੁਫ਼ਤ ਹਨ)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>ਗਾਹਕੀ ਤੋਂ ਬਿਨਾਂ ਜਾਰੀ ਰੱਖੋ (ਮੁਫ਼ਤ: ਸ਼ੁਰੂਆਤੀ ਸੈੱਟਅੱਪ ਦੌਰਾਨ ਗਾਈਡ ਨਾਲ ਗੱਲਬਾਤ, ਦੇਖਣਾ, ਨਿਰਯਾਤ)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN 'ਤੇ BellTeam ਦਾ URL ਦਰਜ ਕਰੋ। ਬਾਹਰੀ ਕਨੈਕਸ਼ਨ ਲਈ HTTPS ਵਰਤੋ।</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>ਕੁਝ ਗਲਤ ਹੋਇਆ। ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ, ਥੋੜ੍ਹਾ ਉਡੀਕੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>ਬਲੌਕ ਸੂਚੀ</value></data>

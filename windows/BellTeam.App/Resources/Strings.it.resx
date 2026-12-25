@@ -1125,7 +1125,7 @@ Vorrei configurarlo</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>La pianificazione «{0}» sarà eliminata definitivamente. I risultati delle esecuzioni verranno conservati.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Termini di servizio</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Gestore: kitepon.dev　Contatti: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continua senza abbonamento (chat con la guida, consultazione ed esportazione gratuite)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continua senza abbonamento (gratis: chat con la guida durante la configurazione iniziale, consultazione, esportazione)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Termini di utilizzo</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Informativa sulla privacy</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Assistenza</value></data>

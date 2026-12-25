@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Today {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Yesterday {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Some charts could not be loaded. Showing those available.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Using AI requires a monthly subscription. Subscribe in the BellTeam phone app, then check “{0}” in Settings on this device. Guide chat during initial setup, reading and export stay free.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Show QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Scan the QR shown on the device you want to approve. Approve only requests you initiated. Connect both devices to the same network (LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>If there is still no response, allow BellTeam communications (incoming traffic on the same network) in your security software.</value></data>

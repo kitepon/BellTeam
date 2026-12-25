@@ -63,6 +63,8 @@ public sealed class BellApi : IDisposable
             try
             {
                 using var request = new HttpRequestMessage(HttpMethod.Get, path);
+                // The Owner's unset display name is worded by the server in the request's language.
+                if (path == "/api/owner" || path.StartsWith("/api/owner?", StringComparison.Ordinal)) NameUiLanguage(request);
                 return await JsonAsync<T>(request, timeout.Token, Timeout.InfiniteTimeSpan);
             }
             catch (Exception) when (attempt == 0 && timeout.IsCancellationRequested && !token.IsCancellationRequested) { }
@@ -109,11 +111,15 @@ public sealed class BellApi : IDisposable
         => new Uri(Origin, (await PostAsync<PanelTicket>("/api/workspace/panel-ticket", new { botId, roomId, path }, token)).OpenPath);
     public async Task<T> PostAsync<T>(string path, object body, CancellationToken token = default, TimeSpan? limit = null)
         => await WriteAsync<T>(HttpMethod.Post, path, body, token, limit);
-    // Following the OS language sends no Accept-Language; a write whose stored text depends on it names the UI culture in effect.
+    // Following the OS language sends no Accept-Language; a request whose answer or stored text depends on it names the UI culture in effect.
+    private static void NameUiLanguage(HttpRequestMessage request)
+    {
+        if (AppLanguage.Current is null && System.Globalization.CultureInfo.CurrentUICulture.Name is { Length: > 0 } ui) request.Headers.AcceptLanguage.ParseAdd(ui);
+    }
     public async Task<T> PostInUiLanguageAsync<T>(string path, object body, CancellationToken token = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body, options: Json) };
-        if (AppLanguage.Current is null && System.Globalization.CultureInfo.CurrentUICulture.Name is { Length: > 0 } ui) request.Headers.AcceptLanguage.ParseAdd(ui);
+        NameUiLanguage(request);
         return await JsonAsync<T>(request, token);
     }
     public async Task<T> WriteAsync<T>(HttpMethod method, string path, object body, CancellationToken token = default, TimeSpan? limit = null)

@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>i dag {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>i går {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Vissa planer kunde inte läsas. Endast tillgängliga planer visas.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Det krävs ett månadsabonnemang för att använda AI. Teckna det i BellTeam-appen på telefonen och kontrollera sedan ”{0}” i Inställningar på den här enheten. Chatt med guiden under den första konfigurationen, läsning och export är fortfarande gratis.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Visa QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Skanna QR-koden på enheten du vill godkänna. Godkänn bara sådant du själv har startat. Anslut båda enheterna till samma nätverk (samma LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Om inget svar ändå kommer fram, tillåt BellTeam-trafik (inkommande från samma nätverk) i säkerhetsprogrammets inställningar.</value></data>

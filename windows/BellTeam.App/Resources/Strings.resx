@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>予定「{0}」を削除します。実行済みの結果は残りますが、この予定は元に戻せません。</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>利用規約</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>運営：kitepon.dev　お問い合わせ：contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>購読なしで続ける（案内役との会話・閲覧・書き出しは無料）</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>購読なしで続ける（無料：初期設定中の案内役との会話・閲覧・書き出し）</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>利用規約</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>プライバシーポリシー</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>サポート</value></data>

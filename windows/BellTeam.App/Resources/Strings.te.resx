@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>「{0}」 షెడ్యూల్ తొలగించబడుతుంది. గత అమలు ఫలితాలు అలాగే ఉంటాయి. ఈ షెడ్యూల్‌ను తిరిగి పొందలేరు.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>వినియోగ నిబంధనలు</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>నిర్వాహకుడు: kitepon.dev　సంప్రదించండి: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>సబ్‌స్క్రిప్షన్ లేకుండా కొనసాగండి (గైడ్‌తో చాట్, వీక్షణ, ఎగుమతి ఉచితం)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>సబ్‌స్క్రిప్షన్ లేకుండా కొనసాగండి (ఉచితం: ప్రారంభ సెటప్ సమయంలో గైడ్‌తో చాట్, వీక్షణ, ఎగుమతి)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>వినియోగ నిబంధనలు</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>గోప్యతా విధానం</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>సహాయం</value></data>

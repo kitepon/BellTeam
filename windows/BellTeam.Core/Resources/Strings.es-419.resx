@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>hoy {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>ayer {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>No se pudieron leer algunos planes. Solo se muestra lo disponible.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Para usar la IA se necesita una suscripción mensual. Suscríbete en la app BellTeam del teléfono y luego revisa «{0}» en Configuración de este dispositivo. El chat con el guía durante la configuración inicial, la consulta y la exportación siguen siendo gratis.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Mostrar QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Escanea el QR del dispositivo que quieres aprobar. Aprueba solo solicitudes que tú iniciaste. Ambos deben estar en la misma red (misma LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Si aún no llega la respuesta, permite en el software de seguridad las comunicaciones de BellTeam (recepción desde la misma red).</value></data>

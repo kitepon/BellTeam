@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Ο προγραμματισμός «{0}» θα διαγραφεί οριστικά. Τα αποτελέσματα προηγούμενων εκτελέσεων θα διατηρηθούν.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Όροι χρήσης</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Διαχείριση: kitepon.dev　Επικοινωνία: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Συνέχεια χωρίς συνδρομή (δωρεάν συνομιλία με τον οδηγό, προβολή και εξαγωγή)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Συνέχεια χωρίς συνδρομή (δωρεάν: συνομιλία με τον οδηγό στην αρχική ρύθμιση, προβολή, εξαγωγή)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Όροι χρήσης</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Πολιτική απορρήτου</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Υποστήριξη</value></data>

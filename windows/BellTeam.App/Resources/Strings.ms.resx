@@ -1125,7 +1125,7 @@ Saya mahu sediakan ini</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Jadual “{0}” akan dipadam. Hasil pelaksanaan terdahulu kekal. Jadual ini tidak boleh dipulihkan.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Syarat Penggunaan</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Pengendali: kitepon.dev　Pertanyaan: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Teruskan tanpa langganan (sembang dengan pemandu, lihat dan eksport percuma)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Teruskan tanpa langganan (percuma: sembang dengan pemandu semasa persediaan awal, lihat, eksport)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Terma Penggunaan</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Dasar Privasi</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Sokongan</value></data>

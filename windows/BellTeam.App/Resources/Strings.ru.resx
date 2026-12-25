@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Удалить задачу «{0}» из расписания? Результаты запусков сохранятся. Восстановить задачу нельзя.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Условия использования</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Оператор: kitepon.dev　Связь: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Продолжить без подписки (общение с помощником, просмотр и экспорт бесплатны)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Продолжить без подписки (бесплатно: общение с помощником при первоначальной настройке, просмотр, экспорт)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Условия использования</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Политика конфиденциальности</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Поддержка</value></data>

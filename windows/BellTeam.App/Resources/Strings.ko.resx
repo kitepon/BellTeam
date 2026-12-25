@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>일정 ‘{0}’을 삭제합니다. 실행 결과는 남지만 이 일정은 복원할 수 없습니다.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>이용약관</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>운영: kitepon.dev　문의: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>구독 없이 계속하기(안내 도우미와의 대화·열람·내보내기는 무료)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>구독 없이 계속하기(무료: 초기 설정 중 안내 도우미와의 대화·열람·내보내기)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>이용약관</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>개인정보 처리방침</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>지원</value></data>

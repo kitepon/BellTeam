@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>આજે {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>ગઈકાલે {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>કેટલાક ચાર્ટ વાંચી શકાયા નથી. વાંચી શકાયેલા જ બતાવ્યા છે.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>AI વાપરવા માટે માસિક સબ્સ્ક્રિપ્શન જરૂરી છે. ફોનની BellTeam ઍપમાં સબ્સ્ક્રાઇબ કરો, પછી આ ડિવાઇસ પર સેટિંગ્સમાં “{0}” તપાસો. પ્રારંભિક સેટઅપ દરમિયાન માર્ગદર્શક સાથે ચેટ, જોવું અને નિકાસ મફત રહે છે.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR બતાવો (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>મંજૂર કરવાના ઉપકરણ પર દેખાતો QR સ્કૅન કરો. તમે પોતે શરૂ કરેલી વિનંતી જ મંજૂર કરો. બંને ઉપકરણો સમાન નેટવર્ક (સમાન LAN) સાથે જોડો.</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>તેમ છતાં જવાબ ન મળે તો સુરક્ષા સોફ્ટવેરમાં BellTeamના સંચારને (સમાન નેટવર્કમાંથી આવતું જોડાણ) મંજૂરી આપો.</value></data>
