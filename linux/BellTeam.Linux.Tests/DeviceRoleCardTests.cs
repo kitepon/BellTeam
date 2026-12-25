@@ -194,6 +194,23 @@ public sealed class DeviceRoleCardTests
         Assert.Single(card.Children);
     });
 
+    // A purchase inside the settings notifies twice; the second notice arrives while the first read is still running and must not be lost.
+    [Fact]
+    public Task ARoleChangeDuringAReadIsReadAgain() => Ui.Run(async () =>
+    {
+        var first = new TaskCompletionSource<string?>();
+        var opened = 0;
+        var card = new DeviceRoleCard(() => ++opened == 1
+            ? new DeviceRoleOperations(() => first.Task, null, null)
+            : new DeviceRoleOperations(() => Task.FromResult<string?>("child"), null, null), error => error.Message, CancellationToken.None);
+        var load = card.LoadAsync();
+        await card.LoadAsync();
+        first.SetResult("parent");
+        await load;
+        Assert.Equal(2, opened);
+        Assert.Equal("child", card.Role);
+    });
+
     private sealed class RoleBody : HttpMessageHandler
     {
         public Uri? Path { get; private set; }

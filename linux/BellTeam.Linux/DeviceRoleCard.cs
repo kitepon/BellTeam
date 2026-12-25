@@ -64,13 +64,19 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         }
     }
 
-    internal Task LoadAsync() => RunAsync(async () =>
+    private bool reread;   // a change noted while a read or an action was running: read again after it, never drop it
+
+    internal Task LoadAsync()
     {
-        unregistered = false;
-        operations = open();
-        role = operations is null ? null : await operations.Read();
-        unregistered = operations is not null && role is null;
-    });
+        if (busy) { reread = true; return Task.CompletedTask; }
+        return RunAsync(async () =>
+        {
+            unregistered = false;
+            operations = open();
+            role = operations is null ? null : await operations.Read();
+            unregistered = operations is not null && role is null;
+        });
+    }
 
     private Task RecoverAsync(string provider)
     {
@@ -110,6 +116,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             if (!token.IsCancellationRequested) Render();
             if (role != shownRole) { shownRole = role; RoleShown?.Invoke(); }
         }
+        if (reread && !token.IsCancellationRequested) { reread = false; await LoadAsync(); }
     }
 
     private string? askedRole;
