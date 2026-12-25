@@ -26,7 +26,7 @@ stateDiagram-v2
 
 ## Data
 
-`<state>/execution-update-hold.json` (next to `configuration-intents`, written with `writeAtomic`): `{schema:"bellteam.update-hold.v1", requestId, deadline, startedAt, answeredAt|null, result|null, interrupted:[{botId, deliveryId, startedAt}]}`. The file exists only while holding. Removing it is the release.
+`<state>/execution-update-hold.json` (next to `configuration-intents`, written with `writeAtomic`, one write at a time in call order so an older snapshot never lands last): `{schema:"bellteam.update-hold.v1", requestId, deadline, startedAt, answeredAt|null, result|null, interrupted:[{botId, deliveryId, startedAt}]}`. The file exists only while holding. Removing it is the release.
 
 DFD: installer → body-quiesce socket → `lifecycle.quiesce` → hold file → admission refusal → durable receipts back to `queued` (direct/user/call/scheduler; existing `not_started` rule) and room held rows (N102) → release → `onState`/`hold.watch` → existing drains redeliver in saved order.
 

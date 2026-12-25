@@ -453,9 +453,11 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       initialization = (async () => {
         // Re-arm the exact-time reset timers from the registry (restart and engine exchange alike).
         await accounts.load()
+        // Fresh body and engine handover: warm() maps every recorded remote session before its first await, so the first
+        // seat-turn read sees them (the routes are not exported), and reloads the app-set terminal keys (remote-seat.md R13).
+        const launches = remoteSeats ? await transport.readRuntimeLaunches().catch(() => null) : null
+        if (launches) track(remoteSeats.warm(launches)).catch(() => {})
         if (!handoff) {
-          // Fresh body: reload the app-set terminal keys so Aiterm rebuilds the remote seats' MCP route (remote-seat.md R13).
-          if (remoteSeats) track(transport.readRuntimeLaunches().then(launches => remoteSeats.warm(launches))).catch(() => {})
           for (const reference of await transport.workState.takeRestartActivity()) {
             const bot = ports.bots.get(reference.botId)
             if (!bot) continue

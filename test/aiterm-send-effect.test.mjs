@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { AitermClient } from '../src/aiterm-client.mjs'
-import { sendOutcomeUnknown } from '../src/mcp-request-context.mjs'
+import { captureMcpRequest, sendOutcomeUnknown } from '../src/mcp-request-context.mjs'
 
 const effectMeta = (effect, session_id = 'bot-a') => ({ schema: 'aiterm.send-effect.v1', effect, session_id })
 const refuse = async (code, effect) => {
@@ -25,4 +25,9 @@ test('possible, missing, malformed or other-session send_effect is an unknown ou
     assert.deepEqual([error.code, error.effect, sendOutcomeUnknown(error)], ['BOT_SEND_OUTCOME_UNKNOWN', 'possible', true])
   }
   assert.equal(sendOutcomeUnknown(Object.assign(new Error('x'), { effect: 'possible' })), true)
+})
+
+test('a lost answer is an unknown send only for pty_send, the one call that carries the words', () => {
+  for (const [tool, expected] of [['pty_send', true], ['pty_close', false], ['pty_observe', false], ['pty_list', false], ['agent_launch', false]])
+    assert.equal(sendOutcomeUnknown(captureMcpRequest(new Error('timeout'), 'call', tool)), expected, tool)
 })

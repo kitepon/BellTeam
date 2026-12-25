@@ -13,7 +13,7 @@ const deferred = () => { let resolve, reject; const promise = new Promise((yes, 
 const tick = () => new Promise(resolve => setImmediate(resolve))
 const bot = { id: 'bot-synthetic', session: 'bot-synthetic', harness: 'codex', project: '/synthetic' }
 const request = (method, ...args) => ({ method, args })
-async function fixture(t, nativeCall, { handoff, generation = 'first', waitProcess = async () => ({ outcome: 'done', turn_id: 'turn' }), continuation, harnessCli, nativePin, initialize = true, limits = [] } = {}) {
+async function fixture(t, nativeCall, { handoff, generation = 'first', waitProcess = async () => ({ outcome: 'done', turn_id: 'turn' }), continuation, harnessCli, nativePin, initialize = true, limits = [], remote = null } = {}) {
   const storageRoot = await mkdtemp(join(tmpdir(), 'execution-factory-'))
   t.after(() => rm(storageRoot, { recursive: true, force: true }))
   const bots = new Map([[bot.id, bot]]), calls = []
@@ -34,6 +34,11 @@ async function fixture(t, nativeCall, { handoff, generation = 'first', waitProce
     observer: { report() {} }, diagnostics: { record() {} }, ...(continuation ? { continuation } : {}), ...(harnessCli ? { harnessCli } : {}) }
   if (limits.length) await writeFile(join(storageRoot, 'harness-accounts.json'),
     JSON.stringify({ schema: 'bellteam.harness-accounts.v1', limits }))
+  if (remote) {
+    bots.launchContext = async () => ({})
+    Object.assign(ports, { terminals: { connection: { target: remote.target } }, ingress: { seatCredential: {} } })
+    await writeFile(join(storageRoot, 'execution-runtime-launches.json'), JSON.stringify({ launches: remote.launches }))
+  }
   const engine = createExecutionDispatcher({ generation, ports, handoff })
   t.after(async () => {
     try { await engine.control('quiesce', { timeoutMs: 200 }); await engine.disconnect() } catch {}
@@ -252,6 +257,19 @@ test('handoff carries lastTurnEndedAt; a predecessor that exports none starts th
   const older = f.engine.exportState(); delete older.metadata.lastTurnEndedAt
   const o = await fixture(t, null, { generation: 'third', handoff: older })
   assert.equal(o.engine.project(request('transport.lastTurnEndedAt', bot.id)), null)
+})
+
+test('an engine handover warms the recorded remote seats again (routes are not exported)', async t => {
+  const f = await fixture(t)
+  await f.engine.control('quiesce')
+  const state = f.engine.exportState()
+  await f.engine.disconnect()
+  const warmed = []
+  await fixture(t, null, { generation: 'second', handoff: state, remote: {
+    target: async ({ terminalId }) => { warmed.push(terminalId); return {} },
+    launches: { 'bot-remote-1st-fallback': { route: 'remote', botId: 'bot-remote', target: 'mac-1\n/work' } },
+  } })
+  assert.deepEqual(warmed, ['mac-1'])
 })
 
 test('retirement cancels producer timers and old callback handles cannot issue new native work', async t => {

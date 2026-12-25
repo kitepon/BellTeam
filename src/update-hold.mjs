@@ -97,7 +97,11 @@ export class UpdateHold {
       .map(item => ({ botId: item.botId, deliveryId: item.groupId ?? item.id, startedAt: item.startedAt ?? null }))
   }
 
-  async save() { await writeAtomic(this.path, this.state) }
+  // In call order: a shutdown save and quiesce's save overlap, and the older snapshot must not land last.
+  save() {
+    const state = this.state
+    return this.saving = (this.saving ?? Promise.resolve()).catch(() => {}).then(() => writeAtomic(this.path, state))
+  }
 
   quiesce({ requestId, deadline }) {
     if (this.quiescing?.requestId === requestId) return this.quiescing.answer
@@ -140,6 +144,7 @@ export class UpdateHold {
     this.clearExpiry()
     // Clear first so the exit is unconditional; a file that cannot be removed only re-holds until the next startup release.
     this.state = null
+    await this.saving?.catch(() => {})
     await rm(this.path, { force: true }).catch(error => this.report(error))
     // Listeners hear the release only after input is admitted again; an earlier wake would only be held again.
     for (const listener of [...this.listeners]) { try { listener({ released: true, reason }) } catch (error) { this.report(error) } }

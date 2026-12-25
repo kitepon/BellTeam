@@ -73,9 +73,11 @@ export class BotSessionState {
     if (name !== 'pty_close') this.assertWorkAllowed()
     const { execution, configurationRequest: _auditBinding, ...clientOptions } = options ?? {}
     let issued = false
+    // A refused hibernate close leaves the seat as it was, so its work is forgotten only once the close took or went unanswered.
+    const hibernate = name === 'pty_close' && args?.hibernate === true
     const invoke = () => {
       if (name !== 'pty_close') this.assertWorkAllowed()
-      if (['pty_close', 'agent_launch'].includes(name)) this.invalidateWork(bot.id)
+      if (!hibernate && ['pty_close', 'agent_launch'].includes(name)) this.invalidateWork(bot.id)
       issued = true
       if (name === 'agent_launch') this.launchIssued.add(bot.id)
       this.invalidateRunning()
@@ -98,7 +100,8 @@ export class BotSessionState {
       // Logging is observational and must not change the operation's outcome.
       try { this.writeLog(`BellTeam session result: ${JSON.stringify(changeReport(bot, name, args, result, error))}\n`) } catch {}
     }
-    pending.then(result => { report(result); clear() }, error => {
+    pending.then(result => { if (hibernate) this.invalidateWork(bot.id); report(result); clear() }, error => {
+      if (hibernate && !error?.aitermResponseReturned) this.invalidateWork(bot.id)
       report(undefined, error)
       clear()
     })

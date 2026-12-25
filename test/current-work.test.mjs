@@ -164,3 +164,15 @@ test('Aiterm 0.70.7 unread: a seat whose terminal was not read keeps its observa
   assert.equal(f.work.turn(botId).state, 'unknown')
   f.observe(data()); assert.equal(f.work.turn(botId).state, 'idle', 'an answered read without the row is still absent')
 })
+
+// bug-39f23a1d88ed-r46: only a reset raises the barrier; a read or the expiry never turns a followed turn into idle / a fresh reset.
+test('an absent read and the 15 s expiry stay "read after reset"; a reset forgets absence', t => {
+  const f = fixture(t)
+  f.observe(); f.observe(data())
+  assert.equal(f.work.readAfterReset(botId), true)
+  assert.equal(f.work.turn(botId).state, 'idle')
+  f.observe(); f.clock = 20_000
+  assert.equal(f.work.turn(botId).state, 'unknown'); assert.equal(f.work.readAfterReset(botId), true)
+  f.observe(data()); f.work.invalidate(botId)
+  assert.equal(f.work.readAfterReset(botId), false); assert.equal(f.work.turn(botId).state, 'unknown')
+})

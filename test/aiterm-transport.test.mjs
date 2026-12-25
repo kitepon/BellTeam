@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
+import { captureMcpRequest, sendOutcomeUnknown } from '../src/mcp-request-context.mjs'
 import { AitermClient, AitermTransport, completedThroughlineTurns, latestThroughlineHandoffContext, cleanScreen } from '../src/aiterm-transport.mjs'
 import { sendRefusal } from './helpers/aiterm-send-refusal.mjs'
 
@@ -1452,12 +1453,16 @@ test('a478: 動いていない席はpty_closeのhibernateで休止し、読み�
   const stopped = []
   transport.machineStreams.stop = session => stopped.push(session)
   const bot = { id: 'bot-a', session: 'old-session' }
+  let forgotten = 0
+  transport.workState.invalidate = () => { forgotten++ }
   assert.equal(await transport.closeIdle(bot), true)
   assert.deepEqual(calls, [['pty_close', { session_id: 'old-session', hibernate: true }]])
   assert.deepEqual(stopped, ['old-session'])
+  assert.equal(forgotten, 1)
   calls.length = 0; stopped.length = 0
   refusal = 'AGENT_BUSY'
   assert.equal(await transport.closeIdle(bot), false)
+  assert.equal(forgotten, 1, 'a refused hibernate close keeps the seat observation and restart activity')
   assert.deepEqual(calls, [['pty_close', { session_id: 'old-session', hibernate: true }]])
   assert.deepEqual(stopped, [])
   calls.length = 0
@@ -1646,4 +1651,53 @@ test('AGENT_TUI_BACKGROUNDED after the relaunch fails the delivery as unsent: on
   const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', project: await mkdtemp(join(tmpdir(), 'bellteam-tui-backgrounded-')) }
   await assert.rejects(transport.turn(bot, '再現用の本文'), /AGENT_TUI_BACKGROUNDED/u)
   assert.deepEqual(calls.filter(name => name === 'agent_launch' || name === 'pty_send'), ['pty_send', 'agent_launch', 'pty_send'])
+})
+
+// BugHub 8c23f7cd r4: the hibernate close of close_and_wake ran into the 60 s MCP limit before anything was typed.
+for (const [afterClose, delivered] of [['hibernated', true], ['busy', false]]) test(`an unanswered hibernate close (seat then ${afterClose}) ${delivered ? 'wakes and sends once' : 'fails as unsent, never unknown'}`, async () => {
+  const calls = [], classifier = new AitermClient()
+  classifier.client = { async callTool({ arguments: args }) { return sendRefusal('aiterm: AGENT_TUI_BACKGROUNDED session=bot-a foreground=bash\n送信していません。', args.session_id) } }
+  let sends = 0, state = 'busy'
+  const client = { async call(name, args) {
+    calls.push(args.hibernate ? 'hibernate' : name)
+    if (name === 'pty_send') return ++sends === 1 ? classifier.call(name, args) : { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, launch_id: 'a'.repeat(32), state } }
+    if (name === 'pty_close') { state = afterClose; throw captureMcpRequest(Object.freeze(Object.assign(new Error('MCP error -32001: Request timed out'), { code: -32001 })), 'call', name) }
+    if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tclaude' }] }
+    if (name === 'agent_launch') return { structuredContent: { session_id: 'bot-a' } }
+    if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '了解' } }
+    throw new Error(`unexpected tool: ${name}`)
+  } }
+  const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }) })
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', project: await mkdtemp(join(tmpdir(), 'bellteam-close-timeout-')) }
+  const turn = transport.turn(bot, '再現用の本文', { durableReceipt: true })
+  if (delivered) await turn
+  else await assert.rejects(turn, error => !sendOutcomeUnknown(error) && error.executionError?.effect === 'not_started' && error.seatOpen === true && error.code === -32001)
+  assert.equal(calls.filter(name => name === 'pty_close').length, 0)
+  assert.equal(calls.filter(name => name === 'pty_send').length, delivered ? 2 : 1)
+  assert.equal(calls.includes('agent_launch'), delivered)
+})
+
+// bug-39f23a1d88ed-r46: a refused send on a seat with accepted work never ends in a plain close.
+test('a busy hibernate refusal keeps a seat with accepted work and leaves the delivery waiting', async () => {
+  const calls = [], classifier = new AitermClient()
+  classifier.client = { async callTool({ arguments: args }) { return sendRefusal('aiterm: AGENT_TUI_BACKGROUNDED session=bot-a foreground=bash\n送信していません。', args.session_id) } }
+  let sends = 0, finish
+  const client = { async call(name, args) {
+    calls.push(args.hibernate ? 'hibernate' : name)
+    if (name === 'pty_send') return ++sends > 1 ? classifier.call(name, args) : { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, launch_id: 'a'.repeat(32), state: 'busy' } }
+    // A remote seat's refusal: the code is only in the message.
+    if (name === 'pty_close') throw Object.assign(new Error('aiterm: AGENT_BUSY: background work'), { aitermResponseReturned: true })
+    if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tclaude' }] }
+    if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '了解' } }
+    throw new Error(`unexpected tool: ${name}`)
+  } }
+  const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: () => new Promise(resolve => { finish = () => resolve({ outcome: 'done' }) }) })
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', project: await mkdtemp(join(tmpdir(), 'bellteam-busy-keep-')) }
+  const first = transport.turn(bot, '先の仕事')
+  while (!finish) await new Promise(resolve => setImmediate(resolve))
+  await assert.rejects(transport.turn(bot, '後の配送'), { code: 'BOT_AWAITING_USER', awaitingReason: 'SEAT_TURN_RUNNING', effect: 'not_started' })
+  assert.deepEqual(calls.filter(name => name === 'pty_close' || name === 'hibernate' || name === 'agent_launch'), ['hibernate'])
+  finish(); await first
 })

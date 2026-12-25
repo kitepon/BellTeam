@@ -10,7 +10,8 @@ import { dirname, join } from 'node:path'
 import { loadBotEnvironment } from './bot-environment.mjs'
 import { sendStopOperations, sendText, withoutImageText, imagePaths, plainLine } from './execution-transport.mjs'
 import { sendSessionStop, confirmedSessionClosure } from './session-interruption.mjs'
-import { mcpRequestContext } from './mcp-request-context.mjs'
+import { mcpRequestContext, sendOutcomeUnknown } from './mcp-request-context.mjs'
+import { returnedExecutionError } from './execution-error.mjs'
 import { AitermClient, textResult } from './aiterm-client.mjs'
 import { latestThroughlineHandoffContext, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 import { runWaitProcess } from './aiterm-wait-process.mjs'
@@ -253,8 +254,13 @@ const WOKEN_SEND_ATTEMPTS = 3
 const RESENDABLE = ['BOT_INPUT_NOT_READY', 'BOT_SEND_BUSY']
 // The periodic Lattice sweep prompt (src/lattice/nudge.mjs HEAD / REASSIGN); other Lattice notices are not it.
 const SWEEP_PROMPT = /^Lattice: (?:you are not running|on charts you created)\b/u
-// The words may already be in the CLI: Aiterm or the RPC could not tell.
-const outcomeUnknown = error => error.effect === 'possible' || error.executionError?.effect === 'possible' || error.code === 'BOT_SEND_OUTCOME_UNKNOWN' || mcpRequestContext(error)?.outcome === 'unknown'
+// An SDK error may be frozen: add fields to a copy that keeps its class, own fields and request context.
+const writable = error => {
+  if (Object.isExtensible(error)) return error
+  const request = mcpRequestContext(error)
+  return Object.create(error, Object.fromEntries(Object.entries({ ...error, ...(request ? { mcp_request: request } : {}) })
+    .map(([key, value]) => [key, { value, writable: true, enumerable: true, configurable: true }])))
+}
 // One stderr line per exit of the send-refusal recovery in dispatch, so a failed delivery names the branch it left by (BugHub b740c850, delivery-details.md).
 const recoveryExit = (bot, exit, refusal, observed) => process.stderr.write(`BellTeam Aiterm send recovery: ${bot.id} exit=${exit} refusal=${refusal?.aitermErrorCode ?? refusal?.code ?? 'unknown'} seat=${observed ? `${observed.exists === true ? 'live' : 'absent'}/${observed.state ?? 'none'}` : 'unobserved'}\n`)
 const seatTurnRunning = refusal => Object.assign(new Error(refusal.publicMessage ?? refusal.message, { cause: refusal }),
@@ -263,7 +269,7 @@ const seatTurnRunning = refusal => Object.assign(new Error(refusal.publicMessage
 const SEAT_INPUT_UNUSABLE = ['AGENT_TUI_BACKGROUNDED', 'AGENT_TTY_COOKED']
 // sendEffect is the client's reading of aiterm/send_effect for the requested session (delivery-details.md "Typed pty_send refusals").
 const seatInputUnusable = error => error?.sendEffect === 'not_started' && SEAT_INPUT_UNUSABLE.includes(error.aitermErrorCode) ? error.aitermErrorCode : null
-const explicitlyUnsent = error => !outcomeUnknown(error)
+const explicitlyUnsent = error => !sendOutcomeUnknown(error)
   && (error.sendEffect === 'not_started' || error.effect === 'not_started' || error.executionError?.effect === 'not_started'
     || ['AGENT_SESSION_REQUIRED', ...SEAT_INPUT_UNUSABLE, 'BOT_AWAITING_USER', 'BOT_IMAGE_UNSUPPORTED', 'AGENT_RESUME_PENDING', ...RESENDABLE].includes(error.code))
 // A conversation lease or an execution generation closed under the job (module swap).
@@ -2024,7 +2030,7 @@ export class AitermTransport {
       } catch (cause) {
         // Accepted, then failed before its end: the conversation side only sees the delivery stage, so name the step here.
         // job.failure settles job.stopped (a BOT_STOPPED the driver raised before stop() marked the job, BugHub 7681ba25 r33), so it runs before the report reads it.
-        const error = await job.failure(cause)
+        let error = await job.failure(cause)
         if (acknowledged && !job.waitFailure && !job.stopped)
           void reportExecutionFailure(this.reportError, bot.id, 'delivery_completion', cause, { jobId: job.id, groupId: info.groupId, step: job.step })
         originalFailure = error
@@ -2048,6 +2054,10 @@ export class AitermTransport {
         const remoteProof = !job.receipt && !job.stopped && !job.inputMayHaveStarted
           ? remoteSeatNotStarted(this.resolveBot?.(bot.id) ?? bot, info.groupId, error) : null
         if (remoteProof) error.remoteSeatNotStarted = remoteProof
+        // delivery-details.md: nothing was typed, so the durable receipt ends failed (resendable), never unknown.
+        // Only for its holder: any other caller's HTTP answer keeps the returned reason.
+        if (durableReceipt && !job.receipt && !job.stopped && !job.inputMayHaveStarted && !sendOutcomeUnknown(error) && !returnedExecutionError(error.executionError))
+          (error = writable(error)).executionError = { schema: 'aiterm.execution-error.v1', code: 'EXECUTION_UNCONFIRMED', effect: 'not_started', follow_up: 'none' }
         // Accepted input remains accepted when only its completion tracking fails.
         const tracking = job.receipt && !job.stopped && !job.nativeTerminal && !error.turnCompleted
           ? [{ schema: 'bellteam.delivery-tracking.v1', admission: 'accepted', completion: 'unknown' }] : []
@@ -2432,15 +2442,18 @@ export class AitermTransport {
 
   // remote-seat.md "Close timeout" (a401b, BugHub 829de1dc): the 60 s MCP limit ends the wait, not Aiterm's close. Read the seat once;
   // a closed seat is a success (returns), an open seat or an unreadable one rethrows the original error with what the read proved.
-  async seatClosedAfterTimeout(bot, error) {
+  async seatClosedAfterTimeout(bot, error, session = this.session(bot)) {
     if (error?.code !== -32001 || error.aitermResponseReturned === true) throw error
     let observation
-    try { observation = await this.observe(bot) } catch { observation = null }
-    const valid = observation?.schema === 'aiterm.pty-observe-result.v1' && observation.session_id === this.session(bot)
+    try {
+      observation = session === this.session(bot) ? await this.observe(bot)
+        : (await this.client.call('pty_observe', { session_id: session })).structuredContent
+    } catch { observation = null }
+    const valid = observation?.schema === 'aiterm.pty-observe-result.v1' && observation.session_id === session
     // Only the lifecycle state proves the close finished: exists:false / pane_alive:false also show while Aiterm is still stopping.
     if (valid && observation.state === 'hibernated') return
     const open = valid && observation.exists === true && observation.pane_alive !== false && !['hibernated', 'unknown'].includes(observation.state)
-    throw Object.assign(error, open ? { seatOpen: true } : { closeUnconfirmed: true })
+    throw Object.assign(writable(error), open ? { seatOpen: true } : { closeUnconfirmed: true })
   }
 
   // Hibernate keeps the conversation; the ordinary wake resumes it with a fresh seat credential (Aiterm 0.70.41 E8).
@@ -2995,7 +3008,7 @@ export class AitermTransport {
         // A missing pane after a lost reply cannot prove the message was never accepted, so unknown outcomes never replay.
         // Typed resume refusals (AGENT_RESUME_FAILED / AGENT_RESUME_UNCONFIRMED) explicitly report input=not_sent,
         // so they never lock a bot out of dispatch (Owner rule 2026-11-07).
-        if (outcomeUnknown(error)) { recoveryExit(bot, 'outcome_unknown', error); throw error }
+        if (sendOutcomeUnknown(error)) { recoveryExit(bot, 'outcome_unknown', error); throw error }
         const observed = await this.observeForDispatch(bot, check)
         const live = observed?.exists === true
         const turnRunning = live && (observed.state === 'busy' || observed.pending_child_deliveries > 0)
@@ -3006,7 +3019,7 @@ export class AitermTransport {
           result = await this.sendToSession(session, message, imageFiles, check, executionJob?.native?.client, executionJob)
         } else if (live && observed.reason !== 'agent_failed' && RESENDABLE.includes(error.code) && !error.agentResumeResult) {
           try { result = await this.sendToWokenSession(bot, session, message, imageFiles, check, executionJob?.native?.client, executionJob) }
-          catch (again) { if (outcomeUnknown(again)) throw again; refusal = again }
+          catch (again) { if (sendOutcomeUnknown(again)) throw again; refusal = again }
         }
         if (!result) {
           // Never close a terminal whose turn is running; that turn ends and the next delivery is taken.
@@ -3049,9 +3062,18 @@ export class AitermTransport {
               if (live && observed.state !== 'hibernated' && observed.pane_alive !== false && !refusal.agentResumeResult) {
                 try { await this.changeSession(bot, 'pty_close', { session_id: session, hibernate: true }); hibernated = true }
                 catch (error) {
-                  if (error?.aitermResponseReturned !== true && error?.effect !== 'not_started') throw error
+                  // delivery-details.md "close_and_wake": a busy seat with accepted work is never closed; the receipt waits and retries.
+                  if (error?.aitermResponseReturned === true && aitermCode(error) === 'AGENT_BUSY'
+                    && this.activity.of(bot.id).some(item => !item.nativeUnconfirmed && (Boolean(item.receipt) || item.follows))) {
+                    recoveryExit(bot, 'hibernate_busy_kept', refusal, observed)
+                    throw seatTurnRunning(refusal)
+                  }
+                  if (error?.aitermResponseReturned !== true && error?.effect !== 'not_started') {
+                    // delivery-details.md "close_and_wake": an unanswered close goes on only when the seat reads hibernated.
+                    await this.seatClosedAfterTimeout(bot, error, session)
+                    hibernated = true
+                  } else process.stderr.write(`BellTeam Aiterm: seat not hibernated, closing: ${bot.id}: ${aitermFailureCause(error).cause ?? 'unknown'}\n`)
                   check()
-                  process.stderr.write(`BellTeam Aiterm: seat not hibernated, closing: ${bot.id}: ${aitermFailureCause(error).cause ?? 'unknown'}\n`)
                 }
               }
               if (!hibernated) await this.changeSession(bot, 'pty_close', { session_id: session })
@@ -3266,7 +3288,7 @@ export class AitermTransport {
       const envelopeCode = result.ok === false && typeof result.code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(result.code) ? result.code : null
       // Aiterm's failure = {kind, probe, code, signal} (Elegg t00c1); only the closed kind and code tokens are kept.
       const failure = envelopeCode && result.failure && typeof result.failure === 'object' ? result.failure : null
-      const waitFailure = failure && ['process_probe', 'tmux', 'metadata', 'stale_generation', 'input_invalid', 'other'].includes(failure.kind) && /^(?:E[A-Z0-9]{2,12}|UNKNOWN|timeout|output_limit)$/u.test(failure.code ?? '') ? { kind: failure.kind, code: failure.code } : null
+      const waitFailure = failure && ['process_probe', 'tmux', 'metadata', 'stale_generation', 'input_invalid', 'other'].includes(failure.kind) && (failure.code === null || /^(?:E[A-Z0-9]{2,12}|UNKNOWN|timeout|output_limit)$/u.test(failure.code ?? '')) ? { kind: failure.kind, code: failure.code } : null
       throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome, ...(envelopeCode ? { waitFailureCode: envelopeCode } : {}), ...(waitFailure ? { waitFailure } : {}) })
     }
     throw new Error('AITERM_WAIT_STOPPED')
