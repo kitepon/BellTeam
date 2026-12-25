@@ -6,6 +6,7 @@ Owner: Rapi. Scope: `ReadyGate`, `FirstApprovalView`, `MonthlyOffer`, `AccountEx
 | Function | Input -> output | State owner |
 | --- | --- | --- |
 | ReadyGate (Views/FirstApprovalView.swift) | BillingStore.requiresPurchase, AppStore.serverURL, AppStore.continuesWithoutSubscription -> first screen or the app | none (reads) |
+| PendingEntrySync (on ReadyGate's app content) | server, session ready, purchase, pendingAdd, entryPending -> LocalAccount.resumePendingEntry ([login-billing.md](login-billing.md)) | LocalAccount |
 | FirstApprovalView.start | Layer 1: Button 1 (start here), one price line, Button 2 (join), footnote, "free start" link; Sign Out / Delete Account when LocalAccount.hasSignIn | LocalAccount (request, busy), AppStore.continuesWithoutSubscription |
 | MonthlyOffer (Core/MonthlyOffer.swift) | StoreKit Product(monthly product id) -> displayPrice, intro-offer eligibility, period unit | MonthlyOffer.shared (price, trialEligible); nil price hides every price line |
 | AccountExitButtons | Sign Out / Delete Account with the existing confirmations | LocalAccount (signOut, removeLocal), AppStore.deleteAccount |
