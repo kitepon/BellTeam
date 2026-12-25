@@ -36,7 +36,7 @@ try {
   const base = `http://127.0.0.1:${ready.address.port}`
   assert.deepEqual(await (await fetch(base + '/healthz')).json(), { status: 'ok' })
   // a487: the browser UI has ended; the packaged gateway answers the one notice (410) at every page and names its version in a header
-  const notice = await fetch(base + '/')
+  const notice = await fetch(base + '/', { headers: { 'accept-language': 'ja' } })
   assert.equal(notice.status, 410)
   assert.equal(notice.headers.get('x-bellteam-gateway-version'), versionId)
   assert.match(await notice.text(), /ブラウザ版は終了しました/u)
