@@ -30,7 +30,7 @@ struct HarnessAuthenticationList: View {
             }
             if loading { ProgressView("AIの種類を確認しています。") }
             if let errorText {
-                Text(errorText).font(.footnote).foregroundStyle(.red)
+                Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger)
                 Button("一覧を更新") { Task { await load() } }
             }
         }
@@ -458,7 +458,7 @@ struct HarnessAuthenticationView: View {
 
     @ViewBuilder private var errorLine: some View {
         if let errorText {
-            Text(errorText).font(.footnote).foregroundStyle(.red)
+            Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("harness-auth-error")
         }

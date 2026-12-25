@@ -30,7 +30,7 @@ struct AuthenticationInstructions: View {
                         .accessibilityIdentifier("harness-auth-link")
                 } else if ui.stage == .openUrl || ui.stage == .deviceCode || ui.stage == .pasteCode {
                     Text("公式サイトのURLを確認できません。状態を更新してください。")
-                        .font(.footnote).foregroundStyle(.red)
+                        .font(.footnote).foregroundStyle(BellTheme.danger)
                 }
                 if let userCode = ui.userCode, !userCode.isEmpty {
                     Text("利用者コード").font(.caption)
@@ -62,7 +62,7 @@ struct AuthenticationInstructions: View {
                     }
                 } else if ui.input != nil {
                     Text("操作の対象を確認できません。状態を更新してください。")
-                        .font(.footnote).foregroundStyle(.red)
+                        .font(.footnote).foregroundStyle(BellTheme.danger)
                 }
             }
         } else if showsServerText, let message = auth.message, !message.isEmpty {

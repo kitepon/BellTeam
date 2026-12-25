@@ -52,7 +52,7 @@ struct AvatarCropEditor: View {
                     cropPreview(side: 320)
                     VStack(alignment: .leading, spacing: 20) {
                         zoomControls
-                        if let errorText { Text(errorText).font(.footnote).foregroundStyle(.red) }
+                        if let errorText { Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger) }
                     }
                     .frame(width: 240)
                 }
@@ -73,7 +73,7 @@ struct AvatarCropEditor: View {
                     zoomControls.frame(maxWidth: 320)
 
                     if let errorText {
-                        Text(errorText).font(.footnote).foregroundStyle(.red)
+                        Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger)
                     }
                 }
                 .frame(maxWidth: .infinity)

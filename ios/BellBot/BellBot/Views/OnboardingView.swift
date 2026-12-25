@@ -36,7 +36,7 @@ struct OnboardingView: View {
                                 .font(.title2.bold())
                             if let install = setup.install, install.isMissing || install.busy {
                                 // a451: the AI is not there yet. The server's sentence and its button come before any login.
-                                Text(install.message).foregroundStyle(install.isMissing ? Color.orange : BellTheme.muted)
+                                Text(install.message).foregroundStyle(install.isMissing ? BellTheme.warning : BellTheme.muted)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .accessibilityIdentifier("setup-install-message")
                                 if install.busy { ProgressView().controlSize(.small) }
@@ -74,7 +74,7 @@ struct OnboardingView: View {
                         }
                     }
                     if busy { ProgressView() }
-                    if let errorText { Text(errorText).font(.footnote).foregroundStyle(.red) }
+                    if let errorText { Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger) }
                     Button("接続先を変更") { Task { await store.changeServer() } }.disabled(busy)
                 }.padding(28).frame(maxWidth: 560)
             }

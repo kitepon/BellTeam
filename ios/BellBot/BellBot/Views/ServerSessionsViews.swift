@@ -96,7 +96,7 @@ struct ServerSessionsSection: View {
                     DeviceRowView(info: DeviceRowInfo(entry), busy: model.busy, onEnd: { Task { if entry.current { await store.signOut() } else { await model.revoke(entry) } } })
                 }
             } header: { Text(ServerLoginWords.sectionTitle) }
-            if let error = model.errorText { Section { Text(error).font(.footnote).foregroundStyle(.red) } }
+            if let error = model.errorText { Section { Text(error).font(.footnote).foregroundStyle(BellTheme.danger) } }
         }
         .task { await model.refresh() }
         .sheet(isPresented: $addingApp, onDismiss: { model.discardCode() }) { AddAppView(model: model) }
@@ -122,7 +122,7 @@ struct AddAppView: View {
                 }
                 Text(ServerLoginWords.addAppNote).font(.subheadline).foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("add-app-note")
-                if let error = model.errorText { Text(error).font(.footnote).foregroundStyle(.red) }
+                if let error = model.errorText { Text(error).font(.footnote).foregroundStyle(BellTheme.danger) }
                 Spacer()
             }
             .padding(24)
@@ -253,7 +253,7 @@ struct HomeSessionsSection: View {
                 }
             } header: { Text(ServerLoginWords.sectionTitle) }
             Section {
-                if let error = model.errorText { Text(error).font(.footnote).foregroundStyle(.red) }
+                if let error = model.errorText { Text(error).font(.footnote).foregroundStyle(BellTheme.danger) }
                 Button("読み直す", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
                     .disabled(model.busy).accessibilityIdentifier("sessions-reload")
             }

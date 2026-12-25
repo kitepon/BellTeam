@@ -38,7 +38,7 @@ struct SeatApprovalCard: View {
                 Text(SeatApprovalsModel.Words.sending).font(.footnote).foregroundStyle(BellTheme.muted)
             }
             if model.failures.contains(approval.id) {
-                Label(SeatApprovalsModel.Words.failed, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red)
+                Label(SeatApprovalsModel.Words.failed, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger)
             }
         }
         .foregroundStyle(BellTheme.ink)

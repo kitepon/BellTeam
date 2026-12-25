@@ -154,7 +154,7 @@ struct AccountStatusLines: View {
     var body: some View {
         if account.busy { ProgressView().frame(maxWidth: .infinity).accessibilityIdentifier("\(prefix)-busy") }
         if let message = account.message { Text(message).font(BellTheme.secondaryFont).accessibilityIdentifier("\(prefix)-message") }
-        if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red).accessibilityIdentifier("\(prefix)-error") }
+        if let error = account.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.danger).accessibilityIdentifier("\(prefix)-error") }
     }
 }
 

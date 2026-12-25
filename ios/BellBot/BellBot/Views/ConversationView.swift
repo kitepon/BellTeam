@@ -529,7 +529,7 @@ private struct ConversationContent: View {
     private func stopNoticeView(_ notice: StopNotice) -> some View {
         Text(notice.message)
             .font(BellTheme.messageHelperFont)
-            .foregroundStyle(notice.isError ? Color.red : BellTheme.violet)
+            .foregroundStyle(notice.isError ? BellTheme.danger : BellTheme.violet)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(BellTheme.violetLight.opacity(0.65), in: RoundedRectangle(cornerRadius: 16))
@@ -635,7 +635,7 @@ private struct ConversationContent: View {
                 if let errorText {
                     Text(errorText)
                         .font(BellTheme.messageHelperFont)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(BellTheme.danger)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("send-error")
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1532,7 +1532,7 @@ private struct MessageRow: View, Equatable {
                         if message.isFork { ForkSeatBadge() }
                         Text([BellDate.short(message.at), statusLabel].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.system(size: BellTheme.listDetailFontSize))
-                            .foregroundStyle(message.status == "failed" && !message.completionUnknown ? .red : BellTheme.muted)
+                            .foregroundStyle(message.status == "failed" && !message.completionUnknown ? BellTheme.danger : BellTheme.muted)
                     }
                     .padding(.horizontal, 5)
                 }

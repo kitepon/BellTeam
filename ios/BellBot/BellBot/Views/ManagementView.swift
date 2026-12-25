@@ -309,7 +309,7 @@ struct BotEditor: View {
                         .font(.footnote).foregroundStyle(BellTheme.muted)
                     // 読み込み中は上の進捗表示が状態を示す。赤字は読み込めない・選べない理由だけに使う。
                     if let reason = fastModeUnavailableReason, !loadingModels {
-                        Text(reason).font(.footnote).foregroundStyle(.red)
+                        Text(reason).font(.footnote).foregroundStyle(BellTheme.danger)
                     }
                     if initial?.configurationLocked != nil {
                         Toggle("固定", isOn: $configurationLocked)
@@ -326,7 +326,7 @@ struct BotEditor: View {
                             Text(line)
                         }
                         .font(.footnote)
-                        .foregroundStyle(state == "failed" ? Color.red : state == "accepted" ? Color.green : BellTheme.muted)
+                        .foregroundStyle(state == "failed" ? BellTheme.danger : state == "accepted" ? BellTheme.success : BellTheme.muted)
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("member-configuration-status")
                     }
@@ -372,15 +372,15 @@ struct BotEditor: View {
                             .font(.footnote).foregroundStyle(BellTheme.mintText)
                     case .different:
                         Text("サーバーの保存内容は入力と一致していません。入力は残しています。")
-                            .font(.footnote).foregroundStyle(.red)
+                            .font(.footnote).foregroundStyle(BellTheme.danger)
                         Button("保存結果を確認") { Task { await confirmSave() } }.disabled(saving)
                     case .unconfirmed(let error):
                         Text("保存結果を確認できませんでした。入力は残しています。\n\(error.localizedDescription)")
-                            .font(.footnote).foregroundStyle(.red)
+                            .font(.footnote).foregroundStyle(BellTheme.danger)
                         Button("保存結果を確認") { Task { await confirmSave() } }.disabled(saving)
                     }
                 }
-                if let errorText { Text(errorText).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("member-save-error") }
+                if let errorText { Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger).accessibilityIdentifier("member-save-error") }
             }
             .disabled(saving)
             .scrollContentBackground(.hidden)
@@ -676,7 +676,7 @@ private struct RoomMemberRow: View {
                 }
                 Spacer(minLength: 8)
                 Image(systemName: selected ? "minus.circle.fill" : "plus.circle.fill")
-                    .font(.title3).foregroundStyle(selected ? .red : BellTheme.violet)
+                    .font(.title3).foregroundStyle(selected ? BellTheme.danger : BellTheme.violet)
             }
             .contentShape(Rectangle())
         }
