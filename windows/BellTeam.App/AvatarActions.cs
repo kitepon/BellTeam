@@ -54,7 +54,7 @@ public sealed class AvatarActionsView : Grid, IDisposable
     public void Dispose() { session.Changed -= Changed; lifetime.Cancel(); lifetime.Dispose(); }
     private void Changed() { BusyChanged?.Invoke(); Rebuild(); }
 
-    private static readonly Brush Muted = SecretCard.Frozen(Color.FromRgb(0x78, 0x7D, 0x91));
+    private static readonly Brush Muted = SecretCard.Frozen(Color.FromRgb(0x5F, 0x64, 0x79));
     private static readonly Brush Red = SecretCard.Frozen(Color.FromRgb(0xB9, 0x1C, 0x1C));
     private AvatarSelection? Pending => session.Pending(variant);
 

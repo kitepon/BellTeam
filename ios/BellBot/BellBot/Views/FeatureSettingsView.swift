@@ -222,7 +222,7 @@ struct OnePasswordSettingEditor: View {
     private var current: FeatureSetting { store.featureSettings.first { $0.id == setting.id } ?? setting }
     private var state: OnePasswordState { OnePasswordState(current) }
     private var tokenField: FeatureField? { current.fields.first { $0.key == "token" && $0.secret } }
-    private var resultTint: Color { switch result { case .connected: .green; case .failed: .red; default: BellTheme.muted } }
+    private var resultTint: Color { switch result { case .connected: BellTheme.success; case .failed: BellTheme.danger; default: BellTheme.muted } }
 
     var body: some View {
         Form {
@@ -282,7 +282,7 @@ struct OnePasswordSettingEditor: View {
                         .disabled(loading)
                         .settingsButtonRow()
                     if let errorText {
-                        Text(errorText).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("onepassword-save-error")
+                        Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger).accessibilityIdentifier("onepassword-save-error")
                             .listRowBackground(Color.clear)
                     }
                 }
@@ -291,7 +291,7 @@ struct OnePasswordSettingEditor: View {
             if !loaded, let errorText {
                 Section {
                     Text("設定を読み込めませんでした").font(.headline)
-                    Text(errorText).font(.footnote).foregroundStyle(.red)
+                    Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger)
                     Button("再読み込み") { Task { await load() } }.disabled(loading)
                 }
             }
@@ -440,7 +440,7 @@ struct FeatureSettingEditor: View {
                     .settingsButtonRow()
                 if let errorText {
                     if !loaded { Text("設定を読み込めませんでした").font(.headline) }
-                    Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red)
+                    Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger)
                     Button("再読み込み") { Task { await loadSettings() } }.disabled(loading)
                 }
             }

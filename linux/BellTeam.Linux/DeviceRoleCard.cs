@@ -53,24 +53,32 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     private string? shownRole;
 
     // One read of this device's entry (keys/me). 401 not_signed_in is "in no entry": only an explicit parent start that is still waiting for a server may start one here, otherwise the lost registration is dropped and the answer is null.
+    // held: the registration this device keeps (null = none, or one still on its way to the server). It is lost only if the same one was held before the read began: the reply to a join can arrive while the read runs. Pass the whole reply, not its Until (null on a Google one).
     // notSignedIn: the two apps carry LoginBillingException in different packages, so each names its own.
-    internal static async Task<string?> ReadEntryAsync(Func<Task<string>> me, Func<Exception, bool> notSignedIn, Func<Task<bool>> startWaiting, Func<Task> start, Func<Task> lost, Action entered)
+    internal static async Task<string?> ReadEntryAsync(Func<Task<string>> me, Func<Exception, bool> notSignedIn, Func<Task<bool>> startWaiting, Func<Task> start, Func<Task> lost, Action entered, Func<object?> held)
     {
+        var before = held();
         try { var found = await me(); entered(); return found; }
         catch (Exception error) when (notSignedIn(error))
         {
-            if (!await startWaiting()) { await lost(); return null; }
+            if (!await startWaiting()) { if (before is not null && Equals(before, held())) await lost(); return null; }
             await start(); return await me();
         }
     }
 
-    internal Task LoadAsync() => RunAsync(async () =>
+    private bool reread;   // a change noted while a read or an action was running: read again after it, never drop it
+
+    internal Task LoadAsync()
     {
-        unregistered = false;
-        operations = open();
-        role = operations is null ? null : await operations.Read();
-        unregistered = operations is not null && role is null;
-    });
+        if (busy) { reread = true; return Task.CompletedTask; }
+        return RunAsync(async () =>
+        {
+            unregistered = false;
+            operations = open();
+            role = operations is null ? null : await operations.Read();
+            unregistered = operations is not null && role is null;
+        });
+    }
 
     private Task RecoverAsync(string provider)
     {
@@ -110,6 +118,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
             if (!token.IsCancellationRequested) Render();
             if (role != shownRole) { shownRole = role; RoleShown?.Invoke(); }
         }
+        if (reread && !token.IsCancellationRequested) { reread = false; await LoadAsync(); }
     }
 
     private string? askedRole;

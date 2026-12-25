@@ -38,7 +38,7 @@ struct TerminalAuthenticationPage: View {
                 Form {
                     Section {
                         if let errorText {
-                            Text(errorText).foregroundStyle(.red).accessibilityIdentifier("terminal-auth-error")
+                            Text(errorText).foregroundStyle(BellTheme.danger).accessibilityIdentifier("terminal-auth-error")
                             Button("読み直す") { Task { await load() } }
                         } else if options != nil {
                             Text("この端末では、このAIの認証を選べません。")

@@ -332,9 +332,10 @@ final class SettingsStage1Tests: XCTestCase {
         let grouped: [CGFloat] = [242 / 255, 242 / 255, 247 / 255]
         for tone in [SettingsTone.gray, .green, .violet, .orange, .red] {
             let text = rgb(tone.color)
-            let capsule = zip(text, white).map { $0 * 0.13 + $1 * 0.87 }
+            let capsule = rgb(BellTheme.pill(tone.color))
             XCTAssertGreaterThanOrEqual(ratio(text, capsule), 4.5, "badge \(tone)")
         }
+        XCTAssertGreaterThanOrEqual(ratio(rgb(BellTheme.mintText), rgb(BellTheme.pill(BellTheme.mintText))), 4.5, "latest-version badge")
         XCTAssertGreaterThanOrEqual(ratio(rgb(BellTheme.muted), grouped), 4.5)
         XCTAssertGreaterThanOrEqual(ratio(rgb(BellTheme.danger), grouped), 4.5)
         XCTAssertGreaterThanOrEqual(ratio(white, rgb(BellTheme.violet)), 4.5)

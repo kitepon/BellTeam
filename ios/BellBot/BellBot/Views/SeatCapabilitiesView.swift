@@ -322,7 +322,7 @@ struct ChatSeatControlBar: View {
                     let runtimeLabel = Label(isSupervised ? String(localized: "確認あり") : String(localized: "Turbo"),
                                              systemImage: isSupervised ? "hand.raised.fill" : "bolt.fill")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(isSupervised ? Color.orange : BellTheme.ink)
+                        .foregroundStyle(isSupervised ? BellTheme.warning : BellTheme.ink)
                     if canSelectModes {
                         Button {
                             Task { await updateModes(interactionMode: bot.interactionMode, runtimeMode: isSupervised ? "turbo" : "supervised") }
@@ -546,7 +546,7 @@ private struct InlineModelPickerSheet: View {
                     }
                 }
                 if let errorText {
-                    Section { Text(errorText).foregroundStyle(.red).font(.footnote) }
+                    Section { Text(errorText).foregroundStyle(BellTheme.danger).font(.footnote) }
                 }
             }
             .navigationTitle("\(bot.displayName)のモデル設定")
@@ -660,7 +660,7 @@ private struct SeatInspectionSheet: View {
                     Section { Text(actionNotice).font(.footnote).foregroundStyle(BellTheme.mintText) }
                 }
                 if let errorText {
-                    Section { Text(errorText).font(.footnote).foregroundStyle(.red) }
+                    Section { Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger) }
                 }
             }
             .navigationTitle("\(bot.displayName)の席の状態")

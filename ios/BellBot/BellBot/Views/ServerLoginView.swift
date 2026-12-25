@@ -16,7 +16,7 @@ struct ServerLoginView: View {
                         .font(.system(size: 34, weight: .bold, design: .rounded))
                         .foregroundStyle(BellTheme.ink)
                     codeWay
-                    if let error = model.errorText { Text(error).font(.footnote).foregroundStyle(.red) }
+                    if let error = model.errorText { Text(error).font(.footnote).foregroundStyle(BellTheme.danger) }
                     Button("接続先を変更") { Task { await store.changeServer() } }
                         .buttonStyle(.bordered)
                         .accessibilityIdentifier("login-change-server")

@@ -132,7 +132,7 @@ struct DesktopWorkspaceView: View {
         #endif
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let error = store.connectionError {
-                Text(error).font(.caption).foregroundStyle(.red)
+                Text(error).font(.caption).foregroundStyle(BellTheme.danger)
                     .frame(maxWidth: .infinity).padding(8).background(.regularMaterial)
             }
         }

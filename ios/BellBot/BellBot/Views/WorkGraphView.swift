@@ -439,14 +439,14 @@ struct WorkGraphView: View {
 
     @ViewBuilder private var pill: some View {
         #if targetEnvironment(macCatalyst)
-        if let mainWindowError { pillText(mainWindowError, symbol: "exclamationmark.triangle.fill", tint: .red) }
+        if let mainWindowError { pillText(mainWindowError, symbol: "exclamationmark.triangle.fill", tint: BellTheme.danger) }
         #endif
         if model.connection == .reconnecting {
             pillText(String(localized: "再接続中…"), symbol: "arrow.triangle.2.circlepath", tint: BellTheme.muted)
         } else if model.connection == .unreadable {
             pillText(String(localized: "相関図の応答を読めませんでした。再接続しています…"), symbol: "arrow.triangle.2.circlepath", tint: BellTheme.muted)
         } else if model.degraded && model.connection == .live {
-            pillText(String(localized: "一部の情報を取得できていません"), symbol: "exclamationmark.circle.fill", tint: .orange)
+            pillText(String(localized: "一部の情報を取得できていません"), symbol: "exclamationmark.circle.fill", tint: BellTheme.warning)
         }
     }
 

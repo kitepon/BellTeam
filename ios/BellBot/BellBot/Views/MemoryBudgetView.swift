@@ -107,7 +107,7 @@ struct MemoryBudgetView: View {
             Label("メモリ上限を反映しました。", systemImage: "checkmark.circle.fill").foregroundStyle(BellTheme.success).font(.footnote)
         } else if op.phase == .failed {
             Label(String(localized: "反映できませんでした。\(op.error?.text ?? "")") + (op.rollback == "succeeded" ? String(localized: " 元の上限へ戻しました。") : ""),
-                  systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.footnote)
+                  systemImage: "exclamationmark.triangle.fill").foregroundStyle(BellTheme.danger).font(.footnote)
         } else {
             HStack(spacing: 8) { ProgressView(); Text(phaseText(op.phase)).font(.footnote).foregroundStyle(BellTheme.muted) }
         }

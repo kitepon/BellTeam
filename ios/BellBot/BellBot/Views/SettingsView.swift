@@ -741,7 +741,7 @@ private struct StopSettingsPage: View {
                         get: { store.aiControl?.paused ?? control.paused },
                         set: { paused in Task { await store.setAIControlPaused(paused) } }
                     )) {
-                        Label("全員のAIを止める", systemImage: "stop.circle.fill").foregroundStyle(.red)
+                        Label("全員のAIを止める", systemImage: "stop.circle.fill").foregroundStyle(BellTheme.danger)
                     }
                     .toggleStyle(.switch)
                     .tint(.red)
@@ -750,7 +750,7 @@ private struct StopSettingsPage: View {
                     if control.state == .unconfirmed && !control.unconfirmedBotIds.isEmpty {
                         Text("止まったことを確かめられなかったメンバー: \(control.unconfirmedBotIds.count)人")
                             .font(BellTheme.detailFont)
-                            .foregroundStyle(.red)
+                            .foregroundStyle(BellTheme.danger)
                     }
                     if control.state == .stopping || control.state == .unconfirmed {
                         Button("状態を更新") { Task { await store.refreshAIControl() } }

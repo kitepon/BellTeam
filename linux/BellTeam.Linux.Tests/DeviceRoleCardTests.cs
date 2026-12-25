@@ -154,7 +154,7 @@ public sealed class DeviceRoleCardTests
             () => Task.FromResult(waiting),
             () => { registered = true; steps.Add("start"); return Task.CompletedTask; },
             () => { steps.Add("lost"); return Task.CompletedTask; },
-            () => steps.Add("entered"));
+            () => steps.Add("entered"), () => "kept reply");
         Assert.Equal(expected, role);
         Assert.Equal(trace.Replace(",entered-none", ""), string.Join(',', steps));
     }
@@ -164,7 +164,7 @@ public sealed class DeviceRoleCardTests
     {
         var refusal = await Assert.ThrowsAsync<Kitepon.LoginBilling.Desktop.LoginBillingException>(() => DeviceRoleCard.ReadEntryAsync(
             () => throw new Kitepon.LoginBilling.Desktop.LoginBillingException("bad_request", 400), error => error is Kitepon.LoginBilling.Desktop.LoginBillingException { Code: "not_signed_in" },
-            () => Task.FromResult(true), () => Task.CompletedTask, () => Task.CompletedTask, () => { }));
+            () => Task.FromResult(true), () => Task.CompletedTask, () => Task.CompletedTask, () => { }, () => null));
         Assert.Equal("bad_request", refusal.Code);
     }
 
@@ -193,6 +193,52 @@ public sealed class DeviceRoleCardTests
         await card.LoadAsync();
         Assert.Single(card.Children);
     });
+
+    // A purchase inside the settings notifies twice; the second notice arrives while the first read is still running and must not be lost.
+    [Fact]
+    public Task ARoleChangeDuringAReadIsReadAgain() => Ui.Run(async () =>
+    {
+        var first = new TaskCompletionSource<string?>();
+        var opened = 0;
+        var card = new DeviceRoleCard(() => ++opened == 1
+            ? new DeviceRoleOperations(() => first.Task, null, null)
+            : new DeviceRoleOperations(() => Task.FromResult<string?>("child"), null, null), error => error.Message, CancellationToken.None);
+        var load = card.LoadAsync();
+        await card.LoadAsync();
+        first.SetResult("parent");
+        await load;
+        Assert.Equal(2, opened);
+        Assert.Equal("child", card.Role);
+    });
+
+    // The return link is taken while a read that was already on its way answers 401: that answer is about the old registration.
+    [Theory]
+    [InlineData(null, "new reply")]
+    [InlineData("old reply", "new reply")]
+    [InlineData(null, null)]
+    public async Task AStaleReadNeverDropsWhatArrivedWhileItRan(string? before, string? after)
+    {
+        var held = before; var lost = 0;
+        var role = await DeviceRoleCard.ReadEntryAsync(
+            () => { held = after; throw new Kitepon.LoginBilling.Desktop.LoginBillingException("not_signed_in", 401); },
+            error => error is Kitepon.LoginBilling.Desktop.LoginBillingException { Code: "not_signed_in" },
+            () => Task.FromResult(false), () => Task.CompletedTask, () => { lost++; return Task.CompletedTask; }, () => { }, () => held);
+        Assert.Null(role);
+        Assert.Equal(0, lost);
+    }
+
+    // The callers pass the whole kept reply as held: a Google one has no Until, and it is read anew each time.
+    [Fact]
+    public async Task AKeptReplyWithNoEndDateIsStillLost()
+    {
+        var lost = 0;
+        await DeviceRoleCard.ReadEntryAsync(
+            () => throw new Kitepon.LoginBilling.Desktop.LoginBillingException("not_signed_in", 401),
+            error => error is Kitepon.LoginBilling.Desktop.LoginBillingException { Code: "not_signed_in" },
+            () => Task.FromResult(false), () => Task.CompletedTask, () => { lost++; return Task.CompletedTask; }, () => { },
+            () => new Kitepon.LoginBilling.Desktop.LocalPaid("product", null, "google"));
+        Assert.Equal(1, lost);
+    }
 
     private sealed class RoleBody : HttpMessageHandler
     {

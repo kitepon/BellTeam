@@ -31,7 +31,7 @@ struct SecretRequestCard: View {
                           symbol: submitted ? "checkmark.circle.fill" : "xmark.circle.fill")
                 if current.notification == "failed" {
                     Text("AIへの通知に失敗しました。チャットで完了を知らせてください。")
-                        .font(.footnote).foregroundStyle(.red)
+                        .font(.footnote).foregroundStyle(BellTheme.danger)
                 }
             }
         }
@@ -141,7 +141,7 @@ struct SecretInputSheet: View {
                             Button("やめる", role: .cancel) { }
                         } message: { Text("入力した内容は送られません。依頼したメンバーには、断ったことが伝わります。") }
                     if sending { ProgressView("送信中") }
-                    if let errorText { Text(errorText).foregroundStyle(.red).font(.footnote) }
+                    if let errorText { Text(errorText).foregroundStyle(BellTheme.danger).font(.footnote) }
                 }
             }
             .navigationTitle(title ?? (login ? String(localized: "ログインパスワード") : request.label))
@@ -209,7 +209,7 @@ struct SecretInputSheet: View {
                 .accessibilityAddTraits(reference == key.reference ? .isSelected : [])
             }
         case .failed:
-            Text("1Passwordの\(noun)一覧を読めませんでした。").foregroundStyle(.red).accessibilityIdentifier("secret-keys-failed")
+            Text("1Passwordの\(noun)一覧を読めませんでした。").foregroundStyle(BellTheme.danger).accessibilityIdentifier("secret-keys-failed")
             Button("もう一度読み込む") { Task { await loadKeys() } }
         case .unsupported:
             EmptyView()

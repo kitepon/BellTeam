@@ -268,7 +268,7 @@ internal static class SettingsUi
         return control;
     }
 
-    public static IBrush ToneBrush(BellTeam.Core.SettingsTone tone) => tone switch { BellTeam.Core.SettingsTone.Green => Solid("#1E7B34"), BellTeam.Core.SettingsTone.Violet => Violet, BellTeam.Core.SettingsTone.Orange => Solid("#9A5700"), BellTeam.Core.SettingsTone.Red => Red, _ => Muted };
+    public static IBrush ToneBrush(BellTeam.Core.SettingsTone tone) => tone switch { BellTeam.Core.SettingsTone.Green => Solid("#1B7530"), BellTeam.Core.SettingsTone.Violet => Violet, BellTeam.Core.SettingsTone.Orange => Solid("#9A5700"), BellTeam.Core.SettingsTone.Red => Red, _ => Muted };
     // BellBadge: the one state badge of the settings, a tinted capsule; a state word is never a bare coloured word.
     // The pale tint is opaque so the badge stays readable on the violet selected row.
     private static byte Tint(byte channel) => (byte)(255 - (255 - channel) * 0x21 / 255);

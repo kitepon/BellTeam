@@ -277,7 +277,7 @@ struct MemberMemoryScreen: View {
 
     @ViewBuilder private func failureLine(_ panel: MemoryScreenModel.Panel) -> some View {
         if let failure = model.failure, failure.panel == panel {
-            Label(failure.text, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(.red)
+            Label(failure.text, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(BellTheme.danger)
                 .accessibilityIdentifier("memory-error")
         }
     }
@@ -308,7 +308,7 @@ struct CharacterSheetScreen: View {
                 case .unsupported:
                     TerminalsCalmLine(text: MemberToolError.sheetsUnsupportedLine, identifier: "sheets-unsupported")
                 case .failed(let line):
-                    Label(line, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(.red)
+                    Label(line, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(BellTheme.danger)
                         .accessibilityIdentifier("character-sheet-error")
                 case .sheets(let entries) where entries.isEmpty:
                     VStack(spacing: 10) {

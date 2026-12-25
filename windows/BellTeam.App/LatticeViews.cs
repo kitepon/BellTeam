@@ -10,7 +10,7 @@ namespace BellTeam.App;
 /// <summary>Colors, shapes and small parts of the 工程表 window (screen-spec.md "Colors", "Card states"). Light only, like the rest of this app.</summary>
 internal static class LatticeLook
 {
-    public static readonly Color Ink = Color.FromRgb(0x21, 0x29, 0x3D), Muted = Color.FromRgb(0x78, 0x7D, 0x91), Line = Color.FromRgb(0xE5, 0xE3, 0xF0),
+    public static readonly Color Ink = Color.FromRgb(0x21, 0x29, 0x3D), Muted = Color.FromRgb(0x5F, 0x64, 0x79), Line = Color.FromRgb(0xE5, 0xE3, 0xF0),
         Violet = Color.FromRgb(0x61, 0x47, 0xD4), Red = Color.FromRgb(0xE0, 0x53, 0x3D), Done = Color.FromRgb(0x5E, 0x8F, 0x7E), Amber = Color.FromRgb(0xB8, 0x6E, 0x00), Slate = Color.FromRgb(0x4A, 0x5B, 0x70);
     public static SolidColorBrush Brush(Color color, byte alpha = 255) { var brush = new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B)); brush.Freeze(); return brush; }
     public static Color Accent(string? color) => BellColors.Accent(color);

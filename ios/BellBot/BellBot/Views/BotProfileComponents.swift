@@ -242,14 +242,14 @@ struct BotProfileHero: View {
             .aspectRatio(1, contentMode: .fit)
             if images.largeAvatarError {
                 Text("大画像を読み込めませんでした。")
-                    .font(.footnote).foregroundStyle(.red)
+                    .font(.footnote).foregroundStyle(BellTheme.danger)
             }
             if images.savingImage { ProgressView("画像を保存しています…") }
             if let imageSaveMessage = images.imageSaveMessage { Text(imageSaveMessage).font(.footnote).foregroundStyle(BellTheme.mintText) }
             ForEach([AvatarCropVariant.small, .large], id: \.self) { variant in
                 if let error = images.imageSaveErrors[variant] {
                     Text("\(variant == .small ? String(localized: "小画像") : String(localized: "大画像"))：\(error)")
-                        .font(.footnote).foregroundStyle(.red)
+                        .font(.footnote).foregroundStyle(BellTheme.danger)
                 }
                 if images.pendingSelections.selection(for: variant) != nil {
                     HStack {
@@ -364,7 +364,7 @@ private struct BotProfileAvatarActions: View {
                         .accessibilityIdentifier("profile-image-adjust")
                         .disabled(loading || unsupportedSchema)
                         if loading { ProgressView("画像情報を確認しています…") }
-                        if let statusText { Text(statusText).font(.footnote).foregroundStyle(.red) }
+                        if let statusText { Text(statusText).font(.footnote).foregroundStyle(BellTheme.danger) }
                         if pendingSelection != nil {
                             Text("保存結果を確認できていない画像の選択を保持しています。")
                                 .font(.footnote).foregroundStyle(BellTheme.muted)
@@ -380,7 +380,7 @@ private struct BotProfileAvatarActions: View {
                         if settings == nil && errorText != nil {
                             Button("画像情報を再読込") { Task { _ = await loadSettings() } }
                         }
-                        if let errorText { Text(errorText).font(.footnote).foregroundStyle(.red) }
+                        if let errorText { Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger) }
                     }
                     .frame(maxWidth: 340)
                     .padding(24)
@@ -595,7 +595,7 @@ struct BotProfileAISection: View {
                 Button("やめる", role: .cancel) { }
             } message: { Text("実行中の作業は中断されることがあります。会話の記録は残ります。") }
             if let note { Label(note, systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(BellTheme.success) }
-            if let errorText { Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red) }
+            if let errorText { Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger) }
         }
         .font(BellTheme.secondaryFont)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -670,7 +670,7 @@ struct SeatLaunchLine: View {
     var body: some View {
         Text(text)
             .font(.system(size: size))
-            .foregroundStyle(.red)
+            .foregroundStyle(BellTheme.danger)
             .lineLimit(lines)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("seat-launch-line")

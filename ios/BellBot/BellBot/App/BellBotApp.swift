@@ -163,7 +163,7 @@ private struct MemberEditorWindow: View {
             .overlay(alignment: .top) {
                 if let sizeError {
                     Text("編集ウィンドウのサイズを変更できませんでした: \(sizeError)")
-                        .font(.footnote).foregroundStyle(.red)
+                        .font(.footnote).foregroundStyle(BellTheme.danger)
                         .padding(8).background(.regularMaterial)
                 }
             }
@@ -337,7 +337,7 @@ private struct ConnectionFailureView: View {
                         .accessibilityIdentifier("connection-change-server")
                 }
                 DisclosureGroup("詳細", isExpanded: $showingDetail) {
-                    Text(detail).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                    Text(detail).font(.caption).foregroundStyle(BellTheme.muted).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.footnote).frame(maxWidth: 360)
@@ -424,7 +424,7 @@ private struct BellTabs: View {
                 Text(error)
                     .accessibilityIdentifier("connection-error")
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(BellTheme.danger)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 12)

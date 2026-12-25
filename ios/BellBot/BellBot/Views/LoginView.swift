@@ -118,7 +118,7 @@ struct ServerSetupView: View {
                         .bellCard()
                         .accessibilityIdentifier("server-address")
                     if let errorText {
-                        Text(errorText).font(.footnote).foregroundStyle(.red)
+                        Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger)
                     }
                 }
                 .padding(.horizontal, 30)

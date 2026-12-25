@@ -105,7 +105,8 @@ public sealed class AccountCard : StackPanel
         {
             async Task<bool> OwnsAsync() => (await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId));
             // Contract 1.76 11.12: this press is the explicit parent start; kept once Play holds the purchase, run by the next authenticated connection (or at once).
-            void KeepStart() { AccountStore.EnsureParentKey(); AccountStore.StartRequested = true; DeviceRoleCard.NoteRoleChanged(); }
+            // OwnsPurchase first: the role card reads it at this notice, and a stale false gave this purchaser a second paste box (F8).
+            void KeepStart() { AccountStore.OwnsPurchase = true; AccountStore.EnsureParentKey(); AccountStore.StartRequested = true; DeviceRoleCard.NoteRoleChanged(); }
             if (await OwnsAsync()) { KeepStart(); return; }
             product ??= (await local.ProductDetailsAsync([LocalFormIds.ProductId], subscription: true)).FirstOrDefault();
             if (product is { } offered) await local.PurchaseAsync(MainActivity.Current, offered.ProductId, (offered.Offers.FirstOrDefault(offer => offer.Phases.Any(phase => phase.PriceMicros == 0)) ?? offered.Offers.FirstOrDefault())?.OfferToken);   // Play lists only the offers this account is eligible for, in no promised order: the offer with a free phase, else the base plan

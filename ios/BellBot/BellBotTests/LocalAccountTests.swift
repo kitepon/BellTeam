@@ -1,5 +1,6 @@
 import AuthenticationServices
 import LoginBilling
+import os
 import XCTest
 @testable import BellBot
 
@@ -188,6 +189,21 @@ final class LocalAccountTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.data(forKey: LocalAccount.pendingAddKey))
     }
 
+    /// The view's resume flushes the add that the enrollment waiter is still sending; a second keys/accept answers add_used.
+    func testAFlushDuringASendJoinsItInsteadOfSendingTheAddAgain() async throws {
+        let (recovery, add, session) = try await roleEnrollmentFixture(host: "once.bell.test.invalid")
+        defer { session.invalidateAndCancel() }
+        DeviceRoleRecoveryProtocol.accepted.withLock { $0 = 0 }
+        recovery.hold(add)
+        async let first = recovery.finishEnrollment()
+        async let second: Void = recovery.flush()
+        _ = try await first
+        await second
+        XCTAssertEqual(DeviceRoleRecoveryProtocol.accepted.withLock { $0 }, 1)
+        XCTAssertNil(recovery.enrollmentFailure)
+        XCTAssertNil(recovery.pendingAdd)
+    }
+
     private func roleEnrollmentFixture(host: String = "bell.test.invalid", issued: Date = Date()) async throws
         -> (RegisteredDeviceRecovery, Add, URLSession) {
         let appId = "dev.kitepon.bellbot"
@@ -283,6 +299,7 @@ final class LocalAccountTests: XCTestCase {
 }
 
 private final class DeviceRoleRecoveryProtocol: URLProtocol {
+    static let accepted = OSAllocatedUnfairLock(initialState: 0)
     override class func canInit(with request: URLRequest) -> Bool {
         guard let host = request.url?.host else { return false }
         return host == "bell.test.invalid" || host.hasSuffix(".bell.test.invalid")
@@ -326,6 +343,10 @@ private final class DeviceRoleRecoveryProtocol: URLProtocol {
             case "accepts.bell.test.invalid":
                 status = 200
                 body = #"{"entry":"same-entry","role":"child"}"#
+            case "once.bell.test.invalid":
+                let first = Self.accepted.withLock { $0 += 1; return $0 == 1 }
+                status = first ? 200 : 409
+                body = first ? #"{"entry":"same-entry","role":"child"}"# : #"{"error":"add_used"}"#
             default:
                 status = 503
                 body = #"{"error":"temporarily_unavailable"}"#

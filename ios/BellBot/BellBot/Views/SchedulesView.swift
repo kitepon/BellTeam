@@ -27,7 +27,7 @@ struct SchedulesView: View {
                         }
                         .padding(.bottom, 6)
                         if let errorText {
-                            Text(errorText).font(.footnote).foregroundStyle(.red)
+                            Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger)
                         }
                         if loading {
                             ProgressView().frame(maxWidth: .infinity).padding(.top, 75)
@@ -464,7 +464,7 @@ private struct ScheduleEditor: View {
                         TextField("cron式", text: $expression).textInputAutocapitalization(.never)
                     }
                 }
-                if let errorText { Section { Text(errorText).foregroundStyle(.red) } }
+                if let errorText { Section { Text(errorText).foregroundStyle(BellTheme.danger) } }
             }
             .scrollContentBackground(.hidden)
             .background(BellBackground())

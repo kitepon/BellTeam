@@ -113,14 +113,14 @@ struct BackgroundAgentEditor: View {
                     }
                     if let savedText { Label(savedText, systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(BellTheme.success) }
                     if let errorText {
-                        Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red)
+                        Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger)
                         Button("再読み込み") { Task { await load() } }.disabled(loading)
                     }
                 }
             }
             if !loading && store.backgroundAgent == nil, let errorText {
                 Section {
-                    Text(errorText).font(.footnote).foregroundStyle(.red)
+                    Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger)
                     Button("再読み込み") { Task { await load() } }.disabled(loading)
                 }
             }

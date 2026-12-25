@@ -811,24 +811,24 @@ private struct LatticeReminderSettingsSheet: View {
     }
 
     @ViewBuilder private var status: some View {
-        if model.saveFailed { Text("設定を保存できませんでした。").foregroundStyle(.red) }
+        if model.saveFailed { Text("設定を保存できませんでした。").foregroundStyle(BellTheme.danger) }
         switch model.phase {
         case .loading:
             ProgressView("設定を読み込んでいます。")
         case .saving:
             ProgressView("設定を保存しています。")
         case .retry(let reason):
-            Text(reason).foregroundStyle(.secondary)
+            Text(reason).foregroundStyle(BellTheme.muted)
             Button("読み直す", action: model.reread)
         case .unsupported:
-            Text("このサーバーでは催促の設定を変更できません。").foregroundStyle(.secondary)
+            Text("このサーバーでは催促の設定を変更できません。").foregroundStyle(BellTheme.muted)
         case .notFound:
             Text(LatticeText.notFound)
             Button("一覧へ戻る") { dismiss(); leave() }
         case .signIn:
             Text(LatticeText.login)
         case .refused(let reason):
-            Text(reason).foregroundStyle(.secondary)
+            Text(reason).foregroundStyle(BellTheme.muted)
             Button("読み直す", action: model.reread)
         case .ready:
             EmptyView()
@@ -856,14 +856,14 @@ struct LatticeReminderDefaultCard: View {
                 .accessibilityValue(model.enabled.map { $0 ? "オン" : "オフ" } ?? "未確認")
                 .accessibilityIdentifier("lattice-reminders-default")
             Text("個別に設定していない工程表は、この設定に従います。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
-            if model.saveFailed { Text("設定を保存できませんでした。").foregroundStyle(.red) }
+            if model.saveFailed { Text("設定を保存できませんでした。").foregroundStyle(BellTheme.danger) }
             switch model.phase {
             case .loading: ProgressView("設定を読み込んでいます。")
             case .saving: ProgressView("設定を保存しています。")
             case .retry(let reason), .refused(let reason):
-                Text(reason).foregroundStyle(.secondary)
+                Text(reason).foregroundStyle(BellTheme.muted)
                 Button("読み直す", action: model.reread)
-            case .unsupported, .notFound: Text("このサーバーでは催促の既定を変更できません。").foregroundStyle(.secondary)
+            case .unsupported, .notFound: Text("このサーバーでは催促の既定を変更できません。").foregroundStyle(BellTheme.muted)
             case .signIn: Text(LatticeText.login)
             case .ready: EmptyView()
             }

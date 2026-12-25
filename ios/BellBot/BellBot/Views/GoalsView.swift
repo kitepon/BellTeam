@@ -42,7 +42,7 @@ struct GoalsView: View {
                             .foregroundStyle(BellTheme.muted)
                         // What failed (an action whose outcome is unknown, a read): the state below says what to do next.
                         if let errorText = goals.errorText {
-                            Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red)
+                            Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger)
                                 .accessibilityIdentifier("goal-error")
                         }
                         if goals.loading && !goals.loaded {
@@ -162,7 +162,7 @@ struct ChatGoalBar: View {
     /// The pill, always a whole sentence: the goal's state, that there is none, or that it could not be read.
     /// An idle seat has no running goal, so it says 設定されていません. Only a bot without the goal feature has no pill.
     private var pill: (title: String, symbol: String, tint: Color)? {
-        let unread = (String(localized: "ゴールの状態を確認できません"), "exclamationmark.triangle.fill", Color.orange)
+        let unread = (String(localized: "ゴールの状態を確認できません"), "exclamationmark.triangle.fill", BellTheme.warning)
         let none = (String(localized: "ゴールは設定されていません"), "target", BellTheme.muted)
         if goals.needsRefresh { return unread }
         guard goals.loaded else {
@@ -212,7 +212,7 @@ struct ChatGoalBar: View {
                         // An action that failed (pause, clear…) says why above the card it belongs to.
                         if let errorText = goals.errorText {
                             Label(errorText, systemImage: "exclamationmark.triangle.fill")
-                                .font(.footnote).foregroundStyle(.red)
+                                .font(.footnote).foregroundStyle(BellTheme.danger)
                                 .accessibilityIdentifier("chat-goal-action-error")
                         }
                         GoalCard(snapshot: snapshot, name: bot?.displayName ?? botId,
@@ -544,9 +544,9 @@ private struct GoalEditor: View {
                 }
                 if bindingChanged {
                     Text("会話が変わりました。この編集を閉じて、現在のゴールから編集し直してください。")
-                        .font(.footnote).foregroundStyle(.red)
+                        .font(.footnote).foregroundStyle(BellTheme.danger)
                 }
-                if let errorText { Text(errorText).foregroundStyle(.red) }
+                if let errorText { Text(errorText).foregroundStyle(BellTheme.danger) }
             }
             .navigationTitle("\(selection.name)のゴール")
             .toolbar {
