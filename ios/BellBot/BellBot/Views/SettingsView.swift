@@ -352,7 +352,7 @@ private struct SettingsAttentionSection: View {
                             SettingsIconTile(symbol: item.page.symbol, tint: item.page.tint)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.page.title).foregroundStyle(.primary).lineLimit(1)
-                                Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(1).truncationMode(.tail)
+                                Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).truncationMode(.tail)
                             }
                             .layoutPriority(1)
                             Spacer(minLength: 6)

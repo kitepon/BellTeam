@@ -30,7 +30,7 @@ struct ApprovalsEntryRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: "tray").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
-                    .frame(width: 38, height: 38).background(waiting ? BellTheme.violet : LatticePalette.unknown, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .frame(width: 38, height: 38).background(waiting ? BellTheme.violet : BellTheme.muted, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("決裁箱").font(.system(size: 15, weight: .bold)).foregroundStyle(BellTheme.ink)
                     Text(model.entrySubtitle).font(.system(size: 12)).foregroundStyle(BellTheme.muted).lineLimit(1)
