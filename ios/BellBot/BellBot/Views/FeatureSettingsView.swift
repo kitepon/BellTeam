@@ -127,7 +127,7 @@ private struct FeatureRow: View {
                     // The code stays out of sight; the server's plain sentence is enough to act on.
                     Text(failure.message).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.warning).lineLimit(2)
                 } else if let summary = setting.look.summary {
-                    Text(summary).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted).lineLimit(2)
+                    Text(summary).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 12)
