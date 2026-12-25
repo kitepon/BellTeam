@@ -1453,12 +1453,16 @@ test('a478: 動いていない席はpty_closeのhibernateで休止し、読み�
   const stopped = []
   transport.machineStreams.stop = session => stopped.push(session)
   const bot = { id: 'bot-a', session: 'old-session' }
+  let forgotten = 0
+  transport.workState.invalidate = () => { forgotten++ }
   assert.equal(await transport.closeIdle(bot), true)
   assert.deepEqual(calls, [['pty_close', { session_id: 'old-session', hibernate: true }]])
   assert.deepEqual(stopped, ['old-session'])
+  assert.equal(forgotten, 1)
   calls.length = 0; stopped.length = 0
   refusal = 'AGENT_BUSY'
   assert.equal(await transport.closeIdle(bot), false)
+  assert.equal(forgotten, 1, 'a refused hibernate close keeps the seat observation and restart activity')
   assert.deepEqual(calls, [['pty_close', { session_id: 'old-session', hibernate: true }]])
   assert.deepEqual(stopped, [])
   calls.length = 0
@@ -1672,4 +1676,28 @@ for (const [afterClose, delivered] of [['hibernated', true], ['busy', false]]) t
   assert.equal(calls.filter(name => name === 'pty_close').length, 0)
   assert.equal(calls.filter(name => name === 'pty_send').length, delivered ? 2 : 1)
   assert.equal(calls.includes('agent_launch'), delivered)
+})
+
+// bug-39f23a1d88ed-r46: a refused send on a seat with accepted work never ends in a plain close.
+test('a busy hibernate refusal keeps a seat with accepted work and leaves the delivery waiting', async () => {
+  const calls = [], classifier = new AitermClient()
+  classifier.client = { async callTool({ arguments: args }) { return sendRefusal('aiterm: AGENT_TUI_BACKGROUNDED session=bot-a foreground=bash\n送信していません。', args.session_id) } }
+  let sends = 0, finish
+  const client = { async call(name, args) {
+    calls.push(args.hibernate ? 'hibernate' : name)
+    if (name === 'pty_send') return ++sends > 1 ? classifier.call(name, args) : { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
+    if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, launch_id: 'a'.repeat(32), state: 'busy' } }
+    // A remote seat's refusal: the code is only in the message.
+    if (name === 'pty_close') throw Object.assign(new Error('aiterm: AGENT_BUSY: background work'), { aitermResponseReturned: true })
+    if (name === 'pty_list') return { content: [{ type: 'text', text: 'bot-a\tclaude' }] }
+    if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '了解' } }
+    throw new Error(`unexpected tool: ${name}`)
+  } }
+  const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: () => new Promise(resolve => { finish = () => resolve({ outcome: 'done' }) }) })
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude', project: await mkdtemp(join(tmpdir(), 'bellteam-busy-keep-')) }
+  const first = transport.turn(bot, '先の仕事')
+  while (!finish) await new Promise(resolve => setImmediate(resolve))
+  await assert.rejects(transport.turn(bot, '後の配送'), { code: 'BOT_AWAITING_USER', awaitingReason: 'SEAT_TURN_RUNNING', effect: 'not_started' })
+  assert.deepEqual(calls.filter(name => name === 'pty_close' || name === 'hibernate' || name === 'agent_launch'), ['hibernate'])
+  finish(); await first
 })

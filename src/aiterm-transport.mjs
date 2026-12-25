@@ -3061,6 +3061,12 @@ export class AitermTransport {
               if (live && observed.state !== 'hibernated' && observed.pane_alive !== false && !refusal.agentResumeResult) {
                 try { await this.changeSession(bot, 'pty_close', { session_id: session, hibernate: true }); hibernated = true }
                 catch (error) {
+                  // delivery-details.md "close_and_wake": a busy seat with accepted work is never closed; the receipt waits and retries.
+                  if (error?.aitermResponseReturned === true && aitermCode(error) === 'AGENT_BUSY'
+                    && this.activity.of(bot.id).some(item => !item.nativeUnconfirmed && (Boolean(item.receipt) || item.follows))) {
+                    recoveryExit(bot, 'hibernate_busy_kept', refusal, observed)
+                    throw seatTurnRunning(refusal)
+                  }
                   if (error?.aitermResponseReturned !== true && error?.effect !== 'not_started') {
                     // delivery-details.md "close_and_wake": an unanswered close goes on only when the seat reads hibernated.
                     await this.seatClosedAfterTimeout(bot, error, session)
@@ -3281,7 +3287,7 @@ export class AitermTransport {
       const envelopeCode = result.ok === false && typeof result.code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/u.test(result.code) ? result.code : null
       // Aiterm's failure = {kind, probe, code, signal} (Elegg t00c1); only the closed kind and code tokens are kept.
       const failure = envelopeCode && result.failure && typeof result.failure === 'object' ? result.failure : null
-      const waitFailure = failure && ['process_probe', 'tmux', 'metadata', 'stale_generation', 'input_invalid', 'other'].includes(failure.kind) && /^(?:E[A-Z0-9]{2,12}|UNKNOWN|timeout|output_limit)$/u.test(failure.code ?? '') ? { kind: failure.kind, code: failure.code } : null
+      const waitFailure = failure && ['process_probe', 'tmux', 'metadata', 'stale_generation', 'input_invalid', 'other'].includes(failure.kind) && (failure.code === null || /^(?:E[A-Z0-9]{2,12}|UNKNOWN|timeout|output_limit)$/u.test(failure.code ?? '')) ? { kind: failure.kind, code: failure.code } : null
       throw Object.assign(new Error(`AITERM_TURN_${String(result.outcome).toUpperCase()}`), { waitOutcome: result.outcome, ...(envelopeCode ? { waitFailureCode: envelopeCode } : {}), ...(waitFailure ? { waitFailure } : {}) })
     }
     throw new Error('AITERM_WAIT_STOPPED')

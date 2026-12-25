@@ -144,7 +144,7 @@ export class CurrentWork {
   // keepLive: endRead settles the row's liveness itself; every other reset (stale read, stop, session change) forgets it.
   unknown(record, barrier = true, keepLive = false) {
     if (barrier) record.barrier = ++this.seq
-    if (!keepLive) record.live = null
+    if (!keepLive) { record.live = null; record.absent = false }
     const changed = record.state !== 'unknown' || record.launchId !== null || record.summaryStatus !== 'missing'
     const left = record.state === 'working' || Boolean(record.own)
     record.state = 'unknown'; record.launchId = null; record.turnId = null; record.startedAt = null; record.observedMono = null; record.absentMono = null; record.own = null; record.ownMono = null
@@ -170,7 +170,7 @@ export class CurrentWork {
   }
   expire(record) {
     const now = this.monotonic()
-    if (record.state !== 'unknown' && now - record.observedMono >= NATIVE_MS) { if (this.holding(now) === null) this.unknown(record) }
+    if (record.state !== 'unknown' && now - record.observedMono >= NATIVE_MS) { if (this.holding(now) === null) this.unknown(record, false) }
     else if (record.summaryStatus === 'current' && now - record.summaryMono >= SUMMARY_MS) {
       record.summary = null; record.summaryStatus = 'stale'; this.changed(record)
     }
@@ -246,13 +246,14 @@ export class CurrentWork {
       const kind = baseHarness(row?.harness)
       if (!valid || !HARNESSES.has(kind) || kind !== (target.harness ?? 'codex-cli')
         || !launch(row?.launch_id) || !running && !idle) {
-        this.unknown(record, true, true)
+        // No barrier: a read is not a reset (lastRead already fences older reads), so a turn BellTeam follows stays working.
+        this.unknown(record, false, true)
         // A fresh valid read without the row: the DTO reads idle until it ages (snapshot); any later unknown() clears it.
         if (absent) { record.observedAt = this.now(); record.absentMono = this.monotonic() }
         continue
       }
       const next = { sessionId: target.sessionId, launchId: row.launch_id, turnId: running ? turn.turn_id : null }
-      if (running && record.completed === point(next)) { this.unknown(record, true, true); continue }
+      if (running && record.completed === point(next)) { this.unknown(record, false, true); continue }
       const state = running ? 'working' : 'idle'
       if (!running) record.settledSeq = read.seq
       const changed = record.state !== state || record.launchId !== next.launchId || record.turnId !== next.turnId
