@@ -42,6 +42,7 @@ final class RegisteredDeviceRecovery: ObservableObject {
     @Published private(set) var roleVersion = 0
     private var enrollment: LocalRequest?
     private var waiter: Task<KeyholeEntry, Error>?
+    private var sending: Task<KeyholeEntry, Error>?
 
     func roleChanged() { roleVersion += 1 }
 
@@ -160,7 +161,11 @@ final class RegisteredDeviceRecovery: ObservableObject {
     func finishEnrollment(_ add: Add? = nil) async throws -> KeyholeEntry {
         if let add { pendingAdd = add }
         guard let pendingAdd else { throw LoginBillingError(code: "request_gone") }
-        let entry = try await client.sendAdd(pendingAdd)
+        // Holding an add wakes `resumePendingEntry`, which flushes while the first send is in flight: join it, the server takes an add once (add_used).
+        let send = sending ?? Task { [client] in try await client.sendAdd(pendingAdd) }
+        sending = send
+        defer { sending = nil }
+        let entry = try await send.value
         self.pendingAdd = nil
         enrollmentFailure = nil
         enrollmentHandOver = false
