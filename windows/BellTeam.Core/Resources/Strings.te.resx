@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>మొదటి {0} వారాలు ఉచితం.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>మొదటి {0} నెలలు ఉచితం.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>మొదటి {0} సంవత్సరాలు ఉచితం.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>మొదటి {0} రోజు ఉచితం.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>మొదటి {0} వారం ఉచితం.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>మొదటి {0} నెల ఉచితం.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>మొదటి {0} సంవత్సరం ఉచితం.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>అనుమతించలేదు.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>ఈ ఉత్పత్తి ఇంకా లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>మళ్లీ సైన్ ఇన్ చేయండి.</value></data>

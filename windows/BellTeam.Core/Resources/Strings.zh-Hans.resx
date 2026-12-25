@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>前{0}周免费。</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>前{0}个月免费。</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>前{0}年免费。</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>前{0}天免费。</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>前{0}周免费。</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>前{0}个月免费。</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>前{0}年免费。</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>未批准。</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>尚未加载此商品。请重试。</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>请重新登录。</value></data>

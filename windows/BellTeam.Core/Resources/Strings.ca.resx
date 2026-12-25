@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Les primeres {0} setmanes són gratuïtes.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Els primers {0} mesos són gratuïts.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Els primers {0} anys són gratuïts.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>El primer {0} dia és gratuït.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>La primera {0} setmana és gratuïta.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>El primer {0} mes és gratuït.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>El primer {0} any és gratuït.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>No s’ha autoritzat.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Aquest producte encara no s’ha carregat. Torna-ho a provar.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Torna a iniciar sessió.</value></data>

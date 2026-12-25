@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Pierwsze {0} tygodni są bezpłatne.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Pierwsze {0} miesięcy są bezpłatne.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Pierwsze {0} lat są bezpłatne.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Pierwszy {0} dzień jest bezpłatny.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Pierwszy {0} tydzień jest bezpłatny.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Pierwszy {0} miesiąc jest bezpłatny.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Pierwszy {0} rok jest bezpłatny.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Odrzucono.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Nie udało się jeszcze wczytać tego produktu. Spróbuj ponownie.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Zaloguj się ponownie.</value></data>

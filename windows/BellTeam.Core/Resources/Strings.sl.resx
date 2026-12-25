@@ -784,6 +784,10 @@
   <data name="StoreAccount_FreeFirst_2" xml:space="preserve"><value>Prvih {0} tednov brezplačno.</value></data>
   <data name="StoreAccount_FreeFirst_3" xml:space="preserve"><value>Prvih {0} mesecev brezplačno.</value></data>
   <data name="StoreAccount_FreeFirst_4" xml:space="preserve"><value>Prvih {0} let brezplačno.</value></data>
+  <data name="StoreAccount_FreeFirstOne_1" xml:space="preserve"><value>Prvi {0} dan brezplačno.</value></data>
+  <data name="StoreAccount_FreeFirstOne_2" xml:space="preserve"><value>Prvi {0} teden brezplačno.</value></data>
+  <data name="StoreAccount_FreeFirstOne_3" xml:space="preserve"><value>Prvi {0} mesec brezplačno.</value></data>
+  <data name="StoreAccount_FreeFirstOne_4" xml:space="preserve"><value>Prvo {0} leto brezplačno.</value></data>
   <data name="StoreAccount_DeclinedLine_1" xml:space="preserve"><value>Niste odobrili.</value></data>
   <data name="StoreAccount_Failure_1" xml:space="preserve"><value>Podatki o tem izdelku še niso naloženi. Poskusite znova.</value></data>
   <data name="StoreAccount_Failure_2" xml:space="preserve"><value>Znova se prijavite.</value></data>

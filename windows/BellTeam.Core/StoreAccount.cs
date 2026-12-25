@@ -85,7 +85,14 @@ public static class StoreAccountText
         var m = iso is null ? null : System.Text.RegularExpressions.Regex.Match(iso, "^P(\\d+)([DWMY])$");
         if (m is not { Success: true }) return null;
         var n = m.Groups[1].Value;
-        return m.Groups[2].Value switch { "D" => CoreStrings.StoreAccount_FreeFirst_1(n), "W" => CoreStrings.StoreAccount_FreeFirst_2(n), "M" => CoreStrings.StoreAccount_FreeFirst_3(n), _ => CoreStrings.StoreAccount_FreeFirst_4(n) };
+        var one = n == "1";
+        return m.Groups[2].Value switch
+        {
+            "D" => one ? CoreStrings.StoreAccount_FreeFirstOne_1(n) : CoreStrings.StoreAccount_FreeFirst_1(n),
+            "W" => one ? CoreStrings.StoreAccount_FreeFirstOne_2(n) : CoreStrings.StoreAccount_FreeFirst_2(n),
+            "M" => one ? CoreStrings.StoreAccount_FreeFirstOne_3(n) : CoreStrings.StoreAccount_FreeFirst_3(n),
+            _ => one ? CoreStrings.StoreAccount_FreeFirstOne_4(n) : CoreStrings.StoreAccount_FreeFirst_4(n),
+        };
     }
     private static string? Period(string? iso) => iso switch { "P1W" => CoreStrings.StoreAccount_Period_1, "P1M" => CoreStrings.StoreAccount_Period_2, "P3M" => CoreStrings.StoreAccount_Period_3, "P6M" => CoreStrings.StoreAccount_Period_4, "P1Y" => CoreStrings.StoreAccount_Period_5, _ => null };
     public static string Failure(string code, int? reason = null) => code switch
