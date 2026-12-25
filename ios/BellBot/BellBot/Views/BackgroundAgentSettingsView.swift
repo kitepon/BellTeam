@@ -97,8 +97,8 @@ struct BackgroundAgentEditor: View {
                             Text("\(EffortText.label(effort))（現在の候補にありません）").tag(effort)
                         }
                     }
-                } footer: {
-                    Text("保存しても、要約がすぐ作られるとは限りません。要約の状態はメンバー一覧で確かめてください。").font(BellTheme.secondaryFont)
+                } footer: { Group {
+                    Text("保存しても、要約がすぐ作られるとは限りません。要約の状態はメンバー一覧で確かめてください。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
                 }
                 // The one prominent button; what happened to it is written right under it.
                 Section {

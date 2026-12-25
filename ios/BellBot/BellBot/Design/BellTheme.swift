@@ -7,7 +7,9 @@ enum BellTheme {
         Color(UIColor { $0.userInterfaceStyle == .dark ? dark : UIColor(red: light.0, green: light.1, blue: light.2, alpha: 1) })
     }
     static let muted = text((0.36, 0.38, 0.46), dark: UIColor(red: 0.62, green: 0.64, blue: 0.72, alpha: 1))
-    static let warning = text((0.70, 0.32, 0.0), dark: .systemOrange)
+    static let warning = text((0.66, 0.30, 0.0), dark: .systemOrange)
+    static let danger = text((0.75, 0.10, 0.10), dark: .systemRed)
+    static let violetText = text((0.38, 0.28, 0.83), dark: UIColor(red: 0.70, green: 0.64, blue: 1.0, alpha: 1))
     static let success = text((0.0, 0.45, 0.18), dark: .systemGreen)
     static let mintText = text((0.04, 0.45, 0.38), dark: UIColor(red: 0.18, green: 0.70, blue: 0.62, alpha: 1))
     static let violet = Color(red: 0.38, green: 0.28, blue: 0.83)
@@ -170,9 +172,9 @@ struct BellSectionHeader: View {
 
     var body: some View {
         #if targetEnvironment(macCatalyst)
-        Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
+        Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(BellTheme.muted)
         #else
-        Text(title)
+        Text(title).foregroundStyle(BellTheme.muted)
         #endif
     }
 }
@@ -206,10 +208,10 @@ enum SettingsTone: Equatable {
     var color: Color {
         switch self {
         case .gray: BellTheme.muted
-        case .green: .green
-        case .violet: BellTheme.violet
-        case .orange: .orange
-        case .red: .red
+        case .green: BellTheme.success
+        case .violet: BellTheme.violetText
+        case .orange: BellTheme.warning
+        case .red: BellTheme.danger
         }
     }
 }

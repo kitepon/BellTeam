@@ -38,7 +38,7 @@ struct MemberToolRows: View {
                 SettingsIconTile(symbol: screen.symbol, tint: screen.tint)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(screen.title).font(BellTheme.controlsFont)
-                    Text(screen.detail).font(BellTheme.secondaryFont).foregroundStyle(.secondary).lineLimit(2)
+                    Text(screen.detail).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted).lineLimit(2)
                 }
             }
             .padding(.vertical, 3)
@@ -68,7 +68,7 @@ private struct ToolHeader: View {
     var body: some View {
         VStack(spacing: 8) {
             SettingsIconTile(symbol: screen.symbol, tint: screen.tint, side: 56)
-            if showsDetail { Text(screen.detail).font(BellTheme.detailFont).foregroundStyle(.secondary).multilineTextAlignment(.center) }
+            if showsDetail { Text(screen.detail).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).multilineTextAlignment(.center) }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
@@ -263,7 +263,7 @@ struct MemberMemoryScreen: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.title).font(BellTheme.controlsFont.weight(.semibold))
-                        Text(item.excerpt).font(BellTheme.detailFont).foregroundStyle(.secondary)
+                        Text(item.excerpt).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                     }
                     .textSelection(.enabled)
                     .padding(.vertical, 3)
@@ -283,7 +283,7 @@ struct MemberMemoryScreen: View {
     }
 
     private func notFound(id: String) -> some View {
-        Label(MemoryScreenModel.notFoundNote, systemImage: "questionmark.circle").foregroundStyle(.secondary)
+        Label(MemoryScreenModel.notFoundNote, systemImage: "questionmark.circle").foregroundStyle(BellTheme.muted)
             .accessibilityIdentifier(id)
     }
 }
@@ -301,7 +301,7 @@ struct CharacterSheetScreen: View {
         ScrollView {
             VStack(spacing: 18) {
                 ToolHeader(screen: .sheets, showsDetail: false)
-                Text(CharacterSheetCaption.note).font(BellTheme.secondaryFont).foregroundStyle(.secondary)
+                Text(CharacterSheetCaption.note).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 switch model.content {
                 case .loading:
                     ProgressView("読み込んでいます…").padding(.top, 24)
@@ -315,7 +315,7 @@ struct CharacterSheetScreen: View {
                         Image(systemName: "photo.on.rectangle.angled").font(.system(size: 40)).foregroundStyle(BellTheme.violet.opacity(0.7))
                         Text(CharacterSheetCaption.emptyNote).font(.headline).foregroundStyle(BellTheme.ink)
                             .accessibilityIdentifier("character-sheet-empty")
-                        Text("オーナーが決めると、ここに表示されます。").font(BellTheme.secondaryFont).foregroundStyle(.secondary)
+                        Text("オーナーが決めると、ここに表示されます。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     }
                     .padding(28).frame(maxWidth: .infinity).bellCard()
                 case .sheets(let entries):
@@ -349,7 +349,7 @@ private struct SheetCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(BellTheme.line.opacity(0.8)))
             .accessibilityIdentifier("character-sheet-image-\(entry.file)")
-            Label(entry.caption, systemImage: "clock").font(BellTheme.secondaryFont).foregroundStyle(.secondary)
+            Label(entry.caption, systemImage: "clock").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 .accessibilityIdentifier("character-sheet-caption-\(entry.file)")
         }
     }

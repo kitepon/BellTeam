@@ -18,6 +18,7 @@ struct SubscriptionProductConfiguration: Decodable {
     let productId: String
     let supportUrl: URL
     let serverGuideUrl: URL
+    let serverGuideUrlEn: URL
     let repositoryUrl: URL
     let privacyPolicyUrl: URL
     let termsUrl: URL

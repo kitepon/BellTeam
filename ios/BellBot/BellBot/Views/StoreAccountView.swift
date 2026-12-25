@@ -119,23 +119,28 @@ struct ReturnLinkPasteBox: View {
 }
 
 struct StoreAccountCard: View {
+    /// Contract 11.12: only the parent may approve; anyone else is refused with signer_not_parent.
+    static func showsApproval(role: KeyholeRole?) -> Bool { role == .parent }
+
+    @State private var role: KeyholeRole?
     @EnvironmentObject private var appStore: AppStore
     @State private var recovery: RegisteredDeviceRecovery?
     @State private var recoverySetupError: String?
 
     var body: some View {
         Group {
-            Content(account: appStore.localAccount)
+            Content(account: appStore.localAccount, role: role)
             if let recovery {
-                RegisteredDeviceRecoveryCard(recovery: recovery, account: appStore.localAccount)
+                RegisteredDeviceRecoveryCard(recovery: recovery, account: appStore.localAccount, role: $role)
                     .id(recovery.base)
             }
             if let recoverySetupError {
-                Text(recoverySetupError).font(BellTheme.secondaryFont).foregroundStyle(.red)
+                Text(recoverySetupError).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.danger)
             }
         }
         .task(id: appStore.serverURL) {
             recovery = nil
+            role = nil
             recoverySetupError = nil
             guard let body = appStore.serverURL else { return }
             do {
@@ -154,6 +159,7 @@ struct StoreAccountCard: View {
 
     private struct Content: View {
         @ObservedObject var account: LocalAccount
+        let role: KeyholeRole?
         @State private var scanning = false
         @State private var pendingPayload: String?
         @State private var pasted = ""
@@ -164,7 +170,7 @@ struct StoreAccountCard: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text("BellTeamの購読").font(.headline)
                 Text(status).font(.subheadline.weight(.semibold)).accessibilityIdentifier("store-contract")
-                if !account.hasLiveContract { unpaid } else { approver }
+                if !account.hasLiveContract { unpaid } else if StoreAccountCard.showsApproval(role: role) { approver }
                 AccountStatusLines(account: account, prefix: "store")
                 Divider()
                 AccountExitButtons(account: account)
@@ -274,6 +280,7 @@ struct RegisteredDeviceRecoveryCard: View {
     @ObservedObject var recovery: RegisteredDeviceRecovery
     @ObservedObject var account: LocalAccount
     private var offersGoogle: Bool { account.offersGoogle }
+    @Binding var role: KeyholeRole?
     @State private var entry: KeyholeEntry?
     @State private var canEnroll = false
     @State private var enrollmentRole: KeyholeRole?
@@ -315,17 +322,19 @@ struct RegisteredDeviceRecoveryCard: View {
                         Text(signOutOthersResult).font(BellTheme.secondaryFont).accessibilityIdentifier("settings-sign-out-others-result")
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
                 .bellCard()
             }
             if let errorText {
-                Text(errorText).font(BellTheme.secondaryFont).foregroundStyle(.red)
+                Text(errorText).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.danger)
             }
             if let failure = recovery.enrollmentFailure {
-                Text(failure).font(BellTheme.secondaryFont).foregroundStyle(.red)
+                Text(failure).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.danger)
             }
         }
         .task { await readRole() }
+        .onChange(of: entry?.role) { _, new in role = new }
         .onChange(of: recovery.enrolled) { _, new in if let new { entry = new } }
         .onChange(of: account.hasOwnStoreContract) { _, own in if !own, enrollmentRole == .parent { enrollmentRole = nil } }
         .onChange(of: recovery.roleVersion) { _, _ in Task { await readRole() } }
@@ -437,10 +446,10 @@ struct RegisteredDeviceRecoveryCard: View {
     static var handOverTitle: String { String(localized: "機種変更で親を引き継ぎますか？") }
     static var handOverMessage: String { String(localized: "今も使えている古い親端末が手元にある時の引き継ぎです。この端末に出るQRコードを古い親端末のカメラで読みます。読めない時は、参加コードを作り、古い親端末の「別の端末を承認する」に貼り付けてください。古い親端末が使えない時は「使えない親端末から引き継ぐ」を使ってください。") }
 
-    /// 1.75: the working-parent hand-over, a quiet link in Settings (Layer 2 no longer has it).
+    /// 1.75: the working-parent hand-over, a button in Settings (Layer 2 no longer has it).
     private var handOverButton: some View {
         Button("機種変更で親を引き継ぐ（古い親端末が使える時）") { choosingHandOver = true }
-            .buttonStyle(.plain).font(.footnote).foregroundStyle(BellTheme.muted)
+            .buttonStyle(.bordered)
             .disabled(busy)
             .accessibilityIdentifier("settings-handover")
     }

@@ -51,7 +51,7 @@ private struct SubscriptionContent: View {
                 }
             }
             if let message = billing.message { Text(message).font(BellTheme.secondaryFont) }
-            if let error = billing.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(.red) }
+            if let error = billing.errorText { Text(error).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.danger) }
             HStack {
                 Button("再確認") { Task { await billing.recheck() } }
                 .buttonStyle(.bordered)

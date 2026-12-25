@@ -32,13 +32,13 @@ struct JobTitlesPage: View {
             if let titles {
                 BellSectionHeader(String(localized: "役職（\(titles.titles.count)/\(Self.limit)）"))
                 if titles.titles.isEmpty {
-                    Text("まだ役職がありません。").font(BellTheme.detailFont).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    Text("まだ役職がありません。").font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 ForEach(titles.titles) { title in
                     Button { editing = JobTitleEdit(title: title, version: titles.version) } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(title.name).font(.headline)
-                            if !title.rules.isEmpty { Text(title.rules).font(BellTheme.detailFont).foregroundStyle(.secondary).lineLimit(3) }
+                            if !title.rules.isEmpty { Text(title.rules).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).lineLimit(3) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading).padding(16).bellCard()
                     }

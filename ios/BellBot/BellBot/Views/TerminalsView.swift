@@ -35,7 +35,7 @@ struct TerminalsCalmLine: View {
     var body: some View {
         Label(text, systemImage: "info.circle")
             .font(BellTheme.detailFont)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(BellTheme.muted)
             .accessibilityIdentifier(identifier)
     }
 }
@@ -65,7 +65,7 @@ struct TerminalListPage: View {
                 Section {
                     if list.isEmpty {
                         Text("まだ端末がありません。メンバーの席を動かすMac・Windows PC・Linuxマシンを登録します。")
-                            .font(BellTheme.detailFont).foregroundStyle(.secondary)
+                            .font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                     }
                     ForEach(list) { terminal in
                         SettingsNavLink(title: terminal.terminalId, chevron: true) { TerminalDetailPage(terminalId: terminal.terminalId) } label: {
@@ -77,8 +77,8 @@ struct TerminalListPage: View {
                         .accessibilityIdentifier("add-terminal")
                 } header: {
                     BellSectionHeader(String(localized: "登録した端末"))
-                } footer: {
-                    Text("メンバーの席を、BellTeamの外のMac・Windows PC・Linuxマシンで動かす時に使います。鍵は状態だけを表示し、中身は表示しません。").font(BellTheme.secondaryFont)
+                } footer: { Group {
+                    Text("メンバーの席を、BellTeamの外のMac・Windows PC・Linuxマシンで動かす時に使います。鍵は状態だけを表示し、中身は表示しません。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
                 }
                 if let error = store.terminals.readError {
                     Section { SettingsBanner(message: String(localized: "最新の一覧を読み込めませんでした。前に読んだ一覧を表示しています。"), detail: error) }
@@ -114,7 +114,7 @@ private struct TerminalRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(terminal.terminalId).font(.body.weight(.medium))
                 Text("\(terminal.address) · \(terminal.osLabel) · \(terminal.ownerLabel)")
-                    .font(BellTheme.detailFont).foregroundStyle(.secondary).lineLimit(2)
+                    .font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).lineLimit(2)
                 HStack(spacing: 10) {
                     KeyBadge(kind: .ssh, terminal: terminal)
                     if terminal.sudoKeyConfigured || terminal.sudoKeyPending { KeyBadge(kind: .sudo, terminal: terminal) }
@@ -309,17 +309,17 @@ struct TerminalDetailPage: View {
                     Text("フォルダ")
                     Text(verbatim: workspaceRoot)
                         .font(BellTheme.detailFont)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(BellTheme.muted)
                         .textSelection(.enabled)
                         .accessibilityIdentifier("terminal-workspace-root")
                 }
             }
             DisclosureGroup("詳細") {
-                LabeledContent("ホスト", value: terminal.host)
-                LabeledContent("ユーザー", value: terminal.user)
-                LabeledContent("ポート", value: String(terminal.port))
-                LabeledContent("OS", value: terminal.osLabel)
-                LabeledContent("持ち主", value: terminal.ownerLabel)
+                LabeledContent("ホスト", value: terminal.host).foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("ユーザー", value: terminal.user).foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("ポート", value: String(terminal.port)).foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("OS", value: terminal.osLabel).foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("持ち主", value: terminal.ownerLabel).foregroundStyle(.primary, BellTheme.muted)
             }
             .font(BellTheme.detailFont)
         }
@@ -331,13 +331,13 @@ struct TerminalDetailPage: View {
                         HStack {
                             ReachabilityBadge(check: check)
                             Spacer()
-                            if let at = check.observedAt { Text(BellDate.short(at)).font(.caption).foregroundStyle(.secondary) }
+                            if let at = check.observedAt { Text(BellDate.short(at)).font(.caption).foregroundStyle(BellTheme.muted) }
                         }
                         if let explanation = check.explanation(os: terminal.os) {
                             Text(explanation).font(BellTheme.detailFont).fixedSize(horizontal: false, vertical: true)
                         }
                         if let action = check.extraAction {
-                            Text("サーバーの案内: \(action)").font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                            Text("サーバーの案内: \(action)").font(.caption).foregroundStyle(BellTheme.muted).textSelection(.enabled)
                         }
                     }
                     .padding(.vertical, 2)
@@ -353,8 +353,8 @@ struct TerminalDetailPage: View {
             }
             .disabled(working)
             .settingsButtonRow()
-        } footer: {
-            Text("SSHで一度だけつないで、すぐに閉じます。メンバーの席は起動しません。").font(BellTheme.secondaryFont)
+        } footer: { Group {
+            Text("SSHで一度だけつないで、すぐに閉じます。メンバーの席は起動しません。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
         }
         Section {
             LabeledContent("ホスト鍵") {
@@ -375,7 +375,7 @@ struct TerminalDetailPage: View {
                 .accessibilityIdentifier("attest-this-mac")
             } else if !terminal.hostTrusted && hostKeyReported {
                 Text("このMacでBellTeamアプリを開くと、自動で確かめます")
-                    .font(BellTheme.detailFont).foregroundStyle(.secondary)
+                    .font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("attest-hint")
             }
             if let note = store.terminals.trustNotes[terminalId] {
@@ -385,7 +385,7 @@ struct TerminalDetailPage: View {
             if hostKeyReported {
                 DisclosureGroup("ほかの方法", isExpanded: $otherWaysOpen) {
                     Text("そのMacにBellTeamアプリが無い時や、うまく確かめられない時は、端末で読んだ指紋を入れて確かめます。")
-                        .font(BellTheme.detailFont).foregroundStyle(.secondary)
+                        .font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                     Button("ホスト鍵を確かめる", systemImage: "key.viewfinder") { confirmingHostKey = true }
                         .disabled(working)
                         .accessibilityIdentifier("confirm-host-key")
@@ -393,8 +393,8 @@ struct TerminalDetailPage: View {
             }
         } header: {
             BellSectionHeader(String(localized: "ホスト鍵"))
-        } footer: {
-            Text("ホスト鍵は、つなぐ相手が本当にこの端末かを見分ける印です。端末で読んだ指紋と同じ時だけ信用します。").font(BellTheme.secondaryFont)
+        } footer: { Group {
+            Text("ホスト鍵は、つなぐ相手が本当にこの端末かを見分ける印です。端末で読んだ指紋と同じ時だけ信用します。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
         }
         Section {
             ForEach(TerminalOS.usesSudoKey(terminal.os) ? [TerminalKeyKind.ssh, .sudo] : [.ssh]) { kind in
@@ -405,30 +405,30 @@ struct TerminalDetailPage: View {
             if keysRouteMissing || !terminal.keysRouteAvailable {
                 Label(TerminalKeyState.unsupported.status, systemImage: "info.circle")
                     .font(BellTheme.detailFont)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("terminal-keys-unsupported")
             }
         } header: {
             BellSectionHeader(String(localized: "鍵"))
-        } footer: {
+        } footer: { Group {
             if terminal.keysRouteAvailable && !keysRouteMissing {
                 Text("鍵は専用の入力欄だけに入れます。1Passwordの参照を先に選べます。中身や参照は、この画面にも会話にも出しません。").font(BellTheme.secondaryFont)
-            }
+            } }.foregroundStyle(BellTheme.muted)
         }
         Section {
             NavigationLink { TerminalAuthenticationPage(terminalId: terminal.terminalId) } label: { Text("AIの認証") }
                 .accessibilityIdentifier("terminal-ai-auth")
-        } footer: {
-            Text("この端末にあるAIの公式ログインを、ここから進めます。").font(BellTheme.secondaryFont)
+        } footer: { Group {
+            Text("この端末にあるAIの公式ログインを、ここから進めます。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
         }
         if let maintenance = terminal.maintenance {
             Section(header: BellSectionHeader(String(localized: "Claude Codeの更新"))) {
                 HStack(alignment: .top, spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Claude Code")
-                        Text(maintenance.text).font(BellTheme.detailFont).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(maintenance.text).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).fixedSize(horizontal: false, vertical: true)
                         if let at = maintenance.observedAt {
-                            Text("確かめた日時：\(BellDate.short(at))").font(.caption).foregroundStyle(.secondary)
+                            Text("確かめた日時：\(BellDate.short(at))").font(.caption).foregroundStyle(BellTheme.muted)
                         }
                     }
                     Spacer(minLength: 8)
@@ -556,18 +556,18 @@ private struct TerminalKeyRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kind.title)
                     Text(kind == .ssh ? "必須。これが無いと端末につなげません。" : "任意。自分の端末では不要です。")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(BellTheme.muted)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     BellBadge(text: look.text, tone: look.tone, symbol: look.symbol)
-                    if let source = state.source { Text(source).font(.caption).foregroundStyle(.secondary) }
+                    if let source = state.source { Text(source).font(.caption).foregroundStyle(BellTheme.muted) }
                 }
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("terminal-key-\(kind.rawValue)")
             if case .pending = state {
-                Text("入力を待っています。入力欄を閉じた時は「\(state.setTitle)」でもう一度開けます。").font(.caption).foregroundStyle(.secondary)
+                Text("入力を待っています。入力欄を閉じた時は「\(state.setTitle)」でもう一度開けます。").font(.caption).foregroundStyle(BellTheme.muted)
             }
             if state != .unsupported {
                 HStack(spacing: 10) {
@@ -634,7 +634,7 @@ struct TerminalEditor: View {
                 if initial == nil && !addsThisMac {
                     Section {
                         Label("\(TerminalOS.sshStep(draft.os))BellTeamがSSHでつなぐのに必要です。", systemImage: "info.circle")
-                            .font(BellTheme.detailFont).foregroundStyle(.secondary)
+                            .font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("remote-login-precondition")
                     }
@@ -643,13 +643,13 @@ struct TerminalEditor: View {
                     if initial == nil {
                         field(String(localized: "端末の名前（あとで変えられません）"), .terminalId, prompt: "owner-macbook", text: $draft.terminalId, identifier: "端末ID")
                     } else {
-                        LabeledContent("端末の名前", value: draft.terminalId)
+                        LabeledContent("端末の名前", value: draft.terminalId).foregroundStyle(.primary, BellTheme.muted)
                     }
                 } header: {
                     BellSectionHeader(String(localized: "端末"))
-                } footer: {
+                } footer: { Group {
                     Text(initial == nil ? "英小文字・数字・ハイフンで付けます。" : "名前は変えられません。")
-                        .font(BellTheme.secondaryFont)
+                        .font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
                 }
                 Section {
                     field(String(localized: "ホスト"), .host, prompt: "192.168.1.12", text: $draft.host)
@@ -662,8 +662,8 @@ struct TerminalEditor: View {
                     .accessibilityIdentifier("terminal-os-picker")
                 } header: {
                     BellSectionHeader(String(localized: "SSHの接続先"))
-                } footer: {
-                    Text("端末のOSを選びます。フォルダのパスの形と、つなぐための案内がOSで変わります。").font(BellTheme.secondaryFont)
+                } footer: { Group {
+                    Text("端末のOSを選びます。フォルダのパスの形と、つなぐための案内がOSで変わります。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
                 }
                 workspaceSection
                 Section {
@@ -676,16 +676,16 @@ struct TerminalEditor: View {
                     .accessibilityIdentifier("terminal-owner-picker")
                 } header: {
                     BellSectionHeader(String(localized: "持ち主"))
-                } footer: {
+                } footer: { Group {
                     Text(draft.accountOwner == "owner"
                          ? "あなた自身の\(machine)です。メンバーはあなたのClaudeアカウントを使えます。"
                          : "ほかの人の\(machine)です。その端末のClaudeログインを使い、あなたのアカウントは渡りません。")
-                        .font(BellTheme.secondaryFont)
+                        .font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
                 }
                 Section {
                     Text(TerminalOS.usesSudoKey(draft.os) ? "SSH鍵とsudo鍵は、登録した後に端末の画面で設定します。鍵の中身はここに入れません。"
                          : "SSH鍵は、登録した後に端末の画面で設定します。Windowsはsudo鍵を使いません。鍵の中身はここに入れません。")
-                        .font(BellTheme.detailFont).foregroundStyle(.secondary)
+                        .font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                 }
                 // The one primary button; a failure is written right under it.
                 Section {
@@ -756,11 +756,11 @@ struct TerminalEditor: View {
                     .font(BellTheme.detailFont).accessibilityIdentifier("remote-login-off")
                 SharingSettingsButton()
             case .unknown?:
-                Text("リモートログインがオンかどうかを確かめられませんでした。").font(BellTheme.detailFont).foregroundStyle(.secondary)
+                Text("リモートログインがオンかどうかを確かめられませんでした。").font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
             default: EmptyView()
             }
-        } footer: {
-            Text("このMacのアドレスとユーザー名を入れます。入れたあとも直せます。").font(BellTheme.secondaryFont)
+        } footer: { Group {
+            Text("このMacのアドレスとユーザー名を入れます。入れたあとも直せます。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
         }
     }
 
@@ -853,8 +853,8 @@ private struct HostKeyConfirmSheet: View {
                     if let errorText { Text(errorText).font(BellTheme.detailFont).foregroundStyle(.red) }
                 } header: {
                     BellSectionHeader(String(localized: "端末で読んだ指紋"))
-                } footer: {
-                    Text("BellTeamは端末の鍵をもう一度読み、入れた指紋と同じ時だけ信用し直します。違う時は何も変えません。").font(BellTheme.secondaryFont)
+                } footer: { Group {
+                    Text("BellTeamは端末の鍵をもう一度読み、入れた指紋と同じ時だけ信用し直します。違う時は何も変えません。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
                 }
                 if !terminal.sshKeyConfigured {
                     Section { SettingsBanner(message: String(localized: "先にSSH鍵を設定してください。鍵が無いと、BellTeamは端末のホスト鍵を読みに行けません。")) }
@@ -955,7 +955,7 @@ struct TerminalFolderPickerSheet: View {
                 case .unsupported:
                     Section {
                         Label(TerminalFolderPicker.unsupportedText, systemImage: "info.circle")
-                            .font(BellTheme.detailFont).foregroundStyle(.secondary)
+                            .font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                             .accessibilityIdentifier("folder-picker-unsupported")
                     }
                 case .failed(let text):
@@ -1003,7 +1003,7 @@ struct TerminalFolderPickerSheet: View {
             }
             Section {
                 if folders.entries.isEmpty {
-                    Text(TerminalFolderPicker.emptyText).foregroundStyle(.secondary).accessibilityIdentifier("folder-picker-empty")
+                    Text(TerminalFolderPicker.emptyText).foregroundStyle(BellTheme.muted).accessibilityIdentifier("folder-picker-empty")
                 }
                 ForEach(folders.entries) { entry in
                     Button { Task { await model.open(entry.path) } } label: {
@@ -1012,7 +1012,7 @@ struct TerminalFolderPickerSheet: View {
                     .accessibilityIdentifier("folder-row-\(entry.name)")
                 }
                 if folders.truncated {
-                    Text(TerminalFolderPicker.truncatedText).font(.caption).foregroundStyle(.secondary)
+                    Text(TerminalFolderPicker.truncatedText).font(.caption).foregroundStyle(BellTheme.muted)
                         .accessibilityIdentifier("folder-picker-truncated")
                 }
             } header: {

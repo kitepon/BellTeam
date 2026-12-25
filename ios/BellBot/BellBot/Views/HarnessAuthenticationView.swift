@@ -523,7 +523,7 @@ private struct AccountLimitResetControl: View {
                 .accessibilityIdentifier("\(harness.id)-limit-reset-\(slot.slot)")
             }
             if let notice {
-                Text(notice).font(.footnote).foregroundStyle(.secondary)
+                Text(notice).font(.footnote).foregroundStyle(BellTheme.muted)
                     .accessibilityIdentifier("\(harness.id)-limit-reset-result-\(slot.slot)")
             }
         }

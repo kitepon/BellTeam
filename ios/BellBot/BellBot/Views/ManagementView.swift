@@ -203,7 +203,7 @@ struct BotEditor: View {
                     Section(header: BellSectionHeader(String(localized: "画像"))) {
                         if appearanceLoaded && !appearanceSchemaAvailable {
                             Text("画像の独立編集はサーバー更新後に利用できます。")
-                                .font(BellTheme.secondaryFont).foregroundStyle(.secondary)
+                                .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                         }
                         Button("小画像を再調整") { reopenCrop(.small) }
                             .disabled(avatar.isEmpty || !canEditVariantImages)
@@ -215,7 +215,7 @@ struct BotEditor: View {
                         .disabled(avatar.isEmpty || !canEditVariantImages)
                         if !(avatarSource?.isEmpty == false), !avatar.isEmpty {
                             Text("元画像が残っていないため、現在の切り抜きの外側は再調整できません。")
-                                .font(BellTheme.secondaryFont).foregroundStyle(.secondary)
+                                .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                         }
                         AvatarImagePicker(onSelect: { cropSource = AvatarCropSource(image: $0, variant: .large) },
                                           onFailure: { errorText = String(localized: "画像を読み込めませんでした。") }) {
@@ -234,7 +234,7 @@ struct BotEditor: View {
                         if avatarLarge?.isEmpty == false {
                             if !(avatarLargeSource?.isEmpty == false) {
                                 Text("大画像の元画像が残っていないため、現在の切り抜きの外側は再調整できません。")
-                                    .font(BellTheme.secondaryFont).foregroundStyle(.secondary)
+                                    .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                             }
                             Button("大画像を削除（小画像と同じに戻す）", role: .destructive) {
                                 avatarLarge = ""; avatarLargeSource = ""; avatarLargeCrop = nil
@@ -358,8 +358,8 @@ struct BotEditor: View {
                             .buttonStyle(.bordered).tint(.red)
                             .accessibilityIdentifier("delete-member")
                         }
-                    } footer: {
-                        Text("このメンバーの会話・予定・記憶を含むプロジェクトを削除し、ルームから外します。元に戻せません。")
+                    } footer: { Group {
+                        Text("このメンバーの会話・予定・記憶を含むプロジェクトを削除し、ルームから外します。元に戻せません。") }.foregroundStyle(BellTheme.muted)
                     }
                 }
                 if let saveResult {
@@ -795,10 +795,10 @@ struct RoomEditor: View {
                     .accessibilityIdentifier("room-default-bot")
                 } header: {
                     BellSectionHeader(String(localized: "デフォルト送信先"))
-                } footer: {
+                } footer: { Group {
                     // "最初のメンバー" is the first of the sorted ids that save() sends.
                     let recipient = defaultBot.isEmpty ? members.sorted().first : defaultBot
-                    Text(Room.defaultRecipientNote(position: store.bots.first { $0.id == recipient }?.position))
+                    Text(Room.defaultRecipientNote(position: store.bots.first { $0.id == recipient }?.position)) }.foregroundStyle(BellTheme.muted)
                 }
                 if initial != nil {
                     Section {
@@ -807,8 +807,8 @@ struct RoomEditor: View {
                         }
                         .buttonStyle(.bordered).tint(.red)
                         .accessibilityIdentifier("delete-room")
-                    } footer: {
-                        Text("このルームの設定・会話履歴を削除します。参加メンバーは削除されません。")
+                    } footer: { Group {
+                        Text("このルームの設定・会話履歴を削除します。参加メンバーは削除されません。") }.foregroundStyle(BellTheme.muted)
                     }
                 }
             }

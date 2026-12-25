@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import XCTest
 @testable import BellBot
 
@@ -296,5 +297,46 @@ final class SettingsStatusTests: XCTestCase {
         let document = UserRulesDocument.parse("RULE style.polite\n  PURPOSE: 丁寧に話す\n  MAY: くだけてよい")
         XCTAssertEqual(document.sections.map(\.topic), ["style"])
         XCTAssertEqual(document.sections[0].rules[0].clauses.map(\.label), ["目的", "してよい"])
+    }
+}
+
+@MainActor
+final class SettingsStage1Tests: XCTestCase {
+    func testOnlyParentShowsApproval() {
+        XCTAssertTrue(StoreAccountCard.showsApproval(role: .parent))
+        XCTAssertFalse(StoreAccountCard.showsApproval(role: .child))
+        XCTAssertFalse(StoreAccountCard.showsApproval(role: nil))
+    }
+
+    func testServerGuideHasAPagePerLanguage() {
+        XCTAssertTrue(BillingStore.configuration.serverGuideUrl.path.hasSuffix("server-installation.md"))
+        XCTAssertTrue(BillingStore.configuration.serverGuideUrlEn.path.hasSuffix("server-installation.en.md"))
+    }
+
+    /// Light mode: badge text on its own tint over the grouped background, and row text on it and on the selection.
+    func testSettingsColorsReadAt45() {
+        func rgb(_ color: Color) -> [CGFloat] {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).getRed(&r, green: &g, blue: &b, alpha: &a)
+            return [r, g, b]
+        }
+        func luminance(_ c: [CGFloat]) -> CGFloat {
+            let l = c.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
+        }
+        func ratio(_ a: [CGFloat], _ b: [CGFloat]) -> CGFloat {
+            let x = luminance(a), y = luminance(b)
+            return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+        }
+        let white: [CGFloat] = [1, 1, 1]
+        let grouped: [CGFloat] = [242 / 255, 242 / 255, 247 / 255]
+        for tone in [SettingsTone.gray, .green, .violet, .orange, .red] {
+            let text = rgb(tone.color)
+            let capsule = zip(text, white).map { $0 * 0.13 + $1 * 0.87 }
+            XCTAssertGreaterThanOrEqual(ratio(text, capsule), 4.5, "badge \(tone)")
+        }
+        XCTAssertGreaterThanOrEqual(ratio(rgb(BellTheme.muted), grouped), 4.5)
+        XCTAssertGreaterThanOrEqual(ratio(rgb(BellTheme.danger), grouped), 4.5)
+        XCTAssertGreaterThanOrEqual(ratio(white, rgb(BellTheme.violet)), 4.5)
     }
 }
