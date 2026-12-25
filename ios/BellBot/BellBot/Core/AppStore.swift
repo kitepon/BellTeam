@@ -589,13 +589,14 @@ final class AppStore: ObservableObject {
         phase = .ready
         Task { await loadRoomsAfterStart() }
         if openGuide, let guide = setup?.guideBotId { selectedTab = 0; chatPath = [.bot(guide)] }
-        startEvents()
+        // A start that finishes in the background must not leave a stream to be suspended; the next .active starts it.
+        if scenePhase != .background { startEvents() }
         await billing.connect()
         // The first scene activation came before the app was ready and read nothing; read the device's own purchase now (cold launch, e.g. after an update).
         await billing.refreshAccess()
         await openPendingNotification()
         await openPendingUpdateNotification()
-        if notificationsEnabled {
+        if notificationsEnabled, scenePhase != .background {
             await activateNotifications()
         }
     }
@@ -936,8 +937,11 @@ final class AppStore: ObservableObject {
             .debug("画面状態=\(String(describing: next), privacy: .public)")
         #endif
         if next == .active, case .ready = phase {
-            // inactive -> active without a background (a Mac window regaining focus): events are still connected, so keep the leg instead of flushing it and re-reading everything.
-            if eventsTask != nil { return }
+            // inactive -> active without a background: keep the events leg and what is loaded, but drop pooled connections that may have died meanwhile.
+            if eventsTask != nil {
+                Task { [api] in await api.resetConnections() }
+                return
+            }
             foregroundTask?.cancel()
             foregroundTask = Task { [weak self] in
                 guard let self else { return }

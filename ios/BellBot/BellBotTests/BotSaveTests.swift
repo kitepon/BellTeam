@@ -202,6 +202,25 @@ final class BotSaveTests: XCTestCase {
         XCTAssertFalse(log.contains(newSettings.profileText))
     }
 
+    func testPatchUsesItsOwnSessionAndReadsUseTheShared() async throws {
+        let fixture = SaveFixture(saved: oldSettings, applyBeforeFailure: true)
+        SaveProtocol.fixture = fixture
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [SaveProtocol.self]
+        let discarded = expectation(description: "only the write session is discarded")
+        let recorder = InvalidationRecorder(discarded)
+        let session = URLSession(configuration: configuration, delegate: recorder, delegateQueue: nil)
+        addTeardownBlock { session.invalidateAndCancel(); SaveProtocol.fixture = nil }
+        let api = BellAPI(baseURL: URL(string: "https://save.test.invalid")!, session: session,
+                          diagnostics: BellDiagnostics(onReport: { _, _, _, _ in }),
+                          cookieStorage: configuration.httpCookieStorage!)
+        _ = try await api.saveBotSettings(id: "member", settings: newSettings, originalFastMode: false)
+        await fulfillment(of: [discarded], timeout: 3)
+        XCTAssertEqual(recorder.sessions.count, 1)
+        XCTAssertFalse(recorder.sessions.contains { $0 === session })
+        XCTAssertEqual(fixture.methods, ["PATCH", "GET"])
+    }
+
     func testTimedOutWriteAlsoChecksTheSavedContent() async throws {
         let fixture = SaveFixture(saved: oldSettings, applyBeforeFailure: true, writeError: .timedOut)
         let result = try await makeAPI(fixture).saveBotSettings(id: "member", settings: newSettings, originalFastMode: false)
@@ -348,6 +367,16 @@ final class BotSaveTests: XCTestCase {
         addTeardownBlock { session.invalidateAndCancel(); SaveProtocol.fixture = nil }
         return BellAPI(baseURL: URL(string: "https://save.test.invalid")!, session: session,
                        diagnostics: diagnostics, cookieStorage: configuration.httpCookieStorage!)
+    }
+}
+
+private final class InvalidationRecorder: NSObject, URLSessionDelegate {
+    private(set) var sessions: [URLSession] = []
+    private let discarded: XCTestExpectation
+    init(_ discarded: XCTestExpectation) { self.discarded = discarded }
+    func urlSession(_ session: URLSession, didBecomeInvalidWithError error: Error?) {
+        sessions.append(session)
+        if sessions.count == 1 { discarded.fulfill() }
     }
 }
 

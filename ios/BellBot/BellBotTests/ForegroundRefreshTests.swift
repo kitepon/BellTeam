@@ -95,7 +95,21 @@ final class ForegroundRefreshTests: XCTestCase {
         store.sceneChanged(to: .inactive)
         store.sceneChanged(to: .active)
         await fulfillment(of: [cancelled], timeout: 0.5)
-        XCTAssertEqual(fixture.loadCount, 3, "a window regaining focus must not re-read the lists or flush the connection")
+        XCTAssertEqual(fixture.loadCount, 3, "a window regaining focus must not re-read the lists")
+    }
+
+    func testStartFinishingInBackgroundOpensNoEventStream() async throws {
+        for (scene, opens) in [(ScenePhase.background, false), (.inactive, true)] {
+            let fixture = DelayedForegroundGETs(started: XCTestExpectation(), cancelled: XCTestExpectation())
+            fixture.answersAtOnce = true
+            let (store, _) = makeStore(fixture)
+            store.phase = .onboarding
+            store.sceneChanged(to: scene)
+            try await store.startGuide()
+            try await Task.sleep(for: .milliseconds(300))
+            XCTAssertEqual(fixture.eventRequests > 0, opens, "\(scene)")
+            store.stopEvents()
+        }
     }
 
     private func makeStore(_ fixture: DelayedForegroundGETs, billingRead: XCTestExpectation? = nil) -> (AppStore, Counter) {
@@ -130,6 +144,8 @@ private final class DelayedForegroundGETs {
     private let started: XCTestExpectation
     private let cancelled: XCTestExpectation
     private let secondStarted: XCTestExpectation?
+    var answersAtOnce = false
+    var eventRequests = 0
     var loadCount: Int { lock.lock(); defer { lock.unlock() }; return loads.count }
 
     init(started: XCTestExpectation, cancelled: XCTestExpectation, secondStarted: XCTestExpectation? = nil) {
@@ -171,6 +187,8 @@ private final class DelayedForegroundProtocol: URLProtocol {
     override func startLoading() {
         if request.url!.path == "/api/subscription" || request.url!.path == "/api/ai-control" { finish() }
         // A request that outlives its test finds no fixture; trapping here killed the host, and MetricKit sent it as a production crash (05541b84).
+        else if request.url!.path == "/api/events" { Self.fixture?.eventRequests += 1 }
+        else if let fixture = Self.fixture, fixture.answersAtOnce { finish() }
         else if let fixture = Self.fixture { fixture.begin(self) }
         else { client?.urlProtocol(self, didFailWithError: URLError(.cancelled)) }
     }
@@ -191,6 +209,7 @@ private final class DelayedForegroundProtocol: URLProtocol {
         switch request.url!.path {
         case "/api/bots": body = "{\"bots\":[]}"
         case "/api/rooms": body = "{\"rooms\":[]}"
+        case "/api/setup/start": body = "{\"phase\":\"ready\"}"
         case "/api/queue": body = "{\"items\":[]}"
         case "/api/subscription":
             body = "{\"subscription\":{\"product_id\":\"test\",\"environment\":\"Sandbox\",\"access_mode\":\"subscription\",\"setup_complete\":true,\"entitled\":false,\"state\":\"inactive\",\"auto_renewing\":false}}"
@@ -199,7 +218,9 @@ private final class DelayedForegroundProtocol: URLProtocol {
         case "/api/owner":
             let name = firstRefresh ? "古い状態" : "新しい状態"
             body = "{\"owner\":{\"name\":\"\(name)\",\"profile\":\"\",\"avatar\":\"\",\"x_url\":\"\",\"github_url\":\"\",\"links\":[]}}"
-        default: return
+        default:
+            guard Self.fixture?.answersAtOnce == true else { return }
+            body = "{}"
         }
         let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
         client!.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)

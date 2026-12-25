@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart TD
-  Cold["起動直後（更新後を含む）: bootstrap→enterConversations<br/>phase=ready → billing.connect → billing.refreshAccess<br/>（最初のactiveはready前で読めないので、ここで1回読む）"] --> Apple
+  Cold["起動直後（更新後を含む）: bootstrap→enterConversations<br/>phase=ready → backgroundでなければSSE開始 → billing.connect → billing.refreshAccess<br/>（最初のactiveはready前で読めないので、ここで1回読む）"] --> Apple
   Root["BellBotApp.onChange scenePhase<br/>アプリ全体の集約（全sceneがbackgroundの時だけbackground）"] --> Scene["AppStore.sceneChanged<br/>sceneと診断状態を更新"]
   Scene --> Active["activeかつready"]
   Active -->|"SSEが残っている（inactiveから戻った等）"| Keep["BellAPI.resetConnectionsだけ<br/>SSEと読込済みの値は保つ"]
@@ -21,7 +21,7 @@ flowchart TD
   Scene --> Inactive["inactive<br/>AppStoreでは停止分岐なし"]
 ```
 
-SSEが残ったまま前面へ戻る場合も接続プールは必ず捨てる。取得中の起動処理が背景で `startEvents` まで進むと、停止後にSSEが残り、そのまま前面へ戻るため（`resetConnections` は進行中のSSEを切らず、以後の要求だけを新しい接続にする）。
+SSEが残ったまま前面へ戻る場合も接続プールは必ず捨てる。`resetConnections` は進行中のSSEを切らず、以後の要求だけを新しい接続にする。起動処理（`enterConversations`）が背景で終わる時はSSEと通知登録を始めないので、次の前面復帰は全経路を通る。
 
 StoreKit本人権利確認は`LocalAccount.start`で、起動直後（ready到達時）・前面復帰に加え、Storeが後から届ける更新（`Transaction.updates`：更新後の初回起動で端末の写しが遅れている時の更新・復元）でも読み直す。読んだ件数・各購入の拒否コード（`ended`など）・`paid`は`Logger(app.bellteam.bellbot, billing)`に残す。
 

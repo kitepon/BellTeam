@@ -420,6 +420,16 @@ final class BellDiagnosticsTests: XCTestCase {
         XCTAssertFalse(log.contains("secret"))
     }
 
+    func testMemberPatchIsNamedForGeneratedAndOtherIds() {
+        for (path, expected) in [("/api/bots/bot-deadbeef", "member_save"), ("/api/bots/private-name", "member_save"),
+                                 ("/api/bots/bot-deadbeef/messages/read", "unknown")] {
+            var log = ""
+            let diagnostics = BellDiagnostics { _, _, _, value in log = value }
+            diagnostics.report(URLError(.timedOut), path: path, method: "PATCH", observation: .write)
+            XCTAssertTrue(log.contains("operation=\(expected)\n"), path)
+        }
+    }
+
     func testRequestContextDoesNotInferOperationFromFallbackPath() {
         var log = ""
         let diagnostics = BellDiagnostics { _, _, _, value in log = value }

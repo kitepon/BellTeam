@@ -549,6 +549,8 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
             (operation, expected) = ("conversation_read", "messages_loaded")
         case ("POST", let path) where path.hasSuffix("/messages"):
             (operation, expected) = ("message_send", "send_result_returned")
+        case ("PATCH", let path) where path.hasPrefix("/api/bots/") && path.split(separator: "/").count == 3:
+            (operation, expected) = ("member_save", "save_acknowledged")
         default:
             (operation, expected) = ("unknown", "successful_response")
         }
