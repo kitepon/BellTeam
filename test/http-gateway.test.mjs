@@ -150,12 +150,33 @@ test('gatewayは認証・Host・日本語bytes・応答headerを保ち、画面�
   assert.equal((await fetch(base + '/api/session')).status, 503)
   // a487: the browser UI has ended. Any page that is not /api/* or /healthz is the one notice: no session read, no file, whatever the method or credentials.
   const before = seen.length
-  for (const path of ['/', '/index.html', '/app.js?v=x', '/missing', '/sw.js']) {
-    const page = await fetch(base + path)
+  const JA = ['<html lang="ja">', '<title>BellTeamのブラウザ版は終了しました</title>', '（iPhone・iPad・Mac・Windows・Linux・Android）', '<a href="https://bellteam.kitepon.dev/">']
+  const EN = ['<html lang="en">', '<title>The BellTeam browser version has ended</title>', '(iPhone, iPad, Mac, Windows, Linux and Android)', '<a href="https://bellteam.kitepon.dev/">']
+  const notice = async (path, language, parts) => {
+    const page = await fetch(base + path, { headers: language === undefined ? {} : { 'accept-language': language } })
     assert.equal(page.status, 410)
     const html = await page.text()
-    for (const part of ['<html lang="ja">', '<title>BellTeamのブラウザ版は終了しました</title>', '（iPhone・iPad・Mac・Windows・Linux・Android）', '<a href="https://bellteam.kitepon.dev/">']) assert.ok(html.includes(part), part)
+    for (const part of parts) assert.ok(html.includes(part), `${language}: ${part}`)
     assert.match(page.headers.get('content-type'), /^text\/html; charset=utf-8$/u); assert.ok(page.headers.get('x-bellteam-gateway-version'))
+  }
+  for (const path of ['/', '/index.html', '/app.js?v=x', '/missing', '/sw.js']) await notice(path, 'ja', JA)
+  // fetch sends `accept-language: *` when none is given.
+  await notice('/', undefined, EN)
+  for (const language of ['ja-JP,ja;q=0.9,en;q=0.8', 'JA-jp', 'en;q=0.5, ja', 'ja;q=0.8,en;q=0.8', 'en;q=x, ja;q=0.1']) await notice('/', language, JA)
+  for (const language of ['*', '', 'en-US,ja;q=0.9', 'fr', 'ja;q=0', 'en;q=0.8,ja;q=0.8', 'ja;q=x', 'jav']) await notice('/', language, EN)
+  // No header at all, and HEAD: same headers as GET, no body.
+  const raw = (method, language) => new Promise((resolve, reject) => {
+    httpRequest(base + '/', { method, headers: language ? { 'accept-language': language } : {} }, incoming => {
+      let text = ''
+      incoming.setEncoding('utf8').on('data', chunk => { text += chunk })
+      incoming.once('end', () => resolve({ status: incoming.statusCode, length: Number(incoming.headers['content-length']), text }))
+    }).once('error', reject).end()
+  })
+  assert.ok((await raw('GET')).text.includes('<html lang="en">'))
+  for (const language of [undefined, 'ja']) {
+    const get = await raw('GET', language), head = await raw('HEAD', language)
+    assert.deepEqual(head, { status: 410, length: get.length, text: '' })
+    assert.equal(get.length, Buffer.byteLength(get.text))
   }
   assert.equal((await fetch(base + '/', { headers: { authorization: 'synthetic' } })).status, 410)
   assert.equal((await fetch(base + '/', { method: 'POST', body: 'x' })).status, 410)

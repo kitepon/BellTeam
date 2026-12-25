@@ -25,19 +25,38 @@ export async function socketPeer(socket, readTable = () => readFile('/proc/net/t
 
 // a487: the browser UI has ended. Every page that is not /api/* or /healthz answers this one plain notice (no session read, no file);
 // everything the native apps call (/api/*, /healthz) is forwarded as before. The version header lets the exchange tests and the train check see which gateway answers.
-const ENDED_NOTICE = Buffer.from(`<!doctype html>
-<html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BellTeamのブラウザ版は終了しました</title></head>
+const endedPage = (lang, title, heading, body, site) => Buffer.from(`<!doctype html>
+<html lang="${lang}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title></head>
 <body>
-<h1>BellTeamのブラウザ版は終了しました。</h1>
-<p>BellTeamはアプリ（iPhone・iPad・Mac・Windows・Linux・Android）でお使いください。無料で使うには、公開されているソースコード（<a href="https://github.com/kitepon/BellTeam">https://github.com/kitepon/BellTeam</a> 、MITライセンス）から自分でビルドしてください。</p>
-<p><a href="https://bellteam.kitepon.dev/">BellTeamの案内ページ（https://bellteam.kitepon.dev/）</a></p>
+<h1>${heading}</h1>
+<p>${body}</p>
+<p><a href="https://bellteam.kitepon.dev/">${site}</a></p>
 </body>
 </html>
 `)
+const SOURCE_LINK = '<a href="https://github.com/kitepon/BellTeam">https://github.com/kitepon/BellTeam</a>'
+const ENDED_NOTICE_JA = endedPage('ja', 'BellTeamのブラウザ版は終了しました', 'BellTeamのブラウザ版は終了しました。',
+  `BellTeamはアプリ（iPhone・iPad・Mac・Windows・Linux・Android）でお使いください。無料で使うには、公開されているソースコード（${SOURCE_LINK} 、MITライセンス）から自分でビルドしてください。`,
+  'BellTeamの案内ページ（https://bellteam.kitepon.dev/）')
+const ENDED_NOTICE_EN = endedPage('en', 'The BellTeam browser version has ended', 'The BellTeam browser version has ended.',
+  `Please use the BellTeam apps (iPhone, iPad, Mac, Windows, Linux and Android). To use BellTeam for free, build it yourself from the public source code (${SOURCE_LINK}, MIT License).`,
+  'BellTeam website (https://bellteam.kitepon.dev/)')
+// Japanese only when the most preferred language is ja; entries with q=0 or a non-numeric q are ignored, ties keep header order.
+function prefersJapanese(header = '') {
+  let best = '', weight = 0
+  for (const entry of header.split(',')) {
+    const [tag, ...params] = entry.split(';').map(part => part.trim().toLowerCase())
+    const q = params.find(part => part.startsWith('q='))
+    const value = q ? Number(q.slice(2)) : 1
+    if (tag && value > weight) { best = tag; weight = value }
+  }
+  return best === 'ja' || best.startsWith('ja-')
+}
 function endedNotice(request, response, assetVersion) {
-  response.writeHead(410, { 'content-type': 'text/html; charset=utf-8', 'content-length': ENDED_NOTICE.length, 'cache-control': 'no-store', 'x-bellteam-gateway-version': assetVersion })
-  response.end(request.method === 'HEAD' ? undefined : ENDED_NOTICE)
+  const notice = prefersJapanese(request.headers['accept-language']) ? ENDED_NOTICE_JA : ENDED_NOTICE_EN
+  response.writeHead(410, { 'content-type': 'text/html; charset=utf-8', 'content-length': notice.length, 'cache-control': 'no-store', 'x-bellteam-gateway-version': assetVersion })
+  response.end(request.method === 'HEAD' ? undefined : notice)
 }
 
 // The second path is the private provider ingress (runtime/auth-mediation-child.md): fixed, no query, no credentials. Same literal as PROVIDER_PATH in the Body.
