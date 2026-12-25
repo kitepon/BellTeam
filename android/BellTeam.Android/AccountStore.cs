@@ -83,7 +83,6 @@ public static class AccountStore
         }
         async Task LostAsync()
         {
-            if (form.PaidUntil() is null) return;
             form.SignOutLocal();   // the accepted reply ends with the registration (once: the next read finds none)
             if (!await OwnsAsync()) Revoked?.Invoke();
         }
@@ -106,7 +105,7 @@ public static class AccountStore
             async () =>
             {
                 await FlushPendingAddAsync();
-                return await DeviceRoleCard.ReadEntryAsync(MeAsync, error => error is LoginBillingException { Code: "not_signed_in" }, async () => StartRequested && await OwnsAsync(), StartEntryAsync, LostAsync, () => StartRequested = false);
+                return await DeviceRoleCard.ReadEntryAsync(MeAsync, error => error is LoginBillingException { Code: "not_signed_in" }, async () => StartRequested && await OwnsAsync(), StartEntryAsync, LostAsync, () => StartRequested = false, () => PendingAdd is null ? form.PaidUntil()?.Until : null);
             },
             async provider =>
             {

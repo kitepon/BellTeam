@@ -154,7 +154,7 @@ public sealed class DeviceRoleCardTests
             () => Task.FromResult(waiting),
             () => { registered = true; steps.Add("start"); return Task.CompletedTask; },
             () => { steps.Add("lost"); return Task.CompletedTask; },
-            () => steps.Add("entered"));
+            () => steps.Add("entered"), () => "kept reply");
         Assert.Equal(expected, role);
         Assert.Equal(trace.Replace(",entered-none", ""), string.Join(',', steps));
     }
@@ -164,7 +164,7 @@ public sealed class DeviceRoleCardTests
     {
         var refusal = await Assert.ThrowsAsync<Kitepon.LoginBilling.Desktop.LoginBillingException>(() => DeviceRoleCard.ReadEntryAsync(
             () => throw new Kitepon.LoginBilling.Desktop.LoginBillingException("bad_request", 400), error => error is Kitepon.LoginBilling.Desktop.LoginBillingException { Code: "not_signed_in" },
-            () => Task.FromResult(true), () => Task.CompletedTask, () => Task.CompletedTask, () => { }));
+            () => Task.FromResult(true), () => Task.CompletedTask, () => Task.CompletedTask, () => { }, () => null));
         Assert.Equal("bad_request", refusal.Code);
     }
 
@@ -210,6 +210,22 @@ public sealed class DeviceRoleCardTests
         Assert.Equal(2, opened);
         Assert.Equal("child", card.Role);
     });
+
+    // The return link is taken while a read that was already on its way answers 401: that answer is about the old registration.
+    [Theory]
+    [InlineData(null, "new reply")]
+    [InlineData("old reply", "new reply")]
+    [InlineData(null, null)]
+    public async Task AStaleReadNeverDropsWhatArrivedWhileItRan(string? before, string? after)
+    {
+        var held = before; var lost = 0;
+        var role = await DeviceRoleCard.ReadEntryAsync(
+            () => { held = after; throw new Kitepon.LoginBilling.Desktop.LoginBillingException("not_signed_in", 401); },
+            error => error is Kitepon.LoginBilling.Desktop.LoginBillingException { Code: "not_signed_in" },
+            () => Task.FromResult(false), () => Task.CompletedTask, () => { lost++; return Task.CompletedTask; }, () => { }, () => held);
+        Assert.Null(role);
+        Assert.Equal(0, lost);
+    }
 
     private sealed class RoleBody : HttpMessageHandler
     {
