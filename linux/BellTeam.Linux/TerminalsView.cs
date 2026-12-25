@@ -15,7 +15,7 @@ namespace BellTeam.Linux;
 // 「このPCを追加」 and 「このPCを確かめる」 (16c) are not offered: ThisPc reads the Windows OpenSSH host-key path.
 internal static class TerminalParts
 {
-    public static readonly IBrush Mint = BellTheme.Mint, Grey = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(0xE5, 0xE5, 0xEA));
+    public static readonly IBrush Mint = BellTheme.MintText, Grey = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(0xE5, 0xE5, 0xEA));
 
     // An older body (Unsupported) still reports configured / missing.
     public static (string Text, string Glyph, IBrush Color) KeyLook(TerminalKeyState state, bool configured) => state.Status switch

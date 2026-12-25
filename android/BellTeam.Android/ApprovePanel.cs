@@ -20,13 +20,13 @@ public sealed class ApprovePanel : StackPanel
 {
     private readonly CancellationToken token;
     private bool busy;
-    private string? result, failure, pasted, returnLink, returnCause;   // returnLink/returnCause: 1.60 a code the LAN did not take, and why (1.61)
+    private string? result, failure, pasted, returnLink;   // returnLink: 1.60 a code the LAN did not take
     private TaskCompletionSource<bool>? asking;
     private string? askedRole;   // 1.54: the role the wanting device asks for; "parent" = a hand-over, this phone steps down
 
     // This phone is no longer the parent: only what the last answer left (the result, the return link) stays.
     private bool closed;
-    public bool Closed { get => closed; set { if (closed != value) { closed = value; Render(); } } }
+    public bool Closed { get => closed; set { if (closed != value) { closed = value; if (value) returnLink = null; Render(); } } }
 
     public ApprovePanel(CancellationToken token)
     {
@@ -86,12 +86,11 @@ public sealed class ApprovePanel : StackPanel
     private void RenderReturn(string link)
     {
         Children.Add(Text(LocalFormText.ReturnLead, 14, Ink, FontWeight.SemiBold, new Thickness(0, 12, 0, 0)));
-        if (returnCause is { } cause) Children.Add(Text(LocalFormText.Failure(cause), 13, Muted, null, new Thickness(0, 6, 0, 0)));
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         row.Children.Add(Button(LocalFormText.ReturnOpen, () => { MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(link))); return Task.CompletedTask; }, true));
         row.Children.Add(Button(LocalFormText.ReturnCopy, async () => { if (TopLevel.GetTopLevel(this)?.Clipboard is { } board) await board.SetTextAsync(link); }, false));
         // The role moves only when the new device takes the link, after the answer: closing reads it again, as the role card does.
-        row.Children.Add(Button(LinuxStrings.ApprovalsViews_NotUsable_1, () => { returnLink = returnCause = null; DeviceRoleCard.NoteRoleChanged(); Render(); return Task.CompletedTask; }, false));
+        row.Children.Add(Button(LinuxStrings.ApprovalsViews_NotUsable_1, () => { returnLink = null; DeviceRoleCard.NoteRoleChanged(); Render(); return Task.CompletedTask; }, false));
         Children.Add(row);
     }
 
@@ -136,7 +135,7 @@ public sealed class ApprovePanel : StackPanel
     // signin_required: this phone has not signed in with Google yet (the token that proves it is the same account is made then); sign in once and answer again.
     private async Task ApproveAsync(string qr) => await RunAsync(async local =>
     {
-        returnLink = returnCause = null;
+        returnLink = null;
         DeviceRoleCard.NoteApprovalStarted();
         LocalAnswerResult answered;
         try { answered = await local.AnswerAsync(MainActivity.Current, qr, Confirm); }
@@ -146,7 +145,7 @@ public sealed class ApprovePanel : StackPanel
             answered = await local.AnswerAsync(MainActivity.Current, qr, Confirm);
         }
         if (answered.Answered == LocalAnswered.Taken) DeviceRoleCard.NoteRoleChanged();   // a hand-over answered: this phone may now be a child
-        if (answered.Answered == LocalAnswered.ReturnLink) { returnLink = answered.ReturnLink; returnCause = answered.Cause; return; }
+        if (answered.Answered == LocalAnswered.ReturnLink) { returnLink = answered.ReturnLink; return; }
         result = answered.Answered switch { LocalAnswered.Taken => StoreAccountText.ApprovedLine, LocalAnswered.NoPurchase => StoreAccountText.ApproveNoPurchase, _ => StoreAccountText.DeclinedLine };
     });
 

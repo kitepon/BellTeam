@@ -67,8 +67,12 @@
     <Setter Property="MinWidth" Value="0"/>
     <Setter Property="Foreground" Value="#21293D"/>
   </Style>
-  <!-- Fluent halves the placeholder with Opacity; the brush chosen on the box is already the AA colour (F14). -->
-  <Style Selector="TextBox.bare /template/ TextBlock#PART_Placeholder, TextBox.code /template/ TextBlock#PART_Placeholder">
+  <!-- Fluent halves the placeholder with Opacity; every box shows it in an AA colour (F14, F11). A box's own PlaceholderForeground wins. -->
+  <Style Selector="TextBox">
+    <Setter Property="PlaceholderForeground" Value="#5F6479"/>
+  </Style>
+  <!-- Every selector carries a class condition on purpose: a plain one loses to the template's own Opacity="0.5". -->
+  <Style Selector="TextBox.bare /template/ TextBlock#PART_Placeholder, TextBox:not(.bare) /template/ TextBlock#PART_Placeholder">
     <Setter Property="Opacity" Value="1"/>
   </Style>
   <Style Selector="TextBox.bare:pointerover /template/ Border#PART_BorderElement, TextBox.bare:focus /template/ Border#PART_BorderElement">
