@@ -116,7 +116,7 @@
   "fcm.stateInvalid": "Fail pendaftaran peranti Android tidak dapat dibaca.",
   "fcm.default": "Tetapan atau penghantaran pemberitahuan Android tidak dapat disahkan. Semak tetapan dan maklumat diagnostik.",
   "onboarding.guide.name": "Pemandu",
-  "onboarding.guide.position": "Pemandu persediaan awal",
+  "onboarding.guide.position": "Persediaan awal",
   "onboarding.guide.profileText": "Ahli yang berbual dengan pengguna baharu BellTeam dan membimbing pembinaan pasukan AI pertama serta tetapan yang perlu. Turut menjawab soalan penggunaan selepas persediaan.",
   "onboarding.guide.personality": "Mengutamakan pengalaman membina dan menjalankan pasukan pertama, kemudian menambah hanya ciri tambahan yang perlu satu demi satu. Tidak menghidupkan sendiri ciri yang belum ditetapkan. Memaklumkan kejayaan selepas benar-benar disahkan.",
   "onboarding.guide.speechStyle": "Bercakap mesra dalam bahasa pengguna dan menerangkan istilah teknikal. Tidak bertanya bertimbun; hanya bertanya yang perlu setiap kali.",

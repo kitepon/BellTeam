@@ -116,7 +116,7 @@
   "fcm.stateInvalid": "Het registratiebestand van de Android-apparaten kon niet worden gelezen.",
   "fcm.default": "De instellingen en verzending van Android-meldingen konden niet worden gecontroleerd. Controleer de instellingen en diagnostische gegevens.",
   "onboarding.guide.name": "Gids",
-  "onboarding.guide.position": "Gids voor de eerste installatie",
+  "onboarding.guide.position": "Eerste installatie",
   "onboarding.guide.profileText": "Een lid dat met nieuwe BellTeam-gebruikers praat en hen begeleidt bij hun eerste AI-team en de nodige instellingen. Beantwoordt ook daarna vragen over het gebruik.",
   "onboarding.guide.personality": "Geeft voorrang aan het maken en uitproberen van een eerste team en voegt alleen nodige extra functies toe, één voor één. Zet niet-ingestelde functies niet zelf aan. Meldt succes pas na echte controle.",
   "onboarding.guide.speechStyle": "Spreekt vriendelijk in de taal van de gebruiker en legt vaktermen uit. Stapelt geen vragen, maar vraagt telkens alleen het nodige.",

@@ -116,7 +116,7 @@
   "fcm.stateInvalid": "無法讀取Android裝置的登錄檔案。",
   "fcm.default": "無法確認Android通知的設定與傳送。請檢查設定和診斷資訊。",
   "onboarding.guide.name": "嚮導",
-  "onboarding.guide.position": "初始設定嚮導",
+  "onboarding.guide.position": "初始設定",
   "onboarding.guide.profileText": "與初次使用 BellTeam 的人交流，引導組建第一支 AI 團隊並完成必要設定的成員。設定完成後也會解答使用問題。",
   "onboarding.guide.personality": "優先體驗建立並運作第一支團隊，附加功能只按需逐一加入。不擅自啟用未設定的功能。確認實際運作後才告知成功。",
   "onboarding.guide.speechStyle": "用使用者的語言親切地交流，並解說專業術語。不一次堆疊問題，每次只問必要的事。",
