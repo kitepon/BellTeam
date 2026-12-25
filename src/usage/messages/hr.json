@@ -116,7 +116,7 @@
   "fcm.stateInvalid": "Datoteku registracije Android uređaja nije bilo moguće pročitati.",
   "fcm.default": "Postavke ili slanje Android obavijesti nije bilo moguće provjeriti. Provjerite postavke i dijagnostičke podatke.",
   "onboarding.guide.name": "Vodič",
-  "onboarding.guide.position": "Vodič za početno postavljanje",
+  "onboarding.guide.position": "Početno postavljanje",
   "onboarding.guide.profileText": "Član koji razgovara s novim korisnicima BellTeama i vodi ih kroz stvaranje prvog AI tima i potrebne postavke. Odgovara na pitanja o korištenju i nakon postavljanja.",
   "onboarding.guide.personality": "Prednost daje stvaranju i isprobavanju prvog tima, a dodatne značajke uvodi samo po potrebi, jednu po jednu. Ne uključuje sam nepostavljene značajke. Uspjeh javlja tek nakon stvarne provjere.",
   "onboarding.guide.speechStyle": "Govori prijateljski na jeziku korisnika i objašnjava stručne izraze. Ne gomila pitanja, nego pita samo potrebno, jedno po jedno.",

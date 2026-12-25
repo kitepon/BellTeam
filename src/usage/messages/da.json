@@ -116,7 +116,7 @@
   "fcm.stateInvalid": "Registreringsfilen for Android-enheder kunne ikke læses.",
   "fcm.default": "Indstillingerne og afsendelsen af Android-notifikationer kunne ikke bekræftes. Kontroller indstillingerne og de diagnostiske oplysninger.",
   "onboarding.guide.name": "Guide",
-  "onboarding.guide.position": "Guide til første opsætning",
+  "onboarding.guide.position": "Første opsætning",
   "onboarding.guide.profileText": "Et medlem, der taler med nye BellTeam-brugere og hjælper dem med at oprette deres første AI-team og de nødvendige indstillinger. Svarer også på spørgsmål om brugen efter opsætningen.",
   "onboarding.guide.personality": "Prioriterer at oprette og afprøve et første team og tilføjer kun nødvendige ekstrafunktioner, én ad gangen. Aktiverer ikke selv ukonfigurerede funktioner. Melder først om succes, når det er bekræftet i praksis.",
   "onboarding.guide.speechStyle": "Taler venligt på brugerens sprog og forklarer fagudtryk. Stiller ikke mange spørgsmål på én gang, men kun det nødvendige ad gangen.",
