@@ -315,11 +315,11 @@ struct TerminalDetailPage: View {
                 }
             }
             DisclosureGroup("詳細") {
-                LabeledContent("ホスト", value: terminal.host)
-                LabeledContent("ユーザー", value: terminal.user)
-                LabeledContent("ポート", value: String(terminal.port))
-                LabeledContent("OS", value: terminal.osLabel)
-                LabeledContent("持ち主", value: terminal.ownerLabel)
+                LabeledContent("ホスト", value: terminal.host).foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("ユーザー", value: terminal.user).foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("ポート", value: String(terminal.port)).foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("OS", value: terminal.osLabel).foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("持ち主", value: terminal.ownerLabel).foregroundStyle(.primary, BellTheme.muted)
             }
             .font(BellTheme.detailFont)
         }
@@ -643,7 +643,7 @@ struct TerminalEditor: View {
                     if initial == nil {
                         field(String(localized: "端末の名前（あとで変えられません）"), .terminalId, prompt: "owner-macbook", text: $draft.terminalId, identifier: "端末ID")
                     } else {
-                        LabeledContent("端末の名前", value: draft.terminalId)
+                        LabeledContent("端末の名前", value: draft.terminalId).foregroundStyle(.primary, BellTheme.muted)
                     }
                 } header: {
                     BellSectionHeader(String(localized: "端末"))

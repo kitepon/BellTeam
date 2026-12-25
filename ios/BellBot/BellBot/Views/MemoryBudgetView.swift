@@ -53,19 +53,19 @@ struct MemoryBudgetView: View {
             if let limit = values.limitGb {
                 Stepper(value: Binding(get: { limit }, set: { values.limitGb = $0 }),
                         in: MemoryBudgetValues.limitGbRange, step: 1) {
-                    LabeledContent("上限", value: String(localized: "\(Int(limit)) GB"))
+                    LabeledContent("上限", value: String(localized: "\(Int(limit)) GB")).foregroundStyle(.primary, BellTheme.muted)
                 }
             } else {
                 Text("上限なし：コンテナのメモリ上限に従います。").font(.footnote).foregroundStyle(BellTheme.muted)
             }
             Stepper(value: $values.softPercent, in: MemoryBudgetValues.softRange) {
-                LabeledContent("早期休止", value: "\(values.softPercent)%")
+                LabeledContent("早期休止", value: "\(values.softPercent)%").foregroundStyle(.primary, BellTheme.muted)
             }
             Stepper(value: $values.holdPercent, in: MemoryBudgetValues.holdRange) {
-                LabeledContent("催促の保留", value: "\(values.holdPercent)%")
+                LabeledContent("催促の保留", value: "\(values.holdPercent)%").foregroundStyle(.primary, BellTheme.muted)
             }
             Stepper(value: $values.idleMinutes, in: MemoryBudgetValues.idleRange) {
-                LabeledContent("休止までの時間", value: String(localized: "\(values.idleMinutes) 分"))
+                LabeledContent("休止までの時間", value: String(localized: "\(values.idleMinutes) 分")).foregroundStyle(.primary, BellTheme.muted)
             }
             SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"),
                                busy: saving, identifier: "memory-budget-save") { Task { await save() } }
@@ -80,11 +80,11 @@ struct MemoryBudgetView: View {
         VStack(alignment: .leading, spacing: 12) {
             Divider()
             Text("コンテナの実メモリ上限").font(.headline).accessibilityAddTraits(.isHeader)
-            LabeledContent("現在", value: info.currentLimitGb.map { String(localized: "\(Int($0.rounded())) GB") } ?? String(localized: "上限なし"))
+            LabeledContent("現在", value: info.currentLimitGb.map { String(localized: "\(Int($0.rounded())) GB") } ?? String(localized: "上限なし")).foregroundStyle(.primary, BellTheme.muted)
             Toggle("上限なしにする", isOn: $containerUnlimited)
             if !containerUnlimited {
                 Stepper(value: $containerGb, in: info.minGb...(info.maxGb ?? MemoryBudgetValues.limitGbRange.upperBound), step: 1) {
-                    LabeledContent("変更後", value: String(localized: "\(Int(containerGb)) GB"))
+                    LabeledContent("変更後", value: String(localized: "\(Int(containerGb)) GB")).foregroundStyle(.primary, BellTheme.muted)
                 }
             }
             Text("反映するとBellTeamが再起動します。起動に失敗した時は、元の上限へ自動で戻ります。")

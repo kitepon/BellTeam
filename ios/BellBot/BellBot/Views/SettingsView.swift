@@ -220,7 +220,7 @@ private struct SettingsSplitView: View {
                             .tag(page)
                             // Our own highlight: the system one turns gray when unfocused, where no one text colour passes 4.5:1 on both.
                             .listRowBackground(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(selection == page ? BellTheme.violet : .clear).padding(.horizontal, 8))
+                                .fill(selection == page ? BellTheme.violet : .clear))
                             .accessibilityIdentifier(page.accessibilityID)
                         }
                     } header: {
@@ -571,7 +571,7 @@ private struct ConnectionSettingsPage: View {
         Form {
             Section { SettingsPageHeader(page: .connection) }.listRowBackground(Color.clear)
             Section {
-                LabeledContent("ログイン方法", value: store.usesServerSessions ? "このサーバーのログイン" : store.authMode == "cloudflare" ? "Cloudflare Access" : "同じネットワークから直接")
+                LabeledContent("ログイン方法", value: store.usesServerSessions ? "このサーバーのログイン" : store.authMode == "cloudflare" ? "Cloudflare Access" : "同じネットワークから直接").foregroundStyle(.primary, BellTheme.muted)
             }
             if store.usesHomeSessions { HomeSessionsSection(model: store.homeSessions) }
             if store.usesServerSessions { ServerSessionsSection(model: store.serverSessions) }
@@ -711,10 +711,10 @@ private struct AboutSettingsPage: View {
     var body: some View {
         Form {
             Section { SettingsPageHeader(page: .about) }.listRowBackground(Color.clear)
-            Section { LabeledContent("アプリの版", value: SettingsPage.versionText) }
+            Section { LabeledContent("アプリの版", value: SettingsPage.versionText).foregroundStyle(.primary, BellTheme.muted) }
             Section {
-                LabeledContent("運営", value: "kitepon.dev")
-                LabeledContent("お問い合わせ", value: BillingStore.configuration.supportEmail)
+                LabeledContent("運営", value: "kitepon.dev").foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("お問い合わせ", value: BillingStore.configuration.supportEmail).foregroundStyle(.primary, BellTheme.muted)
                 Link("利用規約", destination: BillingStore.configuration.termsUrl)
                 Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
                 Link("特定商取引法に基づく表記", destination: URL(string: "https://kitepon.dev/specified-commercial-transactions/#bellteam")!)

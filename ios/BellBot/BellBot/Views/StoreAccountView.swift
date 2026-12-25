@@ -135,7 +135,7 @@ struct StoreAccountCard: View {
                     .id(recovery.base)
             }
             if let recoverySetupError {
-                Text(recoverySetupError).font(BellTheme.secondaryFont).foregroundStyle(.red)
+                Text(recoverySetupError).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.danger)
             }
         }
         .task(id: appStore.serverURL) {
@@ -327,10 +327,10 @@ struct RegisteredDeviceRecoveryCard: View {
                 .bellCard()
             }
             if let errorText {
-                Text(errorText).font(BellTheme.secondaryFont).foregroundStyle(.red)
+                Text(errorText).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.danger)
             }
             if let failure = recovery.enrollmentFailure {
-                Text(failure).font(BellTheme.secondaryFont).foregroundStyle(.red)
+                Text(failure).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.danger)
             }
         }
         .task { await readRole() }

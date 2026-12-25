@@ -308,10 +308,9 @@ final class SettingsStage1Tests: XCTestCase {
         XCTAssertFalse(StoreAccountCard.showsApproval(role: nil))
     }
 
-    func testManualURLFollowsLanguage() {
-        XCTAssertEqual(ServerInstallationGuide.manualURL(language: "ja").absoluteString, "https://bellteam.kitepon.dev/manual/getting-started/")
-        XCTAssertEqual(ServerInstallationGuide.manualURL(language: "zh-Hans").absoluteString, "https://bellteam.kitepon.dev/zh-Hans/manual/getting-started/")
-        XCTAssertEqual(ServerInstallationGuide.manualURL(language: "xx").absoluteString, "https://bellteam.kitepon.dev/en/manual/getting-started/")
+    func testServerGuideHasAPagePerLanguage() {
+        XCTAssertTrue(BillingStore.configuration.serverGuideUrl.path.hasSuffix("server-installation.md"))
+        XCTAssertTrue(BillingStore.configuration.serverGuideUrlEn.path.hasSuffix("server-installation.en.md"))
     }
 
     /// Light mode: badge text on its own tint over the grouped background, and row text on it and on the selection.
