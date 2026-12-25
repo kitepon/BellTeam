@@ -16,7 +16,7 @@ public sealed class MessageCard : ContentControl
     public static readonly DependencyProperty WorkspaceProperty = DependencyProperty.Register(nameof(Workspace), typeof(Workspace), typeof(MessageCard), new PropertyMetadata(null, Changed));
     public Workspace Workspace { get => (Workspace)GetValue(WorkspaceProperty); set => SetValue(WorkspaceProperty, value); }
     private static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
-    private static readonly Brush Muted = Frozen(Color.FromRgb(120, 125, 145)), Failed = Frozen(Color.FromRgb(0xB9, 0x1C, 0x1C));
+    private static readonly Brush Muted = Frozen(Color.FromRgb(95, 100, 121)), Failed = Frozen(Color.FromRgb(0xB9, 0x1C, 0x1C));
     private static Brush Frozen(Color color) { var brush = new SolidColorBrush(color); brush.Freeze(); return brush; }
     private string? messageId;
     private Grid? layout;
@@ -115,7 +115,7 @@ public sealed class MessageCard : ContentControl
         accentName = name; var accent = BellColors.Accent(name);
         bubble.Background = new SolidColorBrush(message.IsOutgoing ? Colors.White : Color.FromArgb(46, accent.R, accent.G, accent.B));
         bubble.BorderBrush = new SolidColorBrush(message.IsOutgoing ? Color.FromRgb(229, 227, 240) : Color.FromArgb(90, accent.R, accent.G, accent.B));
-        var label = new SolidColorBrush(message.IsOutgoing ? Color.FromRgb(120, 125, 145) : accent);
+        var label = new SolidColorBrush(message.IsOutgoing ? Color.FromRgb(95, 100, 121) : accent);
         heading!.Foreground = label; stackName!.Foreground = new SolidColorBrush(accent);
     }
     private static TextBlock Glyph(string text, double size, Brush brush) => new() { Text = text, FontFamily = Icons, FontSize = size, Foreground = brush, VerticalAlignment = VerticalAlignment.Center };

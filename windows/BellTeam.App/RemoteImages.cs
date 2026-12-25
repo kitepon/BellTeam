@@ -45,8 +45,8 @@ public sealed class RemoteImages(Workspace workspace) : StackPanel
             Canvas.SetLeft(card, origin); Canvas.SetTop(card, 8); canvas.Children.Add(card);
         }
         var caption = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
-        caption.Children.Add(new TextBlock { Text = "\uE8B9", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 13, Foreground = new SolidColorBrush(Color.FromRgb(120, 125, 145)), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
-        caption.Children.Add(new TextBlock { Text = AppStrings.MessageCard_UpdateRow_1(urls.Length), FontSize = 13, Foreground = new SolidColorBrush(Color.FromRgb(120, 125, 145)) });
+        caption.Children.Add(new TextBlock { Text = "\uE8B9", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 13, Foreground = new SolidColorBrush(Color.FromRgb(95, 100, 121)), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
+        caption.Children.Add(new TextBlock { Text = AppStrings.MessageCard_UpdateRow_1(urls.Length), FontSize = 13, Foreground = new SolidColorBrush(Color.FromRgb(95, 100, 121)) });
         button.Content = canvas; Children.Add(button); Children.Add(caption);
     }
 }

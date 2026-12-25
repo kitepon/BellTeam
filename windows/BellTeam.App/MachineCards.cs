@@ -11,7 +11,7 @@ namespace BellTeam.App;
 // question / approval = a card the Owner answers while the request is pending; a folded entry = one collapsed line that opens to its text; everything else = a small note.
 public sealed class MachineEntry(Workspace workspace) : ContentControl
 {
-    private static readonly Brush Muted = SecretCard.Frozen(Color.FromRgb(120, 125, 145)), Red = SecretCard.Frozen(Color.FromRgb(0xB9, 0x1C, 0x1C)), Ink = SecretCard.Frozen(Color.FromRgb(33, 41, 61));
+    private static readonly Brush Muted = SecretCard.Frozen(Color.FromRgb(95, 100, 121)), Red = SecretCard.Frozen(Color.FromRgb(0xB9, 0x1C, 0x1C)), Ink = SecretCard.Frozen(Color.FromRgb(33, 41, 61));
     private static readonly FontFamily Icons = new("Segoe Fluent Icons, Segoe MDL2 Assets");
     private MachineRequestCard? card;
     private string? shape;
@@ -156,7 +156,7 @@ public sealed class MachineEntry(Workspace workspace) : ContentControl
 
 public sealed class MachineRequestCard(Workspace workspace) : StackPanel
 {
-    private static readonly Brush Violet = SecretCard.Frozen(Color.FromRgb(97, 71, 212)), Ink = SecretCard.Frozen(Color.FromRgb(33, 41, 61)), Muted = SecretCard.Frozen(Color.FromRgb(120, 125, 145)), Red = SecretCard.Frozen(Color.FromRgb(0xB9, 0x1C, 0x1C));
+    private static readonly Brush Violet = SecretCard.Frozen(Color.FromRgb(97, 71, 212)), Ink = SecretCard.Frozen(Color.FromRgb(33, 41, 61)), Muted = SecretCard.Frozen(Color.FromRgb(95, 100, 121)), Red = SecretCard.Frozen(Color.FromRgb(0xB9, 0x1C, 0x1C));
     private MachineEvent? current;
     private string signature = "";
     private string sender = "";

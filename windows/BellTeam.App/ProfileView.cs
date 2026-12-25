@@ -11,7 +11,7 @@ namespace BellTeam.App;
 // Small controls of the inspector and its image sheet, in the Mac look (plain tap targets, bordered and prominent buttons).
 internal static class InspectorUi
 {
-    public static readonly Brush Ink = Frozen(0x21, 0x29, 0x3D), Muted = Frozen(0x78, 0x7D, 0x91), Mint = Frozen(0x2E, 0xB3, 0x9E), Red = Frozen(0xB9, 0x1C, 0x1C), Violet = Frozen(0x61, 0x47, 0xD4);
+    public static readonly Brush Ink = Frozen(0x21, 0x29, 0x3D), Muted = Frozen(0x5F, 0x64, 0x79), Mint = Frozen(0x2E, 0xB3, 0x9E), Red = Frozen(0xB9, 0x1C, 0x1C), Violet = Frozen(0x61, 0x47, 0xD4);
     private static Brush Frozen(byte r, byte g, byte b) { var brush = new SolidColorBrush(Color.FromRgb(r, g, b)); brush.Freeze(); return brush; }
     private static ControlTemplate Template(double radius)
     {
