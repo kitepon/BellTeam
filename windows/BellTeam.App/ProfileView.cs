@@ -11,7 +11,7 @@ namespace BellTeam.App;
 // Small controls of the inspector and its image sheet, in the Mac look (plain tap targets, bordered and prominent buttons).
 internal static class InspectorUi
 {
-    public static readonly Brush Ink = Frozen(0x21, 0x29, 0x3D), Muted = Frozen(0x5F, 0x64, 0x79), Mint = Frozen(0x2E, 0xB3, 0x9E), Red = Frozen(0xB9, 0x1C, 0x1C), Violet = Frozen(0x61, 0x47, 0xD4);
+    public static readonly Brush Ink = Frozen(0x21, 0x29, 0x3D), Muted = Frozen(0x5F, 0x64, 0x79), Mint = Frozen(0x0A, 0x73, 0x61), Red = Frozen(0xB9, 0x1C, 0x1C), Violet = Frozen(0x61, 0x47, 0xD4);
     private static Brush Frozen(byte r, byte g, byte b) { var brush = new SolidColorBrush(Color.FromRgb(r, g, b)); brush.Freeze(); return brush; }
     private static ControlTemplate Template(double radius)
     {
@@ -115,7 +115,7 @@ public sealed class ProfileView : StackPanel
         rendered = key; Children.Clear(); status = null; epoch++; largeError = false; LoadTask = Task.CompletedTask;
         if (session is not null) session.Changed -= SessionChanged;
         session = null;
-        if (entry is null) { versions = null; Children.Add(new TextBlock { Text = AppStrings.ProfileView_Render_1, FontSize = 16, Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap }); return; }
+        if (entry is null) { versions = null; Children.Add(new TextBlock { Text = AppStrings.ProfileView_Render_1, FontSize = 16, Foreground = InspectorUi.Muted, TextWrapping = TextWrapping.Wrap }); return; }
         if (entry.Bot is { } bot)
         {
             session = workspace.ImageSession(bot.Id); session.Changed += SessionChanged;

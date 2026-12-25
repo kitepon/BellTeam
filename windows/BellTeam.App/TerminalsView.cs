@@ -13,7 +13,7 @@ namespace BellTeam.App;
 // Settings 「端末」 (Mac TerminalsView.swift): the list and the detail are drawn from the TerminalsModel; the editor and the host-key sheet are in-window sheets.
 internal static class TerminalParts
 {
-    public static readonly Brush Mint = Frozen(0x2E, 0xB3, 0x9E), Grey = Frozen(0xE5, 0xE5, 0xEA);
+    public static readonly Brush Mint = Frozen(0x0A, 0x73, 0x61), Grey = Frozen(0xE5, 0xE5, 0xEA);
     private static Brush Frozen(byte r, byte g, byte b) { var brush = new SolidColorBrush(Color.FromRgb(r, g, b)); brush.Freeze(); return brush; }
 
     // Segoe Fluent Icons for the SF Symbols the Mac uses.
