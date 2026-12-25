@@ -360,6 +360,8 @@ private struct SettingsAttentionSection: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    // The item's id is its page, so the sidebar list would highlight this shortcut as the selected row.
+                    .selectionDisabled()
                     .accessibilityIdentifier("settings-attention-\(item.page.rawValue)")
                 }
             }
