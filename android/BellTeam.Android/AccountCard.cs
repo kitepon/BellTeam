@@ -154,7 +154,7 @@ public sealed class AccountCard : StackPanel
         // F10: a device that still holds a sign-in (its period ended, or the parent signed it out) can leave: sign out, or delete the account (5.1.1(v)).
         if (!busy && Local?.KeptSignIn() is not null)
         {
-            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); Render(); return Task.CompletedTask; }, Look.Secondary));
+            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); notice = null; Render(); return Task.CompletedTask; }, Look.Secondary));
             RenderDelete();
         }
     }
@@ -238,7 +238,7 @@ public sealed class AccountCard : StackPanel
         var parent = roleCard is null || roleCard.Role == "parent";
         if (owned) { if (parent || approve is not null) { approve ??= new ApprovePanel(token); approve.Closed = !parent; Children.Add(approve); } Children.Add(providerChoice); Children.Add(Button(AndroidStrings.AccountCard_Manage, () => { ExternalLink.Launch(new Uri("https://play.google.com/store/account/subscriptions?package=dev.kitepon.bellbot")); return Task.CompletedTask; }, Look.Secondary)); }   // one panel for the card's life: a rebuilt one lost the asking question and the result line
         else if (request is { } open) Children.Add(QrBlock(open.Qr, Bound(open)));
-        else if (paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); paid = null; EntitledChanged?.Invoke(); Render(); return Task.CompletedTask; }, Look.Secondary));
+        else if (paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); paid = null; notice = null; EntitledChanged?.Invoke(); Render(); return Task.CompletedTask; }, Look.Secondary));
         else
         {
             Children.Add(Text(LocalFormText.Title, 16, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)));
