@@ -48,9 +48,9 @@ public sealed class AiGateTests
         workspace.Paid = () => false;
         await Type(workspace, room: false, "本文");
         Assert.Equal("本文", workspace.DraftText);
-        Assert.Equal(LocalFormText.StatusUnpaid, workspace.SendError);
+        Assert.Equal(LocalFormText.AiRefused, workspace.SendError);
         var bot = workspace.Entries.Single(item => !item.Target.IsRoom).Target;
-        Assert.Equal(LocalFormText.StatusUnpaid, await workspace.ForwardAsync(workspace.Messages[0].Message, bot, ""));
+        Assert.Equal(LocalFormText.AiRefused, await workspace.ForwardAsync(workspace.Messages[0].Message, bot, ""));
         await Assert.ThrowsAsync<AiNotAllowedException>(() => workspace.AnswerAsync("q1", "はい", null, "bot-bell"));
         await Assert.ThrowsAsync<AiNotAllowedException>(() => workspace.AnswerSeatRequestAsync("r1", null, "allow", "bot-bell"));
         await Assert.ThrowsAsync<AiNotAllowedException>(() => workspace.RestartBotAsync("bot-bell", default));

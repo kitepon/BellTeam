@@ -4,9 +4,10 @@ import { join } from 'node:path'
 import { exists, writeAtomic } from './json-file.mjs'
 
 const FIELDS = new Set(['name', 'profile', 'avatar', 'xUrl', 'githubUrl', 'links'])
+export const DEFAULT_OWNER_NAME = 'オーナー'
 const DEFAULT_PROFILE = Object.freeze({
   schema: 'bellteam.owner-profile.v1',
-  name: 'オーナー',
+  name: DEFAULT_OWNER_NAME,
   profile: '',
   avatar: '',
   xUrl: '',

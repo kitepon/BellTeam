@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Σήμερα {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Χθες {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Ορισμένα διαγράμματα δεν αναγνώστηκαν. Εμφανίζονται μόνο όσα αναγνώστηκαν.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Η χρήση του AI απαιτεί μηνιαία συνδρομή. Εγγραφείτε από την εφαρμογή BellTeam στο κινητό και μετά ελέγξτε το «{0}» στις Ρυθμίσεις αυτής της συσκευής. Η συνομιλία με τον οδηγό στην αρχική ρύθμιση, η προβολή και η εξαγωγή παραμένουν δωρεάν.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Εμφάνιση QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Σαρώστε το QR που εμφανίζεται στη συσκευή που θέλετε να εγκρίνετε. Εγκρίνετε μόνο αιτήματα που ξεκινήσατε εσείς. Συνδέστε και τις δύο συσκευές στο ίδιο δίκτυο (ίδιο LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Αν και πάλι δεν ληφθεί απάντηση, επιτρέψτε στις ρυθμίσεις του λογισμικού ασφαλείας την επικοινωνία του BellTeam (εισερχόμενη στο ίδιο δίκτυο).</value></data>

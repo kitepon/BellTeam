@@ -1120,7 +1120,7 @@ Ik wil dit instellen</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Gesprekken en instellingen op deze server blijven behouden. U moet inloggen om deze weer te gebruiken.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>‘{0}’ verwijderen?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam draait in uw eigen omgeving (Docker) en maakt verbinding met de accounts van uw eigen AI, zoals Claude Code of Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Doorgaan zonder abonnement (chatten met de gids, bekijken en exporteren is gratis)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Doorgaan zonder abonnement (gratis: chatten met de gids tijdens de eerste configuratie, bekijken, exporteren)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Voer de URL van BellTeam op het LAN in. Externe toegang gebruikt HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Er ging iets mis. Controleer de verbinding, wacht even en probeer het opnieuw.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blokkades</value></data>

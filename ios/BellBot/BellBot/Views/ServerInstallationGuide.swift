@@ -9,6 +9,10 @@ struct ServerInstallationGuide: View {
         String(localized: "\(BillingStore.configuration.repositoryUrl.absoluteString)\nこれセットアップしたい")
     }
 
+    private var guideURL: URL {
+        AppLanguage.isJapanese ? BillingStore.configuration.serverGuideUrl : BillingStore.configuration.serverGuideUrlEn
+    }
+
     private static var source: String {
         // Only ja and en guides exist; every other language reads the English one.
         let name = AppLanguage.isJapanese ? "server-installation" : "server-installation.en"
@@ -47,9 +51,9 @@ struct ServerInstallationGuide: View {
                     .bellCard()
                     MessageText(source: Self.source, accessibilityIdentifier: "server-installation-content")
                         .markdownTheme { List().fontSize(BellTheme.messageFontSize) }
-                    Link("PCで読む手順と配布ファイルを開く", destination: BillingStore.configuration.serverGuideUrl)
+                    Link("PCで読む手順と配布ファイルを開く", destination: guideURL)
                         .buttonStyle(.bellPrimary)
-                    ShareLink(item: BillingStore.configuration.serverGuideUrl) {
+                    ShareLink(item: guideURL) {
                         Label("この手順をPCへ共有", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(.bordered)

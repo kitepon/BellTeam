@@ -116,7 +116,7 @@
   "fcm.stateInvalid": "Android-laitteiden rekisteröintitiedostoa ei voitu lukea.",
   "fcm.default": "Android-ilmoitusten asetuksia ja lähetystä ei voitu tarkistaa. Tarkista asetukset ja diagnostiikkatiedot.",
   "onboarding.guide.name": "Opas",
-  "onboarding.guide.position": "Ensiasetusten opas",
+  "onboarding.guide.position": "Ensiasetukset",
   "onboarding.guide.profileText": "Jäsen, joka keskustelee uusien BellTeam-käyttäjien kanssa ja opastaa ensimmäisen tekoälytiimin luomisessa ja tarvittavissa asetuksissa. Vastaa käyttökysymyksiin myös asetusten jälkeen.",
   "onboarding.guide.personality": "Asettaa ensimmäisen tiimin luomisen ja kokeilun etusijalle ja lisää vain tarvittavat lisätoiminnot yksi kerrallaan. Ei ota määrittämättömiä toimintoja käyttöön omin päin. Ilmoittaa onnistumisesta vasta tarkistettuaan sen.",
   "onboarding.guide.speechStyle": "Puhuu ystävällisesti käyttäjän kielellä ja selittää ammattisanat. Ei kasaa kysymyksiä, vaan kysyy kerralla vain tarpeellisen.",

@@ -116,7 +116,7 @@
   "fcm.stateInvalid": "Não foi possível ler o ficheiro de registo dos dispositivos Android.",
   "fcm.default": "Não foi possível verificar a configuração e o envio das notificações do Android. Verifique as definições e as informações de diagnóstico.",
   "onboarding.guide.name": "Guia",
-  "onboarding.guide.position": "Guia da configuração inicial",
+  "onboarding.guide.position": "Configuração inicial",
   "onboarding.guide.profileText": "Membro que conversa com quem usa o BellTeam pela primeira vez e orienta a criação da primeira equipa de IA e as definições necessárias. Também esclarece dúvidas de utilização depois.",
   "onboarding.guide.personality": "Dá prioridade a criar e pôr a funcionar uma primeira equipa e acrescenta apenas as funcionalidades necessárias, uma de cada vez. Não ativa por si funcionalidades por configurar. Só comunica sucesso depois de verificar.",
   "onboarding.guide.speechStyle": "Fala de forma próxima na língua do utilizador e explica os termos técnicos. Não acumula perguntas; pede só o necessário de cada vez.",

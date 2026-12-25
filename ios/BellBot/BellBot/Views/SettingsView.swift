@@ -214,10 +214,13 @@ private struct SettingsSplitView: View {
                     Section {
                         ForEach(section.pages) { page in
                             Group {
-                                if page == .profile { SettingsProfileRow(large: false) }
+                                if page == .profile { SettingsProfileRow(large: false, selected: selection == page) }
                                 else { SettingsCategoryRow(page: page, selected: selection == page) }
                             }
                             .tag(page)
+                            // Our own highlight: the system one turns gray when unfocused, where no one text colour passes 4.5:1 on both.
+                            .listRowBackground(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(selection == page ? BellTheme.violet : .clear))
                             .accessibilityIdentifier(page.accessibilityID)
                         }
                     } header: {
@@ -275,14 +278,15 @@ struct SettingsIconTile: View {
 private struct SettingsProfileRow: View {
     @EnvironmentObject private var store: AppStore
     let large: Bool
+    var selected = false
 
     var body: some View {
         HStack(spacing: 14) {
             AvatarView(name: store.owner?.name ?? String(localized: "あなた"), avatar: store.owner?.avatar ?? "",
                        color: BellTheme.violet, size: large ? 60 : 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(store.owner?.name ?? String(localized: "あなた")).font(large ? .title3.weight(.semibold) : .system(size: 15, weight: .semibold))
-                Text("プロフィール").font(large ? .subheadline : .system(size: 12)).foregroundStyle(.secondary)
+                Text(store.owner?.name ?? String(localized: "あなた")).font(large ? .title3.weight(.semibold) : .system(size: 15, weight: .semibold)).foregroundStyle(selected ? .white : .primary)
+                Text("プロフィール").font(large ? .subheadline : .system(size: 12)).foregroundStyle(selected ? .white : BellTheme.muted)
             }
         }
         .padding(.vertical, large ? 6 : 2)
@@ -317,25 +321,16 @@ private struct SettingsCategoryRow: View {
         HStack(spacing: 12) {
             SettingsIconTile(symbol: page.symbol, tint: page.tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text(page.title).font(titleFont).foregroundStyle(page == .stop ? .red : .primary).lineLimit(1)
+                Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary).lineLimit(1)
                 // One line for every row, so the list rows are all the same height; a longer state is cut, the page head says it in full.
-                Text(status.line).font(detailFont).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
+                Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted).lineLimit(1).truncationMode(.tail)
                     .accessibilityIdentifier("settings-state-\(page.rawValue)")
             }
             .layoutPriority(1)
             Spacer(minLength: 6)
-            if let badge = status.badge { BellBadge(text: badge, tone: status.tone, onSelection: onSelection) }
+            if let badge = status.badge { BellBadge(text: badge, tone: status.tone, onSelection: selected) }
         }
         .padding(.vertical, 3)
-    }
-
-    /// The Mac sidebar fills the selected row with violet; the iPad highlight is pale.
-    private var onSelection: Bool {
-        #if targetEnvironment(macCatalyst)
-        selected
-        #else
-        false
-        #endif
     }
 }
 
@@ -355,7 +350,7 @@ private struct SettingsAttentionSection: View {
                             SettingsIconTile(symbol: item.page.symbol, tint: item.page.tint)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.page.title).foregroundStyle(.primary).lineLimit(1)
-                                Text(item.status.line).font(.footnote).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
+                                Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(1).truncationMode(.tail)
                             }
                             .layoutPriority(1)
                             Spacer(minLength: 6)
@@ -390,7 +385,7 @@ struct SettingsPageHeader<Actions: View>: View {
                 Spacer(minLength: 8)
                 if let badge = status.badge { BellBadge(text: badge, tone: status.tone) }
             }
-            Text(status.line).font(BellTheme.detailFont).foregroundStyle(.secondary)
+            Text(status.line).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                 .accessibilityIdentifier("settings-page-state")
             actions
         }
@@ -413,10 +408,10 @@ struct SettingsBanner: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(message, systemImage: "exclamationmark.triangle.fill")
                 .font(BellTheme.detailFont)
-                .foregroundStyle(.red)
+                .foregroundStyle(BellTheme.danger)
             if let detail {
                 DisclosureGroup("詳細", isExpanded: $showingDetail) {
-                    Text(detail).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                    Text(detail).font(.caption).foregroundStyle(BellTheme.muted).textSelection(.enabled)
                 }
                 .font(.caption)
             }
@@ -455,7 +450,7 @@ struct SettingsSubHeader<Trailing: View>: View {
             VStack(alignment: .leading, spacing: 4) {
                 if !title.isEmpty { Text(title).font(.title3.bold()).fixedSize(horizontal: false, vertical: true) }
                 if let line {
-                    Text(line).font(BellTheme.detailFont).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(line).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 8)
@@ -576,7 +571,7 @@ private struct ConnectionSettingsPage: View {
         Form {
             Section { SettingsPageHeader(page: .connection) }.listRowBackground(Color.clear)
             Section {
-                LabeledContent("ログイン方法", value: store.usesServerSessions ? "このサーバーのログイン" : store.authMode == "cloudflare" ? "Cloudflare Access" : "同じネットワークから直接")
+                LabeledContent("ログイン方法", value: store.usesServerSessions ? "このサーバーのログイン" : store.authMode == "cloudflare" ? "Cloudflare Access" : "同じネットワークから直接").foregroundStyle(.primary, BellTheme.muted)
             }
             if store.usesHomeSessions { HomeSessionsSection(model: store.homeSessions) }
             if store.usesServerSessions { ServerSessionsSection(model: store.serverSessions) }
@@ -633,8 +628,8 @@ private struct DisplaySettingsPage: View {
                 .pickerStyle(.inline)
             } header: {
                 BellSectionHeader(String(localized: "会話の開き方"))
-            } footer: {
-                Text("会話を開き直すと反映します。").font(BellTheme.secondaryFont)
+            } footer: { Group {
+                Text("会話を開き直すと反映します。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
             }
             RelocatedFeatureFormSection(header: String(localized: "会話の表示機能"), featureID: "thinkingDisplay")
         }
@@ -716,10 +711,10 @@ private struct AboutSettingsPage: View {
     var body: some View {
         Form {
             Section { SettingsPageHeader(page: .about) }.listRowBackground(Color.clear)
-            Section { LabeledContent("アプリの版", value: SettingsPage.versionText) }
+            Section { LabeledContent("アプリの版", value: SettingsPage.versionText).foregroundStyle(.primary, BellTheme.muted) }
             Section {
-                LabeledContent("運営", value: "kitepon.dev")
-                LabeledContent("お問い合わせ", value: BillingStore.configuration.supportEmail)
+                LabeledContent("運営", value: "kitepon.dev").foregroundStyle(.primary, BellTheme.muted)
+                LabeledContent("お問い合わせ", value: BillingStore.configuration.supportEmail).foregroundStyle(.primary, BellTheme.muted)
                 Link("利用規約", destination: BillingStore.configuration.termsUrl)
                 Link("プライバシー方針", destination: BillingStore.configuration.privacyPolicyUrl)
                 Link("特定商取引法に基づく表記", destination: URL(string: "https://kitepon.dev/specified-commercial-transactions/#bellteam")!)
@@ -767,8 +762,8 @@ private struct StopSettingsPage: View {
                 if let error = store.aiControlError, store.aiControl != nil {
                     SettingsBanner(message: String(localized: "操作できませんでした。少し待ってから、もう一度試してください。"), detail: error)
                 }
-            } footer: {
-                Text("ONにすると全メンバーへ停止の指示を送り、新しい依頼を受け付けなくなります。会話を読むことはできます。").font(BellTheme.secondaryFont)
+            } footer: { Group {
+                Text("ONにすると全メンバーへ停止の指示を送り、新しい依頼を受け付けなくなります。会話を読むことはできます。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
             }
         }
         .settingsSubPage()

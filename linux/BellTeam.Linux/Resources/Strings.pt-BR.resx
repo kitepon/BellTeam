@@ -1120,7 +1120,7 @@ Quero configurar isto</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>As conversas e configurações deste servidor não serão apagadas. Para usar novamente, será preciso entrar.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Excluir “{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>O BellTeam roda no seu próprio ambiente (Docker) e se conecta às contas da sua própria IA, como Claude Code ou Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continuar sem assinatura (conversar com o guia, visualizar e exportar é grátis)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continuar sem assinatura (grátis: conversa com o guia na configuração inicial, visualização, exportação)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Insira a URL do BellTeam na LAN. Conexões externas usam HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Algo deu errado. Verifique a conexão, aguarde um pouco e tente novamente.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Bloqueios</value></data>

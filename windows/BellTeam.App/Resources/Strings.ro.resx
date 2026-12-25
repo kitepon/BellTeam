@@ -1125,7 +1125,7 @@ Vreau să configurez asta</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Programarea „{0}” va fi ștearsă definitiv. Rezultatele execuțiilor anterioare se păstrează.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Termeni de utilizare</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Operator: kitepon.dev　Contact: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuă fără abonament (conversațiile cu ghidul, vizualizarea și exportul sunt gratuite)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuă fără abonament (gratuit: chat cu ghidul în timpul configurării inițiale, vizualizare, export)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Condiții de utilizare</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Politica de confidențialitate</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Asistență</value></data>

@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Dziś {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Wczoraj {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Nie udało się wczytać części planów. Wyświetlono pozostałe.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Korzystanie z AI wymaga miesięcznej subskrypcji. Wykup ją w aplikacji BellTeam na telefonie, a następnie sprawdź „{0}” w Ustawieniach na tym urządzeniu. Rozmowa z przewodnikiem podczas pierwszej konfiguracji, przeglądanie i eksport pozostają bezpłatne.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Pokaż QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Zeskanuj QR widoczny na urządzeniu, które chcesz zatwierdzić. Zatwierdzaj tylko operacje rozpoczęte przez siebie. Oba urządzenia muszą być w tej samej sieci (LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Jeśli odpowiedź nadal nie dociera, zezwól w programie zabezpieczającym na komunikację BellTeam, w tym odbieranie danych z tej samej sieci.</value></data>

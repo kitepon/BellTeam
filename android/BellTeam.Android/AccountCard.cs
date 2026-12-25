@@ -26,6 +26,8 @@ public sealed class AccountCard : StackPanel
     private DateTimeOffset expiry;     // when the QR stops being taken
     private bool busy, confirmingDelete;
     private readonly bool firstScreen;   // the gate of the first run (Approval Box's first screen is the model); the card in the settings keeps its own layout
+    private readonly DeviceRoleCard? roleCard;   // the settings page's role card; none on the first screen, where no server holds a role yet
+    private bool lookupFailed;   // Play could not be asked: the first screen then offers the check again (F15)
 
     private ApprovePanel? approve;
     private readonly ProviderChoice providerChoice = new();   // contract 11.12: the sign-in choice sits in this card, next to the button that asks for it (never below the role card, off screen)
@@ -34,9 +36,10 @@ public sealed class AccountCard : StackPanel
     public bool Entitled => owned || paid is not null;
     public event Action? EntitledChanged;
 
-    public AccountCard(CancellationToken token, bool firstScreen = false)
+    internal AccountCard(CancellationToken token, bool firstScreen = false, DeviceRoleCard? roleCard = null)
     {
-        this.token = token; this.firstScreen = firstScreen; Spacing = 0;
+        this.token = token; this.firstScreen = firstScreen; this.roleCard = roleCard; Spacing = 0;
+        if (roleCard is not null) roleCard.RoleShown += Render;
         Render();
         _ = ReloadAsync();
         AccountStore.Foreground += OnForeground; token.Register(() => AccountStore.Foreground -= OnForeground);
@@ -50,7 +53,7 @@ public sealed class AccountCard : StackPanel
     {
         if (Local is not { } local) { Render(); return; }
         var before = was ?? Entitled;
-        failure = null;
+        failure = null; lookupFailed = false;
         try { paid = local.PaidUntil(); }
         catch (LoginBillingException error) { paid = null; failure = LocalFormText.Failure(error.Code, error.Reason); }
         try
@@ -59,12 +62,12 @@ public sealed class AccountCard : StackPanel
             if (!owned && product is null) product = (await local.ProductDetailsAsync([LocalFormIds.ProductId], subscription: true)).FirstOrDefault();
         }
         // Nobody is buying here: a failed lookup is a status check, not a failed purchase.
-        catch (LoginBillingException error) { owned = false; failure = error.Code == "product_unknown" ? StoreAccountText.Failure(error.Code, error.Reason) : LinuxStrings.PurchaseEntry_LoadAsync_1("").TrimEnd(); }
+        catch (LoginBillingException error) { owned = false; lookupFailed = error.Code != "product_unknown"; failure = error.Code == "product_unknown" ? StoreAccountText.Failure(error.Code, error.Reason) : LinuxStrings.PurchaseEntry_LoadAsync_1("").TrimEnd(); }
         AccountStore.OwnsPurchase = owned;
         if (owned) try { AccountStore.EnsureParentKey(); } catch (LoginBillingException error) { failure = LocalFormText.Failure(error.Code, null); }   // contract 1.73 (11.2): the parent's key is made with no sign-in
         if (token.IsCancellationRequested) return;
         if (before && !Entitled) notice = LocalFormText.PeriodEnded;
-        if (before != Entitled) EntitledChanged?.Invoke();
+        if (before != Entitled) { EntitledChanged?.Invoke(); DeviceRoleCard.NoteRoleChanged(); }   // a new purchase made the parent key: the role card reads it
         Render();
     }
 
@@ -141,6 +144,7 @@ public sealed class AccountCard : StackPanel
         if (busy) inner.Children.Add(Progress(attempt is null ? LocalFormText.Checking : SignInText.Waiting));   // 1.73: a spinner during store and network work, beside the pressed button
         if (busy && attempt is { } signing) { var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); inner.Children.Add(stop); }
         if (failure is not null) inner.Children.Add(Banner(failure));   // 1.73: the error stays in the card, under the buttons
+        if (lookupFailed && !busy) inner.Children.Add(Way(StoreAccountText.Refresh, () => ReloadAsync(), Look.Secondary, stretch: true));
         Children.Add(SettingsUi.Card(inner));
         // F10: a device that still holds a sign-in (its period ended, or the parent signed it out) can leave: sign out, or delete the account (5.1.1(v)).
         if (!busy && Local?.KeptSignIn() is not null)
@@ -225,7 +229,9 @@ public sealed class AccountCard : StackPanel
         Children.Add(Text(owned ? LocalFormText.Status(null) : paid is { } now ? LocalFormText.Status(now.Until) : LocalFormText.StatusUnpaid, 14, Secondary, null, new Thickness(0, 10, 0, 0)));   // an own Play purchase: its end is Play's, not read here
         if (notice is not null && request is null) Children.Add(Text(notice, 14, Ink, FontWeight.SemiBold, new Thickness(0, 6, 0, 0)));
 
-        if (owned) { Children.Add(approve ??= new ApprovePanel(token)); Children.Add(providerChoice); Children.Add(Button(AndroidStrings.AccountCard_Manage, () => { ExternalLink.Launch(new Uri("https://play.google.com/store/account/subscriptions?package=dev.kitepon.bellbot")); return Task.CompletedTask; }, Look.Secondary)); }   // one panel for the card's life: a rebuilt one lost the asking question and the result line
+        // F8: the Play purchase alone does not make a parent; after a hand-over the old phone still holds it and the server refuses its approvals.
+        var parent = roleCard is null || roleCard.Role == "parent";
+        if (owned) { if (parent || approve is not null) { approve ??= new ApprovePanel(token); approve.Closed = !parent; Children.Add(approve); } Children.Add(providerChoice); Children.Add(Button(AndroidStrings.AccountCard_Manage, () => { ExternalLink.Launch(new Uri("https://play.google.com/store/account/subscriptions?package=dev.kitepon.bellbot")); return Task.CompletedTask; }, Look.Secondary)); }   // one panel for the card's life: a rebuilt one lost the asking question and the result line
         else if (request is { } open) Children.Add(QrBlock(open.Qr, Bound(open)));
         else if (paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); paid = null; EntitledChanged?.Invoke(); Render(); return Task.CompletedTask; }, Look.Secondary));
         else

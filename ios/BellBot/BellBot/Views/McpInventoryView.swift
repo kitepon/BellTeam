@@ -35,7 +35,7 @@ struct McpInventoryPage: View {
                 McpSection(title: String(localized: "個人用"), items: inventory.personal,
                            empty: String(localized: "まだ追加したMCPがありません。「個人用MCPを追加」から足せます。"), busy: busy) { deleting = $0 }
                 Text("変更は、待機中の席と新しく起動する席へ自動で反映されます。gemini-webの席は、個人用MCPではなくクラウドの「@Bellteam Mcp」を使います。MCP本体の置き場はこの画面では扱いません。")
-                    .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    .font(.caption).foregroundStyle(BellTheme.muted).frame(maxWidth: .infinity, alignment: .leading)
             } else if loadError == nil {
                 ProgressView()
             }
@@ -106,7 +106,7 @@ private struct McpSection: View {
         VStack(alignment: .leading, spacing: 12) {
             BellSectionHeader(title)
             if items.isEmpty {
-                Text(empty).font(BellTheme.detailFont).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Text(empty).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 8) {
@@ -118,9 +118,9 @@ private struct McpSection: View {
                         else if !item.status.isEmpty { BellBadge(text: item.status, tone: .orange) }
                     }
                     if !item.summary.isEmpty { Text(item.summary).font(BellTheme.detailFont).fixedSize(horizontal: false, vertical: true) }
-                    if !item.envKeys.isEmpty { Text("環境変数: \(item.envKeys.joined(separator: ", "))").font(.caption).foregroundStyle(.secondary) }
-                    if !item.headerKeys.isEmpty { Text("ヘッダー: \(item.headerKeys.joined(separator: ", "))").font(.caption).foregroundStyle(.secondary) }
-                    Text(item.id).font(.caption).foregroundStyle(.secondary)
+                    if !item.envKeys.isEmpty { Text("環境変数: \(item.envKeys.joined(separator: ", "))").font(.caption).foregroundStyle(BellTheme.muted) }
+                    if !item.headerKeys.isEmpty { Text("ヘッダー: \(item.headerKeys.joined(separator: ", "))").font(.caption).foregroundStyle(BellTheme.muted) }
+                    Text(item.id).font(.caption).foregroundStyle(BellTheme.muted)
                     if item.editable {
                         Button("削除", role: .destructive) { onDelete(item) }
                             .buttonStyle(.bordered).disabled(busy).accessibilityIdentifier("mcp-delete-\(item.id)")
@@ -164,17 +164,17 @@ private struct McpAddSheet: View {
                     Section {
                         TextField("URL（https://…）", text: $form.url).keyboardType(.URL).accessibilityIdentifier("mcp-field-url")
                         TextEditor(text: $form.headers).frame(minHeight: 70).accessibilityIdentifier("mcp-field-headers")
-                    } header: { BellSectionHeader(String(localized: "URLとヘッダー")) } footer: { Text("ヘッダーは「名前: 値」を1行ずつ（省略できます）。") }
+                    } header: { BellSectionHeader(String(localized: "URLとヘッダー")) } footer: { Group { Text("ヘッダーは「名前: 値」を1行ずつ（省略できます）。") }.foregroundStyle(BellTheme.muted) }
                         .autocorrectionDisabled().textInputAutocapitalization(.never).disabled(busy)
                 } else {
                     Section {
                         TextField("コマンド", text: $form.command).accessibilityIdentifier("mcp-field-command")
                         TextEditor(text: $form.args).frame(minHeight: 70).accessibilityIdentifier("mcp-field-args")
-                    } header: { BellSectionHeader(String(localized: "コマンドと引数")) } footer: { Text("引数は1行に1つ書きます（省略できます）。") }
+                    } header: { BellSectionHeader(String(localized: "コマンドと引数")) } footer: { Group { Text("引数は1行に1つ書きます（省略できます）。") }.foregroundStyle(BellTheme.muted) }
                         .autocorrectionDisabled().textInputAutocapitalization(.never).disabled(busy)
                     Section {
                         TextEditor(text: $form.env).frame(minHeight: 70).accessibilityIdentifier("mcp-field-env")
-                    } header: { BellSectionHeader(String(localized: "環境変数")) } footer: { Text("「KEY=値」を1行ずつ（省略できます）。") }
+                    } header: { BellSectionHeader(String(localized: "環境変数")) } footer: { Group { Text("「KEY=値」を1行ずつ（省略できます）。") }.foregroundStyle(BellTheme.muted) }
                         .autocorrectionDisabled().textInputAutocapitalization(.never).disabled(busy)
                 }
                 Section {

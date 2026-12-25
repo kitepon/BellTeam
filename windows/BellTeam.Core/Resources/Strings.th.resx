@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>วันนี้ {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>เมื่อวาน {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>อ่านบางแผนงานไม่ได้ จึงแสดงเฉพาะส่วนที่อ่านได้</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>การใช้ AI ต้องสมัครสมาชิกรายเดือน โปรดสมัครในแอป BellTeam บนโทรศัพท์ แล้วตรวจสอบ “{0}” ในการตั้งค่าของอุปกรณ์นี้ การแชทกับผู้แนะนำระหว่างการตั้งค่าเริ่มต้น การดู และการส่งออกยังคงใช้ได้ฟรี</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>แสดง QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>สแกน QR ที่แสดงบนอุปกรณ์ที่ต้องการอนุมัติ อนุมัติเฉพาะรายการที่คุณเริ่มเอง เชื่อมต่ออุปกรณ์ทั้ง 2 เครื่องกับเครือข่ายเดียวกัน (LAN เดียวกัน)</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>หากยังไม่ได้รับการตอบกลับ ให้ตั้งค่าซอฟต์แวร์ความปลอดภัยเพื่ออนุญาตการสื่อสารของ BellTeam (รับข้อมูลภายในเครือข่ายเดียวกัน)</value></data>

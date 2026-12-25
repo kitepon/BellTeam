@@ -15,7 +15,7 @@ struct RunningExclusionsPage: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
             Text("ここにある処理が動いていても、メンバーを作業中に数えません。メンバーが出した提案を、あなたがApproval Boxで承認した時だけ載ります。")
-                .font(BellTheme.detailFont).foregroundStyle(.secondary)
+                .font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let notice { SettingsBanner(message: notice) }
             switch home.exclusions {
@@ -64,7 +64,7 @@ struct RunningExclusionsPage: View {
                     if let from = item.from { line("提案", name(from) ?? from) }
                     if let filedAt = item.filedAt { line("出した日時", dateTime(filedAt)) }
                     Text(item.approved == true ? "承認済み。一覧に空きができたら載ります。" : "Approval Boxで、あなたの答えを待っています。")
-                        .font(BellTheme.secondaryFont).foregroundStyle(.secondary)
+                        .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                 }
             }
         }
@@ -77,7 +77,7 @@ struct RunningExclusionsPage: View {
     }
 
     private func plain(_ text: LocalizedStringKey) -> some View {
-        Text(text).font(BellTheme.detailFont).foregroundStyle(.secondary)
+        Text(text).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
             .frame(maxWidth: .infinity, alignment: .leading).padding(16).bellCard()
     }
 
@@ -87,7 +87,7 @@ struct RunningExclusionsPage: View {
 
     private func line(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(label).font(BellTheme.secondaryFont).foregroundStyle(.secondary).frame(width: 72, alignment: .leading)
+            Text(label).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted).frame(width: 72, alignment: .leading)
             Text(value).font(BellTheme.detailFont).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

@@ -1125,7 +1125,7 @@ Quiero configurar esto</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Se eliminará la tarea programada «{0}». Se conservarán los resultados de ejecuciones anteriores. La eliminación es definitiva.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Términos de uso</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Operador: kitepon.dev　Contacto: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuar sin suscripción (chatear con el guía, consultar y exportar es gratis)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuar sin suscripción (gratis: chat con el guía durante la configuración inicial, consulta y exportación)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Términos de uso</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Política de privacidad</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Soporte</value></data>

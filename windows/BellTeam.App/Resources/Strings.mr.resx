@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>«{0}» ही नियोजित कृती हटवली जाईल. आधीच्या अंमलबजावणीचे निकाल जतन राहतील. ही कृती परत मिळवता येणार नाही.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>वापराच्या अटी</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>संचालक: kitepon.dev　संपर्क: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>सदस्यत्वाशिवाय पुढे जा (मार्गदर्शकाशी चॅट, पाहणे व निर्यात मोफत)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>सदस्यत्वाशिवाय पुढे जा (मोफत: प्रारंभिक सेटअपदरम्यान मार्गदर्शकाशी चॅट, पाहणे, निर्यात)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>वापराच्या अटी</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>गोपनीयता धोरण</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>मदत</value></data>

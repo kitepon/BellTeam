@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Hari ini {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Kemarin {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Beberapa bagan tidak dapat dibaca. Hanya data yang terbaca yang ditampilkan.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Penggunaan AI memerlukan langganan bulanan. Berlanggananlah di aplikasi BellTeam di ponsel, lalu periksa “{0}” di Pengaturan perangkat ini. Obrolan dengan pemandu saat penyiapan awal, akses baca, dan ekspor tetap gratis.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Tampilkan QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Pindai QR pada perangkat yang ingin disetujui. Setujui hanya yang Anda mulai sendiri. Hubungkan kedua perangkat ke jaringan yang sama (LAN yang sama).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Jika tetap tidak ada respons, izinkan komunikasi BellTeam (koneksi masuk dari jaringan yang sama) di pengaturan perangkat lunak keamanan.</value></data>

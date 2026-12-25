@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>Hôm nay {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>Hôm qua {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>Không đọc được một số sơ đồ. Chỉ hiển thị phần đã đọc được.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>Cần đăng ký hằng tháng để sử dụng AI. Hãy đăng ký trong ứng dụng BellTeam trên điện thoại, sau đó kiểm tra “{0}” trong phần Cài đặt của thiết bị này. Việc trò chuyện với trợ lý hướng dẫn khi thiết lập ban đầu, xem và xuất dữ liệu vẫn miễn phí.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>Hiện QR (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>Quét QR trên thiết bị cần phê duyệt. Chỉ phê duyệt yêu cầu do bạn khởi tạo. Hãy kết nối hai thiết bị vào cùng một mạng (cùng LAN).</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>Nếu vẫn không nhận được phản hồi, hãy cho phép BellTeam giao tiếp trong cài đặt phần mềm bảo mật (nhận dữ liệu trong cùng mạng).</value></data>

@@ -1120,7 +1120,7 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>ഈ സർവറിലെ സംഭാഷണങ്ങളും ക്രമീകരണങ്ങളും മായില്ല. വീണ്ടും ഉപയോഗിക്കാൻ ലോഗിൻ വേണം.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}” ഇല്ലാതാക്കണോ?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam നിങ്ങളുടെ സ്വന്തം പരിതസ്ഥിതിയിൽ (Docker) പ്രവർത്തിക്കുകയും Claude Code, Codex പോലുള്ള നിങ്ങളുടെ സ്വന്തം AI-യുടെ അക്കൗണ്ടുകളുമായി ബന്ധിപ്പിക്കുകയും ചെയ്യുന്നു.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷനില്ലാതെ തുടരുക (ഗൈഡുമായുള്ള ചാറ്റ്, കാണൽ, എക്‌സ്‌പോർട്ട് എന്നിവ സൗജന്യം)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷനില്ലാതെ തുടരുക (സൗജന്യം: പ്രാരംഭ സജ്ജീകരണ സമയത്ത് ഗൈഡുമായുള്ള ചാറ്റ്, കാണൽ, എക്‌സ്‌പോർട്ട്)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN-ലുള്ള BellTeam URL നൽകുക. പുറം കണക്ഷനുകൾ HTTPS ഉപയോഗിക്കുന്നു.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>പ്രവർത്തിച്ചില്ല. കണക്ഷൻ പരിശോധിച്ച് അൽപ്പം കാത്തശേഷം വീണ്ടും ശ്രമിക്കുക.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>തടഞ്ഞവയുടെ പട്ടിക</value></data>

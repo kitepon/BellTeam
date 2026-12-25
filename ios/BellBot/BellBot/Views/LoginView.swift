@@ -148,6 +148,7 @@ struct ServerSetupView: View {
                     .frame(height: 60)
                     .background(BellTheme.violet, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
+                .buttonStyle(.plain)
                 .padding(.horizontal, 30).padding(.vertical, 12).frame(maxWidth: 520).frame(maxWidth: .infinity)
                 .background(.ultraThinMaterial)
             }
@@ -210,6 +211,7 @@ struct LoginView: View {
                     .background(BellTheme.violet, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .shadow(color: BellTheme.violet.opacity(0.22), radius: 16, y: 8)
                 }
+                .buttonStyle(.plain)
                 Text("Cloudflare Accessで安全に接続します")
                     .font(.caption)
                     .foregroundStyle(BellTheme.muted)

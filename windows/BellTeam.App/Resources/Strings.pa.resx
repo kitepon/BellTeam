@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>ਤੈਅ ਕੰਮ «{0}» ਮਿਟ ਜਾਵੇਗਾ। ਪਿਛਲੇ ਨਤੀਜੇ ਰਹਿਣਗੇ, ਪਰ ਤੈਅ ਕੰਮ ਨੂੰ ਬਹਾਲ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕੇਗਾ।</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>ਸੰਚਾਲਕ: kitepon.dev　ਸੰਪਰਕ: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>ਗਾਹਕੀ ਤੋਂ ਬਿਨਾਂ ਜਾਰੀ ਰੱਖੋ (ਗਾਈਡ ਨਾਲ ਗੱਲਬਾਤ, ਦੇਖਣਾ ਤੇ ਨਿਰਯਾਤ ਮੁਫ਼ਤ ਹਨ)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>ਗਾਹਕੀ ਤੋਂ ਬਿਨਾਂ ਜਾਰੀ ਰੱਖੋ (ਮੁਫ਼ਤ: ਸ਼ੁਰੂਆਤੀ ਸੈੱਟਅੱਪ ਦੌਰਾਨ ਗਾਈਡ ਨਾਲ ਗੱਲਬਾਤ, ਦੇਖਣਾ, ਨਿਰਯਾਤ)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>ਪਰਦੇਦਾਰੀ ਨੀਤੀ</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>ਸਹਾਇਤਾ</value></data>

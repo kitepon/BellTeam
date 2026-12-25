@@ -66,7 +66,7 @@ private struct RatchetRuleList: View {
         VStack(alignment: .leading, spacing: 12) {
             BellSectionHeader(title)
             if rules.isEmpty {
-                Text(empty).font(BellTheme.detailFont).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Text(empty).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(rules, id: \.id) { rule in
                 VStack(alignment: .leading, spacing: 8) {
@@ -76,7 +76,7 @@ private struct RatchetRuleList: View {
                         if !rule.when.isEmpty { BellBadge(text: rule.whenLabel, tone: .violet) }
                     }
                     if !rule.fix.isEmpty { Text(rule.fix).font(BellTheme.detailFont).fixedSize(horizontal: false, vertical: true) }
-                    Text(rule.id).font(.caption).foregroundStyle(.secondary)
+                    Text(rule.id).font(.caption).foregroundStyle(BellTheme.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16).bellCard()

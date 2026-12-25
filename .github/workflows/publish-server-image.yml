@@ -307,7 +307,7 @@ jobs:
           assert.equal(subscription.accessMode, "developer"); // a540-server (#2431): the one fixed not-gated answer
           assert.equal(subscription.canUseAI, true);
           // a487: the browser UI has ended; the public gateway answers every page with one notice.
-          const root = await fetch(base);
+          const root = await fetch(base, { headers: { "accept-language": "ja" } });
           assert.equal(root.status, 410);
           assert.match(await root.text(), /ブラウザ版は終了しました/);
           '

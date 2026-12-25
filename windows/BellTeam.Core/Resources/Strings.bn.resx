@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>আজ {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>গতকাল {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>কিছু চার্ট পড়া যায়নি।যেগুলো পড়া গেছে শুধু সেগুলো দেখানো হচ্ছে।</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>AI ব্যবহার করতে মাসিক সাবস্ক্রিপশন লাগে। ফোনের BellTeam অ্যাপে সাবস্ক্রাইব করুন, তারপর এই ডিভাইসে সেটিংসের “{0}” দেখুন। প্রাথমিক সেটআপের সময় গাইডের সঙ্গে চ্যাট, দেখা ও এক্সপোর্ট বিনামূল্যেই থাকে।</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR দেখান (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>যে ডিভাইসটি অনুমোদন করতে চান, তাতে দেখানো QR স্ক্যান করুন।শুধু নিজের শুরু করা অনুরোধ অনুমোদন করুন।দুটি ডিভাইস একই নেটওয়ার্কে (একই LAN) রাখুন।</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>তারপরও উত্তর না এলে, নিরাপত্তা সফটওয়্যারে BellTeam-এর যোগাযোগ (একই নেটওয়ার্ক থেকে আসা সংযোগ) অনুমোদন করুন।</value></data>

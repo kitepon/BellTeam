@@ -1120,7 +1120,7 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>இந்த சர்வரின் உரையாடல்களும் அமைப்புகளும் அழியாது. மீண்டும் பயன்படுத்த உள்நுழைய வேண்டும்.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}”-ஐ நீக்கவா?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam உங்கள் சொந்த சூழலில் (Docker) இயங்குகிறது; Claude Code அல்லது Codex போன்ற உங்கள் சொந்த AI-யின் கணக்குகளுடன் இணைகிறது.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>சந்தா இல்லாமல் தொடரவும் (வழிகாட்டியுடன் உரையாடல், பார்வையிடல், ஏற்றுமதி இலவசம்)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>சந்தா இல்லாமல் தொடரவும் (இலவசம்: ஆரம்ப அமைப்பின்போது வழிகாட்டியுடன் உரையாடல், பார்வையிடல், ஏற்றுமதி)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN-இல் உள்ள BellTeam URL-ஐ உள்ளிடவும். வெளி இணைப்புகளுக்கு HTTPS பயன்படுத்தப்படும்.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>செயல்படவில்லை. இணைப்பைச் சரிபார்த்து, சற்று நேரம் கழித்து மீண்டும் முயலவும்.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>தடுக்கப்பட்டவை</value></data>

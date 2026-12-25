@@ -40,7 +40,7 @@ public sealed class AppLanguageTests
 
     // F5(2): the Guide Bot is written in the language of this request, so the OS language is named even without an override.
     [Fact]
-    public async Task TheHarnessChoiceNamesTheOsLanguageAndNoOtherCallDoes()
+    public async Task OnlyTheHarnessChoiceAndTheOwnerReadNameTheOsLanguage()
     {
         Fresh(); AppLanguage.Save("");
         var seen = new List<string>();
@@ -50,9 +50,27 @@ public sealed class AppLanguageTests
         {
             System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
             var setup = new BellTeam.Core.SetupApi(api); await setup.SelectAsync("codex"); await setup.StatusAsync();
+            await api.GetAsync<JsonElement>("/api/owner?avatar=omit"); await api.GetAsync<JsonElement>("/api/owner");
         }
         finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
-        Assert.Equal(["de-DE", ""], seen);
+        Assert.Equal(["de-DE", "", "de-DE", "de-DE"], seen);
+    }
+
+    // F17: a non-Japanese UI opens the English server guide.
+    [Theory]
+    [InlineData("ja-JP", "server-installation.md")]
+    [InlineData("en-US", "server-installation.en.md")]
+    [InlineData("de-DE", "server-installation.en.md")]
+    public void TheServerGuideFollowsTheUiLanguage(string culture, string document)
+    {
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(culture);
+            Assert.Equal(document, BellTeam.Core.AppLanguage.ServerGuideDocument);
+            Assert.EndsWith("/docs/" + document, BellTeam.App.EmbeddedAsset.ProductUrl(BellTeam.Core.AppLanguage.ServerGuideUrlKey).AbsoluteUri);
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
     }
 
     private static async Task<string?> Header(string id)

@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>ഇന്ന് {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>ഇന്നലെ {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>ചില ചാർട്ടുകൾ വായിക്കാനായില്ല. വായിച്ചവ മാത്രം കാണിക്കുന്നു.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>AI ഉപയോഗിക്കാൻ പ്രതിമാസ സബ്‌സ്‌ക്രിപ്ഷൻ ആവശ്യമാണ്. ഫോണിലെ BellTeam ആപ്പിൽ സബ്‌സ്‌ക്രൈബ് ചെയ്ത ശേഷം ഈ ഉപകരണത്തിലെ ക്രമീകരണങ്ങളിൽ “{0}” പരിശോധിക്കുക. പ്രാരംഭ സജ്ജീകരണ സമയത്ത് ഗൈഡുമായുള്ള ചാറ്റ്, കാണൽ, എക്‌സ്‌പോർട്ട് എന്നിവ സൗജന്യമായി തുടരും.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR കാണിക്കുക (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>അംഗീകരിക്കേണ്ട ഉപകരണത്തിലെ QR സ്കാൻ ചെയ്യുക. നിങ്ങൾ ആരംഭിച്ചതുമാത്രം അംഗീകരിക്കുക. രണ്ടും ഒരേ നെറ്റ്‌വർക്കിൽ (ഒരേ LAN) കണക്റ്റ് ചെയ്യുക.</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>എന്നിട്ടും മറുപടി ലഭിക്കുന്നില്ലെങ്കിൽ, സുരക്ഷാ സോഫ്റ്റ്‌വെയറിൽ BellTeam ആശയവിനിമയം (ഒരേ നെറ്റ്‌വർക്കിൽനിന്നുള്ള ഇൻകമിങ്) അനുവദിക്കുക.</value></data>

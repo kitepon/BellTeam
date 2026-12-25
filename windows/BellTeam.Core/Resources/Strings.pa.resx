@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>ਅੱਜ {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>ਕੱਲ੍ਹ {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>ਕੁਝ ਚਾਰਟ ਪੜ੍ਹੇ ਨਹੀਂ ਜਾ ਸਕੇ।ਸਿਰਫ਼ ਪੜ੍ਹੇ ਗਏ ਚਾਰਟ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>AI ਵਰਤਣ ਲਈ ਮਹੀਨਾਵਾਰ ਗਾਹਕੀ ਲੋੜੀਂਦੀ ਹੈ। ਫ਼ੋਨ ਦੀ BellTeam ਐਪ ਵਿੱਚ ਗਾਹਕੀ ਲਓ, ਫਿਰ ਇਸ ਡਿਵਾਈਸ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ “{0}” ਦੇਖੋ। ਸ਼ੁਰੂਆਤੀ ਸੈੱਟਅੱਪ ਦੌਰਾਨ ਗਾਈਡ ਨਾਲ ਗੱਲਬਾਤ, ਦੇਖਣਾ ਤੇ ਨਿਰਯਾਤ ਮੁਫ਼ਤ ਰਹਿੰਦੇ ਹਨ।</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR ਦਿਖਾਓ (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>ਮਨਜ਼ੂਰ ਕੀਤੇ ਜਾਣ ਵਾਲੇ ਡਿਵਾਈਸ ’ਤੇ ਦਿਖਿਆ QR ਸਕੈਨ ਕਰੋ।ਸਿਰਫ਼ ਆਪਣੀ ਸ਼ੁਰੂ ਕੀਤੀ ਬੇਨਤੀ ਮਨਜ਼ੂਰ ਕਰੋ।ਦੋਵੇਂ ਡਿਵਾਈਸ ਇੱਕੋ ਨੈੱਟਵਰਕ (ਉਸੇ LAN) ਨਾਲ ਜੋੜੋ।</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>ਫਿਰ ਵੀ ਜਵਾਬ ਨਾ ਆਵੇ ਤਾਂ ਸੁਰੱਖਿਆ ਸਾਫਟਵੇਅਰ ਵਿੱਚ BellTeam ਸੰਚਾਰ (ਉਸੇ ਨੈੱਟਵਰਕ ਤੋਂ ਆਉਣ ਵਾਲਾ) ਮਨਜ਼ੂਰ ਕਰੋ।</value></data>

@@ -1120,7 +1120,7 @@ Vreau să configurez asta</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Conversațiile și setările de pe acest server nu vor fi șterse. Pentru a-l folosi din nou, va trebui să vă autentificați.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Ștergeți „{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam rulează în propriul dvs. mediu (Docker) și se conectează la conturile propriei dvs. IA, precum Claude Code sau Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continuă fără abonament (conversațiile cu ghidul, vizualizarea și exportul sunt gratuite)</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continuă fără abonament (gratuit: chat cu ghidul în timpul configurării inițiale, vizualizare, export)</value></data>
   <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Introduceți URL-ul BellTeam din LAN. Conexiunile externe folosesc HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Ceva nu a funcționat. Verificați conexiunea, așteptați puțin și încercați din nou.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Lista blocărilor</value></data>

@@ -143,6 +143,7 @@
     "test/mcp-owner-tools.test.mjs",
     "test/member-instructions.test.mjs",
     "test/member-profiles.test.mjs",
+    "test/members-owner-default-name.test.mjs",
     "test/member-schedule-claim.test.mjs",
     "test/member-schedules.test.mjs",
     "test/members-artifact.test.py",

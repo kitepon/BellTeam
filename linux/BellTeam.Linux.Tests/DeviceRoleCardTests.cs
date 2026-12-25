@@ -99,6 +99,21 @@ public sealed class DeviceRoleCardTests
         Assert.DoesNotContain(child.Children.OfType<Button>(), button => (string?)button.Content == "ほかの端末をサインアウト");
     });
 
+    // F8: a parent whose account card approves (it holds the purchase) has no second paste box here, and the account card learns the role.
+    [Fact]
+    public Task ParentApprovingElsewhereShowsNoPasteBoxAndTellsItsRole() => Ui.Run(async () =>
+    {
+        var card = new DeviceRoleCard(() => new DeviceRoleOperations(() => Task.FromResult("parent"), null, null,
+            SignOutOthers: () => Task.FromResult(0)), error => error.Message, CancellationToken.None);
+        var told = new List<string?>();
+        card.RoleShown += () => told.Add(card.Role);
+        await card.LoadAsync();
+        await card.LoadAsync();
+        Assert.Empty(card.Children.OfType<TextBox>());
+        Assert.Single(card.Children.OfType<Button>());
+        Assert.Equal(["parent"], told);
+    });
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

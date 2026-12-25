@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>இன்று {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>நேற்று {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>சில திட்டப்படங்களைப் படிக்க முடியவில்லை. படித்தவற்றை மட்டும் காட்டுகிறது.</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>AI-ஐப் பயன்படுத்த மாதச் சந்தா தேவை. தொலைபேசியில் உள்ள BellTeam செயலியில் சந்தா செலுத்தி, பின்னர் இந்தச் சாதனத்தின் அமைப்புகளில் “{0}” என்பதைப் பார்க்கவும். ஆரம்ப அமைப்பின்போது வழிகாட்டியுடன் உரையாடல், பார்வையிடல், ஏற்றுமதி ஆகியவை தொடர்ந்து இலவசம்.</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>QR காட்டு (Apple)</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>ஒப்புதல் வேண்டிய சாதனத்தில் உள்ள QR-ஐ ஸ்கேன் செய்யவும். நீங்களே தொடங்கியவற்றை மட்டும் அங்கீகரிக்கவும். இரு சாதனங்களையும் ஒரே நெட்வொர்க்கில் (ஒரே LAN) இணைக்கவும்.</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>இன்னும் பதில் வராவிட்டால், பாதுகாப்பு மென்பொருள் அமைப்புகளில் BellTeam தொடர்பை (ஒரே நெட்வொர்க்கிலிருந்து வருவதை) அனுமதிக்கவும்.</value></data>

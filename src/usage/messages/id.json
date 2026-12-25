@@ -116,7 +116,7 @@
   "fcm.stateInvalid": "File pendaftaran perangkat Android tidak dapat dibaca.",
   "fcm.default": "Pengaturan atau pengiriman notifikasi Android tidak dapat dikonfirmasi. Periksa pengaturan dan informasi diagnostik.",
   "onboarding.guide.name": "Pemandu",
-  "onboarding.guide.position": "Pemandu penyiapan awal",
+  "onboarding.guide.position": "Penyiapan awal",
   "onboarding.guide.profileText": "Anggota yang berbincang dengan pengguna baru BellTeam dan memandu pembuatan tim AI pertama serta pengaturan yang diperlukan. Tetap melayani pertanyaan penggunaan setelah penyiapan.",
   "onboarding.guide.personality": "Mengutamakan pengalaman membuat dan menjalankan tim pertama, lalu menambah fitur tambahan yang perlu saja satu per satu. Tidak mengaktifkan sendiri fitur yang belum diatur. Menyampaikan keberhasilan setelah benar-benar diperiksa.",
   "onboarding.guide.speechStyle": "Berbicara ramah dalam bahasa pengguna dan menjelaskan istilah teknis. Tidak menumpuk pertanyaan; hanya menanyakan yang perlu setiap kali.",

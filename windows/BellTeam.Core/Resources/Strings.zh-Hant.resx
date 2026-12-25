@@ -368,6 +368,7 @@
   <data name="LatticeStops_StopTime_1" xml:space="preserve"><value>今天 {0}</value></data>
   <data name="LatticeStops_StopTime_2" xml:space="preserve"><value>昨天 {0}</value></data>
   <data name="LatticeStops_Unread_1" xml:space="preserve"><value>無法讀取部分計畫表。目前只顯示已讀取的內容。</value></data>
+  <data name="LocalForm_AiRefused_1" xml:space="preserve"><value>使用AI需要按月訂閱。請在手機的BellTeam應用程式中訂閱，然後在本裝置的設定中查看「{0}」。初始設定期間與導覽助手對話、瀏覽及匯出仍然免費。</value></data>
   <data name="LocalForm_Apple_1" xml:space="preserve"><value>顯示QR碼（Apple）</value></data>
   <data name="LocalForm_ApproveLead_1" xml:space="preserve"><value>請掃描要核准裝置上顯示的QR碼。只核准您親自開始的操作。兩台裝置須連上同一個網路（同一LAN）。</value></data>
   <data name="LocalForm_Blocked_1" xml:space="preserve"><value>若仍收不到回覆，請在安全性軟體設定中允許BellTeam通訊（接收同一網路內的連線）。</value></data>

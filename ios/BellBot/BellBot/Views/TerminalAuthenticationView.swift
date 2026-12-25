@@ -28,8 +28,8 @@ struct TerminalAuthenticationPage: View {
                             }
                             .accessibilityIdentifier("terminal-auth-\(option.id)")
                         }
-                    } footer: {
-                        Text("この端末の公式のログインを、ここから進めます。SSHやPowerShellを開く必要はありません。").font(BellTheme.secondaryFont)
+                    } footer: { Group {
+                        Text("この端末の公式のログインを、ここから進めます。SSHやPowerShellを開く必要はありません。").font(BellTheme.secondaryFont) }.foregroundStyle(BellTheme.muted)
                     }
                 }
                 .settingsSubPage()

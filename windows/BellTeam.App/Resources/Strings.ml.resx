@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>ഷെഡ്യൂൾ «{0}» ഇല്ലാതാക്കും. ഇതുവരെയുള്ള നിർവഹണ ഫലങ്ങൾ നിലനിൽക്കും. ഈ ഷെഡ്യൂൾ വീണ്ടെടുക്കാനാവില്ല.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ഉപയോഗ നിബന്ധനകൾ</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>നടത്തിപ്പ്: kitepon.dev　ബന്ധപ്പെടുക: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷനില്ലാതെ തുടരുക (ഗൈഡുമായുള്ള ചാറ്റ്, കാണൽ, എക്‌സ്‌പോർട്ട് എന്നിവ സൗജന്യം)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷനില്ലാതെ തുടരുക (സൗജന്യം: പ്രാരംഭ സജ്ജീകരണ സമയത്ത് ഗൈഡുമായുള്ള ചാറ്റ്, കാണൽ, എക്‌സ്‌പോർട്ട്)</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ഉപയോഗ നിബന്ധനകൾ</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>സ്വകാര്യതാ നയം</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>പിന്തുണ</value></data>

@@ -1125,7 +1125,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>將刪除排程「{0}」。已執行的結果會保留，此排程無法復原。</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>使用條款</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>營運：kitepon.dev　聯絡：contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>不訂閱，繼續使用（與導覽助手對話、瀏覽及匯出皆免費）</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>不訂閱，繼續使用（免費：初始設定期間與導覽助手對話、瀏覽、匯出）</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>使用條款</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>隱私權政策</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>支援</value></data>

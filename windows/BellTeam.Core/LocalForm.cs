@@ -38,6 +38,8 @@ public static class LocalFormText
 {
     public static string CardTitle  => CoreStrings.LocalForm_CardTitle_1;
     public static string StatusUnpaid  => CoreStrings.LocalForm_StatusUnpaid_1;
+    // The refusal of an unpaid AI use: why, where to subscribe, what stays free (the rule of Workspace.EnsureAiAsync).
+    public static string AiRefused  => CoreStrings.LocalForm_AiRefused_1(CardTitle);
     // "購読中です。（{date time}まで）"; no "（…）" when the purchase has no end date.
     public static string Status(DateTimeOffset? until) => until is { } end ? CoreStrings.LocalForm_Status_1(End(end)) : CoreStrings.LocalForm_Status_2;
     // Kept for the cards that show the paid line: it is the status line of the table.
