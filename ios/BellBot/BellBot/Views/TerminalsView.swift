@@ -359,7 +359,7 @@ struct TerminalDetailPage: View {
         Section {
             LabeledContent("ホスト鍵") {
                 Label(hostKeyStatus(terminal), systemImage: !terminal.hostTrusted || hostKeyReported ? "exclamationmark.shield" : "checkmark.shield.fill")
-                    .foregroundStyle(!terminal.hostTrusted || hostKeyReported ? .orange : BellTheme.mint)
+                    .foregroundStyle(!terminal.hostTrusted || hostKeyReported ? BellTheme.warning : BellTheme.mintText)
             }
             // Already trusted (and not reported changed): nothing to confirm, so the button is not offered.
             if ThisMac.isThisMac && ThisMac.owns(host: terminal.host) && (!terminal.hostTrusted || hostKeyReported) {
@@ -575,7 +575,7 @@ private struct TerminalKeyRow: View {
                         .accessibilityIdentifier("set-key-\(kind.rawValue)")
                     if state.removable {
                         Button("外す", systemImage: "minus.circle", role: .destructive, action: onRemove)
-                            .tint(.red).foregroundStyle(.red)
+                            .tint(.red).foregroundStyle(BellTheme.danger)
                             .accessibilityIdentifier("remove-key-\(kind.rawValue)")
                     }
                 }
@@ -786,7 +786,7 @@ struct TerminalEditor: View {
                     .accessibilityIdentifier("terminal-field-\(identifier ?? title)")
             }
             if let problem = problems[key], attempted || !text.wrappedValue.isEmpty {
-                Text(problem).font(.caption).foregroundStyle(.red)
+                Text(problem).font(.caption).foregroundStyle(BellTheme.danger)
             }
         }
     }
@@ -837,7 +837,7 @@ private struct HostKeyConfirmSheet: View {
                         if problem == nil {
                             Label(entered == reported ? "入れた指紋と一致しています" : "入れた指紋と一致しません",
                                   systemImage: entered == reported ? "checkmark.circle.fill" : "xmark.octagon.fill")
-                                .foregroundStyle(entered == reported ? BellTheme.mint : .red)
+                                .foregroundStyle(entered == reported ? BellTheme.mintText : BellTheme.danger)
                         }
                     }
                 }
@@ -849,8 +849,8 @@ private struct HostKeyConfirmSheet: View {
                         .keyboardType(.asciiCapable)
                         .focused($fieldFocused)
                         .accessibilityIdentifier("host-key-fingerprint")
-                    if !fingerprint.isEmpty, let problem { Text(problem).font(.caption).foregroundStyle(.red) }
-                    if let errorText { Text(errorText).font(BellTheme.detailFont).foregroundStyle(.red) }
+                    if !fingerprint.isEmpty, let problem { Text(problem).font(.caption).foregroundStyle(BellTheme.danger) }
+                    if let errorText { Text(errorText).font(BellTheme.detailFont).foregroundStyle(BellTheme.danger) }
                 } header: {
                     BellSectionHeader(String(localized: "端末で読んだ指紋"))
                 } footer: { Group {
@@ -904,7 +904,7 @@ struct MemberTerminalSection: View {
             case .unsupported:
                 TerminalsCalmLine(text: unsupportedLine)
             case .failed(let message):
-                Text(message).font(BellTheme.detailFont).foregroundStyle(.red)
+                Text(message).font(BellTheme.detailFont).foregroundStyle(BellTheme.danger)
                 Button("もう一度読み込む") { Task { await store.refreshTerminals() } }
             case .supported(let list):
                 if !memberFieldsAvailable {
@@ -975,7 +975,7 @@ struct TerminalFolderPickerSheet: View {
 
     private func retry(_ text: String) -> some View {
         Group {
-            Text(text).font(BellTheme.detailFont).foregroundStyle(.red).accessibilityIdentifier("folder-picker-reason")
+            Text(text).font(BellTheme.detailFont).foregroundStyle(BellTheme.danger).accessibilityIdentifier("folder-picker-reason")
             Button("もう一度") { Task { await model.reload() } }.accessibilityIdentifier("folder-picker-retry")
         }
     }
@@ -1026,7 +1026,7 @@ struct TerminalFolderPickerSheet: View {
                     .disabled(model.creating)
                     .accessibilityIdentifier("folder-picker-create")
                 if let note = model.createNote {
-                    Text(note).font(.caption).foregroundStyle(.red).accessibilityIdentifier("folder-picker-create-note")
+                    Text(note).font(.caption).foregroundStyle(BellTheme.danger).accessibilityIdentifier("folder-picker-create-note")
                 }
             } header: {
                 BellSectionHeader(String(localized: "新しいフォルダ"))

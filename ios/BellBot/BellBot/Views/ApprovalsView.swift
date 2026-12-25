@@ -771,7 +771,7 @@ private struct ApprovalDetailView: View {
         }
         Button { choosingFile = true } label: { Label("ファイルを添付", systemImage: "paperclip") }
             .font(.system(size: 13.5, weight: .semibold)).accessibilityIdentifier("approval-attach")
-        if let fileError { Text(fileError).font(.system(size: 12.5)).foregroundStyle(.red) }
+        if let fileError { Text(fileError).font(.system(size: 12.5)).foregroundStyle(BellTheme.danger) }
     }
 
     @ViewBuilder private func answered(_ d: ApprovalDecision) -> some View {

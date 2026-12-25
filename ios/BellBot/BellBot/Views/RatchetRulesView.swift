@@ -133,7 +133,7 @@ private struct RatchetRulesEditor: View {
                             .accessibilityIdentifier("ratchet-check-ok")
                     }
                     ForEach(errors) { error in
-                        Label(error.sentence, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(.red)
+                        Label(error.sentence, systemImage: "exclamationmark.triangle.fill").font(BellTheme.detailFont).foregroundStyle(BellTheme.danger)
                             .accessibilityIdentifier("ratchet-error")
                     }
                     if let latest {

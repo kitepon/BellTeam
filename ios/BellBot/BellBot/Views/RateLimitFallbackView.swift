@@ -264,7 +264,7 @@ private struct RateLimitFallbackCard<Actions: View>: View {
                 let active = index == activeStep
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: index == 0 ? "sparkles" : "arrow.turn.down.right")
-                        .foregroundStyle(index == 0 || active ? Color.accentColor : Color.secondary)
+                        .foregroundStyle(index == 0 || active ? Color.accentColor : BellTheme.muted)
                         .frame(width: 20).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(fallbackStepTitle(index))

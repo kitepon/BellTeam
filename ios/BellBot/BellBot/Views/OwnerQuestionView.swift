@@ -45,7 +45,7 @@ struct OwnerQuestionCard: View {
                 }
                 if state.sending { ProgressView() }
                 if let errorText = state.errorText {
-                    Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red)
+                    Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger)
                 }
             }
         }

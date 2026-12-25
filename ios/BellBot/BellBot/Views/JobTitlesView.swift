@@ -167,7 +167,7 @@ private struct JobTitleEditor: View {
             Form {
                 Section { TextField("役職名", text: $name).accessibilityIdentifier("job-title-name") }
                 Section("ルール") { TextEditor(text: $rules).frame(minHeight: 220).accessibilityIdentifier("job-title-rules") }
-                if let error { Section { Text(error).foregroundStyle(Color.red) } }
+                if let error { Section { Text(error).foregroundStyle(BellTheme.danger) } }
                 if edit.title != nil {
                     Section { Button("この役職を削除", role: .destructive) { confirmingDelete = true } }
                 }

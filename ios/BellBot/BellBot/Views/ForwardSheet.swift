@@ -87,7 +87,7 @@ struct ForwardSheet: View {
                     .accessibilityIdentifier("forward-comment")
             }
             if let errorText {
-                Text(errorText).foregroundStyle(.red).font(.footnote).accessibilityIdentifier("forward-error")
+                Text(errorText).foregroundStyle(BellTheme.danger).font(.footnote).accessibilityIdentifier("forward-error")
             }
             Section {
                 Button(sending ? "送っています…" : "転送する") { Task { await send() } }

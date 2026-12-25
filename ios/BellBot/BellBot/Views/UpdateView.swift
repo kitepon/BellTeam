@@ -322,8 +322,8 @@ struct UpdateContent: View {
             switch self {
             case .upToDate, .normal: BellTheme.mintText
             case .available, .updating: BellTheme.violet
-            case .failed, .needsAttention: .red
-            case .incompatible, .unknown: .secondary
+            case .failed, .needsAttention: BellTheme.danger
+            case .incompatible, .unknown: BellTheme.muted
             }
         }
     }
@@ -411,14 +411,14 @@ struct UpdateContent: View {
     private var attentionBanner: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("確認が必要な機能があります", systemImage: "exclamationmark.triangle.fill")
-                .font(.headline).foregroundStyle(.red)
+                .font(.headline).foregroundStyle(BellTheme.danger)
             ForEach(attentionParts, id: \.component.id) { part in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(part.component.name).font(.subheadline.weight(.semibold))
                     Text(part.status.line).font(.subheadline).fixedSize(horizontal: false, vertical: true)
                     if let action = part.status.action, action != "restart" {
                         Label(action, systemImage: "hand.point.right.fill").font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                            .foregroundStyle(BellTheme.danger).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -489,7 +489,7 @@ struct UpdateContent: View {
             }
             .foregroundStyle(badge.tint)
             .padding(.horizontal, 9).padding(.vertical, 4)
-            .background(badge.tint.opacity(0.14), in: Capsule())
+            .background(BellTheme.pill(badge.tint), in: Capsule())
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .accessibilityElement(children: .combine)
@@ -511,7 +511,7 @@ struct UpdateContent: View {
                 Text(componentName(job.target.moduleId)).font(.subheadline.weight(.semibold))
                 Text("状態: \(job.state.rawValue)")
                 Text("ジョブID: \(job.jobId)").font(.caption.monospaced()).foregroundStyle(BellTheme.muted).textSelection(.enabled)
-                if let reason = job.reason { Text("\(reason.code) / \(reason.message)").foregroundStyle(.red) }
+                if let reason = job.reason { Text("\(reason.code) / \(reason.message)").foregroundStyle(BellTheme.danger) }
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("update-job-\(job.jobId)")

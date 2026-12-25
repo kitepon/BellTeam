@@ -129,7 +129,7 @@ struct MachineFoldLine: View {
                         }
                     }
                 }
-                if let errorText = state.errorText { Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red) }
+                if let errorText = state.errorText { Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger) }
             }
         }
         .padding(.horizontal, 4)
@@ -192,7 +192,7 @@ struct MachineRequestCard: View {
             }
             if state.sending { ProgressView() }
             if let errorText = state.errorText {
-                Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.red)
+                Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger)
             }
         }
         .foregroundStyle(BellTheme.ink)

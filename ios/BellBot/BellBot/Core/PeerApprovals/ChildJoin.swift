@@ -150,7 +150,7 @@ struct ChildBoundCodeView: View {
             .onDisappear { generating = false }
         }
         if let errorText {
-            Text(errorText).foregroundStyle(.red)
+            Text(errorText).foregroundStyle(BellTheme.danger)
         }
     }
 }

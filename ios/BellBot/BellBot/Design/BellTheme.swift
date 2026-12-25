@@ -12,6 +12,16 @@ enum BellTheme {
     static let violetText = text((0.38, 0.28, 0.83), dark: UIColor(red: 0.70, green: 0.64, blue: 1.0, alpha: 1))
     static let success = text((0.0, 0.45, 0.18), dark: .systemGreen)
     static let mintText = text((0.04, 0.45, 0.38), dark: UIColor(red: 0.18, green: 0.70, blue: 0.62, alpha: 1))
+    /// Badge fill: the tone at 13%, mixed opaquely with white in light mode so the surface below cannot lower the contrast.
+    static func pill(_ tint: Color) -> Color {
+        Color(UIColor { traits in
+            let color = UIColor(tint).resolvedColor(with: traits)
+            if traits.userInterfaceStyle == .dark { return color.withAlphaComponent(0.13) }
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            color.getRed(&r, green: &g, blue: &b, alpha: &a)
+            return UIColor(red: 1 - 0.13 * (1 - r), green: 1 - 0.13 * (1 - g), blue: 1 - 0.13 * (1 - b), alpha: 1)
+        })
+    }
     static let violet = Color(red: 0.38, green: 0.28, blue: 0.83)
     static let violetLight = Color(red: 0.91, green: 0.88, blue: 1.0)
     static let mint = Color(red: 0.18, green: 0.70, blue: 0.62)
@@ -246,7 +256,7 @@ struct BellBadge: View {
         .foregroundStyle(onSelection ? .white : tone.color)
         .lineLimit(1).fixedSize()
         .padding(.horizontal, 9).padding(.vertical, 3)
-        .background(onSelection ? Color.black.opacity(0.25) : tone.color.opacity(0.13), in: Capsule())
+        .background(onSelection ? Color.black.opacity(0.25) : BellTheme.pill(tone.color), in: Capsule())
         .accessibilityElement(children: .combine)
     }
 }
