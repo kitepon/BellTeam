@@ -32,9 +32,10 @@ export function mcpRequestContext(error) {
   try { return validate(contexts.get(error) ?? error?.mcp_request) } catch { return null }
 }
 
-// The words may already be in the CLI: Aiterm or the RPC could not tell (same rule as the transport's send path).
+// The words may already be in the CLI: Aiterm or the RPC could not tell. Only a lost pty_send answer counts:
+// it alone carries the message on the delivery path, so a lost pty_close / pty_observe / prompt-free launch typed nothing.
 export const sendOutcomeUnknown = error => error?.effect === 'possible' || error?.executionError?.effect === 'possible'
-  || error?.code === 'BOT_SEND_OUTCOME_UNKNOWN' || mcpRequestContext(error)?.outcome === 'unknown'
+  || error?.code === 'BOT_SEND_OUTCOME_UNKNOWN' || (context => context?.outcome === 'unknown' && context.tool === 'pty_send')(mcpRequestContext(error))
 
 // Returns the error to throw. SDK 1.32.2 Client._onclose rejects every pending request with ONE McpError, so a second
 // capture on the same object would rewrite the first call's provenance (a pty_list read as pty_send). Such a shared
