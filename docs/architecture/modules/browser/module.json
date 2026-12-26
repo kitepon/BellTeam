@@ -85,6 +85,7 @@
     "test/browser-lastframe-cache.test.mjs",
     "test/browser-live-ws-heartbeat.test.mjs",
     "test/browser-live-flow.test.mjs",
+    "test/browser-abandoned.test.mjs",
     "test/browser-login-unblock.test.mjs",
     "test/browser-play-console-hang.test.mjs",
     "test/browser-service.test.mjs",
