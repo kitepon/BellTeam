@@ -170,6 +170,26 @@ test('upstream unavailable: ordinary commands run silently, the loop is still de
   const bad = spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', 'claude'], { input: 'not json', encoding: 'utf8' }); assert.equal(bad.status, 0); assert.equal(bad.stdout, '')
 })
 
+test('unreadable rules warn on all five harness shapes with the real upstream binary', () => {
+  const dir = join(work, 'unreadable'); mkdirSync(join(dir, 'eisdir', 'user-guidance'), { recursive: true }); mkdirSync(join(dir, 'eacces'))
+  const rules = join(dir, 'rules.md'); writeFileSync(rules, '# x\n'); chmodSync(rules, 0o000)
+  writeFileSync(join(dir, 'eacces', 'user-guidance'), rules + '\n')
+  const cases = process.getuid?.() === 0 ? ['eisdir'] : ['eisdir', 'eacces'] // root reads a 000 file
+  for (const c of cases) {
+    const env = { BELLTEAM_RATCHET_CONFIG: join(dir, c) }
+    const outs = { claude: call('claude', gitDir, 'ls', env), codex: call('codex', gitDir, 'ls', env), cursor: call('cursor', gitDir, 'ls', env), antigravity: agy(gitDir, 'ls', env),
+      grok: spawnSync('bash', ['-c', hookCommand.claude.replace(CUR, mod)], { cwd: gitDir, encoding: 'utf8', env: { ...process.env, ...env },
+        input: JSON.stringify({ hook_event_name: 'PreToolUse', cwd: gitDir, tool_name: 'run_terminal_command', tool_input: { command: 'ls' } }) }) }
+    for (const [h, r] of Object.entries(outs)) {
+      assert.equal(r.status, 0, h)
+      const o = JSON.parse(r.stdout)
+      assert.match(o.systemMessage ?? o.user_message ?? o.reason, /custom-rules-unavailable/, c + ' ' + h)
+      if (h === 'cursor') assert.equal(o.permission, 'allow')
+      if (h === 'antigravity') assert.equal(o.decision, 'allow')
+    }
+  }
+})
+
 baseTest('wrapper pre-blocks broken shell syntax and unescaped backtick command substitution across all 5 harnesses without upstream binary', () => {
   const dead = { BELLTEAM_RATCHET_BIN: '/nonexistent' }
   const runWrapper = (h, payload) => spawnSync('node', [join(mod, 'bin', 'bellteam-ratchet.mjs'), 'hook', h], {

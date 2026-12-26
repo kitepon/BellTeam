@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process'
-import { access, lstat, mkdir, mkdtemp, open, readFile, realpath, rm, rmdir } from 'node:fs/promises'
+import { access, chmod, lstat, mkdir, mkdtemp, open, readFile, realpath, rename, rm, rmdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,11 +29,19 @@ export async function ensureSharedGitConfig(installRoot, { report = message => p
       const info = await lstat(path).catch(error => { if (error.code !== 'ENOENT') throw error })
       if (info?.isSymbolicLink()) throw Object.assign(new Error('symlink'), { code: 'ELOOP' })
     }
-    for (const [key, value] of [['user.name', 'BellTeam Bot'], ['user.email', 'bot@bellteam.invalid']]) {
+    const missing = []
+    for (const [key, value] of [['name', 'BellTeam Bot'], ['email', 'bot@bellteam.invalid']]) {
       // exit 1 = the key is unset
-      const current = await git('git', ['config', '--file', file, '--includes', '--get', key]).then(result => result.stdout.trim(), error => { if (error.code !== 1) throw error })
-      if (!current) await git('git', ['config', '--file', file, key, value])
+      const current = await git('git', ['config', '--file', file, '--includes', '--get', `user.${key}`]).then(result => result.stdout.trim(), error => { if (error.code !== 1) throw error })
+      if (!current) missing.push(`\t${key} = ${value}\n`)
     }
+    if (!missing.length) return
+    // Git takes the last value, and an includeIf does not match here: defaults go first so anything already in the file wins (F30).
+    const old = await readFile(file, 'utf8').catch(error => { if (error.code !== 'ENOENT') throw error; return '' })
+    const next = `${file}.${process.pid}.tmp`
+    await writeFile(next, `[user]\n${missing.join('')}${old.replace(/^\uFEFF/u, '')}`)
+    if (old) await chmod(next, (await lstat(file)).mode & 0o777)
+    await rename(next, file)
   } catch (error) { report(`BellTeam git: 共有のgitconfigを用意できませんでした（${error.code ?? 'UNKNOWN'}）`) }
 }
 

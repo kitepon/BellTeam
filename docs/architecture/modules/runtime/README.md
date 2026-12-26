@@ -61,7 +61,7 @@ CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移�
 | Function | Contract |
 | --- | --- |
 | `src/install-config.mjs` | `shared/tools/install-config/install.json` -> `gitIdentity`, `terminalKeys`, `googleLoginItem`. Absent = none (public default), silent. A file or field that is present but unusable = none, plus one stderr line per distinct reason `{"component":"install-config","event":"INSTALL_CONFIG_INVALID","reason"}`; startup continues and the next read tries again (F23). Seats write it and the body reads it, so only a regular file up to 64 KiB is opened (no symlink); control characters in the identity, an empty key list or names outside the `BELLTEAM_TERMINAL_KEY_HOLDER` shapes = none. The holder's operator Bot is looked up at each run. State owner: the install. |
-| `ensureSharedGitConfig` (`src/bot-environment.mjs`) | configure-harnesses (seat user) creates `shared/tools/github/` and, only for a `user.name` / `user.email` missing from its `gitconfig`, writes the neutral `BellTeam Bot` / `bot@bellteam.invalid`. An existing value is never changed; a failure is reported and configure continues (F20). |
+| `ensureSharedGitConfig` (`src/bot-environment.mjs`) | configure-harnesses (seat user) creates `shared/tools/github/` and, only for a `user.name` / `user.email` missing from its `gitconfig`, writes the neutral `BellTeam Bot` / `bot@bellteam.invalid` **before** the existing content, so anything already in the file, including an `includeIf` that does not match where configure runs, wins (F30). An existing value is never changed; a failure is reported and configure continues (F20). |
 | `src/bundled-skills.mjs` | configure-harnesses (seat user) copies `integrations/assign-owner/` to `shared/tools/assign-owner/`, the path the send and Lattice gates name. Each file replaces its target by rename; a symlinked folder is refused. `who-owns.mjs` reads only the local clone (`origin/main`, else `HEAD`), never fetches. |
 
 | Skill folder state x configure | Next state |
@@ -74,7 +74,7 @@ CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移�
 | Shared gitconfig x configure | Next state |
 | --- | --- |
 | folder or file absent | created with the neutral identity |
-| identity key missing | that key added |
+| identity key missing where configure runs | that key added as a `[user]` section at the top, by temp file and rename; later entries override it |
 | identity present (the Owner's, or `gh`/`git config` wrote it) | unchanged |
 | write fails | reported; the next configure retries |
 
