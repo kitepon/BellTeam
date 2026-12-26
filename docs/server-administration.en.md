@@ -138,10 +138,10 @@ COMPOSE_FILE=compose.yaml:compose.browser-sidecar.yaml
 
 Key architectural properties of the sidecar:
 - Runs on the same internal Compose network as `bellteam` without adding any mounts to the `bellteam` body container.
-- Capped at **4 GB RAM**; browser login sessions live in a dedicated `browser-profiles` Docker volume (excluded from core server backups).
+- Capped at **16 GB RAM**; browser login sessions live in a dedicated `browser-profiles` Docker volume (excluded from core server backups).
 - Outbound traffic is locked down at container startup via `iptables` so the browser cannot reach private LANs, loopback, link-local, CGNAT ranges, or the `bellteam` container itself (preventing SSRF). The container holds `NET_ADMIN` momentarily during startup strictly to install those egress rules, then drops privileges (`CapEff=0`) before running Chromium as an unprivileged user.
 - Override the image via `BELLTEAM_BROWSER_IMAGE` (defaults to `ghcr.io/kitepon/bellteam-browser:latest`).
-- **Disabling the sidecar**: After removing `compose.browser-sidecar.yaml` from `COMPOSE_FILE` and running `sh install.sh`, run `docker compose rm -sf bellteam-browser` to stop and remove the running sidecar container (otherwise the old sidecar container stays running and continues reserving up to 4 GB of RAM).
+- **Disabling the sidecar**: After removing `compose.browser-sidecar.yaml` from `COMPOSE_FILE` and running `sh install.sh`, run `docker compose rm -sf bellteam-browser` to stop and remove the running sidecar container (otherwise the old sidecar container stays running and continues reserving up to 16 GB of RAM).
 
 ## Subscription & Data Persistence
 
