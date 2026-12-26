@@ -56,6 +56,20 @@ runtime-detailsとdistribution-detailsのruntime所有章はここへ移管し�
 
 CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移行/復旧図は実装の意味を変えず、正本の場所と責任を明示した。公開窓口/接続先は変わらず、全体図の生成結果は不変。Throughline DB/WALのmtimeを読む旧席窓口は除去し、N102の公開observer-check consumerと同時に採用する。機能全体のsource分離や本番反映を完了扱いにしない。
 
+## Install config and bundled skills
+
+| Function | Contract |
+| --- | --- |
+| `src/install-config.mjs` | `shared/tools/install-config/install.json` -> `gitIdentity`, `terminalKeys`. Absent or unreadable = none (public default). State owner: the install. |
+| `src/bundled-skills.mjs` | configure-harnesses (seat user) copies `integrations/assign-owner/` to `shared/tools/assign-owner/`, the path the send and Lattice gates name. |
+
+| Skill folder state x configure | Next state |
+| --- | --- |
+| no SKILL.md | ours (marker `.bellteam-bundled`, files copied) |
+| ours | ours (files refreshed) |
+| SKILL.md without marker | unchanged (the install's own copy) |
+| copy fails | reported; configure continues; the next configure retries |
+
 ## Seat-local user MCP discovery and execution
 
 | Function | Runtime contract |

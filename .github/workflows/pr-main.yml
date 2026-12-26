@@ -89,7 +89,6 @@ jobs:
       - name: Test prerequisites
         if: steps.diff.outputs.code == 'true'
         run: |
-          echo "NODE_OPTIONS=--experimental-test-module-mocks" >> "$GITHUB_ENV"
           bash integrations/ratchet/install.sh --in-tree
           npm ci --omit=dev --prefix distribution/lattice
           sudo mkdir -p /app/src/lattice
