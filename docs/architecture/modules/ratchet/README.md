@@ -29,6 +29,18 @@
 
 使う側（設定画面の API）は `get` で読み、編集後に `validate`、保存は `put --expect <get の hash>`。誰が・いつ変えたかの記録と認可は呼び出し側（API）の責任。
 
+## 公開版プロファイル（`BELLTEAM_RATCHET_PROFILE=public`）
+
+公開サーバー画像の登録（`config/ratchet-harness-entries.json`）だけがこの値を付ける。利用者自身のリポに BellTeam 社内の決まりを当てないため。
+
+| 項目 | 公開版（値あり） | 社内（値なし。host overlay が `shared/tools/ratchet/current` の登録に差し替える） |
+| --- | --- | --- |
+| ルール | `config/ratchet/user-guidance` は `custom-rules.md` の1行だけ | 組込み＋`custom-rules.md` |
+| ラッパー | 上流を呼んで結果を返すだけ。図先行・バグ原因ロック・push/CI/PR/出荷のゲート・構文拒否・読んだ記録は動かない | 全て動く |
+| ルール窓口 | 同じ値を付けて起動すると `builtin` は空、組込み id との重複検査も無し。付けるのは呼び出し側（`src/ratchet-rules-port.mjs`、担当 web） | 組込みを返す |
+
+公開版の上限: 追加ルールは上流が評価するので、Git の作業場の中だけで効く（席の project フォルダは本体が `git init` する）。
+
 ## 機能図
 
 ```mermaid

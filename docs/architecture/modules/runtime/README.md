@@ -92,6 +92,6 @@ The 2026-11-07 durable job / real readiness / restart-limit contract is canonica
 | --- | --- |
 | Binary | `Dockerfile` runs `integrations/ratchet/install.sh --in-tree` (pinned v0.2.0, sha256 checked per arch); license `config/ratchet-LICENSE` |
 | Seat hooks | E2 item `ratchet` in `config/harness-products.json` -> `config/ratchet-harness-entries.json` (same matchers as the module, `/app` paths) |
-| Rules | `config/ratchet/user-guidance`: bundled rules + `/srv/bellteam/state/ratchet-rules/custom-rules.md` (written by the server, read by seats) |
+| Rules | `config/ratchet/user-guidance`: only `/srv/bellteam/state/ratchet-rules/custom-rules.md` (written by the server, read by seats). The entries set `BELLTEAM_RATCHET_PROFILE=public`, so no BellTeam in-house rule or wrapper gate runs (ratchet README) |
 | In-house | the host overlay's `ratchet` item replaces the bundled one in place |
 | Not covered | remote seats of a public install get no Ratchet hook (`remote-seats.mjs` reads the shared-tools path) |

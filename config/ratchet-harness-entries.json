@@ -11,7 +11,7 @@
           "hooks": [
             {
               "type": "command",
-              "command": "env BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook claude"
+              "command": "env BELLTEAM_RATCHET_PROFILE=public BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook claude"
             }
           ]
         }
@@ -24,7 +24,7 @@
           "hooks": [
             {
               "type": "command",
-              "command": "env BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook codex"
+              "command": "env BELLTEAM_RATCHET_PROFILE=public BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook codex"
             }
           ]
         }
@@ -33,7 +33,7 @@
     "cursor": {
       "preToolUse": [
         {
-          "command": "env BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook cursor",
+          "command": "env BELLTEAM_RATCHET_PROFILE=public BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook cursor",
           "matcher": "Shell|Read|Write|Edit|StrReplace|Delete|MultiEdit|NotebookEdit"
         }
       ]
@@ -46,7 +46,7 @@
             "hooks": [
               {
                 "type": "command",
-                "command": "env BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook antigravity",
+                "command": "env BELLTEAM_RATCHET_PROFILE=public BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook antigravity",
                 "timeout": 10
               }
             ]

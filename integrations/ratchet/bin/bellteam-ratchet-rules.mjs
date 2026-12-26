@@ -14,13 +14,14 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const custom = process.env.BELLTEAM_RATCHET_CUSTOM_RULES || '/srv/bellteam/state/ratchet-rules/custom-rules.md'
-const builtin = join(here, '..', 'rules', 'bellteam-rules.md')
+// public profile: there are no built-in rules, only the Owner's custom ones
+const builtin = process.env.BELLTEAM_RATCHET_PROFILE === 'public' ? null : join(here, '..', 'rules', 'bellteam-rules.md')
 const bin = process.env.BELLTEAM_RATCHET_BIN || join(here, 'ratchet')
 const MAX = 64 * 1024
 const LEVELS = ['shadow', 'warn', 'enforce'] // "ask" would prompt inside unattended seats
 const WHENS = ['run', 'write', 'read'] // commit/finish/kind: blocks can run commands or need git state
 const sha = (s) => createHash('sha256').update(s).digest('hex')
-const readText = (p) => existsSync(p) ? readFileSync(p, 'utf8') : null
+const readText = (p) => p && existsSync(p) ? readFileSync(p, 'utf8') : null
 
 export function parseRules(text) { // shorthand rule blocks only: { id, level, when, say, fix, ok[], bad[], line }
   const rules = []; let heading = '', block = null

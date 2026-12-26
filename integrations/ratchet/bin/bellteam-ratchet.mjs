@@ -5,6 +5,7 @@
 // and a foreground CI/release wait (watch, a polling loop with sleep >= 10 s, sleep >= 5 s then a gh lookup) is denied with the start_process_wait route.
 // gh pr create / gh pr merge (and the GitHub MCP create_pull_request / merge_pull_request) are gated on testgate verify-tree and green CI (see PR gates below).
 // An edit of a code file (Claude, Grok, Codex, Cursor, Antigravity) is denied unless its owner module's README was read in this session (per-session ledger in the OS temp dir) or the file has no owner.
+// BELLTEAM_RATCHET_PROFILE=public (the public server image's entries): no BellTeam wrapper gate at all, only upstream evaluating the listed rules.
 // Exit 0 always; the only thing stored is the tiny per-session read ledger above. See docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
@@ -330,7 +331,8 @@ function main() {
   let raw = readFileSync(0)
   // Grok runs ~/.claude/settings.json hooks but names its shell tool run_terminal_command, which upstream's claude adapter ignores: say Bash.
   try { const i = JSON.parse(raw.toString()); if (i.tool_name === 'run_terminal_command') raw = Buffer.from(JSON.stringify({ ...i, tool_name: 'Bash' })) } catch {}
-  try { // diagram first: decided here alone, upstream knows nothing about it; every call also feeds the read ledger
+  const publicProfile = process.env.BELLTEAM_RATCHET_PROFILE === 'public' // end users' own repos: in-house conventions must not apply
+  if (!publicProfile) try { // diagram first: decided here alone, upstream knows nothing about it; every call also feeds the read ledger
     const i = JSON.parse(raw.toString())
     const tool = i.tool_name ?? i.toolName ?? i.toolCall?.name ?? ''
     const args = i.tool_input ?? i.toolInput ?? i.toolCall?.args ?? {}
@@ -361,10 +363,10 @@ function main() {
   try { const i = JSON.parse(raw.toString()); cmd = i.tool_input?.command ?? i.command ?? i.toolCall?.args?.CommandLine; tool = i.tool_name ?? i.toolCall?.name ?? ''; margs = i.tool_input ?? i.toolInput ?? i.toolCall?.args; sid = i.session_id ?? i.sessionId ?? i.conversation_id ?? i.conversationId; cwd = i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] } catch {}
   const nativeDeny = (() => { try { const o = JSON.parse(out); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' } catch { return false } })()
   const here0 = cwd ?? process.cwd()
-  const gate = nativeDeny ? null : denyAll([commandIssue(cmd, here0, () => !sid || readNoted(sid, 'gh-pr-list')), // no session id: nothing to judge the sweep by
+  const gate = publicProfile || nativeDeny ? null : denyAll([commandIssue(cmd, here0, () => !sid || readNoted(sid, 'gh-pr-list')), // no session id: nothing to judge the sweep by
     ...(cmd ? [bugLockCommandIssue(cmd), prCommandIssue(cmd, here0)] : [mcpPrIssue(tool, margs, here0)])])
   if (gate) out = denyJson(harness, gate) // a gate denial beats a native warning; a native denial is kept
-  else if (!out || bareAllow(out)) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
+  else if (!publicProfile && (!out || bareAllow(out))) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
     if (shellSyntaxIssue(cmd, tool)) out = denyJson(harness, SYNTAX_DENY)
   }
   if (out) process.stdout.write(out)
