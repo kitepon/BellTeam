@@ -85,16 +85,31 @@ flowchart LR
 
 ## Changed-files dock
 
-`GET /api/workspace/diff` returns, per file, `added` and `deleted` line counts (`countDiffLines` on the parsed hunks; an untracked text file counts all its lines as added; `null` for binary or unread files). The panel keeps one response in `state.diffData`; `refreshChanges()` fetches it and feeds both the Diff tab and the dock.
+`GET /api/workspace/diff?botId&path` returns counts only: per file `{path, relPath, status, xy, added, deleted}` (first 100 changed files; `null` counts for binary or unread files; an untracked text file counts all its lines as added). No patch text, no hunks. `&file=<relPath>` returns the same shape for that one file plus `hunks` (with `rawPatch`). Tracked counts come from one `git diff HEAD --numstat --no-renames -z` (staged and unstaged; before the first commit, `--cached` plus work tree), names from `git status -z`, untracked counts from the file text; patch text is read only for the requested file.
 
 ```mermaid
 flowchart LR
-  ev["init / loadTree (dir or Bot switch) / save / git-discard (via loadDiff)"] --> rc["refreshChanges(): GET /diff"]
-  rc --> dd["state.diffData"]
-  dd --> dock["bottom dock: 変更ファイル (N), rows = status letter, path, +N -M"]
+  ev["init / loadTree (dir or Bot switch) / save / git-discard (via loadDiff)"] --> rc["refreshChanges(): GET /diff (counts)"]
+  rc --> dd["state.diffData (list)"]
+  dd --> dock["bottom dock: rows = status letter, path, +N -M"]
   dd --> dtab["Diff tab list: same badges"]
   dock -->|row click| sel["selectedDiffFile = relPath; open + focus Diff tab"]
+  sel --> ld["loadDiff(): list, then GET /diff?file=selected"]
+  dtab -->|row click| one["GET /diff?file=relPath"]
+  ld --> fd["state.diffFile (one file's hunks)"]
+  one --> fd
+  fd --> view["renderDiff()"]
 ```
+
+Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`):
+
+| State | Event | Next |
+| --- | --- | --- |
+| any | select a file (list row, dock row, loadDiff) | Loading(file): the list highlights it, the view is cleared. A dock row asks for the file alongside the list, not after it |
+| Loading(file) | response, file still selected, list unchanged | Shown(file) |
+| Loading(file) | response, another file selected or a newer list | ignored |
+| Loading(file) | request fails | view shows the error toast; the list stays; selecting again retries |
+| Shown(file) | Bot/dir switch, save, discard (new list) | Loading(selected or first file) |
 
 | Invariant | How it holds |
 | --- | --- |
@@ -104,6 +119,33 @@ flowchart LR
 | Never blocks content | It grows with the rows, capped at 35% of the pane (`max-height`, the list scrolls); the header toggles a one-line collapsed bar (`dockCollapsed`). |
 | Row click | Sets `selectedDiffFile` to that file and opens/focuses the Diff tab, which keeps the selection when it exists in the response. |
 | Cap | Same as the Diff API: the first 100 changed files. |
+
+## Quick open and full-text search
+
+One modal, one request in flight. Quick open reads the file list once per open (`GET /api/workspace/files?all=1`, up to 20,000 names) and filters it in the panel with the same `fuzzyScore` as the server, showing the best 150. Full-text search asks the server per keystroke; the previous request is aborted, the response closing early aborts the seat process (its process group, so `rg` too) and is not logged as a server error, and `rg` is read as a stream and stopped at 150 hits. A remote seat answers `501` for both.
+
+```mermaid
+flowchart LR
+  key["keystroke"] -->|quick open| filt["filter cached list, render top 150"]
+  key -->|search| abort["abort previous fetch"] --> req["GET /search"] --> sig["response closed early -> AbortSignal"] --> seat["seat process (SIGTERM group) -> worker + rg"]
+  req --> res["render matches"]
+```
+
+| State | Event | Next |
+| --- | --- | --- |
+| Closed | open | Open(jump: Listing / search: Idle); an empty result box |
+| Listing | list arrives | Ready: render the current input value |
+| Listing | keystroke | Listing (rendered when the list arrives) |
+| Listing | error (not abort, e.g. a remote seat) | Idle: toast, box cleared |
+| Ready | keystroke | Ready: filter and render |
+| Idle / Searching | keystroke | abort, then Searching (empty query: Idle, box cleared) |
+| Searching | response | Idle: render |
+| Searching | error (not abort) | Idle: toast, box cleared |
+| any | close, open the other kind, pick a result | abort; a reopened modal lists again |
+
+## Large tables and diffs
+
+CSV/TSV tables and diff hunks render the first rows at once and append the rest in later tasks, so all rows end up in the DOM (browser find and copy work; 2,000 x 100 cap unchanged). A newer render of the same box cancels the pending appends.
 
 ## Home button
 
@@ -128,6 +170,42 @@ flowchart LR
 | Close a session | `closeBrowserSession(id)` calls `DELETE /api/browser/sessions/:id` (owner route; the panel cookie reaches it), then `refreshBrowserSessions()`. If the closed one was connected, the first remaining session is connected, else the empty hint returns. A failure is a toast; the list is untouched. The Browser tab's own x still only hides the view (dismiss), it does not end sessions. |
 | Close a tab | Tab chips (popups inside one session) get an x only when the session has 2+ tabs and send `{ type: 'closeTab', targetId }` over the live WS (Ink's engine closes the target; its existing `destroyed` handling picks the fallback and re-broadcasts `state`). The last tab is the session: it closes through the session chip / `…` menu. |
 | Layout | The × buttons are small siblings inside the existing horizontally scrolling strips, and "close this session" is one more row of the `…` popover, so the toolbar stays single-row on the ~500px rail. |
+
+## Live Browser: pause while hidden
+
+A hidden view must not stream. `visible = !document.hidden && curSpecial() === 'browser'`. Over the live WS (port `browser-live-ws`, Ink's `src/browser/`) the panel sends `{type:'visibility', visible}` on every change of `visible`; a WS opened while hidden carries `?visible=0` and repeats it on open (a new subscriber is visible by default). Hiding sends `visibility` first and then closes the local WebRTC peer without `webrtc_close`. On resume the next snapshot takes the server's scroll position. The socket, ping/pong, session list and last picture stay.
+
+Server contract (per subscriber, Ink):
+
+| Subscriber state | Event | Next | Server does |
+| --- | --- | --- | --- |
+| Active | `visibility false` | Paused | sends it no `frame` / `dom_snapshot` / `dom_patch` / `dom_scroll` and closes its WebRTC peer silently (no `webrtc_close`, not a fallback); when a session has no Active subscriber, stops screencast and DOM watch (session stays subscribed, not idle-reaped) |
+| Paused | `visibility true` | Active | restarts the stream if stopped, sends the cached `frame` / `dom_snapshot` of the current tab at once; a fresh one follows only if the stream had been stopped. The panel renegotiates WebRTC |
+| Paused | tab / mode / viewport change, handoff | Paused | still sends `state`, `renderMode`, `pong`, errors; no picture |
+| Paused | `webrtc_offer` | Paused | refuses with `webrtc_close` reason `unavailable` |
+| Paused | input / resize / navigate | Paused | applies it |
+| any | same `visibility` value again | unchanged | no-op |
+| any | WS close | gone | as today; a reconnect is Active until it says otherwise |
+
+```mermaid
+flowchart LR
+  ev["visibilitychange / showActive()"] --> v["visible?"] --> ws["WS {type:'visibility'}"] --> eng["engine: per-subscriber paused"] --> drv["start/stop screencast + DOM watch"]
+  v --> rtc["WebRTC: rtcWanted() also requires visible"]
+```
+
+A server without this message ignores it (the stream goes on as today).
+
+### DOM mirror patches (F70)
+
+Contract: Ink's browser README (`dom_patch`). The panel keeps `base = {seq, html}` of the last snapshot received on this socket, in any render mode, and opts in with `{type:'domPatch', baseSeq: seq}` after the first full snapshot (the server keeps that base and does not resend it). `dom_patch` carries `baseSeq`, `prefix`, `suffix`, `insert`: `html = base.html.slice(0, prefix) + insert + base.html.slice(base.html.length - suffix)`, with integers `prefix, suffix >= 0`, `prefix + suffix <= base.html.length`, then it is applied like a `dom_snapshot`.
+
+| Base | Event | Next | Panel does |
+| --- | --- | --- | --- |
+| none | first `dom_snapshot` on the socket | that snapshot | applies it, sends `domPatch` with its seq (once) |
+| any | `dom_snapshot` | that snapshot | applies it |
+| `seq === baseSeq`, bounds hold | `dom_patch` | patched html, new seq | applies it |
+| otherwise | `dom_patch` | none | drops it; sends `{type:'domPatch', baseSeq:null}` once until a full snapshot arrives |
+| any | WS open / session switch | none | as the first row |
 
 ## Live Browser: DOM mirror renderer
 
