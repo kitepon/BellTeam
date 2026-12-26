@@ -339,8 +339,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // `name` alone (args []) only names the chart; with args it names it and then runs the command.
     // A read-only seat run on an existing chart runs beside writes: no per-chart lock, no maintenance (README L3).
     // A chart of the last list is known without a probe (L3); Lattice itself answers for one removed since.
-    run: async (params, effect) => latticeRunReads(params) && (catalogueRows.has(params.projectId) || await cli.exists(params.projectId))
-      ? runOnce(params, effect, true) : locked(params.projectId, () => runOnce(params, effect)),
+    run: async (params, effect, signal) => latticeRunReads(params) && (catalogueRows.has(params.projectId) || await cli.exists(params.projectId))
+      ? runOnce(params, effect, true, signal) : locked(params.projectId, () => runOnce(params, effect, false, signal)),
     // Each new child generation (parent onGeneration): unacked notices of every chart, at most NOTICE_SLICE sends.
     async deliver(params, effect) {
       const { ids, rows } = await listed()
@@ -518,7 +518,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   // Calls made for a seat, a screen or the extension take a free CLI slot ahead of the background reads (README L3); the rest (refresh, nudge, deliver, blockers) wait their turn.
   const FOREGROUND = ['charts', 'chart', 'history', 'run', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'unblock', 'link', 'unlink']
   return Object.fromEntries(Object.entries(api).map(([name, value]) => [name, FOREGROUND.includes(name) ? (...args) => urgently(() => api[name](...args)) : value]))
-  async function runOnce({ from, sender = from, projectId, args, input, name, ids = {} }, effect, read = false) {
+  async function runOnce({ from, sender = from, projectId, args, input, name, ids = {} }, effect, read = false, signal) {
     if (isPlanList(args) && name === undefined && input == null) {
       if (!read) await mustExist(projectId)
       const [{ content, projection }] = await syncAll([projectId], effect)
@@ -553,7 +553,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (!read) await codeCharts.maintain(projectId)
     // Owner 2026-11-28 (six charts renamed 'x'): a name given with a command only names a chart this command makes; an existing chart is renamed by `args: []` + name alone.
     const existed = !naming || await cli.exists(projectId)
-    const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...ids }, input })
+    const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...ids }, input, ...(signal && { signal }) })
     // The name is set once the chart exists, so a refused command never leaves a named empty chart (K4).
     if (naming && !existed && result.exitCode === 0 && await cli.exists(projectId)) { await cli.setName(projectId, name, from); catalogueRows.delete(projectId) }
     // Lattice prints refusals (lattice.cli_error.v2: code, detail.pointer, detail.next_action) on stderr; they reach the seat as result.
