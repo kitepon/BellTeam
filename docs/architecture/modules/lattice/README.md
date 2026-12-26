@@ -381,7 +381,7 @@ The list answers from K1 metadata and the last chart projection. An unread chart
 
 `reminders` (added 2026-11-27, f30; optional on the wire, missing = unknown: show no badge) = the chart's effective 催促 switch (its own value, else the global default; `GET /api/lattice/charts/:projectId/reminders`, L25): `true` when the one-minute sweep prompts for that chart. The body's facade adds it to the child's answer; the PUT of the switch changes the next list read. Apps badge a chart when it is `true`.
 
-`counts` follows the Counts rule (Projection rules): only `counted` cards (trees not fully finished, hidden cards included). `counts.connections` (added 2026-11-15, a161; optional on the wire, missing = 0) = the open 接続 entries on those cards: the 一覧 card reads 接続 N from it, no longer 待ち from `counts.waiting` (kept for older apps). Order: coordinator charts first (`coordinator` = `createdBy` is the coordinator Bot; module default `bot-7b140b27`, Trony ruling 2026-11-11), then newest `updatedAt`. `createdBy` = the chart's creator as Lattice records it (K1 `created_by`: the seat whose run created the store; older charts got theirs from the a102 migration); when Lattice has none, `activity.first.agent` (the earliest journal event of a member; the earliest over all members). It never follows a later plan: Lattice's read holds only each plan's active version, so after the coordinator revised a plan, another member's newer plan had the earliest event and took the chart (Trony finding 2026-11-12: 「BellTeam開発」 lost 統括 when Flora added a plan). `updatedAt` = the latest `activity.last_at` over the members. `name` = the seat-given display name or null.
+`counts` follows the Counts rule (Projection rules): only `counted` cards (trees not fully finished, hidden cards included). `counts.connections` (added 2026-11-15, a161; optional on the wire, missing = 0) = the open 接続 entries on those cards: the 一覧 card reads 接続 N from it, no longer 待ち from `counts.waiting` (kept for older apps). Order: coordinator charts first (`coordinator` = `createdBy` is the coordinator Bot named by this installation, [Coordinator setting](#coordinator-setting); Trony ruling 2026-11-11), then newest `updatedAt`. `createdBy` = the chart's creator as Lattice records it (K1 `created_by`: the seat whose run created the store; older charts got theirs from the a102 migration); when Lattice has none, `activity.first.agent` (the earliest journal event of a member; the earliest over all members). It never follows a later plan: Lattice's read holds only each plan's active version, so after the coordinator revised a plan, another member's newer plan had the earliest event and took the chart (Trony finding 2026-11-12: 「BellTeam開発」 lost 統括 when Flora added a plan). `updatedAt` = the latest `activity.last_at` over the members. `name` = the seat-given display name or null.
 
 **Display name rule (all apps, list cards, chart switcher and spoken labels):** `name`; if null, 「<createdBy's member name>の工程表」 using the app's own roster name for that Bot; if that is unknown too, 名前のない工程表. `projectId` is an address for API paths only and is never put on screen or in a spoken label (Trony screen ruling: no raw ids).
 
@@ -634,6 +634,18 @@ Memo per chart (`core.mjs` `sync`, every `charts` / `chart` / `refresh` / `nudge
 Self-exit of the dirty state: the next sync reads again. No time ceiling: the token covers every Lattice input of the snapshot (own store, external predecessors' charts); the view key covers the roster and the other charts' memos; the chart name changes only through a run, which marks dirty).
 
 `/srv/bellteam/state` is the server uid's persistent state volume (survives image swaps; Molly 2026-11-11). It is inside `/srv/bellteam`, which the nightly backup walks (Trony's runbook `bots/bot-7b140b27/docs/bellteam-backup-20261005.md`). Offline ownership maintenance re-modes it to 700/600 under the server uid; the child relies on no exec bits or git hooks.
+
+### Coordinator setting
+
+Public source names no Bot (Stage-3 F9). The coordinator Bot is an installation setting in the module state dir: `coordinator.json` = `{"botId": "<Bot id>"}`, written by the installation's operator; the module only reads it. The child reads it once per root call that lists or syncs charts, and it is part of the view key, so a change re-projects kept reads without a restart.
+
+| State of `coordinator.json` | Event | Result |
+| --- | --- | --- |
+| absent | root call | no chart is `coordinator`; charts sort by `updatedAt` |
+| valid | root call | charts created by `botId` are `coordinator` |
+| unreadable or not `{botId}` | root call | as absent, one `lattice-coordinator` log line per child; the next call reads again (self-exit: fix the file) |
+
+Consumers of `coordinator`: the apps (badge, order) and the Approval Box extension's chart choice (`link-plan.mjs` falls back to the coordinator chart), so an installation that uses a coordinator writes the file **before** the module that reads it goes live; an older module ignores the file.
 
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
 
