@@ -46,7 +46,8 @@ export function validateLatticeRequest(method, params, context) {
   check(LATTICE_METHODS.includes(method))
   if (['charts', 'deliver', 'blockers'].includes(method)) check(latticeObject(params, []))
   else if (method === 'nudge') {
-    check(latticeObject(params, ['projectIds']) && list(params.projectIds, validId) && new Set(params.projectIds).size === params.projectIds.length)
+    // {} = the child applies the reminder switches itself (README L13).
+    check(latticeObject(params, [], ['projectIds']) && (!('projectIds' in params) || list(params.projectIds, validId) && new Set(params.projectIds).size === params.projectIds.length))
   } else if (method === 'unblock') { check(latticeObject(params, ['projectId', 'stopId']) && str(params.stopId) && LATTICE_STOP_ID.test(params.stopId)); project(params.projectId) }
   else if (method === 'chart') { check(latticeObject(params, ['projectId'])); project(params.projectId) }
   // A history page (README L24): `before` is a previous page's opaque `next` or null; a page holds at most 100 cards.

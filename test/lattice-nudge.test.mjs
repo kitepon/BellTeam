@@ -233,7 +233,8 @@ test('protocol: root nudge and effect turns.read', () => {
   const context = { generation: 'g1' }
   validateLatticeRequest('nudge', { projectIds: ['alpha', 'beta'] }, context)
   validateLatticeRequest('nudge', { projectIds: [] }, context)
-  for (const params of [{}, { projectIds: ['Bad'] }, { projectIds: ['alpha', 'alpha'] }]) {
+  validateLatticeRequest('nudge', {}, context)
+  for (const params of [{ extra: true }, { projectIds: ['Bad'] }, { projectIds: ['alpha', 'alpha'] }]) {
     assert.throws(() => validateLatticeRequest('nudge', params, context), { code: 'LATTICE_INVALID' })
   }
   validateLatticeResult('nudge', { charts: 1, prompted: 0, skipped: 0, failed: 0 })
