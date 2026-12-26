@@ -16,7 +16,10 @@ public sealed class BottomAnchoredScroller : Decorator, IScrollInfo
     private double offset, extent, viewport, viewportWidth, bottomDistance;
     public BottomAnchoredScroller() { ClipToBounds = true; }
 
-    public bool IsNewest => newest;
+    // F96: true while the rows stop short of the newest one (MessageWindow range); their bottom is then not the newest end.
+    public Func<bool>? HasNewer { get; set; }
+    private bool RowsBelow => HasNewer?.Invoke() == true;
+    public bool IsNewest => newest && !RowsBelow;
     // The Owner opened a conversation, sent a message, or pressed 「最新へ」.
     public void FollowNewest() { newest = true; anchor = null; InvalidateArrange(); }
     // Centre a row (a quote jump): the anchor becomes that row at the centre of the view.
@@ -39,7 +42,7 @@ public sealed class BottomAnchoredScroller : Decorator, IScrollInfo
         else if (!newest) offset = max - bottomDistance; // the anchor row left the list: keep the distance from the newest end
         else offset = max;
         offset = Math.Clamp(offset, 0, max);
-        if (offset >= max - 0.5) { newest = true; anchor = null; }
+        if (offset >= max - 0.5 && !RowsBelow) { newest = true; anchor = null; }
         bottomDistance = max - offset;
         child.Arrange(new Rect(0, extent - height - offset, finalSize.Width, height));
         if (extent != oldExtent || viewport != oldViewport || offset != oldOffset) ScrollOwner?.InvalidateScrollInfo();
@@ -50,7 +53,8 @@ public sealed class BottomAnchoredScroller : Decorator, IScrollInfo
     public void SetVerticalOffset(double value)
     {
         var max = Math.Max(0, extent - viewport); value = Math.Clamp(value, 0, max);
-        if (value >= max - 0.5) { FollowNewest(); ScrollOwner?.InvalidateScrollInfo(); return; }
+        // With rows still below, the bottom keeps a row anchor, so rows added there do not move the view.
+        if (value >= max - 0.5 && !RowsBelow) { FollowNewest(); ScrollOwner?.InvalidateScrollInfo(); return; }
         newest = false; anchor = null;
         if (Rows is { } rows && Child is { } child)
         {
