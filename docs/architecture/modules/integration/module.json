@@ -437,6 +437,11 @@
     "test/web-gateway-control.test.mjs",
     "test/work-graph-facade.test.mjs",
     "test/write-request-log.test.mjs",
-    "test/auth-mediation-browser-login-wiring.test.mjs"
+    "test/auth-mediation-browser-login-wiring.test.mjs",
+    ".github/og.png",
+    ".github/social-preview.jpg",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
   ]
 }
