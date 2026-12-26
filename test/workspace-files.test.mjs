@@ -163,8 +163,10 @@ test('ファイル閲覧・ETag楽観ロック保存・新規作成・検索・G
   const diff = await (await fetch(`${ownerBase}/api/workspace/diff?botId=bot-cinderella`, { headers: authHeaders })).json()
   assert.equal(diff.isGitRepo, true)
   const helloDiff = diff.files.find(f => f.relPath === 'hello.mjs')
-  assert.ok(helloDiff)
-  assert.equal(helloDiff.hunks.length, 1)
+  assert.deepEqual([helloDiff.added, helloDiff.deleted, helloDiff.hunks, helloDiff.patch], [1, 1, undefined, undefined]) // the list is counts only
+  const one = await (await fetch(`${ownerBase}/api/workspace/diff?botId=bot-cinderella&file=hello.mjs`, { headers: authHeaders })).json()
+  assert.equal(one.files.length, 1)
+  assert.equal(one.files[0].hunks.length, 1)
 
   const discard = await fetch(`${ownerBase}/api/workspace/git-discard`, {
     method: 'POST',

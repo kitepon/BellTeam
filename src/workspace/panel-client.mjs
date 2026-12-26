@@ -1,4 +1,6 @@
+import { fuzzyScore } from './fs-worker.mjs'
 export const WORKSPACE_PANEL_JS = `
+${fuzzyScore.toString()}
 const boot = JSON.parse(document.body.dataset.boot || '{}')
 const I18N = JSON.parse(document.body.dataset.i18n || '{}')
 const t = (key, params) => (I18N[key] ?? key).replace(/\\{(\\w+)\\}/g, (m, name) => (params && name in params ? params[name] : m))
@@ -20,8 +22,12 @@ const state = {
   activeSpecial: '',
   home: false, // Welcome shown while tabs stay open; any tab activation clears it
   sideBySide: window.innerWidth >= 900,
-  diffData: null,
+  diffData: null, // the changed-files list (counts only)
+  diffFile: null, // hunks of selectedDiffFile
   selectedDiffFile: '',
+  queryAbort: null, // the one quick-open / search request in flight
+  jumpFiles: null, // { root, files } read once per quick open
+  browserVisible: true, // what the live socket was last told
   modalKind: 'jump', // 'jump' | 'rg'
   browserWs: null,
   browserPing: null, // heartbeat interval of the current ws
@@ -210,6 +216,7 @@ function showActive() {
   syncPills()
   syncInstructBar()
   renderDock()
+  syncVisibility() // before syncRtc: a hidden peer is closed by the server, without webrtc_close
   syncRtc() // WebRTC only while the Browser tab is on screen
   if (curSpecial() === 'browser') reportViewport() // the pane just became visible
 }
@@ -537,10 +544,29 @@ function countBadges(f) {
   return '<span class="cnt-add">+' + f.added + '</span> <span class="cnt-del">-' + f.deleted + '</span>'
 }
 
+function diffUrl(file) {
+  return '/api/workspace/diff?botId=' + encodeURIComponent(state.botId) + '&path=' + encodeURIComponent(state.currentDir) + (file ? '&file=' + encodeURIComponent(file) : '')
+}
+
+// Hunks come one file at a time; a late answer for a file or list no longer shown is dropped.
+async function showDiffFile(relPath, pending) {
+  state.selectedDiffFile = relPath
+  state.diffFile = null
+  renderDiff()
+  if (!relPath) return
+  const list = state.diffData
+  try {
+    const data = await (pending || api(diffUrl(relPath)))
+    if (state.selectedDiffFile !== relPath || state.diffData !== list) return
+    state.diffFile = data.files[0] || null
+    renderDiff()
+  } catch (err) { if (state.selectedDiffFile === relPath) toast(t('err.openFailed', { message: err.message })) }
+}
+
 // The changed-files dock reads the same /diff response as the Diff tab: one fetch feeds both.
 async function refreshChanges() {
   if (state.atMembers) { state.diffData = null; renderDock(); return null }
-  try { state.diffData = await api('/api/workspace/diff?botId=' + encodeURIComponent(state.botId) + '&path=' + encodeURIComponent(state.currentDir)) }
+  try { state.diffData = await api(diffUrl()) }
   catch { state.diffData = null }
   renderDock()
   return state.diffData
@@ -571,13 +597,14 @@ function renderDock() {
 }
 
 async function loadDiff() {
+  const wanted = state.selectedDiffFile
+  const early = wanted ? api(diffUrl(wanted)) : null // alongside the list, so a dock click does not wait twice
+  early?.catch(() => {}) // reported by showDiffFile when it is the one shown
   const data = await refreshChanges()
   if (!data) return
   $('gitBranchLabel').textContent = data.isGitRepo ? ('branch: ' + data.branch + ' (' + data.files.length + ' changed)') : t('git.notRepo')
-  if (!state.selectedDiffFile || !data.files.some(f => f.relPath === state.selectedDiffFile)) {
-    state.selectedDiffFile = data.files[0]?.relPath || ''
-  }
-  renderDiff()
+  const keep = data.files.some(f => f.relPath === wanted)
+  await showDiffFile(keep ? wanted : data.files[0]?.relPath || '', keep ? early : null)
 }
 
 function renderDiff() {
@@ -593,10 +620,11 @@ function renderDiff() {
     row.className = 'tree-row' + (f.relPath === state.selectedDiffFile ? ' active' : '')
     row.innerHTML = '<span class="st st-' + (STATUS_LETTER[f.status] || '?') + '">' + (STATUS_LETTER[f.status] || '?') + '</span> <span class="path"></span> ' + countBadges(f)
     row.querySelector('.path').textContent = f.relPath
-    row.onclick = () => { state.selectedDiffFile = f.relPath; renderDiff() }
+    row.onclick = () => void showDiffFile(f.relPath)
     list.appendChild(row)
   }
-  const file = state.diffData.files.find(f => f.relPath === state.selectedDiffFile) || state.diffData.files[0]
+  const file = state.diffFile
+  if (!file || file.relPath !== state.selectedDiffFile) return
   const topActions = document.createElement('div')
   topActions.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:10px;'
   topActions.innerHTML = '<strong style="flex:1;">' + escapeHtml(file.relPath) + '</strong>'
@@ -749,7 +777,7 @@ function sendBrowserWs(msg) {
 // script-less sandboxed iframe (no allow-scripts, CSP script-src none inside the document), never executed. Two frames
 // alternate so a refresh swaps in without a flash and keeps the scroll position. Input is sent back as domInput. ----
 const DOM_FALLBACK_REASONS = ['large_canvas_or_webgl', 'active_video', 'large_cross_origin_iframe', 'dom_size_limit', 'asset_error_burst', 'height_mismatch', 'dom_render_error']
-const dom = { mode: null, pinned: 'auto', reason: '', front: 0, key: '', token: 0, scrollUntil: 0, pendingScroll: null, viewport: { width: 1280, height: 800 } }
+const dom = { mode: null, pinned: 'auto', reason: '', front: 0, key: '', token: 0, scrollUntil: 0, pendingScroll: null, resumed: false, viewport: { width: 1280, height: 800 } }
 const domFrames = () => [$('domFrameA'), $('domFrameB')]
 
 function resetDom() {
@@ -775,9 +803,21 @@ function newPeerId() {
   return 'p' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 36).toString(36)).join('')
 }
 
+// A browser view nobody is looking at must not stream (another panel tab, Home, or the whole page hidden).
+function browserVisible() { return !document.hidden && curSpecial() === 'browser' }
+
+function syncVisibility() {
+  const visible = browserVisible()
+  if (visible === state.browserVisible) return
+  state.browserVisible = visible
+  sendBrowserWs({ type: 'visibility', visible })
+  if (!visible) stopRtc({ send: false })
+  else { dom.resumed = true; reportViewport() }
+}
+
 function rtcWanted() {
   return Boolean(dom.mode === 'video' && rtc.available && globalThis.RTCPeerConnection && !rtc.failed
-    && state.browserWs && state.browserWs.readyState === 1 && curSpecial() === 'browser')
+    && state.browserWs && state.browserWs.readyState === 1 && browserVisible())
 }
 
 // Close the peer. send: tell the server (webrtc_close) so it stops encoding for us at once; the JPEG canvas takes over again.
@@ -899,8 +939,9 @@ function applyDomSnapshot(msg) {
   const fresh = key !== dom.key
   const token = ++dom.token
   dom.viewport = msg.viewport || dom.viewport
-  const scroll = dom.pendingScroll || (fresh ? { x: msg.scrollX || 0, y: msg.scrollY || 0 } : frameScroll(front))
-  dom.pendingScroll = null
+  // After a pause the page may have been scrolled meanwhile: take the server's position, not the frame's.
+  const scroll = dom.pendingScroll || (fresh || dom.resumed ? { x: msg.scrollX || 0, y: msg.scrollY || 0 } : frameScroll(front))
+  dom.pendingScroll = null; dom.resumed = false
   let focusId = null, sel = null
   try {
     const active = front.contentDocument?.activeElement
@@ -1075,8 +1116,11 @@ function connectBrowserSession(sessionId, attempt = 0) {
   $('browserSessionSelect').value = sessionId
   if (!sessionId) return
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
-  const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws')
+  state.browserVisible = browserVisible()
+  const hidden = !state.browserVisible // said in the URL too, so the server does not start streaming for a hidden view
+  const ws = new WebSocket(proto + '//' + location.host + '/api/browser/sessions/' + encodeURIComponent(sessionId) + '/ws' + (hidden ? '?visible=0' : ''))
   state.browserWs = ws
+  const mirror = { base: null, asked: false, resync: false } // dom_patch (F70): the last html received on this socket
   view.sent = '' // a new connection is told the size again
   let opened = false, lastRx = Date.now()
   const lost = () => { // only the current ws may reconnect: a replaced/closed one has already left state.browserWs
@@ -1092,6 +1136,7 @@ function connectBrowserSession(sessionId, attempt = 0) {
   ws.onopen = () => {
     opened = true; lastRx = Date.now(); setBrowserConn('')
     state.browserPing = setInterval(() => { if (Date.now() - lastRx > WS_DEAD_MS) lost(); else sendBrowserWs({ type: 'ping' }) }, WS_PING_MS)
+    if (hidden || !state.browserVisible) sendBrowserWs({ type: 'visibility', visible: state.browserVisible })
     reportViewport({ force: true })
   }
   resetDom()
@@ -1128,8 +1173,8 @@ function connectBrowserSession(sessionId, attempt = 0) {
       void onWebrtcMessage(msg)
     } else if (msg.type === 'webrtc_close') {
       onWebrtcClose(msg)
-    } else if (msg.type === 'dom_snapshot') {
-      applyDomSnapshot(msg)
+    } else if (msg.type === 'dom_snapshot' || msg.type === 'dom_patch') {
+      receiveDom(mirror, msg)
     } else if (msg.type === 'dom_scroll') {
       applyDomScroll(msg)
     } else if (msg.type === 'frame' && msg.data && dom.mode !== 'dom') {
@@ -1139,6 +1184,32 @@ function connectBrowserSession(sessionId, attempt = 0) {
       img.src = 'data:' + (msg.mime || 'image/jpeg') + ';base64,' + msg.data
     }
   }
+}
+
+// Kept in every render mode, so a patch always has its base. Patches are asked for once a full snapshot is here (no second full send),
+// and a patch that does not fit asks for a full one, once.
+function receiveDom(mirror, msg) {
+  if (msg.type === 'dom_snapshot') {
+    if (typeof msg.html !== 'string') return
+    mirror.base = { seq: msg.seq, html: msg.html }
+    mirror.resync = false
+    if (!mirror.asked) { mirror.asked = true; sendBrowserWs({ type: 'domPatch', baseSeq: msg.seq }) }
+    return applyDomSnapshot(msg)
+  }
+  const html = patchedHtml(mirror.base, msg)
+  if (html === null) {
+    mirror.base = null
+    if (!mirror.resync) { mirror.resync = true; sendBrowserWs({ type: 'domPatch', baseSeq: null }) }
+    return
+  }
+  mirror.base = { seq: msg.seq, html }
+  applyDomSnapshot({ ...msg, type: 'dom_snapshot', html })
+}
+
+function patchedHtml(base, { baseSeq, prefix, suffix, insert }) {
+  if (!base || base.seq !== baseSeq || typeof insert !== 'string') return null
+  if (!Number.isInteger(prefix) || !Number.isInteger(suffix) || prefix < 0 || suffix < 0 || prefix + suffix > base.html.length) return null
+  return base.html.slice(0, prefix) + insert + base.html.slice(base.html.length - suffix)
 }
 
 function wireEvents() {
@@ -1259,48 +1330,73 @@ function wireEvents() {
   $('refreshDiffBtn').onclick = () => void loadDiff()
   $('dockHead').onclick = () => { state.dockCollapsed = !state.dockCollapsed; renderDock() }
 
+  // One request at a time: opening, closing or typing again drops the one in flight (the server stops its work too).
+  const abortQuery = () => { state.queryAbort?.abort(); state.queryAbort = null }
+  const closeModal = () => { abortQuery(); $('searchModal').classList.remove('open') }
   const openModal = kind => {
+    abortQuery()
     state.modalKind = kind
+    state.jumpFiles = null
     $('searchModal').classList.add('open')
     $('modalSearchInput').value = ''
     $('modalSearchInput').placeholder = kind === 'jump' ? t('search.placeholderJump') : t('search.placeholderGrep')
     $('modalResults').innerHTML = ''
     $('modalSearchInput').focus()
-    if (kind === 'jump') void runModalQuery('')
+    if (kind === 'jump') void listJumpFiles()
   }
   $('quickOpenBtn').onclick = () => openModal('jump')
   $('globalSearchBtn').onclick = () => openModal('rg')
-  $('closeModalBtn').onclick = () => $('searchModal').classList.remove('open')
-  async function runModalQuery(q) {
-    const box = $('modalResults')
-    if (state.modalKind === 'jump') {
-      const data = await api('/api/workspace/files?botId=' + encodeURIComponent(state.botId) + '&root=' + encodeURIComponent(state.currentDir) + '&query=' + encodeURIComponent(q))
-      box.innerHTML = ''
-      for (const f of data.files) {
-        const div = document.createElement('div')
-        div.className = 'modal-item'
-        div.textContent = f.relPath
-        div.onclick = () => { $('searchModal').classList.remove('open'); void openFile(f.path) }
-        box.appendChild(div)
-      }
-    } else if (q.trim()) {
-      const data = await api('/api/workspace/search?botId=' + encodeURIComponent(state.botId) + '&root=' + encodeURIComponent(state.currentDir) + '&q=' + encodeURIComponent(q))
-      box.innerHTML = ''
-      for (const m of data.matches) {
-        const div = document.createElement('div')
-        div.className = 'modal-item'
-        div.innerHTML = '<div><strong>' + escapeHtml(m.relPath) + ':' + m.line + '</strong></div><div style="color:var(--muted);">' + escapeHtml(m.preview) + '</div>'
-        div.onclick = () => { $('searchModal').classList.remove('open'); void openFile(m.path, m.line) }
-        box.appendChild(div)
-      }
+  $('closeModalBtn').onclick = closeModal
+
+  // The current request's answer, or null when it was dropped or failed (a failure is shown and clears the box).
+  async function queryApi(path) {
+    const controller = state.queryAbort = new AbortController()
+    try {
+      const data = await api(path, { signal: controller.signal })
+      return controller.signal.aborted ? null : data
+    } catch (err) {
+      if (!controller.signal.aborted) { $('modalResults').innerHTML = ''; toast(err.message) }
+      return null
     }
   }
-  $('modalSearchInput').oninput = e => void runModalQuery(e.target.value)
+  const queryBase = () => 'botId=' + encodeURIComponent(state.botId) + '&root=' + encodeURIComponent(state.currentDir)
+  function modalRow(fill, path, line) {
+    const div = document.createElement('div')
+    div.className = 'modal-item'
+    fill(div)
+    div.onclick = () => { closeModal(); void openFile(path, line) }
+    $('modalResults').appendChild(div)
+  }
+  async function listJumpFiles() {
+    const data = await queryApi('/api/workspace/files?all=1&' + queryBase())
+    if (!data) return
+    state.jumpFiles = data
+    renderJump()
+  }
+  function renderJump() {
+    if (!state.jumpFiles) return // still listing: rendered when it arrives
+    const q = $('modalSearchInput').value, root = state.jumpFiles.root.replace(/\\/+$/, '')
+    const best = state.jumpFiles.files.map(rel => ({ rel, score: fuzzyScore(q, rel) })).filter(f => f.score >= 0)
+      .sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel)).slice(0, 150)
+    $('modalResults').innerHTML = ''
+    for (const { rel } of best) modalRow(div => { div.textContent = rel }, root + '/' + rel)
+  }
+  async function runSearch(q) {
+    abortQuery()
+    if (!q.trim()) { $('modalResults').innerHTML = ''; return }
+    const data = await queryApi('/api/workspace/search?' + queryBase() + '&q=' + encodeURIComponent(q))
+    if (!data) return
+    $('modalResults').innerHTML = ''
+    for (const m of data.matches) modalRow(div => {
+      div.innerHTML = '<div><strong>' + escapeHtml(m.relPath) + ':' + m.line + '</strong></div><div style="color:var(--muted);">' + escapeHtml(m.preview) + '</div>'
+    }, m.path, m.line)
+  }
+  $('modalSearchInput').oninput = e => { if (state.modalKind === 'jump') renderJump(); else void runSearch(e.target.value) }
 
   window.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveActiveFile(false) }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); openModal('jump') }
-    if (e.key === 'Escape') $('searchModal').classList.remove('open')
+    if (e.key === 'Escape') closeModal()
   })
 
   // Live Browser events
@@ -1349,6 +1445,7 @@ function wireEvents() {
   bindLive($('rtcVideo'))
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => reportViewport()).observe(document.querySelector('.browser-stage'))
   window.addEventListener('resize', () => reportViewport())
+  document.addEventListener('visibilitychange', () => { syncVisibility(); syncRtc() })
   window.addEventListener('pagehide', () => stopRtc()) // closing the panel ends the peer on the server too
 }
 
