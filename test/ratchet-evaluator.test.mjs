@@ -408,7 +408,7 @@ baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s
 baseTest('PR gates: local CI stands in only for jobs GitHub never started, on the PR head tree', async () => {
   const { prCommandIssue } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
   const oid = 'a'.repeat(40), tree = 'b'.repeat(40), never = 'The job was not started because recent account payments have failed'
-  const run = (conclusion, messages, extra = {}) => ({ __typename: 'CheckRun', name: 'changes', status: 'COMPLETED', conclusion, annotations: { pageInfo: { hasNextPage: false }, nodes: messages.map((message) => ({ message })) }, ...extra })
+  const run = (conclusion, messages, extra = {}) => ({ __typename: 'CheckRun', name: 'changes', status: 'COMPLETED', conclusion, annotations: { pageInfo: { hasNextPage: false }, nodes: messages.map((m) => (typeof m === 'string' ? { annotationLevel: 'FAILURE', message: m } : m)) }, ...extra })
   const blocked = run('FAILURE', [never]), skipped = run('SKIPPED', [])
   const mk = ({ nodes = [blocked, skipped], tg = 0, tgOut = '{"ok":true}', head = oid, more = false, url = 'https://github.com/a/b/pull/11', gqlStatus = 0 } = {}) => {
     const calls = []
@@ -421,6 +421,9 @@ baseTest('PR gates: local CI stands in only for jobs GitHub never started, on th
   const io = mk(); assert.equal(prCommandIssue('gh pr merge 11 -R a/b', '/r', io), null)
   assert.deepEqual(io.calls[1][1].slice(-6), ['-f', 'owner=a', '-f', 'repo=b', '-F', 'number=11']); assert.deepEqual(io.calls[2][1].slice(1), ['verify-tree', '--tree', tree])
   assert.deepEqual(io.calls.map((c) => c[2].timeout), [3000, 3000, 3000]) // fits the 10 s hook budget
+  const notice = (message) => ({ annotationLevel: 'NOTICE', message })
+  assert.equal(merge({ nodes: [run('FAILURE', [never, notice('Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.')])] }), null) // kiterecall#1 macOS
+  assert.match(merge({ nodes: [run('FAILURE', [notice(never)])] }), /checks are not green/) // no FAILURE annotation
   for (const o of [{ tg: 1, tgOut: '{"ok":false}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }]) assert.match(merge(o), new RegExp('no testgate pass for the PR head ' + oid + '.*testgate run'))
   for (const o of [
     { nodes: [run('FAILURE', ['Process completed with exit code 1.'])] }, { nodes: [run('FAILURE', [never, 'Process completed with exit code 1.'])] }, { nodes: [run('FAILURE', [])] },

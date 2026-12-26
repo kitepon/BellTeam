@@ -235,9 +235,14 @@ function verifyTree(dir, io) {
 }
 // Local-CI exit (Owner 2026-12-26): when every non-green check is a job GitHub never started (billing), a testgate pass on the PR head's tree stands in for it. Anything unreadable denies.
 const NOT_STARTED = 'The job was not started because'
-const HEAD_QUERY = 'query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){headRefOid commits(last:1){nodes{commit{oid tree{oid} statusCheckRollup{contexts(first:100){pageInfo{hasNextPage} nodes{__typename ... on CheckRun{status conclusion annotations(first:50){pageInfo{hasNextPage} nodes{message}}} ... on StatusContext{state}}}}}}}}}}'
+const HEAD_QUERY = 'query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){headRefOid commits(last:1){nodes{commit{oid tree{oid} statusCheckRollup{contexts(first:100){pageInfo{hasNextPage} nodes{__typename ... on CheckRun{status conclusion annotations(first:50){pageInfo{hasNextPage} nodes{annotationLevel message}}} ... on StatusContext{state}}}}}}}}}}'
 const isGreen = (c) => (c.__typename === 'StatusContext' ? c.state === 'SUCCESS' : c.status === 'COMPLETED' && GREEN.has(c.conclusion))
-const neverStarted = (c) => c.__typename === 'CheckRun' && c.status === 'COMPLETED' && !c.annotations?.pageInfo?.hasNextPage && c.annotations?.nodes?.length > 0 && c.annotations.nodes.every((a) => typeof a?.message === 'string' && a.message.startsWith(NOT_STARTED))
+// only FAILURE annotations judge: GitHub adds NOTICE/WARNING (e.g. macOS capacity) to jobs it never started
+function neverStarted(c) {
+  if (c.__typename !== 'CheckRun' || c.status !== 'COMPLETED' || c.annotations?.pageInfo?.hasNextPage !== false) return false
+  const failures = (c.annotations.nodes ?? []).filter((a) => a?.annotationLevel === 'FAILURE')
+  return failures.length > 0 && failures.every((a) => typeof a.message === 'string' && a.message.startsWith(NOT_STARTED))
+}
 // -> null when GitHub could not be read or some check really ran or is still running; else { oid, tree, passed }
 function localCi(view, dir, io) {
   const at = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)$/.exec(view.url ?? '')
