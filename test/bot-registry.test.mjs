@@ -486,3 +486,27 @@ test('gemini-web席はturbo専用：作成・更新の明示supervisedは拒否�
   assert.deepEqual([switched.harness, switched.runtimeMode], ['gemini-web', 'turbo'])
   assert.equal((await registry.update('bot-a', { harness: 'grok', runtimeMode: 'supervised' })).runtimeMode, 'supervised')
 })
+
+test('refreshOne re-reads only the asked Bot and keeps removed and deleting Bots out (F53)', async t => {
+  const { root, registry } = await fixture()
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const path = join(registry.statePath('bot-a'), 'bot.json')
+  const read = registry.readProfile.bind(registry)
+  const reads = []
+  registry.readProfile = async id => { reads.push(id); return read(id) }
+  await registry.refreshOne('bot-a')
+  assert.deepEqual(reads, [])
+  await writeFile(path, JSON.stringify({ ...JSON.parse(await readFile(path, 'utf8')), name: '外から更新' }))
+  await registry.refreshOne('bot-a')
+  assert.deepEqual(reads, ['bot-a'])
+  assert.equal(registry.get('bot-a').name, '外から更新')
+  registry.deletionIntents.add('bot-a')
+  await registry.refreshOne('bot-a')
+  assert.equal(registry.has('bot-a'), false)
+  registry.deletionIntents.delete('bot-a')
+  await registry.refreshOne('bot-a')
+  assert.equal(registry.has('bot-a'), true)
+  await rm(path)
+  await registry.refreshOne('bot-a')
+  assert.equal(registry.has('bot-a'), false)
+})
