@@ -1,6 +1,25 @@
 import { json, readJson } from '../http-response.mjs'
 import { acceptWebSocketUpgrade } from './ws-protocol.mjs'
 
+// The message reaches the Owner's toast, so it never carries the raw cause (paths, internals); that goes to stderr.
+async function notifyHandoffDone(messenger, botId, sessionId) {
+  const fail = (status, message, cause) => {
+    process.stderr.write(`BellTeam browser hand-back delivery failed (${botId}): ${cause}\n`)
+    throw Object.assign(new Error(message), { code: 'BROWSER_HANDOFF_NOTIFY_FAILED', status })
+  }
+  if (!messenger?.enqueueUserTurn) fail(503, 'Messaging is unavailable.', 'messenger missing')
+  let receipt
+  try {
+    receipt = await messenger.enqueueUserTurn({
+      target: botId,
+      message: `[Browser 引き継ぎ完了] セッション ${sessionId} のオーナー手動操作（ログイン・認証等）が完了しました。作業を続行してください。`,
+    })
+  } catch (error) {
+    fail(502, String(error?.message).startsWith('BOT_NOT_FOUND') ? 'The Bot was not found.' : 'The Bot did not receive the message.', error?.stack ?? error)
+  }
+  if (['failed', 'refused'].includes(receipt?.delivery)) fail(502, 'The Bot did not receive the message.', `delivery ${receipt.delivery}`)
+}
+
 export function createBrowserApi({ browser, bots, messenger = null, internal = false }) {
   return async (request, response, url) => {
     const botBrowserMatch = /^\/api\/bots\/([a-z0-9-]+)\/browser$/u.exec(url.pathname)
@@ -64,14 +83,7 @@ export function createBrowserApi({ browser, bots, messenger = null, internal = f
       if (handoffDoneMatch) {
         if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
         const sessionId = decodeURIComponent(handoffDoneMatch[1])
-        const result = await browser.completeHandoff(sessionId)
-        if (result.ownerBotId && messenger?.enqueueUserTurn) {
-          void messenger.enqueueUserTurn({
-            target: result.ownerBotId,
-            message: `[Browser 引き継ぎ完了] セッション ${sessionId} のオーナー手動操作（ログイン・認証等）が完了しました。作業を続行してください。`,
-          }).catch(() => {})
-        }
-        return json(response, 200, result)
+        return json(response, 200, await browser.completeHandoff(sessionId, botId => notifyHandoffDone(messenger, botId, sessionId)))
       }
 
       const singleSessionMatch = /^\/api\/browser\/sessions\/([^/]+)$/u.exec(url.pathname)
