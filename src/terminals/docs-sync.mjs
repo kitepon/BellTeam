@@ -259,9 +259,10 @@ export const remoteScript = mode => {
 }
 
 // The one command line the terminal runs; the script travels base64 so no shell (sh, cmd) has anything to interpret.
+// indentation and whole-line comments are dropped: the harness-hooks script would pass the Windows cmd limit (8191) with them
 export const remoteCommand = (mode, dir) => ({
   command: 'node',
-  args: ['-e', `eval(Buffer.from('${Buffer.from(remoteScript(mode)).toString('base64')}','base64').toString())`, mode, dir]
+  args: ['-e', `eval(Buffer.from('${Buffer.from(remoteScript(mode).replace(/^\s+(\/\/.*\n\s*)*/gm, '')).toString('base64')}','base64').toString())`, mode, dir]
 })
 
 export const SAFE_ARG = /^[A-Za-z0-9_.:\\/ @+=,~()-]+$/ // what Windows cmd is given verbatim inside double quotes (no " % ^ & | < > !)
