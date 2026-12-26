@@ -6,7 +6,8 @@
   "external": false,
   "provides": [
     "bellteam.harness-entries.v1 (ratchet)",
-    "bellteam.ratchet-rules.v1 (ratchet)"
+    "bellteam.ratchet-rules.v1 (ratchet)",
+    "bellteam.ratchet-remote.v1 (ratchet)"
   ],
   "uses": [],
   "source": [

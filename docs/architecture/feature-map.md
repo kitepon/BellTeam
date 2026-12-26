@@ -66,6 +66,7 @@ flowchart LR
   m_execution -->|"update"| m_runtime
   m_execution -->|"history"| m_conversation
   m_execution -->|"seatStream (cursor, ingest)"| m_conversation
+  m_execution -->|"bellteam.ratchet-remote.v1 (ratchet)"| m_ratchet
   m_execution -->|"settings"| m_usage
   m_execution -->|"connection"| m_terminals
   m_execution -->|"reachability"| m_terminals
@@ -271,7 +272,7 @@ flowchart LR
 | [mcp-lazy](modules/mcp-lazy/README.md) | レオナ | relay |
 | [メンバー・予定](modules/members/README.md) | ベロータ | registry / schedules / instructions / docs / process-waits |
 | [記憶・知識](modules/memory/README.md) | ビスケット | memory |
-| [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) |
+| [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) / bellteam.ratchet-remote.v1 (ratchet) |
 | [RTK](modules/rtk/README.md) | ドリリー | hook / harness-entries.json |
 | [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host / mcp-inventory |
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / workspace / docs-transfer / tool-mirror / project-instructions / privilege / maintenance |
