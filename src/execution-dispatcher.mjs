@@ -26,6 +26,8 @@ export const EXECUTION_UPDATE_HOLD_GATE = true
 export const EXECUTION_BROWSER_HOLD_GATE = true
 // This engine accepts ports.terminals and ports.ingress (remote-seat.md); a parent passes them only when this is true.
 export const EXECUTION_REMOTE_SEATS = true
+// The parent may mount terminals' read-only registry (ports.terminals.registry.get) when this is exported (audit F59).
+export const EXECUTION_TERMINALS_REGISTRY = true
 // remote-seat.md "Resume after the route came back": this engine accepts ports.ingress.seatMcp (SM10).
 export const EXECUTION_SEAT_MCP_SEEN = true
 // remote-user-tools.md U4: the parent may pass ingress.userTools.list(botId) (names/kinds of the seat's user tools).
@@ -93,7 +95,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     seat: ['waitProcess', 'handoffContext', 'seatActivity', 'writeTemporaryImage', 'removeTemporaryImage', 'tempRoot'],
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
-    terminals: ['connection', 'watch'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
+    terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
     localSeatMcp: ['internalPort', 'callBridgeEnabled'],
   }
   for (const [name, allowed] of Object.entries(groups))

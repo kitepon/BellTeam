@@ -176,7 +176,7 @@ export class AitermClient {
   prepareAuthConnection() { return authCapability(this) }
 
   async call(name, args = {}, options = {}) {
-    const { env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv } = options
+    const { signal, env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv } = options
     // remote-seat.md: a terminal launch names only its private env; values are read here, at the launch, and go to the
     // seat launcher's stdin (never argv, log or disk).
     if (privateEnv && (name !== 'agent_launch' || !(args.terminal || args.remote) || !Array.isArray(privateEnv.names) || typeof privateEnv.resolve !== 'function'))
@@ -328,7 +328,8 @@ export class AitermClient {
         // A cold launch on a loaded remote machine passed the SDK's 60 s default (fork.ask -> CONVERSATION_IPC_TIMEOUT, bug-95bbb8b629ab): same budget as the send that follows it.
         : name === 'agent_launch' ? { timeout: SEND_TIMEOUT_MS }
         // agent_wait holds the request for wait_ms (up to 600 s), far past the SDK's 60 s default.
-        : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000 } : undefined) }
+        // signal cancels the request in Aiterm, so a stopped watch leaves no 600 s call behind (quiesce waits for it).
+        : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000, ...(signal ? { signal } : {}) } : undefined) }
       catch (error) {
         const end = childEnds.get(callClient)
         const captured = captureMcpRequest(error, 'call', name)
