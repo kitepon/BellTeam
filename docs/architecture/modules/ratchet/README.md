@@ -63,6 +63,8 @@ flowchart LR
 | 席の環境変数 `BELLTEAM_RATCHET_URL` | execution が起動時に渡す | seat MCP と同じ URL + `/ratchet`。資格情報は既存の `BELLTEAM_MCP_TOKEN` |
 | `evaluateRemote({harness, body})` → 出力文字列 | integration（seat listener の route） | 認証は seat MCP と同じ結び付き（main・fork とも）。body は 4 MiB まで、ルールファイルに rule が無ければ上流を起動せず空を返す。非同期に起動し、本体のイベントループを塞がない。何も保存しない |
 
+配布: execution の部品 artifact（`scripts/web_gateway_artifact.py` の `EXECUTION_FILES`、担当モリー）は `integrations/` を含まない。`src/remote-seats.mjs` が静的 import するため、`integrations/ratchet/bin/bellteam-ratchet-remote.mjs` とそれが import するファイルを足す（足さないと artifact が読み込みに失敗する）。
+
 評価の入力: `cwd` は本体の目印 Git フォルダに置き換える。端末の hook が添える `bellteam_git_root`（`cwd` から上へ `.git` を探した場所、無ければ `cwd`）の下を指すファイルパスは、そこからの相対（`/` 区切り）に直す。本体内の席の相対パスの扱いと同じになる。根の外の絶対パスは本体内の席と同じく一致しない。
 
 ### 状態と失敗
@@ -83,7 +85,7 @@ flowchart LR
 | --- | --- | --- |
 | Claude | `<botDir>/.claude/settings.json` | 既存 `core.project.writeClaudeHooks` |
 | Codex・Cursor・Grok | 端末側の各 hooks ファイル（Codex は信頼の設定も要る） | **未実装**。terminals（担当クラスト）に新しい窓口が要る。端末実機での発火確認が条件（Grok が project の `.claude/settings.json` を読むかも含む） |
-| Antigravity（`antigravity-machine`） | 端末で CLI を動かさないため、ツール実行がどこで判定されるかは未確認 | execution と確認する |
+| Antigravity（`antigravity-machine`） | 端末の Aiterm が agy を動かし、ツールは端末で実行される（端末の agy 設定の hook だけが見える） | **未実装**。上と同じ terminals の新しい窓口（Aiterm の内部は担当エレグ） |
 
 未登録の harness の席がある間は、その席に禁止ルールは効かない。
 
