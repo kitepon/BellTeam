@@ -2071,7 +2071,7 @@
 			repositoryURL = "https://github.com/kitepon/login-billing.git";
 			requirement = {
 				kind = exactVersion;
-				version = 0.31.4;
+				version = 0.31.13;
 			};
 		};
 		95DA1D5A1953054EF7D3C094 /* XCRemoteSwiftPackageReference "ChatLayout" */ = {
@@ -2095,7 +2095,7 @@
 			repositoryURL = "https://github.com/kitepon/approval-box-apps.git";
 			requirement = {
 				kind = revision;
-				revision = caa95540ba98b5e478aa6456449d93ead5b66079;
+				revision = b52dbcf329dc796c9634a69ec2f3a702fce6aadf;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
