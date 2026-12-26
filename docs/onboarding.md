@@ -13,12 +13,22 @@ Cloudflare Access を有効にしても LAN の直接接続を維持します。
 | 追加機能 | 必要な設定 | 無効時の動作 |
 | --- | --- | --- |
 | 返信者の自動選択 | TypeSafe の API キー | 返信者を手動指定する |
-| 通話 | 通話 MCP の接続先と合言葉 | 通話 MCP を登録しない |
+| 通話 | 設定画面に通話 MCP の接続先（URL）。合言葉は[認証仲介](#通話の合言葉は認証仲介へ置く)に置く | 通話 MCP を登録しない |
 | 外部接続 | Cloudflare Access のチームドメインと audience、公開 URL | 直接接続を使う |
 | 診断連携 | 診断 API の合鍵 | 外部の診断 API を開かず、内部の診断記録を残す |
 | 通知 | 運営の通知送信サービスの接続先 | 通知を送らない |
 
 Apple の秘密鍵は運営の通知送信サービスが持ち、利用者のコンテナへ配布しません。
+
+### 通話の合言葉は認証仲介へ置く
+
+BellTeam の設定に入れるのは通話 MCP の接続先（URL）だけです。合言葉は認証仲介が持ち、本体の呼び出しに付けます。用意には、1Password のアカウントと、指定した保管庫を読めるサービスアカウントが必要です。
+
+1. 1Password に保管庫と読み取り専用のサービスアカウントを作る。
+2. ホストで `install.sh auth-owner --admin <管理するBotのID> --vault <保管庫名>` を実行する。
+3. 管理する Bot に、サービスアカウントのトークンを秘密入力で渡す。Bot は `use_secret` で `auth-admin token-set` の標準入力へ渡す。
+4. 保管庫に項目 `http call-bridge-mcp-bellteam`（接続先と合言葉）を作り、管理する Bot が本体へ利用を許可する。項目の欄と許可の命令は[認証仲介の手順](architecture/modules/auth-mediation/README.md#per-installation-owner-f2-target-contract)を参照する。
+5. BellTeam の設定には接続先だけを入れる。
 
 ## API
 
@@ -28,12 +38,12 @@ Apple の秘密鍵は運営の通知送信サービスが持ち、利用者の�
 - `POST /api/setup/start`：認証の実効結果を確認し、案内 bot との会話を開始する。
 - `POST /api/setup/complete`：初期設定を完了する。
 - `GET /api/session`：`authenticated` と `authMode`（`local`・`cloudflare`）を返す。
-- `GET /api/settings`：`{settings:[...]}` を返す。各設定は `id`、`title`、`enabled`、`status`（`unconfigured`・`disabled`・`enabled`）、`fields` を持つ。各 field は `key`、`label`、`secret`、`value`、`configured` を持ち、秘密の `value` は常に空。主要機能 ID は `routing`・`callBridge`・`cloudflare`・`diagnostics`・`notifications`・`onePassword`・`thinkingDisplay`。
+- `GET /api/settings`：`{settings:[...]}` を返す。各設定は `id`、`title`、`enabled`、`status`（`unconfigured`・`disabled`・`enabled`）、`fields` を持つ。各 field は `key`、`label`、`secret`、`value`、`configured` を持ち、秘密の `value` は常に空。主要機能 ID は `routing`・`callBridge`・`cloudflare`・`diagnostics`・`notifications`・`thinkingDisplay`。
 - `PATCH /api/settings/<id>`：`{enabled,values,secretRequestId?}` を受け取り `{setting}` を返す。MCP からは秘密の生値を受け付けず、`request_secret` で提出された `toolId=bellteam-settings` の `secretRequestId` を使う。秘密の値と保存先は応答へ返さない。
 
 主要機能の fields：
 - `routing`：`apiKey`
-- `callBridge`：`url`・`token`
+- `callBridge`：`url`
 - `cloudflare`：`teamDomain`・`audience`・`publicUrl`
 - `diagnostics`：`key`
 - `notifications`：`relayUrl`
