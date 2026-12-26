@@ -617,6 +617,28 @@ The contract of the switch between Aiterm's two inputs for a terminal's launch. 
 
 State (switched together in one train, each terminal on its own conditions): each terminal `terminal` --`set_terminal_launch_input remote`--> `remote` requested (`launchInput: 'remote'`) --every condition holds at a target--> launches get `remote` beside `terminal`; any condition fails at a target --> that launch gets `terminal` alone (reason in the evidence) and the next target tries again; `set ... terminal` --> back to today. No guard is added: nothing is refused or stopped; the exit of every unmet condition is the next target (the agent is loaded by the next key load, the copy by the next C8 open).
 
+### Which calls the launch switch gates (Stage-4 Section 8 note 1, 2026-12-26)
+
+`launchInput` chooses the **seat route** only: `remote`/`forward` beside the launch target and `connection.remoteFor`. Terminals' own one-shot pinned-ssh operations have no second path, so they do not depend on it; like harness auth they ask `remoteForNow(terminalId, {direct: true})`: no switch, a missing or stale trust copy is made and awaited, an empty agent gets the key again.
+
+```mermaid
+flowchart LR
+  Route["seat route: target remote/forward, remoteFor"] --> Gate{launchInput = remote?}
+  Gate -->|no| Off["NOT_SWITCHED / terminal input"]
+  Gate -->|yes| Asm[assembleRemote]
+  Direct["direct: docs.sync, tool mirror, writeInstructions, writeClaudeHooks, writeHarnessHooks, codex-home, runOnTerminalStdin, resolveAuthTarget"] --> Copy["trust copy made if missing or stale (awaited)"] --> Asm
+  Asm --> Ssh[pinned ssh]
+```
+
+| State of the terminal | Direct call | Exit |
+| --- | --- | --- |
+| switched or not, handle key, trust copy current | runs over pinned ssh | - |
+| trust copy missing or stale | copied first, then runs; a failed copy answers `TRUST_COPY_MISSING` | next call copies again |
+| agent empty (body restart) | key loaded, then runs; a failed load answers `AGENT_EMPTY` | next call loads again |
+| native key file (`keySource: 'terminal-native'`) | `KEY_NOT_IN_AGENT`: Aiterm holds the key, no pinned-ssh operation can use it, so remote Codex launch (`writeInstructions`) fails there | the key is set through the secret card (`keySource: 'secret'`) |
+
+No registry field, no new guard: this removes a refusal. A file operation's answer keeps its own reasons; `NOT_SWITCHED` is no longer one of them.
+
 ### Stage 5: check, C8 and folder commands on the pinned-ssh CLIs (Elegg R31, aiterm-mcp 0.70.112; design 2026-11-23)
 
 Aiterm now offers the check/C8/folder operations on `remote`+`ssh` as two one-shot CLIs of `aiterm-remote` (each prints ONE JSON line; a failure is one `aiterm.remote-binding-error.v1` line, exit 2): `probe` -> `{remoteVersion, platform}` (what `remote_terminal_open` returned) and `command --op OP [--harness H] [--path-base64 B]` -> exactly the object `remote_terminal_command` returned (`cli_version|cli_install|cli_update|cli_auth_status` with a harness, the `claude_*` aliases, `path_status`, `make_dir`, `list_dirs`), with the same version gates and error codes; the flags are `--host --user --port --known-hosts FILE [--host-key-alias A] --identity-agent SOCK`. No connection is kept between calls. This moves terminals' own check, C8 and folder commands off the binding and `aiterm-remote-terminal serve`, the last functional use of the `terminal` binding besides provision and authorize-key (stage 6's condition).
@@ -729,7 +751,7 @@ flowchart LR
 flowchart LR
   Use[usage: use_secret, Bot with terminalId] -->|runOnTerminalStdin botId terminalId cwd command args stdin timeoutMs| Run[terminals.connection.runOnTerminalStdin]
   Run -->|botId: terminalId, projectRoot| Members[members registry, read only lookup memberTerminal]
-  Run --> Remote[remoteForNow: pinned known_hosts + module agent socket]
+  Run --> Remote[remoteForNow direct: pinned known_hosts + module agent socket]
   Run -->|ssh -T pinned options, command line without secret; stdin = the value| Term[the Bot's registered terminal, cwd = projectRoot]
   Term -->|exitCode stdout stderr| Run
 ```
@@ -739,8 +761,8 @@ flowchart LR
 | Call | `runOnTerminalStdin({botId, terminalId, cwd, command, args[], stdin, timeoutMs}) -> {exitCode, stdout, stderr}`, on `connection` (usage `uses`: terminals :: connection). `command`/`args` carry no secret; `stdin` is the value. Output cap 1 MiB (as the local path); `timeoutMs` default and maximum 10 min |
 | Guardrail 1 | The value goes only to the stdin of the one `ssh` process. Never argv, env, a file, a log, a receipt or an error. Output is not scanned here: usage masks it as on the local path |
 | Guardrail 2 | The terminal must be the one members holds for `botId` (`memberTerminal(botId) -> {terminalId, projectRoot}`, read only), `terminalId` must equal it and `cwd` must equal its `projectRoot`; otherwise `TERMINAL_NOT_REGISTERED` before any key or connection is touched. The host, user, port, known_hosts file and agent socket come from the registry, never from the caller. No arbitrary host or directory |
-| Guardrail 3 | Nothing existing changes: a new function on the same factory, no registry field, no change to launch, check, C8, folder. It needs the terminal switched to `remote` (the same condition as `remoteFor`) |
-| Errors (fixed codes, no secret text) | `COMMAND_INVALID`, `TERMINAL_NOT_REGISTERED`, `TERMINAL_OS_UNSUPPORTED` (windows: its shell quoting is different, not built), `TERMINAL_UNAVAILABLE` (not switched, agent empty, trust missing, ssh exit 255), `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE`. A nonzero exit of the command itself is a result, not an error |
+| Guardrail 3 | Nothing existing changes: a new function on the same factory, no registry field, no change to launch, check, C8, folder. It does not need `launchInput` ("Which calls the launch switch gates") |
+| Errors (fixed codes, no secret text) | `COMMAND_INVALID`, `TERMINAL_NOT_REGISTERED`, `TERMINAL_OS_UNSUPPORTED` (windows: its shell quoting is different, not built), `TERMINAL_UNAVAILABLE` (agent empty, trust missing, native key file, ssh exit 255), `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE`. A nonzero exit of the command itself is a result, not an error |
 | ssh | `ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=<copied trust> -o IdentityAgent=<agent socket> -o IdentitiesOnly=no -o ForwardAgent=no -o ClearAllForwardings=yes -p <port> <user>@<host> -- "cd '<cwd>' && exec '<command>' '<arg>'..."`; every word single-quoted. Shortcut: macOS/Linux POSIX shells only; windows when a Windows terminal needs it |
 
 ## Impact: workspace provisioning, pin and root event (#3857 / r03b-r03c)
@@ -840,7 +862,7 @@ flowchart LR
 | Item | Contract |
 | --- | --- |
 | Save-time check | In `core.save`, when `workspaceRoot` is given, differs from the stored effective root and the target (host/user/port/os) is unchanged, `connection.checkWorkspaceRoot({terminalId, workspaceRoot})` walks the root and every ancestor with `path_status(<dir>/.git)` and probes the root itself. `.git` found -> throws `FOLDER_INSIDE_GIT_REPO` (status 409, localized `action`); the root exists as a file -> `FOLDER_NOT_DIRECTORY` (409). Nothing is saved on refusal. Any other outcome (asleep, no key, unreachable, new registration whose key is not bound yet) is a reason only: the save goes through unchecked, and `workspace` repeats the `.git` guard at provisioning. It creates nothing |
-| `core.docs.sync({botId, from, to})` | `from` / `to` are `"container"` or a terminal id, different, `botId` `[A-Za-z0-9_-]{1,64}` (else 400 `INVALID_DOCS_SYNC`). Container docs = `<botsRoot>/<botId>/docs` (`botsRoot` option, default `/srv/bellteam/bots`); terminal docs = `<workspaceRoot>/bots/<botId>/docs`, made first by `workspace` (so a root inside a Git work tree gets no files). Answer `{botId, from, to, observedAt, reason, sourceExists, sourceFiles, skipped, written[], same[], conflicts[]}`; failures are reasons, never throws: `FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `NOT_SWITCHED` / agent reasons of `remoteFor`, `DOCS_TOO_LARGE`, `DOCS_BUNDLE_INVALID`, `DOCS_NOT_DIRECTORY`, `DOCS_IO_FAILED`, `DOCS_NODE_UNAVAILABLE` (non-zero exit: no `node` on the terminal's PATH, or a shell that is not cmd/sh), `TERMINAL_TIMEOUT` (5 min), `OUTPUT_TOO_LARGE` |
+| `core.docs.sync({botId, from, to})` | `from` / `to` are `"container"` or a terminal id, different, `botId` `[A-Za-z0-9_-]{1,64}` (else 400 `INVALID_DOCS_SYNC`). Container docs = `<botsRoot>/<botId>/docs` (`botsRoot` option, default `/srv/bellteam/bots`); terminal docs = `<workspaceRoot>/bots/<botId>/docs`, made first by `workspace` (so a root inside a Git work tree gets no files). Answer `{botId, from, to, observedAt, reason, sourceExists, sourceFiles, skipped, written[], same[], conflicts[]}`; failures are reasons, never throws: `FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `TRUST_COPY_MISSING` / `KEY_NOT_IN_AGENT` / `AGENT_EMPTY` / `TRUST_FILE_FAILED` (direct remote), `DOCS_TOO_LARGE`, `DOCS_BUNDLE_INVALID`, `DOCS_NOT_DIRECTORY`, `DOCS_IO_FAILED`, `DOCS_NODE_UNAVAILABLE` (non-zero exit: no `node` on the terminal's PATH, or a shell that is not cmd/sh), `TERMINAL_TIMEOUT` (5 min), `OUTPUT_TOO_LARGE` |
 | Non-destructive | Export only reads. Import writes a file only when it is missing (temp file + hard link, so a file that appeared meanwhile is not replaced); same content is `same[]`; different content stays as it is and is listed in `conflicts[]` with both SHA-256; nothing is ever deleted or overwritten; the whole bundle is validated (relative `/`-separated names, no `..`, no `\ : * ? \" < > |`, SHA-256 match, limits) before the first write. Symlinks, devices and non-portable names are skipped and counted in `skipped` |
 | One terminal state | The `workspace` receipt's `workspaceRevision` pin is re-verified against a fresh registry read when the side is resolved and again right before the ssh (after the native target was built), and after an export before its files are imported; a registry change, other host/user/port/os or root in between answers `TERMINAL_TARGET_CHANGED` with no ssh and no files. Receipt shape unchanged |
 | `core.project.writeInstructions({terminalId, botId, body})` | Replaces `<workspaceRoot>/bots/<botId>/AGENTS.md` on one registered terminal (Members effect `terminals.project.writeInstructions`, a lease-held parent effect; used for Codex remote launches whose static instructions exceed the 64 KiB argv limit, job-titles.md). Same `workspace` layout + Git-repo guard, same pinned target (`workspaceRevision` re-verified before the ssh: `TERMINAL_TARGET_CHANGED`) and same `node -e` transport (`write` mode, body on stdin as raw bytes) as `docs.sync`. The file is replaced whole by temp file + rename (a reader sees the old or the new text); a symlink or directory at the path is refused (`DOCS_NOT_FILE`), the body is at most 4 MiB bytes (`DOCS_TOO_LARGE`). Answer `{terminalId, botId, observedAt, reason, action?, bytes?}`: failures are reasons (`FOLDER_INSIDE_GIT_REPO`, `TERMINAL_NOT_FOUND`, `TERMINAL_UNAVAILABLE`, `DOCS_NODE_UNAVAILABLE`, `DOCS_*`), never throws; a bad id or non-text body is 400 `INVALID_PROJECT_INSTRUCTIONS`. The body is never logged or stored by Terminals |
