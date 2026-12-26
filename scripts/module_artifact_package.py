@@ -14,6 +14,12 @@ import tempfile
 from web_gateway_artifact import BUSINESS_FILES, EXECUTION_FILES, CONVERSATION_FILES, check_archive, contract, require, safe_path, write_archive
 
 
+# The signed web-gateway payload; test/web-gateway-artifact.test.py checks every relative import stays inside it.
+WEB_GATEWAY_PATHS = ('src', 'package.json', 'package-lock.json', 'services/subscriptions/product.json',
+    'services/subscriptions/endpoints.json', 'config/setup-guide.json',
+    'integrations/ratchet/bin/bellteam-ratchet-remote.mjs', 'integrations/ratchet/harness-entries.json')
+
+
 def validate_members_source(payload):
     path = (payload / 'src/members/state-compatibility.mjs').resolve().as_uri()
     actual = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
@@ -51,8 +57,7 @@ def main(component):
         root = Path(work); payload = root / 'payload'; payload.mkdir()
         paths = ['src', 'package.json', 'package-lock.json']
         if component == 'web-gateway':
-            paths += ['services/subscriptions/product.json', 'services/subscriptions/endpoints.json', 'config/setup-guide.json',
-                      'integrations/ratchet/bin/bellteam-ratchet-remote.mjs', 'integrations/ratchet/harness-entries.json']
+            paths = list(WEB_GATEWAY_PATHS)
         elif component == 'members':
             paths += ['config/common-agents.md', 'config/common-agents-gemini-web.md']
         if component == 'execution':
