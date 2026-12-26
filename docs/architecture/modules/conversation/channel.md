@@ -41,6 +41,7 @@ stateDiagram-v2
 
 - 子が dead になる原因は origin で区別する: parent_disconnect（親が閉じた）/ peer_failure（子自身が不正を検出）/ exit_control。parent_disconnect の根は親側の fail() で、親は CONVERSATION_PARENT_PEER_FAILED に原因を残す。
 - 親が受信した不正frameで fail() した場合の連鎖: 受信検査 → streams.failure → peer.fail → endpoint.disconnect() → 子 parent_disconnect。
+- 親effectの失敗はerror frame（`code,outcome,status`）で子へ返る。親が `effect:'not_started'` で未開始を示した失敗は `outcome:'not_accepted'` にする（frameに `effect` は足さない。pendingの証明なしの `effect` は受信側がIPC不正にする）。子はこれで分身の問い合わせ行を終える（[fork-inquiry.md](fork-inquiry.md)）。
 - 切断後の復帰: 親の childClosed/reaped → runtime が新世代の子を起動。会話側は自力で再接続しない。
 
 ## 親側・復元・観測・背景報告のファイル（2026-12-10追加）
