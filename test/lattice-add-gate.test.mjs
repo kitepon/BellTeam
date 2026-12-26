@@ -405,3 +405,23 @@ test('Read-to-Arm: armRead passes exactly the read lanes, expires after 30 min, 
   now += READ_ARM_TTL_MS
   assert.throws(() => gate.admit('bot-a', [c]), { code: ADD_CHECK_CODE })
 })
+
+test('input as a JSON string reaches every gate and the run as the same object as a plain object; anything else is LATTICE_INVALID before anything runs', async () => {
+  const seen = []
+  const lattice = { run: async params => { seen.push(params.input); return { exitCode: 0, result: {} } } }
+  const call = input => latticeToolHandlers.lattice({ lattice, from: 'bot-a', registry, addGate: createAddGate(), args: { project: 'p', args: ['plan', 'create', '--dry-run', '--json'], input } })
+  const value = { tasks: [{ task_id: 't1', kind: 'task' }] }, args = JSON.stringify(value)
+  await call(value); await call(args)
+  assert.deepEqual(seen, [value, value])
+  await assert.rejects(call(JSON.stringify({ tasks: [{ task_id: 't1' }] })), { code: TASK_KIND_CODE })
+  for (const bad of ['{"tasks":', '[1]', '"x"', 'null', '12', [1], 5, false]) await assert.rejects(call(bad), { code: 'LATTICE_INVALID', status: 400 }, String(bad))
+  assert.equal(seen.length, 2)
+  assert.deepEqual(latticeTools[0].inputSchema.properties.input.anyOf.map(branch => branch.type), ['object', 'string'])
+})
+
+test('a JSON-string draft meets the owner gate like an object draft', async () => {
+  const { runs, call } = setup()
+  await assert.rejects(call(publish, JSON.stringify(draft('bot-b'))), { code: ADD_CHECK_CODE })
+  await call(publish, JSON.stringify(draft('bot-b')))
+  assert.deepEqual(runs, [publish])
+})
