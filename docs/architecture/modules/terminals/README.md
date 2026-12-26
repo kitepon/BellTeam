@@ -749,7 +749,7 @@ A remote launch ran the whole `workspace` pass (every ancestor's `path_status(.g
 
 | Call | Remembered pin equals the current pin | No memory or another pin |
 | --- | --- | --- |
-| `workspace` with a `botId` (launch, startup) | Git guard as today + `make_dir` of the Bot folder only; if that folder is not usable, forget and run the full pass in the same open session before answering any `FOLDER_*` | full pass |
+| `workspace` with a `botId` (launch, startup) | Git guard as today + **one** pinned-ssh `layout` script that creates whatever is missing of `docs`, `work`, `environment`, `assets/character-sheet` (and so the Bot folder) and `<workspaceRoot>/shared`, and answers ok only when each is a folder where a probe file can be created (F98). No `cwd` under the workspace root, 20 s limit, the pin re-checked before and after. Any other answer (no direct remote, ssh or node failure, unusable folder): forget and run the full pass in the same open session, which names the `FOLDER_*` reason | full pass |
 | `writeInstructions`, `writeClaudeHooks`, `writeHarnessHooks` | no folder pass: the record and pin are read again, then write (`docsRun` re-verifies the pin right before the ssh) | `workspace` as today |
 
 | State | Event | Next |
@@ -762,7 +762,7 @@ A remote launch ran the whole `workspace` pass (every ancestor's `path_status(.g
 
 `workspace` without a `botId` neither reads nor changes the memory.
 
-Kept: the Git guard runs on every launch before any write; wrong-target pin; the receipt shape. Accepted: a sub-folder (`docs`, `work`, ...) deleted on the terminal while remembered comes back only at the next full pass. `codex app-server` still runs on every Codex hook write (terminal-local time, not a serial round trip).
+Kept: the Git guard runs on every launch before any write; wrong-target pin; the receipt shape. A sub-folder deleted on the terminal comes back at the next launch in the same single operation as before (one remote command replaces the `make_dir` of the Bot folder). A native-key terminal (`KEY_NOT_IN_AGENT`) has no pinned ssh for the script, so its repeat launch runs the full pass. `codex app-server` still runs on every Codex hook write: measured 2026-12-27 on Linux (Codex 0.177.3, 10 repeats) the whole hook script took 87-106 ms median against 25-27 ms for node alone, under the 200 ms threshold, so there is no digest skip.
 
 ## Run on the Bot's own terminal, secret on stdin (Owner approved Option A 2026-12-03 JST; Tronie remote-use-secret)
 
