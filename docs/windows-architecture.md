@@ -111,6 +111,31 @@ Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()
 | following, size N | other source change | N, the newest N rows of the source |
 | not following | other source change | N, rows from the current top row to the newest: the top row is never dropped |
 | not following | `SetFollowing(true)` | following, trimmed to the newest N rows |
+
+### Window around a quoted row (Stage-4 r2 F96)
+
+A quote jump 500 rows back drew every row from the target to the newest (Windows 3.8-4.1 s, Linux 3.1-3.2 s). A far jump draws only the rows around the target. The window then has two states: **tail** (the table above; its end is the newest row) and **range** (first and last drawn row held by instance; newer rows are held but not drawn).
+
+Port changes (the rest is unchanged): `Include(item)` may enter range; `HasHidden` = held rows above the first drawn one; new `HasNewer` (range only), `GrowNewer()`, `ShowNewest()`. `Reach` = 40 rows.
+
+| State | Event | Next state / effect |
+|---|---|---|
+| tail | `Include(row)` drawn | unchanged |
+| tail | `Include(row)` within `Reach` of the newest | tail, size reaching that row |
+| tail or range | `Include(row)` hidden and farther than `Reach` | range: `Step` rows before it, the row, `2 * Step` rows after it |
+| range | `Include(row)` drawn | unchanged |
+| range | `Grow` | range, `Step` more rows above |
+| range | `GrowNewer` not reaching the newest | range, `Step` more rows below |
+| range | `GrowNewer` reaching the newest | tail, size = rows from the first drawn row to the newest (nothing above the view is dropped); following unchanged |
+| range | `Include(row)` within `Reach`, not drawn | tail, size = rows from the row to the newest + `Step` |
+| range | `ShowNewest` | tail, `Step`, following |
+| range | rows appended, inserted or replaced in the source | range between the same first and last instances; if one left the source, the nearest surviving drawn row takes its place |
+| range | no drawn row survives, or source empty | tail, `Step`, following |
+| any | `SetFollowing` | stored; it only shapes the tail state |
+
+Self-exit: range ends by scrolling down (`GrowNewer`), by "latest" or sending (`ShowNewest`), by switching conversation (source empty), and with the view (`Detach`); it is never persisted.
+
+View obligations (all three apps): while `HasNewer`, the bottom of the drawn rows is not the newest end. The view keeps its row anchor there, calls `GrowNewer` while less than one screen is drawn below (the Fill rule, downward; also right after a jump), and shows the "latest" control. "Latest", sending and opening call `ShowNewest` before following the newest end. Windows: `BottomAnchoredScroller` asks the window for `HasNewer`; while it is true neither a layout pass nor a scroll to the bottom turns into "at the newest", and the scroll keeps its row anchor.
 | any | `Detach` (view closed) | stops following; the view drops it |
 
 ## 画面構成（Mac版と同じ構成）
