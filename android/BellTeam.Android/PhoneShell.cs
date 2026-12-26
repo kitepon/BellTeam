@@ -54,6 +54,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private CancellationTokenSource? settingsLife;
     private readonly ScrollViewer messageScroll = new() { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
     private readonly NewestColumn messageColumn = new();
+    private readonly MessageWindow shown; // the rows the list draws
     private bool unreadNew; // a row arrived while the reader was away from the newest
     // The same button as the Linux window (a471-latest-button-android): 最新へ when away from the newest, 新着メッセージ when a row arrived below; a tap returns to the newest and follows again.
     private readonly SeatApprovalBar seatApprovalBar = new();
@@ -82,7 +83,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     public void Retire()
     {
         retired = true; generation++; retry?.Cancel(); EndSettings();
-        (startupHost.Child as IDisposable)?.Dispose(); AccountStore.Foreground -= RefreshEntitlement; approvals.Dispose(); _ = approvalBox?.DisposeAsync(); model.Dispose();
+        (startupHost.Child as IDisposable)?.Dispose(); shown.Detach(); AccountStore.Foreground -= RefreshEntitlement; approvals.Dispose(); _ = approvalBox?.DisposeAsync(); model.Dispose();
     }
     private CancellationTokenSource? retry;
     private bool syncingComposer, listQueued;
@@ -148,7 +149,11 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var scroll = new ScrollViewer { Content = list }; Grid.SetRow(scroll, 1); listPage.Children.Add(scroll);
         search.TextChanged += (_, _) => model.Search = search.Text ?? "";
 
-        var messages = new ItemsControl { ItemsSource = model.Messages, ItemTemplate = new FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
+        shown = new MessageWindow(model.Messages);
+        // A trim on the way back waits for the layout pass that reported it.
+        messageColumn.FollowingChanged += () => { if (!messageColumn.Following) shown.SetFollowing(false); else Dispatcher.UIThread.Post(() => shown.SetFollowing(messageColumn.Following)); };
+        shown.CollectionChanged += (_, _) => messageColumn.LayoutChanging();
+        var messages = new ItemsControl { ItemsSource = shown, ItemTemplate = new FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
         messageScroll.ScrollChanged += (_, args) => { ShowLatestButton(); NoteScrollUp(args); FillScreen(); };
         messageScroll.PropertyChanged += (_, args) => { if (args.Property == ScrollViewer.ViewportProperty) { messageColumn.MinHeight = messageScroll.Viewport.Height; FillScreen(); } };
         messageStack = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8, 12), Children = { messages } };
@@ -607,7 +612,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         Avalonia.Automation.AutomationProperties.SetName(latest, unreadNew ? AndroidStrings.PhoneShell_ShowLatestButton_1 : AndroidStrings.PhoneShell_latest_1);
         latest.IsVisible = !(atBottom && !unreadNew) && model.HasSelection && model.Messages.Count != 0;
     }
-    private bool CanReadOlder() => model.HasSelection && model.HasMore && !model.Loading;
+    // A hidden conversation has no height to fill: it draws and reads nothing until it is shown again.
+    private bool CanReadOlder() => model.HasSelection && conversationPage.IsVisible && pages.Count == 0 && (shown.HasHidden || model.HasMore && !model.Loading);
     private void FillScreen() => _ = PrefetchOlderAsync();
     private async Task PrefetchOlderAsync()
     {
@@ -617,10 +623,10 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         {
             while (CanReadOlder() && NeedsOlder())
             {
-                var before = model.Messages.Count;
+                var (before, oldest) = (model.Messages.Count + shown.Count, shown.FirstOrDefault()?.Message.Id);
                 await LoadOlderPreservingPositionAsync();
                 await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);   // the new rows are laid out and input is handled before the next page
-                if (model.Messages.Count == before) break;
+                if (model.Messages.Count + shown.Count == before && shown.FirstOrDefault()?.Message.Id == oldest) break;   // no row was drawn or read
             }
         }
         finally { prefetching = false; }
@@ -634,7 +640,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         if (loadingOlder) return;
         loadingOlder = true; var count = model.Messages.Count;
         // a471-scroll-jump: the rows are added above the view and the scroll view's anchor (each MessageCard registers) keeps the row being looked at where it is, whatever the Owner scrolled while the page was on its way.
-        try { await model.LoadOlderAsync(); messageScroll.UpdateLayout(); }
+        // Rows already read but not yet drawn come first (MessageWindow); the server is asked only when none is hidden.
+        try { if (shown.HasHidden) shown.Grow(); else await model.LoadOlderAsync(); messageScroll.UpdateLayout(); }
         finally { loadingOlder = false; }
         if (model.Messages.Count != count) FillScreen();
     }
