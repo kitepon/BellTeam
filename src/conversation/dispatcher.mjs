@@ -14,7 +14,7 @@ import { RoomFanIn } from '../room-fan-in.mjs'
 import { ConversationNative } from './native.mjs'
 import { ConversationBackground } from './background.mjs'
 import { ConversationRouting } from './routing.mjs'
-import { conversationHistoryPage, recentTimeline, roomPreviewRow } from '../timeline-index.mjs'
+import { conversationHistoryPage, newestPage, roomRowPeer, recentTimeline, roomPreviewRow } from '../timeline-index.mjs'
 import { readSelfTurnsState } from './restore.mjs'
 import { CONVERSATION_STATE_COMPATIBILITY } from './state-compatibility.mjs'
 import { validateConversationRequest, validateConversationControl } from './requests.mjs'
@@ -243,6 +243,16 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       }
       case 'history.page': {
         let base
+        if (params.kind === 'room-list' || params.kind === 'room-source') {
+          authorizeRoom(params.id)
+          const query = Object.fromEntries(Object.entries(params.query).filter(([, value]) => value !== null))
+          const reply = (items, has_more) => history([{ items: items.map(item => ({ source: 0, item })), has_more }])
+          if (params.kind === 'room-source') return rooms.forwardSource(params.id, query.id).then(source => reply(source ? [source] : [], false))
+          return rooms.messageView(params.id).then(index => {
+            const page = newestPage(index, { ...query, limit: query.limit && Number(query.limit) }, roomRowPeer)
+            return reply(page.items, page.has_more)
+          })
+        }
         if (params.kind === 'rooms') { authorizeRoom(params.id); base = rooms.messageView(params.id) }
         else {
           if (!bots.has(params.id)) throw new Error(`BOT_NOT_FOUND: ${params.id}`)
@@ -295,7 +305,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       await bots.refresh()
       if (method.startsWith('room') || ['history.listRoomMessages', 'member.removeFromRooms'].includes(method)
         || method === 'history.recentRooms'
-        || method === 'history.page' && params.kind === 'rooms'
+        || method === 'history.page' && params.kind !== 'bots'
         || ['history.deliveryAnchor', 'history.workInput'].includes(method) && params.context === 'room') await rooms.refresh()
       const result = execute(method, params)
       if (accepted) Promise.resolve(result.accepted).then(value => { validateConversationResult('user.post', value); accepted.resolve(value) }, accepted.reject).catch(accepted.reject)
