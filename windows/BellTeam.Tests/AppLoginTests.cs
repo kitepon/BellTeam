@@ -270,7 +270,7 @@ public sealed class AppLoginTests
     public void TheIdleFirstScreenOffersSignOutAndDeletionOnlyWithAKeptSignIn(string? record, bool shown) => RunSta(() =>
     {
         var store = new Kitepon.LoginBilling.Desktop.MemoryPassStore();
-        if (record is not null) store.Write(new Kitepon.LoginBilling.Desktop.StoredPass(record, "local", "k"));
+        if (record is not null) store.Write(new Kitepon.LoginBilling.Desktop.StoredPass(record, "local"));
         var view = new FirstScreenView(new AccountView(AccountStore.Create(store), () => { }));
         var ids = Descendants<Button>(view).Select(System.Windows.Automation.AutomationProperties.GetAutomationId).ToArray();
         Assert.Equal(shown, ids.Contains("first-screen-signout")); Assert.Equal(shown, ids.Contains("first-screen-delete"));
