@@ -2784,12 +2784,13 @@ export class AitermTransport {
       } catch { /* Observability must not change the refusal or cleanup. */ }
       // 409, not 503: the target has nothing to fork (fork.md); a 503 would be recorded as a server outage.
       if (refusal) Object.assign(error, { code: refusal, effect: 'not_started', status: refusal === 'FORK_INVALID' ? 400 : 409 })
-      // A receipt means a seat exists, whatever the error: it is closed.
-      if (!receipt && (error?.effect === 'not_started' || error?.effect === 'not_issued')) issued = false
+      const unenforceable = /READONLY_UNENFORCEABLE/u.test(`${error?.code} ${error?.aitermErrorCode} ${error?.message}`)
+      // A receipt means a seat exists, whatever the error: it is closed. Aiterm refuses the write ban before any seat.
+      if (!receipt && (unenforceable || error?.effect === 'not_started' || error?.effect === 'not_issued')) issued = false
       await close()
       finishDelivery()
       if (error?.code === 'FORK_UNAVAILABLE') throw error
-      throw /READONLY_UNENFORCEABLE/u.test(`${error?.code} ${error?.aitermErrorCode} ${error?.message}`) ? forkUnavailable(error) : error
+      throw unenforceable ? forkUnavailable(error) : error
     }
     const background = (async () => {
       const interim = onInterim ? this.followInterim(sessionName, receipt, onInterim, { client: native.client }) : null
@@ -3893,7 +3894,7 @@ function steerFollow(result) {
 const FORK_REASON = /^[A-Za-z][A-Za-z0-9_]{0,99}$/u
 export const forkFailureReason = error => [error?.code, error?.failureCategory, error?.waitOutcome].find(value => typeof value === 'string' && FORK_REASON.test(value)) ?? 'unknown'
 const forkUnavailable = cause => Object.assign(new Error('FORK_UNAVAILABLE: readonly_unenforceable', cause ? { cause } : {}),
-  { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable', effect: 'not_started', status: 503 })
+  { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable', effect: 'not_started', status: 409 })
 
 function transcriptText(result, completion) {
   if (result?.structuredContent?.schema === 'aiterm.pty-read-result.v1'

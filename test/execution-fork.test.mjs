@@ -126,11 +126,12 @@ test('a533: the failure reason is a token conversation keeps (category, else wai
 })
 
 test('READONLY_UNENFORCEABLE and a receipt without write_ban are FORK_UNAVAILABLE; nothing stays registered', async () => {
-  for (const launch of [() => { throw Object.assign(new Error('aiterm: READONLY_UNENFORCEABLE: windows'), { effect: 'not_started' }) },
+  // The refusal as Aiterm returns it: an answered error with the code in _meta and no effect marker.
+  for (const launch of [() => { throw Object.assign(new Error('write ban unavailable'), { aitermResponseReturned: true, aitermErrorCode: 'READONLY_UNENFORCEABLE' }) },
     args => ({ structuredContent: receiptOf(args, { fork_of: undefined }) })]) {
     const { root, calls, transport, member } = await fixture({ launch })
     try {
-      await assert.rejects(transport.forkInquiry(member, 'question', { forkId: 'f-3' }), { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable' })
+      await assert.rejects(transport.forkInquiry(member, 'question', { forkId: 'f-3' }), { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable', effect: 'not_started', status: 409 })
       assert.equal(transport.queueItems({}).length, 0)
       // A launch that did start (receipt without the ban) is closed; a refused one has nothing to close.
       assert.equal(calls.some(call => call.name === 'pty_close'), launch.length === 1)
