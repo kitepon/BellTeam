@@ -12,8 +12,10 @@ export function ratchetRulesCli(env = process.env, exists = existsSync) {
 }
 
 export function createRatchetRulesPort({ cli = ratchetRulesCli(), node = process.execPath, timeoutMs = 20000 } = {}) {
+  // The bundled CLI lists the in-house BellTeam rules unless told it runs on a public install.
+  const env = cli === BUNDLED_RATCHET_RULES_CLI ? { ...process.env, BELLTEAM_RATCHET_PROFILE: 'public' } : process.env
   const call = (args, text = '') => new Promise((resolve, reject) => {
-    const child = spawn(node, [cli, ...args], { stdio: ['pipe', 'pipe', 'ignore'] })
+    const child = spawn(node, [cli, ...args], { stdio: ['pipe', 'pipe', 'ignore'], env })
     let out = ''
     const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs)
     child.stdout.on('data', chunk => { out += chunk })

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import baseTest from 'node:test'
 import { existsSync } from 'node:fs'
-import { mkdtemp, rm, readFile } from 'node:fs/promises'
+import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
@@ -55,6 +55,16 @@ test('owner reads, validates and saves custom rules through the port; stale hash
   assert.equal((await call(api, 'GET', '/api/other')).handled, false)
   assert.equal((await call(createRatchetRulesApi({ ratchetRules, internal: true }), 'GET', '/api/ratchet-rules')).status, 403)
   assert.equal((await call(createRatchetRulesApi({ ratchetRules: createRatchetRulesPort({ cli: join(dir, 'missing.mjs') }), internal: false }), 'GET', '/api/ratchet-rules')).status, 503)
+})
+
+baseTest('only the bundled CLI is spawned with the public profile; the rest of the env is inherited', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'ratchet-env-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const node = join(dir, 'fake-node')
+  await writeFile(node, '#!/bin/sh\nprintf \'{"profile":"%s","path":"%s"}\' "$BELLTEAM_RATCHET_PROFILE" "$PATH"\n', { mode: 0o755 })
+  const inherited = process.env.BELLTEAM_RATCHET_PROFILE ?? ''
+  assert.deepEqual(await createRatchetRulesPort({ cli: BUNDLED_RATCHET_RULES_CLI, node }).get(), { profile: 'public', path: process.env.PATH })
+  assert.deepEqual(await createRatchetRulesPort({ cli: RATCHET_RULES_CLI, node }).get(), { profile: inherited, path: process.env.PATH })
 })
 
 test('CLI: override, then the in-house shared tool, then the copy bundled with the app', () => {
