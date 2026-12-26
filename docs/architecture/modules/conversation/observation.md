@@ -64,6 +64,10 @@ flowchart TD
 
 同じBotの窓は一度だけ確かめる（2026-11-27、実行は配送jobごとにonTurnEndを呼ぶため、同じターンに終わるN件の配送がN個の重なる窓になる）。`afterTurn`は同期でBotごとに「確かめ済みの終端」を持ち、終端がそれ以前の窓は確かめず（logに残す）、重なる窓は確かめ済みの終端から始める。その窓は「表示なし」と判定しない（確かめ済みの部分にオーナーへ出た行があり得る）。報告を頼む時は理由と窓をlogに残す。追加notify自体も通常の全体停止/入力制御を通る。
 
+### State write (Stage-4 F34)
+
+`logs/self-turns.json` is written only when the serialized state differs from the last successful write of this process; a read that changes nothing writes nothing. A failed write keeps the old value, so the next save writes again; the first save after a start always writes.
+
 ### Bot left the set or changed project mid-read (BugHub 9d0288c9, 2026-12-05)
 
 `consume()` rolls the cursor, check token and project back when `assertCurrent` throws `OBSERVER_PROJECT_CHANGED`, and `seen` dedups what `accept()` already showed. While the Bot stays in the set, the next poll reads the same turns again, so no self-started turn is lost on this path; a Bot that left the set has nothing left to read (`pending` is cleared). It is therefore one `log` line (`action: 'project-changed'`, no BugHub diagnostic), like a clean resync. A project change starts the new project from its current position by design (`stateFor`); that is unchanged. Test: `test/self-turns.test.mjs` (left mid-read: no report, no answer, one log line, back in the set: the turn shown once).
