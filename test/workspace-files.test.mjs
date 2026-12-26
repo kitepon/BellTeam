@@ -429,7 +429,7 @@ test('CSV/TSVはRFC4180どおり解釈し、表は上限で切り、HTMLは無�
   const full = new Function('t',
     /function escapeHtml[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + src + /const TABLE_MAX_ROWS[^\n]*\n/.exec(js)[0] + /function renderTable[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + '; return renderTable')(tFn)
   const html = full('n,v\n<img src=x onerror=1>,2\n', ',')
-  assert.match(html, /<th>n<\/th><th>v<\/th>/); assert.doesNotMatch(html, /<img/); assert.match(html, /&lt;img/)
+  assert.match(html, /<th style="width:\d+ch">n<\/th><th style="width:\d+ch">v<\/th>/); assert.doesNotMatch(html, /<img/); assert.match(html, /&lt;img/)
   const big = full('h\n' + Array.from({ length: 2500 }, (_, i) => i).join('\n'), ',')
   assert.match(big, /先頭 2000 行のみ表示（全 2501 行）/); assert.equal(big.match(/<tr>/g).length, 2000)
 })

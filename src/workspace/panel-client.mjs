@@ -57,7 +57,7 @@ function highlightCode(text) {
   const esc = escapeHtml(text)
   return esc.replace(/(\\/\\/.*$|#.*$)|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`)|\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Za-z_][A-Za-z0-9_]*)\\b/gm, (m, com, str, num, ident) => {
     if (com) return '<span class="tok-com">' + com + '</span>'
-    if (str) return '<span class="tok-str">' + str + '</span>'
+    if (str) return '<span class="tok-str">' + str.replaceAll('\\n', '</span>\\n<span class="tok-str">') + '</span>' // every line is self-contained, so lines can be repainted alone
     if (num) return '<span class="tok-num">' + num + '</span>'
     if (ident && KEYWORDS.has(ident)) return '<span class="tok-kw">' + ident + '</span>'
     return m
@@ -132,18 +132,51 @@ function parseDelimited(text, delim) {
 
 const TABLE_MAX_ROWS = 2000, TABLE_MAX_COLS = 100
 
-function renderTable(text, delim) {
+// Runs the first "step" jobs now and the rest in later tasks, so the first rows paint at once and everything still ends up in the DOM
+// (find and copy work). A newer render of the same box drops the pending jobs.
+function renderInSteps(box, jobs, step) {
+  const token = box.btRender = {}
+  let i = 0
+  const run = () => {
+    if (box.btRender !== token) return
+    for (const end = Math.min(jobs.length, i + step); i < end; i++) jobs[i]()
+    if (i < jobs.length) setTimeout(run)
+  }
+  run()
+}
+
+// With "later", rows past the first screenful are not in the returned HTML: they are pushed there as { step, rows }.
+function renderTable(text, delim, later) {
   const all = parseDelimited(text, delim)
   if (!all.length) return '<div class="table-note">' + t('table.empty') + '</div>'
   const rows = all.slice(0, TABLE_MAX_ROWS)
   const cols = Math.min(TABLE_MAX_COLS, Math.max(...rows.map(r => r.length)))
   const cell = (tag, v) => '<' + tag + '>' + escapeHtml(v ?? '') + '</' + tag + '>'
   const line = (r, tag) => '<tr>' + Array.from({ length: cols }, (_, k) => cell(tag, r[k])).join('') + '</tr>'
+  // Column widths (in monospace characters, wide ones count double, the CSS cap is about 50) are known up front, so the table can use
+  // fixed layout and appending rows never re-measures the rows already there.
+  const widths = Array(cols).fill(1)
+  for (const r of rows) for (let k = 0; k < cols; k++) {
+    const v = r[k] || ''
+    if (widths[k] < 50 && v.length * 2 > widths[k]) {
+      let w = 0
+      for (let i = 0; i < v.length && w < 50; i++) w += v.charCodeAt(i) > 0x2E7F ? 2 : 1
+      if (w > widths[k]) widths[k] = w
+    }
+  }
+  const head = '<tr>' + Array.from({ length: cols }, (_, k) => '<th style="width:' + widths[k] + 'ch">' + escapeHtml(rows[0][k] ?? '') + '</th>').join('') + '</tr>'
+  const total = 'calc(' + widths.reduce((a, b) => a + b, 0) + 'ch + ' + cols * 25 + 'px)'
   const cut = []
   if (all.length > rows.length) cut.push(t('table.cutRows', { rows: rows.length, total: all.length }))
   if (Math.max(...rows.map(r => r.length)) > cols) cut.push(t('table.cutCols', { cols }))
+  let body = rows.slice(1)
+  if (later) {
+    later.step = Math.max(1, Math.floor(4000 / cols)) // about 4,000 cells per task
+    later.rows = body.slice(later.step).map(r => () => line(r, 'td'))
+    body = body.slice(0, later.step)
+  }
   return (cut.length ? '<div class="table-note">' + t('table.note', { cuts: cut.join(' / ') }) + '</div>' : '') +
-    '<div class="table-wrap"><table class="data-table"><thead>' + line(rows[0], 'th') + '</thead><tbody>' + rows.slice(1).map(r => line(r, 'td')).join('') + '</tbody></table></div>'
+    '<div class="table-wrap"><table class="data-table" style="table-layout:fixed;width:' + total + '"><thead>' + head + '</thead><tbody>' + body.map(r => line(r, 'td')).join('') + '</tbody></table></div>'
 }
 
 // An <img> never runs script, so an untrusted SVG is shown through a data URL, never inlined into the panel DOM.
@@ -249,12 +282,26 @@ function renderTabs() {
   box.querySelector('.tab-chip.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
-function updateEditorHighlight() {
-  const input = $('codeInput')
-  const text = input.value
-  $('codeHighlight').innerHTML = highlightCode(text) + '\\n'
-  const lines = text.split('\\n').length
-  $('lineGutter').textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\\n')
+// One div per line; only the lines that differ are replaced. The gutter and the height (a forced layout) follow the line count.
+function updateEditorHighlight({ resized = false } = {}) {
+  const input = $('codeInput'), pre = $('codeHighlight')
+  const next = highlightCode(input.value).split('\\n')
+  const prev = pre.btLines || []
+  const max = Math.min(prev.length, next.length)
+  let head = 0, tail = 0
+  while (head < max && prev[head] === next[head]) head++
+  while (tail < max - head && prev[prev.length - 1 - tail] === next[next.length - 1 - tail]) tail++
+  const html = next.slice(head, next.length - tail).map(l => '<div>' + l + '\\n</div>').join('')
+  // A change that recolours a long stretch (an opened quote) is cheaper as one rebuild than as thousands of node edits.
+  if ((!head && !tail) || next.length - head - tail > 500) pre.innerHTML = next.map(l => '<div>' + l + '\\n</div>').join('')
+  else {
+    for (let i = prev.length - tail - 1; i >= head; i--) pre.children[i].remove()
+    if (pre.children[head]) pre.children[head].insertAdjacentHTML('beforebegin', html)
+    else pre.insertAdjacentHTML('beforeend', html)
+  }
+  pre.btLines = next
+  if (next.length === prev.length && !resized) return
+  $('lineGutter').textContent = Array.from({ length: next.length }, (_, i) => i + 1).join('\\n')
   input.style.height = Math.max(input.scrollHeight, $('codeStage').clientHeight) + 'px'
 }
 
@@ -266,7 +313,7 @@ function renderEditor() {
     $('codeInput').value = ''
     $('editorWrap').style.display = 'flex'
     $('imagePreviewBox').style.display = 'none'
-    updateEditorHighlight()
+    updateEditorHighlight({ resized: true })
     return
   }
   $('activeFilePath').textContent = tab.path
@@ -282,7 +329,7 @@ function renderEditor() {
   $('editorWrap').style.display = 'flex'
   $('imagePreviewBox').style.display = 'none'
   $('codeInput').value = tab.content
-  updateEditorHighlight()
+  updateEditorHighlight({ resized: true })
 }
 
 async function openFile(path, jumpLine = null) {
@@ -459,7 +506,10 @@ async function refreshPreview() {
   }
   if (lower.endsWith('.csv') || lower.endsWith('.tsv')) {
     showPreviewKind('table')
-    $('tablePreviewBox').innerHTML = renderTable(tab.content, lower.endsWith('.tsv') ? String.fromCharCode(9) : ',')
+    const box = $('tablePreviewBox'), later = {}
+    box.innerHTML = renderTable(tab.content, lower.endsWith('.tsv') ? String.fromCharCode(9) : ',', later)
+    const body = box.querySelector('tbody')
+    renderInSteps(box, (later.rows || []).map(row => () => body.insertAdjacentHTML('beforeend', row())), later.step || 1)
     return
   }
   if (isPdfTab(tab)) {
@@ -533,6 +583,7 @@ async function loadDiff() {
 function renderDiff() {
   const list = $('diffFileList'), view = $('diffContent')
   list.innerHTML = ''; view.innerHTML = ''
+  view.btRender = null
   if (!state.diffData?.files?.length) {
     view.innerHTML = '<div style="color:var(--muted);padding:16px;">' + t('diff.none') + '</div>'
     return
@@ -566,6 +617,7 @@ function renderDiff() {
   }
   topActions.append(openBtn, discardFileBtn)
   view.appendChild(topActions)
+  const rows = []
 
   for (const hunk of file.hunks) {
     const card = document.createElement('div')
@@ -600,30 +652,27 @@ function renderDiff() {
 
     const table = document.createElement('table')
     table.className = 'diff-table'
-    if (state.sideBySide) {
-      for (const ln of hunk.lines) {
-        const tr = document.createElement('tr')
-        if (ln.type === 'context') {
-          tr.innerHTML = '<td class="diff-ln">' + ln.oldLine + '</td><td>' + escapeHtml(ln.text) + '</td><td class="diff-ln">' + ln.newLine + '</td><td>' + escapeHtml(ln.text) + '</td>'
-        } else if (ln.type === 'del') {
-          tr.innerHTML = '<td class="diff-ln diff-del">' + ln.oldLine + '</td><td class="diff-del">- ' + escapeHtml(ln.text) + '</td><td class="diff-ln"></td><td></td>'
-        } else {
-          tr.innerHTML = '<td class="diff-ln"></td><td></td><td class="diff-ln diff-add">' + ln.newLine + '</td><td class="diff-add">+ ' + escapeHtml(ln.text) + '</td>'
-        }
-        table.appendChild(tr)
-      }
-    } else {
-      for (const ln of hunk.lines) {
-        const tr = document.createElement('tr')
-        const cls = ln.type === 'add' ? 'diff-add' : ln.type === 'del' ? 'diff-del' : ''
-        const prefix = ln.type === 'add' ? '+' : ln.type === 'del' ? '-' : ' '
-        tr.innerHTML = '<td class="diff-ln ' + cls + '">' + (ln.oldLine ?? '') + '</td><td class="diff-ln ' + cls + '">' + (ln.newLine ?? '') + '</td><td class="' + cls + '">' + prefix + ' ' + escapeHtml(ln.text) + '</td>'
-        table.appendChild(tr)
-      }
-    }
+    for (const ln of hunk.lines) rows.push(() => table.appendChild(diffRow(ln)))
     card.appendChild(table)
     view.appendChild(card)
   }
+  renderInSteps(view, rows, 200)
+}
+
+function diffRow(ln) {
+  const tr = document.createElement('tr')
+  if (!state.sideBySide) {
+    const cls = ln.type === 'add' ? 'diff-add' : ln.type === 'del' ? 'diff-del' : ''
+    const prefix = ln.type === 'add' ? '+' : ln.type === 'del' ? '-' : ' '
+    tr.innerHTML = '<td class="diff-ln ' + cls + '">' + (ln.oldLine ?? '') + '</td><td class="diff-ln ' + cls + '">' + (ln.newLine ?? '') + '</td><td class="' + cls + '">' + prefix + ' ' + escapeHtml(ln.text) + '</td>'
+  } else if (ln.type === 'context') {
+    tr.innerHTML = '<td class="diff-ln">' + ln.oldLine + '</td><td>' + escapeHtml(ln.text) + '</td><td class="diff-ln">' + ln.newLine + '</td><td>' + escapeHtml(ln.text) + '</td>'
+  } else if (ln.type === 'del') {
+    tr.innerHTML = '<td class="diff-ln diff-del">' + ln.oldLine + '</td><td class="diff-del">- ' + escapeHtml(ln.text) + '</td><td class="diff-ln"></td><td></td>'
+  } else {
+    tr.innerHTML = '<td class="diff-ln"></td><td></td><td class="diff-ln diff-add">' + ln.newLine + '</td><td class="diff-add">+ ' + escapeHtml(ln.text) + '</td>'
+  }
+  return tr
 }
 
 // Live Browser (Option A: Screencast + custom URL bar + Tab switcher + OAuth popup follow + iPhone text insert)
