@@ -91,11 +91,16 @@ function mergeHooksFile(fs, path, crypto, file, data, limits, whole = false) {
 // Needs mergeHooksFile, writeFileAtomic and trustCodexHooks beside it.
 function writeHarnessHooksFile(fs, path, crypto, os, cp, botDir, data, limits) {
   const { harness, hooks } = JSON.parse(data.toString())
-  const at = {
-    codex: [botDir, '.codex', 'hooks.json'], cursor: [botDir, '.cursor', 'hooks.json'],
-    grok: [os.homedir(), '.grok', 'hooks', 'ratchet.json'], antigravity: [os.homedir(), '.gemini', 'config', 'hooks.json']
-  }[harness]
-  const file = path.join(...at)
+  const parts = { codex: ['.codex', 'hooks.json'], cursor: ['.cursor', 'hooks.json'], grok: ['.grok', 'hooks', 'bellteam-ratchet.json'], antigravity: ['.agents', 'hooks.json'] }[harness]
+  const file = path.join(botDir, ...parts)
+  // a linked hook folder would put the write outside the Bot folder
+  let at = botDir
+  for (const part of parts.slice(0, -1)) {
+    at = path.join(at, part)
+    let link = false
+    try { link = fs.lstatSync(at).isSymbolicLink() } catch (error) { if (error.code !== 'ENOENT') throw error }
+    if (link) throw Object.assign(new Error('DOCS_NOT_DIRECTORY'), { code: 'DOCS_NOT_DIRECTORY' })
+  }
   const patch = harness === 'antigravity' ? hooks : harness === 'cursor' ? { version: 1, hooks } : { hooks }
   const written = mergeHooksFile(fs, path, crypto, file, Buffer.from(JSON.stringify(patch)), limits, true)
   return harness === 'codex' ? trustCodexHooks(cp, fs, path, os, botDir, file).then(() => written) : written
@@ -106,7 +111,8 @@ function writeHarnessHooksFile(fs, path, crypto, os, cp, botDir, data, limits) {
 function trustCodexHooks(cp, fs, path, os, botDir, file) {
   const home = path.join(botDir, '..', '..', 'codex-home'), env = { ...process.env }
   if (fs.existsSync(home)) env.CODEX_HOME = home
-  const config = path.join(env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'config.toml')
+  let config = path.join(env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'config.toml')
+  try { config = fs.realpathSync(config) } catch {} // codex-home/config.toml is a link to the host file: write the file, keep the link
   const failure = code => Object.assign(new Error(code), { code })
   const child = cp.spawn('codex', ['app-server'], { env, cwd: botDir, shell: os.platform() === 'win32', stdio: ['pipe', 'pipe', 'ignore'] })
   const waiting = new Map()
@@ -133,7 +139,7 @@ function trustCodexHooks(cp, fs, path, os, botDir, file) {
   const listed = async () => ((await call('hooks/list', { cwds: [botDir] }))?.data?.[0]?.hooks || []).filter(hook => hook.sourcePath === fs.realpathSync(file) || hook.sourcePath === file)
   const trusted = hook => hook.enabled && hook.trustStatus === 'trusted'
   const set = (keyPath, value) => ({ keyPath, value, mergeStrategy: 'replace' })
-  const timer = setTimeout(() => child.kill(), 30000)
+  const timer = setTimeout(() => child.kill('SIGKILL'), 30000)
   return (async () => {
     await call('initialize', { clientInfo: { name: 'bellteam', version: '1' }, capabilities: { experimentalApi: true } })
     send({ method: 'initialized' })
@@ -147,7 +153,7 @@ function trustCodexHooks(cp, fs, path, os, botDir, file) {
     if (edits.length) await write(edits)
     const after = await listed()
     if (!after.length || !after.every(trusted)) throw failure('DOCS_CODEX_HOOK_NOT_TRUSTED')
-  })().finally(() => { clearTimeout(timer); child.kill() })
+  })().finally(() => { clearTimeout(timer); child.kill('SIGKILL') })
 }
 
 // Isolated CODEX_HOME (terminals/README.md): mirrors ~/.codex into <workspaceRoot>/codex-home without AGENTS.md or AGENTS.override.md

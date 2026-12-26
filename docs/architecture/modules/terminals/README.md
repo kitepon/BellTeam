@@ -806,10 +806,10 @@ flowchart LR
 | --- | --- | --- | --- |
 | `codex` | `<botDir>/.codex/hooks.json` | `hooks` | project trust and a persisted hook trust, both written here. `--dangerously-bypass-hook-trust` is not used |
 | `cursor` | `<botDir>/.cursor/hooks.json` | `version: 1`, `hooks` | project hooks of the trusted folder |
-| `grok` | `~/.grok/hooks/ratchet.json` | `hooks` | folder trust; the launch already passes `trust_project: true` |
-| `antigravity` | `~/.gemini/config/hooks.json` | the named groups of `hooks` (`ratchet`) | the user's agy hooks |
+| `grok` | `<botDir>/.grok/hooks/bellteam-ratchet.json` | `hooks` | folder trust; the launch already passes `trust_project: true` |
+| `antigravity` | `<botDir>/.agents/hooks.json` | the named groups of `hooks` (`ratchet`) | workspace hooks of the seat's cwd (also under `agy acp`) |
 
-The Codex file is project-level, not ratchet's `codex-home/hooks.json`: `prepareCodexHome` links that file to the host `~/.codex/hooks.json` (ruling asked from Eternity).
+All four files are in the Bot folder (Eternity, 2026-12-26): no host hook file is read or written. A linked hook folder (`.codex`, `.cursor`, `.grok`, `.grok/hooks`, `.agents`) is refused (`DOCS_NOT_DIRECTORY`), a non-regular hook file too (`DOCS_NOT_FILE`). The `codex app-server` child is killed after 30 s.
 
 Contract: a `harness` outside the four, a bad id or a non-object `hooks` is 400 `INVALID_PROJECT_HOOKS`. Answer `{terminalId, botId, harness, observedAt, reason, action?, bytes?}`; failures are reasons, never throws: the `writeClaudeHooks` set plus, for Codex, `DOCS_CODEX_UNAVAILABLE` (no `codex` on the terminal) and `DOCS_CODEX_HOOK_NOT_TRUSTED` (refused, not listed or not trusted after the write). The content is never logged or stored.
 
@@ -819,9 +819,9 @@ Contract: a `harness` outside the four, a bad id or a non-object `hooks` is 400 
 | registered | next launch | replaced; trust rewritten only when the handler is not trusted |
 | any | ssh, node or codex failure; an invalid existing JSON | unchanged, or written but untrusted; execution logs one line and the seat starts without the rule; exit: the next launch writes again |
 
-Codex trust is written to the `config.toml` of the seat's CODEX_HOME (on macOS/Linux a link to the host file) through Codex's own `config/batchWrite`; only keys scoped to the Bot folder are added (plus `features.hooks = true` when absent; an explicit false stays).
+Codex trust is written to the `config.toml` of the seat's CODEX_HOME (on macOS/Linux a link to the host file) at its real path (the link stays), through Codex's own `config/batchWrite`; only keys scoped to the Bot folder are added (plus `features.hooks = true` when absent; an explicit false stays).
 
-Evidence (Linux, 2026-12-26, a marker-file hook per CLI): Codex 0.177.3 ran a project hook only after project trust and `trusted_hash` written through `app-server`; Grok 1.0.106 ran a project hook only in a trusted folder (the global file used here was not run); agy 1.6.4 ran a workspace hook in print mode (the global file and `agy acp` were not run). **Not verified**: any real terminal, Cursor at all, macOS and Windows.
+Evidence (Linux, 2026-12-26, a marker-file hook per CLI): Codex 0.177.3 ran a project hook only after project trust and `trusted_hash` written through `app-server` (also end to end through this port's script); Grok 1.0.106 ran `<project>/.grok/hooks/*.json` only in a trusted folder; agy 1.6.4 ran `<cwd>/.agents/hooks.json` in print mode and under `agy acp`. **Not verified**: any real terminal, Cursor at all, macOS and Windows.
 
 ## Save-time workspaceRoot check and docs/ transfer (remote-seat-workspace-hardening h01)
 
