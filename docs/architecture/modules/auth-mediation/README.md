@@ -51,7 +51,7 @@ One exec contract with two transports (Tronie ruling on #2652), plus an admin po
 | **auth-exec** | **T1: MCP tool** `auth_exec {command: string[], args?: string[], cwd?: string, timeout_sec?: number}`, for Bot calls. Identity = the seat Bot ID that `resolveSeatBotId` yields (header from `AITERM_SESSION_ID`, or the remote-seat credential binding). Fork seats are refused. | **Run and return:** the module runs the command through `runtime.seat-process` in the Bot's project (`cwd` must be inside it) and returns `{outcome, exit_code, stdout, stderr, truncated}` with the secret values **redacted**. |
 | | **T2a: container socket**, for scripts that need stdin, tty or long runs. Identity = peer cwd, exactly as today: the relay reads SO_PEERCRED pid -> `/proc/PID/cwd` (it runs as the seat uid, the only uid that can read a seat's cwd; the peer uid must be the seat uid), matched to the registered Bot root that contains it (the longest one; two equal matches are refused), which names the Bot ID. Narrowness is kept by the grant's own `cwd`, which must equal the peer cwd. | **Env return:** the client gets the environment for that one fixed command and execs it itself (today's client protocol, unchanged). |
 | | **T2b: host socket on main-server**, `/srv/bellteam/shared/tools/auth-mediation/host.sock` (host path `/home/kite/BellTeam/runtime/data/shared/tools/auth-mediation/host.sock`), mode 0600, owner `kite` (uid 1000, created by the relay). Identity = a `unit`: the folder the client sends as `cwd`, matched exactly to a registered unit. | Env return, same JSON-lines protocol as today (`{"op":"exec","command":[...],"cwd":...}` -> `{"outcome","env"|"error"}`). The host wrapper `~/.local/bin/auth` changes only `AUTH_SOCK`. |
-| **auth-admin** | Op `admin` on the container socket (below); client `auth-admin`. The Bot is found from the peer cwd like a script caller and must be in `admins` (Sakura, Rai). Not an MCP tool; not on the host socket. | stop, resume, show, flush, audit, token.set, token.clear, entry.set from `auth-admin`. grant and revoke (and import) only from the grant entry program once one is registered (F11, F12); `auth-admin` no longer has grant / revoke. |
+| **auth-admin** | Op `admin` on the container socket (below); client `auth-admin`. The Bot is found from the peer cwd like a script caller and must be in `admins` ([Per-installation owner](#per-installation-owner-f2-target-contract)). Not an MCP tool; not on the host socket. | stop, resume, show, flush, audit, token.set, token.clear, entry.set from `auth-admin`. grant and revoke (and import) only from the grant entry program once one is registered (F11, F12); `auth-admin` no longer has grant / revoke. |
 | **browser-login** | Child IPC method `browserLogin.acquire {item, origin}` (F27). Identity fixed to the internal caller `internal:bellteam-browser`; no seat, socket, MCP or CLI transport exists for it. | Returns username, password and a computed TOTP code for the one origin the item allows. See F27. |
 
 **Why the host identity is no weaker than today.** Today the broker reads `/proc/PID/cwd` of the peer, but any process of `kite` can `cd` into any registered folder and ask. The client-sent folder on the 0600 socket admits the same set of processes, so the check is equivalent. (Tronie accepted this on #2652.) Correction found with the relay: container seats are uid 1000 as well, so they can reach that socket too; see "Honest limit" under Socket relay.
@@ -139,14 +139,52 @@ The body runs as uid 1001 and cannot read a seat's `/proc/PID/cwd`, and the sock
 
 Honest limit: every seat is uid 1000 too, so the 0600 on `host.sock` and the 0666 body socket keep out other users but **not other seats**: a seat can connect and claim a unit folder or a peer cwd. That is the same class as today's "cd into another Bot root and run auth" and as the known bypass (a seat can already read the old token file). It does not make things weaker than the Owner-held bypass, but it is not a gate against seats. It closes only with the separate decision (a dedicated uid for the module, no seat sudo).
 
+## Per-installation owner (F2, target contract)
+
+The image carries no administrator ID. Whoever controls the host's Docker (the person who ran `install.sh`) names the administrators of that installation in one root-owned file. The container mounts its folder **read-only**, so no seat can write it.
+
+```mermaid
+graph LR
+  Owner["Owner on the host"] -->|"install.sh auth-owner --admin bot-ID --vault NAME (Molly)"| File["/run/bellteam-maintenance/auth-mediation-owner.json"]
+  File -->|"read-only mount, read at every policy read"| Policy["policy.mjs (Rai)"]
+  State["policy.json (persisted admins, vault, grants)"] <-->|"admin verbs"| Policy
+  Policy --> Core["core.mjs: admin, authorize, item read"]
+  Admin["named admin Bot: auth-admin token-set, grant"] -->|"container.sock"| Core
+  Core -->|"op item get, service account token"| OP["Owner's 1Password vault"]
+  Body["Body Call Bridge client"] -->|"bellteam-body caller socket: http call-bridge-mcp-bellteam"| Core
+```
+
+**File contract.** Exactly `{"admins": ["bot-xxxxxxxx"], "vault": "name"}`: 1 to 8 registered-shape Bot IDs, vault name 1 to 128 characters, file owned by root, not group/other writable, at most 4 KiB.
+
+| Rule | Detail |
+| --- | --- |
+| Effective admins | persisted `policy.admins` plus the file's `admins`. In lab mode only the lab member. |
+| Effective vault | the file's `vault`, else persisted `policy.vault` |
+| Never persisted | `write()` stores the persisted admins and vault only, so removing an ID from the file revokes it at the next request |
+| In-house production | No file. Its `policy.json` already holds its administrators and vault (every admin write has stored the merged list), so nothing changes. A restore from empty state uses the same file. |
+| 1Password CLI | The shared wrapper `/srv/bellteam/shared/tools/onepassword/bin/op` when it exists, else the image's `/usr/local/bin/op` |
+| Requirement for a public install | A 1Password account and a service account that can read the named vault. There is no other item source. |
+
+| State | Event | Next state |
+| --- | --- | --- |
+| NoOwner (no file, no persisted admin) | admin verb | NoOwner, `denied` (audited) |
+| NoOwner or Owned | Owner writes a valid file | Owned (next request, no restart) |
+| Owned | Owner removes an ID or the file | that ID is `denied` from the next request; NoOwner if none remain |
+| any | file present but malformed, not root-owned, writable or unreadable | file ignored, diagnostic `AUTH_OWNER_FILE_INVALID` once; persisted admins keep working; a valid file takes effect at the next request |
+| any | child or Body restart | same state, derived from the two files |
+
+**Public setup, in order.** (1) The Owner creates the vault and a read-only service account in 1Password. (2) Runs `auth-owner` on the host with the ID of one Bot. (3) Gives that Bot the service account token through a secret input; the Bot runs `auth-admin token-set`. (4) For calls: stores the item `http call-bridge-mcp-bellteam` (the Bridge URL as `http_base` and its token) and the Bot runs `grant grant --unit /srv/bellteam/shared/tools/auth-mediation/callers/bellteam-body ... "http call-bridge-mcp-bellteam"`. (5) Enters only the Bridge URL in BellTeam settings. The distribution and onboarding documents that say to put the token in settings are replaced by these steps.
+
+**Needed from Molly** (parent side, packaging): remove `MODULE_FIXED_ENV_*` from `scripts/auth-mediation-start.c` and `scripts/module-start.c`; the `install.sh auth-owner` subcommand; ship `auth` and `auth-admin` in `scripts/package-server.mjs`; in the public compose, prepare the `bellteam-body` caller folder so the Body (uid 1001) can open its socket (nothing in the repository prepares it today).
+
 ## Isolated lab issuer (one registered member, one key)
 
-For an isolated lab only. Production stays as above (fixed first admins, `op item get`).
+For an isolated lab only. Production stays as above (`op item get`).
 
 | Connection | Data and authority |
 | --- | --- |
-| Trusted lab launcher (Molly) → child | Mounts `/run/bellteam-maintenance/auth-mediation-lab.json` (root-owned, no group/other write, ≤1 KiB, exactly `{botId, item}`: an ordinarily registered lab member and one `sshkey <name>` item). No file = ordinary image. Only absence (`ENOENT`) is ordinary. A file of any other shape, or one that cannot be read (`EACCES`, any open error), stops the child and never restores the fixed admins or `op`. Launcher condition: file `root:<server gid>` mode 0640 (or 0644) inside the 0750 `root:<server gid>` private folder the start binary already requires, so the child can always traverse it. |
-| Child policy | `admins = [botId]` in lab mode: the fixed first admins (Sakura, Rai) have no power there. The member is identified by the ordinary peer-cwd match against `members.roots` (the registry ID policy is unchanged). |
+| Trusted lab launcher (Molly) → child | Mounts `/run/bellteam-maintenance/auth-mediation-lab.json` (root-owned, no group/other write, ≤1 KiB, exactly `{botId, item}`: an ordinarily registered lab member and one `sshkey <name>` item). No file = ordinary image. Only absence (`ENOENT`) is ordinary. A file of any other shape, or one that cannot be read (`EACCES`, any open error), stops the child and never restores other admins or `op`. Launcher condition: file `root:<server gid>` mode 0640 (or 0644) inside the 0750 `root:<server gid>` private folder the start binary already requires, so the child can always traverse it. |
+| Child policy | `admins = [botId]` in lab mode: persisted and owner-file admins have no power there. The member is identified by the ordinary peer-cwd match against `members.roots` (the registry ID policy is unchanged). |
 | Child item source | `op` is not used. `item get <item>` is answered from the existing custody slot (`secret.get`, set by `auth-admin token-set` on stdin, erased by `token-clear`): field `ssh_key`. Any other item name is refused (`AUTH_LAB_ITEM_REFUSED`). |
 | Issue / revoke | Existing admin `grant` / `revoke` (or the registered entry) and `audit`; read back with `auth-admin show`, `audit`, and `ssh-add -l` through the lab agent. Revoke makes the next request `denied` before any secret read; `token-clear` removes the key. |
 
@@ -426,7 +464,7 @@ Request: `Received -> Identified -> Authorized -> ItemResolved -> Delivered`, ea
 | Unlistable protected root refuses every caller unit | Privilege escalation: an open legacy route would hand a protected caller's grants to whoever forges its name | Repair the root and restart the body; `container.sock` and `auth_exec` stay up to diagnose |
 | Caller socket = caller identity for a container product; key use and http only (wrap / unwrap / sign / http), no exec, no admin; a key item field `wrap_key` never leaves the module | Secret exposure: a container with host.sock could claim any unit and read other units' keys; the master key leaving as an environment variable or file | A new container caller is one protected folder plus a grant; revoke its grant to stop it. Limit: any process on main-server that can open the socket file acts as that caller (same trust level as the host's own files; closes with the dedicated-uid decision) |
 | Grant, revoke and import only from the registered grant entry program (sealed path, sha256 equal) with the decision record; `entry.set` registers it | Broker keys lent without the grant-decision check (secret exposure, privilege escalation; Owner 2026-11-27) | A changed entry program is re-registered by Rai (`auth-admin entry-set`); `entry.set` is an admin verb and is not gated, so the gate always has a way out. Limit: the gate is a rule, not a wall. Seats share uid 1000 and have sudo, and a seat can still write a frame to the body's relay socket or forge its own process title; this stops the wrong program, an edited program, a removed hook and a slip, not a deliberate forger (closes only with the dedicated uid decision). `shortcut: process identity from /proc cmdline; upgrade with the module's own uid` |
-| Admin only for `admins`; the first administrators come from the body's start environment `AUTH_MEDIATION_ADMINS` (Bot IDs, merged at read time, never from a request) | Privilege escalation (a Bot granting itself secrets) | Owner/Tronie edit the admin list through Rai or Sakura |
+| Admin only for `admins`; the first administrators come from the root-owned owner file on a read-only mount (merged at read time, never from a request, never persisted) | Privilege escalation (a Bot granting itself secrets) | The Owner fixes the owner file on the host; a bad file is ignored, not a stop |
 | Output redaction on the MCP path | Secret exposure into AI conversation and transcripts | none needed (a filter, not a stop). Limit: transformed output (encoded, split) is not caught |
 | No direct 1Password read by clients when the module is down | Account limit (1000 read+write/day shared by every Bot) | Child restart by the shared lifecycle |
 | Cache of 1 h (`cache_seconds`); requests for one item that arrive during its first read wait for that read (one `op item get`) | Same account limit |
