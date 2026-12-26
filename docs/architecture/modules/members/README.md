@@ -23,7 +23,7 @@
 
 | 公開窓口 | 入出力と所有者間の境界 |
 | --- | --- |
-| registry | BotRegistryのprofile/create/update/hasPendingRemoval/remove/listForClient。`gemini-web`席は`runtimeMode: 'turbo'`のみ（承認待ちがsemaphore=2を占めて他席を止めるため）：create/updateの明示`supervised`は`BOT_RUNTIME_MODE_INVALID`(400)で拒否し、他CLIからの切替で`runtimeMode`未指定なら`turbo`へ直す（保存済みの読込は拒否しない）。profiles-mcp/profiles-httpとdeletionのschema/handlerをmembersが所有。実行対象はactive Map、HTTP一覧はpending receiptを含む |
+| registry | BotRegistryのprofile/create/update/hasPendingRemoval/remove/listForClient。`gemini-web`席は`runtimeMode: 'turbo'`のみ（承認待ちがsemaphore=2を占めて他席を止めるため）：create/updateの明示`supervised`は`BOT_RUNTIME_MODE_INVALID`(400)で拒否し、他CLIからの切替で`runtimeMode`未指定なら`turbo`へ直す（保存済みの読込は拒否しない）。profiles-mcp/profiles-httpとdeletionのschema/handlerをmembersが所有。実行対象はactive Map、HTTP一覧はpending receiptを含む。一覧の`?profile=omit`は長いプロフィール4項目を省き、詳細は単体GETで読む（[profiles.md](profiles.md)） |
 | schedules | `members/schedules-mcp.mjs`のBot/部屋6道具と`members/schedules-http.mjs`の公開handler。Bot/RoomRegistryのlist/set/remove/mark、共通schedule-definition/schedule-mutations、scheduler発行は維持。部屋正本・targets/資格helper・command拒否はconversation |
 | process-waits | `start/list/extend/cancel_process_wait`（`botId`引数なし、ownerId=from）と親effect（pause中断・boot整合・Bot削除・`schedules.read`用の読取）。詳細は[process-waits.md](process-waits.md) |
 | docs | members/profiles-mcp `list_member_docs`/`read_member_doc`/`write_member_doc` on the caller's own BellTeam project (read-only `botId` on list/read for a peer's docs; write is own-only) via runtime `project.docs.*` ([remote-seat.md](remote-seat.md)) |
