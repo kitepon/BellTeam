@@ -170,6 +170,27 @@ flowchart LR
 | Close a tab | Tab chips (popups inside one session) get an x only when the session has 2+ tabs and send `{ type: 'closeTab', targetId }` over the live WS (Ink's engine closes the target; its existing `destroyed` handling picks the fallback and re-broadcasts `state`). The last tab is the session: it closes through the session chip / `…` menu. |
 | Layout | The × buttons are small siblings inside the existing horizontally scrolling strips, and "close this session" is one more row of the `…` popover, so the toolbar stays single-row on the ~500px rail. |
 
+## Live Browser: pause while hidden
+
+A hidden view must not stream. `visible = !document.hidden && curSpecial() === 'browser'`. Over the live WS (port `browser-live-ws`, Ink's `src/browser/`) the panel sends `{type:'visibility', visible}` on every change of `visible` and right after each WS open when it is `false` (a new subscriber is visible by default). The socket, ping/pong, session list and last picture stay.
+
+Server contract (per subscriber, Ink):
+
+| Subscriber state | Event | Next | Server does |
+| --- | --- | --- | --- |
+| Active | `visibility false` | Paused | sends it no `frame` / `dom_snapshot` / `dom_scroll`; when a session has no Active subscriber, stops screencast and DOM watch (session stays subscribed, not idle-reaped) |
+| Paused | `visibility true` | Active | restarts the stream if stopped, sends the last `frame` / `dom_snapshot` at once, then a fresh one even for a static page |
+| Paused | tab / mode / viewport change, handoff | Paused | still sends `state`, `renderMode`, `pong`, errors; no picture |
+| any | WS close | gone | as today; a reconnect is Active until it says otherwise |
+
+```mermaid
+flowchart LR
+  ev["visibilitychange / showActive()"] --> v["visible?"] --> ws["WS {type:'visibility'}"] --> eng["engine: per-subscriber paused"] --> drv["start/stop screencast + DOM watch"]
+  v --> rtc["WebRTC: rtcWanted() also requires visible"]
+```
+
+A server without this message ignores it (the stream goes on as today).
+
 ## Live Browser: DOM mirror renderer
 
 Contract: [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md); server side is Ink's `src/browser/` (additive WS messages only). The panel never runs page script: the server sanitises (scripts, `on*`, `javascript:` removed, `<meta CSP script-src 'none'>`, `data-bt-id` tags) and the panel shows the snapshot in an `<iframe sandbox="allow-same-origin">` with no `allow-scripts`. `allow-same-origin` is only there so the panel can attach listeners and scroll the document.
