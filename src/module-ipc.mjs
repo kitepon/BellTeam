@@ -23,6 +23,8 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
   // The default keeps every other module as it was; the queued-bytes credit grows by one extra full request and one extra reply, for this endpoint only.
   if (!Number.isSafeInteger(payloadLimit) || payloadLimit < MODULE_PAYLOAD_LIMIT) throw new Error('MODULE_PAYLOAD_LIMIT_INVALID')
   const MEMBERS_PAYLOAD_LIMIT = payloadLimit, MEMBERS_BUFFER_LIMIT = MODULE_BUFFER_LIMIT + 2 * (payloadLimit - MODULE_PAYLOAD_LIMIT)
+  // Root frames stop here so that frames which cannot wait (effect results, callbacks, root results) still find room for one.
+  const ROOT_BUFFER_LIMIT = MEMBERS_BUFFER_LIMIT - (MODULE_PAYLOAD_LIMIT + MODULE_ENVELOPE_LIMIT)
   const membersError = (code, outcome = 'unknown', status = 503) => Object.assign(new Error(code.replace(/^MEMBERS/u, errorPrefix)), { code: code.replace(/^MEMBERS/u, errorPrefix), outcome, status })
   const check = (value, code = 'MEMBERS_IPC_INVALID') => { if (!value) throw membersError(code, 'not_accepted') }
   let sequence = 0, incoming = 0, dead = false, queued = 0, controlQueued = 0
@@ -35,7 +37,14 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
     check((large ? queued : controlQueued) + bytes <= (large ? MEMBERS_BUFFER_LIMIT : 1024 * 1024), 'MEMBERS_IPC_CAPACITY')
     if (large) queued += bytes; else controlQueued += bytes
     let held = true
-    return () => { if (!held) return; held = false; if (large) queued -= bytes; else controlQueued -= bytes }
+    return () => {
+      if (!held) return
+      held = false
+      if (!large) { controlQueued -= bytes; return }
+      queued -= bytes
+      // Never pump from inside a release: issue() releases its own pre-check before the call is counted.
+      wake()
+    }
   }
   const send = message => new Promise((resolve, reject) => {
     let release
@@ -55,10 +64,12 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
     onDisconnect?.()
   }
   const protocolFailure = () => { fail(); if (endpoint.connected) endpoint.disconnect() }
-  // root calls beyond MODULE_CONCURRENCY wait in FIFO order for a slot instead of failing; every exit that frees a slot pumps the next one.
-  const pump = () => { while (waiting.length && counts.root < MODULE_CONCURRENCY && !dead) waiting.shift().start() }
+  // root calls beyond MODULE_CONCURRENCY or the byte budget wait in FIFO order instead of failing; every exit that frees a slot or bytes, or removes a waiter, pumps.
+  const fits = bytes => queued + bytes + MEMBERS_ENVELOPE_LIMIT <= ROOT_BUFFER_LIMIT
+  const pump = () => { while (!dead && waiting.length && counts.root < MODULE_CONCURRENCY && fits(waiting[0].bytes)) waiting.shift().start() }
+  const wake = () => { if (waiting.length) setImmediate(pump) }
   // The next waiter is issued one turn later so the peer has also freed the slot it just answered from.
-  const freeSlot = kind => { counts[kind]--; if (kind === 'root' && waiting.length) setImmediate(pump) }
+  const freeSlot = kind => { counts[kind]--; if (kind === 'root') wake() }
   const call = (kind, method, params, context, { timeout = 60000, beforeSend } = {}) => {
     let complete, incomplete, resolve, reject
     const completion = new Promise((yes, no) => { complete = yes; incomplete = no }); completion.catch(() => {})
@@ -66,9 +77,12 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
     Object.defineProperty(result, 'completion', { value: completion })
     const limit = business(kind) ? kind === 'projection' ? 1 : MODULE_CONCURRENCY : 16
     let id, task
+    let bytes
     const admissible = () => {
       check(lanes.has(kind) && !dead && endpoint.connected, 'MEMBERS_IPC_DISCONNECTED')
-      check(object(params) && size(params) <= (business(kind) ? MEMBERS_PAYLOAD_LIMIT : MEMBERS_ENVELOPE_LIMIT), 'MEMBERS_IPC_MESSAGE_LIMIT')
+      // Stringified once per call: a waiting head is re-checked on every flush.
+      bytes ??= size(params)
+      check(object(params) && bytes <= (business(kind) ? MEMBERS_PAYLOAD_LIMIT : MEMBERS_ENVELOPE_LIMIT), 'MEMBERS_IPC_MESSAGE_LIMIT')
     }
     const issue = remaining => {
     try {
@@ -78,7 +92,7 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
       id = ++sequence
       if (typeof context === 'function') context = context(id)
       const message = { type: 'call', kind, id, method, params, ...(context ? { context } : {}) }
-      check(size(message) - size(params) <= MEMBERS_ENVELOPE_LIMIT, 'MEMBERS_IPC_MESSAGE_LIMIT')
+      check(size(message) - bytes <= MEMBERS_ENVELOPE_LIMIT, 'MEMBERS_IPC_MESSAGE_LIMIT')
       // Reserve before exposing acceptance: a rejected frame has never been attempted.
       const release = reserve(kind, size(message)); release()
       task = { id, kind, method, context, accepted: false, resolve, reject, complete, incomplete }
@@ -92,13 +106,14 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
       reject(error); incomplete(error)
     }
     }
-    if (kind !== 'root' || !waiting.length && counts.root < limit) { issue(timeout); return result }
+    if (kind !== 'root') { issue(timeout); return result }
     try { admissible() } catch (error) { reject(error); incomplete(error); return result }
+    if (!waiting.length && counts.root < limit && fits(bytes)) { issue(timeout); return result }
     // The caller's deadline counts from this call, so a long wait shortens the time left once issued; a call still waiting at the deadline never reached the peer.
     const deadline = Date.now() + timeout
-    const entry = { start: () => { clearTimeout(entry.timer); issue(Math.max(1, deadline - Date.now())) },
+    const entry = { bytes, start: () => { clearTimeout(entry.timer); issue(Math.max(1, deadline - Date.now())) },
       reject: error => { clearTimeout(entry.timer); reject(error); incomplete(error) } }
-    entry.timer = setTimeout(() => { waiting.splice(waiting.indexOf(entry), 1); entry.reject(membersError('MEMBERS_IPC_TIMEOUT', 'not_accepted')) }, timeout)
+    entry.timer = setTimeout(() => { waiting.splice(waiting.indexOf(entry), 1); entry.reject(membersError('MEMBERS_IPC_TIMEOUT', 'not_accepted')); wake() }, timeout)
     waiting.push(entry)
     return result
   }

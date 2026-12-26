@@ -12,7 +12,17 @@ streamed:trueのendpointは既open/data/credit/end/closed/abort/rejected/control
 
 新moduleの固定error code/outcome/statusだけをwireへ出し、statusは整数400..599。自由message/stackを送らない。legacy membersだけstatusCodes=[400,403,404,409,503]を明示し既型を保持する。Root再採否や既業務成功群の再走は加えず、新stream共存/実body終端/status保持と変更したmembers低層の境界だけを検証する。
 
-root呼び出しは同時64を超えると、拒否せず種類別root専用のFIFO待ち列で空きを待つ（BugHub ef83d4ee: 一覧画面のavatar約123件が同時に来て67件が503になった）。待ちの期限は呼び出した時刻から数えるcaller deadline（既定60秒）で、期限切れは未送信のまま`MODULE_IPC_TIMEOUT`/`not_accepted`で列を抜ける。断線・fail()は待ち全件を`MODULE_IPC_DISCONNECTED`/`not_accepted`で返す（これが待ちから抜ける道）。空きは実completion（`finish`）とissue失敗の全出口で返し、期限切れで呼び手へは失敗を返したin-flightも、実resultが来た時点で次の待ちへ空きを渡す。次の発行は1ターン後で、相手が同じ空きを解放してから送る。effect/callback/projection/control等は従来どおり上限で即拒否する（root実行中の入れ子で、待たせると同じ上限を待って詰まるため）。受け側の上限確認と業務buffer64MiBの確認は変えない。
+root呼び出しは同時64を超えるか、frameがbyte予算に入らないと、拒否せず種類別root専用のFIFO待ち列で空きを待つ（BugHub ef83d4ee: 一覧画面のavatar約123件が同時に来て67件が503になった）。待ちの期限は呼び出した時刻から数えるcaller deadline（既定60秒）で、期限切れは未送信のまま`MODULE_IPC_TIMEOUT`/`not_accepted`で列を抜ける。断線・fail()は待ち全件を`MODULE_IPC_DISCONNECTED`/`not_accepted`で返す（これが待ちから抜ける道）。空きは実completion（`finish`）とissue失敗の全出口で返し、期限切れで呼び手へは失敗を返したin-flightも、実resultが来た時点で次の待ちへ空きを渡す。次の発行は1ターン後で、相手が同じ空きを解放してから送る。effect/callback/projection/control等は従来どおり上限で即拒否する（root実行中の入れ子で、待たせると同じ上限を待って詰まるため）。受け側の上限確認は変えない。
+
+byte予算（Lattice kitepon-bellteam bug-ipc-credit-shared）: rootは `queued + size(params) + envelope <= 業務buffer - (16MiB + 64KiB)` の時だけ発行し、待てないframe（effect結果・callback・root結果）の一件分を残す。予算の総量は変えない。byteが返った時と期限切れで待ちが抜けた時も、次のturnに先頭を調べる（解放の中からは発行しない）。先頭が入らない間は後ろの小さいrootも待つ（大きいrootを飢えさせない）。待ち中のparamsは予算に数えず、上限はそれを抱える入口（auth-mediationはSEC-342の呼出元ごとの受付予算）が持つ。このためcaller socketの受付予算より先に出荷しない。
+
+| 状態 \ 事象 | slot空き / byte空き | 期限 | 断線・fail() | result |
+| --- | --- | --- | --- | --- |
+| waiting | 先頭が両方に入ればissued | ended（`MODULE_IPC_TIMEOUT`/`not_accepted`）、次の先頭を調べる | ended（`not_accepted`） | — |
+| issued | — | ended扱いで呼び手へ失敗（slotはresultまで保持） | ended（`unknown`） | accepted後にended |
+| accepted | — | 同上 | ended（`unknown`） | ended（slotを返し次を調べる） |
+
+限界: 受け側は未送信の自分の結果で予算が埋まっていると受信rootを断り、実行後の結果frameも上限で断り得る。呼び手側の文言（auth-mediationの「動いていない」）は各facadeが持つ。
 
 Owner PR319により親子root/effect/callback（会話event含む）はMODULE_CONCURRENCY=64を共有する。親admissionのleaseは件数を数えない（a505b）。projection1/control・diagnostic16とstream通常4/全8は別の予約予算。業務buffer64MiBは未送信・dispatch待ちframeの予算であり、稼働中64処理の総RSS上限ではない。
 
