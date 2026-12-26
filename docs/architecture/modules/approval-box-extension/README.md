@@ -144,7 +144,23 @@ What is stored where (the answer to "does the extension copy decisions": no):
 
 ## 5. Link rules (the chart side of the Owner's requirement)
 
-Trigger source: F1's event stream (`decision.created | updated | deleted`) plus one catch-up read at start and every reconnect (a list of pending, held and answered decisions), so a missed event heals itself. The SSE read has an idle watchdog: Approval Box sends `: ping` every 25 s, so a stream with no byte for 60 s (`STREAM_IDLE_MS`) is a dead connection; `client.events` throws `APPROVALS_STREAM_IDLE`, the core logs `stream_error`, reconnects with `Last-Event-ID` (the server replays later events for 1 day) and reads the list once more. Only plan naming is deterministic here. The plan key is derived from the decision id (`approval-<lowercased decision id>`, one task `decide`; Lattice 0.119.0, Snow White 2026-12-05; older `approval-box/dec-*` tasks keep working by their stored plan and task), so a replay finds the same plan (`final_on_existing_plan` reads as already made).
+Trigger source: F1's event stream (`decision.created | updated | deleted`) plus one catch-up read at start and every reconnect (a list of pending, held and answered decisions), so a missed event heals itself. The SSE read has an idle watchdog: Approval Box sends `: ping` every 25 s, so a stream with no byte for 60 s (`STREAM_IDLE_MS`) is a dead connection; `client.events` throws `APPROVALS_STREAM_IDLE`, the core logs `stream_error`, reconnects with `Last-Event-ID` (the server replays later events for 1 day) and reads the list once more. The catch-up also runs every 5 minutes; how far it reads the answered list is in [Catch-up depth](#catch-up-depth). Only plan naming is deterministic here. The plan key is derived from the decision id (`approval-<lowercased decision id>`, one task `decide`; Lattice 0.119.0, Snow White 2026-12-05; older `approval-box/dec-*` tasks keep working by their stored plan and task), so a replay finds the same plan (`final_on_existing_plan` reads as already made).
+
+### Catch-up depth
+
+Every catch-up reads the pending and held list and the first page of the answered list. The answered list is ordered by `updated_at`, newest first (Approval Box `docs/api.md`), and `answered_at` is never later than `updated_at`.
+
+- **Full**: every page. Owed by a new child, a new session and a stream gap. It stays owed until one pass reads the last page.
+- **Recent**: the 5-minute pass when no full read is owed. It does not follow `next_cursor` once the last item of a page has `updated_at` older than the relay window (24 h). An item without `updated_at` does not stop it. An unbooked answer inside the window is queued for the relay whichever page it is on, and one older than the window is never queued as new. Older answers (history recovery, L8) are picked up by the next full read.
+
+| State | Event | Next state |
+|---|---|---|
+| full owed | pass reads the last page | recent |
+| full owed | a page fails, or the pass throws | full owed (retried by the next pass, at most 5 minutes later) |
+| full owed | stream gap or new session during the pass | full owed |
+| recent | 5 minutes pass | recent (stops at the relay window) |
+| recent | stream gap or new session | full owed |
+| any | child restart | full owed (memory only) |
 
 | # | When (Approval Box says) | Chart action (through the Lattice port, actor = the Owner seat, lane `approval-box`; lane `owner` is no longer used for new tasks) | Link record |
 | --- | --- | --- | --- |
