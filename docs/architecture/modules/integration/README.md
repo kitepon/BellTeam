@@ -205,7 +205,7 @@ The parent assembles one internal edge: browser `googleAutoLogin` -> auth-mediat
 ```mermaid
 flowchart LR
   Browser[browser service: needs a Google session in the owner profile]
-  Wire["application-services: googleAutoLogin closure, item 'browser-login google-quolu', origin 'https://accounts.google.com' (fixed here)"]
+  Wire["application-services: googleAutoLogin closure, item = install.json googleLoginItem, else 'browser-login google'; origin 'https://accounts.google.com' (fixed here)"]
   Port["createAuthMediationBrowserLogin: separate object, one method browserLogin(item, origin)"]
   Child[auth-mediation child: browserLogin.acquire, password + optional TOTP inside the module]
   Facade[createAuthMediationFacade: exec, sockets, direct-entry, http, ...: NO browserLogin]

@@ -8,12 +8,12 @@ import { execFileSync } from 'node:child_process'
 const opt = (n, d) => { const i = process.argv.indexOf(n); if (i < 0) return d; const v = process.argv[i + 1]; process.argv.splice(i, 2); return v }
 const REPO = opt('--repo', process.env.ASSIGN_OWNER_REPO || process.cwd())
 const DIR = opt('--modules-dir', 'docs/architecture/modules')
-const REF = opt('--ref', 'origin/main')
+let REF = opt('--ref', null)
 const git = (...a) => execFileSync('git', ['-C', REPO, ...a], { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] })
-if (REF.startsWith('origin/')) { try { git('fetch', '-q', 'origin', REF.slice(7)) } catch {} }
-let paths
 try { git('rev-parse', '--git-dir') } catch { console.log(`not a git clone: ${REPO}. Pass --repo <clone of the product>.`); process.exit(2) }
-paths = (() => { try { return git('ls-tree', '-r', '--name-only', REF, DIR) } catch { return '' } })().split('\n').filter(p => p.endsWith('/module.json'))
+// Local reads only (no fetch): origin/main as last fetched, or HEAD in a clone without it.
+if (!REF) try { git('rev-parse', '--verify', '-q', 'origin/main'); REF = 'origin/main' } catch { REF = 'HEAD' }
+const paths = (() => { try { return git('ls-tree', '-r', '--name-only', REF, DIR) } catch { return '' } })().split('\n').filter(p => p.endsWith('/module.json'))
 const mods = paths.map(p => ({ id: p.split('/').at(-2), ...JSON.parse(git('show', REF + ':' + p)) }))
 const head = m => `${m.id} | ${m.title} | owner ${m.owner}${m.botId ? ' (' + m.botId + ')' : ''}${m.external ? ' | external product' : ''}`
 const show = m => [head(m), '  scope: ' + (m.scope || ''), '  provides: ' + (m.provides || []).join(' ; '), '  uses: ' + (m.uses || []).map(u => u.module + ' :: ' + u.port).join(' ; ')].join('\n')
