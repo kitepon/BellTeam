@@ -163,11 +163,17 @@ export function createMemberProfileApi({ bots, transport, administration, memory
     const profileMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)$/u)
     if (profileMatch) {
       const botId = profileMatch[1]
-      const bot = await readMember(botId)
+      // ?avatar=omit leaves the four image bodies out (F99); avatar editors read without it.
+      const compact = request.method === 'GET' && url.searchParams.get('avatar') === 'omit'
+      const bot = await (compact && bots.readMemberSummary ? bots.readMemberSummary(botId) : readMember(botId))
       if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
       if (request.method === 'GET') {
         const view = administration.view?.(bot) ?? bot, account = readSeatAccount(transport, botId), seatLaunch = readSeatLaunch(transport, botId), activeFallback = readSeatFallback(transport, botId)
-        return json(response, 200, { bot: { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback }) } })
+        const full = { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback }) }
+        if (!compact) return json(response, 200, { bot: full })
+        // Stripped here too: an older members child and a plain registry answer the full profile.
+        const { avatar, avatarLarge, avatarSource, avatarLargeSource, ...rest } = full
+        return json(response, 200, { bot: { ...rest, hasAvatar: rest.hasAvatar ?? Boolean(avatar), hasAvatarLarge: rest.hasAvatarLarge ?? Boolean(avatarLarge) } })
       }
       if (request.method === 'PATCH') {
         const input = profileInput(await readJson(request))
