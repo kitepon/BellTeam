@@ -800,7 +800,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var token = selection.Token;
         try
         {
-            var texts = (await current.GetAsync<BotSettingsResponse>(target.Path, token)).Bot;
+            var texts = (await current.GetAsync<BotSettingsResponse>(target.Path + "?avatar=omit", token)).Bot;
             var at = all.FindIndex(item => item.Target == target);
             if (api != current || token.IsCancellationRequested || at < 0) return;
             profiles[target.Id] = texts;

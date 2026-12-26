@@ -31,6 +31,7 @@ flowchart TD
   Timeline -->|"current membership recheck and pin order"| Wire
   Listing --> Wire["GET /api/bots, with any query<br/>?profile=omit: four profile text keys absent<br/>four avatar fields present as empty strings<br/>four versions kept, bodies never sent"]
   Profile -->|"single-Bot GET / image routes"| Detail["readMember / full single profile<br/>authenticated image bytes + ETag"]
+  Profile -->|"single-Bot GET ?avatar=omit"| Slim["readMemberSummary<br/>four image keys stripped<br/>hasAvatar / hasAvatarLarge"]
   Listing -->|"既HTTPのdeleting"| Apple["Apple利用側<br/>予定対象から削除中を外す"]
 ```
 
@@ -53,7 +54,7 @@ flowchart TD
 | HTTP更新/表示 | PATCHは既Administration.updateへ、GETと一覧の適用観測は既viewへ。返却/statusは既契約。モデルの稼働適用/Map/停止・再開はexecutionが持つ |
 | List | `GET /api/bots` always includes `avatar`, `avatarLarge`, `avatarSource`, and `avatarLargeSource` as empty strings for required-string client decoders; image bodies are never sent, preserving all four `*Version` fields and crop metadata. `?avatar=omit` is accepted as a no-op; no query enables inline images. Pending receipts remain deleting=true/online=false, with current membership rechecked after asynchronous reads |
 | Compact list (F71) | `GET /api/bots?profile=omit` (opt-in, independent of other params) leaves out the keys `profileText`, `personality`, `speechStyle`, `role`. An absent key means "not loaded", never blank: a client showing or editing a profile reads `GET /api/bots/:id` first (or keeps its earlier detail) and never displays or PATCHes a default `""` for it. Any other or missing value returns the list as before. ETag/304/gzip apply to each variant's own body. |
-| Detail on demand | `GET /api/bots/:id` returns `200 {bot}` (the complete single profile including the four texts and the image bodies, plus `account`/`seatLaunch`/`activeFallback` when supported) or `404 {error:"BOT_NOT_FOUND"}`. |
+| Detail on demand | `GET /api/bots/:id` returns `200 {bot}` (the complete single profile including the four texts and the image bodies, plus `account`/`seatLaunch`/`activeFallback` when supported) or `404 {error:"BOT_NOT_FOUND"}`. Opt-in `?avatar=omit` (F99) reads through `readMemberSummary`: the keys `avatar`, `avatarLarge`, `avatarSource`, `avatarLargeSource` are absent, `hasAvatar`/`hasAvatarLarge` are added, no `avatar*Version` (the list has them), everything else is as in the default. An avatar editor or any caller that PATCHes the whole object must use the default GET: a client DTO defaulting `avatar` to `""` would delete the image. |
 | List stage timing | The profile handler accepts an optional fourth argument `measure(stage, run)` from Integration for public `GET /api/bots`. It runs `run` once and preserves its result or failure. The stages are `profiles.read` for the roster fetch, `runningBots` and `recentViews` for the separate concurrent reads (including the legacy timeline lookup), and `timeline` for aggregate per-profile timeline and view mapping. Omitting the callback runs each operation directly. Integration owns the measured durations and logging. |
 | Appleの一覧利用 | [Apple利用側](../apple/README.md)は既HTTPのdeletingを任意fieldとして読み、trueのBotを予定の期待集合へ含めない。[予定集合の契約](schedules.md#名簿と予定の対象集合)を参照。fieldなしは従来のactiveとして扱う |
 | 作成 | registry.create後にmemory.ensureScope。記憶領域や後段生成が失敗しても、保存済みBotを勝手に消さず元の例外を伝える。偽の会話を発行しない |
@@ -71,7 +72,7 @@ member-profilesが通常保存/configure委譲の分岐と元receipt/例外、�
 
 投影/profiles.readは画像4fieldを持たない。HTTPのprofile/画像/設定画の対象確認とMCP get_bot/get_selfはfresh readMemberから完全な単一profileを読み、投影だけのavatarを返さない。MCPはその後既共通整形で画像本文を外しhasAvatar/URLを返す。失敗503を404へ丸めない。
 
-HTTP list output never contains avatar bodies. The facade defaults to the confirmed metadata snapshot; only a legacy snapshot missing version fields uses the existing full-profile fallback to calculate versions. That fallback retains `includeDeleting:true`, distinct method pins, confirmed-404 filtering and unknown/503 propagation. Its images are discarded by the list handler. Single-Bot `GET /api/bots/<id>` still returns the complete profile for editor re-crop; the four authenticated image routes retain their fallback and ETag behavior.
+HTTP list output never contains avatar bodies. The facade defaults to the confirmed metadata snapshot; only a legacy snapshot missing version fields uses the existing full-profile fallback to calculate versions. That fallback retains `includeDeleting:true`, distinct method pins, confirmed-404 filtering and unknown/503 propagation. Its images are discarded by the list handler. Single-Bot `GET /api/bots/<id>` without `?avatar=omit` still returns the complete profile for editor re-crop; the four authenticated image routes retain their fallback and ETag behavior.
 
 members/errors.mjsのnormalizeMembersErrorは既固定semantic prefix/コードだけをcode/statusへ変換する。自由message/stack/入力値をwireへ渡さず、未登録errorはruntimeの既generic fallbackへ。受理後outcome unknownを変更しない。部分保存後のeffect失敗でも可能な限り最新metadata投影を先に送って、保存済み状態を古い表示へ隠さない。元例外は保持し成功へ丸めない。
 

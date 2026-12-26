@@ -92,24 +92,24 @@ The Windows sidebar's fold state (`SidebarFold`) is read from its file once and 
 
 ## Member list without profile texts (Stage-4 r2 F71 client side)
 
-The server contract is owned by the members module: `GET /api/bots?profile=omit` leaves out the keys `profileText`, `personality`, `speechStyle`, `role`; `GET /api/bots/:id` (unchanged) returns them. Absent means "not loaded", never blank. A server that ignores `profile=omit` returns them in the list.
+The server contract is owned by the members module: `GET /api/bots?profile=omit` leaves out the keys `profileText`, `personality`, `speechStyle`, `role`; `GET /api/bots/:id` returns them; the client adds `avatar=omit` there (this read only), so the image bodies are not sent. The default `GET /api/bots/:id` is unchanged, and an older server ignores the query. Absent means "not loaded", never blank. A server that ignores `profile=omit` returns them in the list.
 
 ```mermaid
 flowchart LR
   L["Workspace.RefreshAsync"] -->|"GET /api/bots?avatar=omit&profile=omit"| S[members server]
-  Sel["Workspace.SelectAsync (member)"] -->|"GET /api/bots/:id"| S
+  Sel["Workspace.SelectAsync (member)"] -->|"GET /api/bots/:id?avatar=omit"| S
   Sel --> C["profiles: botId -> four texts (memory, Core)"]
   C --> M["entry.Bot = list item + held texts"]
   L --> M
   M --> V["Windows / Linux / Android profile views (only when Bot.ProfileLoaded)"]
 ```
 
-Port: `Bot.ProfileLoaded` is false while the four texts are absent (they then read as ""); profile views draw the text cards only when it is true. The member editor already reads `GET /api/bots/:id` and saves from that, so an absent key is never written back.
+Port: `Bot.ProfileLoaded` is false while the four texts are absent (they then read as ""); profile views draw the text cards only when it is true. The member editor already reads the full `GET /api/bots/:id` and saves from that, so an absent key is never written back.
 
 | State (per member) | Event | Next state / effect |
 |---|---|---|
 | none | list item carries the texts (older server) | none; drawn from the list; no detail read |
-| none | member opened, texts absent | loading; one `GET /api/bots/:id` |
+| none | member opened, texts absent | loading; one `GET /api/bots/:id?avatar=omit` |
 | loading | 200 | held; the four texts are merged into the row, `Selected` raised |
 | loading | error or timeout | none; the error is shown as an action error; opening again retries |
 | held | list refresh | held texts merged into the new row (an unchanged row keeps its instance) |
