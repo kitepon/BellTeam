@@ -43,6 +43,15 @@ public sealed record ConversationEntry(ChatTarget Target, string Name, string Su
 
 public enum PresenceTone { Working, Online, Offline }
 
+// F49: a refresh keeps the row instance when nothing the row can show has changed. Record equality, except the two arrays (compared by content).
+internal static class SidebarRows
+{
+    public static bool Same(ConversationEntry a, ConversationEntry b) =>
+        a with { Room = b.Room, SeatApproval = b.SeatApproval } == b && Same(a.Room, b.Room) && Same(a.SeatApproval, b.SeatApproval);
+    private static bool Same(Room? a, Room? b) => a is null || b is null ? a is null && b is null : a with { MemberIds = b.MemberIds } == b && a.MemberIds.SequenceEqual(b.MemberIds);
+    private static bool Same(SeatApproval? a, SeatApproval? b) => a is null || b is null ? a is null && b is null : a with { Choices = b.Choices } == b && (a.Choices ?? []).SequenceEqual(b.Choices ?? []);
+}
+
 // The image work an app supplies to Workspace: decoding, reading a file and encoding a pasted image to PNG.
 public interface IImageCodec<TImage>
 {
@@ -216,7 +225,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     }
     public bool CanShowScreen => selected is { Target.IsRoom: false };
     public AttachmentPreview<TImage>[] Attachments => Draft?.Attachments.Select((image, index) => new AttachmentPreview<TImage>(image, attachmentPreviews[image], index + 1)).ToArray() ?? [];
-    public string Search { get => search; set { search = value; Changed(); Filter(); } }
+    public string Search { get => search; set { search = value; Changed(); if (Filter()) Changed(nameof(Selected)); } }
     public string? ConnectionError { get => connectionError; private set { connectionError = value; Changed(); } }
     // a485: what the server said about app sessions on the last read (null = a server without them: today's login path). When it enforces them, a missing or refused session is answered by the server's own login (LoginFlow), not by Access.
     public LoginInfo? Login { get; private set; }
@@ -499,7 +508,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             var previous = all.ToDictionary(entry => entry.Target);
             // Working is currentWork.state only, the same source as the work graph: turns started by a schedule or the member's own continuation have no running delivery.
             all = bots.Bots.Select(bot => new ConversationEntry(new(bot.Id, false), bot.DisplayName, CurrentWork.Label(bot.CurrentWork), bot.Recent?.At ?? DateTimeOffset.MinValue, bot, null, Server, bot.CurrentWork?.State == "working", seat.FirstOrDefault(item => item.BotId == bot.Id)))
-                .Concat(rooms.Rooms.Select(room => new ConversationEntry(new(room.Id, true), room.Name, room.Summary is { Text.Length: > 0 } summary ? summary.Text : room.Recent is { Kind: not "machine_event" } recent ? recent.Preview : room.Purpose, room.Recent?.At ?? DateTimeOffset.MinValue, null, room, Server, FallbackBot: room.AvatarVersion.Length == 0 && room.DefaultBotId is { } defaultId ? bots.Bots.FirstOrDefault(bot => bot.Id == defaultId) : null))).ToList();
+                .Concat(rooms.Rooms.Select(room => new ConversationEntry(new(room.Id, true), room.Name, room.Summary is { Text.Length: > 0 } summary ? summary.Text : room.Recent is { Kind: not "machine_event" } recent ? recent.Preview : room.Purpose, room.Recent?.At ?? DateTimeOffset.MinValue, null, room, Server, FallbackBot: room.AvatarVersion.Length == 0 && room.DefaultBotId is { } defaultId ? bots.Bots.FirstOrDefault(bot => bot.Id == defaultId) : null)))
+                .Select(entry => previous.TryGetValue(entry.Target, out var held) && SidebarRows.Same(held, entry) ? held : entry).ToList();
             if (notify)
                 foreach (var entry in all)
                     if (previous.TryGetValue(entry.Target, out var before) && MessageNotification.FromRecent(Server, entry.Target, entry.Bot?.Name ?? entry.Name, before.Bot?.Recent ?? before.Room?.Recent, entry.Bot?.Recent ?? entry.Room?.Recent) is { } notification) MessageArrived?.Invoke(notification);
@@ -512,13 +522,15 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             }
             pendingBotDeletions.IntersectWith(all.Where(entry => entry.Bot is not null).Select(entry => entry.Target.Id));
             seatApprovals = seat; SeatApprovalsChanged?.Invoke();
+            // Before Filter: a replaced selected row must be the selection the list restores.
+            var active = selected;
+            if (active is not null) selected = all.FirstOrDefault(item => item.Target == active.Target);
             Filter();
             RosterChanged?.Invoke();
             Changed(nameof(OnlineSummary)); Changed(nameof(ConversationSubtitle));
             ActivityChanged();
-            if (selected is { } active)
+            if (active is not null)
             {
-                selected = all.FirstOrDefault(item => item.Target == active.Target);
                 Changed(nameof(Selected)); Changed(nameof(HasSelection)); Changed(nameof(EditLabel)); Changed(nameof(CanShowScreen)); Changed(nameof(IsRoom)); Changed(nameof(Title)); Changed(nameof(Profile)); Changed(nameof(ReplyTargetLabel));
                 if (selected is not null) await RefreshMessagesAsync(current, selected.Target, token);
                 else { ReturnToProfile(); selection?.Cancel(); Messages.Clear(); ReplyMembers.Clear(); HasMore = false; DraftChanged(); }
@@ -527,11 +539,32 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         finally { refreshLock.Release(); }
     }
 
-    private void Filter()
+    // True when the selected row was inserted or replaced: the list lost its selection, so Selected is to be read again (a refresh raises it anyway).
+    private bool Filter()
     {
-        Entries.Clear();
-        foreach (var entry in all.Where(item => item.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
-            .OrderByDescending(item => item.Target.IsRoom).ThenBy(item => item.Bot?.PinnedAt ?? DateTimeOffset.MaxValue).ThenBy(item => item.Pinned ? item.Target.Id : "", StringComparer.Ordinal).ThenByDescending(item => item.RecentAt)) Entries.Add(entry);
+        var want = all.Where(item => item.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+            .OrderByDescending(item => item.Target.IsRoom).ThenBy(item => item.Bot?.PinnedAt ?? DateTimeOffset.MaxValue).ThenBy(item => item.Pinned ? item.Target.Id : "", StringComparer.Ordinal).ThenByDescending(item => item.RecentAt).ToArray();
+        // Linux and Android read "nothing found" from the list's change event, so an empty result still raises one.
+        if (want.Length == 0) { Entries.Clear(); return false; }
+        // F49: only the rows that changed are touched, so the list keeps its other row views.
+        var targets = want.Select(item => item.Target).ToHashSet();
+        for (var at = Entries.Count - 1; at >= 0; at--) if (!targets.Contains(Entries[at].Target)) Entries.RemoveAt(at);
+        var restore = false;
+        for (var at = 0; at < want.Length; at++)
+        {
+            var row = want[at];
+            if (at < Entries.Count && ReferenceEquals(Entries[at], row)) continue;
+            var found = -1; for (var next = at; next < Entries.Count; next++) if (Entries[next].Target == row.Target) { found = next; break; }
+            if (found < 0) Entries.Insert(at, row);
+            else
+            {
+                if (found != at) Entries.Move(found, at);
+                if (ReferenceEquals(Entries[at], row)) continue;
+                Entries[at] = row;
+            }
+            restore |= row.Target == selected?.Target;
+        }
+        return restore;
     }
 
     public async Task SelectAsync(ConversationEntry entry)
@@ -597,10 +630,12 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var desired = Timeline.VisibleMachine(PendingSend.Visible(received, pending));
         var ids = desired.Select(message => message.Id).ToHashSet();
         for (var index = Messages.Count - 1; index >= 0; index--) if (!ids.Contains(Messages[index].Message.Id)) Messages.RemoveAt(index);
+        // F89: only a row the list already holds is searched for, so an older page costs its own rows, not rows × page.
+        var held = Messages.Select(item => item.Message.Id).ToHashSet();
         for (var index = 0; index < desired.Length; index++)
         {
             if (index < Messages.Count && Messages[index].Message.Id == desired[index].Id) { Messages[index].Update(desired[index]); continue; }
-            var existing = Messages.Select((item, at) => (item, at)).FirstOrDefault(pair => pair.at > index && pair.item.Message.Id == desired[index].Id);
+            var existing = !held.Contains(desired[index].Id) ? default : Messages.Select((item, at) => (item, at)).FirstOrDefault(pair => pair.at > index && pair.item.Message.Id == desired[index].Id);
             if (existing.item is null) Messages.Insert(index, new(desired[index]));
             else { Messages.Move(existing.at, index); Messages[index].Update(desired[index]); }
         }
@@ -893,7 +928,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task ReconnectAsync() { if (api is not null) await ConnectAsync(Server); }
     public void SignOut()
     {
-        connection?.Cancel(); selection?.Cancel(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; terminals = null;
+        connection?.Cancel(); selection?.Cancel(); api?.ClearCache(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; terminals = null;
         all.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
         HasMore = false; Loading = false; ConnectionError = ActionError = null; NeedsLogin = AuthMode == "cloudflare" || SessionLoginRequired; ConnectionStatus = CoreStrings.Workspace_SignOut_2;
         foreach (var name in new[] { nameof(Connected), nameof(Selected), nameof(HasSelection), nameof(IsRoom), nameof(Title), nameof(Profile), nameof(OwnerName), nameof(OnlineSummary), nameof(ActivityText), nameof(HasActivity), nameof(ActivityRows), nameof(StopEnabled), nameof(CurrentBotCanStop), nameof(StopResult), nameof(LoadFailed), nameof(ReplyTargetLabel), nameof(CanShowScreen) }) Changed(name);

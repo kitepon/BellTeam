@@ -134,9 +134,16 @@ public sealed class LatticeWindow : Window
         Sync();
         return true;
     }
-    private void RenderList()
+    // F90: the 10 s poll redraws only when what the page shows changed, and keeps the scroll viewer (and so its position) when it does.
+    private ScrollViewer? listView;
+    private string listShown = "";
+    internal void RenderList()
     {
         pill.Visibility = listProblem == LatticeChart.Reconnecting && list is not null ? Visibility.Visible : Visibility.Collapsed; pillText.Text = listProblem ?? "";
+        var signature = System.Text.Json.JsonSerializer.Serialize(new { listProblem, back = back?.ChartName, items = list is null ? null : LatticeChart.ListItems(list, Roster) });
+        var onScreen = listView is not null && ReferenceEquals(page.Content, listView);
+        if (onScreen && signature == listShown) return;
+        listShown = signature;
         var body = new StackPanel { Margin = new Thickness(40, 30, 40, 40), MaxWidth = 1180 };
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 22) };
         if (back is not null)
@@ -167,7 +174,8 @@ public sealed class LatticeWindow : Window
             var rest = Cards(items.Where(item => !item.Coordinator).ToList(), false);
             rest.Children.Add(NewChartCard()); body.Children.Add(rest);
         }
-        page.Content = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, PanningMode = PanningMode.VerticalOnly };
+        if (onScreen) listView!.Content = body;
+        else page.Content = listView = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, PanningMode = PanningMode.VerticalOnly };
     }
     // Render seam (list-many): the list page scrolled to its last chart.
     internal void ScrollListToEnd() { if (page.Content is ScrollViewer list) { list.UpdateLayout(); list.ScrollToEnd(); list.UpdateLayout(); } }

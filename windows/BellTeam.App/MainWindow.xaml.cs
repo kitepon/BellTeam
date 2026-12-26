@@ -61,6 +61,7 @@ public partial class MainWindow : Window, IInspectorHost
         MessageScroll.ScrollChanged += async (_, args) =>
         {
             if (!ReferenceEquals(args.OriginalSource, MessageScroll)) return;
+            shown.SetFollowing(MessageHost.IsNewest);
             ShowLatestButton();
             NoteScrollUp(args);
             await PrefetchOlderAsync();
