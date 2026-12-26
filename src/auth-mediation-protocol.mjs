@@ -12,6 +12,10 @@ export const HTTP_LINE_CEILING = Math.ceil(HTTP_BODY_CEILING / 3) * 4 + (1 << 20
 // nothing for HTTP_IDLE_MS ends the call ('The request timed out.'): that protects the child's side-by-side call slots from a dead upstream. Every hop that waits for the answer waits up to
 // HTTP_ANSWER_SECONDS, the one documented upper life of an http call (the same number as the default of http_stream_max_seconds), so no hop cuts a live answer first.
 export const HTTP_IDLE_MS = 300000, HTTP_ANSWER_SECONDS = 3600
+// Caller-socket request-line admission (README "Caller request-line admission", SEC-342); scripts/auth-mediation/relay.py repeats these numbers and a test keeps them equal.
+// The budget is what one caller name may hold at once: two maximal lines plus room for 64 other connections.
+export const CALLER_LINE_COST = 64 << 10, CALLER_LINE_BUDGET = 2 * HTTP_LINE_CEILING + 64 * CALLER_LINE_COST
+export const CALLER_LINE_IDLE_MS = 10000, CALLER_LINE_BASE_MS = 30000, CALLER_LINE_MIN_RATE = 256 << 10, CALLER_MAX_DRAINING = 16
 export const AUTH_MEDIATION_STATE_COMPATIBILITY = Object.freeze({ state: 'policy-v2' })
 export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'browserLogin.acquire', 'provider-open', 'provider-data', 'provider-close', 'status'])
 export const AUTH_MEDIATION_EFFECTS = Object.freeze(['members.roots', 'secret.get', 'secret.put', 'secret.erase', 'seat.run', 'provider.frame'])

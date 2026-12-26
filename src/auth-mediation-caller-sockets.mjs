@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { chmod, lstat, mkdir, readdir, rm } from 'node:fs/promises'
 import { join, posix } from 'node:path'
 import { relayAnswer } from './auth-mediation-relay.mjs'
-import { HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS } from './auth-mediation-protocol.mjs'
+import { HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS, CALLER_LINE_BUDGET, CALLER_LINE_COST, CALLER_LINE_IDLE_MS, CALLER_LINE_BASE_MS, CALLER_LINE_MIN_RATE, CALLER_MAX_DRAINING } from './auth-mediation-protocol.mjs'
 
 // Caller sockets served BY THE BODY (docs/architecture/modules/auth-mediation/README.md, "Body-hosted caller sockets").
 // The relay is uid 1000, the same uid as every seat and every worker container, so nothing it owns can be kept from a seat. Here the body (its own uid) owns the folder and the
@@ -14,11 +14,15 @@ import { HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS } from './auth-mediation-protoco
 export const CALLER_ROOT = '/srv/bellteam/shared/tools/auth-mediation/callers' // logical units
 export const PROTECTED_ROOT = '/srv/bellteam-auth-callers' // physical sockets
 const CALLER_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/u
-const MAX_LINE = HTTP_LINE_CEILING, LINE_MS = 10000, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8 // MAX_LINE: the one in-memory ceiling of a request line (protocol file); LINE_MS: no bytes for this long ends the read
+const MAX_LINE = HTTP_LINE_CEILING, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8 // MAX_LINE: the one in-memory ceiling of a request line (protocol file)
+const LIMITS = { budget: CALLER_LINE_BUDGET, cost: CALLER_LINE_COST, idleMs: CALLER_LINE_IDLE_MS, baseMs: CALLER_LINE_BASE_MS, minRate: CALLER_LINE_MIN_RATE, maxDraining: CALLER_MAX_DRAINING }
+const JOIN_PARTS = 64 // small chunks are joined, so a trickled line does not hold one object per few bytes
+const BUSY = 'The module is busy; try again.'
 const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 
-export function createAuthMediationCallerSockets({ facade, onFailure = (name, reason) => process.stderr.write(JSON.stringify({ component: 'auth-mediation-caller-sockets', event: 'listener-failed', caller: name, reason }) + '\n'), root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createAuthMediationCallerSockets({ facade, onFailure = (name, reason) => process.stderr.write(JSON.stringify({ component: 'auth-mediation-caller-sockets', event: 'listener-failed', caller: name, reason }) + '\n'), root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout, now = Date.now, limits = LIMITS }) {
   const servers = new Map(), open = new Set()
+  const held = new Map(), draining = new Map() // per caller name: request bytes held, refused connections still being drained
   let streams = 0, closed = false
   const unitOf = name => join(root, name, name + '.sock') // logical identity
   const pathOf = name => join(physicalRoot, name, name + '.sock') // where the socket is
@@ -48,29 +52,56 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
     for (const name of entries) if (CALLER_NAME.test(name)) activated.add(name); else report(name, 'invalid-name')
   })()
 
+  // A refused connection: the answer, then (for at most maxDraining per name) what the caller still sends is read and dropped, so it can read the answer; past that, closed at once.
+  function refuse(connection, name, error, complete) {
+    const answer = JSON.stringify({ outcome: 'error', error }) + '\n', count = draining.get(name) ?? 0
+    if (complete || count >= limits.maxDraining) return void connection.end(answer, () => connection.destroy())
+    draining.set(name, count + 1)
+    const timer = setTimer(() => connection.destroy(), limits.idleMs)
+    connection.once('close', () => { clearTimer(timer); draining.set(name, draining.get(name) - 1) })
+    connection.on('data', chunk => { if (chunk.includes(10)) connection.destroy() }).once('end', () => connection.destroy())
+    connection.end(answer)
+  }
+
   // One connection: one request line in, one answer line out; a run / http-stream then pumps raw bytes between the caller and the module child, as the relay does.
   async function handle(connection, name) {
     open.add(connection); connection.on('error', () => connection.destroy()); connection.on('close', () => open.delete(connection))
-    let listener = null, streamPath = null, taken = false, joined = null
+    let listener = null, streamPath = null, taken = false, joined = null, charged = 0, calling = false
+    const charge = bytes => {
+      const more = Math.max(bytes, limits.cost) - charged, used = held.get(name) ?? 0
+      if (more <= 0) return true
+      if (used + more > limits.budget) return false
+      held.set(name, used + more); charged += more
+      return true
+    }
+    const release = () => { if (charged) held.set(name, held.get(name) - charged); charged = 0 }
+    const answer = reply => connection.end(JSON.stringify(reply) + '\n', () => connection.destroy())
     try {
-      const line = await new Promise((resolve, reject) => {
-        const parts = []; let total = 0, timer
-        const arm = () => { clearTimer(timer); timer = setTimer(() => reject(new Error('slow')), LINE_MS) } // idle timer: re-armed by every chunk, so a big line on a slow link is not cut
+      if (!charge(0)) return refuse(connection, name, BUSY, false)
+      let line = await new Promise((resolve, reject) => {
+        const parts = [], started = now(); let total = 0, joinedParts = 0, timer
         const give = () => { connection.off('data', onData); clearTimer(timer) }
+        const fail = (reason, complete = false) => { give(); reject(Object.assign(new Error(reason), { complete })) }
+        // Idle timer, cut short by the total deadline, which grows with the bytes received: a big line on a slow link is not cut, a trickled one is.
+        const arm = () => { clearTimer(timer); timer = setTimer(() => fail('slow'), Math.max(0, Math.min(limits.idleMs, started + limits.baseMs + total * 1000 / limits.minRate - now()))) }
         const onData = chunk => {
-          const end = chunk.indexOf(10) // only the new chunk is scanned and joined once at the newline: re-joining per chunk is quadratic
+          const end = chunk.indexOf(10) // only the new chunk is scanned: re-joining per chunk is quadratic
           total += end >= 0 ? end : chunk.length
-          if (total > MAX_LINE) { give(); return reject(new Error('long')) }
+          if (total > MAX_LINE) return fail('long', end >= 0)
+          if (!charge(total)) return fail('busy', end >= 0)
           parts.push(end >= 0 ? chunk.subarray(0, end) : chunk)
-          if (end >= 0) { give(); resolve(Buffer.concat(parts)) } else arm()
+          if (end >= 0) { give(); return resolve(Buffer.concat(parts)) }
+          if (parts.length - joinedParts >= JOIN_PARTS) parts.push(Buffer.concat(parts.splice(joinedParts))), joinedParts++
+          arm()
         }
-        arm(); connection.on('data', onData); connection.once('close', () => reject(new Error('closed')))
+        arm(); connection.on('data', onData); connection.once('close', () => fail('closed'))
       })
       let request; try { request = JSON.parse(line.toString('utf8')) } catch { request = null }
-      if (!request || typeof request !== 'object' || Array.isArray(request)) return void connection.end(JSON.stringify(bad()) + '\n')
+      line = null
+      if (!request || typeof request !== 'object' || Array.isArray(request)) return void answer(bad())
       const frame = { via: 'caller-socket', peer: null, unit: unitOf(name), request }
       if (request.op === 'run' || request.op === 'http-stream') {
-        if (streams >= MAX_STREAMS) return void connection.end(JSON.stringify({ outcome: 'error', error: 'The module is busy; try again.' }) + '\n')
+        if (streams >= MAX_STREAMS) return void answer({ outcome: 'error', error: BUSY })
         streams++; taken = true
         // The IPC contract takes a stream only as <folder>/runs/<uuid>.sock: both folders are private to this uid (the module child is the same uid), the socket 0600.
         const runs = join(streamDir, 'runs')
@@ -83,18 +114,27 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
         joined.catch(() => {})
       }
       let guard; const slow = new Promise(resolve => { guard = setTimer(() => resolve({ outcome: 'error', error: 'Timed out.' }), request.op === 'http' ? HTTP_ANSWER_SECONDS * 1000 : ANSWER_MS); guard?.unref?.() })
-      const reply = await Promise.race([relayAnswer(frame, facade), slow]).catch(bad).finally(() => clearTimer(guard))
+      // The request stays charged until the call itself settles: a timed-out answer to the caller does not free what the facade still holds.
+      const pending = Promise.resolve().then(() => relayAnswer(frame, facade))
+      calling = true; pending.then(release, release)
+      const reply = await Promise.race([pending, slow]).catch(bad).finally(() => clearTimer(guard))
       if (listener && reply?.outcome === 'granted') {
+        frame.request = request = null // the stream holds no request
         connection.write(JSON.stringify(reply) + '\n')
         const other = await joined
         other.on('error', () => other.destroy())
         connection.pipe(other); other.pipe(connection)
         await new Promise(resolve => other.once('close', resolve))
         connection.destroy()
-      } else if (!connection.destroyed) connection.end(JSON.stringify(reply) + '\n')
+      } else if (!connection.destroyed) answer(reply)
     } catch (error) {
-      if (!connection.destroyed) { connection.end(JSON.stringify(error?.message === 'long' ? { outcome: 'error', error: 'The request is too large.' } : bad()) + '\n'); connection.resume() } // resume: drop what the client still sends so the answer is not reset away
+      release() // before the refusal is drained
+      if (connection.destroyed) return
+      if (error?.message === 'busy') refuse(connection, name, BUSY, error.complete)
+      else if (error?.message === 'long') refuse(connection, name, 'The request is too large.', error.complete)
+      else answer(bad())
     } finally {
+      if (!calling) release()
       if (taken) streams--
       if (listener) { listener.close(); if (streamPath) rm(streamPath, { force: true }).catch(() => {}) }
     }

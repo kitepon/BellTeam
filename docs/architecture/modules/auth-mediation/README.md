@@ -266,7 +266,7 @@ flowchart LR
 
 A container product of the Owner (MMOBank's server) cannot use host.sock: that socket names the caller by a folder the client claims, so any container that could open it could claim another unit's keys. Instead the relay creates one socket per container caller, `callers/<name>/<name>.sock` under the shared auth-mediation folder (host: `/home/kite/BellTeam/runtime/data/shared/tools/auth-mediation/callers/<name>/<name>.sock`, mode 0666 so a container uid can open it, the folder 0755 so the socket survives a relay restart when only the folder is mounted). The relay names the caller by the socket (unit id = the socket's path in the BellTeam container) and forwards `{via:'caller-socket', unit, request}`; the body endpoint accepts only the key-use operations (`wrap`, `unwrap`, `sign`, `sign-digest`, `ssh-*`), `http` and `mail-send` on it, never exec or admin. The relay serves only the legacy callers in `relay.py` (`CALLERS = ("mmobank", "auctionbot", "reminderbot-public", "yuihome", "forklore-web", "forklore-mcp", "ip-mcp", "call-bridge", "x-article-mcp", "bingo", "bellteam-push", "bughub", "approval-box", "books", "bellteam-body", "moomoo-live", "moomoo-japan", "moomoo-manual", "repopeek-mcp", "repopatch-mcp", "bellteam-mcp", "odelic-bridge")`), a list that only shrinks; at start it unlinks the socket a removed name left behind. New callers are protected folders (see "Body-hosted caller sockets"); the relay reads a line in linear time (parts joined once at the newline) with one in-memory ceiling, `HTTP_LINE_CEILING` (deadlines and the per-caller byte budget: see "Caller request-line admission"), and holds at most 8 open run streams at one moment; 8 run streams at once is the intended limit (the run owners today: Gretel's restore and VPS admin, Nero's cloudflared, at most one each per item); `bellteam-push` and `bellteam-body` (the BellTeam body itself, uid/gid 1001, forwarding seat MCP traffic to the call bridge with the bridge bearer through `http-stream`) are restricted: its socket is 0660 and the relay never re-chmods its folder, so the host prepares the folder once (group = the service group, setgid, 0750) and the socket inherits that group; unprepared, only the relay's uid can open it). When the list is empty the relay's caller sockets are deleted. Line protocol for key use: `{"op":"wrap"|"unwrap","name":"<key name>","data":"<base64, wrap 1..1024 bytes>","aad":"<optional, 256 chars>"}` -> `{"outcome":"granted","data":"<base64>"}` or `{"outcome":"denied"|"unknown-caller"|"not-registered"|"error","error":"..."}`.
 
-## Caller request-line admission (target contract, SEC-342)
+## Caller request-line admission (SEC-342)
 
 Bounds what one caller name can make a listener hold in memory. Applies to every **caller socket** request line: the Body-hosted ones (`src/auth-mediation-caller-sockets.mjs`) and the legacy ones of `relay.py` (still deployed: the image ships it and the Body starts it on every install with auth-mediation). `container.sock` and `host.sock` are seats' doors and keep their current rules (seats are not counted as attackers here).
 
@@ -275,17 +275,18 @@ Constants are owned by `src/auth-mediation-protocol.mjs`; `relay.py` repeats the
 | Name | Value | Meaning |
 |---|---|---|
 | `HTTP_LINE_CEILING` | unchanged | largest single request line (the 100 MiB message ceiling as base64) |
-| `CALLER_LINE_BUDGET` | 2 x `HTTP_LINE_CEILING` | request bytes one caller name may have held at one moment, so two maximal requests always fit |
-| `CALLER_CONNECTION_COST` | 64 KiB | the least a connection is charged while it holds a line (also bounds the number of connections, about 5,900 per name, and the overhead of tiny chunks) |
-| `LINE_IDLE` | 10 s, unchanged | no byte for this long ends the read |
-| `LINE_BASE`, `LINE_MIN_RATE` | 30 s, 256 KiB/s | total deadline: a line with `n` bytes received must be complete within `LINE_BASE + n / LINE_MIN_RATE` (about 12.5 min for a maximal line) |
+| `CALLER_LINE_BUDGET` | 2 x `HTTP_LINE_CEILING` + 64 x `CALLER_LINE_COST` | request bytes one caller name may have held at one moment: two maximal requests fit with room for small calls |
+| `CALLER_LINE_COST` | 64 KiB | the least a connection is charged while it holds a line (so about 5,900 charged connections per name) |
+| `CALLER_MAX_DRAINING` | 16 | refused connections per name whose remaining input is still read |
+| `CALLER_LINE_IDLE` | 10 s | no byte for this long ends the read |
+| `CALLER_LINE_BASE`, `CALLER_LINE_MIN_RATE` | 30 s, 256 KiB/s | total deadline: a line with `n` bytes received must be complete within `BASE + n / MIN_RATE` (about 12.5 min for a maximal line) |
 
 Rules:
 
-- The budget is per caller name and per listener process. Charge = `max(bytes received, CALLER_CONNECTION_COST)`, taken at accept and grown with each chunk.
-- A connection whose charge would take its name over the budget is the **excess** one: it alone gets `{"outcome":"error","error":"The module is busy; try again."}`. Held connections, other names and `container.sock` / `host.sock` are not affected.
-- The charge is held while the request is held: until the answer is handed to the caller, or (run / http-stream) until `granted`, after which the line is dropped and the stream is bounded by the 8-stream limit. Every exit releases it once.
-- A refused connection is drained for at most `LINE_IDLE` in total (dropped bytes are never stored), then closed.
+- The budget is per caller name and per listener process. Charge = `max(bytes received, CALLER_LINE_COST)`, taken at accept and grown with each chunk. Small chunks are joined (every 64 in the Body, one growing buffer in `relay.py`), so a trickled line does not hold one object per few bytes.
+- A connection whose charge would take its name over the budget is the **excess** one: it alone gets `{"outcome":"error","error":"The module is busy; try again."}`. Held connections, the budgets of other names and `container.sock` / `host.sock` are not affected. Current clients do not retry a busy answer (`auth serve` answers 502, `authHttpStream` reports `CALL_BRIDGE_UNREACHABLE`); only a name above two maximal requests meets it.
+- The charge is held while the request is held: until the call behind it settles. In the Body a timeout answer to the caller, or a caller that leaves, does not release it; the facade call settling does (run / http-stream: at `granted`, after which the request is dropped and the stream is bounded by the 8-stream limit). Every exit releases it once.
+- A refused connection (busy or too large) is drained for at most `CALLER_LINE_IDLE` in total (dropped bytes are never stored), then closed. At most `CALLER_MAX_DRAINING` per name are drained; past that, or when the line was already complete, the answer is sent and the connection closed at once (a client still writing a large line then sees a broken pipe).
 - A deadline or idle end answers as today (`Bad request.`). Only the line read has the deadline; the answer wait is unchanged.
 
 ```mermaid
@@ -299,23 +300,24 @@ flowchart LR
 
 | State (one connection) | Event | Next state |
 |---|---|---|
-| Accepted | name has room for `CALLER_CONNECTION_COST` | Reading (charged) |
-| Accepted | no room | Draining (busy sent) |
+| Accepted | name has room for `CALLER_LINE_COST` | Reading (charged) |
+| Accepted | no room | Draining (busy sent), or Closed past `CALLER_MAX_DRAINING` |
 | Reading | chunk, name has room | Reading (charge grows, deadline moves with the size) |
-| Reading | chunk, no room | Draining (busy sent, charge released) |
+| Reading | chunk, no room | Draining (busy sent, charge released), or Closed past the bound or on a complete line |
 | Reading | line over `HTTP_LINE_CEILING` | Draining (`The request is too large.`, released) |
 | Reading | idle or total deadline | Closed (`Bad request.`, released) |
 | Reading | caller closes or socket error | Closed (released) |
 | Reading | newline | Waiting for the answer (charge kept) |
-| Waiting | answer, timeout or failure | Closed (released) |
+| Waiting | the call settles (answer or failure) | Closed (released) |
+| Waiting | Body: answer wait timed out | Closed to the caller (`Timed out.`), charge kept until the call settles |
 | Waiting | `granted` for run / http-stream | Streaming (released) |
-| Waiting | caller closes | Waiting (the request is still held); Closed (released) when the call ends |
-| Draining | end of input, or `LINE_IDLE` after entry | Closed |
+| Waiting | caller closes | Waiting (the request is still held); released when the call settles |
+| Draining | newline, end of input, or `CALLER_LINE_IDLE` after entry | Closed |
 | any | listener or process restart | ledger empty (memory only, nothing persisted) |
 
-Self-exit: every charged state ends by an answer, a deadline or a close, and releases; a refused caller simply tries again. Protection named: an OOM kill of the Body drops every seat's work in flight (data loss).
+Self-exit: every charged state ends by the call settling (each has its own deadline), a line deadline or a close, and releases; a refused caller can send again once the held requests end. Protection named: an OOM kill of the Body drops every seat's work in flight (data loss).
 
-Limits, stated: the ledger counts request bytes, not the parsed copies made while one is processed (a small constant multiple); a name served by both listeners (protected folder and still in `CALLERS`) has one budget in each; unread **reply** bytes are outside this contract (they need a granted item).
+Limits, stated: the ledger counts request bytes, not the parsed copies made while one is processed (a small constant multiple); behind the ledger all callers share the module IPC credit for queued frames (`module-ipc.mjs`, about 420 MB), so while one name holds two maximal lines another name's large line can be refused as "The authentication module is not running." (follow-up task for the IPC owner); `relay.py` cannot see when the Body's call settles, so it releases on the Body's answer or its own wait (45 s except `http`), and a request still queued behind that is bounded by the same IPC credit; drained and charged connections are bounded per name, not across all names; a name served by both listeners (protected folder and still in `CALLERS`) has one budget in each; unread **reply** bytes are outside this contract (they need a granted item).
 
 ## Function map
 
