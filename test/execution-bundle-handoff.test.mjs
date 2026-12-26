@@ -12,6 +12,8 @@ async function bundle(root, name, patches = []) {
   const path = join(root, name)
   await mkdir(path)
   await cp(source, join(path, 'src'), { recursive: true })
+  // remote-seats.mjs imports the ratchet module's remote hooks (EXECUTION_FILES carries the same files).
+  await cp(join(source, '../integrations/ratchet'), join(path, 'integrations/ratchet'), { recursive: true })
   await symlink(await realpath(new URL('../node_modules', import.meta.url)), join(path, 'node_modules'), 'dir')
   for (const [file, before, after] of patches) {
     const target = join(path, 'src', file), text = await readFile(target, 'utf8')

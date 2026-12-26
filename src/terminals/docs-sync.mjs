@@ -73,18 +73,87 @@ function writeFileAtomic(fs, path, crypto, file, data, limits) {
   return { bytes: data.length }
 }
 
-// Project-scoped Claude settings (terminals.project.writeClaudeHooks): sets ONLY the top-level `hooks` key of one settings.json, every other key stays; the same function runs on the terminal.
-// A file that is not a JSON object is never overwritten. `data` = the hooks object as JSON bytes. Needs writeFileAtomic beside it.
-function mergeHooksFile(fs, path, crypto, file, data, limits) {
+// Harness hook files (terminals.project.writeClaudeHooks / writeHarnessHooks): sets ONLY `hooks` (or, with `whole`, the top-level keys given in `data`, JSON bytes), every other key stays; the same function runs on the terminal.
+// A file that is not a JSON object is never overwritten. Needs writeFileAtomic beside it.
+function mergeHooksFile(fs, path, crypto, file, data, limits, whole = false) {
   const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
-  let hooks
-  try { hooks = JSON.parse(data.toString()) } catch { hooks = null }
-  if (!plain(hooks)) throw Object.assign(new Error('DOCS_BUNDLE_INVALID'), { code: 'DOCS_BUNDLE_INVALID' })
+  let patch
+  try { patch = JSON.parse(data.toString()) } catch { patch = null }
+  if (!plain(patch)) throw Object.assign(new Error('DOCS_BUNDLE_INVALID'), { code: 'DOCS_BUNDLE_INVALID' })
   let settings = {}
   try { settings = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (error) { if (error.code !== 'ENOENT') settings = null }
   if (!plain(settings)) throw Object.assign(new Error('DOCS_SETTINGS_INVALID'), { code: 'DOCS_SETTINGS_INVALID' })
   fs.mkdirSync(path.dirname(file), { recursive: true })
-  return writeFileAtomic(fs, path, crypto, file, Buffer.from(JSON.stringify({ ...settings, hooks }, null, 2) + '\n'), limits)
+  return writeFileAtomic(fs, path, crypto, file, Buffer.from(JSON.stringify({ ...settings, ...(whole ? patch : { hooks: patch }) }, null, 2) + '\n'), limits)
+}
+
+// terminals.project.writeHarnessHooks: the hook file of one non-Claude harness (terminals/README.md "Remote harness hooks"); the same function runs on the terminal.
+// Needs mergeHooksFile, writeFileAtomic and trustCodexHooks beside it.
+function writeHarnessHooksFile(fs, path, crypto, os, cp, botDir, data, limits) {
+  const { harness, hooks } = JSON.parse(data.toString())
+  const parts = { codex: ['.codex', 'hooks.json'], cursor: ['.cursor', 'hooks.json'], grok: ['.grok', 'hooks', 'bellteam-ratchet.json'], antigravity: ['.agents', 'hooks.json'] }[harness]
+  const file = path.join(botDir, ...parts)
+  // a linked hook folder would put the write outside the Bot folder
+  let at = botDir
+  for (const part of parts.slice(0, -1)) {
+    at = path.join(at, part)
+    let link = false
+    try { link = fs.lstatSync(at).isSymbolicLink() } catch (error) { if (error.code !== 'ENOENT') throw error }
+    if (link) throw Object.assign(new Error('DOCS_NOT_DIRECTORY'), { code: 'DOCS_NOT_DIRECTORY' })
+  }
+  const patch = harness === 'antigravity' ? hooks : harness === 'cursor' ? { version: 1, hooks } : { hooks }
+  const written = mergeHooksFile(fs, path, crypto, file, Buffer.from(JSON.stringify(patch)), limits, true)
+  return harness === 'codex' ? trustCodexHooks(cp, fs, path, os, botDir, file).then(() => written) : written
+}
+
+// Codex runs a new hook only in a trusted project and with a recorded hash (its own app-server writes both; src/rtk-hooks.mjs is the container's twin).
+// The seat's CODEX_HOME is <workspaceRoot>/codex-home when terminals prepared it.
+function trustCodexHooks(cp, fs, path, os, botDir, file) {
+  const home = path.join(botDir, '..', '..', 'codex-home'), env = { ...process.env }
+  if (fs.existsSync(home)) env.CODEX_HOME = home
+  let config = path.join(env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'config.toml')
+  try { config = fs.realpathSync(config) } catch {} // codex-home/config.toml is a link to the host file: write the file, keep the link
+  const failure = code => Object.assign(new Error(code), { code })
+  const child = cp.spawn('codex', ['app-server'], { env, cwd: botDir, shell: os.platform() === 'win32', stdio: ['pipe', 'pipe', 'ignore'] })
+  const waiting = new Map()
+  let buffer = '', id = 0, gone = null
+  const end = () => { gone = failure('DOCS_CODEX_UNAVAILABLE'); for (const [, pending] of waiting) pending[1](gone) }
+  child.on('error', end); child.on('close', end); child.stdin.on('error', () => {})
+  child.stdout.on('data', chunk => {
+    buffer += chunk
+    const lines = buffer.split('\n')
+    buffer = lines.pop()
+    for (const line of lines) {
+      let message
+      try { message = JSON.parse(line) } catch { continue }
+      const pending = waiting.get(message.id)
+      if (pending) message.error ? pending[1](failure('DOCS_CODEX_HOOK_NOT_TRUSTED')) : pending[0](message.result)
+    }
+  })
+  const send = message => child.stdin.write(JSON.stringify(message) + '\n')
+  const call = (method, params) => new Promise((resolve, reject) => {
+    if (gone) return reject(gone)
+    waiting.set(++id, [resolve, reject]); send({ id, method, params })
+  })
+  const write = edits => call('config/batchWrite', { edits, filePath: config })
+  const listed = async () => ((await call('hooks/list', { cwds: [botDir] }))?.data?.[0]?.hooks || []).filter(hook => hook.sourcePath === fs.realpathSync(file) || hook.sourcePath === file)
+  const trusted = hook => hook.enabled && hook.trustStatus === 'trusted'
+  const set = (keyPath, value) => ({ keyPath, value, mergeStrategy: 'replace' })
+  const timer = setTimeout(() => child.kill('SIGKILL'), 30000)
+  return (async () => {
+    await call('initialize', { clientInfo: { name: 'bellteam', version: '1' }, capabilities: { experimentalApi: true } })
+    send({ method: 'initialized' })
+    const current = (await call('config/read', { cwd: botDir, includeLayers: false }))?.config || {}
+    // an explicit features.hooks = false is the user's own setting and stays
+    await write([set('projects.' + JSON.stringify(botDir) + '.trust_level', 'trusted'), ...(current.features?.hooks == null ? [set('features.hooks', true)] : [])])
+    const edits = (await listed()).filter(hook => !trusted(hook)).flatMap(hook => {
+      const key = 'hooks.state.' + JSON.stringify(hook.key)
+      return [set(key + '.trusted_hash', hook.currentHash), set(key + '.enabled', true)]
+    })
+    if (edits.length) await write(edits)
+    const after = await listed()
+    if (!after.length || !after.every(trusted)) throw failure('DOCS_CODEX_HOOK_NOT_TRUSTED')
+  })().finally(() => { clearTimeout(timer); child.kill('SIGKILL') })
 }
 
 // Isolated CODEX_HOME (terminals/README.md): mirrors ~/.codex into <workspaceRoot>/codex-home without AGENTS.md or AGENTS.override.md
@@ -171,26 +240,29 @@ export const exportLocal = async (fs, path, crypto, dir) => exportDir(fs, path, 
 export const importLocal = async (fs, path, crypto, dir, bundle) => importBundle(fs, path, crypto, dir, bundle, LIMITS)
 export const prepareCodexHomeLocal = async (fs, path, os, dir) => prepareCodexHome(fs, path, os, dir)
 
-// The terminal's program: argv = <export|import|mirror|write|hooks|codex-home> <dir>; the bundle comes in on stdin (import/mirror/write/hooks) or out on stdout (export/codex-home), one JSON line, exit 0.
+// The terminal's program: argv = <export|import|mirror|write|hooks|codex-home|harness-hooks> <dir>; the bundle comes in on stdin (import/mirror/write/hooks/harness-hooks) or out on stdout (export/codex-home), one JSON line, exit 0.
 // A failure is {"error":CODE} on stdout with exit 0, so ssh's own failure (255) stays distinguishable.
-const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], hooks: ['mergeHooksFile', mergeHooksFile], 'codex-home': ['prepareCodexHome', prepareCodexHome] }
+const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], hooks: ['mergeHooksFile', mergeHooksFile], 'codex-home': ['prepareCodexHome', prepareCodexHome], 'harness-hooks': ['writeHarnessHooksFile', writeHarnessHooksFile] }
 export const remoteScript = mode => {
   const [fnName, fn] = REMOTE_FNS[mode]
   // only the function this mode runs: the Windows cmd line is short. 'mirror' is import that may replace a differing file, so it also carries writeFileAtomic.
   return `const fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require('os'),L=${JSON.stringify(LIMITS)};`
     + `const ${fnName}=${fn.toString()};`
-    + (mode === 'mirror' || mode === 'hooks' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
+    + (mode === 'mirror' || mode === 'hooks' || mode === 'harness-hooks' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
+    + (mode === 'harness-hooks' ? `const cp=require('child_process');const mergeHooksFile=${mergeHooksFile.toString()};const trustCodexHooks=${trustCodexHooks.toString()};` : '')
     + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^DOCS_/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
     + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
     + (mode === 'export' ? `try{out(exportDir(fs,path,crypto,dir,L))}catch(e){fail(e)}`
       : mode === 'codex-home' ? `try{out(prepareCodexHome(fs,path,os,dir))}catch(e){fail(e)}`
+      : mode === 'harness-hooks' ? `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>new Promise(r=>r(writeHarnessHooksFile(fs,path,crypto,os,cp,dir,Buffer.concat(c),L))).then(out,fail))`
         : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : mode === 'hooks' ? 'mergeHooksFile(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
 }
 
 // The one command line the terminal runs; the script travels base64 so no shell (sh, cmd) has anything to interpret.
+// indentation and whole-line comments are dropped: the harness-hooks script would pass the Windows cmd limit (8191) with them
 export const remoteCommand = (mode, dir) => ({
   command: 'node',
-  args: ['-e', `eval(Buffer.from('${Buffer.from(remoteScript(mode)).toString('base64')}','base64').toString())`, mode, dir]
+  args: ['-e', `eval(Buffer.from('${Buffer.from(remoteScript(mode).replace(/^\s+(\/\/.*\n\s*)*/gm, '')).toString('base64')}','base64').toString())`, mode, dir]
 })
 
 export const SAFE_ARG = /^[A-Za-z0-9_.:\\/ @+=,~()-]+$/ // what Windows cmd is given verbatim inside double quotes (no " % ^ & | < > !)

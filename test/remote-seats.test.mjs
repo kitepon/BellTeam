@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { RemoteSeats, gitIdentityEnv, pieces, remoteSeatNotStarted, workspaceRootFor } from '../src/remote-seats.mjs'
+import { remoteHooks } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { BOT_GIT_IDENTITY } from '../src/bot-environment.mjs'
 
@@ -80,7 +81,7 @@ test('prepare: the same agent_launch args plus terminal target, folder, context 
   assert.deepEqual(theirs.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES])
 })
 
-test('prepare writes the project-scoped Ratchet hook for a Claude seat only, and a failed write never stops the launch', async t => {
+test('prepare registers the custom-rule hook of every harness family (F24), merged with the shared Claude hook; a failed write never stops the launch', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'ratchet-e1-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const e1 = join(dir, 'harness-entries.json')
@@ -91,19 +92,48 @@ test('prepare writes the project-scoped Ratchet hook for a Claude seat only, and
     seats.ratchetEntries = ratchetEntries
     seats.terminals.connection.workspace = async () => ({ reason: null, workspaceRevision: '1'.repeat(16), botDir: { path: String.raw`C:\Users\quo\BellTeam\bots\bot-aaaa1111`, shared: String.raw`C:\Users\quo\BellTeam\shared`, ready: true } })
     seats.terminals.connection.writeClaudeHooks = async request => { written.push(request); return { reason } }
+    seats.terminals.connection.writeHarnessHooks = async request => { written.push(request); return { reason } }
     return seats.prepare(bot, args, { harness: args.harness })
   }
   await run(launchArgs)
-  assert.equal(written.length, 1)
-  assert.deepEqual(written[0].terminalId, bot.terminalId)
-  assert.equal(written[0].hooks.PreToolUse[0].matcher, 'Bash|Edit|Write|MultiEdit')
-  assert.equal(written[0].hooks.PreToolUse[0].hooks[0].command, 'node "C:/Users/quo/BellTeam/shared/tools/ratchet-hook/bin/bellteam-ratchet.mjs" hook claude')
-  await run({ ...launchArgs, harness: 'codex-cli' })
+  const [shared, custom] = written[0].hooks.PreToolUse
+  assert.equal(written[0].terminalId, bot.terminalId)
+  assert.equal(shared.hooks[0].command, 'node "C:/Users/quo/BellTeam/shared/tools/ratchet-hook/bin/bellteam-ratchet.mjs" hook claude')
+  assert.deepEqual(custom, remoteHooks('claude').PreToolUse[0])
   await run(launchArgs, { ratchetEntries: join(dir, 'missing.json') })
-  assert.equal(written.length, 1, 'no hook write for Codex or without an E1 file')
+  assert.deepEqual(written[1].hooks, remoteHooks('claude'), 'a public install still gets the custom rules')
+  for (const harness of ['codex-cli', 'cursor-agent', 'grok-machine', 'antigravity-machine']) {
+    written.length = 0
+    await run({ ...launchArgs, harness })
+    const family = harness.split('-')[0]
+    assert.deepEqual(written, [{ terminalId: bot.terminalId, botId: bot.id, harness: family, hooks: remoteHooks(family) }])
+  }
   const prepared = await run(launchArgs, { reason: 'TERMINAL_UNAVAILABLE' })
-  assert.equal(written.length, 2)
   assert.ok(prepared.args.terminal, 'the launch inputs are still prepared')
+})
+
+test('BELLTEAM_RATCHET_URL carries the terminal-side forward port on both routes, never the container port (F24)', async () => {
+  const run = async (answer, { remote } = {}) => {
+    const { seats } = fixture()
+    const calls = []
+    seats.routes.client = { async call(name, args) { calls.push([name, args]); return answer(args) } }
+    if (remote) {
+      const target = seats.terminals.connection.target
+      seats.terminals.connection.target = async request => ({ ...await target(request), remote: { host: 'mac' }, forward: { id: 'mac-fwd' } })
+    }
+    const prepared = await seats.prepare(bot, launchArgs, { harness: 'claude-code' })
+    return { calls, env: await prepared.privateEnv.resolve(), names: prepared.privateEnv.names }
+  }
+  const terminalRoute = await run(() => ({ structuredContent: { port: 51000 } }))
+  assert.deepEqual(terminalRoute.calls, [['ensure_forward', { id: terminal.ref, to: { host: '127.0.0.1', port: 4183 } }]])
+  assert.equal(terminalRoute.env.BELLTEAM_RATCHET_URL, 'http://127.0.0.1:51000/api/seat-mcp/ratchet')
+  assert.ok(terminalRoute.names.includes('BELLTEAM_RATCHET_URL'))
+  const remoteRoute = await run(() => ({ structuredContent: { port: 52000 } }), { remote: true })
+  assert.equal(remoteRoute.calls.length, 1)
+  assert.equal(remoteRoute.env.BELLTEAM_RATCHET_URL, 'http://127.0.0.1:52000/api/seat-mcp/ratchet')
+  const none = await run(() => { throw code('FORWARD_NOT_READY') })
+  assert.equal('BELLTEAM_RATCHET_URL' in none.env, false)
+  assert.equal(none.names.includes('BELLTEAM_RATCHET_URL'), false)
 })
 
 test('remote Codex launch recomposes oversize context within the byte budget without changing the rules', async () => {
