@@ -899,7 +899,7 @@ test('personal MCPs: upserted into every harness, removed when dropped, a failed
   assert.deepEqual(JSON.parse(await readFile(join(home, '.cursor/mcp.json'), 'utf8')).mcpServers['my-tool'], { command: 'my-mcp', args: ['--x'], env: { K: 'v' } })
   assert.equal(codexServers['my-tool'].command, 'my-mcp')
   grokDown = true
-  await apply([])
+  assert.equal((await apply([])).personalFailures.length, 1)
   assert.deepEqual(JSON.parse(await readFile(join(home, '.cursor/mcp.json'), 'utf8')).mcpServers, {})
   assert.deepEqual(JSON.parse(await readFile(join(home, '.gemini/config/mcp_config.json'), 'utf8')).mcpServers, {})
   assert.deepEqual(codexServers, {})

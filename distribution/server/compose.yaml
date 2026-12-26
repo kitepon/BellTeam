@@ -25,7 +25,7 @@ services:
       BELLTEAM_CALL_BRIDGE_MCP_URL: ${BELLTEAM_CALL_BRIDGE_MCP_URL:-}
     ports:
       - "${BELLTEAM_BIND_IP:-0.0.0.0}:18891:4180"
-      - "${BELLTEAM_BIND_IP:-0.0.0.0}:18892:4182"
+      - "${BELLTEAM_ADMIN_BIND_IP:-127.0.0.1}:18892:4182"
     volumes:
       - type: volume
         source: aiterm-state

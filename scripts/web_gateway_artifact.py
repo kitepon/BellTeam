@@ -319,6 +319,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/bot-environment.mjs',
     'src/bot-execution-errors.mjs',
     'src/bot-goals.mjs',
+    'src/install-config.mjs',
     'src/bot-session-state.mjs',
     'src/capacity-continuation.mjs',
     'src/claude-limit-text.mjs',

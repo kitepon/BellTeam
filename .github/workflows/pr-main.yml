@@ -85,6 +85,15 @@ jobs:
           os.execv('/usr/bin/mv.real', ['mv'] + sys.argv[1:])
           SHIM
           sudo chmod 0755 /usr/bin/mv
+      # Without these the tests that need them skip on every run (Stage-3 F14): module mocks, the pinned Ratchet binary, the pinned Lattice CLI.
+      - name: Test prerequisites
+        if: steps.diff.outputs.code == 'true'
+        run: |
+          echo "NODE_OPTIONS=--experimental-test-module-mocks" >> "$GITHUB_ENV"
+          bash integrations/ratchet/install.sh --in-tree
+          npm ci --omit=dev --prefix distribution/lattice
+          sudo mkdir -p /app/src/lattice
+          sudo ln -s "$GITHUB_WORKSPACE/distribution/lattice/node_modules" /app/src/lattice/node_modules
       # Pull request: only the tests testgate relates to the change. Push to main: the whole suite.
       - name: Tests related to the change
         if: steps.diff.outputs.code == 'true' && github.event_name == 'pull_request'

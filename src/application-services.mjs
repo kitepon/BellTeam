@@ -56,7 +56,8 @@ import { createAuthMediationRelay } from './auth-mediation-relay.mjs'
 import { createAuthMediationCallerSockets } from './auth-mediation-caller-sockets.mjs'
 import { createRunningExclusions } from './running-exclusions.mjs'
 import { createSeatCredentials } from './seat-credentials.mjs'
-import { createTerminalKeyHolder, TERMINAL_KEY_OPERATOR, TERMINAL_KEYS } from './terminal-key-holder.mjs'
+import { createTerminalKeyHolder } from './terminal-key-holder.mjs'
+import { readTerminalKeyConfig } from './install-config.mjs'
 import { createCredentialRefresh } from './secret-credential-refresh.mjs'
 import { REMOTE_SEAT_MCP_PATH, seatCredentialMatches } from './seat-mcp.mjs'
 import { TERMINALS_UNAVAILABLE } from './http-terminals-api.mjs'
@@ -230,18 +231,19 @@ export function createBoundStreamSender({ getExecution, support, bots }) {
   return () => activeTransport() ? send : undefined
 }
 
-export function createApplicationTerminalKeyHolder({ configuration, bots, report, seatRunner = createSeatProcessRunner }) {
+export function createApplicationTerminalKeyHolder({ configuration, bots, report, seatRunner = createSeatProcessRunner, keyConfig = readTerminalKeyConfig() }) {
+  const { operator, keys } = keyConfig
   if (configuration === undefined) {
-    const project = bots.get(TERMINAL_KEY_OPERATOR)?.project
-    return project ? createTerminalKeyHolder({ run: seatRunner(project, { environment: 'base' }), report }) : null
+    const project = bots.get(operator)?.project
+    return project ? createTerminalKeyHolder({ keys, run: seatRunner(project, { environment: 'base' }), report }) : null
   }
   let selection
   try { selection = JSON.parse(configuration) } catch { /* Report the same safe code for malformed settings. */ }
   const { callerBotId, terminalId, keyName } = selection ?? {}
   if (!selection || Object.keys(selection).sort().join(',') !== 'callerBotId,keyName,terminalId'
-    || typeof callerBotId !== 'string' || !/^bot-[0-9a-f]{8}$/u.test(callerBotId) || callerBotId === TERMINAL_KEY_OPERATOR
-    || typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/u.test(terminalId) || Object.hasOwn(TERMINAL_KEYS, terminalId)
-    || typeof keyName !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$/u.test(keyName) || Object.values(TERMINAL_KEYS).includes(keyName)) {
+    || typeof callerBotId !== 'string' || !/^bot-[0-9a-f]{8}$/u.test(callerBotId) || callerBotId === operator
+    || typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/u.test(terminalId) || Object.hasOwn(keys, terminalId)
+    || typeof keyName !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$/u.test(keyName) || Object.values(keys).includes(keyName)) {
     report({ code: 'TERMINAL_KEY_HOLDER_CONFIG_INVALID', reason: 'invalid isolated holder selection' })
     return null
   }

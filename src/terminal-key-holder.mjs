@@ -1,19 +1,16 @@
-// Terminal ssh keys through the 認証仲介 module's ssh agent (Owner 2026-11-28, docs terminal-keys-module-agent-20261128.md): no key is ever loaded into
-// Aiterm or this parent. One long-lived command per body, `auth ssh fox,macbook,rabbit -- <holder script>`, run as the seat user from the operator Bot's folder
-// (the module identifies the caller by its working folder; Sakura's grants "sshkey fox|macbook|rabbit sign" name that seat). The module serves an agent on
-// /dev/shm/auth-XXXX/agent.sock for as long as the command runs; the script repoints ONE stable symlink at it, which is the `identity_agent` of every pinned
-// remote call and of Aiterm's forward keeper (it never re-reads a path, so the path must not change when the holder restarts).
-export const TERMINAL_KEY_OPERATOR = 'bot-09e6225c'
+// Terminal ssh keys through the 認証仲介 module's ssh agent (Owner 2026-11-28): no key is ever loaded into Aiterm or this parent. One long-lived
+// command per body, `auth ssh <key names> -- <holder script>`, run as the seat user from the operator Bot's folder (the module identifies the caller by
+// its working folder, so that seat needs the sign grants). The module serves an agent on /dev/shm/auth-XXXX/agent.sock for as long as the command runs;
+// the script repoints ONE stable symlink at it, which is the `identity_agent` of every pinned remote call and of Aiterm's forward keeper (it never
+// re-reads a path, so the path must not change when the holder restarts). The operator Bot and terminalId -> key name come from the install config.
 export const TERMINAL_AGENT_PATH = '/tmp/bellteam-terminals/agent/module.sock'
 export const AUTH_CLIENT = '/srv/bellteam/shared/tools/auth-mediation/bin/auth'
-// terminalId -> the module's key name (item "sshkey <name>"); the only terminals this reader owns.
-export const TERMINAL_KEYS = Object.freeze({ 'fox-windows': 'fox', macbook: 'macbook', 'rabbit-linux': 'rabbit' })
 // $1 = the symlink (its folder is made here: a fresh container has no /tmp/bellteam-terminals, live 11/28 Z238). Repoint atomically, drop it on exit only while it is still ours (a restarted holder may already own it).
 const HOLDER_SCRIPT = 'mkdir -p -m 700 "$(dirname "$1")" && ln -sf "$SSH_AUTH_SOCK" "$1.$$" && mv -Tf "$1.$$" "$1" || exit 1; '
   + 'trap \'[ "$(readlink "$1")" = "$SSH_AUTH_SOCK" ] && rm -f "$1"; exit 0\' TERM INT; while :; do sleep 600 & wait $!; done'
 const RESTART_FIRST_MS = 2000, RESTART_MAX_MS = 30_000, HEALTHY_MS = 60_000, FRESH_MS = 15_000, RETRY_MS = 3000
 
-export function createTerminalKeyHolder({ run, keys = TERMINAL_KEYS, path = TERMINAL_AGENT_PATH, auth = AUTH_CLIENT, now = Date.now,
+export function createTerminalKeyHolder({ run, keys = {}, path = TERMINAL_AGENT_PATH, auth = AUTH_CLIENT, now = Date.now,
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), report = () => {} }) {
   const control = new AbortController()
   let supervised = null, listing = null, checked = null

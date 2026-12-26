@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createTerminalKeyHolder, TERMINAL_AGENT_PATH, AUTH_CLIENT } from '../src/terminal-key-holder.mjs'
 
+const KEYS = { 'fox-windows': 'fox', macbook: 'macbook', 'rabbit-linux': 'rabbit' }
 const LIST = '256 SHA256:aaa fox (ED25519)\n256 SHA256:bbb macbook (ED25519)\n'
 function rig({ list = LIST, holderResults = [], report } = {}) {
   const calls = []
@@ -18,7 +19,7 @@ function rig({ list = LIST, holderResults = [], report } = {}) {
     }
     return { stdout: typeof list === 'function' ? list() : list, code: 0 }
   }
-  const holder = createTerminalKeyHolder({ run, now: () => clock, sleep: async ms => { clock += ms }, report })
+  const holder = createTerminalKeyHolder({ keys: KEYS, run, now: () => clock, sleep: async ms => { clock += ms }, report })
   return { holder, calls, holderRuns, tick: ms => { clock += ms } }
 }
 
@@ -82,7 +83,7 @@ test('a holder that exits is started again, with a backoff that grows while it k
     return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(new Error('abort'))))
   }
   const reports = []
-  const holder = createTerminalKeyHolder({ run, now: () => clock, sleep: async ms => { waits.push(ms) }, report: report => reports.push(report) })
+  const holder = createTerminalKeyHolder({ keys: KEYS, run, now: () => clock, sleep: async ms => { waits.push(ms) }, report: report => reports.push(report) })
   void holder.start()
   for (let i = 0; i < 20 && runs < 4; i++) await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(waits, [2000, 4000, 8000])
@@ -108,7 +109,7 @@ test('a rejecting report callback does not trigger an unhandled rejection or sto
     if (runs < 3) throw new Error('socket missing')
     return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(new Error('abort'))))
   }
-  const holder = createTerminalKeyHolder({
+  const holder = createTerminalKeyHolder({ keys: KEYS,
     run, now: () => 0, sleep: async () => {},
     report: () => Promise.reject(new Error('DIAGNOSTIC_INVALID')),
   })
@@ -125,7 +126,7 @@ test('the holder command discards its output instead of counting it against a bu
     if (command === AUTH_CLIENT) { seen = options; return new Promise(() => {}) }
     return { stdout: '', code: 0 }
   }
-  const holder = createTerminalKeyHolder({ run, now: () => 0, sleep: async () => {} })
+  const holder = createTerminalKeyHolder({ keys: KEYS, run, now: () => 0, sleep: async () => {} })
   void holder.start()
   await new Promise(resolve => setImmediate(resolve))
   holder.stop()

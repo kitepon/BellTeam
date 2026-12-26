@@ -78,3 +78,13 @@ test('apply failure: the record stays, sync is apply_failed with a safe message,
   await Promise.all([slow.resync(), slow.resync(), slow.resync()])
   assert.deepEqual(order, ['start', 'end', 'start', 'end', 'start', 'end'])
 })
+
+test('a harness that fails to write is reported as apply_failed, not synced, and resync clears it', async () => {
+  let failures = ['grok の my-tool を適用できませんでした（boom）']
+  const { inventory } = await rig({ extra: { apply: async () => ({ personalFailures: failures }) } })
+  const added = await inventory.add(stdio)
+  assert.equal(added.sync.state, 'apply_failed')
+  assert.match(added.sync.error, /grok の my-tool/u)
+  failures = []
+  assert.equal((await inventory.resync()).sync.state, 'synced')
+})

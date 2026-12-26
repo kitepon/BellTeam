@@ -16,7 +16,7 @@ const HOOK_FILES = { claude: '.claude/settings.json', codex: '.codex/hooks.json'
 const CURSOR_CLI_CONFIG = '.cursor/cli-config.json'
 const REGISTRY = fileURLToPath(new URL('../config/harness-products.json', import.meta.url))
 // Host-only products (internal tools) live in this optional overlay, never in the image (docs/architecture/modules/runtime/mcp-inventory.md). Absent = silent.
-const OVERLAY = '/srv/bellteam/shared/tools/harness-products.local.json'
+const OVERLAY = process.env.BELLTEAM_HARNESS_OVERLAY ?? '/srv/bellteam/shared/tools/harness-products.local.json'
 // Personal MCPs (the Owner's own list) go to every harness but gemini, whose entry is antigravity's.
 const PERSONAL = 'personal-mcps'
 const PERSONAL_HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'antigravity']
@@ -189,12 +189,20 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
   }
 
   // Personal MCPs: upserted like E1 servers; the previous pass's entries minus the wanted ones are removed below (a failed removal stays recorded and is retried).
+  // The inventory shows these (runtime/mcp-inventory.md). A CLI the user never installed is normal, not a failure.
+  const personalFailures = []
+  const personalFailure = (message, error) => { if (!(error?.code === 'ENOENT' && String(error?.syscall).startsWith('spawn'))) personalFailures.push(message) }
   const previousPersonal = applied[PERSONAL]?.entries ?? []
   if (personalMcps.length || previousPersonal.length) applied[PERSONAL] = { version: 1, entries: [] }
   for (const record of personalMcps) for (const harness of PERSONAL_HARNESSES) items.push({ name: record.id, harness, product: PERSONAL, entry: personalEntry(harness, record) })
   const wantedPersonal = new Set(personalMcps.flatMap(record => PERSONAL_HARNESSES.map(harness => `${harness}:${record.id}`)))
   const removedPersonal = previousPersonal.filter(key => !wantedPersonal.has(key)).map(key => ({ harness: key.split(':')[0], name: key.slice(key.indexOf(':') + 1), key }))
-  const tombstone = ({ key, harness, name }, error) => { applied[PERSONAL].entries.push(key); report(`BellTeam MCP ${PERSONAL}: ${harness} の ${name} を外せませんでした（${safeMessage(error)}）`) }
+  const tombstone = ({ key, harness, name }, error) => {
+    applied[PERSONAL].entries.push(key)
+    const message = `${harness} の ${name} を外せませんでした（${safeMessage(error)}）`
+    personalFailure(message, error)
+    report(`BellTeam MCP ${PERSONAL}: ${message}`)
+  }
   let grokList
   const syncAntigravity = item => mergeJson(join(home, '.gemini/config/mcp_config.json'), item)
   const sync = {
@@ -239,7 +247,11 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     antigravity: ({ name }) => removeJson(join(home, '.gemini/config/mcp_config.json'), name),
   }
   const done = item => applied[item.product].entries.push(`${item.harness}:${item.name}`)
-  const failed = (item, error) => report(`BellTeam MCP ${item.product}: ${item.harness} の ${item.name} を適用できませんでした（${safeMessage(error)}${error?.restoreFailure ?? ''}）`)
+  const failed = (item, error) => {
+    const message = `${item.harness} の ${item.name} を適用できませんでした（${safeMessage(error)}${error?.restoreFailure ?? ''}）`
+    if (item.product === PERSONAL) personalFailure(message, error)
+    report(`BellTeam MCP ${item.product}: ${message}`)
+  }
 
   for (const harness of ['claude', 'grok', 'cursor', 'gemini', 'antigravity']) {
     for (const item of items.filter(entry => entry.harness === harness)) {
@@ -289,6 +301,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
       })
     } catch (error) {
       for (const gone of codexGone) if (!applied[PERSONAL].entries.includes(gone.key)) applied[PERSONAL].entries.push(gone.key)
+      if (!noCodex(error) && (codexGone.length || codexItems.some(item => item.product === PERSONAL))) personalFailure(`codex の設定を適用できませんでした（${safeMessage(error)}）`, error)
       report(noCodex(error) ? 'BellTeam MCP: Codex が入っていないため、codex の設定を省きました' : `BellTeam MCP: Codexのapp-serverを使えませんでした（${safeMessage(error)}）`)
     }
   }
@@ -325,6 +338,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     await mkdir(dirname(recordPath), { recursive: true })
     await writeAtomic(recordPath, applied)
   }
+  return { personalFailures }
 }
 
 // Patch only what the product owns: an existing item is the product's when its command equals an E1 command or contains an `owns` substring.

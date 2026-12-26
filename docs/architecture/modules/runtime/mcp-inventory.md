@@ -39,6 +39,7 @@ flowchart LR
 | Applying | another add/remove/sync | Applying | queued on the same chain, never interleaved |
 | Applying | configureHarnesses ok | Synced | lastAppliedAt set, idle seats stopped without waiting |
 | Applying | configureHarnesses throws | ApplyFailed | store kept, error is safeMessage only |
+| Applying | configureHarnesses returns `personalFailures` (a personal MCP write or removal failed on a harness; a CLI that is not installed is not a failure) | ApplyFailed | store kept, error names harness and id, idle seats still restart for the harnesses that succeeded |
 | ApplyFailed | POST /sync, next add/remove | Applying | self-exit: retry re-applies all harnesses including removal tombstones |
 | any | Body restart | Synced (or ApplyFailed if the boot configure failed) | boot configure reads the store (absent = none) |
 

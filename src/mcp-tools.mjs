@@ -23,8 +23,8 @@ const ROOM_DEFINITION_READERS = new Set(['get_room', 'create_room', 'update_room
 export const bellTeamTools = Object.freeze([
   {
     name: 'list_models',
-    description: 'BellTeam内蔵のCLIが今返すモデルとエフォートをAitermから取得する。harness省略時は4種すべて。取得に失敗したCLIはerrorに理由を返す。AIのターンは起こさない。',
-    inputSchema: objectSchema({ harness: { type: 'string', enum: ['claude', 'codex', 'grok', 'cursor'] } }),
+    description: 'BellTeam内蔵のCLIが今返すモデルとエフォートをAitermから取得する。harness省略時は5種すべて。取得に失敗したCLIはerrorに理由を返す。AIのターンは起こさない。',
+    inputSchema: objectSchema({ harness: { type: 'string', enum: ['claude', 'codex', 'grok', 'cursor', 'antigravity'] } }),
     annotations: { readOnlyHint: true },
   },
   ...usageTools(objectSchema),

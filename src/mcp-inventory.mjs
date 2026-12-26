@@ -66,8 +66,10 @@ export function createMcpInventory({ store, userToolNames = async () => [], over
   async function applyNow() {
     sync = { ...sync, state: 'applying' }
     try {
-      await apply()
-      sync = { state: 'synced', lastAppliedAt: now(), error: null }
+      const failures = (await apply())?.personalFailures ?? []
+      sync = failures.length
+        ? { state: 'apply_failed', lastAppliedAt: sync.lastAppliedAt, error: failures.join(' / ') }
+        : { state: 'synced', lastAppliedAt: now(), error: null }
       void Promise.resolve().then(restartIdleSeats).catch(() => {})
     } catch (error) {
       sync = { state: 'apply_failed', lastAppliedAt: sync.lastAppliedAt, error: safeMessage(error) }
