@@ -31,7 +31,7 @@ export async function ensureSharedGitConfig(installRoot, { report = message => p
     }
     for (const [key, value] of [['user.name', 'BellTeam Bot'], ['user.email', 'bot@bellteam.invalid']]) {
       // exit 1 = the key is unset
-      const current = await git('git', ['config', '--file', file, '--get', key]).then(result => result.stdout.trim(), error => { if (error.code !== 1) throw error })
+      const current = await git('git', ['config', '--file', file, '--includes', '--get', key]).then(result => result.stdout.trim(), error => { if (error.code !== 1) throw error })
       if (!current) await git('git', ['config', '--file', file, key, value])
     }
   } catch (error) { report(`BellTeam git: 共有のgitconfigを用意できませんでした（${error.code ?? 'UNKNOWN'}）`) }

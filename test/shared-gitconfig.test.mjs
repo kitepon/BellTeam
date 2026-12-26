@@ -19,6 +19,13 @@ test('a fresh install can commit and set git config --global; existing values st
   await ensureSharedGitConfig(base)
   assert.equal(git('config', '--global', 'user.name').trim(), 'Owner')
 
+  const imported = await root(), own = join(imported, 'own.gitconfig'), shared = join(imported, 'shared/tools/github/gitconfig')
+  await mkdir(join(imported, 'shared/tools/github'), { recursive: true })
+  await writeFile(own, '[user]\n\tname = Imported\n\temail = imported@example.com\n')
+  await writeFile(shared, `[include]\n\tpath = ${own}\n`)
+  await ensureSharedGitConfig(imported)
+  assert.equal(await readFile(shared, 'utf8'), `[include]\n\tpath = ${own}\n`)
+
   const linked = await root(), target = join(linked, 'target')
   await writeFile(target, '')
   await mkdir(join(linked, 'shared/tools/github'), { recursive: true })
