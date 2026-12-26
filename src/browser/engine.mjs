@@ -704,9 +704,14 @@ export function createBrowserService({
       }
     },
 
-    async completeHandoff(sessionId) {
+    async completeHandoff(sessionId, notify = null) {
       const session = requireSessionForActor(sessionId, { actorKind: 'owner' })
       const ownerBotId = session.ownerBotId
+      const reason = session.handoffReason
+      // A throw leaves handoffReason set, so the Owner can hand back again.
+      if (ownerBotId && notify) await notify(ownerBotId)
+      // Closed while notifying, or the Bot already asked for another handoff: nothing of ours left to clear.
+      if (sessions.get(sessionId) !== session || session.handoffReason !== reason) return { ok: true, sessionId, ownerBotId }
       session.handoffReason = null
       broadcastState(session)
       // The Owner may have signed in from another tab of the same profile; a page still showing the sign-in form needs a reload to see the cookies.
