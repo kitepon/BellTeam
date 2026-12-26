@@ -618,6 +618,9 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // Terminal workspace root (Owner ruling 2026-12-09 19:14 JST): with the existing path_status/make_dir only (no Aiterm op), refuse a root that is or lies
   // inside a Git work tree (a `.git` at or above it), then make <root>/bots/<botId>/{docs,work,environment,assets,assets/character-sheet} and <root>/shared.
   // Idempotent, so launch and startup repeat it. Availability is a reason, never a throw.
+  // F61: the workspaceRevision of the last full folder pass per terminal and Bot (terminals/README.md "One full folder pass per terminal state").
+  const remembered = new Map()
+  const folderKey = (terminalId, botId) => `${terminalId}\n${botId}`
   const workspace = request => {
     const { terminalId, botId, workspaceRevision } = request ?? {}
     if (botId !== undefined && !(typeof botId === 'string' && BOT_ID.test(botId))) throw Object.assign(new Error('botId must be a member ID (letters, digits, - and _)'), { code: 'INVALID_BOT_ID', status: 400 })
@@ -628,7 +631,9 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       observation.workspaceRevision = workspacePin(record, generation)
       return workspaceRevision !== undefined && workspaceRevision !== observation.workspaceRevision ? 'TERMINAL_TARGET_CHANGED' : null
     }
-    return track(() => onFolder(terminalId, observation, null, {}, null, async (session, record, current) => {
+    let fullPass = false
+    return track(async () => {
+      const answer = await onFolder(terminalId, observation, null, {}, null, async (session, record, current) => {
       const os = record.os
       const root = observation.workspaceRoot
       // A registry change in flight (or a sleeping host that answers late) never yields a ready receipt for the old workspace.
@@ -639,14 +644,28 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const at = (...names) => names.reduce((dir, name) => childPath(os, dir, name), bot)
       const layout = { docs: at('docs'), work: at('work'), environment: at('environment'), assets: at('assets'), characterSheet: at('assets', 'character-sheet') }
       observation.botDir = { path: bot, ...layout, shared: childPath(os, root, 'shared'), ready: false }
+      const usable = made => made?.exists && made.directory && made.writable
+      const key = folderKey(terminalId, botId)
+      if (remembered.get(key) === observation.workspaceRevision) {
+        if (usable(await run('make_dir', { path: bot }))) { observation.botDir.ready = true; return null }
+        remembered.delete(key) // a parent may be gone: the full pass below recreates it in this same session
+      }
+      fullPass = true
       // Parents first: make_dir is not assumed to create them.
       for (const dir of [root, childPath(os, root, 'bots'), observation.botDir.shared, bot, layout.docs, layout.work, layout.environment, layout.assets, layout.characterSheet]) {
         const made = await run('make_dir', { path: dir })
-        if (!(made?.exists && made.directory && made.writable)) return !made?.exists ? 'FOLDER_MISSING' : !made.directory ? 'FOLDER_NOT_DIRECTORY' : 'FOLDER_NOT_WRITABLE'
+        if (!usable(made)) return !made?.exists ? 'FOLDER_MISSING' : !made.directory ? 'FOLDER_NOT_DIRECTORY' : 'FOLDER_NOT_WRITABLE'
       }
       observation.botDir.ready = true
       return null
-    }, guard))
+      }, guard)
+      if (botId !== undefined) {
+        const key = folderKey(terminalId, botId)
+        if (answer.reason !== null || !answer.botDir?.ready) remembered.delete(key)
+        else if (fullPass) remembered.set(key, answer.workspaceRevision) // a shortened pass never sets: a failed write meanwhile stays forgotten
+      }
+      return answer
+    })
   }
 
   // docs/ transfer (h01): container <-> terminal and terminal A -> terminal B, by Bot id only. The terminal's docs folder is
@@ -728,6 +747,22 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }
   })
 
+  // Where a Bot-folder write goes: the remembered pin when it is still the current one (no folder pass), else a full `workspace`.
+  // `docsRun` re-verifies the pin right before the ssh either way.
+  const NO_REMOTE_IO = new Set(['KEY_NOT_IN_AGENT', 'UNSUPPORTED']) // refused before any ssh: says nothing about the folders
+  async function writePlace(terminalId, botId) {
+    let pin = remembered.get(folderKey(terminalId, botId)), record = pin ? await docsPinned(terminalId, { pin }) : null
+    if (!record) {
+      const ready = await workspace({ terminalId, botId })
+      if (ready.reason || !ready.botDir?.ready) return { failed: { reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) } }
+      pin = ready.workspaceRevision
+      record = await docsPinned(terminalId, { pin })
+      if (!record) { remembered.delete(folderKey(terminalId, botId)); return { failed: { reason: 'TERMINAL_TARGET_CHANGED' } } }
+    }
+    const root = workspaceRootOf(record)
+    return { record, pin, cwd: root, botPath: childPath(record.os, childPath(record.os, root, 'bots'), botId) }
+  }
+
   // terminals.project.writeInstructions: <workspaceRoot>/bots/<botId>/AGENTS.md on a registered terminal, through the same workspace layout and Git-repo
   // guard, pinned target and node transport as docsSync (Codex remote launches whose static instructions exceed the 64 KiB argv limit). Reasons, never throws.
   const writeInstructions = request => track(async () => {
@@ -738,15 +773,13 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     const data = Buffer.from(body)
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
-      const ready = await workspace({ terminalId, botId })
-      if (ready.reason || !ready.botDir?.ready) return { ...result, reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) }
-      const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
-      const record = await docsPinned(terminalId, pinned)
-      if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
-      const place = { ...pinned, dir: childPath(record.os, ready.botDir.path, 'AGENTS.md') }
-      const written = await docsRun({ ...place, record }, 'write', data)
+      const { botPath, failed, ...at } = await writePlace(terminalId, botId)
+      if (failed) return { ...result, ...failed }
+      const written = await docsRun({ ...at, dir: childPath(at.record.os, botPath, 'AGENTS.md') }, 'write', data)
+      if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
     } catch (error) {
+      remembered.delete(folderKey(terminalId, botId))
       return { ...result, reason: thrownReason(error) }
     }
   })
@@ -761,15 +794,13 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     const data = Buffer.from(JSON.stringify(hooks))
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
-      const ready = await workspace({ terminalId, botId })
-      if (ready.reason || !ready.botDir?.ready) return { ...result, reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) }
-      const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
-      const record = await docsPinned(terminalId, pinned)
-      if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
-      const place = { ...pinned, dir: childPath(record.os, childPath(record.os, ready.botDir.path, '.claude'), 'settings.json') }
-      const written = await docsRun({ ...place, record }, 'hooks', data)
+      const { botPath, failed, ...at } = await writePlace(terminalId, botId)
+      if (failed) return { ...result, ...failed }
+      const written = await docsRun({ ...at, dir: childPath(at.record.os, childPath(at.record.os, botPath, '.claude'), 'settings.json') }, 'hooks', data)
+      if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
     } catch (error) {
+      remembered.delete(folderKey(terminalId, botId))
       return { ...result, reason: thrownReason(error) }
     }
   })
@@ -784,14 +815,13 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     const data = Buffer.from(JSON.stringify({ harness, hooks }))
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
-      const ready = await workspace({ terminalId, botId })
-      if (ready.reason || !ready.botDir?.ready) return { ...result, reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) }
-      const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
-      const record = await docsPinned(terminalId, pinned)
-      if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
-      const written = await docsRun({ ...pinned, dir: ready.botDir.path, record }, 'harness-hooks', data)
+      const { botPath, failed, ...at } = await writePlace(terminalId, botId)
+      if (failed) return { ...result, ...failed }
+      const written = await docsRun({ ...at, dir: botPath }, 'harness-hooks', data)
+      if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
     } catch (error) {
+      remembered.delete(folderKey(terminalId, botId))
       return { ...result, reason: thrownReason(error) }
     }
   })
@@ -886,6 +916,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   function onRegistryChange({ terminalId, removed }) {
     generations.set(terminalId, (generations.get(terminalId) ?? 0) + 1)
     lastChecks.delete(terminalId)
+    for (const key of [...remembered.keys()]) if (key.startsWith(`${terminalId}\n`)) remembered.delete(key)
     if (removed) { clearTimeout(wanted.get(terminalId)?.timer); wanted.delete(terminalId); return }
     emitAvailable(terminalId)
   }
@@ -925,6 +956,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     onCredentialEvent,
     async dispose() {
       disposed = true
+      remembered.clear()
       for (const probe of wanted.values()) clearTimeout(probe.timer)
       wanted.clear()
       while (operations.size) await Promise.allSettled([...operations])

@@ -518,3 +518,26 @@ test('simultaneous calls that find the agent empty reload the key once', async t
   const [route, ran] = await Promise.all([connection.remoteFor('owner-macbook'), connection.runOnTerminalStdin({ botId: 'bot-1', terminalId: 'owner-macbook', cwd: own.projectRoot, command: 'x', stdin: 's' })])
   assert.deepEqual([Boolean(route.remote), ran.exitCode, loads], [true, 0, 1])
 })
+
+test('F61: one full folder pass per terminal state; writes reuse it, a repeat pass makes only the Bot folder, failures forget it', async t => {
+  let made = 0, fail = false, boom = false
+  const native = switched({ async runRemote() { if (boom) throw Object.assign(new Error('x'), { code: 'TERMINAL_UNAVAILABLE' }); return { exitCode: 0, stderr: '', stdout: '{"ok":{}}\n' } } })
+  native.pathResult = (op, { path }) => { if (op !== 'make_dir') return { exists: false }; made++; const bad = fail && path.endsWith('/bot-1'); if (bad) fail = false; return { exists: !bad, directory: true, writable: true } }
+  const { registry, connection } = await switchedSetup(t, { native })
+  const at = { terminalId: 'owner-macbook', botId: 'bot-1' }
+  const passes = async run => { made = 0; const answer = await run(); return [answer.reason, made] }
+  const open = () => connection.workspace(at), write = () => connection.writeInstructions({ ...at, body: 'x' })
+  assert.deepEqual(await passes(open), [null, 9])
+  assert.deepEqual(await passes(write), [null, 0])
+  assert.deepEqual(await passes(() => connection.writeClaudeHooks({ ...at, hooks: {} })), [null, 0])
+  assert.deepEqual(await passes(open), [null, 1])
+  fail = true
+  assert.deepEqual(await passes(open), [null, 10], 'an unusable Bot folder runs the full pass in the same call')
+  boom = true
+  assert.equal((await write()).reason, 'TERMINAL_UNAVAILABLE')
+  boom = false
+  assert.deepEqual(await passes(write), [null, 9], 'a thrown write forgets')
+  await registry.update('owner-macbook', { workspaceRoot: '/Users/kite/Other' })
+  connection.onRegistryChange({ terminalId: 'owner-macbook' })
+  assert.deepEqual(await passes(open), [null, 9])
+})
