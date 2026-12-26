@@ -46,6 +46,7 @@
     "test/helpers/terminals-native-double.mjs",
     "test/terminals-connection.test.mjs",
     "test/terminals-docs-sync.test.mjs",
+    "test/terminals-harness-hooks.test.mjs",
     "test/terminals-i18n.test.mjs",
     "test/terminals-keys.test.mjs",
     "test/terminals-maintain-remote.test.mjs",

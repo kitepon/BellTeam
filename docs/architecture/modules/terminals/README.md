@@ -789,7 +789,7 @@ The code names are Aiterm's (its `remote-terminal.md` error table). Invariants: 
 
 A command that keeps timing out while the open succeeds is retried once per availability edge (30 s first delay), with no added guard: each round is one delivery attempt.
 
-## Remote harness hooks: `project.writeHarnessHooks` (F24; design, code after the audit)
+## Remote harness hooks: `project.writeHarnessHooks` (F24)
 
 Execution registers the custom-rule hook of a remote Codex, Cursor, Grok or Antigravity seat (ratchet/README.md, F24); the hook command and its output format are ratchet's (`remoteHooks(harness)`). Claude keeps `project.writeClaudeHooks`.
 
@@ -797,31 +797,31 @@ Execution registers the custom-rule hook of a remote Codex, Cursor, Grok or Anti
 flowchart LR
   Ex[execution: RemoteSeats] -->|"writeHarnessHooks {terminalId, botId, harness, hooks}"| P[terminals.connection]
   P --> WS[workspace: layout + git guard + pin]
-  P -->|"pinned ssh node -e, mode hooks"| F["&lt;botDir&gt;/ hook file"]
-  P -->|"codex only: pinned ssh node -e, mode codex-trust"| A["terminal: codex app-server (CODEX_HOME = &lt;workspaceRoot&gt;/codex-home)"]
-  A --> C["that CODEX_HOME config.toml: project trust + trusted_hash of this file's handlers"]
+  P -->|"pinned ssh node -e, mode harness-hooks"| F["terminal: the harness's hook file"]
+  F -->|codex only| A["terminal: codex app-server (CODEX_HOME = workspaceRoot/codex-home when present)"]
+  A --> C["that CODEX_HOME config.toml: features.hooks, project trust, trusted_hash of this file's handlers"]
 ```
 
-| `harness` | File under `<workspaceRoot>/bots/<botId>/` | Top-level keys set (every other key stays) | What makes the CLI run it |
+| `harness` | File on the terminal | Keys set (every other key stays) | What makes the CLI run it |
 | --- | --- | --- | --- |
-| `codex` | `.codex/hooks.json` | `{hooks}` | project trust and a persisted hook trust, both written by this port. `--dangerously-bypass-hook-trust` is not used (it would run every hook of the folder) |
-| `cursor` | `.cursor/hooks.json` | `{version: 1, hooks}` | project hooks of the trusted folder |
-| `grok` | `.grok/hooks/bellteam-ratchet.json` | `{hooks}` | folder trust; execution's launch already passes `trust_project: true` |
-| `antigravity` | `.agents/hooks.json` | the named groups of `hooks` | workspace hooks of the seat's cwd |
+| `codex` | `<botDir>/.codex/hooks.json` | `hooks` | project trust and a persisted hook trust, both written here. `--dangerously-bypass-hook-trust` is not used |
+| `cursor` | `<botDir>/.cursor/hooks.json` | `version: 1`, `hooks` | project hooks of the trusted folder |
+| `grok` | `~/.grok/hooks/ratchet.json` | `hooks` | folder trust; the launch already passes `trust_project: true` |
+| `antigravity` | `~/.gemini/config/hooks.json` | the named groups of `hooks` (`ratchet`) | the user's agy hooks |
 
-Contract: a `harness` outside the four, a bad id or a non-object `hooks` is 400 `INVALID_PROJECT_HOOKS`. Answer `{terminalId, botId, harness, observedAt, reason, action?, bytes?}`; failures are reasons, never throws, with the same set as `writeClaudeHooks` plus, for Codex, `CODEX_UNAVAILABLE` (no `codex` on the terminal) and `CODEX_HOOK_NOT_TRUSTED` (not listed or not trusted after the write). The content is never logged or stored.
+The Codex file is project-level, not ratchet's `codex-home/hooks.json`: `prepareCodexHome` links that file to the host `~/.codex/hooks.json` (ruling asked from Eternity).
 
-State x event (state owner: the terminal's files; nothing is kept in the body):
+Contract: a `harness` outside the four, a bad id or a non-object `hooks` is 400 `INVALID_PROJECT_HOOKS`. Answer `{terminalId, botId, harness, observedAt, reason, action?, bytes?}`; failures are reasons, never throws: the `writeClaudeHooks` set plus, for Codex, `DOCS_CODEX_UNAVAILABLE` (no `codex` on the terminal) and `DOCS_CODEX_HOOK_NOT_TRUSTED` (refused, not listed or not trusted after the write). The content is never logged or stored.
 
-| State | Event | Next |
+| State (the terminal's files; nothing is kept in the body) | Event | Next |
 | --- | --- | --- |
 | no file | write ok | registered (Codex: file, then trust) |
-| registered | next launch | replaced whole, trust rewritten only when the handler hash changed |
-| any | ssh, node or codex failure; invalid existing JSON | unchanged or written-but-untrusted; execution logs one line and the seat starts without the rule (ratchet's "unregistered" state); exit: the next launch writes again |
+| registered | next launch | replaced; trust rewritten only when the handler is not trusted |
+| any | ssh, node or codex failure; an invalid existing JSON | unchanged, or written but untrusted; execution logs one line and the seat starts without the rule; exit: the next launch writes again |
 
-Codex trust goes to the `config.toml` of the seat's CODEX_HOME, which on macOS/Linux is a link to the host `~/.codex/config.toml`: only the two keys scoped to the Bot folder are added, through Codex's own `config/batchWrite`. With the host CODEX_HOME fallback the same keys go to the host file.
+Codex trust is written to the `config.toml` of the seat's CODEX_HOME (on macOS/Linux a link to the host file) through Codex's own `config/batchWrite`; only keys scoped to the Bot folder are added (plus `features.hooks = true` when absent; an explicit false stays).
 
-Evidence (this container, Linux, 2026-12-26; a marker-file hook per CLI): Codex 0.177.3 ran the project hook only after project trust + `trusted_hash` written through `app-server` (`hooks/list` shows no project hook before project trust); Grok 1.0.106 ran it only in a trusted folder; agy 1.6.4 ran `.agents/hooks.json` in print mode. **Not verified**: Cursor (the CLI could not sign in here), `agy acp` (Aiterm's machine mode), and every macOS/Windows terminal. A harness whose real-device check fails stays "not registered" in ratchet's table.
+Evidence (Linux, 2026-12-26, a marker-file hook per CLI): Codex 0.177.3 ran a project hook only after project trust and `trusted_hash` written through `app-server`; Grok 1.0.106 ran a project hook only in a trusted folder (the global file used here was not run); agy 1.6.4 ran a workspace hook in print mode (the global file and `agy acp` were not run). **Not verified**: any real terminal, Cursor at all, macOS and Windows.
 
 ## Save-time workspaceRoot check and docs/ transfer (remote-seat-workspace-hardening h01)
 

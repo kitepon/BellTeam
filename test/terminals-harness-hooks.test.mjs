@@ -1,0 +1,65 @@
+// terminals.project.writeHarnessHooks: the script the terminal runs, against a temp home and a stand-in codex app-server.
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import * as fs from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { remoteCommand } from '../src/terminals/docs-sync.mjs'
+
+// stand-in: lists the project hooks only once the project is trusted, "trusted" once their hash was written (as codex 0.177.3 does)
+const CODEX = `#!/usr/bin/env node
+const fs = require('fs'), path = require('path'), state = { trust: false, hash: false }
+require('readline').createInterface({ input: process.stdin }).on('line', line => {
+  const { id, method, params } = JSON.parse(line)
+  if (id === undefined) return
+  let result = {}
+  if (method === 'config/read') result = { config: {} }
+  if (method === 'config/batchWrite') {
+    fs.appendFileSync(process.env.LOG, JSON.stringify([process.env.CODEX_HOME, params]) + '\\n')
+    for (const edit of params.edits) { if (edit.keyPath.endsWith('.trust_level')) state.trust = true; if (edit.keyPath.endsWith('.trusted_hash')) state.hash = !process.env.REFUSE }
+  }
+  if (method === 'hooks/list') result = { data: [{ hooks: state.trust ? [{ key: 'k', currentHash: 'h', enabled: true, trustStatus: state.hash ? 'trusted' : 'untrusted', sourcePath: fs.realpathSync(path.join(params.cwds[0], '.codex/hooks.json')) }] : [] }] }
+  process.stdout.write(JSON.stringify({ id, result }) + '\\n')
+})
+`
+
+test('writeHarnessHooks script: each harness file, other keys kept, Codex trusted by its own app-server', t => {
+  const root = fs.realpathSync(fs.mkdtempSync(join(tmpdir(), 'harness-hooks-')))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const home = join(root, 'home'), botDir = join(root, 'bots/bot-1'), log = join(root, 'codex.log'), bin = join(root, 'bin')
+  for (const dir of [home, botDir, bin, join(root, 'codex-home')]) fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(join(bin, 'codex'), CODEX, { mode: 0o755 })
+  const run = (harness, hooks, env = {}) => {
+    const { args } = remoteCommand('harness-hooks', botDir)
+    const ran = spawnSync(process.execPath, args, { input: JSON.stringify({ harness, hooks }), encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, PATH: bin + ':' + process.env.PATH, LOG: log, ...env } })
+    return JSON.parse(ran.stdout)
+  }
+  const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
+  const hooks = { PreToolUse: [{ hooks: [{ type: 'command', command: 'x' }] }] }
+
+  assert.ok(run('cursor', { preToolUse: [{ command: 'x' }] }).ok)
+  assert.deepEqual(read(join(botDir, '.cursor/hooks.json')), { version: 1, hooks: { preToolUse: [{ command: 'x' }] } })
+  assert.ok(run('grok', hooks).ok)
+  assert.deepEqual(read(join(home, '.grok/hooks/ratchet.json')), { hooks })
+  const agy = join(home, '.gemini/config/hooks.json')
+  fs.mkdirSync(join(home, '.gemini/config'), { recursive: true })
+  fs.writeFileSync(agy, JSON.stringify({ mine: { Stop: [] } }))
+  assert.ok(run('antigravity', { ratchet: hooks }).ok)
+  assert.deepEqual(read(agy), { mine: { Stop: [] }, ratchet: hooks })
+  fs.writeFileSync(agy, '[]')
+  assert.equal(run('antigravity', { ratchet: hooks }).error, 'DOCS_SETTINGS_INVALID')
+  assert.equal(fs.readFileSync(agy, 'utf8'), '[]')
+
+  assert.ok(run('codex', hooks).ok)
+  assert.deepEqual(read(join(botDir, '.codex/hooks.json')), { hooks })
+  const writes = fs.readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line))
+  assert.equal(writes[0][0], join(root, 'codex-home'))
+  assert.deepEqual(writes.flatMap(([, params]) => params.edits.map(edit => edit.keyPath)),
+    ['projects.' + JSON.stringify(botDir) + '.trust_level', 'features.hooks', 'hooks.state."k".trusted_hash', 'hooks.state."k".enabled'])
+  assert.equal(run('codex', hooks, { REFUSE: '1' }).error, 'DOCS_CODEX_HOOK_NOT_TRUSTED')
+  assert.equal(run('codex', hooks, { PATH: join(root, 'none') }).error, 'DOCS_CODEX_UNAVAILABLE')
+
+  const line = remoteCommand('harness-hooks', 'C:\\Users\\someone\\BellTeam\\bots\\bot-12345678').args.join(' ')
+  assert.ok(line.length < 8000, 'Windows cmd line limit 8191: ' + line.length)
+})
