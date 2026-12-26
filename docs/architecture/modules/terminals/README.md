@@ -743,6 +743,23 @@ flowchart LR
 | Event `watchWorkspaceRoot` (implemented) | `core.watchWorkspaceRoot(listener) -> unsubscribe`; `listener({terminalId})` runs after the registry write for a terminal whose effective `workspaceRoot` (stored, or the OS/user default) changed, a newly registered terminal, or a removed one (a removed terminal reads `registry.get -> null`). Unrelated edits and an unchanged root do not notify. Separate from `core.watch` (reachability), whose semantics are unchanged; a throwing listener never blocks others or the write. Members re-derives `projectRoot` from `registry.get` on it |
 | Derived `projectRoot` & compatibility | Members and all read/launch paths (`GET /api/bots*`, `launchContext`, `seatTarget`, `bot-image-path`, workspace file links, and `runOnTerminalStdin`) dynamically derive `projectRoot = childPath(os, childPath(os, currentTerminal.workspaceRoot, 'bots'), botId)` from the terminal's current `workspaceRoot` rather than trusting any stale stored `bot.json.projectRoot`, so editing `terminal.workspaceRoot` immediately propagates to projections and flips `bindingRevision` at the next idle boundary without breaking live clients |
 
+### One full folder pass per terminal state (F61, 2026-12-26)
+
+A remote launch ran the whole `workspace` pass (every ancestor's `path_status(.git)` + nine `make_dir`, serial) two or three times: `startupTarget`, the hook writer, `writeInstructions`. The connection now remembers, per `terminalId` + `botId`, the `workspaceRevision` of the last ready receipt (memory only, no new store). No port, receipt or caller changes.
+
+| Call | Remembered pin equals the current pin | No memory or another pin |
+| --- | --- | --- |
+| `workspace` (launch, startup) | Git guard as today + `make_dir` of the Bot folder only | full pass |
+| `writeInstructions`, `writeClaudeHooks`, `writeHarnessHooks` | no folder pass; write at once (`docsPinned` still re-verifies the pin right before the ssh) | `workspace` as today |
+
+| State | Event | Next |
+| --- | --- | --- |
+| unknown | ready receipt | remembered |
+| remembered | registry change (other pin), body restart | unknown |
+| remembered | a `workspace` answer with a reason, or a failed write | unknown (the next launch does the full pass) |
+
+Kept: the Git guard runs on every launch before any write; wrong-target pin; the receipt shape. Accepted: a sub-folder (`docs`, `work`, ...) deleted on the terminal while remembered comes back only at the next full pass. `codex app-server` still runs on every Codex hook write (terminal-local time, not a serial round trip).
+
 ## Run on the Bot's own terminal, secret on stdin (Owner approved Option A 2026-12-03 JST; Tronie remote-use-secret)
 
 `use_secret` used to run inside the container, so a remote seat (for example a Bot on Rabbit needing `adb`) could not hand a user-entered secret to a command on its own terminal. `connection` gains one call; usage (Mika) calls it for a Bot whose members profile has a `terminalId`.
