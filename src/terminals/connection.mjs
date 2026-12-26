@@ -666,7 +666,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!built.remote) return { reason: built.reason }
     if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
-      input: mode === 'import' || mode === 'mirror' ? JSON.stringify(bundle) : mode === 'write' || mode === 'hooks' ? bundle : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
+      input: mode === 'import' || mode === 'mirror' ? JSON.stringify(bundle) : mode === 'write' || mode === 'hooks' || mode === 'harness-hooks' ? bundle : '', timeoutMs: DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
     if (answer.exitCode !== 0) return { reason: answer.exitCode === 127 ? 'DOCS_NODE_UNAVAILABLE' : 'DOCS_IO_FAILED' } // 127 = the shell found no node
     let parsed = null
     try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
@@ -758,6 +758,28 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
       const place = { ...pinned, dir: childPath(record.os, childPath(record.os, ready.botDir.path, '.claude'), 'settings.json') }
       const written = await docsRun({ ...place, record }, 'hooks', data)
+      return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
+    } catch (error) {
+      return { ...result, reason: thrownReason(error) }
+    }
+  })
+
+  // terminals.project.writeHarnessHooks: the same guard and transport for the other harnesses' hook files; the terminal resolves the file (its home, or the Bot folder). Reasons, never throws.
+  const writeHarnessHooks = request => track(async () => {
+    const { terminalId, botId, harness, hooks } = request ?? {}
+    if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || !['codex', 'cursor', 'grok', 'antigravity'].includes(harness)
+      || hooks === null || typeof hooks !== 'object' || Array.isArray(hooks))
+      throw Object.assign(new Error('writeHarnessHooks needs a terminal id, a botId, a harness (codex, cursor, grok or antigravity) and a hooks object'), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
+    const result = { terminalId, botId, harness, observedAt: now().toISOString(), reason: null }
+    const data = Buffer.from(JSON.stringify({ harness, hooks }))
+    if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
+    try {
+      const ready = await workspace({ terminalId, botId })
+      if (ready.reason || !ready.botDir?.ready) return { ...result, reason: ready.reason ?? 'TERMINAL_UNAVAILABLE', ...(ready.action ? { action: ready.action } : {}) }
+      const pinned = { cwd: ready.workspaceRoot, pin: ready.workspaceRevision }
+      const record = await docsPinned(terminalId, pinned)
+      if (!record) return { ...result, reason: 'TERMINAL_TARGET_CHANGED' }
+      const written = await docsRun({ ...pinned, dir: ready.botDir.path, record }, 'harness-hooks', data)
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
     } catch (error) {
       return { ...result, reason: thrownReason(error) }
@@ -880,6 +902,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     toolsMirror,
     writeInstructions,
     writeClaudeHooks,
+    writeHarnessHooks,
     folders,
     authorize,
     generation: terminalId => generations.get(terminalId) ?? 0,
