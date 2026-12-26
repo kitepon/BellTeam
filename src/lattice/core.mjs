@@ -83,7 +83,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const sourceOf = other => byId?.has(other) ? byId.get(other) : byId?.complete ? null : fetched.get(other)
     return others.some(other => sourceOf(other) === undefined) ? null : JSON.stringify([own, ...others.map(other => [other, sourceOf(other)])])
   }
-  const tokensOf = rows => Object.assign(new Map([...rows].map(([id, row]) => [id, row.source ?? null])), { complete: true })
+  // A row being re-read after a write (source undefined, L6a) is left out, so a reader of it asks K2 rather than take an old token.
+  const tokensOf = rows => { const known = [...rows].filter(([, row]) => row.source !== undefined); return Object.assign(new Map(known.map(([id, row]) => [id, row.source ?? null])), { complete: known.length === rows.size }) }
   // Lattice's own answer to which tasks can start (K9 `next_ready`, a448; of the open read, or of `todo status` for an older Lattice). Only a verified store has one: for any other state no card is ready; a verified chart whose status read failed is a failed read.
   // Tree order (README L13, Lattice >= 0.136.0): each entry also carries Lattice's severity_rank / goal_created_at and tree_rank / tree_severity_rank / tree_goal_created_at; a Map id -> order data, absent fields rank 2 / no date, `tree` null when Lattice sends no tree_rank.
   const readyOf = (read, status) => {
@@ -95,7 +96,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   }
   // A chart's name and creator are Lattice's (K1/K4); a caller that already listed passes its row.
   // The last catalogue rows by id. A single-chart read of a chart that answered K2 takes name and creator from its row even after the token moved: every task write moves it, and a full list costs 3.5-8 s on 215 charts (d0a42588).
-  // A name changes only through this module's `chart set`, which drops the row; every list refreshes all rows.
+  // A name changes only through this module's `chart set`, which drops the row; every list replaces the rows with cli.mjs's kept ones (L6a).
   const catalogueRows = new Map()
   const remember = rows => { catalogueRows.clear(); for (const row of rows) catalogueRows.set(row.id, row) }
   const metaOf = async (id, row) => {
@@ -268,7 +269,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       let unread = false
       const charts = await Promise.all([...rows.values()].map(async row => {
         const memo = memos.get(row.id)
-        const current = memo?.content ? await token(row.id, memo, row.source ?? null, byId) : null
+        // The list never waits for a probe: a token still being re-read leaves the version out.
+        const pending = memo && (row.source === undefined || !byId.complete && othersOf(memo).some(other => !byId.has(other)))
+        const current = memo?.content && !pending ? await token(row.id, memo, row.source ?? null, byId) : null
         const createdBy = row.createdBy ?? memo?.projection?.createdBy ?? null
         // Callers that cache cards must ask for a fresh detail when this summary is stale.
         const version = current !== null && current === memo.token && !memo.dirty && memo.view === viewOf(memo, rosterBad)
