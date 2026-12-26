@@ -621,6 +621,17 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // F61: the workspaceRevision of the last full folder pass per terminal and Bot (terminals/README.md "One full folder pass per terminal state").
   const remembered = new Map()
   const folderKey = (terminalId, botId) => `${terminalId}\n${botId}`
+  // F98: one command on the pinned ssh (no direct remote, any failure or a moved pin = false). No cwd under the workspace root: it may be gone.
+  async function layoutReady(record, botDir, pin, current) {
+    if (typeof native.runRemote !== 'function') return false
+    try {
+      const built = await remoteForNow(record.terminalId, { direct: true })
+      if (!built.remote || !current() || !await docsPinned(record.terminalId, { pin })) return false
+      const answer = await native.runRemote({ remote: built.remote, os: record.os, cwd: '/', ...remoteCommand('layout', botDir), input: '', timeoutMs: 20_000, maxBuffer: 65536 })
+      const ok = answer.exitCode === 0 && Boolean(JSON.parse(String(answer.stdout).trim().split('\n').at(-1)).ok)
+      return ok && current() && Boolean(await docsPinned(record.terminalId, { pin }))
+    } catch { return false }
+  }
   const workspace = request => {
     const { terminalId, botId, workspaceRevision } = request ?? {}
     if (botId !== undefined && !(typeof botId === 'string' && BOT_ID.test(botId))) throw Object.assign(new Error('botId must be a member ID (letters, digits, - and _)'), { code: 'INVALID_BOT_ID', status: 400 })
@@ -647,8 +658,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const usable = made => made?.exists && made.directory && made.writable
       const key = folderKey(terminalId, botId)
       if (remembered.get(key) === observation.workspaceRevision) {
-        if (usable(await run('make_dir', { path: bot }))) { observation.botDir.ready = true; return null }
-        remembered.delete(key) // a parent may be gone: the full pass below recreates it in this same session
+        if (await layoutReady(record, bot, observation.workspaceRevision, current)) { observation.botDir.ready = true; return null }
+        remembered.delete(key) // the full pass below recreates what it can and names the FOLDER_* reason, in this same session
       }
       fullPass = true
       // Parents first: make_dir is not assumed to create them.

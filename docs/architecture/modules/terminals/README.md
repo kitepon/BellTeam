@@ -749,7 +749,7 @@ A remote launch ran the whole `workspace` pass (every ancestor's `path_status(.g
 
 | Call | Remembered pin equals the current pin | No memory or another pin |
 | --- | --- | --- |
-| `workspace` with a `botId` (launch, startup) | Git guard as today + **one** pinned-ssh `layout` script that creates whatever is missing of `docs`, `work`, `environment`, `assets/character-sheet` (and so the Bot folder) and `<workspaceRoot>/shared`, and answers ok only when each is a writable folder (F98). Any other answer (no direct remote, ssh or node failure, unusable folder): forget and run the full pass in the same open session, which names the `FOLDER_*` reason | full pass |
+| `workspace` with a `botId` (launch, startup) | Git guard as today + **one** pinned-ssh `layout` script that creates whatever is missing of `docs`, `work`, `environment`, `assets/character-sheet` (and so the Bot folder) and `<workspaceRoot>/shared`, and answers ok only when each is a folder where a probe file can be created (F98). No `cwd` under the workspace root, 20 s limit, the pin re-checked before and after. Any other answer (no direct remote, ssh or node failure, unusable folder): forget and run the full pass in the same open session, which names the `FOLDER_*` reason | full pass |
 | `writeInstructions`, `writeClaudeHooks`, `writeHarnessHooks` | no folder pass: the record and pin are read again, then write (`docsRun` re-verifies the pin right before the ssh) | `workspace` as today |
 
 | State | Event | Next |
