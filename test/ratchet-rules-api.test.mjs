@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { createRatchetRulesApi } from '../src/http-ratchet-rules-api.mjs'
-import { createRatchetRulesPort } from '../src/ratchet-rules-port.mjs'
+import { BUNDLED_RATCHET_RULES_CLI, createRatchetRulesPort, RATCHET_RULES_CLI, ratchetRulesCli } from '../src/ratchet-rules-port.mjs'
 
 const cli = new URL('../integrations/ratchet/bin/bellteam-ratchet-rules.mjs', import.meta.url).pathname
 const bin = new URL('../integrations/ratchet/bin/ratchet', import.meta.url).pathname
@@ -55,4 +55,11 @@ test('owner reads, validates and saves custom rules through the port; stale hash
   assert.equal((await call(api, 'GET', '/api/other')).handled, false)
   assert.equal((await call(createRatchetRulesApi({ ratchetRules, internal: true }), 'GET', '/api/ratchet-rules')).status, 403)
   assert.equal((await call(createRatchetRulesApi({ ratchetRules: createRatchetRulesPort({ cli: join(dir, 'missing.mjs') }), internal: false }), 'GET', '/api/ratchet-rules')).status, 503)
+})
+
+test('CLI: override, then the in-house shared tool, then the copy bundled with the app', () => {
+  assert.equal(ratchetRulesCli({ BELLTEAM_RATCHET_RULES_CLI: '/x.mjs' }, () => true), '/x.mjs')
+  assert.equal(ratchetRulesCli({}, () => true), RATCHET_RULES_CLI)
+  assert.equal(ratchetRulesCli({}, () => false), BUNDLED_RATCHET_RULES_CLI)
+  assert.ok(existsSync(BUNDLED_RATCHET_RULES_CLI))
 })
