@@ -8,6 +8,7 @@ const GIT_NAMES = [...(BOT_GIT_IDENTITY ? ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL'
 const GIT_VALUES = { ...(BOT_GIT_IDENTITY ? { GIT_AUTHOR_NAME: BOT_GIT_IDENTITY.name, GIT_AUTHOR_EMAIL: BOT_GIT_IDENTITY.email,
   GIT_COMMITTER_NAME: BOT_GIT_IDENTITY.name, GIT_COMMITTER_EMAIL: BOT_GIT_IDENTITY.email } : {}), CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
 
+const RULE_URL = 'http://127.0.0.1:41999/api/seat-mcp/ratchet'
 const bot = { id: 'bot-aaaa1111', terminalId: 'mac-1', projectRoot: '/Users/quo/work/app', fastMode: false }
 const terminal = { ref: 'owner-macbook', target: { host: 'mac', user: 'quo', port: 22 }, trustRevision: 't1', credentialRevision: 'c1' }
 const remote = { host: 'mac', user: 'quo', port: 22, ssh: { known_hosts_file: '/tmp/k.known_hosts', host_key_alias: 'mac', identity_agent: '/tmp/a.sock', strict_host_key: true } }
@@ -35,17 +36,18 @@ test('prepare on a switched terminal ensures the forward first, names P in the s
   assert.equal('terminal' in prepared.args, false)
   assert.equal(prepared.args.mcp_config.mcpServers.bellteam.url, 'http://127.0.0.1:41999/api/seat-mcp')
   assert.equal(prepared.args.mcp_config.mcpServers['call-bridge'].url, 'http://127.0.0.1:41999/api/seat-mcp/call-bridge')
-  assert.deepEqual(prepared.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES])
-  assert.deepEqual(await prepared.privateEnv.resolve(), { BELLTEAM_MCP_TOKEN: 'tok', ...GIT_VALUES })
+  assert.deepEqual(prepared.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES, 'BELLTEAM_RATCHET_URL'])
+  assert.deepEqual(await prepared.privateEnv.resolve(), { BELLTEAM_MCP_TOKEN: 'tok', ...GIT_VALUES, BELLTEAM_RATCHET_URL: RULE_URL })
 })
 
 test('ensure_forward failing, or a terminal not switched, launches on terminal exactly as before', async () => {
-  for (const f of [fixture({ ensure: async () => { throw new Error('down') } }), fixture({ switched: false })]) {
+  // F24: a terminal-route seat still gets the rule URL on P; with ensure_forward down it gets none.
+  for (const [f, ruleUrl] of [[fixture({ ensure: async () => { throw new Error('down') } }), []], [fixture({ switched: false }), ['BELLTEAM_RATCHET_URL']]]) {
     const prepared = await f.seats.prepare(bot, args, { slot: null, harness: 'claude-code' })
     assert.deepEqual(prepared.args.terminal, terminal)
     assert.equal('remote' in prepared.args, false)
     assert.equal(prepared.args.mcp_config.mcpServers.bellteam.url, 'http://127.0.0.1:4183/api/seat-mcp')
-    assert.deepEqual(prepared.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES])
+    assert.deepEqual(prepared.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES, ...ruleUrl])
   }
 })
 

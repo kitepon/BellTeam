@@ -4,6 +4,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createMcpInventory } from '../src/mcp-inventory.mjs'
+import { SeatRuntime } from '../src/seat-runtime.mjs'
 import { createPersonalMcpStore } from '../src/personal-mcp-store.mjs'
 
 const stdio = { id: 'my-tool', name: 'My tool', transport: 'stdio', command: 'my-mcp', env: { TOKEN: 'secret-canary' } }
@@ -24,6 +25,23 @@ test('list: commercial standard items are read-only, nothing personal when empty
   assert.deepEqual(list.items.map(item => item.id), ['bellteam', 'aiterm', 'call-bridge', 'lattice-code-graph', 'approval-box'])
   assert.ok(list.items.every(item => item.origin === 'commercial' && item.editable === false))
   assert.deepEqual(list.sync, { state: 'synced', lastAppliedAt: null, error: null })
+})
+
+test('a pass started elsewhere (boot, members, feature switch) sets apply_failed and a later clean one clears it', async () => {
+  const runtime = new SeatRuntime({ root: '/nonexistent', run: async () => ({}), stream: async () => ({}) })
+  let failures = ['codex my-tool']
+  runtime.call = async action => { if (failures === null) throw new Error('child died'); return action === 'configure-harnesses' ? { personalFailures: failures } : undefined }
+  await runtime.configureHarnesses(new Map(), null, { enabled: false }) // boot: before the inventory exists
+  const { inventory } = await rig({ extra: { watchRegistration: listener => runtime.watchRegistration(listener) } })
+  assert.deepEqual(inventory.sync(), { state: 'apply_failed', lastAppliedAt: null, error: 'codex my-tool' })
+  await runtime.writeHarnessConfig(new Map(), null, { enabled: false }) // applies no personal MCP, so it clears nothing
+  assert.equal(inventory.sync().state, 'apply_failed')
+  failures = []
+  await runtime.configureMembersHarnesses(async () => [], null, () => ({ enabled: false }))
+  assert.equal(inventory.sync().state, 'synced')
+  failures = null
+  await assert.rejects(runtime.configureHarnesses(new Map(), null, { enabled: false }))
+  assert.equal(inventory.sync().state, 'apply_failed')
 })
 
 test('add: stores, applies once, restarts idle seats, never returns env or header values; remove undoes it', async () => {

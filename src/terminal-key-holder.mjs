@@ -3,8 +3,12 @@
 // its working folder, so that seat needs the sign grants). The module serves an agent on /dev/shm/auth-XXXX/agent.sock for as long as the command runs;
 // the script repoints ONE stable symlink at it, which is the `identity_agent` of every pinned remote call and of Aiterm's forward keeper (it never
 // re-reads a path, so the path must not change when the holder restarts). The operator Bot and terminalId -> key name come from the install config.
+import { existsSync } from 'node:fs'
+
 export const TERMINAL_AGENT_PATH = '/tmp/bellteam-terminals/agent/module.sock'
-export const AUTH_CLIENT = '/srv/bellteam/shared/tools/auth-mediation/bin/auth'
+// The in-house shared tool where it exists; the public image ships the same client at /usr/local/bin/auth.
+const SHARED_AUTH = '/srv/bellteam/shared/tools/auth-mediation/bin/auth'
+export const AUTH_CLIENT = existsSync(SHARED_AUTH) ? SHARED_AUTH : '/usr/local/bin/auth'
 // $1 = the symlink (its folder is made here: a fresh container has no /tmp/bellteam-terminals, live 11/28 Z238). Repoint atomically, drop it on exit only while it is still ours (a restarted holder may already own it).
 const HOLDER_SCRIPT = 'mkdir -p -m 700 "$(dirname "$1")" && ln -sf "$SSH_AUTH_SOCK" "$1.$$" && mv -Tf "$1.$$" "$1" || exit 1; '
   + 'trap \'[ "$(readlink "$1")" = "$SSH_AUTH_SOCK" ] && rm -f "$1"; exit 0\' TERM INT; while :; do sleep 600 & wait $!; done'

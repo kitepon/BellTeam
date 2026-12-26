@@ -47,6 +47,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     userToolNames: () => bootstrap.seatRuntime.userToolNames(),
     callBridgeEnabled: () => settings.configuration('callBridge').enabled === true,
     approvalBoxFailure: () => services.seatEntries?.failure() ?? null,
+    watchRegistration: listener => bootstrap.seatRuntime.watchRegistration?.(listener),
     apply: async () => {
       await services.seatEntries?.publish({ wait: true }) // a resync rewrites the Approval Box entry file first, instead of waiting for the minute timer
       return services.members

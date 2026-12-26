@@ -12,6 +12,7 @@ import { MCP_IMAGE } from './members/profiles-mcp.mjs'
 import { readJson } from './http-response.mjs'
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 import { hostRefusal } from './server-address.mjs'
+import { MAX_BODY as RATCHET_MAX_BODY, HARNESSES as RATCHET_HARNESSES, evaluateRemote } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
 // 席の名札。各CLIの設定が、席のCLIの環境変数 AITERM_SESSION_ID をこのヘッダへ写す（harness-config.mjs）。
@@ -102,11 +103,26 @@ export function seatExecutionSource(request, bots, resolvedBotId = null) {
   return { sourceSession, source: { launch, boundary: null } }
 }
 
+const REMOTE_SEAT_RATCHET_PATH = `${REMOTE_SEAT_MCP_PATH}/ratchet`
 const USER_TOOL_PATH = new RegExp(`^${REMOTE_SEAT_MCP_PATH}/user/([A-Za-z0-9_-]{1,64})$`, 'u')
+
+// RS16: a remote seat's hook asks the server to judge one tool call (ratchet README bellteam.ratchet-remote.v1). The ratchet module owns the
+// verdict; status and body pass through. The body is read to the end but kept only up to one byte past the limit.
+async function judgeRatchet(request, response, url, evaluate) {
+  if (request.method !== 'POST') return reply(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+  const harness = url.searchParams.get('harness')
+  if (!RATCHET_HARNESSES.includes(harness)) return reply(response, 400, { error: 'HARNESS_INVALID' })
+  const chunks = []
+  let size = 0
+  for await (const chunk of request) if (size <= RATCHET_MAX_BODY) { chunks.push(chunk); size += chunk.length }
+  const { status, output } = await evaluate({ harness, body: Buffer.concat(chunks) })
+  response.writeHead(status, { 'content-type': 'application/json' })
+  response.end(output)
+}
 
 // LAN seat MCP on the public listener (remote-seat-ingress.md RS05-RS07). The seat name comes from the
 // credential binding, never from the caller's headers; the launch header stays today's runtime claim.
-export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools = null }) {
+export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools = null, evaluate = evaluateRemote }) {
   const seatKey = SEAT_HEADER.toLowerCase()
   return async (request, response, url) => {
     const binding = await credentials.verify(request.headers.authorization)
@@ -118,7 +134,9 @@ export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools 
     const userTool = USER_TOOL_PATH.exec(url.pathname)?.[1]
     const path = url.pathname === REMOTE_SEAT_MCP_PATH ? BELLTEAM_MCP_PATH : CALL_BRIDGE_MCP_PATH
     // SK03: a fork credential names its Bot; the fork name itself never resolves (SK02).
+    const ratchet = url.pathname === REMOTE_SEAT_RATCHET_PATH
     if (binding.kind === 'fork') {
+      if (ratchet) return judgeRatchet(request, response, url, evaluate)
       if (userTool) return userTools ? userTools.handle(request, response, binding, userTool) : reply(response, 404, { error: 'NOT_FOUND' })
       return seatMcp()(request, response, new URL(`${path}${url.search}`, url), { botId: binding.botId })
     }
@@ -126,12 +144,13 @@ export function createRemoteSeatIngress({ credentials, bots, seatMcp, userTools 
     try { from = await resolveSeatBotId(request, bots) }
     catch (error) { return reply(response, error.status ?? 503, { error: error.code ?? 'MEMBERS_UNAVAILABLE' }) }
     if (from !== binding.botId) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
+    if (ratchet) return judgeRatchet(request, response, url, evaluate)
     if (userTool) return userTools ? userTools.handle(request, response, binding, userTool) : reply(response, 404, { error: 'NOT_FOUND' })
     return seatMcp()(request, response, new URL(`${path}${url.search}`, url))
   }
 }
 
-// RS05: the container-loopback listener that Aiterm's SSH reverse forward targets. Only the seat MCP paths (bellteam, call-bridge, user/<name>); no other API.
+// RS05: the container-loopback listener that Aiterm's SSH reverse forward targets. Only the seat MCP paths (bellteam, call-bridge, user/<name>) and the ratchet hook path; no other API.
 export function createRemoteSeatServer(ingress) {
   return createServer(async (request, response) => {
     try {
@@ -139,7 +158,7 @@ export function createRemoteSeatServer(ingress) {
       const refusal = hostRefusal(request, { kind: 'loopback' })
       if (refusal) return reply(response, 421, { error: refusal })
       const url = new URL(request.url, 'http://bellteam.local')
-      if (url.pathname !== REMOTE_SEAT_MCP_PATH && url.pathname !== `${REMOTE_SEAT_MCP_PATH}/call-bridge` && !USER_TOOL_PATH.test(url.pathname)) return reply(response, 404, { error: 'NOT_FOUND' })
+      if (url.pathname !== REMOTE_SEAT_MCP_PATH && url.pathname !== `${REMOTE_SEAT_MCP_PATH}/call-bridge` && url.pathname !== REMOTE_SEAT_RATCHET_PATH && !USER_TOOL_PATH.test(url.pathname)) return reply(response, 404, { error: 'NOT_FOUND' })
       return await ingress(request, response, url)
     } catch (error) {
       if (!response.headersSent) reply(response, error?.status ?? 500, { error: error?.code ?? 'INTERNAL_ERROR' })
