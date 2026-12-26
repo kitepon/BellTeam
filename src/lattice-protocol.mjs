@@ -19,6 +19,10 @@ const READ_TODO = new Set(['show', 'status', 'blockers', 'display'])
 export const latticeRunReads = ({ args, input = null, name } = {}) => name === undefined && input === null && Array.isArray(args) && (READ_VERBS.has(args[0])
   || isPlanList(args) || (args[0] === 'plan' && args[1] === 'show') || (args[0] === 'todo' && (READ_TODO.has(args[1]) || (['note', 'notice'].includes(args[1]) && args[2] === 'list'))))
 // Writes of one lane run one at a time, lanes beside each other (lattice-child.md: Call queue). `link` and the sweeps share the one Owner record file.
+// Read-only runs a caller may abort (README, Read-only cancel). `plan list` is a chart sync shared with other callers.
+export const latticeRunCancels = params => latticeRunReads(params) && !isPlanList(params.args)
+// An aborted read settles as this result: nothing failed, so no caller files an outage for it.
+export const latticeCancelled = () => ({ exitCode: null, result: null, stdout: null, stderr: 'LATTICE_CANCELLED' })
 export const latticeWriteLane = (method, params) => ['nudge', 'deliver', 'link', 'unlink'].includes(method) ? 'shared' : `project:${params.projectId}`
 export const latticeError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const latticeObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
@@ -139,7 +143,7 @@ export function validateLatticeEffectResult(method, value) {
   else invalid()
 }
 
-const controls = new Set(['initialize', 'quiesce', 'resume', 'exit'])
+const controls = new Set(['initialize', 'quiesce', 'resume', 'exit', 'cancel'])
 export function assertLatticeStateCompatibility(value) {
   if (!latticeObject(value, Object.keys(LATTICE_STATE_COMPATIBILITY))
     || Object.entries(LATTICE_STATE_COMPATIBILITY).some(([key, expected]) => value[key] !== expected))
@@ -149,6 +153,7 @@ export function assertLatticeStateCompatibility(value) {
 export function validateLatticeControl(method, params) {
   if (!controls.has(method) || (method === 'initialize'
     ? !latticeObject(params, ['generation', 'mode']) || !validLatticeGeneration(params.generation) || !['bootstrap', 'restore'].includes(params.mode)
+    : method === 'cancel' ? !latticeObject(params, ['id']) || !Number.isSafeInteger(params.id) || params.id <= 0
     : !latticeObject(params, []))) throw latticeError('LATTICE_CONTROL_INVALID')
 }
 
@@ -156,7 +161,8 @@ export function validateLatticeControlResult(method, value) {
   if (method === 'initialize') {
     need(latticeObject(value, ['stateCompatibility']))
     assertLatticeStateCompatibility(value.stateCompatibility)
-  } else need(method === 'quiesce' ? latticeObject(value, ['quiesced']) && typeof value.quiesced === 'boolean'
+  } else if (method === 'cancel') need(latticeObject(value, ['cancelled']) && typeof value.cancelled === 'boolean')
+  else need(method === 'quiesce' ? latticeObject(value, ['quiesced']) && typeof value.quiesced === 'boolean'
     : method === 'resume' ? latticeObject(value, ['resumed']) && value.resumed === true
       : method === 'exit' && latticeObject(value, ['closed']) && value.closed === true)
 }
