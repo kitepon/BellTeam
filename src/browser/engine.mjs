@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { createCdpSidecarDriver, createExternalChromeOpsDriver, releaseSidecarProfile } from './drivers.mjs'
-import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, sanitizeMirrorHtml } from './dom-mirror.mjs'
+import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, domSplice, sanitizeMirrorHtml } from './dom-mirror.mjs'
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
@@ -67,7 +67,7 @@ export function createBrowserService({
           : engine === 'external'
             ? createExternalChromeOpsDriver({ externalClient: await externalClientFactory?.(externalTerminalId) })
             : await createCdpSidecarDriver({ sidecarEndpoint, profileSlot: slot })
-        driver.onTargetEvent?.(event => handleDriverEvent(key, event))
+        driver.onTargetEvent?.(event => event.type === 'closed' ? evictDriver(key, creating, driver) : handleDriverEvent(key, event))
         // Nobody holds this driver yet, so every page it lists that no session owns is a leftover of a previous process (browser README: browser-gemini-tab).
         const owned = [...sessions.values()].filter(s => s.driverKey === key).flatMap(s => [...s.allowedTargets.keys()])
         await driver.sweepTabs?.(owned).catch(err => {
@@ -102,6 +102,73 @@ export function createBrowserService({
     for (const sub of session.subscribers) sub.send(payload)
   }
 
+  // --- Per-subscriber view (browser README "Live view flow control"): paused, what it already has, and the one picture held while it is congested. ---
+  const views = new WeakMap() // wsConn -> { paused, patch, asked, base, pending }
+  const activeSubscribers = session => [...session.subscribers].filter(sub => !views.get(sub).paused)
+  function sendPicture(sub, picture) {
+    const view = views.get(sub)
+    if (view.paused) return
+    if (sub.congested) { view.pending = picture; return } // latest wins; written on drain
+    view.pending = null
+    if (picture.type !== 'dom_snapshot') return void sub.send(picture)
+    const { targetId, seq, html, viewport, scrollX, scrollY } = picture
+    const base = view.base
+    if (base?.targetId === targetId && base.html === html && base.viewport?.width === viewport?.width && base.viewport?.height === viewport?.height) {
+      if (base.scrollX !== scrollX || base.scrollY !== scrollY) sendScroll(sub, targetId, scrollX, scrollY)
+      return
+    }
+    view.base = { targetId, seq, html, viewport, scrollX, scrollY }
+    if (view.patch && base?.targetId === targetId) sub.send({ ...picture, type: 'dom_patch', html: undefined, baseSeq: base.seq, ...domSplice(base.html, html) })
+    else sub.send(picture)
+  }
+  function sendScroll(sub, targetId, scrollX, scrollY) {
+    const base = views.get(sub).base
+    if (base) Object.assign(base, { scrollX, scrollY })
+    sub.send({ type: 'dom_scroll', targetId, scrollX, scrollY })
+  }
+  // The cached picture of the active tab in the current mode, if there is one.
+  function cachedPicture(session) {
+    const cached = session.renderMode === 'dom' ? session.lastSnapshot : session.lastFrame
+    return cached?.targetId === session.activeTargetId ? cached : null
+  }
+  // Nobody is watching: the page is about to change, so the cache would show an old one on return.
+  function dropStalePictures(session) {
+    if (activeSubscribers(session).length) return
+    session.lastFrame = null
+    session.lastSnapshot = null
+  }
+  // Every subscriber is paused: stop the page work but keep the last picture.
+  function haltStreams(session) {
+    const id = session.activeTargetId
+    session.screencasting = false
+    clearTimeout(session.domTimer)
+    session.domTimer = null
+    if (!id) return
+    void quiet(session.driver.stopScreencast(id))
+    void quiet(session.driver.stopDomWatch?.(id))
+  }
+
+  function setVisible(session, sub, visible) {
+    const view = views.get(sub)
+    if (view.paused === !visible) return
+    view.paused = !visible
+    if (!visible) {
+      view.pending = null
+      for (const [id, peer] of [...session.peers]) if (peer.sub === sub) closePeer(session, id)
+      if (activeSubscribers(session).length) syncScreencast(session)
+      else haltStreams(session)
+      return
+    }
+    void front(session)
+    const cached = cachedPicture(session)
+    if (cached) sendPicture(sub, cached)
+    if (activeSubscribers(session).length === 1) startStream(session)
+    else {
+      syncScreencast(session)
+      if (!cached && session.renderMode === 'dom') requestSnapshot(session, 0)
+    }
+  }
+
   // --- Render mode (docs: browser README "DOM ミラー"). dom = sanitised DOM snapshots; video = CDP screencast. Never both at once. ---
   const supportsDom = session => typeof session.driver.domSnapshot === 'function'
   const webrtcOk = session => webrtc.enabled && typeof session.driver.webrtcAnswer === 'function'
@@ -120,8 +187,9 @@ export function createBrowserService({
   const subscriberHasPeer = (session, sub) => [...session.peers.values()].some(p => p.sub === sub)
   function syncScreencast(session) {
     const id = session.activeTargetId
-    if (session.renderMode !== 'video' || !id || session.subscribers.size === 0) return
-    const needed = [...session.subscribers].some(sub => !subscriberHasPeer(session, sub))
+    const watching = activeSubscribers(session)
+    if (session.renderMode !== 'video' || !id || watching.length === 0) return
+    const needed = watching.some(sub => !subscriberHasPeer(session, sub))
     if (needed && !session.screencasting) { beginScreencast(session) }
     else if (!needed && session.screencasting) { session.screencasting = false; session.lastFrame = null; void quiet(session.driver.stopScreencast(id)) }
   }
@@ -131,7 +199,7 @@ export function createBrowserService({
 
   function startStream(session) {
     const id = session.activeTargetId
-    if (!id || session.subscribers.size === 0) return
+    if (!id || activeSubscribers(session).length === 0) return
     if (session.viewportSet) void quiet(session.driver.setViewport(id, session.viewport))
     if (session.renderMode === 'dom') {
       void session.driver.startDomWatch(id).catch(() => { if (session.pinned === 'auto') setMode(session, 'video', 'dom_render_error') })
@@ -161,7 +229,7 @@ export function createBrowserService({
   function publishFrame(session, frame) {
     session.frameSeq++
     session.lastFrame = frame
-    for (const sub of session.subscribers) if (!subscriberHasPeer(session, sub)) sub.send(frame)
+    for (const sub of session.subscribers) if (!subscriberHasPeer(session, sub)) sendPicture(sub, frame)
   }
 
   function stopStreams(session, targetId) {
@@ -171,6 +239,7 @@ export function createBrowserService({
     session.domTimer = null
     session.lastFrame = null
     session.lastSnapshot = null
+    for (const sub of session.subscribers) Object.assign(views.get(sub), { base: null, pending: null })
     if (!targetId) return
     void quiet(session.driver.stopScreencast(targetId))
     void quiet(session.driver.stopDomWatch?.(targetId))
@@ -205,13 +274,14 @@ export function createBrowserService({
     try { await session.driver.setViewport(id, next) } catch { return }
     session.viewport = next
     session.viewportSet = true
+    dropStalePictures(session)
     broadcastState(session)
     if (session.renderMode === 'dom') requestSnapshot(session, 0)
     else if (session.screencasting) { await quiet(session.driver.stopScreencast(id)); session.lastFrame = null; beginScreencast(session) }
   }
 
   function requestSnapshot(session, delay = 150) {
-    if (session.renderMode !== 'dom' || session.subscribers.size === 0 || !session.activeTargetId) return
+    if (session.renderMode !== 'dom' || activeSubscribers(session).length === 0 || !session.activeTargetId) return
     if (session.domBusy) { session.domDirty = true; return }
     if (session.domTimer) return
     session.domTimer = setTimeout(() => { session.domTimer = null; void sendSnapshot(session) }, delay)
@@ -228,7 +298,7 @@ export function createBrowserService({
     session.domBusy = true
     try {
       const raw = await session.driver.domSnapshot(targetId)
-      if (session.renderMode !== 'dom' || session.activeTargetId !== targetId || session.subscribers.size === 0) return
+      if (session.renderMode !== 'dom' || session.activeTargetId !== targetId || activeSubscribers(session).length === 0) return
       const html = sanitizeMirrorHtml(raw.html, raw.baseUrl)
       const signal = raw.signals?.[0] ?? (Buffer.byteLength(html) > DOM_SIZE_LIMIT_BYTES ? 'dom_size_limit' : null)
       if (signal && session.pinned === 'auto') {
@@ -238,7 +308,7 @@ export function createBrowserService({
       }
       session.lastSnapshot = { type: 'dom_snapshot', targetId, seq: ++session.domSeq, baseUrl: raw.baseUrl, viewport: raw.viewport,
         docHeight: raw.docHeight, scrollX: raw.scrollX, scrollY: raw.scrollY, html }
-      for (const sub of session.subscribers) sub.send(session.lastSnapshot)
+      for (const sub of session.subscribers) sendPicture(sub, session.lastSnapshot)
     } catch {
       if (session.pinned === 'auto' && session.renderMode === 'dom') setMode(session, 'video', 'dom_render_error')
     } finally {
@@ -300,11 +370,23 @@ export function createBrowserService({
     })().catch(() => {})
   }
 
-  function handleDriverEvent(driverKey, event) {
-    if (event.type === 'closed') {
-      drivers.delete(driverKey)
-      return
+  // The CDP socket is gone: its sessions are dead. Match the instance, so a late close cannot take a replacement driver with it.
+  function evictDriver(driverKey, creating, driver) {
+    if (drivers.get(driverKey) === creating) drivers.delete(driverKey)
+    for (const session of [...sessions.values()]) {
+      if (session.driver !== driver) continue
+      sessions.delete(session.sessionId)
+      clearTimeout(session.domTimer)
+      clearTimeout(session.viewportTimer)
+      session.activeTargetId = null // no CDP call for a dead tab
+      session.peers.clear()
+      const subscribers = [...session.subscribers]
+      session.subscribers.clear()
+      for (const sub of subscribers) sub.close()
     }
+  }
+
+  function handleDriverEvent(driverKey, event) {
     if (event.type === 'created' && event.targetInfo) {
       const { targetId, openerId, url, title, type } = event.targetInfo
       if (type && type !== 'page') return
@@ -333,6 +415,7 @@ export function createBrowserService({
       for (const session of sessions.values()) {
         if (session.driverKey === driverKey && session.allowedTargets.has(targetId)) {
           const entry = session.allowedTargets.get(targetId)
+          if (url && url !== entry.url && session.activeTargetId === targetId) dropStalePictures(session)
           if (url) entry.url = url
           if (title) entry.title = title
           if (session.activeTargetId === targetId && url) { session.currentUrl = url; retryDomOnNavigation(session); maybeAutoLogin(session, targetId, url) }
@@ -363,7 +446,7 @@ export function createBrowserService({
         if (!scroll) { requestSnapshot(session); continue }
         const [scrollX, scrollY] = [Number(scroll[1]), Number(scroll[2])]
         if (session.lastSnapshot) Object.assign(session.lastSnapshot, { scrollX, scrollY })
-        for (const sub of session.subscribers) sub.send({ type: 'dom_scroll', targetId: event.targetId, scrollX, scrollY })
+        for (const sub of activeSubscribers(session)) sendScroll(sub, event.targetId, scrollX, scrollY)
       }
     } else if (event.type === 'frame' && event.targetId) {
       for (const session of sessions.values()) {
@@ -583,6 +666,7 @@ export function createBrowserService({
       if (!session.activeTargetId) throw browserError('BROWSER_NO_ACTIVE_TAB', 409, 'No active tab in this browser session')
       const safeUrl = assertSafeNavigationUrl(url, { allowInternalPreviewOrigin })
       await session.driver.navigate(session.activeTargetId, safeUrl)
+      dropStalePictures(session)
       session.currentUrl = safeUrl
       const tab = session.allowedTargets.get(session.activeTargetId)
       if (tab) tab.url = safeUrl
@@ -725,17 +809,27 @@ export function createBrowserService({
       return { ok: true, sessionId }
     },
 
-    attachLiveSubscriber(sessionId, wsConn) {
+    attachLiveSubscriber(sessionId, wsConn, { visible = true, domPatch = false } = {}) {
       const session = requireSessionForActor(sessionId, { actorKind: 'owner' })
+      views.set(wsConn, { paused: !visible, patch: domPatch, asked: false, base: null, pending: null })
       session.subscribers.add(wsConn)
-      void front(session)
-      if (session.subscribers.size === 1) startStream(session)
+      if (visible) {
+        void front(session)
+        if (activeSubscribers(session).length === 1) startStream(session)
+      }
       broadcastState(session)
       wsConn.send(modeMessage(session))
-      if (session.renderMode === 'dom') {
-        if (session.lastSnapshot?.targetId === session.activeTargetId) wsConn.send(session.lastSnapshot)
-        else requestSnapshot(session, 0)
-      } else if (session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
+      if (visible) {
+        const cached = cachedPicture(session)
+        if (cached) sendPicture(wsConn, cached)
+        else if (session.renderMode === 'dom') requestSnapshot(session, 0)
+      }
+      wsConn.on('drain', () => {
+        const view = views.get(wsConn)
+        const held = view.pending
+        view.pending = null
+        if (held) sendPicture(wsConn, held)
+      })
 
       wsConn.on('message', raw => {
         let msg
@@ -745,6 +839,7 @@ export function createBrowserService({
           if (msg.type === 'navigate' && typeof msg.url === 'string') {
             const safeUrl = assertSafeNavigationUrl(msg.url, { allowInternalPreviewOrigin })
             await session.driver.navigate(session.activeTargetId, safeUrl)
+            dropStalePictures(session)
             session.currentUrl = safeUrl
             const tab = session.allowedTargets.get(session.activeTargetId)
             if (tab) tab.url = safeUrl
@@ -769,13 +864,14 @@ export function createBrowserService({
             else setMode(session, 'dom', msg.pinned === 'dom' ? 'user' : 'default')
           } else if (msg.type === 'webrtc_offer') {
             const refuse = reason => wsConn.send({ type: 'webrtc_close', peerId: isPeerId(msg.peerId) ? msg.peerId : null, reason })
-            if (session.renderMode !== 'video' || !webrtcOk(session)) return refuse('unavailable')
+            if (session.renderMode !== 'video' || !webrtcOk(session) || views.get(wsConn).paused) return refuse('unavailable')
             if (!isPeerId(msg.peerId) || typeof msg.sdp !== 'string' || msg.sdp.length > 100_000 || session.peers.has(msg.peerId) || session.peers.size >= 4 || !session.activeTargetId) return refuse('invalid_offer')
             for (const [id, peer] of [...session.peers]) if (peer.sub === wsConn) closePeer(session, id)
             session.peers.set(msg.peerId, { sub: wsConn, targetId: session.activeTargetId })
             try {
               const sdp = await session.driver.webrtcAnswer(session.activeTargetId, msg.peerId, msg.sdp, webrtc.iceServers)
               if (!session.peers.has(msg.peerId)) return
+              views.get(wsConn).pending = null
               wsConn.send({ type: 'webrtc_answer', peerId: msg.peerId, sdp })
               syncScreencast(session)
             } catch {
@@ -789,7 +885,7 @@ export function createBrowserService({
             if (session.peers.get(msg.peerId)?.sub !== wsConn) return
             closePeer(session, msg.peerId)
             syncScreencast(session)
-            if (msg.type === 'webrtc_fallback' && session.lastFrame?.targetId === session.activeTargetId) wsConn.send(session.lastFrame)
+            if (msg.type === 'webrtc_fallback' && session.lastFrame?.targetId === session.activeTargetId) sendPicture(wsConn, session.lastFrame)
           } else if (msg.type === 'closeTab' && typeof msg.targetId === 'string') {
             if (!session.allowedTargets.has(msg.targetId)) return
             // The last tab takes the session with it; otherwise the usual fallback picks the next tab.
@@ -812,6 +908,20 @@ export function createBrowserService({
               value: typeof msg.value === 'string' ? msg.value : '', key: typeof msg.key === 'string' ? msg.key : '',
               scrollX: num(msg.scrollX), scrollY: num(msg.scrollY) })
             requestSnapshot(session, 250)
+          } else if (msg.type === 'visibility' && typeof msg.visible === 'boolean') {
+            setVisible(session, wsConn, msg.visible)
+          } else if (msg.type === 'domPatch') {
+            // The first one on a socket only opts in; a repeat (or a wrong baseSeq) means the client lost its base.
+            const view = views.get(wsConn)
+            const repeat = view.asked
+            view.asked = view.patch = true
+            // null = "I have no base". A first numeric baseSeq may lag one still in flight, so it never resends.
+            if (msg.baseSeq !== null && (!repeat || msg.baseSeq === view.base?.seq)) return
+            view.base = view.pending = null
+            if (view.paused || session.renderMode !== 'dom') return
+            const cached = cachedPicture(session)
+            if (cached) sendPicture(wsConn, cached)
+            else requestSnapshot(session, 0)
           } else if (msg.type === 'ping') {
             wsConn.send({ type: 'pong' }) // client heartbeat: keeps idle proxies/gateways from dropping the WS (touch() above already counted it)
           } else if (['insertText', 'key', 'mouse', 'wheel'].includes(msg.type)) {
@@ -828,6 +938,7 @@ export function createBrowserService({
         for (const [id, peer] of [...session.peers]) if (peer.sub === wsConn) closePeer(session, id)
         syncScreencast(session)
         if (session.subscribers.size === 0) stopStreams(session, session.activeTargetId)
+        else if (activeSubscribers(session).length === 0) haltStreams(session)
       })
     },
 

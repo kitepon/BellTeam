@@ -31,40 +31,15 @@ Bot への通知が受け付けられてから状態を移す。セッション�
 
 通知待ちの状態は保存しない（本体再起動でセッションごと消える）。
 
-## ライブ中継の一時停止・遅い相手・CDP 切断
+## Live view flow control (`browser-live-ws`)
 
-`browser-live-ws` のクライアントは `{type:"visibility", visible:boolean}` を送れる（追加メッセージ。送らなければ常に見ている扱い）。「見ている購読者」＝一時停止していない購読者。画面の流れ（Screencast・DOM の見張り）は、見ている購読者が1人以上いる時だけ動く。
+Client messages added for hidden or slow viewers. A client that sends none of them behaves as before.
 
-| 購読者の状態 | 事象 | 次の状態 | サーバーの動き |
-| --- | --- | --- | --- |
-| 見ている | `visible:false` | 停止中 | その購読者へ `frame` / `dom_snapshot` / `dom_scroll` を送らない。その WebRTC peer は黙って壊す。見ている購読者が0になれば流れを止め、直近の絵は残す。WS と購読は残るのでアイドル回収しない |
-| 停止中 | `visible:true` | 見ている | 今のタブの直近の絵を即送る。流れが止まっていた時は再開し、静止ページでも新しい絵を送る |
-| 停止中 | タブ・方式・大きさの変化、引き継ぎ | 停止中 | `state` / `renderMode` / `pong` は送る。絵は送らない（タブ・方式が変われば直近の絵は捨てる） |
-| 停止中 | `webrtc_offer` | 停止中 | `webrtc_close`（`unavailable`） |
-| どれでも | 同じ値の `visibility` | 変わらない | 何もしない |
-| どれでも | WS 切断 | 消える | 残りが全員停止中なら流れを止めて絵を残す。購読者が0なら絵も捨てる。再接続は「見ている」から |
-
-遅い相手：`frame` と `dom_snapshot` は、相手の受け取りが詰まっている間は最新の1枚だけを持ち（古い絵は捨てる）、空いた時に送る。`state` などの知らせは捨てない。流れを切り替える時は、持っている絵を捨てる。
-
-DOM の写しの差分（F70）：クライアントが `{type:"domPatch"}` を送ると、その購読者への2回目以降の写しは、直前に実際に書いた写しとの差分になる。送らないクライアントへは従来どおり全体を送る。どちらも、直前に書いた物と同じ写し（同じタブ・HTML・大きさ）は送らない。
-
-`dom_patch` は `dom_snapshot` の項目から `html` を除き、`baseSeq`（土台の `seq`）・`prefix`・`suffix`（土台の先頭と末尾から残す UTF-16 の文字数）・`insert` を足した物。新しい HTML は `base.slice(0, prefix) + insert + base.slice(base.length - suffix)`。
-
-| 土台の状態（購読者ごと） | 事象 | 次の状態 | 送る物 |
-| --- | --- | --- | --- |
-| 土台なし | 写し | 土台あり | `dom_snapshot`（全体） |
-| 土台あり（同じタブ） | 変化した写し | 土台あり（新） | `domPatch` を送った相手は `dom_patch`、他は全体 |
-| 土台あり | 同じ写し | 変わらない | 何も送らない |
-| 土台あり | `domPatch` をもう一度受ける（クライアントの `baseSeq` 不一致）・タブ切替・流れの切り替え・再接続 | 土台なし | 次は全体（`domPatch` の再送時は直近を即送る） |
-
-差分は書く瞬間に作るので、詰まった相手で途中の写しを捨てても土台はずれない。
-
-サイドカーへの CDP 接続：受け取りの上限は 64 MiB（アプリ向けの 2 MiB は変えない）。
-
-| 接続の状態 | 事象 | 次の状態 | サーバーの動き |
-| --- | --- | --- | --- |
-| 接続中 | CDP の WebSocket が閉じる（Chromium 停止・サイドカー再起動・上限超え・意図した解放） | なし | その接続を使う全セッションを一覧から消し、購読者の WS を閉じる。Bot の次の操作は `BROWSER_SESSION_NOT_FOUND`（開き直す） |
-| なし | 次の `browser_open` | 接続中 | 新しく接続し、持ち主の無いタブを閉じる（`sweepTabs`） |
+- `{type:"visibility", visible:boolean}`, or `?visible=0` on the WS URL: a paused subscriber gets no `frame` / `dom_snapshot` / `dom_patch` / `dom_scroll`, and its WebRTC peer is closed silently. It still gets `state`, `renderMode`, `pong` and errors, and its input, resize and navigate still apply. Screencast and DOM watch run only while at least one subscriber is Active.
+- `{type:"domPatch", baseSeq?}`, or `?domPatch=1`: later mirrors to this subscriber are splices against the last mirror actually written to it. The first message on a socket only opts in; `baseSeq: null`, or a repeat whose `baseSeq` differs from that mirror (or is absent), gets the full `dom_snapshot` again. A mirror equal to the last written one (tab, HTML, viewport) is not sent to anyone; a changed scroll position goes as `dom_scroll`.
+- `dom_patch` carries the `dom_snapshot` fields without `html`, plus `baseSeq`, `prefix`, `suffix` (UTF-16 units kept from each end of the base, never overlapping, never splitting a surrogate pair) and `insert`: `html = base.slice(0, prefix) + insert + base.slice(base.length - suffix)`.
+- Slow peer: while the socket is congested only the newest `frame` or mirror is held, and it is written on drain (the splice is computed then). Other messages are never dropped.
+- Sidecar CDP connection: replies up to 64 MiB (the app-facing socket keeps 2 MiB).
 
 ## DOM ミラー（Phase 1、既定の表示方式）
 
@@ -287,6 +262,22 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | l3-suppressed | Launcher.Serving | the same condition within 10 min of the previous self-exit, or before 60 s uptime | Launcher.Serving | limit: no exit (l3Suppressed true, status stays Degraded); the restart operation is the way out | l3-suppressed, rts-self-exit-bound |
 | l3-sigterm | Launcher.Serving | SIGTERM (operator restart, docker stop) | Stopped | stop: reason sigterm written to .boot.json, exit 0 | l3-sigterm |
 | rt-legacy | Runtime.Unknown | first read: /v1/status answers 404 NOT_FOUND while /healthz answers (a runtime image older than the managed runtime, for example after a Body swap by an older updater that did not move the sidecar) | Runtime.Ready | none (build.version legacy, converged false, actionRequired true: the restart pulls the pin; an image that answers neither stays a failed read) | rt-legacy |
+| lf-pause | LiveSub.Active | visibility false while another subscriber is Active | LiveSub.Paused | no picture to it; its WebRTC peer closed | lf-pause |
+| lf-pause-last | LiveSub.Active | the last Active subscriber pauses or disconnects and only paused ones remain | LiveSub.Paused | stop: screencast and DOM watch stop, the cached picture and the subscriptions stay (not idle-reaped) | lf-pause-last |
+| lf-resume | LiveSub.Paused | visibility true | LiveSub.Active | cached picture at once, then the stream restarts if stopped (fresh picture even for a static page) | lf-resume |
+| lf-paused-attach | LiveSub.Absent | WS opens with ?visible=0 | LiveSub.Paused | no bringToFront, no stream, no picture | lf-paused-attach |
+| lf-paused-change | LiveSub.Paused | navigate, resize or a new URL while nobody is Active | LiveSub.Paused | stale pictures dropped, no stream started; webrtc_offer refused (unavailable) | lf-paused-change |
+| lf-slow-peer | LiveSub.Active | pictures while the socket is congested | LiveSub.Active | limit: one held picture, newest wins, written on drain; dropped on pause, tab or mode switch and disconnect | lf-slow-peer |
+| lf-base-patch | DomBase.None | domPatch opted in, a full mirror written, then a changed one | DomBase.Ready | dom_patch against the written mirror; tab, mode or stream switch returns to DomBase.None | lf-base-patch |
+| lf-base-same | DomBase.Ready | a capture equal to the written mirror | DomBase.Ready | nothing sent (dom_scroll if only the scroll moved) | lf-base-same |
+| lf-base-resync | DomBase.Ready | domPatch with baseSeq null, or repeated with a different or no baseSeq | DomBase.Ready | full dom_snapshot again (deferred while Paused) | lf-base-resync |
+| lf-cdp-close | Driver.Ready | the sidecar CDP socket closes (Chromium gone, sidecar restart, release, over the cap) | Stopped | stop: every session of that driver instance leaves the list, subscriber sockets close, Bot calls get BROWSER_SESSION_NOT_FOUND; the next browser_open makes a new driver | lf-cdp-close |
+| sc-ready-timeout | Slot.Starting | /json/version never answers | Slot.Absent | timeout: Chromium and its Xvfb are both stopped | sc-ready-timeout |
+| lf-gone-active | LiveSub.Active | WS closes or errors | Stopped | stop: the subscriber, its peer, its held picture and its base are dropped; with no subscriber left the stream and the cache go too | lf-gone |
+| lf-gone-paused | LiveSub.Paused | WS closes or errors | Stopped | stop: as LiveSub.Active; a reconnect starts Active unless it asks ?visible=0 | lf-gone |
+| lf-gone-session | LiveSub.Absent | WS opens for a session that is gone | Stopped | error: BROWSER_SESSION_NOT_FOUND, socket closed | lf-gone |
+| lf-gone-base-none | DomBase.None | WS closes | Stopped | stop: nothing kept | lf-gone |
+| lf-gone-base-ready | DomBase.Ready | WS closes | Stopped | stop: the base goes with the subscriber; a reconnect gets a full mirror | lf-gone |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。

@@ -88,7 +88,8 @@ function attachFrameParser(socket, { expectMasked, onText, onBinary, onClose, on
       } else {
         payload = Buffer.from(payload)
       }
-      buffer = buffer.subarray(offset + maskBytes + len)
+      const end = offset + maskBytes + len
+      buffer = end === buffer.length ? Buffer.alloc(0) : buffer.subarray(end) // an empty view would still pin a multi-MiB reply
 
       if (opcode === 0x8) { onClose?.(); return }
       if (opcode === 0x9) { onPing?.(payload); continue }
@@ -149,10 +150,15 @@ export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0), 
   })
   socket.once('close', finishClose)
   socket.once('error', () => finishClose())
+  socket.on('drain', () => { if (!closed && !socket.destroyed) emitter.emit('drain') })
   if (head?.length) queueMicrotask(() => { if (!closed && !socket.destroyed) socket.emit('data', head) })
 
+  // defineProperty, not getters in Object.assign (assign would copy each value once)
+  Object.defineProperties(emitter, {
+    closed: { get: () => closed || socket.destroyed },
+    congested: { get: () => socket.writableNeedDrain === true },
+  })
   return Object.assign(emitter, {
-    get closed() { return closed || socket.destroyed },
     send(data) {
       if (closed || socket.destroyed) return false
       if (binary) return socket.write(encodeFrame(0x02, Buffer.from(data), false))

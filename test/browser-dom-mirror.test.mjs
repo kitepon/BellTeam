@@ -125,6 +125,7 @@ test('domInputはbtIdとx,yを渡し、不正な操作とvideo中は無視する
   e.send(a, { type: 'domInput', action: 'drop-table' })
   await until(() => e.calls.inputs.length === 2)
   assert.deepEqual(e.calls.inputs.map(i => [i.action, i.btId, i.x, i.y, i.value]), [['click', 'bt-1', 3, 4, ''], ['input', 'bt-2', undefined, undefined, 'Crucial DDR5']])
+  e.state.html = '<html><head></head><body>changed</body></html>'
   e.emit({ type: 'domChanged', targetId: e.session.activeTargetId, payload: 'd' })
   await until(() => a.got.filter(m => m.type === 'dom_snapshot').length >= 2)
   assert.equal(a.got.filter(m => m.type === 'dom_snapshot').at(-1).seq >= 2, true)
