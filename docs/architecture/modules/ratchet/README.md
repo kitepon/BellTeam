@@ -84,15 +84,17 @@ flowchart LR
 
 ### harness ごとの登録（5つとも F24 の範囲）
 
-`remoteHooks(harness)` は claude・codex・cursor・grok・antigravity の native の hooks を返す。`BELLTEAM_RATCHET_URL` も `AITERM_SESSION_ID` も無い実行（利用者自身の CLI）では無出力なので、利用者の全体設定に置く項目も BellTeam の席以外に影響しない。
+`remoteHooks(harness)` は claude・codex・cursor・grok・antigravity の native の hooks を返す。`BELLTEAM_RATCHET_URL` も `AITERM_SESSION_ID` も無い実行（利用者が同じフォルダで自分の CLI を使う時）は無出力。
 
-| harness | 端末の登録先 | 書く窓口 |
+| harness | 端末の登録先（`<botDir>/` の下の project 範囲。利用者の全体設定は触らない） | 書く窓口 |
 | --- | --- | --- |
 | Claude | `<botDir>/.claude/settings.json` | 既存 `core.project.writeClaudeHooks` |
-| Codex | `<workspaceRoot>/codex-home/hooks.json` と `features.hooks=true`（`~/.codex` は触らない。hook の信頼の設定も要る） | terminals（担当クラスト）の新しい窓口 |
+| Codex | `<botDir>/.codex/hooks.json`（Bot フォルダの project 信頼と `trusted_hash` は `codex app-server` で書く） | terminals（担当クラスト）の `core.project.writeHarnessHooks` |
 | Cursor | `<botDir>/.cursor/hooks.json` | 同上 |
-| Grok | `~/.grok/hooks/ratchet.json` | 同上 |
-| Antigravity | `~/.gemini/config/hooks.json` の `ratchet` グループ（他のグループは残す） | 同上 |
+| Grok | `<botDir>/.grok/hooks/bellteam-ratchet.json` | 同上 |
+| Antigravity | `<botDir>/.agents/hooks.json`（`agy acp` の実機発火が条件。読まない場合だけ `~/.gemini/config/hooks.json` の `ratchet` グループ） | 同上 |
+
+Grok は project の `.claude/settings.json` も読むので、1回のツール呼び出しで2回判定されることがある。評価は呼び出しごとに独立で、拒否が重なっても結果は同じ。
 
 呼ぶのは execution（担当キロ）の起動準備。本体の route と `EXECUTION_FILES` は integration・distribution（担当モリー）。route は無効・失効の資格情報に今と同じ 400 `BELLTEAM_SEAT_UNRESOLVED` を返してよく、hook は 400 と 401 を同じに扱う。各 harness の登録は端末実機で発火を確かめるまで完了としない。
 
