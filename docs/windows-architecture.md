@@ -126,7 +126,8 @@ Port changes (the rest is unchanged): `Include(item)` may enter range; `HasHidde
 | range | `Include(row)` drawn | unchanged |
 | range | `Grow` | range, `Step` more rows above |
 | range | `GrowNewer` not reaching the newest | range, `Step` more rows below |
-| range | `GrowNewer` reaching the newest, or `Include(row)` within `Reach` | tail, size = rows from the first drawn row (the row) to the newest; following unchanged |
+| range | `GrowNewer` reaching the newest | tail, size = rows from the first drawn row to the newest (nothing above the view is dropped); following unchanged |
+| range | `Include(row)` within `Reach`, not drawn | tail, size = rows from the row to the newest + `Step` |
 | range | `ShowNewest` | tail, `Step`, following |
 | range | rows appended, inserted or replaced in the source | range between the same first and last instances; if one left the source, the nearest surviving drawn row takes its place |
 | range | no drawn row survives, or source empty | tail, `Step`, following |
@@ -134,7 +135,7 @@ Port changes (the rest is unchanged): `Include(item)` may enter range; `HasHidde
 
 Self-exit: range ends by scrolling down (`GrowNewer`), by "latest" or sending (`ShowNewest`), by switching conversation (source empty), and with the view (`Detach`); it is never persisted.
 
-View obligations (all three apps): while `HasNewer`, the bottom of the drawn rows is not the newest end. The view keeps its row anchor there, calls `GrowNewer` while less than the margin is drawn below (the Fill rule, downward), and shows the "latest" control. "Latest", sending and opening call `ShowNewest` before following the newest end. Windows: `BottomAnchoredScroller` asks the window for `HasNewer` and does not turn "at the bottom" into "at the newest" while it is true.
+View obligations (all three apps): while `HasNewer`, the bottom of the drawn rows is not the newest end. The view keeps its row anchor there, calls `GrowNewer` while less than one screen is drawn below (the Fill rule, downward; also right after a jump), and shows the "latest" control. "Latest", sending and opening call `ShowNewest` before following the newest end. Windows: `BottomAnchoredScroller` asks the window for `HasNewer`; while it is true neither a layout pass nor a scroll to the bottom turns into "at the newest", and the scroll keeps its row anchor.
 | any | `Detach` (view closed) | stops following; the view drops it |
 
 ## 画面構成（Mac版と同じ構成）
