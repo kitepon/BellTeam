@@ -10,7 +10,7 @@ Other pages stay canonical for their own boxes: [seat-approval-card.md](seat-app
 | --- | --- | --- | --- | --- |
 | **P1 Decision port** (typed, in the body; reached as `approvals.decisions`, the same facade object that carries `ownerTask` / `link`) | this module (the interface); the backend is Kiro's (execution): the host's own public Approval Box client (`approval-box mcp` stdio: `request_decision` / `get_decision` / `cancel_decision`), a plain Approval Box client with no pairing of BellTeam's own | Kiro (seat tool-approval cards, running exclusions: `file`, `read`, `cancel`); Flora (`read` and `cancel`, and the legacy Lattice `file`); this module's F9 withdrawal of its first Owner-lane version's requests (README section 5b), through the parent effect `decisions.cancel` | see the contract below | no caller holds a credential, a secret card or a token; the body owns no connector |
 | **P4 Supervision port** | Molly (body, runtime) | this module | the body starts, stops and watches the module's child process and builds the module's parent-side object: the effects the child may ask for (`lattice.*`, `members.list`, `session.*`, `seat.message`), the facade and the P1 object | the module.json hosting contract |
-| **P5 Seat entry contract** (`bellteam.harness-entries.v1`, E1) | this module | Molly's harness-entries (E2 item `approval-box`) | the MCP and hook entry the seats need, naming the runtime the seat installed | a **file** at `/srv/bellteam/state/approval-box-entries/harness-entries.json`, written atomically by the parent-side code (`src/approval-box-entries.mjs`), content = what the seats' installed runtime prints for `harness-entries --json` (read only), started by the body at boot (`application-services` creates it from the seat runner, `application-runtime` starts and closes it; no connector carries it), refreshed at start and every minute, rewritten only when it changes; an unreadable answer keeps the last file |
+| **P5 Seat entry contract** (`bellteam.harness-entries.v1`, E1) | this module | Molly's harness-entries (E2 item `approval-box`) | the MCP and hook entry the seats need, naming the runtime the seat installed | a **file** at `/srv/bellteam/state/approval-box-entries/harness-entries.json`, written atomically by the parent-side code (`src/approval-box-entries.mjs`), content = what the seats' installed runtime prints for `harness-entries --json` (read only), started by the body at boot (`application-services` creates it from the seat runner, `application-runtime` starts and closes it; no connector carries it), refreshed at start and every minute, rewritten only when it changes; an unreadable answer keeps the last file; `failure()` reports a failed write of the file (section 4a) |
 | **P7 Credential custody** | Mika (usage, `secrets`) | this module | the module's Approval Box client session (F7, `session.get/put/erase`) | unchanged |
 
 ### P1 contract
@@ -51,6 +51,7 @@ flowchart LR
   P1 --> BE --> PRODUCT
   P5 -->|"read only: harness-entries --json"| SEATRT
   MOLLY --> P5
+  MOLLY -->|"failure(): write_failed or null (4a)"| P5
 ```
 
 Every arrow into this module lands on P1 or P5. The module reaches Approval Box only through its published public client and its `harness-entries --json`. No other module reads or writes this module's files or state.
@@ -79,6 +80,19 @@ Data ownership: decision content lives only in Approval Box; callers keep ids (K
 | An id the product no longer knows | `GONE`: the caller drops its record, or re-files with the same label | the caller |
 
 Protected: decision content and any credential (never copied by a caller). No other guard is added; every state leaves by the caller's next tick.
+
+## 4a. P5 write status (Stage-3 F6)
+
+`failure()` on the publisher (`services.seatEntries`) returns `'write_failed'` when the last write of the entries file failed, else `null`. It is in memory only. Consumer: Molly's `mcp-inventory`, which must not report Approval Box as applied or active while it is non-null.
+
+| State (`failure()`) | Event: publish outcome | Next |
+| --- | --- | --- |
+| `null` or `write_failed` | written, or content already equal | `null` |
+| `null` or `write_failed` | `write_failed` (mkdir, chmod, write or rename threw) | `write_failed` |
+| `null` or `write_failed` | `unreadable` or `busy` (no write attempted) | unchanged |
+| any | body restart | `null`, then the publish at start decides |
+
+Self-exit: the publisher retries every minute, so `write_failed` clears on the first write that works. Nothing is refused or stopped because of it.
 
 ## 5. Where each of the seven old connections ended up
 
