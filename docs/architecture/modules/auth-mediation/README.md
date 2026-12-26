@@ -154,13 +154,14 @@ graph LR
   Body["Body Call Bridge client"] -->|"bellteam-body caller socket: http call-bridge-mcp-bellteam"| Core
 ```
 
-**File contract.** Exactly `{"admins": ["bot-xxxxxxxx"], "vault": "name"}`: 1 to 8 registered-shape Bot IDs, vault name 1 to 128 characters, file owned by root, not group/other writable, at most 4 KiB.
+**File contract.** Exactly `{"admins": ["bot-xxxxxxxx"], "vault": "name"}`: 1 to 8 distinct Bot IDs (`^[a-z0-9][a-z0-9-]{0,63}$`), vault name 1 to 128 characters (not blank, no control characters, not starting with `-`). A regular file with one link, owned by root, not group/other writable, 2 to 4096 bytes, opened without following a symlink. `auth-owner` writes it `0:1001` mode `0640` by temp file and rename, so the module (uid 1001) can read it; it has a `--clear` mode, and it must not take the exclusive maintenance lock, so it works while BellTeam runs.
 
 | Rule | Detail |
 | --- | --- |
 | Effective admins | persisted `policy.admins` plus the file's `admins`. In lab mode only the lab member. |
 | Effective vault | the file's `vault`, else persisted `policy.vault` |
-| Never persisted | `write()` stores the persisted admins and vault only, so removing an ID from the file revokes it at the next request |
+| Never persisted | `write()` stores the persisted admins and vault only (an `import` may fill an empty persisted vault), so removing an ID from the file revokes it at the next request. An item already cached keeps serving until `cache_seconds` or `flush`, also after a vault change |
+| Lab | The owner file is not read |
 | In-house production | No file. Its `policy.json` already holds its administrators and vault (every admin write has stored the merged list), so nothing changes. A restore from empty state uses the same file. |
 | 1Password CLI | The shared wrapper `/srv/bellteam/shared/tools/onepassword/bin/op` when it exists, else the image's `/usr/local/bin/op` |
 | Requirement for a public install | A 1Password account and a service account that can read the named vault. There is no other item source. |
@@ -170,12 +171,32 @@ graph LR
 | NoOwner (no file, no persisted admin) | admin verb | NoOwner, `denied` (audited) |
 | NoOwner or Owned | Owner writes a valid file | Owned (next request, no restart) |
 | Owned | Owner removes an ID or the file | that ID is `denied` from the next request; NoOwner if none remain |
-| any | file present but malformed, not root-owned, writable or unreadable | file ignored, diagnostic `AUTH_OWNER_FILE_INVALID` once; persisted admins keep working; a valid file takes effect at the next request |
+| any | file present but malformed, not root-owned, writable or unreadable | file ignored; one `AUTH_OWNER_FILE_INVALID` line on the child's stderr (`logs/module-stderr/auth-mediation.log`, no file content) per broken state, re-armed by an absent or valid file; persisted admins keep working; a valid file takes effect at the next request |
 | any | child or Body restart | same state, derived from the two files |
 
-**Public setup, in order.** (1) The Owner creates the vault and a read-only service account in 1Password. (2) Runs `auth-owner` on the host with the ID of one Bot. (3) Gives that Bot the service account token through a secret input; the Bot runs `auth-admin token-set`. (4) For calls: stores the item `http call-bridge-mcp-bellteam` (the Bridge URL as `http_base` and its token) and the Bot runs `grant grant --unit /srv/bellteam/shared/tools/auth-mediation/callers/bellteam-body ... "http call-bridge-mcp-bellteam"`. (5) Enters only the Bridge URL in BellTeam settings. The distribution and onboarding documents that say to put the token in settings are replaced by these steps.
+**Public setup, in order.**
 
-**Needed from Molly** (parent side, packaging): remove `MODULE_FIXED_ENV_*` from `scripts/auth-mediation-start.c` and `scripts/module-start.c`; the `install.sh auth-owner` subcommand; ship `auth` and `auth-admin` in `scripts/package-server.mjs`; in the public compose, prepare the `bellteam-body` caller folder so the Body (uid 1001) can open its socket (nothing in the repository prepares it today).
+1. The Owner creates the vault and a read-only service account in 1Password.
+2. Runs `auth-owner` on the host with the ID of one Bot.
+3. Gives that Bot the service account token through a secret input; the Bot passes it to `auth-admin token-set` on stdin (`use_secret`).
+4. For calls, stores the item `http call-bridge-mcp-bellteam` with these fields:
+
+   | Field | Value |
+   | --- | --- |
+   | `http_base` | the Bridge URL, for the bundled Compose pair `http://call-bridge:18910/mcp` |
+   | `http_auth` / `http_secret` | `bearer` / the Bridge token |
+   | `http_methods` | `POST,DELETE` |
+   | `http_allow_headers` | `x-call-bridge-caller-id,mcp-protocol-version,mcp-session-id,mcp-method,mcp-name,last-event-id` |
+   | `http_allow_plain` | `1` when `http_base` is `http://` |
+
+5. The admin Bot grants it to the Body's caller socket:
+
+   `grant grant --unit /srv/bellteam/shared/tools/auth-mediation/callers/bellteam-body/bellteam-body.sock --role "BellTeam body" --record "Call Bridge setup" --need standing --reason "calls" "http call-bridge-mcp-bellteam"`
+6. Enters only the Bridge URL in BellTeam settings. The distribution and onboarding documents that say to put the token in settings are replaced by these steps.
+
+**Plain http to a host name** (`http_allow_plain=1`, `http_auth=bearer` only): the name is resolved for each request, every address must be loopback or private (`127/8`, `10/8`, `172.16/12`, `192.168/16`, `::1`, `fc00::/7`), and the connection goes to the verified address. A proxy is refused.
+
+**Needed from Molly** (parent side, packaging): remove `MODULE_FIXED_ENV_*` from `scripts/auth-mediation-start.c` and `scripts/module-start.c`; the `install.sh auth-owner` subcommand (above); ship `auth` and `auth-admin` in `scripts/package-server.mjs` and put `auth`, `auth-admin`, `grant` on the image's PATH; serve `bellteam-body` in the public compose as a Body-hosted caller socket (folder under `/srv/bellteam-auth-callers` owned by uid 1001, `BELLTEAM_AUTH_BODY_SOCKET` pointing at it), which keeps the unit name above.
 
 ## Isolated lab issuer (one registered member, one key)
 
