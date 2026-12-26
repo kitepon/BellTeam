@@ -57,7 +57,7 @@ import { createAuthMediationCallerSockets } from './auth-mediation-caller-socket
 import { createRunningExclusions } from './running-exclusions.mjs'
 import { createSeatCredentials } from './seat-credentials.mjs'
 import { createTerminalKeyHolder } from './terminal-key-holder.mjs'
-import { readTerminalKeyConfig } from './install-config.mjs'
+import { readGoogleLoginItem, readTerminalKeyConfig } from './install-config.mjs'
 import { createCredentialRefresh } from './secret-credential-refresh.mjs'
 import { REMOTE_SEAT_MCP_PATH, seatCredentialMatches } from './seat-mcp.mjs'
 import { TERMINALS_UNAVAILABLE } from './http-terminals-api.mjs'
@@ -778,7 +778,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     onHandoff: item => notifications.question({ id: item.sessionId, botId: item.botId }),
     onSessionOpened: payload => notify?.({ type: 'browser_session_opened', ...payload }),
     // Built-in browser Google auto-login (integration README "Built-in browser auto-login wiring"): the item and origin are fixed here; the browser module cannot name another.
-    googleAutoLogin: () => authMediationBrowserLogin ? authMediationBrowserLogin.browserLogin({ item: 'browser-login google-quolu', origin: 'https://accounts.google.com' }) : Promise.reject(Object.assign(new Error('the authentication module is not running'), { code: 'AUTH_MEDIATION_UNAVAILABLE' })),
+    googleAutoLogin: () => authMediationBrowserLogin ? authMediationBrowserLogin.browserLogin({ item: readGoogleLoginItem(root), origin: 'https://accounts.google.com' }) : Promise.reject(Object.assign(new Error('the authentication module is not running'), { code: 'AUTH_MEDIATION_UNAVAILABLE' })),
   })
   await browser.initialize()
   // browser-cookie-export (developer builds only): the Body never touches the inbox; uid 1000 does, through the user-place runner.

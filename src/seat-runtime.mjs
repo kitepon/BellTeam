@@ -14,6 +14,8 @@ const projects = bots => [...bots.values()].map(({ id, project }) => ({ id, proj
 // is sent to the child; each request supplies only its operation's inputs.
 export class SeatRuntime {
   #harnessConfiguration = Promise.resolve()
+  #registration = null // failures of the last completed configure-harnesses pass
+  #registrationListener = null
 
   constructor({ root, home, run = createSeatProcessRunner(root, { environment: 'base' }),
     stream = createSeatStreamRunner(root, { environment: 'base' }), onModuleRestartLimit, personalMcps = () => [] }) {
@@ -40,6 +42,25 @@ export class SeatRuntime {
     return response.result
   }
 
+  // Every configure-harnesses pass (boot, members, feature switch, resync) is reported here; a late subscriber gets the last one.
+  // write-harness-config is not one: it does not apply the personal MCP entries.
+  watchRegistration(listener) {
+    this.#registrationListener = listener
+    if (this.#registration) listener(this.#registration)
+  }
+
+  async #register(pass) {
+    let failures = ['MCPと hook の登録を適用できませんでした']
+    try {
+      const result = await pass
+      failures = result?.personalFailures ?? []
+      return result
+    } finally {
+      this.#registration = failures
+      this.#registrationListener?.(failures)
+    }
+  }
+
   configureHarnesses(bots, aiterm, callBridge) {
     return this.#configureHarnesses('configure-harnesses', bots, aiterm, callBridge)
   }
@@ -54,9 +75,10 @@ export class SeatRuntime {
 
   #configureHarnesses(action, bots, aiterm, callBridge) {
     // Bootstrap and feature changes share this owner, including all child hook writers.
-    const pending = this.#harnessConfiguration.then(() => this.call(action, {
-      profiles: projects(bots), aiterm, callBridge: { enabled: callBridge.enabled }, personalMcps: this.personalMcps(),
-    }))
+    const pending = this.#harnessConfiguration.then(() => {
+      const pass = this.call(action, { profiles: projects(bots), aiterm, callBridge: { enabled: callBridge.enabled }, personalMcps: this.personalMcps() })
+      return action === 'configure-harnesses' ? this.#register(pass) : pass
+    })
     this.#harnessConfiguration = pending.catch(() => {})
     return pending
   }
@@ -72,8 +94,8 @@ export class SeatRuntime {
       if (!Array.isArray(botIds) || new Set(botIds).size !== botIds.length
         || botIds.some(id => typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(id)))
         throw Object.assign(new Error('MEMBERS_PROJECT_INVALID'), { code: 'MEMBERS_PROJECT_INVALID' })
-      return this.call('configure-harnesses', { profiles: botIds.map(id => ({ id, project: join(this.root, 'bots', id) })),
-        aiterm, callBridge: { enabled: Boolean(callBridge().enabled) }, personalMcps: this.personalMcps() })
+      return this.#register(this.call('configure-harnesses', { profiles: botIds.map(id => ({ id, project: join(this.root, 'bots', id) })),
+        aiterm, callBridge: { enabled: Boolean(callBridge().enabled) }, personalMcps: this.personalMcps() }))
     })
     this.#harnessConfiguration = pending.catch(() => {})
     return pending
