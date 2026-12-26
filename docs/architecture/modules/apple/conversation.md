@@ -130,7 +130,9 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  Model["TimelineMessage / queue"] --> Prepare["Coordinator.present<br/>未先読sourceをMessageText.prerender"]
+  Model["TimelineMessage / queue"] --> Sources["行が実際に出す本文（RoomLeadで分ける行はfirstとrest）<br/>行と先読みで同じ関数"]
+  Sources --> Prepare["Coordinator.present<br/>未先読sourceをMessageText.prerender"]
+  Prepare --> Link["パスのリンク化（linkify）は画面外で行い<br/>結果をsourceごとに覚える。行は覚えた結果を使い、無ければその場で作る"]
   Prepare --> Latest["先読中の更新は最新の組だけ保持"]
   Latest --> Apply["ChatLayoutDiffableDataSource<br/>本文・queue・行素材が変わった行だけ再構成<br/>変化なしは一覧に触らない"]
   Apply --> Position["位置はCollectionViewChatLayoutだけが保つ（アプリは最新の端に居続けるためのスクロール・アニメーションを出さない）<br/>末尾にいる時：新着・行の伸び・過去の追加のどれでも末尾のまま（keepContentOffsetAtBottomOnBatchUpdates）<br/>上を読んでいる時：上への追加・上の行の実高変化・下への新着・幅変更のどれでも、表示中の行は動かない<br/>開いた時：最初の行を入れて最新の端に置いてから見せる（restoreContentOffset、見える前）<br/>アプリが位置を動かすのは利用者の操作だけ：送信・最新へ（レイアウトの位置決めで一度に最新の端へ移り、以後は固定）、引用元へ（scrollToItem）<br/>最新の端への固定（`pinned`）：最新の端にいる／送信・最新へで移った間、内容が伸びる（新しい行・入れた後に実高へ測り直された行・余白）たびに、同じ配置の中でアニメーション無し・行き先無しで最新の端へ合わせ直す（`pinIfNeeded`）。外れるのは利用者の指・慣性が最新の端から離れた時と、引用元へ飛ぶ操作（`performPendingJump`が`scrollToItem`の前に外す）だけ（距離は内容の変化では測らない：行の高さは入れた後に伸びるので、距離で決めると伸びた分だけ「最新の端にいない」と見なして追えなくなる＝build 178の送信後）<br/>上への追加は、指を載せたスクロール（isTracking）の間は入れず、指を離した時（scrollViewDidEndDragging）に入れる（a426: 指の下では位置が毎フレーム指から決め直され、レイアウトの補正が打ち消されて飛ぶ）。上への追加かは「残る行の最初より上に新しい行があるか」で決める（畳んだ束の先頭の行は過去の頁で替わる）<br/>前の行と一つも重ならない更新（開き直した間に頁より多く進んだ）は、別の内容として最新の端から出し直す"]
@@ -405,7 +407,19 @@ stateDiagram-v2
 - 右ペインのワークスペースは `WorkspaceRequest.tab`（例 `browser`）をパネル URL のクエリ `tab` へ足す。ブラウザの初回セッション通知（[state-and-sync](state-and-sync.md)）が `tab=browser` で自動的に開く。
 - 会話の行は `UIHostingConfiguration` のセルで、環境値を引き継がない。`openWorkspacePath` は `ConversationView` が行の中身へ明示的に渡す（渡さないと本文のパスがリンクにならない。build 241 の不具合）。
 - `rail=right` は `WorkspacePanelView(rail:)` がパネル URL のクエリへ足す（iPad のみ。サーバー側が無視しても害は無い）。
-- 状態は `WorkspacePanelView.Phase`（読込中・表示・失敗＋理由＋再試行）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。保存する状態は増やさない。
+- 状態は `WorkspacePanelView.Phase`（読込中・表示・失敗＋理由＋再試行）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。ディスクに保存する状態は増やさない。
+- 右ペイン（regular幅：Mac・iPad）だけ、表示済みのパネルの画面（WKWebView）を会話ごとに最大2つメモリに残し、同じ会話へ戻った時はticketを取り直さずそのまま出す。iPhoneのsheetは従来どおり。
+
+| 残した画面の状態 | 出来事 | 次 |
+| --- | --- | --- |
+| なし | パネルを開いて読込成功 | 残す（3つ目は一番古い物を捨てる） |
+| あり | 同じ会話を開く（path・tab指定なし、rail同じ） | そのまま出す |
+| あり | path・tab指定つきで開く | 捨てて読み込み直す |
+| あり | 読込失敗・WebContent終了 | 捨てる（失敗表示と再試行は従来どおり） |
+| あり | 作成から12時間（パネルのセッション期限）・SSEの再接続（本体の再起動を含む） | 捨てる。次に開く時に読み込む |
+| あり | requireLogin・サインアウト・接続先の変更・メモリ警告 | 全部捨てる |
+
+アプリの再起動で持ち越さない。パネルのセッションCookieは会話に紐づかないので、複数の画面で共有できる。
 - `WorkspacePathLinks.linkify`（`Core/WorkspacePanel.swift`）は `\.openWorkspacePath` が設定された `MessageText` だけで効く（会話の画面。それ以外の `MessageText` は従来どおり）。
 - 試験：`WorkspacePathLinksTests`。右ペインの見え方（Mac・iPad）と実サーバーでの表示は未確認。
 

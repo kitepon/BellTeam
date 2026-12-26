@@ -274,7 +274,7 @@ Order of work (a161): this spec -> Web (Flora: `projection.mjs` connections, `la
 | --- | --- | --- |
 | card state change | `spring(response: 0.45, dampingFraction: 0.82)` | same curve (cubic approximation) |
 | card -> 詳細 | `matchedGeometryEffect` | shared-element / FLIP |
-| waiting edge flow | `TimelineView(.animation)` + `Canvas`: one particle per 600 ms, 1.4 s travel toward the waiter | canvas / Win2D, same numbers |
+| waiting edge flow | static `Canvas` for the edges, Core Animation layers for the particles: one particle per 600 ms, 1.4 s travel toward the waiter | canvas / Win2D, same numbers |
 | working arc | one turn per 8 s | same |
 | completion | seal check `symbolEffect(.bounce)` + a 5-petal bloom fading in 700 ms | same, CSS / composition |
 | blocked | `symbolEffect(.pulse)` | opacity pulse |

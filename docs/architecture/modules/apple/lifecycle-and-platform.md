@@ -12,10 +12,9 @@ flowchart TD
   Root["BellBotApp.onChange scenePhase<br/>アプリ全体の集約（全sceneがbackgroundの時だけbackground）"] --> Scene["AppStore.sceneChanged<br/>sceneと診断状態を更新"]
   Scene --> Active["activeかつready<br/>前のforegroundTaskをcancel"]
   Active --> Flush["BellAPI.resetConnections<br/>専用session.flush・cookie保持"]
-  Flush --> Refresh["refreshFromView<br/>共通一覧→本体購読状態"]
-  Refresh --> Control["AI全体停止状態GET"]
-  Control --> Apple["StoreKit本人権利確認"]
-  Apple --> Start["activeかつreadyなら<br/>SSE開始・必要なら通知登録"]
+  Flush --> Start["すぐstartEvents（readyの合図が一覧を読み直す）"]
+  Start --> Parallel["並行（互いを待たない）<br/>refreshFromView／AI全体停止状態GET／<br/>StoreKit本人権利確認→端末の役割の確認"]
+  Parallel --> Notify["activeかつreadyなら必要に応じ通知登録"]
   Scene --> Background["background<br/>foregroundTaskとSSE/資源再取得を取消"]
   Scene --> Inactive["inactive<br/>AppStoreでは停止分岐なし"]
 ```
