@@ -151,7 +151,7 @@ Trigger source: F1's event stream (`decision.created | updated | deleted`) plus 
 Every catch-up reads the pending and held list and the first page of the answered list. The answered list is ordered by `updated_at`, newest first (Approval Box `docs/api.md`), and `answered_at` is never later than `updated_at`.
 
 - **Full**: every page. Owed by a new child, a new session and a stream gap. It stays owed until one pass reads the last page.
-- **Recent**: the 5-minute pass when no full read is owed. It does not follow `next_cursor` once the last item of a page has `updated_at` older than the relay window (24 h). An item without `updated_at` does not stop it. Older answers (history recovery, L8) are picked up by the next full read.
+- **Recent**: the 5-minute pass when no full read is owed. It does not follow `next_cursor` once the last item of a page has `updated_at` older than the relay window (24 h). An item without `updated_at` does not stop it. An unbooked answer inside the window is queued for the relay whichever page it is on, and one older than the window is never queued as new. Older answers (history recovery, L8) are picked up by the next full read.
 
 | State | Event | Next state |
 |---|---|---|

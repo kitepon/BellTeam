@@ -28,7 +28,7 @@ const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.par
 export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000, scanBudgetMs = 20_000 } = {}) {
   let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
-  let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, stream = null, sessionInvalid = false, lastEventId = null
+  let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, epoch = 1, fullDone = 0, stream = null, sessionInvalid = false, lastEventId = null
   const rowsPath = join(stateDir, 'links.json'), bookPath = join(stateDir, 'answers.json'), opsPath = join(stateDir, 'ops.json')
   let book = null
   const recoveryOnly = new Set()
@@ -84,7 +84,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const claimed = pairing.claimed
     pairing = null
     session = { token: claimed.session, expiresAt: claimed.expires_at ?? null }
-    connectState = 'connected'; entitlement = null; entitlementAt = 0; sessionInvalid = false; caughtUp = false
+    connectState = 'connected'; entitlement = null; entitlementAt = 0; sessionInvalid = false; oweFull()
     unsaved = true; await saveSession(effect) // a failed put never loses the one-time session: it stays in memory and is saved again on every later root
   }
   // shortcut: one extra effect per root while the store refuses, not a backoff; upgrade if the store gets slow (a198)
@@ -95,7 +95,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const dropSession = async effect => {
     stopStream()
     const had = session
-    session = null; unsaved = false; entitlement = null; sessionInvalid = false
+    session = null; unsaved = false; entitlement = null; sessionInvalid = false; oweFull()
     connectState = nextConnect(had ? 'connected' : connectState, { type: 'unauthorized' }).state
     await effect('session.erase', {}).catch(() => {})
   }
@@ -190,6 +190,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   }
 
   // ---- Approval Box events held by the child (SSE), buffered with a sequence number
+  // A full catch-up (every answered page) is owed until one completes for the current epoch (README "Catch-up depth").
+  const oweFull = () => { epoch++; caughtUp = false }
   const stopStream = () => { stream?.abort(); stream = null }
   const ensureStream = () => {
     if (stream || !session) return
@@ -211,7 +213,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
           diag('stream_end', {})
         } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { sessionInvalid = true; stream = null; return } }
         if (controller.signal.aborted) return
-        caughtUp = false // a gap: read the list once more
+        oweFull() // a gap: read the whole list once more
         await sleep(backoff); backoff = Math.min(backoff * 2, 30_000)
       }
     })()
@@ -335,6 +337,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   }
 
   const catchUp = async effect => {
+    const started = epoch, full = fullDone < started
+    let pages = 0, complete = false
     const list = await loadRows()
     for (const status of ['pending,held']) {
       let cursor = null
@@ -349,13 +353,14 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const linkedIds = new Set(list.map(row => row.decisionId))
     let cursor = null
     do {
-      // F8 relays recent answers from the first page. L8 recovers links from every page while the Approval Box still lists the answer.
+      // F8 relays answers inside the relay window. L8 recovers older links on a full catch-up, while the Approval Box still lists the answer.
       const path = `/v1/decisions?status=answered&limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`
       const answered = await abx(effect, 'GET', path).catch(error => { if (error?.code === 'APPROVALS_NOT_CONNECTED') throw error; return { status: 0 } })
       if (answered.status !== 200) break
+      pages++
       for (const item of answered.json.items) {
         const at = Date.parse(item.answer?.answered_at), label = [item.source?.session_label, item.answer?.option_id, item.answer?.text]
-        if (!cursor && at >= Date.parse(since) && !book.rows.some(row => row.decisionId === item.id)) {
+        if (at >= Date.parse(since) && now() - at <= RELAY_MAX_AGE_MS && !book.rows.some(row => row.decisionId === item.id)) {
           recoveryOnly.delete(item.id)
           dirty.add(item.id)
         } else if (!linkedIds.has(item.id) && !dirty.has(item.id)) {
@@ -368,10 +373,17 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         }
       }
       cursor = answered.json.next_cursor
+      if (!cursor) complete = true
+      // The list is newest updated_at first and answered_at <= updated_at: past the window nothing recent follows. NaN never stops.
+      if (!full && now() - Date.parse(answered.json.items.at(-1)?.updated_at) > RELAY_MAX_AGE_MS) cursor = null
     } while (cursor)
     list.filter(row => row.state === 'linked' || row.state === 'diverged' || row.state === 'deferred').forEach(row => dirty.add(row.decisionId))
     ;(await secretMirror.openDecisionIds()).forEach(id => dirty.add(id)) // F11: an answer or cancel the stream missed
-    caughtUp = true; lastCatchUp = now()
+    if (epoch === started) { // a gap or a new session during this pass leaves the next tick to read again
+      if (full && complete) fullDone = started
+      caughtUp = true; lastCatchUp = now()
+    }
+    return { full, pages }
   }
 
   // F9 (README section 5b). Two jobs, each scan: (O4) withdraw the machine-written requests of the first version; (O1) tell the Bot that added a startable Owner-lane task, hourly, until a request is linked.
@@ -513,7 +525,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     async cancelConnect(params, effect) { pairing = null; connectState = nextConnect(connectState, { type: 'cancel' }).state; return connection(effect) },
     async disconnect(params, effect) {
       await ready(effect)
-      pairing = null; stopStream(); session = null; unsaved = false; entitlement = null; connectState = 'not_connected'
+      pairing = null; stopStream(); session = null; unsaved = false; entitlement = null; connectState = 'not_connected'; oweFull()
       await effect('session.erase', {})
       return connection(effect)
     },
@@ -627,7 +639,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       const fresh = ring.filter(event => event.seq > since)
       fresh.forEach(event => { recoveryOnly.delete(event.id); dirty.add(event.id) })
       const catching = !caughtUp || now() - lastCatchUp > CATCH_UP_MS
-      if (catching) { const began = now(); await catchUp(effect); diag('catch_up', { dirty: dirty.size, ms: now() - began }) }
+      if (catching) { const began = now(); const depth = await catchUp(effect); diag('catch_up', { ...depth, dirty: dirty.size, ms: now() - began }) }
       const memo = new Map()
       for (const id of [...dirty].slice(0, PER_TICK)) {
         const began = now()
