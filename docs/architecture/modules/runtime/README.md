@@ -102,4 +102,4 @@ The 2026-11-07 durable job / real readiness / restart-limit contract is canonica
 | Seat hooks | E2 item `ratchet` in `config/harness-products.json` -> `config/ratchet-harness-entries.json` (same matchers as the module, `/app` paths) |
 | Rules | `config/ratchet/user-guidance`: only `/srv/bellteam/state/ratchet-rules/custom-rules.md` (written by the server, read by seats). The entries set `BELLTEAM_RATCHET_PROFILE=public`, so no BellTeam in-house rule or wrapper gate runs (ratchet README) |
 | In-house | the host overlay's `ratchet` item replaces the bundled one in place |
-| Not covered | remote seats of a public install get no Ratchet hook (`remote-seats.mjs` reads the shared-tools path) |
+| Remote seats | custom rules only, judged by the server: `remote-seats.mjs` registers the terminal hook, which posts to the seat listener's `/ratchet` route (ratchet README "別の端末の席の追加ルール"); the image's evaluator and rules file are used, nothing is shipped to the terminal (F24) |

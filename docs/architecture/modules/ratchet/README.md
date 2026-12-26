@@ -36,14 +36,16 @@
 | 項目 | 公開版（値あり） | 社内（値なし。host overlay が `shared/tools/ratchet/current` の登録に差し替える） |
 | --- | --- | --- |
 | ルール | `config/ratchet/user-guidance` は `custom-rules.md` の1行だけ | 組込み＋`custom-rules.md` |
-| ラッパー | 上流を呼んで結果を返すだけ。図先行・バグ原因ロック・push/CI/PR/出荷のゲート・構文拒否・読んだ記録は動かない | 全て動く |
+| ラッパー | 上流を呼んで結果を返す（`[custom-rules-too-large]` の拒否と `[custom-rules-unavailable]` の警告は公開版でも出す）。図先行・バグ原因ロック・push/CI/PR/出荷のゲート・構文拒否・読んだ記録は動かない | 全て動く |
 | ルール窓口 | 同じ値を付けて起動すると `builtin` は空、組込み id との重複検査も無し。付けるのは呼び出し側（`src/ratchet-rules-port.mjs`、担当 web） | 組込みを返す |
 
 公開版の上限: 追加ルールは上流が評価するので、本体内の席では Git の作業場の中だけで効く（席の project フォルダは本体が `git init` する）。別の端末の席は「別の端末の席の追加ルール」を参照。
 
 ## 別の端末の席の追加ルール（F24）
 
-状態: `bin/bellteam-ratchet-remote.mjs`（端末の hook と本体側の評価）は実装済み。本体の route、`src/remote-seats.mjs` の登録、terminals の書込窓口がそろうまで、端末の席には効かない。
+状態: 本体の route（`POST /api/seat-mcp/ratchet`）、`src/remote-seats.mjs` の登録、terminals の書込窓口まで結線済み。端末実機での発火は harness ごとに確かめる。
+
+上流 Ratchet は PreToolUse の内部期限（100 ms）を超えると、無出力の終了値0で呼び出しを通す。ラッパーと `evaluateRemote` はどちらも `RATCHET_DEADLINE_SCALE=100` を渡し、上限を自分の 4 秒の打ち切りにする（超過は、端末の席でも本体内の席でも `[custom-rules-unavailable]` の警告になる）。大きさで黙って通る呼び出しは「大きすぎる呼び出し」で止める。
 
 設定画面で保存した追加ルールを、登録した端末の CLI 席にも当てる。評価器とルールは本体の1か所だけに置き、端末へは配らない。
 
@@ -63,9 +65,9 @@ flowchart LR
 | --- | --- | --- |
 | `remoteHooks(harness)` | execution（`src/remote-seats.mjs`） | その harness の native の hooks オブジェクト。command は `node -e` の1行（POSIX・cmd・PowerShell で同じ）。社内の席では既存の `ratchet-hook` の項目と並べる |
 | 席の環境変数 `BELLTEAM_RATCHET_URL` | execution が起動時に渡す | **端末側の** `http://127.0.0.1:P/api/seat-mcp/ratchet`（P＝reverse forward の端末側ポート）。コンテナ側のポート（4183）を渡してはならない（Aiterm が書き換えるのは mcp_config の URL だけで、環境変数は書き換えない）。`remote` 経路は `route.url`、`terminal` 経路は Aiterm が持つ P（`forward_status` の `seat_forward_port`。端末の初回起動で未確定なら Aiterm に席の環境へ渡してもらう。担当キロ・エレグ）。P が分からないまま起動した席では、hook は「確認できませんでした」の警告を出す（無出力にしない）。資格情報は既存の `BELLTEAM_MCP_TOKEN` |
-| `evaluateRemote({harness, body})` → `{status, output}`（200・400・413・500。route はそのまま返す。body は `MAX_BODY`+1 まで読めばよい） | integration（seat listener の route） | 認証は seat MCP と同じ結び付き（main・fork とも）。ルールファイルに rule が無ければ、大きさに関係なく上流を起動せず空を返す。rule がある時の body は 4 MiB まで（超えたら 413）。hook は本文を削らない（`when: write` は `deny:` のパスに `pattern:` を組み合わせて本文も判定するため、削るとすり抜ける）。非同期に起動し、本体のイベントループを塞がない。何も保存しない |
+| `evaluateRemote({harness, body})` → `{status, output}`（200・400・413・500。route はそのまま返す。body は `MAX_BODY`+1 まで読めばよい） | integration（seat listener の route） | 認証は seat MCP と同じ結び付き（main・fork とも）。ルールファイルに rule が無ければ、大きさに関係なく上流を起動せず空を返す。rule がある時の body は 4 MiB まで（超えたら 413）。シェルのコマンドが 65,536 バイト以上の時も 413（「大きすぎる呼び出し」）。hook は本文を削らない（`when: write` は `deny:` のパスに `pattern:` を組み合わせて本文も判定するため、削るとすり抜ける）。非同期に起動し、本体のイベントループを塞がない。何も保存しない |
 
-配布: execution の部品 artifact（`scripts/web_gateway_artifact.py` の `EXECUTION_FILES`、担当モリー）は `integrations/` を含まない。`src/remote-seats.mjs` が静的 import するため、`integrations/ratchet/bin/bellteam-ratchet-remote.mjs` とそれが import するファイルを足す（足さないと artifact が読み込みに失敗する）。
+配布: execution の部品 artifact は `scripts/web_gateway_artifact.py` の `EXECUTION_FILES`（担当モリー）が `integrations/ratchet/bin/bellteam-ratchet-remote.mjs` と `integrations/ratchet/harness-entries.json` を含む（`src/remote-seats.mjs` が静的 import するため）。`bellteam-ratchet-remote.mjs` に別ファイルの import を足す時は、同じ一覧にも足す。
 
 評価の入力: `cwd` は本体の目印 Git フォルダに置き換える。端末の hook が添える `bellteam_git_root`（`cwd` から上へ `.git` を探した場所、無ければ `cwd`）の下を指すファイルパスは、そこからの相対（`/` 区切り）に直す。本体内の席の相対パスの扱いと同じになる。根の外の絶対パスは本体内の席と同じく一致しない。Windows のパスは `\` を `/` にそろえ、ドライブ文字の大文字小文字を区別せずに根と比べる。
 
@@ -77,10 +79,26 @@ flowchart LR
 | 同上 | 200、rule に一致 | 上流の拒否・警告を返す（拒否は実行を止める） |
 | 同上 | 200、一致なし・rule なし | 無出力 |
 | 同上 | 接続できない・URL の P が不明・400・401・5xx・8秒超過 | **実行は止めず**、`[custom-rules-unavailable] 禁止ルールを確認できませんでした` の警告を出す（Antigravity・Grok で表示されるかは実機で確認する）→ 次の呼び出しで再試行（自己回復） |
-| 同上 | 413（届いた本体が、大きすぎて判定できないと答えた） | **拒否**（`[custom-rules-too-large]`、分けて実行するよう示す）→ 小さくした呼び出しは判定される。大きさでのすり抜けを防ぐ |
+| 同上 | 413（本体が 4 MiB 超、またはシェルのコマンドが 65,536 バイト以上） | **拒否**（`[custom-rules-too-large]`、分けて実行するよう示す）→ 小さくした呼び出しは判定される。大きさでのすり抜けを防ぐ |
 | 本体 | 評価器が異常終了 | 500 → 上の警告 |
 
 守る対象: オーナーが保存した禁止操作。止めない判断の理由: 本体に届かない間は MCP も使えず、全ツールを拒否すると席が復帰の操作もできなくなる（`guards.stopping-is-not-safety`、自己脱出なし）。知らせずに通すことはしない。
+
+### 大きすぎる呼び出し（本体内の席と端末の席で共通）
+
+上流 v0.2.0 は、大きすぎる入力を判定せず、無出力の終了値0で通す。実測（`RATCHET_DEADLINE_SCALE=100`、claude と codex の形）: シェルのコマンドは UTF-8 で 65,536 バイトまで判定し、65,537 バイトから素通し（`ratchet-shell` の `MAX_COMMAND_BYTES`）。標準入力全体は 4,000,000 バイトは判定し、4,200,000 バイトは素通し（`ratchet-hook` の `MAX_STDIN_BYTES` = 4 MiB）。書き込みの本文と codex の `apply_patch` は、65,536 バイトを超えても判定される。
+
+| 条件（`config/user-guidance` が指すファイルに rule がある時だけ） | 本体内の席（ラッパー） | 端末の席（`evaluateRemote`） |
+| --- | --- | --- |
+| シェルのコマンド（`apply_patch`/`ApplyPatch` を除く `tool_input.command` / `toolInput.command` / `command` / `toolCall.args.CommandLine`）が 65,536 バイト以上 | 拒否 | 413 |
+| hook の標準入力（端末の席では body）が 4 MiB 超 | 拒否 | 413 |
+| 端末の body を書き換えた後の上流への入力が 4 MiB 超 | — | 413 |
+| rule がどのファイルにも無い | 止めない | 200 の空 |
+| ルールのファイルが無い以外の理由で読めない | `[custom-rules-unavailable]` の警告 | 500（端末で同じ警告） |
+
+ラッパーの大きさの検査は、上流の評価に進む呼び出しだけに当てる（社内の席の編集・読み取りはその手前で終わる）。上流のバイナリが無い `ratchet-hook/` のミラーでは当てない（本体が判定する）。大きすぎる呼び出しは上流を起動せず、社内の機械ゲートの拒否があれば1つの拒否文に並べる（手順8d）。
+
+拒否文は既存の `[custom-rules-too-large]` の1文のまま（新しい文言は足さない）。拒否の形は harness ごとの既存の `denyJson`。守る対象: 禁止ルールに当たる操作が、大きさだけですり抜けること。回復: 分けて実行する（小さくした呼び出しは判定される）。公開版プロファイルにも当てる。閾値は上流の境目より1バイト手前（65,536 は上流も判定するが、拒否側にそろえる）。
 
 ### harness ごとの登録（5つとも F24 の範囲）
 
@@ -141,7 +159,7 @@ flowchart LR
 8b. PR ゲート（`prCommandIssue(command, cwd, io)` と `mcpPrIssue(tool, args, cwd, io)` を公開。testgate が入っている席だけで働き、無い機械（オーナーの手元など）では何もしない）。(1) `gh pr create`・MCP `create_pull_request`: `node <shared/tools>/testgate/current/bin/testgate.mjs verify-tree --cwd <dir>` を呼び（ローカルのみ、8秒）、終了値1で `ok:false` なら `[pr-create-test-evidence]` で拒否（理由を添え、回復は `testgate run -- <テスト>` で同じツリーを通してから再実行）。`tree_id_unresolvable`（git の外）、タイムアウト、異常終了は判定できないので通す。**Draft は検査しない**: `gh pr create --draft`・`-d`・`--draft=true` と MCP `create_pull_request` の `draft: true` は verify-tree を呼ばずに通す（OS をまたぐ CI を Draft で先に流すため。Draft はマージできないので、守る対象は下の (2) が持つ）。(2) `gh pr merge`・`gh api …/pulls/N/merge`（GET 以外）・MCP `merge_pull_request`: `gh pr view … --json statusCheckRollup,createdAt,commits,isDraft` を1回だけ実行し（3秒）、PR が Draft（`isDraft` が true）なら、チェックを見る前に `[pr-merge-draft]` で拒否する（回復: `gh pr ready` で Draft を外し、CI が緑になってから再実行）。それ以外は全チェックが緑（CheckRun は COMPLETED かつ SUCCESS/NEUTRAL/SKIPPED、StatusContext は SUCCESS）でなければ `[pr-merge-green-ci]` で拒否する。読めない・3秒超過・gh なしは拒否（失敗は拒否側）。チェックが0件で PR か最新コミットが15秒未満なら、まだ登録されていない競合として拒否する。`gh pr merge --auto`（チェック待ちを GitHub に任せる）は通す。回復: `set_schedule` で緑を待ってターンを終える。**このマージ確認だけが通信を使う例外**: 他のゲートは通信なしのまま、「明示的な外部通信コマンド（merge）の直前」に限り、CI の状態は GitHub にしか無いので1回だけ読む。MCP の `create_pull_request` は hook の cwd のツリーを検査する（呼び出しの owner/repo が別クローンなら見ない）。MCP の登録 matcher は Claude と Codex の `mcp__*_pull_request` だけ（Cursor・Antigravity の MCP ツール名は実機未確認で、入れない）。
 8c. バグ原因ロック（`bugLockIssue(file, io)` と `bugLockCommandIssue(command, io)` を公開。通信なし、`[bug-cause-lock]`。守る対象: 原因を一次根拠で特定する前の症状だけの修正（共通規範 completion.root-cause）。回復は下の1コマンドで、同じターンで解ける）。Lattice 0.130.0 は `kind: "bug"` の工程を `todo start` した時、原因が未記録なら席のロック台帳に足し、`lattice todo cause --plan <P> --task <T> --cause "<上流の仕組みと一次根拠>"`（緊急時は `--mitigation "<止血>" --followup "<plan/task>"`）で外し、`todo done`/`retract` と `session-context` で同期する。台帳は `<BELLTEAM_PROJECT の2つ上>/state/bug-cause-locks/<botId>.json`（例: `/srv/bellteam/bots/bot-x` なら `/srv/bellteam/state/bug-cause-locks/bot-x.json`。`bots/<botId>` は UID 1000 の持ち物で、書き手のサーバー（UID 1001）が書けず、席（UID 1000）に消されるため、`state/` 側に置く。ディレクトリ 0711・ファイル 0644 で、席の hook も gemini-web も読め、席は書き換えられない）の `{schema:"bellteam.bug-cause-lock.v1", botId, locks:[{project, plan, task}]}`。**書き手は Lattice 側（Flora の `src/lattice/`）だけ、Ratchet は読むだけ**で通信しない。ロックが有効なのは、schema が合い、`botId` がファイル名と `BELLTEAM_PROJECT` の末尾名の両方と等しく、`locks` が空でない時だけ。ファイルなし・壊れている・他の席のもの・`BELLTEAM_PROJECT` なしは「ロックなし」として通す（リモート席は台帳が共有されず、ロックなし。ガードにしない）。ロック中は、製品コード（拡張子は `diagram-first` と同じ一覧で、`docs/`・`test/`・`tests/`・`__tests__/`・`*.test.*`・`*.spec.*` を除く）への `Edit`/`Write`/`MultiEdit`/`NotebookEdit`/`apply_patch` を拒否し、シェルは `>`/`>>` の送り先・`tee`・`sed -i`・`perl -pi` の対象が製品コードなら拒否する。読み、調査・実行コマンド、試験、文書（`*.md` など）は通す。`git apply`・`patch`・スクリプト経由の書き込みは見ない（上限）。拒否文はロック中の plan/task と、上の `lattice todo cause` コマンドをそのまま書く（`bellteam` MCP の `lattice` 経由）。
 8d. 拒否理由の一括返却（`denyAll(reasons)`、通信なし、ゲートは1つも緩めない）。1回の呼び出しで今失敗している拒否理由が複数あれば、最初の1件で止めず、全件を1つの拒否文に改行区切りで並べる。対象は、(1) `Edit`/`Write`/`MultiEdit`/`NotebookEdit`/`apply_patch`: 全対象ファイルの `[bug-cause-lock]`（1件）と `[diagram-first]`（ファイルごと、同文は1件）、(2) シェル: `commandIssue`・`bugLockCommandIssue`・`prCommandIssue` の3つ、(3) gemini-web の `SeatFs`（`write_file`/`edit_file`/`bash` の書き込み先）。理由が1件ならこれまでと同じ文面で、判定条件・拒否文・回復手順は変えない。ネイティブ（上流）の拒否はそのまま通す。守る対象は変えず、直す→再試行→次の拒否という往復（冷えた状態の編集で5回）を、拒否が全部見える1回に縮める（5→4）。
-9. 上流が使えない時（バイナリなし、失敗、4秒超過）は上流の出力なしとして扱い、ラッパーの判定だけを出す。通常コマンドは無出力で実行される。上流の状態は保存しない（保存するのは手順7の読んだ記録だけ）。
+9. 上流が使えない時は上流の出力なしとして扱い、ラッパーの判定を出す。バイナリなし（`ENOENT`。ELF の無い `ratchet-hook/` のミラー）は無出力で、通常コマンドはそのまま実行される。それ以外の失敗（4秒超過、シグナル終了、終了値0以外、起動失敗）は、ラッパーの拒否が無ければ、実行を止めずに既存の `[custom-rules-unavailable]` の警告を1件出す（形は harness ごと: Claude/Codex/Grok は `systemMessage`、Cursor は `permission: allow` + `user_message`、Antigravity は `decision: allow` + `reason`。公開版にも当てる）。大きすぎる呼び出しは上の「大きすぎる呼び出し」の拒否が先。上流の状態は保存しない（保存するのは手順7の読んだ記録だけ）。
 
 ## ルール（助言は警告、`ci-wait-in-seat`・`pr-create-test-evidence`・`pr-merge-green-ci` は拒否、`no-abx-receive-in-seat`・`no-ci-watch-in-seat` とラッパーの `shell-syntax-or-backtick`・`diagram-first` だけ拒否）
 
@@ -165,7 +183,7 @@ no-abx-receive-in-seat（止めるルール。守る対象: 席の停止と返�
 - **保存されるもの**: 上流 v0.2.0 は、該当した呼び出しのコマンド先頭512バイトを状態ディレクトリ（`$XDG_STATE_HOME/ratchet/…`）の `events.jsonl` へ書く。止める専用の設定は無い。登録コマンドは標準の `XDG_STATE_HOME=/dev/null` を渡し、状態ディレクトリを作れないようにしている。上流は記録の失敗で判定を変えない（ソースの明記: logging never changes a decision）ので、警告は出てコマンドはどこにも残らない。試験が目印付きコマンドで3 harness × 4回、警告と非保存を確認する。上流を更新する時は、この試験を通すこと。副作用: 同一セッション内の再警告の段階上げ等、状態を使う機能は働かない（警告のみなので影響なし）。
 - **対応アーキテクチャ**: Linux x86_64 と aarch64。`VERSION` に両方のリリースsha256と展開後バイナリのsha256を固定し、`install.sh` が `uname -m` で選ぶ。
 - **助言の長さ**: 助言は `say` の1文だけが表示される。
-- **Antigravity**: 上流には警告の出力経路が無い（`systemMessage` は捨てる）ため、助言だけのルール（`wait-ci-in-foreground`、sudo git など）は Antigravity では表示されない。ループ警告はラッパーが `systemMessage` で出すが、`agy acp` が表示するかは未確認。拒否ルールは `{decision: deny, reason}` で効く（`agy acp` 1.5.25 で `PreToolUse` が `run_command` で発火し `decision` が使えることをエレグが実機確認、`UserPromptSubmit` は発火しない）。助言を出すには、非ブロックの `allow` + `reason` が実機で見えると runtime が確認する必要がある（確認前は入れない）。
+- **Antigravity**: 上流には警告の出力経路が無い（`systemMessage` は捨てる）ため、助言だけのルール（`wait-ci-in-foreground`、sudo git など）は Antigravity では表示されない。ループ警告はラッパーが `systemMessage` で出すが、`agy acp` が表示するかは未確認。拒否ルールは `{decision: deny, reason}` で効く（`agy acp` 1.5.25 で `PreToolUse` が `run_command` で発火し `decision` が使えることをエレグが実機確認、`UserPromptSubmit` は発火しない）。上流ルールの助言はこの経路に載せていない。`[custom-rules-unavailable]` の警告（ラッパーと端末の席）は `{decision: allow, reason}` で出すが、`agy acp` が表示するかは実機で未確認。
 - **Grok**: Grok 1.0.89 は `~/.claude/settings.json` の `PreToolUse` を実機で発火し、`tool_name: run_terminal_command` と `tool_input.command` を渡す（Claude 形と Grok 形の両方のキー）。Cursor の `~/.cursor/hooks.json` は Cursor 自身の書き方では走らないので二重にならない。
 
 ## 導入と更新
