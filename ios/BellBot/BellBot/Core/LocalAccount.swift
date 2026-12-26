@@ -76,7 +76,7 @@ final class RegisteredDeviceRecovery: ObservableObject {
     /// Layer 1: the entry this device already has, else a new one (the unbound key exists already).
     func openEntry() async throws {
         do { _ = try await client.me() }
-        catch let error as LoginBillingError where error.code == "key_missing" || error.code == "not_signed_in" { _ = try await client.start() }
+        catch let error as LoginBillingError where error.code == "not_signed_in" { _ = try await client.start() }
     }
 
     /// handOver: the person's choice to take the parent role from a working old parent (1.75: Settings only).
@@ -179,7 +179,7 @@ final class RegisteredDeviceRecovery: ObservableObject {
         let entry: KeyholeEntry?
         do {
             entry = try await client.me()
-        } catch let error as LoginBillingError where error.code == "key_missing" || error.code == "not_signed_in" {
+        } catch let error as LoginBillingError where error.code == "not_signed_in" {
             entry = nil
         }
         pendingAdd = nil
@@ -392,7 +392,7 @@ final class LocalAccount: ObservableObject {
         let version = recovery.roleVersion
         do {
             return try await recovery.client.me()
-        } catch let error as LoginBillingError where error.code == "key_missing" || error.code == "no_key" {
+        } catch let error as LoginBillingError where error.code == "no_key" || (error.code == "not_signed_in" && error.status == 0) {
             return nil
         } catch let error as LoginBillingError where error.code == "not_signed_in" && error.status == 401 {
             guard recovery === registeredRecovery, recovery.roleVersion == version else { throw CancellationError() }
@@ -749,7 +749,7 @@ final class LocalAccount: ObservableObject {
         case "not_paid", "revoked", "proof_invalid", "not_this_app", "product_unknown", "sandbox_refused": return String(localized: "購入を確かめられませんでした。")
         case "purchase_failed", "purchase_unverified": return String(localized: "購入を完了できませんでした。もう一度お試しください。")
         case "bad_request", "provider_unsupported": return String(localized: "この端末ではそのアカウントでサインインできません。")
-        case "network": return String(localized: "つながりません。ネットワークを確かめて、もう一度お試しください。")
+        case "network", "request_failed": return String(localized: "つながりません。ネットワークを確かめて、もう一度お試しください。")
         default: return String(localized: "処理できませんでした。")
         }
     }

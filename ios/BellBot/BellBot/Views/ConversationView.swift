@@ -1546,7 +1546,7 @@ private struct MessageRow: View, Equatable {
     private func originBody(_ origin: MessageOrigin, text: String) -> some View {
         let parts = origin.split(text)
         return VStack(alignment: .leading, spacing: 6) {
-            Label(origin.isForward ? "転送" : (origin.app.map { "共有（\($0)）" } ?? String(localized: "message.sharedFrom")),
+            Label(origin.isForward ? String(localized: "転送") : (origin.app.map { String(localized: "共有（\($0)）") } ?? String(localized: "message.sharedFrom")),
                   systemImage: origin.isForward ? "arrowshape.turn.up.right" : "square.and.arrow.down")
                 .font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold))
                 .foregroundStyle(BellTheme.muted)
