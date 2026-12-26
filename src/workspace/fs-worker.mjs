@@ -293,39 +293,62 @@ export function fuzzyScore(query, candidate) {
 
 const MAX_ALL_FILES = 20_000
 
-// all: every name (relative to root) for the panel to filter itself; otherwise the best `limit` matches.
-async function listFilesForJump({ root, query = '', limit = 150, all = false }) {
-  const dir = requireAbsPath(root)
-  const maxFiles = all ? MAX_ALL_FILES : 5000
-  let relFiles = null
-  try {
-    const { stdout } = await execFile('git', ['-C', dir, 'ls-files', '-co', '--exclude-standard', '-z'], { maxBuffer: 8 * 1024 * 1024 })
-    relFiles = stdout.split('\0').filter(Boolean)
-  } catch {
-    relFiles = []
-    async function collect(cur, depth) {
-      if (depth > 6 || relFiles.length >= maxFiles) return
-      let entries
-      try { entries = await readdir(cur, { withFileTypes: true }) } catch { return }
-      for (const e of entries) {
-        if (relFiles.length >= maxFiles) break
-        if (e.isDirectory()) {
-          if (!SKIP_DIRS.has(e.name) && !e.name.startsWith('.')) await collect(join(cur, e.name), depth + 1)
-        } else if (e.isFile()) {
-          relFiles.push(relative(dir, join(cur, e.name)).replaceAll('\\', '/'))
-        }
+// Calls onFile with every name under dir until it returns false. An abort stops git or the walk.
+async function eachFile(dir, onFile, signal) {
+  const child = spawn('git', ['-C', dir, 'ls-files', '-co', '--exclude-standard', '-z'], { stdio: ['ignore', 'pipe', 'ignore'], signal })
+  let rest = '', seen = false, stopped = false
+  child.stdout.setEncoding('utf8')
+  child.stdout.on('data', chunk => {
+    if (stopped) return
+    const parts = (rest + chunk).split('\0')
+    rest = parts.pop()
+    for (const rel of parts) {
+      if (!rel) continue
+      seen = true
+      if (onFile(rel) === false) { stopped = true; child.kill(); return }
+    }
+  })
+  const code = await new Promise((done, fail) => {
+    child.once('error', err => err.code === 'ENOENT' ? done(null) : fail(err))
+    child.once('close', done)
+  })
+  if (seen || code === 0) return
+
+  // Not a git tree: walk it.
+  async function walk(current, depth) {
+    signal?.throwIfAborted()
+    if (depth > 6 || stopped) return
+    let entries
+    try { entries = await readdir(current, { withFileTypes: true }) } catch { return }
+    for (const e of entries) {
+      if (stopped) return
+      if (e.isDirectory()) {
+        if (!SKIP_DIRS.has(e.name) && !e.name.startsWith('.')) await walk(join(current, e.name), depth + 1)
+      } else if (e.isFile() && onFile(relative(dir, join(current, e.name)).replaceAll('\\', '/')) === false) {
+        stopped = true
       }
     }
-    await collect(dir, 0)
   }
-  if (all) return { root: dir, files: relFiles.slice(0, MAX_ALL_FILES) }
-  const scored = []
-  for (const rel of relFiles) {
+  await walk(dir, 0)
+}
+
+// all: names (relative to root) for the panel to filter itself, truncated past the cap; otherwise the best `limit` matches over every file.
+async function listFilesForJump({ root, query = '', limit = 150, all = false }, { signal } = {}) {
+  const dir = requireAbsPath(root)
+  if (all) {
+    const files = []
+    await eachFile(dir, rel => files.push(rel) <= MAX_ALL_FILES, signal)
+    return { root: dir, files: files.slice(0, MAX_ALL_FILES), truncated: files.length > MAX_ALL_FILES }
+  }
+  const cap = Math.min(300, Math.max(1, Number(limit) || 150))
+  let best = []
+  const trim = () => { best = best.sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel)).slice(0, cap) }
+  await eachFile(dir, rel => {
     const score = fuzzyScore(query, rel)
-    if (score >= 0) scored.push({ relPath: rel, path: resolve(dir, rel), score })
-  }
-  scored.sort((a, b) => b.score - a.score || a.relPath.localeCompare(b.relPath))
-  return { root: dir, files: scored.slice(0, Math.min(300, Math.max(1, Number(limit) || 150))).map(({ relPath, path }) => ({ relPath, path })) }
+    if (score >= 0 && best.push({ rel, score }) >= cap * 4) trim()
+  }, signal)
+  trim()
+  return { root: dir, files: best.map(({ rel }) => ({ relPath: rel, path: resolve(dir, rel) })) }
 }
 
 // Reads rg as a stream and stops it at the cap, so a one-letter query over a big tree neither buffers it all nor fails.
@@ -375,7 +398,7 @@ async function searchText({ root, query, glob = '', caseSensitive = false, limit
   }
 
   // Fallback pure-Node search when ripgrep is unavailable in minimal test environments.
-  const { files } = await listFilesForJump({ root: dir, query: '', limit: 1000 })
+  const { files } = await listFilesForJump({ root: dir, query: '', limit: 1000 }, { signal })
   const needle = caseSensitive ? q : q.toLowerCase()
   const matches = []
   for (const file of files) {
@@ -573,7 +596,7 @@ export async function runWorkspaceWorkerOp(op, payload = {}, { signal } = {}) {
     case 'write': return writeContent(payload)
     case 'entry': return mutateEntry(payload)
     case 'previewFile': return readPreviewFile(payload)
-    case 'files': return listFilesForJump(payload)
+    case 'files': return listFilesForJump(payload, { signal })
     case 'search': return searchText(payload, { signal })
     case 'diff': return gitDiff(payload)
     case 'gitDiscard': return gitDiscard(payload)

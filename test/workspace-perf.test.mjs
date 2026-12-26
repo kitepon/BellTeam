@@ -55,6 +55,27 @@ test('search stops at 150 hits instead of failing on a huge output, and an abort
   const all = await runWorkspaceWorkerOp('files', { root: dir, all: true })
   assert.equal(all.files.length, 40)
   assert.equal(typeof all.files[0], 'string')
+  assert.equal(all.truncated, false)
+})
+
+test('quick open past the 20,000-name cap: the list says it is truncated and the query finds the last file, with and without git', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'bellteam-ws-many-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const names = Array.from({ length: 25_000 }, (_, i) => 'f' + String(i).padStart(5, '0') + '.txt')
+  for (let i = 0; i < names.length; i += 500) await Promise.all(names.slice(i, i + 500).map(name => writeFile(join(dir, name), '')))
+  await writeFile(join(dir, 'zzz-last-needle.txt'), '')
+  for (const git of [false, true]) {
+    if (git) await execFile('git', ['init', '-q'], { cwd: dir })
+    const list = await runWorkspaceWorkerOp('files', { root: dir, all: true })
+    assert.equal(list.files.length, 20_000)
+    assert.equal(list.truncated, true)
+    if (git) assert.ok(!list.files.includes('zzz-last-needle.txt'))
+    const found = await runWorkspaceWorkerOp('files', { root: dir, query: 'lastneedle' })
+    assert.deepEqual(found.files, [{ relPath: 'zzz-last-needle.txt', path: join(dir, 'zzz-last-needle.txt') }])
+    for (const payload of [{ root: dir, all: true }, { root: dir, query: 'x' }]) {
+      await assert.rejects(runWorkspaceWorkerOp('files', payload, { signal: AbortSignal.abort() }), { name: 'AbortError' })
+    }
+  }
 })
 
 test('dom_patch: asks once after the first snapshot, applies a fitting patch, asks for a full snapshot once on a bad one', () => {
