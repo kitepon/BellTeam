@@ -3,7 +3,7 @@
 // Content = what the seats' installed Approval Box runtime prints for `harness-entries --json` (P6, run as the seat user), so it names the runtime the seats really run (pc.5 after install-runtime).
 // Refreshed at start and every minute: a seat that installs a new runtime is picked up within a minute, then Molly's registration pass writes it. Nothing is written when the content is unchanged,
 // and an unreadable or invalid answer keeps the last file (a seat's own entries are never cleared by a failed read).
-import { mkdir, readFile, rename, writeFile, chmod } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, writeFile, chmod } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
 export const ENTRIES_SCHEMA = 'bellteam.harness-entries.v1'
@@ -18,26 +18,36 @@ export function createSeatEntryPublisher({ file, seatHome = process.env.APPROVAL
   if (typeof run !== 'function') throw new Error('SEAT_ENTRY_RUNNER_REQUIRED')
   const read = () => Promise.resolve().then(() => run(join(seatHome, '.approval-box', 'bin', 'approval-box'), ['harness-entries', '--json'], { signal: AbortSignal.timeout(CALL_MS), maxBuffer: 1024 * 1024 }))
     .then(({ stdout }) => { const value = JSON.parse(String(stdout)); return valid(value) ? value : null }, () => null).catch(() => null)
-  let timer = null, busy = false
-  async function publish() {
-    if (busy) return { ok: false, changed: false, reason: 'busy' }
-    busy = true
+  let timer = null, inflight = null, failed = null
+  // wait: an explicit resync runs its own pass after the one in flight instead of answering busy.
+  async function publish({ wait = false } = {}) {
+    if (inflight && !wait) return { ok: false, changed: false, reason: 'busy' }
+    while (inflight) await inflight
+    inflight = pass()
+    try { return await inflight } finally { inflight = null }
+  }
+  async function pass() {
+    const temp = `${file}.${process.pid}.tmp`
     try {
       const value = await read()
       if (!value) return { ok: false, changed: false, reason: 'unreadable' }
       const text = JSON.stringify(value, null, 2) + '\n'
-      if (await readFile(file, 'utf8').catch(() => null) === text) return { ok: true, changed: false, version: value.version }
+      if (await readFile(file, 'utf8').catch(() => null) === text) { failed = null; return { ok: true, changed: false, version: value.version } }
       await mkdir(dirname(file), { recursive: true, mode: 0o755 })
       await chmod(dirname(file), 0o755) // mkdir's mode is cut by the umask; Molly's E2 pass reads as the seat user
-      const temp = `${file}.${process.pid}.tmp`
       await writeFile(temp, text, { mode: 0o644 }); await chmod(temp, 0o644)
       await rename(temp, file)
+      failed = null
       return { ok: true, changed: true, version: value.version }
-    } catch { return { ok: false, changed: false, reason: 'write_failed' } }
-    finally { busy = false }
+    } catch {
+      await rm(temp, { force: true }).catch(() => {})
+      failed = 'write_failed'
+      return { ok: false, changed: false, reason: failed }
+    }
   }
   return {
     publish,
+    failure: () => failed,
     start() { if (timer) return; void publish(); timer = setTimer(() => { void publish() }, intervalMs); timer?.unref?.() },
     close() { if (timer) { clearTimer(timer); timer = null } },
   }
