@@ -380,7 +380,7 @@ baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s
   assert.match(mcpPrIssue('mcp__github__merge_pull_request', { owner: 'a', repo: 'b', pullNumber: 3 }, '/r', mk({ gh: view([ok], old, old, true) })), /pr-merge-draft/)
   assert.equal(prCommandIssue('gh pr merge 3 --auto', '/r', mk({ gh: view([ok], old, old, true) })), null) // --auto stays with GitHub, which itself refuses a draft
   // merge
-  io = mk(); assert.equal(prCommandIssue('gh pr merge 12 --squash -R a/b', '/r', io), null); assert.deepEqual(io.calls[0].slice(0, 2), ['gh', ['pr', 'view', '12', '-R', 'a/b', '--json', 'statusCheckRollup,createdAt,commits,isDraft']]); assert.equal(io.calls[0][2].timeout, 3000)
+  io = mk(); assert.equal(prCommandIssue('gh pr merge 12 --squash -R a/b', '/r', io), null); assert.deepEqual(io.calls[0].slice(0, 2), ['gh', ['pr', 'view', '12', '-R', 'a/b', '--json', 'statusCheckRollup,createdAt,commits,isDraft,url,headRefOid']]); assert.equal(io.calls[0][2].timeout, 3000)
   assert.equal(prCommandIssue('gh pr merge --squash --delete-branch', '/r', io = mk()), null); assert.deepEqual(io.calls[0][1].slice(0, 2), ['pr', 'view']); assert.equal(io.calls[0][1][2], '--json') // no selector: current branch
   const red = [ok, { __typename: 'CheckRun', name: 'build', status: 'COMPLETED', conclusion: 'FAILURE' }]
   assert.match(prCommandIssue('gh pr merge 1', '/r', mk({ gh: view(red) })), /\[pr-merge-green-ci\].*1 of 2.*build=FAILURE.*start_process_wait/)
@@ -403,6 +403,30 @@ baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s
   assert.equal(mcpPrIssue('mcp__github__merge_pull_request', { owner: 'a', repo: 'b', pullNumber: 3 }, '/r', mk()), null)
   assert.match(mcpPrIssue('mcp__github__create_pull_request', { owner: 'a', repo: 'b' }, '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/)
   assert.equal(mcpPrIssue('mcp__github__create_pull_request', {}, '/r', mk()), null); assert.equal(mcpPrIssue('mcp__github__get_pull_request', {}, '/r', mk({ tg: 1, tgOut: bad })), null)
+})
+
+baseTest('PR gates: local CI stands in only for jobs GitHub never started, on the PR head tree', async () => {
+  const { prCommandIssue } = await import(join(mod, 'bin', 'bellteam-ratchet.mjs'))
+  const oid = 'a'.repeat(40), tree = 'b'.repeat(40), never = 'The job was not started because recent account payments have failed'
+  const run = (conclusion, messages, extra = {}) => ({ __typename: 'CheckRun', name: 'changes', status: 'COMPLETED', conclusion, annotations: { pageInfo: { hasNextPage: false }, nodes: messages.map((message) => ({ message })) }, ...extra })
+  const blocked = run('FAILURE', [never]), skipped = run('SKIPPED', [])
+  const mk = ({ nodes = [blocked, skipped], tg = 0, tgOut = '{"ok":true}', head = oid, more = false, url = 'https://github.com/a/b/pull/11', gqlStatus = 0 } = {}) => {
+    const calls = []
+    const view = JSON.stringify({ url, headRefOid: oid, isDraft: false, createdAt: '2020-01-01T00:00:00Z', commits: [], statusCheckRollup: [{ __typename: 'CheckRun', name: 'changes', status: 'COMPLETED', conclusion: 'FAILURE' }] })
+    const gql = JSON.stringify({ data: { repository: { pullRequest: { headRefOid: head, commits: { nodes: [{ commit: { oid: head, tree: { oid: tree }, statusCheckRollup: { contexts: { pageInfo: { hasNextPage: more }, nodes } } } }] } } } } })
+    return { calls, existsSync: () => true, now: () => Date.now(), run: (file, args, opts) => { calls.push([file, args, opts])
+      return file === 'node' ? { status: tg, stdout: tgOut } : args[0] === 'api' ? { status: gqlStatus, stdout: gql } : { status: 0, stdout: view } } }
+  }
+  const merge = (o) => prCommandIssue('gh pr merge 11 -R a/b', '/r', mk(o))
+  const io = mk(); assert.equal(prCommandIssue('gh pr merge 11 -R a/b', '/r', io), null)
+  assert.deepEqual(io.calls[1][1].slice(-6), ['-f', 'owner=a', '-f', 'repo=b', '-F', 'number=11']); assert.deepEqual(io.calls[2][1].slice(1), ['verify-tree', '--tree', tree])
+  assert.deepEqual(io.calls.map((c) => c[2].timeout), [3000, 3000, 3000]) // fits the 10 s hook budget
+  for (const o of [{ tg: 1, tgOut: '{"ok":false}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }]) assert.match(merge(o), new RegExp('no testgate pass for the PR head ' + oid + '.*testgate run'))
+  for (const o of [
+    { nodes: [run('FAILURE', ['Process completed with exit code 1.'])] }, { nodes: [run('FAILURE', [never, 'Process completed with exit code 1.'])] }, { nodes: [run('FAILURE', [])] },
+    { nodes: [blocked, run('', [], { status: 'IN_PROGRESS' })] }, { nodes: [blocked, { __typename: 'StatusContext', state: 'FAILURE' }] }, { nodes: [] }, { more: true },
+    { head: 'c'.repeat(40) }, { url: 'https://ghe.example/a/b/pull/11' }, { gqlStatus: 1 },
+  ]) assert.match(merge(o), /pr-merge-green-ci.*checks are not green/, JSON.stringify(o))
 })
 
 baseTest('PR gates through the wrapper: stub testgate and gh deny create/merge for claude and the GitHub MCP tool; nothing changes without testgate', () => {

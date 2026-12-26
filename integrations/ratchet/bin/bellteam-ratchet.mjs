@@ -214,7 +214,7 @@ export function commandIssue(command, cwd, prListSeen = () => false, io = { exis
   return null
 }
 
-// PR gates. Only these two checks leave the machine: testgate verify-tree is local, and the merge check runs one gh pr view (3 s, fail-closed) right before an explicit
+// PR gates. Only these two checks leave the machine: testgate verify-tree is local, and the merge check runs one gh pr view (3 s, fail-closed; a second gh api graphql read only when a check is not green) right before an explicit
 // external gh pr merge / gh api .../merge / merge_pull_request; every other gate stays offline. Active only where testgate is installed (a BellTeam seat), so other machines are untouched.
 const testgatePath = (io) => [process.env.BELLTEAM_TESTGATE, '/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs', join(here, '..', '..', 'testgate', 'current', 'bin', 'testgate.mjs'), join(here, '..', '..', '..', 'testgate', 'current', 'bin', 'testgate.mjs')].find((p) => p && io.existsSync(p))
 const defaultRun = (file, args, opts) => { const r = spawnSync(file, args, { encoding: 'utf8', ...opts }); return { status: r.status, stdout: r.stdout ?? '', error: r.error } }
@@ -233,17 +233,39 @@ function verifyTree(dir, io) {
   if (!j || j.ok !== false || j.reason === 'tree_id_unresolvable') return null // not a git tree: gh itself will fail
   return 'bellteam: [pr-create-test-evidence] testgate verify-tree rejects this tree (' + (j.reason ?? 'no reason') + '). Run the project tests on this exact tree through testgate (testgate run -- <test command>), commit nothing after them, then retry the PR create.'
 }
+// Local-CI exit (Owner 2026-12-26): when every non-green check is a job GitHub never started (billing), a testgate pass on the PR head's tree stands in for it. Anything unreadable denies.
+const NOT_STARTED = 'The job was not started because'
+const HEAD_QUERY = 'query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){headRefOid commits(last:1){nodes{commit{oid tree{oid} statusCheckRollup{contexts(first:100){pageInfo{hasNextPage} nodes{__typename ... on CheckRun{status conclusion annotations(first:50){pageInfo{hasNextPage} nodes{message}}} ... on StatusContext{state}}}}}}}}}}'
+const isGreen = (c) => (c.__typename === 'StatusContext' ? c.state === 'SUCCESS' : c.status === 'COMPLETED' && GREEN.has(c.conclusion))
+const neverStarted = (c) => c.__typename === 'CheckRun' && c.status === 'COMPLETED' && !c.annotations?.pageInfo?.hasNextPage && c.annotations?.nodes?.length > 0 && c.annotations.nodes.every((a) => typeof a?.message === 'string' && a.message.startsWith(NOT_STARTED))
+// -> null when GitHub could not be read or some check really ran or is still running; else { oid, tree, passed }
+function localCi(view, dir, io) {
+  const at = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)$/.exec(view.url ?? '')
+  if (!at) return null
+  const q = io.run('gh', ['api', 'graphql', '-f', 'query=' + HEAD_QUERY, '-f', 'owner=' + at[1], '-f', 'repo=' + at[2], '-F', 'number=' + at[3]], { cwd: dir, timeout: 3000 })
+  if (q.error || q.status !== 0) return null
+  let pr = null; try { pr = JSON.parse(q.stdout).data.repository.pullRequest } catch {}
+  const commit = pr?.commits?.nodes?.[0]?.commit, contexts = commit?.statusCheckRollup?.contexts
+  if (!commit || pr.headRefOid !== commit.oid || pr.headRefOid !== view.headRefOid || !/^[0-9a-f]{40,64}$/.test(commit.tree?.oid ?? '')) return null
+  if (!contexts?.nodes?.length || contexts.pageInfo?.hasNextPage !== false || !contexts.nodes.every((c) => isGreen(c) || neverStarted(c))) return null
+  const v = io.run('node', [testgatePath(io), 'verify-tree', '--tree', commit.tree.oid], { timeout: 3000 })
+  let j = null; try { j = JSON.parse(v.stdout) } catch {}
+  return { oid: commit.oid, tree: commit.tree.oid, passed: !v.error && v.status === 0 && j?.ok === true }
+}
 function mergeIssue(repo, num, dir, io) {
   if (!testgatePath(io)) return null
   const fail = (why) => 'bellteam: [pr-merge-green-ci] ' + why + ' Wait for green CI with start_process_wait (command="gh run watch <id> --exit-status", checkAfterMinutes, connect) and end the turn; gh pr merge --auto also waits for checks. set_schedule is only for multi-hour or multi-day restart-surviving checks and fixed wall-clock times.'
-  const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits,isDraft'], { cwd: dir, timeout: 3000 })
+  const r = io.run('gh', ['pr', 'view', ...(num ? [String(num)] : []), ...(repo ? ['-R', repo] : []), '--json', 'statusCheckRollup,createdAt,commits,isDraft,url,headRefOid'], { cwd: dir, timeout: 3000 })
   let j = null; try { j = JSON.parse(r.stdout) } catch {}
   if (r.error || r.status !== 0 || !j) return fail('The CI state could not be read in 3 s (' + (r.error?.code ?? 'gh exit ' + r.status) + '), so the merge is held.')
   if (j.isDraft === true) return 'bellteam: [pr-merge-draft] This PR is a draft, and a draft is not merged. Mark it ready with gh pr ready once the cross-OS CI is green, then retry the merge.'
   const checks = j.statusCheckRollup ?? []
   const head = Math.max(Date.parse(j.createdAt) || 0, ...(j.commits ?? []).map((c) => Date.parse(c.committedDate) || 0))
   if (!checks.length && io.now() - head < 15000) return fail('This PR or its head is under 15 s old and shows no checks yet (they may not have registered).')
-  const bad = checks.filter((c) => (c.__typename === 'StatusContext' ? c.state !== 'SUCCESS' : c.status !== 'COMPLETED' || !GREEN.has(c.conclusion)))
+  const bad = checks.filter((c) => !isGreen(c))
+  const local = bad.length ? localCi(j, dir, io) : null
+  if (local?.passed) return null
+  if (local) return 'bellteam: [pr-merge-green-ci] GitHub did not start the failed jobs, so local CI decides, and this machine has no testgate pass for the PR head ' + local.oid + ' (tree ' + local.tree + '). On a clean checkout of that commit run testgate run -- <full test command>, then retry the merge.'
   return bad.length ? fail(bad.length + ' of ' + checks.length + ' checks are not green: ' + bad.slice(0, 5).map((c) => (c.name ?? c.context) + '=' + (c.conclusion || c.state || c.status)).join(', ') + '.') : null
 }
 // prCommandIssue(command, cwd, io) -> deny message or null; callable from other seats (gemini-web SeatFs.bash) next to commandIssue
