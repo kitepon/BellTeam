@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, stat, readdir } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, readFile, rm, stat, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createSeatEntryPublisher, ENTRIES_SCHEMA } from '../src/approval-box-entries.mjs'
@@ -57,6 +57,36 @@ test('no file is created when the runtime was never readable, and a second publi
   const first = publisher.publish()
   assert.equal((await publisher.publish()).reason, 'busy')
   release(); assert.equal((await first).ok, true)
+})
+
+test('failure() follows the last write: set with no .tmp left, kept over unreadable and busy, cleared by a write or equal content', async t => {
+  const { publisher, file, state } = await setup(t, JSON.stringify(e1('0.2.0-pc.5')))
+  assert.equal(publisher.failure(), null)
+  await mkdir(file, { recursive: true }) // a directory in the way: rename onto it fails
+  assert.deepEqual(await publisher.publish(), { ok: false, changed: false, reason: 'write_failed' })
+  assert.equal(publisher.failure(), 'write_failed')
+  assert.deepEqual(await readdir(join(file, '..')), ['harness-entries.json'])
+  state.answer = new Error('exec')
+  await publisher.publish()
+  assert.equal(publisher.failure(), 'write_failed')
+  let release
+  state.answer = resolve => { release = () => resolve({ stdout: 'not json' }) }
+  const first = publisher.publish()
+  assert.equal((await publisher.publish()).reason, 'busy')
+  assert.equal(publisher.failure(), 'write_failed')
+  await new Promise(resolve => setImmediate(resolve))
+  await rm(file, { recursive: true })
+  const waited = publisher.publish({ wait: true }) // runs its own pass after the one in flight
+  state.answer = JSON.stringify(e1('0.2.0-pc.6'))
+  release(); await first
+  assert.deepEqual(await waited, { ok: true, changed: true, version: '0.2.0-pc.6' })
+  assert.equal(publisher.failure(), null)
+  await rm(file); await mkdir(file)
+  await publisher.publish()
+  assert.equal(publisher.failure(), 'write_failed')
+  await rm(file, { recursive: true }); await writeFile(file, JSON.stringify(e1('0.2.0-pc.6'), null, 2) + '\n')
+  assert.equal((await publisher.publish()).changed, false)
+  assert.equal(publisher.failure(), null)
 })
 
 test('a missing runner is refused at construction', () => {
