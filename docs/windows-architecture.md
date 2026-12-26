@@ -50,6 +50,64 @@ Machine stream rows keep their existing fold behavior. When the public [tool det
 The shared fallback client retains the existing revision-based HTTP contract.
 Windows has no fallback editor under Settings → AI.
 
+## Sidebar list refresh: conditional read and incremental rows (Stage-4 F71, F49)
+
+```mermaid
+flowchart LR
+  SSE[event stream] --> R[Workspace.RefreshAsync]
+  R -->|"GET /api/bots?avatar=omit + Accept-Encoding: gzip + If-None-Match"| API[server members/profiles-http: ETag, gzip, 304]
+  R --> A["all: ConversationEntry per target (held instance reused when content is equal)"]
+  A -->|"Filter: Remove / Insert / Move / Replace only"| E[Workspace.Entries]
+  E --> W[Windows ListBox] & L[Linux and Android rebuild on CollectionChanged]
+```
+
+The held list body is owned by one `BellApi` instance (memory only, one entry per `/api/bots` path). The server contract is the existing one; no request or response shape changes.
+
+| State | Event | Next state / effect |
+|---|---|---|
+| none | GET, 200 with ETag | held (etag, body); parse and return |
+| none | GET, 200 without ETag (older server) | none; parse and return |
+| held | GET with If-None-Match, 304 | held; parse the body held when the request was sent |
+| held | GET, 200 with ETag | held (new etag, new body) |
+| held | GET, 200 without ETag | none |
+| held | non-success status, timeout, cancel | held unchanged; the error and the one timeout retry are as before |
+| any | `BellApi` disposed (reconnect, another server, sign-out), app restart | gone |
+
+A 304 means the server built the body for this request and its hash equals the held one, so a held body can never show another account's list. Concurrent reads: the last 200 wins.
+
+Rows: content equality is the JSON of the entry's name, subtitle, recent time, Bot, room, origin, working flag, seat approval and fallback Bot.
+
+| Row on screen | Refresh or search result | Effect |
+|---|---|---|
+| held | equal content, same place | same instance, no notification |
+| held | equal content, other place | Move |
+| held | changed content | Replace (moved first if needed); if selected, `Selected` is raised after |
+| none | new target | Insert |
+| held | target gone or filtered out | Remove |
+
+## Shared row window (Stage-4 F5)
+
+`BellTeam.Core.MessageWindow` is public because Windows, Linux and Android draw the same conversation rows. A view that never calls `SetFollowing` gets a plain newest-rows window.
+
+```mermaid
+flowchart LR
+  S["Workspace.Messages (Core, owns the rows)"] -->|CollectionChanged| M["Core.MessageWindow: newest N rows, same instances"]
+  M -->|ItemsSource| W[Windows] & L[Linux] & A[Android]
+  W & L & A -->|"Grow / Include / SetFollowing / Detach"| M
+```
+
+Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()`, `Include(item)`, `SetFollowing(following)`, `Detach()`. State (window size, following) is owned by the instance. A view calls `SetFollowing(false)` while the reader is away from the newest row and `true` when back (Windows: on every scroll change).
+
+| State | Event | Next state |
+|---|---|---|
+| size N | `Grow` | max(N, rows drawn) + Step |
+| size N | `Include(row)` older than the window | size reaching that row |
+| any | source empty (reset or last row removed) | Step, following |
+| following, size N | other source change | N, the newest N rows of the source |
+| not following | other source change | N, rows from the current top row to the newest: the top row is never dropped |
+| not following | `SetFollowing(true)` | following, trimmed to the newest N rows |
+| any | `Detach` (view closed) | stops following; the view drops it |
+
 ## 画面構成（Mac版と同じ構成）
 
 工程W-MAC（オーナー指示 2026-11-08）で、Windowsの画面をMac版（main `f62a4286`の`ios/`、Mac Catalyst）と同じ構成へ作り直す。下の2つの図は作り直し後の構成で、各PRがこの図に沿って画面を置き換える。差分と進み具合は[差分一覧](windows-mac-parity-gaps.md)に置く。OSの違いだけをWindowsの作法へ置き換える（⌘→Ctrl、窓の操作ボタン、タイトルバー）。Mac版の購入とAPNsの登録は移植しない。「利用と課金」は案内とリンクだけ、「通知」は起動中の通知の切替だけを置く（トロニー裁定 2026-11-08）。
