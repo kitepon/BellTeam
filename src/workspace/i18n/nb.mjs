@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Søk etter filnavn (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Fulltekstsøk...',
   'toast.handoffDone': 'Overlevering fullført, Bot er varslet',
+  'toast.handoffFailed': 'Kunne ikke sende beskjeden om tilbakelevering til boten: {message}',
   'err.aboveRoot': 'Denne mappen kan ikke åpnes herfra',
   'err.noPermission': 'Mappen kan ikke åpnes uten tilgang',
   'err.notFound': 'Finner ikke stien',

@@ -84,7 +84,8 @@ const processWaitRow = item => item.source === 'process_wait' && ['connecting', 
   && str(item.startedAt) && latticeObject(item.connect, ['project', 'plan', 'task']) && ['project', 'plan', 'task'].every(key => sendText(item.connect[key], 128))
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
-  if (method === 'members.list' || method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' ? !latticeObject(params, [])
+  if (method === 'members.list' ? !latticeObject(params, [], ['jobTitle']) || params.jobTitle !== undefined && typeof params.jobTitle !== 'boolean'
+    : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' ? !latticeObject(params, [])
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
       || !sendText(params.context, 20000) || !sendText(params.requester, 60) || !sendText(params.session_label, 200)
       || !Array.isArray(params.options) || params.options.length < 2 || params.options.length > 6
@@ -104,8 +105,8 @@ export function validateLatticeEffect(method, params) {
 
 export function validateLatticeEffectResult(method, value) {
   if (method === 'members.list') need(latticeObject(value, ['members']) && list(value.members, member =>
-    latticeObject(member, ['id', 'name', 'color', 'avatarVersion', 'deleting']) && str(member.id) && str(member.name)
-    && str(member.color) && str(member.avatarVersion) && typeof member.deleting === 'boolean'))
+    latticeObject(member, ['id', 'name', 'color', 'avatarVersion', 'deleting'], ['jobTitleId']) && str(member.id) && str(member.name)
+    && str(member.color) && str(member.avatarVersion) && typeof member.deleting === 'boolean' && (member.jobTitleId === undefined || str(member.jobTitleId))))
   // delivery = the messenger's word (running, queued, steered, delivered, failed, ...) or 'refused' for a permanent refusal.
   else if (method === 'messages.send') need(latticeObject(value, ['delivery', 'deliveryId'], ['code']) && sendText(value.delivery, 64)
     && strOrNull(value.deliveryId) && (value.code === undefined || sendText(value.code, 128)))

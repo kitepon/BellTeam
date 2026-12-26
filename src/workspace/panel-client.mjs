@@ -1266,8 +1266,8 @@ function wireEvents() {
   $('navReloadBtn').onclick = () => sendBrowserWs({ type: 'reload' })
   $('handoffDoneBtn').onclick = async () => {
     if (!state.browserSessionId) return
-    await api('/api/browser/sessions/' + encodeURIComponent(state.browserSessionId) + '/handoff-complete', { method: 'POST', body: '{}' }).catch(() => {})
-    toast(t('toast.handoffDone'))
+    await api('/api/browser/sessions/' + encodeURIComponent(state.browserSessionId) + '/handoff-complete', { method: 'POST', body: '{}' })
+      .then(() => toast(t('toast.handoffDone')), err => toast(t('toast.handoffFailed', { message: err.message })))
   }
   $('browserSendTextBtn').onclick = () => {
     const text = $('browserInsertText').value

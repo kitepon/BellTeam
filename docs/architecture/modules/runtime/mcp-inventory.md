@@ -9,6 +9,8 @@ flowchart LR
   C[native client Settings -> MCP] -->|Owner HTTP /api/mcp-servers, /sync| A[http-mcp-servers-api.mjs]
   A --> I[mcp-inventory.mjs: projection + McpInventorySync]
   I --> S[personal-mcp-store.mjs: state/personal-mcps.json 0600 uid 1001]
+  P[決裁箱拡張 P5 services.seatEntries] -->|"approvalBoxFailure() = failure()"| I
+  I -->|"apply: publish wait:true first"| P
   I -->|applyHarnesses| R[SeatRuntime.configureHarnesses]
   S -->|personalMcps list()| R
   R -->|stdin JSON personalMcps, uid 1001 -> 1000| E[run-seat-runtime.mjs -> configureHarnessEntries]
@@ -27,6 +29,7 @@ flowchart LR
 | `POST /api/mcp-servers` | Owner HTTP, 64 KiB | validated record -> store -> apply; 201 item + sync | personal-mcp-store | 400 MCP_INPUT_INVALID, 409 MCP_ID_RESERVED / MCP_ID_CONFLICT; apply failure keeps the record and answers sync.state=apply_failed |
 | `DELETE /api/mcp-servers/:id` | Owner HTTP | store minus id -> apply; 200 `{removed, sync}` | personal-mcp-store | 403 MCP_NOT_EDITABLE, 404 MCP_NOT_FOUND |
 | `POST /api/mcp-servers/sync` | Owner HTTP, empty body | re-apply current store; 200 `{sync}` | McpInventorySync | stays apply_failed with the reason |
+| `approvalBoxFailure` (from P5 `services.seatEntries.failure()`, [decision-port](../approval-box-extension/decision-port.md)) | read at every projection | `'write_failed'` or null; while set, the `approval-box` item is `inactive` and sync is projected as `apply_failed` with a path-free message (in `list()` and every sync answer) | 決裁箱拡張 (memory) | apply first awaits `publish({wait:true})`, so 再同期 rewrites the file at once; the 60 s timer also clears it |
 | `personalMcps` handoff | SeatRuntime.call stdin | list of validated records, never argv/env/log | personal-mcp-store | n/a |
 | overlay `/srv/bellteam/shared/tools/harness-products.local.json` | read by configureHarnessEntries | array of E2 items; same `product` replaces in place, else `after: <product>`, else appended; absent = silent | host (Trony/Emma place it) | invalid item reported and skipped |
 
@@ -39,7 +42,9 @@ flowchart LR
 | Applying | another add/remove/sync | Applying | queued on the same chain, never interleaved |
 | Applying | configureHarnesses ok | Synced | lastAppliedAt set, idle seats stopped without waiting |
 | Applying | configureHarnesses throws | ApplyFailed | store kept, error is safeMessage only |
+| Applying | configureHarnesses returns `personalFailures` (a personal MCP write or removal failed on a harness; a CLI that is not installed is not a failure) | ApplyFailed | store kept, error names harness and id, idle seats still restart for the harnesses that succeeded |
 | ApplyFailed | POST /sync, next add/remove | Applying | self-exit: retry re-applies all harnesses including removal tombstones |
+| Synced or ApplyFailed (projected) | P5 `write_failed` | ApplyFailed (projected; the stored state is unchanged) | self-exit: the next successful pass (再同期 or the 60 s timer) returns to the stored state |
 | any | Body restart | Synced (or ApplyFailed if the boot configure failed) | boot configure reads the store (absent = none) |
 
 ## Per-harness delta pruning

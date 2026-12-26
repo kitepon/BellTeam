@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Sök filnamn (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Fulltextsökning...',
   'toast.handoffDone': 'Överlämningen klar, Bot har underrättats',
+  'toast.handoffFailed': 'Det gick inte att skicka återlämningsnotisen till boten: {message}',
   'err.aboveRoot': 'Den här mappen kan inte öppnas härifrån',
   'err.noPermission': 'Mappen kan inte öppnas utan behörighet',
   'err.notFound': 'Sökvägen hittades inte',

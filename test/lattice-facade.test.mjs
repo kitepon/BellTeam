@@ -370,8 +370,9 @@ test('a run refreshes a subscribed chart at once; a failed refresh re-arms and p
 })
 
 test('members.list returns exactly the agreed fields; other effects are refused', async () => {
-  const effect = createLatticeEffects({ bots: { listForClient: async () => [{ id: 'a', name: 'A', color: 'red', avatarVersion: 7, deleting: false, secret: 'x' }] } })
+  const effect = createLatticeEffects({ bots: { listForClient: async () => [{ id: 'a', name: 'A', color: 'red', avatarVersion: 7, deleting: false, secret: 'x', jobTitleId: 't-1' }] } })
   assert.deepEqual(await effect('members.list', {}), { members: [{ id: 'a', name: 'A', color: 'red', avatarVersion: '7', deleting: false }] })
+  assert.equal((await effect('members.list', { jobTitle: true })).members[0].jobTitleId, 't-1')
   await assert.rejects(effect('queue.read', {}), { code: 'LATTICE_EFFECT_INVALID' })
 })
 

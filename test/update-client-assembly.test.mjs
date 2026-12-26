@@ -16,7 +16,9 @@ let factoryCalls = 0
 
 test('application assembly routes container and module inventory to their clients and retains the injected legacy client', async t => {
   if (!mock.module) { t.skip('requires --experimental-test-module-mocks'); return }
-  mock.module(new URL('../src/container-update-client.mjs', import.meta.url).href, { namedExports: {
+  const clientModule = new URL('../src/container-update-client.mjs', import.meta.url).href
+  mock.module(clientModule, { namedExports: {
+    ...await import(clientModule),
     createUpdateClients: async () => { factoryCalls++; return { container: client('container'), module: client('module') } },
   } })
   const { createApplicationServices } = await import('../src/application-services.mjs')
@@ -28,19 +30,19 @@ test('application assembly routes container and module inventory to their client
     await writeFile(seedPath, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [] }))
     const bots = new BotRegistry({ seedPath, botsRoot: join(root, 'bots') })
     await bots.initialize()
-    const services = await createApplicationServices({ root, bots, environment: {}, settings: {}, olrwManagement: null,
+    const services = await createApplicationServices({ root, bots, environment: {}, settings: {}, models: { forHarness: async () => ({ models: [] }) }, olrwManagement: null,
       client: { async close() {} }, refreshGlobalInstructions: async () => {}, createNotificationsProcess: createSyntheticNotificationsProcess,
       ...(legacy ? { hostUpdateClient: client('legacy') } : {}),
     })
     t.after(() => services.notifications.close())
     t.after(() => services.updateCenter.close())
     const snapshot = await services.updateCenter.snapshot()
-    assert.equal(snapshot.components.length, 9)
+    assert.equal(snapshot.components.length, 13)
     assert.equal(factoryCalls, 1)
     assert.deepEqual(calls.find(c => c[1] === 'capabilities'), [legacy ? 'legacy' : 'container', 'capabilities'])
     assert.deepEqual(calls.filter(c => c[1] === 'catalog' && c[2] === 'container'), [[legacy ? 'legacy' : 'container', 'catalog', 'container']])
     const modules = calls.filter(c => c[1] === 'catalog' && c[2] !== 'container')
-    assert.equal(modules.length, 8)
+    assert.equal(modules.length, 12)
     assert.ok(modules.every(c => c[0] === (legacy ? 'legacy' : 'module')))
   }
 })

@@ -4,6 +4,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { ProjectFiles } from './project-files.mjs'
 import { SEAT_PROJECT_METHODS } from './seat-runtime.mjs'
 import { configureHarnesses, writeHarnessConfig } from './harness-config.mjs'
+import { installBundledSkills } from './bundled-skills.mjs'
 import { removeSeatClaudeCopies } from './bot-environment.mjs'
 import { readImageBytes } from './message-assets.mjs'
 import { aitermExecutionRegistration } from './aiterm-hooks.mjs'
@@ -34,6 +35,7 @@ async function operate(request) {
       return projects[request.method](...request.args)
     }
     case 'configure-harnesses':
+      await installBundledSkills(request.root)
       return configureHarnesses(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge, personalMcps: request.personalMcps ?? [] })
     case 'list-user-tools':
       return ['claude', 'codex', 'grok', 'cursor', 'antigravity'].flatMap(harness => { try { return listUserTools(harness, request.home).map(tool => ({ harness, ...tool })) } catch { return [] } })

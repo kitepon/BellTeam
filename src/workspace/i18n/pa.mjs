@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'ਫ਼ਾਈਲ ਨਾਂ ਖੋਜ (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'ਪੂਰਾ ਟੈਕਸਟ ਖੋਜ...',
   'toast.handoffDone': 'ਹੈਂਡ-ਬੈਕ ਪੂਰਾ ਹੋਣ ਦੀ ਸੂਚਨਾ Bot ਨੂੰ ਭੇਜੀ ਗਈ',
+  'toast.handoffFailed': 'ਬੋਟ ਨੂੰ ਵਾਪਸੀ ਦੀ ਸੂਚਨਾ ਨਹੀਂ ਭੇਜੀ ਜਾ ਸਕੀ: {message}',
   'err.aboveRoot': 'ਇਹ ਫੋਲਡਰ ਇੱਥੋਂ ਨਹੀਂ ਖੋਲ੍ਹਿਆ ਜਾ ਸਕਦਾ',
   'err.noPermission': 'ਇਜਾਜ਼ਤ ਨਾ ਹੋਣ ਕਰਕੇ ਇਹ ਫੋਲਡਰ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਦਾ',
   'err.notFound': 'ਪਾਥ ਨਹੀਂ ਮਿਲਿਆ',

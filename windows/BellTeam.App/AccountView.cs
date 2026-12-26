@@ -68,7 +68,16 @@ internal sealed class AccountView : StackPanel, IDisposable
         CancelAttempt(); StoreBroken = false; Failure = null; justPaid = false;
         try { Paid = local.PaidUntil(); }
         catch (LoginBillingException error) { StoreBroken = true; Paid = null; Failure = Describe(error); Render(); return Task.CompletedTask; }
-        if (Paid is null) requestView.ShowIdle();
+        if (Paid is null)
+        {
+            // The parent's add was refused and this PC is not registered: say why the first screen is back, under the buttons that join again.
+            if (DeviceRegistration.RejectedAdd is { } why)
+            {
+                Sentence = why == "signer_not_parent" ? LocalFormText.Failure(why) : LocalFormText.Of(LocalFormOutcome.Ended);
+                DeviceRegistration.RejectedAdd = null;
+            }
+            requestView.ShowIdle(Sentence);
+        }
         Render();
         return Task.CompletedTask;
     }

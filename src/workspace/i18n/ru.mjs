@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Поиск файла (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Поиск по тексту...',
   'toast.handoffDone': 'Bot уведомлён о завершении передачи',
+  'toast.handoffFailed': 'Не удалось отправить боту уведомление о возврате управления: {message}',
   'err.aboveRoot': 'Эту папку отсюда открыть нельзя',
   'err.noPermission': 'Нет прав на открытие этой папки',
   'err.notFound': 'Путь не найден',

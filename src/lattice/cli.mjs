@@ -181,6 +181,18 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     repoSync: id => host(id, ['chart', 'repo', 'sync', '--json'], {}, 120000, spawnMaintenance),
     // Owner-lane filing record (README L18): one JSON object. Missing = {}.
     // A symlink or malformed file is moved aside (`.invalid-<ms>`) and starts empty; the body adopts a request already filed for the task by its session_label (L18), so nothing is filed twice.
+    // README "Coordinator setting": operator-written, read only (never renamed or rewritten).
+    async coordinator() {
+      const file = join(stateDir, 'coordinator.json')
+      try {
+        if (!(await lstat(file)).isFile()) return { state: 'invalid', detail: 'NOT_A_FILE' }
+        const value = JSON.parse(await readFile(file, 'utf8')), botId = value?.botId
+        if (Object.keys(value ?? {}).join() !== 'botId' || botId !== null && !(typeof botId === 'string' && /^[A-Za-z0-9._-]{1,128}$/u.test(botId))) return { state: 'invalid', detail: 'BAD_SHAPE' }
+        return { state: 'valid', botId }
+      } catch (error) {
+        return ['ENOENT', 'ENOTDIR'].includes(error?.code) ? { state: 'absent' } : { state: 'invalid', detail: error?.code ?? 'BAD_JSON' }
+      }
+    },
     readOwnerRecord: () => readRecord(recordFile),
     writeOwnerRecord: value => writeRecord(recordFile, value),
     // Connection news record (README L26): {<project>/<plan>/<task>/<ref>: {state, content}}, same file rules.

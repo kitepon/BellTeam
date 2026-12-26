@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createApplicationTerminalKeyHolder } from '../src/application-services.mjs'
-import { AUTH_CLIENT, TERMINAL_AGENT_PATH, TERMINAL_KEY_OPERATOR } from '../src/terminal-key-holder.mjs'
+import { AUTH_CLIENT, TERMINAL_AGENT_PATH } from '../src/terminal-key-holder.mjs'
 
 const callerBotId = 'bot-0123abcd'
 const terminalId = 'rabbit-acp-lab'
 const keyName = 'rabbit-lab'
 const configuration = JSON.stringify({ callerBotId, terminalId, keyName })
 const callerProject = '/srv/bellteam/bots/bot-0123abcd'
+const TERMINAL_KEY_OPERATOR = 'bot-000000aa'
+const keyConfig = { operator: TERMINAL_KEY_OPERATOR, keys: { 'fox-windows': 'fox', macbook: 'macbook', 'rabbit-linux': 'rabbit' } }
 const bots = new Map([[callerBotId, { project: callerProject }], [TERMINAL_KEY_OPERATOR, { project: '/standard-holder' }]])
 
 test('ordinary startup selects one broker key and uses the registered caller project', async t => {
   const calls = []
-  const holder = createApplicationTerminalKeyHolder({
+  const holder = createApplicationTerminalKeyHolder({ keyConfig,
     configuration, bots, report: assert.fail,
     seatRunner(project, environment) {
       assert.equal(project, callerProject)
@@ -39,7 +41,7 @@ test('ordinary startup selects one broker key and uses the registered caller pro
 })
 
 test('an absent setting retains the default holder and a bad selection never falls through to it', () => {
-  const holder = createApplicationTerminalKeyHolder({
+  const holder = createApplicationTerminalKeyHolder({ keyConfig,
     bots,
     seatRunner(project) {
       assert.equal(project, '/standard-holder')
@@ -52,7 +54,7 @@ test('an absent setting retains the default holder and a bad selection never fal
   const errors = []
   for (const value of ['{', JSON.stringify({ callerBotId: TERMINAL_KEY_OPERATOR, terminalId, keyName }),
     JSON.stringify({ callerBotId, terminalId, keyName: 'rabbit' })]) {
-    assert.equal(createApplicationTerminalKeyHolder({
+    assert.equal(createApplicationTerminalKeyHolder({ keyConfig,
       configuration: value, bots, seatRunner: assert.fail, report: error => errors.push(error.code),
     }), null)
   }

@@ -20,6 +20,7 @@ Docker Engine 26以降とvolume subpathに対応したDocker Composeを使い、
 | 入力 | 指定する値 |
 | --- | --- |
 | `BELLTEAM_BIND_IP` | 接続を受けるホストのIP。`127.0.0.1`などのloopbackは同じPCからだけ接続できます |
+| `BELLTEAM_ADMIN_BIND_IP` | 診断APIのポート18892を公開するホストのIP。既定は`127.0.0.1`（同じPCからだけ）です。別の機械から診断APIを使う時だけ指定します |
 | `COMPOSE_PROJECT_NAME` | この設置を識別するCompose project名。他の設置と異なる名前を使います |
 | `BELLTEAM_SERVER_STATE_VOLUME` | 本体の設定・会話などを保存する専用volume名 |
 | `BELLTEAM_AITERM_STATE_VOLUME` | AI実行の状態を保存する専用volume名 |
@@ -116,14 +117,49 @@ services:
 | 追加機能 | 必要な設定 |
 | --- | --- |
 | 返信者の自動選択 | TypeSafeのAPIキー |
-| 通話 | 自分が設置する通話MCPの接続先と合言葉 |
+| 通話 | 自分が設置する通話MCPの接続先。合言葉は設定へ入れず、[認証仲介](#認証仲介の管理者と通話の合言葉)へ置きます |
 | 外部接続 | Cloudflare Accessのチームドメイン・audience・公開URL |
 | 診断連携 | 診断APIの合鍵 |
 | 通知 | 運営の通知送信サービスの接続先 |
 
-直接接続で始められます。外部から接続するときはCloudflare TunnelとAccessを設定し、Tunnelの転送先をこのマシンの18891番ポートにします。通話MCPのimageは別の公開製品です。任意の[Bridge配布構成](bridge/README.md)を使うと、単独serviceとして導入・更新でき、選んだ場合だけBellTeamへ接続できます。設定後に各メンバーのCLIへ登録します。詳しい設定仕様は[初回設定と追加機能](docs/onboarding.md)を参照してください。
+直接接続で始められます。外部から接続するときはCloudflare TunnelとAccessを設定し、Tunnelの転送先をこのマシンの18891番ポートにします。通話MCPのimageは別の公開製品です。任意の[Bridge配布構成](bridge/README.md)を使うと、単独serviceとして導入・更新でき、選んだ場合だけBellTeamへ接続できます。設定後に各メンバーのCLIへ登録します。詳しい設定仕様は[初回設定と追加機能](https://github.com/kitepon/BellTeam/blob/main/docs/onboarding.md)を参照してください。
 
 特定のIPアドレスへ接続を限定するときだけ、`.env.example`を`.env`へコピーし、`BELLTEAM_BIND_IP`を指定します。既存の環境変数による追加機能の設定は初回に保存済み設定へ移行し、以後は画面の設定を使います。
+
+## 認証仲介の管理者と通話の合言葉
+
+通話MCPの合言葉は、BellTeamの設定ではなく認証仲介が1Passwordから読みます。1Passwordの契約と、使う保管庫を読めるサービスアカウントが必要です。ほかの取得元はありません。画像には管理者が入っていないため、この設置のDockerを扱える人が次の順で指定します。
+
+1. 1Passwordに専用の保管庫と、その保管庫を読むだけのサービスアカウントを作ります。
+2. 本体を起動した状態で、認証仲介の管理者にするBotのIDと保管庫名を指定します。管理者は`--admin`を繰り返して8人まで指定できます。再起動は要りません。
+
+   ```sh
+   sh install.sh auth-owner --admin bot-xxxxxxxx --vault 保管庫名
+   ```
+
+   指定を消すときは`sh install.sh auth-owner --clear`です。
+
+3. そのBotへサービスアカウントの鍵を秘密の入力カードで渡し、Botが`auth-admin token-set`の標準入力へ渡します。鍵を会話や引数へ書きません。
+4. 保管庫に`http call-bridge-mcp-bellteam`という名前の項目を作ります。
+
+   | 欄 | 値 |
+   | --- | --- |
+   | `http_base` | `http://call-bridge:18910/mcp`（自分のBridgeの接続先） |
+   | `http_auth` | `bearer` |
+   | `http_secret` | Bridgeの合言葉 |
+   | `http_methods` | `POST,DELETE` |
+   | `http_allow_headers` | `x-call-bridge-caller-id,mcp-protocol-version,mcp-session-id,mcp-method,mcp-name,last-event-id` |
+   | `http_allow_plain` | `1`（`http://`の接続先を使うときだけ） |
+
+5. 管理者のBotが、本体にこの項目を使う許可を出します。
+
+   ```sh
+   grant grant --unit /srv/bellteam/shared/tools/auth-mediation/callers/bellteam-body/bellteam-body.sock \
+     --role "BellTeam本体の通話接続" --record "初回設定" --need standing --reason "通話MCPへの接続" \
+     "http call-bridge-mcp-bellteam"
+   ```
+
+6. BellTeamの通話設定には、接続先のURLだけを入れます。
 
 ## 内蔵ブラウザのサイドカー（任意）
 
@@ -204,7 +240,7 @@ BELLTEAM_UPDATE_CHANNEL=candidate
 
 イメージ内の`/app/distribution.json`にソースのGit commitを記録しています。`docker compose exec bellteam cat /app/distribution.json`で確認できます。既定の公開タグは`latest`です。以前の`preview`も同じ検査済みイメージを指します。更新は`sh install.sh`で行います。再作成すると実行中のメンバーが停止するため、実行中の作業を確認してから行ってください。
 
-設置には配布`compose.yaml`と`install.sh`を同じフォルダへ保存してください。自分の追加設定は上のCompose手順で併置できます。installerは取得したイメージに入っている更新手順を使うため、別のスクリプトを手で配置する必要はありません。更新時は本体を止めてからCursorを更新し、成功後に起動します。更新に失敗した場合は停止したままエラーを表示します。コンテナ本体は読み取り専用で動作し、利用者の会話・設定・追加ツールは割り当てた永続領域へ保存します。
+設置には配布`compose.yaml`と`install.sh`を同じフォルダへ保存してください。自分の追加設定は上のCompose手順で併置できます。installerは取得したイメージに入っている更新手順を使うため、別のスクリプトを手で配置する必要はありません。更新時は本体を止めてから新しい版を起動します。AIのCLIは更新しません（アプリの「AIの認証」で更新します）。更新に失敗した場合は停止したままエラーを表示します。コンテナ本体は読み取り専用で動作し、利用者の会話・設定・追加ツールは割り当てた永続領域へ保存します。
 
 installerは設置フォルダに新しい`.bellteam-compose.XXXXXX/normal.json`と同世代の`compose.state-maintenance.json`を作り、停止から起動まで同じ通常設定を使います。フォルダは実行者所有の0700、設定は0600で、既存の世代を上書きしません。停止を試みた後は、失敗時も選択した設定を残し、コンテナの管理情報から参照できるようにします。設定には秘密情報を含むことがあるため公開せず、`runtime/`と併せて非公開のバックアップに含めてください。稼働中または復旧中のコンテナが参照する世代は削除しないでください。逆移行には同世代の専用maintenance設定を使い、後から変更した.envで保存先を選び直さないでください。設置先は実行者が書き込める場所を使ってください。通常サービスの設定でbind元になっているフォルダの配下は拒否します。別名パスや追加mountでもコンテナから見えない設置先を選んでください。
 
@@ -271,7 +307,7 @@ BELLTEAM_SERVER_IMAGE=bellteam-server:local sh install.sh --no-pull
 
 `package-server.mjs`はcommit済みのソースを取り出し、空のメンバー構成と一般配布用profileに差し替えます。作業中の未commit変更は入りません。生成したcontextとarchiveはビルド用で、会話や認証情報を置く設置フォルダとは分けます。
 
-`--no-pull`は指定したローカルイメージを使い、通常のinstallerと同じ手順で保存先の準備・Cursor更新・起動を行います。イメージが無ければ、既存のBellTeamを停止する前にエラーになります。これは完全なオフライン導入ではなく、ビルドとCursorの公式更新には通信が必要です。
+`--no-pull`は指定したローカルイメージを使い、通常のinstallerと同じ手順で保存先の準備・起動を行います。イメージが無ければ、既存のBellTeamを停止する前にエラーになります。これは完全なオフライン導入ではなく、ビルドには通信が必要です。
 
 ソース版を更新するときは、リポジトリで`git pull --ff-only`したあと、`mkdir -p runtime`からの手順をもう一度実行します。設置先の`bellteam-server/runtime`とDocker volumeは残してください。別の設置フォルダを使っている場合は、コピー先と移動先をそのフォルダへ合わせます。ローカル版を使い続ける場合は、更新時も`BELLTEAM_SERVER_IMAGE=bellteam-server:local sh install.sh --no-pull`を指定してください。
 

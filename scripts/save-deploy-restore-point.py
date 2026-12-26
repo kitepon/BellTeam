@@ -39,7 +39,8 @@ def mount_guard(path):
         if parent.is_symlink() or not parent.is_dir():
             raise RuntimeError('NAS ancestor invalid')
     row = json.loads(subprocess.check_output(['findmnt', '-J', '-T', str(path)]))['filesystems'][0]
-    if row['target'] != '/var/mnt/qnap-backups' or row['source'] != '192.168.1.3:/server-backups' or row['fstype'] != 'nfs4' or not {'rw', 'hard', 'noexec', 'nosuid', 'nodev', 'sec=sys'} <= set(row['options'].split(',')):
+    configured = json.loads(subprocess.check_output(['findmnt', '--fstab', '-J', '--target', '/var/mnt/qnap-backups']))['filesystems'][0]['source']
+    if row['target'] != '/var/mnt/qnap-backups' or row['source'] != configured or row['fstype'] != 'nfs4' or not {'rw', 'hard', 'noexec', 'nosuid', 'nodev', 'sec=sys'} <= set(row['options'].split(',')):
         raise RuntimeError('QNAP mount required; no local fallback')
 
 

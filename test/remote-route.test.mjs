@@ -4,7 +4,9 @@ import { RemoteSeats } from '../src/remote-seats.mjs'
 import { RemoteRoutes, viewRows } from '../src/remote-route.mjs'
 
 import { BOT_GIT_IDENTITY } from '../src/bot-environment.mjs'
-const GIT_NAMES = ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'CLAUDE_CODE_DISABLE_AUTO_MEMORY'] // SEC-111 + seat Auto-Memory disable
+const GIT_NAMES = [...(BOT_GIT_IDENTITY ? ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL'] : []), 'CLAUDE_CODE_DISABLE_AUTO_MEMORY']
+const GIT_VALUES = { ...(BOT_GIT_IDENTITY ? { GIT_AUTHOR_NAME: BOT_GIT_IDENTITY.name, GIT_AUTHOR_EMAIL: BOT_GIT_IDENTITY.email,
+  GIT_COMMITTER_NAME: BOT_GIT_IDENTITY.name, GIT_COMMITTER_EMAIL: BOT_GIT_IDENTITY.email } : {}), CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
 
 const bot = { id: 'bot-aaaa1111', terminalId: 'mac-1', projectRoot: '/Users/quo/work/app', fastMode: false }
 const terminal = { ref: 'owner-macbook', target: { host: 'mac', user: 'quo', port: 22 }, trustRevision: 't1', credentialRevision: 'c1' }
@@ -34,7 +36,7 @@ test('prepare on a switched terminal ensures the forward first, names P in the s
   assert.equal(prepared.args.mcp_config.mcpServers.bellteam.url, 'http://127.0.0.1:41999/api/seat-mcp')
   assert.equal(prepared.args.mcp_config.mcpServers['call-bridge'].url, 'http://127.0.0.1:41999/api/seat-mcp/call-bridge')
   assert.deepEqual(prepared.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES])
-  assert.deepEqual(await prepared.privateEnv.resolve(), { BELLTEAM_MCP_TOKEN: 'tok', GIT_AUTHOR_NAME: BOT_GIT_IDENTITY.name, GIT_AUTHOR_EMAIL: BOT_GIT_IDENTITY.email, GIT_COMMITTER_NAME: BOT_GIT_IDENTITY.name, GIT_COMMITTER_EMAIL: BOT_GIT_IDENTITY.email, CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' })
+  assert.deepEqual(await prepared.privateEnv.resolve(), { BELLTEAM_MCP_TOKEN: 'tok', ...GIT_VALUES })
 })
 
 test('ensure_forward failing, or a terminal not switched, launches on terminal exactly as before', async () => {

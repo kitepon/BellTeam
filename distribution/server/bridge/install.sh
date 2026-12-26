@@ -58,5 +58,5 @@ printf '%s\n' "$image" > runtime/call-bridge/image.ref
 printf 'Bridge is ready. Image: %s\n' "$image"
 printf 'Data remains in runtime/call-bridge/data. Use --image PREVIOUS_REFERENCE --no-pull to roll back while keeping the latest data.\n'
 if "$combined"; then
-  printf 'BellTeam was not recreated. Apply bridge/compose.bellteam.yaml to BellTeam when enabling the combination, then enter your Bridge token in BellTeam settings.\n'
+  printf 'BellTeam was not recreated. Apply bridge/compose.bellteam.yaml to BellTeam when enabling the combination, then enter the Bridge URL in BellTeam settings. The Bridge token goes into the authentication mediation module (see "auth-owner" in the server README), not into settings.\n'
 fi

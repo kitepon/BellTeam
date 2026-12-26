@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Αναζήτηση αρχείου (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Αναζήτηση κειμένου...',
   'toast.handoffDone': 'Το Bot ειδοποιήθηκε για την επιστροφή του ελέγχου',
+  'toast.handoffFailed': 'Δεν ήταν δυνατή η αποστολή της ειδοποίησης επιστροφής στο bot: {message}',
   'err.aboveRoot': 'Αυτός ο φάκελος δεν ανοίγει από εδώ',
   'err.noPermission': 'Δεν έχετε άδεια για αυτόν τον φάκελο',
   'err.notFound': 'Η διαδρομή δεν βρέθηκε',

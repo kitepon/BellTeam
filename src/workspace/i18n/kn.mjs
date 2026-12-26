@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'ಫೈಲ್ ಹೆಸರು ಹುಡುಕಾಟ (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'ಪೂರ್ಣ ಪಠ್ಯ ಹುಡುಕಾಟ...',
   'toast.handoffDone': 'ಹ್ಯಾಂಡ್-ಬ್ಯಾಕ್ ಪೂರ್ಣಗೊಂಡಿದ್ದನ್ನು Botಗೆ ತಿಳಿಸಲಾಗಿದೆ',
+  'toast.handoffFailed': 'ಬಾಟ್‌ಗೆ ಹಿಂತಿರುಗಿಸುವ ಸೂಚನೆಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ: {message}',
   'err.aboveRoot': 'ಈ ಫೋಲ್ಡರ್ ಅನ್ನು ಇಲ್ಲಿಂದ ತೆರೆಯಲಾಗುವುದಿಲ್ಲ',
   'err.noPermission': 'ಅನುಮತಿ ಇಲ್ಲದ ಕಾರಣ ಈ ಫೋಲ್ಡರ್ ತೆರೆಯಲಾಗುವುದಿಲ್ಲ',
   'err.notFound': 'ಪಾತ್ ಕಂಡುಬಂದಿಲ್ಲ',

@@ -4,8 +4,8 @@
 import { b64u, fromB64u, randomBytes, sha256, utf8 } from "../crypto.js";
 import { dataKeys, zero } from "./datakeys.js";
 import { refuse, TeamError } from "./errors.js";
-import { canonical, importPub, KeyholeError, parseBody, readAdd, serializeKeyholes, verifies } from "./keyholes.js";
-import { tokenChecker } from "../identity.js";
+import { canonical, headerValue, importPub, KeyholeError, normalOrigin, parseBody, readAdd, serializeKeyholes, verifies } from "./keyholes.js";
+import { tokenChecker, tokenHint } from "../identity.js";
 const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 const Q_MS = 10 * MIN, ADD_WINDOW_MS = 10 * MIN, NOTE_MS = 30 * DAY, UNTIL_SKEW_MS = 10 * MIN, UNTIL_CAP_MS = 400 * DAY, LOCK_FIRST_MS = 15 * MIN, LOCK_MAX_MS = 24 * HOUR;
 const ROUTE = /\/(team\/(create|claim|qr|join|recover\/begin|recover\/authorize|recover|cancel-recovery|rekey|invite\/revoke|invite\/list|invite|role|remove|leave|delete|until|me|key)|keys\/(start|accept|admit|others|leave|me|recovery|recover))$/;
@@ -31,6 +31,9 @@ export function createTeams(config) {
     if (!config.rules || !Number.isInteger(config.rules.inactiveDays) || config.rules.inactiveDays < 1)
         throw new Error("teams: rules.inactiveDays is required (a whole number of days, at least 1; there is no default)");
     const rules = { inviteNeedsPaid: config.rules.inviteNeedsPaid ?? true, rotateDays: config.rules.rotateDays ?? 30, recoveryHoldHours: config.rules.recoveryHoldHours ?? 72, keyCacheSeconds: Math.min(Math.max(config.rules.keyCacheSeconds ?? 0, 0), 600), inactiveDays: config.rules.inactiveDays };
+    const origin = normalOrigin(config.origin, "teams");
+    if (origin !== keyholes.origin)
+        throw new Error("teams: origin must be the keyholes' origin");
     const checkToken = tokenChecker({ audiences: config.audiences, ...(config.fetch ? { fetch: config.fetch } : {}), now }, refuse);
     const holdMs = rules.recoveryHoldHours * HOUR;
     const get = async (key) => (await store.record(key));
@@ -83,6 +86,18 @@ export function createTeams(config) {
         }
     }
     const wrapSecret = (team, entry, s) => wrapped(utf8(JSON.stringify({ v: s.v, kind: s.kind, check: s.check, rblob: s.rblob })), memberAad(team, entry));
+    // ---- the provider's keys are fetched before the queue (a slow fetch must not stall it); nothing inside it fetches any
+    const warmed = new WeakMap();
+    async function warmFor(route, body) {
+        if (typeof body.token !== "string")
+            return;
+        const hint = tokenHint(body.token);
+        const kind = route === "recover" ? hint.provider : body.kind;
+        if (kind !== "google" && kind !== "apple")
+            return;
+        warmed.set(body, kind);
+        await checkToken.warm(kind, hint.kid);
+    }
     // ---- rate limits (counters live outside the one write of a change, so a refusal still counts)
     async function hourly(key, limit) {
         const at = now();
@@ -112,11 +127,12 @@ export function createTeams(config) {
     async function succeeded(key, r) { r.last = now(); r.fails = 0; r.lockMs = 0; r.lockUntil = 0; await store.write({ set: [], delete: [], put: [[key, r]] }); }
     // ---- checks shared by the routes
     /** lastActive, day precision, written at most once a day (the inactivity sweep reads it). */
-    async function touch(teamId) {
-        const t = await get("team:" + teamId);
+    async function touch(t) {
         const day = Math.floor(now() / DAY) * DAY;
-        if (t && t.lastActive < day)
-            await store.write({ set: [], delete: [], put: [["team:" + teamId, { ...t, lastActive: day }]] });
+        if (t.lastActive >= day)
+            return t;
+        await store.write({ set: [], delete: [], put: [["team:" + t.team, { ...t, lastActive: day }]] });
+        return teamRec(t.team);
     }
     const writableOf = (t) => ({ writableUntil: t.until?.until ?? null, writable: !!t.until && t.until.until > now() });
     async function ctxOf(req, events) {
@@ -128,11 +144,13 @@ export function createTeams(config) {
         const member = await get("member:" + s.hole.entry);
         if (!member)
             return refuse("not_member");
-        const team = (await get("team:" + member.team)) ?? refuse("not_member");
-        if ((await runDue(member.team, events)) > 0 && !(await store.keyhole(s.key)))
-            return refuse("not_signed_in"); // this very device was removed by the hold that just ended
-        await touch(member.team);
-        return { key: s.key, entry: s.hole.entry, member, team: (await get("team:" + member.team)) ?? team, nonce: s.nonce };
+        let team = await teamRec(member.team);
+        if ((await runDue(member.team, events)) > 0) {
+            if (!(await store.keyhole(s.key)))
+                return refuse("not_signed_in"); // this very device was removed by the hold that just ended
+            team = await teamRec(member.team);
+        }
+        return { key: s.key, entry: s.hole.entry, member, team: await touch(team), nonce: s.nonce };
     }
     /** Executes the removals of other devices that keys/others by R asked for and whose hold has passed. */
     async function runDue(teamId, events) {
@@ -207,7 +225,7 @@ export function createTeams(config) {
         }
         if (typeof body.token !== "string")
             return refuse("bad_request");
-        const { sub } = await checkToken(kind, body.token, await sha(`lbt1|${op}|${q}|${key}`));
+        const { sub } = await checkToken(kind, body.token, await sha(`lbt1|${op}|${q}|${key}`), { allowFetch: false }); // warmFor fetched this provider's keys before the queue
         return { v, kind, check: await sha(`lbt1/id|${appId}|${v}|${kind}:${sub}`), rblob };
     }
     const nameHashOf = (b) => (isB64(b.nameHash, 43) ? b.nameHash : refuse("bad_request"));
@@ -254,7 +272,8 @@ export function createTeams(config) {
         if (hole)
             return refuse("already_in_entry");
         const team = str(body, "team");
-        if (!isB64(team, 22) || !(await get("team:" + team)))
+        const found = isB64(team, 22) ? await get("team:" + team) : undefined;
+        if (!found)
             return refuse("invite_invalid");
         await useQ(team, body.q, true);
         const nameHash = nameHashOf(body);
@@ -267,7 +286,7 @@ export function createTeams(config) {
         if (await get(`name:${team}:${nameHash}`))
             return refuse("name_taken");
         await store.write({ set: [[rpub, { entry, role: "parent" }], [key, { entry, role: "child" }]], delete: [], put: [["member:" + entry, member], [`name:${team}:${nameHash}`, { entry }]] });
-        await touch(team);
+        await touch(found);
         events.push({ type: "member-joined", team, member: entry });
         return { team, entry, role: "member" };
     }
@@ -339,7 +358,8 @@ export function createTeams(config) {
         if (hole)
             return refuse("already_in_entry");
         const team = str(body, "team");
-        if (!isB64(team, 22) || !(await get("team:" + team)))
+        const found = isB64(team, 22) ? await get("team:" + team) : undefined;
+        if (!found)
             return refuse("invite_invalid");
         const nameHash = nameHashOf(body);
         const rateKey = `rate:${team}:${nameHash}`;
@@ -353,8 +373,9 @@ export function createTeams(config) {
             try {
                 if (s.kind === "password")
                     good = isB64(body.kauth, 43) && same(b64u(await sha256(fromB64u(body.kauth))), s.check);
-                else if (typeof body.token === "string") {
-                    const { sub } = await checkToken(s.kind, body.token, await sha(`lbt1|recover|${access.nonce}|${key}`));
+                // a token whose issuer is not this member's provider can never pass, so it is refused without a look at any keys
+                else if (typeof body.token === "string" && warmed.get(body) === s.kind) {
+                    const { sub } = await checkToken(s.kind, body.token, await sha(`lbt1|recover|${access.nonce}|${key}`), { allowFetch: false });
                     good = same(await sha(`lbt1/id|${appId}|${s.v}|${s.kind}:${sub}`), s.check);
                 }
             }
@@ -381,7 +402,7 @@ export function createTeams(config) {
         if (access.id)
             await replacementFor(team, nameHash, key, access.id);
         await store.write({ set: [], delete: [], put: [[noteId, note]], ...(access.id ? { remove: [access.id] } : {}) });
-        await touch(team);
+        await touch(found);
         events.push({ type: "recovered", team, member: m.entry, keys: [] });
         return { entry: m.entry, rpub: parent.key, rblob: s.rblob };
     }
@@ -447,7 +468,8 @@ export function createTeams(config) {
         if (hole)
             return refuse("already_in_entry");
         const team = str(body, "team");
-        if (!isB64(team, 22) || !(await get("team:" + team)))
+        const found = isB64(team, 22) ? await get("team:" + team) : undefined;
+        if (!found)
             return refuse("ticket_invalid");
         if (!isB64(body.ticket, 22))
             return refuse("bad_request");
@@ -472,7 +494,7 @@ export function createTeams(config) {
             return refuse("ticket_invalid"); // spent once, atomically
         const claimed = { entry: m.entry, team, nameHash, role: m.role, secret: await wrapSecret(team, m.entry, secret), created: m.created };
         await store.write({ set: [[rpub, { entry: m.entry, role: "parent" }], [key, { entry: m.entry, role: "child" }]], delete: [], put: [["member:" + m.entry, claimed]], remove: ["ticket:" + tHash] });
-        await touch(team);
+        await touch(found);
         events.push({ type: "member-claimed", team, member: m.entry });
         return { team, entry: m.entry, role: m.role };
     }
@@ -504,6 +526,11 @@ export function createTeams(config) {
         const all = (await list("invite:")).filter(([, i]) => i.team === c.team.team && (c.member.role === "representative" || i.member === c.entry));
         return { invites: all.map(([k, i]) => ({ id: k.slice("invite:".length), member: i.member, created: i.created })) };
     }
+    /** The team's member records, found by its name records (every member write and removal keeps the two together), never by a scan of every team's. */
+    async function membersOf(team) {
+        const found = await Promise.all((await list(`name:${team}:`)).map(([, n]) => get("member:" + n.entry)));
+        return found.filter((m) => m?.team === team);
+    }
     async function memberOf(c, id) {
         const m = typeof id === "string" ? await get("member:" + id) : undefined;
         return m && m.team === c.team.team ? m : refuse("not_member");
@@ -531,7 +558,10 @@ export function createTeams(config) {
     async function dropMember(team, m, type, events) {
         const keys = await store.keys(m.entry);
         const notes = (await list(`note:${team}:${m.entry}:`)).map(([k]) => k);
-        await store.write({ set: [], delete: keys.map((h) => h.key), remove: ["member:" + m.entry, `name:${team}:${m.nameHash}`, ...notes, ...await replacementIds((r) => r.entry === m.entry)] });
+        const rec = await teamRec(team); // read here: ctxOf may just have written lastActive
+        // the removal and the duty to rotate go in one write, so a rotation that fails is still owed
+        await store.write({ set: [], delete: keys.map((h) => h.key), put: [["team:" + team, { ...rec, dk: { ...rec.dk, rotatePending: true } }]], remove: ["member:" + m.entry, `name:${team}:${m.nameHash}`, ...notes, ...await replacementIds((r) => r.entry === m.entry)] });
+        dkc.drop(team);
         events.push({ type, team, member: m.entry, keys: keys.map((h) => h.key) });
     }
     async function remove(req, body, events) {
@@ -548,7 +578,7 @@ export function createTeams(config) {
     async function leave(req, events) {
         const c = await ctxOf(req, events);
         if (c.member.role === "representative") {
-            const others = (await list("member:")).filter(([, m]) => m.team === c.team.team && m.entry !== c.entry);
+            const others = (await membersOf(c.team.team)).filter((m) => m.entry !== c.entry);
             if (others.length)
                 return refuse("last_representative");
             await deleteTeam(c.team.team, events); // the last member leaves: the team ends
@@ -560,16 +590,16 @@ export function createTeams(config) {
     const replacementIds = async (matches) => (await list("replacement:")).filter(([, rec]) => matches(rec)).map(([key]) => key);
     /** The team ends: the team record, every member and entry, invites, notes, counters and the wrapped data keys go in one write (docs/team.md "Ending"). */
     async function deleteTeam(teamId, events) {
-        const members = (await list("member:")).filter(([, m]) => m.team === teamId);
+        const names = await list(`name:${teamId}:`);
         const keys = [];
-        for (const [, m] of members)
-            keys.push(...(await store.keys(m.entry)).map((h) => h.key));
+        for (const [, n] of names)
+            keys.push(...(await store.keys(n.entry)).map((h) => h.key));
         const invites = (await list("invite:")).filter(([, i]) => i.team === teamId).map(([k]) => k);
         const qs = (await list("q:")).filter(([, q]) => q.team === teamId).map(([k]) => k);
         const tickets = (await list("ticket:")).filter(([, x]) => x.team === teamId).map(([k]) => k);
         const rest = [...(await list(`note:${teamId}:`)), ...(await list(`rate:${teamId}:`)), ...tickets.map((k) => [k])].map(([k]) => k);
         rest.push(...await replacementIds((r) => r.team === teamId));
-        await store.write({ set: [], delete: keys, remove: ["team:" + teamId, ...members.flatMap(([k, m]) => [k, `name:${teamId}:${m.nameHash}`]), ...invites, ...invites.map((k) => "rateinv:" + k.slice("invite:".length)), ...qs, ...rest] });
+        await store.write({ set: [], delete: keys, remove: ["team:" + teamId, ...names.flatMap(([k, n]) => [k, "member:" + n.entry]), ...invites, ...invites.map((k) => "rateinv:" + k.slice("invite:".length)), ...qs, ...rest] });
         dkc.drop(teamId);
         events.push({ type: "team-deleted", team: teamId, keys });
     }
@@ -615,13 +645,17 @@ export function createTeams(config) {
     }
     async function me(req, events) {
         const c = await ctxOf(req, events);
-        const t = (await get("team:" + c.team.team));
+        const t = c.team;
         const reps = (await store.keys(t.rep)).filter((h) => h.role === "child").map((h) => h.key);
-        const members = mayInvite(c.member) ? (await list("member:")).filter(([, m]) => m.team === t.team).map(([, m]) => ({ member: m.entry, role: m.role, claimed: m.claimed !== false })) : undefined;
+        const members = mayInvite(c.member) ? (await membersOf(t.team)).map((m) => ({ member: m.entry, role: m.role, claimed: m.claimed !== false })) : undefined;
         return { team: t.team, entry: c.entry, role: c.member.role, until: t.until, ...writableOf(t), representativeKeys: reps, ...(members ? { members } : {}) };
     }
     /** SEC-151: the caller is checked and the keys are read in one step of the queue, so a member removed in between never gets the key the removal rotates to. A due rotation runs inside that step. */
     async function keyRoute(req) {
+        // the answer holds raw data keys: an https server gives them only over TLS
+        const proto = headerValue(req.headers, "x-forwarded-proto")?.split(",")[0].trim().toLowerCase();
+        if (origin.startsWith("https:") && proto !== "https" && (proto !== undefined || (req.url !== undefined && req.tls !== true && !/^https:\/\//i.test(req.url))))
+            refuse("bad_request");
         return membership(async (events) => {
             const c = await ctxOf(req, events);
             const team = c.team.team;
@@ -633,14 +667,22 @@ export function createTeams(config) {
         for (const [k, m] of await list("member:")) {
             if (m.secret?.keyName !== from)
                 continue;
+            // the window is asked outside the queue; the record is read again where it is written, so a remove, role, rekey or delete meanwhile stands
             const plain = await win.unwrap(from, fromB64u(m.secret.blob), memberAad(m.team, m.entry));
+            let blob;
             try {
-                await store.write({ set: [], delete: [], put: [[k, { ...m, secret: { keyName: to, blob: b64u(await win.wrap(to, plain, memberAad(m.team, m.entry))) } }]] });
-                rewrapped++;
+                blob = b64u(await win.wrap(to, plain, memberAad(m.team, m.entry)));
             }
             finally {
                 zero(plain);
             }
+            await membership(async () => {
+                const cur = await get(k);
+                if (cur?.secret?.keyName !== from || cur.secret.blob !== m.secret.blob)
+                    return;
+                await store.write({ set: [], delete: [], put: [[k, { ...cur, secret: { keyName: to, blob } }]] });
+                rewrapped++;
+            });
         }
         for (const [, t] of await list("team:"))
             rewrapped += await dkc.rewrap(t.team, from, to);
@@ -688,6 +730,15 @@ export function createTeams(config) {
         const events = [];
         let admitting;
         const teamPolicy = async (route, { key, hole }, body) => {
+            // SEC-290: no keys route moves a key out of a team entry, and leave never removes the entry's parent (R)
+            const inTeam = async (h) => !!h && !!(await get("member:" + h.entry));
+            if (route === "leave" && hole?.role === "parent" && await inTeam(hole))
+                return json(403, { error: "team_entry" });
+            if (route === "accept" || route === "admit") {
+                const add = readAdd(body); // first: a malformed body stays bad_request
+                if (await inTeam(hole) || (route === "admit" && await inTeam(await store.keyhole(add.key))))
+                    return json(403, { error: "team_entry" });
+            }
             if (route === "accept") {
                 const { role, signer } = readAdd(body);
                 const into = await store.keyhole(signer);
@@ -715,7 +766,9 @@ export function createTeams(config) {
             if (!notes.length)
                 return undefined;
             await runDue(member.team, events);
-            await touch(member.team);
+            const active = await get("team:" + member.team);
+            if (active)
+                await touch(active);
             const current = await openNotes(member.team, member.entry);
             const next = current.sort((a, b) => b[1].at - a[1].at)[0];
             if (!next)
@@ -744,6 +797,8 @@ export function createTeams(config) {
                 return await keysRoute(req);
             const body = parseBody(req);
             const r = route.slice(5);
+            if (["create", "join", "claim", "recover", "cancel-recovery", "rekey"].includes(r))
+                await warmFor(r, body);
             switch (r) {
                 case "create": return json(200, await membership((events) => create(req, body, events)));
                 case "claim": return json(200, await membership((events) => claim(req, body, events)));
@@ -760,14 +815,14 @@ export function createTeams(config) {
                 case "role": return json(200, await membership((events) => role(req, body, events)));
                 case "remove": {
                     const team = await membership((events) => remove(req, body, events));
-                    await rotateIfPresent(team);
+                    await rotateIfPresent(team).catch(() => undefined); // the removal stands; rotatePending keeps the rotation owed
                     return json(200, {});
                 }
                 case "leave": {
                     const result = await membership((events) => leave(req, events));
                     if (!result.rotate)
                         return json(200, { deleted: true });
-                    await rotateIfPresent(result.rotate);
+                    await rotateIfPresent(result.rotate).catch(() => undefined);
                     return json(200, {});
                 }
                 case "delete": return json(200, await membership((events) => deleteRoute(req, events)));
@@ -788,7 +843,7 @@ export function createTeams(config) {
     async function verify(req) {
         return membership(async (events) => {
             const c = await ctxOf(req, events);
-            const t = (await get("team:" + c.team.team));
+            const t = c.team;
             return { team: t.team, entry: c.entry, role: c.member.role, key: c.key, ...writableOf(t) };
         });
     }

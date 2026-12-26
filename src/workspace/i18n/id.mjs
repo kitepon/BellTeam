@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Cari nama file (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Kata kunci pencarian teks penuh...',
   'toast.handoffDone': 'Bot diberi tahu bahwa kendali dikembalikan',
+  'toast.handoffFailed': 'Tidak dapat mengirim pemberitahuan penyerahan kembali ke bot: {message}',
   'err.aboveRoot': 'Folder ini tidak bisa dibuka dari sini',
   'err.noPermission': 'Folder ini tidak bisa dibuka karena tidak ada izin',
   'err.notFound': 'Path tidak ditemukan',

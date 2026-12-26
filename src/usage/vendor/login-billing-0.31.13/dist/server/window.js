@@ -22,7 +22,7 @@ export function keyWindow(o) {
                 return await aeadOpen(find(name), aad, blob);
             }
             catch (e) {
-                if (e.code)
+                if (typeof e.code === "string")
                     throw e;
                 return refuse("window_denied");
             }

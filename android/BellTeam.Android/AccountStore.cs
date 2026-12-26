@@ -45,6 +45,9 @@ public static class AccountStore
         }
         set { if (value is null) File.Delete(PendingAddPath); else File.WriteAllText(PendingAddPath, JsonSerializer.Serialize(new { key = value.Key, role = value.Role, issued = value.Issued, signer = value.Signer, s = value.S })); }
     }
+    // The answer that killed the last kept add; the first screen says it once (TakeRejectedAdd). A registration that reads fine drops it.
+    private static string? rejectedAdd;
+    internal static string? TakeRejectedAdd() { var code = rejectedAdd; rejectedAdd = null; return code; }
     // Contract 1.76 11.12: the person's own parent start (AccountCard's parent button) taken before any server; the first authenticated connection runs it. A read starts no entry without it.
     private static string StartRequestedPath => Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "start-parent");
     internal static bool StartRequested
@@ -65,13 +68,19 @@ public static class AccountStore
 
     private static DeviceRoleOperations? RoleOperations(Uri origin, AccessSession access, ISessionTokenStore tokens, CancellationToken token)
     {
-        // login-billing 0.31.11 (contract 1.76 11.8): the keyholes take https and plain http on loopback and private-LAN hosts; any other http origin is refused by the library as bad_request (F8).
+        // login-billing 0.31.13 (contract 1.76 11.8): the keyholes take https and plain http on loopback and private-LAN hosts; any other http origin is refused by the library as bad_request (F8).
         const string storage = RoleStorage;
         var activity = MainActivity.Current;
         var keys = new Keyholes(activity, new Uri(origin, "/api/device-roles").AbsoluteUri, LocalFormIds.AppleBundleId, storage, access.Cookies,
             authorization: _ => tokens.Load(origin) is { Length: > 0 } bearer ? new AuthenticationHeaderValue("Bearer", bearer) : null);
         if (keys.PublicKey() is null) return null;
-        async Task FlushPendingAddAsync() { if (PendingAdd is { } add) { await keys.SendAddAsync(add).WaitAsync(token); PendingAdd = null; StartRequested = false; } }
+        async Task FlushPendingAddAsync()
+        {
+            if (PendingAdd is not { } add) return;
+            try { await keys.SendAddAsync(add).WaitAsync(token); }
+            catch (LoginBillingException error) when (BellTeam.Core.LocalFormText.AddIsDead(error.Code)) { rejectedAdd = error.Code; }
+            PendingAdd = null; StartRequested = false;
+        }
         var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes(LocalFormIds.AppleBundleId));
         async Task<bool> OwnsAsync() => (await form.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId));
         async Task<string> MeAsync() => (await keys.MeAsync().WaitAsync(token)).Role;
@@ -84,7 +93,7 @@ public static class AccountStore
         async Task LostAsync()
         {
             form.SignOutLocal();   // the accepted reply ends with the registration (once: the next read finds none)
-            if (!await OwnsAsync()) Revoked?.Invoke();
+            if (await OwnsAsync()) rejectedAdd = null; else Revoked?.Invoke();
         }
         Func<string, Action<HandOverView>, CancellationToken, Task<string>> Ask(bool handOver) => async (provider, show, attempt) =>
         {
@@ -105,7 +114,7 @@ public static class AccountStore
             async () =>
             {
                 await FlushPendingAddAsync();
-                return await DeviceRoleCard.ReadEntryAsync(MeAsync, error => error is LoginBillingException { Code: "not_signed_in" }, async () => StartRequested && await OwnsAsync(), StartEntryAsync, LostAsync, () => StartRequested = false, () => PendingAdd is null ? form.PaidUntil() : null);
+                return await DeviceRoleCard.ReadEntryAsync(MeAsync, error => error is LoginBillingException { Code: "not_signed_in" }, async () => StartRequested && await OwnsAsync(), StartEntryAsync, LostAsync, () => { StartRequested = false; rejectedAdd = null; }, () => PendingAdd is null ? form.PaidUntil() : null);
             },
             async provider =>
             {

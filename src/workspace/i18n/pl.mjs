@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Szukaj pliku (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Wyszukiwanie pełnotekstowe...',
   'toast.handoffDone': 'Powiadomiono Bota o zakończeniu przekazania',
+  'toast.handoffFailed': 'Nie udało się wysłać botowi powiadomienia o oddaniu sterowania: {message}',
   'err.aboveRoot': 'Tego folderu nie można stąd otworzyć',
   'err.noPermission': 'Brak uprawnień do otwarcia tego folderu',
   'err.notFound': 'Nie znaleziono ścieżki',

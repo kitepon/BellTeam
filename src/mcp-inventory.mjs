@@ -15,7 +15,7 @@ const COMMERCIAL = [
 const failure = (code, status) => Object.assign(new Error(code), { code, status })
 const unique = list => [...new Set(list)]
 
-export function createMcpInventory({ store, userToolNames = async () => [], overlayPath = '/srv/bellteam/shared/tools/harness-products.local.json', apply, restartIdleSeats = async () => {}, callBridgeEnabled = () => true, now = () => new Date().toISOString() }) {
+export function createMcpInventory({ store, userToolNames = async () => [], overlayPath = '/srv/bellteam/shared/tools/harness-products.local.json', apply, restartIdleSeats = async () => {}, callBridgeEnabled = () => true, approvalBoxFailure = () => null, now = () => new Date().toISOString() }) {
   let sync = { state: 'synced', lastAppliedAt: null, error: null }
   let chain = Promise.resolve()
   const serialize = job => { const run = chain.then(job); chain = run.catch(() => {}); return run }
@@ -36,7 +36,13 @@ export function createMcpInventory({ store, userToolNames = async () => [], over
     }
     return items
   }
-  const commercialItems = () => COMMERCIAL.map(item => ({ ...item, origin: 'commercial', editable: false, harnesses: HARNESSES, status: item.id === 'call-bridge' && !callBridgeEnabled() ? 'inactive' : 'active' }))
+  const commercialItems = () => COMMERCIAL.map(item => ({ ...item, origin: 'commercial', editable: false, harnesses: HARNESSES, status: (item.id === 'call-bridge' && !callBridgeEnabled()) || (item.id === 'approval-box' && approvalBoxFailure()) ? 'inactive' : 'active' }))
+  // An unwritten Approval Box registration file is reported as apply_failed (the only state the clients show an error and 再同期 for) until a later pass writes it.
+  const syncView = () => {
+    if (!approvalBoxFailure() || sync.state === 'applying') return { ...sync }
+    const message = 'Approval Boxの登録を保存できませんでした。再同期してください。'
+    return { state: 'apply_failed', lastAppliedAt: sync.lastAppliedAt, error: sync.error ? `${sync.error} / ${message}` : message }
+  }
   const personalItem = record => ({
     id: record.id, name: record.name, origin: 'personal', editable: true, managedBy: 'personal_registry', transport: record.transport, harnesses: HARNESSES, status: 'active', summary: record.name,
     // Values never leave: a URL shows origin and path only (a query string can carry a token), env and headers show key names.
@@ -58,7 +64,7 @@ export function createMcpInventory({ store, userToolNames = async () => [], over
   async function list() {
     const [host, personal] = [await hostItems(), store.list().map(personalItem)]
     const known = new Set([...RESERVED_MCP_IDS, ...host.map(item => item.id), ...personal.map(item => item.id)])
-    return { schema: 'bellteam.mcp-inventory.v1', items: [...commercialItems(), ...personal, ...host, ...await cliItems(known)], sync: { ...sync } }
+    return { schema: 'bellteam.mcp-inventory.v1', items: [...commercialItems(), ...personal, ...host, ...await cliItems(known)], sync: syncView() }
   }
   const knownIds = async () => new Set([...RESERVED_MCP_IDS, ...(await hostItems()).map(item => item.id), ...store.list().map(record => record.id), ...(await cliItems(new Set())).map(item => item.id)])
 
@@ -66,8 +72,10 @@ export function createMcpInventory({ store, userToolNames = async () => [], over
   async function applyNow() {
     sync = { ...sync, state: 'applying' }
     try {
-      await apply()
-      sync = { state: 'synced', lastAppliedAt: now(), error: null }
+      const failures = (await apply())?.personalFailures ?? []
+      sync = failures.length
+        ? { state: 'apply_failed', lastAppliedAt: sync.lastAppliedAt, error: failures.join(' / ') }
+        : { state: 'synced', lastAppliedAt: now(), error: null }
       void Promise.resolve().then(restartIdleSeats).catch(() => {})
     } catch (error) {
       sync = { state: 'apply_failed', lastAppliedAt: sync.lastAppliedAt, error: safeMessage(error) }
@@ -76,14 +84,14 @@ export function createMcpInventory({ store, userToolNames = async () => [], over
 
   return {
     list,
-    sync: () => ({ ...sync }),
+    sync: syncView,
     async add(input) {
       const record = validatePersonalMcp(input)
       return serialize(async () => {
         if ((await knownIds()).has(record.id)) throw failure('MCP_ID_CONFLICT', 409)
         await store.replace([...store.list(), record])
         await applyNow()
-        return { item: personalItem(record), sync: { ...sync } }
+        return { item: personalItem(record), sync: syncView() }
       })
     },
     remove(id) {
@@ -92,9 +100,9 @@ export function createMcpInventory({ store, userToolNames = async () => [], over
         if (!records.some(record => record.id === id)) throw (await knownIds()).has(id) ? failure('MCP_NOT_EDITABLE', 403) : failure('MCP_NOT_FOUND', 404)
         await store.replace(records.filter(record => record.id !== id))
         await applyNow()
-        return { removed: id, sync: { ...sync } }
+        return { removed: id, sync: syncView() }
       })
     },
-    resync: () => serialize(async () => { await applyNow(); return { sync: { ...sync } } }),
+    resync: () => serialize(async () => { await applyNow(); return { sync: syncView() } }),
   }
 }

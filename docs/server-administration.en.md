@@ -22,6 +22,7 @@ Most installations require no `.env` file. When you need to bind to a specific h
 | Variable | Description |
 | --- | --- |
 | `BELLTEAM_BIND_IP` | Host IP address to listen on. Setting `127.0.0.1` (loopback) restricts access to the same machine only. |
+| `BELLTEAM_ADMIN_BIND_IP` | Host IP for the diagnostics API port 18892. Defaults to `127.0.0.1` (same machine only); set it only to use the diagnostics API from another machine. |
 | `COMPOSE_PROJECT_NAME` | Docker Compose project name identifying this installation. Must be unique per installation on the same host. |
 | `BELLTEAM_SERVER_STATE_VOLUME` | Dedicated external volume name storing server settings, conversations, and schedules. |
 | `BELLTEAM_AITERM_STATE_VOLUME` | Dedicated volume name storing live AI terminal execution state. |
@@ -118,7 +119,7 @@ All optional integrations remain disabled until configured in app Settings or wi
 | Optional Feature | Required Configuration |
 | --- | --- |
 | Automatic Room Responder (`routing`) | TypeSafe API key |
-| Call Bridge (`callBridge`) | Self-hosted Call Bridge MCP URL and shared token |
+| Call Bridge (`callBridge`) | Self-hosted Call Bridge MCP URL; the shared token goes into authentication mediation, not into settings ([setup, JA](../distribution/server/README.md#認証仲介の管理者と通話の合言葉)) |
 | Remote Access (`cloudflare`) | Cloudflare Access team domain, audience (AUD), and public URL |
 | Diagnostics Integration (`diagnostics`) | Diagnostics API shared key |
 | Push Notifications (`notifications`) | Operator notification relay URL |
@@ -187,7 +188,7 @@ You can inspect the exact source commit inside any running image with:
 docker compose exec bellteam cat /app/distribution.json
 ```
 
-During updates, `install.sh` writes an immutable generation snapshot under `.bellteam-compose.XXXXXX/normal.json` (`0700` directory, `0600` file) alongside `compose.state-maintenance.json`, stops the server, updates Cursor CLI, and starts the new generation on a read-only root filesystem. Keep `.bellteam-compose.*` directories alongside `./runtime/` in private backups and never delete an active or recovery-referenced generation. Install directories before 2026-10-17 that report a missing update script can simply re-fetch `compose.yaml` and `install.sh` from the [Server Installation Guide](server-installation.en.md) into the same folder without losing `./runtime` data.
+During updates, `install.sh` writes an immutable generation snapshot under `.bellteam-compose.XXXXXX/normal.json` (`0700` directory, `0600` file) alongside `compose.state-maintenance.json`, stops the server, and starts the new generation on a read-only root filesystem. Keep `.bellteam-compose.*` directories alongside `./runtime/` in private backups and never delete an active or recovery-referenced generation. Install directories before 2026-10-17 that report a missing update script can simply re-fetch `compose.yaml` and `install.sh` from the [Server Installation Guide](server-installation.en.md) into the same folder without losing `./runtime` data.
 
 AI CLIs (Claude, Codex, Grok, Cursor, Antigravity) live in shared persistent storage installed via **AI Authentication** rather than inside the container image. To prevent per-member version drift, Claude Code self-updates inside individual Bot `.local` folders are disabled and stale per-Bot Claude copies are cleaned up automatically on server boot without touching any other Bot files (see [Bot Environment Specification (JA)](bot-environment.md)).
 
@@ -242,7 +243,7 @@ BELLTEAM_SERVER_IMAGE=bellteam-server:local sh install.sh --no-pull
 
 `scripts/package-server.mjs` exports committed Git tree files only (uncommitted working-tree edits are excluded) and substitutes an empty member roster and the public distribution profile. Always keep the temporary build context separate from your live `../bellteam-server` runtime folder.
 
-`--no-pull` instructs `install.sh` to use your local `bellteam-server:local` image while running the exact same storage validation, Cursor update, and startup checks as public releases (internet access is still required during `docker build` and official Cursor CLI updates). To update a source-built server later, run `git pull --ff-only` in the repository and repeat the commands from `mkdir -p runtime`, passing `BELLTEAM_SERVER_IMAGE=bellteam-server:local sh install.sh --no-pull` while preserving `../bellteam-server/runtime` and all Docker volumes.
+`--no-pull` instructs `install.sh` to use your local `bellteam-server:local` image while running the exact same storage validation and startup checks as public releases (internet access is still required during `docker build`). To update a source-built server later, run `git pull --ff-only` in the repository and repeat the commands from `mkdir -p runtime`, passing `BELLTEAM_SERVER_IMAGE=bellteam-server:local sh install.sh --no-pull` while preserving `../bellteam-server/runtime` and all Docker volumes.
 
 ## Migration & Recovery
 

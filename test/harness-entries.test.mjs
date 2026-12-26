@@ -764,7 +764,7 @@ async function caveatSeat() {
 test('Caveat: the host overlay puts the E2 item after rtk and it names the current link with codex and grok only', async () => {
   const commercial = JSON.parse(await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8'))
   const products = mergeProducts(commercial, [{ ...E2_CV, after: 'rtk' }]).map(item => item.product)
-  assert.deepEqual(products.slice(products.indexOf('rtk')), ['rtk', 'caveat', 'approval-box', 'aiterm'])
+  assert.deepEqual(products.slice(products.indexOf('rtk')), ['rtk', 'caveat', 'approval-box', 'aiterm', 'ratchet'])
   assert.deepEqual(E2_CV.command, ['node', '/srv/bellteam/shared/tools/caveat/current/node_modules/caveat-cli/dist/caveat.js', 'harness-entries', '--json', '--harness', 'codex', '--harness', 'grok'])
 })
 
@@ -899,7 +899,7 @@ test('personal MCPs: upserted into every harness, removed when dropped, a failed
   assert.deepEqual(JSON.parse(await readFile(join(home, '.cursor/mcp.json'), 'utf8')).mcpServers['my-tool'], { command: 'my-mcp', args: ['--x'], env: { K: 'v' } })
   assert.equal(codexServers['my-tool'].command, 'my-mcp')
   grokDown = true
-  await apply([])
+  assert.equal((await apply([])).personalFailures.length, 1)
   assert.deepEqual(JSON.parse(await readFile(join(home, '.cursor/mcp.json'), 'utf8')).mcpServers, {})
   assert.deepEqual(JSON.parse(await readFile(join(home, '.gemini/config/mcp_config.json'), 'utf8')).mcpServers, {})
   assert.deepEqual(codexServers, {})

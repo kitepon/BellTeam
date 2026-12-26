@@ -19,6 +19,18 @@
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
 
+## 操作引き継ぎの完了（`POST /api/browser/sessions/:id/handoff-complete`）
+
+Bot への通知が受け付けられてから状態を移す。セッションに `ownerBotId` が無ければ通知せず完了する（200）。
+
+| 状態 | 事象 | 次の状態 |
+| --- | --- | --- |
+| 引き継ぎ待ち（`handoffReason` あり） | 完了操作・通知の受付成功 | 完了（`handoffReason` を消して状態配信、認証ページは再読込。200） |
+| 引き継ぎ待ち | 完了操作・通知が例外／`failed`／`refused`（502）、または送信口なし（503） | 引き継ぎ待ちのまま（`BROWSER_HANDOFF_NOTIFY_FAILED`、`message` は利用者向けの短文、原因は stderr）。出口は押し直しかセッション終了 |
+| 通知待ちの間にセッション終了、または Bot が次の引き継ぎを依頼 | 通知の受付成功 | 何も消さず 200 |
+
+通知待ちの状態は保存しない（本体再起動でセッションごと消える）。
+
 ## DOM ミラー（Phase 1、既定の表示方式）
 
 設計の正本は [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md)（トロニー）。`browser-live-ws` への追加メッセージだけで、既存の `state` / `frame` / `mouse` / `wheel` / `key` / `insertText` は変えない。

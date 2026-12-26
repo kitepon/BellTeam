@@ -18,7 +18,7 @@ const MAX_MCP_RUNS = 4
 const clip = text => text.length > CAP ? { text: text.slice(0, CAP), cut: true } : { text, cut: false }
 
 // Requests run side by side; each call's effect travels with it (AsyncLocalStorage), so a long run never blocks or mixes up another request.
-export function createAuthMediationService({ policyPath, auditPath, opExe, firstAdmins = [], lab, appendLine = (path, line) => appendFile(path, line, { mode: 0o600 }), runOp = null, realpath = undefined, runHost = createRunHostClient() }) {
+export function createAuthMediationService({ policyPath, auditPath, opExe, lab, ownerPath, ownerUid, appendLine = (path, line) => appendFile(path, line, { mode: 0o600 }), runOp = null, realpath = undefined, runHost = createRunHostClient() }) {
   const calls = new AsyncLocalStorage(), current = (method, params) => calls.getStore()(method, params)
   let adminTail = Promise.resolve(), mcpRuns = 0
   const providers = new Map() // the parent's handle -> {session, ended, tail}; frames of one handle run in order
@@ -36,7 +36,7 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, first
   // The key the provider extension pins (F26): made once, kept 0600 next to the policy.
   const keyPath = policyPath.replace(/[^/]*$/u, 'direct-entry-server.pem')
   if (!existsSync(keyPath)) writeFileSync(keyPath, generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' })
-  const store = createPolicyStore(policyPath, firstAdmins, lab)
+  const store = createPolicyStore(policyPath, { lab, ownerPath, ownerUid })
   const core = createAuthCore({ directEntry: { serverKey: createPrivateKey(readFileSync(keyPath)), serial: work => serial(work), within: (effect, work) => calls.run(effect, work) }, realpath, runHost, store, items, tokenState: createTokenState(policyPath.replace(/[^/]*$/u, 'http-tokens.json')), roots: async () => (await current('members.roots', {})).roots,
     audit: line => appendLine(auditPath, JSON.stringify({ ...line, ...queueStore.getStore() }) + '\n') })
   const within = (effect, work) => calls.run(effect, work)

@@ -7,7 +7,7 @@ import { createAuthMediationService } from '../src/auth-mediation/service.mjs'
 
 test('admin audit: last N, since and match come from a streamed read; a missing file is empty; a large file does not matter', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'audit-tail-')), auditPath = join(dir, 'audit')
-  const service = createAuthMediationService({ policyPath: join(dir, 'policy'), auditPath, firstAdmins: ['bot-aaaaaaaa'], appendLine: async () => {} })
+  const service = createAuthMediationService({ policyPath: join(dir, 'policy'), auditPath, lab: { botId: 'bot-aaaaaaaa' }, appendLine: async () => {} })
   const effect = async method => method === 'members.roots' ? { roots: { 'bot-aaaaaaaa': '/seat' } } : assert.fail(method)
   const audit = args => service.admin({ cwd: '/seat', verb: 'audit', args }, effect)
   assert.deepEqual(await audit({ last: 5 }), { outcome: 'ok', lines: [] }) // no file yet

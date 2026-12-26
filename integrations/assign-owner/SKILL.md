@@ -1,0 +1,13 @@
+---
+name: assign-owner
+description: Decide who must do a piece of work before sending a request and on receiving one, from the product's own module map or the members' role fields.
+---
+
+# Who owns this work
+
+1. Name the work concretely: which files or interface, and which user-visible outcome.
+2. If the product has module manifests (`docs/architecture/modules/*/module.json` with `owner`, `source`, `provides`, `uses`), ask them instead of memory:
+   `node <this folder>/who-owns.mjs --repo <clone of the product> --file <path>` (also `--port <name>`, `--module <id>`, `--all`).
+   The owner is the module that holds the file or provides the interface.
+3. Otherwise compare the work with each member's role (`list_bots`).
+4. Sending: send only to that owner. Receiving: if the work is not yours, reply once to the sender with the right owner. If nobody or more than one owns it, ask your coordinator; never settle it between members.

@@ -253,7 +253,7 @@ const bin = new URL('../distribution/lattice/node_modules/@quolu/lattice/bin/lat
 test('real Lattice: a predecessor on another chart holds the prompt until it is done, and the snapshot names it', { skip: !existsSync(bin) && 'distribution/lattice not installed' }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'lattice-cross-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const core = createLatticeCore({ cli: createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home') }), firstNudgeMs: 0, log: () => {} })
+  const core = createLatticeCore({ cli: createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') }), firstNudgeMs: 0, log: () => {} })
   const sent = []
   const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: ['bot-a', 'bot-b'].map(id => ({ id, name: id, color: 'c', avatarVersion: 'v', deleting: false })) }
     : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : (sent.push(params), { delivery: 'queued', deliveryId: 'd' })
@@ -262,7 +262,7 @@ test('real Lattice: a predecessor on another chart holds the prompt until it is 
     tasks: [{ task_id: 't1', kind: 'task', title: `${key} one`, phase_id: 'a', design_memo: 'm', lane }], hard_dependencies: [] })
   assert.equal((await run('bot-a', 'alpha', ['plan', 'create', '--json'], plan('p1', 'bot-a'))).exitCode, 0)
   // a102: K1/K2 on the real Lattice: the chart, its creator (the seat whose run made the store) and its token.
-  const cli = createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home') })
+  const cli = createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') })
   const [row] = await cli.list()
   assert.deepEqual([row.id, row.createdBy, typeof row.source], ['alpha', 'bot-a', 'string'])
   assert.deepEqual([...await cli.sources(['alpha', 'nochart'])], [['alpha', row.source], ['nochart', null]])
@@ -480,7 +480,7 @@ test('core.nudge fresh(): keeps an audit_pending phase still open and drops one 
   const runCase = async closeBeforeFresh => {
     let sourceCalls = 0, readCalls = 0
     const sent = []
-    const cli = {
+    const cli = { coordinator: async () => ({ state: 'absent' }),
       list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok-1' }],
       sources: async ids => new Map(ids.map(id => [id, closeBeforeFresh && ++sourceCalls > 0 ? 'tok-2' : 'tok-1'])),
       readNewsRecord: async () => ({}),
@@ -512,7 +512,7 @@ test('nudge tick asks approvals.openCards once for an Owner-lane task and a fail
   const root = await mkdtemp(join(tmpdir(), 'lattice-orphan-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const logs = []
-  const core = createLatticeCore({ cli: createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home') }), firstNudgeMs: 0, log: line => logs.push(line) })
+  const core = createLatticeCore({ cli: createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') }), firstNudgeMs: 0, log: line => logs.push(line) })
   const asked = []
   let fail = false
   const effect = async (method, params) => { if (method === 'turns.lastEndedAt') throw new Error('old body');
@@ -589,7 +589,7 @@ test('core.nudge f1: the order data of Lattice open read next_ready reaches the 
   const run = async nextReady => {
     const sent = []
     const read = { state: 'verified', next_ready: nextReady, store: { members: [plan('pnew', ['a']), plan('pold', ['b'])] } }
-    const cli = { list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok' }], sources: async ids => new Map(ids.map(id => [id, 'tok'])),
+    const cli = { coordinator: async () => ({ state: 'absent' }), list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok' }], sources: async ids => new Map(ids.map(id => [id, 'tok'])),
       readNewsRecord: async () => ({}), writeNewsRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
       run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }) }
     const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
@@ -626,7 +626,7 @@ test('core.nudge i1: tree_rank / tree_severity_rank / tree_goal_created_at of th
     const plan = (key, id) => ({ plan: { plan_key: key, tasks: [{ task_id: id, title: id.toUpperCase(), lane: 'bot-a' }], hard_dependencies: [], joins: [] },
       tasks: [{ task_id: id, status: 'pending' }], coordination: { mode: 'conversation', declared_by: { agent: 'bot-a' } }, activity: { first: { at: '2026-12-03T00:00:00Z', agent: 'bot-a' }, last_at: null, tasks: [] } })
     const read = { state: 'verified', next_ready: nextReady, store: { members: [plan('pnew', 'a'), plan('pold', 'b')] } }
-    const cli = { list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok' }], sources: async ids => new Map(ids.map(id => [id, 'tok'])),
+    const cli = { coordinator: async () => ({ state: 'absent' }), list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok' }], sources: async ids => new Map(ids.map(id => [id, 'tok'])),
       readNewsRecord: async () => ({}), writeNewsRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
       run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }) }
     const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })

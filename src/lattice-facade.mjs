@@ -241,7 +241,9 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
       }
     }
     if (method === 'members.list') return { members: (await bots.listForClient()).map(item => ({ id: text(item.id), name: text(item.name),
-      color: text(item.color), avatarVersion: text(item.avatarVersion), deleting: item.deleting === true })) }
+      color: text(item.color), avatarVersion: text(item.avatarVersion), deleting: item.deleting === true,
+      // Asked for only by a newer lattice child (older ones reject unknown keys).
+      ...(params.jobTitle === true && typeof item.jobTitleId === 'string' ? { jobTitleId: item.jobTitleId } : {}) })) }
     // Nudge (README L15): only 'working' means running; anything else, or no turn port, reads 'unknown'.
     // runningState = turn or own CLI work, never a schedule (Owner 2026-11-14, a72); older bodies fall back to currentTurn.
     const turnOf = async id => {

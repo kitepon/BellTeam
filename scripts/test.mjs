@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 
-const runner = ['node', '--test', '--test-timeout=120000', 'test/**/*.test.mjs']
+const runner = ['node', '--test', '--experimental-test-module-mocks', '--test-timeout=120000', 'test/**/*.test.mjs']
 const gate = process.env.TESTGATE_BIN ?? '/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs'
 const full = process.env.TESTGATE_FULL === '1' || !existsSync(gate)
 const args = full ? runner.slice(1) : [gate, 'run', '--base', process.env.TESTGATE_BASE ?? 'origin/main', '--', ...runner]
