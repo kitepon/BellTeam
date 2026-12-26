@@ -102,6 +102,7 @@ stateDiagram-v2
 | --- | --- |
 | Absent, Starting, Backoff | `auth_exec` and sockets answer "the authentication module is not running" (never a direct 1Password read); sockets stay listening so a client gets that answer, not a hang |
 | Serving | normal |
+| Serving, IPC full (`_IPC_TIMEOUT` / `_IPC_CAPACITY` with `not_accepted`: the call was never issued) | "The module is busy; try again." |
 | Closed | sockets removed |
 
 Every state leaves by a child exit, the shared backoff or `close()`; none waits for an operator. Guards the parent adds: fork seats refused on `auth_exec` (secret exposure and project writes from read-only inquiries), `cwd` outside the Bot's project refused, a fixed scope for the secret effects (privilege escalation), the O2 validation (secret exposure into argv/files). The sockets are the only listeners; host.sock is 0600.

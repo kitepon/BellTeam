@@ -87,6 +87,14 @@ test('facade: the MCP path fills the Bot root as cwd, the sockets pass the facts
   assert.equal((await bad.exec({ botId: 'bot-aaa', command: [] })).error, 'request invalid')
 })
 
+test('a call the IPC never issued because of load is answered busy, not "not running"', async t => {
+  t.mock.method(console, 'error', () => {})
+  for (const [code, outcome, expected] of [['AUTH_MEDIATION_IPC_TIMEOUT', 'not_accepted', 'The module is busy; try again.'], ['AUTH_MEDIATION_IPC_CAPACITY', 'not_accepted', 'The module is busy; try again.'], ['AUTH_MEDIATION_IPC_TIMEOUT', 'unknown', 'the authentication module is not running']]) {
+    const facade = createAuthMediationFacade({ controller: { request: async () => { throw Object.assign(new Error(code), { code, outcome }) } }, bots })
+    for (const call of [facade.admin({ botId: 'bot-aaa', verb: 'show' }), facade.exec({ botId: 'bot-aaa', command: ['gh'] }), facade.http({})]) assert.equal((await call).error, expected, `${code} ${outcome}`)
+  }
+})
+
 test('facade logs typed controller failures without exposing request data or changing the response', async t => {
   const log = t.mock.method(console, 'error', () => {})
   const requestId = 'd15c35de-6780-4085-bebe-768c216837f8'
