@@ -44,8 +44,16 @@ function attachFrameParser(socket, { expectMasked, onText, onBinary, onClose, on
   let fragments = []
   let fragmentBytes = 0
 
+  // Join chunks only once the next frame is complete: a multi-MiB reply would otherwise be copied once per TCP chunk.
+  let chunks = [], chunkBytes = 0, need = 0
   socket.on('data', chunk => {
-    buffer = buffer.length === 0 ? chunk : Buffer.concat([buffer, chunk])
+    chunks.push(chunk)
+    chunkBytes += chunk.length
+    if (buffer.length + chunkBytes < need) return
+    buffer = buffer.length === 0 && chunks.length === 1 ? chunk : Buffer.concat([buffer, ...chunks])
+    chunks = []
+    chunkBytes = 0
+    need = 0
     while (buffer.length >= 2) {
       const first = buffer[0], second = buffer[1]
       const fin = (first & 0x80) !== 0
@@ -70,7 +78,7 @@ function attachFrameParser(socket, { expectMasked, onText, onBinary, onClose, on
       }
       if (len > maxPayload) { socket.destroy(); return }
       const maskBytes = masked ? 4 : 0
-      if (buffer.length < offset + maskBytes + len) return
+      if (buffer.length < offset + maskBytes + len) { need = offset + maskBytes + len; return }
       let payload = buffer.subarray(offset + maskBytes, offset + maskBytes + len)
       if (masked) {
         const maskKey = buffer.subarray(offset, offset + 4)
@@ -159,7 +167,7 @@ export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0), 
   })
 }
 
-export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null } = {}) {
+export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null, maxPayload } = {}) {
   return new Promise((resolve, reject) => {
     const parsed = new URL(wsUrl)
     const isSecure = parsed.protocol === 'wss:'
@@ -196,7 +204,7 @@ export function connectWebSocketClient(wsUrl, { headers = {}, socketPath = null 
         emitter.emit('close')
       }
       attachFrameParser(socket, {
-        expectMasked: false,
+        expectMasked: false, maxPayload,
         onText: text => emitter.emit('message', text),
         onPing: payload => { if (!closed && !socket.destroyed) socket.write(encodeFrame(0x0a, payload, true)) },
         onClose: () => {

@@ -72,6 +72,7 @@
     "distribution/browser-sidecar/egress-check.mjs",
     "distribution/server/compose.browser-sidecar.yaml",
     ".github/workflows/publish-browser-sidecar.yml",
+    "test/browser-cdp-limits.test.mjs",
     "test/browser-close-tab-order.test.mjs",
     "test/browser-dom-mirror.test.mjs",
     "test/browser-gemini-tab.test.mjs",

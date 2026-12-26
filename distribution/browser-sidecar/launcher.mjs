@@ -65,6 +65,7 @@ async function fetchDebuggerUrl(port) {
           })
         })
         req.once('error', reject)
+        req.once('timeout', () => req.destroy(new Error('timeout'))) // the option alone never aborts a silent port
         req.end()
       })
       if (data?.webSocketDebuggerUrl) { chromiumVersion ??= String(data.Browser ?? '').replace(/^\w*\//u, '') || null; return data.webSocketDebuggerUrl }
@@ -178,7 +179,11 @@ async function startProfileInstance(slot) {
     throw new Error('CHROMIUM_PORT_DISCOVERY_FAILED')
   }
 
-  const wsEndpoint = await fetchDebuggerUrl(port)
+  const wsEndpoint = await fetchDebuggerUrl(port).catch(err => {
+    proc.kill('SIGKILL') // not in the table yet, so nothing else would ever stop them
+    xvfb.kill('SIGKILL')
+    throw err
+  })
   const entry = { proc, xvfb, port, wsEndpoint, clients: 0, lastActiveAt: Date.now(), startedAt: new Date().toISOString(), lastCdpOkAt: new Date().toISOString(), misses: 0, probing: false, wedged: false }
   instances.set(slot, entry)
   proc.once('exit', () => { xvfb.kill('SIGTERM'); if (instances.get(slot) === entry) instances.delete(slot) })
