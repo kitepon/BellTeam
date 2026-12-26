@@ -121,7 +121,7 @@ flowchart LR
   Effects -->|messages.send| Msg
   Facade -->|"deliver once per child generation (onGeneration)"| PChan
   Core -->|after a release write / on deliver| Notices -->|"todo notice list|ack"| Cli
-  Facade -->|"arming body: nudge {projectIds} every 60 s (L13)"| PChan
+  Facade -->|"arming body: nudge {} every 60 s (L13)"| PChan
   Core -->|"enabled and existing charts, after 3 min warm-up (L13-L14)"| Nudge
   Core -->|"connection entries and waiters of the K3 read (K11, L26-L27)"| Nudge
   Nudge -->|"read / write what was told (L26)"| NewsRec["state/lattice-module/connection-news.json"]

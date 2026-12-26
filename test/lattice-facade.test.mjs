@@ -399,9 +399,23 @@ test('nudge: one 60 s timer from creation, re-armed after each call, failures sw
   assert.equal(f.nudges.length, 1, 'an old child refusing nudge does not stop the timer')
 })
 
-test('a sweep queued behind a write of its lane uses the switches saved before dispatch', async () => {
+test('a sweep is one unscoped nudge: the child applies the switches, no chart list is read first', async () => {
+  const f = fixture({ reminders: switches({ default: true, charts: {} }) })
+  f.nudges.shift().run()
+  await tick()
+  assert.deepEqual(f.calls, [['nudge', {}]])
+})
+
+test('an older child refuses the unscoped nudge: the switches saved at dispatch are sent, and the lane stays held', async () => {
   const state = { default: false, charts: { alpha: true } }
-  const f = fixture({ respond: method => method === 'charts' ? { charts: [{ projectId: 'alpha' }, { projectId: 'beta' }] } : null, reminders: switches(state) })
+  let f, later
+  const respond = (method, params) => {
+    if (method === 'charts') return { charts: [{ projectId: 'alpha' }, { projectId: 'beta' }] }
+    if (method !== 'nudge' || params.projectIds) return null
+    later = f.facade.link({ projectId: 'beta', plan: 'p', taskId: 't' })
+    return Object.assign(new Error('old'), { code: 'LATTICE_INVALID' })
+  }
+  f = fixture({ respond, reminders: switches(state) })
   const release = f.hold()
   const write = f.facade.link({ projectId: 'alpha', plan: 'p', taskId: 't' })
   f.nudges.shift().run()
@@ -409,8 +423,10 @@ test('a sweep queued behind a write of its lane uses the switches saved before d
   state.charts = { beta: true }
   release()
   await write
-  await tick()
-  assert.deepEqual(f.calls.at(-1), ['nudge', { projectIds: ['beta'] }])
+  for (let i = 0; i < 5; i++) await tick()
+  await later
+  assert.deepEqual(f.calls.map(([method]) => method), ['link', 'nudge', 'charts', 'nudge', 'link'])
+  assert.deepEqual(f.calls[3], ['nudge', { projectIds: ['beta'] }])
 })
 
 test('reminders.read: the body\'s switches reach the child; no store is unavailable', async () => {
