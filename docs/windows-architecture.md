@@ -90,6 +90,34 @@ Rows: content equality is record equality of the `ConversationEntry` (Bot and ro
 
 The Windows sidebar's fold state (`SidebarFold`) is read from its file once and then held in memory.
 
+## Member list without profile texts (Stage-4 r2 F71 client side)
+
+The server contract is owned by the members module: `GET /api/bots?profile=omit` leaves out the keys `profileText`, `personality`, `speechStyle`, `role`; `GET /api/bots/:id` (unchanged) returns them. Absent means "not loaded", never blank. A server that ignores `profile=omit` returns them in the list.
+
+```mermaid
+flowchart LR
+  L["Workspace.RefreshAsync"] -->|"GET /api/bots?avatar=omit&profile=omit"| S[members server]
+  Sel["Workspace.SelectAsync (member)"] -->|"GET /api/bots/:id"| S
+  Sel --> C["details: botId -> four texts (memory, Core)"]
+  C --> M["entry.Bot = list item + held details"]
+  L --> M
+  M --> V["Windows / Linux / Android profile views (only when Bot.ProfileLoaded)"]
+```
+
+Port: `Bot.ProfileLoaded` is false while the four texts are absent (they then read as ""); profile views draw the text cards only when it is true. The member editor already reads `GET /api/bots/:id` and saves from that, so an absent key is never written back.
+
+| State (per member) | Event | Next state / effect |
+|---|---|---|
+| none | list item carries the texts (older server) | none; drawn from the list; no detail read |
+| none | member opened, texts absent | loading; one `GET /api/bots/:id` |
+| loading | 200 | held; the four texts are merged into the row, `Selected` raised |
+| loading | error or timeout | none; the error is shown as an action error; opening again retries |
+| held | list refresh | held texts merged into the new row (an unchanged row keeps its instance) |
+| held | member opened again, or a management save read the list again for the selected member | held; read again, replaced on 200 |
+| any | sign-out or another connection, app restart | none |
+
+A detail answer is applied only on the connection that asked for it, to the member it names (never to another selection's row).
+
 ## Shared row window (Stage-4 F5)
 
 `BellTeam.Core.MessageWindow` is public because Windows, Linux and Android draw the same conversation rows. A view that never calls `SetFollowing` gets a plain newest-rows window.
