@@ -178,9 +178,12 @@ Server contract (per subscriber, Ink):
 
 | Subscriber state | Event | Next | Server does |
 | --- | --- | --- | --- |
-| Active | `visibility false` | Paused | sends it no `frame` / `dom_snapshot` / `dom_scroll`; when a session has no Active subscriber, stops screencast and DOM watch (session stays subscribed, not idle-reaped) |
-| Paused | `visibility true` | Active | restarts the stream if stopped, sends the last `frame` / `dom_snapshot` at once, then a fresh one even for a static page |
+| Active | `visibility false` | Paused | sends it no `frame` / `dom_snapshot` / `dom_scroll` and closes its WebRTC peer silently (no `webrtc_close`, not a fallback); when a session has no Active subscriber, stops screencast and DOM watch (session stays subscribed, not idle-reaped) |
+| Paused | `visibility true` | Active | restarts the stream if stopped, sends the cached `frame` / `dom_snapshot` of the current tab at once; a fresh one follows only if the stream had been stopped. The panel renegotiates WebRTC |
 | Paused | tab / mode / viewport change, handoff | Paused | still sends `state`, `renderMode`, `pong`, errors; no picture |
+| Paused | `webrtc_offer` | Paused | refuses with `webrtc_close` reason `unavailable` |
+| Paused | input / resize / navigate | Paused | applies it |
+| any | same `visibility` value again | unchanged | no-op |
 | any | WS close | gone | as today; a reconnect is Active until it says otherwise |
 
 ```mermaid
