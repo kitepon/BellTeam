@@ -67,7 +67,9 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   // Nobody is refused by the facade's own timers (nudge, deliver, the refresh loop): their errors carry the cause but are not filed; the next tick tries again (BugHub d0a42588).
   const refuse = (cause, method) => { if (!BACKGROUND.has(method) && method !== 'refresh') try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
   const fail = (error, method, params) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge(naturalFor(params)) : PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : refuse(causeOf(error), method)
-  const send = (method, params) => Promise.resolve().then(() => controller.request(method, params)).catch(error => { throw fail(error, method, params) })
+  // A cancelled read is not an outage: it is rethrown as it is and nothing is filed.
+  const send = (method, params, signal) => Promise.resolve().then(() => controller.request(method, params, ...(signal ? [{ signal }] : [])))
+    .catch(error => { throw signal?.aborted ? error : fail(error, method, params) })
 
   // A lane is busy until the child finishes the write (the call's completion), not at the parent's IPC deadline: sent order stays child order.
   // Seat writes are taken first; a background write goes when no seat write could be sent now.
@@ -110,7 +112,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   }
 
   // A seat run that writes nothing (Flora's classifier, shared with the child) is a read too.
-  const call = (method, params, waitForCompletion = false) => READS.has(method) || method === 'run' && latticeRunReads(params) ? send(method, params) : new Promise((resolve, reject) => {
+  const call = (method, params, waitForCompletion = false, signal) => READS.has(method) || method === 'run' && latticeRunReads(params) ? send(method, params, signal) : new Promise((resolve, reject) => {
     const queue = queues[BACKGROUND.has(method) ? 'background' : 'seat']
     const job = { method, params, waitForCompletion, lane: latticeWriteLane(method, params), queuedAt: now(), sent: false, answered: false, timer: null,
       resolve: value => { late(job, { value }); job.answered = true; clearTimer(job.timer); resolve(value) }, reject: error => { late(job, { error }); job.answered = true; clearTimer(job.timer); reject(error) } }
@@ -186,8 +188,8 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     chart: projectId => call('chart', { projectId }),
     // One page of the closed trees' finished cards (README L24, a457); before = a previous page's `next` or null, limit 1-100.
     history: ({ projectId, before = null, limit = 50 }) => call('history', { projectId, before, limit }),
-    async run({ from, projectId, args, input = null, name }, { waitForCompletion = false } = {}) {
-      const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }) }, waitForCompletion)
+    async run({ from, projectId, args, input = null, name }, { waitForCompletion = false, signal } = {}) {
+      const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }) }, waitForCompletion, signal)
       // The run may have written the chart; its subscribers get the new snapshot now, not at the next tick.
       if (subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {})
       return value

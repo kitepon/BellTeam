@@ -29,7 +29,7 @@ flowchart TD
   Running -->|"Promise.all"| Timeline["timeline: per-profile timeline and view mapping"]
   Recent -->|"Promise.all"| Timeline
   Timeline -->|"current membership recheck and pin order"| Wire
-  Listing --> Wire["GET /api/bots, with any query<br/>four avatar fields present as empty strings<br/>four versions kept, bodies never sent"]
+  Listing --> Wire["GET /api/bots, with any query<br/>?profile=omit: four profile text keys absent<br/>four avatar fields present as empty strings<br/>four versions kept, bodies never sent"]
   Profile -->|"single-Bot GET / image routes"| Detail["readMember / full single profile<br/>authenticated image bytes + ETag"]
   Listing -->|"既HTTPのdeleting"| Apple["Apple利用側<br/>予定対象から削除中を外す"]
 ```
@@ -52,6 +52,8 @@ flowchart TD
 | `profiles-http.mjs` | createMemberProfileApiがBot一覧/作成、GET/PATCH profile、avatar、character-sheet一覧/streamを所有。Bot項目（一覧と単体GET）の`account`/`seatLaunch`/`activeFallback`（`{harness,model,reasoningEffort}`、フォールバック中でなければnull、一覧のpending/削除中はnull）は親の`readSeatProjection`（integrationの`readSeatAccount/readSeatLaunch/readSeatFallback`）の値をそのまま載せる（未対応は項目なし）。既createBotApiはこのhandlerへ委譲し、execution/memory/conversationの残る経路を保持 |
 | HTTP更新/表示 | PATCHは既Administration.updateへ、GETと一覧の適用観測は既viewへ。返却/statusは既契約。モデルの稼働適用/Map/停止・再開はexecutionが持つ |
 | List | `GET /api/bots` always includes `avatar`, `avatarLarge`, `avatarSource`, and `avatarLargeSource` as empty strings for required-string client decoders; image bodies are never sent, preserving all four `*Version` fields and crop metadata. `?avatar=omit` is accepted as a no-op; no query enables inline images. Pending receipts remain deleting=true/online=false, with current membership rechecked after asynchronous reads |
+| Compact list (F71) | `GET /api/bots?profile=omit` (opt-in, independent of other params) leaves out the keys `profileText`, `personality`, `speechStyle`, `role`. An absent key means "not loaded", never blank: a client showing or editing a profile reads `GET /api/bots/:id` first (or keeps its earlier detail) and never displays or PATCHes a default `""` for it. Any other or missing value returns the list as before. ETag/304/gzip apply to each variant's own body. |
+| Detail on demand | `GET /api/bots/:id` returns `200 {bot}` (the complete single profile including the four texts and the image bodies, plus `account`/`seatLaunch`/`activeFallback` when supported) or `404 {error:"BOT_NOT_FOUND"}`. |
 | List stage timing | The profile handler accepts an optional fourth argument `measure(stage, run)` from Integration for public `GET /api/bots`. It runs `run` once and preserves its result or failure. The stages are `profiles.read` for the roster fetch, `runningBots` and `recentViews` for the separate concurrent reads (including the legacy timeline lookup), and `timeline` for aggregate per-profile timeline and view mapping. Omitting the callback runs each operation directly. Integration owns the measured durations and logging. |
 | Appleの一覧利用 | [Apple利用側](../apple/README.md)は既HTTPのdeletingを任意fieldとして読み、trueのBotを予定の期待集合へ含めない。[予定集合の契約](schedules.md#名簿と予定の対象集合)を参照。fieldなしは従来のactiveとして扱う |
 | 作成 | registry.create後にmemory.ensureScope。記憶領域や後段生成が失敗しても、保存済みBotを勝手に消さず元の例外を伝える。偽の会話を発行しない |

@@ -83,7 +83,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const sourceOf = other => byId?.has(other) ? byId.get(other) : byId?.complete ? null : fetched.get(other)
     return others.some(other => sourceOf(other) === undefined) ? null : JSON.stringify([own, ...others.map(other => [other, sourceOf(other)])])
   }
-  const tokensOf = rows => Object.assign(new Map([...rows].map(([id, row]) => [id, row.source ?? null])), { complete: true })
+  // A row being re-read after a write (source undefined, L6a) is left out, so a reader of it asks K2 rather than take an old token.
+  const tokensOf = rows => { const known = [...rows].filter(([, row]) => row.source !== undefined); return Object.assign(new Map(known.map(([id, row]) => [id, row.source ?? null])), { complete: known.length === rows.size }) }
   // Lattice's own answer to which tasks can start (K9 `next_ready`, a448; of the open read, or of `todo status` for an older Lattice). Only a verified store has one: for any other state no card is ready; a verified chart whose status read failed is a failed read.
   // Tree order (README L13, Lattice >= 0.136.0): each entry also carries Lattice's severity_rank / goal_created_at and tree_rank / tree_severity_rank / tree_goal_created_at; a Map id -> order data, absent fields rank 2 / no date, `tree` null when Lattice sends no tree_rank.
   const readyOf = (read, status) => {
@@ -95,7 +96,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   }
   // A chart's name and creator are Lattice's (K1/K4); a caller that already listed passes its row.
   // The last catalogue rows by id. A single-chart read of a chart that answered K2 takes name and creator from its row even after the token moved: every task write moves it, and a full list costs 3.5-8 s on 215 charts (d0a42588).
-  // A name changes only through this module's `chart set`, which drops the row; every list refreshes all rows.
+  // A name changes only through this module's `chart set`, which drops the row; every list replaces the rows with cli.mjs's kept ones (L6a).
   const catalogueRows = new Map()
   const remember = rows => { catalogueRows.clear(); for (const row of rows) catalogueRows.set(row.id, row) }
   const metaOf = async (id, row) => {
@@ -268,7 +269,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       let unread = false
       const charts = await Promise.all([...rows.values()].map(async row => {
         const memo = memos.get(row.id)
-        const current = memo?.content ? await token(row.id, memo, row.source ?? null, byId) : null
+        // The list never waits for a probe: a token still being re-read leaves the version out.
+        const pending = memo && (row.source === undefined || !byId.complete && othersOf(memo).some(other => !byId.has(other)))
+        const current = memo?.content && !pending ? await token(row.id, memo, row.source ?? null, byId) : null
         const createdBy = row.createdBy ?? memo?.projection?.createdBy ?? null
         // Callers that cache cards must ask for a fresh detail when this summary is stale.
         const version = current !== null && current === memo.token && !memo.dirty && memo.view === viewOf(memo, rosterBad)
@@ -339,8 +342,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // `name` alone (args []) only names the chart; with args it names it and then runs the command.
     // A read-only seat run on an existing chart runs beside writes: no per-chart lock, no maintenance (README L3).
     // A chart of the last list is known without a probe (L3); Lattice itself answers for one removed since.
-    run: async (params, effect) => latticeRunReads(params) && (catalogueRows.has(params.projectId) || await cli.exists(params.projectId))
-      ? runOnce(params, effect, true) : locked(params.projectId, () => runOnce(params, effect)),
+    run: async (params, effect, signal) => latticeRunReads(params) && (catalogueRows.has(params.projectId) || await cli.exists(params.projectId))
+      ? runOnce(params, effect, true, signal) : locked(params.projectId, () => runOnce(params, effect, false, signal)),
     // Each new child generation (parent onGeneration): unacked notices of every chart, at most NOTICE_SLICE sends.
     async deliver(params, effect) {
       const { ids, rows } = await listed()
@@ -518,7 +521,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   // Calls made for a seat, a screen or the extension take a free CLI slot ahead of the background reads (README L3); the rest (refresh, nudge, deliver, blockers) wait their turn.
   const FOREGROUND = ['charts', 'chart', 'history', 'run', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'unblock', 'link', 'unlink']
   return Object.fromEntries(Object.entries(api).map(([name, value]) => [name, FOREGROUND.includes(name) ? (...args) => urgently(() => api[name](...args)) : value]))
-  async function runOnce({ from, sender = from, projectId, args, input, name, ids = {} }, effect, read = false) {
+  async function runOnce({ from, sender = from, projectId, args, input, name, ids = {} }, effect, read = false, signal) {
     if (isPlanList(args) && name === undefined && input == null) {
       if (!read) await mustExist(projectId)
       const [{ content, projection }] = await syncAll([projectId], effect)
@@ -553,7 +556,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (!read) await codeCharts.maintain(projectId)
     // Owner 2026-11-28 (six charts renamed 'x'): a name given with a command only names a chart this command makes; an existing chart is renamed by `args: []` + name alone.
     const existed = !naming || await cli.exists(projectId)
-    const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...ids }, input })
+    const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...ids }, input, ...(signal && { signal }) })
     // The name is set once the chart exists, so a refused command never leaves a named empty chart (K4).
     if (naming && !existed && result.exitCode === 0 && await cli.exists(projectId)) { await cli.setName(projectId, name, from); catalogueRows.delete(projectId) }
     // Lattice prints refusals (lattice.cli_error.v2: code, detail.pointer, detail.next_action) on stderr; they reach the seat as result.

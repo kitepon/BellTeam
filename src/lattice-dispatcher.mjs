@@ -21,11 +21,11 @@ export function createLatticeDispatcher({ core }) {
     validate(method, params, context)
     if (!accepting) throw latticeError('LATTICE_NOT_ACCEPTED', 503)
   }
-  const dispatch = (method, params, context, effect) => {
+  const dispatch = (method, params, context, effect, signal) => {
     validate(method, params, context)
     quiesced = false
     return track(Promise.resolve().then(async () => {
-      const value = await core[method](params, effect)
+      const value = await core[method](params, effect, signal)
       validateLatticeResult(method, value)
       return value
     }))

@@ -35,7 +35,7 @@ public sealed class ScrollJumpTests(ITestOutputHelper output)
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""",
                 "/api/setup" => """{"phase":"ready","harnesses":[],"complete":true}""",
-                "/api/bots?avatar=omit" => """{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true}]}""",
+                "/api/bots?avatar=omit&profile=omit" => """{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true}]}""",
                 "/api/rooms?avatar=omit" => """{"rooms":[]}""",
                 "/api/queue" => """{"items":[]}""",
                 "/api/owner?avatar=omit" => """{"owner":{"name":"利用者"}}""",

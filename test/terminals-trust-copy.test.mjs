@@ -519,10 +519,14 @@ test('simultaneous calls that find the agent empty reload the key once', async t
   assert.deepEqual([Boolean(route.remote), ran.exitCode, loads], [true, 0, 1])
 })
 
-test('F61: one full folder pass per terminal state; writes reuse it, a repeat pass makes only the Bot folder, failures forget it', async t => {
-  let made = 0, fail = false, boom = false
-  const native = switched({ async runRemote() { if (boom) throw Object.assign(new Error('x'), { code: 'TERMINAL_UNAVAILABLE' }); return { exitCode: 0, stderr: '', stdout: '{"ok":{}}\n' } } })
-  native.pathResult = (op, { path }) => { if (op !== 'make_dir') return { exists: false }; made++; const bad = fail && path.endsWith('/bot-1'); if (bad) fail = false; return { exists: !bad, directory: true, writable: true } }
+test('F61: one full folder pass per terminal state; writes reuse it, a repeat pass is one layout command, failures forget it', async t => {
+  let made = 0, fail = false, boom = false, layouts = 0
+  const native = switched({ async runRemote(request) {
+    if (boom) throw Object.assign(new Error('x'), { code: 'TERMINAL_UNAVAILABLE' })
+    if (request.args[2] === 'layout') { layouts++; if (fail) { fail = false; return { exitCode: 0, stderr: '', stdout: '{"error":"DOCS_IO_FAILED"}\n' } } }
+    return { exitCode: 0, stderr: '', stdout: '{"ok":{}}\n' }
+  } })
+  native.pathResult = op => { if (op !== 'make_dir') return { exists: false }; made++; return { exists: true, directory: true, writable: true } }
   const { registry, connection } = await switchedSetup(t, { native })
   const at = { terminalId: 'owner-macbook', botId: 'bot-1' }
   const passes = async run => { made = 0; const answer = await run(); return [answer.reason, made] }
@@ -530,9 +534,10 @@ test('F61: one full folder pass per terminal state; writes reuse it, a repeat pa
   assert.deepEqual(await passes(open), [null, 9])
   assert.deepEqual(await passes(write), [null, 0])
   assert.deepEqual(await passes(() => connection.writeClaudeHooks({ ...at, hooks: {} })), [null, 0])
-  assert.deepEqual(await passes(open), [null, 1])
+  assert.deepEqual(await passes(open), [null, 0])
+  assert.equal(layouts, 1)
   fail = true
-  assert.deepEqual(await passes(open), [null, 10], 'an unusable Bot folder runs the full pass in the same call')
+  assert.deepEqual(await passes(open), [null, 9], 'a failed layout runs the full pass in the same call')
   boom = true
   assert.equal((await write()).reason, 'TERMINAL_UNAVAILABLE')
   boom = false
@@ -540,4 +545,21 @@ test('F61: one full folder pass per terminal state; writes reuse it, a repeat pa
   await registry.update('owner-macbook', { workspaceRoot: '/Users/kite/Other' })
   connection.onRegistryChange({ terminalId: 'owner-macbook' })
   assert.deepEqual(await passes(open), [null, 9])
+})
+
+test('F98: the layout script remakes deleted sub-folders and refuses a file in the way', async t => {
+  const { spawnSync } = await import('node:child_process')
+  const { mkdtemp: mk, readdir, writeFile } = await import('node:fs/promises')
+  const { remoteCommand } = await import('../src/terminals/docs-sync.mjs')
+  const root = await mk(join(tmpdir(), 'layout-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const bot = join(root, 'bots', 'bot-1')
+  const run = () => { const { command, args } = remoteCommand('layout', bot); return JSON.parse(spawnSync(command, args, { encoding: 'utf8' }).stdout) }
+  assert.ok(run().ok)
+  await rm(join(bot, 'work'), { recursive: true }); await rm(join(bot, 'assets'), { recursive: true })
+  assert.ok(run().ok)
+  assert.deepEqual((await readdir(bot)).sort(), ['assets', 'docs', 'environment', 'work'])
+  assert.deepEqual(await readdir(join(bot, 'assets')), ['character-sheet'], 'no probe file is left')
+  await rm(join(bot, 'docs'), { recursive: true }); await writeFile(join(bot, 'docs'), 'x')
+  assert.ok(run().error)
 })

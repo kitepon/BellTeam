@@ -1,4 +1,4 @@
-import { latticeError } from '../lattice-protocol.mjs'
+import { latticeError, latticeRunReads } from '../lattice-protocol.mjs'
 import { objectSchema } from '../mcp-schema.mjs'
 import { recordBugLock } from './bug-lock.mjs'
 import { ADD_CHECK_CODE, START_CHECK_CODE, DONE_ROOT_CAUSE_CODE, addGate as defaultAddGate, draftLaneBots, isGeminiWeb, missingTaskKinds, taskKindRefusal, releaseAcceptanceAdvisory, todoDoneTarget, todoShowTarget, todoStartTarget } from './add-gate.mjs'
@@ -68,7 +68,7 @@ async function taskCard(lattice, start, waitMs) {
 }
 
 export const latticeToolHandlers = {
-  async lattice({ lattice, from, args, registry, addGate = defaultAddGate, fork = false, cardWaitMs = 5000 }) {
+  async lattice({ lattice, from, args, registry, addGate = defaultAddGate, fork = false, cardWaitMs = 5000, signal }) {
     const sender = registry?.get(from) ?? null, web = isGeminiWeb(sender)
     if (args.input != null) args = { ...args, input: inputObject(args.input, web) }
     if (args.args?.[0] === 'todo' && args.args[1] === 'block')
@@ -105,7 +105,9 @@ export const latticeToolHandlers = {
         }
       }
     }
-    const result = await lattice.run({ from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) })
+    const params = { from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) }
+    // Only a read takes the caller's cancel; the gate reads above never do.
+    const result = await lattice.run(params, ...(signal && latticeRunReads(params) ? [{ signal }] : []))
     // Read-to-Arm: the seat's own successful todo show passes its first todo start; a fork's read is not the Bot's (integration passes fork).
     const shownTarget = !fork && result?.exitCode === 0 ? todoShowTarget(args.project, args.args) : null
     if (shownTarget) addGate.armStart?.(from, shownTarget)

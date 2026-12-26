@@ -44,6 +44,8 @@ export function createMemberProfileApi({ bots, transport, administration, memory
         measure('runningBots', () => transport.runningBots(all.filter(bot => !deleting(bot) && listingState(bot.id) === 'active'))),
         measure('recentViews', () => store.recentViews ? store.recentViews(all.map(bot => bot.id)) : store.timelineViews?.(all.map(bot => bot.id))),
       ])
+      // ?profile=omit leaves the long profile texts out (F71). Absent means "not loaded": the client reads GET /api/bots/:id.
+      const compact = url.searchParams.get('profile') === 'omit'
       const list = await measure('timeline', () => Promise.all(all.map(async bot => {
         const last = recentTimeline(await sources('bots', bot.id, views?.get(bot.id), true))
         const view = administration.view?.(bot)
@@ -68,15 +70,13 @@ export function createMemberProfileApi({ bots, transport, administration, memory
           pinned: Boolean(bot.pinnedAt),
           pinnedAt: bot.pinnedAt ?? null,
           color: bot.color ?? 'violet',
-          profileText: bot.profileText ?? '',
-          personality: bot.personality ?? '',
-          speechStyle: bot.speechStyle ?? '',
+          ...(compact ? {} : { profileText: bot.profileText ?? '', personality: bot.personality ?? '', speechStyle: bot.speechStyle ?? '' }),
           // Position alias boundary (job-titles.md): old clients read position, new ones assignment.
           position: bot.assignment ?? bot.position ?? '',
           assignment: bot.assignment ?? bot.position ?? '',
           jobTitleId: bot.jobTitleId ?? '',
           jobTitle: bot.jobTitle ?? null,
-          role: bot.role ?? '',
+          ...(compact ? {} : { role: bot.role ?? '' }),
           terminalId: bot.terminalId ?? '',
           projectRoot: bot.projectRoot ?? '',
           ...avatars,

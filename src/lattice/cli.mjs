@@ -13,8 +13,8 @@ const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help', '--h
 const STDOUT_LIMIT = 64 * 1024 * 1024, STDERR_LIMIT = 64 * 1024
 // At most this many Lattice CLI children at once (README L3): 3 x 540 MB, against 8 x 430 MB seen on 2026-11-19 (a466).
 const CHILDREN_MAX = 3
-// How long the kept catalogue may answer the app's list (README L6a). Writes of this child drop it at once; this only bounds a write made outside it.
-const KEPT_LIST_MS = 60000
+// Age at which a list starts a full read behind the kept catalogue (README L6a); above the 60 s sweep, whose own read normally replaces the copy first.
+const KEPT_LIST_MS = 90000
 // Calls made for a seat or a screen run in this context and take the next free slot ahead of background reads (refresh tick, nudge, list hydration); README L3.
 const foreground = new AsyncLocalStorage()
 export const urgently = (fn, urgent = true) => foreground.run(urgent, fn)
@@ -149,47 +149,97 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     if (result.exitCode !== 0 || value === undefined) throw Object.assign(latticeError(latticeCliCode(result.exitCode, result.stderr), 503), { detail: result.exitCode === null ? result.stderr.trim().slice(0, 64) : `EXIT_${result.exitCode}` })
     return value
   }
-  // K2: change tokens of the given charts in one process; null = no chart.
+  // README L6a. Only this child writes the store (it is the server uid's own), so its own writes say which kept rows are out of date.
+  // A kept row with `source: undefined` is being re-read; null stays Lattice's "unreadable".
+  let writeSeq = 0, drops = 0, reads = 0, reading = 0, kept, catalogue
+  const lastWrite = new Map(), activeWrites = new Map()
+  const drop = () => { drops++; kept = catalogue = undefined }
+  const patchRow = (id, change) => {
+    const at = kept?.rows.findIndex(row => row.id === id) ?? -1
+    if (at < 0) return
+    const rows = kept.rows.with(at, { ...kept.rows[at], ...change })
+    Object.defineProperty(rows, 'waitAlerts', { value: kept.rows.waitAlerts })
+    kept = { ...kept, rows }
+  }
+  const learn = (id, source) => {
+    if (!kept) return
+    const row = kept.rows.find(item => item.id === id)
+    // A chart written after the kept read and missing from it is new: only a full read has its name and creator.
+    if (!row) { if (source !== null && lastWrite.get(id) > kept.stamp) drop() }
+    else if (source === null && row.source !== null) drop()
+    else patchRow(id, { source })
+  }
+
+  // K2: change tokens of the given charts in one process; null = no chart. Every answer also brings kept rows up to date.
   async function sources(list) {
     const wanted = list.filter(id => LATTICE_PROJECT_ID.test(id))
     if (!wanted.length) return new Map()
-    const value = await joinQueued('source', wanted, ids => host(null, ['charts', 'source', ...ids.flatMap(id => ['--project', id]), '--json'], {}, undefined, spawnOne))
+    const value = await joinQueued('source', wanted, async ids => {
+      const asked = new Map(ids.map(id => [id, lastWrite.get(id)]))
+      const answer = await host(null, ['charts', 'source', ...ids.flatMap(id => ['--project', id]), '--json'], {}, undefined, spawnOne)
+      // An answer asked before a later write of the chart never replaces its row.
+      for (const id of ids) if (!activeWrites.has(id) && lastWrite.get(id) === asked.get(id)) learn(id, answer.charts?.[id] ?? null)
+      return answer
+    })
     return new Map(wanted.map(id => [id, value.charts?.[id] ?? null]))
   }
+  const reread = id => { if (!activeWrites.has(id)) sources([id]).catch(drop) }
 
-  // Only this child writes the store (it is the server uid's own), so counting its writes is the change marker of the kept catalogue (README L6a).
-  let writeSeq = 0, activeWrites = 0, kept
-  const writing = async fn => {
-    writeSeq++; activeWrites++
-    try { return await fn() } finally { activeWrites--; writeSeq++ }
+  const touch = id => { lastWrite.set(id, ++writeSeq); patchRow(id, { source: undefined }) }
+  const writing = async (id, fn, wrote = () => true) => {
+    activeWrites.set(id, (activeWrites.get(id) ?? 0) + 1); touch(id)
+    let changed = false
+    try { const value = await fn(); changed = wrote(value); return value } finally {
+      if (activeWrites.get(id) > 1) activeWrites.set(id, activeWrites.get(id) - 1); else activeWrites.delete(id)
+      touch(id)
+      if (kept?.rows.some(row => row.id === id)) reread(id)
+      else if (changed) drop()
+    }
   }
-  const hostWrite = (...args) => writing(() => host(...args))
+  const hostWrite = (id, ...args) => writing(id, () => host(id, ...args))
   const readCatalogue = async spawnHost => {
-    // A read that overlapped any write may hold the state before it: it answers its callers but is never kept.
-    const stamp = writeSeq, clean = activeWrites === 0, readAt = now()
-    const value = await host(null, ['charts', 'list', '--json'], {}, undefined, spawnHost)
+    const stamp = writeSeq, era = drops, no = ++reads, readAt = now()
+    reading++
+    let value
+    try { value = await host(null, ['charts', 'list', '--json'], {}, undefined, spawnHost) } finally { reading-- }
     const rows = (value.charts ?? []).filter(chart => LATTICE_PROJECT_ID.test(chart?.project_id ?? '')).map(chart => ({
       id: chart.project_id, name: validLatticeName(chart.name) ? chart.name : null,
       createdBy: typeof chart.created_by === 'string' ? chart.created_by : null, source: chart.source ?? null
     }))
     // README L28: the same answer carries Lattice's wait alerts.
     Object.defineProperty(rows, 'waitAlerts', { value: parseWaitAlerts(value) })
-    if (clean) kept = { rows, stamp, readAt }
-    return rows
+    // A read begun before a drop, or older than the kept one, answers its callers only.
+    if (era !== drops || kept?.no > no) return rows
+    kept = { rows, no, stamp, readAt }
+    const moved = [...lastWrite].filter(([id, seq]) => seq > stamp || activeWrites.has(id)).map(([id]) => id)
+    for (const id of moved) patchRow(id, { source: undefined })
+    const answer = kept.rows
+    for (const id of moved) reread(id)
+    return answer
   }
-  let catalogue
+  const readShared = () => {
+    if (catalogue) return catalogue
+    const read = readCatalogue(spawnOne).finally(() => { if (catalogue === read) catalogue = undefined })
+    return catalogue = read
+  }
   return {
     // K1: every chart under the root in one process: [{id, name, createdBy, source}] (README K1).
     list({ forSummary = false } = {}) {
       if (!forSummary) return joinQueued('list', [], () => readCatalogue(spawnOne))
-      if (kept && activeWrites === 0 && kept.stamp === writeSeq && now() - kept.readAt < KEPT_LIST_MS) return Promise.resolve(kept.rows)
-      // Share only summary requests. After a write, a detail read needs its own observation.
-      return catalogue ??= readCatalogue(spawnOne).finally(() => { catalogue = undefined })
+      if (!kept) return readShared()
+      // Stale-while-revalidate (L6a): answer now; a failed read behind drops the copy, so the next list reports it.
+      const { rows, readAt } = kept
+      if (!reading && now() - readAt >= KEPT_LIST_MS) readShared().catch(drop)
+      return Promise.resolve(rows)
     },
     sources,
     exists: async id => LATTICE_PROJECT_ID.test(id) && (await sources([id])).get(id) !== null,
     // K4: the chart's display name; the creator is Lattice's (the seat whose run created the store).
-    async setName(id, name, from) { return hostWrite(id, ['chart', 'set', '--name', name, '--json'], { LATTICE_SEAT_ID: from }) },
+    async setName(id, name, from) {
+      const value = await hostWrite(id, ['chart', 'set', '--name', name, '--json'], { LATTICE_SEAT_ID: from })
+      patchRow(id, { name })
+      return value
+    },
     // K7: a code chart bound to its repo, kept current on request (fast-forward only; Lattice's own git and sensor).
     // K4 (0.107.0): lanes whose tasks skip the enforced start gates 1-3; the same value again answers `unchanged`.
     setNoCodeLanes: (id, lanes) => hostWrite(id, ['chart', 'set', '--no-code-lane', lanes.join(','), '--json'], {}, undefined, spawnMaintenance),
@@ -249,7 +299,8 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       await mkdir(home, { recursive: true, mode: 0o700 })
       // The receipt lookup (L20) reads and is polled: it must not drop the kept catalogue.
       const read = latticeRunReads({ args, input }) || args.slice(0, 3).join(' ') === 'todo operation show'
-      const counted = fn => read ? fn() : writing(fn)
+      // Lattice undoes what a refused command made; no exit code (timeout) may have written.
+      const counted = fn => read ? fn() : writing(id, fn, result => result.exitCode === 0 || result.exitCode === null)
       if (input === null) return counted(() => spawnRun(args, home, envOf(id, env), undefined, signal))
       const temp = await mkdtemp(join(tmpdir(), 'lattice-input-'))
       try {

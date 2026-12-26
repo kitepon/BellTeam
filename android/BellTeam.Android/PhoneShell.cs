@@ -149,18 +149,18 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var scroll = new ScrollViewer { Content = list }; Grid.SetRow(scroll, 1); listPage.Children.Add(scroll);
         search.TextChanged += (_, _) => model.Search = search.Text ?? "";
 
-        shown = new MessageWindow(model.Messages);
+        shown = new MessageWindow(model.Messages); messageColumn.Rows = shown;
         // A trim on the way back waits for the layout pass that reported it.
         messageColumn.FollowingChanged += () => { if (!messageColumn.Following) shown.SetFollowing(false); else Dispatcher.UIThread.Post(() => shown.SetFollowing(messageColumn.Following)); };
         shown.CollectionChanged += (_, _) => messageColumn.LayoutChanging();
         var messages = new ItemsControl { ItemsSource = shown, ItemTemplate = new FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
-        messageScroll.ScrollChanged += (_, args) => { ShowLatestButton(); NoteScrollUp(args); FillScreen(); };
+        messageScroll.ScrollChanged += (_, args) => { ShowLatestButton(); NoteScrollUp(args); messageColumn.FillBelow(messageScroll); FillScreen(); };
         messageScroll.PropertyChanged += (_, args) => { if (args.Property == ScrollViewer.ViewportProperty) { messageColumn.MinHeight = messageScroll.Viewport.Height; FillScreen(); } };
         messageStack = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8, 12), Children = { messages } };
         messageStack.PropertyChanged += (_, args) => { if (args.Property == BoundsProperty) FillScreen(); };
         messageColumn.Children.Add(messageStack); messageScroll.Content = messageColumn;
         Grid.SetRow(messageScroll, 1); Grid.SetRow(latest, 1);
-        latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; };
+        latest.Click += (_, _) => { unreadNew = false; shown.ShowNewest(); messageColumn.FollowNewest(); latest.IsVisible = false; };
         composer.TextChanged += (_, _) => { if (syncingComposer) return; syncingComposer = true; try { model.DraftText = composer.Text ?? ""; } finally { syncingComposer = false; } };
         send.Click += async (_, _) => { await model.SendAsync(); if (model.DraftText.Length == 0 && model.SendError is null && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not TextBox) DismissKeyboard(); };   // the send is asynchronous: a field the user moved on to keeps its focus
         // The single-line search field's Done key ends the entry; the multiline composer keeps Enter as a new line.
@@ -217,9 +217,14 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         // a471-open-newest-linux: the newest row is the anchor (NewestColumn, shared with the Linux window): opening or sending asks to be at the newest; a row that arrives there is at the newest in the same layout pass, one that arrives while the reader reads older rows leaves the view where it is.
         model.ScrollToBottom += force =>
         {
-            if (force) messageColumn.FollowNewest();
+            if (force) { shown.ShowNewest(); messageColumn.FollowNewest(); }
             else if (!messageColumn.Following) { unreadNew = true; ShowLatestButton(); }
         };
+        model.ScrollToMessage += (id, quote) => Dispatcher.UIThread.Post(() =>
+        {
+            if (model.Messages.FirstOrDefault(item => item.Message.Id == id) is not { } item) return;
+            messageColumn.Reveal(messageScroll, item, quote); ShowLatestButton();
+        }, DispatcherPriority.Background);
         model.ThisPc = new NoThisPc();
         // A field that gets focus scrolls into view once the keyboard has taken its space.
         AddHandler(GotFocusEvent, (_, e) => { if (e.Source is TextBox box) { Dispatcher.UIThread.Post(() => Reveal(box), DispatcherPriority.Background); DispatcherTimer.RunOnce(() => Reveal(box), TimeSpan.FromMilliseconds(350)); } });
@@ -600,14 +605,14 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private double scrollSpeed; private long lastScrollUp; private bool loadingOlder, prefetching;
     private void NoteScrollUp(ScrollChangedEventArgs args)
     {
-        if (args.OffsetDelta.Y >= 0 || args.ExtentDelta.Y != 0) return;   // a move that comes with an extent change is the anchor or a new row, not the Owner's
+        if (args.OffsetDelta.Y >= 0 || args.ExtentDelta.Y != 0 || Math.Abs(messageScroll.Offset.Y - messageColumn.JumpedTo) < 0.5) return;   // a move that comes with an extent change is the anchor or a new row, not the Owner's
         var now = Environment.TickCount64; var seconds = Math.Max(0.016, (now - lastScrollUp) / 1000.0);
         scrollSpeed = (ScrollSpeed - args.OffsetDelta.Y / seconds) / 2; lastScrollUp = now;
     }
     private double ScrollSpeed => Environment.TickCount64 - lastScrollUp < 500 ? scrollSpeed : 0;
     private void ShowLatestButton()
     {
-        var atBottom = messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
+        var atBottom = !shown.HasNewer && messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
         if (atBottom) unreadNew = false;
         Avalonia.Automation.AutomationProperties.SetName(latest, unreadNew ? AndroidStrings.PhoneShell_ShowLatestButton_1 : AndroidStrings.PhoneShell_latest_1);
         latest.IsVisible = !(atBottom && !unreadNew) && model.HasSelection && model.Messages.Count != 0;

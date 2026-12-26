@@ -76,4 +76,35 @@ public sealed class SidebarRefreshTests
         Assert.Equal(1, reselected);
         Assert.Equal(workspace.Entries, view.Cast<ConversationEntry>(), ReferenceEqualityComparer.Instance);
     }
+
+    // F71: profile=omit leaves the four texts out of the list; the opened member reads them once and keeps them across list reads.
+    [Theory]
+    [InlineData("", 1)]
+    [InlineData(",\"profileText\":\"\",\"personality\":\"\",\"speechStyle\":\"\",\"role\":\"in list\"", 0)]
+    public async Task TheOpenedMembersTextsAreReadOnDemand(string listed, int reads)
+    {
+        var detailReads = 0; var name = "a";
+        using var workspace = new Workspace(origin => new BellApi(origin, new StubHandler((request, _) =>
+        {
+            if (request.RequestUri!.AbsolutePath == "/api/bots/a") detailReads++;
+            if (request.RequestUri.AbsolutePath == "/api/bots") Assert.Contains("profile=omit", request.RequestUri.Query);
+            return Task.FromResult(StubHandler.Json(request.RequestUri.AbsolutePath switch
+            {
+                "/api/session" => "{\"authenticated\":true,\"authMode\":\"local\"}",
+                "/api/bots" => $$"""{"bots":[{"id":"a","name":"{{name}}","displayName":"a"{{listed}}}]}""",
+                "/api/bots/a" => """{"bot":{"id":"a","name":"a","harness":"claude","profileText":"p","personality":"q","speechStyle":"s","role":"r"}}""",
+                "/api/owner" => ApiTests.Owner, "/api/queue" => ApiTests.EmptyQueue, "/api/rooms" => ApiTests.Rooms, _ => ApiTests.Page
+            }));
+        })));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var row = workspace.Entries.Single(item => item.Target.Id == "a");
+        Assert.Equal(reads == 0, row.Bot!.ProfileLoaded);
+        await workspace.SelectAsync(row);
+        name = "renamed"; await workspace.RefreshAsync();
+        Assert.Equal(reads, detailReads);
+        Assert.True(workspace.Selected!.Bot!.ProfileLoaded);
+        Assert.Equal(reads == 1 ? "r" : "in list", workspace.Selected.Bot.Role);
+        Assert.Equal("renamed", workspace.Selected.Bot.Name);
+        Assert.Null(workspace.ActionError);
+    }
 }

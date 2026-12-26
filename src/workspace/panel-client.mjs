@@ -1376,10 +1376,20 @@ function wireEvents() {
   function renderJump() {
     if (!state.jumpFiles) return // still listing: rendered when it arrives
     const q = $('modalSearchInput').value, root = state.jumpFiles.root.replace(/\\/+$/, '')
+    // The list is cut at the server's cap: only the server can look through every name.
+    if (q && state.jumpFiles.truncated) return void searchJump(q)
+    abortQuery()
     const best = state.jumpFiles.files.map(rel => ({ rel, score: fuzzyScore(q, rel) })).filter(f => f.score >= 0)
       .sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel)).slice(0, 150)
     $('modalResults').innerHTML = ''
     for (const { rel } of best) modalRow(div => { div.textContent = rel }, root + '/' + rel)
+  }
+  async function searchJump(q) {
+    abortQuery()
+    const data = await queryApi('/api/workspace/files?' + queryBase() + '&query=' + encodeURIComponent(q))
+    if (!data) return
+    $('modalResults').innerHTML = ''
+    for (const f of data.files) modalRow(div => { div.textContent = f.relPath }, f.path)
   }
   async function runSearch(q) {
     abortQuery()

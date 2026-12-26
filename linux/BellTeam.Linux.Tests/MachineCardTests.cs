@@ -23,7 +23,7 @@ public sealed class MachineCardTests
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""",
                 "/api/setup" => """{"phase":"ready","harnesses":[],"complete":true}""",
-                "/api/bots?avatar=omit" => $$"""{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true,"harness":"{{harness}}"}]}""",
+                "/api/bots?avatar=omit&profile=omit" => $$"""{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true,"harness":"{{harness}}"}]}""",
                 "/api/bots/b1/messages?limit=10" or "/api/bots/b1/messages?limit=1000" => """{"items":[{"id":"me-1-0","kind":"machine_event","direction":"incoming","at":"2026-11-20T11:00:00Z","message":"Finished","machine_event":{"view":"words","display":"show","text":"Finished","bubble":true}}],"has_more":false}""",
                 "/api/rooms?avatar=omit" => """{"rooms":[]}""",
                 "/api/queue" => """{"items":[]}""",

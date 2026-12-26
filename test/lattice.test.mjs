@@ -1488,35 +1488,52 @@ async function spawnCounter(t) {
 }
 const summary = cli => cli.list({ forSummary: true })
 
-test('F54: the app list is answered from the kept catalogue until a write, or 60 s', async t => {
+const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+
+test('F54: the app list is served from the kept catalogue; a write re-reads only its row', async t => {
   const { world, cli, count } = await spawnCounter(t)
   await summary(cli); await summary(cli)
-  assert.equal(count('charts list'), 1)
   await cli.run({ id: 'alpha', args: ['status'] })
   await cli.run({ id: 'alpha', args: ['todo', 'operation', 'show', '--json'] })
-  await summary(cli)
-  assert.equal(count('charts list'), 1, 'reads keep the copy')
-  await cli.run({ id: 'alpha', args: ['todo', 'start'] })
-  await summary(cli)
-  assert.equal(count('charts list'), 2, 'a write drops it')
-  await cli.setName('alpha', 'n', 'bot-a'); await summary(cli)
-  assert.equal(count('charts list'), 3, 'a host write drops it')
-  world.now = 60000; await summary(cli)
-  assert.equal(count('charts list'), 4, 'age drops it')
-  await cli.list(); await summary(cli)
-  assert.equal(count('charts list'), 5, 'a fresh list replaces the copy')
-})
-
-test('F54: a list read that overlaps a running write is never kept', async t => {
-  const { world, cli, count } = await spawnCounter(t)
+  assert.deepEqual([count('charts list'), count('charts source')], [1, 0], 'reads change nothing')
   world.hold = []
   const write = cli.run({ id: 'alpha', args: ['todo', 'note'] })
   while (!world.hold.length) await new Promise(resolve => setImmediate(resolve))
-  await summary(cli); await summary(cli)
-  assert.equal(count('charts list'), 2)
-  world.hold[0](); await write
-  await summary(cli); await summary(cli)
+  assert.deepEqual((await summary(cli)).map(row => row.source), [undefined, 'beta'], 'the written row is unknown, never its old token')
+  world.hold[0](); await write; await settle()
+  assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
+  await cli.setName('alpha', 'n', 'bot-a'); await settle()
+  assert.equal((await summary(cli))[0].name, 'n')
+  assert.deepEqual([count('charts list'), count('charts source')], [1, 2])
+})
+
+test('F54: a new chart or a failed row read drops the copy; a refused write does not', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  await summary(cli)
+  world.gone = true
+  await cli.run({ id: 'typo', args: ['status'] })
+  assert.equal((await cli.run({ id: 'typo', args: ['todo', 'start'] })).exitCode, 0)
+  await summary(cli)
+  assert.equal(count('charts list'), 2, 'a write of a chart the copy does not have')
+  world.charts = ['beta']
+  await cli.run({ id: 'alpha', args: ['todo', 'start'] }); await settle()
+  assert.deepEqual((await summary(cli)).map(row => row.id), ['beta'], 'the row read answered null')
   assert.equal(count('charts list'), 3)
+})
+
+test('F54: a 90 s old copy is served at once and read behind; an overlapping write is re-read', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  await summary(cli)
+  world.now = 89999; await summary(cli)
+  assert.equal(count('charts list'), 1)
+  world.now = 90000; await summary(cli); await summary(cli); await settle()
+  assert.equal(count('charts list'), 2, 'one shared read behind')
+  world.hold = []
+  const write = cli.run({ id: 'alpha', args: ['todo', 'note'] })
+  while (!world.hold.length) await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual((await cli.list()).map(row => row.source), [undefined, 'beta'], 'a read during a write leaves that row unknown')
+  world.hold[0](); await write; await settle()
+  assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
 })
 
 test('F43: a sweep with {} applies the switches itself and lists once, wait alerts included', async t => {

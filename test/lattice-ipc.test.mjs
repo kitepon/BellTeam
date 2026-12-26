@@ -5,7 +5,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { createLatticeParentChannel } from '../src/lattice-ipc.mjs'
+import { createLatticeChildChannel, createLatticeParentChannel } from '../src/lattice-ipc.mjs'
 import { LATTICE_STATE_COMPATIBILITY, validateLatticeControl, validateLatticeControlResult, validateLatticeEffect, validateLatticeEffectResult,
   validateLatticeReady, validateLatticeRequest, validateLatticeResult, latticeWireError, latticeCliCode, latticeRunReads } from '../src/lattice-protocol.mjs'
 import { waitNotificationsChildClose } from '../src/notifications-ipc.mjs'
@@ -363,4 +363,54 @@ cli.run = async call => {
   assert.deepEqual(result.snapshots.map(snapshot => snapshot.projectId), ['alpha'])
   await channel.control('resume')
   assert.equal((await channel.request('charts', {})).charts[0].counts.total, 1)
+})
+
+// Parent and child channels over an in-memory pipe, the child with a stub dispatcher that waits for its signal or a release.
+async function linked(t) {
+  const ends = [new EventEmitter(), new EventEmitter()], frames = []
+  ends.forEach((end, i) => Object.assign(end, { connected: true, disconnect() { this.connected = false },
+    send: (message, done) => { if (i === 0) frames.push(message); setImmediate(() => ends[1 - i].emit('message', structuredClone(message))); done?.(); return true } }))
+  const runs = []
+  const channel = createLatticeParentChannel(ends[0], { generation, onEffect: async () => ({}) })
+  createLatticeChildChannel({ event: ends[1], versionId: null, dispatcher: {
+    validateRequest: () => {}, disconnect: async () => {}, stopListRefresh: () => {},
+    control: async method => method === 'initialize' ? { stateCompatibility: LATTICE_STATE_COMPATIBILITY } : { resumed: true },
+    dispatch: (method, params, context, effect, signal) => new Promise(resolve => {
+      const answer = stderr => resolve({ exitCode: 0, result: null, stdout: '', stderr })
+      runs.push({ signal, answer })
+      signal?.addEventListener('abort', () => answer('killed'), { once: true })
+    })
+  } })
+  await channel.control('initialize', { generation, mode: 'bootstrap' }); await channel.ready
+  await channel.control('resume')
+  t.after(() => channel.dispose())
+  const run = (args, options) => channel.request('run', { from: 'bot-a', projectId: 'p1', args, input: null }, options)
+  return { run, runs, cancels: () => frames.filter(frame => frame.method === 'cancel').length }
+}
+
+test('F46: aborting a read run cancels it in the child; a write and plan list are never cancelled', async t => {
+  const { run, runs, cancels } = await linked(t)
+  const controller = new AbortController(), options = { signal: controller.signal }
+  const read = run(['status'], options), write = run(['todo', 'start'], options), list = run(['plan', 'list'], options)
+  while (runs.length < 3) await tick()
+  assert.deepEqual(runs.map(item => !!item.signal), [true, false, false])
+  controller.abort()
+  assert.equal((await read).stderr, 'LATTICE_CANCELLED')
+  await tick()
+  assert.equal(cancels(), 1)
+  runs[1].answer('wrote'); runs[2].answer('listed')
+  assert.deepEqual([(await write).stderr, (await list).stderr], ['wrote', 'listed'])
+  assert.equal((await run(['status'], options)).stderr, 'LATTICE_CANCELLED')
+  assert.equal(runs.length, 3, 'an already aborted read sends nothing')
+})
+
+test('F46: a read that finished is left alone by a late abort', async t => {
+  const { run, runs, cancels } = await linked(t)
+  const controller = new AbortController()
+  const read = run(['status'], { signal: controller.signal })
+  while (!runs.length) await tick()
+  runs[0].answer('done')
+  assert.equal((await read).stderr, 'done')
+  await tick(); controller.abort(); await tick()
+  assert.equal(cancels(), 0, 'the listener is gone')
 })

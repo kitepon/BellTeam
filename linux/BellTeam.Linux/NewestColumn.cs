@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using BellTeam.Core;
 
 namespace BellTeam.Linux;
 
@@ -18,6 +19,43 @@ internal sealed class NewestColumn : Grid
     public event Action? FollowingChanged;
     // The app itself moves the view to an older row (a quote jump): the newest is no longer the anchor.
     public void StopFollowing() => Following = false;
+    // F96 "Window around a quoted row": while the drawn rows stop short of the newest one, their bottom is not the newest end.
+    public MessageWindow? Rows { get; set; }
+    private bool RowsBelow => Rows?.HasNewer == true;
+    private bool filling;
+    // The Fill rule downward: draw newer held rows while less than one screen is drawn below the view. One step per layout pass (a loop inside one would read stale sizes and draw everything).
+    public async void FillBelow(ScrollViewer scroll)
+    {
+        if (filling || !RowsBelow) return;
+        filling = true;
+        try
+        {
+            while (true)
+            {
+                await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+                if (!scroll.IsEffectivelyVisible) break;
+                scroll.UpdateLayout();
+                if (!RowsBelow || scroll.Extent.Height - scroll.Offset.Y >= 2 * scroll.Viewport.Height) break;
+                Rows!.GrowNewer();
+            }
+        }
+        finally { filling = false; }
+    }
+    // Where the last quote jump put the view: that move is the app's, not a scroll speed of the reader's (the prefetch margin grows with the speed).
+    public double JumpedTo { get; private set; } = double.NaN;
+    // A quote tap (both shells): draw the row's window, centre the row and pulse it.
+    public void Reveal(ScrollViewer scroll, MessageItem item, ReplyReference? quote)
+    {
+        if (Rows is null) return;
+        Rows.Include(item); scroll.UpdateLayout();
+        if (this.GetVisualDescendants().OfType<MessageCard>().FirstOrDefault(card => card.MessageId == item.Message.Id) is not { } card) return;
+        StopFollowing();
+        if (card.TranslatePoint(default, this) is not { } at) return;
+        scroll.Offset = new Vector(0, Math.Max(0, at.Y - (scroll.Viewport.Height - card.Bounds.Height) / 2));
+        JumpedTo = scroll.Offset.Y;
+        card.Flash(quote);
+        FillBelow(scroll);
+    }
     private ScrollContentPresenter? presenter;
     private bool pinning, settling;
     private double lastOffset = double.NaN;
@@ -54,7 +92,7 @@ internal sealed class NewestColumn : Grid
     {
         if (pinning || presenter is null) return;
         var extent = presenter.Extent.Height; var viewport = presenter.Viewport.Height; var offset = presenter.Offset.Y;
-        if (offsetChanged && !settling && !double.IsNaN(lastOffset) && Math.Abs(offset - lastOffset) > 0.5) Following = offset >= extent - viewport - 1;
+        if (offsetChanged && !settling && !double.IsNaN(lastOffset) && Math.Abs(offset - lastOffset) > 0.5) Following = offset >= extent - viewport - 1 && !RowsBelow;
         if (!offsetChanged) LayoutChanging();
         if (Following)
         {

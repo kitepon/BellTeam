@@ -90,6 +90,35 @@ Rows: content equality is record equality of the `ConversationEntry` (Bot and ro
 
 The Windows sidebar's fold state (`SidebarFold`) is read from its file once and then held in memory.
 
+## Member list without profile texts (Stage-4 r2 F71 client side)
+
+The server contract is owned by the members module: `GET /api/bots?profile=omit` leaves out the keys `profileText`, `personality`, `speechStyle`, `role`; `GET /api/bots/:id` (unchanged) returns them. Absent means "not loaded", never blank. A server that ignores `profile=omit` returns them in the list.
+
+```mermaid
+flowchart LR
+  L["Workspace.RefreshAsync"] -->|"GET /api/bots?avatar=omit&profile=omit"| S[members server]
+  Sel["Workspace.SelectAsync (member)"] -->|"GET /api/bots/:id"| S
+  Sel --> C["profiles: botId -> four texts (memory, Core)"]
+  C --> M["entry.Bot = list item + held texts"]
+  L --> M
+  M --> V["Windows / Linux / Android profile views (only when Bot.ProfileLoaded)"]
+```
+
+Port: `Bot.ProfileLoaded` is false while the four texts are absent (they then read as ""); profile views draw the text cards only when it is true. The member editor already reads `GET /api/bots/:id` and saves from that, so an absent key is never written back.
+
+| State (per member) | Event | Next state / effect |
+|---|---|---|
+| none | list item carries the texts (older server) | none; drawn from the list; no detail read |
+| none | member opened, texts absent | loading; one `GET /api/bots/:id` |
+| loading | 200 | held; the four texts are merged into the row, `Selected` raised |
+| loading | error or timeout | none; the error is shown as an action error; opening again retries |
+| held | list refresh | held texts merged into the new row (an unchanged row keeps its instance) |
+| held | member opened again, or a management save read the list again for the selected member | held; read again, replaced on 200 |
+| held, not selected | a management save read the list again | none; read when opened |
+| any | sign-out or another connection, app restart | none |
+
+A detail answer is applied only on the connection that asked for it, to the member it names (never to another selection's row).
+
 ## Shared row window (Stage-4 F5)
 
 `BellTeam.Core.MessageWindow` is public because Windows, Linux and Android draw the same conversation rows. A view that never calls `SetFollowing` gets a plain newest-rows window.
@@ -111,6 +140,31 @@ Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()
 | following, size N | other source change | N, the newest N rows of the source |
 | not following | other source change | N, rows from the current top row to the newest: the top row is never dropped |
 | not following | `SetFollowing(true)` | following, trimmed to the newest N rows |
+
+### Window around a quoted row (Stage-4 r2 F96)
+
+A quote jump 500 rows back drew every row from the target to the newest (Windows 3.8-4.1 s, Linux 3.1-3.2 s). A far jump draws only the rows around the target. The window then has two states: **tail** (the table above; its end is the newest row) and **range** (first and last drawn row held by instance; newer rows are held but not drawn).
+
+Port changes (the rest is unchanged): `Include(item)` may enter range; `HasHidden` = held rows above the first drawn one; new `HasNewer` (range only), `GrowNewer()`, `ShowNewest()`. `Reach` = 40 rows.
+
+| State | Event | Next state / effect |
+|---|---|---|
+| tail | `Include(row)` drawn | unchanged |
+| tail | `Include(row)` within `Reach` of the newest | tail, size reaching that row |
+| tail or range | `Include(row)` hidden and farther than `Reach` | range: `Step` rows before it, the row, `2 * Step` rows after it |
+| range | `Include(row)` drawn | unchanged |
+| range | `Grow` | range, `Step` more rows above |
+| range | `GrowNewer` not reaching the newest | range, `Step` more rows below |
+| range | `GrowNewer` reaching the newest | tail, size = rows from the first drawn row to the newest (nothing above the view is dropped); following unchanged |
+| range | `Include(row)` within `Reach`, not drawn | tail, size = rows from the row to the newest + `Step` |
+| range | `ShowNewest` | tail, `Step`, following |
+| range | rows appended, inserted or replaced in the source | range between the same first and last instances; if one left the source, the nearest surviving drawn row takes its place |
+| range | no drawn row survives, or source empty | tail, `Step`, following |
+| any | `SetFollowing` | stored; it only shapes the tail state |
+
+Self-exit: range ends by scrolling down (`GrowNewer`), by "latest" or sending (`ShowNewest`), by switching conversation (source empty), and with the view (`Detach`); it is never persisted.
+
+View obligations (all three apps): while `HasNewer`, the bottom of the drawn rows is not the newest end. The view keeps its row anchor there, calls `GrowNewer` while less than one screen is drawn below (the Fill rule, downward; also right after a jump), and shows the "latest" control. "Latest", sending and opening call `ShowNewest` before following the newest end. Windows: `BottomAnchoredScroller` asks the window for `HasNewer`; while it is true neither a layout pass nor a scroll to the bottom turns into "at the newest", and the scroll keeps its row anchor.
 | any | `Detach` (view closed) | stops following; the view drops it |
 
 ## 画面構成（Mac版と同じ構成）

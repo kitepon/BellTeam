@@ -20,7 +20,7 @@ public sealed class PinTests
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""",
                 "/api/setup" => """{"phase":"ready","harnesses":[],"complete":true}""",
-                "/api/bots?avatar=omit" => "{\"bots\":[" + string.Join(",", Bot("new", "2026-11-21T09:00:00Z", null), Bot("second", "2026-11-01T00:00:00Z", "2026-11-21T02:00:00Z"), Bot("first", "2026-10-01T00:00:00Z", "2026-11-21T01:00:00Z"), Bot("old", "2026-09-01T00:00:00Z", null)) + "]}",
+                "/api/bots?avatar=omit&profile=omit" => "{\"bots\":[" + string.Join(",", Bot("new", "2026-11-21T09:00:00Z", null), Bot("second", "2026-11-01T00:00:00Z", "2026-11-21T02:00:00Z"), Bot("first", "2026-10-01T00:00:00Z", "2026-11-21T01:00:00Z"), Bot("old", "2026-09-01T00:00:00Z", null)) + "]}",
                 "/api/rooms?avatar=omit" => """{"rooms":[]}""",
                 "/api/queue" => """{"items":[]}""",
                 "/api/owner?avatar=omit" => """{"owner":{"name":"利用者"}}""",
