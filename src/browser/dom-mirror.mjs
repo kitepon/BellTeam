@@ -57,7 +57,7 @@ function installWatcher() {
   window.__btWatcher = true
   let timer = null
   const ping = payload => { if (window.__btWatch && typeof window.btDomChanged === 'function') window.btDomChanged(payload) }
-  const mo = new MutationObserver(() => { if (!window.__btWatch || timer) return; timer = setTimeout(() => { timer = null; ping('d') }, 120) })
+  const mo = new MutationObserver(records => { if (!window.__btWatch || timer || records.every(r => r.attributeName === 'data-bt-id')) return; timer = setTimeout(() => { timer = null; ping('d') }, 120) })
   mo.observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
   let st = null
   addEventListener('scroll', () => { if (!window.__btWatch || st) return; st = setTimeout(() => { st = null; ping('s:' + Math.round(scrollX) + ',' + Math.round(scrollY)) }, 100) }, { passive: true })
@@ -67,6 +67,19 @@ function installWatcher() {
 export const DOM_CAPTURE_EXPRESSION = `(${capturePage.toString()})()`
 export const DOM_WATCHER_SOURCE = `(${installWatcher.toString()})()`
 export const domWatchExpression = on => `window.__btWatch = ${on ? 'true' : 'false'}`
+
+// Splice from one mirror to the next: next = base.slice(0, prefix) + insert + base.slice(base.length - suffix).
+// Offsets are UTF-16 units, never overlap and never split a surrogate pair.
+export function domSplice(base, next) {
+  const max = Math.min(base.length, next.length)
+  let prefix = 0
+  while (prefix < max && base.charCodeAt(prefix) === next.charCodeAt(prefix)) prefix++
+  if (prefix > 0 && (base.charCodeAt(prefix - 1) & 0xfc00) === 0xd800) prefix--
+  let suffix = 0
+  while (suffix < max - prefix && base.charCodeAt(base.length - 1 - suffix) === next.charCodeAt(next.length - 1 - suffix)) suffix++
+  if (suffix > 0 && (base.charCodeAt(base.length - suffix) & 0xfc00) === 0xdc00) suffix--
+  return { prefix, suffix, insert: next.slice(prefix, next.length - suffix) }
+}
 
 // Page-side resolution of data-bt-id. Returns the centre of the element (after scrolling it into view) for a trusted CDP click.
 export function domTargetExpression(btId) {

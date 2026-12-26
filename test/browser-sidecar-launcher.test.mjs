@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
 import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -75,6 +75,32 @@ setInterval(() => {}, 1000)
   const re = await (await fetch(endpoint + '/v1/profiles/ensure', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profileSlot: 'shared' }) })).json()
   assert.equal(re.profileSlot, 'shared') // a slot can be ensured again right after its release (the old Chromium has exited by then)
   const back = await connectWebSocketClient('ws://127.0.0.1:' + port + '/v1/cdp/shared'); back.close()
+})
+
+test('sc-ready-timeout a Chromium that never answers /json/version is stopped together with its Xvfb', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sidecar-notready-')), bin = join(dir, 'bin'); mkdirSync(bin)
+  const exe = (name, text) => { writeFileSync(join(bin, name), text); chmodSync(join(bin, name), 0o755) }
+  exe('Xvfb', `#!/bin/sh\necho $$ > ${dir}/xvfb.pid\nexec sleep 300\n`)
+  exe('chromium', `#!/usr/bin/env node
+const fs = require('node:fs'), path = require('node:path')
+fs.writeFileSync('${dir}/chromium.pid', String(process.pid))
+const data = process.argv.find(a => a.startsWith('--user-data-dir=')).slice(16)
+const s = require('node:http').createServer((q, r) => { r.writeHead(404); r.end() })
+s.listen(0, '127.0.0.1', () => fs.writeFileSync(path.join(data, 'DevToolsActivePort'), s.address().port + '\\n'))
+`)
+  const port = await freePort()
+  const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {
+    PATH: bin + ':' + process.env.PATH, CHROMIUM_BIN: join(bin, 'chromium'), BELLTEAM_BROWSER_PROFILES: join(dir, 'profiles'), BELLTEAM_BROWSER_SOCKET: join(dir, 'run/sidecar.sock'),
+    BELLTEAM_BROWSER_LISTEN: '127.0.0.1:' + port, ...(process.platform === 'linux' ? {} : { BELLTEAM_BROWSER_CDP_SOURCE: '127.0.0.1' }) } })
+  t.after(() => { launcher.kill('SIGKILL') })
+  const endpoint = 'http://127.0.0.1:' + port
+  for (let i = 0; i < 50; i++) { try { if ((await fetch(endpoint + '/healthz')).ok) break } catch {} await new Promise(r => setTimeout(r, 100)) }
+  const res = await fetch(endpoint + '/v1/profiles/ensure', { method: 'POST', body: JSON.stringify({ profileSlot: 'shared' }) })
+  assert.equal(res.status, 500)
+  const alive = pid => { try { process.kill(pid, 0); return true } catch { return false } }
+  const pids = ['chromium.pid', 'xvfb.pid'].map(name => Number(readFileSync(join(dir, name), 'utf8')))
+  for (let i = 0; i < 20 && pids.some(alive); i++) await new Promise(r => setTimeout(r, 100))
+  assert.deepEqual(pids.map(alive), [false, false])
 })
 
 test('sc-stale-sweep files nobody took are removed from the sidecar tmp after the stale age, fresh ones stay', async t => {
