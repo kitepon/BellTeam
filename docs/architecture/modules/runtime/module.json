@@ -121,6 +121,8 @@
     "src/bundled-skills.mjs",
     "integrations/assign-owner/",
     "test/bundled-skills.test.mjs",
+    "test/install-config.test.mjs",
+    "test/who-owns-local.test.mjs",
     "src/supervisor.mjs",
     "src/lifecycle.mjs",
     "src/runtime-home.mjs",

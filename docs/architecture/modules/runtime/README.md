@@ -60,8 +60,8 @@ CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移�
 
 | Function | Contract |
 | --- | --- |
-| `src/install-config.mjs` | `shared/tools/install-config/install.json` -> `gitIdentity`, `terminalKeys`. Absent or unreadable = none (public default). State owner: the install. |
-| `src/bundled-skills.mjs` | configure-harnesses (seat user) copies `integrations/assign-owner/` to `shared/tools/assign-owner/`, the path the send and Lattice gates name. |
+| `src/install-config.mjs` | `shared/tools/install-config/install.json` -> `gitIdentity`, `terminalKeys`. Absent or unreadable = none (public default). Seats write it and the body reads it, so only a regular file up to 64 KiB is opened (no symlink); control characters in the identity, an empty key list or names outside the `BELLTEAM_TERMINAL_KEY_HOLDER` shapes = none. The holder's operator Bot is looked up at each run. State owner: the install. |
+| `src/bundled-skills.mjs` | configure-harnesses (seat user) copies `integrations/assign-owner/` to `shared/tools/assign-owner/`, the path the send and Lattice gates name. Each file replaces its target by rename; a symlinked folder is refused. `who-owns.mjs` reads only the local clone (`origin/main`, else `HEAD`), never fetches. |
 
 | Skill folder state x configure | Next state |
 | --- | --- |

@@ -90,5 +90,5 @@ await Promise.all([
 await seatRuntime.removeClaudeCopies(bots)
 // setup.shは背景で走らせ、listenと/healthzを待たせない。席の起動だけがAitermClient.launchOptionsで待つ。
 export const botEnvironments = restoreBotEnvironmentsInBackground(bots, { seatCommands: true })
-await configure(bots)
+export const bootPersonalFailures = (await configure(bots))?.personalFailures ?? []
 

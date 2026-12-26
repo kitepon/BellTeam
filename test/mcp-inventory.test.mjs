@@ -26,6 +26,12 @@ test('list: commercial standard items are read-only, nothing personal when empty
   assert.deepEqual(list.sync, { state: 'synced', lastAppliedAt: null, error: null })
 })
 
+test('a boot-time registration failure is shown as apply_failed until a resync succeeds', async () => {
+  const { inventory } = await rig({ extra: { bootFailures: ['codex my-tool'] } })
+  assert.deepEqual(inventory.sync(), { state: 'apply_failed', lastAppliedAt: null, error: 'codex my-tool' })
+  assert.equal((await inventory.resync()).sync.state, 'synced')
+})
+
 test('add: stores, applies once, restarts idle seats, never returns env or header values; remove undoes it', async () => {
   const { inventory, applied, store } = await rig()
   const added = await inventory.add({ ...stdio, headers: undefined })

@@ -14,6 +14,7 @@ const github = join(root, 'shared/tools/github')
 // Where the install config names an identity, every Bot commit uses it. Environment variables win over `git -c user.email=...`, which seats
 // wrote from the userEmail line their CLI shows them (SEC-111). Without one, git reads the install's own shared gitconfig (GIT_CONFIG_GLOBAL).
 export const BOT_GIT_IDENTITY = readGitIdentity()
+export { readGitIdentity } // remote seats re-read it at each launch
 const identityEnvironment = id => id ? { GIT_AUTHOR_NAME: id.name, GIT_AUTHOR_EMAIL: id.email, GIT_COMMITTER_NAME: id.name, GIT_COMMITTER_EMAIL: id.email } : {}
 
 // Claude Code の Auto-Memory (~/.claude/projects/<slug>/memory/) は既定ONで、席リセット後も旧規範時代のメモを再注入して4層規範を上書きする。

@@ -15,8 +15,10 @@ const COMMERCIAL = [
 const failure = (code, status) => Object.assign(new Error(code), { code, status })
 const unique = list => [...new Set(list)]
 
-export function createMcpInventory({ store, userToolNames = async () => [], overlayPath = '/srv/bellteam/shared/tools/harness-products.local.json', apply, restartIdleSeats = async () => {}, callBridgeEnabled = () => true, approvalBoxFailure = () => null, now = () => new Date().toISOString() }) {
-  let sync = { state: 'synced', lastAppliedAt: null, error: null }
+export function createMcpInventory({ store, userToolNames = async () => [], overlayPath = '/srv/bellteam/shared/tools/harness-products.local.json', apply, restartIdleSeats = async () => {}, callBridgeEnabled = () => true, approvalBoxFailure = () => null, bootFailures = [], now = () => new Date().toISOString() }) {
+  let sync = bootFailures.length
+    ? { state: 'apply_failed', lastAppliedAt: null, error: bootFailures.join(' / ') }
+    : { state: 'synced', lastAppliedAt: null, error: null }
   let chain = Promise.resolve()
   const serialize = job => { const run = chain.then(job); chain = run.catch(() => {}); return run }
 

@@ -40,6 +40,19 @@ test('ordinary startup selects one broker key and uses the registered caller pro
   assert.deepEqual(calls[1].args, [`SSH_AUTH_SOCK=${socket}`, 'ssh-add', '-l'])
 })
 
+test('an operator Bot registered after assembly is used by the next holder run; no operator means no holder', async t => {
+  const late = new Map(), projects = []
+  const holder = createApplicationTerminalKeyHolder({ keyConfig, bots: late,
+    seatRunner(project) { projects.push(project); return (command, args, { signal } = {}) => command === AUTH_CLIENT
+      ? new Promise(resolve => signal.addEventListener('abort', resolve, { once: true })) : { stdout: '' } } })
+  t.after(() => holder.stop())
+  late.set(TERMINAL_KEY_OPERATOR, { project: '/late' })
+  holder.start()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(projects, ['/late'])
+  assert.equal(createApplicationTerminalKeyHolder({ keyConfig: { operator: null, keys: {} }, bots: late }), null)
+})
+
 test('an absent setting retains the default holder and a bad selection never falls through to it', () => {
   const holder = createApplicationTerminalKeyHolder({ keyConfig,
     bots,
