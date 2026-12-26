@@ -365,6 +365,7 @@
     "test/http-error-diagnostic-reference.test.mjs",
     "test/http-errors-public-text.test.mjs",
     "test/http-errors-update-hold.test.mjs",
+    "test/stage4-read-paths.test.mjs",
     "test/http-feature-routing.test.mjs",
     "test/http-goal-api.test.mjs",
     "test/http-schedule-list.test.mjs",

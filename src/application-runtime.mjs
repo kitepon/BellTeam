@@ -129,9 +129,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     bots,
     runTool: (from, operation) => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'bot', botId: from }, operation) : operation(),
     runOwner: operation => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'owner' }, operation) : operation(),
-    toolsForSource: executionSource => {
+    toolsForSource: (executionSource, { signal } = {}) => {
       const generation = services.modelHandoffGeneration()
-      return { ...internalApi(internalPort, fetch, { executionSource }),
+      return { ...internalApi(internalPort, fetch, { executionSource, signal }),
         ...(generation ? { configureFromMcp: (botId, changes, context) => {
           if (services.modelHandoffGeneration() !== generation)
             throw Object.assign(new Error('EXECUTION_NOT_ACCEPTING'), { code: 'EXECUTION_NOT_ACCEPTING', status: 503, effect: 'not_started' })
