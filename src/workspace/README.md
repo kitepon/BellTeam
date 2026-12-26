@@ -85,16 +85,31 @@ flowchart LR
 
 ## Changed-files dock
 
-`GET /api/workspace/diff` returns, per file, `added` and `deleted` line counts (`countDiffLines` on the parsed hunks; an untracked text file counts all its lines as added; `null` for binary or unread files). The panel keeps one response in `state.diffData`; `refreshChanges()` fetches it and feeds both the Diff tab and the dock.
+`GET /api/workspace/diff?botId&path` returns counts only: per file `{path, relPath, status, xy, added, deleted}` (first 100 changed files; `null` counts for binary or unread files; an untracked text file counts all its lines as added). No patch text, no hunks. `&file=<relPath>` returns the same shape for that one file plus `hunks` (with `rawPatch`). Counts come from one `git diff --numstat` for all tracked files; patch text is read only for the requested file.
 
 ```mermaid
 flowchart LR
-  ev["init / loadTree (dir or Bot switch) / save / git-discard (via loadDiff)"] --> rc["refreshChanges(): GET /diff"]
-  rc --> dd["state.diffData"]
-  dd --> dock["bottom dock: 変更ファイル (N), rows = status letter, path, +N -M"]
+  ev["init / loadTree (dir or Bot switch) / save / git-discard (via loadDiff)"] --> rc["refreshChanges(): GET /diff (counts)"]
+  rc --> dd["state.diffData (list)"]
+  dd --> dock["bottom dock: rows = status letter, path, +N -M"]
   dd --> dtab["Diff tab list: same badges"]
   dock -->|row click| sel["selectedDiffFile = relPath; open + focus Diff tab"]
+  sel --> ld["loadDiff(): list, then GET /diff?file=selected"]
+  dtab -->|row click| one["GET /diff?file=relPath"]
+  ld --> fd["state.diffFile (one file's hunks)"]
+  one --> fd
+  fd --> view["renderDiff()"]
 ```
+
+Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`):
+
+| State | Event | Next |
+| --- | --- | --- |
+| any | select a file (list row, dock row, loadDiff) | Loading(file): the list highlights it, the view is cleared |
+| Loading(file) | response, file still selected, list unchanged | Shown(file) |
+| Loading(file) | response, another file selected or a newer list | ignored |
+| Loading(file) | request fails | view shows the error toast; the list stays; selecting again retries |
+| Shown(file) | Bot/dir switch, save, discard (new list) | Loading(selected or first file) |
 
 | Invariant | How it holds |
 | --- | --- |
@@ -104,6 +119,32 @@ flowchart LR
 | Never blocks content | It grows with the rows, capped at 35% of the pane (`max-height`, the list scrolls); the header toggles a one-line collapsed bar (`dockCollapsed`). |
 | Row click | Sets `selectedDiffFile` to that file and opens/focuses the Diff tab, which keeps the selection when it exists in the response. |
 | Cap | Same as the Diff API: the first 100 changed files. |
+
+## Quick open and full-text search
+
+One modal, one request in flight. Quick open reads the file list once per open (`GET /api/workspace/files?all=1`, up to 20,000 names) and filters it in the panel with the same `fuzzyScore` as the server, showing the best 150. Full-text search asks the server per keystroke; the previous request is aborted, the abort reaches the seat process (its process group, so `rg` too), and `rg` is read as a stream and stopped at 150 hits.
+
+```mermaid
+flowchart LR
+  key["keystroke"] -->|quick open| filt["filter cached list, render top 150"]
+  key -->|search| abort["abort previous fetch"] --> req["GET /search"] --> sig["response closed early -> AbortSignal"] --> seat["seat process (SIGTERM group) -> worker + rg"]
+  req --> res["render matches"]
+```
+
+| State | Event | Next |
+| --- | --- | --- |
+| Closed | open | Open(jump: Listing / search: Idle); an empty result box |
+| Listing | list arrives | Ready: render the current input value |
+| Listing | keystroke | Listing (rendered when the list arrives) |
+| Ready | keystroke | Ready: filter and render |
+| Idle / Searching | keystroke | abort, then Searching (empty query: Idle, box cleared) |
+| Searching | response | Idle: render |
+| Searching | error (not abort) | Idle: toast, box cleared |
+| any | close, open the other kind, pick a result | abort; a reopened modal lists again |
+
+## Large tables and diffs
+
+CSV/TSV tables and diff hunks render the first rows at once and append the rest in later tasks, so all rows end up in the DOM (browser find and copy work; 2,000 x 100 cap unchanged). A newer render of the same box cancels the pending appends.
 
 ## Home button
 
