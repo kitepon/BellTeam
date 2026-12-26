@@ -198,10 +198,12 @@ export function createMcpBridgeServer({ tokenSha256, seatMcp }) {
 }
 
 // 道具のうち、配送・設定・再起動は本体のAPIと同じ経路を通す。
-export function internalApi(port, request = fetch, { executionSource } = {}) {
+export function internalApi(port, request = fetch, { executionSource, signal } = {}) {
   const call = async (path, body, method = 'POST') => {
     const response = await request(`http://127.0.0.1:${port}${path}`, {
       method,
+      // A cancelled tool call aborts its reads; a write is never cut.
+      ...(method === 'GET' && signal ? { signal } : {}),
       headers: { ...(executionSource?.sourceSession ? { [SEAT_HEADER]: executionSource.sourceSession } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     })
@@ -251,7 +253,8 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
   const forkCalls = new Map()
   const createServer = ({ from, fork, seatName, executionSource, owner = false }) => {
     // SM08: the session keeps only the capability advertisement; each call re-selects the current execution generation.
-    const scoped = () => ({ ...tools, ...toolsForSource(executionSource), fork: Boolean(fork) })
+    // signal: this call's cancellation, for reads only.
+    const scoped = signal => ({ ...tools, ...toolsForSource(executionSource, { signal }), fork: Boolean(fork) })
     const server = new Server({ name: 'bellteam', version: '0.1.0' }, { capabilities: { tools: { listChanged: true },
       experimental: { 'ai.bellteam/tools.v1': { digest: SEAT_TOOLS_DIGEST },
         ...(scoped().configureFromMcp ? { 'ai.aiterm/handoff.v1': { version: 1, tools: ['update_self'] } } : {}) },
@@ -260,7 +263,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: owner ? ownerSeatTools : bellTeamTools }))
     server.setRequestHandler(CallToolRequestSchema, async (call, fullExtra) => {
       if (owner) {
-        const value = await runOwner(() => callOwnerSeatTool({ ...tools, name: call.params.name, arguments: call.params.arguments }))
+        const value = await runOwner(() => callOwnerSeatTool({ ...tools, signal: fullExtra.signal, name: call.params.name, arguments: call.params.arguments }))
         return { content: [{ type: 'text', text: JSON.stringify(value) }] }
       }
       // Counted on arrival, failures included; a fork counts under its own session name, the Owner seat (no Bot) not at all.
@@ -271,7 +274,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
       }
       if (fork && forkWritesProject(call.params.name, call.params.arguments)) throw new Error(`FORK_PROJECT_WRITE_REFUSED: ${call.params.name}`)
       let handoffMetadata = null
-      const scopedTools = scoped()
+      const scopedTools = scoped(fullExtra.signal)
       const configure = scopedTools.configureFromMcp ? async (botId, changes) => {
         const result = await scopedTools.configureFromMcp(botId, changes, {
           schema: 'bellteam.mcp-configuration-ingress.v1', actor: { kind: 'bot', botId: from },
@@ -283,7 +286,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
         handoffMetadata = result.handoffMetadata
         return result.value
       } : scopedTools.configure
-      const value = await runTool(from, () => callBellTeamTool({ ...scopedTools, configure, name: call.params.name, arguments: call.params.arguments, from }))
+      const value = await runTool(from, () => callBellTeamTool({ ...scopedTools, configure, signal: fullExtra.signal, name: call.params.name, arguments: call.params.arguments, from }))
       const image = value?.[MCP_IMAGE]
       return { content: [{ type: 'text', text: JSON.stringify(value) }, ...(image ? [{ type: 'image', ...image }] : [])],
         ...(handoffMetadata && !fullExtra.signal.aborted ? { _meta: { 'ai.aiterm/handoff.v1': handoffMetadata } } : {}),

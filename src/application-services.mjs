@@ -534,7 +534,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           }
         } : null
       const remote = factory.supportsRemoteSeats === true && terminals
-        ? { terminals: { connection: terminals.connection, watch: listener => {
+        ? { terminals: { connection: terminals.connection, ...(factory.supportsTerminalsRegistry === true ? { registry: { get: id => terminals.registry.get(id) } } : {}), watch: listener => {
           const off = [terminals.watch(listener), remoteSeatListener.watch(listener)]
           return () => { for (const stop of off) stop?.() }
         } }, ingress: { seatCredential,
