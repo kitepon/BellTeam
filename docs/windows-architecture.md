@@ -71,19 +71,24 @@ The held list body is owned by one `BellApi` instance (memory only, one entry pe
 | held | GET, 200 with ETag | held (new etag, new body) |
 | held | GET, 200 without ETag | none |
 | held | non-success status, timeout, cancel | held unchanged; the error and the one timeout retry are as before |
-| any | `BellApi` disposed (reconnect, another server, sign-out), app restart | gone |
+| any | `ClearCache` (sign-out, `BellApi` disposed, session token changed), app restart | gone |
+
+A held body is per path: exactly `/api/bots` or `/api/bots?…`, never `/api/bots/{id}/…`. The 304 is handled before the sign-in check (a 3xx otherwise means "sign in again"). `BellApi` asks for gzip on these reads only and decompresses when `Content-Encoding` says so.
 
 A 304 means the server built the body for this request and its hash equals the held one, so a held body can never show another account's list. Concurrent reads: the last 200 wins.
 
-Rows: content equality is the JSON of the entry's name, subtitle, recent time, Bot, room, origin, working flag, seat approval and fallback Bot.
+Rows: content equality is record equality of the `ConversationEntry` (Bot and room included), with the two arrays it holds (room member ids, seat approval choices) compared by content.
 
 | Row on screen | Refresh or search result | Effect |
 |---|---|---|
 | held | equal content, same place | same instance, no notification |
 | held | equal content, other place | Move |
-| held | changed content | Replace (moved first if needed); if selected, `Selected` is raised after |
+| held | changed content | Replace (moved first if needed) |
+| selected | replaced, or inserted again (search) | `Selected` is raised after, so the list restores its selection |
 | none | new target | Insert |
 | held | target gone or filtered out | Remove |
+
+The Windows sidebar's fold state (`SidebarFold`) is read from its file once and then held in memory.
 
 ## Shared row window (Stage-4 F5)
 
