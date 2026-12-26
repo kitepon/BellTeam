@@ -1,0 +1,63 @@
+{
+  "schema": "bellteam.harness-entries.v1",
+  "product": "ratchet",
+  "version": "ratchet 0.2.0 (unmodified) + bellteam-rules v1 + warning wrapper",
+  "mcpServers": {},
+  "hooks": {
+    "claude": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|read_file|search_replace|write|mcp__.*_pull_request",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "env BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook claude"
+            }
+          ]
+        }
+      ]
+    },
+    "codex": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash|apply_patch|Write|Edit|MultiEdit|NotebookEdit|mcp__.*_pull_request",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "env BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook codex"
+            }
+          ]
+        }
+      ]
+    },
+    "cursor": {
+      "preToolUse": [
+        {
+          "command": "env BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook cursor",
+          "matcher": "Shell|Read|Write|Edit|StrReplace|Delete|MultiEdit|NotebookEdit"
+        }
+      ]
+    },
+    "antigravity": {
+      "ratchet": {
+        "PreToolUse": [
+          {
+            "matcher": "run_command|read_file|view_file|view_file_outline|view_code_item|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|sed_file",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "env BELLTEAM_RATCHET_CONFIG=/app/config/ratchet node /app/integrations/ratchet/bin/bellteam-ratchet.mjs hook antigravity",
+                "timeout": 10
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "owns": {
+    "commandIncludes": [
+      "/app/integrations/ratchet/bin/bellteam-ratchet.mjs hook "
+    ]
+  }
+}

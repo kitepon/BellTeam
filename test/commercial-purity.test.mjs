@@ -6,8 +6,8 @@ import { mergeProducts } from '../src/harness-entries.mjs'
 // MI-01(c): the image carries commercial standard products only; host-only tools come from the optional overlay.
 test('config/harness-products.json names no internal product, and an absent overlay leaves it as it is', async () => {
   const text = await readFile(new URL('../config/harness-products.json', import.meta.url), 'utf8')
-  assert.doesNotMatch(text, /xarticle|typesafe|caveat|ratchet|notebooklm|internal-extras|shared\/tools/iu)
+  assert.doesNotMatch(text, /xarticle|typesafe|caveat|notebooklm|internal-extras|shared\/tools/iu)
   const products = JSON.parse(text)
-  assert.deepEqual(products.map(item => item.product), ['lattice', 'throughline', 'rtk', 'approval-box', 'aiterm'])
+  assert.deepEqual(products.map(item => item.product), ['lattice', 'throughline', 'rtk', 'approval-box', 'aiterm', 'ratchet'])
   assert.deepEqual(mergeProducts(products, null), products)
 })

@@ -87,6 +87,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --cache /root/.npm
 COPY . .
+# Bundled prohibition rules: the pinned, sha256-checked upstream Ratchet next to the wrapper (license: config/ratchet-LICENSE).
+RUN bash integrations/ratchet/install.sh --in-tree
 COPY distribution/server/install-resume-state.sh distribution/server/compose.aiterm-checkpoint.yaml ./
 # The builtin lattice child runs the same pinned Lattice CLI as its signed asset (docs/architecture/modules/runtime/lattice-child.md).
 RUN mkdir /tmp/lattice-deps && cp distribution/lattice/package.json distribution/lattice/package-lock.json /tmp/lattice-deps/ \

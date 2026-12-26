@@ -35,6 +35,9 @@ on:
       - scripts/lattice-sensor-init
       - config/lattice-harness-entries.json
       - config/rtk-harness-entries.json
+      - config/ratchet-harness-entries.json
+      - config/ratchet-LICENSE
+      - config/ratchet/**
       - scripts/assert-state-writers-stopped.sh
       - scripts/patch-npm-bundled.sh
       - scripts/update-cursor.sh

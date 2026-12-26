@@ -1,0 +1,3 @@
+# Public image copy of the Ratchet user-guidance list: the bundled rules, then the Owner-editable custom rules (missing file = no custom rules).
+/app/integrations/ratchet/rules/bellteam-rules.md
+/srv/bellteam/state/ratchet-rules/custom-rules.md

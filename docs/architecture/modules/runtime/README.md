@@ -85,3 +85,13 @@ CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移�
 
 
 The 2026-11-07 durable job / real readiness / restart-limit contract is canonical in [update-jobs.md](update-jobs.md). It supersedes unknown-as-job-state and worker-bound-only acceptance text for new jobs. Legacy historical receipts remain unchanged.
+
+## Bundled Ratchet in the public image (Owner ruling F4, 2026-12-26)
+
+| Item | Content |
+| --- | --- |
+| Binary | `Dockerfile` runs `integrations/ratchet/install.sh --in-tree` (pinned v0.2.0, sha256 checked per arch); license `config/ratchet-LICENSE` |
+| Seat hooks | E2 item `ratchet` in `config/harness-products.json` -> `config/ratchet-harness-entries.json` (same matchers as the module, `/app` paths) |
+| Rules | `config/ratchet/user-guidance`: bundled rules + `/srv/bellteam/state/ratchet-rules/custom-rules.md` (written by the server, read by seats) |
+| In-house | the host overlay's `ratchet` item replaces the bundled one in place |
+| Not covered | remote seats of a public install get no Ratchet hook (`remote-seats.mjs` reads the shared-tools path) |
