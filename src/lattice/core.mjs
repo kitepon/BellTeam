@@ -35,7 +35,7 @@ const parse = text => { try { return JSON.parse(text) } catch { return undefined
 // Chart state of one child generation: a memo per chart, re-read only when its token moves or it is dirty (README State it owns, task a95).
 // README L13 (a509, Owner 2026-11-22): the first sweep of a child generation waits 3 minutes, so the body's auto-resume of cut turns comes first.
 export const FIRST_NUDGE_MS = 180_000
-export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId = 'bot-7b140b27', refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS, chartDeadlineMs = CHART_DEADLINE_MS,
+export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS, chartDeadlineMs = CHART_DEADLINE_MS,
   log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }) }) {
   let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
   const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map(), endedSent = new Set()
@@ -45,7 +45,16 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     locks.set(id, next.then(() => {}, () => {}))
     return next
   }
-  let roster = []
+  let roster = [], coordinator = { state: 'absent' }, coordinatorLogged = null
+  // README "Coordinator setting": the operator's file wins; without one, the built-in 統括 job title.
+  const isCoordinator = createdBy => Boolean(createdBy) && (coordinator.state === 'valid' ? createdBy === coordinator.botId
+    : coordinator.state === 'absent' && roster.some(member => member.id === createdBy && !member.deleting && member.jobTitleId === 'coordinator'))
+  async function readCoordinator() {
+    coordinator = await cli.coordinator()
+    const detail = coordinator.state === 'invalid' ? coordinator.detail : null
+    if (detail && detail !== coordinatorLogged) log(`lattice-coordinator ${detail}`)
+    coordinatorLogged = detail
+  }
   const notices = createNoticeDelivery({ run: (id, args) => lattice(id, args), log })
 
   // Codes go to the diagnostic log only; the snapshot says just 'lattice-read'.
@@ -59,7 +68,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   // K2 tokens; a failed probe or no chart is null (the caller reads again).
   const sourcesOf = ids => cli.sources(ids).catch(() => new Map())
   const othersOf = memo => [...new Set((memo.projection?.externals ?? []).map(item => item.projectId))].sort()
-  const viewOf = (memo, rosterBad) => JSON.stringify([rosterBad, roster, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
+  const viewOf = (memo, rosterBad) => JSON.stringify([rosterBad, roster, coordinator, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
   // Own source (from K1 when the caller has it) + each external predecessor chart's source (README L4): no time ceiling.
   // byId = tokens the caller already holds (one K1 list or K2 call for the round); only an external chart missing from it costs a process.
   // A complete byId (a K1 list) knows every chart: an id missing from it is gone. Own and missing tokens come in one K2 process.
@@ -159,7 +168,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     const known = new Map(roster.filter(member => !member.deleting).map(member => [member.id, member]))
     Object.assign(memo, { projection, view: viewKey })
     const createdBy = meta.createdBy ?? projection.createdBy
-    commit(id, memo, { name: meta.name, createdBy, coordinator: createdBy === coordinatorId, state: projection.state, verifiedAt: projection.verifiedAt,
+    commit(id, memo, { name: meta.name, createdBy, coordinator: isCoordinator(createdBy), state: projection.state, verifiedAt: projection.verifiedAt,
       degraded: rosterBad ? ['members'] : [],
       members: projection.memberIds.filter(botId => known.has(botId)).map(botId => ({ botId, name: known.get(botId).name, color: known.get(botId).color,
         avatarVersion: known.get(botId).avatarVersion })),
@@ -170,7 +179,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   // One roster read per root call; a failed read keeps the last roster and reports true.
   const rosterReader = effect => {
     let pending
-    return () => pending ??= effect('members.list', {}).then(value => { roster = value.members; return false }, () => true)
+    // A body older than the jobTitle param refuses it as LATTICE_INVALID; ask it the old way.
+    const list = () => effect('members.list', { jobTitle: true }).catch(error => { if (error?.code !== 'LATTICE_INVALID') throw error; return effect('members.list', {}) })
+    return () => pending ??= readCoordinator().then(list).then(value => { roster = value.members; return false }, () => true)
   }
   async function syncAll(ids, effect, rows = new Map(), byId, live = false, limit) {
     const members = rosterReader(effect)
@@ -261,7 +272,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
         const version = current !== null && current === memo.token && !memo.dirty && memo.view === viewOf(memo, rosterBad)
           ? { epoch, version: memo.version } : {}
         if (!memo?.content) unread = true
-        return { projectId: row.id, name: row.name, coordinator: createdBy === coordinatorId, createdBy, ...version,
+        return { projectId: row.id, name: row.name, coordinator: isCoordinator(createdBy), createdBy, ...version,
           counts: memo?.projection?.counts ?? { total: 0, done: 0, working: 0, waiting: 0, blocked: 0, connections: 0 },
           activeMembers: [...new Set((memo?.content?.cards ?? []).filter(card => card.state === 'in-progress' && card.producer).map(card => card.producer))].sort(),
           updatedAt: memo?.projection?.updatedAt ?? null, state: memo?.content?.state ?? 'unavailable' }

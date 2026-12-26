@@ -321,6 +321,7 @@ function rig(extra = {}) {
     },
     async sources(ids) { cli.calls.push(`${SOURCE} ${ids.join(',')}`); if (cli.fail.has('source')) throw new Error('probe'); return new Map(ids.map(id => [id, cli.charts.includes(id) ? String(cli.tokens[id]) : null])) },
     exists: async id => cli.charts.includes(id),
+    setting: { state: 'valid', botId: 'bot-7b140b27' }, async coordinator() { return cli.setting },
     async setName(id, name, from) { cli.named.push([id, name, from]); cli.metas[id] = { ...cli.metas[id], name }; cli.tokens[id] = Number(cli.tokens[id] ?? 0) + 1 }, // K1: an identity change moves the token
     async migrateLegacy() { return { names: 0, record: false } },
     news: {}, async readNewsRecord() { return cli.news }, async writeNewsRecord(value) { cli.news = JSON.parse(JSON.stringify(value)) },
@@ -351,6 +352,35 @@ function chartRead({ agent = 'bot-7b140b27', minute = 1, status = 'in-progress' 
     deps: [{ from: ref('p1', 't1'), to: ref('p1', 't2') }], events: [ev('plan', 't1', agent, minute), ev('start', 't1', 'bot-a', minute + 1)] })])
 }
 const READ = 'todo display read --json --open', SOURCE = 'charts source'
+
+test('core: a body without the jobTitle param is asked the old way', async () => {
+  const x = rig()
+  const old = async (method, params) => { if (params?.jobTitle) throw Object.assign(new Error('LATTICE_INVALID'), { code: 'LATTICE_INVALID' }); return x.effect(method, params) }
+  assert.deepEqual((await x.core.chart({ projectId: 'alpha' }, old)).degraded, [])
+})
+
+test('core: coordinator = operator file, else 統括 job title; invalid file marks none', async () => {
+  const x = rig()
+  x.cli.setting = { state: 'absent' }
+  x.world.members = roster(['bot-7b140b27', 'bot-a']).map(member => ({ ...member, jobTitleId: member.id === 'bot-a' ? 'general' : 'coordinator' }))
+  const flag = async () => (await x.core.charts({}, x.effect)).charts[0].coordinator
+  await x.chart()
+  assert.equal(await flag(), true)
+  x.cli.setting = { state: 'valid', botId: null }
+  assert.equal(await flag(), false)
+  x.cli.setting = { state: 'invalid', detail: 'BAD_JSON' }
+  assert.deepEqual([await flag(), await flag(), x.logs.filter(line => line === 'lattice-coordinator BAD_JSON').length], [false, false, 1])
+})
+
+test('cli: coordinator.json is read, never touched', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'lattice-coordinator-')), cli = createLatticeCli({ stateDir: dir }), file = join(dir, 'coordinator.json')
+  assert.deepEqual(await cli.coordinator(), { state: 'absent' })
+  for (const [text, expected] of [['{"botId":"bot-a"}', { state: 'valid', botId: 'bot-a' }], ['{"botId":null}', { state: 'valid', botId: null }], ['{}', { state: 'invalid', detail: 'BAD_SHAPE' }], ['x', { state: 'invalid', detail: 'BAD_JSON' }]]) {
+    await writeFile(file, text)
+    assert.deepEqual([await cli.coordinator(), await readFile(file, 'utf8')], [expected, text])
+  }
+  await rm(dir, { recursive: true })
+})
 
 test('core: snapshot shape, members only for producers and waiters, coordinator flag', async () => {
   const x = rig()
