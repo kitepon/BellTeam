@@ -124,7 +124,7 @@ flowchart TD
 | 場面 | 停止・後始末・返却先 |
 | --- | --- |
 | AppStoreがbackgroundへ | foregroundTaskをcancel、stopEventsでSSE task・資源再取得taskをcancelして保留集合を消す |
-| activeへ復帰してready | SSE taskが生きていれば（Macの窓がフォーカスを戻しただけ）何もしない。無ければ（backgroundから戻った）前のforegroundTaskをcancel、session.flush、一覧/購読本体状態、AI停止、Apple権利を順に確認。取消を各境界で確認してSSE・通知を開始 |
+| activeへ復帰してready | SSE taskが生きていれば（Macの窓がフォーカスを戻しただけ）何もしない。無ければ（backgroundから戻った）前のforegroundTaskをcancel、session.flush、すぐSSEを開始し、本体の購読状態・AI停止・Apple権利（→役割の確認）を並行で読む。一覧はSSEのreadyが一度読み、2秒たってもreadyが無い時だけ直接読む。役割の確認後、親に外された端末はSSEを止めて通知登録しない（確認が終わるまでの短い間はイベントを受ける＝起動時と同じ）。それ以外は取消を確認して通知登録 |
 | 会話が非activeまたは非表示 | readerと過去読取taskをcancel、世代を増加。背景送信は専用の実行時間管理を通る |
 | SSE終了・通信失敗・HTTP429/5xx | 画面へ再接続中と表示。1秒から倍増し最大30秒。30秒超の接続後は遅延・連続失敗数をリセット（その接続を終えた切断は新しい連続の1回目：`AppStore.eventsFailures`）。URLError連続5回目に診断 |
 | SSE認証失敗 | requireLoginへ渡して再接続loopを終了 |

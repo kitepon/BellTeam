@@ -157,7 +157,7 @@ private struct ConversationContent: View {
                 Group { if initialLoadFailed { failedConversation } else { emptyConversation } }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             } else {
-                ConversationList(messages: messages, queue: queue, rowContext: rowContext,
+                ConversationList(messages: messages, isRoom: target.isRoom, queue: queue, rowContext: rowContext,
                                  hasMore: hasMore, loading: loading, loadingOlder: loadingOlder, olderPagesRead: olderPagesRead,
                                  bottomInset: 18 + (hasAttachments ? attachmentStripHeight : 0),
                                  opening: opening, scrollToBottomRevision: scrollToBottomRevision, jump: jumpRequest,
@@ -1357,6 +1357,33 @@ struct RoomLead: Equatable {
     }
 }
 
+extension TimelineMessage {
+    /// The row's split of a room member's body into the line beside the avatar and the rest; nil when the row shows it whole.
+    func roomLead(isRoom: Bool, thinking: Bool = false) -> RoomLead? {
+        guard isRoom, !isOutgoing, !isPeer, !thinking, displayedImageURLs.isEmpty,
+              replyTo == nil, (files ?? []).isEmpty, image != true,
+              origin.map({ !($0.isForward || $0.isShare) }) ?? true,
+              let text = message else { return nil }
+        return RoomLead(text)
+    }
+
+    /// The strings the row hands to `MessageText`; the list prewarms exactly these (conversation.md「本文と一覧への反映」).
+    func bodySources(isRoom: Bool) -> [String] {
+        var row = self
+        if let event = machineEvent {
+            guard event.isBubble else { return [] }
+            row = replacingText(event.text)
+        }
+        guard !row.isPeer, let text = row.message, !text.isEmpty else { return [] }
+        if let origin = row.origin, origin.isForward || origin.isShare {
+            let parts = origin.split(text)
+            return [parts.comment, parts.content].filter { !$0.isEmpty }
+        }
+        guard let lead = row.roomLead(isRoom: isRoom) else { return [text] }
+        return [lead.first, lead.rest].filter { !$0.isEmpty }
+    }
+}
+
 private struct MessageRow: View, Equatable {
     let message: TimelineMessage
     let isRoom: Bool
@@ -1383,11 +1410,7 @@ private struct MessageRow: View, Equatable {
     /// ルームのメンバー発言: 左上に44ptのアバター、横に名前（上）と本文の1行目（下端そろえ）。
     /// 1行目を横に置けるのは、引用・画像・ファイル・転送・思考が無い通常の本文だけ（置けなければ名前だけ）。
     private var roomLead: RoomLead? {
-        guard isRoomMemberCard, !thinking, !hasImageStack, message.displayedImageURLs.isEmpty,
-              message.replyTo == nil, (message.files ?? []).isEmpty, message.image != true,
-              message.origin.map({ !($0.isForward || $0.isShare) }) ?? true,
-              let text = message.message else { return nil }
-        return RoomLead(text)
+        message.roomLead(isRoom: isRoom, thinking: thinking)
     }
 
     @ViewBuilder private func senderHeader(_ name: String, color: Color, lead: RoomLead? = nil) -> some View {

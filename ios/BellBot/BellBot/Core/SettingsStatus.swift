@@ -40,7 +40,7 @@ struct AIAuthEntry: Equatable {
     let harnessID: String
     let name: String
     let slot: String?
-    let progress: AuthenticationProgress
+    var progress: AuthenticationProgress
     /// The account's e-mail label (Claude slots), shown only on its own login screen.
     var accountLabel: String? = nil
     var limitLine: String? = nil

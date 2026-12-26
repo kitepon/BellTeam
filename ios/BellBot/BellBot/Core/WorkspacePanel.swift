@@ -34,6 +34,23 @@ enum WorkspacePathLinks {
         return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "path" }?.value
     }
 
+    private static let cache: NSCache<NSString, NSString> = {
+        let cache = NSCache<NSString, NSString>()
+        cache.countLimit = 4000
+        cache.totalCostLimit = 8_000_000
+        return cache
+    }()
+
+    /// `linkify` remembered per source, so the off-main prewarm pays for it and the row only looks it up.
+    static func linked(_ source: String) -> String {
+        if let hit = cache.object(forKey: source as NSString) { return hit as String }
+        let result = linkify(source)
+        cache.setObject(result as NSString, forKey: source as NSString, cost: result.utf8.count)
+        return result
+    }
+
+    static func forget() { cache.removeAllObjects() }
+
     /// Fenced code stays as it is; inline code that is exactly a path becomes a link too.
     static func linkify(_ source: String) -> String {
         var fenced = false

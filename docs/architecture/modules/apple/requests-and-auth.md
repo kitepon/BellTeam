@@ -111,6 +111,33 @@ flowchart TD
 
 入力は送信callback前、scene非active、auth変更で消す。busyはdeferで解除。performの認証失敗はrequireLogin、それ以外は画面errorとGETならread/変更ならsecretWrite診断。poll失敗はエラーを表示しloop終了。pollは非activeでもsleepのloopを続けるがGETは開始しない。startGuideはsetup応答がreadyでない場合throwし、続く共通一覧取得の失敗でも会話への移動を完了しない。HTTP受付と初回利用ready、案内役の処理完了は別段階。
 
+## 設定ホームのAI状態の読み
+
+設定ホームの「AIの認証」行（`SettingsHomeState.loadAI` → `SettingsSummary.ai`）は、各ログインの読みを並べて出し、届いた物から反映する。公開の口は変えない（`GET /api/harness-auth`・`GET /api/harness-auth/:harness[?slot=2nd]`・`GET /api/accounts`）。状態の持ち主は`SettingsHomeState.aiEntries`だけ。
+
+```mermaid
+flowchart LR
+  Reload["reload（開く・前面・SSE）"] --> Both["並行: GET /api/harness-auth と GET /api/accounts"]
+  Both --> Slots["対象の順の表（一覧の順、Claudeは1st・2nd）"]
+  Slots --> Publish["aiEntries = 順の表。値は前回の値、無ければ checking"]
+  Publish --> Fan["読みが要る対象だけ並行GET（login・未インストールは読まない）"]
+  Fan --> Apply["届いた対象の位置だけ置き換える"]
+  Apply --> Card["SettingsSummary.ai"]
+```
+
+| 状態（1対象） | 出来事 | 次 |
+| --- | --- | --- |
+| 前回の値なし | 対象の順の表ができた | checking（loginや未インストールがあればその値） |
+| checking / 前回の値 | その対象のGETが成功 | 応答の段階 |
+| checking / 前回の値 | その対象のGETが失敗 | unknown（診断を送る。他の対象は続ける） |
+| どれでも | 認証エラー | 残りの読みを取り消し、requireLogin |
+| どれでも | 一覧 `GET /api/harness-auth` が失敗 | aiEntries = nil（従来どおり「確認できません」） |
+| どれでも | 取消（画面を閉じる・次の読み） | その時点の値を保つ |
+
+`/api/accounts`の失敗：404は古い本体（Claudeは1行）、401・403は全部取り消してrequireLogin、それ以外は他のAIを保ち「Claudeのアカウント」の確認できません行（`ClaudeAccountsRead.unreadableEntry`）を足す。この行は前回値の引き当て（harnessIDとslot）から除く。
+
+`reload`は1本ずつで、重なった要求は後で1回にまとめる（従来どおり）。端末の再起動で持ち越す状態は無い。
+
 ## 初回設定後のAI再認証
 
 ```mermaid

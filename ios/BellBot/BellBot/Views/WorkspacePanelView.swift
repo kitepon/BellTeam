@@ -9,12 +9,17 @@ struct WorkspacePanelView: View {
     /// Set when shown in the side pane (no sheet to dismiss).
     var rail: String? = nil
     var tab: String? = nil
+    /// The side pane: keep the loaded page for the next visit. `requestID` tells a restored request from a new one.
+    var keep = false
+    var requestID = UUID()
     var onClose: (() -> Void)? = nil
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @State private var phase: Phase = .loading
+    @State private var panel: PanelWebCache.Panel?
+    @State private var reloadedAfterCrash = false
 
-    enum Phase: Equatable { case loading, ready(URL), failed(String) }
+    enum Phase: Equatable { case loading, ready, failed(String) }
 
     var body: some View {
         NavigationStack {
@@ -22,8 +27,8 @@ struct WorkspacePanelView: View {
                 switch phase {
                 case .loading:
                     ProgressView("ワークスペースを開いています").frame(maxWidth: .infinity, maxHeight: .infinity)
-                case .ready(let url):
-                    PanelWebView(url: url, webDataStore: store.webDataStore) { phase = .failed($0) }
+                case .ready:
+                    if let panel { PanelWebView(panel: panel).id(ObjectIdentifier(panel)) }
                 case .failed(let reason):
                     VStack(spacing: 12) {
                         Text("ワークスペースを開けませんでした").font(.headline)
@@ -40,9 +45,15 @@ struct WorkspacePanelView: View {
         .task { await open() }
     }
 
+    private var cacheKey: String { PanelWebCache.key(botId: botId, roomId: roomId, rail: rail) }
+
     private func open() async {
         phase = .loading
         guard let origin = store.serverURL else { phase = .failed(String(localized: "接続先が設定されていません")); return }
+        if keep, let kept = store.panelCache.panel(for: cacheKey, requestID: requestID, navigates: path != nil || tab != nil) {
+            show(kept)
+            return
+        }
         do {
             var url = try await store.api.workspacePanelURL(origin: origin, botId: botId, roomId: roomId, path: path)
             let extra = [("rail", rail), ("tab", tab)].compactMap { name, value in value.map { URLQueryItem(name: name, value: $0) } }
@@ -50,32 +61,88 @@ struct WorkspacePanelView: View {
                 parts.queryItems = (parts.queryItems ?? []) + extra
                 url = parts.url ?? url
             }
-            phase = .ready(url)
+            let loading = PanelWebCache.Panel(url: url, key: cacheKey, requestID: requestID, webDataStore: store.webDataStore)
+            if keep { loading.onLoaded = { [weak cache = store.panelCache] in cache?.insert($0) } }
+            show(loading)
         }
         catch { phase = .failed(error.localizedDescription) }
+    }
+
+    private func show(_ next: PanelWebCache.Panel) {
+        next.onFailure = { [weak cache = store.panelCache] reason in cache?.discard(next); phase = .failed(reason) }
+        // A dead WebContent process is read again once; a page that keeps dying shows the retry button.
+        next.onTerminate = { [weak cache = store.panelCache] in
+            cache?.discard(next)
+            if reloadedAfterCrash { phase = .failed(URLError(.networkConnectionLost).localizedDescription) }
+            else { reloadedAfterCrash = true; Task { await open() } }
+        }
+        panel = next
+        phase = .ready
     }
 }
 
 private struct PanelWebView: UIViewRepresentable {
-    let url: URL
-    let webDataStore: WKWebsiteDataStore
-    let onFailure: (String) -> Void
+    let panel: PanelWebCache.Panel
 
-    func makeUIView(context: Context) -> WKWebView {
-        let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = webDataStore
-        let view = WKWebView(frame: .zero, configuration: configuration)
-        view.navigationDelegate = context.coordinator
-        view.load(URLRequest(url: url))
-        return view
+    func makeUIView(context: Context) -> UIView {
+        let container = UIView()
+        panel.webView.frame = container.bounds
+        panel.webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.addSubview(panel.webView)
+        return container
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
-    func makeCoordinator() -> Coordinator { Coordinator(onFailure: onFailure) }
+    func updateUIView(_ uiView: UIView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
-        let onFailure: (String) -> Void
-        init(onFailure: @escaping (String) -> Void) { self.onFailure = onFailure }
+    /// Out of the window, the page sees `document.hidden` and pauses its streams.
+    static func dismantleUIView(_ uiView: UIView, coordinator: ()) {
+        uiView.subviews.forEach { $0.removeFromSuperview() }
+    }
+}
+
+/// At most two loaded workspace pages, newest use kept (conversation.md「ワークスペース枠」).
+@MainActor
+final class PanelWebCache {
+    static let limit = 2
+    /// The panel session's own lifetime on the server.
+    static let lifetime: TimeInterval = 12 * 60 * 60
+
+    static func key(botId: String?, roomId: String?, rail: String?) -> String { [botId, roomId, rail].map { $0 ?? "" }.joined(separator: "|") }
+
+    /// One page, its web view and its delegate (the web view holds the delegate weakly).
+    final class Panel: NSObject, WKNavigationDelegate {
+        let url: URL
+        let key: String
+        var requestID: UUID
+        let createdAt = Date()
+        var lastUsedAt = Date()
+        let webView: WKWebView
+        var onFailure: (String) -> Void = { _ in }
+        var onTerminate: () -> Void = {}
+        var onLoaded: ((Panel) -> Void)?
+        private var refused = false
+
+        init(url: URL, key: String, requestID: UUID, webDataStore: WKWebsiteDataStore) {
+            self.url = url
+            self.key = key
+            self.requestID = requestID
+            let configuration = WKWebViewConfiguration()
+            configuration.websiteDataStore = webDataStore
+            webView = WKWebView(frame: .zero, configuration: configuration)
+            super.init()
+            webView.navigationDelegate = self
+            webView.load(URLRequest(url: url))
+        }
+
+        var onScreen: Bool { webView.window != nil }
+
+        /// Ends the page's sockets and media now, not when the view is freed.
+        func close() {
+            webView.stopLoading()
+            webView.navigationDelegate = nil
+            webView.removeFromSuperview()
+            if let blank = URL(string: "about:blank") { webView.load(URLRequest(url: blank)) }
+        }
 
         // A link to another site opens in the system browser; the panel stays on the server's origin.
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
@@ -85,7 +152,71 @@ private struct PanelWebView: UIViewRepresentable {
             return .cancel
         }
 
+        func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+            if response.isForMainFrame, let http = response.response as? HTTPURLResponse, http.statusCode >= 400 { refused = true }
+            return .allow
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            if !refused { onLoaded?(self) }
+            onLoaded = nil
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { onTerminate() }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { onFailure(error.localizedDescription) }
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { onFailure(error.localizedDescription) }
+    }
+
+    private(set) var panels: [String: Panel] = [:]
+    private var memoryWarning: NSObjectProtocol?
+
+    init() {
+        memoryWarning = NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.removeOffscreen() }
+        }
+    }
+
+    deinit { if let memoryWarning { NotificationCenter.default.removeObserver(memoryWarning) } }
+
+    /// The kept page for a visit, or nil when it must be read again. A request that names a file or tab reuses
+    /// only the page it loaded itself, so returning to its conversation keeps the page.
+    func panel(for key: String, requestID: UUID, navigates: Bool, now: Date = Date()) -> Panel? {
+        guard let kept = panels[key], !kept.onScreen else { return nil }
+        if now.timeIntervalSince(kept.createdAt) >= Self.lifetime || (navigates && kept.requestID != requestID) {
+            discard(kept)
+            return nil
+        }
+        kept.requestID = requestID
+        kept.lastUsedAt = now
+        return kept
+    }
+
+    func insert(_ panel: Panel) {
+        if let old = panels[panel.key], old !== panel { discard(old) }
+        panels[panel.key] = panel
+        while panels.count > Self.limit, let oldest = panels.values.min(by: { $0.lastUsedAt < $1.lastUsedAt }) { discard(oldest) }
+    }
+
+    func discard(_ panel: Panel) {
+        guard panels[panel.key] === panel else { return }
+        panels[panel.key] = nil
+        // A page still on screen is left to its view; it is only no longer kept.
+        if !panel.onScreen { panel.close() }
+    }
+
+    func removeAll() {
+        let all = Array(panels.values)
+        panels = [:]
+        all.forEach { $0.close() }
+    }
+
+    /// Reconnected events (the server may have restarted) and memory warnings: what is not being looked at goes.
+    func removeOffscreen() {
+        panels.values.filter { !$0.onScreen }.forEach(discard)
+    }
+
+    /// Deleted members and rooms.
+    func prune(keeping ids: Set<String>) {
+        panels.values.filter { panel in !panel.key.split(separator: "|").contains { ids.contains(String($0)) } }.forEach(discard)
     }
 }
