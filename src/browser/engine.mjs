@@ -8,6 +8,7 @@ import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChun
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 import { normalizeUxInput, runUxAudit } from './ux-audit.mjs'
 
+const HANDOFF_IDLE_MS = 24 * 60 * 60 * 1000 // an unwatched handover nobody touched for this long is abandoned
 const MAX_UX_AUDITS = 2 // concurrent audits per Body: each one is a Chromium tab with its own context
 
 // Separate sidecar Xvfb + Chromium process per profile slot: 'seat-<botId>' for per_bot, 'shared', or 'owner' (also used by browser-gemini-tab).
@@ -373,6 +374,7 @@ export function createBrowserService({
   // The CDP socket is gone: its sessions are dead. Match the instance, so a late close cannot take a replacement driver with it.
   function evictDriver(driverKey, creating, driver) {
     if (drivers.get(driverKey) === creating) drivers.delete(driverKey)
+    void Promise.resolve(driver.close?.()).catch(() => {})
     for (const session of [...sessions.values()]) {
       if (session.driver !== driver) continue
       sessions.delete(session.sessionId)
@@ -540,14 +542,14 @@ export function createBrowserService({
     return session
   }
 
-  async function enforceCapacity(maxConcurrentSessions) {
+  function expiredSessions() {
     const idleTimeoutMs = settingsStore.configuration().settings.idleTimeoutSec * 1000
     const current = now()
-    for (const s of [...sessions.values()]) {
-      if (!s.handoffReason && s.subscribers.size === 0 && current - s.lastActiveAt >= idleTimeoutMs) {
-        await closeSessionInternal(s.sessionId)
-      }
-    }
+    return [...sessions.values()].filter(s => s.subscribers.size === 0 && current - s.lastActiveAt >= (s.handoffReason ? HANDOFF_IDLE_MS : idleTimeoutMs))
+  }
+
+  async function enforceCapacity(maxConcurrentSessions) {
+    for (const s of expiredSessions()) await closeSessionInternal(s.sessionId)
     while (sessions.size >= maxConcurrentSessions) {
       const candidate = [...sessions.values()]
         .filter(s => !s.handoffReason && s.subscribers.size === 0)
@@ -566,15 +568,7 @@ export function createBrowserService({
     async initialize() {
       await settingsStore.initialize()
       runtime?.start()
-      reaperTimer = setInterval(() => {
-        const idleTimeoutMs = settingsStore.configuration().settings.idleTimeoutSec * 1000
-        const current = now()
-        for (const s of [...sessions.values()]) {
-          if (!s.handoffReason && s.subscribers.size === 0 && current - s.lastActiveAt >= idleTimeoutMs) {
-            void closeSessionInternal(s.sessionId)
-          }
-        }
-      }, 30_000)
+      reaperTimer = setInterval(() => { for (const s of expiredSessions()) void closeSessionInternal(s.sessionId) }, 30_000)
       reaperTimer.unref?.()
     },
 
@@ -653,6 +647,7 @@ export function createBrowserService({
       const handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
       if (session) {
         session.handoffReason = handoffReason
+        touch(session)
         broadcastState(session)
       } else {
         session = registerSession({ ownerBotId: null, engine: 'builtin', profileMode: 'owner', slot, driverKey: `builtin:${slot}`, driver, created: { targetId, url, title: url }, safeUrl: url, handoffReason })
@@ -934,6 +929,7 @@ export function createBrowserService({
       })
 
       wsConn.on('close', () => {
+        touch(session) // a panel just looked: do not expire on the next tick
         session.subscribers.delete(wsConn)
         for (const [id, peer] of [...session.peers]) if (peer.sub === wsConn) closePeer(session, id)
         syncScreencast(session)

@@ -820,8 +820,9 @@ function parseMcpToolJson(result, method) {
   catch { throw browserError('EXTERNAL_BROWSER_INVALID_RESPONSE', 502, `Invalid JSON from chrome-ops-mcp ${method}`) }
 }
 
-export function wrapChromeOpsToolCaller({ callTool, close = async () => {} }) {
+export function wrapChromeOpsToolCaller({ callTool, close = async () => {}, closed = undefined }) {
   return {
+    closed,
     async checkConnected() {
       const status = await callTool('chrome_status', {})
       if (!status?.connected) {
@@ -868,6 +869,7 @@ export function createChromeOpsMcpClientFactory({ project, terminals = () => nul
         ...(target.ssh.host_key_alias ? ['-o', `HostKeyAlias=${target.ssh.host_key_alias}`] : []),
         '-o', `IdentityAgent=${target.ssh.identity_agent}`,
         '-o', 'ForwardAgent=no', '-o', 'ClearAllForwardings=yes',
+        '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=3', // a dead network ends ssh, which closes the transport
         '-p', String(target.port ?? 22),
         `${target.user}@${target.host}`, '--', command,
       ]
@@ -877,6 +879,7 @@ export function createChromeOpsMcpClientFactory({ project, terminals = () => nul
     }
 
     const mcpClient = new Client({ name: 'bellteam-browser-external', version: '0.1.0' }, { capabilities: {} })
+    const closed = new Promise(resolve => { mcpClient.onclose = resolve }) // child exit or close(); a promise so a late listener still hears it
     try {
       await mcpClient.connect(new StdioClientTransport({ ...transportSpec, stderr: 'ignore' }))
     } catch {
@@ -885,6 +888,7 @@ export function createChromeOpsMcpClientFactory({ project, terminals = () => nul
     const wrapped = wrapChromeOpsToolCaller({
       callTool: async (name, args = {}) => parseMcpToolJson(await mcpClient.callTool({ name, arguments: args }), name),
       close: () => mcpClient.close().catch(() => {}),
+      closed,
     })
     try {
       await wrapped.checkConnected()
@@ -901,7 +905,7 @@ export function createExternalChromeOpsDriver({ externalClient }) {
     throw browserError('EXTERNAL_BROWSER_OFFLINE', 503, 'External Chrome Ops MCP is not configured or reachable')
   }
   return {
-    onTargetEvent() { return () => {} },
+    onTargetEvent(handler) { void externalClient.closed?.then(() => handler({ type: 'closed' })); return () => {} },
     async createTab(url) {
       const res = await externalClient.openTab(url)
       return { targetId: String(res.tabId), url: res.url ?? url, title: res.title ?? url }

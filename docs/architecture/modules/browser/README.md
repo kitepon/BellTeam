@@ -35,7 +35,7 @@ Bot への通知が受け付けられてから状態を移す。セッション�
 
 Sessions live only in Body memory. Two ways out exist for the ones the idle reaper leaves behind.
 
-- A handover (`handoffReason` set) has a fixed bound of 24 h without activity instead of `idleTimeoutSec`. Activity is any Bot or Owner call, a repeated handover request, or a live-ws message. A session with any subscriber is never expired, so a login in progress is not cut. Expiry is the ordinary session close, run by the same 30 s reaper and by the capacity check. The Bot's next call gets `BROWSER_SESSION_NOT_FOUND` and it may open and hand over again.
+- A handover (`handoffReason` set) has a fixed bound of 24 h without activity instead of `idleTimeoutSec`. Activity is any Bot or Owner call, a repeated handover request, or a live-ws message. A session with any subscriber is never expired, so a login in progress is not cut. Expiry is the ordinary session close, run by the same 30 s reaper and by the capacity check; early eviction for capacity still never takes a handover. A subscriber leaving also counts as activity. A Gemini slot whose login tab is closed this way is stopped by the gemini-tab reconcile. The Bot's next call gets `BROWSER_SESSION_NOT_FOUND` and it may open and hand over again.
 - An external Chrome session is bound to its `chrome-ops-mcp` transport. When the transport closes, the driver is evicted exactly like a closed sidecar CDP socket (`lf-cdp-close`), and the next `browser_open` connects again. The SSH transport sends `ServerAliveInterval=30` / `ServerAliveCountMax=3`, so a dead network closes it within about 90 s.
 
 ```mermaid
@@ -294,6 +294,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | ho-expire | Handoff.Waiting | no subscriber and no activity for 24 h (reaper or capacity check) | Stopped | timeout: session closed as by a manual close; its slot and capacity are freed | ho-expire |
 | ho-watched | Handoff.Waiting | older than 24 h but a subscriber is attached, or activity within 24 h | Handoff.Waiting | limit: not expired | ho-watched |
 | ext-closed | ExternalDriver.Ready | the chrome-ops-mcp transport closes (ssh exit, keepalive lost, server exit) | Stopped | stop: its sessions leave the list and their subscriber sockets close; the next browser_open makes a new driver | ext-closed |
+| gt-tabless-slot | GeminiSlot.TabGone | reconcile finds a seat with no tab and no fork, idle for idleMs or deleted | GeminiTab.Absent | stop: the seat's Xvfb and Chromium released | gt-tabless-slot |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。

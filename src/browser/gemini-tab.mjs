@@ -41,7 +41,7 @@ export function createGeminiTab({ browser, developerAccessAllowed, seatExists = 
   // Seats deleted while their tab was open, and seats with no turn for idleMs (never while the Owner is handling a login in that tab, and never the id being acquired right now).
   // GF-01: a seat with an active fork page never idles out; a deleted seat loses main tab and forks alike.
   const reconcile = async (skipBotId = null) => {
-    for (const botId of new Set([...tabs.keys(), ...forkTabs.keys()])) {
+    for (const botId of new Set([...tabs.keys(), ...forkTabs.keys(), ...lastUsed.keys()])) { // lastUsed: a slot whose tab is gone still runs
       if (botId === skipBotId) continue
       const tab = tabs.get(botId)
       if (!seatExists(botId) || (!tab?.handoff && !forkCount(botId) && now() - (lastUsed.get(botId) ?? 0) >= idleMs)) await stop(botId)
