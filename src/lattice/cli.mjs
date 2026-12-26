@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseWaitAlerts } from './wait-alerts.mjs'
-import { LATTICE_PROJECT_ID, latticeCliCode, latticeError, validLatticeName } from '../lattice-protocol.mjs'
+import { LATTICE_PROJECT_ID, latticeCliCode, latticeError, latticeRunReads, validLatticeName } from '../lattice-protocol.mjs'
 
 const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help', '--help', '--version']
 // stderr keeps 64 KiB: Lattice's JSON refusals (lattice.cli_error.v2) list every problem and run past 4 KiB on a 20-task plan.
@@ -13,6 +13,8 @@ const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help', '--h
 const STDOUT_LIMIT = 64 * 1024 * 1024, STDERR_LIMIT = 64 * 1024
 // At most this many Lattice CLI children at once (README L3): 3 x 540 MB, against 8 x 430 MB seen on 2026-11-19 (a466).
 const CHILDREN_MAX = 3
+// How long the kept catalogue may answer the app's list (README L6a). Writes of this child drop it at once; this only bounds a write made outside it.
+const KEPT_LIST_MS = 60000
 // Calls made for a seat or a screen run in this context and take the next free slot ahead of background reads (refresh tick, nudge, list hydration); README L3.
 const foreground = new AsyncLocalStorage()
 export const urgently = (fn, urgent = true) => foreground.run(urgent, fn)
@@ -37,7 +39,7 @@ export function checkSeatArgs(args, input = null) {
 export const INPUT_TOKEN = '@input'
 
 export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattice', home = '/srv/bellteam/state/lattice-home',
-  stateDir = '/srv/bellteam/state/lattice-module', spawnImpl = spawn, timeoutMs = 60000, maxChildren = CHILDREN_MAX } = {}) {
+  stateDir = '/srv/bellteam/state/lattice-module', spawnImpl = spawn, timeoutMs = 60000, maxChildren = CHILDREN_MAX, now = Date.now } = {}) {
   // The package is bundled with the module, not installed in every tree, so it is resolved at first use.
   let resolved = bin
   const binPath = () => {
@@ -155,30 +157,44 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     return new Map(wanted.map(id => [id, value.charts?.[id] ?? null]))
   }
 
+  // Only this child writes the store (it is the server uid's own), so counting its writes is the change marker of the kept catalogue (README L6a).
+  let writeSeq = 0, activeWrites = 0, kept
+  const writing = async fn => {
+    writeSeq++; activeWrites++
+    try { return await fn() } finally { activeWrites--; writeSeq++ }
+  }
+  const hostWrite = (...args) => writing(() => host(...args))
   const readCatalogue = async spawnHost => {
+    // A read that overlapped any write may hold the state before it: it answers its callers but is never kept.
+    const stamp = writeSeq, clean = activeWrites === 0, readAt = now()
     const value = await host(null, ['charts', 'list', '--json'], {}, undefined, spawnHost)
-    return (value.charts ?? []).filter(chart => LATTICE_PROJECT_ID.test(chart?.project_id ?? '')).map(chart => ({
+    const rows = (value.charts ?? []).filter(chart => LATTICE_PROJECT_ID.test(chart?.project_id ?? '')).map(chart => ({
       id: chart.project_id, name: validLatticeName(chart.name) ? chart.name : null,
       createdBy: typeof chart.created_by === 'string' ? chart.created_by : null, source: chart.source ?? null
     }))
+    // README L28: the same answer carries Lattice's wait alerts.
+    Object.defineProperty(rows, 'waitAlerts', { value: parseWaitAlerts(value) })
+    if (clean) kept = { rows, stamp, readAt }
+    return rows
   }
   let catalogue
   return {
     // K1: every chart under the root in one process: [{id, name, createdBy, source}] (README K1).
     list({ forSummary = false } = {}) {
       if (!forSummary) return joinQueued('list', [], () => readCatalogue(spawnOne))
+      if (kept && activeWrites === 0 && kept.stamp === writeSeq && now() - kept.readAt < KEPT_LIST_MS) return Promise.resolve(kept.rows)
       // Share only summary requests. After a write, a detail read needs its own observation.
       return catalogue ??= readCatalogue(spawnOne).finally(() => { catalogue = undefined })
     },
     sources,
     exists: async id => LATTICE_PROJECT_ID.test(id) && (await sources([id])).get(id) !== null,
     // K4: the chart's display name; the creator is Lattice's (the seat whose run created the store).
-    async setName(id, name, from) { return host(id, ['chart', 'set', '--name', name, '--json'], { LATTICE_SEAT_ID: from }) },
+    async setName(id, name, from) { return hostWrite(id, ['chart', 'set', '--name', name, '--json'], { LATTICE_SEAT_ID: from }) },
     // K7: a code chart bound to its repo, kept current on request (fast-forward only; Lattice's own git and sensor).
     // K4 (0.107.0): lanes whose tasks skip the enforced start gates 1-3; the same value again answers `unchanged`.
-    setNoCodeLanes: (id, lanes) => host(id, ['chart', 'set', '--no-code-lane', lanes.join(','), '--json'], {}, undefined, spawnMaintenance),
-    repoBind: (id, url, branch) => host(id, ['chart', 'repo', 'bind', '--url', url, '--branch', branch, '--json'], {}, undefined, spawnMaintenance),
-    repoSync: id => host(id, ['chart', 'repo', 'sync', '--json'], {}, 120000, spawnMaintenance),
+    setNoCodeLanes: (id, lanes) => hostWrite(id, ['chart', 'set', '--no-code-lane', lanes.join(','), '--json'], {}, undefined, spawnMaintenance),
+    repoBind: (id, url, branch) => hostWrite(id, ['chart', 'repo', 'bind', '--url', url, '--branch', branch, '--json'], {}, undefined, spawnMaintenance),
+    repoSync: id => hostWrite(id, ['chart', 'repo', 'sync', '--json'], {}, 120000, spawnMaintenance),
     // Owner-lane filing record (README L18): one JSON object. Missing = {}.
     // A symlink or malformed file is moved aside (`.invalid-<ms>`) and starts empty; the body adopts a request already filed for the task by its session_label (L18), so nothing is filed twice.
     // README "Coordinator setting": operator-written, read only (never renamed or rewritten).
@@ -198,8 +214,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     // Connection news record (README L26): {<project>/<plan>/<task>/<ref>: {state, content}}, same file rules.
     readNewsRecord: () => readRecord(newsFile),
     writeNewsRecord: value => writeRecord(newsFile, value),
-    // README L28: Lattice's wait alerts (K1 charts list, 0.128.0), the whole chain (todo waits), and the told record {<id>: {to: [Bot ids]}}.
-    waitAlerts: async () => parseWaitAlerts(await host(null, ['charts', 'list', '--json'])),
+    // README L28: the whole chain of a wait alert (todo waits), and the told record {<id>: {to: [Bot ids]}}.
     waits: id => host(id, ['todo', 'waits', '--all-charts', '--json']),
     readWaitAlertRecord: () => readRecord(waitAlertFile),
     writeWaitAlertRecord: value => writeRecord(waitAlertFile, value),
@@ -216,7 +231,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
         const createdBy = typeof value?.createdBy === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/u.test(value.createdBy) && !row.createdBy ? value.createdBy : null
         // Name and creator move independently: an unnamed chart keeps its creator without a made-up name (K4 --created-by alone).
         if (name || createdBy) {
-          await host(row.id, ['chart', 'set', ...(name ? ['--name', name] : []), ...(createdBy ? ['--created-by', createdBy] : []), '--json'], { LATTICE_SEAT_ID: createdBy ?? 'scheduler' })
+          await hostWrite(row.id, ['chart', 'set', ...(name ? ['--name', name] : []), ...(createdBy ? ['--created-by', createdBy] : []), '--json'], { LATTICE_SEAT_ID: createdBy ?? 'scheduler' })
           moved.names++
         }
         await rm(sidecar, { force: true })
@@ -232,12 +247,15 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       checkSeatArgs(args, input)
       if (!LATTICE_PROJECT_ID.test(id)) throw latticeError('LATTICE_PROJECT_INVALID')
       await mkdir(home, { recursive: true, mode: 0o700 })
-      if (input === null) return spawnRun(args, home, envOf(id, env), undefined, signal)
+      // The receipt lookup (L20) reads and is polled: it must not drop the kept catalogue.
+      const read = latticeRunReads({ args, input }) || args.slice(0, 3).join(' ') === 'todo operation show'
+      const counted = fn => read ? fn() : writing(fn)
+      if (input === null) return counted(() => spawnRun(args, home, envOf(id, env), undefined, signal))
       const temp = await mkdtemp(join(tmpdir(), 'lattice-input-'))
       try {
         const file = join(temp, 'input.json')
         await writeFile(file, JSON.stringify(input), { mode: 0o600 })
-        return await spawnRun(args.includes(INPUT_TOKEN) ? args.map(arg => arg === INPUT_TOKEN ? file : arg) : [...args, '--input', file], home, envOf(id, env))
+        return await counted(() => spawnRun(args.includes(INPUT_TOKEN) ? args.map(arg => arg === INPUT_TOKEN ? file : arg) : [...args, '--input', file], home, envOf(id, env)))
       } finally { await rm(temp, { recursive: true, force: true }) }
     },
   }

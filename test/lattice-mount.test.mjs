@@ -44,7 +44,8 @@ test('Owner chart reminders default ON, an explicit OFF and the default survive 
   t.after(() => rm(root, { recursive: true, force: true }))
   const path = join(root, 'reminders.json'), sweeps = []
   const controller = { request: async (method, { projectId, projectIds }) => {
-    if (method === 'nudge') { sweeps.push(projectIds); return }
+    // An older child: refuses the unscoped sweep, so the facade lists the charts and sends the enabled ids.
+    if (method === 'nudge') { if (!projectIds) throw Object.assign(new Error('old'), { code: 'LATTICE_INVALID', status: 400 }); sweeps.push(projectIds); return }
     if (method === 'charts') return { charts: ['alpha', 'beta', 'gamma'].map(id => ({ projectId: id })) }
     assert.equal(method, 'chart')
     if (!['alpha', 'beta', 'gamma'].includes(projectId)) throw Object.assign(new Error('missing'), { code: 'LATTICE_CHART_NOT_FOUND', status: 404 })

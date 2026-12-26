@@ -81,22 +81,30 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
         if (!job.waitForCompletion && !job.pending && !NO_AGE_EXPIRY.has(job.method) && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
         busyLanes.add(job.lane); job.sent = true
         const finish = () => { busyLanes.delete(job.lane); pump() }
-        const sendJob = params => {
+        // refused: an older child's LATTICE_INVALID goes there, and the lane stays held for it.
+        const sendJob = (params, refused = null) => {
           let request
           try { request = controller.request(job.method, params) } catch (error) { request = Promise.reject(error) }
+          const release = () => { Promise.resolve(request.completion ?? request).then(() => {}, () => {}).finally(finish) }
           // A write answered PENDING that outlives its IPC deadline still lands in the child: its real answer, not the deadline, is the outcome (lattice-child.md, Late answer).
           const settle = error => job.reject(fail(error, job.method, job.params))
-          request.then(job.resolve, error => job.late && error?.code === 'LATTICE_IPC_TIMEOUT' && request.completion ? Promise.resolve(request.completion).then(job.resolve, settle) : settle(error))
-          Promise.resolve(request.completion ?? request).then(() => {}, () => {}).finally(finish)
-        }
-        // Read at dispatch so a switch saved while the sweep was queued applies to this sweep.
-        if (job.method === 'nudge' && reminders) {
-          // Every chart the child knows, minus the ones switched OFF (a default ON covers charts with no setting).
-          void Promise.resolve(controller.request('charts', {})).then(({ charts }) => reminders.enabledOf(charts.map(chart => chart.projectId))).then(projectIds => sendJob({ projectIds }), () => {
-            job.reject(refuse('NUDGE_CHARTS_FAILED', 'nudge'))
-            finish()
+          if (refused) request.then(value => { job.resolve(value); release() }, error => {
+            if (error?.code === 'LATTICE_INVALID') return refused()
+            settle(error); release()
           })
-        } else sendJob(job.params)
+          else {
+            request.then(job.resolve, error => job.late && error?.code === 'LATTICE_IPC_TIMEOUT' && request.completion ? Promise.resolve(request.completion).then(job.resolve, settle) : settle(error))
+            release()
+          }
+        }
+        // Mixed versions: a child older than the self-applied switches needs the list. Every chart it knows, minus the ones switched OFF (a default ON covers charts with no setting).
+        const listed = () => void Promise.resolve(controller.request('charts', {})).then(({ charts }) => reminders.enabledOf(charts.map(chart => chart.projectId))).then(projectIds => sendJob({ projectIds }), () => {
+          job.reject(refuse('NUDGE_CHARTS_FAILED', 'nudge'))
+          finish()
+        })
+        // The child reads the switches itself (reminders.read) when the sweep runs.
+        if (job.method === 'nudge' && reminders) sendJob({}, listed)
+        else sendJob(job.params)
       }
     }
   }
