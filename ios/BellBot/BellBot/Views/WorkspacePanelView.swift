@@ -28,7 +28,7 @@ struct WorkspacePanelView: View {
                 case .loading:
                     ProgressView("ワークスペースを開いています").frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .ready:
-                    if let panel { PanelWebView(panel: panel).id(ObjectIdentifier(panel)) }
+                    if let panel { PanelWebView(panel: panel, cache: store.panelCache).id(ObjectIdentifier(panel)) }
                 case .failed(let reason):
                     VStack(spacing: 12) {
                         Text("ワークスペースを開けませんでした").font(.headline)
@@ -69,10 +69,11 @@ struct WorkspacePanelView: View {
     }
 
     private func show(_ next: PanelWebCache.Panel) {
-        next.onFailure = { [weak cache = store.panelCache] reason in cache?.discard(next); phase = .failed(reason) }
+        // `next` is weak: these closures are stored on the page itself (F94).
+        next.onFailure = { [weak cache = store.panelCache, weak next] reason in if let next { cache?.discard(next) }; phase = .failed(reason) }
         // A dead WebContent process is read again once; a page that keeps dying shows the retry button.
-        next.onTerminate = { [weak cache = store.panelCache] in
-            cache?.discard(next)
+        next.onTerminate = { [weak cache = store.panelCache, weak next] in
+            if let next { cache?.discard(next) }
             if reloadedAfterCrash { phase = .failed(URLError(.networkConnectionLost).localizedDescription) }
             else { reloadedAfterCrash = true; Task { await open() } }
         }
@@ -83,6 +84,9 @@ struct WorkspacePanelView: View {
 
 private struct PanelWebView: UIViewRepresentable {
     let panel: PanelWebCache.Panel
+    let cache: PanelWebCache
+
+    func makeCoordinator() -> (PanelWebCache.Panel, PanelWebCache) { (panel, cache) }
 
     func makeUIView(context: Context) -> UIView {
         let container = UIView()
@@ -95,8 +99,9 @@ private struct PanelWebView: UIViewRepresentable {
     func updateUIView(_ uiView: UIView, context: Context) {}
 
     /// Out of the window, the page sees `document.hidden` and pauses its streams.
-    static func dismantleUIView(_ uiView: UIView, coordinator: ()) {
+    static func dismantleUIView(_ uiView: UIView, coordinator: (PanelWebCache.Panel, PanelWebCache)) {
         uiView.subviews.forEach { $0.removeFromSuperview() }
+        coordinator.1.release(coordinator.0)
     }
 }
 
@@ -138,10 +143,18 @@ final class PanelWebCache {
 
         /// Ends the page's sockets and media now, not when the view is freed.
         func close() {
+            forget()
             webView.stopLoading()
             webView.navigationDelegate = nil
             webView.removeFromSuperview()
             if let blank = URL(string: "about:blank") { webView.load(URLRequest(url: blank)) }
+        }
+
+        /// The closures hold the view that showed the page, and that view's state holds the page.
+        func forget() {
+            onFailure = { _ in }
+            onTerminate = {}
+            onLoaded = nil
         }
 
         // A link to another site opens in the system browser; the panel stays on the server's origin.
@@ -195,6 +208,14 @@ final class PanelWebCache {
         if let old = panels[panel.key], old !== panel { discard(old) }
         panels[panel.key] = panel
         while panels.count > Self.limit, let oldest = panels.values.min(by: { $0.lastUsedAt < $1.lastUsedAt }) { discard(oldest) }
+    }
+
+    /// The view left the page: a kept one stays without the view, any other (not kept, still loading) ends now.
+    func release(_ panel: Panel) {
+        guard panels[panel.key] === panel else { return panel.close() }
+        panel.forget()
+        panel.onTerminate = { [weak self, weak panel] in if let panel { self?.discard(panel) } }
+        panel.onFailure = { [weak self, weak panel] _ in if let panel { self?.discard(panel) } }
     }
 
     func discard(_ panel: Panel) {
