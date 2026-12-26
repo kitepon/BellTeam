@@ -5,7 +5,8 @@
 // and a foreground CI/release wait (watch, a polling loop with sleep >= 10 s, sleep >= 5 s then a gh lookup) is denied with the start_process_wait route.
 // gh pr create / gh pr merge (and the GitHub MCP create_pull_request / merge_pull_request) are gated on testgate verify-tree and green CI (see PR gates below).
 // An edit of a code file (Claude, Grok, Codex, Cursor, Antigravity) is denied unless its owner module's README was read in this session (per-session ledger in the OS temp dir) or the file has no owner.
-// BELLTEAM_RATCHET_PROFILE=public (the public server image's entries): no BellTeam wrapper gate at all, only upstream evaluating the listed rules.
+// BELLTEAM_RATCHET_PROFILE=public (the public server image's entries): no in-house gate (diagram-first, bug lock, push/CI/PR/release, syntax); the
+// oversized-call deny and the unreadable/failed-rules warning still apply to upstream's evaluation of the listed rules.
 // Exit 0 always; the only thing stored is the tiny per-session read ledger above. See docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
@@ -390,7 +391,7 @@ function main() {
   else if (!publicProfile && (!out || bareAllow(out))) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
     if (shellSyntaxIssue(cmd, tool)) out = denyJson(harness, SYNTAX_DENY)
   }
-  if (failed && !out) out = warnJson(harness, unavailableText(failed))
+  if (failed && (!out || bareAllow(out))) out = warnJson(harness, unavailableText(failed))
   if (out) process.stdout.write(out)
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) try { main() } catch {} // realpath: the registered path goes through the current symlink
