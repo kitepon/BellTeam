@@ -86,7 +86,7 @@ public sealed class SidebarRefreshTests
         var detailReads = 0; var name = "a";
         using var workspace = new Workspace(origin => new BellApi(origin, new StubHandler((request, _) =>
         {
-            if (request.RequestUri!.AbsolutePath == "/api/bots/a") detailReads++;
+            if (request.RequestUri!.AbsolutePath == "/api/bots/a") { detailReads++; Assert.Equal("?avatar=omit", request.RequestUri.Query); }
             if (request.RequestUri.AbsolutePath == "/api/bots") Assert.Contains("profile=omit", request.RequestUri.Query);
             return Task.FromResult(StubHandler.Json(request.RequestUri.AbsolutePath switch
             {
