@@ -194,6 +194,17 @@ flowchart LR
 
 A server without this message ignores it (the stream goes on as today).
 
+### DOM mirror patches (F70)
+
+Contract: Ink's browser README (`dom_patch`). After every WS open the panel sends `{type:'domPatch'}`. It keeps `base = {seq, html}` of the last snapshot received on this socket, in any render mode. `dom_patch` carries `baseSeq`, `prefix`, `suffix`, `insert`: `html = base.html.slice(0, prefix) + insert + base.html.slice(base.html.length - suffix)`, then it is applied like a `dom_snapshot`.
+
+| Base | Event | Next | Panel does |
+| --- | --- | --- | --- |
+| none or any | `dom_snapshot` | that snapshot | applies it |
+| `seq === baseSeq` | `dom_patch` | patched html, new seq | applies it |
+| none or `seq !== baseSeq` | `dom_patch` | none | drops it, sends `domPatch` again (a full snapshot follows) |
+| any | WS open / session switch | none | sends `domPatch` |
+
 ## Live Browser: DOM mirror renderer
 
 Contract: [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md); server side is Ink's `src/browser/` (additive WS messages only). The panel never runs page script: the server sanitises (scripts, `on*`, `javascript:` removed, `<meta CSP script-src 'none'>`, `data-bt-id` tags) and the panel shows the snapshot in an `<iframe sandbox="allow-same-origin">` with no `allow-scripts`. `allow-same-origin` is only there so the panel can attach listeners and scroll the document.
