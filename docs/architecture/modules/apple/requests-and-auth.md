@@ -134,6 +134,8 @@ flowchart LR
 | どれでも | 一覧 `GET /api/harness-auth` が失敗 | aiEntries = nil（従来どおり「確認できません」） |
 | どれでも | 取消（画面を閉じる・次の読み） | その時点の値を保つ |
 
+`/api/accounts`の失敗：404は古い本体（Claudeは1行）、401・403は全部取り消してrequireLogin、それ以外は他のAIを保ち「Claudeのアカウント」の確認できません行（`ClaudeAccountsRead.unreadableEntry`）を足す。この行は前回値の引き当て（harnessIDとslot）から除く。
+
 `reload`は1本ずつで、重なった要求は後で1回にまとめる（従来どおり）。端末の再起動で持ち越す状態は無い。
 
 ## 初回設定後のAI再認証
