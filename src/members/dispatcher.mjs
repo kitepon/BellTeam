@@ -268,7 +268,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       case 'profiles.cli': await bots.refresh(); return { botIds: [...bots.keys()] }
       case 'profiles.read': return { revision: await snapshot(contexts.getStore()) }
       case 'profile.read': {
-        await bots.refresh()
+        await bots.refreshOne(params.botId)
         const bot = bots.get(params.botId) ?? (params.includeDeleting ? (await bots.listForClient()).find(bot => bot.id === params.botId) : undefined)
         if (!bot) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
         const profile = await titled(await withWorkspace(bot))
