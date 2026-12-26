@@ -276,7 +276,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         seatApprovalBar.Attach(model); seatLaunchBar.Attach(model, () => this);
         var topNotices = new StackPanel { Margin = new Thickness(0, 52, 0, 0), VerticalAlignment = VerticalAlignment.Top, Children = { seatLaunchBar, seatApprovalBar } }; Grid.SetRowSpan(topNotices, 2);
 
-        shown = new MessageWindow(model.Messages);
+        shown = new MessageWindow(model.Messages); messageColumn.Rows = shown;
         // A trim on the way back waits for the layout pass that reported it.
         messageColumn.FollowingChanged += () => { if (!messageColumn.Following) shown.SetFollowing(false); else Dispatcher.UIThread.Post(() => shown.SetFollowing(messageColumn.Following)); };
         shown.CollectionChanged += (_, _) => messageColumn.LayoutChanging();
@@ -293,15 +293,16 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         {
             ShowLatestButton();
             NoteScrollUp(args);
+            messageColumn.FillBelow(messageScroll);
             await PrefetchOlderAsync();
         };
         model.ScrollToBottom += force =>
         {
             // a471-open-newest-linux: opening and sending ask to be at the newest; the column then lays out from the newest row (NewestColumn). A row that arrives while the reader reads older ones only lights the button.
-            if (force) messageColumn.FollowNewest();
+            if (force) { shown.ShowNewest(); messageColumn.FollowNewest(); }
             else if (!messageColumn.Following) { unreadNew = true; ShowLatestButton(); }
         };
-        model.ScrollToMessage += (id, quote) => Dispatcher.UIThread.Post(() => ScrollToMessageRow(stack, id, quote), DispatcherPriority.Background);
+        model.ScrollToMessage += (id, quote) => Dispatcher.UIThread.Post(() => ScrollToMessageRow(id, quote), DispatcherPriority.Background);
         var cancelQuote = new Button { Classes = { "plain" }, Width = 32, Height = 32, Padding = default, CornerRadius = new CornerRadius(16), Background = Brushes.Transparent, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Content = Icons.Draw(Icons.Close, 12, BellTheme.Muted, thickness: 2.2) };
         AutomationProperties.SetName(cancelQuote, LinuxStrings.MainWindow_BuildConversation_3); ToolTip.SetTip(cancelQuote, LinuxStrings.MainWindow_BuildConversation_3); cancelQuote.Click += (_, _) => { model.CancelQuote(); composer.Focus(); };
         Grid.SetColumn(cancelQuote, 1);
@@ -321,7 +322,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         var failedNote = BellTheme.Text(LinuxStrings.MainWindow_BuildConversation_12, 15, BellTheme.Muted, margin: new Thickness(0, 8, 0, 0)); failedNote.TextAlignment = TextAlignment.Center; failedConversation.Children.Add(failedNote);
         var reload = new Button { Classes = { "plain" }, Content = LinuxStrings.MainWindow_BuildConversation_13, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0), Background = Brushes.White, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), Foreground = BellTheme.Violet };
         AutomationProperties.SetName(reload, LinuxStrings.MainWindow_BuildConversation_13); reload.Click += async (_, _) => { if (model.Selected is { } entry) await model.SelectAsync(entry); }; failedConversation.Children.Add(reload);
-        latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; };
+        latest.Click += (_, _) => { unreadNew = false; shown.ShowNewest(); messageColumn.FollowNewest(); latest.IsVisible = false; };
 
         // Composer band (Mac composer): notices and attachments sit above the reply target and the input.
         stopNoticeBox.Child = stopNoticeText; AutomationProperties.SetName(stopNoticeBox, LinuxStrings.MainWindow_BuildConversation_16);
@@ -492,15 +493,10 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         shownQuoteId = quote.Id;
     }
     // A quote tap: the original is loaded (JumpToAsync pages older rows first), so centre its row and pulse it.
-    private void ScrollToMessageRow(Control column, string id, ReplyReference? quote)
+    private void ScrollToMessageRow(string id, ReplyReference? quote)
     {
         if (model.Messages.FirstOrDefault(item => item.Message.Id == id) is not { } item) return;
-        shown.Include(item); messageScroll.UpdateLayout();
-        if (column.GetVisualDescendants().OfType<MessageCard>().FirstOrDefault(card => card.MessageId == id) is not { } card || messageScroll.Content is not Visual content) return;
-        messageColumn.StopFollowing();
-        if (card.TranslatePoint(default, content) is not { } at) return;
-        messageScroll.Offset = new Vector(0, Math.Max(0, at.Y - (messageScroll.Viewport.Height - card.Bounds.Height) / 2));
-        card.Flash(quote);
+        messageColumn.Reveal(messageScroll, item, quote); ShowLatestButton();
     }
     private void UpdateComposerBand()
     {
@@ -532,7 +528,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // ---- actions ----
     private void ShowLatestButton()
     {
-        var atBottom = messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
+        var atBottom = !shown.HasNewer && messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
         if (atBottom) unreadNew = false;
         AutomationProperties.SetName(latest, unreadNew ? LinuxStrings.MainWindow_ShowLatestButton_1 : LinuxStrings.MainWindow_latest_1);
         latest.IsVisible = !(atBottom && !unreadNew) && model.HasSelection && model.Messages.Count != 0;
