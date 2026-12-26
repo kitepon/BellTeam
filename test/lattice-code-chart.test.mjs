@@ -11,7 +11,7 @@ import { createLatticeCore } from '../src/lattice/core.mjs'
 test('code chart: bind once per child, sync at most every 120 s, a non-current status is one log line, never throws', async () => {
   const calls = [], logs = [], clock = { now: 0 }
   let next = { status: 'synced' }
-  const cli = { setNoCodeLanes: async (id, lanes) => { calls.push(['lanes', id, lanes]); return { no_code_lanes: lanes } }, repoBind: async (id, url, branch) => { calls.push(['bind', id, url, branch]); return { status: 'bound' } },
+  const cli = { coordinator: async () => ({ state: 'absent' }), setNoCodeLanes: async (id, lanes) => { calls.push(['lanes', id, lanes]); return { no_code_lanes: lanes } }, repoBind: async (id, url, branch) => { calls.push(['bind', id, url, branch]); return { status: 'bound' } },
     repoSync: async id => { calls.push(['sync', id]); if (next instanceof Error) throw next; return next } }
   const codes = createCodeCharts({ cli, charts: { code: { url: 'u', branch: 'main', noCodeLanes: ['approval-box'] } }, now: () => clock.now, log: line => logs.push(line) })
   assert.equal(await codes.maintain('other'), null, 'not a code chart')
@@ -29,7 +29,7 @@ test('seat input: @input places the file where the command wants it; @input with
   const root = await mkdtemp(join(tmpdir(), 'lattice-input-')); t.after(() => rm(root, { recursive: true, force: true }))
   const bin = join(root, 'bin.mjs'), log = join(root, 'calls.txt')
   await writeFile(bin, `import { appendFileSync } from 'node:fs'\nappendFileSync(${JSON.stringify(log)}, process.argv.slice(2).join(' ') + '\\n')\nconsole.log('{}')`)
-  const cli = createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home') })
+  const cli = createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') })
   await cli.run({ id: 'code', args: ['todo', 'structure', 'realize', '--plan', 'p', '--task', 't1', '--realized', '@input'], input: { a: 1 } })
   await cli.run({ id: 'code', args: ['todo', 'independence', 'witness', 'scaffold', '--plan', 'p'], input: { a: 1 } })
   const [realize, scaffold] = (await readFile(log, 'utf8')).trim().split('\n')
@@ -42,7 +42,7 @@ test('core: seat runs on one chart run one at a time, with the code chart mainta
   const order = []
   let release
   const gate = new Promise(resolve => { release = resolve })
-  const cli = { exists: async () => true, setName: async () => {},
+  const cli = { coordinator: async () => ({ state: 'absent' }), exists: async () => true, setName: async () => {},
     run: async ({ args }) => { order.push(`start ${args[0]}`); if (args[0] === 'plan') await gate; order.push(`end ${args[0]}`); return { exitCode: 0, stdout: '{}', stderr: '' } } }
   const codeCharts = { maintain: async id => { order.push(`maintain ${id}`) } }
   const core = createLatticeCore({ cli, codeCharts, log: () => {} })
