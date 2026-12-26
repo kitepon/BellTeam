@@ -19,7 +19,7 @@ public sealed class ProfileOnDemandTests
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""",
                 "/api/setup" => """{"phase":"ready","harnesses":[],"complete":true}""",
                 "/api/bots?avatar=omit&profile=omit" => """{"bots":[{"id":"b1","name":"a","displayName":"a","online":true}]}""",
-                "/api/bots/b1" => """{"bot":{"id":"b1","name":"a","profileText":"read on demand","personality":"p","speechStyle":"s","role":"r","harness":"codex"}}""",
+                "/api/bots/b1" or "/api/bots/b1?avatar=omit" => """{"bot":{"id":"b1","name":"a","profileText":"read on demand","personality":"p","speechStyle":"s","role":"r","harness":"codex"}}""",
                 "/api/rooms?avatar=omit" => """{"rooms":[]}""",
                 "/api/queue" => """{"items":[]}""",
                 "/api/owner?avatar=omit" => """{"owner":{"name":"u"}}""",
