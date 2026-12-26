@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'கோப்பு பெயர் தேடல் (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'முழு உரைத் தேடல் சொல்...',
   'toast.handoffDone': 'கட்டுப்பாடு திரும்பியதை Bot-க்குத் தெரிவித்தாயிற்று',
+  'toast.handoffFailed': 'திரும்ப ஒப்படைப்பு அறிவிப்பை பாட்டுக்கு அனுப்ப முடியவில்லை: {message}',
   'err.aboveRoot': 'இங்கிருந்து இந்தக் கோப்புறையைத் திறக்க முடியாது',
   'err.noPermission': 'அனுமதி இல்லாததால் இந்தக் கோப்புறையைத் திறக்க முடியாது',
   'err.notFound': 'பாதை கிடைக்கவில்லை',

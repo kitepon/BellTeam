@@ -199,6 +199,10 @@ stateDiagram-v2
 
 A file that opened never toasts about its folder (a parent that cannot be listed is not the user's problem). Any other failure says 「開けませんでした: <message>」. The fallback tree is the Bot root, as before; it only stops being silent.
 
+## Live Browser: hand back
+
+`#handoffDoneBtn` sends `POST /api/browser/sessions/:id/handoff-complete` (Ink's `src/browser/`). 2xx -> toast `toast.handoffDone`; any other status or a network failure -> toast `toast.handoffFailed {message}`, never the success text.
+
 ## Browser login profile (shared / owner / per_bot)
 
 The Live Browser's `…` menu and its empty view (no session open) carry the same selector, 「ログイン方式」: 共有（全Bot共通）= `shared`, オーナー専用 = `owner`, Botごと = `per_bot`, with a one-line note of what is active. `loadProfile()` reads `GET /api/settings/browser` (`{ browser: { revision, settings.profileMode } }`); a change is `PATCH /api/settings/browser` with `expectedRevision` (one reload-and-retry on a 409 revision conflict) and a toast. This is the same setting Bots get as their default, so changing it changes theirs too. Settings that cannot be read disable the selector and say so; opening a browser then forces nothing (the server's default applies).

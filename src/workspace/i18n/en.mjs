@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Fuzzy file name search (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Full-text search keywords...',
   'toast.handoffDone': 'Hand-back notice sent to the Bot',
+  'toast.handoffFailed': 'Could not send the hand-back notice to the Bot: {message}',
   'err.aboveRoot': 'This folder can\'t be opened from here',
   'err.noPermission': 'You don\'t have permission to open this folder',
   'err.notFound': 'Path not found',

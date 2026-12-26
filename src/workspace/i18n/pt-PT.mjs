@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Pesquisa aproximada de ficheiros (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Pesquisa de texto integral...',
   'toast.handoffDone': 'Bot informado da devolução do controlo',
+  'toast.handoffFailed': 'Não foi possível enviar o aviso de devolução ao bot: {message}',
   'err.aboveRoot': 'Não é possível abrir esta pasta a partir daqui',
   'err.noPermission': 'Sem permissão para abrir esta pasta',
   'err.notFound': 'Caminho não encontrado',

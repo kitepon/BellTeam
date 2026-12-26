@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Traži datoteku (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Pretraga cijelog teksta...',
   'toast.handoffDone': 'Bot je obaviješten o povratu upravljanja',
+  'toast.handoffFailed': 'Obavijest o povratu nije moguće poslati botu: {message}',
   'err.aboveRoot': 'Ova se mapa odavde ne može otvoriti',
   'err.noPermission': 'Nemate dopuštenje za otvaranje ove mape',
   'err.notFound': 'Putanja nije pronađena',

@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': '파일명 퍼지 검색 (Cmd/Ctrl+P)...',
   'search.placeholderGrep': '전체 텍스트 검색어...',
   'toast.handoffDone': 'Bot에게 인계 완료를 알렸습니다',
+  'toast.handoffFailed': '봇에게 넘겨주기 알림을 보내지 못했습니다: {message}',
   'err.aboveRoot': '여기서는 이 폴더를 열 수 없습니다',
   'err.noPermission': '권한이 없어 이 폴더를 열 수 없습니다',
   'err.notFound': '경로를 찾을 수 없습니다',
