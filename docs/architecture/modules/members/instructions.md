@@ -133,6 +133,6 @@ flowchart LR
 | --- | --- |
 | Request | `profile.rulesRevision {botId}` -> `{rulesRevision}` (16 lowercase hex). Unknown Bot: `BOT_NOT_FOUND` 404. Read only: it is not a projection-changing method. |
 | Same value | `profile.launchContext` returns `rulesRevision` inside `launchContext`: the hash of the static text that call composed. `profile.startup` returns `{prepared:true, rulesRevision?}`; a failed hash read there omits the field (startup never fails for it), and execution reads a missing value as unchanged. |
-| State owner | none: derived on every call from `config/common-agents.md`, Owner profile, user rules, the job-title master, the Bot profile and `AGENTS.local.md`. |
+| State owner | none persisted: derived from `config/common-agents.md`, Owner profile, user rules, the job-title master, the Bot profile and `AGENTS.local.md`. `profile.rulesRevision` reuses the members child's in-memory per-Bot value while the rendered bodies and the `AGENTS.local.md` stat are unchanged (no seat process); a stat that cannot be trusted, or one that changed during composing, is not cached; restart or removal drops it. |
 | Failure | any read failure is the request's error; no partial value. |
 | Release order | the parent protocol (validators accept the optional field) ships before the members child that sends it, as with every additive result field. |
