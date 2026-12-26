@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, symlink, mkdir, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, symlink, mkdir, writeFile, realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ensureSharedGitConfig } from '../src/bot-environment.mjs'
@@ -25,6 +25,21 @@ test('a fresh install can commit and set git config --global; existing values st
   await writeFile(shared, `[include]\n\tpath = ${own}\n`)
   await ensureSharedGitConfig(imported)
   assert.equal(await readFile(shared, 'utf8'), `[include]\n\tpath = ${own}\n`)
+
+  // An includeIf that does not match where configure runs must still beat the neutral default (F30).
+  const conditional = await root(), workIdentity = join(conditional, 'work.gitconfig')
+  const conditionalFile = join(conditional, 'shared/tools/github/gitconfig')
+  await mkdir(join(conditional, 'shared/tools/github'), { recursive: true })
+  await writeFile(workIdentity, '[user]\n\tname = Work\n\temail = work@example.com\n')
+  await writeFile(conditionalFile, `[includeIf "gitdir:${await realpath(conditional)}/work/"]\n\tpath = ${workIdentity}\n`)
+  await ensureSharedGitConfig(conditional)
+  const conditionalEnv = { ...env, GIT_CONFIG_GLOBAL: conditionalFile }
+  const email = dir => {
+    execFileSync('git', ['init', '-q', dir], { env: conditionalEnv })
+    return execFileSync('git', ['-C', dir, 'config', 'user.email'], { env: conditionalEnv, encoding: 'utf8' }).trim()
+  }
+  assert.equal(email(join(conditional, 'work/repo')), 'work@example.com')
+  assert.equal(email(join(conditional, 'other')), 'bot@bellteam.invalid')
 
   const linked = await root(), target = join(linked, 'target')
   await writeFile(target, '')
