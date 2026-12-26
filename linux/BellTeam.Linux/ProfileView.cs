@@ -94,7 +94,7 @@ public sealed class ProfileView : StackPanel
     private static string Key(LinuxWorkspace workspace, ConversationEntry entry)
     {
         var parts = new List<string?> { entry.Target.ToString(), entry.Origin };
-        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.JobTitle?.Name, bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
+        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.JobTitle?.Name, bot.ProfileLoaded.ToString(), bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
         if (entry.Room is { } room) { parts.AddRange([room.Name, room.Purpose, room.AvatarVersion]); foreach (var id in room.MemberIds) { var member = workspace.MemberEntry(id); parts.AddRange([id, member?.Name, member?.Bot?.AvatarVersion, member?.Bot?.Color]); } }
         return string.Join('\u0001', parts);
     }
@@ -120,7 +120,10 @@ public sealed class ProfileView : StackPanel
             AddBlock(AiCard(entry, bot));
             AddBlock(Heading(LinuxStrings.MemberEditors_Build_16));
             var details = new StackPanel();
-            foreach (var (title, value) in new[] { (LinuxStrings.MemberEditors_Build_2, bot.JobTitle?.Name ?? ""), (LinuxStrings.MemberEditors_Assignment, bot.Position), (LinuxStrings.MemberEditors_Build_12, bot.ProfileText), (LinuxStrings.MemberEditors_Build_13, bot.Personality), (LinuxStrings.MemberEditors_Build_14, bot.SpeechStyle), (LinuxStrings.MemberEditors_Build_15, bot.Role) }) details.Children.Add(Detail(title, value, details.Children.Count != 0));
+            var fields = new List<(string, string)> { (LinuxStrings.MemberEditors_Build_2, bot.JobTitle?.Name ?? ""), (LinuxStrings.MemberEditors_Assignment, bot.Position) };
+            // F71: the list leaves the four texts out; Core reads them when the member is selected.
+            if (bot.ProfileLoaded) fields.AddRange([(LinuxStrings.MemberEditors_Build_12, bot.ProfileText), (LinuxStrings.MemberEditors_Build_13, bot.Personality), (LinuxStrings.MemberEditors_Build_14, bot.SpeechStyle), (LinuxStrings.MemberEditors_Build_15, bot.Role)]);
+            foreach (var (title, value) in fields) details.Children.Add(Detail(title, value, details.Children.Count != 0));
             AddBlock(details);
         }
         else if (entry.Room is { } room)
