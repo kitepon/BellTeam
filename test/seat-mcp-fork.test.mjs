@@ -69,13 +69,13 @@ test('fork seat: lists every tool and refuses only project-folder writes (Owner 
   await call('remember', { content: 'x', scope: 'shared' })
   assert.deepEqual(remembered, [{ botId: 'bot-a', content: 'x', scope: 'shared', sourceRef: 'mcp' }])
   await call('recall_memory', { query: 'q' })
-  assert.deepEqual(recalled, [{ botId: 'bot-a', query: 'q', readOnly: true }])
+  assert.deepEqual(recalled.map(({ signal, ...input }) => input), [{ botId: 'bot-a', query: 'q', readOnly: true }])
   await call('sendmessage', { target: 'bot-a', message: 'm' })
   assert.equal(sent.length, 1)
   // The main seat is unchanged: no readOnly flag.
   const main = await connect(t, `${base}/mcp`, 'bot-a')
   await main.callTool({ name: 'recall_memory', arguments: { query: 'q' } })
-  assert.deepEqual(recalled.at(-1), { botId: 'bot-a', query: 'q' })
+  assert.deepEqual((({ signal, ...input }) => input)(recalled.at(-1)), { botId: 'bot-a', query: 'q' })
 })
 
 test('fork seat: unknown fork names never resolve as main, registry failure is 503, call-bridge is relayed', async t => {

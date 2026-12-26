@@ -3,6 +3,8 @@ import { once } from 'node:events'
 import test from 'node:test'
 import { createBellTeamServer } from '../src/http-server.mjs'
 import { createSeatMcp, internalApi, SEAT_HEADER } from '../src/seat-mcp.mjs'
+import { callBellTeamTool } from '../src/mcp-tools.mjs'
+import { createLatticeFacade } from '../src/lattice-facade.mjs'
 
 const serve = async (t, options) => {
   const server = createBellTeamServer({ authorize: async () => true, messenger: {}, transport: {}, store: {}, ...options })
@@ -48,4 +50,28 @@ test('F46: a cancelled tool call aborts its internal reads and never a write', a
   assert.equal(signal.aborted, false)
   await (await post({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 7 } }, session)).text()
   assert.equal(signal.aborted, true)
+})
+
+test('F46: memory reads and lattice reads get the cancel signal; a cancelled lattice read files no outage', async () => {
+  const seen = []
+  const memory = { searchKnowledge: async args => { seen.push(['search', args.signal]) }, recallMemory: async args => { seen.push(['recall', args.signal]) }, recordKnowledge: async args => { seen.push(['record', args.signal]) } }
+  const signal = new AbortController().signal
+  for (const name of ['search_knowledge', 'recall_memory', 'record_knowledge']) await callBellTeamTool({ name, arguments: name === 'record_knowledge' ? { title: 't', content: 'c' } : { query: 'q' }, from: 'bot-one', registry: Object.assign(new Map([['bot-one', { id: 'bot-one' }]]), { readCached: async () => {} }), memory, signal })
+  assert.deepEqual(seen, [['search', signal], ['recall', signal], ['record', undefined]])
+
+  const sent = [], filed = [], abort = new AbortController()
+  const lattice = createLatticeFacade({ onUnavailable: value => filed.push(value), controller: { request: (method, params, options) => {
+    sent.push(options)
+    return new Promise((_, reject) => {
+      if (options) options.signal.addEventListener('abort', () => reject(options.signal.reason))
+      else reject(new Error('down'))
+    })
+  } } })
+  const read = lattice.run({ from: 'bot-one', projectId: 'p', args: ['status'] }, { signal: abort.signal })
+  await new Promise(resolve => setImmediate(resolve)); abort.abort()
+  await assert.rejects(read, { name: 'AbortError' })
+  await assert.rejects(lattice.run({ from: 'bot-one', projectId: 'p', args: ['todo', 'start'] }, { signal: abort.signal }), { code: 'LATTICE_UNAVAILABLE' })
+  assert.equal(sent[0].signal, abort.signal)
+  assert.equal(sent[1], undefined)
+  assert.equal(filed.length, 1)
 })
