@@ -817,11 +817,8 @@ export class AitermTransport {
     const freshAcp = acp && firstWake && (observed?.exists === false && observed.state === 'missing')
     const selectedAcp = antigravity ? harness : (keepAcp || freshAcp ? acp : null)
     const strictAcp = antigravity || keepAcp
-    const foxCodexFixture = !setupTest && !activeRecord && harness === 'codex-cli' && !fallback && bot.id === 'bot-dbd98e1a'
-      && currentSession === bot.id && (!boundSession || boundSession === bot.id)
-      && bot.terminalId === 'fox-windows' && bot.projectRoot === String.raw`C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129`
     const codexObserved = harness === 'codex-cli' && !legacyResume ? sharedObservation : null
-    const useCodexMachine = keepCodexMachine || foxCodexFixture
+    const useCodexMachine = keepCodexMachine
       || (harness === 'codex-cli' && !legacyResume && (
         (codexObserved?.exists === true && codexObserved.harness === 'codex-machine')
         || (firstWake && codexObserved?.exists === false && codexObserved.state === 'missing')
@@ -897,7 +894,7 @@ export class AitermTransport {
             return invoke({ ...plain, append_system_prompt: baseCallerContext })
           }
         }
-        return foxCodexFixture || strictAcp ? call(args)
+        return strictAcp ? call(args)
           : launchWithMachine(args, call, name => { codeModeSkipped = name }, name => { machineSkipped = name })
       }
       try { launch = await launchWith(launchArgs) } catch (error) {
