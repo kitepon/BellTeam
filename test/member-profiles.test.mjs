@@ -140,3 +140,18 @@ test('プロフィールHTTPはactiveFallbackを単体GETに載せ、未対応�
   assert.equal((await read({ seatFallback: () => null })).activeFallback, null)
   assert.equal(Object.hasOwn(await read({}), 'activeFallback'), false)
 })
+
+test('?profile=omit drops only the four profile texts from the list; other requests are unchanged (F71)', async () => {
+  const bot = { id: 'bot-a', name: 'Synthetic', profileText: 'p', personality: 'c', speechStyle: 's', role: 'r', assignment: 'a' }
+  const api = createMemberProfileApi({ bots: new Map([[bot.id, bot]]), transport: { runningBots: async () => new Set() }, administration: {}, store: {}, sources: async () => [] })
+  const read = async query => {
+    let body
+    await api({ method: 'GET', headers: {} }, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic/api/bots' + query))
+    return JSON.parse(body).bots[0]
+  }
+  const full = await read(''), compact = await read('?avatar=omit&profile=omit')
+  const { profileText, personality, speechStyle, role, ...rest } = full
+  assert.deepEqual([profileText, personality, speechStyle, role], ['p', 'c', 's', 'r'])
+  assert.deepEqual(compact, rest)
+  assert.deepEqual(await read('?profile=full'), full)
+})
