@@ -122,11 +122,13 @@ Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`)
 
 ## Quick open and full-text search
 
-One modal, one request in flight. Quick open reads the file list once per open (`GET /api/workspace/files?all=1`, up to 20,000 names) and filters it in the panel with the same `fuzzyScore` as the server, showing the best 150. Full-text search asks the server per keystroke; the previous request is aborted, the response closing early aborts the seat process (its process group, so `rg` too) and is not logged as a server error, and `rg` is read as a stream and stopped at 150 hits. A remote seat answers `501` for both.
+One modal, one request in flight. Quick open reads the file list once per open (`GET /api/workspace/files?all=1`, up to 20,000 names, `truncated: true` when there are more) and filters it in the panel with the same `fuzzyScore` as the server, showing the best 150. When the list is truncated, a non-empty query is instead answered by the server over every file (`GET /api/workspace/files?query=`, best 150, same ranking), under the same one-request-in-flight and abort rules as search; the abort also stops `git ls-files` or the directory walk. An empty query keeps showing the cached list. Full-text search asks the server per keystroke; the previous request is aborted, the response closing early aborts the seat process (its process group, so `rg` too) and is not logged as a server error, and `rg` is read as a stream and stopped at 150 hits. A remote seat answers `501` for both.
 
 ```mermaid
 flowchart LR
-  key["keystroke"] -->|quick open| filt["filter cached list, render top 150"]
+  key["keystroke"] -->|"quick open, list complete or query empty"| filt["filter cached list, render top 150"]
+  key -->|"quick open, list truncated, query non-empty"| abq["abort previous fetch"] --> qreq["GET /files?query="] --> sig
+  qreq --> res
   key -->|search| abort["abort previous fetch"] --> req["GET /search"] --> sig["response closed early -> AbortSignal"] --> seat["seat process (SIGTERM group) -> worker + rg"]
   req --> res["render matches"]
 ```
