@@ -51,7 +51,8 @@ def main(component):
         root = Path(work); payload = root / 'payload'; payload.mkdir()
         paths = ['src', 'package.json', 'package-lock.json']
         if component == 'web-gateway':
-            paths += ['services/subscriptions/product.json', 'services/subscriptions/endpoints.json', 'config/setup-guide.json']
+            paths += ['services/subscriptions/product.json', 'services/subscriptions/endpoints.json', 'config/setup-guide.json',
+                      'integrations/ratchet/bin/bellteam-ratchet-remote.mjs', 'integrations/ratchet/harness-entries.json']
         elif component == 'members':
             paths += ['config/common-agents.md', 'config/common-agents-gemini-web.md']
         if component == 'execution':
