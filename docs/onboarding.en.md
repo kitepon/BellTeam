@@ -36,7 +36,7 @@ Apple APNs private keys remain exclusively on the operator's notification relay 
 - `POST /api/setup/start`: Verifies effective authentication status and starts the onboarding conversation with the Guide Bot.
 - `POST /api/setup/complete`: Marks initial setup complete.
 - `GET /api/session`: Returns `authenticated` and `authMode` (`local` · `cloudflare`).
-- `GET /api/settings`: Returns `{settings: [...]}`. Each setting entry contains `id`, `title`, `enabled`, `status` (`unconfigured` · `disabled` · `enabled`), and `fields`. Each field contains `key`, `label`, `secret`, `value`, and `configured` (for `secret: true` fields, `value` is always empty). Primary setting IDs are `routing`, `callBridge`, `cloudflare`, `diagnostics`, `notifications`, `onePassword`, and `thinkingDisplay`.
+- `GET /api/settings`: Returns `{settings: [...]}`. Each setting entry contains `id`, `title`, `enabled`, `status` (`unconfigured` · `disabled` · `enabled`), and `fields`. Each field contains `key`, `label`, `secret`, `value`, and `configured` (for `secret: true` fields, `value` is always empty). Primary setting IDs are `routing`, `callBridge`, `cloudflare`, `diagnostics`, `notifications`, and `thinkingDisplay`.
 - `PATCH /api/settings/<id>`: Accepts `{enabled, values, secretRequestId?}` and returns `{setting}`. Raw secret strings are rejected over MCP; secrets must be submitted by the user through a `request_secret` card (`toolId="bellteam-settings"`) and referenced via `secretRequestId`. Neither secret values nor their storage paths are returned in responses.
 
 Primary feature field keys:

@@ -28,7 +28,7 @@ Apple の秘密鍵は運営の通知送信サービスが持ち、利用者の�
 - `POST /api/setup/start`：認証の実効結果を確認し、案内 bot との会話を開始する。
 - `POST /api/setup/complete`：初期設定を完了する。
 - `GET /api/session`：`authenticated` と `authMode`（`local`・`cloudflare`）を返す。
-- `GET /api/settings`：`{settings:[...]}` を返す。各設定は `id`、`title`、`enabled`、`status`（`unconfigured`・`disabled`・`enabled`）、`fields` を持つ。各 field は `key`、`label`、`secret`、`value`、`configured` を持ち、秘密の `value` は常に空。主要機能 ID は `routing`・`callBridge`・`cloudflare`・`diagnostics`・`notifications`・`onePassword`・`thinkingDisplay`。
+- `GET /api/settings`：`{settings:[...]}` を返す。各設定は `id`、`title`、`enabled`、`status`（`unconfigured`・`disabled`・`enabled`）、`fields` を持つ。各 field は `key`、`label`、`secret`、`value`、`configured` を持ち、秘密の `value` は常に空。主要機能 ID は `routing`・`callBridge`・`cloudflare`・`diagnostics`・`notifications`・`thinkingDisplay`。
 - `PATCH /api/settings/<id>`：`{enabled,values,secretRequestId?}` を受け取り `{setting}` を返す。MCP からは秘密の生値を受け付けず、`request_secret` で提出された `toolId=bellteam-settings` の `secretRequestId` を使う。秘密の値と保存先は応答へ返さない。
 
 主要機能の fields：
