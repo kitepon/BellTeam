@@ -44,6 +44,7 @@ enum ConversationOpening: String, CaseIterable {
 /// アプリが位置を動かすのは利用者の操作（送信・最新へ・引用元へ）だけ。
 struct ConversationList<RowContent: View>: UIViewRepresentable {
     let messages: [TimelineMessage]
+    var isRoom = false
     let queue: [QueueItem]
     let rowContext: [ConversationRowContext]
     let hasMore: Bool
@@ -93,6 +94,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
     func updateUIView(_ view: ConversationCollectionView, context: Context) {
         let coordinator = context.coordinator
         coordinator.content = content
+        coordinator.isRoom = isRoom
         coordinator.onLoadOlder = onLoadOlder
         coordinator.onRefresh = onRefresh
         coordinator.onAtBottomChange = onAtBottomChange
@@ -149,6 +151,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         private var pinScheduled = false
         private var shown: Set<ConversationRow> = []
         private var prepared: Set<String> = []
+        var isRoom = false
         private var preparing = false
         private var applyAfterDrag = false
         private var latest: (rows: [ConversationRow], messages: [TimelineMessage], queue: [QueueItem],
@@ -194,7 +197,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
                      rowContext: [ConversationRowContext], environment: EnvironmentValues) {
             latest = (rows, messages, queue, rowContext)
             guard !preparing else { return }
-            let sources = Array(Set(messages.compactMap(\.message)).subtracting(prepared))
+            let sources = Array(Set(messages.flatMap { $0.bodySources(isRoom: isRoom) }).subtracting(prepared))
             if sources.isEmpty {
                 apply(rows: rows, messages: messages, queue: queue, rowContext: rowContext)
                 return

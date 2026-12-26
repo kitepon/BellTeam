@@ -163,8 +163,10 @@ test('ファイル閲覧・ETag楽観ロック保存・新規作成・検索・G
   const diff = await (await fetch(`${ownerBase}/api/workspace/diff?botId=bot-cinderella`, { headers: authHeaders })).json()
   assert.equal(diff.isGitRepo, true)
   const helloDiff = diff.files.find(f => f.relPath === 'hello.mjs')
-  assert.ok(helloDiff)
-  assert.equal(helloDiff.hunks.length, 1)
+  assert.deepEqual([helloDiff.added, helloDiff.deleted, helloDiff.hunks, helloDiff.patch], [1, 1, undefined, undefined]) // the list is counts only
+  const one = await (await fetch(`${ownerBase}/api/workspace/diff?botId=bot-cinderella&file=hello.mjs`, { headers: authHeaders })).json()
+  assert.equal(one.files.length, 1)
+  assert.equal(one.files[0].hunks.length, 1)
 
   const discard = await fetch(`${ownerBase}/api/workspace/git-discard`, {
     method: 'POST',
@@ -429,7 +431,7 @@ test('CSV/TSVはRFC4180どおり解釈し、表は上限で切り、HTMLは無�
   const full = new Function('t',
     /function escapeHtml[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + src + /const TABLE_MAX_ROWS[^\n]*\n/.exec(js)[0] + /function renderTable[\s\S]*?\n\}\n/.exec(js)[0].replace(/\\\\/g, '\\') + '; return renderTable')(tFn)
   const html = full('n,v\n<img src=x onerror=1>,2\n', ',')
-  assert.match(html, /<th>n<\/th><th>v<\/th>/); assert.doesNotMatch(html, /<img/); assert.match(html, /&lt;img/)
+  assert.match(html, /<th style="width:\d+ch">n<\/th><th style="width:\d+ch">v<\/th>/); assert.doesNotMatch(html, /<img/); assert.match(html, /&lt;img/)
   const big = full('h\n' + Array.from({ length: 2500 }, (_, i) => i).join('\n'), ',')
   assert.match(big, /先頭 2000 行のみ表示（全 2501 行）/); assert.equal(big.match(/<tr>/g).length, 2000)
 })

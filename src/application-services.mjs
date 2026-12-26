@@ -102,7 +102,6 @@ import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { developerAccessAllowed } from './distribution-profile.mjs'
 import { createChromeOpsMcpClientFactory } from './browser/drivers.mjs'
 import { prepareOlrwManagement } from './olrw-management-loader.mjs'
-import { roomForwardSource } from './origin-reference.mjs'
 import { createHomeFront } from './home-login-front.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
@@ -535,7 +534,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           }
         } : null
       const remote = factory.supportsRemoteSeats === true && terminals
-        ? { terminals: { connection: terminals.connection, watch: listener => {
+        ? { terminals: { connection: terminals.connection, ...(factory.supportsTerminalsRegistry === true ? { registry: { get: id => terminals.registry.get(id) } } : {}), watch: listener => {
           const off = [terminals.watch(listener), remoteSeatListener.watch(listener)]
           return () => { for (const stop of off) stop?.() }
         } }, ingress: { seatCredential,
@@ -576,7 +575,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     legacy: conversation.messenger, conversation: conversationAssembly, transport, aiControl, exchangeMutex, environmentReady: botEnvironments?.ready,
     // forward.md: a forward's original is read from the direct log or the room's saved messages (rooms is assigned below).
     forwardSource: async ({ kind, id, messageId }) => kind === 'bot' ? directMessages.receipts.store.forwardSource(id, messageId)
-      : roomForwardSource((await rooms.messages(id)).find(row => row.id === messageId)),
+      : store.messagePage ? (await store.messagePage({ kind: 'room-source', id, query: { id: messageId }, cards: [] })).items[0]?.item ?? null : rooms.forwardSource(id, messageId),
     executionReady: () => !execution || execution.controller.snapshot().phase === 'running' && execution.controller.snapshot().available && !execution.hold?.held,
     machineRow: async (botId, rowId) => machineStream.rowSource(botId, rowId),
     // room-v2: a row the body saved (the Owner's direct message, statuses of turns it runs) goes to the Bot's rooms; a failed room write never fails the save.

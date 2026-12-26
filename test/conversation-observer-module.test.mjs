@@ -22,7 +22,8 @@ test('parent public observer binds a poll to the actual Bot/project and rejects 
   const bots = new Map([['bot-a', { id: 'bot-a', project: '/private/project-a' }]])
   const context = { generation: 'generation-a', operationId: 'op-a', actor: { kind: 'observer' }, continuation: false, rootMethod: 'observation.poll' }
   const requests = []
-  const parent = createConversationObserverParentEffects({ snapshot: () => [...bots.values()], current: id => bots.get(id),
+  let rosterReads = 0, singleReads = 0
+  const parent = createConversationObserverParentEffects({ snapshot: () => { rosterReads++; return [...bots.values()] }, current: id => { singleReads++; return bots.get(id) },
     check: async request => { requests.push(request); return { schema: 'throughline.observer_check_result.v1', status: 'complete', results: [{ id: 'bot-a', status: 'changed', token: 'tloc1.new' }] } },
     read: async request => { requests.push(request); return { schema: 'throughline.observer_read.v2', status: 'snapshot', throughCursor: 'cursor-a', turns: [] } },
   })
@@ -30,6 +31,8 @@ test('parent public observer binds a poll to the actual Bot/project and rejects 
   assert(!JSON.stringify(snapshot).includes('/private'))
   const scope = snapshot.projects[0].scope
   await parent('runtime.observer.check', { projects: [{ id: 'bot-a', scope, after: null }] }, context)
+  // check: snapshot + one roster read before and after, no per-Bot read.
+  assert.deepEqual([rosterReads, singleReads], [3, 0])
   await parent('runtime.observer.read', { botId: 'bot-a', scope }, context)
   assert.equal(requests[0].projects[0].projectPath, '/private/project-a')
   assert.equal(requests[1].project, '/private/project-a')

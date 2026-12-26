@@ -1458,3 +1458,105 @@ test('core: a cold one-chart read is one probe and one open read; the catalogue 
   assert.deepEqual([listed.length, probes.length], [1, 2], x.cli.calls.join(' | '))
   await assert.rejects(read('gone'), { code: 'LATTICE_CHART_NOT_FOUND' })
 })
+
+// Stage-4 F43 / F54 / F55: how many Lattice processes a list, a known-chart read and a sweep cost.
+const ALERT = 'a'.repeat(64)
+async function spawnCounter(t) {
+  const home = await mkdtemp(join(tmpdir(), 'lattice-s4-')); t.after(() => rm(home, { recursive: true, force: true }))
+  const world = { calls: [], charts: ['alpha', 'beta'], now: 0, hold: null }
+  const answer = args => {
+    if (args[0] === 'charts' && args[1] === 'list') return { charts: world.charts.map(id => ({ project_id: id, name: id, created_by: 'bot-a', source: id })),
+      wait_alerts: { deadlocks: [], broken_waits: [{ id: ALERT, task_ref: 'task:alpha/p/t', kind: 'k' }] } }
+    if (args[0] === 'charts') return { charts: Object.fromEntries(args.filter((_, i) => args[i - 1] === '--project').map(id => [id, world.charts.includes(id) ? id : null])) }
+    if (args[0] === 'todo' && args[1] === 'waits') return { waiting: [], deadlocks: [], broken_waits: [] }
+    return { state: 'unavailable' }
+  }
+  const spawnImpl = (node, argv) => {
+    const args = argv.slice(1), child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter(), kill() {} })
+    world.calls.push(args.join(' '))
+    const finish = () => {
+      const gone = args[0] === 'status' && world.gone
+      if (gone) child.stderr.emit('data', Buffer.from(JSON.stringify({ code: 'CHART_NOT_FOUND' })))
+      else child.stdout.emit('data', Buffer.from(JSON.stringify(answer(args))))
+      child.emit('close', gone ? 1 : 0)
+    }
+    if (world.hold && args[1] === 'note') world.hold.push(finish); else setImmediate(finish)
+    return child
+  }
+  const cli = createLatticeCli({ bin: '/x', chartsRoot: '/charts', home, stateDir: join(home, 'state'), spawnImpl, now: () => world.now })
+  return { world, cli, count: prefix => world.calls.filter(call => call.startsWith(prefix)).length }
+}
+const summary = cli => cli.list({ forSummary: true })
+
+test('F54: the app list is answered from the kept catalogue until a write, or 60 s', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  await summary(cli); await summary(cli)
+  assert.equal(count('charts list'), 1)
+  await cli.run({ id: 'alpha', args: ['status'] })
+  await cli.run({ id: 'alpha', args: ['todo', 'operation', 'show', '--json'] })
+  await summary(cli)
+  assert.equal(count('charts list'), 1, 'reads keep the copy')
+  await cli.run({ id: 'alpha', args: ['todo', 'start'] })
+  await summary(cli)
+  assert.equal(count('charts list'), 2, 'a write drops it')
+  await cli.setName('alpha', 'n', 'bot-a'); await summary(cli)
+  assert.equal(count('charts list'), 3, 'a host write drops it')
+  world.now = 60000; await summary(cli)
+  assert.equal(count('charts list'), 4, 'age drops it')
+  await cli.list(); await summary(cli)
+  assert.equal(count('charts list'), 5, 'a fresh list replaces the copy')
+})
+
+test('F54: a list read that overlaps a running write is never kept', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  world.hold = []
+  const write = cli.run({ id: 'alpha', args: ['todo', 'note'] })
+  while (!world.hold.length) await new Promise(resolve => setImmediate(resolve))
+  await summary(cli); await summary(cli)
+  assert.equal(count('charts list'), 2)
+  world.hold[0](); await write
+  await summary(cli); await summary(cli)
+  assert.equal(count('charts list'), 3)
+})
+
+test('F43: a sweep with {} applies the switches itself and lists once, wait alerts included', async t => {
+  const { cli, count, world } = await spawnCounter(t)
+  let switches = { default: false, charts: {} }
+  const effect = async method => {
+    if (method === 'reminders.read') return switches
+    if (method === 'members.list') return { members: roster(['bot-a']) }
+    if (method === 'schedules.read') return { schedules: [] }
+    if (method === 'messages.send') return { delivery: 'running' }
+    return {}
+  }
+  const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
+  assert.equal((await core.nudge({}, effect)).charts, 0)
+  assert.equal(world.calls.length, 0, 'every switch OFF and no process wait: no Lattice process')
+  switches = { default: true, charts: { beta: false } }
+  assert.equal((await core.nudge({}, effect)).charts, 1)
+  assert.equal(count('charts list'), 1)
+  assert.equal(count('todo waits'), 2, 'the dead-schedule check, plus the chain fetch for the alert that rode that one list')
+})
+
+test('F55: a chart of the last list is read without a probe; a removed one answers 404 and is forgotten', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  const core = createLatticeCore({ cli, log: () => {} })
+  const effect = async () => ({ members: [] })
+  await core.deliver({}, effect)
+  const before = count('charts source')
+  await core.run({ from: 'bot-a', projectId: 'alpha', args: ['status'] }, effect)
+  assert.equal(count('charts source'), before, 'known chart: one process')
+  world.gone = true; world.charts = ['beta']
+  assert.equal((await core.run({ from: 'bot-a', projectId: 'alpha', args: ['status'] }, effect)).result.code, 'CHART_NOT_FOUND')
+  await core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'blockers'] }, effect)
+  assert.ok(count('charts source') > before, 'forgotten: probed again')
+})
+
+test('F55: plan list of a chart removed after the last list is 404, not 503', async t => {
+  const { world, cli } = await spawnCounter(t)
+  const core = createLatticeCore({ cli, log: () => {} })
+  const effect = async () => ({ members: [] })
+  await core.deliver({}, effect)
+  world.charts = ['beta']
+  await assert.rejects(core.run({ from: 'bot-a', projectId: 'alpha', args: ['plan', 'list'] }, effect), { code: 'LATTICE_CHART_NOT_FOUND' })
+})

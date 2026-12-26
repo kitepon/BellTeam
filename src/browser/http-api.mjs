@@ -117,7 +117,7 @@ export function handleBrowserWebSocketUpgrade({ browser, request, socket, head, 
   const wsConn = acceptWebSocketUpgrade(request, socket, head)
   if (!wsConn) return
   try {
-    browser.attachLiveSubscriber(sessionId, wsConn)
+    browser.attachLiveSubscriber(sessionId, wsConn, { visible: url.searchParams.get('visible') !== '0', domPatch: url.searchParams.get('domPatch') === '1' })
   } catch (error) {
     wsConn.send({ type: 'error', code: error?.code ?? 'BROWSER_SESSION_NOT_FOUND', message: error?.message ?? 'Session unavailable' })
     wsConn.close()

@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using BellTeam.App;
 using BellTeam.Core;
 using Xunit;
 
@@ -33,6 +32,24 @@ public sealed class MessageWindowTests
         source[^3] = Row(99); Assert.Equal(Ids(source.TakeLast(MessageWindow.Step)), Ids(window));
         source.Clear(); Assert.Empty(window);
         source.Add(Row(1)); Assert.False(window.HasHidden);
+    }
+
+    [Fact]
+    public void KeepsItsTopRowWhileNotFollowingAndTrimsWhenFollowingAgain()
+    {
+        var source = new ObservableCollection<MessageItem>(Enumerable.Range(0, 30).Select(Row));
+        var window = new MessageWindow(source);
+        window.SetFollowing(false);
+        var top = window[0];
+        foreach (var index in Enumerable.Range(30, 8)) source.Add(Row(index));
+        Assert.Same(top, window[0]); Assert.Equal(Ids(source.Skip(source.IndexOf(top))), Ids(window));
+        var drawn = window.Count; window.Grow(); Assert.Equal(drawn + MessageWindow.Step, window.Count);
+        window.SetFollowing(true);
+        foreach (var index in Enumerable.Range(38, 8)) source.Add(Row(index));
+        Assert.Equal(Ids(source.TakeLast(drawn + MessageWindow.Step)), Ids(window));
+        while (source.Count > 0) source.RemoveAt(0);
+        foreach (var index in Enumerable.Range(100, 30)) source.Add(Row(index));
+        Assert.Equal(Ids(source.TakeLast(MessageWindow.Step)), Ids(window));
     }
 
     [Fact]

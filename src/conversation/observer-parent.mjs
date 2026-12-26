@@ -24,19 +24,23 @@ export function createConversationObserverParentEffects({ snapshot, current, che
     }
     const captures = polls.get(context)
     if (!captures) invalid()
-    const bound = async (id, scope) => {
-      // Members projection returns a fresh clone per read, so bind by id + project value, never object identity.
-      const entry = captures.get(id), bot = entry && entry.scope === scope ? await current(id, context) : null
-      if (!bot || bot.id !== id || bot.project !== entry.project) invalid()
+    // Members projection returns a fresh clone per read, so bind by id + project value, never object identity.
+    const match = (bot, id, scope) => {
+      const entry = captures.get(id)
+      if (!entry || entry.scope !== scope || !bot || bot.id !== id || bot.project !== entry.project) invalid()
       return entry
     }
+    const bound = async (id, scope) => match(captures.get(id)?.scope === scope ? await current(id, context) : null, id, scope)
+    // check covers many Bots: one fresh roster read for all of them, not one read per Bot (2N^2 stat every 5s).
+    const roster = async () => new Map((await snapshot(context)).map(bot => [bot.id, bot]))
     if (method === 'runtime.observer.check') {
-      const projects = []
-      for (const item of params.projects) projects.push({ id: item.id, projectPath: (await bound(item.id, item.scope)).project, after: item.after })
+      const before = await roster()
+      const projects = params.projects.map(item => ({ id: item.id, projectPath: match(before.get(item.id), item.id, item.scope).project, after: item.after }))
       const requests = observerCheckRequests(projects)
       if (requests.length !== 1 || requests[0].projects.length !== projects.length) invalid()
       const result = await check(requests[0], context)
-      for (const item of params.projects) await bound(item.id, item.scope)
+      const after = await roster()
+      for (const item of params.projects) match(after.get(item.id), item.id, item.scope)
       validateObserverCheckResult(result, requests[0])
       return result
     }

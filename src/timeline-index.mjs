@@ -128,6 +128,35 @@ export class TimelineIndex {
   }
 }
 
+// list_messages / list_room_messages: one page from the newest end (moved from the MCP tool so the conversation child can cut a room page).
+export const LIST_DEFAULT_LIMIT = 100, LIST_MAX_LIMIT = 500
+export const roomPeerOf = item => item?.direction === 'outgoing' ? 'user' : item?.bot?.id ?? item?.botId
+// RoomTimeline keeps the peer on its Ref, so a filtered scan reads no row body; a plain index falls back to the row.
+export const roomRowPeer = (index, node) => node.key?.peer ?? roomPeerOf(index.value(node))
+export function newestPage(index, { limit = LIST_DEFAULT_LIMIT, before, since, peer }, rowPeer) {
+  const end = before === undefined ? index.length : Math.max(0, index.indexOfId(before))
+  const cap = Math.min(LIST_MAX_LIMIT, limit)
+  if (since === undefined && peer === undefined) {
+    const start = Math.max(0, end - cap)
+    const items = []
+    for (let i = start; i < end; i++) items.push(index.at(i))
+    return { items, has_more: start > 0 }
+  }
+  const floor = since === undefined ? -Infinity : Date.parse(since)
+  if (Number.isNaN(floor)) throw new Error('TOOL_ARGUMENT_INVALID: since')
+  const hits = []
+  let has_more = false
+  // Rows are in time order, so the scan stops at the first row older than since.
+  for (let i = end - 1; i >= 0; i--) {
+    const node = index.nodes[i]
+    if (Date.parse(node.at) < floor) break
+    if (peer !== undefined && rowPeer(index, node) !== peer) continue
+    if (hits.length === cap) { has_more = true; break }
+    hits.push(i)
+  }
+  return { items: hits.reverse().map(i => index.at(i)), has_more }
+}
+
 export const compareTime = (a, b) => (a.at ?? '').localeCompare(b.at ?? '')
 const earlier = (sources, a, b) => compareTime(sources[a.source].at(a.index), sources[b.source].at(b.index)) || a.source - b.source || a.index - b.index
 

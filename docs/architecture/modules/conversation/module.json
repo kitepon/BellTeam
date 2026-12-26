@@ -215,6 +215,7 @@
     "test/machine-stream-window.test.mjs",
     "test/machine-stream.test.mjs",
     "test/mcp-history-page.test.mjs",
+    "test/room-list-page.test.mjs",
     "test/message-assets.test.mjs",
     "test/message-receipt-ingress.test.mjs",
     "test/messenger.test.mjs",

@@ -60,6 +60,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly Border pageArea = new() { Background = BellTheme.ConversationBackground, IsVisible = false };
     private readonly ScrollViewer messageScroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     private readonly NewestColumn messageColumn = new();
+    private MessageWindow shown = null!; // the rows the list draws (BuildConversation)
     private StackPanel? messageStack;
     private readonly Border queueStrip = new() { Background = BellTheme.QueueFill, CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 9.5), IsVisible = false };
     private readonly StackPanel queueRows = new();
@@ -135,7 +136,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         WireModel(); UpdateAll(); approvals.ReadLinks();
         AddHandler(KeyDownEvent, WindowKeyDown, RoutingStrategies.Tunnel);
         // The separate windows read through this workspace, so they end with the main window.
-        Closed += (_, _) => { _ = approvalBox?.DisposeAsync(); CancelStartupRetry(); CloseGallery(); CloseSheet(); CloseMemberWindows(); LatticeWindow.Current?.Close(); WorkGraphWindow.Current?.Close(); ApprovalsWindow.Current?.Close(); approvals.Dispose(); (startupHost.Child as IDisposable)?.Dispose(); };
+        Closed += (_, _) => { _ = approvalBox?.DisposeAsync(); CancelStartupRetry(); shown.Detach(); CloseGallery(); CloseSheet(); CloseMemberWindows(); LatticeWindow.Current?.Close(); WorkGraphWindow.Current?.Close(); ApprovalsWindow.Current?.Close(); approvals.Dispose(); (startupHost.Child as IDisposable)?.Dispose(); };
         // Mac scenePhase .active: coming back to the window reads the goals again.
         model.Paid = () => !AccountCheck();
         LinuxAccountStore.Revoked += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = StartAfterAccountAsync(model.Server, forceGate: true));
@@ -275,7 +276,11 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         seatApprovalBar.Attach(model); seatLaunchBar.Attach(model, () => this);
         var topNotices = new StackPanel { Margin = new Thickness(0, 52, 0, 0), VerticalAlignment = VerticalAlignment.Top, Children = { seatLaunchBar, seatApprovalBar } }; Grid.SetRowSpan(topNotices, 2);
 
-        var messages = new ItemsControl { ItemsSource = model.Messages, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
+        shown = new MessageWindow(model.Messages);
+        // A trim on the way back waits for the layout pass that reported it.
+        messageColumn.FollowingChanged += () => { if (!messageColumn.Following) shown.SetFollowing(false); else Dispatcher.UIThread.Post(() => shown.SetFollowing(messageColumn.Following)); };
+        shown.CollectionChanged += (_, _) => messageColumn.LayoutChanging();
+        var messages = new ItemsControl { ItemsSource = shown, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
         // Mac queueStrip: one line per running or queued delivery; in a room each member's line has its own stop button.
         queueStrip.Child = queueRows; AutomationProperties.SetName(queueStrip, LinuxStrings.MainWindow_BuildConversation_1);
         var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(18, 20, 18, 18), Children = { messages, queueStrip } };
@@ -489,8 +494,10 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // A quote tap: the original is loaded (JumpToAsync pages older rows first), so centre its row and pulse it.
     private void ScrollToMessageRow(Control column, string id, ReplyReference? quote)
     {
+        if (model.Messages.FirstOrDefault(item => item.Message.Id == id) is not { } item) return;
+        shown.Include(item); messageScroll.UpdateLayout();
         if (column.GetVisualDescendants().OfType<MessageCard>().FirstOrDefault(card => card.MessageId == id) is not { } card || messageScroll.Content is not Visual content) return;
-        messageScroll.UpdateLayout();
+        messageColumn.StopFollowing();
         if (card.TranslatePoint(default, content) is not { } at) return;
         messageScroll.Offset = new Vector(0, Math.Max(0, at.Y - (messageScroll.Viewport.Height - card.Bounds.Height) / 2));
         card.Flash(quote);
@@ -543,7 +550,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     }
     // A scroll that stopped half a second ago has no speed.
     private double ScrollSpeed => Environment.TickCount64 - lastScrollUp < 500 ? scrollSpeed : 0;
-    private bool CanReadOlder() => model.HasSelection && model.HasMore && !model.Loading;
+    // A hidden conversation has no height to fill: it draws and reads nothing until it is shown again.
+    private bool CanReadOlder() => model.HasSelection && conversationArea.IsVisible && !pageArea.IsVisible && (shown.HasHidden || model.HasMore && !model.Loading);
     private void FillScreen() => _ = PrefetchOlderAsync();
     private async Task PrefetchOlderAsync()
     {
@@ -553,10 +561,10 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         {
             while (CanReadOlder() && NeedsOlder())
             {
-                var before = model.Messages.Count;
+                var (before, oldest) = (model.Messages.Count + shown.Count, shown.FirstOrDefault()?.Message.Id);
                 await LoadOlderPreservingPositionAsync();
                 await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background); // the new rows are laid out and input is handled before the next page
-                if (model.Messages.Count == before) break;
+                if (model.Messages.Count + shown.Count == before && shown.FirstOrDefault()?.Message.Id == oldest) break;   // no row was drawn or read
             }
         }
         finally { prefetching = false; }
@@ -570,7 +578,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         if (loadingOlder) return;
         loadingOlder = true; var count = model.Messages.Count;
         // a471-scroll-jump: the rows are added above the view and the scroll view's anchor (each MessageCard registers) keeps the row being looked at where it is, whatever the Owner scrolled while the page was on its way.
-        try { await model.LoadOlderAsync(); messageScroll.UpdateLayout(); }
+        // Rows already read but not yet drawn come first (MessageWindow); the server is asked only when none is hidden.
+        try { if (shown.HasHidden) shown.Grow(); else await model.LoadOlderAsync(); messageScroll.UpdateLayout(); }
         finally { loadingOlder = false; }
         if (model.Messages.Count != count) FillScreen();
     }

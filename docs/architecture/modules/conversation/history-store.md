@@ -93,4 +93,29 @@ The only refusals are the ones that already existed (`MESSAGE_LOG_INVALID` from 
 
 ## list_messages peer and since (2026-12-17, t02a D2)
 
-`list_messages` takes optional `peer` (a Bot id or name as `resolveBotTarget` accepts, or `user`, which covers Owner rows and interim words) and `since` (ISO time; rows at or after it). `list_room_messages` takes `since` and `peer` (a member id, or `user` for Owner rows). The filters read only in-memory index nodes (Ref `from`/`target`/`at`, or the already-drawn room item): zero body I/O. `before` is a row id of the full sequence; `has_more` is true when a further matching row exists before the page, so both work over the filtered sequence.
+`list_messages` takes optional `peer` (a Bot id or name as `resolveBotTarget` accepts, or `user`, which covers Owner rows and interim words) and `since` (ISO time; rows at or after it). `list_room_messages` takes `since` and `peer` (a member id, or `user` for Owner rows). The filters read only in-memory index nodes (direct: Ref `from`/`target`/`at`; room: Ref `peer`/`at`, `peer` set from the row when the room log line is indexed): zero body I/O for a row that is not returned. `before` is a row id of the full sequence; `has_more` is true when a further matching row exists before the page, so both work over the filtered sequence. An unknown `before` gives an empty page.
+
+## Room reads that stay in the child (Stage-4 F3, Eternity audit 2026-12-26: conditional pass, conditions folded in)
+
+Problem: `list_room_messages` and a forward from a room asked the child for every room row (`history.listRoomMessages`), then kept one page or one row (300k rows: `Invalid string length`). Two new shapes of the existing `history.page` method (same authority, same history stream, same room authorisation and `rooms.refresh` as `kind:'rooms'`; `cards` is `[]`):
+
+| `kind` | `query` (every value string or null) | Child work | Reply (one stream element) | Parent use |
+| --- | --- | --- | --- | --- |
+| `room-list` | `{limit, before, since, peer}` (`limit` `"1"`..`"500"`; `null` = omitted, default 100) | `newestPage` over the room index (moved unchanged from the MCP tool to `timeline-index.mjs`) | `{items:[{source:0,item}], has_more}` | `list_room_messages` |
+| `room-source` | `{id}` (message id, 1..200, no NUL) | `RoomRegistry.forwardSource(roomId, id)` (one row drawn) | `{items:[{source:0,item: source}] or [], has_more:false}` | forward from a room |
+
+```mermaid
+flowchart LR
+  Tool["MCP list_room_messages (parent): membership check, peer name -> id"] -->|"history.page room-list"| Child["conversation child: authorise room, rooms.refresh"]
+  Fwd["parent forwardSource (application-services, integration owner)"] -->|"history.page room-source"| Child
+  Child --> Index["RoomTimeline index (Ref off/len/at/id/peer)"]
+  Index -->|"read returned rows only"| Log["room timeline log"]
+  Child -->|"at most one page / one row"| Tool
+  Child --> Fwd
+```
+
+- Unchanged: tool arguments and result, default 100 / max 500, membership check in the tool and in the child. `history.listRoomMessages` stays for the full read (export). An assembly without a conversation child (no `store.messagePage`) keeps the in-process view.
+- Forward changes in one point: the parent today applies `roomForwardSource` to the raw row, so a row without `sender` (the Owner's own row) is not found; `RoomRegistry.forwardSource` (the port [forward.md](forward.md) names, already used by the child) names it `user`. `RoomTimeline.source` carries the row's images (drawn rows say `imageAsset(s)`), `file_assets` (so a file forward is refused `FILE_NOT_SUPPORTED`) and `origin` (a forward of a forward keeps the original author and drops the earlier comment), names the peer as the sender of a received peer row, and refuses cards, status rows and folded tool lines. The parent's no-child fallback uses the same `rooms.forwardSource`.
+- Both kinds require a room id and `cards: []`, their `query` keys are closed, and `rooms.refresh` runs before the room authorisation.
+- Failure: an unknown room or a non-member is refused as for `kind:'rooms'`; a bad `since` is refused by the tool before the call; a forward lookup failure stays `FORWARD_SOURCE_NOT_FOUND`. No state is added or persisted (`Ref.peer` is rebuilt with the index), so there is no new state transition. An old child refuses the new `kind` (`CONVERSATION_REQUEST_INVALID`): the conversation module goes live with, or before, the body that calls it.
+- Limit: the first read of a room after a child start still builds the whole index (bounded pieces, no whole-file string); this change does not alter it.

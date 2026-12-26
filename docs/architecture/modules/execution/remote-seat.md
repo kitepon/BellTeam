@@ -95,7 +95,7 @@ Every remote launch passes `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` in `privateEnv` s
 | `sessionName` | execution, today's rule | `bot-xxxx` or account seat `bot-xxxx-<1st\|2nd>-<base36>`; no terminal-specific scheme |
 | `launchId` | launch receipt | 32 hex, today's `AITERM_AGENT_LAUNCH_ID` |
 | `target` | `terminalId` + the actual launch `cwd` in D5, compared with the current Members `projectRoot` (`seatTarget(bot)`; `''` = local) | written into the existing launch record D5 (`execution-runtime-launches.json`: `{generation, capturedAt, harness, target, botId, launchId}`) for remote launches. Survives a body restart |
-| `accountOwner` | terminals `connection.target` result | `'owner'` = the Owner's 1st/2nd slots apply; anything else = the terminal's own Claude login |
+| `accountOwner` | terminals `connection.target` result at launch; terminals `registry.get` for delivery-time limit routing (no terminal I/O, read only when something is limited, audit F59; a parent without the registry port reads `target` as before) | `'owner'` = the Owner's 1st/2nd slots apply; anything else = the terminal's own Claude login |
 
 In memory: `RemoteSeats.seats: Map<sessionName, {sessionName, botId, launchId, cursor}>`, a cache of the launch record (rebuilt from it after a body restart; the generation exchange hands the same Map over so the Throughline cursor survives it).
 

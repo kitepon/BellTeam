@@ -69,6 +69,7 @@ flowchart LR
   m_execution -->|"bellteam.ratchet-remote.v1 (ratchet)"| m_ratchet
   m_execution -->|"settings"| m_usage
   m_execution -->|"connection"| m_terminals
+  m_execution -->|"registry"| m_terminals
   m_execution -->|"reachability"| m_terminals
   m_execution -->|"HTTP/MCP"| m_integration
   m_execution -->|"gemini-web-seat (developerAccessAllowed only)"| m_gemini_web

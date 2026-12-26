@@ -163,24 +163,43 @@ export class BotRegistry extends Map {
     return result
   }
 
+  // One Bot's refresh: the same cache and membership rule as refresh(), without touching the others (F53).
+  refreshOne(id) {
+    const result = this.#refreshQueue.then(async () => {
+      const profile = BOT_ID.test(id) ? await this.#readCurrent(id) : null
+      if (!profile) this.#profileCache.delete(id)
+      if (profile && !this.deletionIntents.has(id)) this.set(id, Object.freeze(profile))
+      else this.delete(id)
+      return this
+    })
+    this.#refreshQueue = result.catch(() => {})
+    return result
+  }
+
+  async #profileKey(id) {
+    try {
+      const value = await stat(join(this.stateRoot, id, 'bot.json'), { bigint: true })
+      return [value.dev, value.ino, value.size, value.mtimeNs, value.ctimeNs].join(':')
+    } catch (error) { if (error.code === 'ENOENT') return null; throw error }
+  }
+
+  // Large avatars stay in one parsed profile; only file metadata is compared.
+  async #readCurrent(id, observed) {
+    const key = observed ?? await this.#profileKey(id)
+    if (!key) return null
+    const cached = this.#profileCache.get(id)
+    if (cached?.key === key) return cached.profile
+    const profile = await this.readProfile(id)
+    if (await this.#profileKey(id) === key) this.#profileCache.set(id, { key, profile })
+    else this.#profileCache.delete(id)
+    return profile
+  }
+
   async #readProfiles() {
     const profiles = []
     const entries = (await readdir(this.stateRoot, { withFileTypes: true })).filter(entry => entry.isDirectory() && BOT_ID.test(entry.name))
-    const identity = value => [value.dev, value.ino, value.size, value.mtimeNs, value.ctimeNs].join(':')
-    const observed = await Promise.all(entries.map(async entry => {
-      const path = join(this.stateRoot, entry.name, 'bot.json')
-      try { return { id: entry.name, path, key: identity(await stat(path, { bigint: true })) } }
-      catch (error) { if (error.code === 'ENOENT') return null; throw error }
-    }))
-    // Large avatars stay in one parsed profile; only file metadata is read in parallel.
-    for (const item of observed.filter(Boolean)) {
-      const cached = this.#profileCache.get(item.id)
-      if (cached?.key === item.key) { profiles.push(cached.profile); continue }
-      const profile = await this.readProfile(item.id)
-      if (identity(await stat(item.path, { bigint: true })) === item.key) this.#profileCache.set(item.id, { key: item.key, profile })
-      else this.#profileCache.delete(item.id)
-      profiles.push(profile)
-    }
+    const observed = await Promise.all(entries.map(async entry => ({ id: entry.name, key: await this.#profileKey(entry.name) })))
+    for (const item of observed.filter(item => item.key)) profiles.push(await this.#readCurrent(item.id, item.key))
     const present = new Set(profiles.map(profile => profile.id))
     for (const id of this.#profileCache.keys()) if (!present.has(id)) this.#profileCache.delete(id)
     profiles.sort((a, b) => a.id.localeCompare(b.id))

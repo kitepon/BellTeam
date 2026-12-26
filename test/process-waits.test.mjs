@@ -222,3 +222,23 @@ test('real Lattice: resolve on a done or retired task exits 0, so the wait close
     assert.equal(s.host.records.get(wait.id).status, 'closed', task); assert.equal(s.host.records.get(wait.id).lastLatticeOutcome, 'ok'); assert.equal(s.sent.length, 0)
   }
 })
+
+test('ticks during a slow todo show send one notice, and an extend during it wins (F56)', async () => {
+  let answer
+  const slow = () => new Promise(resolve => { answer = () => resolve({ ok: true, value: { result: { state: { status: 'in-progress' } } } }) })
+  const s = setup({ run: async (from, project, args) => args[1] === 'show' ? slow() : ok })
+  const { wait } = await start(s.host)
+  const r = s.host.records.get(wait.id)
+  s.tick(6 * 60_000)
+  const first = s.host.tick(), firstAnswer = answer
+  await s.host.tick(); await s.host.tick()
+  assert.equal(answer, firstAnswer)
+  answer(); await first
+  assert.equal(r.status, 'needs_decision'); assert.equal(s.sent.length, 1)
+  await s.host.extend({ ownerId: 'bot-a', id: wait.id, checkAfterMinutes: 1 })
+  s.tick(2 * 60_000)
+  const second = s.host.tick()
+  await s.host.extend({ ownerId: 'bot-a', id: wait.id, checkAfterMinutes: 10 })
+  answer(); await second
+  assert.equal(r.status, 'running'); assert.equal(s.sent.length, 1); assert.equal(s.host.busy.size, 0)
+})
