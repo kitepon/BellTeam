@@ -3844,7 +3844,7 @@ export class AitermTransport {
 
 
 // wait_process -> agent_wait input (audit F9). null = not a plain local aiterm-wait command: keep the process.
-const WAIT_FLAGS = new Map([['--cursor', 'cursor'], ['--input', 'input_id'], ['--input-ref', 'input_ref'], ['--operation', 'operation_id'], ['--timeout', 'wait_ms']])
+const WAIT_FLAGS = new Map([['--cursor', 'cursor'], ['--input', 'input_id'], ['--input-ref', 'input_ref'], ['--operation', 'operation_id'], ['--timeout', 'wait_ms'], ['--launch', 'expected_launch_id']])
 export function agentWaitInput(receipt) {
   const args = receipt?.wait_process?.args
   if (!Array.isArray(args) || args.length < 2 || args.length % 2 === 0 || args.some(value => typeof value !== 'string')) return null

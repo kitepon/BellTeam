@@ -118,6 +118,9 @@ test('F9: agentWaitInput maps a plain local aiterm-wait command and refuses anyt
   assert.deepEqual(agentWaitInput(receiptOf(['--session', 'bot-a', '--cursor', '7', '--operation', 'sha256:' + 'a'.repeat(64)])),
     { session_id: 'bot-a', cursor: 7, operation_id: 'sha256:' + 'a'.repeat(64), wait_ms: 600_000 })
   assert.equal(agentWaitInput(receiptOf(['--session', 'bot-a', '--timeout', '30'])).wait_ms, 30_000)
+  // What Aiterm really puts on every local TUI/machine receipt: without this mapping no wait ever used agent_wait.
+  assert.deepEqual(agentWaitInput(receiptOf(['--session', 'bot-a', '--cursor', '0', '--launch', 'a'.repeat(32), '--input', 'b'.repeat(32)])),
+    { session_id: 'bot-a', cursor: 0, expected_launch_id: 'a'.repeat(32), input_id: 'b'.repeat(32), wait_ms: 600_000 })
   assert.equal(agentWaitInput(receiptOf(['--session', 'other'])), null, 'another session')
   assert.equal(agentWaitInput(receiptOf(['--session', 'bot-a', '--surprise', 'x'])), null, 'unknown flag')
   assert.equal(agentWaitInput(receiptOf(['--session', 'bot-a', '--timeout', '9999'])), null, 'longer than agent_wait takes')
