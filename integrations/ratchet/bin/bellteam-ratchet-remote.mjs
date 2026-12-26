@@ -8,6 +8,9 @@ import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
+// Upstream exits 0 with no output (the call passes unjudged) 100 ms into PreToolUse; a loaded host exceeds that. Stretched past our own
+// kill timeout, an overrun is a visible 500 instead.
+const DEADLINE_SCALE = '100'
 export const MAX_BODY = 4 * 1024 * 1024
 export const HARNESSES = ['claude', 'codex', 'cursor', 'grok', 'antigravity']
 
@@ -119,7 +122,7 @@ export async function evaluateRemote({ harness, body, rules = process.env.BELLTE
   for (const key of ['workspace_roots', 'workspacePaths']) if (input[key]) input[key] = [dir]
   return new Promise(resolve => {
     const child = spawn(bin, ['hook', 'PreToolUse', '--harness', harness === 'grok' ? 'claude' : harness], { cwd: dir, timeout: timeoutMs, killSignal: 'SIGKILL',
-      env: { ...process.env, RATCHET_CONFIG_DIR: dir, XDG_STATE_HOME: '/dev/null' }, stdio: ['pipe', 'pipe', 'ignore'] })
+      env: { ...process.env, RATCHET_CONFIG_DIR: dir, XDG_STATE_HOME: '/dev/null', RATCHET_DEADLINE_SCALE: DEADLINE_SCALE }, stdio: ['pipe', 'pipe', 'ignore'] })
     const out = []
     child.stdout.on('data', c => out.push(c))
     child.on('error', () => resolve(answer(500)))

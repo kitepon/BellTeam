@@ -354,7 +354,7 @@ function main() {
   let native = ''
   try {
     const r = spawnSync(bin, ['hook', 'PreToolUse', '--harness', harness], { input: raw, encoding: 'utf8', timeout: 4000,
-      env: { ...process.env, RATCHET_CONFIG_DIR: process.env.BELLTEAM_RATCHET_CONFIG || join(here, '..', 'config'), XDG_STATE_HOME: '/dev/null' } })
+      env: { ...process.env, RATCHET_CONFIG_DIR: process.env.BELLTEAM_RATCHET_CONFIG || join(here, '..', 'config'), XDG_STATE_HOME: '/dev/null', RATCHET_DEADLINE_SCALE: '100' } }) // upstream passes a call silently after 100 ms; our 4 s timeout is the bound
     if (r.status === 0) native = r.stdout || ''
   } catch {}
   let out = native.trim() // any native response (warning or decision) is forwarded unchanged

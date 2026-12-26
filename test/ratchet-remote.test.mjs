@@ -1,6 +1,6 @@
 import baseTest from 'node:test'
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -61,8 +61,17 @@ test('a saved rule denying rm -rf x blocks it on every remote harness; other com
 
 test('concurrent calls are all judged (Grok may call twice for one tool use)', async () => {
   const body = Buffer.from(JSON.stringify(shell('claude', 'rm -rf x')))
-  const all = await Promise.all(Array.from({ length: 40 }, () => evaluateRemote({ harness: 'claude', body, rules })))
+  const all = await Promise.all(Array.from({ length: 200 }, () => evaluateRemote({ harness: 'claude', body, rules })))
   for (const r of all) assert.match(r.output, /no-rm/)
+})
+
+// upstream's 100 ms watchdog passes a slow judgement in silence, so both hook paths must stretch it
+baseTest('both evaluation paths stretch the upstream deadline past their own timeout', async () => {
+  const stub = join(work, 'stub'); writeFileSync(stub, '#!/bin/sh\necho "scale=$RATCHET_DEADLINE_SCALE"\n', { mode: 0o755 })
+  assert.equal((await evaluateRemote({ harness: 'claude', body: Buffer.from('{}'), rules, bin: stub })).output, 'scale=100')
+  const wrapper = fileURLToPath(new URL('../integrations/ratchet/bin/bellteam-ratchet.mjs', import.meta.url))
+  const r = spawnSync(process.execPath, [wrapper, 'hook', 'claude'], { encoding: 'utf8', input: JSON.stringify(shell('claude', 'ls')), env: { ...process.env, BELLTEAM_RATCHET_BIN: stub, BELLTEAM_RATCHET_PROFILE: 'public' } })
+  assert.equal(r.stdout, 'scale=100')
 })
 
 test('a write rule matches a terminal absolute path under the Bot folder', async () => {

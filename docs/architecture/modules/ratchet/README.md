@@ -43,7 +43,9 @@
 
 ## 別の端末の席の追加ルール（F24）
 
-状態: `bin/bellteam-ratchet-remote.mjs`（端末の hook と本体側の評価）は実装済み。本体の route、`src/remote-seats.mjs` の登録、terminals の書込窓口がそろうまで、端末の席には効かない。
+状態: 本体の route（`POST /api/seat-mcp/ratchet`）、`src/remote-seats.mjs` の登録、terminals の書込窓口まで結線済み。端末実機での発火は harness ごとに確かめる。
+
+上流 Ratchet は PreToolUse の内部期限（100 ms）を超えると、無出力の終了値0で呼び出しを通す。ラッパーと `evaluateRemote` はどちらも `RATCHET_DEADLINE_SCALE=100` を渡し、上限を自分の 4 秒の打ち切りにする（超過は、端末の席では警告になる）。
 
 設定画面で保存した追加ルールを、登録した端末の CLI 席にも当てる。評価器とルールは本体の1か所だけに置き、端末へは配らない。
 
