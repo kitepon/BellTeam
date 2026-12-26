@@ -81,13 +81,13 @@ Prebuilt `amd64` and `arm64` container images are published on **GitHub Containe
    curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/install.sh -o install.sh &&
    sh install.sh
    ```
-   Expected verification output:
+   Expected verification output (printed in Japanese by `install.sh`):
    ```text
-   Pulling ghcr.io/kitepon/bellteam-server:latest ... done
-   Starting bellteam-server ... done
-   Health check: http://localhost:18891/healthz -> 200 OK
-   Connect from this machine: http://localhost:18891
-   Connect from LAN devices:  http://<LAN-IP>:18891
+   BellTeamを起動しました。BellTeamのアプリの接続先に http://localhost:18891 を指定してください（ブラウザ版は終了しました）。
+   iPhone・iPad・別のMacなどからは、このマシンのLANアドレスの18891番へ接続できます。
+   このマシンのLAN接続先候補: http://<LAN-IP>:18891
+   アプリで最初に使うAIを選び、公式サイトで認証すると、案内役との会話が始まります。
+   保存設定: <path>
    ```
    *(To build a public distribution image from source instead, follow [Building from Source](docs/server-administration.en.md#building-from-source); the root `compose.yaml` is for BellTeam core development.)*
 2. **Connect from a native app**: Enter `http://localhost:18891` on the same machine, or scan/enter `http://<LAN-IP>:18891` printed by `install.sh` from a phone, tablet, or another PC on the same Wi-Fi/LAN.

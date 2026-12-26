@@ -81,13 +81,13 @@ flowchart LR
    curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/install.sh -o install.sh &&
    sh install.sh
    ```
-   起動に成功すると、端末には次のように接続先とヘルスチェック結果が表示されます：
+   起動に成功すると、端末には次のように接続先が表示されます：
    ```text
-   Pulling ghcr.io/kitepon/bellteam-server:latest ... done
-   Starting bellteam-server ... done
-   Health check: http://localhost:18891/healthz -> 200 OK
-   Connect from this machine: http://localhost:18891
-   Connect from LAN devices:  http://<LAN-IP>:18891
+   BellTeamを起動しました。BellTeamのアプリの接続先に http://localhost:18891 を指定してください（ブラウザ版は終了しました）。
+   iPhone・iPad・別のMacなどからは、このマシンのLANアドレスの18891番へ接続できます。
+   このマシンのLAN接続先候補: http://<LAN-IP>:18891
+   アプリで最初に使うAIを選び、公式サイトで認証すると、案内役との会話が始まります。
+   保存設定: <path>
    ```
    ソースから一般利用者向けの public 構成を作る場合は、[設置案内の手順](distribution/server/README.md#ソースから構築する)に従ってローカルイメージを installer へ渡します（リポジトリ直下の Compose は開発者運用向けです）。
 2. **ネイティブアプリから接続します**：同じPCなら `http://localhost:18891`、同一LANのスマホ・別PCなら installer 完了時に表示される `http://<LAN-IP>:18891`（またはQRコード）で接続します。
