@@ -127,8 +127,7 @@ public static class LocalFormText
         // 0.21.1 changed the QR hash and the add's nonce: a 0.21.0 (or older) device against a 0.21.1 one ends here, so the person is told to update both.
         "request_invalid" or "other_request" => OutdatedPeer,
         "other_account" => Of(LocalFormOutcome.AnotherAccount),
-        "time_off" or "add_used" => Of(LocalFormOutcome.Ended),   // a kept add past its 10 minutes, or already taken: show a new QR
-        "add_invalid" or "add_not_yours" => Of(LocalFormOutcome.Refused),
+        "time_off" or "add_used" or "add_invalid" or "add_not_yours" => Of(LocalFormOutcome.Ended),   // a kept add the server will never take: show a new QR (the same line as Windows)
         "signer_not_parent" => CoreStrings.LocalForm_Failure_12,   // contract 1.68 11.12: read the QR with the parent device
         "request_expired" or "request_gone" => Of(LocalFormOutcome.Ended),
         "device_refused" => CoreStrings.LocalForm_Failure_1,
