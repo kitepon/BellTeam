@@ -31,6 +31,19 @@ Bot への通知が受け付けられてから状態を移す。セッション�
 
 通知待ちの状態は保存しない（本体再起動でセッションごと消える）。
 
+## Abandoned sessions (handovers and external Chrome)
+
+Sessions live only in Body memory. Two ways out exist for the ones the idle reaper leaves behind.
+
+- A handover (`handoffReason` set) has a fixed bound of 24 h without activity instead of `idleTimeoutSec`. Activity is any Bot or Owner call, a repeated handover request, or a live-ws message. A session with any subscriber is never expired, so a login in progress is not cut. Expiry is the ordinary session close, run by the same 30 s reaper and by the capacity check. The Bot's next call gets `BROWSER_SESSION_NOT_FOUND` and it may open and hand over again.
+- An external Chrome session is bound to its `chrome-ops-mcp` transport. When the transport closes, the driver is evicted exactly like a closed sidecar CDP socket (`lf-cdp-close`), and the next `browser_open` connects again. The SSH transport sends `ServerAliveInterval=30` / `ServerAliveCountMax=3`, so a dead network closes it within about 90 s.
+
+```mermaid
+flowchart LR
+  T[reaper 30 s / capacity check] -->|no subscriber, idle 24 h| S[engine sessions]
+  C[chrome-ops-mcp transport over ssh] -->|closed| D[external driver] -->|type closed| E[evictDriver] --> S
+```
+
 ## Live view flow control (`browser-live-ws`)
 
 Client messages added for hidden or slow viewers. A client that sends none of them behaves as before.
@@ -278,6 +291,9 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | lf-gone-session | LiveSub.Absent | WS opens for a session that is gone | Stopped | error: BROWSER_SESSION_NOT_FOUND, socket closed | lf-gone |
 | lf-gone-base-none | DomBase.None | WS closes | Stopped | stop: nothing kept | lf-gone |
 | lf-gone-base-ready | DomBase.Ready | WS closes | Stopped | stop: the base goes with the subscriber; a reconnect gets a full mirror | lf-gone |
+| ho-expire | Handoff.Waiting | no subscriber and no activity for 24 h (reaper or capacity check) | Stopped | timeout: session closed as by a manual close; its slot and capacity are freed | ho-expire |
+| ho-watched | Handoff.Waiting | older than 24 h but a subscriber is attached, or activity within 24 h | Handoff.Waiting | limit: not expired | ho-watched |
+| ext-closed | ExternalDriver.Ready | the chrome-ops-mcp transport closes (ssh exit, keepalive lost, server exit) | Stopped | stop: its sessions leave the list and their subscriber sockets close; the next browser_open makes a new driver | ext-closed |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
