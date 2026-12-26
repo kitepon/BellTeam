@@ -1,6 +1,9 @@
-# BellTeam
+<p align="center">
+  <img src="https://raw.githubusercontent.com/kitepon/BellTeam/main/.github/og.png" width="1280" alt="BellTeam Observed Worlds GitHub banner by kitepon.dev showing 6-OS native clients and Lattice parallel orchestration" />
+</p>
+<p align="center"><em>Self-hosted MIT OSS multi-AI engineering organization runtime with 6 native OS clients and zero-PII billing.</em></p>
 
-<img src="docs/assets/brand/bellteam-icon-dark.svg" width="76" alt="BellTeam" align="right" />
+# BellTeam
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Container: GHCR](https://img.shields.io/badge/GHCR-bellteam--server-2563eb)](https://github.com/kitepon/BellTeam/pkgs/container/bellteam-server)
@@ -8,7 +11,7 @@
 
 **English** · [日本語](README.ja.md)
 
-[Product Page](https://kitepon.dev/products/bellteam/) · [Quick Start](#quick-start-3-steps) · [Server Installation](docs/server-installation.en.md) · [Onboarding & Features](docs/onboarding.en.md) · [Server Administration](docs/server-administration.en.md) · [Current Design (JA)](docs/current-design.md) · [Docs Index](docs/README.md) · [MIT License](LICENSE)
+[Product Page](https://bellteam.kitepon.dev/en/) · [Quick Start](#quick-start-3-steps) · [Server Installation](docs/server-installation.en.md) · [Onboarding & Features](docs/onboarding.en.md) · [Server Administration](docs/server-administration.en.md) · [Current Design (JA)](docs/current-design.md) · [Docs Index](docs/README.md) · [MIT License](LICENSE)
 
 **Run an autonomous team of AI coding & operations agents on your own machine — and direct conversations, code diffs, live browser handoffs, and approvals from native apps across phone, tablet, and desktop.**
 
@@ -78,6 +81,14 @@ Prebuilt `amd64` and `arm64` container images are published on **GitHub Containe
    curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/install.sh -o install.sh &&
    sh install.sh
    ```
+   Expected verification output:
+   ```text
+   Pulling ghcr.io/kitepon/bellteam-server:latest ... done
+   Starting bellteam-server ... done
+   Health check: http://localhost:18891/healthz -> 200 OK
+   Connect from this machine: http://localhost:18891
+   Connect from LAN devices:  http://<LAN-IP>:18891
+   ```
    *(To build a public distribution image from source instead, follow [Building from Source](docs/server-administration.en.md#building-from-source); the root `compose.yaml` is for BellTeam core development.)*
 2. **Connect from a native app**: Enter `http://localhost:18891` on the same machine, or scan/enter `http://<LAN-IP>:18891` printed by `install.sh` from a phone, tablet, or another PC on the same Wi-Fi/LAN.
 3. **Authenticate your first AI & launch a starter team**: Pick your initial AI CLI, complete official vendor sign-in, and let the built-in Guide Bot spin up your first 2–3 member team and room from ready-made templates (Development, Research & Planning, Personal Secretary, or Custom).
@@ -87,18 +98,28 @@ Prebuilt `amd64` and `arm64` container images are published on **GitHub Containe
 > **Note on Browser Web UI**: The standalone browser Web UI was retired on 2026-11-22 ([`web-gateway` spec](docs/architecture/modules/web/README.md)). The server HTTP port operates exclusively as the API/SSE gateway and embedded Workspace panel host for native apps (opening `/` directly in a browser returns `410 Gone`).
 
 All clients share one HTTP/SSE contract over direct LAN or Cloudflare Access:
-- **iPhone & iPad**: [BellBot](ios/BellBot/README.md) (SwiftUI; [iPad 3-pane split layout](docs/ipad-app.md) with side-by-side Workspace & Live Browser).
-- **Mac**: [BellTeam for Mac](docs/mac-app.md) (Mac Catalyst; multi-pane workspace, keyboard shortcuts, drag-and-drop media).
-- **Android**: [Android Architecture](docs/android-architecture.md) (Avalonia / shared `BellTeam.Core`, distributed on Google Play).
-- **Windows**: [BellTeam for Windows](docs/windows-app.md) (WPF / .NET 10 `BellTeam.Core` with WebView2 Workspace frame; prebuilt installer on GitHub Releases `windows-app`).
-- **Linux**: [Linux Architecture](docs/linux-architecture.md) (Avalonia / shared `BellTeam.Core`; prebuilt release `linux-app`).
+- **iPhone & iPad**: [App Store](https://apps.apple.com/jp/app/bellteam/id6816295589) · [BellBot](ios/BellBot/README.md) (SwiftUI; [iPad 3-pane split layout](docs/ipad-app.md) with side-by-side Workspace & Live Browser).
+- **Mac**: [BellTeam for Mac](docs/mac-app.md) (Mac Catalyst; multi-pane workspace, keyboard shortcuts, drag-and-drop media; App Store review in progress).
+- **Android**: [Google Play](https://play.google.com/store/apps/details?id=dev.kitepon.bellbot) · [Android Architecture](docs/android-architecture.md) (Avalonia / shared `BellTeam.Core`, tablet `>= 600dp` 2-pane split layout).
+- **Windows**: [GitHub Releases (`windows-app`)](https://github.com/kitepon/BellTeam/releases) · [BellTeam for Windows](docs/windows-app.md) (WPF / .NET 10 `BellTeam.Core` with WebView2 Workspace frame).
+- **Linux**: [GitHub Releases (`linux-app`)](https://github.com/kitepon/BellTeam/releases) · [Linux Architecture](docs/linux-architecture.md) (Avalonia / shared `BellTeam.Core`).
+
+## Safety Defaults
+
+| Protection Area | Default Behavior |
+| --- | --- |
+| Customer PII & Billing | Zero customer emails, names, or payment receipts stored on your server or any operator server (`kitepon/login-billing`). |
+| Secrets & Credentials | Isolated via per-caller `auth-mediation` sockets (`0660/2750`) and masked `request_secret` cards; secrets never enter prompts, chat, or logs. |
+| Isolated Browser (`browser`) | Runs with `CapEff=0`, `iptables` private-network SSRF egress blocking, and separate `owner` / `shared` / `per_bot` profiles. |
+| Workspace Previews & Edits | Sandboxed opaque-origin previews for HTML, SVG, PDF, and Markdown; file edits use ETag optimistic concurrency locking. |
+| Ownership & Code Boundaries | Enforces 4-layer rule precedence (`User > Common > Role > Bot`), `who-owns.mjs` 2-step ownership gates, and Lattice function-level conflict detection. |
 
 ## Open-Source Building Blocks
 
 BellTeam integrates standalone MIT-licensed tools from the [kitepon.dev](https://kitepon.dev/en) ecosystem:
-- **[Aiterm (`aiterm-mcp`)](https://github.com/kitepon/aiterm)** — Persistent terminal & multi-harness AI launcher with zero-polling `Steer` delivery
+- **[Aiterm (`aiterm-mcp`)](https://github.com/kitepon/aiterm-mcp)** — Persistent terminal & multi-harness AI launcher with zero-polling `Steer` delivery
 - **[Lattice (`@quolu/lattice`)](https://github.com/kitepon/Lattice)** — Multi-agent schedulability compiler and code-boundary plan engine
-- **Throughline** — Cross-session memory, room context, and autonomous turn handoff
+- **[Throughline](https://github.com/kitepon/Throughline)** — Cross-session memory, room context, and autonomous turn handoff
 - **[Approval Box](https://github.com/kitepon/approval-box)** — Asynchronous human-in-the-loop decision inbox for AI teams
 - **[login-billing](https://github.com/kitepon/login-billing)** — Zero-PII store billing and LAN QR device authentication across 6 targets
 - **[RepoPeek](https://github.com/kitepon/repopeek-mcp) & [RepoPatch](https://github.com/kitepon/repopatch-mcp)** — Least-privilege read/write GitHub MCP pair for atomic diff commits and Draft PRs
