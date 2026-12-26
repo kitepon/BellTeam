@@ -188,7 +188,7 @@ flowchart TD
 | 緑でない | 起動した失敗・実行中・順番待ち・StatusContext の非成功が混じる | 拒否。直して push するか、緑を待つ（出口は従来どおり） |
 | 緑でない | 2回目の読み取りが失敗・3秒超過 | 拒否。同じ merge の再実行で読み直す |
 
-- **「起動していない」**: CheckRun が COMPLETED で緑でなく、annotation が1件以上あり、その全部の message が `The job was not started because` で始まる（料金の上限の実物: kitepon/kitetab PR #11 の `changes`。後続の job は SKIPPED で、従来から緑扱い）。
+- **「起動していない」**: CheckRun が COMPLETED で緑でなく、`annotationLevel` が `FAILURE` の annotation が1件以上あり、その全部の message が `The job was not started because` で始まる。`NOTICE`・`WARNING` は判定に使わない（実物: kitepon/kiterecall PR #1 の macOS の job は、料金の `FAILURE` と混雑案内の `NOTICE` を同時に持つ）。走って落ちた job は終了値やタイムアウトの `FAILURE` annotation を持つので通らない（料金の上限の実物: kitepon/kitetab PR #11 の `changes`。後続の job は SKIPPED で、従来から緑扱い）。
 - **時間**: `gh pr view`・GraphQL・`verify-tree` は各3秒まで（hook の10秒の中に収める）。`verify-tree` は終了値0かつ `ok:true` の時だけ合格で、判定不能は拒否。
 - **読み取り**: 1回の GraphQL で `headRefOid`、head commit の `oid`・`tree.oid`、`statusCheckRollup.contexts(first:100)`（CheckRun の annotations、`hasNextPage`）を取る。owner/repo/番号は `gh pr view` の `url` から作る（番号・URL・ブランチ指定のどれでも同じ）。
 - **合格記録**: `testgate verify-tree --tree <tree.oid>`（席の `~/.local/state/testgate/log.jsonl`）。合格の基準は PR 作成ゲートと同じ。手元の作業木ではなく head commit のツリーと照合するので、別の commit の合格では通らない。
