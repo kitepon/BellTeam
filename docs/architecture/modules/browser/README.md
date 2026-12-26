@@ -31,6 +31,28 @@ Bot への通知が受け付けられてから状態を移す。セッション�
 
 通知待ちの状態は保存しない（本体再起動でセッションごと消える）。
 
+## ライブ中継の一時停止・遅い相手・CDP 切断
+
+`browser-live-ws` のクライアントは `{type:"visibility", visible:boolean}` を送れる（追加メッセージ。送らなければ常に見ている扱い）。「見ている購読者」＝一時停止していない購読者。画面の流れ（Screencast・DOM の見張り）は、見ている購読者が1人以上いる時だけ動く。
+
+| 購読者の状態 | 事象 | 次の状態 | サーバーの動き |
+| --- | --- | --- | --- |
+| 見ている | `visible:false` | 停止中 | その購読者へ `frame` / `dom_snapshot` / `dom_scroll` を送らない。その WebRTC peer は黙って壊す。見ている購読者が0になれば流れを止め、直近の絵は残す。WS と購読は残るのでアイドル回収しない |
+| 停止中 | `visible:true` | 見ている | 今のタブの直近の絵を即送る。流れが止まっていた時は再開し、静止ページでも新しい絵を送る |
+| 停止中 | タブ・方式・大きさの変化、引き継ぎ | 停止中 | `state` / `renderMode` / `pong` は送る。絵は送らない（タブ・方式が変われば直近の絵は捨てる） |
+| 停止中 | `webrtc_offer` | 停止中 | `webrtc_close`（`unavailable`） |
+| どれでも | 同じ値の `visibility` | 変わらない | 何もしない |
+| どれでも | WS 切断 | 消える | 残りが全員停止中なら流れを止めて絵を残す。購読者が0なら絵も捨てる。再接続は「見ている」から |
+
+遅い相手：`frame` と `dom_snapshot` は、相手の受け取りが詰まっている間は最新の1枚だけを持ち（古い絵は捨てる）、空いた時に送る。`state` などの知らせは捨てない。流れを切り替える時は、持っている絵を捨てる。
+
+サイドカーへの CDP 接続：受け取りの上限は 64 MiB（アプリ向けの 2 MiB は変えない）。
+
+| 接続の状態 | 事象 | 次の状態 | サーバーの動き |
+| --- | --- | --- | --- |
+| 接続中 | CDP の WebSocket が閉じる（Chromium 停止・サイドカー再起動・上限超え・意図した解放） | なし | その接続を使う全セッションを一覧から消し、購読者の WS を閉じる。Bot の次の操作は `BROWSER_SESSION_NOT_FOUND`（開き直す） |
+| なし | 次の `browser_open` | 接続中 | 新しく接続し、持ち主の無いタブを閉じる（`sweepTabs`） |
+
 ## DOM ミラー（Phase 1、既定の表示方式）
 
 設計の正本は [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md)（トロニー）。`browser-live-ws` への追加メッセージだけで、既存の `state` / `frame` / `mouse` / `wheel` / `key` / `insertText` は変えない。
