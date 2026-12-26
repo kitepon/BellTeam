@@ -69,9 +69,9 @@ public sealed class ScrollFollowTests
             var scroll = ScrollOf(window); var seen = WatchDistances(scroll);
             await model.SelectAsync(model.Entries.Single());
             window.UpdateLayout();
-            Assert.True(scroll.Extent.Height > scroll.Viewport.Height * 3, "a long conversation");
             Assert.True(DistanceToEnd(scroll) < 1, $"the first frame is at the newest ({DistanceToEnd(scroll):F1} px from it)");
             await Settle(60);
+            Assert.True(scroll.Extent.Height >= scroll.Viewport.Height, "the newest rows fill the screen");
             Assert.True(DistanceToEnd(scroll) < 1, "still at the newest after the background work");
             Assert.True(seen.Count != 0 && seen.All(distance => distance < 1), "every frame after the rows arrived was at the newest: " + string.Join(", ", seen.Select(distance => distance.ToString("F0"))));
         }
@@ -158,6 +158,59 @@ public sealed class ScrollFollowTests
         window.Close();
     });
 
+    private static List<string> Drawn(Window window) => [.. window.GetVisualDescendants().OfType<MessageCard>().Select(card => card.MessageId!)];
+
+    // F5: only the newest rows are built. Reading back draws more; a row arriving then drops none; returning to the newest trims again.
+    [Fact]
+    public Task OnlyTheNewestRowsAreBuiltAndReadingBackKeepsThem() => Ui.Run(async () =>
+    {
+        var model = new LinuxWorkspace(origin => new BellApi(origin, new Server()));
+        var window = new MainWindow(model, persistPlacement: false) { AutoRetry = false, AccountCheck = () => false }; window.Show();
+        using (model)
+        {
+            await model.ConnectAsync("http://localhost:1/", listen: false);
+            await model.SelectAsync(model.Entries.Single());
+            await Settle(60);
+            var scroll = ScrollOf(window);
+            var opened = Drawn(window).Count;
+            Assert.InRange(opened, 1, 50);
+            scroll.Offset = new Vector(0, scroll.Viewport.Height / 2); window.UpdateLayout(); await Settle(30);
+            var read = Drawn(window);
+            Assert.True(read.Count > opened, "reading back draws more rows");
+            AddRows(model); window.UpdateLayout(); await Settle(10);
+            Assert.Equal(read.Count + 3, Drawn(window).Count);
+            Assert.Contains(read[0], Drawn(window));
+            scroll.Offset = new Vector(0, scroll.Extent.Height); window.UpdateLayout(); await Settle(10);
+            AddRows(model, "after"); window.UpdateLayout(); await Settle(10);
+            Assert.True(DistanceToEnd(scroll) < 1, "back at the end the view follows again");
+            Assert.DoesNotContain(read[0], Drawn(window));
+        }
+        window.Close();
+    });
+
+    // A tapped quote reaches a row that was never built.
+    [Fact]
+    public Task AQuoteJumpReachesARowNotYetBuilt() => Ui.Run(async () =>
+    {
+        var model = new LinuxWorkspace(origin => new BellApi(origin, new Server()));
+        var window = new MainWindow(model, persistPlacement: false) { AutoRetry = false, AccountCheck = () => false }; window.Show();
+        using (model)
+        {
+            await model.ConnectAsync("http://localhost:1/", listen: false);
+            await model.SelectAsync(model.Entries.Single());
+            await Settle(60);
+            var scroll = ScrollOf(window);
+            Assert.DoesNotContain("r0", Drawn(window));
+            await model.JumpToAsync(new ReplyReference("r0", true)); await Settle(30);
+            var card = window.GetVisualDescendants().OfType<MessageCard>().Single(c => c.MessageId == "r0");
+            var top = card.TranslatePoint(default, scroll)!.Value.Y;
+            Assert.InRange(top, -1, scroll.Viewport.Height);
+            AddRows(model); window.UpdateLayout(); await Settle(10);
+            Assert.True(Math.Abs(card.TranslatePoint(default, scroll)!.Value.Y - top) < 1, "an arriving row moved the quoted row");
+        }
+        window.Close();
+    });
+
     private async Task<(LinuxWorkspace Model, MainWindow Window, ScrollViewer Scroll)> OpenAsync()
     {
         var model = new LinuxWorkspace(origin => new BellApi(origin, new Server()));
@@ -165,6 +218,7 @@ public sealed class ScrollFollowTests
         await model.ConnectAsync("http://localhost:1/", listen: false);
         await model.SelectAsync(model.Entries.Single());
         await Settle(60);
+        await RowWindowReading.Deepen(window, 100);
         var scroll = ScrollOf(window);
         Assert.True(DistanceToEnd(scroll) < 1, "the conversation opens at the newest");
         return (model, window, scroll);

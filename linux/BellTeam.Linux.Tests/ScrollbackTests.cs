@@ -78,12 +78,10 @@ public sealed class ScrollbackTests
         {
             Assert.DoesNotContain(server.Reads, read => read.Contains("before="));   // the open shows the newest page and reads no older one
             var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().First(candidate => Avalonia.Automation.AutomationProperties.GetName(candidate) == "会話");
-            Assert.True(scroll.Extent.Height > scroll.Viewport.Height * 3, "a long first page");
-            scroll.Offset = new Vector(0, scroll.Viewport.Height * 1.5);             // more than one screen above the view: still nothing to read
-            for (var round = 0; round < 15; round++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
+            await RowWindowReading.Deepen(window, 60, pause: 520);                   // scrolling up draws the rows already read first
             Assert.DoesNotContain(server.Reads, read => read.Contains("before="));
-            scroll.Offset = new Vector(0, scroll.Viewport.Height * 0.5);             // less than one screen above the view: an older page is read
-            for (var round = 0; round < 40; round++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
+            Assert.True(scroll.Extent.Height > scroll.Viewport.Height * 3, "a long first page");
+            await RowWindowReading.Deepen(window, 101, pause: 520);                  // past the oldest row read: an older page is read
             Assert.Contains(server.Reads, read => read.Contains("before="));
         }
         window.Close();

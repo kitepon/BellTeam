@@ -388,10 +388,13 @@ Mac版・Windows版と同じ共通6セクション設定構造（最上段「要
   | 出来事 | N と描く行 |
   |---|---|
   | 会話を開く・切り替える（`Messages`が空になる） | N=5に戻る。画面が埋まるまで下の「過去ログの読み込み」の繰り返しがNを増やす |
-  | 新しい行が末尾に届く・取り直し | Nは変わらない。新しい方からN行へずれる。同じ行は部品を作り直さない |
+  | 新しい行が末尾に届く・取り直し（最新に追従中） | Nは変わらない。新しい方からN行へずれる。同じ行は部品を作り直さない |
+  | 読み戻し中（追従していない。`NewestColumn.Following`が偽）に行が届く | いちばん上の描いた行を残し、下に足す（画面が`SetFollowing(false)`を呼ぶ） |
+  | 最新へ戻る（追従が真に戻る） | 次の描画で新しい方からN行へ詰める |
   | 上へ読み戻して、表示の上の描いた分が足りない | 隠れた行があればN+5。無くなって`HasMore`なら古いページを1つ読む |
   | 古いページが届く・読み込みが失敗する | Nは変わらない（失敗は`ConnectionError`。次のスクロールで続ける） |
-  | 引用のタップで隠れた行へ移る | その行が入る大きさまでNを広げてから移る |
+  | 引用のタップで隠れた行へ移る | その行が入る大きさまでNを広げ、追従をやめてから移る（Androidは引用のタップで移らない） |
+  | 会話が画面に出ていない（別のページを開いている） | 行を足さず、読みもしない |
   | 画面を閉じる・言語を替えて作り直す | 窓は`Messages`の購読を外す。Nは保存しない |
 
 - 過去ログの読み込み（a471-scrollback。契約は[machine-stream.md](architecture/modules/conversation/machine-stream.md)「History pages of a long stream」、Coreの`HistoryPaging`・`Workspace.LoadOlderAsync`は[Windowsアーキテクチャ](windows-architecture.md)が正本）：最初のページも古いページも`limit=1000`（Coreの`HistoryPaging.FirstPageLimit`・`OlderPageLimit`。古いページは`&before=<id>&before_at=<そのidの行のat>`付き）。最新の頁の取り直しは`limit=10`（Coreの`Workspace.RefreshMessagesAsync`）。`MainWindow`が`ScrollChanged`・表示領域と大きさの変化・最初の読み込みの終わりから`PrefetchOlderAsync`を動かし、表示の上に読み込み済みの分が`HistoryPaging.NeedsOlderPage`（描いた高さで1画面と、上向きのスクロール速度の2秒分の大きい方。行の数では判断しない。速度は0.5秒止まれば0。11/21裁定で3画面から1画面）に満たず`HasMore`が真なら次のページを読む。開いた直後（最新に追従していて何もスクロールしていない間）は、この余白ではなく`HistoryPaging.NeedsFirstScreen`（描いた行が1画面に満たない間だけ）で読む。読み込みは同時に1件で、1ページごとに描画と入力へ譲り、届くたびにまた確かめる。行が増えない（失敗を含む）と止まり、次のスクロールで再び読む。最初の表示の後に、スクロールが無いまま古いページを背景で読むことはしない（`ReadOlderAfterFirstPaintAsync`は廃止）。行が上に足されても、見ている行は各`MessageCard`のスクロール固定が保つ（下の「見ている行が動かないこと」）。再接続・取り直しでも保たれる（Coreの再接続は開いている会話と読んだ行を残す）。画面が埋まらない短い最初のページもこの規則で埋まる（a471-thinking-linux）。
