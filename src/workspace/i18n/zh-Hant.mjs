@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': '檔名模糊搜尋 (Cmd/Ctrl+P)...',
   'search.placeholderGrep': '全文搜尋關鍵字...',
   'toast.handoffDone': '已通知 Bot 操作已交還',
+  'toast.handoffFailed': '無法向機器人傳送交還通知：{message}',
   'err.aboveRoot': '無法從此處開啟此資料夾',
   'err.noPermission': '沒有權限，無法開啟此資料夾',
   'err.notFound': '找不到路徑',

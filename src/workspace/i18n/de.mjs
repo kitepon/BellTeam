@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Unscharfe Dateisuche (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Volltextsuche...',
   'toast.handoffDone': 'Bot über Rückgabe informiert',
+  'toast.handoffFailed': 'Die Rückgabemeldung konnte nicht an den Bot gesendet werden: {message}',
   'err.aboveRoot': 'Dieser Ordner kann von hier nicht geöffnet werden',
   'err.noPermission': 'Keine Berechtigung für diesen Ordner',
   'err.notFound': 'Pfad nicht gefunden',

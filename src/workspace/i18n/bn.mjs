@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'ফাইলের নাম খুঁজুন (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'পূর্ণ-লেখা অনুসন্ধানের শব্দ...',
   'toast.handoffDone': 'নিয়ন্ত্রণ ফেরত দেওয়ার কথা Bot-কে জানানো হয়েছে',
+  'toast.handoffFailed': 'বটকে ফেরত দেওয়ার বিজ্ঞপ্তি পাঠানো যায়নি: {message}',
   'err.aboveRoot': 'এখান থেকে এই ফোল্ডার খোলা যাবে না',
   'err.noPermission': 'অনুমতি না থাকায় এই ফোল্ডার খোলা যাবে না',
   'err.notFound': 'পাথ পাওয়া যায়নি',

@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Bestandsnaam zoeken (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Zoekterm...',
   'toast.handoffDone': 'Bot op de hoogte gesteld: overdracht klaar',
+  'toast.handoffFailed': 'Kan de melding van teruggave niet naar de bot sturen: {message}',
   'err.aboveRoot': 'Deze map kan hier niet worden geopend',
   'err.noPermission': 'Geen toegang tot deze map',
   'err.notFound': 'Pad niet gevonden',

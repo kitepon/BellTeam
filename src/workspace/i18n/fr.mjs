@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Recherche approchée de fichier (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Mot-clé (texte intégral)...',
   'toast.handoffDone': 'Retour de la main notifié au Bot',
+  'toast.handoffFailed': 'Impossible d’envoyer l’avis de reprise au bot : {message}',
   'err.aboveRoot': 'Ce dossier ne peut pas être ouvert d\'ici',
   'err.noPermission': 'Dossier inaccessible : permission refusée',
   'err.notFound': 'Chemin introuvable',

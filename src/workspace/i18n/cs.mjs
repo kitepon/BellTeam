@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Hledat soubor (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Fulltextové hledání...',
   'toast.handoffDone': 'Botovi bylo oznámeno vrácení ovládání',
+  'toast.handoffFailed': 'Oznámení o předání zpět se botovi nepodařilo odeslat: {message}',
   'err.aboveRoot': 'Tuto složku odtud nelze otevřít',
   'err.noPermission': 'Nemáte oprávnění otevřít tuto složku',
   'err.notFound': 'Cesta nenalezena',
