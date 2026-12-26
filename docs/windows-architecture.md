@@ -85,6 +85,27 @@ Rows: content equality is the JSON of the entry's name, subtitle, recent time, B
 | none | new target | Insert |
 | held | target gone or filtered out | Remove |
 
+## Shared row window (Stage-4 F5)
+
+`BellTeam.Core.MessageWindow` (moved from the Windows app, behaviour unchanged) is public because Linux and Android draw the same conversation rows.
+
+```mermaid
+flowchart LR
+  S["Workspace.Messages (Core, owns the rows)"] -->|CollectionChanged| M["Core.MessageWindow: newest N rows, same instances"]
+  M -->|ItemsSource| W[Windows] & L[Linux] & A[Android]
+  W & L & A -->|"Grow / Include / Detach"| M
+```
+
+Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()`, `Include(item)`, `Detach()`. State (window size) is owned by the instance.
+
+| State | Event | Next state |
+|---|---|---|
+| size N | `Grow` | N + Step |
+| size N | `Include(row)` older than the window | size reaching that row |
+| size N | source reset to empty | Step |
+| size N | other source change | N, rows follow the source |
+| any | `Detach` (view closed) | stops following; the view drops it |
+
 ## 画面構成（Mac版と同じ構成）
 
 工程W-MAC（オーナー指示 2026-11-08）で、Windowsの画面をMac版（main `f62a4286`の`ios/`、Mac Catalyst）と同じ構成へ作り直す。下の2つの図は作り直し後の構成で、各PRがこの図に沿って画面を置き換える。差分と進み具合は[差分一覧](windows-mac-parity-gaps.md)に置く。OSの違いだけをWindowsの作法へ置き換える（⌘→Ctrl、窓の操作ボタン、タイトルバー）。Mac版の購入とAPNsの登録は移植しない。「利用と課金」は案内とリンクだけ、「通知」は起動中の通知の切替だけを置く（トロニー裁定 2026-11-08）。
