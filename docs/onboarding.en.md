@@ -21,12 +21,22 @@ Enabling Cloudflare Access preserves direct LAN access. Direct-connection **Owne
 | Optional Feature | Required Configuration | Behavior When Disabled |
 | --- | --- | --- |
 | Automatic Room Responder Selection (`routing`) | TypeSafe API key | Select room responders manually |
-| Call Bridge (`callBridge`) | Call Bridge MCP URL and shared token | Call Bridge MCP is not registered |
+| Call Bridge (`callBridge`) | Call Bridge MCP URL in Settings; the shared token goes into [Auth Mediation](#call-bridge-token-lives-in-auth-mediation) | Call Bridge MCP is not registered |
 | Remote Access (`cloudflare`) | Cloudflare Access team domain, audience (AUD), and public URL | Direct LAN / localhost connection only |
 | Diagnostics Integration (`diagnostics`) | Diagnostics API shared key | External diagnostics API stays closed; internal logs continue |
 | Push Notifications (`notifications`) | Notification relay service URL | Push notifications are not sent |
 
 Apple APNs private keys remain exclusively on the operator's notification relay service and are never distributed inside user containers.
+
+### Call Bridge token lives in Auth Mediation
+
+BellTeam Settings holds only the Call Bridge MCP URL. Auth Mediation keeps the shared token and adds it to the server's calls. This requires a 1Password account and a service account that can read the named vault.
+
+1. Create a vault and a read-only service account in 1Password.
+2. On the host, run `install.sh auth-owner --admin <admin Bot ID> --vault <vault name>`.
+3. Give that Bot the service account token through a secret input; the Bot passes it to `auth-admin token-set` on stdin (`use_secret`).
+4. Create the vault item `http call-bridge-mcp-bellteam` (URL and token), and have the admin Bot grant it to the BellTeam server. Item fields and the grant command are in the [Auth Mediation setup](architecture/modules/auth-mediation/README.md#per-installation-owner-f2-target-contract).
+5. Enter only the URL in BellTeam Settings.
 
 ## Setup & Settings HTTP API
 
@@ -41,7 +51,7 @@ Apple APNs private keys remain exclusively on the operator's notification relay 
 
 Primary feature field keys:
 - `routing`: `apiKey`
-- `callBridge`: `url`, `token`
+- `callBridge`: `url`
 - `cloudflare`: `teamDomain`, `audience`, `publicUrl`
 - `diagnostics`: `key`
 - `notifications`: `relayUrl`
