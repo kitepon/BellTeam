@@ -356,6 +356,8 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/owner-profile.mjs',
     'src/remote-route.mjs',
     'src/remote-seats.mjs',
+    'integrations/ratchet/bin/bellteam-ratchet-remote.mjs',
+    'integrations/ratchet/harness-entries.json',
     'src/resume-pipe.mjs',
     'src/resume-policy.mjs',
     'src/resume-storage.mjs',
