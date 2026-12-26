@@ -36,7 +36,7 @@ A read-back mismatch without a quota notice or a disabled item is not a limit: g
 | home | delivery while limited, usable step | pointer to the fallback session; the delivery runs on that Aiterm seat |
 | home | delivery while limited, no usable step | existing rate-limit hold until resetAt; Gemini is not called |
 | fallback | delivery while limited | stays; a fallback step's own limit advances as for every provider |
-| fallback | delivery or registry review after expiry, seat idle | pointer home; `port.run` again. The seatStream cursor moved meanwhile: the launch rotates on `resync` |
+| fallback | delivery or registry review after expiry, seat idle, not in use (rules-relaunch.md "Seat in use") and no dispatch or wake of this Bot in flight | pointer home; `port.run` again. The seatStream cursor moved meanwhile: the launch rotates on `resync` |
 | fallback | stop, deletion, update stop | the Aiterm seat's path |
 | home, fork | limited model, or `run` rejects RATE_LIMITED before `sent` | 409 `not_started`; the rejection records the limit |
 | fallback session, no live plan (home model changed) | wake or restart | pointer to the home name |

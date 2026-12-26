@@ -328,6 +328,7 @@
     "test/seat-activity.test.mjs",
     "test/seat-approvals.test.mjs",
     "test/seat-image.test.mjs",
+    "test/seat-in-use.test.mjs",
     "test/seat-launch-error-fields.test.mjs",
     "test/seat-oom-bias.test.mjs",
     "test/seat-turns.test.mjs",

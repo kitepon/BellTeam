@@ -1448,7 +1448,7 @@ export class AitermTransport {
             if (launches[session_id]?.route === 'remote') this.remoteSeats?.routes?.remove(session_id)
             continue
           }
-          if (!quietSession(observation)) continue
+          if (!quietSession(observation) || this.activity.sessionInUse(bot.id, session_id)) continue
           await this.client.call('pty_close', { session_id })
           closed.push(session_id)
         } catch (error) { process.stderr.write(`BellTeam old seat: ${bot.id} ${session_id}: ${error?.code ?? error?.message}\n`) }
@@ -1920,7 +1920,7 @@ export class AitermTransport {
         check()
         dispatchStarted = true
         // gw05: no Aiterm session; the callbacks, failure path and release below are the same as for any delivery.
-        if (this.geminiWebSeats.owns(bot)) await this.routeGeminiWeb(bot, { check, membersLease })
+        if (this.geminiWebSeats.owns(bot)) await this.routeGeminiWeb(bot, { check, membersLease, job })
         if (this.onGeminiWeb(bot)) {
           if (!setupTest && this.accounts && this.providerLimit(bot)) {
             const { resetAt } = await this.rateLimitHold(bot, null)
@@ -2534,7 +2534,7 @@ export class AitermTransport {
 
   watchTurn(bot, session, turn, { onInterim, groupId, lease = null }) {
     try { this.assertConversationOccupation(bot.id) } catch { return null }
-    const watch = new SeatTurnWatch({ id: this.activeId(), bot, turn, groupId: groupId(), now: this.now() })
+    const watch = new SeatTurnWatch({ id: this.activeId(), bot, session, turn, groupId: groupId(), now: this.now() })
     // The seat's own turn is shown from the stream: conversation's SelfTurns must not draw its answer again (shown.read stream).
     if (this.machineStreams.displays(session)) watch.shown.stream = true
     // A non-Codex span has no waiter; its readInterim answer carries the token's cursor instead of the null event_cursor.
@@ -2975,7 +2975,9 @@ export class AitermTransport {
       // and woken on the new target; a running turn keeps today's delivery and the next delivery moves it.
       if (await this.seatTargetChanged(bot) || await this.seatRulesChanged(bot, { membersLease })) {
         const observed = await this.observeForDispatch(bot, check)
-        if (!(observed?.exists === true && (observed.state === 'busy' || observed.pending_child_deliveries > 0))) {
+        // rules-relaunch.md "Seat in use": Aiterm idle does not mean the accepted deliveries have been read.
+        if (!(observed?.exists === true && (observed.state === 'busy' || observed.pending_child_deliveries > 0
+          || this.activity.sessionInUse(bot.id, session, executionJob)))) {
           if (executionJob) executionJob.deliveryStage = 'BOT_LAUNCH_FAILED'
           session = await this.memberOperation(bot, async lease => {
             if (observed?.exists === true) {
@@ -3310,13 +3312,16 @@ export class AitermTransport {
   onGeminiWeb(bot) { return this.geminiWebSeats.owns(bot) && !fallbackSession(bot.id, this.session(bot)) }
 
   // Before a gemini-web delivery: move to the fallback while the model is limited, back once it is not (idle seat only).
-  async routeGeminiWeb(bot, { check, membersLease }) {
+  async routeGeminiWeb(bot, { check, membersLease, job = null }) {
     const onFallback = fallbackSession(bot.id, this.session(bot))
     if (!this.accounts || !onFallback && !this.providerLimit(bot)) return
     if (onFallback) {
       const fallback = await this.accountFallback(bot, { refreshOrder: true })
       if (fallback && fallback === await this.currentFallback(bot)) return
       if (!fallbackIdle(await this.observeForDispatch(bot, check))) return
+      // A delivery still on its way to the fallback seat has no nativeSession yet (gemini-web-seat.md, rules-relaunch.md).
+      if (this.activity.dispatches.has(bot.id) || this.activity.waking.has(bot.id)
+        || this.activity.sessionInUse(bot.id, this.session(bot), job)) return
     }
     await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder: true })
     check()
@@ -3847,7 +3852,7 @@ export class AitermTransport {
 
 
 // wait_process -> agent_wait input (audit F9). null = not a plain local aiterm-wait command: keep the process.
-const WAIT_FLAGS = new Map([['--cursor', 'cursor'], ['--input', 'input_id'], ['--input-ref', 'input_ref'], ['--operation', 'operation_id'], ['--timeout', 'wait_ms']])
+const WAIT_FLAGS = new Map([['--cursor', 'cursor'], ['--input', 'input_id'], ['--input-ref', 'input_ref'], ['--operation', 'operation_id'], ['--launch', 'expected_launch_id'], ['--timeout', 'wait_ms']])
 export function agentWaitInput(receipt) {
   const args = receipt?.wait_process?.args
   if (!Array.isArray(args) || args.length < 2 || args.length % 2 === 0 || args.some(value => typeof value !== 'string')) return null
