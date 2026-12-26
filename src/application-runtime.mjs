@@ -46,9 +46,13 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     store: bootstrap.personalMcpStore,
     userToolNames: () => bootstrap.seatRuntime.userToolNames(),
     callBridgeEnabled: () => settings.configuration('callBridge').enabled === true,
-    apply: () => services.members
-      ? transport.membersAdmission.withLease(membersLease => bootstrap.seatRuntime.configureMembersHarnesses(() => services.members.readCurrentBotIds({ membersLease }), aiterm, () => settings.configuration('callBridge')))
-      : bootstrap.seatRuntime.configureHarnesses(bots, aiterm, settings.configuration('callBridge')),
+    approvalBoxFailure: () => services.seatEntries?.failure() ?? null,
+    apply: async () => {
+      await services.seatEntries?.publish({ wait: true }) // a resync rewrites the Approval Box entry file first, instead of waiting for the minute timer
+      return services.members
+        ? transport.membersAdmission.withLease(membersLease => bootstrap.seatRuntime.configureMembersHarnesses(() => services.members.readCurrentBotIds({ membersLease }), aiterm, () => settings.configuration('callBridge')))
+        : bootstrap.seatRuntime.configureHarnesses(bots, aiterm, settings.configuration('callBridge'))
+    },
     restartIdleSeats: async () => {
       const running = await transport.runningBots([...bots.values()], { liveOnly: true })
       for (const bot of bots.values()) if (running.has(bot.id)) transport.stopForConfiguration(bot).catch(() => process.stderr.write('BellTeam: MCP設定をメンバーへ反映できませんでした (' + bot.id + ')\n'))

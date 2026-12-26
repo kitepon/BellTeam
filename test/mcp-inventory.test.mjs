@@ -79,6 +79,17 @@ test('apply failure: the record stays, sync is apply_failed with a safe message,
   assert.deepEqual(order, ['start', 'end', 'start', 'end', 'start', 'end'])
 })
 
+test('an unwritten Approval Box registration shows as inactive and apply_failed until a resync writes it', async () => {
+  let failed = 'write_failed'
+  const { inventory } = await rig({ extra: { approvalBoxFailure: () => failed, apply: async () => { failed = null } } })
+  const list = await inventory.list()
+  assert.equal(list.items.find(item => item.id === 'approval-box').status, 'inactive')
+  assert.equal(list.sync.state, 'apply_failed')
+  assert.equal(inventory.sync().error, 'Approval Boxの登録を保存できませんでした。再同期してください。')
+  assert.equal((await inventory.resync()).sync.state, 'synced')
+  assert.equal((await inventory.list()).items.find(item => item.id === 'approval-box').status, 'active')
+})
+
 test('a harness that fails to write is reported as apply_failed, not synced, and resync clears it', async () => {
   let failures = ['grok の my-tool を適用できませんでした（boom）']
   const { inventory } = await rig({ extra: { apply: async () => ({ personalFailures: failures }) } })
