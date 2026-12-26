@@ -214,3 +214,48 @@ test('a per-endpoint payloadLimit carries a business message above 16 MiB, the d
   }
   assert.throws(() => createModuleEndpoint(pair()[0], { validateResult: () => true, onRequest: () => assert.fail(), payloadLimit: 1024 }), /MODULE_PAYLOAD_LIMIT_INVALID/u)
 })
+
+const MiB = 1024 * 1024
+// A pipe that delivers one frame per tick in order and reports it flushed only then, so unsent bytes pile up as on a real channel (pair() flushes at once).
+function slowPair() {
+  const a = new EventEmitter(), b = new EventEmitter()
+  for (const [local, peer] of [[a, b], [b, a]]) {
+    let tail = Promise.resolve()
+    local.connected = true
+    local.send = (frame, callback) => { tail = tail.then(() => new Promise(resolve => setTimeout(() => { peer.emit('message', frame); callback(); resolve() }, 2))) }
+    local.disconnect = () => { local.connected = false; local.emit('disconnect') }
+  }
+  return [a, b]
+}
+const linked = (t, onParent = () => assert.fail(), onChild = () => () => ({ ok: true })) => {
+  const [parent, child] = slowPair(), options = { errorPrefix: 'FIX', validateResult: () => true }
+  const a = createModuleEndpoint(parent, { ...options, onRequest: onParent })
+  const b = createModuleEndpoint(child, { ...options, onRequest: message => onChild(message, b) })
+  t.after(() => { a.reaped(); b.reaped() })
+  return { a, parent }
+}
+const text = mib => ({ text: 'x'.repeat(mib * MiB) })
+
+test('large roots beyond the byte budget wait and all resolve, and an effect result still fits meanwhile', async t => {
+  const half = 'y'.repeat(MiB / 2)
+  const { a } = linked(t, () => async () => ({ half }),
+    (message, b) => async () => ({ n: (await b.call('effect', 'read', {}, { operation: message.id })).half.length }))
+  const results = await Promise.all(Array.from({ length: 12 }, () => a.call('root', 'run', text(9), { generation: 'fixture' })))
+  assert.deepEqual(results, Array(12).fill({ n: half.length }))
+})
+
+test('a small root behind an expired large head is issued, and disconnect rejects byte waiters', async t => {
+  const { a, parent } = linked(t)
+  const call = (mib, options) => a.call('root', 'run', text(mib), { generation: 'fixture' }, options)
+  const first = [call(15), call(15), call(15)]
+  const head = assert.rejects(call(15, { timeout: 1 }), { code: 'FIX_IPC_TIMEOUT', outcome: 'not_accepted' })
+  const follower = call(1)
+  await head
+  assert.deepEqual(await follower, { ok: true })
+  await Promise.all(first)
+  const issued = [call(15), call(15), call(15)], waiting = call(15)
+  const rejected = assert.rejects(waiting, { code: 'FIX_IPC_DISCONNECTED', outcome: 'not_accepted' })
+  for (const entry of issued) entry.catch(() => {})
+  parent.disconnect()
+  await rejected
+})
