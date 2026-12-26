@@ -597,10 +597,12 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var desired = Timeline.VisibleMachine(PendingSend.Visible(received, pending));
         var ids = desired.Select(message => message.Id).ToHashSet();
         for (var index = Messages.Count - 1; index >= 0; index--) if (!ids.Contains(Messages[index].Message.Id)) Messages.RemoveAt(index);
+        // F89: only a row the list already holds is searched for, so an older page costs its own rows, not rows × page.
+        var held = Messages.Select(item => item.Message.Id).ToHashSet();
         for (var index = 0; index < desired.Length; index++)
         {
             if (index < Messages.Count && Messages[index].Message.Id == desired[index].Id) { Messages[index].Update(desired[index]); continue; }
-            var existing = Messages.Select((item, at) => (item, at)).FirstOrDefault(pair => pair.at > index && pair.item.Message.Id == desired[index].Id);
+            var existing = !held.Contains(desired[index].Id) ? default : Messages.Select((item, at) => (item, at)).FirstOrDefault(pair => pair.at > index && pair.item.Message.Id == desired[index].Id);
             if (existing.item is null) Messages.Insert(index, new(desired[index]));
             else { Messages.Move(existing.at, index); Messages[index].Update(desired[index]); }
         }
