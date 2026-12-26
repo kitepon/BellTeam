@@ -13,9 +13,20 @@ const here = dirname(fileURLToPath(import.meta.url))
 const DEADLINE_SCALE = '100'
 export const MAX_BODY = 4 * 1024 * 1024
 export const HARNESSES = ['claude', 'codex', 'cursor', 'grok', 'antigravity']
+// Upstream also passes in silence a shell command over 64 KiB (nothing is lexed) or a stdin over MAX_BODY, so both evaluation paths deny them.
+const MAX_COMMAND = 64 * 1024
+export const TOO_LARGE = 'bellteam: [custom-rules-too-large] この呼び出しは大きすぎて禁止ルールを判定できないため止めました。小さく分けて実行してください。'
+const UNAVAILABLE = ['bellteam: [custom-rules-unavailable] 禁止ルールを確認できませんでした（', '）。この呼び出しは止めていません。']
+export const unavailableText = why => UNAVAILABLE.join(why)
+export const hasRules = text => /^```rule\s*$/m.test(text)
+export function shellTooLarge(i) {
+  if (['apply_patch', 'ApplyPatch'].includes(i.tool_name ?? i.toolName ?? i.toolCall?.name)) return false // upstream judges a patch of any size
+  const cmd = i.tool_input?.command ?? i.toolInput?.command ?? i.command ?? i.toolCall?.args?.CommandLine
+  return typeof cmd === 'string' && Buffer.byteLength(cmd, 'utf8') >= MAX_COMMAND
+}
 
 // Runs on the terminal (CommonJS, serialised with toString: it must use nothing outside itself).
-function terminalHook() {
+function terminalHook(tooLarge, unavailableParts) {
   const fs = require('fs'), path = require('path'), harness = process.argv[1], env = process.env
   if (!env.BELLTEAM_RATCHET_URL && !env.AITERM_SESSION_ID) return // the user's own CLI, not a BellTeam seat
   const chunks = []
@@ -28,7 +39,7 @@ function terminalHook() {
         : harness === 'cursor' ? (deny ? { permission: 'deny', user_message: reason, agent_message: reason } : { permission: 'allow', user_message: reason })
           : deny ? { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } }
             : { systemMessage: reason }))
-    const unavailable = why => answer(false, 'bellteam: [custom-rules-unavailable] 禁止ルールを確認できませんでした（' + why + '）。この呼び出しは止めていません。')
+    const unavailable = why => answer(false, unavailableParts.join(why))
     try {
       if (!env.BELLTEAM_RATCHET_URL) return unavailable('接続先がありません')
       let body = Buffer.concat(chunks)
@@ -49,7 +60,7 @@ function terminalHook() {
         res.on('data', c => out.push(c))
         res.on('end', () => {
           if (res.statusCode === 200) return finish(Buffer.concat(out).toString())
-          if (res.statusCode === 413) return answer(true, 'bellteam: [custom-rules-too-large] この呼び出しは大きすぎて禁止ルールを判定できないため止めました。小さく分けて実行してください。')
+          if (res.statusCode === 413) return answer(true, tooLarge)
           unavailable('HTTP ' + res.statusCode)
         })
         res.on('error', () => unavailable('応答が切れました'))
@@ -63,7 +74,7 @@ function terminalHook() {
 
 // The same bytes work in sh, cmd and PowerShell: the script travels base64 (as terminals' own node -e transport does).
 export const remoteHookCommand = harness =>
-  `node -e "eval(Buffer.from('${Buffer.from(`(${terminalHook})()`).toString('base64')}','base64').toString())" ${harness}`
+  `node -e "eval(Buffer.from('${Buffer.from(`(${terminalHook})(${JSON.stringify(TOO_LARGE)}, ${JSON.stringify(UNAVAILABLE)})`).toString('base64')}','base64').toString())" ${harness}`
 
 export function remoteHooks(harness) {
   if (!HARNESSES.includes(harness)) throw new Error('unknown harness ' + harness)
@@ -110,16 +121,19 @@ export async function evaluateRemote({ harness, body, rules = process.env.BELLTE
   const answer = (status, output = '') => ({ status, output })
   let text = ''
   try { text = readFileSync(rules, 'utf8') } catch (error) { if (error.code !== 'ENOENT') return answer(500) }
-  if (!/^```rule\s*$/m.test(text)) return answer(200) // no rules: nothing to judge, whatever the size
+  if (!hasRules(text)) return answer(200) // no rules: nothing to judge, whatever the size
   if (Buffer.byteLength(body) > MAX_BODY) return answer(413)
   let input
   try { input = JSON.parse(body.toString()) } catch { return answer(400) }
+  if (shellTooLarge(input)) return answer(413)
   const dir = markerDir(rules)
   relativize(input)
   delete input.bellteam_git_root
   if (input.tool_name === 'run_terminal_command') input.tool_name = 'Bash' // Grok's shell tool, as the wrapper does
   input.cwd = dir
   for (const key of ['workspace_roots', 'workspacePaths']) if (input[key]) input[key] = [dir]
+  const serialized = Buffer.from(JSON.stringify(input))
+  if (serialized.length > MAX_BODY) return answer(413) // the rewritten paths can grow it past upstream's limit
   return new Promise(resolve => {
     const child = spawn(bin, ['hook', 'PreToolUse', '--harness', harness === 'grok' ? 'claude' : harness], { cwd: dir, timeout: timeoutMs, killSignal: 'SIGKILL',
       env: { ...process.env, RATCHET_CONFIG_DIR: dir, XDG_STATE_HOME: '/dev/null', RATCHET_DEADLINE_SCALE: DEADLINE_SCALE }, stdio: ['pipe', 'pipe', 'ignore'] })
@@ -128,6 +142,6 @@ export async function evaluateRemote({ harness, body, rules = process.env.BELLTE
     child.on('error', () => resolve(answer(500)))
     child.on('close', code => resolve(code === 0 ? answer(200, Buffer.concat(out).toString().trim()) : answer(500)))
     child.stdin.on('error', () => {})
-    child.stdin.end(JSON.stringify(input))
+    child.stdin.end(serialized)
   })
 }

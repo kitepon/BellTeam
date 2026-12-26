@@ -94,6 +94,56 @@ test('a call too large to judge is denied only while rules exist', async () => {
   assert.deepEqual(await evaluateRemote({ harness: 'claude', body: Buffer.alloc(MAX_BODY + 1), rules: join(work, 'none.md') }), { status: 200, output: '' })
 })
 
+const wrapperPath = fileURLToPath(new URL('../integrations/ratchet/bin/bellteam-ratchet.mjs', import.meta.url))
+const configFor = (name, file) => { const dir = join(work, name); mkdirSync(dir); writeFileSync(join(dir, 'user-guidance'), '# list\n' + file + '\n'); return dir }
+const config = configFor('config', rules)
+const wrap = (harness, payload, env = {}) => spawnSync(process.execPath, [wrapperPath, 'hook', harness === 'grok' ? 'claude' : harness], { encoding: 'utf8', input: typeof payload === 'string' ? payload : JSON.stringify(payload),
+  env: { ...process.env, BELLTEAM_RATCHET_CONFIG: config, BELLTEAM_RATCHET_PROFILE: 'public', ...env } }).stdout
+const sized = n => 'ls ' + 'a'.repeat(n - 3)
+
+test('a shell command of 65,536 bytes is denied on both paths for every harness; 65,535 is judged', async () => {
+  for (const harness of HARNESSES) {
+    for (const [command, over] of [[sized(65535), false], [sized(65536), true], ['ls ' + 'あ'.repeat(21845), true]]) {
+      const payload = shell(harness, command)
+      const out = wrap(harness, payload)
+      assert.equal(/custom-rules-too-large/.test(out), over, harness + ' ' + out.slice(0, 200))
+      if (over) assert.ok(denied(out), harness)
+      assert.equal((await evaluateRemote({ harness, body: Buffer.from(JSON.stringify(payload)), rules })).status, over ? 413 : 200, harness)
+    }
+  }
+  const patch = { session_id: 's', cwd: terminal, tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Add File: a.env\n+' + 'a'.repeat(70000) + '\n*** End Patch' } }
+  const tree = join(work, 'tree'); mkdirSync(tree); writeFileSync(join(tree, '.git'), 'gitdir: x\n') // upstream is silent outside a Git tree
+  assert.match(wrap('codex', { ...patch, cwd: tree }), /no-env/)
+  assert.match((await evaluateRemote({ harness: 'codex', body: Buffer.from(JSON.stringify(patch)), rules })).output, /no-env/)
+})
+
+test('oversized stdin is denied only where rules and the binary exist', async () => {
+  const write = { session_id: 's', cwd: terminal, tool_name: 'Write', tool_input: { file_path: 'a.env', content: 'a'.repeat(MAX_BODY) } }
+  assert.match(wrap('claude', write), /custom-rules-too-large/)
+  assert.equal(wrap('claude', write, { BELLTEAM_RATCHET_CONFIG: configFor('none', join(work, 'none.md')) }), '')
+  assert.equal(wrap('claude', write, { BELLTEAM_RATCHET_BIN: '/nonexistent' }), '')
+  const body = JSON.stringify({ cwd: '/', tool_name: 'Write', tool_input: { content: '' } })
+  const grown = Buffer.from(body.replace('""', '"' + 'a'.repeat(MAX_BODY - body.length) + '"'))
+  assert.equal(grown.length, MAX_BODY) // the marker cwd then pushes it over
+  assert.equal((await evaluateRemote({ harness: 'claude', body: grown, rules })).status, 413)
+})
+
+baseTest('an upstream failure warns instead of passing silently; a local denial wins', () => {
+  const stub = (name, script) => { const file = join(work, name); writeFileSync(file, '#!/bin/sh\n' + script + '\n', { mode: 0o755 }); return file }
+  const fail = stub('fail', 'exit 3')
+  for (const bin of [fail, stub('slow', 'exec sleep 10')]) {
+    assert.match(JSON.parse(wrap('claude', shell('claude', 'ls'), { BELLTEAM_RATCHET_BIN: bin })).systemMessage, /custom-rules-unavailable/)
+  }
+  assert.equal(JSON.parse(wrap('cursor', shell('cursor', 'ls'), { BELLTEAM_RATCHET_BIN: fail })).permission, 'allow')
+  assert.equal(JSON.parse(wrap('antigravity', shell('antigravity', 'ls'), { BELLTEAM_RATCHET_BIN: fail })).decision, 'allow')
+  const gated = wrap('claude', shell('claude', 'git push --force'), { BELLTEAM_RATCHET_BIN: fail, BELLTEAM_RATCHET_PROFILE: '' })
+  assert.ok(denied(gated)); assert.doesNotMatch(gated, /custom-rules-unavailable/)
+  const early = wrap('claude', shell('claude', 'ls ' + 'a'.repeat(60000)), { BELLTEAM_RATCHET_BIN: stub('early', 'exit 0') }) // exits before reading stdin
+  assert.equal(early, '')
+  const unreadable = configFor('unreadable', work) // a directory: EISDIR
+  assert.match(wrap('claude', shell('claude', 'ls'), { BELLTEAM_RATCHET_CONFIG: unreadable, BELLTEAM_RATCHET_BIN: stub('ok', 'exit 0') }), /custom-rules-unavailable/)
+})
+
 baseTest('Windows terminal paths are made relative across separators and drive-letter case', () => {
   const i = relativize({ cwd: 'c:\\bt\\bots\\b\\sub', bellteam_git_root: 'C:\\bt\\bots\\b', tool_input: { file_path: 'C:/bt/bots/b/a.env', path: 'x.env' } })
   assert.deepEqual(i.tool_input, { file_path: 'a.env', path: 'sub/x.env' })

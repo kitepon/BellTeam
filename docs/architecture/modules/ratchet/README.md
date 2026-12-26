@@ -36,7 +36,7 @@
 | 項目 | 公開版（値あり） | 社内（値なし。host overlay が `shared/tools/ratchet/current` の登録に差し替える） |
 | --- | --- | --- |
 | ルール | `config/ratchet/user-guidance` は `custom-rules.md` の1行だけ | 組込み＋`custom-rules.md` |
-| ラッパー | 上流を呼んで結果を返すだけ。図先行・バグ原因ロック・push/CI/PR/出荷のゲート・構文拒否・読んだ記録は動かない | 全て動く |
+| ラッパー | 上流を呼んで結果を返す（`[custom-rules-too-large]` の拒否と `[custom-rules-unavailable]` の警告は公開版でも出す）。図先行・バグ原因ロック・push/CI/PR/出荷のゲート・構文拒否・読んだ記録は動かない | 全て動く |
 | ルール窓口 | 同じ値を付けて起動すると `builtin` は空、組込み id との重複検査も無し。付けるのは呼び出し側（`src/ratchet-rules-port.mjs`、担当 web） | 組込みを返す |
 
 公開版の上限: 追加ルールは上流が評価するので、本体内の席では Git の作業場の中だけで効く（席の project フォルダは本体が `git init` する）。別の端末の席は「別の端末の席の追加ルール」を参照。
@@ -90,9 +90,13 @@ flowchart LR
 
 | 条件（`config/user-guidance` が指すファイルに rule がある時だけ） | 本体内の席（ラッパー） | 端末の席（`evaluateRemote`） |
 | --- | --- | --- |
-| シェルのコマンド（`apply_patch` を除く `tool_input.command` / `command` / `toolCall.args.CommandLine`）が 65,536 バイト以上 | 拒否 | 413 |
+| シェルのコマンド（`apply_patch`/`ApplyPatch` を除く `tool_input.command` / `toolInput.command` / `command` / `toolCall.args.CommandLine`）が 65,536 バイト以上 | 拒否 | 413 |
 | hook の標準入力（端末の席では body）が 4 MiB 超 | 拒否 | 413 |
+| 端末の body を書き換えた後の上流への入力が 4 MiB 超 | — | 413 |
 | rule がどのファイルにも無い | 止めない | 200 の空 |
+| ルールのファイルが無い以外の理由で読めない | `[custom-rules-unavailable]` の警告 | 500（端末で同じ警告） |
+
+ラッパーの大きさの検査は、上流の評価に進む呼び出しだけに当てる（社内の席の編集・読み取りはその手前で終わる）。上流のバイナリが無い `ratchet-hook/` のミラーでは当てない（本体が判定する）。大きすぎる呼び出しは上流を起動せず、社内の機械ゲートの拒否があれば1つの拒否文に並べる（手順8d）。
 
 拒否文は既存の `[custom-rules-too-large]` の1文のまま（新しい文言は足さない）。拒否の形は harness ごとの既存の `denyJson`。守る対象: 禁止ルールに当たる操作が、大きさだけですり抜けること。回復: 分けて実行する（小さくした呼び出しは判定される）。公開版プロファイルにも当てる。閾値は上流の境目より1バイト手前（65,536 は上流も判定するが、拒否側にそろえる）。
 
@@ -179,7 +183,7 @@ no-abx-receive-in-seat（止めるルール。守る対象: 席の停止と返�
 - **保存されるもの**: 上流 v0.2.0 は、該当した呼び出しのコマンド先頭512バイトを状態ディレクトリ（`$XDG_STATE_HOME/ratchet/…`）の `events.jsonl` へ書く。止める専用の設定は無い。登録コマンドは標準の `XDG_STATE_HOME=/dev/null` を渡し、状態ディレクトリを作れないようにしている。上流は記録の失敗で判定を変えない（ソースの明記: logging never changes a decision）ので、警告は出てコマンドはどこにも残らない。試験が目印付きコマンドで3 harness × 4回、警告と非保存を確認する。上流を更新する時は、この試験を通すこと。副作用: 同一セッション内の再警告の段階上げ等、状態を使う機能は働かない（警告のみなので影響なし）。
 - **対応アーキテクチャ**: Linux x86_64 と aarch64。`VERSION` に両方のリリースsha256と展開後バイナリのsha256を固定し、`install.sh` が `uname -m` で選ぶ。
 - **助言の長さ**: 助言は `say` の1文だけが表示される。
-- **Antigravity**: 上流には警告の出力経路が無い（`systemMessage` は捨てる）ため、助言だけのルール（`wait-ci-in-foreground`、sudo git など）は Antigravity では表示されない。ループ警告はラッパーが `systemMessage` で出すが、`agy acp` が表示するかは未確認。拒否ルールは `{decision: deny, reason}` で効く（`agy acp` 1.5.25 で `PreToolUse` が `run_command` で発火し `decision` が使えることをエレグが実機確認、`UserPromptSubmit` は発火しない）。助言を出すには、非ブロックの `allow` + `reason` が実機で見えると runtime が確認する必要がある（確認前は入れない）。
+- **Antigravity**: 上流には警告の出力経路が無い（`systemMessage` は捨てる）ため、助言だけのルール（`wait-ci-in-foreground`、sudo git など）は Antigravity では表示されない。ループ警告はラッパーが `systemMessage` で出すが、`agy acp` が表示するかは未確認。拒否ルールは `{decision: deny, reason}` で効く（`agy acp` 1.5.25 で `PreToolUse` が `run_command` で発火し `decision` が使えることをエレグが実機確認、`UserPromptSubmit` は発火しない）。上流ルールの助言はこの経路に載せていない。`[custom-rules-unavailable]` の警告（ラッパーと端末の席）は `{decision: allow, reason}` で出すが、`agy acp` が表示するかは実機で未確認。
 - **Grok**: Grok 1.0.89 は `~/.claude/settings.json` の `PreToolUse` を実機で発火し、`tool_name: run_terminal_command` と `tool_input.command` を渡す（Claude 形と Grok 形の両方のキー）。Cursor の `~/.cursor/hooks.json` は Cursor 自身の書き方では走らないので二重にならない。
 
 ## 導入と更新
