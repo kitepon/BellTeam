@@ -91,14 +91,16 @@ export function relativize(input) {
   return input
 }
 
-let marker
-function markerDir(rules) { // a stand-in Git work tree (upstream is silent outside one) and the one-line rule list
-  if (!marker) {
-    marker = mkdtempSync(join(tmpdir(), 'bellteam-ratchet-remote-'))
-    writeFileSync(join(marker, '.git'), 'gitdir: x\n')
+const markers = new Map() // rules path -> a stand-in Git work tree (upstream is silent outside one) holding the one-line rule list
+function markerDir(rules) {
+  let dir = markers.get(rules)
+  if (!dir) { // written once: rewriting it while another call's upstream reads it would let that call pass unjudged
+    dir = mkdtempSync(join(tmpdir(), 'bellteam-ratchet-remote-'))
+    writeFileSync(join(dir, '.git'), 'gitdir: x\n')
+    writeFileSync(join(dir, 'user-guidance'), rules + '\n')
+    markers.set(rules, dir)
   }
-  writeFileSync(join(marker, 'user-guidance'), rules + '\n')
-  return marker
+  return dir
 }
 
 export async function evaluateRemote({ harness, body, rules = process.env.BELLTEAM_RATCHET_CUSTOM_RULES || '/srv/bellteam/state/ratchet-rules/custom-rules.md', bin = process.env.BELLTEAM_RATCHET_BIN || join(here, 'ratchet'), timeoutMs = 4000 }) {

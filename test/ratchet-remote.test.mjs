@@ -59,6 +59,12 @@ test('a saved rule denying rm -rf x blocks it on every remote harness; other com
   }
 })
 
+test('concurrent calls are all judged (Grok may call twice for one tool use)', async () => {
+  const body = Buffer.from(JSON.stringify(shell('claude', 'rm -rf x')))
+  const all = await Promise.all(Array.from({ length: 40 }, () => evaluateRemote({ harness: 'claude', body, rules })))
+  for (const r of all) assert.match(r.output, /no-rm/)
+})
+
 test('a write rule matches a terminal absolute path under the Bot folder', async () => {
   const write = await run('claude', { session_id: 's', cwd: terminal, tool_name: 'Write', tool_input: { file_path: join(terminal, 'a.env'), content: '1' } })
   assert.match(write.out, /no-env/)
