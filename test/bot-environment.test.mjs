@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { loadBotEnvironment, removeSeatClaudeCopies, restoreBotEnvironments, restoreBotEnvironmentsInBackground } from '../src/bot-environment.mjs'
+import { BOT_GIT_IDENTITY, loadBotEnvironment, removeSeatClaudeCopies, restoreBotEnvironments, restoreBotEnvironmentsInBackground } from '../src/bot-environment.mjs'
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
 import { runShellCommand } from '../src/scheduler.mjs'
 import { runtimeEnvironment, runtimeEnvironmentKeys, runtimeHome } from '../src/runtime-home.mjs'
@@ -38,8 +38,8 @@ test('Bot別のPATH・npm導入先・複雑な環境変数を子プロセスへ�
     assert.equal(env.GH_CONFIG_DIR, '/srv/bellteam/shared/tools/github/gh')
     assert.equal(env.GIT_CONFIG_GLOBAL, '/srv/bellteam/shared/tools/github/gitconfig')
     for (const role of ['AUTHOR', 'COMMITTER']) {
-      assert.equal(env[`GIT_${role}_NAME`], 'quolu')
-      assert.equal(env[`GIT_${role}_EMAIL`], '226230081+quolu@users.noreply.github.com')
+      assert.equal(env[`GIT_${role}_NAME`], BOT_GIT_IDENTITY?.name)
+      assert.equal(env[`GIT_${role}_EMAIL`], BOT_GIT_IDENTITY?.email)
     }
   }
   assert.ok(envA.PATH.startsWith(`${a}/custom bin:${a}/.local/bin:`))
