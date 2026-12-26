@@ -98,8 +98,8 @@ The server contract is owned by the members module: `GET /api/bots?profile=omit`
 flowchart LR
   L["Workspace.RefreshAsync"] -->|"GET /api/bots?avatar=omit&profile=omit"| S[members server]
   Sel["Workspace.SelectAsync (member)"] -->|"GET /api/bots/:id"| S
-  Sel --> C["details: botId -> four texts (memory, Core)"]
-  C --> M["entry.Bot = list item + held details"]
+  Sel --> C["profiles: botId -> four texts (memory, Core)"]
+  C --> M["entry.Bot = list item + held texts"]
   L --> M
   M --> V["Windows / Linux / Android profile views (only when Bot.ProfileLoaded)"]
 ```
@@ -114,6 +114,7 @@ Port: `Bot.ProfileLoaded` is false while the four texts are absent (they then re
 | loading | error or timeout | none; the error is shown as an action error; opening again retries |
 | held | list refresh | held texts merged into the new row (an unchanged row keeps its instance) |
 | held | member opened again, or a management save read the list again for the selected member | held; read again, replaced on 200 |
+| held, not selected | a management save read the list again | none; read when opened |
 | any | sign-out or another connection, app restart | none |
 
 A detail answer is applied only on the connection that asked for it, to the member it names (never to another selection's row).
