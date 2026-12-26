@@ -355,7 +355,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         if (!keep) selected = null;
         stoppingBotId = null; stopResult = null; loadFailed = false;
         pendingBotDeletions.Clear(); queue = []; Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AuthMode = "local";
-        if (!keep) { all.Clear(); pendingSends.Clear(); Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); }
+        if (!keep) { all.Clear(); profiles.Clear(); pendingSends.Clear(); Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); }
         Changed(nameof(OwnerName)); Changed(nameof(AuthMode)); Changed(nameof(OnlineSummary));
         if (!keep) HasMore = false;
         Loading = false;
@@ -493,7 +493,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         try
         {
             // F13: the six reads are independent, so they run together (the first failure in this order is the one thrown, as before).
-            var botsTask = current.GetAsync<BotsResponse>("/api/bots?avatar=omit", token);
+            var botsTask = current.GetAsync<BotsResponse>("/api/bots?avatar=omit&profile=omit", token);
             var roomsTask = current.GetAsync<RoomsResponse>("/api/rooms?avatar=omit", token);
             var activityTask = current.GetAsync<QueueResponse>("/api/queue", token);
             var ownerTask = current.GetAsync<OwnerResponse>("/api/owner?avatar=omit", token);
@@ -509,6 +509,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             // Working is currentWork.state only, the same source as the work graph: turns started by a schedule or the member's own continuation have no running delivery.
             all = bots.Bots.Select(bot => new ConversationEntry(new(bot.Id, false), bot.DisplayName, CurrentWork.Label(bot.CurrentWork), bot.Recent?.At ?? DateTimeOffset.MinValue, bot, null, Server, bot.CurrentWork?.State == "working", seat.FirstOrDefault(item => item.BotId == bot.Id)))
                 .Concat(rooms.Rooms.Select(room => new ConversationEntry(new(room.Id, true), room.Name, room.Summary is { Text.Length: > 0 } summary ? summary.Text : room.Recent is { Kind: not "machine_event" } recent ? recent.Preview : room.Purpose, room.Recent?.At ?? DateTimeOffset.MinValue, null, room, Server, FallbackBot: room.AvatarVersion.Length == 0 && room.DefaultBotId is { } defaultId ? bots.Bots.FirstOrDefault(bot => bot.Id == defaultId) : null)))
+                .Select(entry => entry.Bot is { ProfileLoaded: false } bare && profiles.TryGetValue(bare.Id, out var texts) ? WithProfile(entry, texts) : entry)
                 .Select(entry => previous.TryGetValue(entry.Target, out var held) && SidebarRows.Same(held, entry) ? held : entry).ToList();
             if (notify)
                 foreach (var entry in all)
@@ -520,6 +521,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                 foreach (var image in drafts[key].Attachments) attachmentPreviews.Remove(image);
                 drafts.Remove(key); pendingSends.Remove(key);
             }
+            foreach (var id in profiles.Keys.Where(id => !known.Contains(new ChatTarget(id, false))).ToArray()) profiles.Remove(id);
             pendingBotDeletions.IntersectWith(all.Where(entry => entry.Bot is not null).Select(entry => entry.Target.Id));
             seatApprovals = seat; SeatApprovalsChanged?.Invoke();
             // Before Filter: a replaced selected row must be the selection the list restores.
@@ -587,6 +589,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         Changed(nameof(Selected)); Changed(nameof(HasSelection)); Changed(nameof(EditLabel)); Changed(nameof(IsRoom)); Changed(nameof(Title)); Changed(nameof(Profile)); Changed(nameof(CanShowScreen)); Changed(nameof(ReplyTargetLabel)); DraftChanged();
         if (preview) { foreach (var item in PreviewMessages()) Messages.Add(new(item)); return; }
         if (api is null) return;
+        // Beside the messages, never before them.
+        _ = ReadProfileAsync();
         Loading = true;
         try
         {
@@ -779,9 +783,38 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task RefreshManagementAsync()
     {
         if (api is null || connection is null) return;
-        try { await RefreshAsync(api, connection.Token); }
+        // A saved profile must not come back from the held texts: the others are dropped, the open one is read again.
+        foreach (var id in profiles.Keys.Where(id => id != selected?.Target.Id).ToArray()) profiles.Remove(id);
+        try { await RefreshAsync(api, connection.Token); await ReadProfileAsync(); }
         catch (Exception error) { ActionError = CoreStrings.Workspace_RefreshManagementAsync_1(error.Message); }
     }
+    // F71: the profile texts of the members opened so far; the list read leaves them out, so every later list row takes them from here.
+    private readonly Dictionary<string, BotSettings> profiles = [];
+    private static ConversationEntry WithProfile(ConversationEntry entry, BotSettings texts) =>
+        entry with { Bot = entry.Bot! with { ProfileText = texts.ProfileText, Personality = texts.Personality, SpeechStyle = texts.SpeechStyle, Role = texts.Role } };
+
+    // Reads the open member when its texts are missing or held from an earlier read; an older server sends them in the list, so nothing is asked.
+    private async Task ReadProfileAsync()
+    {
+        if (api is not { } current || selection is null || selected is not { Bot: { } bot, Target: var target } || bot.ProfileLoaded && !profiles.ContainsKey(bot.Id)) return;
+        var token = selection.Token;
+        try
+        {
+            var texts = (await current.GetAsync<BotSettingsResponse>(target.Path, token)).Bot;
+            var at = all.FindIndex(item => item.Target == target);
+            if (api != current || token.IsCancellationRequested || at < 0) return;
+            profiles[target.Id] = texts;
+            var row = WithProfile(all[at], texts);
+            if (row != all[at]) all[at] = row;
+            if (ReferenceEquals(selected, all[at])) return;
+            selected = all[at];
+            Filter();
+            Changed(nameof(Selected)); Changed(nameof(Profile));
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) { if (api == current && !token.IsCancellationRequested) ActionError = error.Message; }
+    }
+
     // Mac requestBotDeletion / confirmBotDeletion: DELETE answers 202 (accepted only). The member counts as deleting until a list read no longer has it.
     private readonly HashSet<string> pendingBotDeletions = [];
     public bool BotDeletionPending(string id) => pendingBotDeletions.Contains(id);
@@ -929,7 +962,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public void SignOut()
     {
         connection?.Cancel(); selection?.Cancel(); api?.ClearCache(); ReturnToProfile(); ready = false; selected = null; stoppingBotId = null; stopResult = null; loadFailed = false; terminals = null;
-        all.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
+        all.Clear(); profiles.Clear(); queue = []; Entries.Clear(); Messages.Clear(); ReplyMembers.Clear(); drafts.Clear(); pendingSends.Clear(); attachmentPreviews.Clear(); avatars.Clear(); thumbnails.Clear(); thumbnailOrder.Clear(); Owner = null; OwnerName = CoreStrings.Approvals_HistoryRows_1; AccountsBanner = ""; Changed(nameof(AccountsBanner));
         HasMore = false; Loading = false; ConnectionError = ActionError = null; NeedsLogin = AuthMode == "cloudflare" || SessionLoginRequired; ConnectionStatus = CoreStrings.Workspace_SignOut_2;
         foreach (var name in new[] { nameof(Connected), nameof(Selected), nameof(HasSelection), nameof(IsRoom), nameof(Title), nameof(Profile), nameof(OwnerName), nameof(OnlineSummary), nameof(ActivityText), nameof(HasActivity), nameof(ActivityRows), nameof(StopEnabled), nameof(CurrentBotCanStop), nameof(StopResult), nameof(LoadFailed), nameof(ReplyTargetLabel), nameof(CanShowScreen) }) Changed(name);
         DraftChanged();
@@ -948,7 +981,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         new() { Id = "preview-secret", At = DateTimeOffset.Now, SecretRequest = new() { Id = "preview-secret", BotId = "preview", ToolId = "test", Label = CoreStrings.Workspace_PreviewMessages_3, Message = CoreStrings.Workspace_LoadPreview_6, Status = "pending" } },
         new() { Id = "preview-question", At = DateTimeOffset.Now, OwnerQuestion = new() { Id = "preview-question", BotId = "preview", Question = CoreStrings.Workspace_PreviewMessages_5, Options = [CoreStrings.Workspace_PreviewMessages_6, CoreStrings.Workspace_PreviewMessages_7], AllowOther = true, Status = "open" } }
     ];
-    public void Dispose() { ReturnToProfile(); connection?.Cancel(); selection?.Cancel(); connection?.Dispose(); selection?.Dispose(); api?.Dispose(); api = null; attachmentPreviews.Clear(); avatars.Clear(); drafts.Clear(); }
+    public void Dispose() { ReturnToProfile(); connection?.Cancel(); selection?.Cancel(); connection?.Dispose(); selection?.Dispose(); api?.Dispose(); api = null; profiles.Clear(); attachmentPreviews.Clear(); avatars.Clear(); drafts.Clear(); }
 }
 
 public sealed record ActivityRow(string Text, string? StopBotId, string Name, bool Stopping) { public string StopLabel => Stopping ? CoreStrings.Workspace_StopLabel_1 : CoreStrings.StoreAccount_StopAllOthersConfirm_1; }
