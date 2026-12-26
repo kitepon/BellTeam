@@ -60,12 +60,12 @@ flowchart LR
 | 口 | 使う側 | 内容 |
 | --- | --- | --- |
 | `remoteHooks(harness)` | execution（`src/remote-seats.mjs`） | その harness の native の hooks オブジェクト。command は `node -e` の1行（POSIX・cmd・PowerShell で同じ）。社内の席では既存の `ratchet-hook` の項目と並べる |
-| 席の環境変数 `BELLTEAM_RATCHET_URL` | execution が起動時に渡す | seat MCP と同じ URL + `/ratchet`。資格情報は既存の `BELLTEAM_MCP_TOKEN` |
-| `evaluateRemote({harness, body})` → 出力文字列 | integration（seat listener の route） | 認証は seat MCP と同じ結び付き（main・fork とも）。body は 4 MiB まで、ルールファイルに rule が無ければ上流を起動せず空を返す。非同期に起動し、本体のイベントループを塞がない。何も保存しない |
+| 席の環境変数 `BELLTEAM_RATCHET_URL` | execution が起動時に渡す | **端末側の** `http://127.0.0.1:P/api/seat-mcp/ratchet`（P＝reverse forward の端末側ポート）。コンテナ側のポート（4183）を渡してはならない（Aiterm が書き換えるのは mcp_config の URL だけで、環境変数は書き換えない）。`remote` 経路は `route.url`、`terminal` 経路は Aiterm が持つ P（`forward_status` の `seat_forward_port`。端末の初回起動で未確定なら Aiterm に席の環境へ渡してもらう。担当キロ・エレグ）。P が分からないまま起動した席では、hook は「確認できませんでした」の警告を出す（無出力にしない）。資格情報は既存の `BELLTEAM_MCP_TOKEN` |
+| `evaluateRemote({harness, body})` → 出力文字列 | integration（seat listener の route） | 認証は seat MCP と同じ結び付き（main・fork とも）。ルールファイルに rule が無ければ、大きさに関係なく上流を起動せず空を返す。rule がある時の body は 4 MiB まで（超えたら 413）。hook は本文を削らない（`when: write` は `deny:` のパスに `pattern:` を組み合わせて本文も判定するため、削るとすり抜ける）。非同期に起動し、本体のイベントループを塞がない。何も保存しない |
 
 配布: execution の部品 artifact（`scripts/web_gateway_artifact.py` の `EXECUTION_FILES`、担当モリー）は `integrations/` を含まない。`src/remote-seats.mjs` が静的 import するため、`integrations/ratchet/bin/bellteam-ratchet-remote.mjs` とそれが import するファイルを足す（足さないと artifact が読み込みに失敗する）。
 
-評価の入力: `cwd` は本体の目印 Git フォルダに置き換える。端末の hook が添える `bellteam_git_root`（`cwd` から上へ `.git` を探した場所、無ければ `cwd`）の下を指すファイルパスは、そこからの相対（`/` 区切り）に直す。本体内の席の相対パスの扱いと同じになる。根の外の絶対パスは本体内の席と同じく一致しない。
+評価の入力: `cwd` は本体の目印 Git フォルダに置き換える。端末の hook が添える `bellteam_git_root`（`cwd` から上へ `.git` を探した場所、無ければ `cwd`）の下を指すファイルパスは、そこからの相対（`/` 区切り）に直す。本体内の席の相対パスの扱いと同じになる。根の外の絶対パスは本体内の席と同じく一致しない。Windows のパスは `\` を `/` にそろえ、ドライブ文字の大文字小文字を区別せずに根と比べる。
 
 ### 状態と失敗
 
@@ -74,20 +74,25 @@ flowchart LR
 | 席が起動済み | `BELLTEAM_RATCHET_URL` なし（BellTeam の起動ではない手動の CLI） | 無出力 |
 | 同上 | 200、rule に一致 | 上流の拒否・警告を返す（拒否は実行を止める） |
 | 同上 | 200、一致なし・rule なし | 無出力 |
-| 同上 | 接続できない・401・5xx・8秒超過・body が上限超 | **実行は止めず**、`[custom-rules-unavailable] 禁止ルールを確認できませんでした` の警告を出す（Antigravity・Grok で表示されるかは未確認）→ 次の呼び出しで再試行（自己回復） |
+| 同上 | 接続できない・URL の P が不明・400・401・5xx・8秒超過 | **実行は止めず**、`[custom-rules-unavailable] 禁止ルールを確認できませんでした` の警告を出す（Antigravity・Grok で表示されるかは実機で確認する）→ 次の呼び出しで再試行（自己回復） |
+| 同上 | 413（届いた本体が、大きすぎて判定できないと答えた） | **拒否**（`[custom-rules-too-large]`、分けて実行するよう示す）→ 小さくした呼び出しは判定される。大きさでのすり抜けを防ぐ |
 | 本体 | 評価器が異常終了 | 500 → 上の警告 |
 
 守る対象: オーナーが保存した禁止操作。止めない判断の理由: 本体に届かない間は MCP も使えず、全ツールを拒否すると席が復帰の操作もできなくなる（`guards.stopping-is-not-safety`、自己脱出なし）。知らせずに通すことはしない。
 
-### harness ごとの登録
+### harness ごとの登録（5つとも F24 の範囲）
 
-| harness | 登録先 | 窓口 |
+`remoteHooks(harness)` は claude・codex・cursor・grok・antigravity の native の hooks を返す。`BELLTEAM_RATCHET_URL` も `AITERM_SESSION_ID` も無い実行（利用者自身の CLI）では無出力なので、利用者の全体設定に置く項目も BellTeam の席以外に影響しない。
+
+| harness | 端末の登録先 | 書く窓口 |
 | --- | --- | --- |
 | Claude | `<botDir>/.claude/settings.json` | 既存 `core.project.writeClaudeHooks` |
-| Codex・Cursor・Grok | 端末側の各 hooks ファイル（Codex は信頼の設定も要る） | **未実装**。terminals（担当クラスト）に新しい窓口が要る。端末実機での発火確認が条件（Grok が project の `.claude/settings.json` を読むかも含む） |
-| Antigravity（`antigravity-machine`） | 端末の Aiterm が agy を動かし、ツールは端末で実行される（端末の agy 設定の hook だけが見える） | **未実装**。上と同じ terminals の新しい窓口（Aiterm の内部は担当エレグ） |
+| Codex | `<workspaceRoot>/codex-home/hooks.json` と `features.hooks=true`（`~/.codex` は触らない。hook の信頼の設定も要る） | terminals（担当クラスト）の新しい窓口 |
+| Cursor | `<botDir>/.cursor/hooks.json` | 同上 |
+| Grok | `~/.grok/hooks/ratchet.json` | 同上 |
+| Antigravity | `~/.gemini/config/hooks.json` の `ratchet` グループ（他のグループは残す） | 同上 |
 
-未登録の harness の席がある間は、その席に禁止ルールは効かない。
+呼ぶのは execution（担当キロ）の起動準備。本体の route と `EXECUTION_FILES` は integration・distribution（担当モリー）。route は無効・失効の資格情報に今と同じ 400 `BELLTEAM_SEAT_UNRESOLVED` を返してよく、hook は 400 と 401 を同じに扱う。各 harness の登録は端末実機で発火を確かめるまで完了としない。
 
 ## 機能図
 
