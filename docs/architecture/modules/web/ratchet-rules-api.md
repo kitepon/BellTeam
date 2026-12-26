@@ -13,6 +13,8 @@ flowchart LR
   Ratchet --> Custom[(custom-rules.md)]
 ```
 
+窓口CLIの場所は順に: 環境変数`BELLTEAM_RATCHET_RULES_CLI`、社内の共有道具`/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet-rules.mjs`（在れば）、本体に同梱の`integrations/ratchet/bin/bellteam-ratchet-rules.mjs`（公開版のサーバーimage。上流ELFは image のbuildで`install.sh --in-tree`が同じ場所へ置く）。同梱CLIを起動する時だけ、`BELLTEAM_RATCHET_PROFILE`が未指定なら`public`を足し、社内の組み込みルールを一覧に出さない（他の環境変数は引き継ぐ）。
+
 ファイルは触らない。読み書きと検査はすべて ratchet の窓口（CLI）を通る。保存した変更は次のツール呼び出しから効く（ratchet 側の契約）。認可は本体のOwner認可（内部ポートは403）。誰が・いつ変えたかの記録は今回は持たない（利用先なし）。
 
 ## HTTP契約
