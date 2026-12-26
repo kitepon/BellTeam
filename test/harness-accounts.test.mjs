@@ -492,6 +492,12 @@ test('bothLimited judges only logged-in slots: a signed-out 2nd does not block t
   assert.equal(await accounts.bothLimited('sonnet'), true) // both logged in and limited
 })
 
+test('F19: knownLimit reads no stamps while no limit is recorded', async t => {
+  const { accounts } = await setup(t)
+  accounts.stamps = () => { throw new Error('stamps must not be read') }
+  assert.equal(await accounts.knownLimit('sonnet'), null)
+})
+
 test('knownLimit: earliest freeing usable slot, null when any usable slot is free or none is usable', async t => {
   const { home, accounts, advance } = await setup(t)
   const token = async slot => { await mkdir(join(home, `.bellteam-accounts/claude/${slot}`), { recursive: true }); await writeFile(join(home, `.bellteam-accounts/claude/${slot}/oauth-token`), 'sk-ant-oat01-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') }

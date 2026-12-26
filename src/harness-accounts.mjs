@@ -429,6 +429,8 @@ export class HarnessAccounts {
   // null, or { resetAt } (ISO, null = unknown) when every usable slot has a live confirmed limit for this model: the earliest slot
   // that frees, a slot freeing when its last live limit ends. Used by dispatch to hold a delivery instead of calling the limited harness.
   async knownLimit(model) {
+    // Audit F19: with no limit recorded on any slot the answer is null whatever the logins are; skip the stamp read.
+    if (!ACCOUNT_SLOTS.some(slot => this.limitFor('claude', slot, model).length)) return null
     const stamps = await this.stamps('claude')
     const loggedIn = ACCOUNT_SLOTS.filter(slot => this.loggedInAt('claude', slot, stamps[slot]))
     return this.knownLimitForModel(model, loggedIn, this.now())
