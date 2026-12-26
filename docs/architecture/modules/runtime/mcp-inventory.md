@@ -45,7 +45,8 @@ flowchart LR
 | Applying | configureHarnesses returns `personalFailures` (a personal MCP write or removal failed on a harness; a CLI that is not installed is not a failure) | ApplyFailed | store kept, error names harness and id, idle seats still restart for the harnesses that succeeded |
 | ApplyFailed | POST /sync, next add/remove | Applying | self-exit: retry re-applies all harnesses including removal tombstones |
 | Synced or ApplyFailed (projected) | P5 `write_failed` | ApplyFailed (projected; the stored state is unchanged) | self-exit: the next successful pass (再同期 or the 60 s timer) returns to the stored state |
-| any | Body restart | Synced (or ApplyFailed if the boot configure failed) | boot configure reads the store (absent = none) |
+| Synced or ApplyFailed | any other configure-harnesses pass completes (boot, members, feature switch) | Synced or ApplyFailed by its `personalFailures` | `SeatRuntime.watchRegistration`, the one funnel of every pass; during Applying the apply itself decides |
+| any | Body restart | Synced, or ApplyFailed if the boot configure returned `personalFailures` | `watchRegistration` replays the last completed pass to a late subscriber |
 
 ## Per-harness delta pruning
 
