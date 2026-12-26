@@ -13,6 +13,7 @@
     "integrations/ratchet/",
     "test/ratchet-evaluator.test.mjs",
     "docs/architecture/modules/ratchet/",
-    "test/ratchet-rules-port.test.mjs"
+    "test/ratchet-rules-port.test.mjs",
+    "test/ratchet-remote.test.mjs"
   ]
 }

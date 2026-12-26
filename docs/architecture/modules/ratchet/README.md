@@ -41,7 +41,9 @@
 
 公開版の上限: 追加ルールは上流が評価するので、本体内の席では Git の作業場の中だけで効く（席の project フォルダは本体が `git init` する）。別の端末の席は「別の端末の席の追加ルール」を参照。
 
-## 別の端末の席の追加ルール（F24、設計。実装は監査合格後）
+## 別の端末の席の追加ルール（F24）
+
+状態: `bin/bellteam-ratchet-remote.mjs`（端末の hook と本体側の評価）は実装済み。本体の route、`src/remote-seats.mjs` の登録、terminals の書込窓口がそろうまで、端末の席には効かない。
 
 設定画面で保存した追加ルールを、登録した端末の CLI 席にも当てる。評価器とルールは本体の1か所だけに置き、端末へは配らない。
 
@@ -61,7 +63,7 @@ flowchart LR
 | --- | --- | --- |
 | `remoteHooks(harness)` | execution（`src/remote-seats.mjs`） | その harness の native の hooks オブジェクト。command は `node -e` の1行（POSIX・cmd・PowerShell で同じ）。社内の席では既存の `ratchet-hook` の項目と並べる |
 | 席の環境変数 `BELLTEAM_RATCHET_URL` | execution が起動時に渡す | **端末側の** `http://127.0.0.1:P/api/seat-mcp/ratchet`（P＝reverse forward の端末側ポート）。コンテナ側のポート（4183）を渡してはならない（Aiterm が書き換えるのは mcp_config の URL だけで、環境変数は書き換えない）。`remote` 経路は `route.url`、`terminal` 経路は Aiterm が持つ P（`forward_status` の `seat_forward_port`。端末の初回起動で未確定なら Aiterm に席の環境へ渡してもらう。担当キロ・エレグ）。P が分からないまま起動した席では、hook は「確認できませんでした」の警告を出す（無出力にしない）。資格情報は既存の `BELLTEAM_MCP_TOKEN` |
-| `evaluateRemote({harness, body})` → 出力文字列 | integration（seat listener の route） | 認証は seat MCP と同じ結び付き（main・fork とも）。ルールファイルに rule が無ければ、大きさに関係なく上流を起動せず空を返す。rule がある時の body は 4 MiB まで（超えたら 413）。hook は本文を削らない（`when: write` は `deny:` のパスに `pattern:` を組み合わせて本文も判定するため、削るとすり抜ける）。非同期に起動し、本体のイベントループを塞がない。何も保存しない |
+| `evaluateRemote({harness, body})` → `{status, output}`（200・400・413・500。route はそのまま返す。body は `MAX_BODY`+1 まで読めばよい） | integration（seat listener の route） | 認証は seat MCP と同じ結び付き（main・fork とも）。ルールファイルに rule が無ければ、大きさに関係なく上流を起動せず空を返す。rule がある時の body は 4 MiB まで（超えたら 413）。hook は本文を削らない（`when: write` は `deny:` のパスに `pattern:` を組み合わせて本文も判定するため、削るとすり抜ける）。非同期に起動し、本体のイベントループを塞がない。何も保存しない |
 
 配布: execution の部品 artifact（`scripts/web_gateway_artifact.py` の `EXECUTION_FILES`、担当モリー）は `integrations/` を含まない。`src/remote-seats.mjs` が静的 import するため、`integrations/ratchet/bin/bellteam-ratchet-remote.mjs` とそれが import するファイルを足す（足さないと artifact が読み込みに失敗する）。
 
@@ -71,7 +73,7 @@ flowchart LR
 
 | 状態 | 出来事 | 結果 → 次 |
 | --- | --- | --- |
-| 席が起動済み | `BELLTEAM_RATCHET_URL` なし（BellTeam の起動ではない手動の CLI） | 無出力 |
+| 席が起動済み | `BELLTEAM_RATCHET_URL` も `AITERM_SESSION_ID` も無い（BellTeam の起動ではない利用者の CLI） | 無出力 |
 | 同上 | 200、rule に一致 | 上流の拒否・警告を返す（拒否は実行を止める） |
 | 同上 | 200、一致なし・rule なし | 無出力 |
 | 同上 | 接続できない・URL の P が不明・400・401・5xx・8秒超過 | **実行は止めず**、`[custom-rules-unavailable] 禁止ルールを確認できませんでした` の警告を出す（Antigravity・Grok で表示されるかは実機で確認する）→ 次の呼び出しで再試行（自己回復） |
