@@ -605,7 +605,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private double scrollSpeed; private long lastScrollUp; private bool loadingOlder, prefetching;
     private void NoteScrollUp(ScrollChangedEventArgs args)
     {
-        if (args.OffsetDelta.Y >= 0 || args.ExtentDelta.Y != 0) return;   // a move that comes with an extent change is the anchor or a new row, not the Owner's
+        if (args.OffsetDelta.Y >= 0 || args.ExtentDelta.Y != 0 || Math.Abs(messageScroll.Offset.Y - messageColumn.JumpedTo) < 0.5) return;   // a move that comes with an extent change is the anchor or a new row, not the Owner's
         var now = Environment.TickCount64; var seconds = Math.Max(0.016, (now - lastScrollUp) / 1000.0);
         scrollSpeed = (ScrollSpeed - args.OffsetDelta.Y / seconds) / 2; lastScrollUp = now;
     }

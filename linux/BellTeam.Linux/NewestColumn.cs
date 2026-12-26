@@ -41,6 +41,8 @@ internal sealed class NewestColumn : Grid
         }
         finally { filling = false; }
     }
+    // Where the last quote jump put the view: that move is the app's, not a scroll speed of the reader's (the prefetch margin grows with the speed).
+    public double JumpedTo { get; private set; } = double.NaN;
     // A quote tap (both shells): draw the row's window, centre the row and pulse it.
     public void Reveal(ScrollViewer scroll, MessageItem item, ReplyReference? quote)
     {
@@ -50,6 +52,7 @@ internal sealed class NewestColumn : Grid
         StopFollowing();
         if (card.TranslatePoint(default, this) is not { } at) return;
         scroll.Offset = new Vector(0, Math.Max(0, at.Y - (scroll.Viewport.Height - card.Bounds.Height) / 2));
+        JumpedTo = scroll.Offset.Y;
         card.Flash(quote);
         FillBelow(scroll);
     }
