@@ -1,3 +1,5 @@
+import { CATALOG_HARNESSES } from './model-catalog.mjs'
+
 const categories = new Set(['capacity', 'rate_limited'])
 const sameSettings = (a, b) => ['harness', 'model', 'reasoningEffort', 'fastMode'].every(key => a?.[key] === b?.[key])
 const superseded = () => Object.assign(new Error('CONTINUATION_SUPERSEDED'), { code: 'CONTINUATION_SUPERSEDED', effect: 'not_started' })
@@ -115,7 +117,8 @@ export class CapacityContinuation {
     }
     // Only the catalogue-based capacity search uses this budget. The configured quota order bounds its own traversal.
     if (state.sent >= 2 || !context.failure || context.failure.category === 'rate_limited') return
-    for (const harness of ['codex', 'claude', 'grok', 'cursor']) {
+    // Codex first, then the rest of the model catalogue in its order.
+    for (const harness of new Set(['codex', ...CATALOG_HARNESSES])) {
       if (state.attempted.has(harness)) continue
       state.attempted.add(harness)
       let catalogue

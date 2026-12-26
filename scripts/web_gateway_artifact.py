@@ -349,6 +349,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/members/instructions.mjs',
     'src/memory-budget-record.mjs',
     'src/memory-pressure.mjs',
+    'src/model-catalog.mjs',
     'src/model-handoff.mjs',
     'src/module-ipc.mjs',
     'src/owner-profile.mjs',

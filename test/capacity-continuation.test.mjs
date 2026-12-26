@@ -125,6 +125,13 @@ test('bound Fable capacity error closes old native, selects live latest Sol and 
   assert.equal(rows.filter(x => x.schema === 'bellteam.direct-message.v1').length, 2)
 })
 
+test('capacity recovery reaches Antigravity when the other harnesses are signed out', async t => {
+  const f = await fixture(t, { changeFailure: x => ({ ...x, failure: { ...x.failure, category: 'capacity' } }) })
+  f.recovery.harnessAuth = { status: async harness => ({ status: harness === 'antigravity' ? 'authenticated' : 'unauthenticated' }) }
+  await f.start(); await f.settle()
+  assert.equal(f.bots.get(f.bot.id).harness, 'antigravity')
+})
+
 test('capacity and repeated alternate limits have a finite two-harness continuation budget', async t => {
   const f = await fixture(t, { failures: 10, changeFailure: x => ({ ...x, failure: { ...x.failure, category: 'capacity' } }) })
   await f.start(); await f.settle()
