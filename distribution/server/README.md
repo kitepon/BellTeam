@@ -117,7 +117,7 @@ services:
 | 追加機能 | 必要な設定 |
 | --- | --- |
 | 返信者の自動選択 | TypeSafeのAPIキー |
-| 通話 | 自分が設置する通話MCPの接続先と合言葉 |
+| 通話 | 自分が設置する通話MCPの接続先。合言葉は設定へ入れず、[認証仲介](#認証仲介の管理者と通話の合言葉)へ置きます |
 | 外部接続 | Cloudflare Accessのチームドメイン・audience・公開URL |
 | 診断連携 | 診断APIの合鍵 |
 | 通知 | 運営の通知送信サービスの接続先 |
@@ -125,6 +125,41 @@ services:
 直接接続で始められます。外部から接続するときはCloudflare TunnelとAccessを設定し、Tunnelの転送先をこのマシンの18891番ポートにします。通話MCPのimageは別の公開製品です。任意の[Bridge配布構成](bridge/README.md)を使うと、単独serviceとして導入・更新でき、選んだ場合だけBellTeamへ接続できます。設定後に各メンバーのCLIへ登録します。詳しい設定仕様は[初回設定と追加機能](https://github.com/kitepon/BellTeam/blob/main/docs/onboarding.md)を参照してください。
 
 特定のIPアドレスへ接続を限定するときだけ、`.env.example`を`.env`へコピーし、`BELLTEAM_BIND_IP`を指定します。既存の環境変数による追加機能の設定は初回に保存済み設定へ移行し、以後は画面の設定を使います。
+
+## 認証仲介の管理者と通話の合言葉
+
+通話MCPの合言葉は、BellTeamの設定ではなく認証仲介が1Passwordから読みます。1Passwordの契約と、使う保管庫を読めるサービスアカウントが必要です。ほかの取得元はありません。画像には管理者が入っていないため、この設置のDockerを扱える人が次の順で指定します。
+
+1. 1Passwordに専用の保管庫と、その保管庫を読むだけのサービスアカウントを作ります。
+2. 本体を起動した状態で、認証仲介の管理者にするBotのIDと保管庫名を指定します。管理者は`--admin`を繰り返して8人まで指定できます。再起動は要りません。
+
+   ```sh
+   sh install.sh auth-owner --admin bot-xxxxxxxx --vault 保管庫名
+   ```
+
+   指定を消すときは`sh install.sh auth-owner --clear`です。
+
+3. そのBotへサービスアカウントの鍵を秘密の入力カードで渡し、Botが`auth-admin token-set`の標準入力へ渡します。鍵を会話や引数へ書きません。
+4. 保管庫に`http call-bridge-mcp-bellteam`という名前の項目を作ります。
+
+   | 欄 | 値 |
+   | --- | --- |
+   | `http_base` | `http://call-bridge:18910/mcp`（自分のBridgeの接続先） |
+   | `http_auth` | `bearer` |
+   | `http_secret` | Bridgeの合言葉 |
+   | `http_methods` | `POST,DELETE` |
+   | `http_allow_headers` | `x-call-bridge-caller-id,mcp-protocol-version,mcp-session-id,mcp-method,mcp-name,last-event-id` |
+   | `http_allow_plain` | `1`（`http://`の接続先を使うときだけ） |
+
+5. 管理者のBotが、本体にこの項目を使う許可を出します。
+
+   ```sh
+   grant grant --unit /srv/bellteam/shared/tools/auth-mediation/callers/bellteam-body/bellteam-body.sock \
+     --role "BellTeam本体の通話接続" --record "初回設定" --need standing --reason "通話MCPへの接続" \
+     "http call-bridge-mcp-bellteam"
+   ```
+
+6. BellTeamの通話設定には、接続先のURLだけを入れます。
 
 ## 内蔵ブラウザのサイドカー（任意）
 

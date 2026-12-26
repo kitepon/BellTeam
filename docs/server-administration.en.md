@@ -119,7 +119,7 @@ All optional integrations remain disabled until configured in app Settings or wi
 | Optional Feature | Required Configuration |
 | --- | --- |
 | Automatic Room Responder (`routing`) | TypeSafe API key |
-| Call Bridge (`callBridge`) | Self-hosted Call Bridge MCP URL and shared token |
+| Call Bridge (`callBridge`) | Self-hosted Call Bridge MCP URL; the shared token goes into authentication mediation, not into settings ([setup, JA](../distribution/server/README.md#認証仲介の管理者と通話の合言葉)) |
 | Remote Access (`cloudflare`) | Cloudflare Access team domain, audience (AUD), and public URL |
 | Diagnostics Integration (`diagnostics`) | Diagnostics API shared key |
 | Push Notifications (`notifications`) | Operator notification relay URL |

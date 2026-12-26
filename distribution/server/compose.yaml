@@ -13,6 +13,8 @@ services:
       - /tmp:exec,size=8g
       - /run:size=64m
       - /run/bellteam-server:uid=1001,gid=1001,mode=0700,size=64m
+      # The body's own caller socket of the authentication module: only uid 1001 can reach it, no seat can.
+      - /srv/bellteam-auth-callers/bellteam-body:uid=1001,gid=1001,mode=0750,size=1m
     environment:
       AITERM_STATE_BASE: /srv/bellteam-aiterm
       BELLTEAM_CF_TEAM_DOMAIN: ${BELLTEAM_CF_TEAM_DOMAIN:-}
@@ -21,6 +23,7 @@ services:
       TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
       BELLTEAM_SUBSCRIPTION_ENVIRONMENT: ${BELLTEAM_SUBSCRIPTION_ENVIRONMENT:-Production}
       BELLTEAM_UPDATE_CHANNEL: ${BELLTEAM_UPDATE_CHANNEL:-stable}
+      BELLTEAM_AUTH_BODY_SOCKET: /srv/bellteam-auth-callers/bellteam-body/bellteam-body.sock
       BELLTEAM_CALL_BRIDGE_SOCKET: /srv/bellteam/state/call-bridge-socket/bellteam.sock
       BELLTEAM_CALL_BRIDGE_MCP_URL: ${BELLTEAM_CALL_BRIDGE_MCP_URL:-}
     ports:

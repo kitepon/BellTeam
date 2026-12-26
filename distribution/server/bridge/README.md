@@ -26,7 +26,7 @@ docker compose --project-directory . "$@" --env-file bridge/bridge.env \
   up -d --no-deps --pull never bellteam
 ```
 
-This last command recreates BellTeam with the optional connection. Perform it when existing work can be interrupted. It does not pull a new server image. Enable Calls in BellTeam settings with URL `http://call-bridge:18910/mcp` and your Bridge token. Saved BellTeam settings remain authoritative; the environment URL only seeds an unset installation.
+This last command recreates BellTeam with the optional connection. Perform it when existing work can be interrupted. It does not pull a new server image. Enable Calls in BellTeam settings with URL `http://call-bridge:18910/mcp`. BellTeam settings hold the URL only: its authentication mediation reads the Bridge token from 1Password, following [the setup steps (JA)](../README.md#認証仲介の管理者と通話の合言葉). Saved BellTeam settings remain authoritative; the environment URL only seeds an unset installation.
 
 The combination preserves your existing `CALL_BRIDGE_ALLOWED_HOSTS` and appends `call-bridge:18910`. When no custom list is set, the existing loopback values `127.0.0.1:*,localhost:*` are retained. Existing BellTeam `.env` values are read first, with the explicitly supplied Bridge settings layered after them. When an Origin-bearing client is used, set its actual Origin in the existing `CALL_BRIDGE_ALLOWED_ORIGINS` setting.
 

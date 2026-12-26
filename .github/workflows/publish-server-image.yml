@@ -50,6 +50,8 @@ on:
       - scripts/auth-mediation-start.c
       - scripts/auth-mediation/relay.py
       - scripts/auth-mediation/grant
+      - scripts/auth-mediation/auth
+      - scripts/auth-mediation/auth-admin
       - scripts/auth-mediation/opend-unlock.mjs
       - scripts/terminal-key-load
       - scripts/server-start.c

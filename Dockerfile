@@ -94,6 +94,8 @@ RUN mkdir /tmp/lattice-deps && cp distribution/lattice/package.json distribution
   && mv /tmp/lattice-deps/node_modules src/lattice/node_modules && rm -rf /tmp/lattice-deps \
   && node -e 'console.log(require("module").createRequire("/app/src/lattice/cli.mjs").resolve("@quolu/lattice/bin/lattice.mjs"))'
 # Seats reach the code graph through these two (E1 lattice, config/lattice-harness-entries.json): lattice-mcp is registered for every CLI, lattice-sensor-init indexes the member's own clone.
+# The clients of the authentication module, on every seat's PATH (the module seals `grant` by its real path).
+RUN ln -s /app/scripts/auth-mediation/auth /app/scripts/auth-mediation/auth-admin /app/scripts/auth-mediation/grant /usr/local/bin/
 RUN ln -s /app/src/lattice/node_modules/@quolu/lattice/bin/lattice-mcp.mjs /usr/local/bin/lattice-mcp \
   && install -o root -g root -m 0755 scripts/lattice-sensor-init /usr/local/bin/lattice-sensor-init
 # Seat ssh defaults (docs/architecture/modules/distribution/README.md, Seat-container SSH client timeouts).
