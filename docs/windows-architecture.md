@@ -87,23 +87,25 @@ Rows: content equality is the JSON of the entry's name, subtitle, recent time, B
 
 ## Shared row window (Stage-4 F5)
 
-`BellTeam.Core.MessageWindow` (moved from the Windows app, behaviour unchanged) is public because Linux and Android draw the same conversation rows.
+`BellTeam.Core.MessageWindow` is public because Windows, Linux and Android draw the same conversation rows. A view that never calls `SetFollowing` gets a plain newest-rows window.
 
 ```mermaid
 flowchart LR
   S["Workspace.Messages (Core, owns the rows)"] -->|CollectionChanged| M["Core.MessageWindow: newest N rows, same instances"]
   M -->|ItemsSource| W[Windows] & L[Linux] & A[Android]
-  W & L & A -->|"Grow / Include / Detach"| M
+  W & L & A -->|"Grow / Include / SetFollowing / Detach"| M
 ```
 
-Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()`, `Include(item)`, `Detach()`. State (window size) is owned by the instance.
+Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()`, `Include(item)`, `SetFollowing(following)`, `Detach()`. State (window size, following) is owned by the instance. A view calls `SetFollowing(false)` while the reader is away from the newest row and `true` when back (Windows: on every scroll change).
 
 | State | Event | Next state |
 |---|---|---|
-| size N | `Grow` | N + Step |
+| size N | `Grow` | max(N, rows drawn) + Step |
 | size N | `Include(row)` older than the window | size reaching that row |
-| size N | source reset to empty | Step |
-| size N | other source change | N, rows follow the source |
+| any | source empty (reset or last row removed) | Step, following |
+| following, size N | other source change | N, the newest N rows of the source |
+| not following | other source change | N, rows from the current top row to the newest: the top row is never dropped |
+| not following | `SetFollowing(true)` | following, trimmed to the newest N rows |
 | any | `Detach` (view closed) | stops following; the view drops it |
 
 ## 画面構成（Mac版と同じ構成）
