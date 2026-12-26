@@ -299,22 +299,31 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     return built.fields.remote
   }
 
+  // A reload is `ssh-add -D` then `ssh-add`: callers that find the agent empty at the same time share one, so none wipes a sibling's key.
+  const reloads = new Map()
+  const reloadKey = (record, binding, current) => {
+    let run = reloads.get(record.terminalId)
+    if (!run) { run = loadKey(record, binding, current).finally(() => reloads.delete(record.terminalId)); reloads.set(record.terminalId, run) }
+    return run
+  }
+
   // a532b4 stage 3 (Tronie ruling B, 2026-11-23): execution carries `remote` on every later call of a switched seat through one route table, filled
   // at launch and rebuilt from here after a body restart. By terminal id, any time: no launch, no C8, no member. The agent dies with the
   // container, so an empty agent gets the key again first (the same Mika callback as a launch). The Aiterm version gate is not repeated: an
   // existing seat passed it at launch. `revision` changes when the registry or the host trust does (the known_hosts file name carries it).
-  // `auth` (harness sign-in): no launch switch (there is no other route), the missing trust copy is made now, and the binding ref comes back.
-  async function remoteForNow(terminalId, { auth = false } = {}) {
+  // `direct` (terminals' own one-shot pinned-ssh operations and harness sign-in; there is no other route): no launch switch, the missing trust copy
+  // is made now, and the binding ref comes back.
+  async function remoteForNow(terminalId, { direct = false } = {}) {
     const generation = generations.get(terminalId) ?? 0
     const current = () => !disposed && (generations.get(terminalId) ?? 0) === generation
     let record = await registry.target(terminalId).catch(() => null)
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
     if (!record) return { reason: 'TERMINAL_NOT_FOUND' }
-    if (!auth && record.launchInput !== 'remote') return { reason: 'NOT_SWITCHED' }
+    if (!direct && record.launchInput !== 'remote') return { reason: 'NOT_SWITCHED' }
     let binding
     try { binding = await resolveBinding(record, null) } catch (error) { return { reason: typeof error?.code === 'string' && CODE.test(error.code) ? error.code : 'TERMINAL_UNAVAILABLE' } }
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
-    if (auth) {
+    if (direct) {
       try { await copyTrustOnce(record, binding.ref, {}) } catch (error) {
         // Aiterm trusts a newer revision than the registry holds: bind it, so the next call copies it.
         if (error?.code === 'TRUST_REVISION_CHANGED') await rebindTrust(record, binding.ref)
@@ -325,10 +334,10 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }
     let built = await assembleRemote(record, binding)
     if (built.reason === 'AGENT_EMPTY') {
-      try { await loadKey(record, binding, current) } catch { return { reason: 'AGENT_EMPTY' } }
+      try { await reloadKey(record, binding, current) } catch { return { reason: 'AGENT_EMPTY' } }
       built = await assembleRemote(record, binding)
     }
-    return built.fields ? { ...built.fields, revision: built.revision, ...(auth ? { ref: binding.ref } : {}) } : { reason: built.reason }
+    return built.fields ? { ...built.fields, revision: built.revision, ...(direct ? { ref: binding.ref } : {}) } : { reason: built.reason }
   }
 
   // One transient remote process; closed before returning. Classified like a launch would be.
@@ -429,7 +438,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     const record = await registry.target(terminalId).catch(() => null)
     if (!record) throw runError('TERMINAL_NOT_REGISTERED')
     if (record.os === 'windows') throw runError('TERMINAL_OS_UNSUPPORTED')
-    const built = await remoteForNow(terminalId)
+    const built = await remoteForNow(terminalId, { direct: true })
     if (!built.remote) throw runError('TERMINAL_UNAVAILABLE')
     return native.runRemote({ remote: built.remote, cwd, command, args, input: stdin, timeoutMs: Math.min(timeoutMs, RUN_MAX_MS) })
   })
@@ -440,7 +449,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   async function authTargetNow(terminalId) {
     const generation = generations.get(terminalId) ?? 0
     const current = () => !disposed && (generations.get(terminalId) ?? 0) === generation
-    const built = await remoteForNow(terminalId, { auth: true })
+    const built = await remoteForNow(terminalId, { direct: true })
     if (!built.remote) return { reason: built.reason }
     const record = await registry.target(terminalId).catch(() => null)
     if (!record || !current()) return { reason: 'TERMINAL_UNAVAILABLE' }
@@ -511,7 +520,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       if (!current()) throw failure('TERMINAL_UNAVAILABLE')
       let codexHome, codexHomeFallback
       if ((harness === 'codex-cli' || harness === 'codex-machine') && typeof native.runRemote === 'function') {
-        const remote = inputFields.remote ?? (await remoteForNow(terminalId)).remote
+        const built = inputFields.remote ? inputFields : await remoteForNow(terminalId, { direct: true })
+        const remote = built.remote
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
         if (remote) {
           const root = workspaceRootOf(record)
@@ -526,10 +536,10 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
             else codexHomeFallback = answer.exitCode === 127 ? 'DOCS_NODE_UNAVAILABLE' : /^DOCS_[A-Z_]+$/.test(parsed?.error ?? '') ? parsed.error : 'DOCS_IO_FAILED'
           } catch { codexHomeFallback = 'TERMINAL_UNAVAILABLE' }
           if (!current()) throw failure('TERMINAL_UNAVAILABLE')
-          // One diagnostic per fallback episode (until it clears or the reason changes), not one per launch.
-          if (!codexHomeFallback) codexHomeFallbacks.delete(terminalId)
-          else if (codexHomeFallbacks.get(terminalId) !== codexHomeFallback) { codexHomeFallbacks.set(terminalId, codexHomeFallback); report?.({ code: 'TERMINAL_CODEX_HOME_FALLBACK', terminalId, cause_code: codexHomeFallback }) }
-        }
+        } else if (built.reason !== 'UNSUPPORTED') codexHomeFallback = built.reason
+        // One diagnostic per fallback episode (until it clears or the reason changes), not one per launch.
+        if (!codexHomeFallback) codexHomeFallbacks.delete(terminalId)
+        else if (codexHomeFallbacks.get(terminalId) !== codexHomeFallback) { codexHomeFallbacks.set(terminalId, codexHomeFallback); report?.({ code: 'TERMINAL_CODEX_HOME_FALLBACK', terminalId, cause_code: codexHomeFallback }) }
       }
       return {
         terminal: { ref: binding.ref, target: { host: record.host, user: record.user, port: record.port }, trustRevision: record.hostTrust.revision,
@@ -662,7 +672,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   }
   const docsRun = async (place, mode, bundle) => {
     if (!place.record) return mode === 'export' ? { ok: await exportLocal(fs, nodePath, { createHash, randomBytes }, place.dir) } : { ok: await importLocal(fs, nodePath, { createHash, randomBytes }, place.dir, bundle) }
-    const built = await remoteForNow(place.record.terminalId)
+    const built = await remoteForNow(place.record.terminalId, { direct: true })
     if (!built.remote) return { reason: built.reason }
     if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
