@@ -10,7 +10,7 @@ import { laneResolver } from '../src/lattice/projection.mjs'
 import { latticeToolHandlers } from '../src/lattice/mcp.mjs'
 
 // Owner 2026-12-17 14:20 JST: nothing sent to a gemini-web seat may carry a command, a flag, a JSON arg array or a local skill path.
-const COMMAND = /\blattice (todo|plan|status)|\blattice tool args|--[a-z]|\["|\{"|SKILL\.md|who-owns|request_decision|todo (start|retract|done|block|retire|waits)|plan (show|revise|backchain)|\bargs\b|\{id,/u
+const COMMAND = /\blattice (todo|plan|status)|\blattice tool args|--[a-z]|\["|\{"|SKILL\.md|who-owns|todo (start|retract|done|block|retire|waits)|plan (show|revise|backchain)|\bargs\b|\{id,/u
 const card = (taskId, state) => ({ plan: 'p1', taskId, title: 'T-' + taskId, state, lane: 'bot-a', id: 'p1/' + taskId })
 const phase = status => ({ plan: 'p1', phaseId: 'main', title: 'M', status, auditRequired: status === 'gate_ready' })
 const news = { item: { ref: 'beta/p/t9', kind: 'task', state: 'settled', targetTitle: 'X' }, stateChanged: true, contentChanged: false }
@@ -48,6 +48,9 @@ test('wait alerts: deadlock, broken, dead schedule and missing card messages for
   for (const text of texts) assert.doesNotMatch(text, COMMAND)
   assert.match(waitAlertMessage(chain), /"args":\["todo"/u)
   assert.match(orphanCardMessage({ project: 'alpha', plan: 'p', task: 't1' }), /session_label/u)
+  // gemini-web seats can file cards: the web text must send them to the card, never straight to retiring the gate.
+  assert.match(texts[3], /request_decision and session_label "Lattice alpha p\/t1"/u)
+  assert.match(texts[3], /Only if no decision is needed any more/u)
 })
 
 test('wait alerts sweep: a gemini-web owner gets the plain text, another owner the exact call', async () => {
@@ -119,6 +122,7 @@ test('owner hand-over: the creator being a gemini-web seat gets plain words for 
   await ownerDecisions([chart], args)
   assert.equal(sent.length, 2)
   for (const text of sent) assert.doesNotMatch(text, COMMAND)
+  assert.match(sent[0], /request_decision[\s\S]*Lattice alpha p1\/t1/u)
 })
 
 test('nudge: a failed claude.load sends plain words to every Bot, never a command', async () => {

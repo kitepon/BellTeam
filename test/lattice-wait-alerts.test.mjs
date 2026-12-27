@@ -155,7 +155,7 @@ test('orphan message names the task and both ways out; sweep tells the chart own
   const entry = { id: 'abx:' + 'e'.repeat(32), kind: 'orphan', task_ref: 'task:alpha/p/a', charts_involved: ['alpha'], project: 'alpha', plan: 'p', task: 'a', added_by: 'bot-x' }
   const text = orphanCardMessage(entry)
   assert.match(text, /alpha\/p\/a \(added by bot-x\)/u)
-  assert.ok(text.includes('session_label "Lattice alpha p/a"') && text.includes(JSON.stringify({ project: 'alpha', args: ['todo', 'retire', '--plan', 'p', '--task', 'a', '--reason', 'no Approval Box request will be filed'] })))
+  assert.ok(text.includes('session_label "Lattice alpha p/a"') && text.includes(JSON.stringify({ project: 'alpha', args: ['todo', 'retire', '--plan', 'p', '--task', 'a', '--reason', 'the decision is no longer needed'] })))
   const x = rig({ owners: { alpha: 'bot-a' } })
   assert.deepEqual(await x.run({ deadlocks: [], brokenWaits: [], orphanCards: [entry] }), ['bot-a'])
   assert.deepEqual(await x.run({ deadlocks: [], brokenWaits: [], orphanCards: [entry] }), [], 'told once')

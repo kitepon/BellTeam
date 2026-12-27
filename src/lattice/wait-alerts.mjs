@@ -92,14 +92,13 @@ export function orphanCards(candidates, results, seen, nowMs, graceMs = ORPHAN_G
 
 // One orphan Owner-lane task -> one message; advice only (nothing is retired or filed).
 export function orphanCardMessage(entry, web = false) {
-  const call = { project: entry.project, args: ['todo', 'retire', '--plan', entry.plan, '--task', entry.task, '--reason', 'no Approval Box request will be filed'] }
+  const call = { project: entry.project, args: ['todo', 'retire', '--plan', entry.plan, '--task', entry.task, '--reason', 'the decision is no longer needed'] }
   const task = 'Task ' + clean(entry.project) + '/' + clean(entry.plan) + '/' + clean(entry.task) + (entry.added_by ? ' (added by ' + clean(entry.added_by, 64) + ')' : '')
-  // A gemini-web seat has no request_decision: it retires the task or tells the Owner in its reply.
-  if (web) return 'Lattice: a task of a chart you own is waiting for the Owner, but no open Approval Box card exists for it, so the Owner cannot see it and it can never move. Advice, not an order: retire the task, or tell the Owner in your reply what he is to decide.\n'
-    + task + '\nRetire the task with the lattice tool, giving the reason that no Approval Box request will be filed.'
-  return 'Lattice: a task of a chart you own is waiting for the Owner, but no open Approval Box card exists for it, so the Owner cannot see it and it can never move. Advice, not an order: file the request, or retire the task.\n'
+  // gemini-web seats file cards too (request_decision through @Bellteam Mcp); only the retire call is put in words for them.
+  return 'Lattice: a task of a chart you own is waiting for the Owner, but no open Approval Box card exists for it, so the Owner cannot see it and it can never move. Advice, not an order: file the request. Retire the task only if the decision is no longer needed (retiring removes the Owner gate and lets later tasks start).\n'
     + task
-    + '\nFile ONE Approval Box request with session_label "Lattice ' + clean(entry.project) + ' ' + clean(entry.plan) + '/' + clean(entry.task) + '" (title: what the Owner is to decide, in his language; extension L8 attaches it to the task), or retire the task with the bellteam MCP tool lattice: ' + JSON.stringify(call)
+    + '\nFile ONE Approval Box request with request_decision and session_label "Lattice ' + clean(entry.project) + ' ' + clean(entry.plan) + '/' + clean(entry.task) + '" (title: what the Owner is to decide, in his language; extension L8 attaches it to the task). Only if no decision is needed any more, retire the task with the '
+    + (web ? 'lattice tool, giving that reason.' : 'bellteam MCP tool lattice: ' + JSON.stringify(call))
 }
 
 // One deadlock of `todo waits --json` (schema lattice.todo_waits_result.v1) -> one message, within LIMIT; edges that do not fit are counted in the last line.
