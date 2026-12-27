@@ -111,7 +111,6 @@ workerは固定image/entry/元UUIDの別Docker containerとして起動し、res
 | valid, pulled | swap | input normal gets `image`, `mem_limit`, `shm_size` of `bellteam-browser`; install.sh recreates the sidecar with the Body |
 | install or verification fails | recover | `previous-normal.json` (copied before the edit) restores the old sidecar image and limits with the old Body |
 | same pin as running | swap | no-op recreate (compose sees no change) |
-| Body endpoint is `http://bellteam-browser:7788` and the target ships the socket endpoint (SEC-359) | swap by this updater, or converge (the same Body is planned again) | `wire_sidecar` sets the Body endpoint, Body mount, `browser-control` volume, sidecar LISTEN / tmpfs / mount in one step; an operator's own endpoint is left alone; recover restores `previous-normal.json` |
 
 ```mermaid
 flowchart LR
