@@ -85,3 +85,17 @@ test('read_evidence_image delivers the checked file as an attachment and answers
     assert.equal((await run('read_evidence_image', { botId: 'b', path: 'shot.png' })).naturalWidth, 640)
   } finally { await rm(f.root, { recursive: true, force: true }) }
 })
+
+test('read_evidence_image passes the seat image tray receipt through (staged, pendingTotal, dropped)', async () => {
+  const f = await fixture()
+  const answer = async (receipt, args) => callMemberTool({ name: 'read_evidence_image', args: { botId: 'b', ...args }, from: 'a', registry: f.registry, deliverAttachment: async () => receipt })
+  try {
+    const staged = { delivery_id: null, queued: 1, staged: 1, pendingTotal: 3, deliveryId: null }
+    const one = await answer(staged, { path: 'shot.png' })
+    assert.deepEqual([one.deliveryId, one.staged, one.pendingTotal, 'dropped' in one], [null, 1, 3, false])
+    const many = await answer(staged, { paths: ['shot.png'] })
+    assert.deepEqual([many.queued, many.deliveryId, many.staged, many.pendingTotal], [1, null, 1, 3])
+    const dropped = await answer({ delivery_id: null, queued: 0, staged: 0, dropped: true, deliveryId: null }, { paths: ['shot.png'] })
+    assert.deepEqual([dropped.queued, dropped.staged, dropped.dropped], [0, 0, true])
+  } finally { await rm(f.root, { recursive: true, force: true }) }
+})
