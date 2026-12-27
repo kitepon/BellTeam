@@ -143,7 +143,7 @@ export class RemoteSeats {
       const forkCwd = parent?.botId === bot.id && parent.terminalId === bot.terminalId ? parent.projectRoot : null
       const { projectRoot, workspaceRevision, shared } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
       const launchTarget = { ...bot, projectRoot }
-      const { terminal, remote, forward, cwd, accountOwner, codexHome } = await this.target(launchTarget, harness, workspaceRevision)
+      const { terminal, remote, forward, cwd, accountOwner, codexHome, mcpServers: terminalMcp = {} } = await this.target(launchTarget, harness, workspaceRevision)
       // After target(): the codex hook trust goes into the codex home that target() prepares.
       if (!forkCwd) await this.writeRuleHooks(bot, shared, args.harness)
       // job-titles.md: writeStatic asks members to put the static layers into the terminal project AGENTS.md and return only the dynamic part.
@@ -195,10 +195,14 @@ export class RemoteSeats {
       // One login per slot (harness-accounts.md 2026-11-11): every slot, the 1st too, so no host login is needed.
       const claudeLogin = accountOwner === 'owner' && slot ? slot : null
       const root = workspaceRootFor(shared, projectRoot)
+      // remote-seat.md "Terminal products' MCP servers": spread first, so user tools and BellTeam's own servers win a name clash.
+      const configFor = products => ({ mcpServers: { ...products, ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } })
       const extraEnv = { ...gitIdentityEnv(), ...(root ? { BELLTEAM_ROOT: root } : {}), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}), ...(ratchetUrl ? { BELLTEAM_RATCHET_URL: ratchetUrl } : {}) }
       return {
         args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text,
-          mcp_config: { mcpServers: { ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } } },
+          mcp_config: configFor(terminalMcp) },
+        terminalMcp,
+        configFor,
         claudeLogin,
         rules: context0.rulesRevision,
         route,

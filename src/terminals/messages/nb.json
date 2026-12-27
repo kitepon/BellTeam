@@ -37,5 +37,10 @@
   "products.desktop": "Denne tilkoblingen kan ikke styre skrivebordet (det finnes ingen interaktiv skrivebordsøkt).",
   "products.retry": "Denne terminalen kunne ikke kontrolleres. Det prøves på nytt ved neste oppstart.",
   "products.allowNote": "Chrome ber deg velge Tillat ved første gangs bruk.",
-  "products.port": "Port 9223 på denne terminalen brukes av et annet program, muligens et eldre nettleserrelé. Stopp det for å bruke KiteTab; det installeres ved neste oppstart."
+  "products.port": "Port 9223 på denne terminalen brukes av et annet program, muligens et eldre nettleserrelé. Stopp det for å bruke KiteTab; det installeres ved neste oppstart.",
+  "products.uv": "Installer uv på denne terminalen.",
+  "products.recallRun": "Kjør dette på terminalen for å bruke KiteRecall: {command}",
+  "products.typesafeKey": "Skriv TypeSafe-API-nøkkelen din i en fil, og kjør: {command} (overfør jev-bookmarks-innstillinger: kiterecall install)",
+  "products.history": "Chrome-loggen kan ikke leses. Start Chrome én gang på denne terminalen og tillat tilgang til loggen.",
+  "products.typesafe": "KiteRecall sender sidetitler, vertsnavn og stier (ved keep også maskert sidetekst) til TypeSafe med din egen nøkkel."
 }

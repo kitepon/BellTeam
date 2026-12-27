@@ -37,5 +37,10 @@
   "products.desktop": "Ta povezava ne more upravljati namizja (ni interaktivne seje namizja).",
   "products.retry": "Tega terminala ni bilo mogoče preveriti. Ob naslednjem zagonu bo poskus ponovljen.",
   "products.allowNote": "Chrome vas bo ob prvi uporabi prosil za dovoljenje.",
-  "products.port": "Vrata 9223 v tem terminalu uporablja drug program, morda starejši posrednik brskalnika. Če želite uporabljati KiteTab, ga ustavite; namestitev bo ob naslednjem zagonu."
+  "products.port": "Vrata 9223 v tem terminalu uporablja drug program, morda starejši posrednik brskalnika. Če želite uporabljati KiteTab, ga ustavite; namestitev bo ob naslednjem zagonu.",
+  "products.uv": "V ta terminal namestite uv.",
+  "products.recallRun": "Če želite uporabljati KiteRecall, v tem terminalu zaženite: {command}",
+  "products.typesafeKey": "Zapišite svoj ključ API TypeSafe v datoteko in zaženite: {command} (prevzem nastavitev jev-bookmarks: kiterecall install)",
+  "products.history": "Zgodovine Chroma ni mogoče prebrati. V tem terminalu enkrat zaženite Chrome in dovolite dostop do zgodovine.",
+  "products.typesafe": "KiteRecall z vašim ključem pošilja v TypeSafe naslove strani, imena gostiteljev in poti (pri keep tudi zakrito besedilo)."
 }

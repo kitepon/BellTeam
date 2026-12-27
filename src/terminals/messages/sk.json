@@ -37,5 +37,10 @@
   "products.desktop": "Toto pripojenie nemôže ovládať plochu (nie je k dispozícii interaktívna relácia plochy).",
   "products.retry": "Tento terminál sa nepodarilo skontrolovať. Pri ďalšom spustení sa to skúsi znova.",
   "products.allowNote": "Chrome pri prvom použití požiada o povolenie.",
-  "products.port": "Port 9223 na tomto termináli používa iný program, možno staršie relé prehliadača. Ak chcete používať KiteTab, ukončite ho; nainštaluje sa pri ďalšom spustení."
+  "products.port": "Port 9223 na tomto termináli používa iný program, možno staršie relé prehliadača. Ak chcete používať KiteTab, ukončite ho; nainštaluje sa pri ďalšom spustení.",
+  "products.uv": "Nainštalujte na tomto termináli uv.",
+  "products.recallRun": "Ak chcete používať KiteRecall, spustite na tomto termináli: {command}",
+  "products.typesafeKey": "Zapíšte svoj kľúč API TypeSafe do súboru a spustite: {command} (prevzatie nastavení jev-bookmarks: kiterecall install)",
+  "products.history": "Históriu Chromu nemožno čítať. Spustite na tomto termináli raz Chrome a povoľte prístup k histórii.",
+  "products.typesafe": "KiteRecall odosiela do TypeSafe s vaším vlastným kľúčom názvy stránok, hostiteľov a cesty (pri keep aj maskovaný text)."
 }

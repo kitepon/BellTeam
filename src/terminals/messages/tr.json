@@ -37,5 +37,10 @@
   "products.desktop": "Bu bağlantı masaüstünü denetleyemiyor (etkileşimli masaüstü oturumu yok).",
   "products.retry": "Bu terminal denetlenemedi. Sonraki başlatmada yeniden denenecek.",
   "products.allowNote": "Chrome ilk kullanımda izin vermenizi isteyecek.",
-  "products.port": "Bu terminalde 9223 numaralı bağlantı noktasını başka bir program (belki eski bir tarayıcı aktarıcısı) kullanıyor. KiteTab’i kullanmak için o programı durdurun; sonraki başlatmada kurulur."
+  "products.port": "Bu terminalde 9223 numaralı bağlantı noktasını başka bir program (belki eski bir tarayıcı aktarıcısı) kullanıyor. KiteTab’i kullanmak için o programı durdurun; sonraki başlatmada kurulur.",
+  "products.uv": "Bu terminale uv yükleyin.",
+  "products.recallRun": "KiteRecall’ı kullanmak için bu terminalde şunu çalıştırın: {command}",
+  "products.typesafeKey": "TypeSafe API anahtarınızı bir dosyaya yazın, ardından şunu çalıştırın: {command} (jev-bookmarks ayarlarını aktarmak için: kiterecall install)",
+  "products.history": "Chrome geçmişi okunamıyor. Bu terminalde Chrome’u bir kez başlatın ve geçmişe erişime izin verin.",
+  "products.typesafe": "KiteRecall, sayfa başlıklarını, sunucu adlarını ve yolları (keep sırasında maskelenmiş metni de) kendi anahtarınızla TypeSafe’e gönderir."
 }
