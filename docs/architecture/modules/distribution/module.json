@@ -27,6 +27,7 @@
   ],
   "source": [
     "scripts/package-server.mjs",
+    "THIRD_PARTY_NOTICES.md",
     "scripts/test.mjs",
     "scripts/promote-server-image.mjs",
     "distribution/server/compose.yaml",
