@@ -40,7 +40,7 @@ function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {
   } }
   const launchContext = async (botId, request) => { log.push({ op: 'context', botId, request }); return { text: 'RULES', revision: 'r1' } }
   const records = {}
-  const seats = new RemoteSeats({ terminals, ingress, launchContext, emitQueue: item => queued.push(item.bot.id), recorded: async name => records[name] ?? null })
+  const seats = new RemoteSeats({ terminals, ingress, launchContext, emitQueue: item => queued.push(item.bot.id), recorded: async name => records[name] ?? null, throughlineBinary: async () => '/server/bin/throughline' })
   return { seats, log, queued, records, emit: event => { for (const listener of watchers) listener(event) } }
 }
 
@@ -274,8 +274,9 @@ test('C7: a completed remote turn hands the completed prefix to Throughline; onl
       reads.push(process.args)
       return served++ < 2 ? { schema: 'aiterm.transcript-read.v1', entries: ['{"a":1}\n', '{"b":2}\n'], cursor: { claudeSessionId: 'c1', offset: 12 } } : { entries: [] }
     }
-    const [, script, args, ...parts] = process.args
-    assert.ok(script.includes("spawn('throughline'"))
+    const [, script, binary, args, ...parts] = process.args
+    assert.ok(script.includes('spawn(bin,'))
+    assert.equal(binary, '/server/bin/throughline') // the server's own binary, not a PATH lookup
     const input = parts.join('')
     commands.push({ args: JSON.parse(args), input: input ? JSON.parse(input) : null })
     if (commands.length === 1) return { status: 'error', code: 'E_REMOTE_GAP', expectedCursor: { claudeSessionId: 'c1', offset: 0 } }
@@ -1219,7 +1220,7 @@ test('a532b2s2t: a remote launch result has launch_id null; forward takes the id
   seats.route({ call: async (name, args) => { observed.push([name, args]); if (observeAnswer instanceof Error) throw observeAnswer; return observeAnswer } })
   seats.seatCommand = async process => {
     if (process.executable === 'aiterm-transcript-read') return { entries: ['{"a":1}\n'], cursor: { claudeSessionId: 'c1', offset: 8 } }
-    ingested.push(JSON.parse(process.args.at(-1) ? process.args.slice(3).join('') : '{}'))
+    ingested.push(JSON.parse(process.args.at(-1) ? process.args.slice(4).join('') : '{}'))
     return { status: 'ready', ackedCursor: { claudeSessionId: 'c1', offset: 8 } }
   }
   seats.launched(bot, { session_id: 'bot-aaaa1111', launch_id: null })
