@@ -114,6 +114,40 @@ A credential issued for a launch that never issued `agent_launch` (or failed `no
 
 Wrong-target guard (kept): a remote member with no terminals/ingress ports (older parent) throws `TERMINALS_UNAVAILABLE`, `effect: not_started`. Protects: starting in the server folder. Exit: the next body start with the ports drains the same queued ID.
 
+## Terminal products' MCP servers (slice I4b, feat-commercial-isabel-products)
+
+`target()` may return `mcpServers` (stdio definitions of KiteTab / agent-desktop, claude only; [terminals README](../terminals/README.md)). Execution spreads them first into `mcp_config`, so `bellteam`, `call-bridge` and user tools win a name clash; no `replace`.
+
+A resume of a hibernated seat must name the same MCP servers as its launch, else Aiterm answers `AGENT_RESUME_CONFLICT` and the transport closes the record and starts fresh (the conversation is lost). Execution cannot tell before the launch whether Aiterm will resume, so the refusal is the signal.
+
+State (execution's runtime launch record, per session name): `terminalMcp` = the definitions sent by the last accepted launch (`{}` when none; a record without the field reads as `{}`; node paths and args only, no secrets). It survives a Body restart with the record.
+
+```mermaid
+flowchart LR
+  T[target mcpServers = current] --> L[agent_launch with current]
+  L -->|accepted| R[record terminalMcp = current]
+  L -->|AGENT_RESUME_CONFLICT and saved differs from current| S[agent_launch again with saved]
+  S -->|accepted| K[record terminalMcp = saved]
+  S -->|resume refusal| F[existing path: pty_close, fresh launch with current]
+  L -->|resume refusal and saved equals current| F
+  F -->|accepted| R
+```
+
+| State | Event | Effect | Next |
+| --- | --- | --- | --- |
+| first attempt (current) | accepted (fresh, or a resume with the same names) | record `current` | running |
+| first attempt | `AGENT_RESUME_CONFLICT`, `saved` != `current` (by name set) | one more launch inside the same `launchWith` (so the key-reload and fresh-after-close launches are covered too), same args, `mcp_config` rebuilt with the saved names (current definition where the name still exists, saved definition otherwise); nothing was launched by the refusal | saved attempt |
+| first attempt | `AGENT_RESUME_CONFLICT` with the same names, or `AGENT_RESUME_UNCONFIRMED` / `AGENT_RESUME_FAILED` | unchanged existing handling (no second attempt: a failed resume did start the CLI) | existing |
+| saved attempt | accepted | record what was sent; the seat gets the new set at its next fresh launch | running |
+| saved attempt | resume refusal | the refusal had another cause (model, settings): existing handling, whose fresh launch sends `current` | existing |
+| any | other error | unchanged existing handling; the record is not written | existing |
+
+The record is written from the arguments of the accepted launch, `{}` included, on every remote launch. Known limit: when `agent_launch` gets no answer but the seat did start, the record keeps the older names, and the conversation is lost only if the tool set changes again before the next resume.
+
+Removal condition: every supported terminal runs Aiterm 0.70.193 or later (it keeps the seat's saved names itself), then the second attempt and `terminalMcp` are removed.
+
+Self-exit: at most one extra attempt per launch; there is no latched state. A fork is a fresh launch and sends `current`. Local seats have no `target()` and are unchanged. A saved definition whose binary was removed starts the resumed seat without that tool; the next fresh launch drops it.
+
 ## Terminal key set from the app (R13, Aiterm 0.67.0; ruling 2026-11-09 17:3x)
 
 A terminal whose SSH key was set from the app has no native key in Aiterm. Its `connection.target` value carries `terminal.credential = {handle, revision}` (Mika's opaque handle, Crust #811) instead of `credentialRevision`. Before `agent_launch`, `RemoteSeats.loadKey` asks the parent to load it:

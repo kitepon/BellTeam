@@ -23,7 +23,7 @@ const observation = receipt => ({ schema: 'aiterm.agent-wait-result.v1', outcome
 
 // The continuation is delivered after the recovery settles (the messenger's queue): wait for the n-th pty_send.
 async function sent(f, n) {
-  for (let i = 0; i < 200 && f.calls.filter(x => x.name === 'pty_send').length < n; i++) await new Promise(resolve => setTimeout(resolve, 5))
+  for (const end = Date.now() + 10_000; Date.now() < end && f.calls.filter(x => x.name === 'pty_send').length < n;) await new Promise(resolve => setTimeout(resolve, 5))
   assert.equal(f.calls.filter(x => x.name === 'pty_send').length, n)
 }
 
@@ -103,7 +103,8 @@ async function fixture(t, { failures = 1, onAuth = () => {}, changeFailure = x =
   transport.continuation = recovery
   t.after(() => transport.close())
   const start = () => messenger.sendmessage({ from: 'scheduler', target: bot.id, message: 'ORIGINAL_PRIVATE_BODY' })
-  const settle = async () => { for (let i = 0; i < 100; i++) { await new Promise(resolve => setTimeout(resolve, 2)); if (!recovery.pending.size && !transport.jobs.size && !transport.accountMoves.size && !moves.size) return } throw Error('recovery did not settle') }
+  // A wall-clock deadline, not an iteration count: recovery does real file writes and outran 100 x 2 ms on a loaded runner.
+  const settle = async () => { for (const end = Date.now() + 10_000; Date.now() < end;) { await new Promise(resolve => setTimeout(resolve, 2)); if (!recovery.pending.size && !transport.jobs.size && !transport.accountMoves.size && !moves.size) return } throw Error('recovery did not settle') }
   const bindMachine = (session, harness, vendorSessionId) => launched.set(session, {
     harness, launchId: randomUUID().replaceAll('-', ''), vendorSessionId,
   })
