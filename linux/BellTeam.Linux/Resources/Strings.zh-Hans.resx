@@ -598,9 +598,9 @@
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>发送认证码</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>无法确认操作对象。请刷新状态。</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>开始使用BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>先选择要使用的AI并在官方网站认证。之后可与向导对话完成设置。</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>选择一个最先使用的 AI，并在官方网站登录。以后也可随时在设置中添加其他 AI。</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>官方认证</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>确认认证并开始</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>与向导开始对话</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>刷新认证状态</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>更换AI</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>认证页面已更新。请确认状态后再操作。</value></data>
@@ -910,21 +910,21 @@
   <data name="StartupViews_Open_1" xml:space="preserve"><value>找不到内置资料 {0}。</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>重新检查</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json 中没有 {0}。</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>让 AI 完成设置</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>让 AI 完成设置（推荐）</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>在浏览器中打开 GitHub</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>打开电脑版指南和分发文件</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>在自己的 PC 或服务器上运行 BellTeam，再从此应用连接使用。</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>首次使用</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>从准备 Docker 到连接应用</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>交给 AI，或在 PC 上分 3 步准备</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>已有服务器</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>同一台机器请输入http://localhost:18891，另一台机器请输入 LAN 上 BellTeam 的 URL。外部连接请使用 HTTPS。</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>输入启动时显示的 URL（同一台 PC 输入 http://localhost:18891，手机或其他 PC 输入 http://192.168.x.x:18891 等）。外部连接请使用 HTTPS。</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>继续</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>连接失败</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>重试</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>正在打开 BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam 连接 URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>复制此指南的 URL</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>复制 GitHub URL 和请求内容</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>复制 URL 和请求内容</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>要移除“{0}”的{1}吗？</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>移除后，重新设置密钥前将无法连接此设备。等待设置的输入框也会取消。</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>移除后，需要 sudo 的任务将暂停，直到重新设置密钥。等待设置的输入框也会取消。</value></data>
@@ -1120,8 +1120,8 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>此服务器上的对话和设置不会删除。如需再次使用，必须登录。</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>要删除“{0}”吗？</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam 在您自己的环境（Docker）中运行，并连接您自己的 AI（如 Claude Code 或 Codex）的账户。</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>不订阅，继续使用（免费：初始设置期间与向导对话、浏览、导出）</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>请输入LAN上的BellTeam URL。外部连接使用HTTPS。</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>先免费连接服务器并进行初始设置</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>输入 PC 启动时显示的 URL（如 http://192.168.x.x:18891）。外部连接请使用 HTTPS。</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>操作失败。请检查连接，稍等后重试。</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>阻塞列表</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>所有计划图</value></data>
@@ -1191,4 +1191,40 @@
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>已退出其他 1 台设备。</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>此设备的角色：主设备</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>此设备的角色：子设备</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. 打开官方网站并登录</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>登录后显示认证代码时，请复制该代码。</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>复制 URL</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. 粘贴显示的认证代码</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>粘贴认证代码</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>粘贴</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>发送认证代码</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>正在认证…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. 复制确认代码</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>复制代码</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. 打开官方网站并输入代码</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>正在自动等待登录完成…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>正在等待浏览器登录完成…（完成后会自动切换）</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>显示终端界面和按键操作（无法继续时）</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>正在启动 CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>在官方网站登录，然后粘贴显示的认证代码。</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>复制下方确认代码，再打开官方网站，输入代码并登录。</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>请打开官方网站并完成登录。完成后会自动切换。</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>请选择官方登录方式。</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>{0} 官方登录</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>改用其他 AI</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>登录已完成</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>开始与向导对话，即可创建首个 AI 团队。</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code（Claude Pro / Max 或 Anthropic API）</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex（ChatGPT Plus / Pro 或 OpenAI API）</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI（xAI 账号或 API）</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI（Cursor 账号）</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity（建议使用 AI 专用 Google 账号）</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>请确认用于 Antigravity 的 Google 账号</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>建议与常用 Google 账号分开，使用 Antigravity 专用 Google 账号登录。要继续吗？</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>正在准备官方工具…（首次约需 20～30 秒）</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>正在准备官方登录界面…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>正在安装官方工具…完成后会自动切换到登录界面。</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam 服务器需在 Mac、Windows PC 或 Linux 上运行（无法仅用手机运行）。如已在运行，请在上一屏输入 URL。</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>将其交给可操作 PC 的 AI（Claude Code、Codex、Cursor 等）并启动，再在上一屏输入显示的 URL。</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>服务器安装指南、与向导完成初始设置、浏览和导出均免费</value></data>
 </root>

@@ -1,7 +1,8 @@
 // 席のCLIがHTTPでつなぐMCPの入口。supervisorの内部入口（loopback）だけで開く。
 // 席ごとにnodeを起こさないよう、bellteamの道具と通話ブリッジへの中継をここで受ける。
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
-import { createServer } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
+import { text } from 'node:stream/consumers'
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
@@ -197,10 +198,18 @@ export function createMcpBridgeServer({ tokenSha256, seatMcp }) {
   })
 }
 
+// fetch gives up after 300 s without response headers; a fork waiting on a peer fork can take longer (fork-inquiry.md "Fork wait continuation").
+// node:http with agent: false has no client deadline. Returns the part of a fetch Response that internalApi reads.
+const untimedRequest = (url, { method, headers, body }) => new Promise((resolve, reject) => {
+  httpRequest(url, { method, headers, agent: false }, response => text(response).then(raw => resolve({
+    ok: response.statusCode >= 200 && response.statusCode < 300, status: response.statusCode, json: async () => JSON.parse(raw) }), reject))
+    .on('error', reject).end(body)
+})
+
 // 道具のうち、配送・設定・再起動は本体のAPIと同じ経路を通す。
 export function internalApi(port, request = fetch, { executionSource, signal } = {}) {
-  const call = async (path, body, method = 'POST') => {
-    const response = await request(`http://127.0.0.1:${port}${path}`, {
+  const call = async (path, body, method = 'POST', send = request) => {
+    const response = await send(`http://127.0.0.1:${port}${path}`, {
       method,
       // A cancelled tool call aborts its reads; a write is never cut.
       ...(method === 'GET' && signal ? { signal } : {}),
@@ -217,7 +226,8 @@ export function internalApi(port, request = fetch, { executionSource, signal } =
   }
   return {
     deliverMessage: value => call('/api/deliveries/direct', executionSource ? { ...value, executionSource } : value),
-    deliverForkInquiry: value => call('/api/deliveries/fork', executionSource ? { ...value, executionSource } : value),
+    // An injected request (tests, callers) is kept; only the default fetch is replaced.
+    deliverForkInquiry: value => call('/api/deliveries/fork', executionSource ? { ...value, executionSource } : value, 'POST', request === fetch ? untimedRequest : request),
     listQueued: async botId => {
       const result = await call('/api/queue', undefined, 'GET')
       return { items: botId ? result.items.filter(item => item.botId === botId) : result.items }

@@ -270,8 +270,7 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Envoyer</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>URL du site officiel introuvable. Actualisez l’état.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Cible de l’action introuvable. Actualisez l’état.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Code d’authentification</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Envoi…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Authentification…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Envoyer le code</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Ouvrir le site officiel</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Impossible d’ouvrir le site officiel. {0}</value></data>
@@ -542,16 +541,13 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Répondre</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Répondre à ce message</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Impossible de lire l’état de l’authentification.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Authentification réussie. Confirmez pour discuter avec le guide.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Vérifiez les étapes d’authentification.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Échec de l’authentification. Consultez la raison affichée.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Authentification officielle en attente.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Débuter avec BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Choisissez votre première IA et authentifiez-vous sur son site officiel. Le guide vous aidera ensuite à configurer BellTeam.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Choisissez une première IA et connectez-vous sur le site officiel. Vous pourrez en ajouter d’autres en tout temps dans les paramètres.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Authentification officielle</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Confirmer et démarrer</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Actualiser l’état</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Changer d’IA</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Changer de serveur</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>L’écran d’authentification a été mis à jour. Vérifiez l’état avant de poursuivre.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Terminez l’authentification officielle, puis vérifiez de nouveau.</value></data>
@@ -848,8 +844,8 @@ Je veux configurer ça</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Impossible d’ouvrir le navigateur. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Ressource intégrée {0} introuvable.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} manque dans product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Confier la configuration à l’IA</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Transmettez l’URL GitHub et la demande à une IA qui peut piloter le PC.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Confier la configuration à l’IA (recommandé)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Transmettez les instructions à une IA capable de contrôler votre PC (Claude Code, Codex, Cursor, etc.) pour démarrer le serveur, puis entrez l’URL affichée à l’écran précédent.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Copier l’URL et la demande</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Ouvrir GitHub dans le navigateur</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Ouvrir le guide et les fichiers pour PC</value></data>
@@ -857,9 +853,9 @@ Je veux configurer ça</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Continuer</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Lancez BellTeam sur votre PC ou serveur, puis connectez-vous avec cette appli.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Première utilisation</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>De Docker à la connexion de l’appli</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Confiez la configuration à l’IA ou suivez 3 étapes sur PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Serveur déjà prêt</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Sur la même machine, entrez « http://localhost:18891 ». Sur une autre machine du même réseau, entrez l’URL de BellTeam. Utilisez HTTPS pour les connexions externes.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Entrez l’URL affichée au démarrage (http://localhost:18891 sur le même PC ou, par exemple, http://192.168.x.x:18891 sur un téléphone ou un autre PC). Utilisez HTTPS pour les connexions externes.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL de BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam inaccessible</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Vérifiez que le serveur fonctionne et que cet appareil est sur le même réseau, puis réessayez.</value></data>
@@ -1125,7 +1121,7 @@ Je veux configurer ça</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>La tâche planifiée « {0} » sera supprimée définitivement. Les résultats des exécutions précédentes seront conservés.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Conditions d’utilisation</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Exploitant : kitepon.dev　Contact : contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuer sans abonnement (gratuit : discussion avec le guide à la configuration initiale, consultation, exportation)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Connexion au serveur et configuration initiale gratuites</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Conditions d’utilisation</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Politique de confidentialité</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Assistance</value></data>
@@ -1195,4 +1191,36 @@ Je veux configurer ça</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Ce MCP ne peut pas être modifié.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>MCP introuvable (déjà supprimé).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Saisie refusée : {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Connectez-vous sur le site officiel, puis collez le code d’authentification affiché.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Copiez le code de vérification ci-dessous, ouvrez le site officiel et entrez le code pour vous connecter.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Ouvrez le site officiel et terminez la connexion. L’écran changera automatiquement.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Choisissez comment vous connecter sur le site officiel.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Ouvrez le site officiel et connectez-vous</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Si un code d’authentification s’affiche après la connexion, copiez-le.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Copier l’URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Copiez le code de vérification</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Ouvrez le site officiel et entrez le code</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>En attente de la connexion…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Collez le code d’authentification affiché</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Coller le code d’authentification</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Coller</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>En attente de la connexion dans le navigateur… (l’écran changera automatiquement)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Afficher le terminal et les touches utilisées (en cas de problème)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Démarrage du CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Connexion officielle à {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Changer d’IA</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Connexion réussie</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Discutez avec le guide pour créer votre première équipe d’IA.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Discuter avec le guide</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max ou Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro ou OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (compte xAI ou API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (compte Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (compte Google réservé à l’IA recommandé)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Vérifiez votre compte Google pour Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Nous vous recommandons de vous connecter avec un compte Google réservé à Antigravity, distinct de votre compte habituel. Voulez-vous continuer?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Préparation de l’outil officiel… (20 à 30 secondes la première fois)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Préparation de l’écran de connexion officiel…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Le serveur BellTeam fonctionne sur Mac, PC Windows ou Linux (un téléphone seul ne suffit pas). S’il est déjà en marche, entrez son URL à l’écran précédent.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Le guide d’installation du serveur, la configuration initiale avec le guide, la consultation et l’exportation sont gratuits.</value></data>
 </root>

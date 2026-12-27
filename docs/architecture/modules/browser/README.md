@@ -396,13 +396,13 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 | --- | --- |
 | 本体 → サイドカー | `BELLTEAM_BROWSER_SIDECAR`（既定 unix ソケット `/run/bellteam-browser/sidecar.sock`、任意配布では `http://bellteam-browser:7788`）。`/v1/profiles/ensure`、`/v1/profiles/release`、`/v1/files/stage`、`/v1/files/unstage`、`/v1/downloads/take`、`/healthz`、CDP の WebSocket 中継 `/v1/cdp/<slot>`（Host を loopback に直し、Origin は落とす） |
 | サイドカー → 外 | 起動時に `entrypoint.sh` が iptables の OUTPUT で 10/8・172.16/12・192.168/16・169.254/16・100.64/10・127/8（lo 以外）・0/8・multicast を拒否し、確認してから uid 1002・権限なしに落とす。失敗すれば終了する（規則なしで Chromium は起動しない） |
-| 配布 | `distribution/server/compose.browser-sidecar.yaml` を `COMPOSE_FILE` へ足す（既定オフ）。画像 `ghcr.io/kitepon/bellteam-browser` は `publish-browser-sidecar.yml`（main の手動実行）。本体のサービスへは環境変数1つだけで、保存先は足さない（更新側の保存先検査は `bellteam` サービスだけを読む）。プロファイルは専用 volume `browser-profiles` |
+| 配布 | 商用配布の `distribution/server/compose.yaml` に含み、標準で起動する（2026-12-27 Owner指定。既存の設置への追加は[runtime の図](../runtime/container-update-bundled.md)）。画像 `ghcr.io/kitepon/bellteam-browser` は `publish-browser-sidecar.yml`（main の手動実行）。本体のサービスへは環境変数1つだけで、保存先は足さない（更新側の保存先検査は `bellteam` サービスだけを読む）。プロファイルは専用 volume `browser-profiles` |
 
 既知の限り：Chromium のサンドボックスは Docker 既定の seccomp で動かないため `--no-sandbox`（コンテナを境界とする）。制御口はプロジェクトの既定ネットワークにあり、同じネットワークの他コンテナ（`run-host`、設置者が足したサービス）からも TCP は届く。応えるのは本体だけ（下の「制御口の呼び手の確認」）。
 
 ### Control-port caller check (SEC-276)
 
-Real membership of the sidecar's network: the Compose project's default network, shared with `bellteam`, `bellteam-browser`, the opt-in `run-host` / `run-host-prepare`, and anything an installer adds. TCP to 7788 is therefore reachable from all of them.
+Real membership of the sidecar's network: the Compose project's default network, shared with `bellteam`, `bellteam-browser` (standard), the opt-in `run-host` / `run-host-prepare`, and anything an installer adds. TCP to 7788 is therefore reachable from all of them.
 
 ```
 bellteam (Body) --TCP 7788--> launcher --allowed peer--> routes + /v1/cdp relay --> slot Chromium
@@ -431,7 +431,7 @@ Status: **implemented** (launcher `/v1/status`, slot watchdog, stuck isolation, 
 
 | Fact | Evidence |
 | --- | --- |
-| The sidecar is an opt-in compose add-on (`compose.browser-sidecar.yaml`) with a manual image workflow (`publish-browser-sidecar.yml`). The catalog has no sidecar row. | compose file header; update-catalog.md |
+| The sidecar is part of the commercial `compose.yaml` (default-on since 2026-12-27), with a manual image workflow (`publish-browser-sidecar.yml`). The catalog has no sidecar row. | compose file header; update-catalog.md |
 | It already moves with the Body swap, but only through the Body image's pin: t2s (2026-12-18) reads `/app/scripts/browser-sidecar-service.json` (`{schema, image@sha256, mem_limit, shm_size}`) and moves `services.bellteam-browser` when the pin differs; the host marks the Body row unconverged (`HostUpdater.sidecar_converged`, `UPDATE_CONVERGE`) while the installed service differs from the pin. On 2026-12-19 the pin equalled the running image (8e35aaaf), so the swap recreated nothing: "Up 17 h" was correct behaviour, not a missed swap. | container-update-bundled.md "Browser sidecar moves with the Body swap (t2s)"; `container-update-host.py` `sidecar_pin` / `apply_sidecar` |
 | Nobody sees its state. `/healthz` answers `{ok, activeProfiles}`: no version, no per-slot state, no wedge record. The Body learned of the wedge only as a 20 s `Target.createTarget` timeout inside a model-list request. | `launcher.mjs` `onRequest`; MODEL_CATALOG_UNAVAILABLE |
 | The only recovery was a manual `docker restart` by the coordinator (12:36Z), which the Owner rejects. | Owner ruling |
@@ -447,7 +447,7 @@ The control plane stays what it already is: the `browser` module is a normal mod
 | Blast radius | 16 slots at 0.4 GB and up (logged-in Gemini pages more) inside the Body's cgroup: one leak or OOM kills Body processes. Today's 51-process leak would sit in the Body. | Own memory limit (16g); the Body survives a wedged or OOM-killed Chromium. |
 | Body deploys | Every Body swap kills every Chromium: in-flight Gemini turns, Owner login sessions, warm Google logins. | Slots survive Body swaps unless the pin changes (sweepTabs reclaims orphan tabs). A runtime restart is one Update Center operation behind the execution hold. |
 | Chromium security updates | Each Chromium CVE forces a Body image release and swap. | Phase 1: a new pin ships in the next Body image and t2s moves the sidecar with that Body swap. Phase 2 (below) can decouple it from Body releases. |
-| Image and install size | Chromium, Xvfb, fonts, GUI libraries in every Body image, also for installs without a browser (the reason the sidecar is opt-in). | Only installs with the component pull it. |
+| Image and install size | Chromium, Xvfb, fonts, GUI libraries in every Body image, also for installs without a browser (the reason it is a separate container). | Only installs with the component pull it. |
 
 (a) is rejected on structure: it dissolves the egress guard and the trust boundary (rows 1-2) and couples every Body deploy to every browser session (row 4). The module is **managed external**: what is missing is not the box but BellTeam's view of it and a recovery path it owns.
 

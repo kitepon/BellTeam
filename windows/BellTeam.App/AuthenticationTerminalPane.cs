@@ -13,9 +13,10 @@ internal sealed class AuthenticationTerminalPane : StackPanel
     private readonly Func<string?, string?, bool, Task> send;
     private readonly TextBox screen = new()
     {
-        IsReadOnly = true, FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12, TextWrapping = TextWrapping.NoWrap, Height = 320, Padding = new Thickness(8),
+        IsReadOnly = true, FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxHeight = 320, Padding = new Thickness(8),
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
     };
+    private readonly TextBlock starting = MacUi.Text(AppStrings.AuthGuide_TerminalStarting, 12, MacUi.Muted);
     private readonly StackPanel controls = new();
     private readonly TextBox input = new() { Padding = new Thickness(8, 6, 8, 6), FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 13 };
     private bool sending;
@@ -25,7 +26,7 @@ internal sealed class AuthenticationTerminalPane : StackPanel
         this.send = send; Margin = new Thickness(0, 10, 0, 0);
         screen.Foreground = ink; screen.Background = surface; screen.BorderBrush = Brushes.Transparent;
         System.Windows.Automation.AutomationProperties.SetAutomationId(screen, "harness-auth-terminal"); System.Windows.Automation.AutomationProperties.SetName(screen, "terminal");
-        Children.Add(screen); Children.Add(controls);
+        starting.Visibility = Visibility.Collapsed; Children.Add(screen); Children.Add(starting); Children.Add(controls);
         System.Windows.Automation.AutomationProperties.SetAutomationId(input, "harness-auth-terminal-input"); System.Windows.Automation.AutomationProperties.SetName(input, AppStrings.HarnessAuthenticationWindow_Render_10);
         input.Margin = new Thickness(0, 8, 0, 0); input.KeyDown += async (_, args) => { if (args.Key != Key.Enter) return; args.Handled = true; await SendTextAsync(); };
         var row = new DockPanel { LastChildFill = true }; var go = new Button { Content = AppStrings.HarnessAuthenticationWindow_Render_11, Margin = new Thickness(8, 8, 0, 0), Padding = new Thickness(12, 4, 12, 4) };
@@ -45,7 +46,10 @@ internal sealed class AuthenticationTerminalPane : StackPanel
     public void Show(AuthenticationState auth)
     {
         if (auth.Terminal is not { } terminal) return;
-        if (screen.Text != terminal.Screen) { screen.Text = terminal.Screen; screen.ScrollToEnd(); }
+        // The PTY pads its rows: leading blank rows and trailing space are never drawn.
+        var text = string.Join('\n', terminal.Screen.Split('\n').SkipWhile(string.IsNullOrWhiteSpace)).TrimEnd();
+        if (screen.Text != text) { screen.Text = text; screen.ScrollToEnd(); }
+        screen.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible; starting.Visibility = text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         controls.Visibility = auth.CanType ? Visibility.Visible : Visibility.Collapsed;
     }
     // Control characters are refused by the server; an empty line is the Enter key (a default answer).

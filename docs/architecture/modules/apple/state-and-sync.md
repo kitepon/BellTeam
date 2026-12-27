@@ -124,12 +124,13 @@ flowchart TD
 | 場面 | 停止・後始末・返却先 |
 | --- | --- |
 | AppStoreがbackgroundへ | foregroundTaskをcancel、stopEventsでSSE task・資源再取得taskをcancelして保留集合を消す |
-| activeへ復帰してready | SSE taskが生きていれば（Macの窓がフォーカスを戻しただけ）何もしない。無ければ（backgroundから戻った）前のforegroundTaskをcancel、session.flush、すぐSSEを開始し、本体の購読状態・AI停止・Apple権利（→役割の確認）を並行で読む。一覧はSSEのreadyが一度読み、2秒たってもreadyが無い時だけ直接読む。役割の確認後、親に外された端末はSSEを止めて通知登録しない（確認が終わるまでの短い間はイベントを受ける＝起動時と同じ）。それ以外は取消を確認して通知登録 |
+| activeへ復帰してready | SSE taskが生きていれば（inactiveから戻っただけ。Macの窓のフォーカス復帰を含む）`resetConnections`だけを行い、SSEと読込済みの値は保つ。無ければ（backgroundから戻った）前のforegroundTaskをcancel、session.flush、すぐSSEを開始し、本体の購読状態・AI停止・Apple権利（→役割の確認）を並行で読む。一覧はSSEのreadyが一度読み、2秒たってもreadyが無い時だけ直接読む。役割の確認後、親に外された端末はSSEを止めて通知登録しない（確認が終わるまでの短い間はイベントを受ける＝起動時と同じ）。それ以外は取消を確認して通知登録 |
 | 会話が非activeまたは非表示 | readerと過去読取taskをcancel、世代を増加。背景送信は専用の実行時間管理を通る |
 | SSE終了・通信失敗・HTTP429/5xx | 画面へ再接続中と表示。1秒から倍増し最大30秒。30秒超の接続後は遅延・連続失敗数をリセット（その接続を終えた切断は新しい連続の1回目：`AppStore.eventsFailures`）。URLError連続5回目に診断 |
 | SSE認証失敗 | requireLoginへ渡して再接続loopを終了 |
 | SSEのその他の応答（404など）/復号等の異常 | 理由を表示し、同じ間隔（1秒から倍増・最大30秒）で再接続を続ける。診断は失敗の連続の初回だけ。止めるのは取消と認証拒否だけ |
 | 通常HTTPのGETでnetworkConnectionLost、要求の計時（`timeoutInterval`）より早いtimedOut、または再利用した接続の上でのtimedOut・secureConnectionFailed（-1200） | BellAPI.loadが一度だけGETを取り直す。再利用接続の-1200は、TLSを確認済みの接続が応答の途中で切れたもの（b043a77c）で、新しい接続の-1200は本物のTLS失敗として取り直さない。早いtimedOutと再利用接続のtimedOutは、共有の接続が死んだ時に出る（相手のいない接続で待ち続けた）ので、接続切断と同じ扱い。取り直しは同じ設定・delegateの専用セッション（空の接続プール）で行い、必ず新しい接続に載せる（サーバーの入れ替え後は、使い済みの死んだ接続が共有プールに複数残り、共有セッションでの取り直しは別の死んだ接続に当たる：2026-12-13 16:58 の 52b5ec54 は2回目も再利用接続で15秒待ってから切れた。`session.flush`でも直らなかった。`DeadConnectionTests`）。専用セッションは取り直しの後に`finishTasksAndInvalidate`で捨てる。会話の本文・queue読取は`ConversationHistoryPage.readTimeout`（15秒）で切るので、死んだ接続の待ちは最長15秒。新しい接続の上で計時を使い切ったtimedOut、他のGET失敗、POST/PATCH/PUT/DELETEはここでは再送しない |
+| `BellAPI.load` を通るGET以外（POST/PUT/PATCH/DELETE、ログイン呼び出しのPOSTを含む） | 要求ごとに同じ設定・delegateの専用セッション（空の接続プール）で1回だけ送り、終わったら `finishTasksAndInvalidate` する。再利用した死んだ接続に書込みを載せない。再送はしない（失敗時の読み戻しは従来どおり） |
 | JSON/画像/HTTP検証の失敗 | throwしてcallerが表示・診断を決める。認証用保護sessionはredirectを拒否し、deferでinvalidateAndCancel |
 | 会話ページを消した後の初回読取応答 | conversationGeneration不一致なら成功/失敗を適用しない。rememberも世代を検査 |
 | requireLogin | foreground/SSEを停止、AI停止状態と接続エラーを消す。下書き辞書は保持。CloudflareはsignIn、local拒否はfailure |

@@ -125,7 +125,7 @@ flowchart LR
 | B3 | `fork.ask` → `messenger.askReadonly(params)`; a bot actor may only ask as itself (same rule as `direct.post`) | N102 `src/conversation/dispatcher.mjs` |
 | B4 | `ConversationNative.forkInquiry(bot, envelope, {forkId, queue, onStatus, onInterim, onAnswer})` registers the delivery like `notify` and invokes effect `execution.fork` `{deliveryId, target, forkId:identity, message:text, queue, kinds}`; `queue` is the direct shape (`groupId = deliveryId`, `target`, `contextId = target`); `kinds ⊆ {delivery.status, delivery.words, delivery.answer}` (no `turn.end`, no `user.complete`, no images, no `recoveryId`). Result `{delivery:'running'}` + optional `forkId` equal to the param | N102 `src/conversation/{native,effects}.mjs` |
 | B5 | `execution.fork` goes to `onExecution` with the other execution effects | N102 `src/conversation-parent-effects.mjs` |
-| B6 | `execution.fork` is a delivery effect: same `register` (delivery lease with the child's `kinds`, release ACK) and same dependent binding as `execution.notify`; allowed only from root `fork.ask`. `execution.notify` is also allowed under root `fork.ask`: the answer relay to a main asker is issued from the fork's `delivery.answer`/`delivery.status` callback | Molly `src/conversation-ipc.mjs`  IPC timeout (runtime / Molly): root `fork.ask` and its `execution.fork` effect use 240s (not the 60s default) because a remote fork launch can take >60s; `callback()` calls `peer.progress(root.id)` so a delivery callback re-arms its root timer. |
+| B6 | `execution.fork` is a delivery effect: same `register` (delivery lease with the child's `kinds`, release ACK) and same dependent binding as `execution.notify`; allowed only from root `fork.ask`. `execution.notify` is also allowed under root `fork.ask`: the answer relay to a main asker is issued from the fork's `delivery.answer`/`delivery.status` callback | Molly `src/conversation-ipc.mjs`  IPC timeout (runtime / Molly): root `fork.ask` and its `execution.fork` effect use 240s (not the 60s default) because a remote fork launch can take >60s; `callback()` calls `peer.progress(root.id)` so a delivery callback re-arms its root timer. A longer fork is covered by [Fork wait continuation](#fork-wait-continuation-bughub-ef83d4ee-r10). |
 | B7 | `execution.fork` → same check / `assertDelivery` / `assertCurrentLease` / fresh member as `notify`, then `transport.forkInquiry(bot, message, {forkId, deliveryId, queue, conversationDelivery, membersLease, admissionCheck, executionSource?})`. Callbacks come from the registered `conversationDelivery` (status/words/answer); the delivery completes when the fork's background ends (after close). A refusal before accept keeps its `code`/`status` (`FORK_UNAVAILABLE` 503, `FORK_INVALID` 400/409, launch errors) so the asker gets the typed error, never `INTERNAL_ERROR`. The stored status row keeps `delivery_error:{code:'FORK_UNAVAILABLE'}` (and `FORK_FAILED` after accept) and the callback `reason` token: both are in `DELIVERY_ERROR_CODES`, so the writer, `validateDirectLogRecord`, callbacks and channel never coerce them to `BOT_DELIVERY_FAILED` (GF-04) | Kiro `src/conversation-execution-effects.mjs`, `src/aiterm-transport.mjs` |
 | B4r | The child writes through effect `direct.log.append`; `validateDirectLogRecord` accepts the optional fork fields: `seat` / `from_seat` `{kind:'fork', fork_id}` and `in_reply_to` on direct messages, `seat` on interim words | N102 `src/direct-log-record.mjs` |
 | B8 | `captureReceipt('direct.post')` accepts `askerSeat`; `DurableMessageReceipts` stores `from_seat:{kind:'fork', fork_id}` on the receipt record; dispatch builds the 「（分身）」 envelope from the saved `from_seat` | N102 `src/direct-receipt-assembly.mjs`, `src/durable-message-receipts.mjs` |
@@ -224,7 +224,47 @@ A fork may message peers (Owner 23:0x). It is disposable and cannot receive a la
 
 `askerSeat` is accepted only on the internal delivery body that Molly's seat MCP builds from the resolved seat. It is never a tool argument (the tool schemas reject extra keys).
 
-Wait limit: conversation adds none. The channel's 60 s no-progress deadline on a root `fork.ask` is extended by the same native-continuation proof as `user.turn` ([process.md](process.md) continuation), so a slow `execution.fork` launch or a fork-to-fork wait over 60 s is not cut. When `execution.fork` still rejects with `outcome:'unknown'` (e.g. `CONVERSATION_IPC_TIMEOUT`), the tool error stays for the asker but the inquiry is neither refused nor failed: it stays live and a later answer or terminal status relays once (owed fallback as usual). Only a confirmed non-start (`outcome` not `unknown`, `effect:'not_started'`, 4xx, `BOT_STOPPED`/`AI_GLOBAL_PAUSED`) refuses it and never relays. Codex and Grok seats register the BellTeam and call-bridge MCP with `tool_timeout_sec = 2592000` (30 days, `src/harness-config.mjs`), so the CLI does not cut the asking fork's wait (it was 120 s before). Claude seats keep the CLI's own MCP tool timeout.
+Wait limit: see [Fork wait continuation](#fork-wait-continuation-bughub-ef83d4ee-r10). Codex and Grok seats register the BellTeam and call-bridge MCP with `tool_timeout_sec = 2592000` (30 days, `src/harness-config.mjs`), so the CLI does not cut the asking fork's wait. Claude seats keep the CLI's own MCP tool timeout.
+
+## Fork wait continuation (BugHub ef83d4ee r10)
+
+A fork asker's `ask_readonly` stays open until the peer fork answers. Production 2026-12-27T07:08:53Z: the peer fork `f148ba20` ran 350 s without error, the root `fork.ask` was rejected at 240 s (`CONVERSATION_IPC_TIMEOUT`, HTTP 503 after 248009 ms). Cause: the continuation that suspends the deadline was wired only for `user.turn`. The channel asked for `admittedSeen` (sent for `user.turn` only), the runtime hook returned null for any other method, and execution registered no continuation for a fork delivery. A second ceiling sits above it: the seat MCP's `fetch` gives up after 300 s without response headers.
+
+A main asker is not affected: its root `fork.ask` returns right after accept.
+
+```mermaid
+flowchart LR
+  S["seat MCP deliverForkInquiry (Molly)\nPOST /api/deliveries/fork, no client deadline"] --> R["parent root fork.ask (runtime, Molly)\n240 s without progress"]
+  R -->|deadline fires| C["channel peer (N102)\nfork.ask needs no admittedSeen"]
+  C -->|getNativeContinuation| H["runtime hook (Molly)\ndelivery of this root, target = params.target"]
+  H -->|binding| A["conversationAdmission (Kilo)\nfork continuation of that delivery"]
+  X["transport.forkInquiry: Aiterm and Gemini Web (Kilo)"] -->|"register the fork background at accept"| A
+  A -->|"live Promise: wait, then restart 240 s"| C
+  A -->|null: CONVERSATION_IPC_TIMEOUT| C
+```
+
+| Root `fork.ask` state | Event | Next |
+| --- | --- | --- |
+| counting | delivery callback (`peer.progress`) | counting, 240 s restarts |
+| counting | 240 s, fork continuation pending | waiting on that Promise |
+| counting | 240 s, none (not accepted yet, other delivery, other generation) | `CONVERSATION_IPC_TIMEOUT` to the asker; the inquiry stays live, later answer relays or is owed (unchanged) |
+| waiting | Promise resolves or rejects (the fork ended and closed) | counting, 240 s restarts |
+| waiting or counting | root result | done |
+| waiting or counting | channel disconnect or body restart | request rejected; memory is gone; a main asker's notice is owed by [Owed notice](#owed-notice-production-defect-2026-11-11); a fork asker's tool call fails |
+
+Self-exit: the continuation is the fork's own background, which ends when the fork ends; after that the normal 240 s applies again.
+
+| Port | Contract | Owner / task |
+| --- | --- | --- |
+| channel deadline, `src/conversation-channel.mjs` | Parent side, `kind root`: call `task.getNativeContinuation?.()` for `user.turn` only when `admittedSeen`, and for `fork.ask` always (the parent hook returning a live Promise is itself the proof that `execution.fork` was accepted and is in flight). Nothing else changes | N102, c1 |
+| runtime hook, `src/conversation-ipc.mjs` | `nativeTarget` and `getNativeContinuation` accept `user.turn` and `fork.ask` (`params.target`); same record, same binding, `source === null`. Other methods stay null | Molly, m1 |
+| fork HTTP call, `src/seat-mcp.mjs` `deliverForkInquiry` | `POST /api/deliveries/fork` has no client headers or body deadline (`node:http` request without timeout; no new dependency). Same seat header, body, error text, and a write is never cut. Other internal calls keep `fetch` | Molly, m1 |
+| fork continuation, `src/conversation-lifetimes.mjs` | `trackForkContinuation(delivery, completion)`: delivery record that is `nativeClaimed` with no continuation yet, `completion` a Promise. `getNativeContinuation(delivery, binding)` returns it while pending, under the same live, generation and 4-field binding checks. It has no receipt or session and never enters `#nativeUnknown`, whatever the Promise does. `trackNativeContinuation` cannot be reused: it requires an `agent_dispatch` / `agent_steer` receipt and marks a rejection as main-seat unconfirmed | Kilo, k1 |
+| fork accept, `src/aiterm-transport.mjs` `forkInquiry` (both branches) | With `conversationDelivery`, register the fork's `background` Promise (the one already passed to `trackCompletion`; Gemini Web: the one given to `track`) before returning `{delivery:'running'}`. A refusal before accept registers nothing | Kilo, k1 |
+
+Limit: a launch that has not been accepted within 240 s still times out; there is no proof of acceptance to wait on.
+
+Checks, each on its owner's changed contact only: c1, a parent peer with a short timeout waits on a `fork.ask` without `admittedSeen` while the hook returns a pending Promise, and times out when it returns null; m1, the hook returns the continuation for root `fork.ask`, and the fork POST survives delayed response headers; k1, a registered fork continuation is returned until the background ends and leaves `unconfirmed` false after a rejection.
 
 ## Read-only enforcement (spec item 3; launch, not instructions)
 

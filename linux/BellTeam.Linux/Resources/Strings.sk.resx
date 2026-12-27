@@ -598,9 +598,9 @@ Nepodarilo sa dokončiť ani ukončenie oznámení. {0}</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Odoslať overovací kód</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Nemožno určiť cieľ operácie. Obnovte stav.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Začať s BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Najprv vyberte AI a overte sa na oficiálnej stránke. Potom pokračujte v nastavení rozhovorom so sprievodcom.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Najprv vyberte jednu AI a prihláste sa na oficiálnej stránke. Ďalšie AI môžete kedykoľvek pridať neskôr v nastaveniach.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Oficiálne overenie</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Overiť a začať</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Začať rozhovor so sprievodcom</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Obnoviť stav overenia</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>Zmeniť AI</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Obrazovka overenia sa zmenila. Pred pokračovaním skontrolujte stav.</value></data>
@@ -910,21 +910,21 @@ Chcem to nastaviť</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Vstavaný materiál {0} sa nenašiel.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Overiť znova</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>V product.json chýba {0}.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Zveriť nastavenie AI</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Nechať nastavenie na AI (odporúčané)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Otvoriť GitHub v prehliadači</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Otvoriť návod pre PC a súbory na stiahnutie</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Spustite BellTeam vo svojom PC alebo na serveri a pripojte sa k nemu touto aplikáciou.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prvé použitie</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Od prípravy prostredia Docker po pripojenie aplikácie</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Nastavte pomocou AI alebo v 3 krokoch na PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server už mám pripravený</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Na rovnakom zariadení zadajte http://localhost:18891, na inom zariadení URL BellTeam v LAN. Pre externé pripojenia použite HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Zadajte URL zobrazenú pri spustení (na rovnakom PC napr. http://localhost:18891, na telefóne alebo inom PC napr. http://192.168.x.x:18891). Na externé pripojenie použite HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Pokračovať</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Pripojenie zlyhalo</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Skúsiť znova</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Otvára sa BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>URL pripojenia BellTeam</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Kopírovať URL tohto návodu</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopírovať URL GitHub a žiadosť</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopírovať URL a zadanie</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Odobrať {1} pre „{0}“?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Po odobratí sa k zariadeniu nepripojíte, kým kľúč znova nenastavíte. Zruší sa aj čakajúce vstupné pole.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Po odobratí sa práce vyžadujúce sudo zastavia, kým kľúč znova nenastavíte. Zruší sa aj čakajúce vstupné pole.</value></data>
@@ -1120,8 +1120,8 @@ Chcem to nastaviť</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Konverzácie ani nastavenia na tomto serveri sa nevymažú. Na ďalšie použitie sa musíte prihlásiť.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Odstrániť „{0}“?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam beží vo vašom vlastnom prostredí (Docker) a pripája sa k účtom vašej vlastnej AI, napríklad Claude Code alebo Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Pokračovať bez predplatného (zadarmo: čet so sprievodcom pri úvodnom nastavení, prezeranie, export)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Zadajte URL BellTeam v sieti LAN. Externé pripojenie používa HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Pokračovať zdarma: pripojiť server a nastaviť</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Zadajte URL zobrazenú pri spustení na PC (napr. http://192.168.x.x:18891). Na externé pripojenie použite HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Niečo sa nepodarilo. Skontrolujte pripojenie, chvíľu počkajte a skúste to znova.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Zoznam blokovaní</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Všetky grafy</value></data>
@@ -1191,4 +1191,40 @@ Chcem to nastaviť</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Odhlásené 1 ďalšie zariadenie.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rola tohto zariadenia: rodičovské</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rola tohto zariadenia: detské</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Otvorte oficiálnu stránku a prihláste sa</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>Po prihlásení skopírujte zobrazený overovací kód.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>Skopírovať URL</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Vložte zobrazený overovací kód</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Vložte overovací kód</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Vložiť</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Odoslať overovací kód</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Overovanie…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Skopírujte overovací kód</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Skopírovať kód</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Otvorte oficiálnu stránku a zadajte kód</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Automaticky čakáme na dokončenie prihlásenia…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Čakáme na dokončenie prihlásenia v prehliadači… (potom sa zobrazenie automaticky prepne)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Zobraziť terminál a stlačené klávesy (ak sa nedarí pokračovať)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>Spúšťa sa CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Prihláste sa na oficiálnej stránke a vložte zobrazený overovací kód.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Skopírujte kód nižšie, otvorte oficiálnu stránku, zadajte ho a prihláste sa.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Otvorte oficiálnu stránku a dokončite prihlásenie. Potom sa zobrazenie automaticky prepne.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Vyberte spôsob oficiálneho prihlásenia.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Oficiálne prihlásenie do {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Zmeniť AI</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Prihlásenie dokončené</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Začnite rozhovor so sprievodcom a vytvorte svoj prvý tím AI.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max alebo Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro alebo OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (účet xAI alebo API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (účet Cursor)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (odporúča sa samostatný Google účet pre AI)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Skontrolujte Google účet pre Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Odporúčame oddeliť ho od bežného Google účtu a prihlásiť sa Google účtom určeným len pre Antigravity. Chcete pokračovať?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Pripravuje sa oficiálny nástroj… (prvýkrát to trvá asi 20–30 sekúnd)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Pripravuje sa obrazovka oficiálneho prihlásenia…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Inštaluje sa oficiálny nástroj… Po dokončení sa automaticky otvorí prihlásenie.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>Server BellTeam spustíte na Macu, Windows PC alebo Linuxe (nie iba v smartfóne). Ak už beží, zadajte URL na predchádzajúcej obrazovke.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Odovzdajte ho AI, ktorá vie ovládať PC (Claude Code, Codex, Cursor atď.), spustite ho a zobrazenú URL zadajte na predchádzajúcej obrazovke.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Sprievodca inštaláciou servera, úvodné nastavenie so sprievodcom, prezeranie a export sú zdarma</value></data>
 </root>

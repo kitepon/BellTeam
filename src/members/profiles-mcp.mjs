@@ -83,7 +83,7 @@ export const memberReadTools = [
   {
     name: 'read_evidence_image',
     annotations: { readOnlyHint: true },
-    description: 'docs/evidence/配下のpng/jpeg/webp画像を、呼び出した席自身の会話へ添付ファイルとしてそのまま届ける（読み取りのみ。合計100MiBまで）。pathかpaths（複数を1回で、1通の添付にまとめる）のどちらか一方を渡す。pathの結果は文字だけで、path・mimeType・bytes・naturalWidth・naturalHeight・deliveryIdを返す。pathsの結果は{files:[上と同じ情報],queued,deliveryId}。1つでも断られたら何も届けない。',
+    description: 'docs/evidence/配下のpng/jpeg/webp画像を、呼び出した席自身の会話へ添付ファイルとしてそのまま届ける（読み取りのみ。合計100MiBまで）。pathかpaths（複数を1回で、1通の添付にまとめる）のどちらか一方を渡す。pathの結果は文字だけで、path・mimeType・bytes・naturalWidth・naturalHeight・deliveryIdを返す。pathsの結果は{files:[上と同じ情報],queued,deliveryId}。席のターン中に呼んだ画像は貯められ、ターンの終わりにまとめて1通の次のメッセージで届く（結果はdeliveryId:null・staged・pendingTotal。失敗ではないのでターンを終える）。中断されたターンの直後は捨てる（dropped:true）。1つでも断られたら何も届けない。',
     inputSchema: objectSchema({ botId: { type: 'string', minLength: 1 }, path: { type: 'string', minLength: 1, maxLength: 4096 }, paths: { type: 'array', minItems: 1, items: { type: 'string', minLength: 1, maxLength: 4096 } } }),
   },
   {
@@ -318,8 +318,10 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
     const describe = ({ meta }) => meta.path + ' (' + meta.naturalWidth + 'x' + meta.naturalHeight + ', ' + meta.bytes + ' bytes)'
     const message = args.paths ? items.map((item, index) => (index + 1) + '. ' + describe(item)).join('\n') : 'Evidence image ' + describe(items[0]) + ', attached.'
     const receipt = await deliverAttachment({ from: 'scheduler', target: from, message, images: items.map(({ path }) => ({ path })) })
-    const deliveryId = receipt?.delivery_id ?? receipt?.deliveryId ?? null
-    return args.paths ? { files: items.map(item => item.meta), queued: items.length, deliveryId } : { ...items[0].meta, deliveryId }
+    // An open seat turn stages the images for one follow-up at its end (staged/pendingTotal); an aborted turn drops them (dropped).
+    const { staged, pendingTotal, dropped } = receipt ?? {}
+    const delivery = { deliveryId: receipt?.delivery_id ?? receipt?.deliveryId ?? null, ...(staged !== undefined && { staged }), ...(pendingTotal !== undefined && { pendingTotal }), ...(dropped && { dropped }) }
+    return args.paths ? { files: items.map(item => item.meta), queued: receipt?.queued ?? items.length, ...delivery } : { ...items[0].meta, ...delivery }
   }
   // C6: write is always the caller's own project (`from` is the ingress-resolved botId); list/read may name a peer's botId, validated by docs.* currentBot.
   if (name === 'list_member_docs') return { files: await registry.docs.list(args.botId ?? from) }

@@ -246,7 +246,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await sleep(every)
       }
     },
-    async send(text, images = [], onReady) {
+    async send(text, images = [], onReady, { afterStop = false } = {}) {
       const files = images.map((i, n) => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: `image-${n + 1}.${IMAGE_EXT[mime]}` } }) // g0e: { data, mime } or a legacy base64 string (png)
       // dry: only look (card / generating) and paste nothing. gw48: a generating thread has Stop where Send should be, so nothing is pasted until it is idle.
       const prepare = dry => evaluate(`(async () => {
@@ -284,7 +284,9 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         if (Date.now() >= giveUpAt) throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
         if (look?.consent && await allowConsent(look.consent, ' in the thread, nothing sent')) afterClick = true
         if (look?.consent || look?.busy) quietSince = Date.now()
-        if (look?.busy && look.ghost) {
+        if (!look?.busy) afterStop = false
+        // gw-steer-ghost: a reply cut by our own Stop has no thumb_up; only the send right after that Stop treats it as a ghost.
+        if (look?.busy && (look.ghost || afterStop)) {
           if (look.sig !== ghostSig) { ghostSig = look.sig; ghostSince = Date.now() }
           else if (Date.now() - ghostSince >= settleMs && ghostPresses < 2) { ghostPresses++; ghostSince = Date.now(); console.warn('[gemini-web] ghost stop button on a finished reply, pressing it'); await page.stop() }
         } else ghostSig = null
@@ -329,7 +331,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'send not submitted ' + JSON.stringify(diag))
     },
     // Done when the stop button is gone and the text of the new (unmarked) reply node is non-empty and has not changed for settleMs.
-    async awaitReply() {
+    // steer: { interrupt() -> true while a steer waits, onInterrupt() } (gw-steer-interrupt).
+    async awaitReply(steer) {
       const read = () => evaluate(`(() => { const n = document.querySelectorAll(${q(REPLY_NEW)}); const last = n[n.length - 1]; return { count: n.length, text: last ? ${TEXT_OF}(last) : '', busy: ${BUSY_OF}(last), ghost: (${BUSY_OF})(null) && ${FINISHED_OF}(last), thoughts: ${THOUGHTS_OF}, consent: ${CONSENT_OF}, login: location.hostname === 'accounts.google.com' || ${SIGNED_OUT}, href: location.href } })()`)
       const start = Date.now()
       let last = null, since = Date.now(), seenBusy = false, warned = false, state = {}, busyAt = start, progress = null, noReplySince = null, cardKey = null, cardRepeats = 0, carded = false
@@ -362,6 +365,13 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         }
         seenBusy ||= state.busy
         const text = String(state.text ?? '')
+        // Stop only while the reply text is flowing: never during a tool or thinking phase (no text yet) or on a consent card (gw-steer-defer).
+        if (steer?.interrupt() && state.count && text.trim() && state.busy && !state.ghost) {
+          await page.stop(); steer.onInterrupt()
+          let after = state
+          for (let i = 0; i < Math.ceil(3000 / pollMs) && after.busy; i++) { await sleep(pollMs); after = await read() }
+          return String(after.text || text)
+        }
         if (text !== last || (state.busy && !state.ghost)) { last = text; since = Date.now() }
         // A finished reply with a ghost Stop still settles: press the Stop once and return the text.
         if (text.trim() && (!state.busy || state.ghost) && Date.now() - since >= settleMs) { if (state.busy) await page.stop(); return text }

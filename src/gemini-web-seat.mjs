@@ -7,17 +7,27 @@ import { forkFailureReason } from './aiterm-transport.mjs'
 export const GEMINI_WEB = 'gemini-web'
 export const GEMINI_WEB_LOGIN = 'GEMINI_WEB_LOGIN'
 export const GEMINI_WEB_RATE_LIMITED = 'GEMINI_WEB_RATE_LIMITED'
+// turn()'s answer for a steer whose turn ended before anything was typed: submit routes the same job again.
+export const REROUTE = Symbol('gemini-web-reroute')
 export const UPDATE_STOP_NOTICE = 'BellTeamの更新で、このターンを中断しました。入力は届いている可能性があるため、自動では送り直しません。'
 const NOTICE = 'Gemini Webにログインしてください。ログインが済むと続きを送ります'
 
 const unavailable = message => Object.assign(new Error(message), { code: 'GEMINI_WEB_UNAVAILABLE', status: 503, effect: 'not_started' })
 const rateLimitWait = (notice, resetAt) => Object.assign(new Error(`BOT_RATE_LIMIT_WAIT: ${notice ?? 'the Gemini Web model is limited'}`),
   { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
+const busyRefusal = botId => Object.assign(new Error(`この席は前のターンを実行中です。終わってから届けます (${botId})`),
+  { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
+// wait-contract.md "Turn-end failure": a sent turn that ran out of time or hit the limit ended on Gemini's side, not in our tracking.
+const markTurnEnd = error => {
+  if (error?.code !== 'GEMINI_WEB_REPLY_TIMEOUT' && error?.code !== GEMINI_WEB_RATE_LIMITED) return
+  const limited = error.code === GEMINI_WEB_RATE_LIMITED
+  Object.assign(error, { turnCompleted: true, waitOutcome: limited ? 'rate_limited' : 'error', failureCategory: limited ? 'rate_limited' : 'other' })
+}
 const loginRefusal = (notice, botId) => Object.assign(new Error(`${notice ?? NOTICE} (${botId})`),
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: GEMINI_WEB_LOGIN })
 
 export class GeminiWebSeats {
-  // port: {ready, watch, run, stop} or null; seatStream: conversation's {ingest} or null; jobsOf(botId): the running DeliveryJobs of that Bot.
+  // port: {ready, watch, run, stop, steer?} or null; seatStream: conversation's {ingest} or null; jobsOf(botId): the running DeliveryJobs of that Bot.
   constructor({ port = null, imageTray = null, seatStream = null, assertBrowserInput = () => {}, emitQueue = () => {}, emitChange = () => {}, imageFiles, removeImages, jobsOf = () => [], onWork = () => {}, limits = null, now = () => new Date().toISOString() } = {}) {
     Object.assign(this, { port, imageTray, seatStream, assertBrowserInput, emitQueue, emitChange, imageFiles, removeImages, jobsOf, onWork, limits, now })
     this.running = new Set() // botIds whose port.run is in flight: the one fact AitermTransport.runningState reads (this seat has no Aiterm observation)
@@ -25,6 +35,8 @@ export class GeminiWebSeats {
     this.tails = new Set() // botIds with a turn in flight (one turn at a time per Bot)
     this.ends = new Map() // botId -> promise settled when that turn's finally has cleared tails/running (BR-N2: a drain after a stop must not meet SEAT_TURN_RUNNING)
     this.refused = new Set() // botIds that turned a delivery away while busy: the turn's end re-drains the queue
+    this.mains = new Map() // botId -> the job of the turn in tails
+    this.steers = new Map() // steer job -> {pasted, halted} (gemini-web-seat.md "Steer into a running turn")
     this.streams = new Map() // botId -> {launch, n, cursor, tail}
     this.launches = 0
     this.forkRuns = new Map() // sessionName -> {botId, abort, ended}: running forks (fork.md "gemini-web"); never mixed with the main's tails/running/waits/streams
@@ -63,17 +75,21 @@ export class GeminiWebSeats {
     }
   }
 
-  async turn(job, message, { check, images = [], files = [], onStatus, onAnswer, onTurnEnd, transcript, accepted }) {
+  async turn(job, message, options) {
+    const { check, images = [], files = [], onStatus, onAnswer, onTurnEnd, transcript, accepted } = options
     const bot = job.bot
     if (!this.port) throw unavailable('Gemini Webの席はこの本体では使えません')
     // browser-runtime restart hold (update-hold.md H8): refused before anything is typed, the row stays queued.
     this.assertBrowserInput()
     // A busy seat refuses at once like an Aiterm seat with a running turn: the durable row stays queued (waiting here would hold it dispatching, orphaned by a Body swap).
     if (this.tails.has(bot.id)) {
+      // port.steer has no file input: a message with an attachment waits for the turn's end.
+      if (this.port.steer && !files.length) return this.steer(job, message, options)
       this.refused.add(bot.id)
-      throw Object.assign(new Error(`この席は前のターンを実行中です。終わってから届けます (${bot.id})`), { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })
+      throw busyRefusal(bot.id)
     }
     this.tails.add(bot.id)
+    this.mains.set(bot.id, job)
     let end
     this.ends.set(bot.id, new Promise(resolve => { end = resolve }))
     let temporary = [], turnToken = null, completed = false
@@ -121,11 +137,7 @@ export class GeminiWebSeats {
             throw rateLimitWait(error.notice, resetAt)
           }
         }
-        // wait-contract.md "Turn-end failure": a sent turn that ran out of time or hit the limit ended on Gemini's side, not in our tracking.
-        if (started && (error?.code === 'GEMINI_WEB_REPLY_TIMEOUT' || error?.code === GEMINI_WEB_RATE_LIMITED)) {
-          const limited = error.code === GEMINI_WEB_RATE_LIMITED
-          Object.assign(error, { turnCompleted: true, waitOutcome: limited ? 'rate_limited' : 'error', failureCategory: limited ? 'rate_limited' : 'other' })
-        }
+        if (started) markTurnEnd(error)
         throw error
       } finally {
         this.running.delete(bot.id); this.onWork(bot.id); this.project(stream, null); await stream.tail
@@ -143,10 +155,69 @@ export class GeminiWebSeats {
     } finally {
       await this.removeImages(temporary).catch(() => {})
       this.tails.delete(bot.id)
+      this.mains.delete(bot.id)
       this.ends.delete(bot.id); end()
       if (this.refused.delete(bot.id)) this.emitQueue({ bot: { id: bot.id } })
       if (turnToken !== null) await this.endTray(bot.id, turnToken, completed, transcript)
     }
+  }
+
+  // A delivery into the running turn: it adds no turn, and the running turn delivers the answer.
+  async steer(job, message, { check, images = [], onStatus, accepted }) {
+    const botId = job.bot.id, main = this.mains.get(botId), state = { pasted: false, halted: null }
+    this.steers.set(job, state)
+    job.steered = true
+    this.onWork(botId)
+    let temporary = [], running = null
+    const paste = () => {
+      if (state.halted || state.pasted) return
+      state.pasted = true
+      job.inputMayHaveStarted = true
+      running = Promise.resolve(onStatus?.('running')).then(() => accepted({ delivery: 'steered' }))
+      running.catch(() => {}) // surfaced at the await below
+    }
+    try {
+      check()
+      const inline = images.filter(image => typeof image.data === 'string').map(image => ({ data: image.data, mime: image.mime || 'image/png' }))
+      temporary = await this.imageFiles(images.filter(image => typeof image.data !== 'string'), [])
+      if (state.halted) return await this.requeue(job, state, main, check)
+      try {
+        await this.port.steer({ botId, text: sendText(message, temporary, { paths: false }), images: [...inline, ...temporary.map(file => file.path)], onReady: paste })
+      } catch (error) {
+        if (!state.pasted) {
+          if (!state.halted && error?.code !== 'GEMINI_WEB_NOT_STEERABLE') throw error
+          return await this.requeue(job, state, main, check)
+        }
+        await running.catch(() => {})
+        if (job.stopRequested || job.stopped || error?.code === 'ABORT_ERR' || error?.code === 'GEMINI_WEB_STOPPED') { job.markStopped(); throw stoppedError() }
+        markTurnEnd(error)
+        throw error
+      }
+      paste()
+      await running
+      if (job.stopped) throw stoppedError()
+      await onStatus?.('delivered', null, null, { steered: true })
+      return { delivery: 'steered' }
+    } finally {
+      this.steers.delete(job)
+      await this.removeImages(temporary).catch(() => {})
+    }
+  }
+
+  // Nothing was typed. After the running turn's own status write and release (bounded), the job is routed again, or stays queued.
+  async requeue(job, state, main, check) {
+    const botId = job.bot.id
+    // A direct turn() caller has no job.completion: the turn's own end stands in.
+    await this.settled([main?.completion ? main : { completion: this.ends.get(botId) }])
+    if (!state.halted && !job.steerRerouted && !this.tails.has(botId)) {
+      job.steerRerouted = true
+      job.steered = false
+      return REROUTE
+    }
+    if (this.tails.has(botId)) this.refused.add(botId)
+    // Only an update hold is told apart (its release drains at once); another refusal here must not turn the queued row stopped.
+    try { this.assertBrowserInput(); check() } catch (error) { if (error?.code === 'BOT_UPDATE_HOLD') throw error }
+    throw busyRefusal(botId)
   }
 
   // IT-01: only after tails/ends are cleared, so the follow-up the tray sends never meets SEAT_TURN_RUNNING. A flush failure never rejects a delivered turn.
@@ -216,9 +287,15 @@ export class GeminiWebSeats {
   // Stop: the driver presses Gemini's stop button; the running turns end as stopped.
   // reason 'update' (H11): the row also says a BellTeam update interrupted it, and stop waits (bounded) until each job's stopped status is saved, so a caller answering after it never races the write.
   async stop(bot, { reason } = {}) {
-    const jobs = this.jobsOf(bot.id)
-    for (const job of jobs) { if (reason === 'update') job.stopNotice = UPDATE_STOP_NOTICE; job.requestStop(Promise.resolve()) }
-    try { await this.port?.stop(bot.id) } finally { for (const job of this.jobsOf(bot.id)) job.markStopped() }
+    const jobs = this.jobsOf(bot.id), held = new Set()
+    // A steer not yet typed is halted, not stopped: the driver refuses it and its delivery stays queued.
+    const halt = job => {
+      const steer = this.steers.get(job)
+      if (steer && !steer.pasted) { steer.halted = true; held.add(job) }
+      return held.has(job)
+    }
+    for (const job of jobs) if (!halt(job)) { if (reason === 'update') job.stopNotice = UPDATE_STOP_NOTICE; job.requestStop(Promise.resolve()) }
+    try { await this.port?.stop(bot.id) } finally { for (const job of this.jobsOf(bot.id)) if (!halt(job)) job.markStopped() }
     if (reason === 'update') { await this.settled(jobs); await this.stopForks(bot.id) }
   }
 

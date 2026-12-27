@@ -25,6 +25,12 @@ internal sealed class LinuxAccountGate : StartupBackdrop, IDisposable
         var leave = MacUi.Bordered(way, onLeave); leave.HorizontalAlignment = HorizontalAlignment.Center; leave.Margin = new Thickness(0, 14, 0, 0); leave.IsVisible = !Card.Entitled; column.Children.Add(leave);
         leave.Content = new TextBlock { Text = way, FontSize = 13, FontWeight = FontWeight.Normal, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };   // long in every language: wrap, never clip
         Card.EntitledChanged += () => leave.IsVisible = !Card.Entitled;
+        if (preServer)
+        {
+            leave.Name = "first-screen-free-start";
+            var caption = MacUi.Text(LinuxStrings.AccountGate_FreeCaption, 12, BellTheme.Muted, margin: new Thickness(4, 8, 4, 0)); caption.TextAlignment = TextAlignment.Center; caption.TextWrapping = TextWrapping.Wrap;
+            caption.IsVisible = !Card.Entitled; Card.EntitledChanged += () => caption.IsVisible = !Card.Entitled; column.Children.Add(caption);
+        }
         Children.Add(Scroll(column, 520, new Thickness(30, 40)));
     }
 

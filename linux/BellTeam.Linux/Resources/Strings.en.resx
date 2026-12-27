@@ -593,14 +593,14 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="OnboardingView_Description_1" xml:space="preserve"><value>Authentication complete. Review it, then start chatting with your guide.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Authentication failed. Check the reason shown.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Waiting for official authentication to complete.</value></data>
-  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>Open Official Site</value></data>
+  <data name="OnboardingView_Instructions_1" xml:space="preserve"><value>Open Official Page</value></data>
   <data name="OnboardingView_Instructions_2" xml:space="preserve"><value>Couldn’t verify the official site URL. Refresh the status.</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Send Authentication Code</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Couldn’t identify the action target. Refresh the status.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Get Started with BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>First, choose an AI and authenticate on its official site. Then continue setup by chatting with your guide.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Pick one AI to start and sign in on its official page. You can add any of the other AIs later in Settings.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Official Authentication</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Verify and Start</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Start Chatting with Guide Bot</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Refresh Auth Status</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>Change AI</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>The authentication screen was updated. Check the status before continuing.</value></data>
@@ -901,7 +901,7 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Could not connect to open the existing window. {0}</value></data>
   <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>Could not create the one-window-per-user connection: {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-I want to set this up</value></data>
+Please set this up for me</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>Could not copy. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Your team, always with you.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Sign In to Start</value></data>
@@ -910,21 +910,21 @@ I want to set this up</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Built-in resource {0} was not found.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Check Again</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} is missing from product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Let AI Handle Setup</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Let an AI Set It Up (Recommended)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Open GitHub in Browser</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Open PC Guide and Downloads</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Run BellTeam on your PC or server, then connect and use it from this app.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>First-Time Setup</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>From Docker setup to app connection</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Let an AI set it up, or follow 3 steps on your PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Already Have a Server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>If this is the same machine, enter http://localhost:18891; otherwise, enter BellTeam’s LAN URL. Use HTTPS for external connections.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Enter the URL printed at startup (http://localhost:18891 on the same PC, or http://192.168.x.x:18891 on the same Wi-Fi). Use HTTPS for external access.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Continue</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Could Not Connect</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Try Again</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Opening BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam Server URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Copy This Guide's URL</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Copy GitHub URL and Request</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Copy URL &amp; Request</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Remove {1} from “{0}”?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>You cannot connect to this device until the key is set again. Any pending key entry will also be canceled.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Work requiring sudo will stop until the key is set again. Any pending key entry will also be canceled.</value></data>
@@ -1120,8 +1120,8 @@ I want to set this up</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Conversations and settings on this server will remain. You must sign in to use it again.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Delete “{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam runs in your own environment (Docker) and connects to the accounts of your own AI, such as Claude Code or Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continue without a subscription (free: guide chat during initial setup, reading, export)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Enter the URL of BellTeam on your LAN. External connections use HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Set Up or Connect Server First (Free)</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Enter the URL printed when the server started on your PC (such as http://192.168.x.x:18891). Use HTTPS for external access.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Something went wrong. Check your connection, wait a moment, and try again.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blocked List</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>All Charts</value></data>
@@ -1191,4 +1191,40 @@ I want to set this up</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Signed out 1 other device.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>This Device’s Role: Parent</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>This Device’s Role: Child</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Open the official page and sign in</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>Copy the authorization code shown after signing in.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>Copy URL</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Paste the authorization code</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Paste authorization code</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Submit Authorization Code</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Verifying…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Copy your verification code</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Copy Code</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Open the official page and enter the code</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Waiting for sign-in to complete…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Waiting for browser sign-in to finish… (updates automatically)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Show terminal &amp; key controls (troubleshooting)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>Starting CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Sign in on the official page, then paste the authorization code shown there.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Copy the verification code below, then open the official page and enter it to sign in.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Open the official page and complete sign-in. This screen updates automatically when finished.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Choose how you want to sign in.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Sign in to {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Switch AI</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Sign-in complete</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Start chatting with the Guide Bot to create your first AI team.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max or Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro or OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI account or API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor account)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (dedicated Google account recommended)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Confirm Google Account for Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>We recommend signing in with a dedicated Google account separate from your personal Google account. Continue?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Installing official CLI… (first time takes about 20–30 seconds)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Preparing official sign-in…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Installing the official CLI… The sign-in screen will appear automatically when ready.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>The BellTeam server runs on a Mac, Windows PC, or Linux machine (not on a phone alone). If it is already running, enter its URL on the previous screen.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Paste this into an AI agent on your PC (Claude Code, Codex, Cursor, etc.), then enter the printed URL on the previous screen.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Server setup guide, Guide Bot onboarding, browsing, and export are free</value></data>
 </root>

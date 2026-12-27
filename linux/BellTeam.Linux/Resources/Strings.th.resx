@@ -598,9 +598,9 @@
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>ส่งรหัสยืนยัน</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>ตรวจสอบเป้าหมายการดำเนินการไม่ได้ โปรดรีเฟรชสถานะ</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>เริ่มใช้ BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>เลือก AI ที่จะใช้ก่อน แล้วยืนยันตัวตนบนเว็บไซต์ทางการ จากนั้นตั้งค่าต่อได้โดยคุยกับผู้แนะนำ</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>ขั้นแรก เลือก AI 1 ตัวแล้วเข้าสู่ระบบบนเว็บไซต์ทางการ คุณเพิ่ม AI อื่นในการตั้งค่าภายหลังได้ทุกเมื่อ</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>ยืนยันตัวตนทางการ</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>ตรวจสอบแล้วเริ่ม</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>เริ่มสนทนากับผู้ช่วยแนะนำ</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>รีเฟรชสถานะยืนยัน</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>เปลี่ยน AI</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>หน้าจอยืนยันตัวตนอัปเดตแล้ว โปรดตรวจสอบสถานะก่อนดำเนินการ</value></data>
@@ -901,7 +901,7 @@
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>เชื่อมต่อเพื่อเปิดหน้าต่างเดิมไม่สำเร็จ {0}</value></data>
   <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>สร้างการเชื่อมต่อแบบ 1 ผู้ใช้ 1 หน้าต่างไม่ได้: {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-ฉันอยากตั้งค่าสิ่งนี้</value></data>
+ฉันต้องการตั้งค่านี้</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>คัดลอกไม่ได้ {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>อยู่กับทีมของคุณได้ทุกเมื่อ</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>เข้าสู่ระบบเพื่อเริ่ม</value></data>
@@ -910,21 +910,21 @@
   <data name="StartupViews_Open_1" xml:space="preserve"><value>ไม่พบเอกสารในตัว {0}</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>ตรวจสอบอีกครั้ง</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>ไม่มี {0} ใน product.json</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>ให้ AI ตั้งค่า</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>ให้ AI ตั้งค่าให้ (แนะนำ)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>เปิด GitHub ในเบราว์เซอร์</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>เปิดขั้นตอนและไฟล์แจกจ่ายบน PC</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>รัน BellTeam บน PC หรือเซิร์ฟเวอร์ของคุณ แล้วเชื่อมต่อเพื่อใช้งานจากแอปนี้</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>เริ่มใช้งานครั้งแรก</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>ตั้งแต่เตรียม Docker จนถึงเชื่อมต่อแอป</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>ให้ AI จัดการ หรือเตรียมบน PC ใน 3 ขั้นตอน</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>สำหรับผู้ที่เตรียมเซิร์ฟเวอร์แล้ว</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>หากอยู่เครื่องเดียวกัน ให้ป้อน http://localhost:18891 หากอยู่คนละเครื่อง ให้ป้อน URL ของ BellTeam บน LAN การเชื่อมต่อภายนอกให้ใช้ HTTPS</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>ป้อน URL ที่แสดงเมื่อเริ่มทำงาน (หากเป็น PC เครื่องเดียวกัน ใช้ http://localhost:18891 หากเป็นสมาร์ตโฟนหรือ PC เครื่องอื่น ใช้ http://192.168.x.x:18891 เป็นต้น) ใช้ HTTPS สำหรับการเชื่อมต่อภายนอก</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>ดำเนินการต่อ</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>เชื่อมต่อไม่ได้</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>ลองอีกครั้ง</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>กำลังเปิด BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>URL เชื่อมต่อ BellTeam</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>คัดลอก URL ของขั้นตอนนี้</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>คัดลอก URL ของ GitHub และข้อความคำขอ</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>คัดลอก URL และคำขอ</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>นำ {1} ของ “{0}” ออกหรือไม่</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>เมื่อนำออก จะเชื่อมต่อเครื่องนี้ไม่ได้จนกว่าจะตั้งค่าคีย์ใหม่ ช่องป้อนที่รอการตั้งค่าก็จะถูกยกเลิกด้วย</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>เมื่อนำออก งานที่ต้องใช้ sudo จะหยุดจนกว่าจะตั้งค่าคีย์ใหม่ ช่องป้อนที่รอการตั้งค่าก็จะถูกยกเลิกด้วย</value></data>
@@ -1120,8 +1120,8 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>การสนทนาและการตั้งค่าบนเซิร์ฟเวอร์นี้จะไม่ถูกลบ หากต้องการใช้อีกครั้ง คุณต้องเข้าสู่ระบบ</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>ลบ “{0}” หรือไม่?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam ทำงานในสภาพแวดล้อมของคุณเอง (Docker) และเชื่อมต่อกับบัญชีของ AI ที่คุณมี เช่น Claude Code หรือ Codex</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>ดำเนินการต่อโดยไม่สมัครสมาชิก (ฟรี: แชทกับผู้แนะนำระหว่างการตั้งค่าเริ่มต้น ดู และส่งออก)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>ป้อน URL ของ BellTeam บน LAN การเชื่อมต่อภายนอกใช้ HTTPS</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>เชื่อมต่อเซิร์ฟเวอร์และตั้งค่าเริ่มต้นฟรีก่อน</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>ป้อน URL ที่แสดงเมื่อเริ่มทำงานบน PC (เช่น http://192.168.x.x:18891) ใช้ HTTPS สำหรับการเชื่อมต่อภายนอก</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>เกิดข้อผิดพลาด โปรดตรวจสอบการเชื่อมต่อ รอสักครู่แล้วลองอีกครั้ง</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>รายการบล็อก</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>ผังงานทั้งหมด</value></data>
@@ -1191,4 +1191,40 @@
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>ออกจากระบบอุปกรณ์อื่น 1 เครื่องแล้ว</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>บทบาทของอุปกรณ์นี้: อุปกรณ์หลัก</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>บทบาทของอุปกรณ์นี้: อุปกรณ์ย่อย</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. เปิดเว็บไซต์ทางการแล้วเข้าสู่ระบบ</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>หลังเข้าสู่ระบบ เมื่อรหัสยืนยันแสดงขึ้นมา ให้คัดลอกรหัส</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>คัดลอก URL</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. วางรหัสยืนยันที่แสดง</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>วางรหัสยืนยัน</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>วาง</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>ส่งรหัสยืนยัน</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>กำลังยืนยันตัวตน…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. คัดลอกรหัสยืนยัน</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>คัดลอกรหัส</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. เปิดเว็บไซต์ทางการแล้วป้อนรหัส</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>กำลังรอให้เข้าสู่ระบบเสร็จโดยอัตโนมัติ…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>กำลังรอให้เข้าสู่ระบบในเบราว์เซอร์เสร็จ… (เมื่อเสร็จแล้วจะสลับโดยอัตโนมัติ)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>แสดงหน้าจอเทอร์มินัลและการกดปุ่ม (เมื่อดำเนินการไม่ได้)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>กำลังเริ่ม CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>เข้าสู่ระบบบนเว็บไซต์ทางการ แล้ววางรหัสยืนยันที่แสดง</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>คัดลอกรหัสยืนยันด้านล่าง จากนั้นเปิดเว็บไซต์ทางการ ป้อนรหัส แล้วเข้าสู่ระบบ</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>เปิดเว็บไซต์ทางการแล้วเข้าสู่ระบบให้เสร็จ เมื่อเสร็จแล้วจะสลับโดยอัตโนมัติ</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>เลือกวิธีเข้าสู่ระบบอย่างเป็นทางการ</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>เข้าสู่ระบบ {0} อย่างเป็นทางการ</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>เปลี่ยนเป็น AI อื่น</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>เข้าสู่ระบบเรียบร้อยแล้ว</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>เริ่มสนทนากับผู้ช่วยแนะนำเพื่อสร้างทีม AI แรกของคุณ</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max หรือ Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro หรือ OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (บัญชี xAI หรือ API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (บัญชี Cursor)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (แนะนำบัญชี Google สำหรับ AI โดยเฉพาะ)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>โปรดตรวจสอบบัญชี Google สำหรับ Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>แนะนำให้แยกจากบัญชี Google ที่ใช้ประจำ และเข้าสู่ระบบด้วยบัญชี Google สำหรับ Antigravity โดยเฉพาะ ต้องการดำเนินการต่อหรือไม่?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>กำลังเตรียมเครื่องมือทางการ… (ครั้งแรกใช้เวลาประมาณ 20–30 วินาที)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>กำลังเตรียมหน้าจอเข้าสู่ระบบทางการ…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>กำลังติดตั้งเครื่องมือทางการ… เมื่อเสร็จแล้วจะสลับไปหน้าจอเข้าสู่ระบบโดยอัตโนมัติ</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>เซิร์ฟเวอร์ BellTeam ทำงานบน Mac, Windows PC หรือ Linux (สมาร์ตโฟนเพียงเครื่องเดียวใช้ไม่ได้) หากเซิร์ฟเวอร์ทำงานอยู่ ให้ป้อน URL ในหน้าก่อนหน้า</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>ส่งให้ AI ที่ควบคุม PC ได้ (เช่น Claude Code, Codex หรือ Cursor) เพื่อเริ่มทำงาน แล้วป้อน URL ที่แสดงในหน้าก่อนหน้า</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>คู่มือติดตั้งเซิร์ฟเวอร์ การตั้งค่าเริ่มต้นกับผู้ช่วยแนะนำ การดู และการส่งออก ใช้ได้ฟรี</value></data>
 </root>

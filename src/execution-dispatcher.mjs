@@ -8,6 +8,7 @@ import { ConfigurationLock } from './configuration-lock.mjs'
 import { ConfigurationRequests } from './configuration-requests.mjs'
 import { BotGoals } from './bot-goals.mjs'
 import { SeatTurns } from './seat-turns.mjs'
+import { SeatActivity } from './seat-activity.mjs'
 import { IdleSessions, IDLE_CLOSE_MS, approvalBoxWakeDecisions, approvalBoxVersionAsSeat } from './idle-sessions.mjs'
 import { HOLD, SOFT, memoryPressure } from './memory-pressure.mjs'
 import { LaunchGate } from './launch-gate.mjs'
@@ -38,6 +39,8 @@ export const EXECUTION_HARNESS_CLI = true
 export const EXECUTION_GEMINI_WEB_SEAT = true
 // IT-04 (gemini-web-seat.md "Image tray"): this engine accepts ports.geminiWebImageTray ({ beginTurn, flushTurn, discardTurn, forget }); a parent passes it only when this is true.
 export const EXECUTION_GEMINI_WEB_IMAGE_TRAY = true
+// gemini-web-seat.md "Steer into a running turn": this engine accepts the optional geminiWebSeat.steer key.
+export const EXECUTION_GEMINI_WEB_STEER = true
 // a471 (machine-stream.md): this engine accepts ports.seatStream ({ cursor, ingest }) and the dispatch method transport.streamSend; a parent passes the port only when this is true.
 export const EXECUTION_SEAT_STREAM = true
 // a471-chat-from-stream: this engine reads the port flag seatStream.displayFromStream; a parent passes it only to an engine that declares this.
@@ -95,7 +98,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     seat: ['waitProcess', 'handoffContext', 'seatActivity', 'writeTemporaryImage', 'removeTemporaryImage', 'tempRoot'],
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
-    terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
+    terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop', 'steer'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
     localSeatMcp: ['internalPort', 'callBridgeEnabled'],
   }
   for (const [name, allowed] of Object.entries(groups))
@@ -252,11 +255,11 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   if (handoff?.activity) {
     // Same live registry: stop/queue/steer/isIdle keep seeing turns the previous engine still follows.
     const activity = handoff.activity
+    // A hot swap keeps the previous release's object and class (host-factory.md "engine handoff adoption"): rebind it in
+    // place (the old engine still uses it) and add only the fields it lacks.
+    Object.setPrototypeOf(activity, SeatActivity.prototype)
+    for (const [key, value] of Object.entries(transport.activity)) if (!(key in activity)) activity[key] = value
     transport.activity = activity
-    // A predecessor older than the non-Codex word watch has no sent-cursor map.
-    activity.sentCursors ??= new Map()
-    // A predecessor older than the fork port has no fork registry (execution/fork.md).
-    activity.forks ??= new Map()
     for (const key of ['active', 'jobs', 'watches', 'followedTurns', 'configurationChanges', 'dispatches', 'waking']) transport[key] = activity[key]
   }
   transport.activity.recoverCapacity = continuation ? context => {
@@ -390,6 +393,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       for (const key of ['sessions', 'stopVersions', 'stopSessions', 'sessionChanges'])
         if (m[key] instanceof Map) transport.sessionState[key] = transport[key] = m[key]
       if (handoff.unconfirmedJobs instanceof Map) transport.unconfirmedJobs = handoff.unconfirmedJobs
+      // An older release's turn watch names no session; only now does session() read the adopted pointers.
+      for (const watch of handoff.activity.watches.values()) watch.nativeSession ??= transport.session(watch.bot)
     } else for (const key of ['sessions', 'stopVersions', 'stopSessions']) for (const entry of m[key]) transport.sessionState[key].set(...entry)
     Object.assign(requests, m.requests, { restoring: Promise.resolve() })
     administration.applications = m.applications

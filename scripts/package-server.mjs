@@ -39,6 +39,7 @@ try {
     'scripts/read-container-update-normal.mjs', 'scripts/body-quiesce-helper.mjs',
     'scripts/container-update-host.py', 'scripts/browser-sidecar-service.json', 'scripts/install-container-update-code.py', 'scripts/cleanup-deploy-images.py', 'scripts/save-deploy-restore-point.py',
     'scripts/emergency-body.py',
+    'LICENSE', 'THIRD_PARTY_NOTICES.md',
   ], { cwd: root })
   await exec('tar', ['-xf', archive, '-C', output])
   await mkdir(join(output, 'bridge'))

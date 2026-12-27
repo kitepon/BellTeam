@@ -80,6 +80,28 @@ The execution observation method `transport.seatCapabilities(bot)` returns the D
 
 No operation in this group may be promoted until its published Aiterm runtime contract and explicit harness support are released and verified.
 
-Mode effect (Aiterm 0.70.136 receivers; older ones may ignore or reject the controls): at launch, restart-resume and `seat-control set_modes`, a non-default mode (Plan or Supervised) is sent with `stream_send` and counts only when `stream_read` `state.effective` (mode, `auto_approve`) reads it back within 3 s; otherwise `SEAT_MODE_NOT_EFFECTIVE` (409, `not_started`) refuses the launch before any input and the UI is not told it applied. Default/Turbo sends nothing and probes nothing.
+Mode effect (Aiterm 0.70.136 receivers; older ones may ignore or reject the controls): at launch, restart-resume and `seat-control set_modes`, a non-default mode (Plan or Supervised) is sent with `stream_send` and counts only when `stream_read` `state.effective` (mode, `auto_approve`) reads it back within 3 s; otherwise `SEAT_MODE_NOT_EFFECTIVE` (409, `not_started`) refuses the launch before any input and the UI is not told it applied. Default/Turbo sends nothing and probes nothing, except on `cursor-machine` / `grok-machine` (below).
+
+Turbo baseline of `cursor-machine` / `grok-machine`: their ACP host starts with `auto_approve=false` on every process start (Aiterm 0.70.191 has no launch field for them), so without a control every tool call asks the user.
+
+- After every launch and resume BellTeam issues (`wakeNow`, restart-resume) a Default/Turbo seat gets the same control lines and read-back, limited to 5 s overall. A failure is logged and the seat is kept: refusing would protect nothing. `setupTest` sends nothing; read-only forks never take these paths.
+- The saved modes are read again after each read-back, and a changed choice is applied under its own rule (a Supervised picked during a wake is never overridden by the older Turbo).
+- Before a delivery the seat is observed. A local hibernated record is resumed first by the restart-resume call (`require_existing_resume`, no model/effort/fast, so a settings compare cannot refuse it); if that fails, the ordinary `pty_send` goes on. Nothing is closed for this and no delivery is refused; an unreadable observation goes straight to `pty_send`.
+- Before and after the send, a seat whose `effective.auto_approve` reads `false` gets `set_auto_approve` only (a turn may be running). This covers seats already live, a failed control, and a record resumed inside `pty_send` (terminal seats, or hibernation between observe and send).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Started: wakeNow / restart-resume (host auto_approve=false)
+  Started --> Ready: Turbo, control read back (auto_approve=true)
+  Started --> Asking: Turbo, control not effective -> log, seat kept
+  Started --> Ready: Plan / Supervised read back
+  Started --> Closed: Plan / Supervised not effective -> pty_close, SEAT_MODE_NOT_EFFECTIVE
+  Asking --> Ready: next delivery reads false -> set_auto_approve
+  Asking --> Asking: control fails -> log, words still sent
+  Ready --> Hibernated: idle close
+  Hibernated --> Started: delivery, local -> resume-only agent_launch
+  Hibernated --> Asking: delivery, resume failed or terminal seat -> pty_send, then set_auto_approve
+  Closed --> Started: next wake
+```
 
 Claude Plan (Aiterm 0.70.137+): Plan is `set_permission_mode plan` followed by `set_auto_approve {enabled}`, so Turbo vs Supervised is an independent choice during Plan and both `effective.mode === 'plan'` and `effective.auto_approve === !supervised` must read back before first input (Aiterm keeps the Owner `ExitPlanMode` approval). A receiver below 0.70.137 rejects the control or reads auto_approve differently, so Claude Plan is refused there (`SEAT_MODE_NOT_EFFECTIVE`) instead of pretending. Outside Plan, Supervised is `default` and Turbo is `bypassPermissions`. Clients read observed state from `seat-inspection.effective` only; the `set_modes` fields are unchanged.

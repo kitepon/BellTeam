@@ -2,18 +2,20 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-// Opt-in sidecar packaging: no new mount in the body (updater verify_model_mounts reads only the bellteam service), image by env, TCP on the project network.
-const compose = readFileSync(new URL('../distribution/server/compose.browser-sidecar.yaml', import.meta.url), 'utf8')
-const bellteam = /^  bellteam:\n([\s\S]*?)(?=^\S|^  \S|(?![\s\S]))/mu.exec(compose)?.[1] ?? ''
-const sidecar = /^  bellteam-browser:\n([\s\S]*?)^  bellteam:/mu.exec(compose)?.[1] ?? ''
+// Default-on sidecar packaging: no new mount in the body (updater verify_model_mounts reads only the bellteam service), image by env, TCP on the project network.
+const compose = readFileSync(new URL('../distribution/server/compose.yaml', import.meta.url), 'utf8')
+const bellteam = /^  bellteam:\n([\s\S]*?)^  # Built-in browser/mu.exec(compose)?.[1] ?? ''
+const sidecar = /^  bellteam-browser:\n([\s\S]*?)^volumes:/mu.exec(compose)?.[1] ?? ''
+const pin = JSON.parse(readFileSync(new URL('../scripts/browser-sidecar-service.json', import.meta.url), 'utf8'))
 
-test('the body service gets one environment value and no mount, network or port', () => {
+test('the body service gets the endpoint and no sidecar mount, network or port', () => {
   assert.match(bellteam, /BELLTEAM_BROWSER_SIDECAR: http:\/\/bellteam-browser:7788/u)
-  for (const key of ['volumes:', 'networks:', 'ports:', 'cap_add:', 'privileged:']) assert.ok(!bellteam.includes(key), key)
+  for (const key of ['browser-profiles', 'networks:', 'cap_add:', 'privileged:', 'BELLTEAM_BROWSER_IMAGE_DIGEST']) assert.ok(!bellteam.includes(key), key)
 })
 
 test('the sidecar is pinned down: image by env, NET_ADMIN only to install the guard, nothing published, no host mount', () => {
-  assert.match(sidecar, /image: \$\{BELLTEAM_BROWSER_IMAGE:-ghcr\.io\/kitepon\/bellteam-browser:latest\}/u)
+  assert.ok(sidecar.includes('image: ${BELLTEAM_BROWSER_IMAGE:-' + pin.image + '}'), 'the default image is the pinned digest')
+  assert.ok(!sidecar.includes('BELLTEAM_BROWSER_IMAGE_DIGEST'), 'the digest is derived from the reference actually installed')
   assert.match(sidecar, /cap_drop: \[ALL\]/u)
   assert.match(sidecar, /cap_add: \[NET_ADMIN, SETUID, SETGID, SETPCAP\]/u) // setpriv --bounding-set=-all needs CAP_SETPCAP (Centi lab: restart loop without it)
   assert.ok(!/container_name:/u.test(sidecar), 'a fixed name collides when two installs share a Docker host')

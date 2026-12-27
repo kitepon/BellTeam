@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createExecutionFactoryLoader } from '../src/execution-loader.mjs'
 import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebReady, geminiResetBeforeRestart } from '../src/gemini-web-mount.mjs'
 
 const seat = () => { seat.calls++; return { ready() {}, watch() {}, run() {}, stop() {}, loginDone() {} } }
@@ -33,6 +34,18 @@ test('geminiWebReady: listed needs the harness and the mounted port; any login_r
   answers.b = { state: 'ready', notice: null }
   assert.deepEqual(ask(true), { listed: true, login: { state: 'ready', notice: null } })
   assert.deepEqual(ask(true, undefined, new Map()), { listed: true, login: { state: 'ready', notice: null } })
+})
+
+test('steer is forwarded only to an engine that declares EXECUTION_GEMINI_WEB_STEER', async () => {
+  const port = { steer: async input => ({ delivery: 'steered', input }) }
+  const mount = factory => geminiWebPort({ factory: { supportsGeminiWebSeat: true, ...factory }, harnesses: ['gemini-web'], seat: () => port }).geminiWebSeat
+  assert.deepEqual(Object.keys(mount({ supportsGeminiWebSteer: true })), ['ready', 'watch', 'run', 'stop', 'steer'])
+  assert.equal((await mount({ supportsGeminiWebSteer: true }).steer('x')).input, 'x')
+  assert.equal('steer' in mount({}), false)
+  const load = flags => createExecutionFactoryLoader({ builtinIdentity: async () => 'a'.repeat(40),
+    importFactory: async () => ({ createExecutionDispatcher() {}, EXECUTION_STATE_COMPATIBILITY: 'x', ...flags }) })(null)
+  assert.equal((await load({ EXECUTION_GEMINI_WEB_STEER: true })).supportsGeminiWebSteer, true)
+  assert.equal((await load({})).supportsGeminiWebSteer, false)
 })
 
 const row = (n, message = `m${n}`, direction = 'outgoing') => ({ id: n, direction, message })

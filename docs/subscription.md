@@ -5,7 +5,7 @@
 ## 契約と利用権
 
 - 利用者がサーバーを設置・運用し、AI 各社も本人の契約で利用する。
-- 自己ホストのサーバー本体は無料（MIT ライセンス）で、Bot 間の配送や設定済み予定の実行に購読を求めない（ブラウザ版 Web UI は 2026-11-22 に終了済み）。
+- 自己ホストのサーバー本体は非商用なら無料で、Bot 間の配送や設定済み予定の実行に購読を求めない（ブラウザ版 Web UI は 2026-11-22 に終了済み）。
 - 購入元は **App Store（iPhone・iPad・Mac）** と **Google Play（Android）** の 2 ストアのみで、Stripe は使用しない。料金はどちらのストアも **月 980 円（税込）、最初の 1 か月無料**。購読は 1 つのストアで足り、どちらで購入した購読も全ネイティブアプリ（iPhone・iPad・Mac・Android・Windows・Linux）で台数制限なく利用できる。各アプリの画面仕様は [クライアント契約](billing-client-contract.md) に従う。
 - アプリの入手とセットアップ、最初のハーネス公式認証、案内役との初期設定、保存済み会話・画像の閲覧・書き出し・管理・削除操作は無料。初期設定完了後のアプリからの通常会話、質問回答、秘密入力の提出・取消、セッション再起動、予定の作成・編集・手動実行に購読確認を用いる。
 - 購読の期限切れでもサーバー上のデータは一切削除せず、アプリ側の有料操作のみを止める。設定済みの予定や Bot 間配送は継続し、自動更新の停止だけでは支払済み期間を短縮しない。
@@ -27,5 +27,6 @@
 
 ## 公開・配布の状況
 
-- ソースコードは MIT ライセンスで公開されており、一般配布の Docker イメージ（`ghcr.io/kitepon/bellteam-server`）と設置用ファイルは未認証で取得できる。
+- BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます。それ以外の商用利用には、別途ライセンスが必要です。
+- ソースコードは公開されており、一般配布の Docker イメージ（`ghcr.io/kitepon/bellteam-server`）と設置用ファイルは未認証で取得できる。
 - Android 版は Google Play で公開中、Windows 版（`windows-app`）・Linux 版（`linux-app`）は GitHub Releases / 公式サイトで公開中、Apple 版（iPhone / iPad / Mac Catalyst）は TestFlight 配布および App Store 審査・公開手順に沿って運用する（ストア設定の詳細は [subscription-setup.json](subscription-setup.json) を参照）。

@@ -127,11 +127,12 @@ test('a533: the failure reason is a token conversation keeps (category, else wai
 })
 
 test('READONLY_UNENFORCEABLE and a receipt without write_ban are FORK_UNAVAILABLE; nothing stays registered', async () => {
-  for (const launch of [() => { throw Object.assign(new Error('aiterm: READONLY_UNENFORCEABLE: windows'), { effect: 'not_started' }) },
+  // The refusal as Aiterm returns it: an answered error with the code in _meta and no effect marker.
+  for (const launch of [() => { throw Object.assign(new Error('write ban unavailable'), { aitermResponseReturned: true, aitermErrorCode: 'READONLY_UNENFORCEABLE' }) },
     args => ({ structuredContent: receiptOf(args, { fork_of: undefined }) })]) {
     const { root, calls, transport, member } = await fixture({ launch })
     try {
-      await assert.rejects(transport.forkInquiry(member, 'question', { forkId: 'f-3' }), { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable' })
+      await assert.rejects(transport.forkInquiry(member, 'question', { forkId: 'f-3' }), { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable', effect: 'not_started', status: 409 })
       assert.equal(transport.queueItems({}).length, 0)
       // A launch that did start (receipt without the ban) is closed; a refused one has nothing to close.
       assert.equal(calls.some(call => call.name === 'pty_close'), launch.length === 1)
@@ -242,6 +243,7 @@ const admissionStub = log => ({
   claimNative: (lease, binding) => log.push(['claim', binding]),
   callbacks: () => ({ onStatus: async status => log.push(['status', status]), onAnswer: async text => log.push(['answer', text]) }),
   trackCompletion: (lease, completion) => { log.push(['track']); completion.then(() => log.push(['tracked-done'])) },
+  trackForkContinuation: () => log.push(['continuation']),
   finish: () => log.push(['finish']),
 })
 
@@ -256,7 +258,7 @@ test('conversation delivery: registered callbacks, lease tracks the background a
     await Promise.all(tracked)
     await new Promise(resolve => setImmediate(resolve))
     assert.deepEqual(log.filter(([kind]) => kind !== 'admission').map(([kind, value]) => value === undefined ? kind : [kind, value]), [
-      ['claim', { deliveryId: 'd-c1', target: member.id, kind: 'notify' }], ['status', 'running'], 'track',
+      ['claim', { deliveryId: 'd-c1', target: member.id, kind: 'notify' }], ['status', 'running'], 'continuation', 'track',
       ['answer', 'the answer'], ['status', 'delivered'], 'tracked-done', 'finish'])
     assert.equal(log.filter(([kind]) => kind === 'admission').length, 2, 'checked at entry and just before agent_launch')
     assert.equal(calls.at(-1).name, 'pty_close')

@@ -255,7 +255,7 @@ export class AitermClient {
         supported = tools.tools.some(tool => tool.name === accountInput[0] && tool.inputSchema?.properties?.[accountInput[1]]?.type === accountInput[2])
       } catch { /* Nothing was issued by the capability read. */ }
       if (!supported && accountInput[1] === 'fork_from')
-        throw Object.assign(new Error('FORK_UNAVAILABLE: readonly_unenforceable'), { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable', effect: 'not_started' })
+        throw Object.assign(new Error('FORK_UNAVAILABLE: readonly_unenforceable'), { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable', effect: 'not_started', status: 409 })
       if (!supported) throw Object.assign(new Error('ACCOUNT_CAPABILITY_UNAVAILABLE'), { code: 'ACCOUNT_CAPABILITY_UNAVAILABLE', effect: 'not_started' })
     }
     if (name === 'agent_models' && Object.hasOwn(args, 'claude_login')) {

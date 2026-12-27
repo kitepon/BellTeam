@@ -21,6 +21,8 @@ on:
       - distribution/lattice/package.json
       - distribution/lattice/package-lock.json
       - scripts/package-server.mjs
+      - LICENSE
+      - THIRD_PARTY_NOTICES.md
       - scripts/web_gateway_artifact.py
       - scripts/module-worker-termination.py
       - scripts/module-update-service.py

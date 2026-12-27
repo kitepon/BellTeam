@@ -270,8 +270,7 @@
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>માહિતી મોકલો</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>સત્તાવાર સાઇટનું URL ચકાસી શકાતું નથી. સ્થિતિ તાજી કરો.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>ક્રિયા કોના પર કરવી તે ચકાસી શકાતું નથી. સ્થિતિ તાજી કરો.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>પ્રમાણીકરણ કોડ</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>મોકલી રહ્યા છીએ…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>ચકાસણી ચાલુ છે…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>પ્રમાણીકરણ કોડ મોકલો</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>સત્તાવાર સાઇટ ખોલો</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>સત્તાવાર સાઇટ ખોલી શકાઈ નહીં. {0}</value></data>
@@ -542,16 +541,13 @@
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>જવાબ</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>આ સંદેશનો જવાબ આપો</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>પ્રમાણીકરણની સ્થિતિ વાંચી શકાઈ નહીં.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>પ્રમાણીકરણ થઈ ગયું છે. ખાતરી કરીને માર્ગદર્શક સાથે વાત શરૂ કરો.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>પ્રમાણીકરણ માટેનાં પગલાં જુઓ.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>પ્રમાણીકરણ નિષ્ફળ ગયું. બતાવેલું કારણ જુઓ.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>અધિકૃત પ્રમાણીકરણ પૂરું થવાની રાહ જોવાઈ રહી છે.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam શરૂ કરો</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>પહેલાં AI પસંદ કરો અને અધિકૃત સાઇટ પર પ્રમાણીકરણ કરો. પછી માર્ગદર્શક સાથે વાત કરતાં સેટિંગ ગોઠવો.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>પહેલાં એક AI પસંદ કરીને સત્તાવાર સાઇટ પર લૉગ ઇન કરો. પછી સેટિંગ્સમાં ગમે ત્યારે બીજા AI ઉમેરી શકશો.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>અધિકૃત પ્રમાણીકરણ</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>ખાતરી કરો અને શરૂ કરો</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>સ્થિતિ તાજી કરો</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI બદલો</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>સર્વર બદલો</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>પ્રમાણીકરણ સ્ક્રીન બદલાઈ છે. આગળ વધતાં પહેલાં સ્થિતિ તપાસો.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>અધિકૃત પ્રમાણીકરણ પૂરું કરીને ફરી તપાસો.</value></data>
@@ -848,8 +844,8 @@
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>બ્રાઉઝર ખૂલ્યું નહીં. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>સમાવિષ્ટ દસ્તાવેજ {0} મળ્યો નહીં.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json માં {0} નથી.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>સેટઅપ AIને સોંપો</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>PC ચલાવી શકે એવા AIને GitHubની URL અને વિનંતી આપો.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>સેટઅપ AIને સોંપો (ભલામણ)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>PC ચલાવી શકતા AI (Claude Code, Codex, Cursor વગેરે)ને આ આપીને સર્વર શરૂ કરાવો અને દેખાતું URL અગાઉની સ્ક્રીન પર દાખલ કરો.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URL અને વિનંતી કૉપી કરો</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub બ્રાઉઝરમાં ખોલો</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC માટેની સૂચનાઓ અને ડાઉનલોડ ફાઇલો ખોલો</value></data>
@@ -857,9 +853,9 @@
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>આગળ</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>તમારા PC કે સર્વર પર BellTeam ચલાવો અને આ ઍપથી જોડાઓ.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>પ્રથમ વાર</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker સેટઅપથી ઍપ જોડાણ સુધી</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AIને સોંપો અથવા PC પર 3 પગલાંમાં સેટઅપ કરો</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>સર્વર તૈયાર છે</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>આ જ મશીન પર હોય તો http://localhost:18891 અને એ જ નેટવર્કના બીજા મશીન પર હોય તો તે BellTeamનું URL દાખલ કરો. બાહ્ય જોડાણ માટે HTTPS વાપરો.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>શરૂ કરતી વખતે દેખાતું URL દાખલ કરો (એ જ PC પર http://localhost:18891, ફોન કે બીજા PC પર http://192.168.x.x:18891 વગેરે). બાહ્ય જોડાણ માટે HTTPS વાપરો.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam જોડાણ URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam સાથે જોડાઈ શકાયું નહીં</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>સર્વર ચાલુ છે અને આ ઉપકરણ એ જ નેટવર્ક પર છે તે તપાસીને ફરી પ્રયાસ કરો.</value></data>
@@ -1125,7 +1121,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>શેડ્યૂલ “{0}” કાઢી નાખવામાં આવશે. અગાઉની કામગીરીનાં પરિણામો જળવાશે. આ શેડ્યૂલ પાછું મેળવી શકાશે નહીં.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>ઉપયોગની શરતો</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>સંચાલક: kitepon.dev　સંપર્ક: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>સબ્સ્ક્રિપ્શન વિના ચાલુ રાખો (મફત: પ્રારંભિક સેટઅપ દરમિયાન માર્ગદર્શક સાથે ચેટ, જોવું, નિકાસ)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>મફતમાં સર્વર જોડાણ અને પ્રારંભિક સેટઅપ તરફ આગળ વધો</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>ઉપયોગની શરતો</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>ગોપનીયતા નીતિ</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>સહાય</value></data>
@@ -1195,4 +1191,36 @@
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>આ MCP બદલી શકાતું નથી.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>આ MCP મળ્યું નથી (પહેલેથી કાઢી નાખ્યું છે).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>ઇનપુટ સ્વીકારી શકાયું નથી: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>સત્તાવાર સાઇટ પર લૉગ ઇન કરીને દેખાતો પ્રમાણીકરણ કોડ પેસ્ટ કરો.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>નીચેનો ચકાસણી કોડ કૉપિ કરો, પછી સત્તાવાર સાઇટ ખોલીને કોડ દાખલ કરો અને લૉગ ઇન કરો.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>સત્તાવાર સાઇટ ખોલીને લૉગ ઇન પૂર્ણ કરો. પછી સ્ક્રીન આપમેળે બદલાશે.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>સત્તાવાર લૉગ ઇનની રીત પસંદ કરો.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. સત્તાવાર સાઇટ ખોલીને લૉગ ઇન કરો</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>લૉગ ઇન પછી પ્રમાણીકરણ કોડ દેખાય તો કૉપિ કરો.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>URL કૉપિ કરો</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. ચકાસણી કોડ કૉપિ કરો</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. સત્તાવાર સાઇટ ખોલીને કોડ દાખલ કરો</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>લૉગ ઇન પૂર્ણ થવાની આપમેળે રાહ જોવાઈ રહી છે…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. દેખાતો પ્રમાણીકરણ કોડ પેસ્ટ કરો</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>પ્રમાણીકરણ કોડ પેસ્ટ કરો</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>પેસ્ટ કરો</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>બ્રાઉઝરમાં લૉગ ઇન પૂર્ણ થવાની રાહ જોવાઈ રહી છે… (પછી સ્ક્રીન આપમેળે બદલાશે)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>ટર્મિનલ સ્ક્રીન અને કી નિયંત્રણો બતાવો (મુશ્કેલી આવે ત્યારે)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>CLI શરૂ થઈ રહ્યું છે…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>{0} માટે સત્તાવાર લૉગ ઇન</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>બીજું AI પસંદ કરો</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>લૉગ ઇન પૂર્ણ થયું</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>માર્ગદર્શક સાથે વાતચીત શરૂ કરીને તમારી પહેલી AI ટીમ બનાવી શકો છો.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>માર્ગદર્શક સાથે વાતચીત શરૂ કરો</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max અથવા Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro અથવા OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI ખાતું અથવા API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor ખાતું)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (માત્ર AI માટે અલગ Google ખાતાની ભલામણ)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Antigravity માટેનું Google ખાતું ચકાસો</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>તમારા રોજિંદા Google ખાતાથી અલગ, માત્ર Antigravity માટેના Google ખાતાથી લૉગ ઇન કરવાની ભલામણ કરીએ છીએ. આમ જ આગળ વધવું છે?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>સત્તાવાર ટૂલ તૈયાર થઈ રહ્યું છે… (પહેલી વાર લગભગ 20–30 સેકન્ડ લાગશે)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>સત્તાવાર લૉગ ઇન સ્ક્રીન તૈયાર થઈ રહી છે…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam સર્વર Mac, Windows PC કે Linux પર ચાલે છે (માત્ર ફોન પર ચાલતું નથી). સર્વર ચાલુ હોય તો અગાઉની સ્ક્રીન પર URL દાખલ કરો.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>સર્વર ઇન્સ્ટૉલેશન માર્ગદર્શિકા, માર્ગદર્શક સાથે પ્રારંભિક સેટઅપ, જોવું અને નિકાસ કરવી મફત છે</value></data>
 </root>

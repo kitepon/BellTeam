@@ -21,6 +21,8 @@ public sealed class LiveTerminalViewportTests
         var box = (Border)panel.Children[0];
         var screen = panel.GetLogicalDescendants().OfType<SelectableTextBlock>().Single();
         panel.Update(new(new string('\n', 39), 120, 40, 1, true, true), true);
+        Assert.Equal(LinuxStrings.GuidedAuth_StartingCli, screen.Text);
+        panel.Update(new(new string('\n', 39), 120, 40, 1, false, true), false);
         Assert.False(box.IsVisible);
         panel.Update(new("\n\n  Sign in\n\n> 1" + new string('\n', 35), 120, 40, 2, true, true), true);
         Assert.True(box.IsVisible);
