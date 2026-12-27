@@ -2,7 +2,7 @@
 // no `todo nudge`) -> ONE prompt per lane/owner Bot that is not running and has an in-progress/startable task or an audit_pending phase waiting to be closed.
 // A card whose lane is no Bot and not the Owner goes to the chart's creator Bot instead, asking it to reassign the card (a145).
 const LIMIT = 4000
-// gemini-web seats (Owner 2026-12-16) reach Lattice only through the `lattice` MCP tool {project, args}: no shell, no request_decision, no schedule tool.
+// gemini-web seats (Owner 2026-12-16) reach Lattice only through the `lattice` MCP tool {project, args}: no shell, no schedule tool.
 // Owner 2026-12-17 14:20 JST: a gemini-web seat is never sent a command, flag or JSON arg array; it gets `plain` words (README "Gemini Web: natural language only").
 const act = (web, text, plain) => web ? plain : `\`lattice ${text}\``
 const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now with the lattice tool.\n'
