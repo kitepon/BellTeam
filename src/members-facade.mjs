@@ -71,6 +71,8 @@ export function createMembersFacade({ request, callback, admission, projection, 
   }
   // S5 (remote-seat.md): the save's folder check rides on the returned bot only, never stored.
   const withFolderCheck = ({ bot, folderCheck }) => folderCheck ? { ...bot, folderCheck } : bot
+  // remote-seat.md "Pending-docs drain": its own root with a fresh lease, never awaited by the caller.
+  const drainDocs = botId => { void invoke('profile.syncPendingDocs', { botId }).catch(() => {}) }
   const bots = {
     // These are display projection reads, never fresh authorization.
     get: id => { const bot = projection.get(id); return bot?.deleting ? undefined : bot },
@@ -88,16 +90,27 @@ export function createMembersFacade({ request, callback, admission, projection, 
     remove: (botId, context) => invoke('profile.remove', { botId }, context),
     create: async (input, context = {}) => withFolderCheck(await invoke('profile.create', { input, ...(context.id === undefined ? {} : { id: context.id }) }, context)),
     previewUpdate: async (botId, changes, context) => (await invoke('profile.preview', { botId, changes }, context)).bot,
-    update: async (botId, changes, context) => withFolderCheck(await invoke('profile.update', { botId, changes }, context)),
+    update: async (botId, changes, context) => {
+      const result = await invoke('profile.update', { botId, changes }, context)
+      if (result.folderCheck?.checked !== false) drainDocs(botId)
+      return withFolderCheck(result)
+    },
     // Returns the launch's rulesRevision, or undefined when members could not compute it (rules-relaunch.md).
-    prepareStartupContext: async (botId, shortTermMemory, context) => (await invoke('profile.startup', { botId, shortTermMemory }, context)).rulesRevision,
+    prepareStartupContext: async (botId, shortTermMemory, context) => {
+      const { rulesRevision } = await invoke('profile.startup', { botId, shortTermMemory }, context)
+      drainDocs(botId)
+      return rulesRevision
+    },
     rulesRevision: async (botId, context) => (await invoke('profile.rulesRevision', { botId }, context)).rulesRevision,
     // Remote seat C1/C6 (modules/members/remote-seat.md); execution calls this instead of prepareStartupContext.
-    launchContext: async (botId, { sessionName, shortTermMemory, forkCwd, writeStatic }, context) => (
-      await invoke('profile.launchContext', {
+    launchContext: async (botId, { sessionName, shortTermMemory, forkCwd, writeStatic }, context) => {
+      const { launchContext } = await invoke('profile.launchContext', {
         botId, sessionName, shortTermMemory, ...(forkCwd === undefined ? {} : { forkCwd }), ...(writeStatic ? { writeStatic } : {}),
       }, context)
-    ).launchContext,
+      // An old-cwd fork makes no transfer.
+      if (forkCwd === undefined) drainDocs(botId)
+      return launchContext
+    },
     docs: {
       list: async (botId, context) => (await invoke('docs.list', { botId }, context)).files,
       read: (botId, path, context) => invoke('docs.read', { botId, path }, context),

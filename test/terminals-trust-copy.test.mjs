@@ -492,7 +492,7 @@ test('runOnTerminalStdin: the value is the ssh stdin only, on the Bot\'s own ter
 test('an unswitched terminal without a trust copy: file writes, hooks and codex-home use the pinned ssh; the seat route stays gated; a native key answers KEY_NOT_IN_AGENT', async t => {
   const modes = []
   const native = switched({
-    async runRemote(request) { modes.push(request.args[2]); return { exitCode: 0, stderr: '', stdout: request.args[2] === 'codex-home' ? '{"ok":{"codexHome":"/h"}}\n' : '{"ok":{}}\n' } },
+    async runRemote(request) { modes.push(request.args[2]); return { exitCode: 0, stderr: '', stdout: request.args[2] === 'codex-home' ? '{"ok":{"codexHome":"/h"}}\n' : request.args[2] === 'layout' ? '{"ok":{"dirs":9}}\n' : '{"ok":{}}\n' } },
     async exportBinding({ ref }) { return exported({ ref }) }
   })
   native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
@@ -501,7 +501,7 @@ test('an unswitched terminal without a trust copy: file writes, hooks and codex-
   assert.equal((await connection.writeInstructions({ ...at, body: 'x' })).reason, null)
   assert.equal((await connection.writeClaudeHooks({ ...at, hooks: {} })).reason, null)
   assert.equal((await connection.writeHarnessHooks({ ...at, harness: 'codex', hooks: {} })).reason, null)
-  assert.deepEqual(modes, ['write', 'hooks', 'harness-hooks'])
+  assert.deepEqual(modes, ['layout', 'write', 'hooks', 'harness-hooks'])
   const target = await connection.target({ ...request, harness: 'codex-cli' })
   assert.deepEqual([target.codexHome, 'remote' in target], ['/h', false])
   assert.deepEqual(await connection.remoteFor('owner-macbook'), { reason: 'NOT_SWITCHED' })
@@ -519,32 +519,38 @@ test('simultaneous calls that find the agent empty reload the key once', async t
   assert.deepEqual([Boolean(route.remote), ran.exitCode, loads], [true, 0, 1])
 })
 
-test('F61: one full folder pass per terminal state; writes reuse it, a repeat pass is one layout command, failures forget it', async t => {
-  let made = 0, fail = false, boom = false, layouts = 0
+test('F61: the folder pass is one layout command (serial only without a verdict); writes reuse a ready receipt, failures forget it', async t => {
+  let made = 0, fail = false, boom = false, git = false, layouts = 0
   const native = switched({ async runRemote(request) {
     if (boom) throw Object.assign(new Error('x'), { code: 'TERMINAL_UNAVAILABLE' })
     if (request.args[2] === 'layout') { layouts++; if (fail) { fail = false; return { exitCode: 0, stderr: '', stdout: '{"error":"DOCS_IO_FAILED"}\n' } } }
-    return { exitCode: 0, stderr: '', stdout: '{"ok":{}}\n' }
+    return { exitCode: 0, stderr: '', stdout: request.args[2] !== 'layout' ? '{"ok":{}}\n' : git ? '{"ok":{"git":true}}\n' : '{"ok":{"dirs":9}}\n' }
   } })
   native.pathResult = op => { if (op !== 'make_dir') return { exists: false }; made++; return { exists: true, directory: true, writable: true } }
   const { registry, connection } = await switchedSetup(t, { native })
   const at = { terminalId: 'owner-macbook', botId: 'bot-1' }
   const passes = async run => { made = 0; const answer = await run(); return [answer.reason, made] }
   const open = () => connection.workspace(at), write = () => connection.writeInstructions({ ...at, body: 'x' })
-  assert.deepEqual(await passes(open), [null, 9])
+  assert.deepEqual(await passes(open), [null, 0], 'a cold pass is the one command')
   assert.deepEqual(await passes(write), [null, 0])
   assert.deepEqual(await passes(() => connection.writeClaudeHooks({ ...at, hooks: {} })), [null, 0])
   assert.deepEqual(await passes(open), [null, 0])
-  assert.equal(layouts, 1)
+  assert.equal(layouts, 2)
+  git = true
+  const inside = await open()
+  assert.deepEqual([inside.reason, inside.botDir], ['FOLDER_INSIDE_GIT_REPO', undefined])
+  git = false
   fail = true
   assert.deepEqual(await passes(open), [null, 9], 'a failed layout runs the full pass in the same call')
   boom = true
   assert.equal((await write()).reason, 'TERMINAL_UNAVAILABLE')
   boom = false
-  assert.deepEqual(await passes(write), [null, 9], 'a thrown write forgets')
+  const before = layouts
+  assert.deepEqual(await passes(write), [null, 0])
+  assert.equal(layouts, before + 1, 'a thrown write forgets')
   await registry.update('owner-macbook', { workspaceRoot: '/Users/kite/Other' })
   connection.onRegistryChange({ terminalId: 'owner-macbook' })
-  assert.deepEqual(await passes(open), [null, 9])
+  assert.deepEqual(await passes(open), [null, 0])
 })
 
 test('F98: the layout script remakes deleted sub-folders and refuses a file in the way', async t => {
@@ -556,6 +562,11 @@ test('F98: the layout script remakes deleted sub-folders and refuses a file in t
   const bot = join(root, 'bots', 'bot-1')
   const run = () => { const { command, args } = remoteCommand('layout', bot); return JSON.parse(spawnSync(command, args, { encoding: 'utf8' }).stdout) }
   assert.ok(run().ok)
+  await writeFile(join(root, '.git'), 'gitdir: elsewhere')
+  await rm(join(bot, 'docs'), { recursive: true })
+  assert.deepEqual(run().ok, { git: true })
+  assert.ok(!(await readdir(bot)).includes('docs'), 'nothing is made inside a Git work tree')
+  await rm(join(root, '.git'))
   await rm(join(bot, 'work'), { recursive: true }); await rm(join(bot, 'assets'), { recursive: true })
   assert.ok(run().ok)
   assert.deepEqual((await readdir(bot)).sort(), ['assets', 'docs', 'environment', 'work'])

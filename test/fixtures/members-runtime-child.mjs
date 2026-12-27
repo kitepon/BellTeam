@@ -10,6 +10,16 @@ channel = createMembersChildChannel({ ...dispatcher,
   // slow-owner-read: the first owner.read renders and migrates every profile (f-p12a); it is slow and must not be the ready probe.
   dispatch: async (method, params, context) => {
     if (process.argv[4] === 'slow-owner-read' && method === 'owner.read') { await new Promise(resolve => setTimeout(resolve, 3000)); await writeFile(join(process.argv[3], 'owner-read-done'), '') }
+    // effect-deadline: record the timers each effect is issued with (the parent refuses docs.sync here; only the deadline matters).
+    if (process.argv[4] === 'effect-deadline' && method === 'owner.read') {
+      const real = globalThis.setTimeout, delays = []
+      globalThis.setTimeout = (run, ms, ...rest) => { delays.push(ms); return real(run, ms, ...rest) }
+      const issued = (name, value) => { delays.length = 0; channel.effect(name, value, context).catch(() => {}); return [...delays] }
+      const seen = { docs: issued('terminals.docs.sync', { botId: 'bot-0123abcd', from: 'terminal-a', to: 'terminal-b' }),
+        models: issued('models.read', { harness: 'claude' }) }
+      globalThis.setTimeout = real
+      await writeFile(join(process.argv[3], 'effect-deadlines.json'), JSON.stringify(seen))
+    }
     return dispatcher.dispatch(method, params, context)
   }, control: (method, params, context) => {
   if (process.argv[4] === 'bad-initialize' && method === 'initialize') throw Object.assign(new Error(), { code: 'MEMBERS_FIXTURE_INITIALIZE_FAILED' })

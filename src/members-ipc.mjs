@@ -225,7 +225,8 @@ export function createMembersChildChannel({ validateRequest, dispatch, validateC
       check(validateEffect(method, params, context) !== false)
     }
     else check(validateProjection(params, context) !== false)
-    const attempt = channel.call(kind, method, params, context)
+    // A cold terminal's docs copy outlasts the 60 s default: same value as terminals DOCS_MAX_MS (remote-seat.md "Effect deadline").
+    const attempt = channel.call(kind, method, params, context, method === 'terminals.docs.sync' ? { timeout: 300_000 } : undefined)
     active.add(attempt.completion)
     void attempt.completion.finally(() => active.delete(attempt.completion)).catch(() => {})
     return attempt
