@@ -421,3 +421,32 @@ test('http: no total deadline: headers at once, the body after longer than timeo
   const stalled = setup({ answer: (url, options) => new Response(slowBody(null, options), { status: 200 }) }); stalled.core = createAuthCore({ ...stalled.deps, httpIdleMs: 300 })
   const t0 = Date.now(); assert.deepEqual(await ask(stalled), { outcome: 'error', error: 'The request timed out.' }); assert.ok(Date.now() - t0 < 3000)
 })
+
+test('http GET-only grant: GET passes on the same item; other methods, bodies, method overrides and item extra headers are refused; the full grant is unchanged', async () => {
+  const item = { ...ITEM, http_allow_headers: 'x-extra' }
+  const t = setup({ item, grants: ['http stripe GET'] })
+  assert.equal((await ask(t, { headers: { 'x-extra': '1' } })).outcome, 'granted'); assert.equal(t.seen[0].headers['x-extra'], undefined); assert.equal(t.lines.at(-1).grant, 'get')
+  assert.equal((await ask(t, { stream: false, path: '/v1/x?method=cursor' })).outcome, 'granted') // an ordinary parameter named method
+  for (const extra of [{ method: 'POST' }, { method: 'DELETE' }, { method: 'HEAD' }, { body: Buffer.from('a').toString('base64') }, { path: '/v1/x?method=delete' }, { path: '/v1/x?%6dethod=POST' }, { path: '/v1/x?_method=Delete' }, { method: 'POST', readOnly: false }])
+    assert.equal((await ask(t, extra)).outcome, 'error', JSON.stringify(extra))
+  assert.equal(t.seen.length, 2)
+  const full = setup({ item, grants: ['http stripe'] }); assert.equal((await ask(full, { method: 'POST', headers: { 'x-extra': '1' } })).outcome, 'granted'); assert.equal(full.seen[0].headers['x-extra'], '1'); assert.equal(full.lines.at(-1).grant, undefined)
+  const only = setup({ item: { ...ITEM, http_methods: 'GET' } }); assert.equal((await ask(only, { path: '/v1/x?method=delete' })).outcome, 'error'); assert.equal(only.seen.length, 0) // the item's own limit holds against an override too
+})
+
+test('http GET-only grant: expired or other-folder full grants fall to it; a stop of the item or of the limited grant refuses; without any grant nothing', async () => {
+  const t = setup({ grants: [] })
+  t.store.policy.units[UNIT].grants = [{ command: 'http stripe', expires: '2000-01-01T00:00:00Z' }, { command: 'http stripe', cwd: '/elsewhere' }, { command: 'http stripe GET' }]
+  assert.equal((await ask(t)).outcome, 'granted'); assert.equal((await ask(t, { method: 'POST' })).outcome, 'error')
+  for (const name of ['http stripe', 'http stripe GET']) { t.store.policy.stopped = [name]; assert.equal((await ask(t)).outcome, 'stopped', name) }
+  assert.equal((await ask(setup({ grants: ['http other GET'] }))).outcome, 'denied')
+})
+
+test('http: the rotate path is refused for every caller, encoded or prefixed, before any call (no token refresh either)', async () => {
+  for (const grant of ['http stripe', 'http stripe GET']) {
+    const t = setup({ item: { ...ITEM, http_base: 'https://api.example.com', http_rotate_path: '/refresh_access_token' }, grants: [grant] })
+    for (const path of ['/refresh_access_token?grant_type=x', '/%72efresh_access_token', '/x/../refresh_access_token', '/v1.0/refresh_access_token', '/Refresh_Access_Token/', '//api.example.com//refresh_access_token'])
+      for (const stream of [undefined, '/s/runs/x.sock']) assert.equal((await ask(t, { path, stream })).outcome, 'error', path)
+    assert.equal(t.seen.length, 0)
+  }
+})

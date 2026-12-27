@@ -13,6 +13,10 @@ HTTP_ANSWER_SECONDS = 3600  # op http waits this long for the answer: no fixed t
 # src/auth-mediation-protocol.mjs HTTP_LINE_CEILING (a test keeps them equal): the Owner-ruled message ceiling (100 MiB image as base64 + 4 MiB JSON) as base64 plus 1 MiB.
 # A line over it is refused for that request alone ("The request is too large."); the relay keeps serving.
 MAX_REQUEST = MAX_REPLY = -(-(-(-(100 << 20) // 3) * 4 + (4 << 20)) // 3) * 4 + (1 << 20)
+# Caller-socket request-line admission (README "Caller request-line admission", SEC-342): the same numbers as src/auth-mediation-protocol.mjs (a test keeps them equal).
+CALLER_LINE_COST = 64 << 10
+CALLER_LINE_BUDGET = 2 * MAX_REQUEST + 64 * CALLER_LINE_COST  # request bytes one caller may hold at once
+CALLER_LINE_IDLE, CALLER_LINE_BASE, CALLER_LINE_MIN_RATE, CALLER_MAX_DRAINING = 10, 30, 256 << 10, 16
 SOCKETS = (("container-socket", "container.sock", 0o666), ("host-socket", "host.sock", 0o600))
 # Legacy caller sockets: callers/<name>/<name>.sock, and whoever can open one is that caller. This list only shrinks (a test holds it to the 2026-12-25 snapshot):
 # a new caller is a protected folder the body serves (src/auth-mediation-caller-sockets.mjs), never a relay socket.
@@ -31,10 +35,51 @@ class TooLong(ValueError):
     pass
 
 
-def read_line(conn, limit, seconds):
-    parts, size = [], 0
-    while True:  # only the new chunk is scanned and the parts joined once: re-joining per chunk is quadratic
-        conn.settimeout(seconds)  # idle timeout: no bytes for this long ends the read; a big line on a slow link is not cut
+class Busy(ValueError):
+    def __init__(self, complete=False):
+        super().__init__("busy")
+        self.complete = complete
+
+
+ledger = threading.Lock()
+held, draining = {}, {}  # per caller: request bytes held, refused connections still being drained
+
+
+class Charge:
+    """What one connection holds of its caller's budget."""
+
+    def __init__(self, unit):
+        self.unit, self.size = unit, 0
+
+    def grow(self, size):
+        with ledger:
+            more = max(size, CALLER_LINE_COST) - self.size
+            if more <= 0:
+                return True
+            used = held.get(self.unit, 0)
+            if used + more > CALLER_LINE_BUDGET:
+                return False
+            held[self.unit] = used + more
+            self.size += more
+            return True
+
+    def release(self):
+        with ledger:
+            if self.size:
+                held[self.unit] -= self.size
+                self.size = 0
+
+
+def read_line(conn, limit, seconds, charge=None):
+    line, size, started = bytearray(), 0, time.monotonic()  # one growing buffer: a trickled line holds no object per chunk
+    while True:  # only the new chunk is scanned: re-joining per chunk is quadratic
+        wait = seconds  # idle timeout: no bytes for this long ends the read; a big line on a slow link is not cut
+        if charge:  # a caller socket also has a total deadline that grows with the bytes received
+            left = started + CALLER_LINE_BASE + size / CALLER_LINE_MIN_RATE - time.monotonic()
+            if left <= 0:
+                raise ValueError("slow")
+            wait = min(seconds, left)
+        conn.settimeout(wait)
         chunk = conn.recv(65536)
         if not chunk:
             raise ValueError("closed")
@@ -42,9 +87,11 @@ def read_line(conn, limit, seconds):
         if size > limit:
             raise TooLong()
         end = chunk.find(b"\n")
-        parts.append(chunk if end < 0 else chunk[:end])
+        if charge and not charge.grow(size):
+            raise Busy(end >= 0)
+        line += chunk if end < 0 else chunk[:end]
         if end >= 0:
-            return b"".join(parts)
+            return line
 
 
 def drain(conn):
@@ -60,6 +107,31 @@ def drain(conn):
 
 def reply(conn, obj):
     conn.sendall(json.dumps(obj).encode() + b"\n")
+
+
+def refuse(conn, unit, error, complete=False):
+    """Answers a refused caller. At most CALLER_MAX_DRAINING refused connections per caller are read on (bytes dropped) so it can read the answer; past that, closed at once."""
+    try:
+        reply(conn, {"outcome": "error", "error": error})
+    except OSError:
+        return
+    with ledger:
+        if complete or draining.get(unit, 0) >= CALLER_MAX_DRAINING:
+            return
+        draining[unit] = draining.get(unit, 0) + 1
+    try:
+        conn.shutdown(socket.SHUT_WR)
+        until = time.monotonic() + CALLER_LINE_IDLE
+        while (left := until - time.monotonic()) > 0:
+            conn.settimeout(left)
+            chunk = conn.recv(65536)
+            if not chunk or b"\n" in chunk:
+                break
+    except OSError:
+        pass
+    finally:
+        with ledger:
+            draining[unit] -= 1
 
 
 def peer_of(conn):
@@ -121,74 +193,95 @@ def open_run_listener():
 
 def handle(conn, via, unit=None):
     with conn:
+        charge = Charge(unit) if unit else None
         try:
-            request = json.loads(read_line(conn, MAX_REQUEST, READ_SECONDS))
-            if not isinstance(request, dict):
-                raise ValueError("not an object")
-        except TooLong:
-            reply(conn, {"outcome": "error", "error": "The request is too large."})
-            drain(conn)  # read and drop what the client still sends, so closing does not reset the connection before it reads the answer
-            return
-        except (ValueError, OSError):
-            return reply(conn, {"outcome": "error", "error": "Bad request."})
-        peer = None
-        if via == "container-socket":
-            try:
-                uid, cwd, pid = peer_of(conn)
-            except OSError:
-                uid, cwd, pid = -1, "", 0
-            if uid != SEAT_UID or not cwd.startswith("/"):
-                return reply(conn, {"outcome": "unknown-caller", "error": "The caller is not registered."})
-            peer = {"uid": uid, "cwd": cwd}
-            if request.get("op") == "admin":
-                peer["program"] = program_of(pid)
-        listener = path = None
-        held_stream = False
-        try:
-            answer_seconds = HTTP_ANSWER_SECONDS if request.get("op") == "http" else BODY_SECONDS
-            body = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            body.settimeout(answer_seconds)
-            for wait in range(50):  # a full queue on the body socket answers EAGAIN at once on a socket with a timeout (same as the client's ask()); wait up to 5 s
-                try:
-                    body.connect(BODY)
-                    break
-                except BlockingIOError:
-                    if wait == 49:
-                        raise
-                    time.sleep(0.1)
-            with body:
-                frame = {"via": via, "peer": peer, "request": request}
-                if unit:
-                    frame["unit"] = unit  # the caller socket's own path: its identity
-                if request.get("op") in ("run", "http-stream"):
-                    if not streams.acquire(blocking=False):
-                        return reply(conn, {"outcome": "error", "error": "The module is busy; try again."})
-                    held_stream = True
-                    listener, path = open_run_listener()  # the module child joins this socket; the client's line cannot name it
-                    frame["stream"] = path
-                body.sendall(json.dumps(frame).encode() + b"\n")
-                line = read_line(body, MAX_REPLY, answer_seconds)
-            conn.sendall(line + b"\n")
-            if listener and json.loads(line).get("outcome") == "granted":
-                listener.settimeout(10)
-                other, _ = listener.accept()
-                other.settimeout(None)
-                conn.settimeout(None)
-                up = threading.Thread(target=pump, args=(conn, other), daemon=True)
-                up.start()
-                pump(other, conn)  # until the module ends the run
-                other.close()
-        except (OSError, ValueError) as e:
-            reply(conn, {"outcome": "error", "error": f"The authentication module is not running ({type(e).__name__}: {e})."})  # the reason (closed, timed out, refused) shows in the caller's log
+            serve_line(conn, via, unit, charge)
         finally:
-            if held_stream:
-                streams.release()
-            if listener:
-                listener.close()
-                try:
-                    os.unlink(path)
-                except OSError:
-                    pass
+            if charge:
+                charge.release()
+
+
+def serve_line(conn, via, unit, charge):
+    busy = "The module is busy; try again."
+    try:
+        if charge and not charge.grow(0):
+            return refuse(conn, unit, busy)
+        request = json.loads(read_line(conn, MAX_REQUEST, CALLER_LINE_IDLE if charge else READ_SECONDS, charge))
+        if not isinstance(request, dict):
+            raise ValueError("not an object")
+    except Busy as e:
+        charge.release()  # before the refusal is drained
+        return refuse(conn, unit, busy, e.complete)
+    except TooLong:
+        if charge:
+            charge.release()
+            return refuse(conn, unit, "The request is too large.")
+        reply(conn, {"outcome": "error", "error": "The request is too large."})
+        drain(conn)  # read and drop what the client still sends, so closing does not reset the connection before it reads the answer
+        return
+    except (ValueError, OSError):
+        return reply(conn, {"outcome": "error", "error": "Bad request."})
+    peer = None
+    if via == "container-socket":
+        try:
+            uid, cwd, pid = peer_of(conn)
+        except OSError:
+            uid, cwd, pid = -1, "", 0
+        if uid != SEAT_UID or not cwd.startswith("/"):
+            return reply(conn, {"outcome": "unknown-caller", "error": "The caller is not registered."})
+        peer = {"uid": uid, "cwd": cwd}
+        if request.get("op") == "admin":
+            peer["program"] = program_of(pid)
+    listener = path = None
+    held_stream = False
+    try:
+        answer_seconds = HTTP_ANSWER_SECONDS if request.get("op") == "http" else BODY_SECONDS
+        body = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        body.settimeout(answer_seconds)
+        for wait in range(50):  # a full queue on the body socket answers EAGAIN at once on a socket with a timeout (same as the client's ask()); wait up to 5 s
+            try:
+                body.connect(BODY)
+                break
+            except BlockingIOError:
+                if wait == 49:
+                    raise
+                time.sleep(0.1)
+        with body:
+            frame = {"via": via, "peer": peer, "request": request}
+            if unit:
+                frame["unit"] = unit  # the caller socket's own path: its identity
+            if request.get("op") in ("run", "http-stream"):
+                if not streams.acquire(blocking=False):
+                    return reply(conn, {"outcome": "error", "error": "The module is busy; try again."})
+                held_stream = True
+                listener, path = open_run_listener()  # the module child joins this socket; the client's line cannot name it
+                frame["stream"] = path
+            body.sendall(json.dumps(frame).encode() + b"\n")
+            line = read_line(body, MAX_REPLY, answer_seconds)
+        request = frame = None  # answered: the request is no longer held
+        if charge:
+            charge.release()
+        conn.sendall(line + b"\n")
+        if listener and json.loads(line).get("outcome") == "granted":
+            listener.settimeout(10)
+            other, _ = listener.accept()
+            other.settimeout(None)
+            conn.settimeout(None)
+            up = threading.Thread(target=pump, args=(conn, other), daemon=True)
+            up.start()
+            pump(other, conn)  # until the module ends the run
+            other.close()
+    except (OSError, ValueError) as e:
+        reply(conn, {"outcome": "error", "error": f"The authentication module is not running ({type(e).__name__}: {e})."})  # the reason (closed, timed out, refused) shows in the caller's log
+    finally:
+        if held_stream:
+            streams.release()
+        if listener:
+            listener.close()
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
 
 
 def bind(path, mode):
@@ -224,7 +317,11 @@ def drop_retired(folder):
 def serve(s, via, unit=None):
     while True:
         conn, _ = s.accept()
-        threading.Thread(target=handle, args=(conn, via, unit), daemon=True).start()
+        try:
+            threading.Thread(target=handle, args=(conn, via, unit), daemon=True).start()
+        except RuntimeError as e:  # no thread for this one connection: it is closed and the socket keeps accepting
+            print(f"auth-mediation relay: no thread: {e}", file=sys.stderr, flush=True)
+            conn.close()
 
 
 def main():

@@ -44,7 +44,9 @@ function target(fields, request) {
   // A host name (a Compose service) is taken only for a bearer item; callHttp then connects only to an address it has verified as private.
   const plainOk = base.protocol === 'http:' && fields.http_allow_plain === '1' && (privateAddress(base.hostname) || (fields.http_auth === 'bearer' && isName(base.hostname)))
   if ((base.protocol !== 'https:' && !plainOk) || base.username || base.password || base.search || base.hash) throw refuse('The key item has no usable base URL.')
-  const methods = (fields.http_methods ?? 'GET').toUpperCase().split(/[\s,]+/u).filter(Boolean)
+  const listed = (fields.http_methods ?? 'GET').toUpperCase().split(/[\s,]+/u).filter(Boolean)
+  const methods = request.readOnly ? listed.filter(m => m === 'GET') : listed // readOnly: the caller holds only the "http <name> GET" grant
+  if (request.readOnly && request.body !== undefined) throw refuse('This method is not allowed for this key.')
   if (!METHODS.includes(request.method) || !methods.includes(request.method)) throw refuse('This method is not allowed for this key.')
   // An encoded slash, backslash, NUL or dot could be read as a separator by the server but not by the URL check below: a path that hides a separator is refused outright.
   if (!/^\/[^\s#\\]*$/u.test(request.path) || /%(?:2f|5c|00|2e|3f|23)/iu.test(request.path.split('?')[0])) throw refuse('The path is not usable.')
@@ -55,6 +57,14 @@ function target(fields, request) {
   if (exact || relative) url.search = request.path.includes('?') ? request.path.slice(request.path.indexOf('?')) : ''
   const prefix = base.pathname.replace(/\/$/u, '')
   if (url.origin !== base.origin || (url.pathname + '/').slice(0, prefix.length + 1) !== prefix + '/') throw refuse('The path leaves the key\'s API.')
+  // Some APIs (Graph) let a query override the method: an override must be a method this request may use. A "method" parameter with another value is an ordinary parameter.
+  for (const [key, value] of url.searchParams) if (/^_?method$/iu.test(key) && /^(?:get|head|post|put|patch|delete|options|trace|connect)$/iu.test(value) && !methods.includes(value.toUpperCase())) throw refuse('This method is not allowed for this key.')
+  // The module rotates the token itself; a caller on that path would be handed a NEW token, which the output scrubbing does not know.
+  if (fields.http_rotate_path !== undefined) {
+    const plain = path => path.toLowerCase().replace(/\/+/gu, '/').replace(/\/$/u, '')
+    let asked; try { asked = decodeURIComponent(url.pathname) } catch { throw refuse('The path is not usable.') }
+    if (plain(asked).endsWith(plain(fields.http_rotate_path))) throw refuse('The path is not usable.')
+  }
   // Per-method path limits: "GET:/messages/,POST:/" = a method listed here may only be used under its paths (relative to the base path). A method not listed is limited only by http_methods.
   const limits = (fields.http_method_paths ?? '').split(',').map(x => x.trim()).filter(Boolean).map(x => { const i = x.indexOf(':'); return [x.slice(0, i).toUpperCase(), x.slice(i + 1)] })
   if (limits.some(([m, p]) => !METHODS.includes(m) || !p.startsWith('/'))) throw refuse('The key item has a path limit that cannot be read.') // fail closed: a typo must not leave the method unlimited
@@ -342,7 +352,8 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
   if (fields.http_rotate_path !== undefined) {
     if (!rotation || !/^\/[^\s#?\\]*$/u.test(fields.http_rotate_path)) throw refuse('The key item cannot be refreshed here.')
     let basePath; try { basePath = new URL(fields.http_base).pathname } catch { throw refuse('The key item has no usable base URL.') }
-    target({ ...fields, http_methods: 'GET' }, { method: 'GET', path: basePath }) // the same https / private-plain rule as the request itself, BEFORE the token is sent anywhere
+    target({ ...fields, http_methods: 'GET', http_rotate_path: undefined }, { method: 'GET', path: basePath }) // the same https / private-plain rule as the request itself, BEFORE the token is sent anywhere
+    target(fields, request) // a request that will be refused must not trigger a token refresh
     fields = { ...fields, http_secret: await rotated(fields, rotation.item, rotation.state, fetchImpl, rotation.audit) }
   }
   const url = target(fields, request)
@@ -358,7 +369,7 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
   }
   if (fields.http_pin_sha256) { if (fields.http_proxy_host || fields.http_proxy_discover) throw refuse('A pinned origin cannot go through a proxy.'); if (!/^[0-9A-Fa-f:]{64,95}$/u.test(fields.http_pin_sha256)) throw refuse('The key item has no usable pin.'); fetchImpl = pinnedFetch(fields.http_pin_sha256, proxyDeps.pinTls) }
   const headers = {}
-  const allowed = (fields.http_allow_headers ?? '').split(',').map(h => h.trim().toLowerCase()).filter(h => /^[a-z0-9-]{1,64}$/u.test(h) && h !== 'authorization' && h !== 'host' && h !== 'content-length') // item-listed extra caller headers
+  const allowed = (request.readOnly ? '' : fields.http_allow_headers ?? '').split(',').map(h => h.trim().toLowerCase()).filter(h => /^[a-z0-9-]{1,64}$/u.test(h) && h !== 'authorization' && h !== 'host' && h !== 'content-length') // item-listed extra caller headers
   for (const [name, value] of Object.entries(request.headers ?? {})) if ((SAFE_REQUEST_HEADER.test(name.toLowerCase()) || allowed.includes(name.toLowerCase())) && typeof value === 'string') headers[name.toLowerCase()] = value
   let body = request.body === undefined ? undefined : Buffer.from(request.body, 'base64')
   let secrets = [], oauth = null, qts = null
