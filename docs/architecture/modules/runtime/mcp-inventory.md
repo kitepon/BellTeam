@@ -33,6 +33,18 @@ flowchart LR
 | `personalMcps` handoff | SeatRuntime.call stdin | list of validated records, never argv/env/log | personal-mcp-store | n/a |
 | overlay `/srv/bellteam/shared/tools/harness-products.local.json` | read by configureHarnessEntries | array of E2 items; same `product` replaces in place, else `after: <product>`, else appended; absent = silent | host (Trony/Emma place it) | invalid item reported and skipped |
 
+## Registration after a CLI is installed (i5 finding 1)
+
+```mermaid
+flowchart LR
+  Press["install button / recheck<br/>(usage harnessCli)"] -->|"harnessCli.watch (parent window)"| Gate["parent: was this harness absent?"]
+  Gate -->|yes| Resync["McpInventory.resync()"]
+  Resync --> Pass["configureHarnesses (every harness)"]
+  Pass --> Restart["idle seats restart"]
+```
+
+The boot pass cannot register products for a CLI that is not there (`claude mcp add` fails with ENOENT), and before this edge nothing ran the pass again. Owner of the trigger: the parent assembly (`application-runtime.mjs`); the state it keeps is the last reported CLI state per harness, in memory, seeded from `harnessCli.installed()` at subscription. A restart needs none of it: the boot pass sees the installed CLI. Without a usage window (older usage module) or without seats (no McpInventory) nothing is subscribed.
+
 ## McpInventorySync (state x event -> next state)
 
 | State | Event | Next state | Exit / persistence |
@@ -46,6 +58,8 @@ flowchart LR
 | ApplyFailed | POST /sync, next add/remove | Applying | self-exit: retry re-applies all harnesses including removal tombstones |
 | Synced or ApplyFailed (projected) | P5 `write_failed` | ApplyFailed (projected; the stored state is unchanged) | self-exit: the next successful pass (再同期 or the 60 s timer) returns to the stored state |
 | Synced or ApplyFailed | any other configure-harnesses pass completes (boot, members, feature switch) | Synced or ApplyFailed by its `personalFailures` | `SeatRuntime.watchRegistration`, the one funnel of every pass; during Applying the apply itself decides |
+| Synced or ApplyFailed | an AI CLI becomes usable after boot: `harnessCli.watch` reports a harness `installed` whose last reported state in this Body was `not_installed`, `installing` or `failed` | Applying | the same serialized re-apply as 再同期, then idle seats restart; one trigger per transition (an update of an installed CLI, `checking` and the first report of an installed CLI do not trigger) |
+| Applying | the same CLI transition | Applying, then Applying once more | queued on the same chain, so the pass that runs last has seen the new CLI |
 | any | Body restart | Synced, or ApplyFailed if the boot configure returned `personalFailures` | `watchRegistration` replays the last completed pass to a late subscriber |
 
 ## Per-harness delta pruning
