@@ -116,7 +116,18 @@ Wrong-target guard (kept): a remote member with no terminals/ingress ports (olde
 
 ## Terminal products' and user tools' MCP servers across a resume (I4b, bug-remote-seat-user-tool-resume)
 
-`target()` may return `mcpServers` (stdio definitions of KiteTab / agent-desktop / KiteRecall for claude-code, and for Codex / Grok / Cursor / Antigravity from Aiterm 0.70.193 on both the container and the terminal; [terminals README](../terminals/README.md) decides which). Execution does not look at the harness: it spreads them first into `mcp_config`, so `bellteam`, `call-bridge` and user tools win a name clash; no `replace`.
+`target()` may return `mcpServers` (stdio definitions of KiteTab / agent-desktop / KiteRecall for claude-code, and for Codex / Grok / Cursor / Antigravity from Aiterm 0.70.193 on both the container and the terminal; [terminals README](../terminals/README.md) decides which). Execution does not look at the harness and adds no `replace` to them. On a name clash in `mcp_config` the order is (i5 Finding A): `bellteam` / `call-bridge` > the terminal's product server > the user tool served through the Body. A user tool is the server host's own definition, so sending it under a product's name would make the terminal seat drive the server's browser.
+
+```mermaid
+flowchart LR
+  U[userTools.list names] -->|name not offered by the terminal| H[http seat url/user/name: runs on the server host]
+  T[target mcpServers] -->|offered name, wins over a user tool| S[stdio: runs on the terminal]
+  H --> C[mcp_config]
+  S --> C
+  B[bellteam, call-bridge: always win] --> C
+```
+
+A name the terminal does not offer (product not ready there) still comes from the user tool, as before. The set of names sent is unchanged by this order, so the resume rules below are unchanged; on the saved attempt the same order applies to the saved names.
 
 A resume of a hibernated seat must name the same MCP servers as its launch, else Aiterm answers `AGENT_RESUME_CONFLICT` and the transport closes the record and starts fresh (the conversation is lost). Execution cannot tell before the launch whether Aiterm will resume, so the refusal is the signal.
 
