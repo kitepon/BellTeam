@@ -13,7 +13,10 @@ flowchart TD
   Hook["CLI終了hookでThroughlineへ記録"] --> Pending["SelfTurns: 開始時pendingを最大4本まで並行read"]
   Pending --> Batch["pending以外を公開observer-check<br/>256件かつUTF8 JSON 1MiB内で直列分割"]
   Batch --> Validate["全結果のschema/id/順序/status/tokenを確認"]
-  Validate -->|"changed / resync / error"| Observer["既observer-read v2<br/>全page・固定throughを読む<br/>変わったBotは最大4本まで並行、状態の保存は1本ずつ(F34)"]
+  Validate -->|"error for this Bot"| Backoff{"error backoff due?<br/>(r5)"}
+  Backoff -->|"yes"| Observer
+  Backoff -->|"no"| Next
+  Validate -->|"changed / resync"| Observer["既observer-read v2<br/>全page・固定throughを読む<br/>変わったBotは最大4本まで並行、状態の保存は1本ずつ(F34)"]
   Validate -->|"unchanged"| Next["次chunk / 次巡"]
   Observer --> Origin["self / 子の結果から始まったターンを選ぶ"]
   Words --> Dedup["同じ回答の先頭と一致する分だけ除く"]
@@ -44,6 +47,54 @@ flowchart TD
 checkは共通rootの既runnerをbase環境で使い、readは各projectの既接続を使う。stdinはJSON+EOF、AbortSignalはoptions、合計16MiB既上限/nonzero拒否/stdio close後回収はruntime契約を保持。停止後に次の起動をしない。runtimeの旧signature窓口除去は担当差分と同時結合した。製品契約/内部図はThroughline担当の正本へ辿り、正式package/公開/本番の成立は固定開発候補の受領とは分ける。
 
 この二つは観測元も責任も違う。新しい共通poll managerを作る理由にはならない。Throughline内部やAiterm内部のターン判定は、公開返却との境界で留める。
+
+## Observation failures (BugHub 9d0288c9 r5, design)
+
+Cause: one unreadable historical rollout makes `observer-check` answer `status: error` (`E_OBSERVER_CHECK_SOURCE`) for that project on every cycle. SelfTurns treats it as changed with no token, so it reads the Bot every 5 s forever. Command failures also lose their code (`SEAT_PROCESS_FAILED` only) and their target. The source defect is Throughline's (tl1); the contracts below are BellTeam's side.
+
+### Per-Bot read pacing while check answers error
+
+State is memory only, one entry per Bot: `{delay, until}`. The interval starts at 5 s, doubles, and stops at 60 s.
+
+| State | Event | Next |
+| --- | --- | --- |
+| normal | check `error` | read now; no new turn: backoff 5 s |
+| backoff | check `error`, before `until` | no read; backoff unchanged |
+| backoff | check `error`, `until` reached, read completes with no new turn | backoff, delay doubled (max 60 s) |
+| backoff | check `error`, read accepts a new turn | normal (next cycle reads again) |
+| backoff | check `changed` / `unchanged` / `resync_required` | normal, ordinary handling of that result |
+| any | read fails or `projection_pending` | the existing `pending` path (read every cycle, no check); backoff entry unchanged |
+| any | process restart | normal |
+
+Self-exit: any non-error check result, or a new turn, returns to normal. A turn finished during backoff is read at most 60 s later; nothing is dropped, because the read cursor is kept. `checkToken` is never set from an error.
+
+### Environment of Throughline reads
+
+`observer-read` runs with `createSeatProcessRunner(project, { environment: 'base' })`, as `observer-check` already does, so a read no longer sources the Bot's `environment/env.sh`. The same applies to `src/throughline-context.mjs` (execution, k1).
+
+### Closed reason and target
+
+`observer-check` (`src/observer-check.mjs`) and `observer-read` (`src/self-turns.mjs`) call the seat runner with `{ acceptNonzero: true }` and classify a non-zero exit with one shared function exported by `observer-check.mjs`. First match wins:
+
+| Input | `reason` |
+| --- | --- |
+| exit signal | `SEAT_PROCESS_SIGNAL_<SIGNAL>` (e.g. `SEAT_PROCESS_SIGNAL_SIGKILL`) |
+| stderr has the wrapper line `BELLTEAM_SEAT_COMMAND_FAILED` | `BELLTEAM_SEAT_COMMAND_FAILED` |
+| a stderr JSON line whose `code` matches `^E_OBSERVER_[A-Z_]{1,60}$` (Throughline writes its closed error there and exits 1) | that code |
+| anything else | `SEAT_PROCESS_FAILED` |
+
+No other stderr text, path or message leaves the function. The code crosses the existing `runtime.observer.check/read` effect as the error `code`.
+
+The child diagnostic is `{code: 'CONVERSATION_OBSERVATION_FAILED', reason, target?}`. `target` is the existing `SelfTurns.fail` key: `check`, `poll`, `state`, `child-result`, or a Bot ID `^bot-[a-z0-9_-]{1,64}$`; a key of any other shape is left out. Report frequency is unchanged (once per target until its reason changes or it succeeds).
+
+| Step | Contract | Owner / task |
+| --- | --- | --- |
+| `self-turns.mjs` `fail()` | `report(message, {reason, target})` | N102, n1 |
+| `conversation/dispatcher.mjs` report | diagnostic carries `target` when present | N102, n1 |
+| `conversation-ipc.mjs` `validDiagnostic` | accepts exact `code`, `code,reason`, or `code,reason,target` with the closed shape above; a retained child without `target` stays valid | Molly, m1 |
+| diagnostics record | keeps the same JSON in `diagnostic_log`; fingerprint stays `code:module` | Signal, s1 |
+
+Order: an older parent rejects the extra key and closes the channel, so the parent side (m1, s1) must be live before a conversation child that sends `target`.
 
 ## 報告が不足した時だけ、通常通知へ戻す
 
