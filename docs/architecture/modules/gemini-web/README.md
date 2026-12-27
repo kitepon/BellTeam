@@ -149,7 +149,7 @@ sequenceDiagram
 
 ### Throughline との引き継ぎ（gw75、オーナー指示 2026-12-24。gw15c の「Throughline を使わない」を置き換える）
 
-Web の席には CLI のフックが無いので、gemini-web が自分で書き、自分で読む。使うのは Throughline の公開 CLI（`turn-ingest` は 0.26.0 から。契約は Throughline の `docs/architecture/turn-ingest.md`）だけで、どちらも runtime `seat-process`（席ユーザー）で 10 秒の期限つきで呼ぶ。`projectPath` / `--project` は席の project（代わりの CLI 席と同じ）。
+Web の席には CLI のフックが無いので、gemini-web が自分で書き、自分で読む。使うのは Throughline の公開 CLI（`turn-ingest` は 0.26.0 から。契約は Throughline の `docs/architecture/turn-ingest.md`）だけで、どちらも runtime の共通 Throughline runner（[契約](../runtime/container-update-bundled.md#throughline-run-by-the-server-bughub-abf1b020a986-r6)：server 自身の実体を席ユーザー・設置 root・`environment: 'base'` で起こす。Bot の `PATH` と `environment/env.sh` は使わない）で 10 秒の期限つきで呼ぶ。`projectPath` / `--project` は席の project（代わりの CLI 席と同じ）。
 
 ```mermaid
 flowchart LR
