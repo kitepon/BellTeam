@@ -156,8 +156,11 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     const at = now(), policy = await store.read(), caller = await identify(request), item = `http ${request.name}`
     const rec = { time: at.toISOString(), request_id: randomUUID(), caller: caller ? callerKey(caller) : null, item, via: request.via, cwd: request.cwd ?? request.unit, method: request.method, path: request.path.split('?')[0] }
     if (!caller) { record(rec, 'unknown-caller'); return { outcome: 'unknown-caller', error: 'The caller is not registered.' } }
-    const verdict = authorize(policy, caller, item, request.cwd ?? request.unit, at.getTime())
+    let verdict = authorize(policy, caller, item, request.cwd ?? request.unit, at.getTime()), readOnly = false
+    if (verdict === 'denied') { verdict = authorize(policy, caller, `${item} GET`, request.cwd ?? request.unit, at.getTime()); readOnly = verdict === 'granted' }
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); record(rec, verdict); return { outcome: verdict, error: REFUSALS[verdict] } }
+    if (readOnly) rec.grant = 'get'
+    request = { ...request, readOnly } // always set here, never the caller's value
     const found = await readItem(item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return unread(rec, found)
     if (request.stream) { // streaming mode (README F23): same checks, the body is piped on the relay's stream socket
