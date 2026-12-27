@@ -126,22 +126,17 @@ All optional integrations remain disabled until configured in app Settings or wi
 
 For remote access outside your LAN, configure Cloudflare Tunnel + Cloudflare Access pointing to TCP port `18891` on your host. Call Bridge MCP ships as a separate public container; using the optional [Bridge Distribution Setup (JA)](../distribution/server/bridge/README.md) lets you deploy and update it standalone and link it to BellTeam on demand. Full setup details and HTTP APIs are documented in [First-Time Onboarding & Optional Features](onboarding.en.md).
 
-## Optional Built-in Browser Sidecar (`compose.browser-sidecar.yaml`)
+## Built-in Browser Sidecar
 
-BellTeam's Isolated Live Browser (where Bots open and inspect web pages and the Owner can watch or take over live) runs inside a dedicated Chromium sidecar container (`bellteam-browser`). It is **opt-in** and disabled by default — when omitted, browser tool calls simply return `BROWSER_SIDECAR_UNAVAILABLE` while all other server features operate normally.
+BellTeam's Isolated Live Browser (where Bots open and inspect web pages and the Owner can watch or take over live) runs inside a dedicated Chromium sidecar container (`bellteam-browser`). It is part of the standard installation. If its image pull or start fails, installing or updating the server still succeeds and only browser tool calls are unavailable; retry from the update screen's restart or by running `sh install.sh` again.
 
-To enable it, download `compose.browser-sidecar.yaml` alongside `compose.yaml` (if not already present), add it to `COMPOSE_FILE` in `.env`, and run `sh install.sh`:
-
-```dotenv
-COMPOSE_FILE=compose.yaml:compose.browser-sidecar.yaml
-```
+Existing installs get it by re-downloading `compose.yaml` and `install.sh` and running `sh install.sh`, or from the app: after a server update, the same version is offered once more and that run adds the sidecar.
 
 Key architectural properties of the sidecar:
 - Runs on the same internal Compose network as `bellteam` without adding any mounts to the `bellteam` body container.
 - Capped at **16 GB RAM**; browser login sessions live in a dedicated `browser-profiles` Docker volume (excluded from core server backups).
 - Outbound traffic is locked down at container startup via `iptables` so the browser cannot reach private LANs, loopback, link-local, CGNAT ranges, or the `bellteam` container itself (preventing SSRF). The container holds `NET_ADMIN` momentarily during startup strictly to install those egress rules, then drops privileges (`CapEff=0`) before running Chromium as an unprivileged user.
-- Override the image via `BELLTEAM_BROWSER_IMAGE` (defaults to `ghcr.io/kitepon/bellteam-browser:latest`).
-- **Disabling the sidecar**: After removing `compose.browser-sidecar.yaml` from `COMPOSE_FILE` and running `sh install.sh`, run `docker compose rm -sf bellteam-browser` to stop and remove the running sidecar container (otherwise the old sidecar container stays running and continues reserving up to 16 GB of RAM).
+- Override the image via `BELLTEAM_BROWSER_IMAGE` (the default is pinned by digest).
 
 ## Subscription & Data Persistence
 
