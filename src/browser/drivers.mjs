@@ -116,6 +116,9 @@ export async function connectSidecarCdp(sidecarEndpoint, profileSlot) {
   return { ws, launched }
 }
 
+// Visits by Bots must not count as customers: the kitepon.dev counters load nothing while this cookie is set (README "Analytics opt-out").
+const optOutCookies = () => [{ name: 'kitepon_analytics_optout', value: '1', domain: '.kitepon.dev', path: '/', secure: true, sameSite: 'Lax', expires: Math.floor(Date.now() / 1000) + 365 * 86_400 }]
+
 export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdpTimeoutMs = 20_000 }) {
   const { ws, launched } = await connectSidecarCdp(sidecarEndpoint, profileSlot)
 
@@ -178,6 +181,11 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     ws.close()
     throw err
   }
+  // A failure is logged, not thrown: it costs one counted visit, not the Bot's browser.
+  const setOptOut = browserContextId => sendCdp('Storage.setCookies', { cookies: optOutCookies(), ...(browserContextId ? { browserContextId } : {}) })
+    .catch(err => console.warn('[browser] analytics opt-out cookie not set:', err?.code ?? err?.message))
+  // Bot profiles only: the owner profile is the Owner's own browsing.
+  if (profileSlot === 'shared' || profileSlot.startsWith('seat-')) await setOptOut()
 
   eventListeners.add(msg => {
     if (msg.method === 'Browser.downloadWillBegin' && msg.params?.guid) {
@@ -275,6 +283,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     async createIsolatedTab() {
       const { browserContextId } = await sendCdp('Target.createBrowserContext')
       try {
+        await setOptOut(browserContextId)
         const { targetId } = await sendCdp('Target.createTarget', { url: 'about:blank', browserContextId })
         isolatedContexts.set(targetId, browserContextId)
         await ensureAttached(targetId)

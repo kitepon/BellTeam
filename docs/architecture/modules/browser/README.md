@@ -459,6 +459,10 @@ seat / run-host / other container --X--> TCP 7788 (listens on the sidecar's loop
 | Done | On a live install a seat (uid 1000, without sudo) gets `EACCES` on the socket and a refused TCP 7788, and the Body's `/api/browser/runtime` is `ready` |
 | Verified | Real Docker 2026-12-27 (GitHub run 52125769844, throwaway branch): a `nocopy` mount created first, then the old-image mount, seeds 1002:1002 0755; after the directory step 1002:1001 0750; volume options `null`; uid 1001 connects, uid 1000 gets `EACCES`, also after restart and recreate; an unseeded root-owned volume yields no socket. Not run: the real images, the updater, a Body swap |
 
+## Analytics opt-out
+
+Every Bot profile slot (`seat-<botId>`, `shared`) gets the cookie `kitepon_analytics_optout=1` on `.kitepon.dev` when its driver connects, before any page (engine and P-CDP alike), and the `browser_ux_audit` context gets it before its navigation. It stops the kitepon.dev counters (`measurement-screen-design.md` section 9 of the measurement project), so Bot visits are not counted as customers. It is the same on every install and is sent to kitepon.dev only. The `owner` profile, Gemini slots and external Chrome are never touched.
+
 ## P-CDP `browser-cdp`: filtered CDP for KiteTab (slice I2; audit a5 CONDITIONAL_PASS, C1-C3 adopted; the internal-port route is integration's)
 
 Contract: `isabel-commercial-integration.md` 3.1-3.3 (distribution design, audits a1/a2). This section is how the browser module builds it; the allow list and the filter rules are that contract's 3.2, and only what differs is written here.
