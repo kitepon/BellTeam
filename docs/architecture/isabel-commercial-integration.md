@@ -150,8 +150,8 @@ Self-checks: `kitetab --version` + endpoint file, `agent-desktop list-windows` (
 
 Slot (frozen now, not wired):
 
-- MCP `{"command": "kiterecall", "args": ["mcp"]}`, entry file `config/kiterecall-harness-entries.json`; CLI `kiterecall open|keep`.
-- Server side it reuses P-LAUNCH's state file (`KITETAB_STATE_FILE`) and scope (`KITETAB_SCOPE`); it reads History from `KITETAB_CHROME_DIR`, which is in the sidecar volume and **not visible to the Body**. So server-side history recall needs a further port and is not promised by this slot; the first delivery is desktop / terminal only.
+- MCP `{"command": "kiterecall", "args": ["mcp"]}`; CLI `kiterecall open|keep`. Desktop / terminal only in this delivery: there is no server-side Body entry.
+- A server-side entry is not possible as it stands: it reads History from `KITETAB_CHROME_DIR`, which is in the sidecar volume and **not visible to the Body**, so server-side history recall needs a further port and is not promised by this slot.
 - TypeSafe: the user supplies their own key or answer command. BellTeam ships none. Page text (masked), titles and host/path are sent to TypeSafe; the settings screen must say so.
 
 Gate: `comprehensive-audit / kiterecall-20261227 / t8` done. Until then the image and terminal upkeep contain nothing of KiteRecall. After t8 its owner makes the repository public and tags `v0.4.0`; terminals install that tag with `uv`. PyPI is not required.
