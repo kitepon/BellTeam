@@ -8,6 +8,7 @@ import { ConfigurationLock } from './configuration-lock.mjs'
 import { ConfigurationRequests } from './configuration-requests.mjs'
 import { BotGoals } from './bot-goals.mjs'
 import { SeatTurns } from './seat-turns.mjs'
+import { SeatActivity } from './seat-activity.mjs'
 import { IdleSessions, IDLE_CLOSE_MS, approvalBoxWakeDecisions, approvalBoxVersionAsSeat } from './idle-sessions.mjs'
 import { HOLD, SOFT, memoryPressure } from './memory-pressure.mjs'
 import { LaunchGate } from './launch-gate.mjs'
@@ -252,11 +253,11 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   if (handoff?.activity) {
     // Same live registry: stop/queue/steer/isIdle keep seeing turns the previous engine still follows.
     const activity = handoff.activity
+    // A hot swap keeps the previous release's object and class (host-factory.md "engine handoff adoption"): rebind it in
+    // place (the old engine still uses it) and add only the fields it lacks.
+    Object.setPrototypeOf(activity, SeatActivity.prototype)
+    for (const [key, value] of Object.entries(transport.activity)) if (!(key in activity)) activity[key] = value
     transport.activity = activity
-    // A predecessor older than the non-Codex word watch has no sent-cursor map.
-    activity.sentCursors ??= new Map()
-    // A predecessor older than the fork port has no fork registry (execution/fork.md).
-    activity.forks ??= new Map()
     for (const key of ['active', 'jobs', 'watches', 'followedTurns', 'configurationChanges', 'dispatches', 'waking']) transport[key] = activity[key]
   }
   transport.activity.recoverCapacity = continuation ? context => {
@@ -390,6 +391,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       for (const key of ['sessions', 'stopVersions', 'stopSessions', 'sessionChanges'])
         if (m[key] instanceof Map) transport.sessionState[key] = transport[key] = m[key]
       if (handoff.unconfirmedJobs instanceof Map) transport.unconfirmedJobs = handoff.unconfirmedJobs
+      // An older release's turn watch names no session; only now does session() read the adopted pointers.
+      for (const watch of handoff.activity.watches.values()) watch.nativeSession ??= transport.session(watch.bot)
     } else for (const key of ['sessions', 'stopVersions', 'stopSessions']) for (const entry of m[key]) transport.sessionState[key].set(...entry)
     Object.assign(requests, m.requests, { restoring: Promise.resolve() })
     administration.applications = m.applications
