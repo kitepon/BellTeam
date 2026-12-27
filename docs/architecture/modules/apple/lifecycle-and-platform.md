@@ -8,10 +8,11 @@
 
 ```mermaid
 flowchart TD
-  Cold["起動直後（更新後を含む）: bootstrap→enterConversations<br/>phase=ready → billing.connect → billing.refreshAccess<br/>（最初のactiveはready前で読めないので、ここで1回読む）"] --> Apple
+  Cold["起動直後（更新後を含む）: bootstrap→enterConversations<br/>phase=ready → backgroundでなければSSE開始 → billing.connect → billing.refreshAccess<br/>（最初のactiveはready前で読めないので、ここで1回読む）"] --> Apple
   Root["BellBotApp.onChange scenePhase<br/>アプリ全体の集約（全sceneがbackgroundの時だけbackground）"] --> Scene["AppStore.sceneChanged<br/>sceneと診断状態を更新"]
-  Scene --> Active["activeかつready<br/>前のforegroundTaskをcancel"]
-  Active --> Flush["BellAPI.resetConnections<br/>専用session.flush・cookie保持"]
+  Scene --> Active["activeかつready"]
+  Active -->|"SSEが残っている（inactiveから戻った等）"| Keep["BellAPI.resetConnectionsだけ<br/>SSEと読込済みの値は保つ"]
+  Active -->|"SSEがない"| Flush["前のforegroundTaskをcancel<br/>BellAPI.resetConnections<br/>専用session.flush・cookie保持"]
   Flush --> Start["すぐstartEvents（readyの合図が一覧を一度読む）"]
   Start --> Parallel["並行（互いを待たない）<br/>AI全体停止状態GET／本体の購読状態GET／<br/>StoreKit本人権利確認→端末の役割の確認"]
   Start --> Fallback["2秒たってもreadyが無ければ一覧を直接読む"]
@@ -19,6 +20,8 @@ flowchart TD
   Scene --> Background["background<br/>foregroundTaskとSSE/資源再取得を取消"]
   Scene --> Inactive["inactive<br/>AppStoreでは停止分岐なし"]
 ```
+
+SSEが残ったまま前面へ戻る場合も接続プールは必ず捨てる。`resetConnections` は進行中のSSEを切らず、以後の要求だけを新しい接続にする。起動処理（`enterConversations`）が背景で終わる時はSSEと通知登録を始めないので、次の前面復帰は全経路を通る。
 
 StoreKit本人権利確認は`LocalAccount.start`で、起動直後（ready到達時）・前面復帰に加え、Storeが後から届ける更新（`Transaction.updates`：更新後の初回起動で端末の写しが遅れている時の更新・復元）でも読み直す。読んだ件数・各購入の拒否コード（`ended`など）・`paid`は`Logger(app.bellteam.bellbot, billing)`に残す。
 

@@ -454,6 +454,10 @@ final class BellAPI {
                 appStateAtStart: startedState, appStateAtEnd: diagnostics.requestAppStateSnapshot(),
                 returnedResponse: returnedResponse, errorCode: errorCode, metrics: metrics)
         }
+        // A PATCH is never resent, so it must not ride a pooled connection that may be dead: a session of its own has an empty pool (eb39292e).
+        let writeSession = method == "PATCH"
+            ? URLSession(configuration: session.configuration, delegate: session.delegate, delegateQueue: nil) : nil
+        defer { writeSession?.finishTasksAndInvalidate() }
         do {
             let (data, response): (Data, URLResponse)
             let firstStartedAt = Date()
@@ -462,7 +466,7 @@ final class BellAPI {
             let firstStartedContinuousTick = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
             let firstState = diagnostics.requestAppStateSnapshot()
             do {
-                (data, response) = try await session.data(for: request, delegate: metrics)
+                (data, response) = try await (writeSession ?? session).data(for: request, delegate: metrics)
                 attemptDetails.append(recordedAttempt(startedAt: firstStartedAt, startedTick: firstStartedTick,
                     startedContinuousTick: firstStartedContinuousTick, startedState: firstState,
                     returnedResponse: true, errorCode: nil, metrics: metrics.snapshot()))
