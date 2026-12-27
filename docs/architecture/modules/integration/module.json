@@ -6,6 +6,7 @@
   "external": false,
   "provides": [
     "HTTP/MCP",
+    "seat-name",
     "HTTP/SSE",
     "diagnostics",
     "remote-seat-port",
@@ -170,6 +171,7 @@
     "src/mcp-tools.mjs",
     "src/mcp-show-image.mjs",
     "src/seat-mcp.mjs",
+    "src/seat-name.mjs",
     "src/seat-image-tray.mjs",
     "src/auth-http-stream.mjs",
     "src/remote-seat-port.mjs",

@@ -10,6 +10,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema, isInitializeRequest } fr
 
 import { bellTeamTools, callBellTeamTool, callOwnerSeatTool, forkWritesProject, ownerSeatTools } from './mcp-tools.mjs'
 import { MCP_IMAGE } from './members/profiles-mcp.mjs'
+import { seatCandidates } from './seat-name.mjs'
 import { readJson } from './http-response.mjs'
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 import { hostRefusal } from './server-address.mjs'
@@ -19,6 +20,7 @@ import { readMemberSummary } from './members-facade.mjs'
 // 席の名札。各CLIの設定が、席のCLIの環境変数 AITERM_SESSION_ID をこのヘッダへ写す（harness-config.mjs）。
 // Aitermは席のCLIを Bot ID（アカウント席は `<botId>-<1st|2nd>-<base36>`）の名前のセッションで起こし、この変数をセッションごとに必ず付ける。
 // 席が起こした子は自分のセッション名を持つので、台帳に無い名札になる。
+export { seatCandidates }
 export const SEAT_HEADER = 'X-Bellteam-Seat'
 export const SEAT_VARIABLE = 'AITERM_SESSION_ID'
 export const LAUNCH_HEADER = 'X-Bellteam-Launch-Id'
@@ -42,16 +44,6 @@ export const SEAT_SESSION_IDLE_MS = 6 * 60 * 60 * 1000
 const FORK_CALL_KEYS = 256
 
 const INSTRUCTIONS = 'BellTeamのBot、プロフィール、アバター、予定、直接会話、ルーム、長期記憶、RAGはこのMCPで扱う。セキュリティの問題（SEC番号の所見）の一覧・詳細・登録・編集・完了・再開は、bughub_で始まる道具でBugHubへ記録する。'
-
-// Bot ids the seat name can speak for: the name itself, then for an account seat
-// (`<botId>-<1st|2nd>-<base36>`, execution harness-accounts ACCOUNT_SLOTS) the Bot id before that suffix.
-// A fork session name never speaks by name; only execution's forkSeat registry
-// or a fork credential makes it a seat (remote-seat-ingress.md SK02).
-export function seatCandidates(value) {
-  if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(value) || value.includes('-fork-')) return []
-  const account = /^(.+)-(?:1st|2nd)-[a-z0-9]+$/u.exec(value)?.[1]
-  return account ? [value, account] : [value]
-}
 
 export async function seatCredentialMatches({ botId, sessionName, kind }, forkSeat) {
   if (typeof botId !== 'string' || typeof sessionName !== 'string') return false

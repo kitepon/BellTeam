@@ -11,3 +11,13 @@ Noncommercial use is free. An active BellTeam subscription also permits business
 https://kitepon.dev/en/apps/bellteam/terms/
 Any other commercial use requires a separate license: contact@kitepon.dev
 The structure sensor inside Lattice (sensor/) is third-party work under the MIT License; see sensor/LICENSE and sensor/NOTICE in the package.
+
+## Browser and desktop tools
+The BellTeam server image also installs the following. Each package keeps its own license text in its installed folder under the global node_modules.
+
+- KiteTab (`kitetab`): MIT License, Copyright (c) 2026 kitepon.dev — https://github.com/kitepon/kitetab
+- agent-browser: Apache License 2.0 — https://github.com/vercel-labs/agent-browser
+- Chrome DevTools MCP (`chrome-devtools-mcp`): BSD-3-Clause, Copyright The Chromium Authors — https://github.com/ChromeDevTools/chrome-devtools-mcp
+- ws: MIT License, Copyright (c) 2011 Einar Otto Stangvik, 2013 Arnout Kazemier and contributors, 2016 Luigi Pinca and contributors — https://github.com/websockets/ws
+
+agent-desktop (Apache License 2.0, https://github.com/vercel-labs/agent-desktop) is installed on terminals only, not in the server image.

@@ -1,0 +1,55 @@
+{
+  "schema": "bellteam.harness-entries.v1",
+  "product": "kitetab",
+  "version": "1",
+  "mcpServers": {
+    "kitetab": {
+      "claude": {
+        "type": "stdio",
+        "command": "/usr/local/bin/bellteam-kitetab",
+        "args": [
+          "mcp"
+        ]
+      },
+      "codex": {
+        "command": "/usr/local/bin/bellteam-kitetab",
+        "args": [
+          "mcp"
+        ],
+        "env_vars": [
+          "AITERM_SESSION_ID",
+          "BELLTEAM_HOME",
+          "BELLTEAM_ROOT"
+        ]
+      },
+      "grok": {
+        "command": "/usr/local/bin/bellteam-kitetab",
+        "args": [
+          "mcp"
+        ],
+        "enabled": true
+      },
+      "cursor": {
+        "command": "/usr/local/bin/bellteam-kitetab",
+        "args": [
+          "mcp"
+        ],
+        "env": {
+          "AITERM_SESSION_ID": "${env:AITERM_SESSION_ID}",
+          "BELLTEAM_HOME": "${env:BELLTEAM_HOME}",
+          "BELLTEAM_ROOT": "${env:BELLTEAM_ROOT}"
+        }
+      },
+      "gemini": {
+        "command": "/usr/local/bin/bellteam-kitetab",
+        "args": [
+          "mcp"
+        ]
+      }
+    }
+  },
+  "hooks": {},
+  "owns": {
+    "commandIncludes": []
+  }
+}

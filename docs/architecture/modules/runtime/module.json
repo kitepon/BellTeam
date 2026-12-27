@@ -88,6 +88,10 @@
     {
       "module": "browser",
       "port": "browser-cdp"
+    },
+    {
+      "module": "integration",
+      "port": "seat-name"
     }
   ],
   "source": [
@@ -111,6 +115,7 @@
     "src/kitetab-launcher.mjs",
     "config/kitetab-harness-entries.json",
     "test/kitetab-launcher.test.mjs",
+    "docs/architecture/isabel-commercial-integration.md",
     "src/run-seat-aiterm-launch.mjs",
     "src/rtk-hooks.mjs",
     "src/aiterm-hooks.mjs",
