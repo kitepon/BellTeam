@@ -9,7 +9,7 @@ Goal: a commercial install gets KiteTab, agent-desktop and (after its gate) Kite
 
 | Product | Artifact / pin | Public surface | Human steps | Licence |
 | --- | --- | --- | --- | --- |
-| KiteTab | npm `kitetab@0.1.2` (Node >= 22); pins `agent-browser 0.45.1`, `chrome-devtools-mcp 1.17.0` | `kitetab relay|mcp|ab`, `kitetab-ssh`, endpoint file `KITETAB_STATE_FILE` | own Chrome: remote debugging toggle, "Allow" per relay start; macOS service also needs Remote Login + Full Disk Access | MIT |
+| KiteTab | npm `kitetab@0.1.2` (Node >= 22); pins `agent-browser 0.45.1`, `chrome-devtools-mcp 1.17.0` | `kitetab relay|mcp|ab`, `kitetab-ssh`, endpoint file `KITETAB_STATE_FILE` (`url`, `token`, `proofKey`) | own Chrome: remote debugging toggle, "Allow" per relay start; macOS service also needs Remote Login + Full Disk Access | MIT |
 | KiteTab MCP (optional add-on, separate package) | npm `kitetab-mcp@0.1.2`; does not pin the two tools above | `kitetab-mcp` MCP, `setup / doctor / uninstall` | load its Chrome extension; OS helper permissions | MIT |
 | agent-desktop (third party, Vercel Labs) | npm `agent-desktop@1.4.1` with per-platform binaries and sha256 files | `agent-desktop <cmd>`, `agent-desktop mcp` | macOS 13+ Accessibility grant; Windows 10 1809+; Ubuntu 24.04+ | Apache-2.0 |
 | KiteRecall | `0.4.0`, Python 3.12 + uv; **private repo, no registry artifact**; README says Preview | `kiterecall open|keep|mcp|ab|install|status` | TypeSafe API key (the user's own), Chrome remote debugging | MIT |
@@ -50,7 +50,7 @@ graph LR
 | Relation to `browser-mcp` | Coexist. `browser-mcp` keeps owner handoff, live view, file upload/download and the owner profile. KiteTab adds agent-browser and chrome-devtools-mcp on the same per-bot / shared profile, so logins are shared. |
 | Relation to `chrome-ops` external mode | Unchanged by this design. |
 | agent-desktop | Not installed: the containers have no desktop with an accessibility tree. |
-| `kitetab-mcp` | **Not server-side in this design**: it drives Chrome through its own extension and host (on Linux, its own development Chrome) and has no port to attach to a remote CDP endpoint. Open item O2. |
+| `kitetab-mcp` | **Not server-side in this design**: optional desktop add-on that drives the user's own Chrome through its extension; it replaces neither `chrome-ops-mcp` nor `browser-mcp` (confirmed by its owner). |
 
 ### 3.1 Ports
 
@@ -86,7 +86,7 @@ Owner of installation on a terminal: `terminals` maintenance (Crust), the same p
 
 | Component | Automatic | Left to the person (shown as a named not-ready reason) |
 | --- | --- | --- |
-| KiteTab core | `npm install -g kitetab@pin`; register MCP; install the relay service with the package's `deploy/` installers (Linux, Windows) | Chrome remote debugging toggle and "Allow"; macOS: Remote Login and Full Disk Access, then run its installer. BellTeam never changes these |
+| KiteTab core | `npm install -g kitetab@pin`; register MCP; install the relay service with the package's `deploy/` installers (they work from the global npm install; `deploy/linux/install.sh`, `deploy/windows/register-task.ps1`); restart the service after an upgrade | Chrome remote debugging toggle and "Allow"; macOS: Remote Login and Full Disk Access, then run its installer. BellTeam never changes these |
 | `kitetab-ssh` | ships with the same package; used to reach a relay on another machine the user already reaches by SSH | SSH access |
 | agent-desktop | `npm install -g agent-desktop@1.4.1`; register `agent-desktop mcp` | macOS Accessibility grant |
 | KiteTab MCP add-on | install package | load extension, `kitetab-mcp setup` (offered, not run unattended) |
@@ -110,7 +110,7 @@ Slot (frozen now, not wired):
 - Server side it reuses P-LAUNCH's state file (`KITETAB_STATE_FILE`) and scope (`KITETAB_SCOPE`); it reads History from `KITETAB_CHROME_DIR`, which is in the sidecar volume and **not visible to the Body**. So server-side history recall needs a further port and is not promised by this slot; the first delivery is desktop / terminal only.
 - TypeSafe: the user supplies their own key or answer command. BellTeam ships none. Page text (masked), titles and host/path are sent to TypeSafe; the settings screen must say so.
 
-Gate: `comprehensive-audit / kiterecall-20261227 / t8` done. Until then the image and terminal upkeep contain nothing of KiteRecall. Shipping also needs a public artifact customers can fetch (O3).
+Gate: `comprehensive-audit / kiterecall-20261227 / t8` done. Until then the image and terminal upkeep contain nothing of KiteRecall. After t8 its owner makes the repository public and tags `v0.4.0`; terminals install that tag with `uv`. PyPI is not required.
 
 ## 6. Versions, updates, notices
 
@@ -127,13 +127,14 @@ Gate: `comprehensive-audit / kiterecall-20261227 / t8` done. Until then the imag
 | I3 image pin, launcher, harness entry, notices | Molly | I1, I2 |
 | I4 terminal upkeep for KiteTab and agent-desktop | Crust | - |
 | I5 product test on real installs (server + 3 OS) | Centi | I3, I4 |
-| I6 KiteRecall wiring | Molly / Crust | gate, O3 |
+| I6 KiteRecall wiring | Molly / Crust | gate, public `v0.4.0` |
 
-## 8. Open items
+## 8. Answers from the product owner (2026-12-27) and what is left
 
-| ID | Question | Who |
-| --- | --- | --- |
-| O1 | Accept P-UP as a KiteTab port? Also: do the `deploy/` installers work from a global npm install (README says a service needs a clone)? | Isabel |
-| O2 | Is `kitetab-mcp` wanted server-side? It needs an attach-to-CDP port first. Does it replace `chrome-ops-mcp`? | Isabel |
-| O3 | How will KiteRecall be distributed to customers (public repo / PyPI)? | Isabel |
-| O4 | macOS over SSH: which process receives the Accessibility grant for agent-desktop? Verify on a real Mac before I4 claims Ready | Isabel / Crust |
+| Point | Result |
+| --- | --- |
+| P-UP | Accepted as a standalone KiteTab port (environment only, behaviour unchanged when unset). Its design is audited before I1. |
+| `deploy/` from a global npm install | Works without a clone. |
+| `kitetab-mcp` | Not server-side; optional on desktops; replaces nothing. |
+| KiteRecall distribution | Public repository with tag `v0.4.0` after t8, fetched with `uv`. |
+| Left to verify in I4 | macOS over SSH: the Accessibility grant is expected to apply to the SSH responsible process (`sshd-keygen-wrapper`), not to `agent-desktop`. Confirm on a real Mac before reporting Ready. |
