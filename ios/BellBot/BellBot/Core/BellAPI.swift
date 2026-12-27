@@ -454,8 +454,8 @@ final class BellAPI {
                 appStateAtStart: startedState, appStateAtEnd: diagnostics.requestAppStateSnapshot(),
                 returnedResponse: returnedResponse, errorCode: errorCode, metrics: metrics)
         }
-        // A PATCH is never resent, so it must not ride a pooled connection that may be dead: a session of its own has an empty pool (eb39292e).
-        let writeSession = method == "PATCH"
+        // A write is never resent, so it must not ride a pooled connection that may be dead: a session of its own has an empty pool (eb39292e).
+        let writeSession = method != "GET"
             ? URLSession(configuration: session.configuration, delegate: session.delegate, delegateQueue: nil) : nil
         defer { writeSession?.finishTasksAndInvalidate() }
         do {
@@ -471,7 +471,7 @@ final class BellAPI {
                     startedContinuousTick: firstStartedContinuousTick, startedState: firstState,
                     returnedResponse: true, errorCode: nil, metrics: metrics.snapshot()))
             }
-            catch let error as URLError where request.httpMethod == "GET" && Self.isDeadConnection(error.code,
+            catch let error as URLError where method == "GET" && Self.isDeadConnection(error.code,
                 reused: metrics.snapshot()?.transactionMetrics.last?.isReusedConnection == true,
                 beforeTimeout: Double(DispatchTime.now().uptimeNanoseconds - firstStartedTick) / 1e9
                     < min(request.timeoutInterval, session.configuration.timeoutIntervalForRequest)) {

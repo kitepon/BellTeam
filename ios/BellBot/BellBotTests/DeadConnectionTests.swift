@@ -79,6 +79,43 @@ final class DeadConnectionTests: XCTestCase {
         }
         let _: [String: String] = try await api.get("/api/rooms/r/messages", timeout: 2)
     }
+
+    /// eaab32ef: a write is never resent, so it must not be put on a pooled connection that has gone silent.
+    func testWritesNeverRideAPooledDeadConnection() async throws {
+        let listener = try NWListener(using: .tcp, on: .any)
+        let queue = DispatchQueue(label: "dead-writes")
+        listener.newConnectionHandler = { connection in
+            connection.start(queue: queue)
+            var requests = 0
+            func receive() {
+                connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, _, error in
+                    guard data != nil, error == nil else { return }
+                    requests += 1
+                    if requests == 1 {
+                        let body = "{}"
+                        let head = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: \(body.utf8.count)\r\n\r\n"
+                        connection.send(content: Data((head + body).utf8), completion: .contentProcessed { _ in })
+                    }
+                    receive()
+                }
+            }
+            receive()
+        }
+        let ready = expectation(description: "listening")
+        listener.stateUpdateHandler = { if case .ready = $0 { ready.fulfill() } }
+        listener.start(queue: queue)
+        await fulfillment(of: [ready], timeout: 5)
+        defer { listener.cancel() }
+        let port = try XCTUnwrap(listener.port?.rawValue)
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 3
+        let api = BellAPI(baseURL: URL(string: "http://127.0.0.1:\(port)"), session: URLSession(configuration: configuration))
+
+        let _: [String: String] = try await api.get("/api/rooms/r/messages", timeout: 2)
+        let _: [String: String] = try await api.post("/api/rooms/r/messages", body: ["message": "x"], timeout: 2)
+        let _: [String: String] = try await api.put("/api/user-rules", body: ["rules": "x"])
+        try await api.delete("/api/rooms/r")
+    }
 }
 
 private final class Counter: @unchecked Sendable {

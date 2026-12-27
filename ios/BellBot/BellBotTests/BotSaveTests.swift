@@ -221,6 +221,31 @@ final class BotSaveTests: XCTestCase {
         XCTAssertEqual(fixture.methods, ["PATCH", "GET"])
     }
 
+    func testPostPutAndDeleteEachUseTheirOwnSession() async throws {
+        let writes: [(String, (BellAPI) async throws -> Void)] = [
+            ("POST", { let _: [String: String] = try await $0.post("/api/x", body: [String: String]()) }),
+            ("PUT", { let _: [String: String] = try await $0.put("/api/x", body: [String: String]()) }),
+            ("DELETE", { try await $0.delete("/api/x") })
+        ]
+        for (method, write) in writes {
+            let fixture = SaveFixture(saved: oldSettings, applyBeforeFailure: true, readData: Data("{}".utf8))
+            SaveProtocol.fixture = fixture
+            let configuration = URLSessionConfiguration.ephemeral
+            configuration.protocolClasses = [SaveProtocol.self]
+            let discarded = expectation(description: "the \(method) session is discarded")
+            let recorder = InvalidationRecorder(discarded)
+            let session = URLSession(configuration: configuration, delegate: recorder, delegateQueue: nil)
+            addTeardownBlock { session.invalidateAndCancel(); SaveProtocol.fixture = nil }
+            let api = BellAPI(baseURL: URL(string: "https://save.test.invalid")!, session: session,
+                              diagnostics: BellDiagnostics(onReport: { _, _, _, _ in }),
+                              cookieStorage: configuration.httpCookieStorage!)
+            try await write(api)
+            await fulfillment(of: [discarded], timeout: 3)
+            XCTAssertFalse(recorder.sessions.contains { $0 === session })
+            XCTAssertEqual(fixture.methods, [method])
+        }
+    }
+
     func testTimedOutWriteAlsoChecksTheSavedContent() async throws {
         let fixture = SaveFixture(saved: oldSettings, applyBeforeFailure: true, writeError: .timedOut)
         let result = try await makeAPI(fixture).saveBotSettings(id: "member", settings: newSettings, originalFastMode: false)
