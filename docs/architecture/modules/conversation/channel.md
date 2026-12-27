@@ -1,6 +1,6 @@
 # 会話子のchannel: 機能・データ流・状態遷移
 
-2026-12-10。所有: N102（会話・履歴）。対象ファイルは module.json の source に載せた `src/conversation-channel.mjs`（peer）、`src/conversation-entry.mjs`（子の入口）、`src/conversation-streams.mjs`、`src/conversation-input.mjs`、`src/conversation/{callbacks,effects,native,requests}.mjs`。転送の枠（`src/module-streams.mjs`, `src/module-ipc.mjs`）と親組立（`src/conversation-ipc.mjs`, module-process）はruntime（モリー）の所有で、ここでは契約（port）としてだけ描く。
+2026-12-10。呼出し期限と元native待ちの図は [process.md](process.md)、`fork.ask` の条件は [fork-inquiry.md](fork-inquiry.md#fork-wait-continuation-bughub-ef83d4ee-r10)。所有: N102（会話・履歴）。対象ファイルは module.json の source に載せた `src/conversation-channel.mjs`（peer）、`src/conversation-entry.mjs`（子の入口）、`src/conversation-streams.mjs`、`src/conversation-input.mjs`、`src/conversation/{callbacks,effects,native,requests}.mjs`。転送の枠（`src/module-streams.mjs`, `src/module-ipc.mjs`）と親組立（`src/conversation-ipc.mjs`, module-process）はruntime（モリー）の所有で、ここでは契約（port）としてだけ描く。
 
 ## 機能とデータ流
 

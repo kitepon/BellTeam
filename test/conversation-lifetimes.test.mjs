@@ -195,3 +195,20 @@ test('onSummary exists only for a delivery registered with delivery.summary', as
   })
   assert.deepEqual(sent, [['delivery.summary', { text: '表示幅の修正を頼む' }]])
 })
+
+test('a fork continuation is returned until the fork background ends and a rejection leaves nothing unconfirmed', async () => {
+  const gate = new ConversationLifetimes(), root = gate.enter()
+  const delivery = register(gate, root, { kinds: ['delivery.status', 'delivery.words', 'delivery.answer'] })
+  const binding = { ...gate.binding(delivery, 'delivery.status') }
+  delete binding.callbackKind
+  const background = deferred()
+  gate.claimNative(delivery, { deliveryId: 'delivery-a', target: 'bot-a', kind: 'notify' })
+  assert.equal(gate.getNativeContinuation(delivery, binding), null)
+  gate.trackForkContinuation(delivery, background.promise)
+  gate.trackCompletion(delivery, background.promise)
+  assert.equal(gate.getNativeContinuation(delivery, binding), background.promise)
+  background.reject(new Error('fork failed'))
+  await tick()
+  assert.equal(gate.getNativeContinuation(delivery, binding), null)
+  assert.equal(gate.snapshot().unconfirmed, false)
+})

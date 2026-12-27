@@ -2761,6 +2761,7 @@ export class AitermTransport {
         const result = await this.geminiWebSeats.forkInquiry(bot, envelope, { forkId, sessionName, row, forks: this.activity.forks, onStatus, onAnswer, onTurnEnd,
           track: background => {
             this.trackCompletion(background)
+            if (conversationDelivery) this.conversationAdmission.trackForkContinuation(conversationDelivery, background)
             if (conversationDelivery) this.conversationAdmission.trackCompletion(conversationDelivery, background)
             background.then(finishDelivery, finishDelivery)
           } })
@@ -2863,6 +2864,7 @@ export class AitermTransport {
     })()
     this.trackCompletion(background)
     if (conversationDelivery) {
+      this.conversationAdmission.trackForkContinuation(conversationDelivery, background)
       this.conversationAdmission.trackCompletion(conversationDelivery, background)
       background.then(finishDelivery, finishDelivery)
     }
