@@ -37,7 +37,6 @@
   "products.desktop": "This connection cannot control the desktop (there is no interactive desktop session).",
   "products.retry": "This terminal could not be checked. It will be retried at the next launch.",
   "products.allowNote": "Chrome will ask you to Allow on first use.",
-  "products.port": "Port 9223 on this terminal is used by another program, possibly an older browser relay. To use KiteTab, stop that program; KiteTab is installed at the next launch.",
   "products.uv": "Install uv on this terminal.",
   "products.recallRun": "To use KiteRecall, run this on this terminal: {command}",
   "products.typesafeKey": "Write your TypeSafe API key in a file, then run: {command} (to carry over jev-bookmarks settings: kiterecall install)",

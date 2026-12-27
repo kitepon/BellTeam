@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import test from 'node:test'
@@ -12,7 +13,7 @@ const { upkeep } = createRequire(import.meta.url)('../src/terminals/products-rem
 const temp = async t => { const dir = await mkdtemp(join(tmpdir(), 'products-')); t.after(() => rm(dir, { recursive: true, force: true })); return dir }
 
 test('the KiteTab pin is the higher of Body\'s value and the minimum; anything but x.y.z is the minimum', () => {
-  assert.deepEqual(['0.2.0', '0.1.10', '0.1.3', 'latest', undefined].map(kitetabPin), ['0.2.0', '0.1.10', '0.1.4', '0.1.4', '0.1.4'])
+  assert.deepEqual(['0.3.0', '0.2.10', '0.2.0', 'latest', undefined].map(kitetabPin), ['0.3.0', '0.2.10', '0.2.1', '0.2.1', '0.2.1'])
 })
 
 test('the terminal program installs the pins once, and a failed install is reported per product without throwing', async t => {
@@ -39,32 +40,57 @@ test('the terminal program leaves a run held by a live process alone', async t =
   assert.deepEqual(await inner, { busy: true })
 })
 
-test('another program on the relay port: no service is installed until it is free; ours that lost the port asks a person too', async t => {
-  const home = await temp(t), installs = []
-  const unit = join(home, '.config', 'systemd', 'user', 'kitetab.service')
-  for (const [name, version] of [['kitetab', '0.1.4'], ['agent-desktop', '1.4.1']]) {
-    const dir = join(home, '.bellteam', 'products', 'lib', 'node_modules', name)
-    mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'package.json'), JSON.stringify({ version }))
+test('a taken relay port: the installer gets KITETAB_PORT=0, also for our own stopped service; macOS gets the command to run', async t => {
+  const home = await temp(t), calls = []
+  const modules = join(home, '.bellteam', 'products', 'lib', 'node_modules')
+  for (const [name, version] of [['kitetab', '0.2.1'], ['agent-desktop', '1.4.1']]) {
+    mkdirSync(join(modules, name), { recursive: true }); writeFileSync(join(modules, name, 'package.json'), JSON.stringify({ version }))
   }
-  const exec = (command, args) => {
-    if (args.includes('--version')) return { status: 0, stdout: '0.1.4\n' }
-    if (command === 'sh') { installs.push(args[0]); mkdirSync(join(home, '.config', 'systemd', 'user'), { recursive: true }); writeFileSync(unit, join(home, '.bellteam', 'products', 'lib', 'node_modules', 'kitetab')); return { status: 0, stdout: '' } }
+  const units = join(home, '.config', 'systemd', 'user'), unit = join(units, 'kitetab.service')
+  const writeUnit = port => { mkdirSync(units, { recursive: true }); writeFileSync(unit, `${join(modules, 'kitetab')} ${port}`) }
+  const exec = (command, args, options) => {
+    if (args.includes('--version')) return { status: 0, stdout: '0.2.1\n' }
+    if (command === 'sh') { calls.push(`install:${options.env.KITETAB_PORT ?? 'default'}`); writeUnit(`--port "${options.env.KITETAB_PORT ?? relayPort}"`); return { status: 0, stdout: '' } }
+    if (args.includes('start')) calls.push('start')
+    if (args.includes('is-enabled') || command === 'launchctl') return { status: 0, stdout: '' }
     return { status: 1, stdout: '' }
   }
   const other = createServer(socket => socket.destroy())
   t.after(() => other.close())
   await new Promise(resolve => other.listen(0, '127.0.0.1', resolve))
   const relayPort = other.address().port
-  const run = () => upkeep({ kitetab: '0.1.4', agentDesktop: '1.4.1' }, { platform: 'linux', arch: 'x64', home, env: {}, execPath: process.execPath, nodeVersion: '22.1.0', exec, waitMs: 1, relayPort })
-  assert.deepEqual([(await run()).kitetab.reason, installs.length], ['KITETAB_PORT_IN_USE', 0])
-  mkdirSync(join(home, '.config', 'systemd', 'user'), { recursive: true }); writeFileSync(unit, join(home, '.bellteam', 'products', 'lib', 'node_modules', 'kitetab'))
-  assert.equal((await run()).kitetab.reason, 'KITETAB_PORT_IN_USE', 'our stopped service and a taken port')
-  await rm(unit); await new Promise(resolve => other.close(resolve))
-  assert.deepEqual([(await run()).kitetab.reason, installs.length], ['KITETAB_RELAY_NOT_RUNNING', 1])
-  const { products } = upkeepFor(() => ({ kitetab: { state: 'needs-person', reason: 'KITETAB_PORT_IN_USE', command: '/n', args: ['k'] }, agentDesktop: { state: 'failed' }, kiterecall: { state: 'failed' } }))
-  products.start(record); await products.settled()
-  assert.equal(products.mcpServers(record, 'claude-code'), null)
-  assert.match(products.view(record).kitetab.action, /9223/)
+  const run = async (platform = 'linux') => (await upkeep({ kitetab: '0.2.1', agentDesktop: '1.4.1' }, { platform, arch: 'x64', home, env: {}, execPath: process.execPath, nodeVersion: '22.1.0', exec, waitMs: 1, relayPort })).kitetab
+  await run()
+  assert.deepEqual(calls.splice(0), ['install:0', 'start'], 'no service yet')
+  await run()
+  assert.deepEqual(calls.splice(0), ['start'], 'port 0 cannot be taken')
+  writeUnit('') // a unit of an older kitetab names no port
+  await run()
+  assert.deepEqual(calls.splice(0), ['install:0'])
+  await rm(unit)
+  assert.match((await run('darwin')).installer, /^KITETAB_PORT=0 sh '/)
+  mkdirSync(join(home, 'Library', 'LaunchAgents'), { recursive: true }); mkdirSync(join(home, '.ssh'))
+  writeFileSync(join(home, 'Library', 'LaunchAgents', 'dev.kitepon.kitetab.plist'), join(modules, 'kitetab'))
+  writeFileSync(join(home, '.ssh', 'authorized_keys'), `from="127.0.0.1",command="'/d/run-relay.sh' '/n' '' '${relayPort}'" ssh-ed25519 AAAA kitetab-loopback\n`)
+  assert.match((await run('darwin')).installer, /^KITETAB_PORT=0 sh '/, 'our stopped macOS service')
+  await new Promise(resolve => other.close(resolve))
+  await run()
+  assert.deepEqual(calls.splice(0), ['install:default', 'start'], 'a free port is the installer\'s own default')
+})
+
+test('the Linux agent-desktop command takes the display from the systemd user manager, keeping what is already set', async t => {
+  const home = await temp(t), bin = join(home, 'bin'), modules = join(home, '.bellteam', 'products', 'lib', 'node_modules')
+  const native = join(modules, 'agent-desktop', 'bin', 'agent-desktop-linux-x64')
+  mkdirSync(join(modules, 'agent-desktop', 'bin'), { recursive: true }); mkdirSync(bin)
+  writeFileSync(join(modules, 'agent-desktop', 'package.json'), JSON.stringify({ version: '1.4.1' }))
+  writeFileSync(native, '#!/bin/sh\necho "$DISPLAY|$WAYLAND_DISPLAY|$XAUTHORITY|$DBUS_SESSION_BUS_ADDRESS|$1"\n', { mode: 0o755 })
+  writeFileSync(join(bin, 'systemctl'), '#!/bin/sh\ncat <<EOF\nDISPLAY=:0\nWAYLAND_DISPLAY=wayland-0\nXAUTHORITY="/run/a b"\nDBUS_SESSION_BUS_ADDRESS=unix:path=/run/bus\nEOF\n', { mode: 0o755 })
+  let command
+  const exec = file => { if (file.endsWith('agent-desktop-session')) command = file; return { status: 1, stdout: '' } }
+  await upkeep({ kitetab: '0.2.1', agentDesktop: '1.4.1' }, { platform: 'linux', arch: 'x64', home, env: {}, execPath: process.execPath, nodeVersion: '22.1.0', exec, waitMs: 1 })
+  const through = env => spawnSync('/bin/sh', [command, 'mcp'], { encoding: 'utf8', env: { PATH: `${bin}:/usr/bin:/bin`, ...env } }).stdout.trim()
+  assert.equal(through({}), ':0|wayland-0|/run/a b|unix:path=/run/bus|mcp')
+  assert.equal(through({ DISPLAY: ':7' }), ':7||||mcp')
 })
 
 test('KiteRecall: needs uv; a removed or unset-up copy asks a person; a set-up one gets skills once and is handed out', async t => {
@@ -110,7 +136,7 @@ test('KiteRecall: needs uv; a removed or unset-up copy asks a person; a set-up o
 const record = { terminalId: 'mac', host: 'h', user: 'u', port: 22, os: 'macos' }
 function upkeepFor(answer, file = null) {
   const sent = []
-  const products = createProductUpkeep({ file, pin: '0.2.0', registry: { target: async () => record }, remoteFor: async () => ({ remote: {} }),
+  const products = createProductUpkeep({ file, pin: '0.3.0', registry: { target: async () => record }, remoteFor: async () => ({ remote: {} }),
     native: { async runRemote(req) { sent.push(req); return { exitCode: 0, stdout: JSON.stringify(answer()) + '\n' } } } })
   return { products, sent }
 }
@@ -121,7 +147,7 @@ test('the stored result shows a state and an action, and only a claude-code laun
   const { products, sent } = upkeepFor(() => answer, file)
   assert.equal(products.view(record), null)
   products.start(record); await products.settled()
-  assert.deepEqual(sent[0].args, ['-', '0.2.0', '1.4.1'])
+  assert.deepEqual(sent[0].args, ['-', '0.3.0', '1.4.1'])
   assert.deepEqual(products.mcpServers(record, 'claude-code'), { kitetab: { command: '/n', args: ['k'] } })
   const at = version => ({ container: version, terminal: version })
   assert.equal(products.mcpServers(record, 'codex-cli'), null, 'versions unknown')

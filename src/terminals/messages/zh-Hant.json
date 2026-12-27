@@ -37,7 +37,6 @@
   "products.desktop": "此連線無法操作桌面（沒有可互動的桌面工作階段）。",
   "products.retry": "無法檢查此終端。下次啟動時會重試。",
   "products.allowNote": "首次使用時，Chrome 會要求「允許」。",
-  "products.port": "此終端的連接埠 9223 正被其他程式使用（可能是舊的瀏覽器中繼）。若要使用 KiteTab，請停止該程式；下次啟動時會安裝。",
   "products.uv": "請在此終端上安裝 uv。",
   "products.recallRun": "若要使用 KiteRecall，請在此終端上執行：{command}",
   "products.typesafeKey": "將您的 TypeSafe API 金鑰寫入檔案，然後執行：{command}（沿用 jev-bookmarks 設定請執行 kiterecall install）",

@@ -37,7 +37,6 @@
   "products.desktop": "Questa connessione non può controllare la scrivania (nessuna sessione desktop interattiva).",
   "products.retry": "Impossibile controllare questo terminale. Verrà ritentato al prossimo avvio.",
   "products.allowNote": "Al primo utilizzo Chrome chiederà di consentire l’accesso.",
-  "products.port": "La porta 9223 di questo terminale è usata da un altro programma, forse un vecchio relay del browser. Per usare KiteTab, arresta quel programma; verrà installato al prossimo avvio.",
   "products.uv": "Installa uv su questo terminale.",
   "products.recallRun": "Per usare KiteRecall, esegui su questo terminale: {command}",
   "products.typesafeKey": "Scrivi la tua chiave API TypeSafe in un file, quindi esegui: {command} (per riprendere le impostazioni di jev-bookmarks: kiterecall install)",

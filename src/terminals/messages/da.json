@@ -37,7 +37,6 @@
   "products.desktop": "Denne forbindelse kan ikke styre skrivebordet (der er ingen interaktiv skrivebordssession).",
   "products.retry": "Denne terminal kunne ikke kontrolleres. Der prøves igen ved næste start.",
   "products.allowNote": "Chrome beder om Tillad ved første brug.",
-  "products.port": "Port 9223 på denne terminal bruges af et andet program, muligvis et ældre browserrelæ. Stop det for at bruge KiteTab; det installeres ved næste start.",
   "products.uv": "Installer uv på denne terminal.",
   "products.recallRun": "Kør dette på terminalen for at bruge KiteRecall: {command}",
   "products.typesafeKey": "Skriv din TypeSafe-API-nøgle i en fil, og kør: {command} (overfør jev-bookmarks-indstillinger: kiterecall install)",

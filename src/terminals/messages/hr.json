@@ -37,7 +37,6 @@
   "products.desktop": "Ova veza ne može upravljati radnom površinom (nema interaktivne sesije radne površine).",
   "products.retry": "Ovaj terminal nije bilo moguće provjeriti. Ponovit će se pri sljedećem pokretanju.",
   "products.allowNote": "Chrome će pri prvoj upotrebi tražiti dopuštenje.",
-  "products.port": "Priključak 9223 na ovom terminalu koristi drugi program, možda stariji relej preglednika. Za korištenje KiteTaba zaustavite taj program; instalirat će se pri sljedećem pokretanju.",
   "products.uv": "Instalirajte uv na ovaj terminal.",
   "products.recallRun": "Za korištenje KiteRecalla pokrenite na ovom terminalu: {command}",
   "products.typesafeKey": "Upišite svoj TypeSafe API ključ u datoteku pa pokrenite: {command} (za preuzimanje postavki jev-bookmarks: kiterecall install)",
