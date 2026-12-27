@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-27T12:48:23Z",
-  "expiresAt": "2027-01-03T12:48:23Z",
+  "publishedAt": "2026-12-27T15:57:08Z",
+  "expiresAt": "2027-01-03T15:57:08Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
-      "versionId": "sha256:bb6b31e9d8364cd69b04979bc48c0621954b834edf4bd8b18e47df7620366709",
+      "sourceCommit": "d735d699429983231995b3fe1f3ceae198161c89",
+      "versionId": "sha256:c1562cf4d9cc622372786c6653088c2f6fe7c3a0513dc9ed12fd79c188a3e125",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bb6b31e9d8364cd69b04979bc48c0621954b834edf4bd8b18e47df7620366709"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c1562cf4d9cc622372786c6653088c2f6fe7c3a0513dc9ed12fd79c188a3e125"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のメンバーが Bellteam Mcp の承認カードで止まらないようにし、返信中の差し込みの表示を直しました。前の端末の資料コピーが遅くても、メンバーが起動できるようにしました。"
+        "内蔵ブラウザの安全対策を強化しました。AIの席から、内蔵ブラウザの操作口へ直接つなげないようにしました。更新後にもう一度同じ版の更新が案内されたら、続けて実行してください。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
-      "versionId": "sha256:bb6b31e9d8364cd69b04979bc48c0621954b834edf4bd8b18e47df7620366709",
+      "sourceCommit": "d735d699429983231995b3fe1f3ceae198161c89",
+      "versionId": "sha256:c1562cf4d9cc622372786c6653088c2f6fe7c3a0513dc9ed12fd79c188a3e125",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bb6b31e9d8364cd69b04979bc48c0621954b834edf4bd8b18e47df7620366709"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c1562cf4d9cc622372786c6653088c2f6fe7c3a0513dc9ed12fd79c188a3e125"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のメンバーが Bellteam Mcp の承認カードで止まらないようにし、返信中の差し込みの表示を直しました。前の端末の資料コピーが遅くても、メンバーが起動できるようにしました。"
+        "内蔵ブラウザの安全対策を強化しました。AIの席から、内蔵ブラウザの操作口へ直接つなげないようにしました。更新後にもう一度同じ版の更新が案内されたら、続けて実行してください。"
       ]
     },
     {
@@ -889,8 +889,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c",
-      "versionId": "f9d467dd093798695253a5a3dc16792dec16439c31917e8b81dd3e0c39e58daf",
+      "sourceCommit": "d735d699429983231995b3fe1f3ceae198161c89",
+      "versionId": "649f2feee58f8adcb8f22bba1759154fdd9f5310a8faa5493bf87ca3e0b9e0c2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -898,16 +898,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232723Z/auth-mediation-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-amd64.tar.gz",
-          "bytes": 3765817,
-          "sha256": "f9d467dd093798695253a5a3dc16792dec16439c31917e8b81dd3e0c39e58daf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T154952Z/auth-mediation-d735d699429983231995b3fe1f3ceae198161c89-linux-amd64.tar.gz",
+          "bytes": 3767178,
+          "sha256": "649f2feee58f8adcb8f22bba1759154fdd9f5310a8faa5493bf87ca3e0b9e0c2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232723Z/auth-mediation-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10941,
-          "sha256": "d6b9578baaf1c96212380feeb2de8325add9101de56b39522a38b990134b7d25"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T154952Z/auth-mediation-d735d699429983231995b3fe1f3ceae198161c89-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10937,
+          "sha256": "7dcc4baee21789ca5900c6dc6667b505eacafbfd92ffe02b416be50b018da997"
         },
-        "signerCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c"
+        "signerCommit": "d735d699429983231995b3fe1f3ceae198161c89"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -919,13 +919,16 @@
         }
       },
       "changes": [
-        "認証の持ち主を、お使いの環境ごとの設定で決めるようになりました。"
+        "動き続けるサービスが実行枠を使い切って、ほかの短い実行が断られる不具合を直しました。",
+        "更新用の宛先から新しいアクセストークンが見えてしまう不具合を直しました。",
+        "HTTPの鍵を、読み取り（GET）だけに限って許可できるようになりました。",
+        "大きな依頼が重なった時に、すぐ断らず順番を待つようになりました。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c",
-      "versionId": "a38b82bdbaecccd99fa40da725f3ae0715e0c028552d2f7cdcd2d5210a493dc4",
+      "sourceCommit": "d735d699429983231995b3fe1f3ceae198161c89",
+      "versionId": "32fcd39e03c118e52efaf4eea5207fc5ea73ad723f6adac3be35f98bd6d86450",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -933,16 +936,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232723Z/auth-mediation-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-arm64.tar.gz",
-          "bytes": 3765822,
-          "sha256": "a38b82bdbaecccd99fa40da725f3ae0715e0c028552d2f7cdcd2d5210a493dc4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T154952Z/auth-mediation-d735d699429983231995b3fe1f3ceae198161c89-linux-arm64.tar.gz",
+          "bytes": 3767176,
+          "sha256": "32fcd39e03c118e52efaf4eea5207fc5ea73ad723f6adac3be35f98bd6d86450"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232723Z/auth-mediation-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11039,
-          "sha256": "c12d13deefaa0e3296efb4658068ce3ed2289e4d090ddcb7b200a9c3db39180f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T154952Z/auth-mediation-d735d699429983231995b3fe1f3ceae198161c89-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10894,
+          "sha256": "f3f2be5a4e219df02cbc1c75d6ef557a136b8a7cab130e652f23244deaadd2e1"
         },
-        "signerCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c"
+        "signerCommit": "d735d699429983231995b3fe1f3ceae198161c89"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -954,7 +957,10 @@
         }
       },
       "changes": [
-        "認証の持ち主を、お使いの環境ごとの設定で決めるようになりました。"
+        "動き続けるサービスが実行枠を使い切って、ほかの短い実行が断られる不具合を直しました。",
+        "更新用の宛先から新しいアクセストークンが見えてしまう不具合を直しました。",
+        "HTTPの鍵を、読み取り（GET）だけに限って許可できるようになりました。",
+        "大きな依頼が重なった時に、すぐ断らず順番を待つようになりました。"
       ]
     }
   ],
