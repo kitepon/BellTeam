@@ -29,7 +29,7 @@ class HostTest(unittest.TestCase):
     def writable(self):
         for root,_,_ in os.walk(self.prefix):os.chmod(root,0o700)
     def join(self):
-        self.release.set()
+        self.release.set();self.updater.wait_launches()
         for thread in self.threads:thread.join(3);self.assertFalse(thread.is_alive())
     def test_same_image_is_planned_only_while_the_siblings_are_not_converged(self):
         self.current['imageRef']='ghcr.io/kitepon/bellteam-server@sha256:'+'e'*64
@@ -122,13 +122,27 @@ class HostTest(unittest.TestCase):
         self.updater.start({**args,'confirmContainerRestart':True})
         with self.assertRaises(module.Failure) as error:self.updater.start({**args,'requestId':str(uuid.uuid4()),'confirmContainerRestart':True})
         self.assertEqual(error.exception.code,'HOST_UPDATE_IN_PROGRESS')
+    def test_slow_launch_is_queued_not_failed_and_the_claim_deadline_starts_when_it_ends(self):
+        plan=self.plan();identifier=str(uuid.uuid4());slow=threading.Event()
+        self.updater.launcher=lambda request:slow.wait(5)
+        args={'requestId':identifier,'planId':plan['planId'],'confirmContainerRestart':True}
+        self.assertEqual(self.updater.start(args)['state'],'queued')
+        later=module.time.time()+120
+        with patch.object(module.time,'time',return_value=later):
+            self.assertEqual(self.updater.get(identifier)['state'],'queued')
+        with patch.object(module,'stamp',return_value=module.dt.datetime.fromtimestamp(later,module.dt.timezone.utc).isoformat()):
+            slow.set();self.updater.wait_launches()
+        with patch.object(module.time,'time',return_value=later+29):
+            self.assertEqual(self.updater.get(identifier)['state'],'queued')
+        with patch.object(module.time,'time',return_value=later+31):
+            self.assertEqual(self.updater.get(identifier)['reason']['code'],'HOST_UPDATE_HANDOFF_FAILED')
     def test_handoff_failure_is_durable_and_never_relaunches(self):
         plan=self.plan();identifier=str(uuid.uuid4());calls=[]
         def lost(request):calls.append(request);raise OSError()
         self.updater.launcher=lost
         args={'requestId':identifier,'planId':plan['planId'],'confirmContainerRestart':True}
         for _ in range(2):
-            result=self.updater.start(args)
+            self.updater.start(args);self.updater.wait_launches();result=self.updater.start(args)
             self.assertEqual(result['state'],'failed')
             self.assertEqual(result['reason']['code'],'HOST_UPDATE_HANDOFF_FAILED')
         self.assertEqual(calls,[identifier])
@@ -617,7 +631,7 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
             plan=self.updater.plan({'planId':str(uuid.uuid4()),'catalogSha256':self.digest,'componentId':'runtime-codex','versionId':'f'*64})
             request=str(uuid.uuid4())
             self.updater.launcher=lambda identifier:None
-            self.updater.start({'requestId':request,'planId':plan['planId'],'confirmContainerRestart':False})
+            self.updater.start({'requestId':request,'planId':plan['planId'],'confirmContainerRestart':False});self.updater.wait_launches()
             directory=self.prefix/'state/operations'/request
             with module.locked(self.prefix/'state/ledger.lock',wait=True):
                 for state in ['downloading','verifying','swapping']:self.updater.set_job(request,state)
