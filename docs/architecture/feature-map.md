@@ -113,6 +113,7 @@ flowchart LR
   m_integration -->|"browser-settings"| m_browser
   m_integration -->|"process-wait-host"| m_runtime
   m_integration -->|"browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)"| m_auth_mediation
+  m_integration -->|"kitetab-launcher"| m_runtime
   m_lattice -->|"registry"| m_members
   m_lattice -->|"messages"| m_conversation
   m_lattice -->|"approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md)"| m_approval_box_extension
@@ -139,6 +140,8 @@ flowchart LR
   m_runtime -->|"runtime-artifact"| m_distribution
   m_runtime -->|"bellteam.harness-entries.v1 (ratchet)"| m_ratchet
   m_runtime -->|"process-waits"| m_members
+  m_runtime -->|"browser-cdp"| m_browser
+  m_runtime -->|"seat-name"| m_integration
   m_terminals -->|"settings"| m_usage
   m_terminals -->|"registry"| m_members
   m_usage -->|"distribution-profile"| m_distribution
@@ -186,6 +189,7 @@ flowchart LR
   m_execution["AI実行制御 / キロ"]
   m_gemini_web["Gemini Web席ハーネス / フリージア"]
   m_integration["共通入口・結合実装 / モリー"]
+  m_kitetab["KiteTab / イサベル"]
   m_lattice["Lattice工程表 / フローラ"]
   m_lattice_product["Lattice（製品 @quolu/lattice） / スノーホワイト"]
   m_linux["Linuxアプリ / ネオン"]
@@ -238,6 +242,7 @@ flowchart LR
   m_runtime -->|"MCP /mcp"| m_bridge
   m_runtime -->|"registration v1 (item in RTK harness-entries.json)"| m_testgate
   m_runtime -->|"harness-entries.json"| m_rtk
+  m_runtime -->|"relay CLI"| m_kitetab
   m_terminals -->|"bin: aiterm-remote-terminal"| m_aiterm
   m_usage -->|"MCP tools (stdio)"| m_aiterm
   m_windows -->|"HTTP/SSE"| m_integration
@@ -266,7 +271,8 @@ flowchart LR
 | [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact / distribution-profile |
 | [AI実行制御](modules/execution/README.md) | キロ | turn / configuration / stop / observation / members-admission / accounts / fork |
 | [Gemini Web席ハーネス](modules/gemini-web/README.md) | フリージア | gemini-web-seat (developerAccessAllowed only) |
-| [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / HTTP/SSE / diagnostics / remote-seat-port / lattice-effect: schedules.read (extended, process_wait entries) / lattice-effect: schedules.selfRemoved |
+| [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / seat-name / HTTP/SSE / diagnostics / remote-seat-port / lattice-effect: schedules.read (extended, process_wait entries) / lattice-effect: schedules.selfRemoved |
+| [KiteTab](modules/kitetab/README.md) | イサベル | relay CLI |
 | [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-chart / lattice-seat / lattice-read-arm / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
 | [Lattice（製品 @quolu/lattice）](modules/lattice-product/README.md) | スノーホワイト | contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo |
 | [Linuxアプリ](modules/linux/README.md) | ネオン | public |
@@ -275,7 +281,7 @@ flowchart LR
 | [記憶・知識](modules/memory/README.md) | ビスケット | memory |
 | [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) / bellteam.ratchet-remote.v1 (ratchet) |
 | [RTK](modules/rtk/README.md) | ドリリー | hook / harness-entries.json |
-| [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host / mcp-inventory |
+| [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host / mcp-inventory / kitetab-launcher |
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / workspace / docs-transfer / tool-mirror / project-instructions / privilege / maintenance |
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |

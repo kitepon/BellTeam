@@ -6,6 +6,7 @@
   "external": false,
   "provides": [
     "HTTP/MCP",
+    "seat-name",
     "HTTP/SSE",
     "diagnostics",
     "remote-seat-port",
@@ -152,6 +153,10 @@
     {
       "module": "auth-mediation",
       "port": "browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)"
+    },
+    {
+      "module": "runtime",
+      "port": "kitetab-launcher"
     }
   ],
   "source": [
@@ -166,6 +171,7 @@
     "src/mcp-tools.mjs",
     "src/mcp-show-image.mjs",
     "src/seat-mcp.mjs",
+    "src/seat-name.mjs",
     "src/seat-image-tray.mjs",
     "src/auth-http-stream.mjs",
     "src/remote-seat-port.mjs",

@@ -24,13 +24,16 @@ RUN apt-get update \
 
 # npm itself too (t20 CVEs): the npm bundled with the Node image carries older undici / brace-expansion / glob / minimatch.
 ARG AITERM_MCP_VERSION=latest
+# KiteTab (owner イサベル), server side: seats drive the built-in browser through bellteam-kitetab. The same pin reaches terminal upkeep as KITETAB_VERSION.
+ARG KITETAB_VERSION=0.2.0
+ENV KITETAB_VERSION=${KITETAB_VERSION}
 # The copies npm bundles are not ours to pin, so a fixed glob/minimatch/tar replaces older ones right after (BugHub security_update CVEs); the script smoke-tests npm and stops the build on failure.
 ARG NPM_BUNDLED_GLOB_VERSION=15.0.2
 ARG NPM_BUNDLED_MINIMATCH_VERSION=11.0.11
 ARG NPM_BUNDLED_TAR_VERSION=7.5.24
 COPY scripts/patch-npm-bundled.sh /usr/local/share/patch-npm-bundled.sh
-RUN npm install --global npm@latest corepack@latest throughline@latest "aiterm-mcp@${AITERM_MCP_VERSION}" \
-  && npm --version && corepack --version && throughline --version \
+RUN npm install --global npm@latest corepack@latest throughline@latest "aiterm-mcp@${AITERM_MCP_VERSION}" "kitetab@${KITETAB_VERSION}" \
+  && npm --version && corepack --version && throughline --version && kitetab --version \
   && node -e 'for (const name of ["aiterm-mcp"]) console.log(name, require("/usr/local/lib/node_modules/" + name + "/package.json").version)' \
   && node -e 'const e=require("/usr/local/lib/node_modules/aiterm-mcp/package.json").exports;if(!e["./native-entry"])process.exit(1)' \
   && GLOB_VERSION="$NPM_BUNDLED_GLOB_VERSION" MINIMATCH_VERSION="$NPM_BUNDLED_MINIMATCH_VERSION" TAR_VERSION="$NPM_BUNDLED_TAR_VERSION" sh /usr/local/share/patch-npm-bundled.sh \
@@ -98,6 +101,7 @@ RUN mkdir /tmp/lattice-deps && cp distribution/lattice/package.json distribution
 # Seats reach the code graph through these two (E1 lattice, config/lattice-harness-entries.json): lattice-mcp is registered for every CLI, lattice-sensor-init indexes the member's own clone.
 # The clients of the authentication module, on every seat's PATH (the module seals `grant` by its real path).
 RUN ln -s /app/scripts/auth-mediation/auth /app/scripts/auth-mediation/auth-admin /app/scripts/auth-mediation/grant /usr/local/bin/
+RUN chmod 0755 /app/src/kitetab-launcher.mjs && ln -s /app/src/kitetab-launcher.mjs /usr/local/bin/bellteam-kitetab
 RUN ln -s /app/src/lattice/node_modules/@quolu/lattice/bin/lattice-mcp.mjs /usr/local/bin/lattice-mcp \
   && install -o root -g root -m 0755 scripts/lattice-sensor-init /usr/local/bin/lattice-sensor-init
 # Seat ssh defaults (docs/architecture/modules/distribution/README.md, Seat-container SSH client timeouts).

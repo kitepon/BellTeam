@@ -640,7 +640,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     runLattice: (...args) => scheduler.runLattice(...args), paused: () => aiControl.paused })
   // shortcut: wraps the public remove(); upgrade to a registry onBotRemoved hook when members adds one (the registry is Belorta's).
   const removeBot = bots.remove?.bind(bots)
-  if (removeBot) bots.remove = async id => { const result = await removeBot(id); await processWaits.cancelOwner(id).catch(error => process.stderr.write(`BellTeam process-wait cancel error: ${error.message}\n`)); return result }
+  // Also here: the Bot's KiteTab relay and its folder (runtime/kitetab-launcher.md), after its sessions were stopped.
+  const removeKitetab = id => seatRuntime ? createUserPlaceRunner(environment)('/usr/local/bin/bellteam-kitetab', ['remove', id]).catch(error => process.stderr.write(`BellTeam KiteTab remove error: ${error.message}\n`)) : null
+  if (removeBot) bots.remove = async id => { const result = await removeBot(id); await processWaits.cancelOwner(id).catch(error => process.stderr.write(`BellTeam process-wait cancel error: ${error.message}\n`)); await removeKitetab(id); return result }
   scheduler = new BotScheduler({ registry: bots, messenger, transport, processWaits: () => processWaits,
     membersAdmission: transport.membersAdmission,
     ...(conversationAssembly ? { moduleOperations: { withContext: (operation, context) => conversationAssembly.run({ kind: 'scheduler' }, () => conversationAssembly.moduleOperations.withContext(operation, context)) } } : {}),

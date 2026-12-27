@@ -1,0 +1,12 @@
+{
+  "title": "KiteTab",
+  "owner": "イサベル",
+  "botId": "bot-2e8ca15c",
+  "scope": "KiteTab製品と公開CLI（relay / mcp / ab）",
+  "external": true,
+  "provides": [
+    "relay CLI"
+  ],
+  "uses": [],
+  "source": []
+}
