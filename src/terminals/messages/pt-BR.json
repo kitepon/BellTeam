@@ -37,7 +37,6 @@
   "products.desktop": "Esta conexão não consegue controlar a área de trabalho (não há sessão interativa).",
   "products.retry": "Não foi possível verificar este terminal. Haverá nova tentativa na próxima inicialização.",
   "products.allowNote": "O Chrome pedirá para Permitir no primeiro uso.",
-  "products.port": "A porta 9223 deste terminal está sendo usada por outro programa, possivelmente um retransmissor de navegador antigo. Para usar o KiteTab, encerre esse programa; a instalação será feita na próxima inicialização.",
   "products.uv": "Instale o uv neste terminal.",
   "products.recallRun": "Para usar o KiteRecall, execute neste terminal: {command}",
   "products.typesafeKey": "Escreva sua chave de API do TypeSafe em um arquivo e execute: {command} (para aproveitar as configurações do jev-bookmarks: kiterecall install)",

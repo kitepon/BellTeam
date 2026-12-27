@@ -37,7 +37,6 @@
   "products.desktop": "Tämä yhteys ei voi ohjata työpöytää (vuorovaikutteista työpöytäistuntoa ei ole).",
   "products.retry": "Tätä päätettä ei voitu tarkistaa. Yritetään uudelleen seuraavalla käynnistyksellä.",
   "products.allowNote": "Chrome pyytää ensimmäisellä käyttökerralla sallimaan käytön.",
-  "products.port": "Toinen ohjelma (mahdollisesti vanhempi selainvälitys) käyttää tämän päätteen porttia 9223. Pysäytä se, jotta voit käyttää KiteTabia; se asennetaan seuraavalla käynnistyksellä.",
   "products.uv": "Asenna uv tälle päätteelle.",
   "products.recallRun": "Käytä KiteRecallia suorittamalla tällä päätteellä: {command}",
   "products.typesafeKey": "Kirjoita TypeSafe-API-avaimesi tiedostoon ja suorita: {command} (jev-bookmarks-asetusten siirto: kiterecall install)",

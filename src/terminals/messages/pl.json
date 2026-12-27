@@ -37,7 +37,6 @@
   "products.desktop": "To połączenie nie może sterować pulpitem (brak interaktywnej sesji pulpitu).",
   "products.retry": "Nie udało się sprawdzić tego terminala. Próba zostanie ponowiona przy następnym uruchomieniu.",
   "products.allowNote": "Przy pierwszym użyciu Chrome poprosi o zezwolenie.",
-  "products.port": "Port 9223 na tym terminalu jest zajęty przez inny program, być może starszy przekaźnik przeglądarki. Aby używać KiteTab, zatrzymaj go; instalacja nastąpi przy następnym uruchomieniu.",
   "products.uv": "Zainstaluj uv na tym terminalu.",
   "products.recallRun": "Aby używać KiteRecall, uruchom na tym terminalu: {command}",
   "products.typesafeKey": "Zapisz swój klucz API TypeSafe w pliku, a następnie uruchom: {command} (przejęcie ustawień jev-bookmarks: kiterecall install)",

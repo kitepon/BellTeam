@@ -4,7 +4,7 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { message } from './messages.mjs'
 
 const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 'utf8')
-const KITETAB_MINIMUM = '0.1.4' // 0.1.3 fixed the relay's listener ownership
+const KITETAB_MINIMUM = '0.2.1' // the first whose installers take KITETAB_PORT
 const AGENT_DESKTOP = '1.4.1'
 const RUN_MS = 10 * 60_000
 // Harnesses whose caller mcp_config takes a stdio server: claude-code always; these from Aiterm 0.70.193 on the container and the terminal
@@ -13,7 +13,7 @@ const STDIO_FROM = '0.70.193'
 const GATED = new Set(['codex-cli', 'codex-machine', 'grok-cli', 'grok-machine', 'cursor-cli', 'cursor-machine', 'antigravity-cli', 'antigravity-machine'])
 const PRODUCTS = ['kitetab', 'agentDesktop', 'kiterecall']
 const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.install', KITETAB_SERVICE_FAILED: 'products.relay', KITETAB_RELAY_NOT_RUNNING: 'products.relay',
-  KITETAB_MACOS_SERVICE: 'products.macService', KITETAB_PORT_IN_USE: 'products.port', CHROME_REMOTE_DEBUGGING: 'products.chrome', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
+  KITETAB_MACOS_SERVICE: 'products.macService', CHROME_REMOTE_DEBUGGING: 'products.chrome', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
   UV_MISSING: 'products.uv', KITERECALL_INSTALL_FAILED: 'products.install', KITERECALL_REMOVED: 'products.recallRun', KITERECALL_OLD: 'products.recallRun', KITERECALL_PATH: 'products.recallRun',
   KITETAB_OLD: 'products.recallRun', TYPESAFE_KEY: 'products.typesafeKey', CHROME_HISTORY: 'products.history', SELF_CHECK_FAILED: 'products.retry', TERMINAL_UNAVAILABLE: 'products.retry', BUSY: 'products.retry' }
 

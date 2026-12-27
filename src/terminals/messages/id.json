@@ -37,7 +37,6 @@
   "products.desktop": "Koneksi ini tidak dapat mengendalikan desktop (tidak ada sesi desktop interaktif).",
   "products.retry": "Terminal ini tidak dapat diperiksa. Akan dicoba lagi saat peluncuran berikutnya.",
   "products.allowNote": "Chrome akan meminta Anda memilih Izinkan saat pertama digunakan.",
-  "products.port": "Port 9223 di terminal ini dipakai program lain, mungkin relai browser lama. Untuk memakai KiteTab, hentikan program itu; pemasangan dilakukan saat peluncuran berikutnya.",
   "products.uv": "Pasang uv di terminal ini.",
   "products.recallRun": "Untuk memakai KiteRecall, jalankan di terminal ini: {command}",
   "products.typesafeKey": "Tulis kunci API TypeSafe Anda ke sebuah file, lalu jalankan: {command} (untuk membawa pengaturan jev-bookmarks: kiterecall install)",

@@ -37,7 +37,6 @@
   "products.desktop": "Toto připojení nemůže ovládat plochu (není k dispozici interaktivní relace plochy).",
   "products.retry": "Tento terminál se nepodařilo zkontrolovat. Při příštím spuštění se to zkusí znovu.",
   "products.allowNote": "Chrome při prvním použití požádá o povolení.",
-  "products.port": "Port 9223 na tomto terminálu používá jiný program, možná starší relay prohlížeče. Chcete-li používat KiteTab, ukončete ho; nainstaluje se při příštím spuštění.",
   "products.uv": "Nainstalujte na tomto terminálu uv.",
   "products.recallRun": "Chcete-li používat KiteRecall, spusťte na tomto terminálu: {command}",
   "products.typesafeKey": "Zapište svůj klíč API TypeSafe do souboru a spusťte: {command} (převzetí nastavení jev-bookmarks: kiterecall install)",

@@ -37,7 +37,6 @@
   "products.desktop": "Deze verbinding kan het bureaublad niet bedienen (er is geen interactieve bureaubladsessie).",
   "products.retry": "Deze terminal kon niet worden gecontroleerd. Bij de volgende start wordt het opnieuw geprobeerd.",
   "products.allowNote": "Chrome vraagt bij het eerste gebruik om Toestaan.",
-  "products.port": "Poort 9223 op deze terminal wordt door een ander programma gebruikt, mogelijk een oudere browserrelay. Stop dat programma om KiteTab te gebruiken; bij de volgende start wordt het geïnstalleerd.",
   "products.uv": "Installeer uv op deze terminal.",
   "products.recallRun": "Voer dit uit op deze terminal om KiteRecall te gebruiken: {command}",
   "products.typesafeKey": "Zet je TypeSafe-API-sleutel in een bestand en voer uit: {command} (jev-bookmarks-instellingen overnemen: kiterecall install)",

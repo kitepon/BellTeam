@@ -37,7 +37,6 @@
   "products.desktop": "Ez a kapcsolat nem tudja vezérelni az asztalt (nincs interaktív asztali munkamenet).",
   "products.retry": "Ezt a terminált nem sikerült ellenőrizni. A következő indításkor újra megpróbáljuk.",
   "products.allowNote": "Az első használatkor a Chrome engedélyt fog kérni.",
-  "products.port": "Ezen a terminálon a 9223-as portot egy másik program használja, talán egy régebbi böngészőátjátszó. A KiteTab használatához állítsa le; a telepítés a következő indításkor történik.",
   "products.uv": "Telepítse az uv eszközt ezen a terminálon.",
   "products.recallRun": "A KiteRecall használatához futtassa ezen a terminálon: {command}",
   "products.typesafeKey": "Írja a TypeSafe API-kulcsát egy fájlba, majd futtassa: {command} (a jev-bookmarks beállításainak átvétele: kiterecall install)",
