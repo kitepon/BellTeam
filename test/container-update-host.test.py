@@ -286,6 +286,17 @@ class HostTest(unittest.TestCase):
         self.assertIsNone(observed['error'])
         self.assertEqual(module.read_json(path,os.getuid())['phase'],'completed')
         self.assertEqual(self.calls,[])
+    def test_plan_waits_for_a_held_ledger_instead_of_refusing(self):
+        entered=threading.Event();actual_locked=module.locked
+        def entering_lock(*args,**kwargs):
+            entered.set();return actual_locked(*args,**kwargs)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with actual_locked(self.prefix/'state/ledger.lock'):
+                with patch.object(module,'locked',side_effect=entering_lock):
+                    result=pool.submit(self.plan)
+                    self.assertTrue(entered.wait(1))
+                    with self.assertRaises(TimeoutError):result.result(timeout=0.05)
+            self.assertIn('planId',result.result(timeout=1))
     def executor_fixture(self, fail=False):
         import subprocess
         release=self.prefix/'releases'/('a'*40);(release/'scripts').mkdir(parents=True)

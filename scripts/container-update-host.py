@@ -492,7 +492,7 @@ class HostUpdater:
         component = params.get('componentId', 'container')
         check(type(component) is str and component in MODULES | RUNTIMES | {'container'})
         identifier = request_id(params['planId']); catalog_id = digest(params['catalogSha256'])
-        with locked(self.state / 'ledger.lock'):
+        with locked(self.state / 'ledger.lock', wait=True):
             path = self.state / 'plans' / (identifier + '.json')
             if path.exists():
                 value = read_json(path, self.uid)
