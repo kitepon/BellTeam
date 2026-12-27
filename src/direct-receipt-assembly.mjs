@@ -10,7 +10,7 @@ import { aitermFailureCause } from './agent-launch-error.mjs'
 
 const directFailureCodes = new Set([...diagnosticCauseCodes,
   'BOT_SESSION_UNCONFIRMED', 'BOT_INPUT_NOT_READY', 'BOT_SEND_OUTCOME_UNKNOWN', 'AGENT_SESSION_REQUIRED',
-  'BOT_LAUNCH_FAILED', 'BOT_SEND_FAILED', 'BOT_DELIVERY_FAILED',
+  'BOT_LAUNCH_FAILED', 'BOT_SEND_FAILED', 'BOT_DELIVERY_FAILED', 'BOT_BROWSER_WAIT',
   'BOT_NOT_FOUND', 'AI_GLOBAL_PAUSED', 'MEMBERS_NOT_ACCEPTED', 'CONVERSATION_NOT_ACCEPTED',
   'CONVERSATION_RECOVERY_UNAVAILABLE', 'DISPATCH_ACCEPTANCE_UNAVAILABLE', 'CONTINUATION_SUPERSEDED', 'BOT_MEMORY_PRESSURE',
   'CONFIGURATION_UNAVAILABLE', 'CONFIGURATION_PREPARATION_UNCONFIRMED', 'CONFIGURATION_NOT_APPLIED',
@@ -47,7 +47,7 @@ export function directFailureReport(error, context) {
     delivery_id: /^[a-f0-9-]{36}$/u.test(context?.delivery_id ?? '') ? context.delivery_id : null,
     target: /^bot-[a-z0-9_-]{1,64}$/u.test(context?.target ?? '') ? context.target : null,
     stage: ['status', 'preflight', 'acceptance', 'completion'].includes(context?.stage) ? context.stage : null,
-    code: safeCode(error?.code), cause_code: safeCode(failureCode(error?.cause)) ?? (failureCode(error) === 'MCP_REQUEST_TIMEOUT' ? 'MCP_REQUEST_TIMEOUT' : thrownCause),
+    code: safeCode(error?.code), cause_code: safeCode(failureCode(error?.cause)) ?? (failureCode(error) === 'MCP_REQUEST_TIMEOUT' ? 'MCP_REQUEST_TIMEOUT' : thrownCause ?? (thrown?.code !== error?.code ? safeCode(thrown?.code) : null)),
     returned: typeof error?.aitermResponseReturned === 'boolean' ? error.aitermResponseReturned : thrown?.returned ?? null,
     ...(thrown?.native_reason ? { native_reason: thrown.native_reason } : {}),
     tool: request?.tool ?? null, request_phase: request?.phase ?? null,
@@ -57,8 +57,8 @@ export function directFailureReport(error, context) {
     mcp_error: returnedMcpError(error),
     ...(executionFailure ? { execution_failure: executionFailure } : {}),
     // BugHub 8c23f7cd: an agent_launch whose answer was lost has no text (private tool); its error type and known-cause tokens name the kind.
-    failure: diagnosticFailureDetails(error),
-    ...(context?.evidence && error?.code === 'BOT_LAUNCH_FAILED' ? { evidence: context.evidence, evidence_code: /^[A-Z][A-Z0-9_]{2,63}$/u.test(context.evidence_code ?? '') ? context.evidence_code : thrownCause, evidence_effect: ['not_started', 'possible'].includes(context.evidence_effect) ? context.evidence_effect : null, remote_proof: context.remote_proof === true } : {}),
+    failure: thrown?.failure ?? diagnosticFailureDetails(error),
+    ...(context?.evidence && context.outcome !== 'unknown' ? { evidence: context.evidence, evidence_code: /^[A-Z][A-Z0-9_]{2,63}$/u.test(context.evidence_code ?? '') ? context.evidence_code : thrownCause, evidence_effect: ['not_started', 'possible'].includes(context.evidence_effect) ? context.evidence_effect : null, remote_proof: context.remote_proof === true } : {}),
   }) }
 }
 
@@ -117,7 +117,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       // A confirmed stop (explicit restart/stop, BOT_STOPPED) is recorded by the 'stopped' status, not a tracking failure (BugHub 95f155b7).
       if (error?.code === 'BOT_STOPPED') return
       // update-hold.md H2: refused before any input, so it stays queued; also covers an Owner turn's completion rejection.
-      if (error?.code === 'BOT_UPDATE_HOLD' || error?.code === 'BOT_AWAITING_USER' || error?.code === 'BOT_RATE_LIMIT_WAIT') return
+      if (error?.code === 'BOT_UPDATE_HOLD' || error?.code === 'BOT_AWAITING_USER' || error?.code === 'BOT_RATE_LIMIT_WAIT' || error?.code === 'BOT_BROWSER_WAIT') return
       // a447n: a refusal by the swap (BOT_UPDATE_HOLD, or Aiterm's stale-generation frame proving not_started) is on the thrown error, not the status-stage object; durable receipts requeue on the same proof.
       if (!accepted && (evidence?.code === 'BOT_UPDATE_HOLD' || swapNotStarted(evidence))) return
       // 2026-12-10 (BugHub 3beb1932): a remote launch refused before any input (typed not_started: terminal key not loaded right after a Body swap, host not reachable)
@@ -140,7 +140,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       if (filed.size > 1000) filed.delete(filed.values().next().value) // shortcut: oldest key forgotten past 1000 deliveries, so a very old retry may file once more
       // BugHub 3beb1932 (15:53Z, Body stop, SEAT_FORWARD_UNAVAILABLE still filed after #3980): say what the thrown evidence was, so the next row shows why the proof did not apply.
       const thrown = stage === 'status' && !accepted && evidence !== error
-        ? { ...aitermFailureCause(evidence), returned: typeof evidence?.aitermResponseReturned === 'boolean' ? evidence.aitermResponseReturned : null } : null
+        ? { ...aitermFailureCause(evidence), returned: typeof evidence?.aitermResponseReturned === 'boolean' ? evidence.aitermResponseReturned : null,
+          code: evidence?.code, failure: diagnosticFailureDetails(evidence) } : null
       report(unknown ? evidence : error, { ...(thrown ? { thrown_cause: thrown } : {}), delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}),
         evidence: evidence === error ? 'same' : 'thrown', evidence_code: evidence?.code, evidence_effect: evidence?.effect, remote_proof: Boolean(evidence?.remoteSeatNotStarted) })
     }
@@ -198,6 +199,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       }
       // harness-accounts.md "Known-limited hold": refused before any Aiterm call; not_started keeps the same ID queued until resetAt (null = unknown) or the release.
       if (error?.code === 'BOT_RATE_LIMIT_WAIT') { held = null; throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, effect: 'not_started', resetAt: error.resetAt }) }
+      // gemini-web-seat.md "Nothing typed yet": the browser was lost before any input; not_started keeps the same ID queued, no report.
+      if (error?.code === 'BOT_BROWSER_WAIT') { held = null; throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, effect: 'not_started' }) }
       if (held) { const failure = held; held = null; reportOnce(failure, 'status', false, error) }
       // update-hold.md H2: not_started keeps it queued; the hold release drains it (BugHub 95f155b7).
       if (error?.code === 'BOT_UPDATE_HOLD') throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, status: error.status, effect: 'not_started' })
