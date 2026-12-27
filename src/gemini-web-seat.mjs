@@ -23,6 +23,12 @@ const markTurnEnd = error => {
   const limited = error.code === GEMINI_WEB_RATE_LIMITED
   Object.assign(error, { turnCompleted: true, waitOutcome: limited ? 'rate_limited' : 'error', failureCategory: limited ? 'rate_limited' : 'other' })
 }
+// gemini-web-seat.md "Nothing typed yet": a browser lost before anything was typed; the receipt keeps the same ID queued.
+const BROWSER_LOST = new Set(['BROWSER_CDP_CLOSED', 'BROWSER_SIDECAR_UNAVAILABLE', 'BROWSER_RUNTIME_UPDATING'])
+const browserWait = (error, botId) => {
+  try { process.stderr.write(`BellTeam gemini-web waits for the browser: ${botId} ${error.code}\n`) } catch { /* logging only */ }
+  return Object.assign(new Error(`ブラウザの再起動を待ってから届けます (${botId})`, { cause: error }), { code: 'BOT_BROWSER_WAIT', status: 503, effect: 'not_started' })
+}
 const loginRefusal = (notice, botId) => Object.assign(new Error(`${notice ?? NOTICE} (${botId})`),
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: GEMINI_WEB_LOGIN })
 
@@ -79,6 +85,9 @@ export class GeminiWebSeats {
     const { check, images = [], files = [], onStatus, onAnswer, onTurnEnd, transcript, accepted } = options
     const bot = job.bot
     if (!this.port) throw unavailable('Gemini Webの席はこの本体では使えません')
+    // Nothing is typed until accept() / paste(): a failure before that is a not-started launch failure.
+    job.inputMayHaveStarted = false
+    job.deliveryStage = 'BOT_LAUNCH_FAILED'
     // browser-runtime restart hold (update-hold.md H8): refused before anything is typed, the row stays queued.
     this.assertBrowserInput()
     // A busy seat refuses at once like an Aiterm seat with a running turn: the durable row stays queued (waiting here would hold it dispatching, orphaned by a Body swap).
@@ -100,7 +109,6 @@ export class GeminiWebSeats {
       const inline = images.filter(image => typeof image.data === 'string').map(image => ({ data: image.data, mime: image.mime || 'image/png' }))
       temporary = await this.imageFiles(images.filter(image => typeof image.data !== 'string'), files)
       const startedAt = this.now()
-      job.inputMayHaveStarted = true
       // IT-01: the tool-image tray of this main turn; a fork never opens one (forkInquiry).
       turnToken = this.imageTray?.beginTurn(bot.id) ?? null
       const stream = this.stream(bot.id)
@@ -110,6 +118,8 @@ export class GeminiWebSeats {
       let started = false, running = null
       const accept = () => {
         started = true
+        job.inputMayHaveStarted = true
+        job.deliveryStage = 'BOT_DELIVERY_FAILED'
         running = Promise.resolve(onStatus?.('running')).then(() => accepted())
         running.catch(() => {}) // surfaced at the await below once the turn ends; a refused status write must not become an unhandled rejection
       }
@@ -124,13 +134,12 @@ export class GeminiWebSeats {
         if (error?.code === 'GEMINI_WEB_AUTH_REQUIRED') {
           this.waits.set(bot.id, { code: GEMINI_WEB_LOGIN, action: NOTICE, terminalId: null, at: this.now() }); this.emitChange()
           // Before the first event or 3 s nothing counts as sent and the receipt queues it. After that tools may have run: it fails visibly, never sent twice.
-          if (!started) { job.inputMayHaveStarted = false; throw loginRefusal(undefined, bot.id) }
+          if (!started) throw loginRefusal(undefined, bot.id)
         }
         if (error?.code === GEMINI_WEB_RATE_LIMITED && this.limits) {
           const { resetAt } = await this.limits.record(bot, error)
           // Nothing typed: the receipt keeps the same ID and the next delivery takes the fallback. After sent it fails visibly.
           if (!started) {
-            job.inputMayHaveStarted = false
             // Not a discard: an aborted tray would swallow the images of the fallback seat that takes this delivery next.
             turnToken = null
             await this.imageTray?.forget(bot.id)
@@ -138,6 +147,11 @@ export class GeminiWebSeats {
           }
         }
         if (started) markTurnEnd(error)
+        else if (BROWSER_LOST.has(error?.code)) {
+          turnToken = null
+          await this.imageTray?.forget(bot.id)
+          throw browserWait(error, bot.id)
+        }
         throw error
       } finally {
         this.running.delete(bot.id); this.onWork(bot.id); this.project(stream, null); await stream.tail
@@ -173,6 +187,7 @@ export class GeminiWebSeats {
       if (state.halted || state.pasted) return
       state.pasted = true
       job.inputMayHaveStarted = true
+      job.deliveryStage = 'BOT_DELIVERY_FAILED'
       running = Promise.resolve(onStatus?.('running')).then(() => accepted({ delivery: 'steered' }))
       running.catch(() => {}) // surfaced at the await below
     }
@@ -185,7 +200,7 @@ export class GeminiWebSeats {
         await this.port.steer({ botId, text: sendText(message, temporary, { paths: false }), images: [...inline, ...temporary.map(file => file.path)], onReady: paste })
       } catch (error) {
         if (!state.pasted) {
-          if (!state.halted && error?.code !== 'GEMINI_WEB_NOT_STEERABLE') throw error
+          if (!state.halted && error?.code !== 'GEMINI_WEB_NOT_STEERABLE') throw BROWSER_LOST.has(error?.code) ? browserWait(error, botId) : error
           return await this.requeue(job, state, main, check)
         }
         await running.catch(() => {})
