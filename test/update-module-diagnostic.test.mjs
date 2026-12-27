@@ -22,18 +22,16 @@ async function fixture(t, value, getter = false) {
   const options = { root, moduleHost: createFixtureJobClient(root), catalog: { select: async () => ({ catalogSha256: 'd'.repeat(64), expiresAt: '2099-01-01T00:00:00Z', release }) },
     adapters: { usage: { current: () => null, capture: () => ({ generation: 'builtin:test', pid: null }), available: () => true,
       prepare: async () => {}, apply: async () => { applies++; throw error } } } }
+  // The executor announces a finished job after its ledger is durable, so no clock budget is needed however slow the runner is.
+  const finished = Promise.withResolvers()
+  options.notify = change => { if (change?.operationCompleted) finished.resolve() }
   const executor = await createModuleUpdateExecutor(options); t.after(() => executor.close())
   const plan = await executor.plan({ scope: 'component', componentId: 'usage' })
   const request = { planId: plan.planId, requestId: randomUUID(), confirmContainerRestart: false }
   await executor.start(request)
-  let operation
+  await finished.promise
+  const operation = await executor.operation(request.requestId)
   const path = join(root, 'state/update-ledger/ledger.json')
-  for (let n = 0; n < 100; n++) {
-    operation = await executor.operation(request.requestId)
-    // The executor publishes the phase in memory before save(); wait for the durable ledger the test then reads.
-    if (operation.phase === 'unknown' && JSON.parse(await readFile(path)).operations[0].operation.phase === 'unknown') break
-    await new Promise(resolve => setTimeout(resolve, 2))
-  }
   assert.equal(operation.phase, 'unknown'); assert.equal(operation.error.code, 'UPDATE_MODULE_FAILED')
   return { executor, options, request, operation, path, ledger: async () => JSON.parse(await readFile(path)), applies: () => applies }
 }
