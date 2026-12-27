@@ -17,7 +17,7 @@ public sealed class ModelPicker : Border
     private readonly ComboBox harness, model, effort;
     private readonly TextBox custom;
     private readonly Border installRow, cliRow, modelRow, customRow, effortRow, loadingRow, reasonRow, configRow;
-    private readonly StackPanel configLine = new() { Orientation = Orientation.Horizontal };
+    private readonly Grid configLine = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
     private readonly CheckBox fast = Violetize(new CheckBox { Content = LinuxStrings.MemberEditors_fast_1, FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center });
     private readonly CheckBox locked = Violetize(new CheckBox { Content = LinuxStrings.MemberEditors_locked_1, FontSize = 13, VerticalContentAlignment = VerticalAlignment.Center });
     private readonly TextBlock reason = Text("", 12, Red), installLine = Text("", 13, Orange);
@@ -126,12 +126,17 @@ public sealed class ModelPicker : Border
         if (loading) return EditorText.FastLoading;
         if (!selection.Catalog.ContainsKey(selection.Harness)) return loadError ?? LinuxStrings.MemberEditors_FastReasonText_1;
         if (CustomSelected && string.IsNullOrWhiteSpace(custom.Text)) return EditorText.FastCustomEmpty;
+        // The server's words for an AI that is not installed are Japanese only; the client's own line stands in.
+        if (NotInstalled) return LinuxStrings.MemberEditors_FastReasonText_1;
         return selection.FastUnavailableReason;
     }
+    private bool NotInstalled => selection.Catalog.GetValueOrDefault(selection.Harness)?.Error?.Code == "HARNESS_NOT_INSTALLED";
     private void RenderFast()
     {
         var text = FastReasonText();
         fast.IsEnabled = fast.IsChecked == true || text is null;
+        // The install line above already says why; the box stays off without repeating it.
+        if (NotInstalled && !loading && !string.IsNullOrEmpty(installLine.Text)) text = null;
         reason.Text = text ?? ""; reason.IsVisible = text is not null; card.SetVisible(reasonRow, text is not null);
     }
     public void SetSavedFastMode(bool value) => fast.IsChecked = value;
@@ -151,7 +156,7 @@ public sealed class ModelPicker : Border
             var icon = Icons.Draw(state switch { "pending" => InspectorIcons.Clock, "accepted" => InspectorIcons.CheckCircle, _ => InspectorIcons.FailedCircle }, 13, color, thickness: 1.8); icon.VerticalAlignment = VerticalAlignment.Top; icon.Margin = new Thickness(0, 1, 6, 0);
             configLine.Children.Add(icon);
         }
-        configLine.Children.Add(Text(text, 12, color));
+        var line = Text(text, 12, color); Grid.SetColumn(line, 1); configLine.Children.Add(line);
     }
     public BotSettings Apply(BotSettings settings)
     {
@@ -468,7 +473,7 @@ public sealed class MemberEditorView : EditorFormView
     private void RenderNotices()
     {
         notices.Children.Clear();
-        var group = new FormGroup(); var mint = BellTheme.Mint;
+        var group = new FormGroup(); var mint = BellTheme.MintText;
         switch (outcome)
         {
             case Outcome.Saved: group.Add(Row(Text(EditorText.Applying, 12, mint))); break;

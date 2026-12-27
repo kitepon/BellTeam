@@ -249,7 +249,7 @@ struct MachineRequestCard: View {
             if question.allowOther {
                 HStack {
                     TextField(question.options.isEmpty ? "回答を入力" : "その他（文章で答える）",
-                              text: otherBinding(qi, question), prompt: BellTheme.prompt(verbatim: question.options.isEmpty ? "回答を入力" : "その他（文章で答える）"), axis: .vertical)
+                              text: otherBinding(qi, question), prompt: BellTheme.prompt(question.options.isEmpty ? "回答を入力" : "その他（文章で答える）"), axis: .vertical)
                         .lineLimit(1...4)
                         .textFieldStyle(.roundedBorder)
                         .disabled(state.sending)

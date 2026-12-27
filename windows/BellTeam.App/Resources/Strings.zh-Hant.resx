@@ -270,8 +270,7 @@
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>送出資料</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>無法確認官方網站的 URL。請更新狀態。</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>無法確認操作對象。請更新狀態。</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>驗證碼</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>傳送中…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>正在驗證…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>送出驗證碼</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>開啟官方網站</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>無法開啟官方網站。{0}</value></data>
@@ -542,16 +541,13 @@
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>回覆</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>回覆此訊息</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>無法讀取驗證狀態。</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>已通過驗證。請確認並開始與引導員對話。</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>請確認驗證所需的步驟。</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>驗證失敗。請查看畫面上顯示的原因。</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>正在等待官方驗證完成。</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>開始使用BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>選擇要先使用的AI，並在官網完成驗證。接著可與引導員對話，一步步完成設定。</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>先選擇一個要使用的 AI，並在官網登入。之後隨時都能在設定中新增其他 AI。</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>官方驗證</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>確認驗證並開始</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>更新驗證狀態</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>更換AI</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>變更連線目標</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>驗證畫面已更新。請確認狀態後再操作。</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>請完成官方驗證後再確認一次。</value></data>
@@ -848,8 +844,8 @@
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>無法開啟瀏覽器。{0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>找不到內建資料 {0}。</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json 缺少 {0}。</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>交給 AI 設定</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>將 GitHub URL 和請求文字交給能操作電腦的 AI。</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>交給 AI 設定（推薦）</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>交給能操作電腦的 AI（Claude Code、Codex、Cursor 等）啟動，再將顯示的 URL 輸入上一個畫面。</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>複製 URL 和請求</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>在瀏覽器開啟 GitHub</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>在電腦開啟指南和發佈檔案</value></data>
@@ -857,9 +853,9 @@
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>繼續</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>在自己的電腦或伺服器上執行 BellTeam，再用此應用程式連線。</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>首次使用</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>從準備 Docker 到連線</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>交給 AI，或在電腦上分 3 步完成設定</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>已有伺服器</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>若在同一台電腦上，請輸入 http://localhost:18891；若在同一網路的其他電腦上，請輸入該 BellTeam 的 URL。外部連線使用 HTTPS。</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>輸入啟動時顯示的 URL（同一台電腦用 http://localhost:18891，手機或其他電腦用 http://192.168.x.x:18891 等）。外部連線請使用 HTTPS。</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam 連線 URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>無法連線至 BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>請確認伺服器正在執行，且此裝置位於同一網路，再試一次。</value></data>
@@ -1125,7 +1121,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>將刪除排程「{0}」。已執行的結果會保留，此排程無法復原。</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>使用條款</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>營運：kitepon.dev　聯絡：contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>不訂閱，繼續使用（免費：初始設定期間與導覽助手對話、瀏覽、匯出）</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>先免費連線至伺服器並進行初始設定</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>使用條款</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>隱私權政策</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>支援</value></data>
@@ -1195,4 +1191,36 @@
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>無法變更此 MCP。</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>找不到此 MCP（已刪除）。</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>無法接受輸入的內容：{0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>在官網登入，然後貼上顯示的驗證碼。</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>先複製下方的確認碼，再開啟官網，輸入確認碼登入。</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>請開啟官網完成登入。完成後會自動切換畫面。</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>請選擇官方登入方式。</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. 開啟官網並登入</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>登入後若顯示驗證碼，請複製。</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>複製 URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. 複製確認碼</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. 開啟官網並輸入確認碼</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>正在自動等候登入完成…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. 貼上顯示的驗證碼</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>貼上驗證碼</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>貼上</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>正在等候瀏覽器完成登入…（完成後會自動切換畫面）</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>顯示終端機畫面與按鍵操作（遇到問題時）</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>正在啟動 CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>{0} 官方登入</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>改用其他 AI</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>登入完成</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>開始與引導員對話，建立你的第一個 AI 團隊。</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>開始與引導員對話</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code（Claude Pro / Max 或 Anthropic API）</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex（ChatGPT Plus / Pro 或 OpenAI API）</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI（xAI 帳戶或 API）</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI（Cursor 帳戶）</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity（建議使用 AI 專用的 Google 帳戶）</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>請確認 Antigravity 使用的 Google 帳戶</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>建議使用 Antigravity 專用的 Google 帳戶登入，與日常使用的 Google 帳戶分開。要繼續嗎？</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>正在準備官方工具…（首次約需 20～30 秒）</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>正在準備官方登入畫面…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam 伺服器需在 Mac、Windows PC 或 Linux 上執行（無法僅靠手機執行）。若已啟動，請在上一個畫面輸入 URL。</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>伺服器安裝指南、由引導員協助的初始設定、瀏覽及匯出均免費</value></data>
 </root>

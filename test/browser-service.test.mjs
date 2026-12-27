@@ -98,7 +98,11 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
 
   const sentTurns = []
   const handoffPushes = []
-  const messenger = { async enqueueUserTurn(item) { sentTurns.push(item); return { delivery: 'queued' } } }
+  let deliveryFailure = null
+  const messenger = { async enqueueUserTurn(item) {
+    if (deliveryFailure) return deliveryFailure()
+    sentTurns.push(item); return { delivery: 'queued' }
+  } }
   const { driversBySlot, factory } = createSyntheticDriverFactory()
   const workspace = createWorkspaceService({ bots, messenger })
   const browser = createBrowserService({
@@ -215,7 +219,17 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   assert.equal(returnedState.tabs.length, 1)
   wsClient.close()
 
-  // 6. Owner clicks handoff-complete -> resumes waiting Bot via messenger!
+  // 6. Delivery failure is reported and the handoff stays open so the Owner can retry.
+  for (const failure of [() => { throw new Error('boom at /srv/secret/path') }, () => ({ delivery: 'failed' })]) {
+    deliveryFailure = failure
+    const failedRes = await fetch(`${base}/api/browser/sessions/${alphaOpen.sessionId}/handoff-complete`, { method: 'POST', headers: authHeaders, body: '{}' })
+    assert.equal(failedRes.status, 502)
+    assert.deepEqual(await failedRes.json(), { error: 'BROWSER_HANDOFF_NOTIFY_FAILED', message: 'The Bot did not receive the message.' })
+    assert.ok(browser.listSessions().find(s => s.sessionId === alphaOpen.sessionId).handoffReason)
+  }
+  deliveryFailure = null
+
+  // 7. Owner clicks handoff-complete again -> resumes waiting Bot via messenger!
   const doneRes = await fetch(`${base}/api/browser/sessions/${alphaOpen.sessionId}/handoff-complete`, {
     method: 'POST',
     headers: authHeaders,
@@ -224,6 +238,7 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   assert.equal(doneRes.status, 200)
   assert.equal(sentTurns.length, 1)
   assert.equal(sentTurns[0].target, 'bot-alpha')
+  assert.equal(browser.listSessions().find(s => s.sessionId === alphaOpen.sessionId).handoffReason, null)
 })
 
 test('externalモードがchrome-ops-mcp公開ツール契約(tab_open/page_navigate/page_snapshot/page_interact/page_screenshot/tab_close)と正確に噛み合い、オフライン時は503を返す', async t => {

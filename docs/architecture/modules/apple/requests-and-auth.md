@@ -87,8 +87,8 @@ ServerOriginの定義は[Shared/ServerOrigin.swift](../../../../ios/BellBot/Shar
 | 所有者 | 状態・受渡し |
 | --- | --- |
 | AppStore | setup、setupAuthNeedsRefresh、revision/readSequence/updating。GETの旧応答・旧失敗を採用しない。画面はsetupを読む |
-| OnboardingView | input/busy/error。select_harnessはAI選択ボタン、以降はAuthenticationInstructionsと開始・明示更新・AI変更を表示 |
-| AuthenticationInstructions | authUiのschema/stage/inputを読む。CLIの表示文字列から種別を推測しない。公式HTTPS URLをLink、userCodeは選択可能テキスト、authorizationCodeはSecureField、choiceはID付きボタン |
+| OnboardingView | input/busy/error/selecting。select_harnessはAIカード（押したカードだけ枠と進行表示、antigravityは別Googleアカウントの確認を挟む）。authenticateはCLIの導入→AuthenticationInstructions→authenticatedで「案内役との会話を始める」。明示更新と別のAIへの変更 |
+| AuthenticationInstructions | 初回・設定・リモート端末の3画面で共通。authUiのstage/inputから番号付きの案内カードを先に出す（CLIの表示文字列から推測しない）。`auth.terminal`はその下に折りたたみ、authUiが無い・unavailable・status=failedの時だけ開く。認証コードはterminalが生きていれば画面へ `{text,submit}`、無ければtyped reply。入力欄はauthUiが変わった時だけ消す |
 | AuthenticationUI.reply | bindingと空でないpromptDigest、対応するstage/input、HTTPS公式URLまたはchoicesを確認。空コードや候補外choiceはreplyを作らない |
 | AuthenticationReply | binding、prompt_digest、responseをencode。bindingはsession/launch/metadata/native/paneとprocess情報を送る |
 
@@ -110,6 +110,33 @@ flowchart TD
 ```
 
 入力は送信callback前、scene非active、auth変更で消す。busyはdeferで解除。performの認証失敗はrequireLogin、それ以外は画面errorとGETならread/変更ならsecretWrite診断。poll失敗はエラーを表示しloop終了。pollは非activeでもsleepのloopを続けるがGETは開始しない。startGuideはsetup応答がreadyでない場合throwし、続く共通一覧取得の失敗でも会話への移動を完了しない。HTTP受付と初回利用ready、案内役の処理完了は別段階。
+
+## 設定ホームのAI状態の読み
+
+設定ホームの「AIの認証」行（`SettingsHomeState.loadAI` → `SettingsSummary.ai`）は、各ログインの読みを並べて出し、届いた物から反映する。公開の口は変えない（`GET /api/harness-auth`・`GET /api/harness-auth/:harness[?slot=2nd]`・`GET /api/accounts`）。状態の持ち主は`SettingsHomeState.aiEntries`だけ。
+
+```mermaid
+flowchart LR
+  Reload["reload（開く・前面・SSE）"] --> Both["並行: GET /api/harness-auth と GET /api/accounts"]
+  Both --> Slots["対象の順の表（一覧の順、Claudeは1st・2nd）"]
+  Slots --> Publish["aiEntries = 順の表。値は前回の値、無ければ checking"]
+  Publish --> Fan["読みが要る対象だけ並行GET（login・未インストールは読まない）"]
+  Fan --> Apply["届いた対象の位置だけ置き換える"]
+  Apply --> Card["SettingsSummary.ai"]
+```
+
+| 状態（1対象） | 出来事 | 次 |
+| --- | --- | --- |
+| 前回の値なし | 対象の順の表ができた | checking（loginや未インストールがあればその値） |
+| checking / 前回の値 | その対象のGETが成功 | 応答の段階 |
+| checking / 前回の値 | その対象のGETが失敗 | unknown（診断を送る。他の対象は続ける） |
+| どれでも | 認証エラー | 残りの読みを取り消し、requireLogin |
+| どれでも | 一覧 `GET /api/harness-auth` が失敗 | aiEntries = nil（従来どおり「確認できません」） |
+| どれでも | 取消（画面を閉じる・次の読み） | その時点の値を保つ |
+
+`/api/accounts`の失敗：404は古い本体（Claudeは1行）、401・403は全部取り消してrequireLogin、それ以外は他のAIを保ち「Claudeのアカウント」の確認できません行（`ClaudeAccountsRead.unreadableEntry`）を足す。この行は前回値の引き当て（harnessIDとslot）から除く。
+
+`reload`は1本ずつで、重なった要求は後で1回にまとめる（従来どおり）。端末の再起動で持ち越す状態は無い。
 
 ## 初回設定後のAI再認証
 
@@ -178,8 +205,8 @@ stateDiagram-v2
   checking --> failed: status=failed、または stage=failed
   checking --> waitingSite: status=waiting（または開いているblocked）、stage=open_url / device_code / select
   checking --> waitingCode: status=waiting（または開いているblocked）、stage=paste_code
-  checking --> confirming: status=waiting（または開いているblocked）、上以外のstage（waiting・complete・unavailable）
-  checking --> inTerminal: status=waiting（または開いているblocked）かつ auth.terminal.alive（auth_ui.stageより優先。terminal無しは従来のstageのまま）
+  checking --> confirming: status=waiting（または開いているblocked）、stage=waiting・complete、または使える案内が無くterminalも生きていない
+  checking --> inTerminal: status=waiting（または開いているblocked）、auth_uiが無い・unavailableで auth.terminal.alive
   inTerminal --> inTerminal: 画面の入力/キーを POST input {session_id,text,submit?|key}（busyを立てず、応答のsnapshotを適用。1秒ごとのpollで画面seq更新）
   inTerminal --> done: poll/応答 status=authenticated
   inTerminal --> failed: poll/応答 status=failed または terminal.alive=false（最後の画面を理由に残す）
@@ -210,7 +237,7 @@ stateDiagram-v2
 | waitingCode | コード待ち | 続ける | まだ終わっていません。公式サイトに表示された認証コードを下に貼り付けて「認証コードを送る」を押してください。 |
 | sendingCode | （画面のみ） | — | 認証コードを送っています。 |
 | confirming | 確認中 | なし | 公式の応答を待っています。終わるまでこの画面で待ってください。 |
-| inTerminal | 認証の途中 | 続ける | 下の画面に公式の案内が出ています。案内に従って入力してください。（画面＝`auth.terminal.screen`の等幅スクロール、常に使える入力欄＋キー10個。`auth.url`/`auth.user_code`は画面の上のベストエフォートの開く/コピー帯で、nullでも入力を止めない） |
+| inTerminal | 認証の途中 | 続ける | 下の画面に公式の案内が出ています。案内に従って入力してください。（画面＝`auth.terminal.screen`を前後の空行を除いて等幅表示、狭い幅では折り返し、空なら「CLIを起動しています…」。常に使える入力欄＋キー10個。`auth.url`/`auth.user_code`の開く/コピー帯は案内カードが無い時だけ） |
 | done | 認証済み | なし（矢印だけ。入り直しは画面の中） | 認証済みです。画面では続けて「（N人が使用。）メンバーが認証の誤りで止まった時や、別のアカウントに替える時に認証し直します。」と控えめな「認証し直す」 |
 | failed | 失敗 | 認証し直す | 認証できませんでした。理由：サーバーの`message`（無ければ「理由は返されませんでした。」） |
 | needsLogin | ログインが必要 | 認証する | ログインし直してください。「認証する」から公式サイトで認証します。 |

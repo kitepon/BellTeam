@@ -41,15 +41,18 @@ public sealed record Bot
     public string ReasoningEffort { get; init; } = "";
     // Server field activeFallback: the model the seat runs on while it has fallen back; null/absent (an older server) is not in fallback.
     public ActiveFallback? ActiveFallback { get; init; }
-    public string ProfileText { get; init; } = "";
-    public string Personality { get; init; } = "";
-    public string SpeechStyle { get; init; } = "";
+    // F71: the list read with profile=omit leaves these four keys out; absent means "not read yet" (ProfileLoaded), never blank.
+    private string? profileText, personality, speechStyle, role;
+    public string ProfileText { get => profileText ?? ""; init => profileText = value; }
+    public string Personality { get => personality ?? ""; init => personality = value; }
+    public string SpeechStyle { get => speechStyle ?? ""; init => speechStyle = value; }
+    [JsonIgnore] public bool ProfileLoaded => (profileText ?? personality ?? speechStyle ?? role) is not null;
     // Same value as Assignment on a server that has job titles; old servers send only this.
     public string Position { get; init; } = "";
     // Absent on a server that predates job titles (members/job-titles.md): "" / null = none.
     public string JobTitleId { get; init; } = "";
     public JobTitleRef? JobTitle { get; init; }
-    public string Role { get; init; } = "";
+    public string Role { get => role ?? ""; init => role = value; }
     public bool Online { get; init; }
     public bool FastMode { get; init; }
     public string InteractionMode { get; init; } = "default";

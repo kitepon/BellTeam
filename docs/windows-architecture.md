@@ -50,6 +50,123 @@ Machine stream rows keep their existing fold behavior. When the public [tool det
 The shared fallback client retains the existing revision-based HTTP contract.
 Windows has no fallback editor under Settings → AI.
 
+## Sidebar list refresh: conditional read and incremental rows (Stage-4 F71, F49)
+
+```mermaid
+flowchart LR
+  SSE[event stream] --> R[Workspace.RefreshAsync]
+  R -->|"GET /api/bots?avatar=omit + Accept-Encoding: gzip + If-None-Match"| API[server members/profiles-http: ETag, gzip, 304]
+  R --> A["all: ConversationEntry per target (held instance reused when content is equal)"]
+  A -->|"Filter: Remove / Insert / Move / Replace only"| E[Workspace.Entries]
+  E --> W[Windows ListBox] & L[Linux and Android rebuild on CollectionChanged]
+```
+
+The held list body is owned by one `BellApi` instance (memory only, one entry per `/api/bots` path). The server contract is the existing one; no request or response shape changes.
+
+| State | Event | Next state / effect |
+|---|---|---|
+| none | GET, 200 with ETag | held (etag, body); parse and return |
+| none | GET, 200 without ETag (older server) | none; parse and return |
+| held | GET with If-None-Match, 304 | held; parse the body held when the request was sent |
+| held | GET, 200 with ETag | held (new etag, new body) |
+| held | GET, 200 without ETag | none |
+| held | non-success status, timeout, cancel | held unchanged; the error and the one timeout retry are as before |
+| any | `ClearCache` (sign-out, `BellApi` disposed, session token changed), app restart | gone |
+
+A held body is per path: exactly `/api/bots` or `/api/bots?…`, never `/api/bots/{id}/…`. The 304 is handled before the sign-in check (a 3xx otherwise means "sign in again"). `BellApi` asks for gzip on these reads only and decompresses when `Content-Encoding` says so.
+
+A 304 means the server built the body for this request and its hash equals the held one, so a held body can never show another account's list. Concurrent reads: the last 200 wins.
+
+Rows: content equality is record equality of the `ConversationEntry` (Bot and room included), with the two arrays it holds (room member ids, seat approval choices) compared by content.
+
+| Row on screen | Refresh or search result | Effect |
+|---|---|---|
+| held | equal content, same place | same instance, no notification |
+| held | equal content, other place | Move |
+| held | changed content | Replace (moved first if needed) |
+| selected | replaced, or inserted again (search) | `Selected` is raised after, so the list restores its selection |
+| none | new target | Insert |
+| held | target gone or filtered out | Remove |
+
+The Windows sidebar's fold state (`SidebarFold`) is read from its file once and then held in memory.
+
+## Member list without profile texts (Stage-4 r2 F71 client side)
+
+The server contract is owned by the members module: `GET /api/bots?profile=omit` leaves out the keys `profileText`, `personality`, `speechStyle`, `role`; `GET /api/bots/:id` returns them; the client adds `avatar=omit` there (this read only), so the image bodies are not sent. The default `GET /api/bots/:id` is unchanged, and an older server ignores the query. Absent means "not loaded", never blank. A server that ignores `profile=omit` returns them in the list.
+
+```mermaid
+flowchart LR
+  L["Workspace.RefreshAsync"] -->|"GET /api/bots?avatar=omit&profile=omit"| S[members server]
+  Sel["Workspace.SelectAsync (member)"] -->|"GET /api/bots/:id?avatar=omit"| S
+  Sel --> C["profiles: botId -> four texts (memory, Core)"]
+  C --> M["entry.Bot = list item + held texts"]
+  L --> M
+  M --> V["Windows / Linux / Android profile views (only when Bot.ProfileLoaded)"]
+```
+
+Port: `Bot.ProfileLoaded` is false while the four texts are absent (they then read as ""); profile views draw the text cards only when it is true. The member editor already reads the full `GET /api/bots/:id` and saves from that, so an absent key is never written back.
+
+| State (per member) | Event | Next state / effect |
+|---|---|---|
+| none | list item carries the texts (older server) | none; drawn from the list; no detail read |
+| none | member opened, texts absent | loading; one `GET /api/bots/:id?avatar=omit` |
+| loading | 200 | held; the four texts are merged into the row, `Selected` raised |
+| loading | error or timeout | none; the error is shown as an action error; opening again retries |
+| held | list refresh | held texts merged into the new row (an unchanged row keeps its instance) |
+| held | member opened again, or a management save read the list again for the selected member | held; read again, replaced on 200 |
+| held, not selected | a management save read the list again | none; read when opened |
+| any | sign-out or another connection, app restart | none |
+
+A detail answer is applied only on the connection that asked for it, to the member it names (never to another selection's row).
+
+## Shared row window (Stage-4 F5)
+
+`BellTeam.Core.MessageWindow` is public because Windows, Linux and Android draw the same conversation rows. A view that never calls `SetFollowing` gets a plain newest-rows window.
+
+```mermaid
+flowchart LR
+  S["Workspace.Messages (Core, owns the rows)"] -->|CollectionChanged| M["Core.MessageWindow: newest N rows, same instances"]
+  M -->|ItemsSource| W[Windows] & L[Linux] & A[Android]
+  W & L & A -->|"Grow / Include / SetFollowing / Detach"| M
+```
+
+Port: constructed per view on `Workspace.Messages`; `Step`, `HasHidden`, `Grow()`, `Include(item)`, `SetFollowing(following)`, `Detach()`. State (window size, following) is owned by the instance. A view calls `SetFollowing(false)` while the reader is away from the newest row and `true` when back (Windows: on every scroll change).
+
+| State | Event | Next state |
+|---|---|---|
+| size N | `Grow` | max(N, rows drawn) + Step |
+| size N | `Include(row)` older than the window | size reaching that row |
+| any | source empty (reset or last row removed) | Step, following |
+| following, size N | other source change | N, the newest N rows of the source |
+| not following | other source change | N, rows from the current top row to the newest: the top row is never dropped |
+| not following | `SetFollowing(true)` | following, trimmed to the newest N rows |
+
+### Window around a quoted row (Stage-4 r2 F96)
+
+A quote jump 500 rows back drew every row from the target to the newest (Windows 3.8-4.1 s, Linux 3.1-3.2 s). A far jump draws only the rows around the target. The window then has two states: **tail** (the table above; its end is the newest row) and **range** (first and last drawn row held by instance; newer rows are held but not drawn).
+
+Port changes (the rest is unchanged): `Include(item)` may enter range; `HasHidden` = held rows above the first drawn one; new `HasNewer` (range only), `GrowNewer()`, `ShowNewest()`. `Reach` = 40 rows.
+
+| State | Event | Next state / effect |
+|---|---|---|
+| tail | `Include(row)` drawn | unchanged |
+| tail | `Include(row)` within `Reach` of the newest | tail, size reaching that row |
+| tail or range | `Include(row)` hidden and farther than `Reach` | range: `Step` rows before it, the row, `2 * Step` rows after it |
+| range | `Include(row)` drawn | unchanged |
+| range | `Grow` | range, `Step` more rows above |
+| range | `GrowNewer` not reaching the newest | range, `Step` more rows below |
+| range | `GrowNewer` reaching the newest | tail, size = rows from the first drawn row to the newest (nothing above the view is dropped); following unchanged |
+| range | `Include(row)` within `Reach`, not drawn | tail, size = rows from the row to the newest + `Step` |
+| range | `ShowNewest` | tail, `Step`, following |
+| range | rows appended, inserted or replaced in the source | range between the same first and last instances; if one left the source, the nearest surviving drawn row takes its place |
+| range | no drawn row survives, or source empty | tail, `Step`, following |
+| any | `SetFollowing` | stored; it only shapes the tail state |
+
+Self-exit: range ends by scrolling down (`GrowNewer`), by "latest" or sending (`ShowNewest`), by switching conversation (source empty), and with the view (`Detach`); it is never persisted.
+
+View obligations (all three apps): while `HasNewer`, the bottom of the drawn rows is not the newest end. The view keeps its row anchor there, calls `GrowNewer` while less than one screen is drawn below (the Fill rule, downward; also right after a jump), and shows the "latest" control. "Latest", sending and opening call `ShowNewest` before following the newest end. Windows: `BottomAnchoredScroller` asks the window for `HasNewer`; while it is true neither a layout pass nor a scroll to the bottom turns into "at the newest", and the scroll keeps its row anchor.
+| any | `Detach` (view closed) | stops following; the view drops it |
+
 ## 画面構成（Mac版と同じ構成）
 
 工程W-MAC（オーナー指示 2026-11-08）で、Windowsの画面をMac版（main `f62a4286`の`ios/`、Mac Catalyst）と同じ構成へ作り直す。下の2つの図は作り直し後の構成で、各PRがこの図に沿って画面を置き換える。差分と進み具合は[差分一覧](windows-mac-parity-gaps.md)に置く。OSの違いだけをWindowsの作法へ置き換える（⌘→Ctrl、窓の操作ボタン、タイトルバー）。Mac版の購入とAPNsの登録は移植しない。「利用と課金」は案内とリンクだけ、「通知」は起動中の通知の切替だけを置く（トロニー裁定 2026-11-08）。
@@ -242,7 +359,7 @@ flowchart LR
 - 購読の関門は無い（a540）：サーバーは課金について何も確かめず、アプリはサーバーの購読状態（`/api/subscription`の`entitlementState`）を読まない。この端末の購読は、上の最初の画面で受け取った期間だけが決める。`SubscriptionApi.PaywalledAsync`・`StartupPhase.Paywall`はCoreにLinuxの流用元として残るが、Windowsの`StartupRoute.AfterConnect`は常に`paywalled`なしで呼ぶ。
 - サーバーへのコードログイン（audit-c04-dotnet-login、C-04。契約は[app-sessions.md](architecture/modules/usage/app-sessions.md)の2・4章、Appleの`ServerLogin.swift`と同じ仕様）：`GET /api/session`は`{authenticated, authMode}`だけを返し、ログイン契約の有無は本体の`GET /api/home/session`（`{capability: "login-billing-home/1", bound, enforced}`）が言う。`Workspace.ConnectAsync`は先にこの探索を読み（`HomeLoginApi.ProbeAsync`。404・Accessの拒否・ホームの答えでない応答だけが「ホームではない」＝null、接続の失敗と503は呼び出し元の失敗）、`Login`を探索から作る。未認証でホームなら、持ち主が決まっていない（`bound: false`）本体でトークンを持たない時も、`NeedsLogin`にして「サーバーに入る」へ進む（最初のコードが持ち主を決める）。`StartupPhase.SignIn`は、ホームの本体なら`ServerCodeView`（コード欄・「コードで入る」・「接続先を変更」）、そうでなければ従来の`LoginView`（Access）。`MainWindow.SubmitCodeAsync`が`POST /api/home/login/console {code}`を1回だけ送り（自動再送しない。コードは1回きり）、返ったトークンを`DpapiSessionTokenStore`（`SettingsStore.UserDirectory`の`session-tokens`、サーバーのアドレスごとに1ファイル、DPAPI・現在のユーザー）へ保存して、同じアドレスにつなぎ直す。つなぎ直しの`BellApi`は保存されたトークンを`Authorization: Bearer`で送る（`App.xaml.cs`の`apiFactory`。共有の窓も同じ）。拒否の文は`HomeLoginText.Of`（`LOGIN_CODE_INVALID`・`NOT_OWNER_ACCOUNT`・`AUDIENCE_UNKNOWN`・`SETUP_CODE_REQUIRED`・`LOGIN_RATE_LIMITED`・`SESSION_STORE_UNAVAILABLE`など）。サインインの画面に戻る時（`ShowSignIn`）は、本体が確かに断ったトークンとして消す（503は`NeedsLogin`にならず、トークンを残して再試行）。サインアウトは、窓が`GET /api/home/sessions`で自分の行（`current`）を見つけて`DELETE /api/home/sessions/{id}`を送り（失敗は帯に出す）、トークンを消す。アカウントの削除はすべてのサーバーのトークンも消す。
 - ローカル形式の画面（a540、login-billing契約1.36 §10「The local form」。オーナー2026-11-23。画面と言葉。段階1はPR #2428）：サーバーを使わない。参加するのはこのPCとスマホの2台だけで、PCがQR（`makeRequest`）を出し、購読しているスマホが同じネットワーク（同じLAN）で直接返事を返し、PCが`accept`で自分で確かめて「いつまで有効か」を得る。Coreの`LocalFormOutcome`（Paid・NoPurchase・AnotherAccount・SameWifi・PrivateNetwork・Refused・Ended）、`LocalFormText`（言葉。仮の文言）、`LocalForm.NeedsNewRequest`（期間が終わった時・まだ無い時は新しいQR）。`LocalRequestView`（App）はQR画面（`QrView`、待ち時刻、ファイアウォールの確認、やめる）と、終わった試みの文・もう一度のボタンを描くだけで、`MakeRequestAsync`・待受け・`AwaitPaidAsync`は上の`AccountView`がライブラリへつなぐ。Windowsは購入しない。AppleもGoogleもPC自身がブラウザーでサインインし（契約1.46。設定は`LocalConfig.AppleServicesId`と`AppleReturnUrl`、Services IDはaudienceにも入れる）、その後でQRを出す。Appleがエラーを返した時は、そのエラーコードをその場の失敗の文に添える（`signin_failed`の`Detail`。トークン・コード・識別子は出さない）。2台のバージョンが合わない時（`request_invalid`・`other_request`。0.21.1はQRのハッシュと追加のnonceを変えた）は、Coreの`LocalFormText.OutdatedPeer`で「2台とも最新版に更新」と伝える。本人のキャンセルは何も出さず、サインインしていないスマホ（`signin_required`）には専用の1文を出す。ブラウザーのサインインを待つ間は「やめる」を出し続ける（ブラウザーのタブを閉じてもアプリには何も届かないので、これが無いとボタンが全部止まる）。QRは、ライブラリが作るJoinリンク（契約1.49。`LocalConfig.AppId = dev.kitepon.bellbot`、`https://login-billing.kitepon.dev/join/dev.kitepon.bellbot#lbq4:…`。lbq4の本文はfragmentに入るのでどのサーバーにも届かない）で、スマホ自身のカメラがBellTeamを開く（Appleのassociated domain・AndroidのApp Linkは各アプリ側）。`QrView`はこの長い文字列を、1モジュールが整数ピクセル（3以上、全体で約280）の鮮明な四角で描き（実測：299文字のリンクが切り出した画像からOpenCVで読み戻せる）、QRの横にBellTeam自身の文`LocalFormText.Qr`（オーナーの文。契約1.50で0.22.1がライブラリの`LocalGuidance`を外した。Coreに置いて全クライアント同じ）「親となる端末（課金操作をするカメラのあるスマートフォンがお勧め）のカメラでQRコードを読んでください。」を一字も変えずに置く。最初のサインインの画面では、リードの下・Apple／Googleのボタンの前に`LocalFormText.FirstSignInChildOnly`（Windowsは親になれないので、従来の`FirstSignIn`「すでにほかの端末で使っている方は…」ではなくこの文）を置く。鍵穴（1.47〜）は使わないので「この端末を親にする」は出さない。ライブラリが戻りごとに渡す1行（時刻・戻ってきた項目・Appleのエラーコード。トークン・Appleのコード・識別子は入らない。契約1.46、ミント・トロニー裁定2026-11-24）は、`AccountStore.WriteAppleReturnLine`がこの端末のアプリのローカルデータ（`%LOCALAPPDATA%\\BellTeam\\apple-return.log`）へ1行追記する。どこへも送らず、他の保存場所は作らない（書けなくてもサインインは止めず、トレースに残す）。1回のサインインごとに1行なので、大きさの管理はしない（shortcut: 肥大したら回転を足す）。Wi-Fiが「パブリック」の時の文は `PrivateNetwork`。QRを出して返事を待つ間の注記（2画面とも）は `NetworkNotes.Lines()`：ファイアウォールの確認（`Firewall`）、Windowsのネットワーク一覧（INetworkListManager）が接続中のネットワークをパブリックと分類している時だけ、ネットワークを「プライベート」に変える手順（`PublicNetwork`。パブリックだとスマホの返事の受信が落ちる。オーナーのfoxで実被弾）、セキュリティソフトで許可する一文（`Blocked`。ESETなど、検出はできないので常に出す）。一覧が読めない時は`PublicNetwork`を出さずトレースに残す（助言なので待ち受けは止めない）。
-- 起動経路と端末登録（Cecil Phase-1 F9・F10、チャートphase1-ux-repairs-20261213/u09）：`StartupRoute.Initial`は保存済みサーバーがあれば購読の有無によらず`Checking`へ進む（無ければアカウント画面）。アカウント画面（`AccountGateView`・`FirstScreenView`）は購読前でも「購読なしで続ける」（`ConnectFromAccount`。初期設定中の案内役との会話・閲覧・書き出しは無料）と、この端末にサインインが残る間（購読切れ・失効を含む。`DesktopLocal.KeptSignIn()`、読めない記録も含む）の「サインアウト」「アカウントを削除」、利用規約・プライバシー・サポートのリンク（URLの正本は`services/subscriptions/product.json`）を持つ。「購読なしで続ける」は画面を移るだけで、AIを使う権利は下の「AI利用の門」が決める。親の「ほかの端末をサインアウト」の失効は`DeviceRegistration`が受ける：返事を受けた`LocalOutcome.Add`を`pending-add.json`に保管→サーバーへ接続した直後、主窓が前面へ戻った時、共有の窓が接続した後（`DeviceRegistration.SyncQuietlyAsync`）に`KeyholeClient.SendAddAsync`で登録し、登録済みなら`MeAsync`を問い、`401 not_signed_in`ならパスを捨ててアカウント画面へ戻る（`key_missing`/`no_key`・通信失敗は何も変えない）。HTTPSサーバーが対象で、私設LANのhttp://鍵穴はlogin-billing 0.31.4（Mint t1b）の公開後に固定する。
+- 起動経路と端末登録（Cecil Phase-1 F9・F10、チャートphase1-ux-repairs-20261213/u09）：`StartupRoute.Initial`は保存済みサーバーがあれば購読の有無によらず`Checking`へ進む（無ければアカウント画面）。アカウント画面（`AccountGateView`・`FirstScreenView`）は購読前でも「購読なしで続ける」（`ConnectFromAccount`。初期設定中の案内役との会話・閲覧・書き出しは無料）と、この端末にサインインが残る間（購読切れ・失効を含む。`DesktopLocal.KeptSignIn()`、読めない記録も含む）の「サインアウト」「アカウントを削除」、利用規約・プライバシー・サポートのリンク（URLの正本は`services/subscriptions/product.json`）を持つ。「購読なしで続ける」は画面を移るだけで、AIを使う権利は下の「AI利用の門」が決める。親の「ほかの端末をサインアウト」の失効は`DeviceRegistration`が受ける：返事を受けた`LocalOutcome.Add`を`pending-add.json`に保管→サーバーへ接続した直後、主窓が前面へ戻った時、共有の窓が接続した後（`DeviceRegistration.SyncQuietlyAsync`）に`KeyholeClient.SendAddAsync`で登録し、登録済みなら`MeAsync`を問い、`401 not_signed_in`ならパスを捨ててアカウント画面へ戻る（鍵が無い端末の`not_signed_in`（status 0）・通信失敗は何も変えない）。keyholesはHTTPSと、loopback・私設LANのhttp（login-billing 0.31.13）。保管中のaddの状態遷移：なし --返事を受けた--> 保管中。保管中 --accept成功--> なし。保管中 --acceptの確定した拒否（`time_off`・`add_used`・`add_invalid`・`add_not_yours`・`signer_not_parent`・`bad_request`）--> `MeAsync`を問う：鍵が登録済み → なし（何も出さない）／`401 not_signed_in` → なし、パスを捨てて最初の画面へ戻り、参加ボタンの下に理由を1文（`signer_not_parent`はその文、他は「待ち時間が過ぎた。新しいQRを」）／答えなし → 保管中のまま（次の接続で同じ確認）。保管中 --通信失敗・その他の拒否--> 保管中（次の接続で再送）。保管中 --サインアウト--> なし。
 - AI利用の門（login-billing 1.76 B1/D1.5）：状態もモードも持たず、AIを使う操作のたびに`Workspace.EnsureAiAsync(botId)`が判定する。Windowsアプリは主窓と共有の窓の`Workspace.Paid`に`AccountStore.Paid`（読めない保存は未購読）を渡す。LinuxとAndroidは各自の門を持ち、`Paid`の既定は常にtrue。
 
   | 判定の入力 | 結果 |
@@ -271,6 +388,20 @@ flowchart LR
 - 端末と鍵の値はこのPCに置かない。鍵・パスワードは秘密の入力カードから本体へ送るだけで、一般の欄やログへ書かない。
 
 - 端末のAIログイン（2026-12-08 裁定、チャートremote-terminal-harness-auth-20261208、契約は[harness-accounts](architecture/modules/usage/harness-accounts.md)）：設定「端末」の詳細に「AIのログイン」（5つのAI）を置き、押すと同じ`HarnessAuthenticationWindow`が`HarnessAuthenticationApi(api, terminalId)`で`?terminalId=`付きの`/api/harness-auth/:id[/start|input|cancel]`を呼ぶ（`?slot=`とは併用せず、導入の操作は出さない）。応答は`terminalId`が自分の端末と一致する時だけ受け、一致しない（`?terminalId=`を知らない古い本体の自分のログイン）ものは断る。`reloginSupported`は端末ごとに読み、falseなら始めるを出さない。409 `HARNESS_AUTH_RELOGIN_UNSUPPORTED`・`HARNESS_AUTH_REMOTE_TARGET_CHANGED`（始めた状態を捨てる）と503 `HARNESS_AUTH_TERMINAL_UNAVAILABLE`はサーバーの文をそのまま出して「状態を更新」を残す。画面を離れる（戻る・閉じる）時、始めた認証が開いていれば`cancel`を1回送る。起動通知`seatLaunch`が`AGENT_AUTH_REQUIRED`で`terminalId`を持つ時は、会話上部の通知に「この端末でログインする」を出し、設定の端末の詳細を経ずにそのAIのログイン画面へ行く。実装は`TerminalDetailView`・`SettingsWindow.OpenTerminalLoginAsync`・`MainWindow.SeatLogin_Click`・`SeatLaunch.NeedsTerminalLogin`。
+- 公式ログインの案内（`AuthenticationGuide`、improve-server-setup-guide-20261227。Yanの仕様 §3–4）：初回設定（`OnboardingView`）、設定の「AIの認証」、端末のAI認証（`HarnessAuthenticationWindow`）が同じ部品を使う。状態の所有者はサーバーの認証（`auth`・`auth_ui`・`terminal`）で、部品は表示と入力の取り次ぎだけを持つ。出口は従来と同じ `…/auth/input`（`InputAsync`・`RespondAsync`）で、APIの形は変えない。
+
+| 観測した状態 | 案内カード | ターミナル欄（`terminal`があるときだけ置く） |
+| --- | --- | --- |
+| `paste_code` | 1 公式サイトを開く・URLをコピー → 2 コード欄・ペースト・送る。送信は`terminal`が入力可なら端末へ1行、そうでなければ型付きの返答 | 閉じる |
+| `device_code` | 1 確認コードをコピー → 2 公式サイトを開いて入力（完了待ち） | 閉じる |
+| `open_url`・`waiting` | 公式サイトを開く・URLをコピー・完了待ち | 閉じる |
+| `select` | 選択肢のボタン | 閉じる |
+| `complete` | 完了待ちの表示 | 閉じる |
+| `auth_ui`なし | URLと利用者コードの手掛かりだけ | 開く |
+| `unavailable`・`status=failed` | サーバーの理由 | 開く |
+| 送信の失敗 | 理由を表示し、状態を更新するまで再送しない | 変えない |
+
+利用者が欄を開閉したら、自動の開閉が切り替わる状態変化まで保つ。再起動・画面の開き直しでは部品は何も持ち越さず、サーバーの状態から描き直す。入力中のコードは、状態が変わる・窓が非アクティブになる・画面を閉じると消す。
 - AI CLIの導入（a451、正本は[harness-cli](architecture/modules/usage/harness-cli.md)）：`GET /api/harness-auth`の各AIの`install`をそのまま読み、Windowsは状態を判断しない。AIの認証の各行と、そのログイン画面は`install.message`をサーバーの言葉のまま出し、`action`が`install`の時だけ「最新版を入れる」を出す（同じ押下が更新）。押すと`POST /api/harness-auth/:id/install`を1回送り、`busy`か`checking`の間`GET`を3秒ごとに読む（読み取りの失敗は理由を出して間隔を倍にし30秒を上限に続ける）。入っていない・入れている・失敗の間はログインの読み取り（サーバーが409 `HARNESS_NOT_INSTALLED`で断る）も操作も出さず、入ったらログインを1回読む。`not_installed`・`failed`は設定ホームの要対応に数え（`installing`と`checking`は自分で進むので数えない。Claudeは2アカウントでも1件）、そのAIの画面へ行く。初回導入は選んだAIが未導入なら一文と「最新版を入れる」（`POST /api/setup/install`。サーバーが導入の後にログインを始める）を出し、導入中は`GET /api/setup`を3秒ごとに読む。Botの編集のAIは、選んだCLIが動けない（`not_installed`・`installing`・`failed`）時だけ、橙の一文と灰色の「設定の「AIの認証」で入れられます。」を出す。一文の色・主ボタン・「始めています…」（押下の`POST`が飛んでいる間だけ）・スピナーはMacの`CLIInstallSection`と同じで、`InstallLook`と`HarnessCliInstall.Warns`が持つ。実装は`HarnessInstallRunner`・`HarnessAuthenticationWindow`・`SettingsPages`・`OnboardingView`・`ModelPicker`。
 - 失敗の扱い：理由を表示する。接続の失敗（起動の失敗の画面と新着のSSE）は、Mac・Webと同じ段階で自動に再接続する。新着は、切れた時（「更新の接続が切れました。再接続しています。」）と、つながらない・429・5xx（「更新へ接続できません。再接続しています。」）で続け、30秒を超えて保てた接続の後は段階を最初に戻す。止めるのは認証が必要・取り消し・ログアウトの時だけで、形式の異常など想定外の失敗も理由を添えて再接続を続ける。その他の操作の失敗（送信など）は自動で繰り返さない。例外はMac版と同じ定期の読み取り（Botの画面と許可の確認は1秒ごと、AIの認証待ちは3秒ごと）で、表示している間だけ動かす。
 

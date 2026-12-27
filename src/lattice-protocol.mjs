@@ -19,6 +19,10 @@ const READ_TODO = new Set(['show', 'status', 'blockers', 'display'])
 export const latticeRunReads = ({ args, input = null, name } = {}) => name === undefined && input === null && Array.isArray(args) && (READ_VERBS.has(args[0])
   || isPlanList(args) || (args[0] === 'plan' && args[1] === 'show') || (args[0] === 'todo' && (READ_TODO.has(args[1]) || (['note', 'notice'].includes(args[1]) && args[2] === 'list'))))
 // Writes of one lane run one at a time, lanes beside each other (lattice-child.md: Call queue). `link` and the sweeps share the one Owner record file.
+// Read-only runs a caller may abort (README, Read-only cancel). `plan list` is a chart sync shared with other callers.
+export const latticeRunCancels = params => latticeRunReads(params) && !isPlanList(params.args)
+// An aborted read settles as this result: nothing failed, so no caller files an outage for it.
+export const latticeCancelled = () => ({ exitCode: null, result: null, stdout: null, stderr: 'LATTICE_CANCELLED' })
 export const latticeWriteLane = (method, params) => ['nudge', 'deliver', 'link', 'unlink'].includes(method) ? 'shared' : `project:${params.projectId}`
 export const latticeError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const latticeObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
@@ -46,7 +50,8 @@ export function validateLatticeRequest(method, params, context) {
   check(LATTICE_METHODS.includes(method))
   if (['charts', 'deliver', 'blockers'].includes(method)) check(latticeObject(params, []))
   else if (method === 'nudge') {
-    check(latticeObject(params, ['projectIds']) && list(params.projectIds, validId) && new Set(params.projectIds).size === params.projectIds.length)
+    // {} = the child applies the reminder switches itself (README L13).
+    check(latticeObject(params, [], ['projectIds']) && (!('projectIds' in params) || list(params.projectIds, validId) && new Set(params.projectIds).size === params.projectIds.length))
   } else if (method === 'unblock') { check(latticeObject(params, ['projectId', 'stopId']) && str(params.stopId) && LATTICE_STOP_ID.test(params.stopId)); project(params.projectId) }
   else if (method === 'chart') { check(latticeObject(params, ['projectId'])); project(params.projectId) }
   // A history page (README L24): `before` is a previous page's opaque `next` or null; a page holds at most 100 cards.
@@ -84,7 +89,8 @@ const processWaitRow = item => item.source === 'process_wait' && ['connecting', 
   && str(item.startedAt) && latticeObject(item.connect, ['project', 'plan', 'task']) && ['project', 'plan', 'task'].every(key => sendText(item.connect[key], 128))
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
-  if (method === 'members.list' || method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' ? !latticeObject(params, [])
+  if (method === 'members.list' ? !latticeObject(params, [], ['jobTitle']) || params.jobTitle !== undefined && typeof params.jobTitle !== 'boolean'
+    : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' ? !latticeObject(params, [])
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
       || !sendText(params.context, 20000) || !sendText(params.requester, 60) || !sendText(params.session_label, 200)
       || !Array.isArray(params.options) || params.options.length < 2 || params.options.length > 6
@@ -104,8 +110,8 @@ export function validateLatticeEffect(method, params) {
 
 export function validateLatticeEffectResult(method, value) {
   if (method === 'members.list') need(latticeObject(value, ['members']) && list(value.members, member =>
-    latticeObject(member, ['id', 'name', 'color', 'avatarVersion', 'deleting']) && str(member.id) && str(member.name)
-    && str(member.color) && str(member.avatarVersion) && typeof member.deleting === 'boolean'))
+    latticeObject(member, ['id', 'name', 'color', 'avatarVersion', 'deleting'], ['jobTitleId']) && str(member.id) && str(member.name)
+    && str(member.color) && str(member.avatarVersion) && typeof member.deleting === 'boolean' && (member.jobTitleId === undefined || str(member.jobTitleId))))
   // delivery = the messenger's word (running, queued, steered, delivered, failed, ...) or 'refused' for a permanent refusal.
   else if (method === 'messages.send') need(latticeObject(value, ['delivery', 'deliveryId'], ['code']) && sendText(value.delivery, 64)
     && strOrNull(value.deliveryId) && (value.code === undefined || sendText(value.code, 128)))
@@ -137,7 +143,7 @@ export function validateLatticeEffectResult(method, value) {
   else invalid()
 }
 
-const controls = new Set(['initialize', 'quiesce', 'resume', 'exit'])
+const controls = new Set(['initialize', 'quiesce', 'resume', 'exit', 'cancel'])
 export function assertLatticeStateCompatibility(value) {
   if (!latticeObject(value, Object.keys(LATTICE_STATE_COMPATIBILITY))
     || Object.entries(LATTICE_STATE_COMPATIBILITY).some(([key, expected]) => value[key] !== expected))
@@ -147,6 +153,7 @@ export function assertLatticeStateCompatibility(value) {
 export function validateLatticeControl(method, params) {
   if (!controls.has(method) || (method === 'initialize'
     ? !latticeObject(params, ['generation', 'mode']) || !validLatticeGeneration(params.generation) || !['bootstrap', 'restore'].includes(params.mode)
+    : method === 'cancel' ? !latticeObject(params, ['id']) || !Number.isSafeInteger(params.id) || params.id <= 0
     : !latticeObject(params, []))) throw latticeError('LATTICE_CONTROL_INVALID')
 }
 
@@ -154,7 +161,8 @@ export function validateLatticeControlResult(method, value) {
   if (method === 'initialize') {
     need(latticeObject(value, ['stateCompatibility']))
     assertLatticeStateCompatibility(value.stateCompatibility)
-  } else need(method === 'quiesce' ? latticeObject(value, ['quiesced']) && typeof value.quiesced === 'boolean'
+  } else if (method === 'cancel') need(latticeObject(value, ['cancelled']) && typeof value.cancelled === 'boolean')
+  else need(method === 'quiesce' ? latticeObject(value, ['quiesced']) && typeof value.quiesced === 'boolean'
     : method === 'resume' ? latticeObject(value, ['resumed']) && value.resumed === true
       : method === 'exit' && latticeObject(value, ['closed']) && value.closed === true)
 }

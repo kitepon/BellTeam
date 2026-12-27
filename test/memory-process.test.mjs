@@ -91,6 +91,33 @@ test('same-target reservations terminate and snapshot callers cannot change the 
   assert.equal(f.calls.length, 1)
 })
 
+test('F46: cancelling a read stops its child; the signal is never serialized and writes get none', async t => {
+  const seen = [], held = deferred()
+  const root = await mkdtemp(join(tmpdir(), 'memory-process-'))
+  await mkdir(join(root, 'state'))
+  const controller = createMemoryProcess({ root, run: async (_node, _args, options) => {
+    const request = JSON.parse(options.input)
+    if (request.params?.args?.[0]?.query === 'slow') {
+      seen.push(['search', request.params.args[0], Boolean(options.signal)])
+      held.resolve()
+      await new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason)))
+    } else if (request.method === 'remember') seen.push(['remember', Boolean(options.signal)])
+    return { stdout: JSON.stringify({ protocolVersion: 1, generation: request.generation,
+      stateCompatibility: MEMORY_STATE_COMPATIBILITY, result: request.method === null ? { restored: true } : null }) }
+  } })
+  t.after(async () => { await controller.close(); await rm(root, { recursive: true, force: true }) })
+  await controller.start()
+  const abort = new AbortController(), args = { query: 'slow', signal: abort.signal }
+  const reading = controller.request('searchKnowledge', { args: [args], profiles: [] })
+  await held.promise; abort.abort()
+  await assert.rejects(reading, { name: 'AbortError' })
+  await assert.rejects(controller.request('searchKnowledge', { args: [args], profiles: [] }), { name: 'AbortError' })
+  await controller.request('remember', { args: [{ signal: AbortSignal.abort() }], profiles: [] })
+  assert.deepEqual(seen, [['search', { query: 'slow' }, true], ['remember', false]])
+  assert.equal(args.signal, abort.signal)
+  assert.equal(controller.snapshot().available, true)
+})
+
 test('a mismatched result generation fails only that memory request', async t => {
   const f = await fixture(t)
   // Use the real runner response guard with a second isolated controller.

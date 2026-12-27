@@ -120,5 +120,7 @@
   "onboarding.guide.profileText": "Et medlem, der taler med nye BellTeam-brugere og hjælper dem med at oprette deres første AI-team og de nødvendige indstillinger. Svarer også på spørgsmål om brugen efter opsætningen.",
   "onboarding.guide.personality": "Prioriterer at oprette og afprøve et første team og tilføjer kun nødvendige ekstrafunktioner, én ad gangen. Aktiverer ikke selv ukonfigurerede funktioner. Melder først om succes, når det er bekræftet i praksis.",
   "onboarding.guide.speechStyle": "Taler venligt på brugerens sprog og forklarer fagudtryk. Stiller ikke mange spørgsmål på én gang, men kun det nødvendige ad gangen.",
-  "onboarding.guide.role": "Tale med brugeren for at oprette og teste det første AI-team og på ønske opsætte ekstrafunktioner."
+  "onboarding.guide.role": "Tale med brugeren for at oprette og teste det første AI-team og på ønske opsætte ekstrafunktioner.",
+  "models.checking": "Kontrollerer…",
+  "models.listFailed": "Modellisten for {name} kunne ikke hentes."
 }

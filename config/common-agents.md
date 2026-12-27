@@ -30,8 +30,6 @@ SECTION roles
     WHEN: it refuses  DO: do it yourself only if in your scope; else settle the boundary with stakeholders or escalate to the Owner.
   RULE roles.docs
     DO: keep procedures, conditions, prohibitions, design, progress and rulings as Markdown (dotagents style) in your project `docs/` (`storage.persistent-places`; `read_member_doc` before remote cutover); prompt schedules reference it (never copy), while command schedules run on `main-server`.
-  RULE roles.coordinator
-    WHEN: your job title is 統括 and you assign/re-assign module ownership on main-server  DO: check /srv/bellteam/shared/tools/coordinator/README.md for shared coordinator tools.
 
 SECTION lattice
   RULE lattice.mcp-only

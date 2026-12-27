@@ -73,7 +73,7 @@ export const browserTools = Object.freeze([
   },
   {
     name: 'browser_upload',
-    description: '自分の Bot ワークスペース内のファイル（filePath、最大 64 MiB）またはインライン Base64 データ（contentBase64 + fileName、fox 等のリモート端末席対応・最大約 3 MiB: インライン送信の上限。これ以上は本体サーバー上の席の filePath を使う）をブラウザの <input type="file"> またはファイル選択ダイアログを開くボタン（uid / selector / text）へアップロードする。',
+    description: '自分の Bot ワークスペース内のファイル（filePath、最大 64 MiB）またはインライン Base64 データ（contentBase64 + fileName、リモート端末席対応・最大約 3 MiB: インライン送信の上限。これ以上は本体サーバー上の席の filePath を使う）をブラウザの <input type="file"> またはファイル選択ダイアログを開くボタン（uid / selector / text）へアップロードする。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
       filePath: { type: 'string', minLength: 1, description: 'サーバー上の自席ワークスペース内の相対/絶対パス（リモート端末席は contentBase64 を使う）' },
@@ -87,7 +87,7 @@ export const browserTools = Object.freeze([
   },
   {
     name: 'browser_download',
-    description: 'ブラウザのダウンロードを実行（uid / selector / text / x,y をクリック、または進行中・完了済みダウンロードを待機）し、完了したファイルをサイドカーから自席サーバーワークスペース（既定 work/downloads/）へ回収する。fox 等のリモート端末席は返却された relativePath を browser_read_download で手元へ取得できる。',
+    description: 'ブラウザのダウンロードを実行（uid / selector / text / x,y をクリック、または進行中・完了済みダウンロードを待機）し、完了したファイルをサイドカーから自席サーバーワークスペース（既定 work/downloads/）へ回収する。リモート端末席は返却された relativePath を browser_read_download で手元へ取得できる。',
     inputSchema: objectSchema({
       sessionId: { type: 'string', minLength: 1 },
       uid: { type: 'string', description: 'ダウンロードを開始するボタン・リンクの uid（省略時は既存ダウンロードを回収）' },
@@ -103,7 +103,7 @@ export const browserTools = Object.freeze([
   },
   {
     name: 'browser_read_download',
-    description: 'browser_download が保存したファイルをチャンク単位（Base64、最大 4 MiB/回）で読み出す。fox 等のリモート端末席が内蔵ブラウザで生成・ダウンロードした MP4 動画や画像を手元マシンへ回収するために使う。',
+    description: 'browser_download が保存したファイルをチャンク単位（Base64、最大 4 MiB/回）で読み出す。リモート端末席が内蔵ブラウザで生成・ダウンロードした MP4 動画や画像を手元マシンへ回収するために使う。',
     inputSchema: objectSchema({
       relativePath: { type: 'string', minLength: 1, description: 'browser_download が返した relativePath（例: "work/downloads/veo-clip.mp4"）' },
       offset: { type: 'integer', minimum: 0, description: '読み出し開始バイト位置（既定 0）' },

@@ -1,7 +1,7 @@
 import { closeSync, openSync, readSync } from 'node:fs'
 import { appendFile, open } from 'node:fs/promises'
 import { withMachineStreamWriteLock } from './machine-stream-file.mjs'
-import { TimelineIndex } from './timeline-index.mjs'
+import { TimelineIndex, roomPeerOf, roomPreviewRow } from './timeline-index.mjs'
 
 // room-v2 (rooms.md "Unified room log"): one append-only log per room, written when a member's normal chat row appears or changes.
 // Reading a room reads only this file (no per-member fan-out). A later entry with the same row id replaces the earlier one (status, answer).
@@ -38,9 +38,14 @@ export class RoomTimeline {
   // forward.md / reply.md: any shown text row of the room can be forwarded or quoted; the sender is the member (or the Owner for an Owner row).
   async source(id) {
     const index = (await this.snapshot()).index, at = index.indexOfId(id), item = at < 0 ? null : index.at(at)
-    if (!item || typeof item.message !== 'string') return null
-    const sender = item.direction === 'outgoing' ? { id: 'user', name: 'ユーザー' } : { id: item.bot.id, name: item.bot.name }
-    return { sender, at: item.at, message: item.message, image: item.image === true, imageAssets: item.imageAssets ?? [] }
+    // Cards (secret requests, questions), status rows and folded tool lines are not forwardable or quotable (forward.md).
+    if (!item || typeof item.message !== 'string' || item.kind && !['message', 'interim', 'peer', 'machine_event'].includes(item.kind)
+      || !roomPreviewRow(item)) return null
+    // A received peer row was written by the peer (outside the room), not by the member it is carried under.
+    const sender = item.kind === 'peer' && item.direction === 'received' ? { id: item.peer, name: item.peerName ?? item.peer }
+      : item.direction === 'outgoing' ? { id: 'user', name: 'ユーザー' } : { id: item.bot.id, name: item.bot.name }
+    return { sender, at: item.at, message: item.message, image: item.image === true, imageAsset: item.imageAsset ?? null,
+      imageAssets: item.imageAssets ?? [], file_assets: item.file_assets, origin: item.origin }
   }
 
   #empty() { return { ino: null, offset: 0, signature: null, keys: new Map(), fd: null, index: new TimelineIndex([], [], ref => this.#draw(ref)) } }
@@ -84,7 +89,8 @@ export class RoomTimeline {
           if (record?.schema !== ROOM_TIMELINE_SCHEMA || typeof record.item?.id !== 'string') throw new TypeError('ROOM_TIMELINE_INVALID')
           const { id, at } = record.item, off = this.state.offset + start, len = end - start
           let ref = this.state.keys.get(id)
-          if (ref) Object.assign(ref, { off, len }); else this.state.keys.set(id, ref = { id, off, len })
+          const peer = roomPeerOf(record.item)
+          if (ref) Object.assign(ref, { off, len, peer }); else this.state.keys.set(id, ref = { id, off, len, peer })
           entries.push([ref, { id, at }, record.item])
         }
         this.state.index.setMany(entries)

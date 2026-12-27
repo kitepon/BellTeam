@@ -64,7 +64,7 @@ test('core.nudge: a pw wait whose task is done on a verified chart is reported o
   const read = status => ({ state: 'verified', next_ready: [], store: { members: [{ plan: { plan_key: 'pl', phases: [{ phase_id: 'ph1', title: 'P', gate_policy: 'light' }], tasks: [{ task_id: 't1', kind: 'task', title: 'x', phase_id: 'ph1', lane: 'bot-z' }] },
     tasks: [{ task_id: 't1', status }], phases: [{ phase_id: 'ph1', status: 'open' }], coordination: { mode: 'conversation', declared_by: { agent: 'bot-a' } }, activity: { first: { at: '2026-12-03T00:00:00Z', agent: 'bot-a' } } }] } })
   const run = async (status, rows) => {
-    const ended = [], cli = { list: async () => [{ id: 'p', name: 'P', createdBy: 'bot-a', source: 't' }], sources: async ids => new Map(ids.map(id => [id, 't'])), readNewsRecord: async () => ({}), writeNewsRecord: async () => {},
+    const ended = [], cli = { coordinator: async () => ({ state: 'absent' }), list: async () => [{ id: 'p', name: 'P', createdBy: 'bot-a', source: 't' }], sources: async ids => new Map(ids.map(id => [id, 't'])), readNewsRecord: async () => ({}), writeNewsRecord: async () => {},
       readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {}, runHost: async () => read(status), displayRead: async () => read(status), run: async () => ({ exitCode: 0, stdout: JSON.stringify(read(status)), stderr: '' }) }
     const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
     const effect = async (method, params) => method === 'members.list' ? { members: [{ id: 'bot-a', name: 'a', color: 'c', avatarVersion: 'v', deleting: false }] } : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} }

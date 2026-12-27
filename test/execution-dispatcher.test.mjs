@@ -360,7 +360,7 @@ test('a forwarding gap and a discarded candidate keep the shared capacity intent
   await successor.control('initialize')
   await tick()
   assert.equal(state.activity.deferredCapacity.length, 0)
-  assert.equal(authorizationCalls, 3, 'one continuation considers the three other harnesses once')
+  assert.equal(authorizationCalls, 4, 'one continuation considers the four other harnesses once')
   await successor.control('quiesce', { timeoutMs: 200 })
   await successor.disconnect()
 })

@@ -270,8 +270,7 @@
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>入力を送る</value><comment> | sites: HarnessAuthenticationWindow.cs:154 Render: Content = ...; {HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 6)} | ja chars: 5</comment></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>公式サイトのURLを確認できません。状態を更新してください。</value><comment> | sites: HarnessAuthenticationWindow.cs:165 Render: Text(12) ; OnboardingView.cs:107 Instructions: Text(10) | ja chars: 30</comment></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>操作の対象を確認できません。状態を更新してください。</value><comment> | sites: HarnessAuthenticationWindow.cs:167 Render: Text(12) ; OnboardingView.cs:135 Instructions: Text(10) | ja chars: 26</comment></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>認証コード</value><comment> | sites: HarnessAuthenticationWindow.cs:176 Render: SetName() ; OnboardingView.cs:18 codeHint: Text(13) ; OnboardingView.cs:35 OnboardingView: SetName() | ja chars: 5</comment></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>送っています…</value><comment> | sites: HarnessAuthenticationWindow.cs:177 Render: MainButton() | ja chars: 7</comment></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>認証しています…</value><comment> | sites: HarnessAuthenticationWindow.cs:177 Render: MainButton() | ja chars: 7</comment></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>認証コードを送る</value><comment> | sites: HarnessAuthenticationWindow.cs:177 Render: MainButton() ; OnboardingView.cs:122 Instructions: Bordered() | ja chars: 8</comment></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>公式サイトを開く</value><comment> | sites: HarnessAuthenticationWindow.cs:190 Render: Capsule(8,13) ; OnboardingView.cs:104 Instructions: Link() | ja chars: 8</comment></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>公式サイトを開けませんでした。{0}</value><comment>{0} = error.Message;  | sites: HarnessAuthenticationWindow.cs:192 Render: Status.Text = ...;  | ja chars: 18</comment></data>
@@ -542,16 +541,13 @@
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>返信</value><comment> | sites: MessageCard.cs:41 replyButton: ActionIcon() ; MessageCard.cs:190 BuildRow: Header = ...; {} | ja chars: 2</comment></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>このメッセージに返信</value><comment> | sites: MessageCard.cs:41 replyButton: ActionIcon() | ja chars: 10</comment></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>認証の状態を読み取れませんでした。</value><comment> | sites: OnboardingView.cs:173 Accept: new BellApiException() | ja chars: 17</comment></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>認証済みです。確認して案内役との会話を始めてください。</value><comment> | sites: OnboardingView.cs:74 Description: - | ja chars: 27</comment></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>認証に必要な操作を確認してください。</value><comment> | sites: OnboardingView.cs:74 Description: - | ja chars: 18</comment></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>認証に失敗しました。表示された理由を確認してください。</value><comment> | sites: OnboardingView.cs:75 Description: - | ja chars: 27</comment></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>公式認証の完了を待っています。</value><comment> | sites: OnboardingView.cs:75 Description: - | ja chars: 15</comment></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeamを始める</value><comment> | sites: OnboardingView.cs:51 Render: Text(34) ; StartupViews.cs:188 ServerSetupView: Text(37) | ja chars: 12</comment></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>最初に使うAIを選んで公式サイトで認証します。設定は、そのあと案内役と会話しながら進められます。</value><comment> | sites: OnboardingView.cs:52 Render: Text(13) | ja chars: 48</comment></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>最初に使うAIを1つ選んで公式サイトでログインします。ほかのAIも、あとから設定でいつでも追加できます。</value><comment> | sites: OnboardingView.cs:52 Render: Text(13) | ja chars: 48</comment></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>公式認証</value><comment> | sites: OnboardingView.cs:57 Render: Text(17) | ja chars: 4</comment></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>認証を確認して始める</value><comment> | sites: OnboardingView.cs:64 Render: Prominent() | ja chars: 10</comment></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>認証の状態を更新</value><comment> | sites: OnboardingView.cs:65 Render: Bordered() | ja chars: 8</comment></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>使うAIを変更</value><comment> | sites: OnboardingView.cs:66 Render: Bordered() | ja chars: 7</comment></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>接続先を変更</value><comment> | sites: MainWindow.xaml.cs:585 AskServerChange: new ConfirmationWindow() {} ; OnboardingView.cs:70 Render: Bordered() ; StartupViews.cs:156 StartupFailureView: Bordered() | ja chars: 6</comment></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>認証画面が更新されました。状態を確認してから操作してください。</value><comment> | sites: OnboardingView.cs:189 RespondAsync: new Notice() | ja chars: 31</comment></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>公式認証を完了してから、もう一度確認してください。</value><comment> | sites: OnboardingView.cs:183 StartAsync: new Notice() | ja chars: 25</comment></data>
@@ -848,8 +844,8 @@
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>ブラウザーを開けませんでした。{0}</value><comment>{0} = error.Message;  | sites: StartupViews.cs:92 OpenUrl: failed() | ja chars: 18</comment></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>組み込みの資料 {0} が見つかりません。</value><comment>{0} = name;  | sites: StartupViews.cs:17 Open: new InvalidOperationException() | ja chars: 21</comment></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json に {0} がありません。</value><comment>{0} = key;  | sites: StartupViews.cs:22 ProductUrl: new InvalidOperationException() | ja chars: 26</comment></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>AIにセットアップを任せる</value><comment> | sites: StartupViews.cs:246 ServerGuideView: Text(15) | ja chars: 13</comment></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>GitHubのURLと依頼文を、PCを操作できるAIへ渡します。</value><comment> | sites: StartupViews.cs:246 ServerGuideView: Text(13) | ja chars: 32</comment></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>AIにセットアップを任せる（おすすめ）</value><comment> | sites: StartupViews.cs:246 ServerGuideView: Text(15) | ja chars: 13</comment></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>PCを操作できるAI（Claude Code・Codex・Cursor 等）へ渡して起動し、表示されたURLを前の画面に入力します。</value><comment> | sites: StartupViews.cs:246 ServerGuideView: Text(13) | ja chars: 32</comment></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URLと依頼文をコピー</value><comment> | sites: StartupViews.cs:249 ServerGuideView: Primary() | ja chars: 11</comment></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHubをブラウザーで開く</value><comment> | sites: StartupViews.cs:251 ServerGuideView: Bordered() | ja chars: 15</comment></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PCで読む手順と配布ファイルを開く</value><comment> | sites: StartupViews.cs:256 ServerGuideView: Primary() | ja chars: 17</comment></data>
@@ -857,9 +853,9 @@
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>続ける</value><comment> | sites: StartupViews.cs:208 ServerSetupView: Text(17) ; StartupViews.cs:211 ServerSetupView: Bare() | ja chars: 3</comment></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>自分のPCやサーバーでBellTeamを動かし、このアプリから接続して使います。</value><comment> | sites: StartupViews.cs:189 ServerSetupView: Text(13) | ja chars: 40</comment></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>はじめて使う</value><comment> | sites: StartupViews.cs:192 ServerSetupView: Text(13) ; StartupViews.cs:195 ServerSetupView: Bare() | ja chars: 6</comment></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Dockerの準備からアプリへの接続まで</value><comment> | sites: StartupViews.cs:192 ServerSetupView: Text(11) | ja chars: 20</comment></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AIにおまかせ、またはPCの3ステップで準備します</value><comment> | sites: StartupViews.cs:192 ServerSetupView: Text(11) | ja chars: 20</comment></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>サーバーを用意済みの方</value><comment> | sites: StartupViews.cs:197 ServerSetupView: Text(13) | ja chars: 11</comment></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>同じマシンなら「http://localhost:18891」、同じネットワーク上の別のマシンならそのBellTeamのURLを入力してください。外部接続はHTTPSを使います。</value><comment> | sites: StartupViews.cs:198 ServerSetupView: Text(13) | ja chars: 86</comment></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>起動時に表示されたURL（同じPCなら http://localhost:18891、スマホや別PCなら http://192.168.x.x:18891 など）を入力します。外部接続にはHTTPSを使います。</value><comment> | sites: StartupViews.cs:198 ServerSetupView: Text(13) | ja chars: 86</comment></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeamの接続先URL</value><comment> | sites: StartupViews.cs:199 ServerSetupView: Text(13) ; StartupViews.cs:203 ServerSetupView: SetName() | ja chars: 15</comment></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeamにつながりません</value><comment> | sites: StartupViews.cs:147 StartupFailureView: Text(22) | ja chars: 16</comment></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>サーバーが動いているか、この端末が同じネットワークにいるかを確かめてから、もう一度試してください。</value><comment> | sites: StartupViews.cs:148 StartupFailureView: Text(14) | ja chars: 49</comment></data>
@@ -1125,7 +1121,7 @@
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>予定「{0}」を削除します。実行済みの結果は残りますが、この予定は元に戻せません。</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>利用規約</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>運営：kitepon.dev　お問い合わせ：contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>購読なしで続ける（無料：初期設定中の案内役との会話・閲覧・書き出し）</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>まずは無料でサーバー接続・初期設定に進む</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>利用規約</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>プライバシーポリシー</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>サポート</value></data>
@@ -1195,4 +1191,36 @@
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>このMCPは変更できません。</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>このMCPは見つかりません（すでに削除されています）。</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>入力を受け付けられませんでした: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>公式サイトでログインし、表示された認証コードを貼り付けます。</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>下の確認コードをコピーしてから公式サイトを開き、コードを入力してログインします。</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>公式サイトを開いてログインを完了してください。完了すると自動で切り替わります。</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>公式ログインの進め方を選んでください。</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. 公式サイトを開いてログイン</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>ログイン後に認証コードが表示されたらコピーしてください。</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>URLをコピー</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. 確認コードをコピー</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. 公式サイトを開いてコードを入力</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>ログイン完了を自動で待っています…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. 表示された認証コードを貼り付け</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>認証コードを貼り付け</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>ペースト</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>ブラウザーでのログイン完了を待っています…（完了すると自動で切り替わります）</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>ターミナル画面・キー操作を表示（うまく進まないとき）</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>CLIを起動しています…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>{0} の公式ログイン</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>別のAIに変更</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>ログインが完了しました</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>案内役との会話を始めて、最初のAIチームを作れます。</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>案内役との会話を始める</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code（Claude Pro / Max または Anthropic API）</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex（ChatGPT Plus / Pro または OpenAI API）</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI（xAI アカウントまたは API）</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI（Cursor アカウント）</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity（AI専用のGoogleアカウントを推奨）</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Antigravity用のGoogleアカウントを確認してください</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>普段お使いのGoogleアカウントと分け、Antigravity専用のGoogleアカウントでログインすることをおすすめします。このまま進みますか？</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>公式ツールを準備しています…（初回は20〜30秒ほどかかります）</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>公式ログイン画面を準備しています…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeamサーバーは Mac・Windows PC・Linux で動かします（スマホ単体では動きません）。稼働中なら前の画面でURLを入力してください。</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>サーバー導入ガイド・案内役との初期設定・閲覧・書き出しは無料です</value></data>
 </root>

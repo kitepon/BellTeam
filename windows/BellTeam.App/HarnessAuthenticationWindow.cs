@@ -15,8 +15,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     private readonly string title;
     private readonly Func<string, bool> confirm;
     private readonly PasswordBox input = new();
-    // The live-PTY mini terminal (usage u4); shown whenever the snapshot carries a terminal, else the auth_ui form below stays.
-    private readonly AuthenticationTerminalPane pane;
+    private readonly AuthenticationGuide guide;
     // removable of the last snapshot (usage u6): null until a server that sends it has answered.
     private bool? canRemove;
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
@@ -38,13 +37,13 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     {
         // On a terminal the install fact and the start warning are this BellTeam's own; the terminal answers its own relogin support (reloginSupported).
         this.terminalId = terminalId; if (terminalId is not null) harness = harness with { Install = null, StartWarning = null };
-        pane = new(SendLiveAsync, SettingsUi.Ink, SettingsUi.Fill);
         api = new(workspace.Management.Api); this.harness = harness; this.slot = slot; title = name ?? (slot is null ? harness.Name : harness.Name + " " + AccountText.SlotName(slot));
         this.accountLabel = accountLabel; this.limitLine = limitLine; this.signedOut = signedOut;
+        guide = new(SendLiveAsync, SubmitCodeAsync, (ui, response) => PerformAsync(() => api.RespondAsync(this.harness.Id, ui, response, Token, slot: this.slot, terminalId: this.terminalId)), message => Status.Text = message);
         installer = new(api, harness.Id, harness.Install, Token); installer.Changed += InstallChanged;
         this.confirm = confirm ?? (warning => new AuthenticationConfirmationWindow(warning) { Owner = host ?? this }.ShowDialog() == true);
         SaveButton.Visibility = Visibility.Collapsed; CloseButton.Content = AppStrings.ApprovalsWindow_NotUsable_1; Body.MaxWidth = 650;
-        Deactivated += (_, _) => { input.Clear(); pane.ClearInput(); StopReading(); }; Closed += (_, _) => { input.Clear(); StopReading(); CancelRemoteSession(); };
+        Deactivated += (_, _) => { ClearInput(); StopReading(); }; Closed += (_, _) => { ClearInput(); StopReading(); CancelRemoteSession(); };
         Activated += (_, _) => UpdatePolling(); timer.Tick += async (_, _) => await PollAsync(); Render();
     }
     // An AI that is not installed has no login to read (409 HARNESS_NOT_INSTALLED): the page shows the install sentence and button instead, and follows a running install.
@@ -64,9 +63,9 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     public override FrameworkElement AsPage(Action close, bool keepActions = false)
     {
         var page = base.AsPage(close, keepActions);
-        EventHandler activated = (_, _) => UpdatePolling(), deactivated = (_, _) => { input.Clear(); pane.ClearInput(); StopReading(); };
+        EventHandler activated = (_, _) => UpdatePolling(), deactivated = (_, _) => { ClearInput(); StopReading(); };
         page.Loaded += (_, _) => { if (host is null && Window.GetWindow(page) is { } window) { host = window; host.Activated += activated; host.Deactivated += deactivated; UpdatePolling(); } };
-        page.Unloaded += (_, _) => { input.Clear(); StopReading(); CancelRemoteSession(); if (host is not null) { host.Activated -= activated; host.Deactivated -= deactivated; host = null; } };
+        page.Unloaded += (_, _) => { ClearInput(); StopReading(); CancelRemoteSession(); if (host is not null) { host.Activated -= activated; host.Deactivated -= deactivated; host = null; } };
         return page;
     }
     private AuthenticationProgress Progress => AuthenticationProgress.From(Authentication, loaded, signedOut, sending);
@@ -77,7 +76,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     private void Render()
     {
         if (input.Parent is Panel parent) parent.Children.Remove(input);
-        if (pane.Parent is Panel paneParent) paneParent.Children.Remove(pane);
+        if (guide.Parent is Panel guideParent) guideParent.Children.Remove(guide);
         Body.Children.Clear();
         var progress = Progress;
         var head = new Grid { Margin = new Thickness(0, 0, 0, 12) };
@@ -103,12 +102,11 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
             case AuthenticationStage.NeedsLogin: AddStart(AppStrings.HarnessAuthenticationWindow_Render_4, quiet: false); if (blocked) card.Children.Add(Refresh()); break;
             case AuthenticationStage.Failed:
                 // A failed login keeps the CLI's last screen: the user sees its real error.
-                if (Authentication?.Terminal is not null) { pane.Show(Authentication); card.Children.Add(pane); }
-                AddStart(AppStrings.HarnessAuthenticationWindow_Render_5, quiet: false); card.Children.Add(Refresh()); break;
+                Instructions(); AddStart(AppStrings.HarnessAuthenticationWindow_Render_5, quiet: false); card.Children.Add(Refresh()); break;
             case AuthenticationStage.WaitingSite or AuthenticationStage.WaitingCode or AuthenticationStage.SendingCode:
                 Instructions(); if (blocked) card.Children.Add(Refresh()); AddCancel(); break;
             // An older server without the typed stage reads as confirming; its raw input stays reachable while this window started the login.
-            case AuthenticationStage.Confirming: if (Authentication?.AuthUi is null || Authentication.Terminal is not null) Instructions(); if (blocked) card.Children.Add(Refresh()); AddCancel(); break;
+            case AuthenticationStage.Confirming: Instructions(); if (blocked) card.Children.Add(Refresh()); AddCancel(); break;
             default:
                 if (CanStart) AddStart(AppStrings.HarnessAuthenticationWindow_Render_5, quiet: true);
                 else card.Children.Add(SettingsUi.Text(string.IsNullOrEmpty(harness.StartWarning) ? AppStrings.HarnessAuthenticationWindow_Render_7 : harness.StartWarning, 13, SettingsUi.Muted, null, new Thickness(0, 10, 0, 0)));
@@ -164,52 +162,23 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         void Instructions()
         {
             if (Authentication is not { } auth) return;
-            // url / user_code are best-effort hints above the terminal; the terminal takes input whether or not they exist.
-            if (auth.Terminal is not null)
+            if (auth.AuthUi is not null || auth.Terminal is not null)
             {
-                if (Uri.TryCreate(auth.AuthUi?.Url ?? auth.Url, UriKind.Absolute, out var hint) && hint.Scheme == "https") card.Children.Add(OpenSite(hint));
-                if (!string.IsNullOrEmpty(auth.AuthUi?.UserCode ?? auth.UserCode)) AddUserCode(auth.AuthUi?.UserCode ?? auth.UserCode!);
-                pane.Show(auth); card.Children.Add(pane); return;
+                guide.Show(harness.Id, auth, Busy || sending, !pollingFailed && (auth.AuthUi?.CanRespond == true || auth.CanType), sending, serverText: false);
+                card.Children.Add(guide); return;
             }
-            if (auth.AuthUi is not { } ui)
+            // An older server without the typed stage: the raw input and keys, while this window started the login.
+            if (auth.InputRequired && Started)
             {
-                // An older server without the typed stage: the raw input and keys, while this window started the login.
-                if (auth.InputRequired && Started)
-                {
-                    System.Windows.Automation.AutomationProperties.SetName(input, AppStrings.HarnessAuthenticationWindow_Render_10); input.Margin = new Thickness(0, 10, 0, 0); card.Children.Add(input);
-                    var send = new Button { Content = AppStrings.HarnessAuthenticationWindow_Render_11, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 6) }; card.Children.Add(send);
-                    send.Click += (_, _) => { if (input.Password.Length == 0) return; var text = input.Password; input.Clear(); _ = PerformAsync(() => api.InputAsync(harness.Id, text, null, Token, slot: slot, terminalId: terminalId)); };
-                    var keys = new WrapPanel(); card.Children.Add(keys);
-                    foreach (var key in new[] { "Enter", "Up", "Down", "Tab" }) { var button = new Button { Content = key }; button.Click += (_, _) => _ = PerformAsync(() => api.InputAsync(harness.Id, null, key, Token, slot: slot, terminalId: terminalId)); keys.Children.Add(button); }
-                }
-                else input.Clear();
-                if (Uri.TryCreate(auth.Url, UriKind.Absolute, out var legacy) && legacy.Scheme == "https") card.Children.Add(OpenSite(legacy));
-                if (!string.IsNullOrEmpty(auth.UserCode)) AddUserCode(auth.UserCode);
-                return;
-            }
-            if (Uri.TryCreate(ui.Url ?? auth.Url, UriKind.Absolute, out var address) && address.Scheme == "https") card.Children.Add(OpenSite(address));
-            else if (ui.Stage is "open_url" or "device_code" or "paste_code") card.Children.Add(SettingsUi.Text(AppStrings.HarnessAuthenticationWindow_Render_12, 12, SettingsUi.Red, null, new Thickness(0, 10, 0, 0)));
-            if (!string.IsNullOrEmpty(ui.UserCode ?? auth.UserCode)) AddUserCode(ui.UserCode ?? auth.UserCode!);
-            if (pollingFailed || !ui.CanRespond) { if (ui.Input is not null) card.Children.Add(SettingsUi.Text(AppStrings.HarnessAuthenticationWindow_Render_13, 12, SettingsUi.Red, null, new Thickness(0, 10, 0, 0))); input.Clear(); return; }
-            if (ui.Stage == "select")
-                foreach (var choice in ui.Choices ?? [])
-                {
-                    var choose = SettingsUi.Capsule(choice.Label, SettingsUi.Fill, SettingsUi.Ink, 8, 13, new Thickness(12, 6, 12, 6)); choose.HorizontalAlignment = HorizontalAlignment.Left; choose.Margin = new Thickness(0, 10, 0, 0); choose.FontWeight = FontWeights.Normal; choose.IsEnabled = !Busy;
-                    choose.Click += (_, _) => _ = PerformAsync(() => api.RespondAsync(harness.Id, ui, new { kind = "choice", id = choice.Id }, Token, slot: slot, terminalId: terminalId)); card.Children.Add(choose);
-                }
-            if (ui.Stage == "paste_code" && ui.Input == "authorization_code")
-            {
-                System.Windows.Automation.AutomationProperties.SetName(input, AppStrings.HarnessAuthenticationWindow_Render_14); input.Margin = new Thickness(0, 10, 0, 0); input.IsEnabled = !Busy; card.Children.Add(input);
-                var send = SettingsUi.MainButton(sending ? AppStrings.HarnessAuthenticationWindow_Render_15 : AppStrings.HarnessAuthenticationWindow_Render_16); send.IsEnabled = !Busy; System.Windows.Automation.AutomationProperties.SetAutomationId(send, "harness-auth-submit"); card.Children.Add(send);
-                send.Click += async (_, _) =>
-                {
-                    if (input.Password.Length == 0) return;
-                    var value = input.Password; input.Clear(); sending = true;
-                    try { await PerformAsync(() => api.RespondAsync(harness.Id, ui, new { kind = "authorization_code", value }, Token, slot: slot, terminalId: terminalId)); }
-                    finally { sending = false; if (!Token.IsCancellationRequested) Render(); }
-                };
+                System.Windows.Automation.AutomationProperties.SetName(input, AppStrings.HarnessAuthenticationWindow_Render_10); input.Margin = new Thickness(0, 10, 0, 0); card.Children.Add(input);
+                var send = new Button { Content = AppStrings.HarnessAuthenticationWindow_Render_11, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 6) }; card.Children.Add(send);
+                send.Click += (_, _) => { if (input.Password.Length == 0) return; var text = input.Password; input.Clear(); _ = PerformAsync(() => api.InputAsync(harness.Id, text, null, Token, slot: slot, terminalId: terminalId)); };
+                var keys = new WrapPanel(); card.Children.Add(keys);
+                foreach (var key in new[] { "Enter", "Up", "Down", "Tab" }) { var button = new Button { Content = key }; button.Click += (_, _) => _ = PerformAsync(() => api.InputAsync(harness.Id, null, key, Token, slot: slot, terminalId: terminalId)); keys.Children.Add(button); }
             }
             else input.Clear();
+            if (Uri.TryCreate(auth.Url, UriKind.Absolute, out var legacy) && legacy.Scheme == "https") card.Children.Add(OpenSite(legacy));
+            if (!string.IsNullOrEmpty(auth.UserCode)) AddUserCode(auth.UserCode);
         }
         Button OpenSite(Uri address)
         {
@@ -246,6 +215,20 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if (new ConfirmationWindow(AppStrings.ClaudeLogin_Remove, title, AppStrings.ClaudeLogin_Remove) { Owner = host ?? this }.ShowDialog() != true) return;
         await PerformAsync(async () => { await api.RemoveAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = false; return await api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId); });
     }
+    private void ClearInput() { input.Clear(); guide.ClearInput(); }
+    // The pasted code goes to the live terminal as one line when it takes input, else as the typed reply. A failure holds the screen until the status is read again.
+    private async Task SubmitCodeAsync(AuthenticationUi ui, string value)
+    {
+        if (Busy || sending || Authentication is not { } auth || auth.AuthUi != ui) return;
+        sending = true; Render();
+        try
+        {
+            await PerformAsync(() => auth is { CanType: true, SessionId: { } session }
+                ? api.InputAsync(harness.Id, value, null, Token, slot: slot, terminalId: terminalId, sessionId: session, submit: true)
+                : api.RespondAsync(harness.Id, ui, new { kind = "authorization_code", value }, Token, slot: slot, terminalId: terminalId));
+        }
+        finally { sending = false; if (!Token.IsCancellationRequested) Render(); }
+    }
     // One press or line of the mini terminal. No busy render and no focus loss: the answer carries the fresh screen and Apply redraws it in place.
     private async Task SendLiveAsync(string? text, string? key, bool submit)
     {
@@ -257,14 +240,14 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     public async Task StartAsync()
     {
         if (Busy || harness.ReloginSupported == false && Authentication is not { Status: not "authenticated" }) return;
-        input.Clear();
+        ClearInput();
         if (harness.NeedsStartConfirmation(Authentication) && !confirm(harness.StartWarning!)) return;
         await PerformAsync(async () => { var next = await api.StartAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = next.Auth?.Status != "authenticated"; return next; });
     }
     private async Task PerformAsync(Func<Task<HarnessAuthenticationResponse>> action, bool clearInput = true)
     {
         if (Busy) return;
-        StopReading(); if (clearInput) input.Clear(); var completed = false;
+        StopReading(); if (clearInput) ClearInput(); var completed = false;
         await RunAsync(async () =>
         {
             try { var next = await action(); Token.ThrowIfCancellationRequested(); Apply(next); completed = true; }
@@ -285,14 +268,14 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         {
             // A read that began before the last input must not bring the older screen back.
             if (now.Seq < was.Seq) return;
-            if (Authentication with { Terminal = null } == next.Auth with { Terminal = null }) { Authentication = next.Auth; pane.Show(Authentication); return; }
+            if (Authentication with { Terminal = null } == next.Auth with { Terminal = null }) { Authentication = next.Auth; guide.ShowScreen(Authentication); return; }
         }
         var changed = Authentication != next.Auth; Authentication = next.Auth; loaded = true;
         timer.Interval = TimeSpan.FromSeconds(Authentication?.Terminal is null ? 3 : 1);
         // A login finished here replaces the signed-out credentials the row reported.
         if (Authentication?.Status == "authenticated") { if (Started) signedOut = false; Started = false; }
         if (Authentication?.InProgress != true) timer.Stop();
-        if (changed) input.Clear(); Render();
+        if (changed) ClearInput(); Render();
     }
     private void StopReading() { timer.Stop(); reading?.Cancel(); }
     private void UpdatePolling() { if (!Token.IsCancellationRequested && !pollingFailed && (host?.IsActive ?? IsActive) && Authentication?.InProgress == true) timer.Start(); }

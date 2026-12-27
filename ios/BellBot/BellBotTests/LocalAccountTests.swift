@@ -46,7 +46,7 @@ final class LocalAccountTests: XCTestCase {
             _ = try await client.me()
             XCTFail("An empty key store cannot sign keys/me.")
         } catch let error as LoginBillingError {
-            XCTAssertEqual(error.code, "key_missing")
+            XCTAssertEqual(error.code, "not_signed_in")
         }
 
         let account = LocalAccount(productId: "p", passStore: InMemoryPassStore())
@@ -70,7 +70,7 @@ final class LocalAccountTests: XCTestCase {
                 XCTAssertEqual(host, "active")
             } catch {
                 XCTAssertNotEqual(host, "active")
-                if host == "offline" { XCTAssertEqual((error as? LoginBillingError)?.code, "network") }
+                if host == "offline" { XCTAssertEqual((error as? LoginBillingError)?.code, "request_failed") }
             }
             XCTAssertEqual(billing.requiresPurchase, host == "expired")
             XCTAssertEqual(api.baseURL?.host, "\(host).bell.test.invalid")
@@ -87,6 +87,19 @@ final class LocalAccountTests: XCTestCase {
         let billing = BillingStore(api: BellAPI(baseURL: URL(string: "https://expired.bell.test.invalid")), account: account)
         try await billing.requirePaidAccess()
         XCTAssertFalse(billing.requiresPurchase)
+    }
+
+    func testAParentApprovedDeviceRefusedByTheServerIsMarkedRemoved() async throws {
+        defer { UserDefaults.standard.removeObject(forKey: LocalAccount.removedKey) }
+        for fromParent in [true, false] {
+            UserDefaults.standard.removeObject(forKey: LocalAccount.removedKey)
+            let (recovery, _, session) = try await roleEnrollmentFixture(host: "expired.bell.test.invalid")
+            defer { session.invalidateAndCancel() }
+            let account = LocalAccount(productId: "p", passStore: InMemoryPassStore())
+            account.setPaid(.init(productId: "p", until: nil, store: "apple", fromParent: fromParent), recovery: recovery)
+            _ = try await account.currentRole(recovery)
+            XCTAssertEqual(account.removedByParent, fromParent)
+        }
     }
 
     /// Contract 1.73 (11.2): a parent starts with an unbound key and no sign-in; the first sign-in binds that same key in place, with no leave.
@@ -151,7 +164,7 @@ final class LocalAccountTests: XCTestCase {
             _ = try await recovery.finishEnrollment(add)
             XCTFail("The acceptance reply should be lost.")
         } catch let error as LoginBillingError {
-            XCTAssertEqual(error.code, "network")
+            XCTAssertEqual(error.code, "request_failed")
         }
         let registered = try await recovery.discardPendingAdd()
         XCTAssertEqual(registered?.entry, "same-entry")

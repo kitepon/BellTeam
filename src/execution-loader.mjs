@@ -74,6 +74,7 @@ export function createExecutionFactoryLoader({ prepareRelease = prepareExecution
       supportsLocalSeatMcp: namespace.EXECUTION_LOCAL_SEAT_MCP === true,
       supportsRemoteSeats: namespace.EXECUTION_REMOTE_SEATS === true,
       supportsSeatMcpSeen: namespace.EXECUTION_SEAT_MCP_SEEN === true,
+      supportsTerminalsRegistry: namespace.EXECUTION_TERMINALS_REGISTRY === true,
       supportsRemoteUserTools: namespace.EXECUTION_REMOTE_USER_TOOLS === true,
       supportsHarnessCli: namespace.EXECUTION_HARNESS_CLI === true,
       supportsGeminiWebSeat: namespace.EXECUTION_GEMINI_WEB_SEAT === true,

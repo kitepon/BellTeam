@@ -54,12 +54,12 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  MK["MetricKit didReceive<br/>hang / crash の各診断"] --> Dev{"isDevelopmentStack<br/>libPlaygrounds / PreviewsFoundationOS / CoreSimulator を含む"}
+  MK["MetricKit didReceive<br/>hang / crash の各診断"] --> Dev{"isDevelopmentStack<br/>libPlaygrounds / PreviewsFoundationOS / dyld_sim<br/>XCTestCore / libXCTestBundleInject / .debug.dylib を含む"}
   Dev -->|はい| Drop["送らない"]
   Dev -->|いいえ| Send["send(IOS_HANG / IOS_CRASH)"]
 ```
 
-- 所有者: `BellDiagnostics`（入力は`callStackTree.jsonRepresentation()`、状態は持たない）。印のないスタックと読めないJSONは今までどおり送る。
+- 所有者: `BellDiagnostics`（入力は`callStackTree.jsonRepresentation()`、状態は持たない）。このJSONのフレームはファイル名（`binaryName`）だけでパスを持たないので、名前で見分ける。印のないスタックと読めないJSONは今までどおり送る。
 - 試験: `BellDiagnosticsTests.testPreviewsAndSimulatorStacksAreDroppedAndAppStacksKept`。
 
 ## 診断送信のBearer（監査 H-08）

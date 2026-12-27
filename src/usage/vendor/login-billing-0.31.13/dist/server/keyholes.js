@@ -118,7 +118,7 @@ export async function verifies(pub, text, sig) {
         return false;
     }
 }
-function headerValue(h, name) {
+export function headerValue(h, name) {
     if (typeof h.get === "function")
         return h.get(name) ?? undefined;
     for (const [k, v] of Object.entries(h)) {
@@ -145,15 +145,19 @@ export function serializeKeyholes(store, run) {
     mutations.set(store, result.then(() => undefined, () => undefined));
     return result;
 }
+/** scheme://host[:port] only, answered in lower case with the default port dropped and no trailing slash. */
+export function normalOrigin(origin, who) {
+    if (!/^https?:\/\/[^/?#@]+$/i.test(origin))
+        throw new Error(who + ": origin must be scheme://host[:port]");
+    return new URL(origin).origin;
+}
 export function createKeyholes(config) {
     const { appId, store, onEvent } = config;
     const now = config.now ?? Date.now;
     const random = config.random ?? randomBytes;
     if (appId.length === 0 || appId.length > 128 || appId.includes("\n"))
         throw new Error("keyholes: appId must be 1 to 128 characters without a newline");
-    if (!/^https?:\/\/[^/?#@]+$/i.test(config.origin))
-        throw new Error("keyholes: origin must be scheme://host[:port]");
-    const origin = new URL(config.origin).origin; // lower case, default port dropped, no trailing slash
+    const origin = normalOrigin(config.origin, "keyholes");
     /** The signed-request check, in the order of docs/keyholes.md. `hole` is undefined for a key in no entry. */
     async function check(req) {
         const m = HEADER.exec(headerValue(req.headers, "login-billing-key") ?? "");
@@ -387,7 +391,7 @@ export function createKeyholes(config) {
             return json(STATUS.internal, { error: "internal" });
         }
     }
-    return { verify, handle, signed: check };
+    return { origin, verify, handle, signed: check };
 }
 export function parseBody(req) {
     try {

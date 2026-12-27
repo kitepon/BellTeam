@@ -17,7 +17,8 @@ public sealed class ModelPicker : Border
     private readonly ComboBox harness, model, effort;
     private readonly TextBox custom;
     private readonly Border cliRow, modelRow, customRow, effortRow, loadingRow, reasonRow, configRow;
-    private readonly StackPanel configLine = new() { Orientation = Orientation.Horizontal };
+    // Auto + * so the sentence wraps inside the card (a horizontal StackPanel measures it unbounded and clips it).
+    private readonly Grid configLine = new() { ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition() } };
     private readonly (Grid Row, System.Windows.Controls.Primitives.ToggleButton Switch) fastRowParts = SettingsUi.SwitchRow(AppStrings.MemberEditors_fastRowParts_1);
     private System.Windows.Controls.Primitives.ToggleButton fast => fastRowParts.Switch;
     private readonly (Grid Row, System.Windows.Controls.Primitives.ToggleButton Switch) lockRowParts = SettingsUi.SwitchRow(AppStrings.MemberEditors_lockRowParts_1);
@@ -126,7 +127,9 @@ public sealed class ModelPicker : Border
     {
         var text = FastReasonText();
         fast.IsEnabled = fast.IsChecked == true || text is null;
-        reason.Text = text ?? ""; reason.Visibility = text is null ? Visibility.Collapsed : Visibility.Visible; card.SetVisible(reasonRow, text is not null);
+        // The install sentence under the CLI row already says why; do not say it twice.
+        var shown = text is not null && !(selection.CliMissing && installNote.Text.Length != 0);
+        reason.Text = text ?? ""; reason.Visibility = shown ? Visibility.Visible : Visibility.Collapsed; card.SetVisible(reasonRow, shown);
     }
     public void SetSavedFastMode(bool value) => fast.IsChecked = value;
     public void SetSavedLocked(bool? value) { if (value is not null) locked.IsChecked = value; }
@@ -145,7 +148,7 @@ public sealed class ModelPicker : Border
             var icon = Glyph(state switch { "pending" => "", "accepted" => "", _ => "" }, 12, color); icon.VerticalAlignment = VerticalAlignment.Top; icon.Margin = new Thickness(0, 2, 6, 0);
             configLine.Children.Add(icon);
         }
-        configLine.Children.Add(Text(text, 12, color));
+        var sentence = Text(text, 12, color); Grid.SetColumn(sentence, 1); configLine.Children.Add(sentence);
     }
     public BotSettings Apply(BotSettings settings)
     {
@@ -158,7 +161,7 @@ public sealed class ModelPicker : Border
 public sealed class MemberEditorView : EditorFormView
 {
     private enum Outcome { Saved, Confirmed, Different, Unconfirmed }
-    private static readonly Brush Mint = SecretCard.Frozen(Color.FromRgb(0x2E, 0xB3, 0x9E));
+    private static readonly Brush Mint = SecretCard.Frozen(Color.FromRgb(0x0A, 0x73, 0x61));
     private readonly Workspace workspace;
     private readonly string? id;
     private BotSettings original = new() { Name = "", Harness = "codex" };

@@ -14,7 +14,7 @@ struct RunningExclusionsPage: View {
             Text("稼働中に数えない処理")
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
-            Text("ここにある処理が動いていても、メンバーを作業中に数えません。メンバーが出した提案を、あなたがApproval Boxで承認した時だけ載ります。")
+            Text("ここにある処理が動いていても、メンバーを作業中に数えません。メンバーが出した提案を、あなたが決裁箱で承認した時だけ載ります。")
                 .font(BellTheme.detailFont).foregroundStyle(BellTheme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let notice { SettingsBanner(message: notice) }

@@ -46,9 +46,14 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     store: bootstrap.personalMcpStore,
     userToolNames: () => bootstrap.seatRuntime.userToolNames(),
     callBridgeEnabled: () => settings.configuration('callBridge').enabled === true,
-    apply: () => services.members
-      ? transport.membersAdmission.withLease(membersLease => bootstrap.seatRuntime.configureMembersHarnesses(() => services.members.readCurrentBotIds({ membersLease }), aiterm, () => settings.configuration('callBridge')))
-      : bootstrap.seatRuntime.configureHarnesses(bots, aiterm, settings.configuration('callBridge')),
+    approvalBoxFailure: () => services.seatEntries?.failure() ?? null,
+    watchRegistration: listener => bootstrap.seatRuntime.watchRegistration?.(listener),
+    apply: async () => {
+      await services.seatEntries?.publish({ wait: true }) // a resync rewrites the Approval Box entry file first, instead of waiting for the minute timer
+      return services.members
+        ? transport.membersAdmission.withLease(membersLease => bootstrap.seatRuntime.configureMembersHarnesses(() => services.members.readCurrentBotIds({ membersLease }), aiterm, () => settings.configuration('callBridge')))
+        : bootstrap.seatRuntime.configureHarnesses(bots, aiterm, settings.configuration('callBridge'))
+    },
     restartIdleSeats: async () => {
       const running = await transport.runningBots([...bots.values()], { liveOnly: true })
       for (const bot of bots.values()) if (running.has(bot.id)) transport.stopForConfiguration(bot).catch(() => process.stderr.write('BellTeam: MCP設定をメンバーへ反映できませんでした (' + bot.id + ')\n'))
@@ -124,9 +129,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     bots,
     runTool: (from, operation) => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'bot', botId: from }, operation) : operation(),
     runOwner: operation => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'owner' }, operation) : operation(),
-    toolsForSource: executionSource => {
+    toolsForSource: (executionSource, { signal } = {}) => {
       const generation = services.modelHandoffGeneration()
-      return { ...internalApi(internalPort, fetch, { executionSource }),
+      return { ...internalApi(internalPort, fetch, { executionSource, signal }),
         ...(generation ? { configureFromMcp: (botId, changes, context) => {
           if (services.modelHandoffGeneration() !== generation)
             throw Object.assign(new Error('EXECUTION_NOT_ACCEPTING'), { code: 'EXECUTION_NOT_ACCEPTING', status: 503, effect: 'not_started' })

@@ -38,9 +38,36 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
         base.OnLoaded(e);
         RoleChanged += Reload; ApprovalStarted += ClearResult;
         _ = LoadAsync();
+        if (follow is null) { follow = new() { Interval = TimeSpan.FromSeconds(5) }; follow.Tick += (_, _) => _ = FollowRoleAsync(); }
+        follow.Start();
     }
 
-    protected override void OnUnloaded(Avalonia.Interactivity.RoutedEventArgs e) { RoleChanged -= Reload; ApprovalStarted -= ClearResult; base.OnUnloaded(e); }
+    protected override void OnUnloaded(Avalonia.Interactivity.RoutedEventArgs e) { follow?.Stop(); stateVersion++; RoleChanged -= Reload; ApprovalStarted -= ClearResult; base.OnUnloaded(e); }
+
+    // F8: a new parent reached through a return link changes this device's role with nothing done here (Apple followRole()). Ask while showing a parent.
+    private DispatcherTimer? follow;
+    private bool following;
+    private int stateVersion;   // an action or a close: an older poll answer is dropped
+
+    internal async Task FollowRoleAsync()
+    {
+        if (token.IsCancellationRequested) { follow?.Stop(); return; }
+        if (following || busy || role != "parent" || operations is not { } held) return;
+        following = true;
+        var asked = stateVersion;
+        try
+        {
+            var next = await held.Read();
+            if (asked != stateVersion || busy || token.IsCancellationRequested || next == role) return;
+            role = shownRole = next;
+            unregistered = next is null;
+            signedOut = null; returnLink = null;   // both belong to the parent this device no longer is
+            Render();
+            RoleShown?.Invoke();
+        }
+        catch (Exception) { }   // offline or the like: keep the shown role, the next tick asks again
+        finally { following = false; }
+    }
 
     // The old parent's other approval path (the QR scan, ApprovePanel) changed this device's role on the server: read it again at once.
     internal static event Action? RoleChanged;
@@ -111,6 +138,7 @@ internal sealed class DeviceRoleCard(Func<DeviceRoleOperations?> open, Func<Exce
     {
         if (busy || token.IsCancellationRequested) return;
         busy = true;
+        stateVersion++;
         error = null;
         Render();
         try { await action(); }

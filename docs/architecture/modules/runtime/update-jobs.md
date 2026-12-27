@@ -27,7 +27,9 @@ flowchart TD
   Enrich -->|read fails| AcceptedOperation[HTTP 202 saved operation without jobs]
   Enrich -->|either result| Start[client.start / startModuleInstall with same jobId]
   Enrich -->|either result| Local[Parent-owned installed or builtin verification]
-  Start --> Worker[existing fixed independent worker]
+  Start --> Launch[launcher thread: docker run / systemd-run, no time bound]
+  Launch --> Worker[existing fixed independent worker]
+  Launch -->|nonzero exit| End
   Worker --> Abort[Earlier module failure / parent abort]
   Local --> Abort
   Abort --> Unclaimed[Container queued / no operation.json / no claimed marker]
@@ -66,7 +68,17 @@ flowchart TD
 - updateJob additionally permits failed ONLY for a container or runtime record still queued with no operation.json and no claimed marker, checked under the existing ledger lock. This closes a pre-admitted container step when an earlier module fails; it launches nothing and permits no container downloading/verifying/swapping/ready transitions. Once an installer operation exists or a claim exists, the worker retains completion ownership. A runtime record is never moved by the parent otherwise: its worker sets downloading/verifying/swapping/ready itself (no parent activation; [runtime-updates.md](runtime-updates.md)). Module behavior follows: Installer-backed records require successful installation before swapping/ready/failed. Parent-owned installed/builtin steps without an installer operation allow downloading/verifying/swapping/ready/failed as detailed below. Molly calls swapping before controller.replace; ready only after that Promise includes the real probe; failure uses READY_TIMEOUT/READY_PROBE_FAILED or a fixed activation error code. No replay, rollback or business call is issued by this endpoint.
 - UNREADABLE is an error, never a state: {code:"UNREADABLE",status:503,outcome:"not_accepted",path,reason}. path is a fixed updater-owned record path; reason is an OS error name or bounded parser/validation code. Client transport/protocol failure also uses UNREADABLE with socket path and fixed reason, and never invents failed/ready. Missing job returns HOST_UPDATE_NOT_FOUND/404. Actual launcher/worker/install failures persist failed with concrete reason. Existing HOST_*_UNKNOWN codes in this path become concrete *_FAILED reasons or UNREADABLE. Old historical operation files are not replayed or rewritten to fabricate receipts.
 - Retention: latest 256 terminal job records plus all nonterminal records. Active jobs are never removed. Idempotency keys are scoped to retained records, not an unbounded promise. Pruning removes known terminal job JSON and its terminal updater operation directory/logs; legacy operation evidence without a new job record, payloads and plans are preserved. This bounds new per-job evidence as well as the public ledger. Current/previous pointers may name expired jobs and then return404; they never prevent a new request. List reads are bounded to 16 records so the 64KiB frame remains valid.
-- Daemon/worker loss is failed with HOST_UPDATE_WORKER_LOST after identity proves loss; an unbound queued admission has a 30-second handoff deadline measured from installer start, not earlier step pre-admission and then fails HOST_UPDATE_HANDOFF_FAILED. Readers never infer success. This exits stale admission automatically without replay.
+- Daemon/worker loss is failed with HOST_UPDATE_WORKER_LOST after identity proves loss; start replies once the operation is durable and the launcher runs in its own thread without a time bound (a busy disk makes it slow, not failed; a launcher error fails the job HOST_UPDATE_HANDOFF_FAILED). Readers never infer success. A queued, unbound admission exits without replay as follows.
+
+| queued, no worker | event | next |
+| --- | --- | --- |
+| launcher in flight | read, any age | queued |
+| launcher in flight | launcher nonzero / OSError | failed HOST_UPDATE_HANDOFF_FAILED |
+| launcher returned, or updater restarted | worker claims | worker recorded, downloading |
+| launcher returned, or updater restarted | read more than 30 s after the launch ended (after admission if restarted) | failed HOST_UPDATE_HANDOFF_FAILED |
+| any | worker claims after plan.expiresAt | failed HOST_UPDATE_PLAN_EXPIRED |
+
+The Body client waits for the reply of plan, start, admitJob, operation reads, updateJob, applyMemoryLimit and restartCompanion without a post-connect cut (5 s connect only).
 
 ## Admission before common HTTP202 (installed/builtin and multi-step)
 

@@ -120,5 +120,7 @@
   "onboarding.guide.profileText": "與初次使用 BellTeam 的人交流，引導組建第一支 AI 團隊並完成必要設定的成員。設定完成後也會解答使用問題。",
   "onboarding.guide.personality": "優先體驗建立並運作第一支團隊，附加功能只按需逐一加入。不擅自啟用未設定的功能。確認實際運作後才告知成功。",
   "onboarding.guide.speechStyle": "用使用者的語言親切地交流，並解說專業術語。不一次堆疊問題，每次只問必要的事。",
-  "onboarding.guide.role": "與使用者交流，建立並驗證第一支 AI 團隊，並視需要設定附加功能。"
+  "onboarding.guide.role": "與使用者交流，建立並驗證第一支 AI 團隊，並視需要設定附加功能。",
+  "models.checking": "正在檢查…",
+  "models.listFailed": "無法取得 {name} 的模型清單。"
 }

@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': '文件名模糊搜索 (Cmd/Ctrl+P)...',
   'search.placeholderGrep': '全文搜索关键词...',
   'toast.handoffDone': '已通知 Bot 操作已交还',
+  'toast.handoffFailed': '无法向机器人发送交还通知：{message}',
   'err.aboveRoot': '无法从此处打开该文件夹',
   'err.noPermission': '没有权限，无法打开该文件夹',
   'err.notFound': '找不到路径',

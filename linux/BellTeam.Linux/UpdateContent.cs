@@ -39,7 +39,7 @@ internal static class UpdateIcons
 // Shared by the Settings アップデート page and the Update sheet; the state logic lives in Core UpdateScreen.
 public sealed class UpdateContent : UserControl, IDisposable
 {
-    private static readonly Color VioletColor = Color.FromRgb(0x61, 0x47, 0xD4), MintColor = Color.FromRgb(0x2E, 0xB3, 0x9E), RedColor = Color.FromRgb(0xFF, 0x3B, 0x30), GreyColor = Color.FromRgb(0x8A, 0x8A, 0x8E);
+    private static readonly Color VioletColor = Color.FromRgb(0x61, 0x47, 0xD4), MintColor = Color.FromRgb(0x0A, 0x73, 0x61), RedColor = Color.FromRgb(0xB9, 0x1C, 0x1C), GreyColor = Color.FromRgb(0x5F, 0x64, 0x79);
     private static readonly IBrush Group = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(0xF2, 0xF2, 0xF7));
     private static readonly IBrush Hairline = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(0xE6, 0xE6, 0xEB));
     private readonly Workspace<Bitmap> workspace;

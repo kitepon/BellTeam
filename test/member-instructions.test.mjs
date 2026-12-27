@@ -23,7 +23,7 @@ test('global rendering: common, then precedence line, Owner info and user rules 
   assert.equal(renderGlobalInstructions(owner, rules, common), `# common\n\n${PRECEDENCE_LINE}\n\n${ownerInstructions(owner)}\n\n${userRulesInstructions(rules)}\n`)
 })
 
-test('a 統括 seat renders no coordinator-only section (the common rule roles.coordinator links the index)', () => {
+test('a 統括 seat renders no coordinator-only section (job-title rules own them)', () => {
   assert.ok(!renderBotInstructions({ id: 'bot-a', name: 'N', position: '統括', role: '役割' }).includes('assign-owner'))
 })
 

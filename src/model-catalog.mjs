@@ -6,6 +6,8 @@ import { harnessCliWait, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 
 const HARNESSES = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
 
+export const CATALOG_HARNESSES = Object.freeze(Object.keys(HARNESSES))
+
 export class ModelCatalogError extends Error {
   constructor(code, harness, detail) {
     super(code === HARNESS_NOT_INSTALLED ? detail : `${harness}のモデル一覧を取得できません（${detail}）`)
@@ -95,10 +97,19 @@ export class LiveModelCatalog {
   }
 
   // Audit F47: the MCP's `list_models` is asked by seats again and again; it may read one list a minute (the settings screen keeps reading live).
-  listCached(harness, { ttlMs = 60_000, now = Date.now } = {}) {
-    const key = harness ?? '', hit = (this.cached ??= new Map()).get(key)
+  listCached(harness, options) {
+    return this.#cached(harness ?? '', () => this.list(harness), options)
+  }
+
+  // Audit F62: background summaries check the selected model on every run; one CLI read a minute is enough.
+  forHarnessCached(harness, options) {
+    return this.#cached(`one:${harness}`, () => this.forHarness(harness), options)
+  }
+
+  #cached(key, load, { ttlMs = 60_000, now = Date.now } = {}) {
+    const hit = (this.cached ??= new Map()).get(key)
     if (hit && now() - hit.at < ttlMs) return hit.read
-    const read = this.list(harness)
+    const read = load()
     this.cached.set(key, { at: now(), read })
     // A refusal (an unsupported harness) is not worth keeping.
     read.catch(() => this.cached.delete(key))

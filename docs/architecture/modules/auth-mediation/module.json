@@ -96,6 +96,7 @@
     "test/auth-mediation-keyuse-request-id.test.mjs",
     "test/auth-mediation-keyuse.test.mjs",
     "test/auth-mediation-lab-issuer.test.mjs",
+    "test/auth-mediation-owner-file.test.mjs",
     "test/auth-mediation-mail.test.mjs",
     "test/auth-mediation-opend-unlock.test.mjs",
     "test/auth-mediation-parent.test.mjs",

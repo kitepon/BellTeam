@@ -94,7 +94,7 @@ public sealed class ProfileView : StackPanel
     private static string Key(LinuxWorkspace workspace, ConversationEntry entry)
     {
         var parts = new List<string?> { entry.Target.ToString(), entry.Origin };
-        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.JobTitle?.Name, bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
+        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.JobTitle?.Name, bot.ProfileLoaded.ToString(), bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
         if (entry.Room is { } room) { parts.AddRange([room.Name, room.Purpose, room.AvatarVersion]); foreach (var id in room.MemberIds) { var member = workspace.MemberEntry(id); parts.AddRange([id, member?.Name, member?.Bot?.AvatarVersion, member?.Bot?.Color]); } }
         return string.Join('\u0001', parts);
     }
@@ -108,7 +108,7 @@ public sealed class ProfileView : StackPanel
         rendered = key; Children.Clear(); status = null; epoch++; largeError = false; LoadTask = Task.CompletedTask;
         if (session is not null) session.Changed -= SessionChanged;
         session = null;
-        if (entry is null) { versions = null; Children.Add(new TextBlock { Text = LinuxStrings.ProfileView_Render_1, FontSize = 16, Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap }); return; }
+        if (entry is null) { versions = null; Children.Add(new TextBlock { Text = LinuxStrings.ProfileView_Render_1, FontSize = 16, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap }); return; }
         if (entry.Bot is { } bot)
         {
             session = workspace.ImageSession(bot.Id); session.Changed += SessionChanged;
@@ -120,7 +120,10 @@ public sealed class ProfileView : StackPanel
             AddBlock(AiCard(entry, bot));
             AddBlock(Heading(LinuxStrings.MemberEditors_Build_16));
             var details = new StackPanel();
-            foreach (var (title, value) in new[] { (LinuxStrings.MemberEditors_Build_2, bot.JobTitle?.Name ?? ""), (LinuxStrings.MemberEditors_Assignment, bot.Position), (LinuxStrings.MemberEditors_Build_12, bot.ProfileText), (LinuxStrings.MemberEditors_Build_13, bot.Personality), (LinuxStrings.MemberEditors_Build_14, bot.SpeechStyle), (LinuxStrings.MemberEditors_Build_15, bot.Role) }) details.Children.Add(Detail(title, value, details.Children.Count != 0));
+            var fields = new List<(string, string)> { (LinuxStrings.MemberEditors_Build_2, bot.JobTitle?.Name ?? ""), (LinuxStrings.MemberEditors_Assignment, bot.Position) };
+            // F71: the list leaves the four texts out; Core reads them when the member is selected.
+            if (bot.ProfileLoaded) fields.AddRange([(LinuxStrings.MemberEditors_Build_12, bot.ProfileText), (LinuxStrings.MemberEditors_Build_13, bot.Personality), (LinuxStrings.MemberEditors_Build_14, bot.SpeechStyle), (LinuxStrings.MemberEditors_Build_15, bot.Role)]);
+            foreach (var (title, value) in fields) details.Children.Add(Detail(title, value, details.Children.Count != 0));
             AddBlock(details);
         }
         else if (entry.Room is { } room)
@@ -169,7 +172,7 @@ public sealed class ProfileView : StackPanel
         hero.Children.Add(new TextBlock { Text = entry.OwnName(), FontSize = 20, FontWeight = FontWeight.Bold, Foreground = BellTheme.Ink, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
         if (bot.Position.Length != 0) hero.Children.Add(new TextBlock { Text = bot.Position, FontSize = 14, Foreground = BellTheme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
         var presence = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
-        var color = bot.Online ? BellTheme.Mint : BellTheme.Muted;
+        var color = bot.Online ? BellTheme.MintText : BellTheme.Muted;
         presence.Children.Add(new Shapes.Ellipse { Width = 11, Height = 11, Fill = color, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 7, 0) });
         presence.Children.Add(new TextBlock { Text = bot.Online ? LinuxStrings.ProfileView_Hero_3 : LinuxStrings.ProfileView_Hero_4, FontSize = 14, Foreground = color, VerticalAlignment = VerticalAlignment.Center });
         hero.Children.Add(presence);
@@ -185,7 +188,7 @@ public sealed class ProfileView : StackPanel
         void Add(Control element) { element.Margin = new Thickness(0, 10, 0, 0); status.Children.Add(element); }
         if (largeError) Add(InspectorUi.Note(LinuxStrings.ProfileView_RenderStatus_1, BellTheme.Red));
         if (session.Saving) Add(InspectorUi.Progress(LinuxStrings.ProfileView_RenderStatus_2));
-        if (session.Message is { } message) Add(InspectorUi.Note(message, BellTheme.Mint));
+        if (session.Message is { } message) Add(InspectorUi.Note(message, BellTheme.MintText));
         foreach (var variant in new[] { AvatarVariant.Small, AvatarVariant.Large })
         {
             if (session.Error(variant) is { } error) Add(InspectorUi.Note(BotProfileText.Failed(variant, error), BellTheme.Red));

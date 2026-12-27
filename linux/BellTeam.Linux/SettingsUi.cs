@@ -159,7 +159,7 @@ public static class SettingsIcons
 internal static class SettingsUi
 {
     private static IBrush Solid(string hex) => new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(hex));
-    public static readonly IBrush Ink = BellTheme.Ink, Muted = BellTheme.Muted, Secondary = BellTheme.Secondary, Violet = BellTheme.Violet, Red = BellTheme.Red, Green = Solid("#34C759"), Orange = Solid("#9A3412");
+    public static readonly IBrush Ink = BellTheme.Ink, Muted = BellTheme.Muted, Secondary = BellTheme.Secondary, Violet = BellTheme.Violet, Red = BellTheme.Red, Green = Solid("#1B7530"), Orange = Solid("#9A3412");
     public static readonly IBrush Canvas = Solid("#F2F2F7"), Hairline = Solid("#E6E6EB"), Fill = Solid("#F0F0F4");
     public static readonly Cursor Hand = new(StandardCursorType.Hand);
 

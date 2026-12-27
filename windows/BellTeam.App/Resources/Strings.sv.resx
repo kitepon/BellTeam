@@ -270,8 +270,7 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Skicka uppgift</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Kan inte verifiera den officiella webbplatsens URL. Uppdatera statusen.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Kan inte avgöra vad åtgärden gäller. Uppdatera statusen.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Verifieringskod</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Skickar…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Loggar in…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Skicka kod</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Öppna officiell webbplats</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Kunde inte öppna den officiella webbplatsen. {0}</value></data>
@@ -542,16 +541,13 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Svara</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Svara på meddelandet</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Kunde inte läsa inloggningsstatus.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Du är inloggad. Bekräfta och börja prata med guiden.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Se vad som krävs för att logga in.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Inloggningen misslyckades. Se orsaken som visas.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Väntar på officiell inloggning.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Starta BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Välj din första AI och logga in på den officiella webbplatsen. Fortsätt sedan med guiden i chatten.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Välj en AI att börja med och logga in på den officiella webbplatsen. Du kan när som helst lägga till fler AI i inställningarna.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Officiell inloggning</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Bekräfta och börja</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Uppdatera status</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Byt AI</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Byt server</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Inloggningsvyn har uppdaterats. Kontrollera status innan du fortsätter.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Slutför den officiella inloggningen och kontrollera igen.</value></data>
@@ -848,8 +844,8 @@ Jag vill sätta upp det här</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Kunde inte öppna webbläsaren. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Den inbyggda resursen {0} saknas.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} saknas i product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Låt AI sköta installationen</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Ge GitHub-länken och uppdraget till en AI som kan styra datorn.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Låt AI sköta installationen (rekommenderas)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Ge instruktionerna till en AI som kan styra datorn (Claude Code, Codex, Cursor m.fl.). Låt den starta servern och ange den URL som visas på föregående skärm.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Kopiera länk och uppdrag</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Öppna GitHub i webbläsaren</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Öppna datorguiden och filerna</value></data>
@@ -857,9 +853,9 @@ Jag vill sätta upp det här</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Fortsätt</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Kör BellTeam på din dator eller server och anslut via appen.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Första gången</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Från Docker till ansluten app</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Låt AI hjälpa dig eller följ tre steg på datorn</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Har redan en server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ange http://localhost:18891 för samma dator eller BellTeams URL för en annan dator i samma nätverk. Externa anslutningar använder HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ange den URL som visades vid start (http://localhost:18891 på samma dator eller t.ex. http://192.168.x.x:18891 på mobilen eller en annan dator). Använd HTTPS för externa anslutningar.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL till BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Kan inte ansluta till BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Kontrollera att servern körs och att enheten är på samma nätverk. Försök igen.</value></data>
@@ -1125,7 +1121,7 @@ Jag vill sätta upp det här</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Schemat ”{0}” tas bort. Resultat från tidigare körningar finns kvar, men schemat kan inte återställas.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Användarvillkor</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Drift: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Fortsätt utan abonnemang (gratis: chatt med guiden under den första konfigurationen, läsning, export)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Anslut till servern och kom igång gratis</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Användarvillkor</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Integritetspolicy</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>
@@ -1195,4 +1191,36 @@ Jag vill sätta upp det här</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Detta MCP kan inte ändras.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Detta MCP hittades inte (redan borttaget).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Kunde inte godta inmatningen: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Logga in på den officiella webbplatsen och klistra in autentiseringskoden som visas.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Kopiera verifieringskoden nedan, öppna den officiella webbplatsen och ange koden för att logga in.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Öppna den officiella webbplatsen och slutför inloggningen. Vyn ändras automatiskt när du är klar.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Välj hur du vill logga in på den officiella webbplatsen.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Öppna den officiella webbplatsen och logga in</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Kopiera autentiseringskoden om den visas efter inloggningen.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Kopiera URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Kopiera verifieringskoden</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Öppna den officiella webbplatsen och ange koden</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Väntar på att inloggningen ska slutföras…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Klistra in autentiseringskoden som visas</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Klistra in autentiseringskoden</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Klistra in</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Väntar på inloggning i webbläsaren… (Vyn ändras automatiskt när du är klar.)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Visa terminal och tangenttryckningar (vid problem)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Startar CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Officiell inloggning för {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Byt AI</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Du är inloggad</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Börja chatta med guiden för att skapa ditt första AI-team.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Börja chatta med guiden</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max eller Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro eller OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-konto eller API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-konto)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (separat Google-konto för AI rekommenderas)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Kontrollera ditt Google-konto för Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Vi rekommenderar att du loggar in med ett separat Google-konto enbart för Antigravity i stället för ditt vanliga Google-konto. Vill du fortsätta?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Förbereder det officiella verktyget… (Tar cirka 20–30 sekunder första gången.)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Förbereder den officiella inloggningssidan…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam-servern körs på Mac, Windows eller Linux (en mobil räcker inte). Om servern redan körs anger du dess URL på föregående skärm.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Serverinstallationsguiden, grundinställningar med guiden, visning och export är gratis</value></data>
 </root>

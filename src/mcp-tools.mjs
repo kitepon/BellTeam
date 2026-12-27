@@ -23,8 +23,8 @@ const ROOM_DEFINITION_READERS = new Set(['get_room', 'create_room', 'update_room
 export const bellTeamTools = Object.freeze([
   {
     name: 'list_models',
-    description: 'BellTeam内蔵のCLIが今返すモデルとエフォートをAitermから取得する。harness省略時は4種すべて。取得に失敗したCLIはerrorに理由を返す。AIのターンは起こさない。',
-    inputSchema: objectSchema({ harness: { type: 'string', enum: ['claude', 'codex', 'grok', 'cursor'] } }),
+    description: 'BellTeam内蔵のCLIが今返すモデルとエフォートをAitermから取得する。harness省略時は5種すべて。取得に失敗したCLIはerrorに理由を返す。AIのターンは起こさない。',
+    inputSchema: objectSchema({ harness: { type: 'string', enum: ['claude', 'codex', 'grok', 'cursor', 'antigravity'] } }),
     annotations: { readOnlyHint: true },
   },
   ...usageTools(objectSchema),
@@ -218,17 +218,17 @@ async function runBellTeamTool(context) {
   if (Object.hasOwn(latticeToolHandlers, name)) {
     if (!context.lattice) throw Object.assign(new Error('LATTICE_UNAVAILABLE (cause FACADE_ABSENT)'), { code: 'LATTICE_UNAVAILABLE', status: 503, cause: 'FACADE_ABSENT' })
     // from is the seat resolved by seat-mcp (a fork resolves to its parent Bot), never a tool argument.
-    return latticeToolHandlers[name]({ lattice: context.lattice, from, args, registry, fork: Boolean(context.fork), ...(context.addGate && { addGate: context.addGate }) })
+    return latticeToolHandlers[name]({ lattice: context.lattice, from, args, registry, fork: Boolean(context.fork), ...(context.addGate && { addGate: context.addGate }), ...(context.signal && { signal: context.signal }) })
   }
   if (conversationTools.some(tool => tool.name === name))
     return callConversationTool({ name, args, from, registry, messenger, store, rooms, deliverMessage, deliverForkInquiry, listQueued, sendGate: context.sendGate })
   if (name === 'remember') return withMemoryLengthNotice(await memory.remember({ botId: from, ...args, sourceRef: 'mcp' }), args.content)
-  if (name === 'recall_memory') return memory.recallMemory({ botId: from, ...args, ...(context.fork ? { readOnly: true } : {}) })
+  if (name === 'recall_memory') return memory.recallMemory({ botId: from, ...args, ...(context.signal && { signal: context.signal }), ...(context.fork ? { readOnly: true } : {}) })
   if (name === 'revise_memory') return withMemoryLengthNotice(await memory.reviseMemory({ botId: from, ...args }), args.content)
   if (name === 'pin_memory') return { memory: await memory.pinMemory({ botId: from, ...args }) }
   if (name === 'consolidate_growth') return { memory: await memory.consolidateGrowth({ botId: from, ...args }) }
   if (name === 'record_knowledge') return { knowledge: await memory.recordKnowledge({ botId: from, ...args }) }
-  if (name === 'search_knowledge') return memory.searchKnowledge({ botId: from, ...args, ...(context.fork ? { readOnly: true } : {}) })
+  if (name === 'search_knowledge') return memory.searchKnowledge({ botId: from, ...args, ...(context.signal && { signal: context.signal }), ...(context.fork ? { readOnly: true } : {}) })
   if (name === 'restart_session') {
     const botId = args.botId ?? from
     requireBot(registry, botId)

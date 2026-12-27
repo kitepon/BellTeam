@@ -12,7 +12,7 @@ test('internal GET /api/models uses listCached, a non-internal GET reads live', 
   const get = async options => {
     let status, body
     const response = { writeHead(s) { status = s }, end(b) { body = JSON.parse(b) } }
-    await createControlApi({ models, ...options })({ method: 'GET' }, response, new URL('http://fixture/api/models?harness=grok'))
+    await createControlApi({ models, ...options })({ method: 'GET', headers: {} }, response, new URL('http://fixture/api/models?harness=grok'))
     assert.equal(status, 200)
     assert.deepEqual(body, { models: { fixture: [] } })
   }

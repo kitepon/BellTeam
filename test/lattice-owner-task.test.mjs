@@ -168,7 +168,7 @@ test('L20 protocol: ownerTask identity comes as a pair; receipt and link-state r
 test('L20 child: identity goes to the CLI only as environment; receipt lookup sends only the operation id; link state reads the record', async () => {
   const runs = [], record = { 'alpha/p1/t1': { status: 'linked' }, 'alpha/p1/t2': { status: 'asked' } }
   const receipt = { schema: 'lattice.operation_receipt.v1', projectId: 'alpha', operationId: OP, invocationId: 'inv-1', status: 'committed', reference: null, requiredEffects: [], completedEffects: [] }
-  const cli = { readOwnerRecord: async () => record, exists: async () => true, sources: async () => new Map(), list: async () => [],
+  const cli = { coordinator: async () => ({ state: 'absent' }), readOwnerRecord: async () => record, exists: async () => true, sources: async () => new Map(), list: async () => [],
     run: async call => (runs.push(call), { exitCode: 0, stdout: call.args[1] === 'operation' ? JSON.stringify(receipt) : '{}', stderr: '' }) }
   const core = createLatticeCore({ cli, log: () => {} }), effect = async () => ({ turns: {} })
   await core.ownerTask({ projectId: 'alpha', args: ['todo', 'start', '--plan', 'approval-box', '--task', dec], input: null, operationId: OP, invocationId: 'inv-1' }, effect)

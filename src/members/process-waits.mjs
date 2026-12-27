@@ -196,19 +196,37 @@ export class ProcessWaitHost {
     }
   }
 
-  async leaseExpired(record) {
-    const { project, plan, task } = record.connect
-    const shown = await this.runLattice(record.ownerId, project, ['todo', 'show', '--plan', plan, '--task', task])
-    if (['done', 'retired'].includes(shown.value?.result?.state?.status) || shown.reason === 'NOTE_TASK_NOT_FOUND') return void await this.cancelRecord(record, 'task_ended', true)
-    // The process is never signalled; the connection stays open and ownerId decides (A2).
-    this.move(record, 'needs_decision', { decisionRequestedAt: this.now().toISOString(), decisionNotified: false })
-    await this.notifyDecision(record)
+  // One lease-expiry handling per wait: the interval ticks again while `todo show` or the notice is still pending (F56).
+  // The key is separate from settle's, so exit and cancel never wait for it.
+  async holdingLease(record, work) {
+    const key = `lease:${record.id}`
+    if (this.busy.has(key)) return
+    this.busy.add(key)
+    try { await work(record.leaseCount) } finally { this.busy.delete(key) }
   }
 
-  async notifyDecision(record) {
+  leaseExpired(record) {
+    return this.holdingLease(record, async leaseCount => {
+      const { project, plan, task } = record.connect
+      const shown = await this.runLattice(record.ownerId, project, ['todo', 'show', '--plan', plan, '--task', task])
+      // An exit, cancel, pause or extend during the await wins over this stale expiry.
+      if (this.paused() || record.status !== 'running' || record.leaseCount !== leaseCount || !this.jobs.has(record.id)) return
+      if (['done', 'retired'].includes(shown.value?.result?.state?.status) || shown.reason === 'NOTE_TASK_NOT_FOUND') return void await this.cancelRecord(record, 'task_ended', true)
+      // The process is never signalled; the connection stays open and ownerId decides (A2).
+      this.move(record, 'needs_decision', { decisionRequestedAt: this.now().toISOString(), decisionNotified: false })
+      await this.sendDecisionNotice(record, leaseCount)
+    })
+  }
+
+  notifyDecision(record) {
+    return this.holdingLease(record, leaseCount => this.sendDecisionNotice(record, leaseCount))
+  }
+
+  async sendDecisionNotice(record, leaseCount) {
     try {
       if (natural(this.registry.get(record.ownerId))) await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: `「${record.name}」の待ち時間が過ぎたが、処理はまだ動いている（経過${elapsed(record, this.now())}秒、延長${record.leaseCount - 1}回）。止めてはいない。待ち続けるなら待ち時間を延ばし、やめるなら待ちを取り消してほしい。` })
       else await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: `[BellTeam process wait ${record.id}] 「${record.name}」は期限（${record.checkAfter}）を過ぎてもまだ動いている（経過${elapsed(record, this.now())}秒、延長${record.leaseCount - 1}回）。止めてはいない。続けるなら extend_process_wait、やめるなら cancel_process_wait を呼ぶ。出力の末尾は list_process_waits で見る。` })
+      if (record.status !== 'needs_decision' || record.leaseCount !== leaseCount) return
       record.decisionNotified = true
       this.save()
     } catch (error) { this.log(`BellTeam process-wait notice failed: ${error.message}`) }

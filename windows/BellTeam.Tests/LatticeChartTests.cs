@@ -251,6 +251,20 @@ public sealed class LatticeChartTests
         Assert.Equal("A、完了 1/3、接続 2、催促オン", items[0].Label);
         Assert.Equal("B、完了 0/2、接続 0", items[1].Label);
     }
+    // F90: a poll that brings the same list keeps the page (cards and scroll position).
+    [Fact]
+    public void AnUnchangedChartListIsNotRedrawn() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("list-nudge")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        Button Card() => LogicalTree.Find<Button>(window.Content).First(button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) == "lattice-chart-card");
+        var before = Card();
+        window.RenderList();
+        Assert.Same(before, Card());
+        window.Close();
+    });
     [Fact]
     public void ThePinnedAndTheOtherCardsShowTheNudgeBadgeOnlyOnChartsWithNudgeOn() => RunSta(() =>
     {

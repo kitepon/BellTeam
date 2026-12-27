@@ -140,3 +140,40 @@ test('プロフィールHTTPはactiveFallbackを単体GETに載せ、未対応�
   assert.equal((await read({ seatFallback: () => null })).activeFallback, null)
   assert.equal(Object.hasOwn(await read({}), 'activeFallback'), false)
 })
+
+test('?profile=omit drops only the four profile texts from the list; other requests are unchanged (F71)', async () => {
+  const bot = { id: 'bot-a', name: 'Synthetic', profileText: 'p', personality: 'c', speechStyle: 's', role: 'r', assignment: 'a' }
+  const api = createMemberProfileApi({ bots: new Map([[bot.id, bot]]), transport: { runningBots: async () => new Set() }, administration: {}, store: {}, sources: async () => [] })
+  const read = async query => {
+    let body
+    await api({ method: 'GET', headers: {} }, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic/api/bots' + query))
+    return JSON.parse(body).bots[0]
+  }
+  const full = await read(''), compact = await read('?avatar=omit&profile=omit')
+  const { profileText, personality, speechStyle, role, ...rest } = full
+  assert.deepEqual([profileText, personality, speechStyle, role], ['p', 'c', 's', 'r'])
+  assert.deepEqual(compact, rest)
+  assert.deepEqual(await read('?profile=full'), full)
+})
+
+test('GET /api/bots/:id?avatar=omit stays under 20 KB with production-sized avatars; the default is unchanged (F99)', async () => {
+  const image = 'data:image/png;base64,' + 'A'.repeat(250_000)
+  const bot = { id: 'bot-a', name: 'Synthetic', profileText: 'プ'.repeat(600), personality: 'せ'.repeat(600), speechStyle: 'く'.repeat(600), role: 'や'.repeat(600),
+    avatar: image, avatarLarge: image, avatarSource: image, avatarLargeSource: image }
+  const { avatar, avatarLarge, avatarSource, avatarLargeSource, ...rest } = bot
+  const flags = { hasAvatar: true, hasAvatarLarge: true }
+  const read = async (bots, query) => {
+    const out = response()
+    await createMemberProfileApi({ bots, administration: {} })({ method: 'GET' }, out, new URL('http://synthetic/api/bots/bot-a' + query))
+    return out.body.bot
+  }
+  const plain = new Map([[bot.id, bot]])
+  const facade = { readMember: async () => bot, readMemberSummary: async () => ({ ...rest, ...flags }) }
+  for (const bots of [plain, facade]) {
+    const compact = await read(bots, '?avatar=omit')
+    assert.deepEqual(compact, { ...rest, ...flags })
+    assert.ok(Buffer.byteLength(JSON.stringify({ bot: compact })) <= 20_000)
+    assert.deepEqual(await read(bots, ''), bot)
+  }
+  console.log('F99 bytes', Buffer.byteLength(JSON.stringify({ bot: await read(plain, '?avatar=omit') })), Buffer.byteLength(JSON.stringify({ bot })))
+})

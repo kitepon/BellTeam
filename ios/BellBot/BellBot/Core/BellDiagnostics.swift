@@ -456,10 +456,10 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
     }
 
     /// macOS metrickitd delivers by bundle ID across the host, so an Xcode Previews / Simulator crash reaches the TestFlight app (05541b84).
-    /// "CoreSimulator" without slashes: the JSON may escape them.
+    /// MXCallStackTree frames carry only binaryName basenames, no paths.
     static func isDevelopmentStack(json data: Data) -> Bool {
         let json = String(decoding: data, as: UTF8.self)
-        return ["libPlaygrounds", "PreviewsFoundationOS", "CoreSimulator"].contains { json.contains($0) }
+        return ["libPlaygrounds", "PreviewsFoundationOS", "dyld_sim", "XCTestCore", "libXCTestBundleInject", ".debug.dylib"].contains { json.contains($0) }
     }
 
     /// The bearer goes only to the configured origin's /api/diagnostics; a redirect is refused by SecretRedirectDelegate.

@@ -35,7 +35,7 @@ const parse = text => { try { return JSON.parse(text) } catch { return undefined
 // Chart state of one child generation: a memo per chart, re-read only when its token moves or it is dirty (README State it owns, task a95).
 // README L13 (a509, Owner 2026-11-22): the first sweep of a child generation waits 3 minutes, so the body's auto-resume of cut turns comes first.
 export const FIRST_NUDGE_MS = 180_000
-export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId = 'bot-7b140b27', refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS, chartDeadlineMs = CHART_DEADLINE_MS,
+export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS, chartDeadlineMs = CHART_DEADLINE_MS,
   log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }) }) {
   let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
   const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map(), endedSent = new Set()
@@ -45,7 +45,16 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     locks.set(id, next.then(() => {}, () => {}))
     return next
   }
-  let roster = []
+  let roster = [], coordinator = { state: 'absent' }, coordinatorLogged = null
+  // README "Coordinator setting": the operator's file wins; without one, the built-in 統括 job title.
+  const isCoordinator = createdBy => Boolean(createdBy) && (coordinator.state === 'valid' ? createdBy === coordinator.botId
+    : coordinator.state === 'absent' && roster.some(member => member.id === createdBy && !member.deleting && member.jobTitleId === 'coordinator'))
+  async function readCoordinator() {
+    coordinator = await cli.coordinator()
+    const detail = coordinator.state === 'invalid' ? coordinator.detail : null
+    if (detail && detail !== coordinatorLogged) log(`lattice-coordinator ${detail}`)
+    coordinatorLogged = detail
+  }
   const notices = createNoticeDelivery({ run: (id, args) => lattice(id, args), log })
 
   // Codes go to the diagnostic log only; the snapshot says just 'lattice-read'.
@@ -59,7 +68,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   // K2 tokens; a failed probe or no chart is null (the caller reads again).
   const sourcesOf = ids => cli.sources(ids).catch(() => new Map())
   const othersOf = memo => [...new Set((memo.projection?.externals ?? []).map(item => item.projectId))].sort()
-  const viewOf = (memo, rosterBad) => JSON.stringify([rosterBad, roster, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
+  const viewOf = (memo, rosterBad) => JSON.stringify([rosterBad, roster, coordinator, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
   // Own source (from K1 when the caller has it) + each external predecessor chart's source (README L4): no time ceiling.
   // byId = tokens the caller already holds (one K1 list or K2 call for the round); only an external chart missing from it costs a process.
   // A complete byId (a K1 list) knows every chart: an id missing from it is gone. Own and missing tokens come in one K2 process.
@@ -74,7 +83,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     const sourceOf = other => byId?.has(other) ? byId.get(other) : byId?.complete ? null : fetched.get(other)
     return others.some(other => sourceOf(other) === undefined) ? null : JSON.stringify([own, ...others.map(other => [other, sourceOf(other)])])
   }
-  const tokensOf = rows => Object.assign(new Map([...rows].map(([id, row]) => [id, row.source ?? null])), { complete: true })
+  // A row being re-read after a write (source undefined, L6a) is left out, so a reader of it asks K2 rather than take an old token.
+  const tokensOf = rows => { const known = [...rows].filter(([, row]) => row.source !== undefined); return Object.assign(new Map(known.map(([id, row]) => [id, row.source ?? null])), { complete: known.length === rows.size }) }
   // Lattice's own answer to which tasks can start (K9 `next_ready`, a448; of the open read, or of `todo status` for an older Lattice). Only a verified store has one: for any other state no card is ready; a verified chart whose status read failed is a failed read.
   // Tree order (README L13, Lattice >= 0.136.0): each entry also carries Lattice's severity_rank / goal_created_at and tree_rank / tree_severity_rank / tree_goal_created_at; a Map id -> order data, absent fields rank 2 / no date, `tree` null when Lattice sends no tree_rank.
   const readyOf = (read, status) => {
@@ -86,7 +96,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   }
   // A chart's name and creator are Lattice's (K1/K4); a caller that already listed passes its row.
   // The last catalogue rows by id. A single-chart read of a chart that answered K2 takes name and creator from its row even after the token moved: every task write moves it, and a full list costs 3.5-8 s on 215 charts (d0a42588).
-  // A name changes only through this module's `chart set`, which drops the row; every list refreshes all rows.
+  // A name changes only through this module's `chart set`, which drops the row; every list replaces the rows with cli.mjs's kept ones (L6a).
   const catalogueRows = new Map()
   const remember = rows => { catalogueRows.clear(); for (const row of rows) catalogueRows.set(row.id, row) }
   const metaOf = async (id, row) => {
@@ -159,7 +169,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     const known = new Map(roster.filter(member => !member.deleting).map(member => [member.id, member]))
     Object.assign(memo, { projection, view: viewKey })
     const createdBy = meta.createdBy ?? projection.createdBy
-    commit(id, memo, { name: meta.name, createdBy, coordinator: createdBy === coordinatorId, state: projection.state, verifiedAt: projection.verifiedAt,
+    commit(id, memo, { name: meta.name, createdBy, coordinator: isCoordinator(createdBy), state: projection.state, verifiedAt: projection.verifiedAt,
       degraded: rosterBad ? ['members'] : [],
       members: projection.memberIds.filter(botId => known.has(botId)).map(botId => ({ botId, name: known.get(botId).name, color: known.get(botId).color,
         avatarVersion: known.get(botId).avatarVersion })),
@@ -170,13 +180,17 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   // One roster read per root call; a failed read keeps the last roster and reports true.
   const rosterReader = effect => {
     let pending
-    return () => pending ??= effect('members.list', {}).then(value => { roster = value.members; return false }, () => true)
+    // A body older than the jobTitle param refuses it as LATTICE_INVALID; ask it the old way.
+    const list = () => effect('members.list', { jobTitle: true }).catch(error => { if (error?.code !== 'LATTICE_INVALID') throw error; return effect('members.list', {}) })
+    return () => pending ??= readCoordinator().then(list).then(value => { roster = value.members; return false }, () => true)
   }
   async function syncAll(ids, effect, rows = new Map(), byId, live = false, limit) {
     const members = rosterReader(effect)
     return pool(ids, id => sync(id, members, rows.get(id), byId, live, undefined, limit))
   }
-  const listed = async options => { const rows = await cli.list(options); remember(rows); return { ids: rows.map(row => row.id), rows: new Map(rows.map(row => [row.id, row])) } }
+  const listed = async options => { const rows = await cli.list(options); remember(rows); return { ids: rows.map(row => row.id), rows: new Map(rows.map(row => [row.id, row])), alerts: rows.waitAlerts ?? { deadlocks: [], brokenWaits: [] } } }
+  // A chart Lattice no longer has leaves the known rows at once, not at the next list (L3).
+  const forget = id => { catalogueRows.delete(id); memos.delete(id) }
   const mustExist = async id => { if (!await cli.exists(id)) throw latticeError('LATTICE_CHART_NOT_FOUND', 404) }
   // Dead schedule 接続 check (README L28): at most every 5 min; a dead wait is told only when two checks in a row saw it, so a schedule created a moment after its 接続 is never reported.
   // null = not checked (a failed read of either side is never "dead"; the told records stay).
@@ -255,13 +269,15 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       let unread = false
       const charts = await Promise.all([...rows.values()].map(async row => {
         const memo = memos.get(row.id)
-        const current = memo?.content ? await token(row.id, memo, row.source ?? null, byId) : null
+        // The list never waits for a probe: a token still being re-read leaves the version out.
+        const pending = memo && (row.source === undefined || !byId.complete && othersOf(memo).some(other => !byId.has(other)))
+        const current = memo?.content && !pending ? await token(row.id, memo, row.source ?? null, byId) : null
         const createdBy = row.createdBy ?? memo?.projection?.createdBy ?? null
         // Callers that cache cards must ask for a fresh detail when this summary is stale.
         const version = current !== null && current === memo.token && !memo.dirty && memo.view === viewOf(memo, rosterBad)
           ? { epoch, version: memo.version } : {}
         if (!memo?.content) unread = true
-        return { projectId: row.id, name: row.name, coordinator: createdBy === coordinatorId, createdBy, ...version,
+        return { projectId: row.id, name: row.name, coordinator: isCoordinator(createdBy), createdBy, ...version,
           counts: memo?.projection?.counts ?? { total: 0, done: 0, working: 0, waiting: 0, blocked: 0, connections: 0 },
           activeMembers: [...new Set((memo?.content?.cards ?? []).filter(card => card.state === 'in-progress' && card.producer).map(card => card.producer))].sort(),
           updatedAt: memo?.projection?.updatedAt ?? null, state: memo?.content?.state ?? 'unavailable' }
@@ -325,8 +341,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     },
     // `name` alone (args []) only names the chart; with args it names it and then runs the command.
     // A read-only seat run on an existing chart runs beside writes: no per-chart lock, no maintenance (README L3).
-    run: async (params, effect) => latticeRunReads(params) && await cli.exists(params.projectId)
-      ? runOnce(params, effect, true) : locked(params.projectId, () => runOnce(params, effect)),
+    // A chart of the last list is known without a probe (L3); Lattice itself answers for one removed since.
+    run: async (params, effect, signal) => latticeRunReads(params) && (catalogueRows.has(params.projectId) || await cli.exists(params.projectId))
+      ? runOnce(params, effect, true, signal) : locked(params.projectId, () => runOnce(params, effect, false, signal)),
     // Each new child generation (parent onGeneration): unacked notices of every chart, at most NOTICE_SLICE sends.
     async deliver(params, effect) {
       const { ids, rows } = await listed()
@@ -344,14 +361,18 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       // Process waits (README L30): rows of the body's schedules.read; a failed read or an older body is no rows (unknown is never a decision to make).
       const pwRows = await effect('schedules.read', {}).then(value => (Array.isArray(value?.schedules) ? value.schedules : []).filter(row => row.source === 'process_wait'), () => [])
       const waits = pwRows.filter(row => row.waitState === 'needs_decision').map(row => processWaitEntry(row, now()))
-      if (!projectIds.length && !waits.length) return empty
-      const { rows } = await listed()
-      const ids = projectIds.filter(projectId => rows.has(projectId))
+      // No projectIds (L13): the switches are applied here, to the same list the sweep uses. All OFF and no wait = no list at all (L30).
+      const switches = projectIds === undefined ? await effect('reminders.read', {}) : null
+      const anyOn = switches ? switches.default || Object.values(switches.charts).includes(true) : projectIds.length > 0
+      if (!anyOn && !waits.length) return empty
+      const { rows, alerts: listAlerts } = await listed()
+      for (const id of memos.keys()) if (!rows.has(id)) memos.delete(id)
+      const ids = switches ? [...rows.keys()].filter(id => switches.charts[id] ?? switches.default) : projectIds.filter(projectId => rows.has(projectId))
       if (!ids.length && !waits.length) return empty
-      const memos = await syncAll(ids, effect, rows, tokensOf(rows))
-      const charts = ids.map((projectId, i) => ({ projectId, name: memos[i].content.name, createdBy: memos[i].content.createdBy, cards: memos[i].content.cards,
-        auditPending: memos[i].projection?.auditPending ?? [], focus: memos[i].projection?.focus ?? new Map(),
-        news: memos[i].projection?.news ?? [], verified: memos[i].content.state === 'verified' && !memos[i].content.degraded?.length }))
+      const synced = await syncAll(ids, effect, rows, tokensOf(rows))
+      const charts = ids.map((projectId, i) => ({ projectId, name: synced[i].content.name, createdBy: synced[i].content.createdBy, cards: synced[i].content.cards,
+        auditPending: synced[i].projection?.auditPending ?? [], focus: synced[i].projection?.focus ?? new Map(),
+        news: synced[i].projection?.news ?? [], verified: synced[i].content.state === 'verified' && !synced[i].content.degraded?.length }))
       const laneOf = laneResolver(roster), live = roster.filter(member => !member.deleting)
       // Just before a send: the chart is read again (K2 token, a CLI read only if it moved). A card or audit_pending phase no longer open, or on a chart whose read failed (its memo is then the last good read), is not prompted.
       const fresh = async entries => {
@@ -391,7 +412,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
       } catch (error) { log(`lattice-owner-record ${error?.code ?? 'FAILED'}`) }
       // Deadlock chain to every chart owner, broken wait to its task's chart owner (L28); a failed read or record ends this part of the tick, the next tick retries.
       try {
-        const alerts = await cli.waitAlerts()
+        const alerts = { ...listAlerts }
         alerts.deadSchedules = await deadScheduleCheck(effect, [...rows.keys()])
         alerts.orphanCards = await orphanCardCheck(effect, charts, laneOf)
         const record = await cli.readWaitAlertRecord()
@@ -403,7 +424,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
             } })
         }
       } catch (error) { log(`lattice-wait-alert ${error?.code ?? 'FAILED'}`) }
-      return { ...out, ...owner, failed: out.failed + memos.filter(memo => memo.content.degraded?.includes('lattice-read')).length }
+      return { ...out, ...owner, failed: out.failed + synced.filter(memo => memo.content.degraded?.includes('lattice-read')).length }
     },
     // Owner stop list (L16): a read, so no chart lock; a chart that fails is named in unreadCharts.
     async blockers() {
@@ -500,11 +521,14 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
   // Calls made for a seat, a screen or the extension take a free CLI slot ahead of the background reads (README L3); the rest (refresh, nudge, deliver, blockers) wait their turn.
   const FOREGROUND = ['charts', 'chart', 'history', 'run', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'unblock', 'link', 'unlink']
   return Object.fromEntries(Object.entries(api).map(([name, value]) => [name, FOREGROUND.includes(name) ? (...args) => urgently(() => api[name](...args)) : value]))
-  async function runOnce({ from, sender = from, projectId, args, input, name, ids = {} }, effect, read = false) {
+  async function runOnce({ from, sender = from, projectId, args, input, name, ids = {} }, effect, read = false, signal) {
     if (isPlanList(args) && name === undefined && input == null) {
       if (!read) await mustExist(projectId)
       const [{ content, projection }] = await syncAll([projectId], effect)
-      if (content.state !== 'verified' || content.degraded.includes('lattice-read')) throw latticeError('LATTICE_UNAVAILABLE', 503)
+      if (content.state !== 'verified' || content.degraded.includes('lattice-read')) {
+        if (read && !await cli.exists(projectId)) { forget(projectId); throw latticeError('LATTICE_CHART_NOT_FOUND', 404) }
+        throw latticeError('LATTICE_UNAVAILABLE', 503)
+      }
       const plans = new Map()
       function row(key) {
         if (!plans.has(key)) plans.set(key, { plan_key: key, open_task_count: 0, startable_task_ids: [], in_progress_task_ids: [] })
@@ -532,13 +556,14 @@ export function createLatticeCore({ cli, now = () => Date.now(), coordinatorId =
     if (!read) await codeCharts.maintain(projectId)
     // Owner 2026-11-28 (six charts renamed 'x'): a name given with a command only names a chart this command makes; an existing chart is renamed by `args: []` + name alone.
     const existed = !naming || await cli.exists(projectId)
-    const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...ids }, input })
+    const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...ids }, input, ...(signal && { signal }) })
     // The name is set once the chart exists, so a refused command never leaves a named empty chart (K4).
     if (naming && !existed && result.exitCode === 0 && await cli.exists(projectId)) { await cli.setName(projectId, name, from); catalogueRows.delete(projectId) }
     // Lattice prints refusals (lattice.cli_error.v2: code, detail.pointer, detail.next_action) on stderr; they reach the seat as result.
     // undefined = not JSON; a valid JSON null on stdout stays the result.
     const out = parse(result.stdout)
     const value = out !== undefined ? out : result.stdout.trim() === '' ? parse(result.stderr) : undefined
+    if (read && value?.code === 'CHART_NOT_FOUND') forget(projectId)
     // Delivery never changes the seat's result; its failures stay unacked in Lattice and are re-listed later.
     // A seat's own `todo notice list|ack` is not a release write: its notices are that seat's reading, never sent or acked here.
     if (effect && !read && result.exitCode === 0 && !(args[0] === 'todo' && args[1] === 'notice')) {

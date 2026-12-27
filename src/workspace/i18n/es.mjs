@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Buscar archivo por nombre (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Palabras para buscar en todo el texto...',
   'toast.handoffDone': 'Aviso de devolución enviado al Bot',
+  'toast.handoffFailed': 'No se pudo enviar el aviso de devolución al bot: {message}',
   'err.aboveRoot': 'Esta carpeta no se puede abrir desde aquí',
   'err.noPermission': 'Sin permiso para abrir esta carpeta',
   'err.notFound': 'Ruta no encontrada',

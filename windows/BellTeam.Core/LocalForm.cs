@@ -115,6 +115,9 @@ public static class LocalFormText
         _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, "Paid is spoken by Status / PaidOk"),
     };
 
+    // keys/accept answers after which the same add can never be taken: drop the kept add and ask the person to join again.
+    public static bool AddIsDead(string code) => code is "time_off" or "add_used" or "add_invalid" or "add_not_yours" or "signer_not_parent";
+
     // The failure lines by the library's error code (docs/local-form.md), the table's, shown in red under the card. status is unused (kept for the callers that pass the library's); detail is the library's Detail (Apple's own error word for signin_failed, never a token).
     public static string Failure(string code, int? status = null, string? detail = null) => code switch
     {
@@ -124,6 +127,7 @@ public static class LocalFormText
         // 0.21.1 changed the QR hash and the add's nonce: a 0.21.0 (or older) device against a 0.21.1 one ends here, so the person is told to update both.
         "request_invalid" or "other_request" => OutdatedPeer,
         "other_account" => Of(LocalFormOutcome.AnotherAccount),
+        "time_off" or "add_used" or "add_invalid" or "add_not_yours" => Of(LocalFormOutcome.Ended),   // a kept add the server will never take: show a new QR (the same line as Windows)
         "signer_not_parent" => CoreStrings.LocalForm_Failure_12,   // contract 1.68 11.12: read the QR with the parent device
         "request_expired" or "request_gone" => Of(LocalFormOutcome.Ended),
         "device_refused" => CoreStrings.LocalForm_Failure_1,

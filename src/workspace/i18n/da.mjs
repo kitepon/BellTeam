@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Søg efter fil (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Fuldtekstsøgning...',
   'toast.handoffDone': 'Bot er underrettet om tilbageleveringen',
+  'toast.handoffFailed': 'Beskeden om tilbagelevering kunne ikke sendes til botten: {message}',
   'err.aboveRoot': 'Denne mappe kan ikke åbnes herfra',
   'err.noPermission': 'Ingen adgang til at åbne denne mappe',
   'err.notFound': 'Stien blev ikke fundet',

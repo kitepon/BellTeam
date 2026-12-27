@@ -63,7 +63,8 @@ export class HarnessAuth {
     this.reloginByKey = new Map()
     // Aiterm >= 0.70.183 says per login whether starting it again would erase the current one (relogin_safety on start/status receipts).
     this.safetyByKey = new Map()
-    this.pending = Promise.resolve()
+    // Tail of the operation queue per state key, so one slow terminal never delays another login.
+    this.pending = new Map()
   }
 
   list({ antigravityRelogin = false } = {}) {
@@ -88,7 +89,7 @@ export class HarnessAuth {
   }
 
   status(harness, options = {}, selected = options) {
-    return this.change(async () => {
+    return this.change(harness, selected, async () => {
       this.require(harness, selected)
       this.requireInstalled(harness, selected)
       const slot = harnessAuthTarget(harness, selected)
@@ -97,7 +98,7 @@ export class HarnessAuth {
   }
 
   start(harness, options = {}, selected = options) {
-    return this.change(async () => {
+    return this.change(harness, selected, async () => {
       this.require(harness, selected)
       this.requireInstalled(harness, selected)
       const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
@@ -117,7 +118,7 @@ export class HarnessAuth {
   }
 
   input(harness, input, options = {}, selected = options) {
-    return this.change(async () => {
+    return this.change(harness, selected, async () => {
       this.require(harness, selected)
       const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
       const session = this.sessions.get(key)
@@ -140,7 +141,7 @@ export class HarnessAuth {
   }
 
   cancel(harness, options = {}, selected = options) {
-    return this.change(async () => {
+    return this.change(harness, selected, async () => {
       this.require(harness, selected)
       const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
       if (this.sessions.has(key)) await this.end(harness, slot)
@@ -152,7 +153,7 @@ export class HarnessAuth {
   // Local Claude: its login is the slot's token file, deleted by the accounts port (execution accounts.removeLogin).
   // Everything else (and a terminal's Claude, which logs in with the terminal's own CLI): Aiterm agent_auth logout (aiterm-mcp >= 0.70.153).
   remove(harness, options = {}, selected = options) {
-    return this.change(async () => {
+    return this.change(harness, selected, async () => {
       this.require(harness, selected)
       this.requireInstalled(harness, selected)
       const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
@@ -306,5 +307,15 @@ export class HarnessAuth {
     } }
   }
 
-  change(run) { const result = this.pending.then(run, run); this.pending = result; return result }
+  // Same key runs in order; an unparsable target gets no lane and rejects inside run.
+  change(harness, selected, run) {
+    let key = null
+    try { if (Object.hasOwn(HARNESS_KIND, harness)) key = harnessAuthKey(harness, harnessAuthTarget(harness, selected)) } catch {}
+    if (key === null) return Promise.resolve().then(run)
+    const result = (this.pending.get(key) ?? Promise.resolve()).then(run, run)
+    this.pending.set(key, result)
+    const clear = () => { if (this.pending.get(key) === result) this.pending.delete(key) }
+    result.then(clear, clear)
+    return result
+  }
 }

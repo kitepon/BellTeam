@@ -257,7 +257,7 @@ Port: `transport.lastTurnEndedAt(botId) -> number | null` (epoch ms). Failure: t
 
 ## Summary workers and live refresh (2026-12-04, Owner Option B2)
 
-Inside the Owner's background-agent setting only (subscription CLI, no pay-as-you-go API). `src/background-summary-worker.mjs` owns the pool, `background-summary-runner.mjs` the CLI arguments and result reading, `team-background-summary.mjs` the queues and refresh.
+Inside the Owner's background-agent setting only (subscription CLI, no pay-as-you-go API). `src/background-summary-worker.mjs` owns the pool, `background-summary-runner.mjs` the CLI arguments and result reading, `team-background-summary.mjs` the queues and refresh. The runner checks the selected model with `LiveModelCatalog.forHarnessCached` (one Aiterm catalog read per harness a minute, audit F62).
 
 ```mermaid
 flowchart LR

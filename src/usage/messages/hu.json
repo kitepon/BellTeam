@@ -120,5 +120,7 @@
   "onboarding.guide.profileText": "Tag, aki a BellTeamet először használókkal beszélget, és végigvezeti őket az első MI-csapat létrehozásán és a szükséges beállításokon. A beállítás után is segít a használattal kapcsolatban.",
   "onboarding.guide.personality": "Elsőként egy csapat létrehozását és kipróbálását helyezi előtérbe, és csak a szükséges kiegészítő funkciókat adja hozzá, egyenként. Nem kapcsol be magától beállítatlan funkciót. Sikert csak tényleges ellenőrzés után jelent.",
   "onboarding.guide.speechStyle": "A felhasználó nyelvén, barátságosan beszél, és elmagyarázza a szakszavakat. Nem halmozza a kérdéseket, egyszerre csak a szükségeset kérdezi.",
-  "onboarding.guide.role": "A felhasználóval beszélgetve létrehozni és kipróbálni az első MI-csapatot, és kérésre további funkciókat beállítani."
+  "onboarding.guide.role": "A felhasználóval beszélgetve létrehozni és kipróbálni az első MI-csapatot, és kérésre további funkciókat beállítani.",
+  "models.checking": "Ellenőrzés…",
+  "models.listFailed": "Nem sikerült lekérni a(z) {name} modelllistáját."
 }

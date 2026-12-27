@@ -598,9 +598,9 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Authenticatiecode versturen</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Kan het doel van de actie niet bepalen. Werk de status bij.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam starten</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Kies eerst welke AI je wilt gebruiken en authenticeer op de officiële site. Daarna kun je de configuratie afronden in gesprek met de gids.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Kies eerst één AI en log in op de officiële site. Andere AI's voeg je later toe via Instellingen.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Officiële authenticatie</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Authenticatie controleren en starten</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Gesprek met gids starten</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Authenticatiestatus bijwerken</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI wijzigen</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Het authenticatiescherm is bijgewerkt. Controleer de status voordat je doorgaat.</value></data>
@@ -910,21 +910,21 @@ Ik wil dit instellen</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Ingebouwd document {0} niet gevonden.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Opnieuw controleren</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json bevat {0} niet.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Installatie aan AI overlaten</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Laat AI instellen (aanbevolen)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub in browser openen</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Pc-handleiding en bestanden openen</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Draai BellTeam op je pc of server en maak vanuit deze app verbinding.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Eerste installatie</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Van Docker-installatie tot appverbinding</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Laat AI het doen of volg 3 stappen op de pc</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server al gereed</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Voer http://localhost:18891 in voor dezelfde machine; anders de BellTeam-URL op het LAN. Gebruik HTTPS voor externe verbindingen.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Voer de URL in die bij het opstarten verscheen (op dezelfde pc bijv. http://localhost:18891, op een telefoon of andere pc bijv. http://192.168.x.x:18891). Gebruik HTTPS voor externe verbindingen.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Doorgaan</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Verbinding mislukt</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Opnieuw proberen</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam wordt geopend</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>URL van BellTeam-server</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>URL van deze handleiding kopiëren</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub-URL en verzoek kopiëren</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>URL en opdracht kopiëren</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>De {1} van ‘{0}’ verwijderen?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Na verwijderen kun je pas weer met dit apparaat verbinden als de sleutel opnieuw is ingesteld. Ook het wachtende invoerveld wordt geannuleerd.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Na verwijderen blijft werk dat sudo vereist gestopt tot de sleutel opnieuw is ingesteld. Ook het wachtende invoerveld wordt geannuleerd.</value></data>
@@ -1120,8 +1120,8 @@ Ik wil dit instellen</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Gesprekken en instellingen op deze server blijven behouden. U moet inloggen om deze weer te gebruiken.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>‘{0}’ verwijderen?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam draait in uw eigen omgeving (Docker) en maakt verbinding met de accounts van uw eigen AI, zoals Claude Code of Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Doorgaan zonder abonnement (gratis: chatten met de gids tijdens de eerste configuratie, bekijken, exporteren)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Voer de URL van BellTeam op het LAN in. Externe toegang gebruikt HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Gratis doorgaan met serververbinding en configuratie</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Voer de URL in die bij het opstarten op de pc verscheen (bijv. http://192.168.x.x:18891). Gebruik HTTPS voor externe verbindingen.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Er ging iets mis. Controleer de verbinding, wacht even en probeer het opnieuw.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blokkades</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Alle plandiagrammen</value></data>
@@ -1191,4 +1191,40 @@ Ik wil dit instellen</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>1 ander apparaat afgemeld.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rol van dit apparaat: hoofdapparaat</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rol van dit apparaat: onderliggend apparaat</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Open de officiële site en log in</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>Kopieer de verificatiecode die na het inloggen verschijnt.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>URL kopiëren</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Plak de getoonde verificatiecode</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Verificatiecode plakken</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Plakken</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Verificatiecode versturen</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Verifiëren…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Bevestigingscode kopiëren</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Code kopiëren</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Open de officiële site en voer de code in</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Wachten automatisch tot het inloggen klaar is…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Wachten tot het inloggen in de browser klaar is… (schakelt daarna automatisch over)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Terminal en toetsaanslagen tonen (als het niet lukt)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>CLI starten…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Log in op de officiële site en plak de getoonde verificatiecode.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Kopieer de bevestigingscode hieronder, open de officiële site en voer de code in om in te loggen.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Open de officiële site en rond het inloggen af. Daarna wordt automatisch overgeschakeld.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Kies hoe je officieel wilt inloggen.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Officiële login voor {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Andere AI kiezen</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Inloggen voltooid</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Start een gesprek met de gids en maak je eerste AI-team.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max of Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro of OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-account of API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-account)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (apart Google-account voor AI aanbevolen)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Controleer het Google-account voor Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>We raden aan om niet je gewone Google-account te gebruiken, maar een apart Google-account voor Antigravity. Wil je doorgaan?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Officiële tool voorbereiden… (eerste keer duurt dit 20–30 seconden)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Officieel inlogscherm voorbereiden…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Officiële tool installeren… Daarna verschijnt automatisch het inlogscherm.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>De BellTeam-server draait op Mac, Windows PC of Linux (niet alleen op een telefoon). Is hij al actief, voer dan de URL in op het vorige scherm.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Geef dit aan een AI die de pc kan bedienen (Claude Code, Codex, Cursor enz.), start de server en voer de getoonde URL in op het vorige scherm.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Serverinstallatiegids, eerste configuratie met de gids, bekijken en exporteren zijn gratis</value></data>
 </root>

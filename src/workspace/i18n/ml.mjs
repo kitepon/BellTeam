@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'ഫയൽ പേര് തിരയൽ (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'പൂർണ ടെക്സ്റ്റ് തിരയൽ...',
   'toast.handoffDone': 'ഹാൻഡ്-ബാക്ക് പൂർത്തിയായത് Bot-നെ അറിയിച്ചു',
+  'toast.handoffFailed': 'ബോട്ടിന് തിരികെ കൈമാറൽ അറിയിപ്പ് അയയ്ക്കാനായില്ല: {message}',
   'err.aboveRoot': 'ഈ ഫോൾഡർ ഇവിടെനിന്ന് തുറക്കാനാവില്ല',
   'err.noPermission': 'അനുമതിയില്ലാത്തതിനാൽ ഈ ഫോൾഡർ തുറക്കാനാവില്ല',
   'err.notFound': 'പാത്ത് കണ്ടെത്താനായില്ല',

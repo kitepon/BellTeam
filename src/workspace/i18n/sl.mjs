@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Iskanje imena datoteke (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Celotno besedilno iskanje...',
   'toast.handoffDone': 'Predaja končana, Bot obveščen',
+  'toast.handoffFailed': 'Obvestila o vrnitvi nadzora ni bilo mogoče poslati botu: {message}',
   'err.aboveRoot': 'Te mape od tu ni mogoče odpreti',
   'err.noPermission': 'Mape ni mogoče odpreti zaradi manjkajočih pravic',
   'err.notFound': 'Poti ni mogoče najti',

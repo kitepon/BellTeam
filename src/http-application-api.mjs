@@ -1,7 +1,7 @@
 import { createConversationAssetsApi } from './http-conversation-api.mjs'
 import { json, readJson } from './http-response.mjs'
 import { createOwnerApi } from './members/owner-http.mjs'
-import { createUsageApi } from './usage/http-api.mjs'
+import { createUsageApi, localizingModelsResponse } from './usage/http-api.mjs'
 import { localizingResponse } from './update-center-messages.mjs'
 import { containerMemoryError } from './container-memory-control.mjs'
 
@@ -149,6 +149,7 @@ export function createControlApi(options) {
     // Audit F47: seats (internal callers) ask again and again, so they may read the one-minute cache; the Owner's settings screen stays live.
     if (request.method === 'GET' && url.pathname === '/api/models') {
       const harness = url.searchParams.get('harness') || undefined
+      response = localizingModelsResponse(response, request.headers?.['accept-language'])
       return json(response, 200, { models: await (internal && typeof models.listCached === 'function' ? models.listCached(harness) : models.list(harness)) })
     }
     return false

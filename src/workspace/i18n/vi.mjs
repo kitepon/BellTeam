@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Tìm tên tệp (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Tìm toàn văn...',
   'toast.handoffDone': 'Đã báo cho Bot: bàn giao xong',
+  'toast.handoffFailed': 'Không thể gửi thông báo bàn giao lại cho bot: {message}',
   'err.aboveRoot': 'Không thể mở thư mục này từ đây',
   'err.noPermission': 'Không có quyền mở thư mục này',
   'err.notFound': 'Không tìm thấy đường dẫn',

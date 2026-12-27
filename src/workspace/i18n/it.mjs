@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Ricerca approssimata file (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Ricerca full-text...',
   'toast.handoffDone': 'Restituzione comunicata al Bot',
+  'toast.handoffFailed': 'Impossibile inviare al bot l’avviso di restituzione: {message}',
   'err.aboveRoot': 'Questa cartella non può essere aperta da qui',
   'err.noPermission': 'Cartella non apribile: permessi mancanti',
   'err.notFound': 'Percorso non trovato',

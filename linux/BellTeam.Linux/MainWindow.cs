@@ -60,6 +60,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly Border pageArea = new() { Background = BellTheme.ConversationBackground, IsVisible = false };
     private readonly ScrollViewer messageScroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     private readonly NewestColumn messageColumn = new();
+    private MessageWindow shown = null!; // the rows the list draws (BuildConversation)
     private StackPanel? messageStack;
     private readonly Border queueStrip = new() { Background = BellTheme.QueueFill, CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 9.5), IsVisible = false };
     private readonly StackPanel queueRows = new();
@@ -135,7 +136,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         WireModel(); UpdateAll(); approvals.ReadLinks();
         AddHandler(KeyDownEvent, WindowKeyDown, RoutingStrategies.Tunnel);
         // The separate windows read through this workspace, so they end with the main window.
-        Closed += (_, _) => { _ = approvalBox?.DisposeAsync(); CancelStartupRetry(); CloseGallery(); CloseSheet(); CloseMemberWindows(); LatticeWindow.Current?.Close(); WorkGraphWindow.Current?.Close(); ApprovalsWindow.Current?.Close(); approvals.Dispose(); (startupHost.Child as IDisposable)?.Dispose(); };
+        Closed += (_, _) => { _ = approvalBox?.DisposeAsync(); CancelStartupRetry(); shown.Detach(); CloseGallery(); CloseSheet(); CloseMemberWindows(); LatticeWindow.Current?.Close(); WorkGraphWindow.Current?.Close(); ApprovalsWindow.Current?.Close(); approvals.Dispose(); (startupHost.Child as IDisposable)?.Dispose(); };
         // Mac scenePhase .active: coming back to the window reads the goals again.
         model.Paid = () => !AccountCheck();
         LinuxAccountStore.Revoked += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = StartAfterAccountAsync(model.Server, forceGate: true));
@@ -275,7 +276,11 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         seatApprovalBar.Attach(model); seatLaunchBar.Attach(model, () => this);
         var topNotices = new StackPanel { Margin = new Thickness(0, 52, 0, 0), VerticalAlignment = VerticalAlignment.Top, Children = { seatLaunchBar, seatApprovalBar } }; Grid.SetRowSpan(topNotices, 2);
 
-        var messages = new ItemsControl { ItemsSource = model.Messages, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
+        shown = new MessageWindow(model.Messages); messageColumn.Rows = shown;
+        // A trim on the way back waits for the layout pass that reported it.
+        messageColumn.FollowingChanged += () => { if (!messageColumn.Following) shown.SetFollowing(false); else Dispatcher.UIThread.Post(() => shown.SetFollowing(messageColumn.Following)); };
+        shown.CollectionChanged += (_, _) => messageColumn.LayoutChanging();
+        var messages = new ItemsControl { ItemsSource = shown, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<MessageItem>((item, _) => new MessageCard(item, model, Select)) };
         // Mac queueStrip: one line per running or queued delivery; in a room each member's line has its own stop button.
         queueStrip.Child = queueRows; AutomationProperties.SetName(queueStrip, LinuxStrings.MainWindow_BuildConversation_1);
         var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(18, 20, 18, 18), Children = { messages, queueStrip } };
@@ -288,15 +293,16 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         {
             ShowLatestButton();
             NoteScrollUp(args);
+            messageColumn.FillBelow(messageScroll);
             await PrefetchOlderAsync();
         };
         model.ScrollToBottom += force =>
         {
             // a471-open-newest-linux: opening and sending ask to be at the newest; the column then lays out from the newest row (NewestColumn). A row that arrives while the reader reads older ones only lights the button.
-            if (force) messageColumn.FollowNewest();
+            if (force) { shown.ShowNewest(); messageColumn.FollowNewest(); }
             else if (!messageColumn.Following) { unreadNew = true; ShowLatestButton(); }
         };
-        model.ScrollToMessage += (id, quote) => Dispatcher.UIThread.Post(() => ScrollToMessageRow(stack, id, quote), DispatcherPriority.Background);
+        model.ScrollToMessage += (id, quote) => Dispatcher.UIThread.Post(() => ScrollToMessageRow(id, quote), DispatcherPriority.Background);
         var cancelQuote = new Button { Classes = { "plain" }, Width = 32, Height = 32, Padding = default, CornerRadius = new CornerRadius(16), Background = Brushes.Transparent, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Content = Icons.Draw(Icons.Close, 12, BellTheme.Muted, thickness: 2.2) };
         AutomationProperties.SetName(cancelQuote, LinuxStrings.MainWindow_BuildConversation_3); ToolTip.SetTip(cancelQuote, LinuxStrings.MainWindow_BuildConversation_3); cancelQuote.Click += (_, _) => { model.CancelQuote(); composer.Focus(); };
         Grid.SetColumn(cancelQuote, 1);
@@ -316,7 +322,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         var failedNote = BellTheme.Text(LinuxStrings.MainWindow_BuildConversation_12, 15, BellTheme.Muted, margin: new Thickness(0, 8, 0, 0)); failedNote.TextAlignment = TextAlignment.Center; failedConversation.Children.Add(failedNote);
         var reload = new Button { Classes = { "plain" }, Content = LinuxStrings.MainWindow_BuildConversation_13, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0), Background = Brushes.White, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), Foreground = BellTheme.Violet };
         AutomationProperties.SetName(reload, LinuxStrings.MainWindow_BuildConversation_13); reload.Click += async (_, _) => { if (model.Selected is { } entry) await model.SelectAsync(entry); }; failedConversation.Children.Add(reload);
-        latest.Click += (_, _) => { unreadNew = false; messageColumn.FollowNewest(); latest.IsVisible = false; };
+        latest.Click += (_, _) => { unreadNew = false; shown.ShowNewest(); messageColumn.FollowNewest(); latest.IsVisible = false; };
 
         // Composer band (Mac composer): notices and attachments sit above the reply target and the input.
         stopNoticeBox.Child = stopNoticeText; AutomationProperties.SetName(stopNoticeBox, LinuxStrings.MainWindow_BuildConversation_16);
@@ -431,7 +437,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // The inspector follows the same rule: it belongs to the conversation and to a selection.
     private void UpdateCorner() { cornerButtons.IsVisible = conversationArea.IsVisible && model.HasSelection; ProfileLayout(); }
     // F17: with the inspector closed nothing else says who the conversation is with, so the top band names it.
-    private void UpdateConversationTitle() { conversationTitle.Text = model.Selected?.OwnName() ?? ""; conversationTitle.IsVisible = !inspectorVisible && conversationArea.IsVisible && model.HasSelection; }
+    private void UpdateConversationTitle() { conversationTitle.Text = model.Selected?.Name ?? ""; conversationTitle.IsVisible = !inspectorVisible && conversationArea.IsVisible && model.HasSelection; }
 
     // Mac ConversationContent: spinner while the first read runs, then the empty or failed state when there is nothing (not even a queue line) to show.
     private void UpdateWelcome()
@@ -442,7 +448,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         var idle = empty && !model.Loading && !model.HasActivity;
         emptyConversation.IsVisible = idle && !model.LoadFailed;
         failedConversation.IsVisible = idle && model.LoadFailed;
-        emptyTitle.Text = LinuxStrings.MainWindow_UpdateWelcome_1(model.Selected?.OwnName() ?? model.Title);
+        emptyTitle.Text = LinuxStrings.MainWindow_UpdateWelcome_1(model.Selected?.Name ?? model.Title);
     }
     private void UpdateQueue()
     {
@@ -487,18 +493,15 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         shownQuoteId = quote.Id;
     }
     // A quote tap: the original is loaded (JumpToAsync pages older rows first), so centre its row and pulse it.
-    private void ScrollToMessageRow(Control column, string id, ReplyReference? quote)
+    private void ScrollToMessageRow(string id, ReplyReference? quote)
     {
-        if (column.GetVisualDescendants().OfType<MessageCard>().FirstOrDefault(card => card.MessageId == id) is not { } card || messageScroll.Content is not Visual content) return;
-        messageScroll.UpdateLayout();
-        if (card.TranslatePoint(default, content) is not { } at) return;
-        messageScroll.Offset = new Vector(0, Math.Max(0, at.Y - (messageScroll.Viewport.Height - card.Bounds.Height) / 2));
-        card.Flash(quote);
+        if (model.Messages.FirstOrDefault(item => item.Message.Id == id) is not { } item) return;
+        messageColumn.Reveal(messageScroll, item, quote); ShowLatestButton();
     }
     private void UpdateComposerBand()
     {
         // F17: a 1-on-1 conversation names its recipient in the composer.
-        composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.OwnName()) : LinuxStrings.MainWindow_composer_1;
+        composer.PlaceholderText = model.Selected is { IsMember: true } who ? LinuxStrings.MainWindow_Composer_To_1(who.Name) : LinuxStrings.MainWindow_composer_1;
         if ((composer.Text ?? "") != model.DraftText && !syncingComposer)
         {
             syncingComposer = true;
@@ -525,7 +528,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // ---- actions ----
     private void ShowLatestButton()
     {
-        var atBottom = messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
+        var atBottom = !shown.HasNewer && messageScroll.Extent.Height - messageScroll.Viewport.Height - messageScroll.Offset.Y < 80;
         if (atBottom) unreadNew = false;
         AutomationProperties.SetName(latest, unreadNew ? LinuxStrings.MainWindow_ShowLatestButton_1 : LinuxStrings.MainWindow_latest_1);
         latest.IsVisible = !(atBottom && !unreadNew) && model.HasSelection && model.Messages.Count != 0;
@@ -537,13 +540,14 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     // Speed is how fast the view moves up (px/s, smoothed); a move that comes with an extent change is the anchor or a new row, not the Owner's.
     private void NoteScrollUp(ScrollChangedEventArgs args)
     {
-        if (args.OffsetDelta.Y >= 0 || args.ExtentDelta.Y != 0) return;
+        if (args.OffsetDelta.Y >= 0 || args.ExtentDelta.Y != 0 || Math.Abs(messageScroll.Offset.Y - messageColumn.JumpedTo) < 0.5) return;
         var now = Environment.TickCount64; var seconds = Math.Max(0.016, (now - lastScrollUp) / 1000.0);
         scrollSpeed = (ScrollSpeed - args.OffsetDelta.Y / seconds) / 2; lastScrollUp = now;
     }
     // A scroll that stopped half a second ago has no speed.
     private double ScrollSpeed => Environment.TickCount64 - lastScrollUp < 500 ? scrollSpeed : 0;
-    private bool CanReadOlder() => model.HasSelection && model.HasMore && !model.Loading;
+    // A hidden conversation has no height to fill: it draws and reads nothing until it is shown again.
+    private bool CanReadOlder() => model.HasSelection && conversationArea.IsVisible && !pageArea.IsVisible && (shown.HasHidden || model.HasMore && !model.Loading);
     private void FillScreen() => _ = PrefetchOlderAsync();
     private async Task PrefetchOlderAsync()
     {
@@ -553,10 +557,10 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         {
             while (CanReadOlder() && NeedsOlder())
             {
-                var before = model.Messages.Count;
+                var (before, oldest) = (model.Messages.Count + shown.Count, shown.FirstOrDefault()?.Message.Id);
                 await LoadOlderPreservingPositionAsync();
                 await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background); // the new rows are laid out and input is handled before the next page
-                if (model.Messages.Count == before) break;
+                if (model.Messages.Count + shown.Count == before && shown.FirstOrDefault()?.Message.Id == oldest) break;   // no row was drawn or read
             }
         }
         finally { prefetching = false; }
@@ -570,7 +574,8 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         if (loadingOlder) return;
         loadingOlder = true; var count = model.Messages.Count;
         // a471-scroll-jump: the rows are added above the view and the scroll view's anchor (each MessageCard registers) keeps the row being looked at where it is, whatever the Owner scrolled while the page was on its way.
-        try { await model.LoadOlderAsync(); messageScroll.UpdateLayout(); }
+        // Rows already read but not yet drawn come first (MessageWindow); the server is asked only when none is hidden.
+        try { if (shown.HasHidden) shown.Grow(); else await model.LoadOlderAsync(); messageScroll.UpdateLayout(); }
         finally { loadingOlder = false; }
         if (model.Messages.Count != count) FillScreen();
     }
@@ -848,7 +853,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         try { await model.ReconnectAsync(); await EnterAsync(generation, ready); }
         finally { if (generation == connectGeneration) connecting = false; }
     }
-    // Contract 1.75 11.12: the kept add and the revocation check go out on the authenticated connection; a failure is shown by the Settings role card, which runs the same read.
+    // Contract 1.75 11.12: the kept add and the revocation check go out on the authenticated connection. A rejected add is dropped and said on the first screen; other failures keep the add for the next connection.
     private async Task SyncRoleAsync() { try { await LinuxAccountStore.SyncAsync(model.Management.Api.Origin, CancellationToken.None); } catch (Exception) { } }
     private async Task FinishEntryAsync(SetupState setup)
     {

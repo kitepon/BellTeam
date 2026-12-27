@@ -26,20 +26,29 @@ internal static class DeviceRegistration
 
     internal static void ClearPending() { try { File.Delete(PendingPath); } catch (IOException) { } }
 
+    // The refusal that dropped the waiting add, for the first screen's sentence (consumed by AccountView).
+    internal static string? RejectedAdd { get; set; }
+
     // After a connection to the server: send the waiting add, else ask whether this key is still registered. True = revoked, signed out on this PC.
     internal static async Task<bool> SyncAsync(DesktopLocal local, KeyholeClient client, CancellationToken token)
     {
         current = client;
         if (local.PaidUntil() is null) return false;
+        string? refused = null;
         if (File.Exists(PendingPath))
         {
-            await client.SendAddAsync(Add.FromJson(JsonNode.Parse(File.ReadAllText(PendingPath))!), token);
-            ClearPending(); return false;
+            try { await client.SendAddAsync(Add.FromJson(JsonNode.Parse(File.ReadAllText(PendingPath))!), token); ClearPending(); return false; }
+            // keys/accept refusals no resend changes (login-billing docs/keyholes.md): keys/me decides whether this key is registered anyway.
+            catch (LoginBillingException error) when (error.Code is "time_off" or "add_used" or "add_invalid" or "add_not_yours" or "signer_not_parent" or "bad_request") { refused = error.Code; }
         }
-        if (keys.Value.Pub is null) return false;
-        try { await client.MeAsync(token); return false; }
-        catch (LoginBillingException error) when (error.Code is "key_missing" or "no_key") { return false; }
-        catch (LoginBillingException error) when (error.Code == "not_signed_in" && error.Status == 401) { local.SignOutLocal(); return true; }
+        // A refused add is dropped only once keys/me has answered, so a lost answer asks again next time.
+        try { await client.MeAsync(token); if (refused is not null) ClearPending(); return false; }
+        catch (LoginBillingException error) when (error.Code == "not_signed_in" && error.Status == 0) { return false; }   // no device key: nothing was sent
+        catch (LoginBillingException error) when (error.Code == "not_signed_in" && error.Status == 401)
+        {
+            if (refused is not null) { ClearPending(); RejectedAdd = refused; }
+            local.SignOutLocal(); return true;
+        }
     }
 
     // F9 for every caller: a failed read says nothing about the pass (traced, not acted on).

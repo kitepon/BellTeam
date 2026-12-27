@@ -22,7 +22,7 @@ enum AccountDeletionWords {
 
     /// 終えられなかった部分と理由。通信が無い・運営に届かない・そのほか、の3つだけ。
     static func reason(_ error: Error) -> String {
-        if (error as? URLError)?.code == .notConnectedToInternet || (error as? LoginBillingError)?.code == "network" { return String(localized: "ネットワークにつながっていません") }
+        if (error as? URLError)?.code == .notConnectedToInternet || ["network", "request_failed"].contains((error as? LoginBillingError)?.code) { return String(localized: "ネットワークにつながっていません") }
         if let e = error as? LoginBillingError, e.status >= 500 || e.code == "internal" { return String(localized: "決裁箱の運営に届きません") }
         return String(localized: "処理できませんでした")
     }
@@ -290,7 +290,7 @@ struct RegisteredDeviceRecoveryCard: View {
     @State private var errorText: String?
     /// 1.75: a working parent hands its role to this device; it asks for Apple or Google first, then shows the code.
     @State private var choosingHandOver = false
-    /// 1.75 §11: a parent removes every other keyhole of its entry; a removed Apple device with a server set stays in the app to read and export.
+    /// 1.75 §11: a parent removes every other keyhole of its entry; a removed device returns to the first screen.
     @State private var confirmingSignOutOthers = false
     @State private var signOutOthersResult: String?
 
@@ -355,7 +355,7 @@ struct RegisteredDeviceRecoveryCard: View {
             Button("ほかの端末をサインアウト", role: .destructive) { Task { await signOutOthers() } }
             Button("やめる", role: .cancel) {}
         } message: {
-            Text("この親端末のほかに登録されている端末をすべて外します。外されたiPhone・iPad・Macは、接続先を設定していればアプリに残り、会話の閲覧と書き出しを続けられます。もう一度登録するには、この親端末でQRコードを読んで承認します。")
+            Text("この親端末のほかに登録されている端末をすべて外します。外された端末は最初の画面に戻り、もう一度登録するまでAIを使えません。もう一度登録するには、この親端末でQRコードを読んで承認します。")
         }
         .confirmationDialog(Self.handOverTitle, isPresented: $choosingHandOver, titleVisibility: .visible) {
             Button("Appleで引き継ぐ") { Task { await handOver(provider: "apple") } }
@@ -493,8 +493,13 @@ struct RegisteredDeviceRecoveryCard: View {
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(5))
             guard entry?.role == .parent, !busy else { continue }
-            guard let next = try? await account.currentRole(recovery), next.role != .parent else { continue }
-            entry = next
+            // nil is an answer (no longer registered); only a failed read leaves the card as it is.
+            do {
+                let next = try await account.currentRole(recovery)
+                guard next?.role != .parent else { continue }
+                entry = next
+                canEnroll = next == nil
+            } catch {}
         }
     }
 

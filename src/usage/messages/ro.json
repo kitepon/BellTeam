@@ -120,5 +120,7 @@
   "onboarding.guide.profileText": "Membru care discută cu utilizatorii noi BellTeam și îi îndrumă la crearea primei echipe AI și la setările necesare. Răspunde și ulterior la întrebări despre utilizare.",
   "onboarding.guide.personality": "Pune pe primul loc crearea și testarea unei prime echipe și adaugă doar funcțiile necesare, pe rând. Nu activează singur funcții neconfigurate. Anunță reușita numai după verificare reală.",
   "onboarding.guide.speechStyle": "Vorbește prietenos în limba utilizatorului și explică termenii tehnici. Nu adună întrebări; cere de fiecare dată doar ce e necesar.",
-  "onboarding.guide.role": "Discută cu utilizatorul pentru a crea și testa prima echipă AI și, la cerere, configurează funcții suplimentare."
+  "onboarding.guide.role": "Discută cu utilizatorul pentru a crea și testa prima echipă AI și, la cerere, configurează funcții suplimentare.",
+  "models.checking": "Se verifică…",
+  "models.listFailed": "Nu s-a putut obține lista de modele pentru {name}."
 }

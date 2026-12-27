@@ -598,9 +598,9 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Send autentiseringskode</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Kan ikke bekrefte målet for handlingen. Oppdater statusen.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Kom i gang med BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Velg først en AI og autentiser på det offisielle nettstedet. Deretter kan du fullføre oppsettet i samtale med veilederen.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Velg først én KI og logg inn på det offisielle nettstedet. Du kan legge til flere KI-er senere i Innstillinger.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Offisiell autentisering</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Kontroller og start</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Start samtalen med veilederen</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Oppdater autentiseringsstatus</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>Bytt AI</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Autentiseringssiden er oppdatert. Kontroller statusen før du fortsetter.</value></data>
@@ -910,21 +910,21 @@ Jeg vil sette opp dette</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Fant ikke den innebygde ressursen {0}.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Sjekk igjen</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} finnes ikke i product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>La AI sette opp</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>La KI-en gjøre oppsettet (anbefalt)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Åpne GitHub i nettleseren</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Åpne PC-veiledning og nedlastinger</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Kjør BellTeam på din egen PC eller server, og koble til fra denne appen.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Første gang</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Fra Docker-oppsett til tilkobling av appen</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>La KI-en ordne det, eller gjør det i 3 trinn på PC-en</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>For deg som allerede har en server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>På samme maskin skriver du inn http://localhost:18891, og på en annen maskin URL-en til BellTeam på LAN-et. Bruk HTTPS for eksterne tilkoblinger.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Skriv inn URL-en som vises ved oppstart (http://localhost:18891 på samme PC eller f.eks. http://192.168.x.x:18891 på en mobil eller annen PC). Bruk HTTPS for ekstern tilkobling.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Fortsett</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Kunne ikke koble til</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Prøv igjen</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Åpner BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>URL til BellTeam</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Kopier URL-en til veiledningen</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopier GitHub-URL og forespørsel</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopier URL og forespørsel</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Vil du fjerne {1} for «{0}»?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Når den fjernes, kan du ikke koble til denne maskinen før nøkkelen er satt opp på nytt. Ventende inndatafelt avbrytes også.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Når den fjernes, stopper arbeid som krever sudo til nøkkelen er satt opp på nytt. Ventende inndatafelt avbrytes også.</value></data>
@@ -1120,8 +1120,8 @@ Jeg vil sette opp dette</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Samtaler og innstillinger på denne serveren slettes ikke. Du må logge inn for å bruke den igjen.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Slette «{0}»?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam kjører i ditt eget miljø (Docker) og kobler til kontoene til din egen KI, for eksempel Claude Code eller Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Fortsett uten abonnement (gratis: chat med veilederen under førstegangsoppsettet, visning, eksport)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Skriv inn URL-en til BellTeam på LAN-et. Ekstern tilkobling bruker HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Fortsett gratis med servertilkobling og oppsett</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Skriv inn URL-en som vises når serveren startes på PC-en (f.eks. http://192.168.x.x:18891). Bruk HTTPS for ekstern tilkobling.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Noe gikk galt. Kontroller tilkoblingen, vent litt og prøv igjen.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blokkeringer</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Alle plandiagrammer</value></data>
@@ -1191,4 +1191,40 @@ Jeg vil sette opp dette</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Logget av 1 annen enhet.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Denne enhetens rolle: hovedenhet</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Denne enhetens rolle: underordnet enhet</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Åpne det offisielle nettstedet og logg inn</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>Kopier påloggingskoden når den vises etter innlogging.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>Kopier URL</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Lim inn påloggingskoden som vises</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Lim inn påloggingskoden</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Lim inn</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Send påloggingskoden</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Autentiserer…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Kopier bekreftelseskoden</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Kopier koden</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Åpne det offisielle nettstedet og skriv inn koden</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Venter automatisk på fullført innlogging…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Venter på at innloggingen i nettleseren fullføres… (bytter automatisk når den er ferdig)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Vis terminal og tastetrykk (hvis du står fast)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>Starter CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Logg inn på det offisielle nettstedet, og lim inn påloggingskoden som vises.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Kopier bekreftelseskoden nedenfor, åpne det offisielle nettstedet og skriv inn koden for å logge inn.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Åpne det offisielle nettstedet og fullfør innloggingen. Skjermen byttes automatisk når du er ferdig.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Velg hvordan du vil fortsette med den offisielle innloggingen.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Offisiell innlogging for {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Bytt KI</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Innloggingen er fullført</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Start en samtale med veilederen og opprett ditt første KI-team.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max eller Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro eller OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-konto eller API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-konto)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (egen Google-konto for KI anbefales)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Kontroller Google-kontoen for Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Vi anbefaler at du bruker en egen Google-konto for Antigravity, adskilt fra Google-kontoen du bruker til vanlig. Vil du fortsette?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Klargjør det offisielle verktøyet… (første gang tar det ca. 20–30 sekunder)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Klargjør den offisielle innloggingsskjermen…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Installerer det offisielle verktøyet… Innloggingsskjermen åpnes automatisk når det er ferdig.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam-serveren kjører på Mac, Windows PC eller Linux (ikke på en mobil alene). Hvis den allerede kjører, skriver du inn URL-en på forrige skjerm.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Send dette til en KI som kan styre PC-en (Claude Code, Codex, Cursor osv.), start serveren og skriv inn URL-en som vises, på forrige skjerm.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Serverveiledning, førstegangsoppsett med veilederen, visning og eksport er gratis</value></data>
 </root>

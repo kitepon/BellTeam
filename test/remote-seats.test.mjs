@@ -3,14 +3,19 @@ import assert from 'node:assert/strict'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { RemoteSeats, pieces, remoteSeatNotStarted, workspaceRootFor } from '../src/remote-seats.mjs'
+import { RemoteSeats, gitIdentityEnv, pieces, remoteSeatNotStarted, workspaceRootFor } from '../src/remote-seats.mjs'
+import { remoteHooks } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { BOT_GIT_IDENTITY } from '../src/bot-environment.mjs'
 
 // SEC-111: a terminal seat gets the same noreply commit identity as a container seat, by name through the private env.
-const GIT_NAMES = ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'CLAUDE_CODE_DISABLE_AUTO_MEMORY']
-const GIT_VALUES = { GIT_AUTHOR_NAME: BOT_GIT_IDENTITY.name, GIT_AUTHOR_EMAIL: BOT_GIT_IDENTITY.email,
-  GIT_COMMITTER_NAME: BOT_GIT_IDENTITY.name, GIT_COMMITTER_EMAIL: BOT_GIT_IDENTITY.email, CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
+const GIT_NAMES = [...(BOT_GIT_IDENTITY ? ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL'] : []), 'CLAUDE_CODE_DISABLE_AUTO_MEMORY']
+const GIT_VALUES = { ...(BOT_GIT_IDENTITY ? { GIT_AUTHOR_NAME: BOT_GIT_IDENTITY.name, GIT_AUTHOR_EMAIL: BOT_GIT_IDENTITY.email,
+  GIT_COMMITTER_NAME: BOT_GIT_IDENTITY.name, GIT_COMMITTER_EMAIL: BOT_GIT_IDENTITY.email } : {}), CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
+
+test('an installation without a commit identity forces no git author on a terminal seat', () => {
+  assert.deepEqual(gitIdentityEnv(null), { CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' })
+})
 
 const bot = { id: 'bot-aaaa1111', terminalId: 'mac-1', projectRoot: '/Users/quo/work/app', fastMode: false }
 const code = value => Object.assign(new Error(value), { code: value })
@@ -76,7 +81,7 @@ test('prepare: the same agent_launch args plus terminal target, folder, context 
   assert.deepEqual(theirs.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES])
 })
 
-test('prepare writes the project-scoped Ratchet hook for a Claude seat only, and a failed write never stops the launch', async t => {
+test('prepare registers the custom-rule hook of every harness family (F24), merged with the shared Claude hook; a failed write never stops the launch', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'ratchet-e1-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const e1 = join(dir, 'harness-entries.json')
@@ -87,19 +92,48 @@ test('prepare writes the project-scoped Ratchet hook for a Claude seat only, and
     seats.ratchetEntries = ratchetEntries
     seats.terminals.connection.workspace = async () => ({ reason: null, workspaceRevision: '1'.repeat(16), botDir: { path: String.raw`C:\Users\quo\BellTeam\bots\bot-aaaa1111`, shared: String.raw`C:\Users\quo\BellTeam\shared`, ready: true } })
     seats.terminals.connection.writeClaudeHooks = async request => { written.push(request); return { reason } }
+    seats.terminals.connection.writeHarnessHooks = async request => { written.push(request); return { reason } }
     return seats.prepare(bot, args, { harness: args.harness })
   }
   await run(launchArgs)
-  assert.equal(written.length, 1)
-  assert.deepEqual(written[0].terminalId, bot.terminalId)
-  assert.equal(written[0].hooks.PreToolUse[0].matcher, 'Bash|Edit|Write|MultiEdit')
-  assert.equal(written[0].hooks.PreToolUse[0].hooks[0].command, 'node "C:/Users/quo/BellTeam/shared/tools/ratchet-hook/bin/bellteam-ratchet.mjs" hook claude')
-  await run({ ...launchArgs, harness: 'codex-cli' })
+  const [shared, custom] = written[0].hooks.PreToolUse
+  assert.equal(written[0].terminalId, bot.terminalId)
+  assert.equal(shared.hooks[0].command, 'node "C:/Users/quo/BellTeam/shared/tools/ratchet-hook/bin/bellteam-ratchet.mjs" hook claude')
+  assert.deepEqual(custom, remoteHooks('claude').PreToolUse[0])
   await run(launchArgs, { ratchetEntries: join(dir, 'missing.json') })
-  assert.equal(written.length, 1, 'no hook write for Codex or without an E1 file')
+  assert.deepEqual(written[1].hooks, remoteHooks('claude'), 'a public install still gets the custom rules')
+  for (const harness of ['codex-cli', 'cursor-agent', 'grok-machine', 'antigravity-machine']) {
+    written.length = 0
+    await run({ ...launchArgs, harness })
+    const family = harness.split('-')[0]
+    assert.deepEqual(written, [{ terminalId: bot.terminalId, botId: bot.id, harness: family, hooks: remoteHooks(family) }])
+  }
   const prepared = await run(launchArgs, { reason: 'TERMINAL_UNAVAILABLE' })
-  assert.equal(written.length, 2)
   assert.ok(prepared.args.terminal, 'the launch inputs are still prepared')
+})
+
+test('BELLTEAM_RATCHET_URL carries the terminal-side forward port on both routes, never the container port (F24)', async () => {
+  const run = async (answer, { remote } = {}) => {
+    const { seats } = fixture()
+    const calls = []
+    seats.routes.client = { async call(name, args) { calls.push([name, args]); return answer(args) } }
+    if (remote) {
+      const target = seats.terminals.connection.target
+      seats.terminals.connection.target = async request => ({ ...await target(request), remote: { host: 'mac' }, forward: { id: 'mac-fwd' } })
+    }
+    const prepared = await seats.prepare(bot, launchArgs, { harness: 'claude-code' })
+    return { calls, env: await prepared.privateEnv.resolve(), names: prepared.privateEnv.names }
+  }
+  const terminalRoute = await run(() => ({ structuredContent: { port: 51000 } }))
+  assert.deepEqual(terminalRoute.calls, [['ensure_forward', { id: terminal.ref, to: { host: '127.0.0.1', port: 4183 } }]])
+  assert.equal(terminalRoute.env.BELLTEAM_RATCHET_URL, 'http://127.0.0.1:51000/api/seat-mcp/ratchet')
+  assert.ok(terminalRoute.names.includes('BELLTEAM_RATCHET_URL'))
+  const remoteRoute = await run(() => ({ structuredContent: { port: 52000 } }), { remote: true })
+  assert.equal(remoteRoute.calls.length, 1)
+  assert.equal(remoteRoute.env.BELLTEAM_RATCHET_URL, 'http://127.0.0.1:52000/api/seat-mcp/ratchet')
+  const none = await run(() => { throw code('FORWARD_NOT_READY') })
+  assert.equal('BELLTEAM_RATCHET_URL' in none.env, false)
+  assert.equal(none.names.includes('BELLTEAM_RATCHET_URL'), false)
 })
 
 test('remote Codex launch recomposes oversize context within the byte budget without changing the rules', async () => {
@@ -1147,56 +1181,29 @@ test('a532b2s2t: a remote launch result has launch_id null; forward takes the id
   assert.ok(logs.some(line => line.includes('transcript not read') && line.includes('NO_LAUNCH_ID')))
 })
 
-test('the fresh registered Fox fixture uses machine mode while other bindings keep the normal Codex launch', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'fox-machine-fixture-'))
+test('remote Codex seat route follows recorded mode only', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'codex-machine-route-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const member = { id: 'bot-dbd98e1a', harness: 'codex', project: root, terminalId: 'fox-windows',
-    projectRoot: String.raw`C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129` }
+  const member = { id: 'bot-codex-1', harness: 'codex', project: root, terminalId: 'macbook', projectRoot: '/work/app' }
   const cases = [
-    ['fresh', member, 'codex-machine'],
-    ['different member', { ...member, id: 'bot-aaaabbbb' }, 'codex-cli'],
-    ['different terminal', { ...member, terminalId: 'another-terminal' }, 'codex-cli'],
-    ['different project', { ...member, projectRoot: String.raw`C:\Users\kite_\Developer\BellTeam` }, 'codex-cli'],
-    ['different session', { ...member, session: member.id + '-other' }, 'codex-cli'],
-    ['recorded CLI', member, 'codex-cli', { harness: 'codex-cli' }],
-    ['recorded machine', member, 'codex-machine', { harness: 'codex-cli', machine: true }],
-    ['setup test', member, 'codex-cli', null, { setupTest: true }],
+    ['fresh remote seat', null, 'codex-cli'],
+    ['saved machine', { harness: 'codex-cli', machine: true }, 'codex-machine'],
+    ['saved TUI', { harness: 'codex-cli' }, 'codex-cli'],
   ]
-  for (const [label, input, harness, activeRecord, wakeOptions] of cases) {
-    await t.test(label, async subtest => {
-      const f = fixture({ os: 'windows' }), launches = []
-      const runtimeLaunchesPath = activeRecord ? join(root, label + '.json') : null
-      if (activeRecord)
-        await writeFile(runtimeLaunchesPath, JSON.stringify({ launches: { [member.id]: activeRecord } }))
-      const transport = new AitermTransport({ remoteSeats: f.seats, runtimeLaunchesPath,
-        captureRuntime: async () => ({ generation: null }),
-        client: { async launchOptions() { return {} }, async call(name, args) {
-          assert.equal(name, 'agent_launch')
-          launches.push(args)
-          return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
-            harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' } } }
-        } } })
-      subtest.after(() => transport.close())
-      await transport.wake(input, wakeOptions)
-      assert.equal(launches.length, 1)
-      assert.equal(launches[0].harness, harness)
-      assert.equal(launches[0].cwd, input.projectRoot)
-      assert.equal('prompt' in launches[0], false)
-      assert.deepEqual(Object.keys(launches[0].mcp_config.mcpServers), ['bellteam', 'call-bridge'])
-    })
-  }
-
-  const f = fixture({ os: 'windows' }), harnesses = []
-  const declined = new AitermTransport({ remoteSeats: f.seats, captureRuntime: async () => ({ generation: null }),
-    client: { async launchOptions() { return {} }, async call(name, args) {
-      assert.equal(name, 'agent_launch')
-      harnesses.push(args.harness)
-      throw Object.assign(code('REMOTE_AITERM_TOO_OLD'), { effect: 'not_started' })
-    } } })
-  t.after(() => declined.close())
-  await assert.rejects(declined.wake(member), { code: 'REMOTE_AITERM_TOO_OLD' })
-  assert.deepEqual(harnesses, ['codex-machine'])
-  assert.deepEqual(f.log.filter(row => row.op === 'revoke').map(row => row.request), [{ sessionName: member.id, ref: { opaque: true } }])
+  for (const [label, saved, harness] of cases) await t.test(label, async t => {
+    const { seats } = fixture(), calls = []
+    const transport = new AitermTransport({ remoteSeats: seats, captureRuntime: async () => ({ generation: null }),
+      runtimeLaunchesPath: join(root, `${label}.json`), client: { launchOptions: async () => ({}), async call(name, args) {
+        assert.equal(name, 'agent_launch')
+        calls.push(args)
+        return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
+          harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+      } } })
+    t.after(() => transport.close())
+    if (saved) transport.runtimeLaunches = { [member.id]: saved }
+    await transport.wake(member)
+    assert.deepEqual(calls.map(args => args.harness), [harness])
+  })
 })
 
 test('Remote Antigravity requests Turbo and preserves the old receiver refusal', async t => {

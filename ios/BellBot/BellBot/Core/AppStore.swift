@@ -188,6 +188,8 @@ final class AppStore: ObservableObject {
 
     let api: BellAPI
     let webDataStore: WKWebsiteDataStore
+    /// Workspace panels kept alive for the side pane (conversation.md「ワークスペース枠」).
+    let panelCache = PanelWebCache()
     let billing: BillingStore
     let updates: UpdateStore
     @Published var updatePresented = false
@@ -281,6 +283,8 @@ final class AppStore: ObservableObject {
         conversationGeneration += 1
         conversationPages.removeAll()
         conversationPageOrder.removeAll()
+        WorkspacePathLinks.forget()
+        panelCache.removeAll()
     }
 
     func setServerAddress(_ address: String) async throws {
@@ -594,6 +598,7 @@ final class AppStore: ObservableObject {
         await billing.connect()
         // The first scene activation came before the app was ready and read nothing; read the device's own purchase now (cold launch, e.g. after an update).
         await billing.refreshAccess()
+        await checkParentStillApproves()
         await openPendingNotification()
         await openPendingUpdateNotification()
         if notificationsEnabled, scenePhase != .background {
@@ -631,7 +636,10 @@ final class AppStore: ObservableObject {
         let (botList, roomList, ownerValue) = try await (resolvedBots, resolvedRooms, resolvedOwner)
         try Task.checkCancellation()
         applyFetchedBots(botList)
-        if includeRooms, self.rooms != roomList { self.rooms = roomList }
+        if includeRooms {
+            if self.rooms != roomList { self.rooms = roomList }
+            panelCache.prune(keeping: Set(botList.map(\.id) + roomList.map(\.id)))
+        }
         if self.owner != ownerValue { self.owner = ownerValue }
         await storeBotAvatarsIfChanged(botList)
     }
@@ -946,16 +954,15 @@ final class AppStore: ObservableObject {
             foregroundTask = Task { [weak self] in
                 guard let self else { return }
                 await api.resetConnections()
-                if Task.isCancelled { return }
-                await refreshFromView(origin: .sceneForeground)
-                if Task.isCancelled { return }
-                await refreshAIControl()
-                if Task.isCancelled { return }
-                await billing.refreshAccess()
-                if Task.isCancelled { return }
-                if scenePhase == .active, case .ready = phase {
-                    startEvents()
-                    if notificationsEnabled { await activateNotifications() }
+                guard !Task.isCancelled, scenePhase == .active, case .ready = phase else { return }
+                // Events first; their `ready` reads the lists once. The other checks run beside it (lifecycle-and-platform.md).
+                let connected = eventConnectionRevision
+                startEvents()
+                await withTaskGroup(of: Void.self) { group in
+                    group.addTask { await self.refreshAIControl() }
+                    group.addTask { _ = await self.billing.refreshFromServer() }
+                    group.addTask { await self.refreshAccessThenNotifications() }
+                    group.addTask { await self.readListsIfEventsStayDown(since: connected) }
                 }
             }
         } else if next == .background {
@@ -970,6 +977,33 @@ final class AppStore: ObservableObject {
     /// The failure run a disconnect belongs to: one that ends a connection held over 30 s starts a new run (state-and-sync.md), so it never adds to the earlier failures.
     static func eventsFailures(afterDisconnectWith previous: Int, connectedFor seconds: TimeInterval) -> Int {
         (seconds > 30 ? 0 : previous) + 1
+    }
+
+    private func refreshAccessThenNotifications() async {
+        await refreshAccessThenApproval()
+        if Task.isCancelled { return }
+        // A removed child keeps no event stream and registers no notifications.
+        if localAccount.removedByParent { stopEvents() }
+        else if scenePhase == .active, case .ready = phase, notificationsEnabled { await activateNotifications() }
+    }
+
+    private func refreshAccessThenApproval() async {
+        await billing.refreshAccess()
+        if Task.isCancelled { return }
+        await checkParentStillApproves()
+    }
+
+    static let foregroundEventsGrace = Duration.seconds(2)
+
+    /// The direct list read is the spare for a foreground whose events do not connect.
+    private func readListsIfEventsStayDown(since revision: Int) async {
+        try? await Task.sleep(for: Self.foregroundEventsGrace)
+        if !Task.isCancelled, eventConnectionRevision == revision { requestRefreshFromEvent() }
+    }
+
+    /// A removed child lands on the first screen at once, as on the other OSes. Only a parent-approved device asks; a failure changes nothing and the next AI use asks again.
+    private func checkParentStillApproves() async {
+        try? await localAccount.checkApproval(using: api)
     }
 
     func startEvents() {
@@ -991,6 +1025,7 @@ final class AppStore: ObservableObject {
                             if self.usesServerSessions { await self.serverSessions.refresh() }
                             self.eventRevision += 1
                             self.eventConnectionRevision += 1
+                            self.panelCache.removeOffscreen()
                             self.requestRefreshFromEvent()
                             self.requestSideRefresh([.updates, .seatApprovals])
                             self.jobTitleChanges.send()
@@ -1118,6 +1153,7 @@ final class AppStore: ObservableObject {
     }
 
     func requireLogin() {
+        panelCache.removeAll()
         foregroundTask?.cancel()
         foregroundTask = nil
         stopEvents()

@@ -7,20 +7,20 @@ import { mcpRequestContext } from './mcp-request-context.mjs'
 import { RemoteRoutes } from './remote-route.mjs'
 import * as botEnvironment from './bot-environment.mjs'
 import { readFile } from 'node:fs/promises'
+import { remoteHooks } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
 
-// remote-seat.md "Ratchet diagram-first hook": the E1 Ratchet publishes on the internal host, and the container path its commands carry.
+// remote-seat.md "Ratchet hooks on a remote seat": the E1 Ratchet publishes on the internal host, and the container path its commands carry.
 const RATCHET_E1 = '/srv/bellteam/shared/tools/ratchet/current/harness-entries.json'
 const RATCHET_HOOK = '/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs'
 
 // SEC-111: a terminal seat commits as the same noreply identity as a container seat (env beats `git -c user.email`).
-// shortcut: a body without BOT_GIT_IDENTITY (older than #2607) gives {} and the seat keeps its old behaviour; drop the guard once every body has it.
+// No identity (public distribution, or a body older than #2607) gives no GIT_* variable: the terminal's own git config names the author.
 // The terminal's BellTeam workspace root (remote-seat.md "BELLTEAM_ROOT"): the parent of `<root>/shared`, else of `<root>/bots/<botId>`; any OS separator. null when neither shape matches (old body), so nothing is passed.
 export const workspaceRootFor = (shared, projectRoot) =>
   (typeof shared === 'string' ? /^(.+?)[\\/]shared[\\/]?$/u.exec(shared)?.[1] : null)
   ?? (typeof projectRoot === 'string' ? /^(.+?)[\\/]bots[\\/][^\\/]+[\\/]?$/u.exec(projectRoot)?.[1] : null) ?? null
 
-const gitIdentityEnv = () => {
-  const id = botEnvironment.BOT_GIT_IDENTITY
+export const gitIdentityEnv = (id = botEnvironment.BOT_GIT_IDENTITY) => {
   const memory = botEnvironment.SEAT_HARNESS_MEMORY_ENV ?? { CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }
   return {
     ...(id ? { GIT_AUTHOR_NAME: id.name, GIT_AUTHOR_EMAIL: id.email, GIT_COMMITTER_NAME: id.name, GIT_COMMITTER_EMAIL: id.email } : {}),
@@ -105,6 +105,13 @@ export const isRemoteBot = bot => typeof bot?.terminalId === 'string' && bot.ter
 // Compare the current Members projection with the cwd recorded at launch.
 export const seatTarget = (bot, cwd = bot?.projectRoot ?? '') => isRemoteBot(bot) ? `${bot.terminalId}\n${cwd}` : ''
 
+// Aiterm ensure_forward: the terminal-side port, or null.
+const forwardPort = async (client, args) => {
+  const result = await client.call('ensure_forward', args)
+  const port = result?.structuredContent?.port ?? result?.port
+  return !result?.isError && Number.isInteger(port) ? port : null
+}
+
 export class RemoteSeats {
   // recorded(sessionName) reads the transport's launch record (D5), which keeps a remote seat's target, botId and launchId
   // across a body restart.
@@ -135,9 +142,10 @@ export class RemoteSeats {
       const parent = kind === 'fork' && args.fork_from?.session_id ? await this.seatOf(args.fork_from.session_id) : null
       const forkCwd = parent?.botId === bot.id && parent.terminalId === bot.terminalId ? parent.projectRoot : null
       const { projectRoot, workspaceRevision, shared } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
-      if (!forkCwd && /^claude/.test(args.harness ?? '')) await this.writeRatchetHook(bot, shared)
       const launchTarget = { ...bot, projectRoot }
       const { terminal, remote, forward, cwd, accountOwner, codexHome } = await this.target(launchTarget, harness, workspaceRevision)
+      // After target(): the codex hook trust goes into the codex home that target() prepares.
+      if (!forkCwd) await this.writeRuleHooks(bot, shared, args.harness)
       // job-titles.md: writeStatic asks members to put the static layers into the terminal project AGENTS.md and return only the dynamic part.
       const compose = (memory, writeStatic) => this.launchContext(bot.id, { sessionName, shortTermMemory: memory, ...(forkCwd ? { forkCwd } : {}), ...(writeStatic ? { writeStatic: true } : {}) }, context)
       const isCodex = ['codex-cli', 'codex-machine'].includes(args.harness)
@@ -169,6 +177,7 @@ export class RemoteSeats {
       const registerRoute = route ? () => this.routes.add(sessionName, bot.terminalId, route) : null
       if (!deferRoute) registerRoute?.()
       const seatUrl = route?.url ?? url
+      const ratchetUrl = await this.ratchetUrl(bot, { route, terminal, url })
       const headers = { Authorization: 'Bearer ${BELLTEAM_MCP_TOKEN}', ...SEAT_MCP_LAUNCH_HEADERS }
       // remote-user-tools.md U4: the Bot's user-global MCP servers of this harness, each through the same seat listener.
       // A list failure never stops the launch: the seat starts with bellteam and call-bridge only.
@@ -186,7 +195,7 @@ export class RemoteSeats {
       // One login per slot (harness-accounts.md 2026-11-11): every slot, the 1st too, so no host login is needed.
       const claudeLogin = accountOwner === 'owner' && slot ? slot : null
       const root = workspaceRootFor(shared, projectRoot)
-      const extraEnv = { ...gitIdentityEnv(), ...(root ? { BELLTEAM_ROOT: root } : {}), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}) }
+      const extraEnv = { ...gitIdentityEnv(), ...(root ? { BELLTEAM_ROOT: root } : {}), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}), ...(ratchetUrl ? { BELLTEAM_RATCHET_URL: ratchetUrl } : {}) }
       return {
         args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text,
           mcp_config: { mcpServers: { ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } } },
@@ -237,20 +246,50 @@ export class RemoteSeats {
     }
   }
 
-  // Project-scoped Ratchet hook for a remote Claude seat; any failure is one log line and the seat starts without it.
-  async writeRatchetHook(bot, shared) {
+  // remote-seat.md "Ratchet hooks on a remote seat": custom Prohibition Rules for all five families (F24), and on the internal
+  // host the shared diagram-first hook for Claude. A failure never stops the launch.
+  async writeRuleHooks(bot, shared, harness) {
+    const family = /^(claude|codex|cursor|grok|antigravity)(-|$)/u.exec(harness ?? '')?.[1]
+    if (!family) return
+    const notWritten = error => process.stderr.write(`BellTeam remote seat: ratchet hook not written: ${bot.id}: ${error?.code ?? 'RATCHET_HOOK_FAILED'}\n`)
     try {
-      let e1
-      try { e1 = JSON.parse(await readFile(this.ratchetEntries, 'utf8')) } catch (error) { if (error?.code === 'ENOENT') return; throw error }
-      const claude = e1?.hooks?.claude
-      if (!claude || typeof shared !== 'string' || !shared || typeof this.terminals.connection.writeClaudeHooks !== 'function') return
-      const command = `"${shared.replaceAll('\\', '/')}/tools/ratchet-hook/bin/bellteam-ratchet.mjs"`
-      const hooks = JSON.parse(JSON.stringify(claude, (key, value) => typeof value === 'string' ? value.replaceAll(RATCHET_HOOK, () => command) : value))
-      const { reason } = await this.terminals.connection.writeClaudeHooks({ terminalId: bot.terminalId, botId: bot.id, hooks }) ?? {}
+      const writer = family === 'claude' ? 'writeClaudeHooks' : 'writeHarnessHooks'
+      if (typeof this.terminals.connection[writer] !== 'function') return
+      const hooks = remoteHooks(family)
+      if (family === 'claude') {
+        try {
+          const own = await this.sharedClaudeHooks(shared)
+          if (own) Object.assign(hooks, own, { PreToolUse: [...(own.PreToolUse ?? []), ...hooks.PreToolUse] })
+        } catch (error) { notWritten(error) }
+      }
+      const { reason } = await this.terminals.connection[writer]({ terminalId: bot.terminalId, botId: bot.id, ...(family === 'claude' ? {} : { harness: family }), hooks }) ?? {}
       if (reason) throw Object.assign(new Error(reason), { code: reason })
-    } catch (error) {
-      process.stderr.write(`BellTeam remote seat: ratchet hook not written: ${bot.id}: ${error?.code ?? 'RATCHET_HOOK_FAILED'}\n`)
-    }
+    } catch (error) { notWritten(error) }
+  }
+
+  // The internal host's E1 Claude hooks with the terminal's mirrored command; null on a public install.
+  async sharedClaudeHooks(shared) {
+    if (typeof shared !== 'string' || !shared) return null
+    let e1
+    try { e1 = JSON.parse(await readFile(this.ratchetEntries, 'utf8')) } catch (error) { if (error?.code === 'ENOENT') return null; throw error }
+    const claude = e1?.hooks?.claude
+    if (!claude) return null
+    const command = `"${shared.replaceAll('\\', '/')}/tools/ratchet-hook/bin/bellteam-ratchet.mjs"`
+    return JSON.parse(JSON.stringify(claude, (key, value) => typeof value === 'string' ? value.replaceAll(RATCHET_HOOK, () => command) : value))
+  }
+
+  // The terminal-side URL of the rule route (never the container port); null when no forward port is known.
+  async ratchetUrl(bot, { route, terminal, url }) {
+    if (route) return `${route.url}/ratchet`
+    const client = this.routes.client
+    if (!client || !terminal?.ref) return null
+    try {
+      const seat = new URL(url)
+      const port = await forwardPort(client, { id: terminal.ref, to: { host: '127.0.0.1', port: Number(seat.port) } })
+      if (port) return `http://127.0.0.1:${port}${seat.pathname.replace(/\/$/u, '')}/ratchet`
+    } catch {}
+    process.stderr.write(`BellTeam remote seat: no forward port for the rule hook: ${bot.id}\n`)
+    return null
   }
 
   async startupTarget(bot) {

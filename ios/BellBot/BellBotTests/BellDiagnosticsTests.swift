@@ -28,13 +28,26 @@ final class BellDiagnosticsTests: XCTestCase {
     }
 
     func testPreviewsAndSimulatorStacksAreDroppedAndAppStacksKept() {
-        func stack(_ binary: String) -> Data {
-            Data(#"{"callStacks":[{"callStackRootFrames":[{"binaryName":"BellTeam","subFrames":[{"binaryName":"\#(binary)"}]}]}]}"#.utf8)
+        // MXCallStackTree shape: nested frames with binaryName basenames only, no paths.
+        func stack(_ binaries: [String]) -> Data {
+            let frames = binaries.reversed().reduce("") { sub, name in
+                #"{"binaryUUID":"00000000-0000-0000-0000-000000000000","offsetIntoBinaryTextSegment":1,"sampleCount":1,"address":1,"binaryName":"\#(name)""#
+                    + (sub.isEmpty ? "}" : #","subFrames":[\#(sub)]}"#)
+            }
+            return Data(#"{"callStackTree":{"callStacks":[{"threadAttributed":true,"callStackRootFrames":[\#(frames)]}],"callStackPerThread":true}}"#.utf8)
         }
-        for binary in ["libPlaygrounds.dylib", "PreviewsFoundationOS", #"\/Library\/Developer\/CoreSimulator\/x"#] {
-            XCTAssertTrue(BellDiagnostics.isDevelopmentStack(json: stack(binary)), binary)
+        for development in [
+            ["libsystem_kernel.dylib", "BellTeam", "dyld_sim"],                    // Simulator
+            ["libsystem_kernel.dylib", "XCTestCore", "BellTeam", "dyld"],           // Mac Catalyst XCTest
+            ["libXCTestBundleInject.dylib", "BellTeam", "dyld"],
+            ["libsystem_kernel.dylib", "BellTeam.debug.dylib", "BellTeam", "dyld"], // Debug build
+            ["libPlaygrounds.dylib"],
+            ["PreviewsFoundationOS"],
+        ] {
+            XCTAssertTrue(BellDiagnostics.isDevelopmentStack(json: stack(development)), "\(development)")
         }
-        XCTAssertFalse(BellDiagnostics.isDevelopmentStack(json: stack("SwiftUI")))
+        let release = ["libsystem_kernel.dylib", "libswiftCore.dylib", "SwiftUI", "UIKitCore", "BellTeam", "dyld"]
+        XCTAssertFalse(BellDiagnostics.isDevelopmentStack(json: stack(release)))
     }
 
     func testCrashFieldsKeepTheWatchdogReasonOnOneLine() {

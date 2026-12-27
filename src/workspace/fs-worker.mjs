@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { execFile as execFileCb, spawn } from 'node:child_process'
 import { lstat, mkdir, open, readdir, readFile, realpath, rename, rm, stat, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
+import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
@@ -271,7 +272,8 @@ async function readPreviewFile({ rootDir, relPath }) {
   return { base64: bytes.toString('base64'), mime: mimeForPath(realTarget), size: bytes.length }
 }
 
-function fuzzyScore(query, candidate) {
+// Also inlined into the panel script (quick open filters there), so keep it free of imports and backslashes.
+export function fuzzyScore(query, candidate) {
   if (!query) return 1
   const q = query.toLowerCase(), c = candidate.toLowerCase()
   const exactIdx = c.indexOf(q)
@@ -289,39 +291,97 @@ function fuzzyScore(query, candidate) {
   return qi === q.length ? score - c.length * 0.05 : -1
 }
 
-async function listFilesForJump({ root, query = '', limit = 150 }) {
-  const dir = requireAbsPath(root)
-  let relFiles = null
-  try {
-    const { stdout } = await execFile('git', ['-C', dir, 'ls-files', '-co', '--exclude-standard', '-z'], { maxBuffer: 8 * 1024 * 1024 })
-    relFiles = stdout.split('\0').filter(Boolean)
-  } catch {
-    relFiles = []
-    async function collect(cur, depth) {
-      if (depth > 6 || relFiles.length >= 5000) return
-      let entries
-      try { entries = await readdir(cur, { withFileTypes: true }) } catch { return }
-      for (const e of entries) {
-        if (relFiles.length >= 5000) break
-        if (e.isDirectory()) {
-          if (!SKIP_DIRS.has(e.name) && !e.name.startsWith('.')) await collect(join(cur, e.name), depth + 1)
-        } else if (e.isFile()) {
-          relFiles.push(relative(dir, join(cur, e.name)).replaceAll('\\', '/'))
-        }
+const MAX_ALL_FILES = 20_000
+
+// Calls onFile with every name under dir until it returns false. An abort stops git or the walk.
+async function eachFile(dir, onFile, signal) {
+  const child = spawn('git', ['-C', dir, 'ls-files', '-co', '--exclude-standard', '-z'], { stdio: ['ignore', 'pipe', 'ignore'], signal })
+  let rest = '', seen = false, stopped = false
+  child.stdout.setEncoding('utf8')
+  child.stdout.on('data', chunk => {
+    if (stopped) return
+    const parts = (rest + chunk).split('\0')
+    rest = parts.pop()
+    for (const rel of parts) {
+      if (!rel) continue
+      seen = true
+      if (onFile(rel) === false) { stopped = true; child.kill(); return }
+    }
+  })
+  const code = await new Promise((done, fail) => {
+    child.once('error', err => err.code === 'ENOENT' ? done(null) : fail(err))
+    child.once('close', done)
+  })
+  if (seen || code === 0) return
+
+  // Not a git tree: walk it.
+  async function walk(current, depth) {
+    signal?.throwIfAborted()
+    if (depth > 6 || stopped) return
+    let entries
+    try { entries = await readdir(current, { withFileTypes: true }) } catch { return }
+    for (const e of entries) {
+      if (stopped) return
+      if (e.isDirectory()) {
+        if (!SKIP_DIRS.has(e.name) && !e.name.startsWith('.')) await walk(join(current, e.name), depth + 1)
+      } else if (e.isFile() && onFile(relative(dir, join(current, e.name)).replaceAll('\\', '/')) === false) {
+        stopped = true
       }
     }
-    await collect(dir, 0)
   }
-  const scored = []
-  for (const rel of relFiles) {
-    const score = fuzzyScore(query, rel)
-    if (score >= 0) scored.push({ relPath: rel, path: resolve(dir, rel), score })
-  }
-  scored.sort((a, b) => b.score - a.score || a.relPath.localeCompare(b.relPath))
-  return { root: dir, files: scored.slice(0, Math.min(300, Math.max(1, Number(limit) || 150))).map(({ relPath, path }) => ({ relPath, path })) }
+  await walk(dir, 0)
 }
 
-async function searchText({ root, query, glob = '', caseSensitive = false, limit = 150 }) {
+// all: names (relative to root) for the panel to filter itself, truncated past the cap; otherwise the best `limit` matches over every file.
+async function listFilesForJump({ root, query = '', limit = 150, all = false }, { signal } = {}) {
+  const dir = requireAbsPath(root)
+  if (all) {
+    const files = []
+    await eachFile(dir, rel => files.push(rel) <= MAX_ALL_FILES, signal)
+    return { root: dir, files: files.slice(0, MAX_ALL_FILES), truncated: files.length > MAX_ALL_FILES }
+  }
+  const cap = Math.min(300, Math.max(1, Number(limit) || 150))
+  let best = []
+  const trim = () => { best = best.sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel)).slice(0, cap) }
+  await eachFile(dir, rel => {
+    const score = fuzzyScore(query, rel)
+    if (score >= 0 && best.push({ rel, score }) >= cap * 4) trim()
+  }, signal)
+  trim()
+  return { root: dir, files: best.map(({ rel }) => ({ relPath: rel, path: resolve(dir, rel) })) }
+}
+
+// Reads rg as a stream and stops it at the cap, so a one-letter query over a big tree neither buffers it all nor fails.
+async function runRg(args, { dir, cap, signal }) {
+  const child = spawn('rg', args, { stdio: ['ignore', 'pipe', 'pipe'], signal })
+  const matches = []
+  let stderr = ''
+  child.stderr.on('data', c => { if (stderr.length < 4096) stderr += c })
+  createInterface({ input: child.stdout, crlfDelay: Infinity }).on('line', line => {
+    if (matches.length >= cap) return
+    let parsed
+    try { parsed = JSON.parse(line) } catch { return }
+    if (parsed.type !== 'match') return
+    const fullPath = parsed.data?.path?.text
+    if (!fullPath) return
+    matches.push({
+      path: fullPath,
+      relPath: relative(dir, fullPath).replaceAll('\\', '/'),
+      line: parsed.data.line_number ?? 1,
+      column: (parsed.data.submatches?.[0]?.start ?? 0) + 1,
+      preview: (parsed.data.lines?.text ?? '').replace(/\r?\n$/, '').slice(0, 240),
+    })
+    if (matches.length >= cap) child.kill()
+  })
+  await new Promise((done, fail) => {
+    child.once('error', fail)
+    // exit 1 = no matches; a kill at the cap is a result, not a failure
+    child.once('close', code => matches.length >= cap || code === 0 || code === 1 ? done() : fail(new Error(stderr.trim() || 'rg failed')))
+  })
+  return matches
+}
+
+async function searchText({ root, query, glob = '', caseSensitive = false, limit = 150 }, { signal } = {}) {
   const dir = requireAbsPath(root)
   const q = String(query ?? '')
   if (!q) return { root: dir, matches: [] }
@@ -332,34 +392,13 @@ async function searchText({ root, query, glob = '', caseSensitive = false, limit
     if (!caseSensitive) args.push('-i')
     if (glob) args.push('-g', glob)
     args.push('--', q, dir)
-    const { stdout } = await execFile('rg', args, { maxBuffer: 8 * 1024 * 1024 }).catch(err => {
-      if (err.code === 1) return { stdout: '' } // rg exit 1 = no matches
-      throw err
-    })
-    const matches = []
-    for (const line of stdout.split('\n')) {
-      if (!line || matches.length >= cap) continue
-      let parsed
-      try { parsed = JSON.parse(line) } catch { continue }
-      if (parsed.type !== 'match') continue
-      const fullPath = parsed.data?.path?.text
-      const lineText = parsed.data?.lines?.text ?? ''
-      if (!fullPath) continue
-      matches.push({
-        path: fullPath,
-        relPath: relative(dir, fullPath).replaceAll('\\', '/'),
-        line: parsed.data.line_number ?? 1,
-        column: (parsed.data.submatches?.[0]?.start ?? 0) + 1,
-        preview: lineText.replace(/\r?\n$/, '').slice(0, 240),
-      })
-    }
-    return { root: dir, engine: 'ripgrep', matches }
+    return { root: dir, engine: 'ripgrep', matches: await runRg(args, { dir, cap, signal }) }
   } catch (err) {
     if (err.code !== 'ENOENT') throw err
   }
 
   // Fallback pure-Node search when ripgrep is unavailable in minimal test environments.
-  const { files } = await listFilesForJump({ root: dir, query: '', limit: 1000 })
+  const { files } = await listFilesForJump({ root: dir, query: '', limit: 1000 }, { signal })
   const needle = caseSensitive ? q : q.toLowerCase()
   const matches = []
   for (const file of files) {
@@ -449,6 +488,32 @@ export function parseUnifiedDiff(patchText) {
   return hunks
 }
 
+// relPath -> { added, deleted } for tracked changes against HEAD, staged or not (null for binary). -z keeps non-ASCII names as they are.
+async function numstat(topLevel, only) {
+  const run = async (...rev) => (await execFile('git', ['--literal-pathspecs', '-C', topLevel, 'diff', ...rev, '--numstat', '--no-renames', '-z', ...(only ? ['--', only] : [])], { maxBuffer: 4 * 1024 * 1024 })).stdout
+  // no commit yet: there is no HEAD, so the index and the work tree are counted separately and added up
+  const out = await run('HEAD').catch(async () => await run('--cached') + await run())
+  const counts = new Map()
+  for (const record of out.split('\0')) {
+    const [added, deleted, ...name] = record.split('\t')
+    if (!name.length) continue
+    const relPath = name.join('\t'), prev = counts.get(relPath)
+    counts.set(relPath, added === '-' ? { added: null, deleted: null } : { added: Number(added) + (prev?.added ?? 0), deleted: Number(deleted) + (prev?.deleted ?? 0) })
+  }
+  return counts
+}
+
+// Text of an untracked file, or null when it is binary, too large or unreadable.
+async function untrackedText(fullPath) {
+  try {
+    const st = await stat(fullPath)
+    if (!st.isFile() || st.size > 256 * 1024) return null
+    const buf = await readFile(fullPath)
+    return isBinaryBuffer(buf, extname(fullPath).toLowerCase()) ? null : buf.toString('utf8')
+  } catch { return null }
+}
+
+// Without `file`: counts only, for the changed-files list. With `file`: that one entry plus its hunks.
 async function gitDiff({ path: targetPath, file = '' }) {
   const dir = requireAbsPath(targetPath)
   let topLevel
@@ -458,59 +523,39 @@ async function gitDiff({ path: targetPath, file = '' }) {
     return { isGitRepo: false, root: dir, branch: null, files: [] }
   }
   const branch = (await execFile('git', ['-C', topLevel, 'branch', '--show-current']).catch(() => ({ stdout: 'HEAD' }))).stdout.trim() || 'HEAD'
-  const { stdout: statusOut } = await execFile('git', ['-C', topLevel, 'status', '--porcelain=v1', '-uall'], { maxBuffer: 4 * 1024 * 1024 })
+  const { stdout: statusOut } = await execFile('git', ['-C', topLevel, 'status', '--porcelain=v1', '-z', '-uall'], { maxBuffer: 4 * 1024 * 1024 })
   const entries = []
-  for (const raw of statusOut.split('\n')) {
-    if (raw.length < 4) continue
-    const xy = raw.slice(0, 2)
-    let relPath = raw.slice(3)
-    if (relPath.includes(' -> ')) relPath = relPath.split(' -> ').pop()
-    if (relPath.startsWith('"') && relPath.endsWith('"')) relPath = relPath.slice(1, -1)
+  const records = statusOut.split('\0')
+  for (let i = 0; i < records.length; i++) {
+    if (records[i].length < 4) continue
+    const xy = records[i].slice(0, 2), relPath = records[i].slice(3)
+    if (/[RC]/u.test(xy)) i++ // the next record is the old name
     if (file && relPath !== file) continue
     entries.push({ xy, status: xy === '??' ? 'untracked' : xy.includes('D') ? 'deleted' : xy.includes('A') ? 'added' : 'modified', relPath })
   }
 
-  const files = await Promise.all(entries.slice(0, 100).map(async item => {
+  const listed = entries.slice(0, 100)
+  const counts = listed.some(e => e.status !== 'untracked') ? await numstat(topLevel, file) : new Map()
+  const files = await Promise.all(listed.map(async item => {
     const fullPath = resolve(topLevel, item.relPath)
+    const entry = { path: fullPath, relPath: item.relPath, status: item.status, xy: item.xy }
     if (item.status === 'untracked') {
-      let text = ''
-      try {
-        const st = await stat(fullPath)
-        if (st.isFile() && st.size <= 256 * 1024) {
-          const buf = await readFile(fullPath)
-          if (!isBinaryBuffer(buf, extname(fullPath).toLowerCase())) text = buf.toString('utf8')
-        }
-      } catch {}
-      const addLines = text ? text.split('\n') : []
-      const readable = text !== '' || (await stat(fullPath).then(s => s.isFile() && s.size === 0).catch(() => false))
-      const lineCount = text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
-      const synthPatch = text
-        ? [`--- /dev/null`, `+++ b/${item.relPath}`, `@@ -0,0 +1,${addLines.length} @@`, ...addLines.map(l => `+${l}`)].join('\n')
-        : ''
-      return {
-        path: fullPath,
-        relPath: item.relPath,
-        status: item.status,
-        xy: item.xy,
-        patch: synthPatch,
-        hunks: parseUnifiedDiff(synthPatch),
-        // untracked: every line is an addition; null when the file is binary or too large to have been read
-        added: readable ? lineCount : null,
-        deleted: readable ? 0 : null,
-      }
+      const text = await untrackedText(fullPath)
+      // every line is an addition; null when the file was not read
+      const added = text === null ? null : text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
+      const result = { ...entry, added, deleted: added === null ? null : 0 }
+      if (!file) return result
+      const lines = text ? text.split('\n') : []
+      const synth = text ? ['--- /dev/null', `+++ b/${item.relPath}`, `@@ -0,0 +1,${lines.length} @@`, ...lines.map(l => `+${l}`)].join('\n') : ''
+      return { ...result, hunks: parseUnifiedDiff(synth) }
     }
-    const { stdout: patch } = await execFile('git', ['-C', topLevel, 'diff', 'HEAD', '--', item.relPath], { maxBuffer: 4 * 1024 * 1024 })
-      .catch(() => execFile('git', ['-C', topLevel, 'diff', '--', item.relPath], { maxBuffer: 4 * 1024 * 1024 }))
+    if (!file) return { ...entry, ...(counts.get(item.relPath) ?? { added: 0, deleted: 0 }) }
+    const args = ['--literal-pathspecs', '-C', topLevel, 'diff']
+    const { stdout: patch } = await execFile('git', [...args, 'HEAD', '--', item.relPath], { maxBuffer: 4 * 1024 * 1024 })
+      .catch(() => execFile('git', [...args, '--', item.relPath], { maxBuffer: 4 * 1024 * 1024 }))
       .catch(() => ({ stdout: '' }))
-    return {
-      path: fullPath,
-      relPath: item.relPath,
-      status: item.status,
-      xy: item.xy,
-      patch,
-      hunks: parseUnifiedDiff(patch),
-      ...countDiffLines(patch, parseUnifiedDiff(patch)),
-    }
+    const hunks = parseUnifiedDiff(patch)
+    return { ...entry, ...countDiffLines(patch, hunks), hunks }
   }))
 
   return { isGitRepo: true, root: topLevel, branch, files }
@@ -544,15 +589,15 @@ async function gitDiscard({ root, relPath, patch = null, untracked = false }) {
   return { ok: true, root: topLevel, relPath, mode: 'file' }
 }
 
-export async function runWorkspaceWorkerOp(op, payload = {}) {
+export async function runWorkspaceWorkerOp(op, payload = {}, { signal } = {}) {
   switch (op) {
     case 'tree': return listTree(payload.path, payload)
     case 'read': return readContent(payload.path, payload)
     case 'write': return writeContent(payload)
     case 'entry': return mutateEntry(payload)
     case 'previewFile': return readPreviewFile(payload)
-    case 'files': return listFilesForJump(payload)
-    case 'search': return searchText(payload)
+    case 'files': return listFilesForJump(payload, { signal })
+    case 'search': return searchText(payload, { signal })
     case 'diff': return gitDiff(payload)
     case 'gitDiscard': return gitDiscard(payload)
     case 'resolvePreviewRoot': {

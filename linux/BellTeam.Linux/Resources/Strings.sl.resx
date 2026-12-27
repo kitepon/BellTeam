@@ -598,9 +598,9 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Pošlji kodo za preverjanje</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Cilja dejanja ni mogoče preveriti. Osvežite stanje.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Začnite z BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Najprej izberite AI in opravite preverjanje na uradni strani. Nato nadaljujte nastavitev v pogovoru z vodnikom.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Najprej izberite en AI in se prijavite na uradni strani. Druge AI-je lahko kadar koli pozneje dodate v nastavitvah.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Uradno preverjanje</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Potrdi in začni</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Začni pogovor z vodnikom</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Osveži stanje preverjanja</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>Spremeni AI</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Zaslon za preverjanje se je posodobil. Pred dejanjem preverite stanje.</value></data>
@@ -910,21 +910,21 @@ To želim nastaviti</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Vgrajenega gradiva {0} ni mogoče najti.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Preveri znova</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json ne vsebuje {0}.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Nastavitev prepusti AI</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Prepusti nastavitev AI-ju (priporočeno)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Odpri GitHub v brskalniku</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Odpri navodila in namestitvene datoteke</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>BellTeam zaženite v svojem računalniku ali strežniku ter se povežite s to aplikacijo.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prva uporaba</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Od priprave Docker do povezave z aplikacijo</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Priprava z AI ali v 3 korakih na računalniku</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Strežnik je že pripravljen</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Če je strežnik v isti napravi, vnesite http://localhost:18891, sicer URL BellTeam v omrežju LAN. Za zunanje povezave uporabite HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Vnesite URL, prikazan ob zagonu (na istem računalniku http://localhost:18891, na telefonu ali drugem računalniku npr. http://192.168.x.x:18891). Za zunanje povezave uporabite HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Naprej</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Povezava ni uspela</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Poskusi znova</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Odpiranje BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>URL povezave z BellTeam</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Kopiraj URL teh navodil</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopiraj URL GitHub in besedilo zahteve</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopiraj URL in besedilo zahteve</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Želite odstraniti {1} za »{0}«?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Po odstranitvi se s to napravo ne morete povezati, dokler znova ne nastavite ključa. Preklican bo tudi čakajoči vnos.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Po odstranitvi bodo opravila, ki zahtevajo sudo, ustavljena, dokler znova ne nastavite ključa. Preklican bo tudi čakajoči vnos.</value></data>
@@ -1120,8 +1120,8 @@ To želim nastaviti</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Pogovori in nastavitve na tem strežniku ne bodo izbrisani. Za ponovno uporabo se morate prijaviti.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Želite izbrisati »{0}«?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam deluje v vašem lastnem okolju (Docker) in se povezuje z računi vaše lastne umetne inteligence, kot sta Claude Code ali Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Nadaljuj brez naročnine (brezplačno: klepet z vodnikom med začetno nastavitvijo, ogled, izvoz)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Vnesite URL strežnika BellTeam v omrežju LAN. Za zunanji dostop uporabite HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Brezplačno poveži in nastavi strežnik</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Vnesite URL, prikazan ob zagonu na računalniku (npr. http://192.168.x.x:18891). Za zunanje povezave uporabite HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Prišlo je do napake. Preverite povezavo, počakajte trenutek in poskusite znova.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Seznam blokad</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Vsi načrti</value></data>
@@ -1191,4 +1191,40 @@ To želim nastaviti</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Odjavljena je 1 druga naprava.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Vloga te naprave: nadrejena</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Vloga te naprave: podrejena</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Odprite uradno stran in se prijavite</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>Po prijavi kopirajte prikazano potrditveno kodo.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>Kopiraj URL</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Prilepite prikazano potrditveno kodo</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Prilepite potrditveno kodo</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Prilepi</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Pošlji potrditveno kodo</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Preverjanje…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Kopirajte kodo za preverjanje</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Kopiraj kodo</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Odprite uradno stran in vnesite kodo</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Samodejno čakamo na dokončanje prijave…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Čakamo na dokončanje prijave v brskalniku… (nato se pogled samodejno preklopi)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Pokaži terminal in pritiske tipk (ob težavah)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>Zaganjanje CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Prijavite se na uradni strani in prilepite prikazano potrditveno kodo.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Kopirajte spodnjo kodo za preverjanje, nato odprite uradno stran, vnesite kodo in se prijavite.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Odprite uradno stran in dokončajte prijavo. Nato se pogled samodejno preklopi.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Izberite način uradne prijave.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Uradna prijava v {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Izberi drug AI</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Prijava je končana</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Začnite pogovor z vodnikom in ustvarite svojo prvo ekipo AI.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max ali Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro ali OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (račun xAI ali API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (račun Cursor)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (priporočen namenski Google račun za AI)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Preverite Google račun za Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Priporočamo, da se namesto z običajnim Google računom prijavite z ločenim Google računom samo za Antigravity. Želite nadaljevati?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Pripravljamo uradno orodje… (prvič traja približno 20–30 sekund)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Pripravljamo uradni prijavni zaslon…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Nameščanje uradnega orodja… Po koncu se samodejno odpre prijavni zaslon.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>Strežnik BellTeam deluje v sistemih Mac, Windows PC in Linux (ne deluje samo na telefonu). Če že deluje, vnesite URL na prejšnjem zaslonu.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Posredujte AI-ju, ki lahko upravlja računalnik (Claude Code, Codex, Cursor itd.), da ga zažene, nato prikazani URL vnesite na prejšnjem zaslonu.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Vodnik za namestitev strežnika, začetna nastavitev z vodnikom, ogled in izvoz so brezplačni.</value></data>
 </root>

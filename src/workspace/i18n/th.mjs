@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'ค้นหาชื่อไฟล์ (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'คำค้นหาเต็มข้อความ...',
   'toast.handoffDone': 'แจ้ง Bot ว่าคืนการควบคุมแล้ว',
+  'toast.handoffFailed': 'ส่งการแจ้งส่งงานคืนไปยังบอทไม่ได้: {message}',
   'err.aboveRoot': 'เปิดโฟลเดอร์นี้จากที่นี่ไม่ได้',
   'err.noPermission': 'ไม่มีสิทธิ์เปิดโฟลเดอร์นี้',
   'err.notFound': 'ไม่พบพาธ',

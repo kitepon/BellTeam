@@ -48,15 +48,59 @@ export function importV1(policy, v1, host) {
   return { policy: next, count }
 }
 
-// firstAdmins: Bot IDs from the body's environment (seats cannot edit it). They are always administrators, so a new install can run token.set and import.
-// lab: the enrollment replaces the fixed first admins, so the production administrators have no power in a lab.
-export function createPolicyStore(path, firstAdmins = [], lab) {
+// Per-installation owner (README F2): the host's operator names the administrators and the vault in a root-owned file on a read-only mount.
+export const OWNER_FILE = '/run/bellteam-maintenance/auth-mediation-owner.json'
+const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
+
+function ownerValue(value) {
+  if (!value || typeof value !== 'object' || Object.keys(value).sort().join(',') !== 'admins,vault') return null
+  const { admins, vault } = value
+  if (!Array.isArray(admins) || admins.length < 1 || admins.length > 8 || !admins.every(id => typeof id === 'string' && BOT_ID.test(id)) || new Set(admins).size !== admins.length) return null
+  if (typeof vault !== 'string' || !vault.trim() || vault.length > 128 || /[\x00-\x1f\x7f]/u.test(vault) || vault.startsWith('-')) return null
+  return value
+}
+
+// {} = no file. {value} = a valid file. {invalid, state} = a file that is ignored (never a stop); state names this broken file for one diagnostic. Never carries file content.
+export async function readOwnerFile(path = OWNER_FILE, owner = 0) {
+  let file
+  try { file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK) } catch (error) {
+    return ['ENOENT', 'ENOTDIR'].includes(error.code) ? {} : { invalid: error.code ?? 'open', state: error.code ?? 'open' }
+  }
+  try {
+    const info = await file.stat()
+    const bad = reason => ({ invalid: reason, state: `${info.ino}:${info.mtimeMs}:${reason}` })
+    if (!info.isFile() || info.uid !== owner || info.mode & 0o022 || info.nlink !== 1 || info.size < 2 || info.size > 4096) return bad('file')
+    let parsed
+    try { parsed = JSON.parse(await file.readFile('utf8')) } catch { return bad('json') }
+    const value = ownerValue(parsed)
+    return value ? { value } : bad('shape')
+  } catch (error) { return { invalid: error.code ?? 'read', state: error.code ?? 'read' } }
+  finally { await file.close() }
+}
+
+const report = reason => process.stderr.write(JSON.stringify({ component: 'auth-mediation', event: 'AUTH_OWNER_FILE_INVALID', reason }) + '\n')
+
+// read() lays the owner file over the persisted admins and vault; write() stores the persisted ones only, so removing an ID from the file revokes it.
+// lab: the enrollment is the only administrator and the owner file is not read.
+export function createPolicyStore(path, { lab, ownerPath = OWNER_FILE, ownerUid = 0, onInvalid = report } = {}) {
+  const overlaid = new WeakMap() // the policy object handed out -> the owner vault laid over it
+  let reported = null
+  const persisted = async () => ({ ...emptyPolicy(), ...JSON.parse(await readFile(path, 'utf8').catch(error => error.code === 'ENOENT' ? '{}' : Promise.reject(error))) })
   return {
     read: async () => {
-      const policy = { ...emptyPolicy(), ...JSON.parse(await readFile(path, 'utf8').catch(error => error.code === 'ENOENT' ? '{}' : Promise.reject(error))) }
-      policy.admins = lab ? [lab.botId] : [...new Set([...policy.admins, ...firstAdmins])]
+      const policy = await persisted()
+      const found = lab ? {} : await readOwnerFile(ownerPath, ownerUid)
+      if (!found.invalid) reported = null
+      else if (found.state !== reported) { reported = found.state; onInvalid(found.invalid) }
+      policy.admins = lab ? [lab.botId] : [...new Set([...policy.admins, ...(found.value?.admins ?? [])])]
+      if (found.value) { policy.vault = found.value.vault; overlaid.set(policy, found.value.vault) }
       return policy
     },
-    write: async policy => { const tmp = path + '.tmp'; await writeFile(tmp, JSON.stringify(policy, null, 2), { mode: 0o600 }); await rename(tmp, path) },
+    write: async policy => {
+      const disk = await persisted()
+      const vault = disk.vault || (policy.vault === overlaid.get(policy) ? '' : policy.vault) // only an import may fill an empty persisted vault
+      const tmp = path + '.tmp'
+      await writeFile(tmp, JSON.stringify({ ...policy, admins: disk.admins, vault }, null, 2), { mode: 0o600 }); await rename(tmp, path)
+    },
   }
 }

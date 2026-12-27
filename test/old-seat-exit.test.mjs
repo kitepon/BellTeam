@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { IdleSessions } from '../src/idle-sessions.mjs'
+import { SeatActivity } from '../src/seat-activity.mjs'
 
 // a48 (execution harness-accounts.md "Old seat exit").
 const quiet = { exists: true, state: 'idle', reason: 'composer_ready', pending_child_deliveries: 0,
@@ -21,7 +22,7 @@ function fake({ rows = [], launches = {}, observations = {} } = {}) {
     if (name === 'pty_close') return { structuredContent: { outcome: 'closed' } }
     throw new Error(`unexpected ${name}`)
   } }
-  const self = { client, session: bot => bot.session ?? bot.id, readRuntimeLaunches: async () => launches }
+  const self = { client, activity: new SeatActivity(), session: bot => bot.session ?? bot.id, readRuntimeLaunches: async () => launches }
   return { calls, run: bots => AitermTransport.prototype.closeOldSeats.call(self, bots) }
 }
 

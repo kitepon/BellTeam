@@ -17,7 +17,7 @@ public sealed class ReplyMenuTests
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""",
                 "/api/setup" => """{"phase":"ready","harnesses":[],"complete":true}""",
-                "/api/bots?avatar=omit" => """{"bots":[{"id":"b1","name":"A","displayName":"A","online":true},{"id":"b2","name":"B","displayName":"B","online":true}]}""",
+                "/api/bots?avatar=omit&profile=omit" => """{"bots":[{"id":"b1","name":"A","displayName":"A","online":true},{"id":"b2","name":"B","displayName":"B","online":true}]}""",
                 "/api/rooms?avatar=omit" => """{"rooms":[{"id":"r1","name":"R","memberIds":["b1","b2"]}]}""",
                 "/api/queue" => """{"items":[]}""",
                 "/api/owner?avatar=omit" => """{"owner":{"name":"me"}}""",

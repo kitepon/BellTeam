@@ -1,6 +1,28 @@
 #!/bin/sh
 set -eu
 cd "${BELLTEAM_INSTALL_DIR:-$(dirname "$0")}"
+# Names the administrators of the authentication module of this installation. Written while BellTeam runs; read at its next request.
+if [ "${1-}" = auth-owner ]; then
+  shift
+  cid=$(docker compose ps -q bellteam)
+  [ -n "$cid" ] || { echo 'BellTeamを起動してから実行してください。' >&2; exit 1; }
+  image=$(docker inspect --format '{{.Image}}' "$cid")
+  mount=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/run/bellteam-maintenance"}}{{if .Name}}type=volume,source={{.Name}}{{else}}type=bind,source={{.Source}}{{end}}{{end}}{{end}}' "$cid")
+  [ -n "$mount" ] || { echo AUTH_OWNER_STATE_UNAVAILABLE >&2; exit 1; }
+  docker run --pull never --rm --network none --read-only --user 0:0 --mount "$mount,target=/m" \
+    --entrypoint /usr/local/bin/node "$image" -e '
+const fs=require("node:fs"),args=process.argv.slice(1),admins=[],file="/m/auth-mediation-owner.json";
+const usage=()=>{console.error("使い方: sh install.sh auth-owner --admin <Bot ID> [--admin <Bot ID>] --vault <名前> | --clear");process.exit(2)};
+if(args.join()==="--clear"){fs.rmSync(file,{force:true});console.log("auth-owner: 削除しました")}else{
+let vault;
+for(let i=0;i<args.length;i+=2){if(args[i]==="--admin")admins.push(args[i+1]);else if(args[i]==="--vault"&&vault===undefined)vault=args[i+1];else usage()}
+const ids=[...new Set(admins)];
+if(!ids.length||ids.length>8||!ids.every(v=>/^[a-z0-9][a-z0-9-]{0,63}$/.test(v||""))||!vault||vault.length>128||vault!==vault.trim()||vault.startsWith("-")||/[\x00-\x1f\x7f]/.test(vault))usage();
+fs.writeFileSync(file+".tmp",JSON.stringify({admins:ids,vault})+"\n");fs.chownSync(file+".tmp",0,1001);fs.chmodSync(file+".tmp",0o640);fs.renameSync(file+".tmp",file);
+console.log("auth-owner: 管理者 "+ids.join(", ")+" / 保管庫 "+vault)}
+' -- "$@"
+  exit 0
+fi
 if [ "${1-}" = --install-web-gateway ] || [ "${1-}" = --install-notifications ] || [ "${1-}" = --install-members ] || [ "${1-}" = --install-memory ] || [ "${1-}" = --install-usage ] || [ "${1-}" = --install-diagnostics ] || [ "${1-}" = --install-conversation ]; then
   component=web-gateway
   [ "$1" != --install-notifications ] || component=notifications

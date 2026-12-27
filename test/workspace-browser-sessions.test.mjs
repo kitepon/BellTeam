@@ -82,3 +82,16 @@ test('tab chips send closeTab only when the session has 2+ tabs, and never shado
   assert.match(JS, /if \(msg\.tabs\.length > 1\) strip\.appendChild\(closeChipButton\(t\('browser\.closeTab'\), \(\) => sendBrowserWs\(\{ type: 'closeTab', targetId: tab\.targetId \}\)\)\)/)
   assert.doesNotMatch(JS, /for \(const t of /)
 })
+
+test('hand back: a refused notice is a failure toast, never "sent"', async () => {
+  const src = /\$\('handoffDoneBtn'\)\.onclick = [\s\S]*?\n  \}\n/u.exec(JS)[0]
+  for (const [fail, want] of [[false, /^toast\.handoffDone$/], [true, /^toast\.handoffFailed.*boom/]]) {
+    const button = {}
+    const toasts = []
+    new Function('$', 'state', 't', 'toast', 'api', src)(() => button, { browserSessionId: 'a' }, (k, p) => k + (p ? JSON.stringify(p) : ''), m => toasts.push(m),
+      async () => { if (fail) throw new Error('boom') })
+    await button.onclick()
+    assert.equal(toasts.length, 1)
+    assert.match(toasts[0], want)
+  }
+})

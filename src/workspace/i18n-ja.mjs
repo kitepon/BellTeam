@@ -58,6 +58,7 @@ export const JA = {
   'search.placeholderJump': 'ファイル名ファジー検索 (Cmd/Ctrl+P)...',
   'search.placeholderGrep': '全文検索キーワード...',
   'toast.handoffDone': '引き継ぎ完了をBotへ通知しました',
+  'toast.handoffFailed': '引き継ぎ完了をBotへ通知できませんでした: {message}',
   'err.aboveRoot': 'このフォルダはここからは開けません',
   'err.noPermission': 'このフォルダは権限がないため開けません',
   'err.notFound': 'パスが見つかりません',

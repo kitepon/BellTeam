@@ -92,7 +92,7 @@ const bin = new URL('../distribution/lattice/node_modules/@quolu/lattice/bin/lat
 test('real Lattice: list across charts, Owner unblock recorded as owner, re-send is already-gone, nothing sent as owner', { skip: !existsSync(bin) && 'distribution/lattice not installed' }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'lattice-stops-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const cli = createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home') })
+  const cli = createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') })
   const core = createLatticeCore({ cli, log: () => {} })
   const sent = []
   const effect = async (method, params) => method === 'members.list' ? { members: ['bot-a', 'bot-b'].map(id => ({ id, name: id, color: 'c', avatarVersion: 'v', deleting: false })) }

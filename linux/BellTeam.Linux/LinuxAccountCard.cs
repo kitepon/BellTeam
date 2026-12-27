@@ -29,6 +29,7 @@ public sealed class LinuxAccountCard : StackPanel
     public LinuxAccountCard(CancellationToken token, bool firstScreen = false)
     {
         this.token = token; this.firstScreen = firstScreen; Spacing = 0;
+        if (firstScreen && LinuxAccountStore.TakeRejectedAdd() is { } rejected) notice = LocalFormText.Failure(rejected);
         Reload(); Render();
         LinuxAccountStore.Foreground += OnForeground; token.Register(() => LinuxAccountStore.Foreground -= OnForeground);
     }
@@ -96,7 +97,7 @@ public sealed class LinuxAccountCard : StackPanel
         // F10: a device that still holds a sign-in (its period ended, or the parent signed it out) can leave: sign out, or delete the account (5.1.1(v)).
         if (!busy && keptSignIn)
         {
-            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); failure = null; Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
+            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); LinuxAccountStore.ForgetAdd(); failure = null; Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
             RenderDelete();
         }
         // F5: Terms, Privacy and Support are readable before sign-in (Apple's first screen and Android's have them).
@@ -143,7 +144,7 @@ public sealed class LinuxAccountCard : StackPanel
             Children.Add(Button(LocalFormText.Apple, () => RequestAsync("apple"), Look.Apple));   // Apple's rule: black and first; Google's is white
             Children.Add(Button(LocalFormText.Google, () => RequestAsync("google"), Look.Google));
         }
-        else Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
+        else Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); LinuxAccountStore.ForgetAdd(); Reload(); Render(); return Task.CompletedTask; }, Look.Secondary));
         // The browser sign-in has no signal when the person closes the tab: it waits for the return, so this is the way out (Apple's and Google's alike).
         if (busy && request is null && attempt is { } signing) { Children.Add(Waiting(StoreAccountText.SigningInWeb)); var stop = Capsule(LocalFormText.Cancel, Fill, Ink, 12, 14, new Thickness(16, 10)); stop.HorizontalAlignment = HorizontalAlignment.Left; stop.Margin = new Thickness(0, 12, 0, 0); stop.Click += (_, _) => signing.Cancel(); Children.Add(stop); }
         if (failure is not null) Children.Add(Banner(failure));   // 1.73: beside the pressed button, above the account-deletion item

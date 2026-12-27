@@ -10,7 +10,7 @@ public static class BellTheme
 {
     private static IBrush Solid(string hex) => new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(hex));
     public static readonly IBrush Ink = Solid("#21293D"), Muted = Solid("#5A5F73"), Secondary = Solid("#626266"), Violet = Solid("#6147D4"), ProminentFill = Solid("#5642C9"),
-        Mint = Solid("#2EB39E"), Red = Solid("#B91C1C"), Line = Solid("#E5E3F0"), Canvas = Solid("#F8F8FB"), ButtonFill = Solid("#E4E3E8"), SidebarFill = Solid("#F1EDFC"), BandFill = Solid("#E9E7E6"), QueueFill = Solid("#A6E8E0FF");
+        Mint = Solid("#2EB39E"), MintText = Solid("#0A7361"), Red = Solid("#B91C1C"), Line = Solid("#E5E3F0"), Canvas = Solid("#F8F8FB"), ButtonFill = Solid("#E4E3E8"), SidebarFill = Solid("#F1EDFC"), BandFill = Solid("#E9E7E6"), QueueFill = Solid("#A6E8E0FF");
     public static readonly IBrush ConversationBackground = new LinearGradientBrush
     {
         StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),

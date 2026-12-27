@@ -4,6 +4,8 @@ import { createHash, createHmac, randomUUID, sign as cryptoSign } from 'node:cry
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { Agent as HttpsAgent, request as httpsRequest } from 'node:https'
 import { isIP } from 'node:net'
+import { lookup as dnsLookup } from 'node:dns/promises'
+import { request as httpRequest } from 'node:http'
 import { connect as tlsConnect } from 'node:tls'
 import { Readable } from 'node:stream'
 import { dirname } from 'node:path'
@@ -18,10 +20,29 @@ const refuse = message => Object.assign(new Error(message), { code: 'HTTP_REFUSE
 // 127.0.0.0/8, 10/8, 172.16/12, 192.168/16 as dotted IPv4 literals.
 const privateAddress = host => { const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/u.exec(host); if (!m || m.slice(1).some(n => Number(n) > 255 || String(Number(n)) !== n)) return false; const [a, b] = m.slice(1).map(Number); return a === 127 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) }
 
+const isName = host => /^[a-z0-9]([a-z0-9._-]{0,251}[a-z0-9])?$/iu.test(host) && !isIP(host)
+const privateResolved = address => isIP(address) === 4 ? privateAddress(address) : address === '::1' || /^f[cd][0-9a-f]{2}:/iu.test(address)
+
+// Plain http to a host name: resolve once per request, refuse unless every address is private, and connect to that verified address (no second lookup to repoint).
+export function privateNameFetch(resolve = dnsLookup) {
+  return async (url, options) => {
+    url = new URL(url)
+    const found = await resolve(url.hostname, { all: true })
+    if (!found.length || !found.every(a => privateResolved(a.address))) throw new Error('not private')
+    const pinned = (host, opts, done) => opts?.all ? done(null, [found[0]]) : done(null, found[0].address, found[0].family)
+    return new Promise((done, reject) => {
+      const request = httpRequest(url, { method: options.method, headers: options.headers, signal: options.signal, lookup: pinned, agent: false })
+      request.on('response', response => done(new Response([204, 205, 304].includes(response.statusCode) ? null : Readable.toWeb(response), { status: response.statusCode, headers: response.headers })))
+      request.on('error', reject); request.end(options.body)
+    })
+  }
+}
+
 function target(fields, request) {
   let base
   try { base = new URL(fields.http_base) } catch { throw refuse('The key item has no usable base URL.') }
-  const plainOk = base.protocol === 'http:' && fields.http_allow_plain === '1' && privateAddress(base.hostname) // shortcut: IPv4 literals only, no names (a name could be repointed); upgrade if an owner needs a LAN host name
+  // A host name (a Compose service) is taken only for a bearer item; callHttp then connects only to an address it has verified as private.
+  const plainOk = base.protocol === 'http:' && fields.http_allow_plain === '1' && (privateAddress(base.hostname) || (fields.http_auth === 'bearer' && isName(base.hostname)))
   if ((base.protocol !== 'https:' && !plainOk) || base.username || base.password || base.search || base.hash) throw refuse('The key item has no usable base URL.')
   const methods = (fields.http_methods ?? 'GET').toUpperCase().split(/[\s,]+/u).filter(Boolean)
   if (!METHODS.includes(request.method) || !methods.includes(request.method)) throw refuse('This method is not allowed for this key.')
@@ -325,6 +346,10 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
     fields = { ...fields, http_secret: await rotated(fields, rotation.item, rotation.state, fetchImpl, rotation.audit) }
   }
   const url = target(fields, request)
+  if (url.protocol === 'http:' && !privateAddress(url.hostname)) {
+    if (fields.http_proxy_host || fields.http_proxy_discover) throw refuse('A plain-http host name cannot go through a proxy.')
+    fetchImpl = privateNameFetch(proxyDeps.lookup)
+  }
   let proxySecrets = []
   if (fields.http_proxy_host || fields.http_proxy_discover) {
     if (request.method !== 'GET') throw refuse('A proxied key allows GET only.')

@@ -113,7 +113,7 @@ test('protocol: http takes exactly its fields; a result carries status, headers,
   assert.throws(() => validateAuthMediationResult('http', { outcome: 'granted', status: 99 }))
 })
 
-test('http plain: http:// only with http_allow_plain=1 AND a private IPv4 literal host; never a name, a public address or the flag missing', async () => {
+test('http plain: http:// only with http_allow_plain=1 AND a private IPv4 literal (or a name resolving only to private ones); never a public address, an unresolvable name or the flag missing', async () => {
   const plain = { ...ITEM, http_base: 'http://192.168.1.2:39310/ledger', http_allow_plain: '1' }
   const ok = setup({ item: plain }); const r = await ask(ok, { path: '/ledger/api/x' }); assert.equal(r.outcome, 'granted'); assert.equal(ok.seen[0].url, 'http://192.168.1.2:39310/ledger/api/x'); assert.equal(ok.seen[0].headers.authorization, 'Bearer ' + SECRET)
   for (const base of ['http://192.168.1.2/x', 'http://10.0.0.5', 'http://172.16.0.1', 'http://172.31.255.254', 'http://127.0.0.1:39301']) assert.equal((await ask(setup({ item: { ...plain, http_base: base } }), { path: '/x' })).outcome, 'granted', base) // every private range, dotted IPv4 only

@@ -120,5 +120,7 @@
   "onboarding.guide.profileText": "Člen, který si povídá s novými uživateli BellTeam a provede je sestavením prvního AI týmu a potřebným nastavením. I po nastavení poradí s používáním.",
   "onboarding.guide.personality": "Nejdřív dává přednost vytvoření a vyzkoušení prvního týmu, další funkce přidává jen podle potřeby a po jedné. Nenastavené funkce sám nezapíná. Úspěch hlásí až po ověření, že vše opravdu funguje.",
   "onboarding.guide.speechStyle": "Mluví přátelsky jazykem uživatele a vysvětluje odborné pojmy. Neklade hromadu otázek najednou, ptá se vždy jen na to potřebné.",
-  "onboarding.guide.role": "V rozhovoru s uživatelem vytvořit a vyzkoušet první AI tým a na přání nastavit další funkce."
+  "onboarding.guide.role": "V rozhovoru s uživatelem vytvořit a vyzkoušet první AI tým a na přání nastavit další funkce.",
+  "models.checking": "Ověřuje se…",
+  "models.listFailed": "Seznam modelů pro {name} se nepodařilo získat."
 }
