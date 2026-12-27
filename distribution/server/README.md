@@ -224,6 +224,17 @@ a540以降、サーバーは契約を確かめず何も止めません。`BELLTE
 
 同梱版では、アプリのUpdateでBellTeam本体を選び、公開版と再起動の影響を確認して計画を作成します。実行中の作業を終え、表示された本体再起動を明示的に確認して実行してください。更新中は接続が切れます。再接続後は同じ操作の結果と実際に起動した版を確認します。結果不明の場合は同じ要求を再送せず、その操作結果を確認してください。
 
+コマンドから更新する場合は、現在の設置フォルダで次を実行します。自分の `.env`・追加設定ファイル・保存データを残したまま、配布ファイル（`compose.yaml` と `install.sh`）だけを取り直して再起動します。実行中のメンバーは停止するため、作業を終えてから実行してください。
+
+```sh
+curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/compose.yaml -o compose.yaml &&
+curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/install.sh -o install.sh &&
+docker compose config --quiet &&
+sh install.sh
+```
+
+同梱版では `sh install.sh` が `bellteam` 本体・機能導入プログラム（`module-installer`）・本体更新専用プログラム（`container-updater`）をまとめて起動します。ホストの Docker socket（コンテナや保存領域を操作する権限）を持つのは `container-updater` だけであり、`bellteam` 本体・Bot・`module-installer` には渡しません。`BELLTEAM_SERVER_IMAGE` で古いイメージを明示指定して `MODULE_INSTALLER_NOT_BUNDLED` と表示された場合、その版には機能導入プログラムが同梱されていません（本体の通常利用は続けられます）。
+
 #### 試験前の先行版を受け取る
 
 通常の設置は何も指定せず、既定の`stable`のまま使います。アプリのUpdateには試験済みの正式版だけが出ます。
