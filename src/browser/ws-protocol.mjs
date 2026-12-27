@@ -165,9 +165,11 @@ export function acceptWebSocketUpgrade(request, socket, head = Buffer.alloc(0), 
       const raw = typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(JSON.stringify(data), 'utf8')
       return socket.write(encodeFrame(0x01, raw, false))
     },
-    close() {
+    close(code, reason = '') {
       if (closed) return
-      if (!socket.destroyed) socket.end(encodeFrame(0x08, Buffer.alloc(0), false))
+      // A close frame holds at most 125 bytes: 2 of status code, the rest the reason.
+      const payload = code ? Buffer.concat([Buffer.from([code >> 8, code & 0xff]), Buffer.from(String(reason)).subarray(0, 123)]) : Buffer.alloc(0)
+      if (!socket.destroyed) socket.end(encodeFrame(0x08, payload, false))
       finishClose()
     },
   })

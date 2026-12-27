@@ -198,6 +198,14 @@ flowchart LR
 - 状態: セッションは席名`owner`のものとして既存のseat-mcpが持つ。Botの席のセッションidでは入れない。
 - 失敗: 橋の合言葉が合わなければ従来どおり401。`owner`席でBotの席名のふりをすることはできない（席名は1つ）。
 
+## P-CDP upgrade route (browser README "P-CDP", 2026-12-28)
+
+```
+seat client --WS upgrade /api/browser/cdp, internal listener, X-Bellteam-Seat--> resolveInternalSeat --browser.upgradeCdp(request, socket, head, {botId})--> browser
+```
+
+Entry: the internal listener only, exact URL (no query). The parent resolves the seat (a fork is its Bot) and passes `botId`, or null; the browser answers every refusal itself (`BELLTEAM_SEAT_UNRESOLVED` 403 and the rest). A failed seat resolution (execution unavailable) closes the socket. Every other upgrade on the internal listener stays 403; the public listener does not serve this path to a seat. State: none in the parent.
+
 ## Built-in browser auto-login wiring (2026-12-17, Owner-approved Option A)
 
 The parent assembles one internal edge: browser `googleAutoLogin` -> auth-mediation `browserLogin.acquire`. Unlike the other auth-mediation calls, the answer carries secret values (`{ ok: true, username, password, totpCode: string|null }`, or `{ ok: false, outcome }`; Trony's t01 contract, Rai's child). The parent is only a pass-through: the closure returns the answer to the built-in browser code that types it into accounts.google.com, and nothing else receives it (contract: auth-mediation README `browser-login` port, Rai; browser side: browser README `googleAutoLogin`, Ink).
