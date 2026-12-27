@@ -400,3 +400,33 @@ stateDiagram-v2
 | Evidence | runtime | stderr lines above (BODY_STOP_PENDING / BODY_STOP_SLOW / BODY_EXIT_HELD) are the record of what did not finish; the lab reads them with `docker logs` after `docker stop`. |
 
 Test: `test/body-stop-order.test.mjs` (the public port answers 200 until the end of `stop()`; a slow step is awaited and names itself); `test/application-runtime.test.mjs` (close order, stream end). Lab: Centi runs `docker stop` on the new Body and reads the exit time and the log lines.
+
+## Throughline run by the server (BugHub abf1b020a986 r6)
+
+Cause: BellTeam's server-side reads ran the bare name `throughline` on the Bot project's `PATH`, whose first entry is `<project>/.local/bin`. A Bot's own older copy (v0.24.0, DB schema 13) shadowed the server's (v0.27.3, schema 14) and every read failed with `E_OBSERVER_READ_DB_SCHEMA`.
+
+Rule: every Throughline process the server starts is the server's own binary, never a name looked up on a Bot's `PATH`.
+
+```mermaid
+flowchart LR
+  OC["observer-check"] --> H
+  OR["observer-read (self-turns)"] --> H
+  TC["handoff-context / activity (throughline-context)"] --> H
+  RS["remote-ingest / remote-handoff-context (remote-seats)"] --> H
+  GW["turn-ingest / handoff-context (gemini-web memory)"] --> H
+  H["src/throughline-runner.mjs"] -->|"captureRuntime() runtime-throughline bin"| Sel["runtime selection<br/>(builtin: /usr/local/bin/throughline)"]
+  H -->|"seat user, cwd and env anchored at the installation root, environment: base"| TL["Throughline public CLI"]
+```
+
+| Port | Contract | State owner | Failure |
+| --- | --- | --- | --- |
+| `throughlineBinary()` | the `bin.throughline` of `captureRuntime().components['runtime-throughline']`, resolved for each call, so a runtime update applies to the next call | runtime selection (no state here) | an established selection that cannot be read throws `captureRuntime`'s error; it is never replaced by the older builtin binary (same rule as a launch: an older binary on a newer DB is the failure this removes) |
+| runner for seat installations | `createSeatProcessRunner(root, { environment: 'base' })(<that path>, args, options)`; options (`input`, `signal`, `maxBuffer`, `acceptNonzero`) pass through | none | the seat runner's closed codes, unchanged |
+| standalone (no seats) | `execFile(<that path>, args, { env: runtimeEnvironment() })` | none | unchanged |
+| remote-seats bridge | the path is an argv value of `THROUGHLINE_SCRIPT`, which spawns it instead of the bare name | none | `THROUGHLINE_UNAVAILABLE` as today; an unreadable selection rejects with `RUNTIME_BINDING_UNAVAILABLE` before the script runs |
+
+The project is always named by an argument or the input (`--project`, `--bot`, `projectPath`), so anchoring at the root does not change which records are read or written. A Bot's `environment/env.sh` is not sourced for these calls (gemini-web memory sourced it until now).
+
+### Bot-local copies
+
+The boot step that removes a Bot's own Claude Code copy (`removeSeatClaudeCopies`, before `setup.sh`) also removes a Bot's own global Throughline: `<project>/.local/lib/node_modules/throughline` and the `<project>/.local/bin/throughline` entry that points into it (a linked checkout loses the link, never its target). The protection named: installed hooks already bake an absolute binary path, but a seat that runs a bare `throughline` command (`throughline recall`/`detail` from a handoff prompt or a shell script) resolves `<project>/.local/bin` first, so an old copy writes to and reads the shared DB with an old schema. Not touched: anything under the user place `/home/bell/.local`, a project's `node_modules` (a Bot's own project dependency), and other files of `.local`. A removal failure is reported and does not stop the boot; the server calls above do not depend on it. A `setup.sh` that installs Throughline again keeps that seat's copy until the next boot, as with Claude Code.

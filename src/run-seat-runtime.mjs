@@ -6,7 +6,7 @@ import { SEAT_PROJECT_METHODS } from './seat-runtime.mjs'
 import { configureHarnesses, writeHarnessConfig } from './harness-config.mjs'
 import { installBundledSkills } from './bundled-skills.mjs'
 import { ensureSharedGitConfig } from './bot-environment.mjs'
-import { removeSeatClaudeCopies } from './bot-environment.mjs'
+import { removeSeatClaudeCopies, removeSeatThroughlineCopies } from './bot-environment.mjs'
 import { readImageBytes } from './message-assets.mjs'
 import { aitermExecutionRegistration } from './aiterm-hooks.mjs'
 import { CharacterSheets } from './character-sheets.mjs'
@@ -47,7 +47,7 @@ async function operate(request) {
     case 'throughline-storage':
       return migrateThroughlineStorage(process.env)
     case 'remove-claude-copies':
-      return removeSeatClaudeCopies(bots)
+      return { claude: await removeSeatClaudeCopies(bots), throughline: await removeSeatThroughlineCopies(bots) }
     case 'read-image':
       return { data: (await readImageBytes(request.image, request.maxBytes)).toString('base64') }
     case 'write-image': {

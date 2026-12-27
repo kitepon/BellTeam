@@ -12,6 +12,7 @@ import { configureHarnessEntries, safeMessage } from './harness-entries.mjs'
 import { aitermEntryVars, aitermRegistration, aitermRelay, configureAitermHooks } from './aiterm-hooks.mjs'
 import { configureCursorInstructions } from './cursor-instructions.mjs'
 import { writeAtomic } from './json-file.mjs'
+import { throughlineBinary } from './throughline-runner.mjs'
 import { fixedResumeBase } from './resume-policy.mjs'
 import { isNativeRegistration } from './aiterm-native.mjs'
 
@@ -22,7 +23,7 @@ export async function configureHarnesses(bots, home = runtimeHome(), { run = exe
   const registration = await aiterm().catch(() => null)
   await writeHarnessConfig(bots, home, { callBridge, aiterm: async () => registration, relay, report })
   // bd14 step 3 (Throughline >= 0.21.0): install places only Throughline's own files (commands, codex skill); its hooks come from its E1 below.
-  await run('throughline', ['install', '--own-files'], { env: runtimeEnvironment(process.env, home) })
+  await run(await throughlineBinary(), ['install', '--own-files'], { env: runtimeEnvironment(process.env, home) })
   // Cursor CLIは ~/.cursor/AGENTS.md を読まないので、起動時指示はsessionStartのhookで渡す。
   try {
     await cursorInstructions(home)

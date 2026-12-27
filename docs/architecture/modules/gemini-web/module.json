@@ -8,6 +8,7 @@
     "gemini-web-seat (developerAccessAllowed only)"
   ],
   "uses": [
+    { "module": "runtime", "port": "throughline-runner" },
     {
       "module": "browser",
       "port": "browser-gemini-tab"

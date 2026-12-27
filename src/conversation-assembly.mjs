@@ -62,7 +62,7 @@ export function createConversationAssembly({ root, membersAdmission, exchangeMut
     snapshot: async context => { await getBots().refresh(context.operationContext); return [...getBots().values()] },
     current: async (botId, context) => { await readMemberSummary(getBots(), botId, context.operationContext); return getBots().get(botId) },
     check: (request, context) => checkObserverProjects(request, { root, seatCommands: Boolean(getServices().seatRuntime), signal: context.signal }),
-    read: (request, context) => readObserverTurns(request, { seatCommands: Boolean(getServices().seatRuntime), signal: context.signal }),
+    read: (request, context) => readObserverTurns(request, { root, seatCommands: Boolean(getServices().seatRuntime), signal: context.signal }),
   })
   const openAsset = createConversationAssetReader({ root })
   const effects = createConversationParentEffects({ getServices: () => ({ ...getServices(), conversationAssetGate: gate, conversationAssetOpen: openAsset,

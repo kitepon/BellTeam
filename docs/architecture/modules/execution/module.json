@@ -14,6 +14,7 @@
     "fork"
   ],
   "uses": [
+    { "module": "runtime", "port": "throughline-runner" },
     {
       "module": "usage",
       "port": "harnessCli (installed, watch)"

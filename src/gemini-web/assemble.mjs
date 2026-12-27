@@ -10,6 +10,7 @@ import { createGeminiWebSeatPort } from './seat-port.mjs'
 import { createSessionStore } from './session-store.mjs'
 import { createToolHub, fsBackend } from './tool-hub.mjs'
 import { createSeatProcessRunner } from '../seat-process.mjs'
+import { createThroughlineRunner } from '../throughline-runner.mjs'
 import { createUserToolBackends } from './user-tools.mjs'
 
 // geminiTab = browser-gemini-tab facade; launchContext(botId) = members' 4-layer start text; projectRoot(botId) = /srv/bellteam/bots/<id>.
@@ -31,7 +32,7 @@ export function bindRatchet(r, botId, project) {
 }
 
 // geminiTab.acquireFork({ botId, forkId }) -> { cdp, close() }: a fresh tab of the seat's browser for one fork (browser-gemini-tab, Ink).
-export function createGeminiWebSeat({ callCount = null, pseudoMcp = false, connectorMention, geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, mcpBackend = createMcpBackend, loginPollMs = 3000, ensureGoogleLogin = geminiTab?.ensureGoogleLogin?.bind(geminiTab), userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project) }) {
+export function createGeminiWebSeat({ callCount = null, pseudoMcp = false, connectorMention, geminiTab, launchContext, projectRoot, internalPort, callBridgeEnabled = false, diagramIssue, summary, mcpBackend = createMcpBackend, loginPollMs = 3000, ensureGoogleLogin = geminiTab?.ensureGoogleLogin?.bind(geminiTab), userTools = createUserToolBackends, ratchet = loadRatchet, seatRunner = project => createSeatProcessRunner(project), root, throughline = createThroughlineRunner({ root, seatCommands: true }) }) {
   let port
   // Every file read and command of a seat runs as the seat user (runtime seat-process); a failed command is a result, not a throw.
   const runners = new Map()
@@ -52,7 +53,7 @@ export function createGeminiWebSeat({ callCount = null, pseudoMcp = false, conne
     return { hub: createToolHub([...mcps, ...users, fsBackend(fs)]), close: async () => { await Promise.all([...mcps, ...users].map(backend => backend.close?.())) } }
   }
   const driver = createDriver({
-    store, hubFor, pseudoMcp, connectorMention, summary, callCount, memory: createMemory({ runFor, projectRoot }),
+    store, hubFor, pseudoMcp, connectorMention, summary, callCount, memory: createMemory({ run: throughline, projectRoot }),
     acquireFork: async ({ botId, forkId }) => { const { cdp, close } = await geminiTab.acquireFork({ botId, forkId }); return { page: createGeminiPage({ cdp, foreground, tag: `${botId}/${forkId}` }), close } }, // no onLoginDone: a fork's login never reaches the parent port
     acquire: async botId => { const { cdp } = await geminiTab.acquire({ botId }); return createGeminiPage({ cdp, foreground, onLoginDone: () => port.loginDone(botId), tag: botId }) },
   })

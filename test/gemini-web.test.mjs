@@ -1720,13 +1720,13 @@ const memSeat = async ({ handoff = { sessionId: 'cli-1', context: 'CLI WORK', at
   const store = createSessionStore(() => dir, () => localRun)
   if (session) await store.save('b', session)
   const ingested = [], warnings = []
-  const runFor = () => async (command, args, { input }) => {
-    assert.equal(command, 'throughline')
+  const run = async (args, { input, acceptNonzero }) => {
+    assert.equal(acceptNonzero, true)
     if (args[0] === 'turn-ingest') { ingested.push(JSON.parse(input)); return ingest() }
     if (!handoff) throw Object.assign(new Error('timeout'), { code: 'ABORT_ERR' })
     return { code: 0, stdout: JSON.stringify({ schema: 'throughline.handoff_context.v1', status: 'ready', sessionId: handoff.sessionId, context: handoff.context, sessions: [{ lastTurnAt: handoff.at }] }) }
   }
-  const memory = createMemory({ runFor, projectRoot: () => '/p', warn: (...a) => warnings.push(a.join(' ')) })
+  const memory = createMemory({ run, projectRoot: () => '/p', warn: (...a) => warnings.push(a.join(' ')) })
   const turn = async (text, reply = 'answer') => {
     const page = fakePage([reply])
     await createFrozenDriver({ acquire: async () => page, store, hubFor: async () => ({}), memory, summary: async () => 'ROWS' }).run({ botId: 'b', text })

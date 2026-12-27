@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
-import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { access, lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { BOT_GIT_IDENTITY, loadBotEnvironment, removeSeatClaudeCopies, restoreBotEnvironments, restoreBotEnvironmentsInBackground } from '../src/bot-environment.mjs'
+import { BOT_GIT_IDENTITY, loadBotEnvironment, removeSeatClaudeCopies, removeSeatThroughlineCopies, restoreBotEnvironments, restoreBotEnvironmentsInBackground } from '../src/bot-environment.mjs'
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
 import { runShellCommand } from '../src/scheduler.mjs'
 import { runtimeEnvironment, runtimeEnvironmentKeys, runtimeHome } from '../src/runtime-home.mjs'
+
+const present = async path => access(path).then(() => true, () => false)
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'bellteam environment-'))
@@ -96,7 +98,6 @@ test('本体だけが使う合鍵は、席の復元・コマンド予定・CLI�
 
 test('席に出来たClaude Codeの写しとその入口だけを片付け、席のほかの物を残す', async t => {
   const { bots, a, b } = await fixture(t)
-  const present = async path => access(path).then(() => true, () => false)
   // bot-a：自動更新で出来た写しと入口。同じ置き場に、席が入れた別の道具と、同じscopeの別のパッケージがある。
   await mkdir(join(a, '.local/lib/node_modules/@anthropic-ai/claude-code/bin'), { recursive: true })
   await writeFile(join(a, '.local/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe'), 'copy')
@@ -123,6 +124,38 @@ test('席に出来たClaude Codeの写しとその入口だけを片付け、席
   // 2回目は何もしない。
   assert.deepEqual(await removeSeatClaudeCopies(bots, { report: message => reports.push(message) }), [])
   assert.equal(reports.length, 1)
+})
+
+test('a seat\'s own global Throughline and its entry are removed, other files and project dependencies are not', async t => {
+  const { a, b, bots } = await fixture(t)
+  await mkdir(join(a, '.local/lib/node_modules/throughline/bin'), { recursive: true })
+  await writeFile(join(a, '.local/lib/node_modules/throughline/bin/t.mjs'), 'old')
+  await mkdir(join(a, '.local/bin'), { recursive: true })
+  await symlink('../lib/node_modules/throughline/bin/t.mjs', join(a, '.local/bin/throughline'))
+  await mkdir(join(a, 'node_modules/throughline'), { recursive: true })
+  await writeFile(join(a, 'node_modules/throughline/index.js'), 'dependency')
+  // bot-b: the copy is already gone (dangling entry), and lib/node_modules holds another tool.
+  await mkdir(join(b, '.local/bin'), { recursive: true })
+  await symlink('../lib/node_modules/throughline/bin/t.mjs', join(b, '.local/bin/throughline'))
+  assert.deepEqual(await removeSeatThroughlineCopies(bots, { report: () => {} }), ['bot-a', 'bot-b'])
+  assert.equal(await present(join(a, '.local/lib/node_modules/throughline')), false)
+  assert.equal(await present(join(a, '.local/bin/throughline')), false)
+  await assert.rejects(lstat(join(b, '.local/bin/throughline')), { code: 'ENOENT' })
+  assert.equal(await readFile(join(a, 'node_modules/throughline/index.js'), 'utf8'), 'dependency')
+  assert.deepEqual(await removeSeatThroughlineCopies(bots, { report: () => {} }), [])
+})
+
+test('a linked checkout loses only the link, a linked .local is left alone', async t => {
+  const { a, b, bots } = await fixture(t)
+  await mkdir(join(a, 'checkout'), { recursive: true })
+  await writeFile(join(a, 'checkout/keep'), 'x')
+  await mkdir(join(a, '.local/lib/node_modules'), { recursive: true })
+  await symlink(join(a, 'checkout'), join(a, '.local/lib/node_modules/throughline'))
+  await mkdir(join(b, 'elsewhere/lib/node_modules/throughline'), { recursive: true })
+  await symlink(join(b, 'elsewhere'), join(b, '.local'))
+  assert.deepEqual(await removeSeatThroughlineCopies(bots, { report: () => {} }), ['bot-a'])
+  assert.equal(await readFile(join(a, 'checkout/keep'), 'utf8'), 'x')
+  assert.equal(await present(join(b, 'elsewhere/lib/node_modules/throughline')), true)
 })
 
 test('env.sh that leaves a background job holding its output does not stop loading (Rapunzel 2026-12-02)', async t => {

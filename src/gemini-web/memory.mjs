@@ -4,8 +4,9 @@ const HOPELESS = new Set(['E_TURN_INPUT', 'E_TURN_CONFLICT', 'E_TURN_PROJECT']) 
 const OUTBOX_MAX = 20 // shortcut: an outage longer than this many turns loses the oldest ones
 const json = text => { try { return JSON.parse(text) } catch { return null } }
 
-export function createMemory({ runFor, projectRoot, timeoutMs = 10_000, warn = console.warn }) {
-  const call = (botId, args, input) => runFor(botId)('throughline', args, { input, signal: AbortSignal.timeout(timeoutMs) })
+// run = the shared server-owned Throughline runner (runtime, createThroughlineRunner): never a name on the Bot's PATH; the project is an argument.
+export function createMemory({ run, projectRoot, timeoutMs = 10_000, warn = console.warn }) {
+  const call = (args, input) => run(args, { input, signal: AbortSignal.timeout(timeoutMs), acceptNonzero: true })
   return {
     queue(session, turn) { session.outbox = [...(session.outbox ?? []), turn].slice(-OUTBOX_MAX) },
     // Sends the oldest first and stops at the first transient failure, so a thread stays ordered. Never throws: memory never fails a delivery.
@@ -13,7 +14,7 @@ export function createMemory({ runFor, projectRoot, timeoutMs = 10_000, warn = c
       while (session.outbox?.length) {
         const { threadId, ...turn } = session.outbox[0]
         let r
-        try { r = await call(botId, ['turn-ingest', '--json'], JSON.stringify({ schema: SCHEMA, source: 'gemini-web', projectPath: projectRoot(botId), threadId, turns: [turn] })) } catch (e) { r = { code: 1, stderr: String(e?.code ?? e?.message) } }
+        try { r = await call(['turn-ingest', '--json'], JSON.stringify({ schema: SCHEMA, source: 'gemini-web', projectPath: projectRoot(botId), threadId, turns: [turn] })) } catch (e) { r = { code: 1, stderr: String(e?.code ?? e?.message) } }
         const ok = r.code === 0 && json(r.stdout)?.status === 'ready'
         const error = ok ? null : json(r.stderr)
         const drop = error?.schema === SCHEMA && HOPELESS.has(error.code)
@@ -26,7 +27,7 @@ export function createMemory({ runFor, projectRoot, timeoutMs = 10_000, warn = c
     // -> { sessionId, context, stamp } of the project's recent work, or null (empty or unreadable).
     async read(botId) {
       try {
-        const r = await call(botId, ['handoff-context', '--project', projectRoot(botId), '--json', '--disclosure', 'silent', '--sessions', 'recent'])
+        const r = await call(['handoff-context', '--project', projectRoot(botId), '--json', '--disclosure', 'silent', '--sessions', 'recent'])
         const out = r.code === 0 ? json(r.stdout) : null
         if (out?.schema !== 'throughline.handoff_context.v1') { warn('[gemini-web] handoff-context unreadable', JSON.stringify({ botId, code: r.code })); return null }
         const context = String(out.context ?? '').trim()
