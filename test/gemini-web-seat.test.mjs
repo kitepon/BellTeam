@@ -68,7 +68,7 @@ test('an accepted delivery that fails tells its sending Bot once, and never a us
   await transport.idle(bot.id)
   assert.equal(sent.length, 1)
   assert.equal(sent[0].from, 'bot-sender')
-  assert.match(sent[0].message, /d1.*BOT_DELIVERY_FAILED.*Resend/s)
+  assert.match(sent[0].message, /d1.*BOT_LAUNCH_FAILED.*Resend/s)
 })
 
 test('a sent turn that times out or hits the limit is a turn-end failure; before sent or for other codes it is not', async () => {
@@ -233,6 +233,27 @@ test('login lost in the middle of a turn: the same turn waits (not failed, not c
   const f = fixture({ run: async () => { throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) } })
   await assert.rejects(f.transport.notify(bot, 'hello', {}), { code: 'BOT_AWAITING_USER' })
   assert.equal(f.transport.seatLaunch(bot.id).code, 'GEMINI_WEB_LOGIN')
+})
+
+test('browser lost before sent: BOT_BROWSER_WAIT, no failed row or filing for a receipt; other pre-sent errors stay not_started; after sent unchanged', async () => {
+  let code = 'BROWSER_CDP_CLOSED', send = false
+  const { transport } = fixture({ run: async ({ emit }) => { if (send) emit({ kind: 'sent' }); throw Object.assign(new Error('x'), { code }) } })
+  const filed = []
+  transport.recordDeliveryFailure = async (...args) => { filed.push(args) }
+  const attempt = async options => {
+    const statuses = []
+    const error = await transport.notify(bot, 'hello', { ...options, onStatus: s => statuses.push(s) }).then(() => null, e => e)
+    await transport.idle(bot.id)
+    return { statuses, error }
+  }
+  const lost = await attempt({ durableReceipt: true })
+  assert.deepEqual([lost.error.code, lost.error.effect, lost.error.cause.code, lost.statuses, filed.length], ['BOT_BROWSER_WAIT', 'not_started', 'BROWSER_CDP_CLOSED', [], 0])
+  code = 'GEMINI_WEB_SELECTOR_BROKEN'
+  const broken = await attempt({ durableReceipt: true })
+  assert.deepEqual([broken.error.executionError.effect, broken.statuses, filed.length], ['not_started', ['failed'], 0])
+  code = 'BROWSER_CDP_CLOSED'; send = true
+  const sent = await attempt({ durableReceipt: true })
+  assert.deepEqual(sent.statuses, ['running', 'failed'])
 })
 
 test('no port: GEMINI_WEB_UNAVAILABLE, not started, a visible failure', async () => {

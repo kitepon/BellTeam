@@ -246,7 +246,7 @@ test('内蔵ブラウザの取得・起動の失敗は設置の成否を変え�
  f.normal.services['bellteam-browser']={image:'ghcr.io/kitepon/bellteam-browser@'+digest};await f.writeModel()
  const result=await f.run([],{TEST_BROWSER_FAIL:'1'}),saved=await f.saved()
  assert.match(result.stderr,/内蔵ブラウザを起動できませんでした/)
- const ups=(await f.calls()).filter(c=>c.args.includes('up'));assert.ok(!ups[0].args.includes('bellteam-browser'));assert.equal(ups[1].args.at(-1),'bellteam-browser')
+ const ups=(await f.calls()).filter(c=>c.args.includes('up'));assert.equal(ups[0].args.at(-1),'bellteam-browser');assert.ok(!ups[1].args.includes('bellteam-browser'))
  const normal=JSON.parse(await readFile(saved+'/normal.json'));assert.equal(normal.services['bellteam-browser'].environment.BELLTEAM_BROWSER_IMAGE_DIGEST,digest)
  await f.run(['--recover',saved])
  assert.ok((await f.calls()).some(c=>c.args.includes('rm')&&c.args.at(-1)==='bellteam-browser'))

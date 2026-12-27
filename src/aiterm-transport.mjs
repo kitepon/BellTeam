@@ -2088,7 +2088,7 @@ export class AitermTransport {
         // The receipt owns the retry for this pre-input wait. A failed status would be saved before it can hold the receipt.
         // A caller holding a durable receipt (durableReceipt) owns the same retry for a seat waiting on its user (BOT_AWAITING_USER): no failed status at all.
         if (!acknowledged && !job.receipt && !job.stopped && !job.inputMayHaveStarted && error.effect === 'not_started'
-          && (error.code === 'BOT_RATE_LIMIT_WAIT' || (durableReceipt && error.code === 'BOT_AWAITING_USER'))) {
+          && (error.code === 'BOT_RATE_LIMIT_WAIT' || (durableReceipt && (error.code === 'BOT_AWAITING_USER' || error.code === 'BOT_BROWSER_WAIT')))) {
           if (error.code === 'BOT_AWAITING_USER') job.awaitRefused = true
           rejectAcceptance(error)
           throw error

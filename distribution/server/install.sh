@@ -118,8 +118,8 @@ if [ -n "$browser" ] && ! "$recovery"; then
   if "$pull"; then policy=always; fi
   docker compose pull --policy "$policy" bellteam-browser || echo '内蔵ブラウザのイメージを取得できませんでした。本体の設置は続けます。' >&2
 fi
-# The worker's 1800 s installer budget must still cover the 30 s stop grace and 300 s body start after the drain.
-quiesce_limit=$(( $(date +%s) + 1800 - 330 ))
+# The worker's 1800 s installer budget must still cover the 30 s stop grace, 120 s sidecar wait and 300 s body start after the drain.
+quiesce_limit=$(( $(date +%s) + 1800 - 450 ))
 docker compose config --format json > "$staging/normal.raw.json"
 # config --images also includes dependency images; select the server from canonical YAML.
 image=$(docker compose -f "$staging/normal.raw.json" config --format yaml | awk '
@@ -524,11 +524,12 @@ else
 fi
 services=$(docker compose --project-directory "$PWD" config --services)
 core=$(printf '%s\n' "$services" | grep -vx bellteam-browser)
-docker compose --project-directory "$PWD" up -d --wait --wait-timeout 300 --pull never $core
+# Sidecar first: recreated after the body it would cut the new body's first browser calls (bug-ade188e47021-r8).
 if printf '%s\n' "$services" | grep -qx bellteam-browser \
   && ! docker compose --project-directory "$PWD" up -d --wait --wait-timeout 120 --pull never bellteam-browser; then
-  echo '内蔵ブラウザを起動できませんでした。BellTeam本体は起動しています。' >&2
+  echo '内蔵ブラウザを起動できませんでした。BellTeam本体の起動は続けます。' >&2
 fi
+docker compose --project-directory "$PWD" up -d --wait --wait-timeout 300 --pull never $core
 if ! "$recovery" && [ -f "$saved/module-installer.json" ]; then
   if ! docker compose --project-directory "$PWD" -f "$saved/module-installer.json" \
     up -d --wait --wait-timeout 300 --pull never; then

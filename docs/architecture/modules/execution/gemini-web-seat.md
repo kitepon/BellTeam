@@ -68,10 +68,30 @@ flowchart LR
   Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event (the port's sent event)"| Wait
   Run -->|"GEMINI_WEB_AUTH_REQUIRED after it: the typed text is in the chat, so no resend"| Fail
   Run -->|"after sent: GEMINI_WEB_REPLY_TIMEOUT / GEMINI_WEB_RATE_LIMITED (turnCompleted)"| TurnEnd[failed status, no tracking-failure filing]
-  Run -->|other error| Fail[failed status + BugHub filing path as any delivery]
+  Run -->|"BROWSER_CDP_CLOSED / BROWSER_SIDECAR_UNAVAILABLE before sent"| BWait[BOT_BROWSER_WAIT, not_started: the receipt stays queued and is asked again]
+  Run -->|"other error before sent: BOT_LAUNCH_FAILED, not_started (durable row failed, resendable)"| Fail
+  Run -->|other error after sent| Fail[failed status + BugHub filing path as any delivery]
   Watch[port.watch ready] --> Clear[clear notice + emitQueue botId] --> Conv
   StopReq[AitermTransport.stop] -->|gemini-web| PStop[port.stop + abort run] --> Stopped[onStatus stopped]
 ```
+
+## Nothing typed yet (bug-ade188e47021-r8 / bug-39f23a1d88ed-r49)
+
+The one input boundary is the point where words can reach Gemini: `sent` for a turn (`accept()`), `onReady` for a steer (`paste()`). `GeminiWebSeats.turn` sets `job.inputMayHaveStarted = false` and `job.deliveryStage = 'BOT_LAUNCH_FAILED'` on entry (both paths); only `accept()` / `paste()` set `true` / `'BOT_DELIVERY_FAILED'`. Cause of r8/r49: the flag was set `true` before `port.run` opened the page, so a sidecar recreated during page load ended the unsent receipt `unknown` (never resent) and filed two cases.
+
+A transient browser loss before that boundary (`BROWSER_CDP_CLOSED`, `BROWSER_SIDECAR_UNAVAILABLE` or `BROWSER_RUNTIME_UPDATING`, main turn and steer) is thrown as `{code: 'BOT_BROWSER_WAIT', status: 503, effect: 'not_started', cause: <the browser error>}`, with one stderr line naming the browser code. Only `turn()`, which opened the tray token, forgets the tray (as in the rate-limit path); a steer shares the running turn's tray and leaves it. A fork is unchanged.
+
+| State | Event | Effect | Next |
+| --- | --- | --- | --- |
+| before boundary | `sent` / `onReady` | `inputMayHaveStarted = true`, stage `BOT_DELIVERY_FAILED` | after boundary |
+| before boundary | browser loss, caller holds a durable receipt | transport rethrows before any `onStatus`: no failed row, no sender notice, no filing | row `queued`, asked again with the existing 1 s..60 s backoff (`delayAsk`) |
+| before boundary | browser loss, no durable receipt | usual failed status, stage `BOT_LAUNCH_FAILED` | failed |
+| before boundary | other error (not login, rate limit, stop) | stage `BOT_LAUNCH_FAILED`; a durable row gets `executionError.effect = not_started`; filed once, by direct-receipt-assembly | row `failed`, resendable |
+| after boundary | any error, including browser loss | unchanged: fails visibly, never resent | failed |
+
+Self-exit: the sidecar is restarted by its container runtime and the next ask delivers the same ID; the row is in the receipt store, so a Body restart keeps it queued. While the runtime stays down the row stays `queued` (the runtime monitor shows the outage); it is never turned into a lost or duplicated message.
+
+Ports touched: `AitermTransport` (execution) adds `BOT_BROWSER_WAIT` to the early rethrow it already has for `durableReceipt` + `BOT_AWAITING_USER`. `direct-receipt-assembly` (integration) must pass it on as `{code, effect: 'not_started'}` before `reportOnce`, next to its `BOT_RATE_LIMIT_WAIT` branch (without that branch it files and rewrites the effect to `unknown`), skips it in the `reportOnce` designed-wait guard (an Owner turn's completion rejection reaches `reportOnce` separately) and lists it in `directFailureCodes`. `DurableMessageReceipts` (conversation) needs no change: `not_started` already queues and backs off.
 
 ## Working state (the member-list dot and the 相関図 glow)
 
@@ -126,7 +146,7 @@ Contract (agreed with Freesia, gemini-web owner):
 
 ## Acceptance of a running turn
 
-`submit` resolves `accepted` at the turn's first event, and the first event of a turn is the port's `{ kind: 'sent' }` (emitted by the driver once the page is open and signed in, just before the first text goes in; it is not a chat line, `lineOf` ignores it). There is no timer: a cold signed-out tab can take longer than any bound to find itself signed out, and a 3 s bound acknowledged such a turn first (BugHub bug-39f23a1d88ed-r20, 2026-12-15 15:29 JST). A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above). After it the delivery **fails visibly** and is never queued again: tools may already have run (a resend would run `sendmessage` twice and put the prompt in the chat twice). The login notice is still shown, so the Owner logs in before the next message. This is the same as gemini-web README section 4 (`AwaitingLogin` is reachable only from `Acquiring`).
+`submit` resolves `accepted` at the turn's first event, and the first event of a turn is the port's `{ kind: 'sent' }` (emitted by the driver once the page is open and signed in, just before the first text goes in; it is not a chat line, `lineOf` ignores it). There is no timer: a cold signed-out tab can take longer than any bound to find itself signed out, and a 3 s bound acknowledged such a turn first (BugHub bug-39f23a1d88ed-r20, 2026-12-15 15:29 JST). A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above); a browser loss before it queues the same ID too ("Nothing typed yet"). After it the delivery **fails visibly** and is never queued again: tools may already have run (a resend would run `sendmessage` twice and put the prompt in the chat twice). The login notice is still shown, so the Owner logs in before the next message. This is the same as gemini-web README section 4 (`AwaitingLogin` is reachable only from `Acquiring`).
 
 ## Steer into a running turn (Owner 2026-12-27)
 
