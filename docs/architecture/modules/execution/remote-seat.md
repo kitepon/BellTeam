@@ -126,7 +126,7 @@ State (execution's runtime launch record, per session name): `terminalMcp` = the
 flowchart LR
   T[target mcpServers = current] --> L[agent_launch with current]
   L -->|accepted| R[record terminalMcp = current]
-  L -->|resume refusal and saved differs from current| S[agent_launch again with saved]
+  L -->|AGENT_RESUME_CONFLICT and saved differs from current| S[agent_launch again with saved]
   S -->|accepted| K[record terminalMcp = saved]
   S -->|resume refusal| F[existing path: pty_close, fresh launch with current]
   L -->|resume refusal and saved equals current| F
@@ -136,11 +136,15 @@ flowchart LR
 | State | Event | Effect | Next |
 | --- | --- | --- | --- |
 | first attempt (current) | accepted (fresh, or a resume with the same names) | record `current` | running |
-| first attempt | resume refusal, `saved` != `current` (by name set) | one more launch, same args, `mcp_config` rebuilt with `saved`; nothing was launched by the refusal | saved attempt |
-| first attempt | resume refusal, same names | unchanged existing handling | existing |
-| saved attempt | accepted | record `saved`; the seat gets the new set at its next fresh launch | running |
+| first attempt | `AGENT_RESUME_CONFLICT`, `saved` != `current` (by name set) | one more launch inside the same `launchWith` (so the key-reload and fresh-after-close launches are covered too), same args, `mcp_config` rebuilt with the saved names (current definition where the name still exists, saved definition otherwise); nothing was launched by the refusal | saved attempt |
+| first attempt | `AGENT_RESUME_CONFLICT` with the same names, or `AGENT_RESUME_UNCONFIRMED` / `AGENT_RESUME_FAILED` | unchanged existing handling (no second attempt: a failed resume did start the CLI) | existing |
+| saved attempt | accepted | record what was sent; the seat gets the new set at its next fresh launch | running |
 | saved attempt | resume refusal | the refusal had another cause (model, settings): existing handling, whose fresh launch sends `current` | existing |
 | any | other error | unchanged existing handling; the record is not written | existing |
+
+The record is written from the arguments of the accepted launch, `{}` included, on every remote launch. Known limit: when `agent_launch` gets no answer but the seat did start, the record keeps the older names, and the conversation is lost only if the tool set changes again before the next resume.
+
+Removal condition: every supported terminal runs Aiterm 0.70.193 or later (it keeps the seat's saved names itself), then the second attempt and `terminalMcp` are removed.
 
 Self-exit: at most one extra attempt per launch; there is no latched state. A fork is a fresh launch and sends `current`. Local seats have no `target()` and are unchanged. A saved definition whose binary was removed starts the resumed seat without that tool; the next fresh launch drops it.
 

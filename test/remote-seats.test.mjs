@@ -21,7 +21,7 @@ const bot = { id: 'bot-aaaa1111', terminalId: 'mac-1', projectRoot: '/Users/quo/
 const code = value => Object.assign(new Error(value), { code: value })
 const terminal = { ref: 'owner-macbook', target: { host: 'mac', user: 'quo', port: 22 }, trustRevision: 't1', credentialRevision: 'c1' }
 
-function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {}, os } = {}) {
+function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {}, os, mcpServers } = {}) {
   const log = [], watchers = new Set(), queued = []
   const terminals = {
     connection: { async target(request) {
@@ -29,7 +29,7 @@ function fixture({ targetErrors = [], accountOwner = 'owner', onTarget = () => {
       onTarget(request)
       const failure = targetErrors.shift()
       if (failure) throw Object.assign(code(failure), { effect: 'not_started' })
-      return { terminal, cwd: request.projectRoot, accountOwner, ...(os ? { os } : {}) }
+      return { terminal, cwd: request.projectRoot, accountOwner, ...(os ? { os } : {}), ...(mcpServers ? { mcpServers: mcpServers() } : {}) }
     } },
     watch(listener) { watchers.add(listener); return () => watchers.delete(listener) },
   }
@@ -1104,6 +1104,35 @@ test('Aiterm launch refusal before any seat: not started with the proof and Aite
 
 // a67 (delivery-details.md): a wake whose agent_launch met a hibernated record and Aiterm refused its resume closes that
 // record and starts fresh once, with a new seat credential; any other refusal stays a launch failure.
+test('I4b: terminal MCP servers are spread first and recorded; a resume conflict asks once with the recorded names before anything is closed', async () => {
+  let offered = { kitetab: { command: 'node-1' } }
+  const { root, calls, transport, member } = await transportFixture({ mcpServers: () => offered })
+  try {
+    let conflicts = 0
+    const original = transport.client.call
+    transport.client.call = async (name, args, options) => {
+      if (name === 'agent_launch' && conflicts-- > 0) { calls.push({ name, args }); throw Object.assign(new Error('aiterm: AGENT_RESUME_CONFLICT: x'), { aitermResponseReturned: true }) }
+      return original(name, args, options)
+    }
+    const launched = () => calls.filter(call => call.name === 'agent_launch').map(call => call.args.mcp_config.mcpServers)
+    const recorded = async () => Object.values(await transport.readRuntimeLaunches())[0].terminalMcp
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(Object.keys(launched()[0]), ['kitetab', 'bellteam', 'call-bridge'])
+    assert.deepEqual(await recorded(), { kitetab: { command: 'node-1' } })
+    offered = { kitetab: { command: 'node-2' }, 'agent-desktop': { command: 'desk' } }
+    conflicts = 1; calls.length = 0
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(launched().map(servers => Object.keys(servers)), [['kitetab', 'agent-desktop', 'bellteam', 'call-bridge'], ['kitetab', 'bellteam', 'call-bridge']])
+    assert.equal(launched()[1].kitetab.command, 'node-2')
+    assert.equal(calls.some(call => call.name === 'pty_close'), false)
+    assert.deepEqual(await recorded(), { kitetab: { command: 'node-2' } })
+    conflicts = 2; calls.length = 0
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(calls.filter(call => ['agent_launch', 'pty_close'].includes(call.name)).map(call => call.name), ['agent_launch', 'agent_launch', 'pty_close', 'agent_launch'])
+    assert.deepEqual(await recorded(), offered)
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
 test('a67: AGENT_RESUME_CONFLICT on agent_launch closes the hibernated record and launches fresh once', async () => {
   const { root, calls, transport, member } = await transportFixture()
   try {

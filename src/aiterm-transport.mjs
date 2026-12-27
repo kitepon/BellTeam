@@ -880,6 +880,8 @@ export class AitermTransport {
     // harness-accounts.md: every seat runs on the 1st root; a 2nd seat differs only in the login the CLI gets (env token).
     const account = accountRead ? await accountRead : null
     let remote = null, issuedLaunch = false, machineLaunched = false, counted = null
+    // remote-seat.md "Terminal products' MCP servers": the terminal servers the accepted launch carried.
+    let sentTerminalMcp = {}
     try {
       this.requireStopVersion(bot.id, version)
       admissionCheck?.()
@@ -930,7 +932,7 @@ export class AitermTransport {
         resumeSavedEnv = seen?.exists === true && seen.state === 'hibernated' && seen.session_id === launchArgs.session_name
           && baseHarness(seen.harness) === baseHarness(launchArgs.harness)
       }
-      const launchWith = args => {
+      const attemptLaunch = args => {
         const invoke = plain => {
           this.membersAdmission.assertLease(membersLease)
           this.requireStopVersion(bot.id, version)
@@ -950,6 +952,18 @@ export class AitermTransport {
         }
         return strictAcp ? call(args)
           : launchWithMachine(args, call, name => { codeModeSkipped = name }, name => { machineSkipped = name })
+      }
+      // A resume must name the servers of its launch: on AGENT_RESUME_CONFLICT only, ask once more with the recorded names.
+      const launchWith = async args => {
+        sentTerminalMcp = remote?.terminalMcp ?? {}
+        try { return await attemptLaunch(args) } catch (error) {
+          if (!remote || resumeRefusal(error) !== 'AGENT_RESUME_CONFLICT') throw error
+          const saved = (await this.readRuntimeLaunches())[args.session_name]?.terminalMcp ?? {}
+          const current = remote.terminalMcp ?? {}
+          if (Object.keys(saved).sort().join() === Object.keys(current).sort().join()) throw error
+          sentTerminalMcp = Object.fromEntries(Object.entries(saved).map(([name, definition]) => [name, current[name] ?? definition]))
+          return attemptLaunch({ ...args, mcp_config: remote.configFor(sentTerminalMcp) })
+        }
       }
       try { launch = await launchWith(launchArgs) } catch (error) {
         // BugHub 3beb1932-r11: Aiterm names no field of a resume refusal, so the inputs it compared are logged (names and settings only, no values of env).
@@ -1078,7 +1092,7 @@ export class AitermTransport {
     // rules-relaunch.md: the revision of the rules this launch read, so a later render can be told from it.
     const rules = remote ? remote.rules : startupRules
     await this.recordRuntimeLaunch(session, runtime, harness,
-      { ...(/^[a-f0-9]{16}$/u.test(rules) ? { rules } : {}), ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}) } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}),
+      { ...(/^[a-f0-9]{16}$/u.test(rules) ? { rules } : {}), ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}), terminalMcp: sentTerminalMcp } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}),
         settings: seatSettings(this.resolveBot?.(bot.id) ?? bot) })
     try {
       this.membersAdmission.assertLease(membersLease)
