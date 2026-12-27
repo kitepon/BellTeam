@@ -16,7 +16,9 @@
 - `application-runtime.mjs` はこれらと公開/内部 HTTP・MCP を接続し、`start` で機能反映・通信口と監視を開始、`close` で予定・監視・HTTP・任意機能・transport・通知を順に閉じる。factory の import や構築だけで通信口や背景監視を開始しない。
 
 ### 外部 OSS との境界
-BellTeam は各 OSS の公開 CLI / MCP / API を使うアプリケーションであり、Aiterm・Steer・Throughline・mcp-lazy・RTK・testgate・call-bridge・Approval Box・Lattice の実行判断や製品状態を所有しない。各 OSS は BellTeam の台帳や内部パスがない環境でも単独で導入・起動・操作・更新できることを保つ（接続契約の正本は [data-flow.md](architecture/data-flow.md)）。
+BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます。それ以外の商用利用には、別途ライセンスが必要です。
+
+BellTeam は各製品の公開 CLI / MCP / API を使うアプリケーションであり、Aiterm・Steer・Throughline・mcp-lazy・RTK・testgate・call-bridge・Approval Box・Lattice の実行判断や製品状態を所有しない。各製品は BellTeam の台帳や内部パスがない環境でも単独で導入・起動・操作・更新できることを保つ（接続契約の正本は [data-flow.md](architecture/data-flow.md)）。
 
 ### HTTP / MCP 入口と責務分離
 - 公開入口は `web-gateway`（[modules/web/README.md](architecture/modules/web/README.md)。ブラウザ版 Web UI は 2026-11-22 に終了済みで、ネイティブアプリ向け `/api/*` と `/healthz` を本体へ転送し、それ以外は 410 を返す）と、`src/http-server.mjs` の `createBellTeamServer`（認証・要求ログ・共通失敗応答・接続終了）。

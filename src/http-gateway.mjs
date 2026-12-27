@@ -37,10 +37,10 @@ const endedPage = (lang, title, heading, body, site) => Buffer.from(`<!doctype h
 `)
 const SOURCE_LINK = '<a href="https://github.com/kitepon/BellTeam">https://github.com/kitepon/BellTeam</a>'
 const ENDED_NOTICE_JA = endedPage('ja', 'BellTeamのブラウザ版は終了しました', 'BellTeamのブラウザ版は終了しました。',
-  `BellTeamはアプリ（iPhone・iPad・Mac・Windows・Linux・Android）でお使いください。無料で使うには、公開されているソースコード（${SOURCE_LINK} 、MITライセンス）から自分でビルドしてください。`,
+  `BellTeamはアプリ（iPhone・iPad・Mac・Windows・Linux・Android）でお使いください。非商用で無料で使うには、公開されているソースコード（${SOURCE_LINK}）から自分でビルドしてください。BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます。それ以外の商用利用には、別途ライセンスが必要です。`,
   'BellTeamの案内ページ（https://bellteam.kitepon.dev/）')
 const ENDED_NOTICE_EN = endedPage('en', 'The BellTeam browser version has ended', 'The BellTeam browser version has ended.',
-  `Please use the BellTeam apps (iPhone, iPad, Mac, Windows, Linux and Android). To use BellTeam for free, build it yourself from the public source code (${SOURCE_LINK}, MIT License).`,
+  `Please use the BellTeam apps (iPhone, iPad, Mac, Windows, Linux and Android). For noncommercial use, you can use BellTeam for free by building it yourself from the public source code (${SOURCE_LINK}). BellTeam's source code is MIT-licensed. The server also bundles Lattice, licensed under PolyForm Noncommercial 1.0.0, which is free for noncommercial use. While your BellTeam subscription is active, you may also use it for business as part of BellTeam. Any other commercial use requires a separate license.`,
   'BellTeam website (https://bellteam.kitepon.dev/)')
 // Japanese only when the most preferred language is ja; entries with q=0 or a non-numeric q are ignored, ties keep header order.
 function prefersJapanese(header = '') {

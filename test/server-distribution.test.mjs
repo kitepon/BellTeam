@@ -15,7 +15,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
   await mkdir(join(root, 'scripts'))
   await copyFile(new URL('../scripts/package-server.mjs', import.meta.url), join(root, 'scripts/package-server.mjs'))
   const paths = [
-    'Dockerfile', '.dockerignore', 'package.json', 'package-lock.json', 'src/supervisor.mjs',
+    'Dockerfile', '.dockerignore', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'package.json', 'package-lock.json', 'src/supervisor.mjs',
     'integrations/bellteam.mjs', 'config/common-agents.md', 'config/common-agents-gemini-web.md', 'config/harness-products.json', 'config/lattice-harness-entries.json', 'config/rtk-harness-entries.json', 'config/ratchet-harness-entries.json', 'config/ratchet-LICENSE', 'config/ratchet/user-guidance', 'scripts/lattice-sensor-init', 'config/models.json',
     'config/setup-guide.json', 'config/ponytail-LICENSE', 'config/ssh/90-bellteam-timeout.conf', 'docs/bot-environment.md', 'docs/onboarding.md',
     'config/web-gateway-verification.json', 'config/web-gateway-trusted-root.jsonl',
@@ -75,6 +75,7 @@ test('配布archiveはcommitから必要な公開ファイルを収録し個人�
   assert.ok(pathsInArchive.includes('distribution/server/emergency-body.sh') && pathsInArchive.includes('scripts/emergency-body.py'))
   assert.ok(pathsInArchive.includes('config/setup-guide.json'))
   assert.ok(pathsInArchive.includes('config/ponytail-LICENSE'))
+  for (const notice of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) assert.ok(pathsInArchive.includes(notice), notice)
   assert.ok(pathsInArchive.includes('docs/onboarding.md'))
   for (const name of bridgeFiles) assert.ok(pathsInArchive.includes(`bridge/${name}`))
   assert.ok(!pathsInArchive.includes('bridge/bridge.env'), '利用者のBridge認証設定は配布しない')
