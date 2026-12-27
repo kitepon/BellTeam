@@ -43,6 +43,8 @@ export class BotRegistry extends Map {
   #previewBases = new WeakMap()
   #instructionWrites = new Map()
   #removalOperations = new Map()
+  #rebinds = new Map()
+  #docsDrains = new Map()
 
   constructor(options) {
     const { seedPath, botsRoot, now = () => new Date(), id = randomUUID, botId = () => `bot-${randomUUID().slice(0, 8)}`, onChange = async () => {}, models = new LiveModelCatalog(), migrateV8 = true } = options
@@ -292,9 +294,9 @@ export class BotRegistry extends Map {
         const sources = new Set([current.terminalId, ...(current[pendingDocsSources] ?? [])])
         sources.delete(profile.terminalId)
         profile[pendingDocsSources] = [...sources]
+        this.#rebinds.set(id, (this.#rebinds.get(id) ?? 0) + 1)
       }
       await this.writeProfile(profile)
-      if (rebound && (!profile.terminalId || saved.folderCheck?.checked)) await this.#syncPendingDocs(profile)
       await this.refresh()
     })
     const previous = this.#instructionWrites.get(id) ?? Promise.resolve()
@@ -408,33 +410,49 @@ export class BotRegistry extends Map {
     saved.folderCheck = { checked: reason === null && result.botDir?.ready === true, reason, observedAt, ...(action ? { action } : {}) }
   }
 
-  async retryPendingDocs(id, terminalId) {
-    if (!this.get(id)?.[pendingDocsSources]?.length) return
-    await this.#mutateProfile(id, async () => {
-      await this.refresh()
-      const profile = this.get(id)
-      if (profile?.terminalId === terminalId) await this.#syncPendingDocs(profile)
-    })
+  // remote-seat.md "Pending-docs drain": one job per Bot; the profile lock is never held during the copy.
+  drainPendingDocs(id, proceed = () => true) {
+    let job = this.#docsDrains.get(id)
+    if (!job) {
+      job = this.#drainPendingDocs(id, proceed).finally(() => this.#docsDrains.delete(id))
+      this.#docsDrains.set(id, job)
+    }
+    return job
   }
 
-  async #syncPendingDocs(profile) {
-    const sources = profile[pendingDocsSources]
-    if (!sources?.length || !this.terminals.syncDocs || profile.terminalId === 'container') return
-    const botId = profile.id, to = profile.terminalId || 'container'
-    const remaining = []
-    for (const terminalId of sources) {
-      // The provider reserves this endpoint for the local container.
-      if (terminalId === 'container') { remaining.push(terminalId); continue }
-      const from = terminalId || 'container'
-      try {
-        const receipt = await this.terminals.syncDocs({ botId, from, to })
-        if (receipt?.botId === botId && receipt.from === from && receipt.to === to && receipt.reason === null) continue
-      } catch { /* Keep the source queued if the provider is unavailable or the transfer was interrupted. */ }
-      remaining.push(terminalId)
-    }
-    if (remaining.length < sources.length) {
-      await this.writeProfile({ ...profile, [pendingDocsSources]: remaining })
-      await this.refresh()
+  async #drainPendingDocs(id, proceed) {
+    let again = true
+    while (again && proceed() && this.get(id)?.[pendingDocsSources]?.length && this.terminals.syncDocs) {
+      again = false
+      let profile, rebinds
+      await this.#mutateProfile(id, async () => {
+        await this.refresh()
+        profile = this.get(id)
+        rebinds = this.#rebinds.get(id)
+      })
+      const sources = profile?.[pendingDocsSources]
+      if (!sources?.length || profile.terminalId === 'container') return
+      const to = profile.terminalId || 'container', copied = new Set()
+      for (const terminalId of sources) {
+        if (!proceed()) break
+        // The provider reserves this endpoint for the local container.
+        if (terminalId === 'container') continue
+        const from = terminalId || 'container'
+        try {
+          const receipt = await this.terminals.syncDocs({ botId: id, from, to })
+          if (receipt?.botId === id && receipt.from === from && receipt.to === to && receipt.reason === null) copied.add(terminalId)
+        } catch { /* Keep the source queued if the provider is unavailable or the transfer was interrupted. */ }
+      }
+      await this.#mutateProfile(id, async () => {
+        await this.refresh()
+        const latest = this.get(id)
+        if (!latest) return
+        // A rebind during the copy: the files may have gone to a former target, or a source was written again.
+        if (this.#rebinds.get(id) !== rebinds) { again = true; return }
+        if (!copied.size) return
+        await this.writeProfile({ ...latest, [pendingDocsSources]: (latest[pendingDocsSources] ?? []).filter(source => !copied.has(source)) })
+        await this.refresh()
+      })
     }
   }
 
@@ -862,7 +880,6 @@ export class BotRegistry extends Map {
     await this.refresh()
     const profile = this.get(id)
     if (!profile) throw new Error(`BOT_NOT_FOUND: ${id}`)
-    if (!profile.terminalId) await this.retryPendingDocs(id, '')
     await this.projectFiles.prepareStartupContext(profile, `${shortTermMemory.trim()}\n`, await this.#body(profile, shortTermMemory.trim()))
   }
 

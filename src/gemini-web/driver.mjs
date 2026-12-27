@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto'
 import { REPAIR_HINT, buildPreamble, formatResult, parseMcpCalls } from './mcp-call.mjs'
 import { NEW_CHAT } from './tool-hub.mjs'
-import { chatIdOf } from './gemini-page.mjs'
+import { CONNECTOR_NAME, chatIdOf } from './gemini-page.mjs'
 
 export const MAX_CHARS = 600_000 // shortcut: guessed chat size limit, measure on the live service and replace
 export const MAX_PASTE_CHARS = 15_000 // shortcut: guessed composer paste limit (a 37,817-char paste lost its end live), measure on the live service and replace
@@ -49,7 +49,7 @@ const output = result => (typeof result === 'string' ? result : result?.text ?? 
 
 // pseudoMcp: FROZEN off (Owner 2026-12-15, README §3). false = the reply is the answer: no tool preamble, no <mcp_call> parsing, no <mcp_result> paste-back, no hub. true = the old tool loop (kept only for the connector work and its tests).
 // connectorMention: the official BellTeam MCP connector's @ name in Gemini Web (exact string, README §3); '' = off.
-export const CONNECTOR_MENTION = '@Bellteam Mcp'
+export const CONNECTOR_MENTION = '@' + CONNECTOR_NAME
 // The connector takes a required seatId: each seat tells Gemini its own botId (README §3).
 export const seatCue = botId => `(seatId: ${botId})`
 // A fork (ask_readonly side session) tells the connector its own sessionName; the start context above it names the parent botId, which Gemini must not copy.

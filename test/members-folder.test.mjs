@@ -30,7 +30,7 @@ async function fixture(t, reason = () => null, existing = {}) {
     if (['project.readPreviousSession', 'project.composeInstructions'].includes(method)) return ''
     if (method === 'terminals.docs.sync') {
       syncs.push(params)
-      return { ...params, observedAt: '2026-12-09T00:00:00.000Z', ...syncReceipt(params) }
+      return { ...params, observedAt: '2026-12-09T00:00:00.000Z', ...await syncReceipt(params) }
     }
     if (method === 'terminals.workspaceRoot') {
       lookups.push(params.terminalId)
@@ -134,9 +134,11 @@ test('only an existing seat rebind copies missing docs in each host direction; c
   for (const terminalId of ['mac', 'fox', '']) {
     const { bot } = await f.request('profile.update', { botId: 'bot-a', changes: { terminalId } })
     assert.equal(bot.terminalId, terminalId)
-    assert.deepEqual(Object.getOwnPropertySymbols(bot), [])
+    assert.equal(JSON.stringify(bot).includes('pendingDocsSources'), false)
+    await f.request('profile.syncPendingDocs', { botId: 'bot-a' })
   }
   await f.request('profile.startup', { botId: 'bot-a', shortTermMemory: '' })
+  await f.request('profile.syncPendingDocs', { botId: 'bot-a' })
   assert.deepEqual(f.syncs, [
     { botId: 'bot-a', from: 'container', to: 'mac' },
     { botId: 'bot-a', from: 'mac', to: 'fox' },
@@ -161,25 +163,30 @@ test('offline rebind survives restart and retries once a current workspace launc
   assert.deepEqual(f.syncs, [])
   f.syncWith(() => ({ reason: 'TERMINAL_UNAVAILABLE' }))
   await request('profile.launchContext', launch)
+  assert.deepEqual(f.syncs, [], 'the launch itself makes no transfer')
+  const drain = () => request('profile.syncPendingDocs', { botId: 'bot-a' })
+  await drain()
   assert.deepEqual((await stored()).pendingDocsSources, [''])
   offline = false
   f.syncWith(() => ({ reason: null }))
-  await request('profile.launchContext', launch)
+  await drain()
   assert.equal((await stored()).pendingDocsSources, undefined)
-  await request('profile.launchContext', launch)
+  await drain()
   assert.deepEqual(f.syncs, Array(2).fill({ botId: 'bot-a', from: 'container', to: 'mac' }))
 })
 
 test('a second move retains unresolved sources and container startup retries an unavailable terminal', async t => {
   const f = await fixture(t)
   f.syncWith(({ from }) => ({ reason: from === 'container' ? 'TERMINAL_UNAVAILABLE' : null }))
-  const update = terminalId => f.request('profile.update', { botId: 'bot-a', changes: { terminalId } })
+  const drain = () => f.request('profile.syncPendingDocs', { botId: 'bot-a' })
+  const update = async terminalId => { await f.request('profile.update', { botId: 'bot-a', changes: { terminalId } }); await drain() }
   await update('mac')
   await update('fox')
   f.syncWith(() => ({ reason: 'TERMINAL_UNAVAILABLE' }))
   await update('')
   f.syncWith(() => ({ reason: null }))
   await f.request('profile.startup', { botId: 'bot-a', shortTermMemory: '' })
+  await drain()
   assert.deepEqual(f.syncs.map(({ from, to }) => [from, to]), [
     ['container', 'mac'], ['mac', 'fox'], ['container', 'fox'], ['fox', 'container'], ['fox', 'container'],
   ])
@@ -201,7 +208,7 @@ test('docs sync accepts only the closed request and receipt formats', () => {
 test('an existing terminal named container is never mistaken for the server endpoint', async t => {
   const f = await fixture(t)
   f.roots.set('container', '/home/fixture/BellTeam')
-  const update = terminalId => f.request('profile.update', { botId: 'bot-a', changes: { terminalId } })
+  const update = async terminalId => { await f.request('profile.update', { botId: 'bot-a', changes: { terminalId } }); await f.request('profile.syncPendingDocs', { botId: 'bot-a' }) }
   await update('container')
   await update('fox')
   assert.deepEqual(f.syncs, [{ botId: 'bot-a', from: 'container', to: 'fox' }])
@@ -219,4 +226,33 @@ test('project instructions write accepts only the closed request and receipt for
     assert.throws(() => validateMembersEffect(method, bad, context), { code: 'MEMBERS_INPUT_INVALID' })
   for (const bad of [{ ...receipt, extra: true }, { ...receipt, reason: undefined }, { ...receipt, bytes: -1 }])
     assert.throws(() => validateMembersEffectResult(method, bad), { code: 'MEMBERS_RESULT_INVALID' })
+})
+
+test('launch and save answer while a copy hangs; one job per Bot; a rebind during the copy removes no source', async t => {
+  const f = await fixture(t)
+  let release, started
+  const hung = new Promise(resolve => { release = resolve }), copying = new Promise(resolve => { started = resolve })
+  f.syncWith(() => { started(); return hung })
+  await f.request('profile.update', { botId: 'bot-a', changes: { terminalId: 'mac' } })
+  const drain = () => f.request('profile.syncPendingDocs', { botId: 'bot-a' })
+  const first = drain(), joined = drain()
+  await copying
+  // Saving and launching answer while the copy is still unresolved (the lock is not held).
+  await f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '' })
+  await f.request('profile.update', { botId: 'bot-a', changes: { terminalId: 'fox' } })
+  assert.equal(f.syncs.length, 1)
+  f.syncWith(() => ({ reason: null }))
+  release({ reason: null })
+  await Promise.all([first, joined])
+  assert.deepEqual(f.syncs.map(({ from, to }) => [from, to]), [['container', 'mac'], ['mac', 'fox'], ['container', 'fox']])
+  assert.equal(JSON.parse(await readFile(join(f.root, 'state/bots/bot-a/bot.json'), 'utf8')).pendingDocsSources, undefined)
+})
+
+test('a local gemini-web seat launches without a copy and the drain settles its stale source', async t => {
+  const f = await fixture(t, undefined, { harness: 'gemini-web', runtimeMode: 'turbo', terminalId: '', pendingDocsSources: ['fox'] })
+  await f.request('profile.launchContext', { botId: 'bot-a', sessionName: 'bot-a', shortTermMemory: '' })
+  await f.request('profile.startup', { botId: 'bot-a', shortTermMemory: '' })
+  assert.deepEqual(f.syncs, [])
+  await f.request('profile.syncPendingDocs', { botId: 'bot-a' })
+  assert.deepEqual(f.syncs, [{ botId: 'bot-a', from: 'fox', to: 'container' }])
 })

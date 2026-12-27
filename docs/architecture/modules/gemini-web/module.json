@@ -66,6 +66,7 @@
     "test/gemini-web-dom-fixtures.test.mjs",
     "test/fixtures/gemini-web/consent-card-jp.json",
     "test/fixtures/gemini-web/consent-card-en.json",
+    "test/fixtures/gemini-web/consent-card-draft-approval.json",
     "test/fixtures/gemini-web/finished-reply-ghost-stop.json",
     "test/fixtures/gemini-web/composer-ready.json",
     "test/fixtures/gemini-web/mode-picker.json",

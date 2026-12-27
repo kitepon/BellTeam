@@ -423,6 +423,28 @@ launcher --DNS 127.0.0.11--> "bellteam" (the Body service name)
 
 States and events: rows `sc-peer-*` of the stateful table above.
 
+### Seats cannot reach the control port (SEC-359, design, not implemented)
+
+The peer check above cannot stop a seat: seats (uid 1000) run inside the `bellteam` container, so they have the Body's address. The boundary between the Body server (uid 1001) and seats is file permission, so the control port moves from TCP to the launcher's existing unix socket on a volume only the Body server user can traverse.
+
+```
+Body server (uid 1001, gid 1001) --unix /run/bellteam-browser/sidecar.sock--> launcher (uid 1002) --> slot Chromium
+seat (uid 1000, gid 1000) --X--> directory 1002:1001 0750 (cannot traverse)
+seat / run-host / other container --X--> TCP 7788 (listens on the sidecar's loopback only, for the healthcheck)
+```
+
+| Item | Contract |
+|---|---|
+| Volume | Named volume `browser-control` (`driver: local`, `driver_opts: {type: tmpfs, device: tmpfs, o: "uid=1002,gid=1001,mode=0750,size=1m"}`; Docker does not apply changed options to an existing volume, so a later change needs a new volume name), mounted at `/run/bellteam-browser` with `nocopy` in `bellteam` and `bellteam-browser` only; it replaces the sidecar's own tmpfs there |
+| Sidecar | `BELLTEAM_BROWSER_LISTEN=127.0.0.1:7788`. Launcher code is unchanged: it already removes a stale socket before listening, listens with mode 0666 (the directory is the boundary) and serves every route and the CDP upgrade on it |
+| Body | `BELLTEAM_BROWSER_SIDECAR=/run/bellteam-browser/sidecar.sock`. Body code is unchanged: drivers, runtime monitor and CDP upgrade already take a socket path |
+| Existing installs | The host updater rewrites the saved model (distribution module), only when the Body's endpoint is exactly `http://bellteam-browser:7788`; an operator's own endpoint is left alone. Rollback restores the previous model. The rewrite and the add-a-missing-sidecar path share one step that sets the Body endpoint, the Body mount, the volume definition and the sidecar's LISTEN, tmpfs and mount together (a path that copies the endpoint without the Body mount leaves the Body Unreachable for good). The first swap is run by the old updater, which moves only image and limits, so `sidecar_converged()` is also false while the endpoint is the TCP one and the running Body ships the socket one. Tests: old model with the current pin is not converged; after the rewrite it is; an operator's own endpoint is converged; both paths yield the full model |
+| Same change set | The endpoint default and distribution rows and the network-membership text of this README, the compose comment about the Body getting no mount, `distribution/server/README.md` (storage on the Body), `test/browser-sidecar-compose.test.mjs` and `test/container-update-host.test.py` |
+| Known limit | Seats have `sudo NOPASSWD: ALL` in the Body image (the Owner-held limit stated in `auth-mediation/README.md`), and root passes a 0750 directory. This ends plain access by a seat; it does not stop a seat that uses sudo |
+| Protection (named) | Privilege escalation: a seat must not drive another profile, the Owner's signed-in browser included |
+| Self-exit | No latched state. A Body or sidecar restart reconnects to the socket; while the sidecar is down the Body's existing probe and next call retry. The tmpfs is emptied when both containers are gone and the launcher recreates the socket |
+| Done | On a live install a seat (uid 1000, without sudo) gets no answer from the socket (`EACCES`) or from TCP 7788 (refused), and the Body's `/api/browser/runtime` is `ready` |
+
 ## Managed browser runtime `browser-runtime` (design d1, implemented i2, 2026-12-19; audit BR-01..06 and Trony's BR-06 ruling)
 
 Status: **implemented** (launcher `/v1/status`, slot watchdog, stuck isolation, bounded self-exit, `.boot.json`; Body runtime-monitor, `GET /api/browser/runtime`, MCP `browser_runtime_status`, topic `browser`, refusal and Update Center wiring). Owner ruling 2026-12-19 (relayed by Trony): the browser must not be a separate box a coordinator resets by hand; BellTeam must see and manage its state. The state tables are in the canonical stateful block above (rows `rt-*` Runtime, `rts-*`/`sc-*` Slot, `l3-*` Launcher). Not yet verified on a real host: the host operation `restart_companion` (Centi, rabbit run) and the live probe against real Chromium.

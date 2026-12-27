@@ -618,19 +618,21 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // Terminal workspace root (Owner ruling 2026-12-09 19:14 JST): with the existing path_status/make_dir only (no Aiterm op), refuse a root that is or lies
   // inside a Git work tree (a `.git` at or above it), then make <root>/bots/<botId>/{docs,work,environment,assets,assets/character-sheet} and <root>/shared.
   // Idempotent, so launch and startup repeat it. Availability is a reason, never a throw.
-  // F61: the workspaceRevision of the last full folder pass per terminal and Bot (terminals/README.md "One full folder pass per terminal state").
+  // F61: the workspaceRevision of the last ready receipt per terminal and Bot; only the writers read it (terminals/README.md "One-command folder pass").
   const remembered = new Map()
   const folderKey = (terminalId, botId) => `${terminalId}\n${botId}`
-  // F98: one command on the pinned ssh (no direct remote, any failure or a moved pin = false). No cwd under the workspace root: it may be gone.
-  async function layoutReady(record, botDir, pin, current) {
-    if (typeof native.runRemote !== 'function') return false
+  // The whole folder pass as one command on the pinned ssh: 'ready', 'git', or null = no verdict (no direct remote, any failure or a moved pin).
+  // No cwd under the workspace root: it may be gone.
+  async function layoutPass(record, botDir, pin, current) {
+    if (typeof native.runRemote !== 'function') return null
     try {
       const built = await remoteForNow(record.terminalId, { direct: true })
-      if (!built.remote || !current() || !await docsPinned(record.terminalId, { pin })) return false
+      if (!built.remote || !current() || !await docsPinned(record.terminalId, { pin })) return null
       const answer = await native.runRemote({ remote: built.remote, os: record.os, cwd: '/', ...remoteCommand('layout', botDir), input: '', timeoutMs: 20_000, maxBuffer: 65536 })
-      const ok = answer.exitCode === 0 && Boolean(JSON.parse(String(answer.stdout).trim().split('\n').at(-1)).ok)
-      return ok && current() && Boolean(await docsPinned(record.terminalId, { pin }))
-    } catch { return false }
+      const ok = answer.exitCode === 0 ? JSON.parse(String(answer.stdout).trim().split('\n').at(-1)).ok : null
+      const verdict = ok?.git === true ? 'git' : Number.isInteger(ok?.dirs) ? 'ready' : null
+      return current() && await docsPinned(record.terminalId, { pin }) ? verdict : null
+    } catch { return null }
   }
   const workspace = request => {
     const { terminalId, botId, workspaceRevision } = request ?? {}
@@ -642,26 +644,24 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       observation.workspaceRevision = workspacePin(record, generation)
       return workspaceRevision !== undefined && workspaceRevision !== observation.workspaceRevision ? 'TERMINAL_TARGET_CHANGED' : null
     }
-    let fullPass = false
     return track(async () => {
       const answer = await onFolder(terminalId, observation, null, {}, null, async (session, record, current) => {
       const os = record.os
       const root = observation.workspaceRoot
       // A registry change in flight (or a sleeping host that answers late) never yields a ready receipt for the old workspace.
       const run = stepper(session, current)
-      if (await insideGit(run, os, root)) return 'FOLDER_INSIDE_GIT_REPO'
-      if (botId === undefined) return null
+      if (botId === undefined) return await insideGit(run, os, root) ? 'FOLDER_INSIDE_GIT_REPO' : null
       const bot = childPath(os, childPath(os, root, 'bots'), botId)
       const at = (...names) => names.reduce((dir, name) => childPath(os, dir, name), bot)
       const layout = { docs: at('docs'), work: at('work'), environment: at('environment'), assets: at('assets'), characterSheet: at('assets', 'character-sheet') }
-      observation.botDir = { path: bot, ...layout, shared: childPath(os, root, 'shared'), ready: false }
+      const botDir = { path: bot, ...layout, shared: childPath(os, root, 'shared'), ready: false }
       const usable = made => made?.exists && made.directory && made.writable
-      const key = folderKey(terminalId, botId)
-      if (remembered.get(key) === observation.workspaceRevision) {
-        if (await layoutReady(record, bot, observation.workspaceRevision, current)) { observation.botDir.ready = true; return null }
-        remembered.delete(key) // the full pass below recreates what it can and names the FOLDER_* reason, in this same session
-      }
-      fullPass = true
+      const verdict = await layoutPass(record, bot, observation.workspaceRevision, current)
+      if (verdict === 'git') return 'FOLDER_INSIDE_GIT_REPO'
+      if (verdict === 'ready') { observation.botDir = { ...botDir, ready: true }; return null }
+      // No verdict: the serial pass in this same session, which names the FOLDER_* reason.
+      if (await insideGit(run, os, root)) return 'FOLDER_INSIDE_GIT_REPO'
+      observation.botDir = botDir
       // Parents first: make_dir is not assumed to create them.
       for (const dir of [root, childPath(os, root, 'bots'), observation.botDir.shared, bot, layout.docs, layout.work, layout.environment, layout.assets, layout.characterSheet]) {
         const made = await run('make_dir', { path: dir })
@@ -673,7 +673,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       if (botId !== undefined) {
         const key = folderKey(terminalId, botId)
         if (answer.reason !== null || !answer.botDir?.ready) remembered.delete(key)
-        else if (fullPass) remembered.set(key, answer.workspaceRevision) // a shortened pass never sets: a failed write meanwhile stays forgotten
+        else remembered.set(key, answer.workspaceRevision)
       }
       return answer
     })

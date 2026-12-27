@@ -66,15 +66,22 @@ export const BUSY_OF = `(last => { const vis = e => { const r = e.getBoundingCli
 // Gemini asks before a connector tool runs (live 2026-12-16: 'Gemini に lattice の使用を許可しますか？' with 許可しない / 今回のみ許可 / 常に許可) and stays generating until a person answers.
 // gw72: one box test for the card finders and for press(): a card that is animating open or closed has width > 0 and height 0; it is not there yet (BugHub 7681ba25 r34: CONSENT_OF matched it, press() refused it in 0 ms and the click credit was already spent).
 const BOX_VISIBLE = `(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' })`
-const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => /^(?:今回のみ許可|常に許可|Allow once|Always allow)$/iu.test((e.innerText ?? '').trim()))`
+// The display name Gemini shows for the BellTeam connector: the @ mention (driver) and the heading of its draftApproval card.
+export const CONNECTOR_NAME = 'Bellteam Mcp'
+const CONSENT_ALL = `[...document.querySelectorAll('button')].filter(e => e.getAttribute('data-test-id') === 'confirmation-primary-button-0' || /^(?:今回のみ許可|常に許可|Allow once|Always allow)$/iu.test((e.innerText ?? '').trim()))`
+// draftApproval card (live 2026-12-27: 許可しない / 許可する, no 常に許可) is matched by its test id: it is a card to stop on, never a reply.
 // gw43: an actionable card is a visible, enabled allow button, whenever it appeared. send() refuses to paste into a thread that still has one (the thread would answer with a canned refusal), awaitReply() ends the wait on one.
-export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e)); if (!b.length) return ''; let e = b[0], text = (e.innerText ?? '').trim(); for (let i = 0; i < 6 && e.parentElement && !/^(?:BODY|MAIN|SECTION)$/iu.test(e.parentElement.tagName ?? ''); i++) { e = e.parentElement; const t = (e.innerText ?? '').trim(); if (!t) continue; if (t.length > 600) break; text = t; if (/[?？]/u.test(t)) break } return text.slice(0, 200) })()`
-// gw47 (Owner K-V8SEGH): the only button pressed automatically is a visible, enabled 常に許可 / Always allow, scrolled into view; never 許可しない / Don't allow, never 今回のみ許可.
-export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e) && /^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim())); b?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return b ?? null })()`
+export const CONSENT_OF = `(() => { const b = ${CONSENT_ALL}.filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e)); if (!b.length) return ''; let e = b[0], text = (e.innerText ?? '').trim(); for (let i = 0; i < 6 && e.parentElement && !(/^(?:BODY|MAIN|SECTION)$/iu.test(e.parentElement.tagName ?? '') && e.parentElement.getAttribute?.('data-test-id') !== 'confirmation-action-card'); i++) { e = e.parentElement; const t = (e.innerText ?? '').trim(); if (!t) continue; if (t.length > 600) break; text = t; if (/[?？]/u.test(t)) break } return text.slice(0, 200) })()`
+// gw47 (Owner K-V8SEGH, amended 2026-12-27 K-DFC5SH): pressed automatically are only a visible, enabled 常に許可 / Always allow, and 許可する / Allow on BellTeam's own draftApproval card, scrolled into view; never 許可しない / Don't allow, never 今回のみ許可.
+// The card heading is its first h3, outside the body and the details preview (which show tool-provided content).
+const BELLTEAM_ALLOW = `(e => { if (e.getAttribute('data-test-id') !== 'confirmation-primary-button-0' || !/^(?:許可する|Allow)$/iu.test((e.innerText ?? '').trim())) return false; const h = e.closest?.('section[data-test-id="confirmation-action-card"][data-card-style="draftApproval"]')?.querySelector('h3'); return !!h && !h.closest('[data-test-id="confirmation-body"], [data-test-id="confirmation-collapsed-details"]') && (h.innerText ?? '').trim() === ${JSON.stringify(CONNECTOR_NAME)} })`
+export const ALWAYS_BTN = `(() => { const b = ${CONSENT_ALL}.find(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true' && ${BOX_VISIBLE}(e) && (/^(?:常に許可|Always allow)$/iu.test((e.innerText ?? '').trim()) || ${BELLTEAM_ALLOW}(e))); b?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return b ?? null })()`
 const MAX_CLICKS_PER_CARD = 2
 // gw49: a reply that has finished (thumb_up, no aria-busy) while Stop is still on screen is a ghost Stop; THOUGHTS_OF is part of the progress signature.
 export const FINISHED_OF = `(last => !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up') && !last.closest('[aria-busy="true"]') && !last.querySelector('[aria-busy="true"]'))`
 const THOUGHTS_OF = `[...document.querySelectorAll('model-thoughts')].reduce((a, e) => a + (e.innerText || '').length, 0)`
+// The notice Gemini renders inside a reply node we stopped (live 2026-12-27, 試験席: 'stop_circle\n停止しました'; en UI: 'You stopped this response'). It is the page's text, not the reply.
+const STOPPED_NOTICE = /^[ \t]*(?:stop_circle[ \t]*\n\s*[^\n]*|You stopped this response[ \t]*)$/gmu
 const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
 // gw50: the in-page expressions below are exported so the fixture replay tests run the production strings, not copies.
 export const SEGMENT_TASK = `[...document.querySelectorAll(${JSON.stringify(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
@@ -122,7 +129,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
   const allowConsent = async (card, tail) => {
     const stuck = why => fail('GEMINI_WEB_CONNECTOR_CONSENT', `connector consent card ${why}${tail} ${JSON.stringify(card)}`)
     const prev = await evaluate(`(() => { const b = ${ALWAYS_BTN}; return b ? Number(b.getAttribute('data-bt-allow-clicks') || 0) : null })()`)
-    if (prev === null) throw stuck('has no 常に許可 / Always allow button')
+    if (prev === null) throw stuck('has no button that may be pressed (常に許可 / Always allow, or 許可する on a ' + CONNECTOR_NAME + ' card)')
     if (prev >= MAX_CLICKS_PER_CARD) throw stuck('stays after auto-allow')
     const seq = String(++pressSeq), mine = `button[data-bt-allow-press="${seq}"]`
     await evaluate(`(() => { const b = ${ALWAYS_BTN}; b?.setAttribute('data-bt-allow-press', '${seq}') })()`)
@@ -370,7 +377,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           await page.stop(); steer.onInterrupt()
           let after = state
           for (let i = 0; i < Math.ceil(3000 / pollMs) && after.busy; i++) { await sleep(pollMs); after = await read() }
-          return String(after.text || text)
+          return String(after.text || text).replace(STOPPED_NOTICE, '').trim()
         }
         if (text !== last || (state.busy && !state.ghost)) { last = text; since = Date.now() }
         // A finished reply with a ghost Stop still settles: press the Stop once and return the text.

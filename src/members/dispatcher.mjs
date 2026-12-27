@@ -210,7 +210,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     if (key && await localStamp(botId) === stamp) rulesCache.set(botId, { key, revision })
     return revision
   }
-  // Remote seat C1/C6: compose home and project instructions, after any pending docs copy for this cwd.
+  // Remote seat C1/C6: compose home and project instructions.
   async function launchContext({ botId, shortTermMemory, forkCwd, writeStatic }) {
     const profile = await withWorkspace(await currentBot(botId))
     if (!profile.terminalId) {
@@ -223,7 +223,6 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     }
     if (!profile.projectRoot && forkCwd === undefined) throw new Error('TERMINAL_NOT_FOUND')
     const serverDocs = forkCwd !== undefined && forkCwd !== profile.projectRoot
-    if (!serverDocs) await bots.retryPendingDocs(botId, profile.terminalId)
     const member = await composeMember(profile, shortTermMemory.trim())
     // Static layers 1-4, then the remote note and the short-term memory (job-titles.md, remote seats).
     const at = member.lastIndexOf(MEMORY_HEADING)
@@ -311,6 +310,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
         const bot = await bots.create(params.input, params.id === undefined ? { saved } : { id: params.id, saved })
         return { bot: await titled(await withWorkspace(bot)), ...saved }
       }
+      case 'profile.syncPendingDocs': await bots.drainPendingDocs(params.botId, () => accepting && !exiting); return { done: true }
       case 'profile.launchContext': return { launchContext: await launchContext(params) }
       case 'docs.list': await currentBot(params.botId); return { files: await call('project.docs.list', { botId: params.botId }) }
       case 'docs.read': await currentBot(params.botId); return call('project.docs.read', params)
@@ -406,7 +406,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     ;(callback ? validateMembersCallback : validateMembersRequest)(method, params, context)
     assertContext(context)
     return track(() => contexts.run(context, async () => {
-      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'profile.rulesRevision', 'docs.list', 'docs.read', 'docs.write', 'jobTitles.read', 'jobTitles.request', 'jobTitles.requests'].includes(method)
+      const changesProjection = !['profiles.cli', 'profiles.read', 'profile.read', 'profile.preview', 'removals.read', 'owner.read', 'rules.read', 'rules.history', 'schedules.list', 'profile.launchContext', 'profile.syncPendingDocs', 'profile.rulesRevision', 'docs.list', 'docs.read', 'docs.write', 'jobTitles.read', 'jobTitles.request', 'jobTitles.requests'].includes(method)
       try {
         const result = await execute(method, params)
         validateMembersResult(method, result)
