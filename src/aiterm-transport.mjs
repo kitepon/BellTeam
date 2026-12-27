@@ -29,7 +29,7 @@ import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { aitermFailureCause, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
-import { GeminiWebSeats } from './gemini-web-seat.mjs'
+import { GeminiWebSeats, REROUTE } from './gemini-web-seat.mjs'
 import { captureRuntime as captureSelectedRuntime } from './runtime-selection.mjs'
 import { normalizeSeatCapabilities, OBSERVE_RESULT_SCHEMA } from './execution-seat-capabilities.mjs'
 import { MachineStreamReaders } from './machine-stream-reader.mjs'
@@ -1969,16 +1969,18 @@ export class AitermTransport {
         check()
         dispatchStarted = true
         // gw05: no Aiterm session; the callbacks, failure path and release below are the same as for any delivery.
-        if (this.geminiWebSeats.owns(bot)) await this.routeGeminiWeb(bot, { check, membersLease, job })
-        if (this.onGeminiWeb(bot)) {
+        // Repeats only for a steer whose turn ended before anything was typed: routing and limits are judged again.
+        for (;;) {
+          if (this.geminiWebSeats.owns(bot)) await this.routeGeminiWeb(bot, { check, membersLease, job })
+          if (!this.onGeminiWeb(bot)) break
           if (!setupTest && this.accounts && this.providerLimit(bot)) {
             const { resetAt } = await this.rateLimitHold(bot, null)
             throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: the Gemini Web model is limited and no fallback step is usable'),
               { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
           }
           const answer = await this.geminiWebSeats.turn(job, message, { check, images, files, onStatus, onAnswer, onTurnEnd, transcript,
-            accepted: () => { acknowledged = true; this.activity.failed.delete(bot.id); accept({ delivery: 'running' }); endAdmission() } })
-          return answer
+            accepted: (value = { delivery: 'running' }) => { acknowledged = true; this.activity.failed.delete(bot.id); accept(value); endAdmission() } })
+          if (answer !== REROUTE) return answer
         }
         // harness-accounts.md "later turn, durable": taken before the input is typed, so this turn's own limit end is after it.
         const inputFrom = this.claudeAccountBot(bot) ? new Date(this.accounts.now()).toISOString() : null

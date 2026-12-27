@@ -79,6 +79,7 @@ export function createExecutionFactoryLoader({ prepareRelease = prepareExecution
       supportsHarnessCli: namespace.EXECUTION_HARNESS_CLI === true,
       supportsGeminiWebSeat: namespace.EXECUTION_GEMINI_WEB_SEAT === true,
       supportsGeminiWebImageTray: namespace.EXECUTION_GEMINI_WEB_IMAGE_TRAY === true,
+      supportsGeminiWebSteer: namespace.EXECUTION_GEMINI_WEB_STEER === true,
       supportsRateLimitFallback: namespace.EXECUTION_RATE_LIMIT_FALLBACK === true,
       supportsMemoryBudget: namespace.EXECUTION_MEMORY_BUDGET === true,
       supportsSeatStream: namespace.EXECUTION_SEAT_STREAM === true,

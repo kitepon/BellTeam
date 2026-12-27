@@ -7,7 +7,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { SEL, createForegroundLock, modelOf, chatUrlOf, createDriver as createFrozenDriver, createGeminiPage, createGeminiWebSeat, createGeminiWebSeatPort, MAX_PASTE_CHARS, splitMessage, createSeatFs, createSessionStore, createToolHub, createMcpBackend, fsBackend, parseMcpCalls, seatFsToolNames } from '../src/gemini-web/index.mjs'
 import { bindRatchet } from '../src/gemini-web/assemble.mjs'
-import { GEMINI_REFUSAL_NOTICE } from '../src/gemini-web/driver.mjs'
+import { GEMINI_REFUSAL_NOTICE, STEER_NOTE } from '../src/gemini-web/driver.mjs'
 import { resetIso } from '../src/gemini-web/gemini-page.mjs'
 import { createMemory } from '../src/gemini-web/memory.mjs'
 
@@ -725,7 +725,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
   const buttons = () => { let n = 0; return [...state.cards, ...(state.late && !state.late.done && Date.now() >= state.late.at ? [state.late.card ??= [...labels]] : [])].flatMap(card => card.map((l, k) => mk(l, n++, card, k))) }
   const stopEl = { getBoundingClientRect: () => ({ width: 5, height: 5 }) }
   let grown = 0
-  const ghostNode = { get innerText() { return 'finished answer' + 'x'.repeat(state.grow ? grown++ : 0) }, setAttribute() {}, querySelectorAll: () => [{ textContent: 'thumb_up' }], querySelector: () => null, closest: () => null }
+  const ghostNode = { get innerText() { return 'finished answer' + 'x'.repeat(state.grow ? grown++ : 0) }, setAttribute() {}, querySelectorAll: () => (state.noThumb ? [] : [{ textContent: 'thumb_up' }]), querySelector: () => null, closest: () => null }
   const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), dispatchEvent() { state.pasted++; if (state.keepText) input.innerText = 'hello'; state.pastedAt = Date.now(); state.pastedBusy = !!state.stopAt?.(Date.now()); return true } }
   const node = { cloneNode: () => ({ querySelectorAll: () => [], innerText: 'the real reply' }), querySelectorAll: () => [], querySelector: () => null, closest: () => null }
   const sandbox = { location: { hostname: 'gemini.google.com', href: 'h' }, getComputedStyle: () => ({ visibility: 'visible' }), document: { execCommand: () => true, elementFromPoint: () => null, body: { innerText: '', appendChild() {} }, createElement: () => ({ style: {}, appendChild() {}, remove() {} }),
@@ -1800,4 +1800,118 @@ test('gw76: a chat that reached 20 rounds is left at the head of the next delive
   assert.equal((await go('d', ['ok'], { text: '/new x' })).state.chatTurns, 1)
   await store.save('e', { chatUrl: URL0, chars: 99, turns: 5, chatTurns: 5 })
   assert.equal((await go('e', ['ok'], { extra: { maxChars: 5 } })).state.chatTurns, 1)
+})
+
+// Steer rows (gemini-web README "返信の途中の差し込み").
+const tick = () => new Promise(r => setImmediate(r))
+// A page whose first reply waits until the test releases it; interrupting = the page saw flowing text and pressed Stop.
+const steerPage = (replies, { flowing = true, onSend } = {}) => {
+  const page = fakePage(replies), events = []
+  let release
+  const gate = new Promise(r => { release = r })
+  let waiting
+  const started = new Promise(r => { waiting = r })
+  const send = page.send
+  page.send = async (text, images, onReady, opts) => { await onSend?.(text, onReady); await send(text, images, onReady); page.sent.at(-1).opts = opts }
+  const next = page.awaitReply
+  let first = true
+  page.awaitReply = async steer => {
+    if (first) { first = false; waiting(); await gate; if (flowing && steer.interrupt()) { events.push('stop'); steer.onInterrupt() } }
+    return next()
+  }
+  return { page, events, release, started }
+}
+const steerDriver = async page => {
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  return createFrozenDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), connectorMention: '', log: () => {} })
+}
+
+test('a steer while text flows stops the reply, is sent into the same chat and both answers are delivered (gw80-steer-interrupt) (gw80-steer-sent)', async () => {
+  const s = steerPage(['half', 'second'])
+  const driver = await steerDriver(s.page)
+  const turn = driver.run({ botId: 'b', text: 'first' })
+  await s.started
+  const readied = []
+  const a = driver.steer('b', { text: 'more', images: [{ data: 'A', mime: 'image/png' }], onReady: () => readied.push('a') })
+  const b = driver.steer('b', { text: 'and more', images: [{ data: 'B', mime: 'image/png' }] })
+  s.release()
+  assert.deepEqual(await a, { delivery: 'steered' }); assert.deepEqual(await b, { delivery: 'steered' })
+  assert.deepEqual(await turn, { state: 'done', text: 'half\n\nsecond' })
+  assert.deepEqual([s.events, readied, s.page.sent.length], [['stop'], ['a'], 2])
+  assert.equal(s.page.sent[1].text, STEER_NOTE + '\n\nmore\n\nand more')
+  assert.deepEqual(s.page.sent[1].images.map(i => i.data), ['A', 'B'])
+  assert.deepEqual(s.page.sent[1].opts, { afterStop: true })
+})
+
+test('a steer whose reply ends by itself becomes the next round without the stop note (gw80-steer-natural-end)', async () => {
+  const s = steerPage(['one', 'two'], { flowing: false })
+  const driver = await steerDriver(s.page)
+  const turn = driver.run({ botId: 'b', text: 'first' })
+  await s.started
+  const a = driver.steer('b', { text: 'more' })
+  s.release()
+  await a
+  assert.equal((await turn).text, 'one\n\ntwo')
+  assert.deepEqual([s.events, s.page.sent[1].text], [[], 'more'])
+})
+
+test('a turn that is stopped, has ended or cannot take the text refuses with GEMINI_WEB_NOT_STEERABLE, nothing typed (gw80-steer-unsent)', async () => {
+  const s = steerPage(['x'])
+  const driver = await steerDriver(s.page)
+  const refused = { code: 'GEMINI_WEB_NOT_STEERABLE' }
+  await assert.rejects(driver.steer('b', { text: 'early' }), refused)
+  const turn = driver.run({ botId: 'b', text: 'first' })
+  await s.started
+  await assert.rejects(driver.steer('b', { text: '/new other' }), refused)
+  const a = assert.rejects(driver.steer('b', { text: 'more' }), refused)
+  await driver.stop('b'); s.release()
+  assert.deepEqual(await turn, { state: 'stopped' })
+  await a
+  assert.equal(s.page.sent.length, 1)
+  await assert.rejects(driver.steer('b', { text: 'late' }), refused)
+})
+
+test('a send failure after onReady rejects the steer with the turn error (gw80-steer-send-fail)', async () => {
+  const boom = Object.assign(new Error('boom'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
+  const s = steerPage(['one'], { onSend: (text, onReady) => { if (text.endsWith('more')) { onReady(); throw boom } } })
+  const driver = await steerDriver(s.page)
+  const turn = assert.rejects(driver.run({ botId: 'b', text: 'first' }), boom)
+  await s.started
+  const a = assert.rejects(driver.steer('b', { text: 'more' }), boom)
+  s.release()
+  await a; await turn
+})
+
+// The real awaitReply over a scripted page state: what decides the Stop press.
+const scripted = states => {
+  let clicks = 0
+  const cdp = { send: async (m, p) => {
+    if (p?.expression?.endsWith('?.click()')) { clicks++; return { result: {} } }
+    return { result: { value: states.length > 1 ? states.shift() : states[0] } }
+  } }
+  return { page: createGeminiPage({ cdp, pollMs: 1, settleMs: 5 }), clicks: () => clicks }
+}
+const state = extra => ({ count: 1, text: 'abc', busy: true, ghost: false, thoughts: 0, consent: '', login: false, href: '', ...extra })
+
+test('awaitReply presses Stop for a waiting steer only while reply text flows (gw80-steer-defer)', async () => {
+  const quiet = scripted([state({ count: 0, text: '' }), state({ text: '' }), state({ busy: false, text: 'done' })])
+  let cut = 0
+  assert.equal(await quiet.page.awaitReply({ interrupt: () => true, onInterrupt: () => cut++ }), 'done')
+  assert.deepEqual([quiet.clicks(), cut], [0, 0])
+  const flowing = scripted([state(), state({ busy: false, text: 'abcd' })])
+  assert.equal(await flowing.page.awaitReply({ interrupt: () => true, onInterrupt: () => cut++ }), 'abcd')
+  assert.deepEqual([flowing.clicks(), cut], [1, 1])
+})
+
+test('a Stop left by our own interrupt is pressed again before the paste although the cut reply has no thumb_up (gw80-steer-ghost)', async () => {
+  const warn = console.warn; console.warn = () => {}
+  try {
+    const cut = () => { const c = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 20, replyTimeoutMs: 200 }); Object.assign(c.state, { cards: [], ghostNode: true, noThumb: true, stopAt: () => true }); return c }
+    const after = cut()
+    await after.page.send('hello', [], undefined, { afterStop: true }).catch(err => assert.notEqual(err.code, 'GEMINI_WEB_REPLY_TIMEOUT'))
+    assert.deepEqual([after.state.clicks, after.state.pasted], [1, 1])
+    const usual = cut() // without that flag a silent generation is never stopped
+    await assert.rejects(usual.page.send('hello'), { code: 'GEMINI_WEB_REPLY_TIMEOUT' })
+    assert.equal(usual.state.clicks ?? 0, 0)
+  } finally { console.warn = warn }
 })

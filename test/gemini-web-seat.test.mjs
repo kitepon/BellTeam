@@ -586,3 +586,67 @@ test('a rate limit after sent records one hour and fails the delivery without a 
   assert.equal(f.accounts.limitFor('gemini-web', '1st', 'carbon')[0].resetAt, new Date(NOW + 3_600_000).toISOString())
   assert.equal(f.statuses.at(-1), 'failed')
 })
+
+// gemini-web-seat.md "Steer into a running turn": the fake driver holds the main turn open and takes steers like port.steer.
+async function steering() {
+  const steers = []
+  let finish
+  const f = fixture({ run: ({ emit }) => { emit({ kind: 'sent' }); return new Promise(resolve => { finish = () => resolve({ text: 'answer' }) }) },
+    stop: async () => { for (const steer of steers) steer.reject(Object.assign(new Error('x'), { code: 'GEMINI_WEB_NOT_STEERABLE' })); finish() } })
+  f.port.steer = request => new Promise((resolve, reject) => steers.push({ ...request, resolve, reject }))
+  const statuses = []
+  const main = f.transport.submit(bot, 'first', { onStatus: () => {} })
+  await main.accepted
+  const send = (extra = {}) => f.transport.submit(bot, 'second', { onStatus: (status, error, tracking, mark) => statuses.push([status, mark?.steered]), durableReceipt: true, ...extra })
+  const reached = async () => { while (!steers.length) await new Promise(resolve => setImmediate(resolve)) }
+  return { ...f, steers, statuses, main, send, reached, finish: () => finish() }
+}
+
+test('steer: a second delivery goes into the running turn and ends delivered as steered, with no second port.run', async () => {
+  const f = await steering()
+  const second = f.send()
+  await f.reached()
+  assert.equal(f.steers[0].text, 'second')
+  assert.equal(f.transport.queueItems({}).filter(item => item.steered).length, 1)
+  f.steers[0].onReady()
+  assert.deepEqual(await second.accepted, { delivery: 'steered' })
+  f.steers[0].resolve({ delivery: 'steered' })
+  await second
+  assert.deepEqual(f.statuses, [['running', undefined], ['delivered', true]])
+  f.finish(); await f.main
+  assert.equal(f.calls.length, 1)
+})
+
+test('steer: a stop before the paste leaves the delivery queued, not stopped', async () => {
+  const f = await steering()
+  const second = f.send()
+  second.accepted.catch(() => {})
+  await f.reached()
+  await f.transport.geminiWebSeats.stop(bot)
+  await assert.rejects(second, { code: 'BOT_AWAITING_USER', effect: 'not_started' })
+  assert.deepEqual(f.statuses, [])
+  assert.equal(f.calls.length, 1)
+})
+
+test('steer: a turn that ended before the paste runs the same job as a normal turn', async () => {
+  const f = await steering()
+  const second = f.send()
+  await f.reached()
+  f.finish()
+  f.steers[0].reject(Object.assign(new Error('x'), { code: 'GEMINI_WEB_NOT_STEERABLE' }))
+  while (f.calls.length < 2) await new Promise(resolve => setImmediate(resolve))
+  f.finish()
+  await second
+  assert.equal(f.calls[1].text, 'second')
+  assert.deepEqual(f.statuses.map(([status]) => status), ['running', 'delivered'])
+})
+
+test('steer: a message with a file attachment keeps the busy refusal', async () => {
+  const f = await steering()
+  f.transport.imageFiles = async () => []
+  const second = f.send({ files: [{ name: 'a.txt' }] })
+  second.accepted.catch(() => {})
+  await assert.rejects(second, { code: 'BOT_AWAITING_USER' })
+  assert.equal(f.steers.length, 0)
+  f.finish(); await f.main
+})
