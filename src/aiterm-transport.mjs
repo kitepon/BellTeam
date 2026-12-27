@@ -200,6 +200,17 @@ async function applyModes(client, session_id, harness, modes) {
   }
 }
 
+// seat-capabilities.md "Turbo baseline": these hosts start with auto_approve=false on every process start.
+const ASKING_ACP = new Set(['cursor-machine', 'grok-machine'])
+const TURBO_CONTROL_LIMIT_MS = 5000
+const autoApproveLine = enabled => ({ type: 'control', request: { subtype: 'set_auto_approve', enabled } })
+function within(promise, ms) {
+  let timer
+  return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('TURBO_CONTROL_TIMEOUT')), ms) })])
+    .finally(() => clearTimeout(timer))
+}
+const turboFailed = bot => error => process.stderr.write(`BellTeam Aiterm: Turbo control not applied: ${bot.id}: ${error?.code ?? error?.message}\n`)
+
 function normalizeMcpServers(raw) {
   if (!raw) return null
   if (Array.isArray(raw)) {
@@ -739,6 +750,49 @@ export class AitermTransport {
     }
   }
 
+  savedModes(bot) {
+    const saved = this.resolveBot?.(bot.id) ?? bot
+    return { interactionMode: saved.interactionMode ?? 'default', runtimeMode: saved.runtimeMode ?? 'turbo' }
+  }
+
+  // After every launch/resume, before input. Plan/Supervised stay strict; the Turbo baseline never refuses the seat.
+  // The modes are read again after each read-back: set_modes does not wait for a wake in flight.
+  async applySavedModes(bot, session_id, harness, { turbo = true } = {}) {
+    for (let modes = this.savedModes(bot); ;) {
+      if (modes.interactionMode === 'plan' || modes.runtimeMode === 'supervised') await this.applyModesOrClose(bot, session_id, harness, modes)
+      else if (turbo && ASKING_ACP.has(harness)) await within(applyModes(this.client, session_id, harness, modes), TURBO_CONTROL_LIMIT_MS).catch(turboFailed(bot))
+      else return
+      const now = this.savedModes(bot)
+      if (now.interactionMode === modes.interactionMode && now.runtimeMode === modes.runtimeMode) return
+      modes = now
+    }
+  }
+
+  // Around a delivery to a Turbo cursor/grok machine seat; never throws. Before the send a local hibernated record is resumed
+  // (a bare pty_send would restart its host asking); a live seat that still asks is told again (auto_approve only: a turn may run).
+  async keepTurbo(bot, session, { beforeSend = false } = {}) {
+    try {
+      const turbo = () => this.savedModes(bot).runtimeMode === 'turbo'
+      if (!turbo()) return
+      const record = (await this.readRuntimeLaunches())[session]
+      if (!record?.machine || !ASKING_ACP.has(OPTIONAL_ACP.get(baseHarness(record.harness)))) return
+      if (beforeSend) {
+        const observed = await this.observeForDispatch(bot)
+        if (observed?.exists !== true) return
+        if (observed.state === 'hibernated') {
+          if (!isRemoteBot(bot)) await this.resumePreviouslyActive(bot, { harness: record.harness, sessionId: session, launchId: record.launchId })
+          return
+        }
+      }
+      await within((async () => {
+        const effective = (await this.client.call('stream_read', { session_id: session, max_lines: 1, wait_ms: 200 }))?.structuredContent?.state?.effective
+        if (effective?.auto_approve !== false || !turbo()) return
+        await this.client.call('stream_send', { session_id: session, lines: [autoApproveLine(true)] })
+        if (!turbo()) await this.client.call('stream_send', { session_id: session, lines: [autoApproveLine(false)] })
+      })(), TURBO_CONTROL_LIMIT_MS)
+    } catch (error) { turboFailed(bot)(error) }
+  }
+
   localSeatMcpArgs(bot, harness) {
     if (!['antigravity-machine', 'grok-machine'].includes(harness) || isRemoteBot(bot) || !this.localSeatMcp) return {}
     const origin = `http://127.0.0.1:${this.localSeatMcp.internalPort}`
@@ -981,9 +1035,7 @@ export class AitermTransport {
       if (machineSkipped) this.machineNotice(bot, machineSkipped)
       else this.machineNotices.delete(bot.id)
       machineLaunched = isMachineLaunch(launchArgs) && !machineSkipped
-      if (machineLaunched && (bot.interactionMode === 'plan' || bot.runtimeMode === 'supervised')) {
-        await this.applyModesOrClose(bot, launchArgs.session_name, launchArgs.harness, bot)
-      }
+      if (machineLaunched) await this.applySavedModes(bot, launchArgs.session_name, launchArgs.harness, { turbo: !setupTest })
       if (account) void this.accounts.setSeat(bot.id, account.slot, account.stamp ?? null).catch(() => {})
       else if (fallback && this.accounts && !this.accounts.seatSlot(bot.id))
         void this.accounts.setSeat(bot.id, '1st', null).catch(() => {})
@@ -1157,9 +1209,9 @@ export class AitermTransport {
       if (receipt?.schema !== 'aiterm.agent-launch-result.v1' || receipt.session_id !== reference.sessionId
         || receipt.startup?.status !== 'ready' || receipt.initial_prompt?.status !== 'not_requested')
         await this.recordDeliveryFailure(bot.id, reference.launchId, 'RESTART_RESUME_UNCONFIRMED')
-      // A resumed machine seat gets the saved Plan/supervised mode back, effective before any input.
+      // A resumed machine seat gets the saved modes back before any input.
       const saved = this.resolveBot?.(bot.id) ?? bot
-      if (machine && (saved.interactionMode === 'plan' || saved.runtimeMode === 'supervised')) await this.applyModesOrClose(bot, reference.sessionId, receipt?.harness ?? launchHarness, saved)
+      if (machine) await this.applySavedModes(bot, reference.sessionId, receipt?.harness ?? launchHarness)
       this.seatHarnesses.set(bot.id, { session: reference.sessionId, harness })
       if (acp) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
         { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null, settings: seatSettings(saved) })
@@ -2995,7 +3047,9 @@ export class AitermTransport {
         // the refusal below: a hibernated seat of another harness takes the refusal's recovery (close, start fresh) before any send.
         if (await this.hibernatedOtherHarness(bot, session) || await this.hibernatedStaleSettings(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness or settings'),
           { code: 'AGENT_SESSION_REQUIRED', aitermResponseReturned: true, effect: 'not_started' })
+        if (!setupTest) { await this.keepTurbo(bot, session, { beforeSend: true }); check() }
         result = await this.sendToSession(session, message, imageFiles, check, executionJob?.native?.client, executionJob)
+        if (!setupTest) await this.keepTurbo(bot, session)
       } catch (error) {
         check()
         // a413: a question dialog is open, so the seat waits on its user. No observe, close or launch; the receipt owner queues the same ID.

@@ -340,6 +340,7 @@
     "test/seat-launch-error-fields.test.mjs",
     "test/seat-oom-bias.test.mjs",
     "test/seat-turns.test.mjs",
+    "test/turbo-auto-approve.test.mjs",
     "test/seat-view-shadow.test.mjs",
     "test/stop-failure-report.test.mjs",
     "test/sweep-refusal.test.mjs",
