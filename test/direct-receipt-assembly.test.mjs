@@ -392,6 +392,23 @@ test('a thrown status-stage launch failure names the Aiterm cause in diagnostic_
   await f.direct.close()
 })
 
+test('a thrown non-Aiterm status-stage failure keeps its evidence code and cause in diagnostic_log (BugHub 19f8721f r8)', async t => {
+  const rows = []
+  const f = await fixture(t, { onError: (error, context) => { rows.push(directFailureReport(error, context)) }, createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+    async notify(_bot, _envelope, options) {
+      await options.onStatus('failed', { code: 'BOT_DELIVERY_FAILED', delivery_error: { code: 'BOT_DELIVERY_FAILED' } })
+      throw Object.assign(new Error('private words', { cause: Object.assign(new Error('socket'), { code: 'ECONNRESET' }) }), { code: 'BROWSER_CDP_CLOSED' })
+    } }) })
+  f.direct.start(); f.aiControl.enable()
+  await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'wake' }))
+  await settled(() => rows.length > 0)
+  const log = JSON.parse(rows[0].diagnostic_log)
+  assert.deepEqual([log.code, log.evidence_code, log.failure.error_type, log.failure.cause_code],
+    ['BOT_DELIVERY_FAILED', 'BROWSER_CDP_CLOSED', 'Error', 'ECONNRESET'])
+  assert.doesNotMatch(rows[0].diagnostic_log, /private words/u)
+  await f.direct.close()
+})
+
 test('a continuation refused as superseded (typed not_started) files no delivery-failure report (BugHub 19f8721f)', async t => {
   let seen = 0
   const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},

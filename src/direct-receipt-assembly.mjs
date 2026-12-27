@@ -47,7 +47,7 @@ export function directFailureReport(error, context) {
     delivery_id: /^[a-f0-9-]{36}$/u.test(context?.delivery_id ?? '') ? context.delivery_id : null,
     target: /^bot-[a-z0-9_-]{1,64}$/u.test(context?.target ?? '') ? context.target : null,
     stage: ['status', 'preflight', 'acceptance', 'completion'].includes(context?.stage) ? context.stage : null,
-    code: safeCode(error?.code), cause_code: safeCode(failureCode(error?.cause)) ?? (failureCode(error) === 'MCP_REQUEST_TIMEOUT' ? 'MCP_REQUEST_TIMEOUT' : thrownCause),
+    code: safeCode(error?.code), cause_code: safeCode(failureCode(error?.cause)) ?? (failureCode(error) === 'MCP_REQUEST_TIMEOUT' ? 'MCP_REQUEST_TIMEOUT' : thrownCause ?? (thrown?.code !== error?.code ? safeCode(thrown?.code) : null)),
     returned: typeof error?.aitermResponseReturned === 'boolean' ? error.aitermResponseReturned : thrown?.returned ?? null,
     ...(thrown?.native_reason ? { native_reason: thrown.native_reason } : {}),
     tool: request?.tool ?? null, request_phase: request?.phase ?? null,
@@ -57,8 +57,8 @@ export function directFailureReport(error, context) {
     mcp_error: returnedMcpError(error),
     ...(executionFailure ? { execution_failure: executionFailure } : {}),
     // BugHub 8c23f7cd: an agent_launch whose answer was lost has no text (private tool); its error type and known-cause tokens name the kind.
-    failure: diagnosticFailureDetails(error),
-    ...(context?.evidence && error?.code === 'BOT_LAUNCH_FAILED' ? { evidence: context.evidence, evidence_code: /^[A-Z][A-Z0-9_]{2,63}$/u.test(context.evidence_code ?? '') ? context.evidence_code : thrownCause, evidence_effect: ['not_started', 'possible'].includes(context.evidence_effect) ? context.evidence_effect : null, remote_proof: context.remote_proof === true } : {}),
+    failure: thrown?.failure ?? diagnosticFailureDetails(error),
+    ...(context?.evidence && context.outcome !== 'unknown' ? { evidence: context.evidence, evidence_code: /^[A-Z][A-Z0-9_]{2,63}$/u.test(context.evidence_code ?? '') ? context.evidence_code : thrownCause, evidence_effect: ['not_started', 'possible'].includes(context.evidence_effect) ? context.evidence_effect : null, remote_proof: context.remote_proof === true } : {}),
   }) }
 }
 
@@ -140,7 +140,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       if (filed.size > 1000) filed.delete(filed.values().next().value) // shortcut: oldest key forgotten past 1000 deliveries, so a very old retry may file once more
       // BugHub 3beb1932 (15:53Z, Body stop, SEAT_FORWARD_UNAVAILABLE still filed after #3980): say what the thrown evidence was, so the next row shows why the proof did not apply.
       const thrown = stage === 'status' && !accepted && evidence !== error
-        ? { ...aitermFailureCause(evidence), returned: typeof evidence?.aitermResponseReturned === 'boolean' ? evidence.aitermResponseReturned : null } : null
+        ? { ...aitermFailureCause(evidence), returned: typeof evidence?.aitermResponseReturned === 'boolean' ? evidence.aitermResponseReturned : null,
+          code: evidence?.code, failure: diagnosticFailureDetails(evidence) } : null
       report(unknown ? evidence : error, { ...(thrown ? { thrown_cause: thrown } : {}), delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}),
         evidence: evidence === error ? 'same' : 'thrown', evidence_code: evidence?.code, evidence_effect: evidence?.effect, remote_proof: Boolean(evidence?.remoteSeatNotStarted) })
     }
