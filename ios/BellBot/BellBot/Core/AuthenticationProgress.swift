@@ -21,12 +21,12 @@ enum AuthenticationProgress: Equatable {
         case .blocked where !open: self = .needsLogin
         case .failed: self = .failed(auth.message)
         case .waiting, .blocked:
-            // The live screen wins over the scraped stage (auth-unification D3); without it the old stages stay.
-            if auth.terminal?.alive == true { self = .inTerminal; return }
+            // The guided stage wins; the live screen leads only when there is no usable guidance.
             switch auth.authUi?.stage {
             case .pasteCode: self = .waitingCode
             case .openUrl, .deviceCode, .select: self = .waitingSite
             case .failed: self = .failed(auth.authUi?.message ?? auth.message)
+            case nil, .unavailable: self = auth.terminal?.alive == true ? .inTerminal : .confirming
             default: self = .confirming
             }
         }

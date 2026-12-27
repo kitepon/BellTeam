@@ -17,19 +17,22 @@ struct ServerInstallationGuide: View {
         // Only ja and en guides exist; every other language reads the English one.
         let name = AppLanguage.isJapanese ? "server-installation" : "server-installation.en"
         let url = Bundle.main.url(forResource: name, withExtension: "md")!
-        return try! String(contentsOf: url, encoding: .utf8)
+        // The app shows only the manual steps; the AI-setup part above the marker is the card drawn here.
+        return try! String(contentsOf: url, encoding: .utf8).components(separatedBy: "<!-- MANUAL_SETUP_START -->").last!
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    Text("BellTeamサーバーは Mac・Windows PC・Linux で動かします（スマホ単体では動きません）。稼働中なら前の画面でURLを入力してください。")
+                        .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 12) {
                             SettingsIconTile(symbol: "sparkles", tint: BellTheme.violet, side: 40)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("AIにセットアップを任せる").font(.headline)
-                                Text("GitHubのURLと依頼文を、PCを操作できるAIへ渡します。").font(.subheadline).foregroundStyle(BellTheme.muted)
+                                Text("AIにセットアップを任せる（おすすめ）").font(.headline)
+                                Text("PCを操作できるAI（Claude Code・Codex・Cursor 等）へ渡して起動し、表示されたURLを前の画面に入力します。").font(.subheadline).foregroundStyle(BellTheme.muted)
                             }
                         }
                         HStack(spacing: 10) {
@@ -41,7 +44,7 @@ struct ServerInstallationGuide: View {
                             .buttonStyle(.bellPrimary)
                             .accessibilityIdentifier("server-ai-request-copy")
                             ShareLink(item: aiRequest) {
-                                Label("共有", systemImage: "square.and.arrow.up")
+                                Label("AIへ共有", systemImage: "square.and.arrow.up")
                             }
                             .buttonStyle(.bordered)
                         }
@@ -54,7 +57,7 @@ struct ServerInstallationGuide: View {
                     Link("PCで読む手順と配布ファイルを開く", destination: guideURL)
                         .buttonStyle(.bellPrimary)
                     ShareLink(item: guideURL) {
-                        Label("この手順をPCへ共有", systemImage: "square.and.arrow.up")
+                        Label("この手順のURLをPCへ共有", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(.bordered)
                 }

@@ -368,6 +368,12 @@ final class HarnessAuthenticationTests: XCTestCase {
         XCTAssertEqual(AuthenticationProgress(live), .inTerminal)
         XCTAssertTrue(AuthenticationProgress.inTerminal.inProgress)
         XCTAssertEqual(live?.terminal?.screen, "Paste code:")
+        let guidedJSON = terminalResponse().replacingOccurrences(of: #""session_id""#, with: #""auth_ui":{"schema":"aiterm.auth-ui.v1","stage":"paste_code","title":"t","message":"m","input":"authorization_code","choices":[]},"session_id""#)
+        let guided = try XCTUnwrap(decoder.decode(HarnessAuthenticationResponse.self, from: Data(guidedJSON.utf8)).auth)
+        XCTAssertEqual(AuthenticationProgress(guided), .waitingCode, "guidance wins over the live screen")
+        XCTAssertFalse(AuthenticationInstructions.expandsTerminal(guided))
+        XCTAssertTrue(AuthenticationInstructions.expandsTerminal(try XCTUnwrap(live)))
+        XCTAssertEqual(AuthenticationTerminalPanel.trimmed("\n  \nCode:\n\n> \n   \n"), "Code:\n\n> ")
         let exited = try decoder.decode(HarnessAuthenticationResponse.self, from: Data(terminalResponse(alive: false).utf8)).auth
         XCTAssertEqual(AuthenticationProgress(exited), .confirming, "the CLI left: no input, the final screen stays visible")
         XCTAssertNil(try decoder.decode(HarnessAuthenticationResponse.self, from: Data(response("waiting").utf8)).auth?.terminal, "old server: no terminal")
