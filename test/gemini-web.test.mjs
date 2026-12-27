@@ -721,7 +721,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
   const state = { cards: [labels], pressed: [], calls: [], pasted: 0, reply: null }
   // gw68: a live button keeps its attributes across Runtime.evaluate calls (one element per card array and position, as in the real DOM); a replaced card is a new array.
   const els = new Map()
-  const mk = (text, i, card, k) => { const e = (els.get(card) ?? els.set(card, []).get(card))[k] ??= { innerText: text, disabled: false, isConnected: true, attrs: {}, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute(n) { return this.attrs[n] ?? null }, setAttribute(n, v) { this.attrs[n] = String(v) }, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect() { return { left: 100 * this.i, top: 10, width: 50, height: Date.now() < (state.flatUntil ?? 0) ? 0 : 20 } } }; e.i = i; return e }
+  const mk = (text, i, card, k) => { const e = (els.get(card) ?? els.set(card, []).get(card))[k] ??= { innerText: text, disabled: false, isConnected: true, attrs: {}, parentElement: { parentElement: { innerText: 'Let Gemini use sendmessage?' } }, getAttribute(n) { return this.attrs[n] ?? (n === 'data-test-id' ? state.testIds?.[text] ?? null : null) }, setAttribute(n, v) { this.attrs[n] = String(v) }, scrollIntoView() { state.scrolled = true }, click() { state.clicked = (state.clicked ?? 0) + 1 }, getBoundingClientRect() { return { left: 100 * this.i, top: 10, width: 50, height: Date.now() < (state.flatUntil ?? 0) ? 0 : 20 } } }; e.i = i; return e }
   const buttons = () => { let n = 0; return [...state.cards, ...(state.late && !state.late.done && Date.now() >= state.late.at ? [state.late.card ??= [...labels]] : [])].flatMap(card => card.map((l, k) => mk(l, n++, card, k))) }
   const stopEl = { getBoundingClientRect: () => ({ width: 5, height: 5 }) }
   let grown = 0
@@ -766,6 +766,14 @@ for (const labels of [['許可しない', '今回のみ許可', '常に許可'],
     } finally { console.warn = warn }
   })
 }
+test('draftApproval card (許可する, no 常に許可): awaitReply and send fail with CONNECTOR_CONSENT, press nothing, and never return the card text as the reply (gw47-draft-approval)', async () => {
+  const card = () => { const c = consentPage(['許可しない', '許可する']); c.state.reply = true; c.state.testIds = { 許可する: 'confirmation-primary-button-0' }; return c }
+  const a = card()
+  await assert.rejects(a.page.awaitReply(), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /has no 常に許可/u.test(err.message))
+  const b = card()
+  await assert.rejects(b.page.send('hello'), err => err.code === 'GEMINI_WEB_CONNECTOR_CONSENT' && /nothing sent/u.test(err.message))
+  assert.deepEqual([a.state.pressed, b.state.pressed, b.state.pasted], [[], [], 0])
+})
 test('gw68: more than 10 distinct consent cards in one turn are each allowed once; only a card that stays is a failure (gw68-many-cards)', async () => {
   const labels = ['許可しない', '今回のみ許可', '常に許可'], warn = console.warn; console.warn = () => {}
   const { state, page } = consentPage(labels, { onAlways: s => { s.n = (s.n ?? 0) + 1; if (s.n < 12) s.cards = [[...labels]]; else { s.cards = []; s.reply = true } } })
