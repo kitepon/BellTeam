@@ -880,8 +880,8 @@ export class AitermTransport {
     // harness-accounts.md: every seat runs on the 1st root; a 2nd seat differs only in the login the CLI gets (env token).
     const account = accountRead ? await accountRead : null
     let remote = null, issuedLaunch = false, machineLaunched = false, counted = null
-    // remote-seat.md "Terminal products' MCP servers": the terminal servers the accepted launch carried.
-    let sentTerminalMcp = {}
+    // remote-seat.md "... MCP servers across a resume": the terminal definitions and user-tool names the accepted launch carried.
+    let sentMcp = {}
     try {
       this.requireStopVersion(bot.id, version)
       admissionCheck?.()
@@ -955,14 +955,18 @@ export class AitermTransport {
       }
       // A resume must name the servers of its launch: on AGENT_RESUME_CONFLICT only, ask once more with the recorded names.
       const launchWith = async args => {
-        sentTerminalMcp = remote?.terminalMcp ?? {}
+        sentMcp = { terminalMcp: remote?.terminalMcp ?? {}, userMcp: remote?.userMcp ?? [] }
         try { return await attemptLaunch(args) } catch (error) {
           if (!remote || resumeRefusal(error) !== 'AGENT_RESUME_CONFLICT') throw error
-          const saved = (await this.readRuntimeLaunches())[args.session_name]?.terminalMcp ?? {}
-          const current = remote.terminalMcp ?? {}
-          if (Object.keys(saved).sort().join() === Object.keys(current).sort().join()) throw error
-          sentTerminalMcp = Object.fromEntries(Object.entries(saved).map(([name, definition]) => [name, current[name] ?? definition]))
-          return attemptLaunch({ ...args, mcp_config: remote.configFor(sentTerminalMcp) })
+          const record = (await this.readRuntimeLaunches())[args.session_name]
+          const current = sentMcp
+          // A record without userMcp does not know the names: keep this launch's.
+          const saved = { terminalMcp: record?.terminalMcp ?? {}, userMcp: record?.userMcp ?? current.userMcp }
+          const names = sent => [...new Set([...Object.keys(sent.terminalMcp), ...sent.userMcp])].sort().join()
+          if (names(saved) === names(current)) throw error
+          sentMcp = { userMcp: saved.userMcp,
+            terminalMcp: Object.fromEntries(Object.entries(saved.terminalMcp).map(([name, definition]) => [name, current.terminalMcp[name] ?? definition])) }
+          return attemptLaunch({ ...args, mcp_config: remote.configFor(sentMcp.terminalMcp, sentMcp.userMcp) })
         }
       }
       try { launch = await launchWith(launchArgs) } catch (error) {
@@ -1092,7 +1096,7 @@ export class AitermTransport {
     // rules-relaunch.md: the revision of the rules this launch read, so a later render can be told from it.
     const rules = remote ? remote.rules : startupRules
     await this.recordRuntimeLaunch(session, runtime, harness,
-      { ...(/^[a-f0-9]{16}$/u.test(rules) ? { rules } : {}), ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}), terminalMcp: sentTerminalMcp } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}),
+      { ...(/^[a-f0-9]{16}$/u.test(rules) ? { rules } : {}), ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}), ...sentMcp } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}),
         settings: seatSettings(this.resolveBot?.(bot.id) ?? bot) })
     try {
       this.membersAdmission.assertLease(membersLease)

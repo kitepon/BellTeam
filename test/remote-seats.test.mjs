@@ -1133,6 +1133,32 @@ test('I4b: terminal MCP servers are spread first and recorded; a resume conflict
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
+test('user tools: a resume replays the recorded names (kiterecall included); a failed list keeps them instead of sending none', async () => {
+  let offered = ['notes'], fail = false
+  const { root, calls, transport, member, remote } = await transportFixture({ mcpServers: () => ({ kiterecall: { command: 'recall' } }) })
+  remote.seats.ingress.userTools = { callerReplace: true, list: async () => { if (fail) throw code('X'); return offered.map(name => ({ name })) } }
+  remote.seats.recorded = async name => (await transport.readRuntimeLaunches())[name] ?? null
+  try {
+    let conflicts = 0
+    const original = transport.client.call
+    transport.client.call = async (name, args, options) => {
+      if (name === 'agent_launch' && conflicts-- > 0) { calls.push({ name, args }); throw Object.assign(new Error('aiterm: AGENT_RESUME_CONFLICT: x'), { aitermResponseReturned: true }) }
+      return original(name, args, options)
+    }
+    const launched = () => calls.filter(call => call.name === 'agent_launch').map(call => Object.keys(call.args.mcp_config.mcpServers))
+    const same = ['kiterecall', 'notes', 'bellteam', 'call-bridge']
+    await transport.wakeNow(member, { membersLease: 'L' })
+    fail = true; calls.length = 0
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(launched(), [same])
+    fail = false; offered = ['notes', 'mail']; conflicts = 1; calls.length = 0
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.deepEqual(launched(), [['kiterecall', 'notes', 'mail', 'bellteam', 'call-bridge'], same])
+    assert.equal(calls.some(call => call.name === 'pty_close'), false)
+    assert.deepEqual(Object.values(await transport.readRuntimeLaunches())[0].userMcp, ['notes'])
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
 test('a67: AGENT_RESUME_CONFLICT on agent_launch closes the hibernated record and launches fresh once', async () => {
   const { root, calls, transport, member } = await transportFixture()
   try {
