@@ -425,6 +425,30 @@ States and events: rows `sc-peer-*` of the stateful table above.
 
 ### Seats cannot reach the control port (SEC-359, design, not implemented)
 
+The peer check above cannot stop a seat: seats (uid 1000) run inside the `bellteam` container, so they have the Body's address. The boundary between the Body server (uid 1001) and seats is file permission, so the control port moves from TCP to the launcher's existing unix socket in a directory only the Body server user can traverse.
+
+```
+Body server (uid 1001, gid 1001) --unix /run/bellteam-browser/sidecar.sock--> launcher (uid 1002, group 1001) --> slot Chromium
+seat (uid 1000, gid 1000) --X--> directory 1002:1001 0750 (cannot traverse)
+seat / run-host / other container --X--> TCP 7788 (listens on the sidecar's loopback only, for the healthcheck)
+```
+
+| Item | Contract |
+|---|---|
+| Volume | Plain named volume `browser-control` with **no driver options** (the Body swap check `src/server-state-writers.mjs` rejects a `tmpfs` volume, and a rollback runs the previous image's check). Mounted at `/run/bellteam-browser` in `bellteam` (with `nocopy`) and `bellteam-browser` (without it: Docker seeds the empty volume with the image directory's owner, uid 1002) |
+| Directory mode (browser module, needs a new sidecar image) | `entrypoint.sh` drops to uid 1002 with supplementary group 1001 (`setpriv --groups=1001` instead of `--clear-groups`). Before listening the launcher sets the socket directory to group 1001, mode 0750, on every start, ignoring a refused change: if it is not the owner it cannot create the socket, and if it cannot set the group the 0750 mode locks the Body out, so both fail closed |
+| Sidecar | `BELLTEAM_BROWSER_LISTEN=127.0.0.1:7788`. The launcher already removes a stale socket before listening and listens with mode 0666 (the directory is the boundary) |
+| Body | `BELLTEAM_BROWSER_SIDECAR=/run/bellteam-browser/sidecar.sock`. Body code is unchanged |
+| Order | The sidecar image with the directory step is published first; the same change that adds the volume pins its digest. An older image leaves the seeded directory 1002:1002 0755, which a seat can traverse |
+| Existing installs | The host updater (distribution module) rewrites the saved model only when the Body's endpoint is the shipped default; an operator's own endpoint is left alone. Endpoint, Body mount, volume definition and the sidecar's LISTEN, mount and removed `/run/bellteam-browser` tmpfs entry change in one step. The model is converged only if the operator owns the endpoint, or all of those are in place: the old updater's add-missing-sidecar path copies the socket endpoint and the volume but not the Body mount, and that model must read as not converged (the browser is Unreachable until the same-Body converge run; that install had no browser before). Tests: each of old TCP model, endpoint without Body mount, full model, operator endpoint |
+| Known limits | Seats have `sudo NOPASSWD: ALL` in the Body image (the Owner-held limit stated in `auth-mediation/README.md`), and root passes a 0750 directory. An operator who overrides `BELLTEAM_BROWSER_IMAGE` with an older image keeps the 0755 directory |
+| Protection (named) | Privilege escalation: a seat must not drive another profile, the Owner's signed-in browser included |
+| Self-exit | No latched state: the directory owner survives in the volume and group and mode are set again at every launcher start. A Body or sidecar restart reconnects; while the sidecar is down the Body's existing probe and next call retry |
+| Done | On a live install a seat (uid 1000, without sudo) gets `EACCES` on the socket and a refused TCP 7788, and the Body's `/api/browser/runtime` is `ready` |
+| Verified | Real Docker 2026-12-27 (GitHub run 52125769844, throwaway branch): a `nocopy` mount created first, then the old-image mount, seeds 1002:1002 0755; after the directory step 1002:1001 0750; volume options `null`; uid 1001 connects, uid 1000 gets `EACCES`, also after restart and recreate; an unseeded root-owned volume yields no socket. Not run: the real images, the updater, a Body swap |
+
+### Seats cannot reach the control port (SEC-359, design, not implemented)
+
 The peer check above cannot stop a seat: seats (uid 1000) run inside the `bellteam` container, so they have the Body's address. The boundary between the Body server (uid 1001) and seats is file permission, so the control port moves from TCP to the launcher's existing unix socket on a volume only the Body server user can traverse.
 
 ```
