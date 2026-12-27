@@ -44,7 +44,7 @@ export function createConversationServices({ root, bots, transport, notification
       appendAnswer: (botId, groupId, text) => messenger.appendInterimWords(botId, groupId, [{ text, kind: 'answer' }]),
       afterTurn: turn => turnReports.afterTurn(turn),
       shown: botId => transport.shownInSelfTurn(botId),
-      read: (request, options) => readObserverTurns(request, { ...options, seatCommands: Boolean(seatRuntime) }),
+      read: (request, options) => readObserverTurns(request, { ...options, root, seatCommands: Boolean(seatRuntime) }),
       check: (request, options) => checkObserverProjects(request, { ...options, root, seatCommands: Boolean(seatRuntime) }),
     })
     await selfTurns.initialize()
