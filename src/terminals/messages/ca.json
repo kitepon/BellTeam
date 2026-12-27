@@ -37,5 +37,10 @@
   "products.desktop": "Aquesta connexió no pot controlar l’escriptori (no hi ha cap sessió d’escriptori interactiva).",
   "products.retry": "No s’ha pogut comprovar aquest terminal. Es tornarà a provar en la propera arrencada.",
   "products.allowNote": "El Chrome demanarà que ho permeteu el primer cop que s’utilitzi.",
-  "products.port": "Un altre programa (potser un relé de navegador antic) està fent servir el port 9223 d’aquest terminal. Per usar KiteTab, atureu aquest programa; s’instal·larà en la propera arrencada."
+  "products.port": "Un altre programa (potser un relé de navegador antic) està fent servir el port 9223 d’aquest terminal. Per usar KiteTab, atureu aquest programa; s’instal·larà en la propera arrencada.",
+  "products.uv": "Instal·leu uv en aquest terminal.",
+  "products.recallRun": "Per usar KiteRecall, executeu en aquest terminal: {command}",
+  "products.typesafeKey": "Escriviu la vostra clau d’API de TypeSafe en un fitxer i executeu: {command} (per conservar la configuració de jev-bookmarks: kiterecall install)",
+  "products.history": "No es pot llegir l’historial del Chrome. Obriu el Chrome un cop en aquest terminal i permeteu l’accés a l’historial.",
+  "products.typesafe": "KiteRecall envia a TypeSafe, amb la vostra clau, títols, noms d’amfitrió i camins de pàgines (i, amb keep, text emmascarat)."
 }

@@ -5,6 +5,26 @@ const fs = require('fs'), os = require('os'), path = require('path'), net = requ
 
 const INSTALL_MS = 8 * 60_000, LOCK_MS = 10 * 60_000
 
+// KiteRecall pin and its uv.lock (`uv export --locked --no-dev --no-emit-project --no-hashes`): a new pin changes all three together.
+const RECALL = '0.4.1'
+const RECALL_ARCHIVE = 'https://github.com/kitepon/kiterecall/archive/'
+const RECALL_SOURCE = `${RECALL_ARCHIVE}bab3ea7b7ff1e3f14a21f9a89aaa36e6292aee59.tar.gz`
+const RECALL_LOCK = `anyio==4.15.1
+certifi==2026.10.18
+filelock==4.3.0
+h11==0.16.0
+h2==4.4.1
+hpack==4.2.0
+httpcore==1.0.9
+httpx==0.28.1
+hyperframe==6.1.0
+idna==3.20
+typing-extensions==4.16.0 ; python_full_version < '3.15'
+websockets==15.0.1
+`
+const RELAY_MINIMUM = '0.1.3' // KiteRecall refuses an older kitetab and asks an older running relay to stop
+const older = (a, b) => { const x = String(a).split('.').map(part => parseInt(part, 10) || 0), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; return false }
+
 async function upkeep(pins, deps = {}) {
   const { platform = process.platform, arch = process.arch, home = os.homedir(), env = process.env, execPath = process.execPath, nodeVersion = process.versions.node,
     relayPort = 9223, // fixed: the package installers take no port
@@ -32,14 +52,16 @@ async function upkeep(pins, deps = {}) {
     if (!take()) return { busy: true }
   }
   try {
-    if (Number(nodeVersion.split('.')[0]) < 22) { const old = { state: 'failed', reason: 'NODE_TOO_OLD' }; return { kitetab: old, agentDesktop: old } }
+    if (Number(nodeVersion.split('.')[0]) < 22) { const old = { state: 'failed', reason: 'NODE_TOO_OLD' }; return { kitetab: old, agentDesktop: old, kiterecall: await kiterecall() } }
     const install = (name, pin) => {
       if (installed(name) === pin) return { changed: false, ok: true }
       const args = ['install', '-g', '--prefix', prefix, `${name}@${pin}`]
       const result = win ? run(execPath, [path.join(path.dirname(execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'), ...args], { timeout: INSTALL_MS }) : run('npm', args, { timeout: INSTALL_MS })
       return { changed: true, ok: ok(result) && installed(name) === pin }
     }
-    return { kitetab: await kitetab(install), agentDesktop: agentDesktop(install) }
+    // KiteRecall last: it links to the kitetab copy installed just before.
+    const relay = await kitetab(install), desktop = agentDesktop(install)
+    return { kitetab: relay, agentDesktop: desktop, kiterecall: await kiterecall() }
   } finally { fs.rmSync(lock, { force: true }) }
 
   async function kitetab(install) {
@@ -70,9 +92,7 @@ async function upkeep(pins, deps = {}) {
       if (found?.ours && !service.find()?.running && await listens(relayPort)) return { state: 'needs-person', reason: 'KITETAB_PORT_IN_USE', ...base }
       return { state: 'failed', reason: 'KITETAB_RELAY_NOT_RUNNING', ...base }
     }
-    const chrome = env.KITETAB_CHROME_DIR || (mac ? path.join(home, 'Library', 'Application Support', 'Google', 'Chrome') : win ? path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Google', 'Chrome', 'User Data') : path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'google-chrome'))
-    const debugPort = Number(String(read(path.join(chrome, 'DevToolsActivePort')) ?? '').split(/\r?\n/)[0])
-    if (!debugPort || !await listens(debugPort)) return { state: 'needs-person', reason: 'CHROME_REMOTE_DEBUGGING', ...base }
+    if (!await debugging()) return { state: 'needs-person', reason: 'CHROME_REMOTE_DEBUGGING', ...base }
     return { state: 'ready', note: 'ALLOW_ON_FIRST_USE', ...base }
   }
 
@@ -89,6 +109,88 @@ async function upkeep(pins, deps = {}) {
     // status alone says granted in an ssh session that has no desktop; only the window list shows it. macOS may simply have no window open.
     const windows = json(run(command, ['list-windows']).stdout)
     if (!windows?.ok || (!mac && !windows.data?.length)) return { state: 'needs-person', reason: 'NO_DESKTOP_SESSION', ...base }
+    return { state: 'ready', ...base }
+  }
+
+  async function debugging() {
+    const chrome = env.KITETAB_CHROME_DIR || (mac ? path.join(home, 'Library', 'Application Support', 'Google', 'Chrome') : win ? path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Google', 'Chrome', 'User Data') : path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'google-chrome'))
+    const port = Number(String(read(path.join(chrome, 'DevToolsActivePort')) ?? '').split(/\r?\n/)[0])
+    return Boolean(port) && listens(port)
+  }
+
+  // The PATH a seat gets on this terminal, by Aiterm's own rule: the login shell's on POSIX, the user's on Windows.
+  function seatPath() {
+    if (win) return env.Path || env.PATH || ''
+    const found = String(run('/bin/sh', ['-c', '"${SHELL:-/bin/sh}" -lc env </dev/null 2>/dev/null | sed -n "s/^PATH=//p" | tail -n 1']).stdout ?? '').trim()
+    return found || env.PATH || ''
+  }
+
+  function onPath(name, dirs) {
+    for (const dir of dirs) for (const suffix of win ? ['.exe', '.cmd', '.bat'] : ['']) {
+      const file = path.join(dir, name + suffix)
+      if (path.isAbsolute(dir)) try { fs.accessSync(file, fs.constants.X_OK); if (fs.statSync(file).isFile()) return file } catch {}
+    }
+    return null
+  }
+
+  async function kiterecall() {
+    const seat = seatPath().split(path.delimiter)
+    const local = path.join(home, '.local', 'bin')
+    const uv = onPath('uv', [...seat, local, '/opt/homebrew/bin', '/usr/local/bin'])
+    if (!uv) return { state: 'needs-person', reason: 'UV_MISSING', note: 'TYPESAFE' }
+    const failed = { state: 'failed', reason: 'KITERECALL_INSTALL_FAILED' }
+    const uvBin = String(run(uv, ['tool', 'dir', '--bin']).stdout ?? '').trim()
+    const listed = run(uv, ['tool', 'list', '--show-version-specifiers'])
+    if (!uvBin || !ok(listed)) return failed
+    const found = /^kiterecall v(\S+)(.*)$/m.exec(listed.stdout)
+    const marker = path.join(prefix, 'kiterecall')
+    const marked = json(read(marker))
+    const reinstall = `uv tool install ${RECALL_SOURCE}`
+    // Ours = we recorded installing it and uv still shows our archive as its source. Anything else is the person's own.
+    const ours = Boolean(found && marked && found[2].includes(RECALL_ARCHIVE))
+    if (!found && marked) return { state: 'needs-person', reason: 'KITERECALL_REMOVED', installer: reinstall, note: 'TYPESAFE' }
+    let version = found?.[1]
+    if (found && !ours && older(version, RECALL)) return { state: 'needs-person', reason: 'KITERECALL_OLD', installer: `${reinstall} --force`, version, note: 'TYPESAFE' }
+    if (!found || (ours && version !== RECALL)) {
+      const lock = path.join(prefix, 'kiterecall-constraints.txt')
+      fs.writeFileSync(lock, RECALL_LOCK)
+      if (!ok(run(uv, ['tool', 'install', '--constraints', lock, RECALL_SOURCE], { timeout: INSTALL_MS }))) return failed
+      version = RECALL
+      fs.writeFileSync(marker, JSON.stringify({ ...marked, version }))
+    }
+    const command = path.join(uvBin, win ? 'kiterecall.exe' : 'kiterecall')
+    if (!fs.existsSync(command)) return failed
+    const base = { version, command, args: ['mcp'], note: 'TYPESAFE' }
+    const person = (reason, installer) => ({ state: 'needs-person', reason, ...(installer ? { installer } : {}), ...base })
+
+    // KiteRecall looks kitetab up on PATH only. Ours is linked beside it when the seat has none; an existing one is never overwritten.
+    let kitetabFile = onPath('kitetab', seat)
+    if (!kitetabFile) {
+      const mine = win ? path.join(prefix, 'kitetab.cmd') : path.join(prefix, 'bin', 'kitetab')
+      const link = path.join(uvBin, win ? 'kitetab.cmd' : 'kitetab')
+      if (!fs.existsSync(mine)) return { ...failed, reason: 'NPM_INSTALL_FAILED' }
+      if (!fs.existsSync(link)) if (win) fs.writeFileSync(link, `@call "${mine}" %*\r\n`); else { fs.rmSync(link, { force: true }); fs.symlinkSync(mine, link) }
+      kitetabFile = onPath('kitetab', seat)
+    }
+    if (onPath('kiterecall', seat) === null || !kitetabFile) return person('KITERECALL_PATH', 'uv tool update-shell')
+    const kitetabVersion = String((win ? run('cmd', ['/d', '/c', kitetabFile, '--version']) : run(kitetabFile, ['--version'])).stdout ?? '').trim()
+    if (!/^\d+\.\d+\.\d+/.test(kitetabVersion) || older(kitetabVersion, RELAY_MINIMUM)) return person('KITETAB_OLD', 'npm install -g kitetab@latest')
+    // KiteRecall would ask a relay older than that to stop; a person's running relay is never stopped on our behalf.
+    const endpoint = json(read(env.KITETAB_STATE_FILE || path.join(home, '.config', 'kitetab', 'endpoint')))
+    if (endpoint?.url && (!endpoint.proofKey || older(endpoint.version, RELAY_MINIMUM)) && await relayAnswers(endpoint)) return person('KITETAB_OLD', 'npm install -g kitetab@latest')
+
+    const status = () => json(run(command, ['status']).stdout)
+    const report = status()
+    if (!report?.phonebooks) return { ...failed, ...base, state: 'failed' }
+    // With KITERECALL_HOME set to its own default, the check counts KiteRecall's settings only and never migrates jev-bookmarks.
+    if (!ok(run(command, ['install'], { env: { ...childEnv, KITERECALL_HOME: path.dirname(report.phonebooks) } }))) return person('TYPESAFE_KEY', 'kiterecall install --typesafe-env <file>')
+    // A person's removed skill stays removed: every detected harness once, later only an outdated copy. A foreign skill is left alone.
+    const first = !marked?.skills
+    for (const [name, harness] of Object.entries(report.harnesses ?? {}))
+      if (harness.installed ? !harness.current : first && harness.detected) run(command, ['harness', 'install', name])
+    if (first) fs.writeFileSync(marker, JSON.stringify({ ...json(read(marker)), skills: true }))
+    if (!report.browser?.history_readable) return person('CHROME_HISTORY')
+    if (!await debugging()) return person('CHROME_REMOTE_DEBUGGING')
     return { state: 'ready', ...base }
   }
 

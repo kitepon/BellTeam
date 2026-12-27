@@ -37,5 +37,10 @@
   "products.desktop": "Această conexiune nu poate controla desktopul (nu există o sesiune de desktop interactivă).",
   "products.retry": "Acest terminal nu a putut fi verificat. Se va reîncerca la următoarea pornire.",
   "products.allowNote": "La prima utilizare, Chrome vă va cere să permiteți accesul.",
-  "products.port": "Portul 9223 de pe acest terminal este folosit de alt program, posibil un releu de browser mai vechi. Pentru a folosi KiteTab, opriți acel program; instalarea se face la următoarea pornire."
+  "products.port": "Portul 9223 de pe acest terminal este folosit de alt program, posibil un releu de browser mai vechi. Pentru a folosi KiteTab, opriți acel program; instalarea se face la următoarea pornire.",
+  "products.uv": "Instalați uv pe acest terminal.",
+  "products.recallRun": "Pentru a folosi KiteRecall, rulați pe acest terminal: {command}",
+  "products.typesafeKey": "Scrieți cheia API TypeSafe într-un fișier, apoi rulați: {command} (pentru a prelua setările jev-bookmarks: kiterecall install)",
+  "products.history": "Istoricul Chrome nu poate fi citit. Porniți o dată Chrome pe acest terminal și permiteți accesul la istoric.",
+  "products.typesafe": "KiteRecall trimite către TypeSafe, cu cheia dvs., titlurile, numele de gazdă și căile paginilor (la keep și text mascat)."
 }

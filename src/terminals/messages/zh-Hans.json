@@ -37,5 +37,10 @@
   "products.desktop": "此连接无法操作桌面（没有可交互的桌面会话）。",
   "products.retry": "无法检查此终端。下次启动时会重试。",
   "products.allowNote": "首次使用时，Chrome 会请求“允许”。",
-  "products.port": "此终端的端口 9223 正被其他程序占用（可能是旧的浏览器中继）。要使用 KiteTab，请停止该程序；下次启动时会安装。"
+  "products.port": "此终端的端口 9223 正被其他程序占用（可能是旧的浏览器中继）。要使用 KiteTab，请停止该程序；下次启动时会安装。",
+  "products.uv": "请在此终端上安装 uv。",
+  "products.recallRun": "要使用 KiteRecall，请在此终端上运行：{command}",
+  "products.typesafeKey": "将您的 TypeSafe API 密钥写入文件，然后运行：{command}（沿用 jev-bookmarks 设置请运行 kiterecall install）",
+  "products.history": "无法读取 Chrome 浏览记录。请在此终端上启动一次 Chrome 并允许访问其记录。",
+  "products.typesafe": "KiteRecall 使用您自己的密钥将网页标题、主机名和路径（执行 keep 时还包括经过遮盖的页面文字）发送到 TypeSafe。"
 }

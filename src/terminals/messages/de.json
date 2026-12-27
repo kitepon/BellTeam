@@ -37,5 +37,10 @@
   "products.desktop": "Diese Verbindung kann den Desktop nicht steuern (keine interaktive Desktopsitzung).",
   "products.retry": "Dieses Terminal konnte nicht geprüft werden. Beim nächsten Start wird es erneut versucht.",
   "products.allowNote": "Chrome fragt bei der ersten Verwendung nach „Zulassen“.",
-  "products.port": "Port 9223 auf diesem Terminal wird von einem anderen Programm belegt (möglicherweise ein älteres Browser-Relay). Beende es, um KiteTab zu nutzen; die Installation erfolgt beim nächsten Start."
+  "products.port": "Port 9223 auf diesem Terminal wird von einem anderen Programm belegt (möglicherweise ein älteres Browser-Relay). Beende es, um KiteTab zu nutzen; die Installation erfolgt beim nächsten Start.",
+  "products.uv": "Installiere uv auf diesem Terminal.",
+  "products.recallRun": "Um KiteRecall zu nutzen, führe auf diesem Terminal aus: {command}",
+  "products.typesafeKey": "Schreibe deinen TypeSafe-API-Schlüssel in eine Datei und führe dann aus: {command} (um jev-bookmarks-Einstellungen zu übernehmen: kiterecall install)",
+  "products.history": "Der Chrome-Verlauf kann nicht gelesen werden. Starte Chrome einmal auf diesem Terminal und erlaube den Zugriff auf den Verlauf.",
+  "products.typesafe": "KiteRecall sendet Seitentitel, Hostnamen und Pfade (bei keep auch maskierten Seitentext) mit deinem eigenen Schlüssel an TypeSafe."
 }
