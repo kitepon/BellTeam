@@ -51,6 +51,11 @@ test('launch context forwards a trusted fork cwd and omits it for other requests
   const { bots } = createMembersFacade({
     admission, projection: {},
     async request(method, params, context) {
+      if (method === 'profile.syncPendingDocs') {
+        assert.notEqual(context.membersLease, lease, 'the drain holds its own lease')
+        calls.push(method)
+        throw new Error('MEMBERS_IPC_TIMEOUT')
+      }
       assert.equal(method, 'profile.launchContext')
       assert.equal(context.membersLease, lease)
       calls.push(params)
@@ -63,6 +68,7 @@ test('launch context forwards a trusted fork cwd and omits it for other requests
   await bots.launchContext(bot.id, { ...options, forkCwd }, { membersLease: lease })
   assert.deepEqual(calls, [
     { botId: bot.id, ...options },
+    'profile.syncPendingDocs',
     { botId: bot.id, ...options, forkCwd },
   ])
   admission.finish(lease)
@@ -259,4 +265,19 @@ test('removeSchedule carries removedBy in the schedules.remove effect and omits 
     { ownerKind: 'bot', ownerId: bot.id, scheduleId: 's1', removedBy: bot.id },
     { ownerKind: 'bot', ownerId: bot.id, scheduleId: 's2' }])
   f.admission.finish(lease)
+})
+
+test('startup and save trigger the docs drain; a save to an unreachable terminal does not', async () => {
+  const admission = new MembersAdmission(), calls = []
+  let checked = true
+  const { bots } = createMembersFacade({ admission, projection: {}, request: async method => {
+    calls.push(method)
+    if (method === 'profile.syncPendingDocs') return { done: true }
+    return method === 'profile.startup' ? { prepared: true } : { bot, folderCheck: { checked, reason: null, observedAt: '2026-12-09T00:00:00.000Z' } }
+  } })
+  await bots.prepareStartupContext(bot.id, '')
+  await bots.update(bot.id, {})
+  checked = false
+  await bots.update(bot.id, {})
+  assert.deepEqual(calls, ['profile.startup', 'profile.syncPendingDocs', 'profile.update', 'profile.syncPendingDocs', 'profile.update'])
 })

@@ -47,7 +47,7 @@ flowchart LR
 - **Members port:** Create and terminal reassignment call `terminals.workspace {terminalId, botId}` after input validation. An unknown terminal or invalid workspace is reported before saving. Availability failures preserve the binding as unchecked so startup can provision it. Fresh profile reads, roster projections, and launchContext resolve the cwd from `terminals.workspaceRoot {terminalId}`, a read-only registry lookup. A roster snapshot shares a lookup between Bots on the same terminal. A missing terminal has no resolved path; its terminalId still marks the seat as remote.
 - **Existing-seat cutover:** The terminal migration steps r09/r10/r11 prepare the dedicated workspaces and non-destructively copy the 21 existing seats' server docs before cutover, with file counts and SHA-256 verification. Owner and shared repositories stay in place. Bot-specific work and skills are copied separately; source copies remain available for rollback and server-side schedules.
 - **New seats and later reassignments:** A newly created seat starts with empty `docs/`. When an existing seat changes hosts, Members atomically saves the new binding and the old endpoint in private `bot.json` state. The [pending-docs drain](#pending-docs-drain) then asks Terminals to copy the missing docs from each pending endpoint to the new one. The effect uses `container` for the server and the terminal ID otherwise. If a registered terminal has the literal ID `container`, the transfer intent involving that terminal is retained to avoid addressing the server in its place. Terminals preserves source files and any differing destination file. The latest source is tried first when several moves are pending. Returning to a pending source removes that endpoint from the copy list.
-- **First-reachable retry:** A failed or unavailable transfer retains its source endpoint for a later trigger, including after a Members restart. Startup, launch context and update each trigger the drain without waiting for it. A successful receipt clears that source, including when the receipt reports conflicts that Terminals kept in place. Reads and old-cwd forks make no transfer. The member-scoped server docs tools remain available for recovery.
+- **First-reachable retry:** A failed or unavailable transfer retains its source endpoint for a later trigger, including after a Members restart. Startup, launch context and update each trigger the drain without waiting for it. A successful receipt clears that source, including when the receipt reports conflicts that Terminals kept in place. Reads and forks (`forkCwd` given) make no transfer. The member-scoped server docs tools remain available for recovery.
 
 The fields are additive optional keys in `bellteam.bot.v8`, so a v8 reader that predates them still restores the file. Create/update/preview use the existing per-Bot serialized `#mutateProfile` path and the existing projection snapshot plus `watch` change notice (`topics: ['bots']`, the Bot ID). No new event channel. Local members (`terminalId: ''`) keep the existing launch path and file writes unchanged. Binding/workspace errors (`TERMINAL_NOT_FOUND` 404, `INVALID_TERMINAL` 400, `FOLDER_INSIDE_GIT_REPO` 400) map through `src/members/errors.mjs` / `src/terminals/` as structured rejections (only code, outcome and status cross the module wire).
 
@@ -64,7 +64,7 @@ Limit: a pre-C1 members child writes `bot.json` without the two fields, so a rol
 | Job-title rules (only when set) and member instructions with `AGENTS.local.md` and the previous-session block | `renderBotInstructions(profile, shortTermMemory, jobTitle)` merged by runtime `project.composeInstructions` (the same `composeProjectInstructions` the local `AGENTS.md` uses) |
 | (removed 2026-12-10) | `config/common-claude.md` is deleted; no Claude-only text is appended. Order and the Codex 64 KiB split: [job-titles.md](job-titles.md#composition-all-harnesses) |
 
-It composes instructions without writing `previous-session.md`, `AGENTS.md` or `CLAUDE.md`. `launchContext` itself makes no docs transfer; the parent triggers the [pending-docs drain](#pending-docs-drain) after it succeeds. Errors are the existing members errors (`BOT_NOT_FOUND`, `MEMBERS_UNAVAILABLE`, `MEMBERS_PROJECT_INVALID`, ...); execution maps them to `effect: 'not_started'` and the message stays queued. A member without a binding returns `BOT_REMOTE_BINDING_MISSING` so a local member is never launched with remote instructions by mistake.
+It composes instructions without writing `previous-session.md`, `AGENTS.md` or `CLAUDE.md`. `launchContext` itself makes no docs transfer; the parent triggers the [pending-docs drain](#pending-docs-drain) after it succeeds without `forkCwd`. Errors are the existing members errors (`BOT_NOT_FOUND`, `MEMBERS_UNAVAILABLE`, `MEMBERS_PROJECT_INVALID`, ...); execution maps them to `effect: 'not_started'` and the message stays queued. A member without a binding returns `BOT_REMOTE_BINDING_MISSING` so a local member is never launched with remote instructions by mistake.
 
 ## Pending-docs drain
 
@@ -76,9 +76,9 @@ A members effect is valid only while the root request that issued it is live and
 
 | Port | Contract |
 | --- | --- |
-| Trigger (`src/members-facade.mjs`) | After `prepareStartupContext`, `launchContext` or `update` succeeds, send `profile.syncPendingDocs {botId}` without awaiting it, with a fresh lease and none of the caller's context. Its failure or deadline never changes the caller's result. |
+| Trigger (`src/members-facade.mjs`) | After `prepareStartupContext`, `launchContext` without `forkCwd`, or `update` (unless `folderCheck.checked` is false) succeeds, send `profile.syncPendingDocs {botId}` without awaiting it, with a fresh lease and none of the caller's context. Its failure or deadline never changes the caller's result. |
 | Root request `profile.syncPendingDocs {botId}` (`src/members/protocol.mjs`, `dispatcher.mjs`) | Result `{done: true}`. No projection change. An unknown Bot or no pending source returns at once with no effect. |
-| Effect deadline (`src/members-ipc.mjs`) | `terminals.docs.sync` only: 300 000 ms (the value of terminals `DOCS_MAX_MS`, per command). Other effects keep 60 000 ms. |
+| Effect deadline (`src/members-ipc.mjs`, child half) | `terminals.docs.sync` only: 300 000 ms (the value of terminals `DOCS_MAX_MS`, per command). Other effects keep 60 000 ms. |
 
 The root keeps the default deadline; its expiry only rejects the unused answer, and the request stays pending, so later effects and the lease stay valid until the child answers.
 
@@ -94,7 +94,7 @@ The root keeps the default deadline; its expiry only rejects the unused answer, 
 | running | copies finished, rebind count changed | running: remove nothing and start again from the latest profile (the finished copy may have gone to a former target, or from a source that was written again) |
 | running | copy failed, refused or past 300 s | that source stays pending; continue with the next; no automatic retry |
 | running | Bot removed | idle: write nothing |
-| running | members quiesce or update | the drain is in-flight work and is drained like any root; new triggers are refused and sources stay pending |
+| running | members quiesce or update | no further source or rerun is started; the copy in progress is drained like any root; new triggers are refused and sources stay pending |
 | any | members restart or child exit | idle; `bot.json` still holds every unconfirmed source; the next trigger starts again |
 
 The lock is held only for the snapshot and the removal, never during `terminals.docs.sync`. There is no retained refusal: every exit leaves `idle` or a finished removal.
@@ -103,7 +103,7 @@ The lock is held only for the snapshot and the removal, never during `terminals.
 
 - A seat moved just now can start before its docs arrive. Terminals keeps a destination file the new seat created first; the source copy stays on the source.
 - One `docsSync` runs several commands and can exceed 300 s in total. The effect then reports failure, the source stays pending, and a later copy adds only missing files.
-- Release order: the Body (trigger and effect deadline) goes with or before the members child. A new child under an older Body keeps sources pending and copies nothing; an older child under a new Body refuses the unknown request (ignored) and still copies inline.
+- Release order: the release publishes both the Body (trigger) and the members module (drain and the 300 s effect deadline, which the child half of `members-ipc.mjs` sets); the Body goes with or before the members child. A new child under an older Body keeps sources pending and copies nothing; an older child under a new Body refuses the unknown request (ignored) and still copies inline.
 
 ## C6 member-scoped docs
 

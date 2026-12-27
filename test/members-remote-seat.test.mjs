@@ -61,7 +61,7 @@ test('launch context follows current terminal workspace without fetching the ser
   assert.ok(!first.text.includes('# Role: Orchestrator'))
   assert.ok(!first.text.includes('docs/legacy-file.md'))
   assert.ok(!first.text.includes('DOC-CONTENT'))
-  assert.deepEqual(f.effects, ['terminals.workspaceRoot', 'terminals.docs.sync', 'terminals.workspaceRoot', 'project.composeInstructions'])
+  assert.deepEqual(f.effects, ['terminals.workspaceRoot', 'project.composeInstructions'])
 
   f.terminal.root = '/Users/fixture/NewRoot'
   const { launchContext: moved } = await launch()
