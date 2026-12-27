@@ -64,7 +64,7 @@ export async function startStack(t, { cdp, bots = new Map(), settings = {}, serv
   port.on('upgrade', (req, socket, head) => browser.upgradeCdp(req, socket, head, { botId: req.headers['x-bot'] ?? null }))
   const portNumber = await listen(port)
   t.after(async () => { await browser.close(); for (const s of sockets) s.destroy(); sidecar.close(); port.close(); await rm(root, { recursive: true, force: true }) })
-  return { browser, calls, root, url: `ws://127.0.0.1:${portNumber}/api/browser/cdp`, connect: botId => connectClient(`ws://127.0.0.1:${portNumber}/api/browser/cdp`, botId) }
+  return { browser, calls, root, endpoint, url: `ws://127.0.0.1:${portNumber}/api/browser/cdp`, connect: botId => connectClient(`ws://127.0.0.1:${portNumber}/api/browser/cdp`, botId) }
 }
 
 // Relays a sidecar CDP upgrade to a real Chromium.
@@ -125,6 +125,7 @@ export function fakeChromium() {
         slot.targets.set(targetId, { targetId, type: 'page', url: params.url })
         return reply({ targetId })
       }
+      if (method === 'Target.createBrowserContext') return reply({ browserContextId: `C${++seq}` })
       if (method === 'Target.getTargets') return reply({ targetInfos: [...slot.targets.values()] })
       if (method === 'Target.closeTarget') { slot.targets.delete(params.targetId); return reply({ success: true }) }
       if (method === 'Target.attachToTarget' || method === 'Target.attachToBrowserTarget') return reply({ sessionId: `S${++seq}` })
