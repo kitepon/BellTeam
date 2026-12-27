@@ -57,10 +57,10 @@ graph LR
 | Port | Provider | Input -> output | State owner | Failure |
 | --- | --- | --- | --- | --- |
 | P-UP: `kitetab relay` upstream endpoint (**new, KiteTab**) | Isabel | env `KITETAB_UPSTREAM_URL`, `KITETAB_UPSTREAM_HEADERS` (JSON), never argv; replaces the `DevToolsActivePort` lookup. `KITETAB_IDLE_EXIT_MS`: exit after that long without a client. All unset = behaviour as today | relay | upstream refused: client closed 1011 with the refusal body as the reason, not only the status code |
-| P-CDP: `browser-cdp` (**new, browser**) | Ink | WebSocket upgrade on the internal port -> **filtered** CDP of the caller's slot (3.2) | browser | refusal body names BellTeam's reason: `BELLTEAM_CDP_OWNER_PROFILE`, `BELLTEAM_CDP_ENGINE_EXTERNAL`, `BROWSER_CAPACITY`, the runtime's error during a restart job, `BROWSER_SIDECAR_*` |
+| P-CDP: `browser-cdp` (**new, browser**) | Ink | WebSocket upgrade on the internal port -> **filtered** CDP of the caller's slot (3.2) | browser | refusal body names BellTeam's reason: `BELLTEAM_CDP_OWNER_PROFILE`, `BELLTEAM_CDP_ENGINE_EXTERNAL`, `BROWSER_CAPACITY_REACHED`, the runtime's error during a restart job, `BROWSER_SIDECAR_*` |
 | P-LAUNCH: `bellteam-kitetab mcp|ab` | runtime (Molly) | under a per-bot lock, ensure the bot's relay (`--port 0`, state file private to the bot, not the shared `~/.config/kitetab`), then run `kitetab` with `--scope <botId>` | relay process and state file | relay does not answer in 10 s: exit with the reason; the next call retries |
 
-**Precondition (SEC-359, task b1):** today a seat process can call the sidecar API directly. Every rule in 3.2 is void until only the Body server can reach the sidecar. I2 does not ship before b1 is live.
+**Precondition (SEC-359, task b1):** today a seat process can call the sidecar API directly. Every rule in 3.2 is void until only the Body server can reach the sidecar. I2 does not ship before b1 and b2 are live. Limit, as in `auth-mediation/README.md`: seats have `sudo NOPASSWD` in the Body image, so this holds for seats that do not use sudo; P-CDP adds nothing a seat with sudo cannot already do.
 
 **Who the caller is.** P-CDP uses the existing internal-port seat header (`X-Bellteam-Seat`), the same one `browser-mcp` uses. It is a name, not a secret, it has no lifetime, and all seats run as one user: a Bot can send another Bot's name. P-CDP therefore does **not** separate Bots from each other as a security boundary (no change from today). What it protects (owner profile, sidecar files, engine-typed credentials, other connections' tabs) holds whatever name is sent.
 
@@ -70,10 +70,10 @@ graph LR
 
 | Rule | Content |
 | --- | --- |
-| Targets | A connection sees and drives only targets it created and their children (iframes, popups). Engine, Owner and other connections' targets are absent from `Target.*` results and events and cannot be attached. Browser-wide shared targets (shared / service workers not owned by it) are absent. When the connection closes, its targets are closed |
+| Targets | A connection sees and drives only targets it created the `tab` target wrapping them, and their children (iframes, popups, including a `noopener` popup, which belongs to its opener's connection). Events for a new target that arrive before the `createTarget` reply are held until ownership is known, never dropped. A browser-level `Target.setAutoAttach` is forwarded with `waitForDebuggerOnStart: false`; foreign targets are resumed and detached at once. `Target.getBrowserContexts` is answered by the filter with an empty list. Engine, Owner and other connections' targets are absent from `Target.*` results and events and cannot be attached. Browser-wide shared targets (shared / service workers not owned by it) are absent. When the connection closes, its targets are closed |
 | URLs | `Target.createTarget` and `Page.navigate`: `http`, `https`, `about:blank` only, through the same `assertSafeNavigationUrl` as the engine |
-| Files | `DOM.setFileInputFiles`: only paths inside that slot's staged upload folder. `Input.dispatchDragEvent` with `data.files`: refused |
-| Cookies | **Not exposed.** No cookie method; `Network.*ExtraInfo` events are dropped and `Cookie` / `Set-Cookie` headers removed. The Bot uses the slot's logins but cannot copy them (page script still sees non-HttpOnly cookies of its own page, as with any page operation) |
+| Files | `DOM.setFileInputFiles` sends a Body path: the filter stages each file through the existing `file-transfer` confinement (the same checks as `browser_upload`) and rewrites it to the path in that slot's staged upload folder; a path that fails the checks is refused. Chromium only ever receives staged paths. `Input.dispatchDragEvent` with `data.files`: refused |
+| Cookies | **Not exposed.** No cookie method; `Network.*ExtraInfo` events are dropped and `Cookie` / `Set-Cookie` headers removed, also from raw header text (`headersText`, `requestHeadersText`) in response objects and WebSocket handshake events. `Audits.enable` is answered with an empty success and not forwarded (cookie issues can carry a raw `Set-Cookie` line). The Bot uses the slot's logins but cannot copy them (page script still sees non-HttpOnly cookies of its own page, as with any page operation) |
 | Methods | Allow list; anything else is answered with an error that names the method |
 
 Allowed methods (initial list):
@@ -82,6 +82,7 @@ Allowed methods (initial list):
 | --- | --- |
 | Browser | `getVersion`, `close` (closes this connection's targets only) |
 | Target | `setDiscoverTargets`, `setAutoAttach`, `attachToBrowserTarget`, `attachToTarget`, `detachFromTarget`, `getTargets`, `getTargetInfo`, `createTarget`, `closeTarget` |
+| Performance | `enable` |
 | Page | `enable`, `navigate`, `reload`, `getNavigationHistory`, `navigateToHistoryEntry`, `getFrameTree`, `getLayoutMetrics`, `captureScreenshot`, `handleJavaScriptDialog`, `setLifecycleEventsEnabled`, `addScriptToEvaluateOnNewDocument`, `createIsolatedWorld`, `setInterceptFileChooserDialog`, `startScreencast`, `stopScreencast`, `screencastFrameAck` |
 | Runtime | `enable`, `evaluate`, `callFunctionOn`, `getProperties`, `releaseObject`, `releaseObjectGroup`, `runIfWaitingForDebugger`, `addBinding` |
 | DOM, DOMSnapshot, Accessibility | read methods, `DOM.focus`, `DOM.scrollIntoViewIfNeeded`, `DOM.setFileInputFiles` (rule above) |
@@ -89,19 +90,20 @@ Allowed methods (initial list):
 | Emulation | `set*` for viewport, media, user agent, locale, timezone, geolocation, focus |
 | Network, Log | `enable`, `disable`, `getResponseBody`, `getRequestPostData` |
 
-Not allowed, among others: `Storage`, `Fetch`, `Extensions`, `IO`, `Tracing`, download behaviour, `Network.loadNetworkResource`. Consequence: performance tracing of `chrome-devtools-mcp` is unavailable on the server. I2 records what the two pinned clients actually send; every addition to this list is reviewed by audit.
+Not allowed, among others: `Storage`, `Fetch`, `Extensions`, `IO`, `Tracing`, download behaviour, `Network.loadNetworkResource`. Consequence: performance tracing of `chrome-devtools-mcp` is unavailable on the server. I2 records what the two pinned clients actually send (`agent-browser`'s list is still unread) and may add methods itself; a method that takes a path or URL, returns cookies, or acts beyond the connection's own targets is reviewed by audit first.
 
-Required tests (I2): a `file://` navigation and a file path outside the upload folder are refused; an engine tab on `accounts.google.com` is neither listed nor attachable; two connections on `shared` cannot see each other's tabs; no cookie value crosses the port; a seat cannot reach the sidecar directly (b1).
+Required tests (I2): a `file://` navigation and a file path outside the upload folder are refused; an engine tab on `accounts.google.com` is neither listed nor attachable; two connections on `shared` cannot see each other's tabs; `chrome-devtools-mcp` `new_page` and `list_pages` work through the relay and P-CDP; a `noopener` popup belongs to its opener's connection; no cookie value crosses the port, a WebSocket page included; a seat cannot reach the sidecar directly (b1).
 
 ### 3.3 Slot lifetime with a P-CDP connection (browser module)
 
 | Event | Behaviour |
 | --- | --- |
 | Last `browser-mcp` session of the slot closes | An open P-CDP connection counts like a session: the slot is not released |
-| Capacity | A slot held only by P-CDP counts against `maxConcurrentSessions` (and the sidecar's 16 slots). Full: the new connection gets `BROWSER_CAPACITY`. The engine may evict the least recently used P-CDP-only slot; its connection is closed with that reason |
+| Capacity | A slot held only by P-CDP counts against `maxConcurrentSessions` (and the sidecar's 16 slots). Full: the new connection gets `BROWSER_CAPACITY_REACHED`. The engine may evict the least recently used P-CDP-only slot; its connection is closed with that reason |
 | Connections are opened | Only when a KiteTab tool is used, not because KiteTab is on by default |
 | First use of a slot by this Body process (engine or P-CDP) | One full tab sweep, before that use. Later sweeps leave out targets of open P-CDP connections |
-| No client command for 10 minutes (`Page.screencastFrameAck` does not count) | The proxy closes the connection; its tabs close and the slot becomes reclaimable. The next client reconnects **with no tabs** |
+| While a connection is open | One blank page is kept, because Chromium quits with its last window |
+| No client command for `idleTimeoutSec` (default 600; `Page.screencastFrameAck` does not count) | The proxy closes the connection; its tabs close and the slot becomes reclaimable. The next client reconnects **with no tabs** |
 
 ### 3.4 Relay state (per bot)
 
