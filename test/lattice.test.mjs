@@ -810,8 +810,9 @@ test('cli: host calls go through the contract only (K1 list, K2 sources, K4 char
     'chart set --name 新しい名前 --json': { project_id: 'alpha', name: '新しい名前', created_by: 'bot-a' },
     'chart set --no-code-lane approval-box,x --json': { no_code_lanes: ['approval-box', 'x'], unchanged: false },
     'chart repo bind --url u --branch main --json': { status: 'bound' }, 'chart repo sync --json': { status: 'synced', tip: 't' } }
-  const spawned = fakeSpawn(child => {
-    const key = spawned.calls.at(-1).args.slice(1).join(' ')
+  // Answer by the child's own args: the re-read after setName (README L6a) spawns in the background, so calls.at(-1) may be another child.
+  const spawned = fakeSpawn((child, args) => {
+    const key = args.slice(1).join(' ')
     if (answers[key]) child.stdout.emit('data', Buffer.from(JSON.stringify(answers[key]))); else child.stderr.emit('data', Buffer.from('nope'))
     child.emit('close', answers[key] ? 0 : 1)
   })
@@ -877,7 +878,7 @@ function fakeSpawn(behave) {
   const impl = (command, args, options) => {
     const child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter(), killed: [], kill(signal) { this.killed.push(signal) } })
     calls.push({ command, args, options, child })
-    setImmediate(() => behave(child))
+    setImmediate(() => behave(child, args))
     return child
   }
   return { impl, calls }
@@ -1291,8 +1292,8 @@ test('core: a write that moves the token does not list every chart again (d0a425
 test('cli: code chart maintenance never holds one of the gate slots (d0a42588)', async t => {
   const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
   const held = []
-  const spawned = fakeSpawn(child => {
-    const args = spawned.calls.at(-1).args.slice(1)
+  const spawned = fakeSpawn((child, argv) => {
+    const args = argv.slice(1)
     const finish = () => { child.stdout.emit('data', Buffer.from('{"status":"synced"}')); child.emit('close', 0) }
     if (args[1] === 'repo') held.push(finish); else finish()
   })
