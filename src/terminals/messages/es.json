@@ -27,5 +27,15 @@
   "kind.sudo": "contraseña de sudo",
   "secret.label": "{kind} del terminal {id}",
   "secret.loginLabel": "Contraseña de inicio de sesión de {os} del terminal {id}",
-  "folder.insideGit": "Esta carpeta está dentro de un repositorio Git en el {os}. Elija una carpeta fuera de cualquier repositorio."
+  "folder.insideGit": "Esta carpeta está dentro de un repositorio Git en el {os}. Elija una carpeta fuera de cualquier repositorio.",
+  "products.node": "Actualiza Node.js en este terminal a la versión 22 o posterior.",
+  "products.install": "La instalación ha fallado en este terminal. Se volverá a intentar en el próximo arranque.",
+  "products.relay": "El servicio en segundo plano de KiteTab no está en ejecución. Se volverá a intentar en el próximo arranque.",
+  "products.macService": "Activa Inicio de sesión remoto y Acceso total al disco en este Mac y ejecuta: {command}",
+  "products.chrome": "Abre Chrome y activa la depuración remota en chrome://inspect/#remote-debugging.",
+  "products.access": "Permite el control desde SSH en Accesibilidad en este terminal.",
+  "products.desktop": "Esta conexión no puede controlar el escritorio (no hay una sesión de escritorio interactiva).",
+  "products.retry": "No se ha podido comprobar este terminal. Se volverá a intentar en el próximo arranque.",
+  "products.allowNote": "Chrome te pedirá que pulses Permitir la primera vez que se use.",
+  "products.port": "Otro programa (quizá un relé de navegador antiguo) está usando el puerto 9223 de este terminal. Para usar KiteTab, detén ese programa; se instalará en el próximo arranque."
 }

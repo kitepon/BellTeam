@@ -718,6 +718,55 @@ flowchart LR
 | Reasons (fixed, no native text) | `TERMINAL_NOT_FOUND`, `TRUST_COPY_MISSING`, `TRUST_FILE_FAILED`, `KEY_NOT_IN_AGENT`, `AGENT_EMPTY`, `CREDENTIAL_UNAVAILABLE`, `TERMINAL_UNAVAILABLE` (also a failed probe, dispose or a registry change meanwhile), `AITERM_TOO_OLD` |
 | Protections kept | Host, user, port, known_hosts file and agent socket come from the registry and the host trust; the caller supplies only the terminal id. Key bytes are never in the answer. No new registry field; launch, check, C8, folder, `remoteFor` (still `NOT_SWITCHED` for an unswitched terminal) and `runOnTerminalStdin` are unchanged. The copy is the public host trust Aiterm already holds for this binding: nothing is trusted here that the Owner or the first-use rule did not. `antigravity` (`antigravity-machine`) keeps C8 skipped; whether its login needs `agy` installed on the terminal is Aiterm's (Elegg), not decided here |
 
+## Terminal products: KiteTab and agent-desktop upkeep (I4, isabel-commercial-integration.md sections 4, 7, 8)
+
+`terminals.connection` owns installing and checking the two products on a registered terminal. It starts near the end of `target()`, **after C8 has settled** (both may reload the per-terminal ssh agent), and is **never awaited**: a launch is never delayed or refused by it. It is not in `track()`, so `dispose()` does not wait for it (as `provisionOnce`, `copyTrustOnce`).
+
+```mermaid
+flowchart LR
+  Exec[execution] -->|target terminalId harness| T[connection.target]
+  T -->|after C8, not awaited, one run per terminal| U[product upkeep]
+  U -->|one pinned-ssh node script: pins| S[terminal: BellTeam npm prefix, relay service, self-checks, lock file]
+  S -->|one JSON line: state per product + absolute paths| M[("stored result: terminal-products.json")]
+  M --> L[registry projection products / maintenance.products]
+  M -->|ready products, harness that accepts stdio| T
+  T -->|receipt field mcpServers| Exec
+  Exec -->|merged first in this launch's mcp_config, execution's change| A[Aiterm: parses caller mcp_config] --> Seat[seat on the terminal]
+```
+
+| Port | Contract |
+| --- | --- |
+| `maintenance.products(terminalId)` and the registry projection field `products` | `null` before a run, else `{observedAt, running, kitetab: {state, reason?, action?, note?, version?}, agentDesktop: {…}}`; `state`: `unknown` / `ready` / `needs-person` / `failed`; `action` is the translated next step (`messages.mjs`, as `lastCheck`; macOS service: the exact installer command). Shown by `list_terminals` and the Web / Apple terminal screens (their owners' change) |
+| `target()` receipt `mcpServers` (new, optional) | `{kitetab: {command: <node>, args: [<our kitetab.mjs>, 'mcp']}, 'agent-desktop': {command: <our native binary>, args: ['mcp']}}`, agent-desktop when its stored state is `ready`; KiteTab when the relay answered (`ready` or `needs-person: CHROME_REMOTE_DEBUGGING`, since the relay looks Chrome up again on every connection). Only for a harness whose Aiterm parser accepts a stdio server. **Today that is `claude-code` alone**: aiterm-mcp 0.70.192 refuses the whole launch for codex, grok, cursor and antigravity (`<HARNESS>_MCP_CONFIG_UNSUPPORTED`). Another harness is added here only after Aiterm ships stdio `{command, args}` for it, gated on the Aiterm version that parses the launch. No user harness config on the terminal is written |
+| Merge (execution) | These servers are spread first (`bellteam`, `call-bridge` and user tools win a name clash; no `replace`). **A resume keeps the server names saved at that seat's launch; only a fresh launch takes a new set** (Aiterm answers `AGENT_RESUME_CONFLICT` when the names differ). Execution does not merge until it does this |
+| Stored result | The last finished run (states, versions, absolute paths; nothing secret) is kept in `<stateRoot>/terminal-products.json` with the `host`/`user`/`port`/`os` it was made on (not in `terminals.json`: a previous version would reject the whole store). No revision bump, no event. Ignored when `host`, `user`, `port` or `os` differ; deleted when the terminal is removed, so a body restart does not take the tools from the next seat |
+| Pins | the higher of the Body's `KITETAB_VERSION` and `0.1.4` (0.1.3 fixed listener ownership; the parent design still shows `ARG` 0.1.2); agent-desktop `1.4.1` |
+| Transport | pinned direct ssh only (`runRemote`). No direct remote: `unknown` with that reason (for example `KEY_NOT_IN_AGENT`) |
+
+| Step | Rule | Failure |
+| --- | --- | --- |
+| Lock | exclusive file `~/.bellteam/products/lock` holding the pid and start time; a dead pid frees it, and so does an age over 10 minutes. The npm child is limited to 8 min, the ssh call to 10 | a live holder: answer `busy`, the stored state stays |
+| Node | Node >= 22 | `failed: NODE_TOO_OLD` |
+| Install | `npm install -g --prefix ~/.bellteam/products <name>@<pin>` when the copy **in that prefix** differs (on Windows npm runs as `node npm-cli.js`). The person's own global packages are never read or changed; no sudo | `failed: NPM_INSTALL_FAILED`; the old copy stays |
+| KiteTab service, Linux / Windows | the package's installer runs **only when no kitetab service exists** and our relay check does not already pass (a relay run by hand is used as it is) and nothing listens on `127.0.0.1:9223` (the package's installers take that fixed port). Occupied: no service is installed (the npm copy in our prefix is), `needs-person: KITETAB_PORT_IN_USE`, KiteTab is not handed out; once the port is free the next `target()` installs. The same on macOS with no service. Our own service not running, no relay answer and the port taken: the same reason; the service stays and recovers once the port is free. An existing one that does not point into our prefix is left and used. After our own upgrade it is restarted, never reinstalled, and only when the relay port has no established connection (else a later run does it: endpoint file `version` against the pin). Ours, enabled and not running: it is started. One that is not ours is never started or restarted | `failed: KITETAB_SERVICE_FAILED` / `needs-person: KITETAB_PORT_IN_USE` |
+| KiteTab service, macOS | never installed by BellTeam (it adds a loopback SSH key and needs Remote Login and Full Disk Access). Absent: `needs-person: KITETAB_MACOS_SERVICE`. Ours after an upgrade: `launchctl kickstart -k`, under the same no-connection rule | |
+| KiteTab self-check | our `kitetab --version` = pin; Chrome's `DevToolsActivePort` port **accepts a bare TCP connect**; the relay answers an upgrade to `/devtools/browser/<unused scope>/close` sent with `X-KiteTab-Nonce` with a valid `X-KiteTab-Proof` (never opens Chrome, so no Allow prompt; a relay older than 0.1.2 has no `proofKey` and its close code 1000 is the answer). `ready` carries the note "Chrome will ask to Allow on first use" | `needs-person: CHROME_REMOTE_DEBUGGING` / `failed: KITETAB_RELAY_NOT_RUNNING` |
+| agent-desktop self-check | the native binary's `status` accessibility `granted` and `list-windows` succeeds; on Windows and Linux the list is not empty (macOS may simply have no window open) | `needs-person: ACCESSIBILITY` / `needs-person: NO_DESKTOP_SESSION` |
+
+| State (terminal) | Event | Next |
+| --- | --- | --- |
+| no run | `target()` | same stored result, `running: true` |
+| running | a second `target()` | joins the run |
+| running | the run finishes | per product: ready / needs-person(reason) / failed(reason); `running: false`; stored |
+| running | the run itself fails (ssh, 10 min, unreadable answer, `busy`) | the previous states kept, the reason shown; none before: `failed: TERMINAL_UNAVAILABLE`, or `unknown: BUSY` for `busy` (the terminal did answer). The next `target()` runs again |
+| any | `host` / `user` / `port` / `os` change or removal | dropped (a stale run's answer too). BellTeam uninstalls nothing |
+| running | body restart | the stored result stays; the script on the terminal may go on and holds its lock |
+| resumed seat | terminal states changed since its launch | keeps its saved server names |
+
+No guard is added: every outcome only records, and the next launch retries (self-exit).
+
+Real terminals, 2026-12-28, read only: on the Mac (macOS 27.3) `agent-desktop status` over ssh answers accessibility `granted` and TCC holds that grant for `/usr/libexec/sshd-keygen-wrapper`, not for agent-desktop. On Windows the same `status` answers `granted` but `list-windows` over ssh is empty while the user is logged in on the console (ssh runs outside that desktop session); on Linux `list-windows` over ssh answers `PLATFORM_NOT_SUPPORTED` (no display). So `status` alone does not prove Ready. The check runs under sshd and the tool under the seat's process tree: I5 compares both from a real seat on the Mac before `ready` is relied on.
+
 ## Terminal workspace root and container-mirrored Bot layout (Owner ruling 2026-12-09 19:14 JST)
 
 Supersedes per-member folder selection: the Owner configures **one BellTeam remote folder (`workspaceRoot`) per registered terminal** in the Terminal settings UI, and members select only `terminalId` (`''` = container seat, `<terminalId>` = remote seat on that terminal). Under `workspaceRoot`, the remote terminal mirrors the container `/srv/bellteam/` hierarchy identically.

@@ -27,5 +27,15 @@
   "kind.sudo": "kata laluan sudo",
   "secret.label": "{kind} terminal {id}",
   "secret.loginLabel": "Kata laluan log masuk {os} bagi terminal {id}",
-  "folder.insideGit": "Folder ini berada di dalam repositori Git pada {os}. Pilih folder di luar mana-mana repositori."
+  "folder.insideGit": "Folder ini berada di dalam repositori Git pada {os}. Pilih folder di luar mana-mana repositori.",
+  "products.node": "Kemas kini Node.js pada terminal ini kepada versi 22 atau lebih baharu.",
+  "products.install": "Pemasangan gagal pada terminal ini. Ia akan dicuba semula pada pelancaran seterusnya.",
+  "products.relay": "Perkhidmatan latar belakang KiteTab tidak berjalan. Ia akan dicuba semula pada pelancaran seterusnya.",
+  "products.macService": "Hidupkan Log Masuk Jauh dan Akses Cakera Penuh pada Mac ini, kemudian jalankan: {command}",
+  "products.chrome": "Buka Chrome dan hidupkan penyahpepijatan jauh di chrome://inspect/#remote-debugging.",
+  "products.access": "Benarkan kawalan daripada SSH di bawah Kebolehcapaian pada terminal ini.",
+  "products.desktop": "Sambungan ini tidak boleh mengawal desktop (tiada sesi desktop interaktif).",
+  "products.retry": "Terminal ini tidak dapat diperiksa. Ia akan dicuba semula pada pelancaran seterusnya.",
+  "products.allowNote": "Chrome akan meminta anda memilih Benarkan pada penggunaan pertama.",
+  "products.port": "Port 9223 pada terminal ini digunakan oleh program lain, mungkin geganti pelayar lama. Untuk menggunakan KiteTab, hentikan program itu; ia dipasang pada pelancaran seterusnya."
 }

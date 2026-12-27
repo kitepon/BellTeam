@@ -27,5 +27,15 @@
   "kind.sudo": "sudo-jelszó",
   "secret.label": "{id} terminál – {kind}",
   "secret.loginLabel": "{id} terminál – {os} bejelentkezési jelszava",
-  "folder.insideGit": "Ez a mappa a(z) {os} eszközön egy Git-tárolón belül van. Válasszon tárolón kívüli mappát."
+  "folder.insideGit": "Ez a mappa a(z) {os} eszközön egy Git-tárolón belül van. Válasszon tárolón kívüli mappát.",
+  "products.node": "Frissítse a Node.js-t ezen a terminálon 22-es vagy újabb verzióra.",
+  "products.install": "A telepítés sikertelen volt ezen a terminálon. A következő indításkor újra megpróbáljuk.",
+  "products.relay": "A KiteTab háttérszolgáltatás nem fut. A következő indításkor újra megpróbáljuk.",
+  "products.macService": "Kapcsolja be a Távoli bejelentkezést és a Teljes lemezhozzáférést ezen a Macen, majd futtassa: {command}",
+  "products.chrome": "Nyissa meg a Chrome-ot, és kapcsolja be a távoli hibakeresést itt: chrome://inspect/#remote-debugging.",
+  "products.access": "Engedélyezze ezen a terminálon a Kisegítő lehetőségeknél az SSH-ról történő vezérlést.",
+  "products.desktop": "Ez a kapcsolat nem tudja vezérelni az asztalt (nincs interaktív asztali munkamenet).",
+  "products.retry": "Ezt a terminált nem sikerült ellenőrizni. A következő indításkor újra megpróbáljuk.",
+  "products.allowNote": "Az első használatkor a Chrome engedélyt fog kérni.",
+  "products.port": "Ezen a terminálon a 9223-as portot egy másik program használja, talán egy régebbi böngészőátjátszó. A KiteTab használatához állítsa le; a telepítés a következő indításkor történik."
 }

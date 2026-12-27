@@ -27,5 +27,15 @@
   "kind.sudo": "sudo-Passwort",
   "secret.label": "{kind} von Terminal {id}",
   "secret.loginLabel": "Anmeldepasswort des {os} von Terminal {id}",
-  "folder.insideGit": "Dieser Ordner liegt auf dem {os} in einem Git-Repository. Wählen Sie einen Ordner außerhalb jedes Repositorys."
+  "folder.insideGit": "Dieser Ordner liegt auf dem {os} in einem Git-Repository. Wählen Sie einen Ordner außerhalb jedes Repositorys.",
+  "products.node": "Aktualisiere Node.js auf diesem Terminal auf Version 22 oder neuer.",
+  "products.install": "Die Installation auf diesem Terminal ist fehlgeschlagen. Beim nächsten Start wird es erneut versucht.",
+  "products.relay": "Der KiteTab-Hintergrunddienst läuft nicht. Beim nächsten Start wird es erneut versucht.",
+  "products.macService": "Aktiviere auf diesem Mac „Entfernte Anmeldung“ und „Festplattenvollzugriff“ und führe dann aus: {command}",
+  "products.chrome": "Öffne Chrome und aktiviere das Remote-Debugging unter chrome://inspect/#remote-debugging.",
+  "products.access": "Erlaube auf diesem Terminal unter „Bedienungshilfen“ die Steuerung über SSH.",
+  "products.desktop": "Diese Verbindung kann den Desktop nicht steuern (keine interaktive Desktopsitzung).",
+  "products.retry": "Dieses Terminal konnte nicht geprüft werden. Beim nächsten Start wird es erneut versucht.",
+  "products.allowNote": "Chrome fragt bei der ersten Verwendung nach „Zulassen“.",
+  "products.port": "Port 9223 auf diesem Terminal wird von einem anderen Programm belegt (möglicherweise ein älteres Browser-Relay). Beende es, um KiteTab zu nutzen; die Installation erfolgt beim nächsten Start."
 }

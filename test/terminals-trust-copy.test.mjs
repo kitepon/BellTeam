@@ -227,7 +227,7 @@ test('codex-home: a failed preparation launches with the host CODEX_HOME and nam
   const answers = [{ exitCode: 1, stdout: '', stderr: '' }, { exitCode: 0, stdout: '{"error":"DOCS_AUTH_NOT_LINKED"}\n', stderr: '' }, 'throw',
     { exitCode: 0, stdout: '{"ok":{"codexHome":"/Users/kite/BellTeam/codex-home"}}\n', stderr: '' }]
   const runs = []
-  const native = switched({ async runRemote(req) { runs.push(req.args[2]); const a = answers.shift(); if (a === 'throw') throw new Error('ssh down'); return a } })
+  const native = switched({ async runRemote(req) { if (req.args[0] === '-') return { exitCode: 1, stdout: '', stderr: '' }; runs.push(req.args[2]); const a = answers.shift(); if (a === 'throw') throw new Error('ssh down'); return a } })
   const reports = []
   const { connection } = await switchedSetup(t, { native, report: dto => reports.push(dto) })
   const codex = { ...request, harness: 'codex-cli' }
@@ -291,7 +291,8 @@ test('the production core forwards the stage 2-3 native methods and the launchIn
   await core.launchInput.set('owner-macbook', 'remote')
   assert.equal((await registry.target('owner-macbook')).launchInput, 'remote')
   await core.connection.target(request); await settle()
-  assert.deepEqual([...new Set(seen)].sort(), ['exportBinding', 'loadAgent'])
+  // agentHeld and trustFile come from the product upkeep the first target() starts behind the launch, which takes the direct input.
+  assert.deepEqual([...new Set(seen)].sort(), ['agentHeld', 'exportBinding', 'loadAgent', 'trustFile'])
   const second = await core.connection.target(request)
   assert.ok(second.remote && second.forward, 'after the copy and the agent load the switched terminal gets the new input')
   assert.ok(seen.includes('agentHeld') && seen.includes('trustFile'))

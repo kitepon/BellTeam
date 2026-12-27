@@ -27,5 +27,15 @@
   "kind.sudo": "sudo-passord",
   "secret.label": "{kind} for terminal {id}",
   "secret.loginLabel": "Påloggingspassord for {os} på terminal {id}",
-  "folder.insideGit": "Denne mappen ligger i et Git-repositorium på {os}. Velg en mappe utenfor alle repositorier."
+  "folder.insideGit": "Denne mappen ligger i et Git-repositorium på {os}. Velg en mappe utenfor alle repositorier.",
+  "products.node": "Oppdater Node.js på denne terminalen til versjon 22 eller nyere.",
+  "products.install": "Installasjonen mislyktes på denne terminalen. Det prøves på nytt ved neste oppstart.",
+  "products.relay": "KiteTabs bakgrunnstjeneste kjører ikke. Det prøves på nytt ved neste oppstart.",
+  "products.macService": "Slå på Ekstern pålogging og Full disktilgang på denne Macen, og kjør deretter: {command}",
+  "products.chrome": "Åpne Chrome og slå på ekstern feilsøking på chrome://inspect/#remote-debugging.",
+  "products.access": "Tillat styring via SSH under Tilgjengelighet på denne terminalen.",
+  "products.desktop": "Denne tilkoblingen kan ikke styre skrivebordet (det finnes ingen interaktiv skrivebordsøkt).",
+  "products.retry": "Denne terminalen kunne ikke kontrolleres. Det prøves på nytt ved neste oppstart.",
+  "products.allowNote": "Chrome ber deg velge Tillat ved første gangs bruk.",
+  "products.port": "Port 9223 på denne terminalen brukes av et annet program, muligens et eldre nettleserrelé. Stopp det for å bruke KiteTab; det installeres ved neste oppstart."
 }

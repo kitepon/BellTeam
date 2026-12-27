@@ -1,4 +1,4 @@
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import { createTerminalRegistry, INTERNAL_FIELDS } from './registry.mjs'
 import { OS_LABEL, isTerminalPath, workspaceRootOf } from './paths.mjs'
 import { message } from './messages.mjs'
@@ -35,7 +35,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     connectRemote: request => native().connectRemote(request), containerAitermVersion: () => native().containerAitermVersion(),
     exportBinding: request => native().exportBinding(request), loadAgent: request => native().loadAgent(request),
     runRemote: request => native().runRemote(request), agentHeld: request => native().agentHeld(request), agentSocket: request => native().agentSocket(request), trustFile: request => native().trustFile(request) }
-  const connection = createTerminalConnection({ registry, secrets, native: lazyNative, report: dto => { void record(dto) }, ...options })
+  const connection = createTerminalConnection({ registry, secrets, native: lazyNative, report: dto => { void record(dto) }, ...(stateRoot ? { productsFile: join(stateRoot, 'terminal-products.json') } : {}), ...options })
   connection.onAvailable(({ terminalId }) => publish({ terminalId, reachable: true, observedAt: new Date().toISOString() }))
   const unwatchCredentials = credentials?.watchCredentials?.(event => {
     if (event?.purpose === 'terminal.login') return void applyLogin(event)
@@ -290,7 +290,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
   }
 
   // In-memory observations ride on the projection so existing surfaces show them.
-  const withMemory = item => ({ ...item, lastCheck: connection.lastCheck(item.terminalId), maintenance: connection.maintenance.last(item.terminalId),
+  const withMemory = item => ({ ...item, lastCheck: connection.lastCheck(item.terminalId), maintenance: connection.maintenance.last(item.terminalId), products: connection.maintenance.products(item),
     keyAuthorizationPending: logins.has(item.terminalId), keyAuthorization: structuredClone(authorizations.get(item.terminalId) ?? null) })
 
   const ready = reconcileKeys().catch(() => {})

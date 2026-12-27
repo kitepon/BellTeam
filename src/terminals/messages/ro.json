@@ -27,5 +27,15 @@
   "kind.sudo": "parola sudo",
   "secret.label": "{kind} a terminalului {id}",
   "secret.loginLabel": "Parola de autentificare a {os} de pe terminalul {id}",
-  "folder.insideGit": "Acest dosar se află într-un depozit Git pe {os}. Alegeți un dosar în afara oricărui depozit."
+  "folder.insideGit": "Acest dosar se află într-un depozit Git pe {os}. Alegeți un dosar în afara oricărui depozit.",
+  "products.node": "Actualizați Node.js pe acest terminal la versiunea 22 sau mai nouă.",
+  "products.install": "Instalarea a eșuat pe acest terminal. Se va reîncerca la următoarea pornire.",
+  "products.relay": "Serviciul de fundal KiteTab nu rulează. Se va reîncerca la următoarea pornire.",
+  "products.macService": "Activați pe acest Mac autentificarea la distanță și accesul complet la disc, apoi rulați: {command}",
+  "products.chrome": "Deschideți Chrome și activați depanarea la distanță la chrome://inspect/#remote-debugging.",
+  "products.access": "Permiteți pe acest terminal controlul prin SSH din Accesibilitate.",
+  "products.desktop": "Această conexiune nu poate controla desktopul (nu există o sesiune de desktop interactivă).",
+  "products.retry": "Acest terminal nu a putut fi verificat. Se va reîncerca la următoarea pornire.",
+  "products.allowNote": "La prima utilizare, Chrome vă va cere să permiteți accesul.",
+  "products.port": "Portul 9223 de pe acest terminal este folosit de alt program, posibil un releu de browser mai vechi. Pentru a folosi KiteTab, opriți acel program; instalarea se face la următoarea pornire."
 }

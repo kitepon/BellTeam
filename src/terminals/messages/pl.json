@@ -27,5 +27,15 @@
   "kind.sudo": "hasło sudo",
   "secret.label": "{kind} terminala {id}",
   "secret.loginLabel": "Hasło logowania urządzenia {os} terminala {id}",
-  "folder.insideGit": "Ten folder znajduje się w repozytorium Git na urządzeniu {os}. Wybierz folder poza jakimkolwiek repozytorium."
+  "folder.insideGit": "Ten folder znajduje się w repozytorium Git na urządzeniu {os}. Wybierz folder poza jakimkolwiek repozytorium.",
+  "products.node": "Zaktualizuj Node.js na tym terminalu do wersji 22 lub nowszej.",
+  "products.install": "Instalacja na tym terminalu nie powiodła się. Zostanie ponowiona przy następnym uruchomieniu.",
+  "products.relay": "Usługa KiteTab działająca w tle nie jest uruchomiona. Próba zostanie ponowiona przy następnym uruchomieniu.",
+  "products.macService": "Włącz na tym Macu logowanie zdalne i pełny dostęp do dysku, a następnie uruchom: {command}",
+  "products.chrome": "Otwórz Chrome i włącz zdalne debugowanie na chrome://inspect/#remote-debugging.",
+  "products.access": "Zezwól na tym terminalu w sekcji Dostępność na sterowanie przez SSH.",
+  "products.desktop": "To połączenie nie może sterować pulpitem (brak interaktywnej sesji pulpitu).",
+  "products.retry": "Nie udało się sprawdzić tego terminala. Próba zostanie ponowiona przy następnym uruchomieniu.",
+  "products.allowNote": "Przy pierwszym użyciu Chrome poprosi o zezwolenie.",
+  "products.port": "Port 9223 na tym terminalu jest zajęty przez inny program, być może starszy przekaźnik przeglądarki. Aby używać KiteTab, zatrzymaj go; instalacja nastąpi przy następnym uruchomieniu."
 }

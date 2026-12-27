@@ -1,3 +1,4 @@
+import { createProductUpkeep } from './products.mjs'
 import { createHash, randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import nodePath from 'node:path'
@@ -101,7 +102,7 @@ function classify(error, target) {
 // Trony ruling (2026-11-09 16:1x JST): ONE launch path. Execution passes the returned `terminal` + `cwd` to Aiterm's own
 // agent_launch; send/wait/transcript go through Aiterm like a local seat. terminals opens a remote process only for
 // reachability (open -> close) and C8 upkeep (version/update/install, login for codex/grok), never for a seat.
-export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', sharedRoot = '/srv/bellteam/shared', report = null, now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 } } = {}) {
+export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', sharedRoot = '/srv/bellteam/shared', report = null, now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 }, productsFile = null } = {}) {
   if (!registry?.target || typeof secrets?.withResolved !== 'function' || typeof native?.connect !== 'function') throw new TypeError('Invalid terminal connection configuration')
   const wanted = new Map() // terminalId -> probe state
   const codexHomeFallbacks = new Map() // terminalId -> reason of the codex-home fallback last reported
@@ -415,6 +416,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     return record
   }
 
+  const products = createProductUpkeep({ native, registry, remoteFor: terminalId => remoteForNow(terminalId, { direct: true }), file: productsFile, now, stopped: () => disposed })
+
   function track(run) {
     const operation = Promise.resolve().then(run)
     operations.add(operation)
@@ -541,6 +544,9 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         if (!codexHomeFallback) codexHomeFallbacks.delete(terminalId)
         else if (codexHomeFallbacks.get(terminalId) !== codexHomeFallback) { codexHomeFallbacks.set(terminalId, codexHomeFallback); report?.({ code: 'TERMINAL_CODEX_HOME_FALLBACK', terminalId, cause_code: codexHomeFallback }) }
       }
+      // Beside C8, after it: both may reload the per-terminal agent. Never awaited.
+      products.start(record)
+      const mcpServers = products.mcpServers(record, harness)
       return {
         terminal: { ref: binding.ref, target: { host: record.host, user: record.user, port: record.port }, trustRevision: record.hostTrust.revision,
           ...(binding.credential ? { credential: binding.credential } : { credentialRevision: binding.credentialRevision }),
@@ -551,6 +557,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         ...(codexHome ? { codexHome } : {}),
         ...(codexHomeFallback ? { codexHomeFallback } : {}),
         ...(aitermVersion ? { aitermVersion } : {}),
+        ...(mcpServers ? { mcpServers } : {}),
         ...inputFields
       }
     } catch (error) { if (error.code !== 'TARGET_MISMATCH' && error.code !== 'AGENT_AUTH_REQUIRED' && current()) want(terminalId); throw error }
@@ -927,6 +934,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   function onRegistryChange({ terminalId, removed }) {
     generations.set(terminalId, (generations.get(terminalId) ?? 0) + 1)
     lastChecks.delete(terminalId)
+    if (removed) products.drop(terminalId)
     for (const key of [...remembered.keys()]) if (key.startsWith(`${terminalId}\n`)) remembered.delete(key)
     if (removed) { clearTimeout(wanted.get(terminalId)?.timer); wanted.delete(terminalId); return }
     emitAvailable(terminalId)
@@ -962,7 +970,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     observe(terminalId) { if (typeof terminalId === 'string') want(terminalId) },
     onAvailable(listener) { listeners.add(listener); return () => listeners.delete(listener) },
     lastCheck: terminalId => structuredClone(lastChecks.get(terminalId) ?? null),
-    maintenance: { last: (terminalId, harness = 'claude-code') => structuredClone(maintenance.get(`${terminalId}\0${harness}`) ?? null) },
+    maintenance: { last: (terminalId, harness = 'claude-code') => structuredClone(maintenance.get(`${terminalId}\0${harness}`) ?? null), products: record => products.view(record), productsSettled: () => products.settled() },
     onRegistryChange,
     onCredentialEvent,
     async dispose() {

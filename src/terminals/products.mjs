@@ -1,0 +1,82 @@
+// KiteTab / agent-desktop upkeep of a registered terminal (README "Terminal products"). The terminal's program is products-remote.cjs; this side
+// starts it (never awaited), keeps the last result and says what to hand to a launch. Nothing here refuses or delays a launch.
+import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { message } from './messages.mjs'
+
+const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 'utf8')
+const KITETAB_MINIMUM = '0.1.4' // 0.1.3 fixed the relay's listener ownership
+const AGENT_DESKTOP = '1.4.1'
+const RUN_MS = 10 * 60_000
+const PRODUCTS = ['kitetab', 'agentDesktop']
+const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.install', KITETAB_SERVICE_FAILED: 'products.relay', KITETAB_RELAY_NOT_RUNNING: 'products.relay',
+  KITETAB_MACOS_SERVICE: 'products.macService', KITETAB_PORT_IN_USE: 'products.port', CHROME_REMOTE_DEBUGGING: 'products.chrome', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
+  SELF_CHECK_FAILED: 'products.retry', TERMINAL_UNAVAILABLE: 'products.retry', BUSY: 'products.retry' }
+
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false }
+export const kitetabPin = value => /^\d+\.\d+\.\d+$/.test(value ?? '') && newer(value, KITETAB_MINIMUM) ? value : KITETAB_MINIMUM
+const identity = record => JSON.stringify([record.host, record.user, record.port, record.os])
+
+export function createProductUpkeep({ native, registry, remoteFor, file = null, pin = process.env.KITETAB_VERSION, now = () => new Date(), stopped = () => false }) {
+  let stored = {}
+  if (file) try { stored = JSON.parse(readFileSync(file, 'utf8')) } catch {} // missing or broken: the next run rebuilds it
+  const running = new Map()
+  const save = () => {
+    if (!file) return
+    try { writeFileSync(`${file}.tmp`, JSON.stringify(stored), { mode: 0o600 }); renameSync(`${file}.tmp`, file) } catch {} // kept in memory; the next run writes again
+  }
+  const current = record => Object.hasOwn(stored, record.terminalId) && stored[record.terminalId].identity === identity(record) ? stored[record.terminalId] : null
+
+  async function run(record) {
+    const { terminalId } = record
+    let answer = null, reason = 'TERMINAL_UNAVAILABLE', state = 'failed'
+    try {
+      const built = await remoteFor(terminalId)
+      if (!built.remote) { reason = built.reason; state = 'unknown' }
+      else {
+        const result = await native.runRemote({ remote: built.remote, os: record.os, cwd: '/', command: 'node', args: ['-', kitetabPin(pin), AGENT_DESKTOP], input: PROGRAM, timeoutMs: RUN_MS, maxBuffer: 65536 })
+        const parsed = result.exitCode === 0 ? JSON.parse(String(result.stdout).trim().split('\n').at(-1)) : null
+        if (parsed?.busy) { reason = 'BUSY'; state = 'unknown' }
+        else if (PRODUCTS.every(name => typeof parsed?.[name]?.state === 'string')) answer = parsed
+      }
+    } catch {}
+    const latest = await registry.target(terminalId).catch(() => null)
+    if (stopped() || !latest || identity(latest) !== identity(record)) return
+    const before = current(record)
+    // A run that could not answer keeps the previous states and shows why.
+    const failed = Object.fromEntries(PRODUCTS.map(name => [name, before?.[name].state && before[name].state !== 'unknown' ? { ...before[name], lastRunReason: reason } : { state, reason }]))
+    const products = answer ? { kitetab: answer.kitetab, agentDesktop: answer.agentDesktop } : failed
+    stored[terminalId] = { identity: identity(record), observedAt: now().toISOString(), ...products }
+    save()
+  }
+
+  return {
+    start(record) {
+      const { terminalId } = record
+      if (stopped() || typeof native.runRemote !== 'function' || running.has(terminalId)) return
+      running.set(terminalId, run(record).catch(() => {}).finally(() => running.delete(terminalId)))
+    },
+    settled: () => Promise.all(running.values()),
+    view(record) {
+      const entry = current(record), busy = running.has(record.terminalId)
+      if (!entry && !busy) return null
+      const show = name => {
+        const { state = 'unknown', reason, lastRunReason, note, version, installer } = entry?.[name] ?? {}
+        const why = lastRunReason ?? reason
+        return { state, ...(why ? { reason: why } : {}), ...(Object.hasOwn(ACTIONS, why ?? '') ? { action: message(ACTIONS[why], { command: installer ?? '' }) } : {}),
+          ...(note ? { note: message('products.allowNote') } : {}), ...(version ? { version } : {}) }
+      }
+      return { observedAt: entry?.observedAt ?? null, running: busy, kitetab: show('kitetab'), agentDesktop: show('agentDesktop') }
+    },
+    // Only claude-code's caller mcp_config takes a stdio server; the other harnesses' parsers in Aiterm refuse the whole launch.
+    mcpServers(record, harness) {
+      const entry = current(record)
+      if (harness !== 'claude-code' || !entry) return null
+      const { kitetab, agentDesktop } = entry, servers = {}
+      // The relay looks Chrome up on every connection, so a Chrome that was closed at the last check is no reason to withhold it.
+      if (kitetab.command && (kitetab.state === 'ready' || kitetab.reason === 'CHROME_REMOTE_DEBUGGING')) servers.kitetab = { command: kitetab.command, args: kitetab.args }
+      if (agentDesktop.command && agentDesktop.state === 'ready') servers['agent-desktop'] = { command: agentDesktop.command, args: agentDesktop.args }
+      return Object.keys(servers).length ? servers : null
+    },
+    drop(terminalId) { if (delete stored[terminalId]) save() }
+  }
+}
