@@ -500,3 +500,27 @@ test('seat-approvals: the engine native allowlist lets the screen approval tools
   assert.equal(result.promptDigest, digest)
   assert.ok(f.calls.includes('agent_approval'))
 })
+
+// bug-ade188e47021: a hot swap hands over the previous release's SeatActivity, whose class lacks newer methods and fields.
+test('handover rebinds an older release SeatActivity in place and names the session of its watches', async t => {
+  const f = await fixture(t)
+  await f.engine.control('quiesce', { handover: true })
+  const state = f.engine.exportState({ handover: true })
+  const activity = state.activity
+  class OlderSeatActivity {}
+  for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(activity)))
+    if (!['constructor', 'sessionInUse'].includes(name)) Object.defineProperty(OlderSeatActivity.prototype, name,
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(activity), name))
+  Object.setPrototypeOf(activity, OlderSeatActivity.prototype)
+  delete activity.forks
+  state.metadata.sessions.set(bot.id, 'bot-synthetic-1st-adopted')
+  const watch = { id: 'watch-1', bot, turnId: 'turn', shown: {}, info: {} }
+  activity.watches.set(bot.id, watch); activity.active.set(watch.id, watch)
+  const next = await fixture(t, null, { generation: 'second', handoff: state, initialize: false })
+  assert.equal(state.activity, activity)
+  assert.equal(activity.sessionInUse(bot.id, 'bot-synthetic-1st-adopted'), true)
+  assert.ok(activity.forks instanceof Map)
+  activity.endWatch(watch)
+  assert.equal(activity.sessionInUse(bot.id, 'bot-synthetic-1st-adopted'), false)
+  await next.engine.disconnect(); await f.engine.disconnect()
+})
