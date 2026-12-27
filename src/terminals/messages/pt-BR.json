@@ -27,5 +27,14 @@
   "kind.sudo": "Senha do sudo",
   "secret.label": "{kind} do terminal {id}",
   "secret.loginLabel": "Senha de login do {os} do terminal {id}",
-  "folder.insideGit": "Esta pasta está dentro de um repositório Git no {os}. Escolha uma pasta fora de qualquer repositório."
+  "folder.insideGit": "Esta pasta está dentro de um repositório Git no {os}. Escolha uma pasta fora de qualquer repositório.",
+  "products.node": "Atualize o Node.js neste terminal para a versão 22 ou mais recente.",
+  "products.install": "A instalação falhou neste terminal. Haverá nova tentativa na próxima inicialização.",
+  "products.relay": "O serviço em segundo plano do KiteTab não está em execução. Haverá nova tentativa na próxima inicialização.",
+  "products.macService": "Ative o Login Remoto e o Acesso Total ao Disco neste Mac e execute: {command}",
+  "products.chrome": "Abra o Chrome e ative a depuração remota em chrome://inspect/#remote-debugging.",
+  "products.access": "Permita o controle via SSH em Acessibilidade neste terminal.",
+  "products.desktop": "Esta conexão não consegue controlar a área de trabalho (não há sessão interativa).",
+  "products.retry": "Não foi possível verificar este terminal. Haverá nova tentativa na próxima inicialização.",
+  "products.allowNote": "O Chrome pedirá para Permitir no primeiro uso."
 }

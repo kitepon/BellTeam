@@ -27,5 +27,14 @@
   "kind.sudo": "sudo 密碼",
   "secret.label": "終端機 {id} 的{kind}",
   "secret.loginLabel": "終端機 {id} 的 {os} 登入密碼",
-  "folder.insideGit": "此資料夾位於 {os} 上的 Git 儲存庫內。請選擇任何儲存庫之外的資料夾。"
+  "folder.insideGit": "此資料夾位於 {os} 上的 Git 儲存庫內。請選擇任何儲存庫之外的資料夾。",
+  "products.node": "請將此終端的 Node.js 更新到 22 或更新版本。",
+  "products.install": "在此終端上安裝失敗。下次啟動時會重試。",
+  "products.relay": "KiteTab 背景服務未執行。下次啟動時會重試。",
+  "products.macService": "請在這台 Mac 上開啟「遠端登入」和「完全磁碟取用權限」，然後執行：{command}",
+  "products.chrome": "請打開 Chrome，在 chrome://inspect/#remote-debugging 開啟遠端偵錯。",
+  "products.access": "請在此終端的「輔助使用」中允許來自 SSH 的控制。",
+  "products.desktop": "此連線無法操作桌面（沒有可互動的桌面工作階段）。",
+  "products.retry": "無法檢查此終端。下次啟動時會重試。",
+  "products.allowNote": "首次使用時，Chrome 會要求「允許」。"
 }

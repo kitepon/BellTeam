@@ -27,5 +27,14 @@
   "kind.sudo": "sudo 암호",
   "secret.label": "터미널 {id}의 {kind}",
   "secret.loginLabel": "터미널 {id}의 {os} 로그인 암호",
-  "folder.insideGit": "{os}에서 이 폴더는 Git 저장소 안에 있습니다. 어떤 저장소에도 속하지 않는 폴더를 선택하세요."
+  "folder.insideGit": "{os}에서 이 폴더는 Git 저장소 안에 있습니다. 어떤 저장소에도 속하지 않는 폴더를 선택하세요.",
+  "products.node": "이 터미널의 Node.js를 22 이상으로 업데이트하세요.",
+  "products.install": "이 터미널에 설치하지 못했습니다. 다음 실행 때 다시 시도합니다.",
+  "products.relay": "KiteTab 백그라운드 서비스가 실행 중이 아닙니다. 다음 실행 때 다시 시도합니다.",
+  "products.macService": "이 Mac에서 원격 로그인과 전체 디스크 접근 권한을 켠 다음 실행하세요: {command}",
+  "products.chrome": "Chrome을 열고 chrome://inspect/#remote-debugging에서 원격 디버깅을 켜세요.",
+  "products.access": "이 터미널의 손쉬운 사용에서 SSH를 통한 제어를 허용하세요.",
+  "products.desktop": "이 연결로는 데스크톱을 조작할 수 없습니다(대화형 데스크톱 세션이 없습니다).",
+  "products.retry": "이 터미널을 확인하지 못했습니다. 다음 실행 때 다시 시도합니다.",
+  "products.allowNote": "처음 사용할 때 Chrome에서 허용을 요청합니다."
 }

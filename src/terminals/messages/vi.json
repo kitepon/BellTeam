@@ -27,5 +27,14 @@
   "kind.sudo": "Mật khẩu sudo",
   "secret.label": "{kind} của thiết bị đầu cuối {id}",
   "secret.loginLabel": "Mật khẩu đăng nhập {os} của thiết bị đầu cuối {id}",
-  "folder.insideGit": "Thư mục này nằm trong một kho Git trên {os}. Hãy chọn thư mục nằm ngoài mọi kho."
+  "folder.insideGit": "Thư mục này nằm trong một kho Git trên {os}. Hãy chọn thư mục nằm ngoài mọi kho.",
+  "products.node": "Hãy cập nhật Node.js trên thiết bị đầu cuối này lên phiên bản 22 trở lên.",
+  "products.install": "Cài đặt trên thiết bị đầu cuối này không thành công. Sẽ thử lại ở lần khởi chạy sau.",
+  "products.relay": "Dịch vụ nền KiteTab không chạy. Sẽ thử lại ở lần khởi chạy sau.",
+  "products.macService": "Bật Đăng nhập từ xa và Quyền truy cập toàn bộ ổ đĩa trên máy Mac này, rồi chạy: {command}",
+  "products.chrome": "Mở Chrome và bật gỡ lỗi từ xa tại chrome://inspect/#remote-debugging.",
+  "products.access": "Cho phép điều khiển qua SSH trong mục Trợ năng trên thiết bị đầu cuối này.",
+  "products.desktop": "Kết nối này không thể điều khiển màn hình nền (không có phiên màn hình nền tương tác).",
+  "products.retry": "Không thể kiểm tra thiết bị đầu cuối này. Sẽ thử lại ở lần khởi chạy sau.",
+  "products.allowNote": "Chrome sẽ yêu cầu bạn Cho phép ở lần dùng đầu tiên."
 }

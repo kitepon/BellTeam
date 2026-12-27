@@ -27,5 +27,14 @@
   "kind.sudo": "contrasenya de sudo",
   "secret.label": "{kind} del terminal {id}",
   "secret.loginLabel": "Contrasenya d'inici de sessió de {os} del terminal {id}",
-  "folder.insideGit": "Aquesta carpeta és dins d'un repositori Git al {os}. Trieu una carpeta fora de qualsevol repositori."
+  "folder.insideGit": "Aquesta carpeta és dins d'un repositori Git al {os}. Trieu una carpeta fora de qualsevol repositori.",
+  "products.node": "Actualitzeu el Node.js d’aquest terminal a la versió 22 o posterior.",
+  "products.install": "La instal·lació ha fallat en aquest terminal. Es tornarà a provar en la propera arrencada.",
+  "products.relay": "El servei en segon pla de KiteTab no s’està executant. Es tornarà a provar en la propera arrencada.",
+  "products.macService": "Activeu l’inici de sessió remot i l’accés complet al disc en aquest Mac i executeu: {command}",
+  "products.chrome": "Obriu el Chrome i activeu la depuració remota a chrome://inspect/#remote-debugging.",
+  "products.access": "Permeteu el control des de SSH a Accessibilitat en aquest terminal.",
+  "products.desktop": "Aquesta connexió no pot controlar l’escriptori (no hi ha cap sessió d’escriptori interactiva).",
+  "products.retry": "No s’ha pogut comprovar aquest terminal. Es tornarà a provar en la propera arrencada.",
+  "products.allowNote": "El Chrome demanarà que ho permeteu el primer cop que s’utilitzi."
 }

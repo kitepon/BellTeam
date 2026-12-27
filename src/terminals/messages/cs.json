@@ -27,5 +27,14 @@
   "kind.sudo": "Heslo sudo",
   "secret.label": "{kind} terminálu {id}",
   "secret.loginLabel": "Přihlašovací heslo zařízení ({os}) terminálu {id}",
-  "folder.insideGit": "Tato složka je na zařízení {os} uvnitř repozitáře Git. Vyberte složku mimo jakýkoli repozitář."
+  "folder.insideGit": "Tato složka je na zařízení {os} uvnitř repozitáře Git. Vyberte složku mimo jakýkoli repozitář.",
+  "products.node": "Aktualizujte Node.js na tomto terminálu na verzi 22 nebo novější.",
+  "products.install": "Instalace na tomto terminálu se nezdařila. Při příštím spuštění se zopakuje.",
+  "products.relay": "Služba KiteTab na pozadí neběží. Při příštím spuštění se to zkusí znovu.",
+  "products.macService": "Zapněte na tomto Macu Vzdálené přihlášení a Plný přístup k disku a poté spusťte: {command}",
+  "products.chrome": "Otevřete Chrome a zapněte vzdálené ladění na chrome://inspect/#remote-debugging.",
+  "products.access": "Povolte na tomto terminálu v Zpřístupnění ovládání přes SSH.",
+  "products.desktop": "Toto připojení nemůže ovládat plochu (není k dispozici interaktivní relace plochy).",
+  "products.retry": "Tento terminál se nepodařilo zkontrolovat. Při příštím spuštění se to zkusí znovu.",
+  "products.allowNote": "Chrome při prvním použití požádá o povolení."
 }

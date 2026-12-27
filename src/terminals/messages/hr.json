@@ -27,5 +27,14 @@
   "kind.sudo": "sudo lozinka",
   "secret.label": "{kind} terminala {id}",
   "secret.loginLabel": "Lozinka za prijavu uređaja {os} terminala {id}",
-  "folder.insideGit": "Ova se mapa na uređaju {os} nalazi unutar Git repozitorija. Odaberite mapu izvan bilo kojeg repozitorija."
+  "folder.insideGit": "Ova se mapa na uređaju {os} nalazi unutar Git repozitorija. Odaberite mapu izvan bilo kojeg repozitorija.",
+  "products.node": "Ažurirajte Node.js na ovom terminalu na verziju 22 ili noviju.",
+  "products.install": "Instalacija na ovom terminalu nije uspjela. Ponovit će se pri sljedećem pokretanju.",
+  "products.relay": "Pozadinska usluga KiteTab ne radi. Ponovit će se pri sljedećem pokretanju.",
+  "products.macService": "Uključite udaljenu prijavu i puni pristup disku na ovom Macu, zatim pokrenite: {command}",
+  "products.chrome": "Otvorite Chrome i uključite udaljeno otklanjanje pogrešaka na chrome://inspect/#remote-debugging.",
+  "products.access": "Dopustite upravljanje putem SSH-a u Pristupačnosti na ovom terminalu.",
+  "products.desktop": "Ova veza ne može upravljati radnom površinom (nema interaktivne sesije radne površine).",
+  "products.retry": "Ovaj terminal nije bilo moguće provjeriti. Ponovit će se pri sljedećem pokretanju.",
+  "products.allowNote": "Chrome će pri prvoj upotrebi tražiti dopuštenje."
 }

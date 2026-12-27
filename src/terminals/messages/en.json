@@ -27,5 +27,14 @@
   "kind.sudo": "sudo password",
   "secret.label": "{kind} of terminal {id}",
   "secret.loginLabel": "Login password of the {os} of terminal {id}",
-  "folder.insideGit": "This folder is inside a Git repository on the {os}. Choose a folder outside any repository."
+  "folder.insideGit": "This folder is inside a Git repository on the {os}. Choose a folder outside any repository.",
+  "products.node": "Update Node.js on this terminal to version 22 or later.",
+  "products.install": "Installation failed on this terminal. It will be retried at the next launch.",
+  "products.relay": "The KiteTab background service is not running. It will be retried at the next launch.",
+  "products.macService": "Turn on Remote Login and Full Disk Access on this Mac, then run: {command}",
+  "products.chrome": "Open Chrome and turn on remote debugging at chrome://inspect/#remote-debugging.",
+  "products.access": "Allow control from SSH under Accessibility on this terminal.",
+  "products.desktop": "This connection cannot control the desktop (there is no interactive desktop session).",
+  "products.retry": "This terminal could not be checked. It will be retried at the next launch.",
+  "products.allowNote": "Chrome will ask you to Allow on first use."
 }

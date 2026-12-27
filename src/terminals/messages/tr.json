@@ -27,5 +27,14 @@
   "kind.sudo": "sudo parolası",
   "secret.label": "{id} terminalinin {kind} bilgisi",
   "secret.loginLabel": "{id} terminalindeki {os} cihazının oturum açma parolası",
-  "folder.insideGit": "Bu klasör {os} üzerinde bir Git deposunun içinde. Herhangi bir deponun dışında bir klasör seçin."
+  "folder.insideGit": "Bu klasör {os} üzerinde bir Git deposunun içinde. Herhangi bir deponun dışında bir klasör seçin.",
+  "products.node": "Bu terminaldeki Node.js’i 22 veya daha yeni bir sürüme güncelleyin.",
+  "products.install": "Bu terminalde kurulum başarısız oldu. Sonraki başlatmada yeniden denenecek.",
+  "products.relay": "KiteTab arka plan hizmeti çalışmıyor. Sonraki başlatmada yeniden denenecek.",
+  "products.macService": "Bu Mac’te Uzaktan Oturum Açma ve Tam Disk Erişimi’ni açın, ardından şunu çalıştırın: {command}",
+  "products.chrome": "Chrome’u açın ve chrome://inspect/#remote-debugging adresinden uzaktan hata ayıklamayı açın.",
+  "products.access": "Bu terminalde Erişilebilirlik bölümünden SSH üzerinden denetime izin verin.",
+  "products.desktop": "Bu bağlantı masaüstünü denetleyemiyor (etkileşimli masaüstü oturumu yok).",
+  "products.retry": "Bu terminal denetlenemedi. Sonraki başlatmada yeniden denenecek.",
+  "products.allowNote": "Chrome ilk kullanımda izin vermenizi isteyecek."
 }

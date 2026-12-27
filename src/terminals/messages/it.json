@@ -27,5 +27,14 @@
   "kind.sudo": "password sudo",
   "secret.label": "{kind} del terminale {id}",
   "secret.loginLabel": "Password di accesso di {os} del terminale {id}",
-  "folder.insideGit": "Questa cartella si trova in un repository Git sul {os}. Scegli una cartella fuori da qualsiasi repository."
+  "folder.insideGit": "Questa cartella si trova in un repository Git sul {os}. Scegli una cartella fuori da qualsiasi repository.",
+  "products.node": "Aggiorna Node.js su questo terminale alla versione 22 o successiva.",
+  "products.install": "Installazione non riuscita su questo terminale. Verrà ritentata al prossimo avvio.",
+  "products.relay": "Il servizio in background di KiteTab non è in esecuzione. Verrà ritentato al prossimo avvio.",
+  "products.macService": "Attiva Login remoto e Accesso completo al disco su questo Mac, quindi esegui: {command}",
+  "products.chrome": "Apri Chrome e attiva il debug remoto in chrome://inspect/#remote-debugging.",
+  "products.access": "Consenti il controllo tramite SSH in Accessibilità su questo terminale.",
+  "products.desktop": "Questa connessione non può controllare la scrivania (nessuna sessione desktop interattiva).",
+  "products.retry": "Impossibile controllare questo terminale. Verrà ritentato al prossimo avvio.",
+  "products.allowNote": "Al primo utilizzo Chrome chiederà di consentire l’accesso."
 }

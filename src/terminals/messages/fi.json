@@ -27,5 +27,14 @@
   "kind.sudo": "sudo-salasana",
   "secret.label": "Päätteen {id} {kind}",
   "secret.loginLabel": "Päätteen {id} {os}-koneen kirjautumissalasana",
-  "folder.insideGit": "Tämä kansio on Git-repositoryn sisällä laitteella {os}. Valitse kansio, joka on kaikkien repositorioiden ulkopuolella."
+  "folder.insideGit": "Tämä kansio on Git-repositoryn sisällä laitteella {os}. Valitse kansio, joka on kaikkien repositorioiden ulkopuolella.",
+  "products.node": "Päivitä tämän päätteen Node.js versioon 22 tai uudempaan.",
+  "products.install": "Asennus epäonnistui tällä päätteellä. Sitä yritetään uudelleen seuraavalla käynnistyksellä.",
+  "products.relay": "KiteTabin taustapalvelu ei ole käynnissä. Yritetään uudelleen seuraavalla käynnistyksellä.",
+  "products.macService": "Ota tällä Macilla käyttöön etäkirjautuminen ja täysi levyn käyttöoikeus ja suorita sitten: {command}",
+  "products.chrome": "Avaa Chrome ja ota etävirheenkorjaus käyttöön osoitteessa chrome://inspect/#remote-debugging.",
+  "products.access": "Salli tällä päätteellä SSH:n kautta tapahtuva ohjaus kohdassa Käyttöapu.",
+  "products.desktop": "Tämä yhteys ei voi ohjata työpöytää (vuorovaikutteista työpöytäistuntoa ei ole).",
+  "products.retry": "Tätä päätettä ei voitu tarkistaa. Yritetään uudelleen seuraavalla käynnistyksellä.",
+  "products.allowNote": "Chrome pyytää ensimmäisellä käyttökerralla sallimaan käytön."
 }

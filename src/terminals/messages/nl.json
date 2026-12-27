@@ -27,5 +27,14 @@
   "kind.sudo": "sudo-wachtwoord",
   "secret.label": "{kind} van terminal {id}",
   "secret.loginLabel": "Inlogwachtwoord van de {os} van terminal {id}",
-  "folder.insideGit": "Deze map staat op de {os} in een Git-repository. Kies een map buiten elke repository."
+  "folder.insideGit": "Deze map staat op de {os} in een Git-repository. Kies een map buiten elke repository.",
+  "products.node": "Werk Node.js op deze terminal bij naar versie 22 of nieuwer.",
+  "products.install": "De installatie op deze terminal is mislukt. Bij de volgende start wordt het opnieuw geprobeerd.",
+  "products.relay": "De KiteTab-achtergrondservice is niet actief. Bij de volgende start wordt het opnieuw geprobeerd.",
+  "products.macService": "Zet Inloggen op afstand en Volledige schijftoegang aan op deze Mac en voer uit: {command}",
+  "products.chrome": "Open Chrome en schakel foutopsporing op afstand in via chrome://inspect/#remote-debugging.",
+  "products.access": "Sta op deze terminal bediening via SSH toe bij Toegankelijkheid.",
+  "products.desktop": "Deze verbinding kan het bureaublad niet bedienen (er is geen interactieve bureaubladsessie).",
+  "products.retry": "Deze terminal kon niet worden gecontroleerd. Bij de volgende start wordt het opnieuw geprobeerd.",
+  "products.allowNote": "Chrome vraagt bij het eerste gebruik om Toestaan."
 }

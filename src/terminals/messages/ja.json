@@ -27,5 +27,14 @@
   "kind.sudo": "sudoパスワード",
   "secret.label": "端末 {id} の{kind}",
   "secret.loginLabel": "端末 {id} の{os}のログインパスワード",
-  "folder.insideGit": "{os}のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください。"
+  "folder.insideGit": "{os}のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください。",
+  "products.node": "この端末のNode.jsを22以上に更新してください。",
+  "products.install": "この端末でのインストールに失敗しました。次の起動でもう一度試します。",
+  "products.relay": "KiteTabの常駐サービスが動いていません。次の起動でもう一度試します。",
+  "products.macService": "このMacで「リモートログイン」と「フルディスクアクセス」をオンにしてから、次を実行してください: {command}",
+  "products.chrome": "Chromeを開き、chrome://inspect/#remote-debugging でリモートデバッグをオンにしてください。",
+  "products.access": "この端末の「アクセシビリティ」で、SSHからの操作を許可してください。",
+  "products.desktop": "この接続からはデスクトップを操作できません（画面のある操作セッションがありません）。",
+  "products.retry": "この端末を確認できませんでした。次の起動でもう一度試します。",
+  "products.allowNote": "最初に使う時、Chromeに「許可」を求める画面が出ます。"
 }
