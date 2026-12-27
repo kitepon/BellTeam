@@ -39,6 +39,8 @@ export const EXECUTION_HARNESS_CLI = true
 export const EXECUTION_GEMINI_WEB_SEAT = true
 // IT-04 (gemini-web-seat.md "Image tray"): this engine accepts ports.geminiWebImageTray ({ beginTurn, flushTurn, discardTurn, forget }); a parent passes it only when this is true.
 export const EXECUTION_GEMINI_WEB_IMAGE_TRAY = true
+// gemini-web-seat.md "Steer into a running turn": this engine accepts the optional geminiWebSeat.steer key.
+export const EXECUTION_GEMINI_WEB_STEER = true
 // a471 (machine-stream.md): this engine accepts ports.seatStream ({ cursor, ingest }) and the dispatch method transport.streamSend; a parent passes the port only when this is true.
 export const EXECUTION_SEAT_STREAM = true
 // a471-chat-from-stream: this engine reads the port flag seatStream.displayFromStream; a parent passes it only to an engine that declares this.
@@ -96,7 +98,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     seat: ['waitProcess', 'handoffContext', 'seatActivity', 'writeTemporaryImage', 'removeTemporaryImage', 'tempRoot'],
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
-    terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
+    terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop', 'steer'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
     localSeatMcp: ['internalPort', 'callBridgeEnabled'],
   }
   for (const [name, allowed] of Object.entries(groups))
