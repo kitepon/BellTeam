@@ -457,12 +457,42 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
             failing[0]=True
             normal=model();module.apply_sidecar(self.updater,'ref',normal);self.assertEqual(normal,model())         # new Body goes on without it
             with self.assertRaises(module.Failure):module.apply_sidecar(self.updater,'ref',model(),converge=True)
+    def test_tcp_sidecar_model_is_rewired_to_the_socket_as_one_step(self):
+        pin={'schema':'bellteam.browser-sidecar-service.v1','image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'2'*64,'mem_limit':'16g','shm_size':'4gb'}
+        mount={'type':'volume','source':'browser-control','target':'/run/bellteam-browser','volume':{'nocopy':True}}
+        side_mount={'type':'volume','source':'browser-control','target':'/run/bellteam-browser','volume':{}}
+        definition={'service':{'image':'x','environment':{'BELLTEAM_BROWSER_LISTEN':'127.0.0.1:7788'},'volumes':[side_mount]},
+                    'volumes':{'browser-control':{'name':'bellteam_browser-control'}},'mount':mount,'endpoint':'/run/bellteam-browser/sidecar.sock'}
+        self.updater.config['docker']='docker';self.updater.command=lambda args,**_:b''
+        old=lambda endpoint='http://bellteam-browser:7788':{'name':'bellteam','volumes':{},'services':{'bellteam':{'environment':{'BELLTEAM_BROWSER_SIDECAR':endpoint},'volumes':[]},
+            'bellteam-browser':{**pin,'environment':{'BELLTEAM_BROWSER_LISTEN':'0.0.0.0:7788'},'tmpfs':['/tmp:exec','/run/bellteam-browser:uid=1002'],'volumes':[]}}}
+        (self.prefix/'installation').mkdir(mode=0o700)
+        converged=lambda model:(module.atomic(self.prefix/'installation/normal.json',model),self.updater.sidecar_converged(self.current))[1]
+        with patch.object(module,'sidecar_definition',return_value=definition),patch.object(module,'sidecar_pin',return_value=pin):
+            self.assertFalse(converged(old()))                       # current pin, TCP endpoint, socket Body
+            normal=old();module.apply_sidecar(self.updater,'ref',normal)
+            body,side=normal['services']['bellteam'],normal['services']['bellteam-browser']
+            self.assertEqual((body['environment']['BELLTEAM_BROWSER_SIDECAR'],body['volumes']),(definition['endpoint'],[mount]))
+            self.assertEqual((side['environment']['BELLTEAM_BROWSER_LISTEN'],side['tmpfs'],side['volumes']),('127.0.0.1:7788',['/tmp:exec'],[side_mount]))
+            self.assertIn('browser-control',normal['volumes']);self.assertTrue(converged(normal))
+            own=old('http://own:1');self.assertTrue(converged(own));module.apply_sidecar(self.updater,'ref',own)
+            self.assertEqual((own['services']['bellteam']['volumes'],own['services']['bellteam-browser']['environment']['BELLTEAM_BROWSER_LISTEN']),([],'0.0.0.0:7788'))
+            half=old(definition['endpoint']);half['volumes']=dict(definition['volumes']);half['services']['bellteam-browser']=json.loads(json.dumps({**pin,**definition['service'],**pin}))
+            self.assertFalse(converged(half))                        # old updater's add path: socket endpoint, no Body mount
+            module.apply_sidecar(self.updater,'ref',half);self.assertEqual(half['services']['bellteam']['volumes'],[mount]);self.assertTrue(converged(half))
+            added={'name':'bellteam','services':{'bellteam':{}}};module.apply_sidecar(self.updater,'ref',added);self.assertTrue(converged(added))
+            self.assertEqual((added['services']['bellteam']['environment']['BELLTEAM_BROWSER_SIDECAR'],added['services']['bellteam']['volumes']),(definition['endpoint'],[mount]))
     def test_sidecar_definition_is_read_from_the_shipped_compose(self):
         compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.yaml').read_bytes()
         self.updater.config.update(docker='docker',projectName='bellteam')
         self.updater.command=lambda args,**_:compose if 'run' in args else subprocess.check_output(args)
         found=module.sidecar_definition(self.updater,'sha256:'+'a'*64)
-        self.assertEqual(found['endpoint'],'http://bellteam-browser:7788')
+        self.assertEqual(found['endpoint'],'/run/bellteam-browser/sidecar.sock')
+        self.assertEqual(found['mount']['source'],'browser-control')
+        self.assertNotIn('driver_opts',found['volumes']['browser-control'])
+        self.assertTrue(found['mount']['volume']['nocopy'])
+        fresh={'volumes':found['volumes'],'services':{'bellteam':{'environment':{'BELLTEAM_BROWSER_SIDECAR':found['endpoint']},'volumes':[found['mount']]},'bellteam-browser':found['service']}}
+        self.assertFalse(module.sidecar_needs_wiring(fresh,found))    # a fresh install of this compose.yaml offers no converge
         self.assertEqual(found['volumes']['browser-profiles']['name'],'bellteam_browser-profiles')
         self.assertIn('bellteam-browser@sha256:',found['service']['image'])
     def test_sidecar_pin_reads_an_image_id_once_and_keeps_no_failure(self):
