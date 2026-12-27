@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-27T09:51:30Z",
-  "expiresAt": "2027-01-03T09:51:30Z",
+  "publishedAt": "2026-12-27T12:48:23Z",
+  "expiresAt": "2027-01-03T12:48:23Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32",
-      "versionId": "66db519420bb0e20de7ea1d3a1ac2312ad34c3bd0039c05c2e10f79c3a4d9867",
+      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
+      "versionId": "9de96c41cc4893808a1991ad6fbf32eb6c5da21afc8ce82b7f560db589669dad",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095112Z/web-gateway-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-amd64.tar.gz",
-          "bytes": 5505112,
-          "sha256": "66db519420bb0e20de7ea1d3a1ac2312ad34c3bd0039c05c2e10f79c3a4d9867"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124754Z/web-gateway-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz",
+          "bytes": 5506570,
+          "sha256": "9de96c41cc4893808a1991ad6fbf32eb6c5da21afc8ce82b7f560db589669dad"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095112Z/web-gateway-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11061,
-          "sha256": "347417e4ff33d4c50de79fa4a5ffa3ed240d22ec84de64a685ce7d63d855ba4f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124754Z/web-gateway-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10771,
+          "sha256": "ed710a802e6065a9516697e6da2d3f17408ef52cd3563f26ff7a41b02f0af7fa"
         },
-        "signerCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32"
+        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "Gemini Web の返信中の差し込みと、分身どうしの長い問い合わせに対応した版に作り直しました。"
+        "Gemini Web の承認カードの扱い、返信中の差し込み、端末の資料コピーの直しに対応した版に作り直しました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32",
-      "versionId": "b6234da4054f9e77dab4f2ad08c34b3fb49f3d7b96d957a01e9a712769c49b1f",
+      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
+      "versionId": "93a67adc8b971cb6f10b449b77c13adcfcb13dc99e2b47a69629e1dc1124f717",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095112Z/web-gateway-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-arm64.tar.gz",
-          "bytes": 5505112,
-          "sha256": "b6234da4054f9e77dab4f2ad08c34b3fb49f3d7b96d957a01e9a712769c49b1f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124754Z/web-gateway-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz",
+          "bytes": 5506570,
+          "sha256": "93a67adc8b971cb6f10b449b77c13adcfcb13dc99e2b47a69629e1dc1124f717"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095112Z/web-gateway-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11108,
-          "sha256": "78db5dea6ef929ae0196a60213529c7be4ffbc51c1db42cba55e31b686dbb636"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124754Z/web-gateway-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10673,
+          "sha256": "3a12353387ea2776702bcc5f3a15a7df52ccdb378b50db3485fdf86baab6d0ca"
         },
-        "signerCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32"
+        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "Gemini Web の返信中の差し込みと、分身どうしの長い問い合わせに対応した版に作り直しました。"
+        "Gemini Web の承認カードの扱い、返信中の差し込み、端末の資料コピーの直しに対応した版に作り直しました。"
       ]
     },
     {
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008",
-      "versionId": "5dbb8239da41832a2217cfb2f9d16820b3ec1f739b07a4de77be5c3a561686e7",
+      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
+      "versionId": "5a918385154543a97471fc3630a0264865d649f2c2642c390fde69fb80bbd546",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032244Z/members-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-amd64.tar.gz",
-          "bytes": 5507685,
-          "sha256": "5dbb8239da41832a2217cfb2f9d16820b3ec1f739b07a4de77be5c3a561686e7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124700Z/members-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz",
+          "bytes": 5513231,
+          "sha256": "5a918385154543a97471fc3630a0264865d649f2c2642c390fde69fb80bbd546"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032244Z/members-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10907,
-          "sha256": "d3aa2be431d5f407527c0300d7198d8ec76ff5ef414a2d32306a96b1e2c4b58c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124700Z/members-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10805,
+          "sha256": "05d7e18ecacd8bfca1c8ffe45f07d2ba8cddb8f7c333afc2a7e342df7bebb5a6"
         },
-        "signerCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008"
+        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "画像を読み込む道具が、席の画像置き場の受け取り結果を返し、ターンの終わりに反映されることを知らせます。"
+        "前の端末にある資料のコピーに時間がかかっても、メンバーの起動や保存が待たされないようにしました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008",
-      "versionId": "53b9111c73bf5a6f31645e3339540d1737a8850f9705dfb6cbac65edb3c3d40f",
+      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
+      "versionId": "4f70d86b75c0af47542c5f5b33413ebe5b4ff66c04da2e0c8a7fdb6c793d40ce",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032244Z/members-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-arm64.tar.gz",
-          "bytes": 5507686,
-          "sha256": "53b9111c73bf5a6f31645e3339540d1737a8850f9705dfb6cbac65edb3c3d40f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124700Z/members-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz",
+          "bytes": 5513231,
+          "sha256": "4f70d86b75c0af47542c5f5b33413ebe5b4ff66c04da2e0c8a7fdb6c793d40ce"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032244Z/members-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "cd957c9f2d72f045cdf64cba4f681e6925c9542244ac9985dd041a73f88fca3f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124700Z/members-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "0032331184834a98e9d7d0b0a5c9ad5ee75023c3b84f2badb7c4da05a5006d80"
         },
-        "signerCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008"
+        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "画像を読み込む道具が、席の画像置き場の受け取り結果を返し、ターンの終わりに反映されることを知らせます。"
+        "前の端末にある資料のコピーに時間がかかっても、メンバーの起動や保存が待たされないようにしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32",
-      "versionId": "sha256:f1110b20fc25ca167324a10cabf77c8fefedc4836991ad208eb1da67026aff5c",
+      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
+      "versionId": "sha256:bb6b31e9d8364cd69b04979bc48c0621954b834edf4bd8b18e47df7620366709",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f1110b20fc25ca167324a10cabf77c8fefedc4836991ad208eb1da67026aff5c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bb6b31e9d8364cd69b04979bc48c0621954b834edf4bd8b18e47df7620366709"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のメンバーの返信中に次のメッセージを差し込めるようになりました。分身どうしの問い合わせが長い待ちで打ち切られないようにしました。同梱の Aiterm を 0.70.192 にしました。"
+        "Gemini Web のメンバーが Bellteam Mcp の承認カードで止まらないようにし、返信中の差し込みの表示を直しました。前の端末の資料コピーが遅くても、メンバーが起動できるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32",
-      "versionId": "sha256:f1110b20fc25ca167324a10cabf77c8fefedc4836991ad208eb1da67026aff5c",
+      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
+      "versionId": "sha256:bb6b31e9d8364cd69b04979bc48c0621954b834edf4bd8b18e47df7620366709",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f1110b20fc25ca167324a10cabf77c8fefedc4836991ad208eb1da67026aff5c"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:bb6b31e9d8364cd69b04979bc48c0621954b834edf4bd8b18e47df7620366709"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Web のメンバーの返信中に次のメッセージを差し込めるようになりました。分身どうしの問い合わせが長い待ちで打ち切られないようにしました。同梱の Aiterm を 0.70.192 にしました。"
+        "Gemini Web のメンバーが Bellteam Mcp の承認カードで止まらないようにし、返信中の差し込みの表示を直しました。前の端末の資料コピーが遅くても、メンバーが起動できるようにしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c",
-      "versionId": "676fe802136cc141b2ebd2e804768818f4d3578be7accfee17e5cef1ccdb220b",
+      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
+      "versionId": "b2ef0d2dc53cda128656c9928a796f9eb83340903853ca97709b1d196331e1e8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232636Z/lattice-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-amd64.tar.gz",
-          "bytes": 15550702,
-          "sha256": "676fe802136cc141b2ebd2e804768818f4d3578be7accfee17e5cef1ccdb220b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124733Z/lattice-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz",
+          "bytes": 15550674,
+          "sha256": "b2ef0d2dc53cda128656c9928a796f9eb83340903853ca97709b1d196331e1e8"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232636Z/lattice-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10856,
-          "sha256": "9c81564c5583293a9e2e6f75349d69adc21ca09b18231166de650559fc286947"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124733Z/lattice-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10754,
+          "sha256": "2ddc883d7e3c1f698b42488174d1204bd5bd4490201c47cfa10c4afd7cad1b2e"
         },
-        "signerCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c"
+        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "工程表の一覧がすぐ表示されるようになり、読み取りを取り消すと途中で止まります。統括役は、お使いの環境の設定に従います。"
+        "Gemini Web のメンバーに、承認が必要な工程では決裁箱のカードを出すよう案内するようにしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c",
-      "versionId": "86d871d7f6ec7aabe7ce521843286554d7cb57ce0fe2499ec74a58b30feeb1e3",
+      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
+      "versionId": "99400ac1f6191b950c0d148c9b81be2af5656972b06c319c734db446dda52970",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232636Z/lattice-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-arm64.tar.gz",
-          "bytes": 15550692,
-          "sha256": "86d871d7f6ec7aabe7ce521843286554d7cb57ce0fe2499ec74a58b30feeb1e3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124733Z/lattice-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz",
+          "bytes": 15550665,
+          "sha256": "99400ac1f6191b950c0d148c9b81be2af5656972b06c319c734db446dda52970"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232636Z/lattice-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "766336a52beb87fbccb739a14d6212637d4350222374e84cf26791738f585ee4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124733Z/lattice-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10664,
+          "sha256": "686829cb3dfe42cee3d4a01e9208f648c6964c840ea59aafb63ccd9c92ca1694"
         },
-        "signerCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c"
+        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "工程表の一覧がすぐ表示されるようになり、読み取りを取り消すと途中で止まります。統括役は、お使いの環境の設定に従います。"
+        "Gemini Web のメンバーに、承認が必要な工程では決裁箱のカードを出すよう案内するようにしました。"
       ]
     },
     {
