@@ -598,9 +598,9 @@ Tampoco se pudieron cerrar las notificaciones. {0}</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Enviar código</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>No se pudo verificar qué se operará. Actualiza el estado.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Comenzar con BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Primero elige la IA que usarás y autentícate en su sitio oficial. Luego podrás continuar la configuración hablando con el guía.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Primero, elige una IA e inicia sesión en su sitio oficial. Podrás agregar otras después en Configuración.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Autenticación oficial</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Verificar y comenzar</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Hablar con el asistente</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Actualizar estado</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>Cambiar IA</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>La pantalla de autenticación cambió. Verifica el estado antes de continuar.</value></data>
@@ -910,21 +910,21 @@ Quiero configurar esto</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>No se encontró el recurso integrado {0}.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Volver a comprobar</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Falta {0} en product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Dejar la configuración a la IA</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Dejar la configuración a la IA (recomendado)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Abrir GitHub en el navegador</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Abrir la guía y los archivos para PC</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Ejecuta BellTeam en tu PC o servidor y conéctate desde esta app.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Primera vez</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Desde preparar Docker hasta conectar la app</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Configúralo con IA o en 3 pasos desde tu PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Ya tengo un servidor</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Si está en la misma máquina, escribe http://localhost:18891; si está en otra, escribe la URL de BellTeam en la LAN. Usa HTTPS para conexiones externas.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ingresa la URL mostrada al iniciar (en la misma PC, http://localhost:18891; en un celular u otra PC, http://192.168.x.x:18891, por ejemplo). Usa HTTPS para conexiones externas.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Continuar</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>No se pudo conectar</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Reintentar</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Abriendo BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>URL de conexión de BellTeam</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Copiar URL de esta guía</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Copiar URL de GitHub y solicitud</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Copiar URL y solicitud</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>¿Quitar {1} de «{0}»?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Al quitarla, no podrás conectarte a este equipo hasta configurar otra clave. También se cancelará el campo de entrada pendiente.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Al quitarla, las tareas que requieren sudo se detendrán hasta configurar otra clave. También se cancelará el campo de entrada pendiente.</value></data>
@@ -1120,8 +1120,8 @@ Quiero configurar esto</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Las conversaciones y los ajustes de este servidor no se borrarán. Deberás iniciar sesión para volver a usarlo.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>¿Eliminar «{0}»?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam se ejecuta en su propio entorno (Docker) y se conecta a las cuentas de su propia IA, como Claude Code o Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continuar sin suscripción (gratis: chat con el guía durante la configuración inicial, consulta y exportación)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Ingresa la URL de BellTeam en la LAN. El acceso externo usa HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Continuar gratis para conectar y configurar el servidor</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Ingresa la URL mostrada al iniciar en la PC (por ejemplo, http://192.168.x.x:18891). Usa HTTPS para conexiones externas.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Algo salió mal. Revisa la conexión, espera un poco y vuelve a intentarlo.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Lista de bloqueos</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Todos los gráficos</value></data>
@@ -1191,4 +1191,40 @@ Quiero configurar esto</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Se cerró sesión en 1 dispositivo más.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Función de este dispositivo: principal</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Función de este dispositivo: secundario</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Abre el sitio oficial e inicia sesión</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>Cuando aparezca el código de autenticación, cópialo.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>Copiar URL</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Pega el código de autenticación</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Pega el código de autenticación</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Pegar</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Enviar código</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Autenticando…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Copia el código de verificación</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Copiar código</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Abre el sitio oficial e ingresa el código</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Esperando automáticamente a que inicies sesión…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Esperando a que inicies sesión en el navegador… (cambiará automáticamente al terminar)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Mostrar terminal y teclas (si tienes problemas)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>Iniciando CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Inicia sesión en el sitio oficial y pega el código de autenticación mostrado.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Copia el código de verificación, abre el sitio oficial e ingrésalo para iniciar sesión.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Abre el sitio oficial y completa el inicio de sesión. La pantalla cambiará automáticamente al terminar.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Elige cómo iniciar sesión en el sitio oficial.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Inicio de sesión oficial de {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Cambiar de IA</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Inicio de sesión completado</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Habla con el asistente para crear tu primer equipo de IA.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max o Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro u OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (cuenta de xAI o API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (cuenta de Cursor)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (se recomienda una cuenta de Google exclusiva para IA)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Verifica tu cuenta de Google para Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Recomendamos usar una cuenta de Google exclusiva para Antigravity, separada de tu cuenta habitual. ¿Quieres continuar?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Preparando la herramienta oficial… (la primera vez tarda unos 20–30 segundos)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Preparando la pantalla oficial de inicio de sesión…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Instalando la herramienta oficial… La pantalla de inicio de sesión se abrirá automáticamente al terminar.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>El servidor BellTeam se ejecuta en Mac, Windows PC o Linux (no funciona solo en un celular). Si ya está activo, ingresa la URL en la pantalla anterior.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Pásalo a una IA que pueda controlar la PC (Claude Code, Codex, Cursor, etc.) para iniciarlo e ingresa la URL mostrada en la pantalla anterior.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>La guía de instalación del servidor, la configuración inicial con el asistente, la consulta y la exportación son gratis</value></data>
 </root>

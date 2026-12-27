@@ -598,9 +598,9 @@
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>प्रमाणीकरण कोड पाठवा</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>कृतीचे लक्ष्य मिळाले नाही. स्थिती रीफ्रेश करा.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam सुरू करा</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>प्रथम वापरायचा AI निवडा व अधिकृत साइटवर प्रमाणीकरण करा. नंतर मार्गदर्शकाशी बोलत सेटअप करा.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>सुरुवातीला एक AI निवडून अधिकृत साइटवर लॉग इन करा. इतर AI नंतर सेटिंग्जमधून कधीही जोडता येतील.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>अधिकृत प्रमाणीकरण</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>प्रमाणीकरण तपासून सुरू करा</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>मार्गदर्शकाशी संवाद सुरू करा</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>प्रमाणीकरण स्थिती रीफ्रेश करा</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>वापरायचा AI बदला</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>प्रमाणीकरण स्क्रीन अपडेट झाली. स्थिती तपासून मग कृती करा.</value></data>
@@ -901,7 +901,7 @@
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>विद्यमान विंडो उघडण्याची जोडणी अयशस्वी. {0}</value></data>
   <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>प्रति वापरकर्ता एक विंडो जोडणी तयार झाली नाही: {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-हे सेट अप करायचे आहे</value></data>
+हे सेटअप करायचे आहे</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>कॉपी करता आले नाही. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>तुमची टीम, नेहमी सोबत.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>लॉगिन करून सुरू करा</value></data>
@@ -910,21 +910,21 @@
   <data name="StartupViews_Open_1" xml:space="preserve"><value>अंगभूत सामग्री {0} सापडली नाही.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>पुन्हा तपासा</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json मध्ये {0} नाही.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>सेटअप AI वर सोपवा</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>सेटअप AI वर सोपवा (शिफारस)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub ब्राउझरमध्ये उघडा</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC वरील सूचना व वितरण फायली उघडा</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>तुमच्या PC किंवा सर्व्हरवर BellTeam चालवा आणि या ॲपमधून कनेक्ट होऊन वापरा.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>पहिल्यांदा वापरा</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker तयारीपासून ॲप कनेक्शनपर्यंत</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AI कडून किंवा PC वर 3 टप्प्यांत तयार करा</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>सर्व्हर तयार असलेल्यांसाठी</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>त्याच मशीनवर असल्यास http://localhost:18891, वेगळ्या मशीनवर असल्यास LAN वरील BellTeam URL प्रविष्ट करा. बाह्य कनेक्शनसाठी HTTPS वापरा.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>सुरू करताना दिसलेला URL (याच PC वर http://localhost:18891, फोन किंवा दुसऱ्या PC वर http://192.168.x.x:18891 इ.) प्रविष्ट करा. बाह्य कनेक्शनसाठी HTTPS वापरा.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>सुरू ठेवा</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>कनेक्ट करता आले नाही</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>पुन्हा प्रयत्न करा</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam उघडत आहे</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam कनेक्शन URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>या सूचनेचा URL कॉपी करा</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub URL व विनंती कॉपी करा</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>URL व विनंती कॉपी करा</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>“{0}” मधून {1} काढायची?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>काढल्यावर की पुन्हा सेट करेपर्यंत या डिव्हाइसशी कनेक्ट होता येणार नाही. प्रलंबित इनपुटही रद्द होईल.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>काढल्यावर की पुन्हा सेट करेपर्यंत sudo लागणारी कामे थांबतील. प्रलंबित इनपुटही रद्द होईल.</value></data>
@@ -1120,8 +1120,8 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>या सर्व्हरवरील संभाषणे किंवा सेटिंग्ज हटणार नाहीत. पुन्हा वापरण्यासाठी लॉगिन करावे लागेल.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}” हटवायचे?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam तुमच्या स्वतःच्या वातावरणात (Docker) चालते आणि तुमच्या स्वतःच्या AI च्या खात्यांशी, जसे की Claude Code किंवा Codex, जोडले जाते.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>सदस्यत्वाशिवाय पुढे जा (मोफत: प्रारंभिक सेटअपदरम्यान मार्गदर्शकाशी चॅट, पाहणे, निर्यात)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN वरील BellTeam URL टाका. बाह्य जोडणीसाठी HTTPS वापरले जाते.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>आधी मोफत सर्व्हर कनेक्शन व प्रारंभिक सेटअपकडे जा</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>PC सुरू करताना दिसलेला URL (http://192.168.x.x:18891 इ.) प्रविष्ट करा. बाह्य कनेक्शनसाठी HTTPS वापरा.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>काहीतरी चुकले. जोडणी तपासा, थोडे थांबा आणि पुन्हा प्रयत्न करा.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>ब्लॉक सूची</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>सर्व चार्ट</value></data>
@@ -1191,4 +1191,40 @@
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>इतर 1 डिव्हाइस साइन आउट केले.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>या डिव्हाइसची भूमिका: पॅरेंट</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>या डिव्हाइसची भूमिका: चाइल्ड</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. अधिकृत साइट उघडून लॉग इन करा</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>लॉग इन केल्यावर प्रमाणीकरण कोड दिसल्यास तो कॉपी करा.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>URL कॉपी करा</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. दिसलेला प्रमाणीकरण कोड पेस्ट करा</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>प्रमाणीकरण कोड पेस्ट करा</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>पेस्ट करा</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>प्रमाणीकरण कोड पाठवा</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>प्रमाणीकरण सुरू आहे…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. पडताळणी कोड कॉपी करा</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>कोड कॉपी करा</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. अधिकृत साइट उघडून कोड प्रविष्ट करा</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>लॉगिन पूर्ण होण्याची आपोआप वाट पाहत आहे…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>ब्राउझरमधील लॉगिन पूर्ण होण्याची वाट पाहत आहे… (पूर्ण झाल्यावर आपोआप बदलेल)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>टर्मिनल स्क्रीन व की ऑपरेशन दाखवा (अडचण आल्यास)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>CLI सुरू होत आहे…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>अधिकृत साइटवर लॉग इन करून दिसलेला प्रमाणीकरण कोड पेस्ट करा.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>खालील पडताळणी कोड कॉपी करा, अधिकृत साइट उघडा आणि कोड प्रविष्ट करून लॉग इन करा.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>अधिकृत साइट उघडून लॉगिन पूर्ण करा. पूर्ण झाल्यावर आपोआप बदलेल.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>अधिकृत लॉगिनची पद्धत निवडा.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>{0} चे अधिकृत लॉगिन</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>दुसरा AI निवडा</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>लॉगिन पूर्ण झाले</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>मार्गदर्शकाशी संवाद सुरू करून पहिली AI टीम तयार करा.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max किंवा Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro किंवा OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI खाते किंवा API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor खाते)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI साठी स्वतंत्र Google खाते शिफारसीय)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity साठीचे Google खाते तपासा</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>नेहमीच्या Google खात्याऐवजी Antigravity साठी स्वतंत्र Google खाते वापरून लॉग इन करण्याची शिफारस आहे. पुढे जायचे?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>अधिकृत टूल तयार होत आहे… (पहिल्यांदा सुमारे 20–30 सेकंद लागतील)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>अधिकृत लॉगिन स्क्रीन तयार होत आहे…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>अधिकृत टूल इंस्टॉल होत आहे… पूर्ण झाल्यावर लॉगिन स्क्रीन आपोआप उघडेल.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam सर्व्हर Mac, Windows PC किंवा Linux वर चालतो (फक्त फोनवर चालत नाही). तो सुरू असल्यास मागील स्क्रीनवर URL प्रविष्ट करा.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>PC चालवू शकणाऱ्या AI (Claude Code, Codex, Cursor इ.) कडे हे देऊन सुरू करा आणि दिसलेला URL मागील स्क्रीनवर प्रविष्ट करा.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>सर्व्हर स्थापना मार्गदर्शक, मार्गदर्शकासोबत प्रारंभिक सेटअप, पाहणे व निर्यात मोफत आहेत</value></data>
 </root>

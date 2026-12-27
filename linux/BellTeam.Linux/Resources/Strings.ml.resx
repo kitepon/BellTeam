@@ -598,9 +598,9 @@
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>പ്രാമാണീകരണ കോഡ് അയയ്ക്കുക</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>പ്രവർത്തന ലക്ഷ്യം സ്ഥിരീകരിക്കാനായില്ല. നില പുതുക്കുക.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam ആരംഭിക്കുക</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>ആദ്യം ഉപയോഗിക്കേണ്ട AI തിരഞ്ഞെടുത്ത് ഔദ്യോഗിക സൈറ്റിൽ പ്രാമാണീകരിക്കുക. തുടർന്ന് വഴികാട്ടിയുമായി സംസാരിച്ച് ക്രമീകരിക്കാം.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>ആദ്യം ഉപയോഗിക്കേണ്ട ഒരു AI തിരഞ്ഞെടുത്ത് ഔദ്യോഗിക സൈറ്റിൽ ലോഗിൻ ചെയ്യുക. മറ്റ് AI-കളും പിന്നീട് ക്രമീകരണങ്ങളിൽ എപ്പോൾ വേണമെങ്കിലും ചേർക്കാം.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>ഔദ്യോഗിക പ്രാമാണീകരണം</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>പ്രാമാണീകരണം സ്ഥിരീകരിച്ച് തുടങ്ങുക</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>വഴികാട്ടിയുമായി സംഭാഷണം തുടങ്ങുക</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>പ്രാമാണീകരണ നില പുതുക്കുക</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>ഉപയോഗിക്കുന്ന AI മാറ്റുക</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>പ്രാമാണീകരണ സ്ക്രീൻ പുതുക്കി. നില പരിശോധിച്ചശേഷം പ്രവർത്തിക്കുക.</value></data>
@@ -910,21 +910,21 @@
   <data name="StartupViews_Open_1" xml:space="preserve"><value>ഉൾപ്പെടുത്തിയ രേഖ {0} കണ്ടെത്തിയില്ല.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>വീണ്ടും പരിശോധിക്കുക</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json-ൽ {0} ഇല്ല.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>സജ്ജീകരണം AI-യെ ഏൽപ്പിക്കുക</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>സജ്ജീകരണം AI-യെ ഏൽപ്പിക്കുക (ശുപാർശ)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub ബ്രൗസറിൽ തുറക്കുക</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC നിർദ്ദേശങ്ങളും വിതരണ ഫയലുകളും തുറക്കുക</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>നിങ്ങളുടെ PC-യിലോ സെർവറിലോ BellTeam പ്രവർത്തിപ്പിച്ച് ഈ ആപ്പിൽ നിന്ന് ബന്ധിപ്പിച്ച് ഉപയോഗിക്കുക.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>ആദ്യമായി ഉപയോഗിക്കുക</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker ഒരുക്കുന്നത് മുതൽ ആപ്പ് ബന്ധിപ്പിക്കുന്നത് വരെ</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AI-യെ ഏൽപ്പിക്കാം, അല്ലെങ്കിൽ PC-യിൽ 3 ഘട്ടത്തിൽ തയ്യാറാക്കാം</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>സെർവർ തയ്യാറായവർക്ക്</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>അതേ മെഷീനാണെങ്കിൽ http://localhost:18891 നൽകുക; വേറൊരു മെഷീനാണെങ്കിൽ LAN-ലെ BellTeam URL നൽകുക. പുറം കണക്ഷനുകൾക്ക് HTTPS ഉപയോഗിക്കുക.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>തുടക്കത്തിൽ കാണിച്ച URL നൽകുക (അതേ PC ആണെങ്കിൽ http://localhost:18891, ഫോണിലോ മറ്റൊരു PC-യിലോ ആണെങ്കിൽ http://192.168.x.x:18891 മുതലായവ). പുറം കണക്ഷനുകൾക്ക് HTTPS ഉപയോഗിക്കുക.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>തുടരുക</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>ബന്ധിപ്പിക്കാനായില്ല</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>വീണ്ടും ശ്രമിക്കുക</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam തുറക്കുന്നു</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam കണക്ഷൻ URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>ഈ നിർദ്ദേശത്തിന്റെ URL പകർത്തുക</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub URL-ഉം അഭ്യർത്ഥനയും പകർത്തുക</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>URL-ഉം അഭ്യർത്ഥനയും പകർത്തുക</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>“{0}”-ന്റെ {1} നീക്കണോ?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>നീക്കിയാൽ കീ വീണ്ടും സജ്ജമാക്കുംവരെ ഈ ഉപകരണവുമായി ബന്ധിപ്പിക്കാനാവില്ല. കാത്തിരിക്കുന്ന ഇൻപുട്ട് ഫീൽഡും റദ്ദാകും.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>നീക്കിയാൽ കീ വീണ്ടും സജ്ജമാക്കുംവരെ sudo ആവശ്യമായ ജോലികൾ നിൽക്കും. കാത്തിരിക്കുന്ന ഇൻപുട്ട് ഫീൽഡും റദ്ദാകും.</value></data>
@@ -1120,8 +1120,8 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>ഈ സർവറിലെ സംഭാഷണങ്ങളും ക്രമീകരണങ്ങളും മായില്ല. വീണ്ടും ഉപയോഗിക്കാൻ ലോഗിൻ വേണം.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}” ഇല്ലാതാക്കണോ?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam നിങ്ങളുടെ സ്വന്തം പരിതസ്ഥിതിയിൽ (Docker) പ്രവർത്തിക്കുകയും Claude Code, Codex പോലുള്ള നിങ്ങളുടെ സ്വന്തം AI-യുടെ അക്കൗണ്ടുകളുമായി ബന്ധിപ്പിക്കുകയും ചെയ്യുന്നു.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>സബ്‌സ്‌ക്രിപ്‌ഷനില്ലാതെ തുടരുക (സൗജന്യം: പ്രാരംഭ സജ്ജീകരണ സമയത്ത് ഗൈഡുമായുള്ള ചാറ്റ്, കാണൽ, എക്‌സ്‌പോർട്ട്)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN-ലുള്ള BellTeam URL നൽകുക. പുറം കണക്ഷനുകൾ HTTPS ഉപയോഗിക്കുന്നു.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>ആദ്യം സൗജന്യമായി സർവർ കണക്ഷനും പ്രാരംഭ സജ്ജീകരണവും തുടരുക</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>PC-യിൽ തുടക്കത്തിൽ കാണിച്ച URL നൽകുക (http://192.168.x.x:18891 മുതലായവ). പുറം കണക്ഷനുകൾക്ക് HTTPS ഉപയോഗിക്കുക.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>പ്രവർത്തിച്ചില്ല. കണക്ഷൻ പരിശോധിച്ച് അൽപ്പം കാത്തശേഷം വീണ്ടും ശ്രമിക്കുക.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>തടഞ്ഞവയുടെ പട്ടിക</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>എല്ലാ ചാർട്ടുകളും</value></data>
@@ -1191,4 +1191,40 @@
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>മറ്റ് 1 ഉപകരണത്തിൽ നിന്ന് സൈൻ ഔട്ട് ചെയ്തു.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>ഈ ഉപകരണത്തിന്റെ റോൾ: പേരന്റ്</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>ഈ ഉപകരണത്തിന്റെ റോൾ: ചൈൽഡ്</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. ഔദ്യോഗിക സൈറ്റ് തുറന്ന് ലോഗിൻ ചെയ്യുക</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>ലോഗിൻ ചെയ്തശേഷം പ്രാമാണീകരണ കോഡ് കാണുമ്പോൾ അത് പകർത്തുക.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>URL പകർത്തുക</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. കാണിച്ച പ്രാമാണീകരണ കോഡ് ഒട്ടിക്കുക</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>പ്രാമാണീകരണ കോഡ് ഒട്ടിക്കുക</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>ഒട്ടിക്കുക</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>പ്രാമാണീകരണ കോഡ് അയയ്ക്കുക</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>പ്രാമാണീകരിക്കുന്നു…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. സ്ഥിരീകരണ കോഡ് പകർത്തുക</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>കോഡ് പകർത്തുക</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. ഔദ്യോഗിക സൈറ്റ് തുറന്ന് കോഡ് നൽകുക</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>ലോഗിൻ പൂർത്തിയാകുന്നത് സ്വയം കാത്തിരിക്കുന്നു…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>ബ്രൗസറിൽ ലോഗിൻ പൂർത്തിയാകാൻ കാത്തിരിക്കുന്നു… (പൂർത്തിയായാൽ സ്വയം മാറും)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>ടെർമിനൽ സ്ക്രീനും കീ പ്രവർത്തനങ്ങളും കാണിക്കുക (മുന്നോട്ട് പോകുന്നില്ലെങ്കിൽ)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>CLI ആരംഭിക്കുന്നു…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>ഔദ്യോഗിക സൈറ്റിൽ ലോഗിൻ ചെയ്ത് കാണിച്ച പ്രാമാണീകരണ കോഡ് ഒട്ടിക്കുക.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>താഴെയുള്ള സ്ഥിരീകരണ കോഡ് പകർത്തിയശേഷം ഔദ്യോഗിക സൈറ്റ് തുറന്ന് കോഡ് നൽകി ലോഗിൻ ചെയ്യുക.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>ഔദ്യോഗിക സൈറ്റ് തുറന്ന് ലോഗിൻ പൂർത്തിയാക്കുക. പൂർത്തിയായാൽ സ്വയം മാറും.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>ഔദ്യോഗിക ലോഗിൻ രീതി തിരഞ്ഞെടുക്കുക.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>{0}-ന്റെ ഔദ്യോഗിക ലോഗിൻ</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>മറ്റൊരു AI-ലേക്ക് മാറുക</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>ലോഗിൻ പൂർത്തിയായി</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>വഴികാട്ടിയുമായി സംഭാഷണം തുടങ്ങി ആദ്യ AI ടീം സൃഷ്ടിക്കാം.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max അല്ലെങ്കിൽ Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro അല്ലെങ്കിൽ OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI അക്കൗണ്ട് അല്ലെങ്കിൽ API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor അക്കൗണ്ട്)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI-യ്ക്കായി പ്രത്യേക Google അക്കൗണ്ട് ശുപാർശ ചെയ്യുന്നു)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity-യ്ക്കുള്ള Google അക്കൗണ്ട് പരിശോധിക്കുക</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>പതിവായി ഉപയോഗിക്കുന്ന Google അക്കൗണ്ടിൽ നിന്ന് വേറിട്ട്, Antigravity-യ്ക്കുള്ള പ്രത്യേക Google അക്കൗണ്ട് ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യാൻ ശുപാർശ ചെയ്യുന്നു. തുടരണോ?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>ഔദ്യോഗിക ടൂൾ തയ്യാറാക്കുന്നു… (ആദ്യതവണ ഏകദേശം 20–30 സെക്കൻഡ് എടുക്കും)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>ഔദ്യോഗിക ലോഗിൻ സ്ക്രീൻ തയ്യാറാക്കുന്നു…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>ഔദ്യോഗിക ടൂൾ ഇൻസ്റ്റാൾ ചെയ്യുന്നു… പൂർത്തിയായാൽ ലോഗിൻ സ്ക്രീനിലേക്ക് സ്വയം മാറും.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam സർവർ Mac, Windows PC, Linux എന്നിവയിൽ പ്രവർത്തിപ്പിക്കണം (ഫോണിൽ മാത്രം പ്രവർത്തിക്കില്ല). ഇതിനകം പ്രവർത്തിക്കുന്നുണ്ടെങ്കിൽ മുൻ സ്ക്രീനിൽ URL നൽകുക.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>PC നിയന്ത്രിക്കാൻ കഴിയുന്ന AI-യ്ക്ക് (Claude Code, Codex, Cursor മുതലായവ) ഇത് നൽകി ആരംഭിക്കുക; കാണിക്കുന്ന URL മുൻ സ്ക്രീനിൽ നൽകുക.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>സർവർ ഇൻസ്റ്റാളേഷൻ ഗൈഡ്, വഴികാട്ടിയോടൊപ്പമുള്ള പ്രാരംഭ സജ്ജീകരണം, കാണൽ, എക്‌സ്‌പോർട്ട് എന്നിവ സൗജന്യമാണ്</value></data>
 </root>

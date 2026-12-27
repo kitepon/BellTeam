@@ -598,9 +598,9 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Skicka autentiseringskod</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Åtgärdens mål kunde inte fastställas. Uppdatera statusen.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Kom igång med BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Välj först vilken AI du vill använda och autentisera på den officiella webbplatsen. Därefter kan du fortsätta konfigurera genom att prata med guiden.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Välj först en AI och logga in på den officiella webbplatsen. Fler AI:er kan läggas till senare i inställningarna.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Officiell autentisering</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Kontrollera och starta</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Starta samtalet med guiden</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Uppdatera autentiseringsstatus</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>Byt AI</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Autentiseringssidan har uppdaterats. Kontrollera statusen innan du fortsätter.</value></data>
@@ -910,21 +910,21 @@ Jag vill konfigurera det här</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Det inbyggda dokumentet {0} hittades inte.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Kontrollera igen</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} saknas i product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Låt AI sköta konfigurationen</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Låt AI sköta installationen (rekommenderas)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Öppna GitHub i webbläsaren</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Öppna datorguiden och distributionsfilerna</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Kör BellTeam på din dator eller server och anslut till det från appen.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Första gången</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Från Docker till anslutning i appen</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Förbered med AI eller i 3 steg på datorn</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Har redan en server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>På samma dator anger du http://localhost:18891; på en annan anger du BellTeam-URL:en på LAN. Använd HTTPS för externa anslutningar.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ange URL:en som visades vid start (på samma dator http://localhost:18891, på en mobil eller annan dator t.ex. http://192.168.x.x:18891). Använd HTTPS för externa anslutningar.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Fortsätt</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Kunde inte ansluta</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Försök igen</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Öppnar BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeams anslutnings-URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Kopiera guidens URL</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopiera GitHub-URL och uppdragstext</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Kopiera URL och begäran</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Ta bort {1} från ”{0}”?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Efter borttagning går det inte att ansluta till enheten förrän nyckeln ställts in igen. Väntande inmatning avbryts också.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Efter borttagning stoppas arbeten som kräver sudo tills nyckeln ställts in igen. Väntande inmatning avbryts också.</value></data>
@@ -1120,8 +1120,8 @@ Jag vill konfigurera det här</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Serverns konversationer och inställningar raderas inte. Du måste logga in för att använda den igen.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Ta bort ”{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam körs i din egen miljö (Docker) och ansluter till kontona för din egen AI, till exempel Claude Code eller Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Fortsätt utan abonnemang (gratis: chatt med guiden under den första konfigurationen, läsning, export)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Ange URL:en till BellTeam på ditt LAN. Extern åtkomst använder HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Fortsätt gratis till serveranslutning och första konfiguration</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Ange URL:en som visades vid start på datorn (t.ex. http://192.168.x.x:18891). Använd HTTPS för externa anslutningar.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Något gick fel. Kontrollera anslutningen, vänta en stund och försök igen.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blockeringar</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Alla diagram</value></data>
@@ -1191,4 +1191,40 @@ Jag vill konfigurera det här</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Loggade ut 1 annan enhet.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Den här enhetens roll: överordnad</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Den här enhetens roll: underordnad</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Öppna den officiella webbplatsen och logga in</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>Kopiera autentiseringskoden när den visas efter inloggningen.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>Kopiera URL</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Klistra in autentiseringskoden som visas</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Klistra in autentiseringskoden</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Klistra in</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Skicka autentiseringskod</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Autentiserar…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Kopiera verifieringskoden</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Kopiera kod</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Öppna den officiella webbplatsen och ange koden</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Väntar automatiskt på slutförd inloggning…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Väntar på slutförd inloggning i webbläsaren… (byter automatiskt när den är klar)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Visa terminal och tangenttryckningar (vid problem)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>Startar CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Logga in på den officiella webbplatsen och klistra in autentiseringskoden som visas.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Kopiera verifieringskoden nedan, öppna den officiella webbplatsen och ange koden för att logga in.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Öppna den officiella webbplatsen och slutför inloggningen. Vyn byts automatiskt när den är klar.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Välj hur du vill genomföra den officiella inloggningen.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Officiell inloggning för {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Byt till en annan AI</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Inloggningen är klar</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Starta samtalet med guiden och skapa ditt första AI-team.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max eller Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro eller OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-konto eller API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-konto)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (ett särskilt Google-konto för AI rekommenderas)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Kontrollera Google-kontot för Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Vi rekommenderar att du skiljer det från ditt vanliga Google-konto och loggar in med ett särskilt Google-konto för Antigravity. Vill du fortsätta?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Förbereder det officiella verktyget… (första gången tar cirka 20–30 sekunder)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Förbereder den officiella inloggningen…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Installerar det officiella verktyget… Inloggningen öppnas automatiskt när det är klart.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam-servern körs på Mac, Windows PC eller Linux (inte enbart på en mobil). Om den redan körs anger du URL:en på föregående skärm.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Ge detta till en AI som kan styra datorn (Claude Code, Codex, Cursor m.fl.), starta servern och ange URL:en som visas på föregående skärm.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Serverguide, första konfiguration med guiden, visning och export är gratis</value></data>
 </root>

@@ -598,9 +598,9 @@
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>அங்கீகாரக் குறியீட்டை அனுப்பு</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>செயலின் இலக்கைச் சரிபார்க்க முடியவில்லை. நிலையைப் புதுப்பிக்கவும்.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam-ஐத் தொடங்கு</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>முதலில் பயன்படுத்தும் AI-ஐத் தேர்ந்தெடுத்து அதிகாரப்பூர்வ தளத்தில் அங்கீகரிக்கவும். பிறகு வழிகாட்டியுடன் உரையாடி அமைக்கலாம்.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>முதலில் ஓர் AI-ஐத் தேர்ந்து அதிகாரப்பூர்வ தளத்தில் உள்நுழையுங்கள். மற்ற AI-களைப் பின்னர் அமைப்புகளில் சேர்க்கலாம்.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>அதிகாரப்பூர்வ அங்கீகாரம்</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>அங்கீகாரத்தைச் சரிபார்த்துத் தொடங்கு</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>வழிகாட்டியுடன் உரையாடலைத் தொடங்கு</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>அங்கீகார நிலையைப் புதுப்பி</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>AI-ஐ மாற்று</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>அங்கீகாரத் திரை புதுப்பிக்கப்பட்டது. செயல்படும் முன் நிலையைச் சரிபார்க்கவும்.</value></data>
@@ -910,21 +910,21 @@
   <data name="StartupViews_Open_1" xml:space="preserve"><value>உள்ளமைந்த ஆவணம் {0} கிடைக்கவில்லை.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>மீண்டும் சரிபார்</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json-இல் {0} இல்லை.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>AI அமைக்கட்டும்</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>AI மூலம் அமைக்கவும் (பரிந்துரை)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub-ஐ உலாவியில் திற</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC வழிமுறைகளையும் விநியோகக் கோப்புகளையும் திற</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>உங்கள் PC அல்லது சர்வரில் BellTeam-ஐ இயக்கி, இப்பயன்பாட்டிலிருந்து இணைந்து பயன்படுத்துங்கள்.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>முதல் முறை</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker தயாரிப்பிலிருந்து பயன்பாட்டு இணைப்பு வரை</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AI அல்லது PC-யின் 3 படிகளில் தயாராக்குங்கள்</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>சர்வர் ஏற்கெனவே உள்ளவர்கள்</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>அதே இயந்திரமெனில் http://localhost:18891, வேறு இயந்திரமெனில் LAN-இல் உள்ள BellTeam URL-ஐ உள்ளிடுங்கள். வெளி இணைப்புக்கு HTTPS பயன்படுத்தவும்.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>தொடக்கத்தில் காட்டப்பட்ட URL-ஐ உள்ளிடுங்கள் (அதே PC எனில் http://localhost:18891, மொபைல் அல்லது வேறு PC எனில் http://192.168.x.x:18891 போன்றது). வெளிப்புற இணைப்புக்கு HTTPS பயன்படுத்தவும்.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>தொடர்</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>இணைக்க முடியவில்லை</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>மீண்டும் முயல்</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam திறக்கிறது</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam இணைப்பு URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>இந்த வழிமுறையின் URL-ஐ நகலெடு</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub URL மற்றும் கோரிக்கையை நகலெடு</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>URL மற்றும் கோரிக்கையை நகலெடு</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>“{0}”-இன் {1}-ஐ அகற்றவா?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>அகற்றினால், விசையை மீண்டும் அமைக்கும் வரை இச்சாதனத்துடன் இணைய முடியாது. காத்திருக்கும் உள்ளீடும் ரத்தாகும்.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>அகற்றினால், விசையை மீண்டும் அமைக்கும் வரை sudo தேவைப்படும் பணிகள் நிற்கும். காத்திருக்கும் உள்ளீடும் ரத்தாகும்.</value></data>
@@ -1120,8 +1120,8 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>இந்த சர்வரின் உரையாடல்களும் அமைப்புகளும் அழியாது. மீண்டும் பயன்படுத்த உள்நுழைய வேண்டும்.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>“{0}”-ஐ நீக்கவா?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam உங்கள் சொந்த சூழலில் (Docker) இயங்குகிறது; Claude Code அல்லது Codex போன்ற உங்கள் சொந்த AI-யின் கணக்குகளுடன் இணைகிறது.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>சந்தா இல்லாமல் தொடரவும் (இலவசம்: ஆரம்ப அமைப்பின்போது வழிகாட்டியுடன் உரையாடல், பார்வையிடல், ஏற்றுமதி)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LAN-இல் உள்ள BellTeam URL-ஐ உள்ளிடவும். வெளி இணைப்புகளுக்கு HTTPS பயன்படுத்தப்படும்.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>முதலில் இலவசமாக சர்வர் இணைப்பு மற்றும் தொடக்க அமைப்புக்குச் செல்க</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>PC-யில் தொடக்கத்தில் காட்டப்பட்ட URL-ஐ (http://192.168.x.x:18891 போன்றது) உள்ளிடுங்கள். வெளிப்புற இணைப்புக்கு HTTPS பயன்படுத்தவும்.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>செயல்படவில்லை. இணைப்பைச் சரிபார்த்து, சற்று நேரம் கழித்து மீண்டும் முயலவும்.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>தடுக்கப்பட்டவை</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>அனைத்துத் திட்ட வரைபடங்கள்</value></data>
@@ -1191,4 +1191,40 @@
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>மற்ற 1 சாதனம் வெளியேற்றப்பட்டது.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>இந்தச் சாதனத்தின் பங்கு: பெற்றோர்</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>இந்தச் சாதனத்தின் பங்கு: சேய்</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. அதிகாரப்பூர்வ தளத்தைத் திறந்து உள்நுழைக</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>உள்நுழைந்த பின் அங்கீகாரக் குறியீடு காட்டப்பட்டால், அதை நகலெடுக்கவும்.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>URL-ஐ நகலெடு</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. காட்டப்பட்ட அங்கீகாரக் குறியீட்டை ஒட்டுக</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>அங்கீகாரக் குறியீட்டை ஒட்டுக</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>ஒட்டு</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>அங்கீகாரக் குறியீட்டை அனுப்பு</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>அங்கீகரிக்கிறது…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. சரிபார்ப்புக் குறியீட்டை நகலெடு</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>குறியீட்டை நகலெடு</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. அதிகாரப்பூர்வ தளத்தைத் திறந்து குறியீட்டை உள்ளிடுக</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>உள்நுழைவு முடிவதற்காகக் காத்திருக்கிறது…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>உலாவியில் உள்நுழைவு முடிவதற்காகக் காத்திருக்கிறது… (முடிந்ததும் தானாக மாறும்)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>டெர்மினல் திரை மற்றும் விசை செயல்களைக் காட்டு (சிக்கல் ஏற்பட்டால்)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>CLI தொடங்குகிறது…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தில் உள்நுழைந்து, காட்டப்பட்ட அங்கீகாரக் குறியீட்டை ஒட்டுங்கள்.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>கீழுள்ள சரிபார்ப்புக் குறியீட்டை நகலெடுத்து, அதிகாரப்பூர்வ தளத்தைத் திறந்து குறியீட்டை உள்ளிட்டு உள்நுழையுங்கள்.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>அதிகாரப்பூர்வ தளத்தைத் திறந்து உள்நுழைவை முடிக்கவும். முடிந்ததும் தானாக மாறும்.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>அதிகாரப்பூர்வ உள்நுழைவு முறையைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>{0} அதிகாரப்பூர்வ உள்நுழைவு</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>வேறு AI-க்கு மாற்று</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>உள்நுழைவு முடிந்தது</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>வழிகாட்டியுடன் உரையாடி, முதல் AI அணியை உருவாக்கலாம்.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max அல்லது Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro அல்லது OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI கணக்கு அல்லது API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor கணக்கு)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI-க்கான தனி Google கணக்கு பரிந்துரைக்கப்படுகிறது)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity-க்கான Google கணக்கைச் சரிபார்க்கவும்</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>உங்கள் வழக்கமான Google கணக்குக்குப் பதிலாக Antigravity-க்கான தனி Google கணக்கில் உள்நுழையப் பரிந்துரைக்கிறோம். தொடரவா?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>அதிகாரப்பூர்வ கருவி தயாராகிறது… (முதல்முறை சுமார் 20–30 வினாடிகள் ஆகும்)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>அதிகாரப்பூர்வ உள்நுழைவுத் திரை தயாராகிறது…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>அதிகாரப்பூர்வ கருவி நிறுவப்படுகிறது… முடிந்ததும் உள்நுழைவுத் திரைக்கு தானாக மாறும்.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam சர்வர் Mac・Windows PC・Linux-இல் இயங்கும் (மொபைலில் மட்டும் இயங்காது). ஏற்கெனவே இயங்கினால் முந்தைய திரையில் URL-ஐ உள்ளிடுங்கள்.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>PC-ஐ இயக்கக்கூடிய AI-க்கு (Claude Code・Codex・Cursor போன்றவை) கொடுத்து தொடங்குங்கள்; காட்டப்படும் URL-ஐ முந்தைய திரையில் உள்ளிடுங்கள்.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>சர்வர் நிறுவல் வழிகாட்டி, வழிகாட்டியுடன் தொடக்க அமைப்பு, பார்வை மற்றும் ஏற்றுமதி இலவசம்</value></data>
 </root>
