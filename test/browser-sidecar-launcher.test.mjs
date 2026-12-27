@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
 import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -220,4 +220,7 @@ for (const allowed of [false, true]) test(`sc-peer-${allowed ? 'allowed' : 'refu
   }
   const status = JSON.parse((await call({ socketPath, path: '/v1/status' })).text)
   assert.deepEqual(status.slots, [])
+  // SEC-359: the socket directory keeps seats out even when the group change is refused (this test is not in group 1001); the entrypoint grants that group.
+  if (process.platform !== 'win32') assert.equal(statSync(join(dir, 'run')).mode & 0o777, 0o750)
+  assert.match(readFileSync(join(root, 'distribution/browser-sidecar/entrypoint.sh'), 'utf8'), /setpriv --reuid=1002 --regid=1002 --groups=1001 /u)
 })

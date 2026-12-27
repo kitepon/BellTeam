@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { createReadStream, createWriteStream } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { connect as netConnect } from 'node:net'
-import { chmod, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
+import { chmod, chown, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { createPeerCheck, createStuckSlots, previousBoot, probeBrowserWs, readBootRecord, selfExitAllowed, stopProcess, writeBootRecord } from './runtime.mjs'
 
@@ -243,6 +243,9 @@ function statusBody() {
 }
 
 await mkdir(dirname(SOCKET_PATH), { recursive: true })
+// SEC-359: this directory is the boundary between the Body server (gid 1001) and seats. Refused changes are ignored: both fail closed (browser README).
+await chown(dirname(SOCKET_PATH), -1, 1001).catch(() => {})
+await chmod(dirname(SOCKET_PATH), 0o750).catch(() => {})
 await rm(SOCKET_PATH, { force: true }).catch(() => {})
 await mkdir(PROFILES_ROOT, { recursive: true, mode: 0o700 })
 previous = previousBoot(await readBootRecord(BOOT_FILE))
