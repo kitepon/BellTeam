@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-27T22:13:39Z",
-  "expiresAt": "2027-01-03T22:13:39Z",
+  "publishedAt": "2026-12-27T23:14:22Z",
+  "expiresAt": "2027-01-03T23:14:22Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b327169f11884a38fbba28688562993486a42059",
-      "versionId": "c92dbf0c52e20e2742510e0362d7bc7d7fb1a8aa4962c49bb9d73adc69c83555",
+      "sourceCommit": "0983e9c335ac90da521fd010943c684d71193455",
+      "versionId": "7da157dd35d1046123d0016edee13d850f774c99382fa8b0900da6341f67227d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T221308Z/execution-b327169f11884a38fbba28688562993486a42059-linux-amd64.tar.gz",
-          "bytes": 4126164,
-          "sha256": "c92dbf0c52e20e2742510e0362d7bc7d7fb1a8aa4962c49bb9d73adc69c83555"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T231406Z/execution-0983e9c335ac90da521fd010943c684d71193455-linux-amd64.tar.gz",
+          "bytes": 4126187,
+          "sha256": "7da157dd35d1046123d0016edee13d850f774c99382fa8b0900da6341f67227d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T221308Z/execution-b327169f11884a38fbba28688562993486a42059-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10970,
-          "sha256": "b9b890f9c80c020488855512d7a833de7c501f465ee6e6be8b95d56d0f549ff3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T231406Z/execution-0983e9c335ac90da521fd010943c684d71193455-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11084,
+          "sha256": "5083415fd7ecd45af731258a9039b0b986686e759f2404722948e3531591bf2e"
         },
-        "signerCommit": "b327169f11884a38fbba28688562993486a42059"
+        "signerCommit": "0983e9c335ac90da521fd010943c684d71193455"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,14 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "端末の道具を、Claude Code以外のAIの席にも渡せるようにしました。",
-        "会話の引き継ぎと記録の取り込みは、本体のThroughlineだけを使うようにしました。"
+        "端末の席で、同じ名前の利用者の道具よりも、端末に用意した道具（KiteTabなど）を使うようにしました。端末の席がサーバー側のブラウザを操作してしまうことを防ぎます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b327169f11884a38fbba28688562993486a42059",
-      "versionId": "af9ae2550cfda3ac0986e76a03382fe8c17e5c0117abacdd51b4aa2e343d5e03",
+      "sourceCommit": "0983e9c335ac90da521fd010943c684d71193455",
+      "versionId": "85c412a1af4fef9b0038db33b83af3080b4e9c4caa6516f01fdd44a38ee86c9f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -530,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T221308Z/execution-b327169f11884a38fbba28688562993486a42059-linux-arm64.tar.gz",
-          "bytes": 4126164,
-          "sha256": "af9ae2550cfda3ac0986e76a03382fe8c17e5c0117abacdd51b4aa2e343d5e03"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T231406Z/execution-0983e9c335ac90da521fd010943c684d71193455-linux-arm64.tar.gz",
+          "bytes": 4126187,
+          "sha256": "85c412a1af4fef9b0038db33b83af3080b4e9c4caa6516f01fdd44a38ee86c9f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T221308Z/execution-b327169f11884a38fbba28688562993486a42059-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10798,
-          "sha256": "88e002982263277235c24138e13328729b2d9ca89ba14927a237cf0baae04dd2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T231406Z/execution-0983e9c335ac90da521fd010943c684d71193455-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10986,
+          "sha256": "3adba3a2659e76ce57d6037ef3396cf6f575f35d6b1affdd7775693d26e0f9b1"
         },
-        "signerCommit": "b327169f11884a38fbba28688562993486a42059"
+        "signerCommit": "0983e9c335ac90da521fd010943c684d71193455"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -549,8 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "端末の道具を、Claude Code以外のAIの席にも渡せるようにしました。",
-        "会話の引き継ぎと記録の取り込みは、本体のThroughlineだけを使うようにしました。"
+        "端末の席で、同じ名前の利用者の道具よりも、端末に用意した道具（KiteTabなど）を使うようにしました。端末の席がサーバー側のブラウザを操作してしまうことを防ぎます。"
       ]
     },
     {
