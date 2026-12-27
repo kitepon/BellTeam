@@ -26,6 +26,8 @@ export const CAP_CONTINUE = 'If your task is not finished, continue it from wher
 const MODELS_DEADLINE_MS = 30_000
 export const MODELS_TAB = 'gemini-web-models' // the one reserved tab listModels reads the picker in; never a Bot's chat tab
 const fail = code => Object.assign(new Error(code), { code })
+export const GEMINI_WEB_NOT_STEERABLE = 'GEMINI_WEB_NOT_STEERABLE' // nothing was typed: execution keeps the delivery queued
+export const STEER_NOTE = '（返信の途中で次のメッセージが届いたので、いったん止めました。）'
 export const GEMINI_WEB_CONNECTOR_CONSENT = 'GEMINI_WEB_CONNECTOR_CONSENT'
 const ROLLOVER = Symbol('rollover')
 export const GEMINI_WEB_REPLY_TIMEOUT = 'GEMINI_WEB_REPLY_TIMEOUT' // gw66: Gemini did not finish (a hung generation or a thread that stays busy): not a broken selector
@@ -62,9 +64,10 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
       const fork = mode === 'fork', actorId = fork ? sessionName : botId
       let saving = Promise.resolve() // one write at a time: two at once share the .tmp file and the older one can win
       const save = fork ? async () => {} : (id, state) => { const snapshot = { ...state }; return (saving = saving.catch(() => {}).then(() => store.save(id, snapshot))) }
-      let finish; const stop = { stopped: false, page: null, close: null, abort: new AbortController(), done: new Promise(resolve => { finish = resolve }) } // abort ends a running tool (a bash that never ends) when the turn is stopped
+      let finish; const stop = { stopped: false, open: !fork, steers: [], page: null, close: null, abort: new AbortController(), done: new Promise(resolve => { finish = resolve }) } // abort ends a running tool (a bash that never ends) when the turn is stopped
       stops.set(actorId, stop)
       let session = null, forked = null
+      let batch = [], failure = null // batch: the steers being sent in this round (README "返信の途中の差し込み")
       try {
         session = fork ? { chatUrl: null, chars: 0, turns: 0 } : await store.load(botId)
         const { hub, close = async () => {} } = pseudoMcp ? await hubFor(botId, mode, stop.abort.signal) : {}
@@ -96,25 +99,28 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
         }
         // A finished reply is recorded in Throughline; the raw request only, never the context carried with it.
         const userText = text.trim() || (images.length ? '(attachment)' : '/new')
+        const pasted = [] // steered texts that reached the composer: part of what the user asked
         const record = async (reply, chatUrl) => {
           const threadId = chatIdOf(chatUrl)
           if (!fork && memory && threadId && reply.trim()) {
-            memory.queue(session, { threadId, turnNumber: session.turns, user: userText, assistant: reply, completedAt: new Date().toISOString() })
+            memory.queue(session, { threadId, turnNumber: session.turns, user: [userText, ...pasted].join('\n\n'), assistant: reply, completedAt: new Date().toISOString() })
             await save(botId, { ...session, chatUrl })
             await memory.flush(botId, session)
           }
           await save(botId, { ...session, chatUrl })
         }
         let sendImages = images
-        let repaired = false, sent = false, followUps = 0, held = null, refused = false
-        const given = [] // every capped round's answer: delivered together only when the next round cannot run (gw73)
+        let repaired = false, sent = false, followUps = 0, refused = false, interrupted = false, capRound = false, steered = false
+        const given = [] // every earlier round's answer (capped or steered), delivered together with the last one
         const allowedBefore = page.consentPresses?.() ?? 0
         // onSent (execution's acceptance point) fires once per turn, when the page reports the thread clear and the paste is next (gw69); the call after send covers a page whose send takes no callback.
         const ready = () => { if (!sent) { sent = true; if (bridge) { session.bridgedFrom = bridge; save(botId, session).catch(() => {}) } onSent() } }
         // gw69: the first send of a turn into a resumed chat may find a dead card or a stuck generation there (nothing is pasted yet). That chat is abandoned: Stop, forget its URL, open a blank chat, and send the whole message again with the start context.
+        const steerReady = () => { ready(); for (const s of batch) if (!s.ready) { s.ready = true; s.onReady?.() } }
+        let afterStop = false // the previous round was cut by the Stop button: a lingering one is a ghost (gw-steer-ghost)
         const sendOne = async (t, imgs) => {
           const resumed = !sent && Boolean(session.chatUrl)
-          try { await page.send(t, imgs, ready); ready(); return null } catch (e) {
+          try { await page.send(t, imgs, steerReady, { afterStop }); afterStop = false; steerReady(); return null } catch (e) {
             if (!resumed || (e?.code !== GEMINI_WEB_REPLY_TIMEOUT && e?.code !== GEMINI_WEB_CONNECTOR_CONSENT)) throw e
           }
           if (stop.stopped) return { state: 'stopped' }
@@ -128,7 +134,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
         }
         turn: for (;;) {
           if (stop.stopped) return { state: 'stopped' }
-          if (session.chars > maxChars) { // Rollover: a new chat that carries the start context and a Throughline summary
+          if (session.chars > maxChars && !followUps) { // a continuation round keeps its chat: a blank one has no context // Rollover: a new chat that carries the start context and a Throughline summary
             Object.assign(session, BLANK) // the old chat is left: a first-send failure below must not count it as a resumed chat
             url = await page.open(null); await configure()
             if (prompt === bridged) { prompt = text; bridge = null } // the new chat's preamble carries the memory: never twice
@@ -148,8 +154,10 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
           const r = await sendOne(connectorMention ? `${connectorMention} ${seatCue(actorId)}${fork ? ` ${FORK_SEAT_NOTE}` : ''} ${last}` : last, sendImages) // the message that is answered carries the mention; the "reply OK" parts do not
           if (r === ROLLOVER) continue turn
           if (r) return r
+          for (const s of batch.splice(0)) { pasted.push(s.text); s.resolve({ delivery: 'steered' }) } // the composer emptied
           let reply, capCut = false
-          try { reply = await page.awaitReply() } catch (e) {
+          // Only the answering round may be cut for a steer; the old tool loop must see its whole reply.
+          try { reply = await page.awaitReply(pseudoMcp || fork ? undefined : { interrupt: () => stop.steers.length > 0, onInterrupt: () => { interrupted = afterStop = true } }) } catch (e) {
             // gw-wait-noreply: Gemini cut a turn at its tool cap and no reply node mounted; if the seat made calls this round it is a cap cut, not a broken selector (README gw-wait-noreply). used === 0 keeps the bounded SELECTOR_BROKEN exit.
             if (!e?.noReply) throw e
             if (stop.stopped) return { state: 'stopped' }
@@ -165,19 +173,30 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
             if (bare && !repaired) { repaired = true; prompt = REPAIR_HINT; sendImages = []; continue }
             const used = callCount ? callCount(actorId) - callsBefore : 0
             // A turn that used >= CAP_SUSPECT_CALLS calls may have been cut by Gemini's per-turn cap: continue in the same chat until a round stays below it (no count limit: stopping while work may be unfinished is a give-up guard) (README gw-wait-capped).
-            if (!pseudoMcp && callCount && !stop.stopped && (used >= CAP_SUSPECT_CALLS || capCut)) { followUps++; if (reply.trim()) { held = reply; given.push(reply) }
+            // A waiting steer is the next round instead, whether this reply was cut for it or ended by itself (gw-steer-natural).
+            const steering = stop.steers.length > 0 && !stop.stopped
+            if (steering || (!pseudoMcp && callCount && !stop.stopped && (used >= CAP_SUSPECT_CALLS || capCut))) { followUps++; if (reply.trim()) given.push(reply)
               // gw73: the quota can run out between rounds. A round's answer already given is delivered, not lost.
               try { await configure() } catch (e) {
                 if (e?.code === 'GEMINI_WEB_SELECTOR_BROKEN' && await page.loginRequired()) return { state: 'awaiting_login' }
-                if (held === null || e?.code === 'GEMINI_WEB_STOPPED') throw e
+                if (!given.length || e?.code === 'GEMINI_WEB_STOPPED') throw e
+                stop.open = false
                 log('[gemini-web] turn end', JSON.stringify({ botId, followUps, notContinued: e?.code }))
                 await record(given.join('\n\n'), page.url?.() ?? url)
                 return { state: 'done', text: `${given.join('\n\n')}\n\n（Gemini の ${model ?? 'モデル'} で続きを実行できなかったため、ここまでの返信です。）` }
               }
-              prompt = CAP_CONTINUE; sendImages = []; continue
+              capRound = !steering
+              if (steering) {
+                batch = stop.steers.splice(0); steered = true
+                prompt = [interrupted ? STEER_NOTE : '', ...batch.map(s => s.text)].filter(Boolean).join('\n\n')
+                sendImages = batch.flatMap(s => s.images)
+              } else { prompt = CAP_CONTINUE; sendImages = [] }
+              interrupted = false
+              continue
             }
-            // The round-1 answer is the member's real reply: a follow-up that only said 'finished' (no calls) adds nothing, one that worked (gw65) is delivered after it.
-            if (held !== null) reply = used === 0 || !reply.trim() ? held : `${held}\n\n${reply}`
+            stop.open = false // the turn is ending: a later steer stays queued
+            // A cap follow-up that only said 'finished' (no calls) adds nothing; one that worked is delivered after the last answer (gw65). A steered turn delivers every round's answer.
+            if (given.length) reply = [...(steered ? given : given.slice(-1)), capRound && used === 0 ? '' : reply].filter(r => r.trim()).join('\n\n')
             else if (!pseudoMcp && !followUps && used === 0 && reply.trim().length <= GEMINI_REFUSAL_MAX_CHARS && GEMINI_REFUSAL.test(reply)) refused = true
             log('[gemini-web] turn end', JSON.stringify({ botId, replyLen: reply.length, trimmedLen: reply.trim().length, calls: used, followUps, consentPresses: (page.consentPresses?.() ?? 0) - allowedBefore, ...(refused && { refused: reply.trim() }) }))
             await record(refused ? '' : reply, page.url?.() ?? url) // Google's canned refusal is not the member's turn
@@ -209,13 +228,23 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
           await save(botId, { ...session, chatUrl: newChat ? null : page.url?.() ?? url })
         }
       } catch (e) {
+        failure = e
         if (e?.code === 'GEMINI_WEB_STOPPED' && stop.stopped) return { state: 'stopped' }
         // gw62/gw69: a thread that stays busy or holds a dead consent card is abandoned (Stop pressed, saved chat dropped): the next turn starts a blank chat instead of reopening the same stuck one (live 2026-12-19: after a reply timeout every later delivery waited 10 min and failed 'thread still busy').
         if ((e?.code === GEMINI_WEB_REPLY_TIMEOUT || e?.code === GEMINI_WEB_CONNECTOR_CONSENT) && session) {
           try { await stop.page?.stop?.(); await save(botId, { ...session, ...BLANK }) } catch { /* the original failure is the one to report */ }
         }
         throw e
-      } finally { await saving.catch(() => {}); stop.page?.useSignal?.(null); if (stops.get(actorId) === stop) stops.delete(actorId); await stop.close?.(); try { await forked?.close?.() } catch { /* the fork tab is gone or closing already */ } finish() }
+      } finally {
+        stop.open = false // every exit settles every steer: typed ones fail with the turn, the others stay queued
+        for (const s of [...batch, ...stop.steers.splice(0)]) s.reject(s.ready ? failure ?? fail('ABORT_ERR') : fail(GEMINI_WEB_NOT_STEERABLE))
+        await saving.catch(() => {}); stop.page?.useSignal?.(null); if (stops.get(actorId) === stop) stops.delete(actorId); await stop.close?.(); try { await forked?.close?.() } catch { /* the fork tab is gone or closing already */ } finish() }
+    },
+    // Hands a message to the running main turn. Resolves once it is in the chat; onReady fires just before it is typed.
+    steer(botId, { text, images = [], onReady }) {
+      const s = stops.get(botId)
+      if (!s?.open || s.stopped || NEW.test(text)) return Promise.reject(fail(GEMINI_WEB_NOT_STEERABLE))
+      return new Promise((resolve, reject) => s.steers.push({ text, images, onReady, resolve, reject, ready: false }))
     },
     // -> { state: 'done', models } | { state: 'awaiting_login' }
     // Read on a request path (GET /api/models), so it never waits like a turn: the page wait is short and the whole read has a deadline (production hung >60 s here).

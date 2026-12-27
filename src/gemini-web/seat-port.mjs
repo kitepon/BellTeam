@@ -5,6 +5,9 @@ import { GEMINI_WEB_AUTH_REQUIRED, MODELS_TAB } from './driver.mjs'
 const fail = code => Object.assign(new Error(code), { code })
 const NOTICE = 'Geminiにログインしていません。右ペインのブラウザでログインしてください'
 
+// g0e: { data, mime } passes through (the caller's temp file is not readable here); a path is read.
+const loadImage = async image => (typeof image === 'string' ? { data: (await readFile(image)).toString('base64'), mime: 'image/png' } : image)
+
 // driver = createDriver(...) with page events; instructions(botId) -> launchContext text; login(botId) -> { ok } opens the owner login (browser-gemini-tab requestOwnerLogin).
 // waitLogin(botId) resolves when the Owner has logged in (polls the tab); it rejects when the tab is gone, which clears the wait so the next run tries again.
 export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null, ensureGoogleLogin = null, retryAfterMs = 60_000, now = Date.now, listBudgetMs = 30_000 }) {
@@ -44,7 +47,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       signal?.addEventListener('abort', onAbort, { once: true })
       try {
         const launchContext = await instructions(botId)
-        const attached = await Promise.all(images.map(async image => (typeof image === 'string' ? { data: (await readFile(image)).toString('base64'), mime: 'image/png' } : image))) // g0e: { data, mime } passes through; the caller's temp file is not readable here
+        const attached = await Promise.all(images.map(loadImage))
         const go = () => driver.run({ botId, sessionName, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) })
         let result = await go()
         // A fork never touches the parent's login state: no auto-login, no Owner login pane, no wait, no ready/login_required change.
@@ -78,6 +81,8 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       clearTried(MODELS_TAB)
       return { models: result.models.map(({ id, label, efforts }) => ({ id, label, efforts })) }
     },
+    // Mid-turn Steer into the running main turn (README "返信の途中の差し込み").
+    async steer({ botId, text, images = [], onReady }) { return driver.steer(botId, { text, images: await Promise.all(images.map(loadImage)), onReady }) },
     stop: botId => driver.stop(botId),
     // Parent-only (not in execution's exactPort): an explicit restart_session forgets the chat; the next turn starts a fresh thread with summary(botId).
     reset: botId => driver.reset(botId),
