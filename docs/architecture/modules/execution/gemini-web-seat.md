@@ -79,7 +79,7 @@ flowchart LR
 
 The one input boundary is the point where words can reach Gemini: `sent` for a turn (`accept()`), `onReady` for a steer (`paste()`). `GeminiWebSeats.turn` sets `job.inputMayHaveStarted = false` and `job.deliveryStage = 'BOT_LAUNCH_FAILED'` on entry (both paths); only `accept()` / `paste()` set `true` / `'BOT_DELIVERY_FAILED'`. Cause of r8/r49: the flag was set `true` before `port.run` opened the page, so a sidecar recreated during page load ended the unsent receipt `unknown` (never resent) and filed two cases.
 
-A transient browser loss before that boundary (`BROWSER_CDP_CLOSED` or `BROWSER_SIDECAR_UNAVAILABLE`, main turn and steer) is thrown as `{code: 'BOT_BROWSER_WAIT', status: 503, effect: 'not_started', cause: <the browser error>}`, with one stderr line naming the browser code. The image tray is forgotten as in the rate-limit path. A fork is unchanged.
+A transient browser loss before that boundary (`BROWSER_CDP_CLOSED`, `BROWSER_SIDECAR_UNAVAILABLE` or `BROWSER_RUNTIME_UPDATING`, main turn and steer) is thrown as `{code: 'BOT_BROWSER_WAIT', status: 503, effect: 'not_started', cause: <the browser error>}`, with one stderr line naming the browser code. Only `turn()`, which opened the tray token, forgets the tray (as in the rate-limit path); a steer shares the running turn's tray and leaves it. A fork is unchanged.
 
 | State | Event | Effect | Next |
 | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ A transient browser loss before that boundary (`BROWSER_CDP_CLOSED` or `BROWSER_
 
 Self-exit: the sidecar is restarted by its container runtime and the next ask delivers the same ID; the row is in the receipt store, so a Body restart keeps it queued. While the runtime stays down the row stays `queued` (the runtime monitor shows the outage); it is never turned into a lost or duplicated message.
 
-Ports touched: `AitermTransport` (execution) adds `BOT_BROWSER_WAIT` to the early rethrow it already has for `durableReceipt` + `BOT_AWAITING_USER`. `direct-receipt-assembly` (integration) must pass it on as `{code, effect: 'not_started'}` before `reportOnce`, next to its `BOT_RATE_LIMIT_WAIT` branch (without that branch it files and rewrites the effect to `unknown`). `DurableMessageReceipts` (conversation) needs no change: `not_started` already queues and backs off.
+Ports touched: `AitermTransport` (execution) adds `BOT_BROWSER_WAIT` to the early rethrow it already has for `durableReceipt` + `BOT_AWAITING_USER`. `direct-receipt-assembly` (integration) must pass it on as `{code, effect: 'not_started'}` before `reportOnce`, next to its `BOT_RATE_LIMIT_WAIT` branch (without that branch it files and rewrites the effect to `unknown`), skips it in the `reportOnce` designed-wait guard (an Owner turn's completion rejection reaches `reportOnce` separately) and lists it in `directFailureCodes`. `DurableMessageReceipts` (conversation) needs no change: `not_started` already queues and backs off.
 
 ## Working state (the member-list dot and the 相関図 glow)
 
