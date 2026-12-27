@@ -41,7 +41,7 @@ flowchart TD
 
 全対象のid一意/UTF8 bytes・絶対project/after bytesを検証し、件数と符号化後bytesの両方で分割する。単一項目超過は明示失敗、切捨て/空chunkなし。失敗時の例外本文/任意path/stdioを画面へ流さず固定分類だけをlogへ出す。SelfTurnsの失敗報告はreport(message,{reason})で、reasonは例外のcode（無ければmessage先頭の符号、それも無ければ固定名）だけ。同じ対象（Bot/check/poll/state）の同じreasonは再試行のたびに報告せず、理由が変わった時と、成功で記録を消した後の失敗だけ報告する。子assemblyはこれをdiagnostic {code:CONVERSATION_OBSERVATION_FAILED,reason,target?}へ渡す（[closed reason and target](#closed-reason-and-target)）。
 
-checkは共通rootの既runnerをbase環境で使い、readは各projectのrunnerをbase環境で使う。stdinはJSON+EOF、AbortSignalはoptions、合計16MiB既上限/nonzeroは符号に分類してthrow/stdio close後回収はruntime契約を保持。停止後に次の起動をしない。runtimeの旧signature窓口除去は担当差分と同時結合した。製品契約/内部図はThroughline担当の正本へ辿り、正式package/公開/本番の成立は固定開発候補の受領とは分ける。
+checkとreadは共通rootのrunnerをbase環境で使い、serverが持つThroughlineの実体を絶対pathで起こす（対象projectは引数で渡す）。stdinはJSON+EOF、AbortSignalはoptions、合計16MiB既上限/nonzeroは符号に分類してthrow/stdio close後回収はruntime契約を保持。停止後に次の起動をしない。runtimeの旧signature窓口除去は担当差分と同時結合した。製品契約/内部図はThroughline担当の正本へ辿り、正式package/公開/本番の成立は固定開発候補の受領とは分ける。
 
 この二つは観測元も責任も違う。新しい共通poll managerを作る理由にはならない。Throughline内部やAiterm内部のターン判定は、公開返却との境界で留める。
 
@@ -55,7 +55,7 @@ While check answers `error`, SelfTurns keeps reading that Bot every cycle. Slowi
 
 ### Environment of Throughline reads
 
-`observer-read` runs with `createSeatProcessRunner(project, { environment: 'base' })`, as `observer-check` already does, so a read no longer sources the Bot's `environment/env.sh`, and a `THROUGHLINE_HOME` set there is not honoured by these reads. The same applies to `src/throughline-context.mjs` (execution, k1).
+`observer-check` and `observer-read` run through the shared server-owned Throughline runner ([contract](../runtime/container-update-bundled.md#throughline-run-by-the-server-bughub-abf1b020a986-r6)): the server's own binary, seat user, installation root, `environment: 'base'`. A Bot's `environment/env.sh` and `PATH` take no part. The same applies to `src/throughline-context.mjs` (execution), `src/remote-seats.mjs` and `src/gemini-web/memory.mjs`.
 
 ### Closed reason and target
 
