@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-27T19:08:44Z",
-  "expiresAt": "2027-01-03T19:08:44Z",
+  "publishedAt": "2026-12-27T20:25:37Z",
+  "expiresAt": "2027-01-03T20:25:37Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
-      "versionId": "51e7939c94c8105a2425ec5e4f8f1a38f8c79eaf698a9a1a9e642b7457d53838",
+      "sourceCommit": "5eb7978ff31507b2f951b87654bb92d526dc4e3d",
+      "versionId": "7d968a591b61f3712d5adaa9c15bd6d465a4840559ab0c44ec150eabb1be61df",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190830Z/execution-255a76122c30196ddd080f64ea13e9701204f53b-linux-amd64.tar.gz",
-          "bytes": 4124362,
-          "sha256": "51e7939c94c8105a2425ec5e4f8f1a38f8c79eaf698a9a1a9e642b7457d53838"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T202520Z/execution-5eb7978ff31507b2f951b87654bb92d526dc4e3d-linux-amd64.tar.gz",
+          "bytes": 4124915,
+          "sha256": "7d968a591b61f3712d5adaa9c15bd6d465a4840559ab0c44ec150eabb1be61df"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190830Z/execution-255a76122c30196ddd080f64ea13e9701204f53b-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10782,
-          "sha256": "cb9242be7914f5e3baba1002c7cda3fcc0e7cafe6f4b00ab7c454b1d8d9ff18f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T202520Z/execution-5eb7978ff31507b2f951b87654bb92d526dc4e3d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11080,
+          "sha256": "86034815bfbeecf2d911a9668ddd2c84a448b5ebe784df73140dfbe12122bf37"
         },
-        "signerCommit": "255a76122c30196ddd080f64ea13e9701204f53b"
+        "signerCommit": "5eb7978ff31507b2f951b87654bb92d526dc4e3d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,14 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "メンバーごとの環境設定に左右されずに、会話の記録を読むようにしました。"
+        "端末の席に、端末へ用意した道具（KiteTabなど）を渡すようにしました。",
+        "利用者の道具の一覧が変わった後に休止中の端末の席を再開しても、会話が失われないようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
-      "versionId": "2e876cf710ed8784eeeda5c6e6a35ab95d577abcf80b456d9985e7fda6e50af4",
+      "sourceCommit": "5eb7978ff31507b2f951b87654bb92d526dc4e3d",
+      "versionId": "33157acc6cd8df87c35239e54f149df3606a5cdeb595b366686e77a070b38eaa",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +530,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190830Z/execution-255a76122c30196ddd080f64ea13e9701204f53b-linux-arm64.tar.gz",
-          "bytes": 4124362,
-          "sha256": "2e876cf710ed8784eeeda5c6e6a35ab95d577abcf80b456d9985e7fda6e50af4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T202520Z/execution-5eb7978ff31507b2f951b87654bb92d526dc4e3d-linux-arm64.tar.gz",
+          "bytes": 4124915,
+          "sha256": "33157acc6cd8df87c35239e54f149df3606a5cdeb595b366686e77a070b38eaa"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190830Z/execution-255a76122c30196ddd080f64ea13e9701204f53b-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10923,
-          "sha256": "55e7d4e7b9e1751a3b54619422474cea349ea7860d134d54cc014d78aaa02e8d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T202520Z/execution-5eb7978ff31507b2f951b87654bb92d526dc4e3d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11033,
+          "sha256": "2fd23c9c08ccc8b895dbe8353844c0224dca6d2e32ec8fd85da0ead37211c3a0"
         },
-        "signerCommit": "255a76122c30196ddd080f64ea13e9701204f53b"
+        "signerCommit": "5eb7978ff31507b2f951b87654bb92d526dc4e3d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +549,8 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "メンバーごとの環境設定に左右されずに、会話の記録を読むようにしました。"
+        "端末の席に、端末へ用意した道具（KiteTabなど）を渡すようにしました。",
+        "利用者の道具の一覧が変わった後に休止中の端末の席を再開しても、会話が失われないようにしました。"
       ]
     },
     {
@@ -705,15 +707,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
-      "versionId": "sha256:73e6c06efd44b872236db212e18f6d8ff0eb81dbb6108111baec366491c41cb9",
+      "sourceCommit": "5eb7978ff31507b2f951b87654bb92d526dc4e3d",
+      "versionId": "sha256:a76c2974392c61a87ae6fdc3bbd93a946b5a48fecec7bf444671ad1d8b9919fa",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:73e6c06efd44b872236db212e18f6d8ff0eb81dbb6108111baec366491c41cb9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a76c2974392c61a87ae6fdc3bbd93a946b5a48fecec7bf444671ad1d8b9919fa"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +724,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "会話の記録を読む部品（Throughline 0.27.3）を更新し、一部のメンバーで読み取りを繰り返して重くなる問題を直しました。"
+        "BotがKiteTabでBellTeam内蔵のブラウザを操作できるようになりました。",
+        "登録した端末に、KiteTab・agent-desktop・KiteRecallを自動で用意します。端末のClaude Codeの席から使えます（人の操作が必要な場合があります）。",
+        "利用者の道具の一覧が変わった後に休止中の端末の席を再開しても、会話が失われないようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
-      "versionId": "sha256:73e6c06efd44b872236db212e18f6d8ff0eb81dbb6108111baec366491c41cb9",
+      "sourceCommit": "5eb7978ff31507b2f951b87654bb92d526dc4e3d",
+      "versionId": "sha256:a76c2974392c61a87ae6fdc3bbd93a946b5a48fecec7bf444671ad1d8b9919fa",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:73e6c06efd44b872236db212e18f6d8ff0eb81dbb6108111baec366491c41cb9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a76c2974392c61a87ae6fdc3bbd93a946b5a48fecec7bf444671ad1d8b9919fa"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +748,9 @@
         "containerUpdate": 1
       },
       "changes": [
-        "会話の記録を読む部品（Throughline 0.27.3）を更新し、一部のメンバーで読み取りを繰り返して重くなる問題を直しました。"
+        "BotがKiteTabでBellTeam内蔵のブラウザを操作できるようになりました。",
+        "登録した端末に、KiteTab・agent-desktop・KiteRecallを自動で用意します。端末のClaude Codeの席から使えます（人の操作が必要な場合があります）。",
+        "利用者の道具の一覧が変わった後に休止中の端末の席を再開しても、会話が失われないようにしました。"
       ]
     },
     {
