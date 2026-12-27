@@ -85,7 +85,7 @@ class DurableJobs(unittest.TestCase):
     def test_failure_unreadable_and_count_retention(self):
         plan = self.plan(); self.updater.launcher = lambda _: (_ for _ in ()).throw(OSError())
         args = dict(requestId=str(uuid.uuid4()), planId=plan['planId'], confirmContainerRestart=True)
-        result = self.updater.start(args)
+        self.updater.start(args); self.updater.wait_launches(); result = self.updater.start(args)
         self.assertEqual(result['state'], 'failed'); self.assertEqual(result['reason']['code'], 'HOST_UPDATE_HANDOFF_FAILED')
         active = self.updater.admit_job(self.admission())
         with patch.object(host, 'JOB_RETAIN', 2):

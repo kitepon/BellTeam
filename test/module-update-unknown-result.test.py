@@ -37,6 +37,7 @@ class UnknownResultTests(unittest.TestCase):
             expected=current, expiresAt='2099-01-01T00:00:00+00:00', impact={'containerRestart': False}))
         self.updater.launcher = self.updater.worker
         self.params = dict(requestId=request_id, planId=plan_id, confirmContainerRestart=False)
+        self.updater.start(self.params); self.updater.wait_launches()
         self.initial = self.updater.start(self.params)
         self.path = self.updater.state / 'operations' / request_id / 'operation.json'
         self.updater.worker_alive = Mock(return_value=False)
