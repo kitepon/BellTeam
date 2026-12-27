@@ -349,6 +349,7 @@
     "test/diagnostic-route-classification.test.mjs",
     "test/diagnostics.test.mjs",
     "test/direct-receipt-assembly.test.mjs",
+    "test/browser-cdp-route.test.mjs",
     "test/durable-message-receipts-stale-requeue.test.mjs",
     "test/feature-map.test.mjs",
     "test/validate-stateful-tables.test.mjs",
