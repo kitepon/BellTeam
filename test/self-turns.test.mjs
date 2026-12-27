@@ -296,7 +296,7 @@ test('同じ理由で失敗し続けるBotは理由つきで1回だけ報告し�
     },
   })
   for (let i = 0; i < 3; i++) await service.poll()
-  assert.deepEqual(reported, [{ message: 'BellTeam self turns: bot-r OBSERVER_CONSUME_FAILED', reason: 'CONVERSATION_OBSERVER_SOURCE_CHANGED' }])
+  assert.deepEqual(reported, [{ message: 'BellTeam self turns: bot-r OBSERVER_CONSUME_FAILED', reason: 'CONVERSATION_OBSERVER_SOURCE_CHANGED', target: 'bot-r' }])
   failing = false
   await service.poll()
   failing = true
@@ -346,7 +346,7 @@ test('windowから落ちた恐れ（historyTruncated）の時だけBugHubへ出�
   assert.equal(logged.length, 1)
   assert.equal(logged[0].historyTruncated, true)
   assert.equal(reported.length, 1)
-  assert.deepEqual(reported[0], { message: 'BellTeam self turns: bot-r の読み直しで、古いターンが記録の窓から落ちた恐れがあります', reason: 'OBSERVER_RESYNC_REQUIRED' })
+  assert.deepEqual(reported[0], { message: 'BellTeam self turns: bot-r の読み直しで、古いターンが記録の窓から落ちた恐れがあります', reason: 'OBSERVER_RESYNC_REQUIRED', target: 'bot-r' })
   await cleanup()
 })
 

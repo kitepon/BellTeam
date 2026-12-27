@@ -39,11 +39,47 @@ flowchart TD
 
 公開checkはthroughline.observer_check_request.v1/result.v1、request順の結果全体を検証してから処理する。N0は起動0。unchangedは旧確認値と一致する時だけreadを省略する。check失効/errorでread cursorを消さず、resync_requiredはread成功後にcheck確認値だけnullへ戻す。errorのnullを新確認値として採用しない。check/read間の追加完了に対し、readが先まで進んでも採用するのはcheck時のtokenだけ。先行成功chunkは後続失敗で撤回しない。
 
-全対象のid一意/UTF8 bytes・絶対project/after bytesを検証し、件数と符号化後bytesの両方で分割する。単一項目超過は明示失敗、切捨て/空chunkなし。失敗時の例外本文/任意path/stdioを画面へ流さず固定分類だけをlogへ出す。SelfTurnsの失敗報告はreport(message,{reason})で、reasonは例外のcode（無ければmessage先頭の符号、それも無ければ固定名）だけ。同じ対象（Bot/check/poll/state）の同じreasonは再試行のたびに報告せず、理由が変わった時と、成功で記録を消した後の失敗だけ報告する。子assemblyはこれをdiagnostic {code:CONVERSATION_OBSERVATION_FAILED,reason}へ渡す。
+全対象のid一意/UTF8 bytes・絶対project/after bytesを検証し、件数と符号化後bytesの両方で分割する。単一項目超過は明示失敗、切捨て/空chunkなし。失敗時の例外本文/任意path/stdioを画面へ流さず固定分類だけをlogへ出す。SelfTurnsの失敗報告はreport(message,{reason})で、reasonは例外のcode（無ければmessage先頭の符号、それも無ければ固定名）だけ。同じ対象（Bot/check/poll/state）の同じreasonは再試行のたびに報告せず、理由が変わった時と、成功で記録を消した後の失敗だけ報告する。子assemblyはこれをdiagnostic {code:CONVERSATION_OBSERVATION_FAILED,reason,target?}へ渡す（[closed reason and target](#closed-reason-and-target)）。
 
-checkは共通rootの既runnerをbase環境で使い、readは各projectの既接続を使う。stdinはJSON+EOF、AbortSignalはoptions、合計16MiB既上限/nonzero拒否/stdio close後回収はruntime契約を保持。停止後に次の起動をしない。runtimeの旧signature窓口除去は担当差分と同時結合した。製品契約/内部図はThroughline担当の正本へ辿り、正式package/公開/本番の成立は固定開発候補の受領とは分ける。
+checkは共通rootの既runnerをbase環境で使い、readは各projectのrunnerをbase環境で使う。stdinはJSON+EOF、AbortSignalはoptions、合計16MiB既上限/nonzeroは符号に分類してthrow/stdio close後回収はruntime契約を保持。停止後に次の起動をしない。runtimeの旧signature窓口除去は担当差分と同時結合した。製品契約/内部図はThroughline担当の正本へ辿り、正式package/公開/本番の成立は固定開発候補の受領とは分ける。
 
 この二つは観測元も責任も違う。新しい共通poll managerを作る理由にはならない。Throughline内部やAiterm内部のターン判定は、公開返却との境界で留める。
+
+## Observation failures (BugHub 9d0288c9 r5)
+
+Cause: one unreadable historical rollout makes `observer-check` answer `status: error` (`E_OBSERVER_CHECK_SOURCE`) for that project on every cycle. SelfTurns treats it as changed with no token, so it reads the Bot every 5 s forever. Command failures also lose their code (`SEAT_PROCESS_FAILED` only) and their target. The source defect is Throughline's (tl1); the contracts below are BellTeam's side.
+
+### No read pacing on check error
+
+While check answers `error`, SelfTurns keeps reading that Bot every cycle. Slowing the reads would show a finished self-started turn late, and a late read can repeat words already on screen, because the parent keeps shown words for the latest watched turn only. The loop's cause is removed at its source: Throughline 0.27.3 (tl1) for the truncated rollouts; an error from a corrupt newline-terminated line is Throughline's own bug to fix (Eternity a1, H1).
+
+### Environment of Throughline reads
+
+`observer-read` runs with `createSeatProcessRunner(project, { environment: 'base' })`, as `observer-check` already does, so a read no longer sources the Bot's `environment/env.sh`, and a `THROUGHLINE_HOME` set there is not honoured by these reads. The same applies to `src/throughline-context.mjs` (execution, k1).
+
+### Closed reason and target
+
+`observer-check` (`src/observer-check.mjs`) and `observer-read` (`src/self-turns.mjs`) call the seat runner with `{ acceptNonzero: true }` and classify a non-zero exit with one shared function exported by `observer-check.mjs`. First match wins:
+
+| Input | `reason` |
+| --- | --- |
+| exit signal | `SEAT_PROCESS_SIGNAL_<SIGNAL>` (e.g. `SEAT_PROCESS_SIGNAL_SIGKILL`) |
+| stderr has the wrapper line `BELLTEAM_SEAT_COMMAND_FAILED` | `BELLTEAM_SEAT_COMMAND_FAILED` |
+| a stderr JSON line whose `code` matches `^E_OBSERVER_[A-Z_]{1,60}$` (Throughline writes its closed error there and exits 1) | that code |
+| anything else | `SEAT_PROCESS_FAILED` |
+
+A non-zero exit or a signal always throws, and stdout is not parsed in that case. The standalone path (`runObserverCommand`, `execFile`) ignores `acceptNonzero` and rejects with a numeric exit code and stderr; the same classifier is applied to that rejection. No other stderr text, path or message leaves the function. The code crosses the existing `runtime.observer.check/read` effect as the error `code`.
+
+The child diagnostic is `{code: 'CONVERSATION_OBSERVATION_FAILED', reason, target?}`. `target` is the existing `SelfTurns.fail` key: `check`, `poll`, `state`, `child-result`, or a Bot ID `^bot-[a-z0-9_-]{1,64}$`; a key of any other shape is left out. Report frequency is unchanged (once per target until its reason changes or it succeeds).
+
+| Step | Contract | Owner / task |
+| --- | --- | --- |
+| `self-turns.mjs` `fail()` | `report(message, {reason, target})` | N102, n1 |
+| `conversation/dispatcher.mjs` report | diagnostic carries `target` when present | N102, n1 |
+| `conversation-ipc.mjs` `validDiagnostic` | accepts exact `code`, `code,reason`, or `code,reason,target` with the closed shape above; a retained child without `target` stays valid | Molly, m1 |
+| diagnostics record | no change: `conversationDiagnosticPort` already stores `JSON.stringify(report)` in `diagnostic_log`; fingerprint stays `code:module` | none (s1 has nothing to implement) |
+
+Order: an older parent rejects the extra key and closes the channel. Roll out m1 (parent) before the conversation child that sends `target`; roll back the conversation child first, then the Body.
 
 ## 報告が不足した時だけ、通常通知へ戻す
 
