@@ -389,6 +389,7 @@ class HostUpdater:
                 # The running Body ships the sidecar and this install has none (nor its own endpoint): run the same Body once more.
                 return own_sidecar_endpoint(normal) or sidecar_definition(self, current['imageId']) is None
             pin = sidecar_pin(self, current['imageId'])
+            if pin and sidecar_needs_wiring(normal, sidecar_definition(self, current['imageId']) if shipped_sidecar_endpoint(normal) else None): return False
         except Exception:
             return True
         # Compose saves the limits as bytes ("16g" -> "17179869184"), so compare bytes, not the pin's spelling.
@@ -1242,6 +1243,59 @@ def own_sidecar_endpoint(normal):
     return 'BELLTEAM_BROWSER_SIDECAR' in names
 
 
+SIDECAR_TCP = 'http://bellteam-browser:7788'
+SIDECAR_SOCKET = '/run/bellteam-browser/sidecar.sock'
+SIDECAR_RUN = '/run/bellteam-browser'
+
+
+def env_value(service, name):
+    value = service.get('environment') or {}
+    if isinstance(value, list): value = dict(str(item).split('=', 1) for item in value if '=' in str(item))
+    return value.get(name)
+
+
+def body_sidecar_endpoint(normal):
+    return env_value(normal['services'].get('bellteam', {}), 'BELLTEAM_BROWSER_SIDECAR')
+
+
+def shipped_sidecar_endpoint(normal):
+    """True when the Body's endpoint is one compose.yaml has shipped; any other value, or none, is the operator's and never rewritten."""
+    return body_sidecar_endpoint(normal) in (SIDECAR_TCP, SIDECAR_SOCKET)
+
+
+def sidecar_needs_wiring(normal, definition):
+    """The one predicate for both the converged check and the rewrite: a shipped default, a socket Body, and any part of the wiring missing."""
+    if not (shipped_sidecar_endpoint(normal) and definition and definition['endpoint'] == SIDECAR_SOCKET): return False
+    body, service = normal['services']['bellteam'], normal['services'][SIDECAR_SERVICE]
+    def mounts(target): return [(item.get('type'), item.get('source'), bool((item.get('volume') or {}).get('nocopy'))) for item in target.get('volumes', []) if item.get('target') == SIDECAR_RUN]
+    volume = normal.get('volumes', {}).get(definition['mount']['source'])
+    return not (body_sidecar_endpoint(normal) == SIDECAR_SOCKET and volume is not None and not volume.get('driver_opts')
+                and mounts(body) == mounts({'volumes': [definition['mount']]}) and mounts(service) == mounts(definition['service'])
+                and not any(str(item).split(':', 1)[0] == SIDECAR_RUN for item in service.get('tmpfs', []))
+                and env_value(service, 'BELLTEAM_BROWSER_LISTEN') == definition['service']['environment']['BELLTEAM_BROWSER_LISTEN'])
+
+
+def set_env(service, name, value):
+    environment = service.get('environment')
+    if isinstance(environment, list): service['environment'] = [item for item in environment if not str(item).startswith(name + '=')] + [name + '=' + value]
+    else: service['environment'] = {**(environment or {}), name: value}
+
+
+def wire_sidecar(normal, definition):
+    """The one step that connects the Body to the sidecar as the target compose.yaml ships it: endpoint and volume definitions, and for
+    the socket endpoint (SEC-359) also the Body mount and the sidecar's LISTEN, tmpfs and mount. Never one without the others."""
+    body, service = normal['services']['bellteam'], normal['services'][SIDECAR_SERVICE]
+    set_env(body, 'BELLTEAM_BROWSER_SIDECAR', definition['endpoint'])
+    normal['volumes'] = {**normal.get('volumes', {}), **definition['volumes']}
+    if definition['endpoint'] != SIDECAR_SOCKET: return
+    def mounted(target, shipped):
+        return [item for item in target.get('volumes', []) if item.get('target') != SIDECAR_RUN] + [dict(item) for item in shipped if item.get('target') == SIDECAR_RUN]
+    body['volumes'] = mounted(body, [definition['mount']])
+    service['volumes'] = mounted(service, definition['service']['volumes'])
+    service['tmpfs'] = [item for item in service.get('tmpfs', []) if str(item).split(':', 1)[0] != SIDECAR_RUN]
+    set_env(service, 'BELLTEAM_BROWSER_LISTEN', definition['service']['environment']['BELLTEAM_BROWSER_LISTEN'])
+
+
 def sidecar_definition(updater, ref):
     """The sidecar service, its volumes and the body endpoint as the target Body's compose.yaml ships them; None when it ships none."""
     cache = updater.__dict__.setdefault('sidecar_definitions', {})
@@ -1258,8 +1312,10 @@ def sidecar_definition(updater, ref):
         value = None
         if service is not None:
             names = [item['source'] for item in service.get('volumes', []) if item.get('type') == 'volume']
+            body = model['services']['bellteam']
             value = {'service': service, 'volumes': {name: model['volumes'][name] for name in names},
-                     'endpoint': model['services']['bellteam']['environment']['BELLTEAM_BROWSER_SIDECAR']}
+                     'mount': next((item for item in body.get('volumes', []) if item.get('target') == SIDECAR_RUN), None),
+                     'endpoint': body['environment']['BELLTEAM_BROWSER_SIDECAR']}
     except subprocess.CalledProcessError as error:
         if error.returncode != 75: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
         value = None
@@ -1289,15 +1345,13 @@ def apply_sidecar(updater, ref, normal, converge=False):
             if converge: raise
             return
         service = normal['services'][SIDECAR_SERVICE] = json.loads(json.dumps(definition['service']))
-        normal['volumes'] = {**normal.get('volumes', {}), **definition['volumes']}
-        body = normal['services']['bellteam']
-        environment, name = body.get('environment'), 'BELLTEAM_BROWSER_SIDECAR'
-        if isinstance(environment, list): body['environment'] = environment + [name + '=' + definition['endpoint']]
-        else: body['environment'] = {**(environment or {}), name: definition['endpoint']}
+        wire_sidecar(normal, definition)
     else:
         pin = sidecar_pin(updater, ref)
         if pin is None: return
+        definition = sidecar_definition(updater, ref) if shipped_sidecar_endpoint(normal) else None
         pull_sidecar(updater, pin['image'])
+        if sidecar_needs_wiring(normal, definition): wire_sidecar(normal, definition)
     service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
     pin_sidecar_digest(service, pin['image'])
 

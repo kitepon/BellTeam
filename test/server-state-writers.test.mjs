@@ -62,6 +62,18 @@ test('missing or malformed observations and canonical identities do not become n
   assert.throws(() => assertStateWritersStopped(plan, containers, [...aliases(containers), aliases(containers)[0]]), /WRITER_METADATA_INVALID/)
 })
 
+test('a running sidecar on the plain browser-control volume passes the swap check, forward and recovery (SEC-359)', () => {
+  const id = 'b'.repeat(64), name = 'fixture_browser-control', mountpoint = '/docker/browser-control'
+  const sidecar = container([{ Type: 'volume', Name: name, Source: mountpoint, RW: true }], { restartPolicy: 'unless-stopped' })
+  const stopped = container([{ Type: 'volume', Name: name, Source: mountpoint, RW: true }], { id, running: false, restartPolicy: 'unless-stopped' })
+  const plain = [volumeInfo(name, mountpoint)]
+  for (const [target, containers] of [[plan, [sidecar]], [{ ...plan, stoppedContainer: id }, [sidecar, stopped]]]) {
+    assert.deepEqual(assertStateWritersStopped(target, containers, aliases(containers, plain, target), plain), { writers: 0 })
+  }
+  const tmpfs = [volumeInfo(name, mountpoint, { optionCount: 3, device: 'tmpfs', options: 'uid=1002' })]
+  assert.throws(() => stateWriterSources(plan, [sidecar], tmpfs), /WRITER_METADATA_INVALID/)
+})
+
 test('normal image CLI accepts Compose on stdin without echoing environment', async () => {
   const child = spawn(process.execPath, [new URL('../src/server-state-writers.mjs', import.meta.url).pathname, 'plan'])
   const output = [], errors = []
