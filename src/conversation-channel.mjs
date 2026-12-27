@@ -27,7 +27,8 @@ const safeError = (error, side) => {
   const candidate = error?.code ?? error?.message?.split(':')[0]
   const pending = normalInputPending(error)
   return { code: code(candidate) ? candidate : 'CONVERSATION_OPERATION_FAILED',
-    outcome: error?.outcome === 'not_accepted' ? 'not_accepted' : 'unknown',
+    // A parent effect's proven non-start crosses as not_accepted: the child refuses an `effect` key without pending proof.
+    outcome: error?.outcome === 'not_accepted' || side === 'parent' && error?.effect === 'not_started' ? 'not_accepted' : 'unknown',
     status: Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599 ? error.status : 503,
     // Retained v1 children accept only the original three error fields.
     ...(side === 'child' ? conversationCallbackFailureFields(normalizeConversationCallbackError(error)) : {}),

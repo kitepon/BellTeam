@@ -46,6 +46,20 @@ for (const phase of ['accept', 'execute']) test(`retained child survives parent 
   await next.completion
 })
 
+test('retained child receives a parent effect non-start as not_accepted', { timeout: 2000 }, async t => {
+  const endpoints = pair(true)
+  const error = Object.assign(new Error('FORK_UNAVAILABLE: readonly_unenforceable'),
+    { code: 'FORK_UNAVAILABLE', reason: 'readonly_unenforceable', effect: 'not_started' })
+  const parent = createConversationPeer(endpoints[0], { side: 'parent', validateResult() {},
+    accept: () => () => { throw error } })
+  const child = createConversationPeer(endpoints[1], { side: 'child', validateResult() {}, accept: assert.fail })
+  t.after(() => { parent.reaped(); child.reaped() })
+  const failed = child.call('diagnostic', 'diagnostic', { code: 'FIXTURE_ONLY' })
+  await assert.rejects(failed, { code: 'FORK_UNAVAILABLE', status: 503, outcome: 'not_accepted' })
+  await assert.rejects(failed.completion, { code: 'FORK_UNAVAILABLE' })
+  assert.equal(endpoints[1].connected, true)
+})
+
 test('child-to-parent operation errors retain sanitized delivery metadata', { timeout: 2000 }, async t => {
   const endpoints = pair(false)
   const parent = createConversationPeer(endpoints[0], { side: 'parent', validateResult() {}, accept: assert.fail })
