@@ -7,6 +7,10 @@ const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 
 const KITETAB_MINIMUM = '0.1.4' // 0.1.3 fixed the relay's listener ownership
 const AGENT_DESKTOP = '1.4.1'
 const RUN_MS = 10 * 60_000
+// Harnesses whose caller mcp_config takes a stdio server: claude-code always; these from Aiterm 0.70.193 on the container and the terminal
+// (an older one refuses the whole launch).
+const STDIO_FROM = '0.70.193'
+const GATED = new Set(['codex-cli', 'codex-machine', 'grok-cli', 'grok-machine', 'cursor-cli', 'cursor-machine', 'antigravity-cli', 'antigravity-machine'])
 const PRODUCTS = ['kitetab', 'agentDesktop', 'kiterecall']
 const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.install', KITETAB_SERVICE_FAILED: 'products.relay', KITETAB_RELAY_NOT_RUNNING: 'products.relay',
   KITETAB_MACOS_SERVICE: 'products.macService', KITETAB_PORT_IN_USE: 'products.port', CHROME_REMOTE_DEBUGGING: 'products.chrome', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
@@ -68,10 +72,11 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
       }
       return { observedAt: entry?.observedAt ?? null, running: busy, kitetab: show('kitetab'), agentDesktop: show('agentDesktop'), kiterecall: show('kiterecall') }
     },
-    // Only claude-code's caller mcp_config takes a stdio server; the other harnesses' parsers in Aiterm refuse the whole launch.
-    mcpServers(record, harness) {
+    // `aiterm`: the versions this launch saw, {container, terminal}; read only for a gated harness.
+    mcpServers(record, harness, aiterm = {}) {
       const entry = current(record)
-      if (harness !== 'claude-code' || !entry) return null
+      const stdio = harness === 'claude-code' || (GATED.has(harness) && [aiterm.container, aiterm.terminal].every(version => /^\d+\.\d+\.\d+$/.test(version ?? '') && !newer(STDIO_FROM, version)))
+      if (!stdio || !entry) return null
       const { kitetab, agentDesktop, kiterecall } = entry, servers = {}
       // The relay looks Chrome up on every connection, so a Chrome that was closed at the last check is no reason to withhold it.
       if (kitetab.command && (kitetab.state === 'ready' || kitetab.reason === 'CHROME_REMOTE_DEBUGGING')) servers.kitetab = { command: kitetab.command, args: kitetab.args }

@@ -546,7 +546,9 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       }
       // Beside C8, after it: both may reload the per-terminal agent. Never awaited.
       products.start(record)
-      const mcpServers = products.mcpServers(record, harness)
+      const container = harness === 'claude-code' ? null : await native.containerAitermVersion?.().catch(() => null)
+      if (!current()) throw failure('TERMINAL_UNAVAILABLE')
+      const mcpServers = products.mcpServers(record, harness, { container, terminal: aitermVersion })
       return {
         terminal: { ref: binding.ref, target: { host: record.host, user: record.user, port: record.port }, trustRevision: record.hostTrust.revision,
           ...(binding.credential ? { credential: binding.credential } : { credentialRevision: binding.credentialRevision }),
