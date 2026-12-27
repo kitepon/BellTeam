@@ -270,8 +270,7 @@ Myös ilmoitusten lopetus epäonnistui. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Lähetä syöte</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Virallisen sivuston URL-osoitetta ei voitu varmistaa. Päivitä tila.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Toiminnon kohdetta ei voitu varmistaa. Päivitä tila.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Vahvistuskoodi</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Lähetetään…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Todennetaan…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Lähetä vahvistuskoodi</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Avaa virallinen sivusto</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Virallista sivustoa ei voitu avata. {0}</value></data>
@@ -542,16 +541,13 @@ Myös ilmoitusten lopetus epäonnistui. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Vastaa</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Vastaa viestiin</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Kirjautumistilan luku epäonnistui.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Olet kirjautunut. Vahvista ja aloita keskustelu oppaan kanssa.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Katso kirjautumisohjeet.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Kirjautuminen epäonnistui. Tarkista näytetty syy.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Odotetaan virallista kirjautumista.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Aloita BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Valitse tekoäly ja kirjaudu sen virallisella sivustolla. Jatka sitten asetuksia oppaan kanssa keskustellen.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Valitse ensin yksi tekoäly ja kirjaudu sen virallisella sivustolla. Voit lisätä muita tekoälyjä myöhemmin asetuksissa.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Virallinen kirjautuminen</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Tarkista ja aloita</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Päivitä kirjautumistila</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Vaihda tekoälyä</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Vaihda palvelinta</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Kirjautumisnäkymä päivittyi. Tarkista tila ennen jatkamista.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Viimeistele virallinen kirjautuminen ja tarkista tila uudelleen.</value></data>
@@ -848,8 +844,8 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Selainta ei voitu avata. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Sisäistä aineistoa {0} ei löydy.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Tiedostosta product.json puuttuu {0}.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Anna tekoälyn tehdä asennus</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Anna GitHub-osoite ja pyyntö tekoälylle, joka voi käyttää PC:tä.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Anna tekoälyn hoitaa asennus (suositus)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Anna ohjeet tietokonetta ohjaavalle tekoälylle (Claude Code, Codex, Cursor ym.). Pyydä sitä käynnistämään palvelin ja syötä näkyviin tuleva URL edellisessä näkymässä.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Kopioi URL ja pyyntö</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Avaa GitHub selaimessa</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Avaa ohjeet ja jakelutiedostot PC:llä</value></data>
@@ -857,9 +853,9 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Jatka</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Käynnistä BellTeam omalla PC:llä tai palvelimella ja yhdistä siihen tällä sovelluksella.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Aloita käyttö</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Dockerin asennuksesta sovelluksen yhdistämiseen</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Anna tekoälyn hoitaa asennus tai tee se itse tietokoneella kolmessa vaiheessa</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Palvelin on jo valmis</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Syötä tällä koneella http://localhost:18891 tai toisella saman verkon koneella olevan BellTeamin URL-osoite. Ulkoiset yhteydet käyttävät HTTPS:ää.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Syötä käynnistyksessä näkyvä URL (samalla tietokoneella http://localhost:18891, puhelimella tai toisella tietokoneella esim. http://192.168.x.x:18891). Käytä ulkoisiin yhteyksiin HTTPS:ää.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam-osoite</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Ei yhteyttä BellTeamiin</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Tarkista, että palvelin on käynnissä ja laite samassa verkossa. Yritä sitten uudelleen.</value></data>
@@ -1125,7 +1121,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Ajastus ”{0}” poistetaan. Aiemmat tulokset säilyvät, mutta ajastusta ei voi palauttaa.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Käyttöehdot</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Ylläpitäjä: kitepon.dev　Yhteys: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Jatka ilman tilausta (ilmaista: keskustelu oppaan kanssa käyttöönoton aikana, katselu, vienti)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Yhdistä palvelimeen ja tee alkuasetukset maksutta</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Käyttöehdot</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Tietosuojakäytäntö</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Tuki</value></data>
@@ -1195,4 +1191,36 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Tätä MCP:tä ei voi muuttaa.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>MCP:tä ei löydy (se on jo poistettu).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Syötettä ei hyväksytty: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Kirjaudu virallisella sivustolla ja liitä näkyviin tuleva todennuskoodi.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Kopioi alla oleva vahvistuskoodi, avaa virallinen sivusto ja kirjaudu syöttämällä koodi.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Avaa virallinen sivusto ja viimeistele kirjautuminen. Näkymä vaihtuu automaattisesti.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Valitse kirjautumistapa virallisella sivustolla.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Avaa virallinen sivusto ja kirjaudu</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Jos kirjautumisen jälkeen näkyy todennuskoodi, kopioi se.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Kopioi URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Kopioi vahvistuskoodi</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Avaa virallinen sivusto ja syötä koodi</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Odotetaan kirjautumisen valmistumista…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Liitä näkyviin tullut todennuskoodi</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Liitä todennuskoodi</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Liitä</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Odotetaan kirjautumista selaimessa… (Näkymä vaihtuu automaattisesti kirjautumisen jälkeen.)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Näytä pääte ja näppäinkomennot (ongelmatilanteissa)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Käynnistetään CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>{0} – virallinen kirjautuminen</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Vaihda tekoälyä</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Kirjautuminen onnistui</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Aloita keskustelu oppaan kanssa ja luo ensimmäinen tekoälytiimisi.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Aloita keskustelu oppaan kanssa</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max tai Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro tai OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-tili tai API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-tili)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (suosittelemme erillistä Google-tiliä tekoälylle)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Tarkista Antigravityn Google-tili</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Suosittelemme kirjautumaan erillisellä Google-tilillä, jota käytät vain Antigravityyn. Haluatko jatkaa nykyisellä tilillä?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Valmistellaan virallista työkalua… (Ensimmäisellä kerralla tämä kestää noin 20–30 sekuntia.)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Valmistellaan virallista kirjautumissivua…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam-palvelin toimii Mac-, Windows- tai Linux-tietokoneella. Pelkkä puhelin ei riitä. Jos palvelin on jo käynnissä, syötä URL edellisessä näkymässä.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Palvelimen asennusohjeet, alkuasetukset oppaan kanssa, katselu ja vienti ovat maksuttomia</value></data>
 </root>

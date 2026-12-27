@@ -270,8 +270,7 @@ Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Trimite datele</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>URL-ul site-ului oficial nu poate fi verificat. Actualizați starea.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Ținta acțiunii nu poate fi verificată. Actualizați starea.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Cod de autentificare</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Se trimite…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Autentificare…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Trimite codul</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Deschide site-ul oficial</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Site-ul oficial nu s-a deschis. {0}</value></data>
@@ -542,16 +541,13 @@ Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Răspunde</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Răspunde la acest mesaj</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Starea autentificării nu a putut fi citită.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Ești autentificat. Confirmă și începe conversația cu ghidul.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Verifică pașii necesari pentru autentificare.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Autentificarea a eșuat. Verifică motivul afișat.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Se așteaptă finalizarea autentificării oficiale.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Începe cu BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Alege primul AI și autentifică-te pe site-ul oficial. Apoi continuă configurarea discutând cu ghidul.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Alege primul AI și autentifică-te pe site-ul oficial. Poți adăuga oricând alte AI-uri din setări.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Autentificare oficială</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Confirmă și începe</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Actualizează starea</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Schimbă AI-ul</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Schimbă serverul</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Ecranul de autentificare s-a actualizat. Verifică starea înainte de a continua.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Finalizează autentificarea oficială, apoi verifică din nou.</value></data>
@@ -848,8 +844,8 @@ Vreau să configurez asta</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Browserul nu s-a deschis. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Lipsește resursa integrată {0}.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Lipsește {0} din product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Configurare cu AI</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Trimite URL-ul GitHub și cererea unui AI care poate opera PC-ul.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Configurare prin AI (recomandat)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Dă instrucțiunile unui AI care poate controla PC-ul (Claude Code, Codex, Cursor etc.) pentru a porni serverul, apoi introdu URL-ul afișat pe ecranul anterior.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Copiază URL-ul și cererea</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Deschide GitHub în browser</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Deschide ghidul și fișierele pentru PC</value></data>
@@ -857,9 +853,9 @@ Vreau să configurez asta</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Continuă</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Rulează BellTeam pe PC-ul sau serverul tău și conectează-te din aplicație.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Prima utilizare</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>De la instalarea Docker la conectarea aplicației</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Configurare prin AI sau în 3 pași pe PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Am deja un server</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Pe același dispozitiv, introduceți „http://localhost:18891”. Pe alt dispozitiv din aceeași rețea, introduceți URL-ul BellTeam. Conexiunile externe folosesc HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Introdu URL-ul afișat la pornire (http://localhost:18891 pe același PC sau, de exemplu, http://192.168.x.x:18891 pe telefon ori alt PC). Pentru conexiuni externe, folosește HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Conexiune eșuată cu BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Verifică dacă serverul rulează și dacă dispozitivul e în aceeași rețea, apoi reîncearcă.</value></data>
@@ -1125,7 +1121,7 @@ Vreau să configurez asta</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Programarea „{0}” va fi ștearsă definitiv. Rezultatele execuțiilor anterioare se păstrează.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Termeni de utilizare</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Operator: kitepon.dev　Contact: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuă fără abonament (gratuit: chat cu ghidul în timpul configurării inițiale, vizualizare, export)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continuă gratuit cu conectarea la server și configurarea inițială</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Condiții de utilizare</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Politica de confidențialitate</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Asistență</value></data>
@@ -1195,4 +1191,36 @@ Vreau să configurez asta</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Acest MCP nu poate fi modificat.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Acest MCP nu a fost găsit (a fost deja șters).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Datele introduse nu au fost acceptate: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Autentifică-te pe site-ul oficial și lipește codul de autentificare afișat.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Copiază codul de verificare de mai jos, apoi deschide site-ul oficial și introdu codul pentru a te autentifica.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Deschide site-ul oficial și finalizează autentificarea. Ecranul se va schimba automat.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Alege metoda de autentificare pe site-ul oficial.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Deschide site-ul oficial și autentifică-te</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Dacă apare un cod de autentificare după conectare, copiază-l.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Copiază URL-ul</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Copiază codul de verificare</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Deschide site-ul oficial și introdu codul</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Se așteaptă finalizarea autentificării…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Lipește codul de autentificare afișat</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Lipește codul de autentificare</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Lipește</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Se așteaptă autentificarea în browser… (Ecranul se va schimba automat la final.)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Arată terminalul și comenzile de la tastatură (în caz de probleme)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Se pornește CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Autentificare oficială la {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Alege alt AI</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Autentificare reușită</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Începe o conversație cu ghidul pentru a crea prima ta echipă AI.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Începe conversația cu ghidul</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max sau Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro sau OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (cont xAI sau API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (cont Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (se recomandă un cont Google dedicat AI)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Verifică contul Google pentru Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Îți recomandăm să te autentifici cu un cont Google dedicat exclusiv Antigravity, separat de contul Google obișnuit. Continui?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Se pregătește instrumentul oficial… (Prima dată durează circa 20–30 de secunde.)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Se pregătește ecranul oficial de autentificare…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Serverul BellTeam rulează pe Mac, PC cu Windows sau Linux (nu poate rula doar pe telefon). Dacă rulează deja, introdu URL-ul pe ecranul anterior.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Ghidul de instalare a serverului, configurarea inițială cu ghidul, vizualizarea și exportul sunt gratuite.</value></data>
 </root>

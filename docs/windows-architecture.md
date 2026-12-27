@@ -388,6 +388,20 @@ flowchart LR
 - 端末と鍵の値はこのPCに置かない。鍵・パスワードは秘密の入力カードから本体へ送るだけで、一般の欄やログへ書かない。
 
 - 端末のAIログイン（2026-12-08 裁定、チャートremote-terminal-harness-auth-20261208、契約は[harness-accounts](architecture/modules/usage/harness-accounts.md)）：設定「端末」の詳細に「AIのログイン」（5つのAI）を置き、押すと同じ`HarnessAuthenticationWindow`が`HarnessAuthenticationApi(api, terminalId)`で`?terminalId=`付きの`/api/harness-auth/:id[/start|input|cancel]`を呼ぶ（`?slot=`とは併用せず、導入の操作は出さない）。応答は`terminalId`が自分の端末と一致する時だけ受け、一致しない（`?terminalId=`を知らない古い本体の自分のログイン）ものは断る。`reloginSupported`は端末ごとに読み、falseなら始めるを出さない。409 `HARNESS_AUTH_RELOGIN_UNSUPPORTED`・`HARNESS_AUTH_REMOTE_TARGET_CHANGED`（始めた状態を捨てる）と503 `HARNESS_AUTH_TERMINAL_UNAVAILABLE`はサーバーの文をそのまま出して「状態を更新」を残す。画面を離れる（戻る・閉じる）時、始めた認証が開いていれば`cancel`を1回送る。起動通知`seatLaunch`が`AGENT_AUTH_REQUIRED`で`terminalId`を持つ時は、会話上部の通知に「この端末でログインする」を出し、設定の端末の詳細を経ずにそのAIのログイン画面へ行く。実装は`TerminalDetailView`・`SettingsWindow.OpenTerminalLoginAsync`・`MainWindow.SeatLogin_Click`・`SeatLaunch.NeedsTerminalLogin`。
+- 公式ログインの案内（`AuthenticationGuide`、improve-server-setup-guide-20261227。Yanの仕様 §3–4）：初回設定（`OnboardingView`）、設定の「AIの認証」、端末のAI認証（`HarnessAuthenticationWindow`）が同じ部品を使う。状態の所有者はサーバーの認証（`auth`・`auth_ui`・`terminal`）で、部品は表示と入力の取り次ぎだけを持つ。出口は従来と同じ `…/auth/input`（`InputAsync`・`RespondAsync`）で、APIの形は変えない。
+
+| 観測した状態 | 案内カード | ターミナル欄（`terminal`があるときだけ置く） |
+| --- | --- | --- |
+| `paste_code` | 1 公式サイトを開く・URLをコピー → 2 コード欄・ペースト・送る。送信は`terminal`が入力可なら端末へ1行、そうでなければ型付きの返答 | 閉じる |
+| `device_code` | 1 確認コードをコピー → 2 公式サイトを開いて入力（完了待ち） | 閉じる |
+| `open_url`・`waiting` | 公式サイトを開く・URLをコピー・完了待ち | 閉じる |
+| `select` | 選択肢のボタン | 閉じる |
+| `complete` | 完了待ちの表示 | 閉じる |
+| `auth_ui`なし | URLと利用者コードの手掛かりだけ | 開く |
+| `unavailable`・`status=failed` | サーバーの理由 | 開く |
+| 送信の失敗 | 理由を表示し、状態を更新するまで再送しない | 変えない |
+
+利用者が欄を開閉したら、自動の開閉が切り替わる状態変化まで保つ。再起動・画面の開き直しでは部品は何も持ち越さず、サーバーの状態から描き直す。入力中のコードは、状態が変わる・窓が非アクティブになる・画面を閉じると消す。
 - AI CLIの導入（a451、正本は[harness-cli](architecture/modules/usage/harness-cli.md)）：`GET /api/harness-auth`の各AIの`install`をそのまま読み、Windowsは状態を判断しない。AIの認証の各行と、そのログイン画面は`install.message`をサーバーの言葉のまま出し、`action`が`install`の時だけ「最新版を入れる」を出す（同じ押下が更新）。押すと`POST /api/harness-auth/:id/install`を1回送り、`busy`か`checking`の間`GET`を3秒ごとに読む（読み取りの失敗は理由を出して間隔を倍にし30秒を上限に続ける）。入っていない・入れている・失敗の間はログインの読み取り（サーバーが409 `HARNESS_NOT_INSTALLED`で断る）も操作も出さず、入ったらログインを1回読む。`not_installed`・`failed`は設定ホームの要対応に数え（`installing`と`checking`は自分で進むので数えない。Claudeは2アカウントでも1件）、そのAIの画面へ行く。初回導入は選んだAIが未導入なら一文と「最新版を入れる」（`POST /api/setup/install`。サーバーが導入の後にログインを始める）を出し、導入中は`GET /api/setup`を3秒ごとに読む。Botの編集のAIは、選んだCLIが動けない（`not_installed`・`installing`・`failed`）時だけ、橙の一文と灰色の「設定の「AIの認証」で入れられます。」を出す。一文の色・主ボタン・「始めています…」（押下の`POST`が飛んでいる間だけ）・スピナーはMacの`CLIInstallSection`と同じで、`InstallLook`と`HarnessCliInstall.Warns`が持つ。実装は`HarnessInstallRunner`・`HarnessAuthenticationWindow`・`SettingsPages`・`OnboardingView`・`ModelPicker`。
 - 失敗の扱い：理由を表示する。接続の失敗（起動の失敗の画面と新着のSSE）は、Mac・Webと同じ段階で自動に再接続する。新着は、切れた時（「更新の接続が切れました。再接続しています。」）と、つながらない・429・5xx（「更新へ接続できません。再接続しています。」）で続け、30秒を超えて保てた接続の後は段階を最初に戻す。止めるのは認証が必要・取り消し・ログアウトの時だけで、形式の異常など想定外の失敗も理由を添えて再接続を続ける。その他の操作の失敗（送信など）は自動で繰り返さない。例外はMac版と同じ定期の読み取り（Botの画面と許可の確認は1秒ごと、AIの認証待ちは3秒ごと）で、表示している間だけ動かす。
 

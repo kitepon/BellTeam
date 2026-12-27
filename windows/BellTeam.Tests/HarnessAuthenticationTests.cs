@@ -104,11 +104,11 @@ public sealed class HarnessAuthenticationTests
             Await(window.InitializeAsync()); Assert.Equal(0, posts);
             Assert.Contains(Find<Button>(window), button => button.Content as string == "認証する");
             Await(window.StartAsync());
-            Find<Button>(window).Single(button => button.Content as string == "Googleでログイン").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump();
+            Find<Button>(window).Single(button => System.Windows.Automation.AutomationProperties.GetName(button) == "Googleでログイン").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump();
             var input = Find<PasswordBox>(window).Single(); input.Password = Secret;
             var poll = typeof(HarnessAuthenticationWindow).GetMethod("PollAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
             Await((Task)poll.Invoke(window, null)!); Assert.Equal(Secret, input.Password);
-            Find<Button>(window).Single(button => button.Content as string == "認証コードを送る").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump();
+            Find<Button>(window).Single(button => System.Windows.Automation.AutomationProperties.GetName(button) == "認証コードを送る").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump();
             Assert.Equal(3, posts); Assert.Empty(input.Password); Assert.Empty(Find<PasswordBox>(window));
             Assert.All(Find<TextBlock>(window), text => Assert.DoesNotContain(Secret, text.Text));
             if (failInput) { Await(window.InitializeAsync()); Assert.Single(Find<PasswordBox>(window)); }
