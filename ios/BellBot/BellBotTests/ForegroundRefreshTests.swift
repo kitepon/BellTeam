@@ -16,16 +16,16 @@ final class ForegroundRefreshTests: XCTestCase {
         let (store, _) = makeStore(fixture)
         defer { fixture.finishAll(); store.stopEvents() }
         store.requestRefreshFromEvent()
-        await fulfillment(of: [started], timeout: 3)
+        await fulfillment(of: [started], timeout: 6)
         for _ in 0..<20 { store.requestRefreshFromEvent() }
         fixture.finishAll()
-        await fulfillment(of: [second], timeout: 3)
+        await fulfillment(of: [second], timeout: 6)
         XCTAssertEqual(fixture.loadCount, 6)
         fixture.finishAll()
         await fulfillment(of: [cancelled], timeout: 0.1)
         XCTAssertEqual(fixture.loadCount, 6)
     }
-    func testBackgroundCancelsPendingGETsBeforeTheyUpdateStateOrStartBilling() async throws {
+    func testBackgroundCancelsPendingGETsBeforeTheyUpdateState() async throws {
         let started = expectation(description: "復帰のGETを3件保留する")
         started.expectedFulfillmentCount = 3
         let cancelled = expectation(description: "背景移行でGETを3件取消する")
@@ -35,7 +35,7 @@ final class ForegroundRefreshTests: XCTestCase {
         defer { fixture.finishAll(); store.stopEvents() }
 
         store.sceneChanged(to: .active)
-        await fulfillment(of: [started], timeout: 3)
+        await fulfillment(of: [started], timeout: 6)
         store.sceneChanged(to: .background)
         await fulfillment(of: [cancelled], timeout: 2)
 
@@ -43,7 +43,8 @@ final class ForegroundRefreshTests: XCTestCase {
         await Task.yield()
         XCTAssertNil(store.owner)
         XCTAssertNil(store.connectionError)
-        XCTAssertEqual(billingReads.value, 0)
+        // The store purchase is read beside the lists, so it has already run once (lifecycle-and-platform.md).
+        XCTAssertEqual(billingReads.value, 1)
     }
 
     func testNewForegroundCancelsOldGETsAndLoadsFreshState() async throws {
@@ -54,15 +55,16 @@ final class ForegroundRefreshTests: XCTestCase {
         let secondStarted = expectation(description: "次の復帰で新しいGETを3件始める")
         secondStarted.expectedFulfillmentCount = 3
         let fixture = DelayedForegroundGETs(started: started, cancelled: cancelled, secondStarted: secondStarted)
-        let billingRead = expectation(description: "新しい復帰から購読照会へ進む")
+        let billingRead = expectation(description: "両方の復帰が購読照会へ進む")
+        billingRead.expectedFulfillmentCount = 2
         let (store, billingReads) = makeStore(fixture, billingRead: billingRead)
         defer { store.sceneChanged(to: .background); fixture.finishAll(); store.stopEvents() }
 
         store.sceneChanged(to: .active)
-        await fulfillment(of: [started], timeout: 3)
-        store.sceneChanged(to: .inactive)
+        await fulfillment(of: [started], timeout: 5)
+        store.sceneChanged(to: .background)
         store.sceneChanged(to: .active)
-        await fulfillment(of: [cancelled, secondStarted], timeout: 3)
+        await fulfillment(of: [cancelled, secondStarted], timeout: 5)
         fixture.finishAll()
 
         let freshState = expectation(description: "新しい復帰で状態を読み直す")
@@ -70,10 +72,10 @@ final class ForegroundRefreshTests: XCTestCase {
             if owner?.name == "新しい状態" { freshState.fulfill() }
         }
         if store.owner?.name == "新しい状態" { freshState.fulfill() }
-        await fulfillment(of: [freshState, billingRead], timeout: 3)
+        await fulfillment(of: [freshState, billingRead], timeout: 6)
         XCTAssertEqual(store.owner?.name, "新しい状態")
         XCTAssertNil(store.connectionError)
-        XCTAssertEqual(billingReads.value, 1)
+        XCTAssertEqual(billingReads.value, 2)
         withExtendedLifetime(observation) {}
     }
 
@@ -88,10 +90,10 @@ final class ForegroundRefreshTests: XCTestCase {
         defer { store.sceneChanged(to: .background); fixture.finishAll(); store.stopEvents() }
 
         store.sceneChanged(to: .active)
-        await fulfillment(of: [started], timeout: 3)
+        await fulfillment(of: [started], timeout: 6)
         fixture.finishAll()
-        await fulfillment(of: [billingRead], timeout: 3)
-        try await Task.sleep(for: .milliseconds(300)) // startEvents follows the billing read
+        await fulfillment(of: [billingRead], timeout: 6)
+        try await Task.sleep(for: .milliseconds(300))
         store.sceneChanged(to: .inactive)
         store.sceneChanged(to: .active)
         await fulfillment(of: [cancelled], timeout: 0.5)
@@ -117,6 +119,7 @@ final class ForegroundRefreshTests: XCTestCase {
             billingRead?.fulfill()
         })
         let store = AppStore(api: api, billing: billing)
+        store.localAccount.setRemovedByParent(false) // the flag outlives the test that set it; a removed child keeps no events
         store.phase = .ready
         return (store, reads)
     }

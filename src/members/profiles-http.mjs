@@ -44,6 +44,8 @@ export function createMemberProfileApi({ bots, transport, administration, memory
         measure('runningBots', () => transport.runningBots(all.filter(bot => !deleting(bot) && listingState(bot.id) === 'active'))),
         measure('recentViews', () => store.recentViews ? store.recentViews(all.map(bot => bot.id)) : store.timelineViews?.(all.map(bot => bot.id))),
       ])
+      // ?profile=omit leaves the long profile texts out (F71). Absent means "not loaded": the client reads GET /api/bots/:id.
+      const compact = url.searchParams.get('profile') === 'omit'
       const list = await measure('timeline', () => Promise.all(all.map(async bot => {
         const last = recentTimeline(await sources('bots', bot.id, views?.get(bot.id), true))
         const view = administration.view?.(bot)
@@ -68,15 +70,13 @@ export function createMemberProfileApi({ bots, transport, administration, memory
           pinned: Boolean(bot.pinnedAt),
           pinnedAt: bot.pinnedAt ?? null,
           color: bot.color ?? 'violet',
-          profileText: bot.profileText ?? '',
-          personality: bot.personality ?? '',
-          speechStyle: bot.speechStyle ?? '',
+          ...(compact ? {} : { profileText: bot.profileText ?? '', personality: bot.personality ?? '', speechStyle: bot.speechStyle ?? '' }),
           // Position alias boundary (job-titles.md): old clients read position, new ones assignment.
           position: bot.assignment ?? bot.position ?? '',
           assignment: bot.assignment ?? bot.position ?? '',
           jobTitleId: bot.jobTitleId ?? '',
           jobTitle: bot.jobTitle ?? null,
-          role: bot.role ?? '',
+          ...(compact ? {} : { role: bot.role ?? '' }),
           terminalId: bot.terminalId ?? '',
           projectRoot: bot.projectRoot ?? '',
           ...avatars,
@@ -163,11 +163,17 @@ export function createMemberProfileApi({ bots, transport, administration, memory
     const profileMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)$/u)
     if (profileMatch) {
       const botId = profileMatch[1]
-      const bot = await readMember(botId)
+      // ?avatar=omit leaves the four image bodies out (F99); avatar editors read without it.
+      const compact = request.method === 'GET' && url.searchParams.get('avatar') === 'omit'
+      const bot = await (compact && bots.readMemberSummary ? bots.readMemberSummary(botId) : readMember(botId))
       if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
       if (request.method === 'GET') {
         const view = administration.view?.(bot) ?? bot, account = readSeatAccount(transport, botId), seatLaunch = readSeatLaunch(transport, botId), activeFallback = readSeatFallback(transport, botId)
-        return json(response, 200, { bot: { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback }) } })
+        const full = { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback }) }
+        if (!compact) return json(response, 200, { bot: full })
+        // Stripped here too: an older members child and a plain registry answer the full profile.
+        const { avatar, avatarLarge, avatarSource, avatarLargeSource, ...rest } = full
+        return json(response, 200, { bot: { ...rest, hasAvatar: rest.hasAvatar ?? Boolean(avatar), hasAvatarLarge: rest.hasAvatarLarge ?? Boolean(avatarLarge) } })
       }
       if (request.method === 'PATCH') {
         const input = profileInput(await readJson(request))

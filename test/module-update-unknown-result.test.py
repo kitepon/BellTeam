@@ -33,18 +33,19 @@ class UnknownResultTests(unittest.TestCase):
         target = {'componentId': 'execution', 'versionId': 'b' * 64}
         self.updater.planned_target = lambda _plan: target
         plan_id, request_id = str(uuid.uuid4()), str(uuid.uuid4())
-        host.atomic(self.updater.state / 'plans' / (plan_id + '.json'), dict(planId=plan_id, target=target,
+        host.atomic(self.updater.state / 'plans' / (plan_id + '.json'), dict(planId=plan_id, catalogSha256='a'*64, target=target,
             expected=current, expiresAt='2099-01-01T00:00:00+00:00', impact={'containerRestart': False}))
         self.updater.launcher = self.updater.worker
         self.params = dict(requestId=request_id, planId=plan_id, confirmContainerRestart=False)
+        self.updater.start(self.params); self.updater.wait_launches()
         self.initial = self.updater.start(self.params)
         self.path = self.updater.state / 'operations' / request_id / 'operation.json'
         self.updater.worker_alive = Mock(return_value=False)
 
-    def test_execution_unknown_remains_byte_exact_after_worker_exit_and_still_blocks_new_execution(self):
+    def test_execution_failure_remains_byte_exact_after_worker_exit_and_never_reruns(self):
         self.assertEqual(self.initial['admission'], 'accepted')
-        self.assertEqual(self.initial['phase'], 'unknown')
-        self.assertEqual(self.initial['error'], 'HOST_UPDATE_EXECUTION_UNKNOWN')
+        self.assertEqual(self.initial['phase'], 'failed')
+        self.assertEqual(self.initial['error'], 'HOST_UPDATE_EXECUTION_FAILED')
         original, mtime = self.path.read_bytes(), self.path.stat().st_mtime_ns
         for _ in range(2):
             observed = self.updater.get(self.params['requestId'])
@@ -53,9 +54,6 @@ class UnknownResultTests(unittest.TestCase):
             self.assertEqual(self.path.stat().st_mtime_ns, mtime)
         self.updater.worker_alive.assert_not_called()
         self.assertEqual(self.updater.start(self.params), self.initial)
-        with self.assertRaises(host.Failure) as refused:
-            self.updater.start({**self.params, 'requestId': str(uuid.uuid4())})
-        self.assertEqual(refused.exception.code, 'HOST_UPDATE_IN_PROGRESS')
         self.assertEqual(self.calls, 1)
         self.assertNotIn(b'credentials', original)
 
@@ -63,8 +61,11 @@ class UnknownResultTests(unittest.TestCase):
         value = self.updater.read_operation(self.params['requestId'])
         value.update(phase='applying', execution='pending', verification='pending', error=None)
         host.atomic(self.path, value)
+        job = self.updater.read_job(self.params['requestId'])
+        job.update(state='queued', reason=None, transitions=job['transitions'][:1], updatedAtNs=job['transitions'][0]['atNs'])
+        host.atomic(self.updater.state / 'jobs' / (self.params['requestId'] + '.json'), job)
         first = self.updater.get(self.params['requestId'])
-        self.assertEqual(first['phase'], 'unknown')
+        self.assertEqual(first['phase'], 'failed')
         self.assertEqual(first['error'], 'HOST_UPDATE_WORKER_LOST')
         original, mtime = self.path.read_bytes(), self.path.stat().st_mtime_ns
         self.assertEqual(self.updater.get(self.params['requestId']), first)

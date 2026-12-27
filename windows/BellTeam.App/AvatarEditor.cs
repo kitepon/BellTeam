@@ -66,7 +66,7 @@ public sealed class AvatarPicker : StackPanel
         var remove = new Button { Content = AppStrings.AvatarEditor_AvatarPicker_1, HorizontalAlignment = HorizontalAlignment.Center, FontSize = 12 };
         remove.SetResourceReference(StyleProperty, "QuietButton");
         remove.Click += (_, _) => { Value = ""; Selection = null; image.Source = null; placeholder.Visibility = Visibility.Visible; status.Text = AppStrings.AvatarEditor_AvatarPicker_2; };
-        remove.Padding = new Thickness(6, 1, 6, 1); remove.Margin = new Thickness(0, 0, 0, 2); remove.FontWeight = FontWeights.Normal; remove.Foreground = Brushes.SlateGray;
+        remove.Padding = new Thickness(6, 1, 6, 1); remove.Margin = new Thickness(0, 0, 0, 2); remove.FontWeight = FontWeights.Normal; remove.Foreground = SettingsUi.Muted;
         Children.Add(remove);
     }
     private async Task ChooseAsync()

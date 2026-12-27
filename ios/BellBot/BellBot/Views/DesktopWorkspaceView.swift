@@ -417,7 +417,7 @@ private struct DesktopInspector: View {
     private var content: some View {
         Group {
             if let request = workspace {
-                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, rail: panelRail, tab: request.tab, onClose: { workspace = nil })
+                WorkspacePanelView(botId: target.isRoom ? nil : target.id, roomId: target.isRoom ? target.id : nil, path: request.path, rail: panelRail, tab: request.tab, keep: true, requestID: request.id, onClose: { workspace = nil })
                     .id(request.id)
                     .accessibilityIdentifier("conversation-workspace-pane")
             } else if showingScreen, let bot {

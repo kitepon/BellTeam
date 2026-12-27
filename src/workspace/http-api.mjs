@@ -293,27 +293,22 @@ export function createWorkspaceApi({ workspace, internal = false }) {
         return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
       }
 
-      if (url.pathname === '/api/workspace/files') {
+      // Quick open and full-text search: the panel drops a request it no longer wants, and the work behind it stops too.
+      if (url.pathname === '/api/workspace/files' || url.pathname === '/api/workspace/search') {
         if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-        const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
-        const root = url.searchParams.get('root') || workspace.backend.botDefaultRoot(bot)
-        return json(response, 200, await workspace.backend.execute(bot, 'files', {
-          root,
-          query: url.searchParams.get('query') ?? '',
-          limit: Number(url.searchParams.get('limit') || 150),
-        }))
-      }
-
-      if (url.pathname === '/api/workspace/search') {
-        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-        const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
-        const root = url.searchParams.get('root') || workspace.backend.botDefaultRoot(bot)
-        return json(response, 200, await workspace.backend.execute(bot, 'search', {
-          root,
-          query: url.searchParams.get('q') ?? '',
-          glob: url.searchParams.get('glob') ?? '',
-          caseSensitive: url.searchParams.get('caseSensitive') === 'true',
-        }))
+        const controller = new AbortController()
+        response.on('close', () => { if (!response.writableEnded) controller.abort() })
+        try {
+          const bot = await workspace.backend.resolveBot(url.searchParams.get('botId'))
+          const root = url.searchParams.get('root') || workspace.backend.botDefaultRoot(bot)
+          const [op, payload] = url.pathname === '/api/workspace/files'
+            ? ['files', { root, query: url.searchParams.get('query') ?? '', limit: Number(url.searchParams.get('limit') || 150), all: url.searchParams.get('all') === '1' }]
+            : ['search', { root, query: url.searchParams.get('q') ?? '', glob: url.searchParams.get('glob') ?? '', caseSensitive: url.searchParams.get('caseSensitive') === 'true' }]
+          return json(response, 200, await workspace.backend.execute(bot, op, payload, { signal: controller.signal }))
+        } catch (error) {
+          if (controller.signal.aborted) return true // nobody is waiting: not a server error
+          throw error
+        }
       }
 
       if (url.pathname === '/api/workspace/diff') {

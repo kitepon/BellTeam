@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'ఫైల్ పేరు శోధన (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'పూర్తి టెక్స్ట్ శోధన...',
   'toast.handoffDone': 'హ్యాండ్‌బ్యాక్ పూర్తయినట్లు Botకు తెలియజేశాం',
+  'toast.handoffFailed': 'బాట్‌కు తిరిగి అప్పగింత నోటీసును పంపలేకపోయింది: {message}',
   'err.aboveRoot': 'ఈ ఫోల్డర్‌ను ఇక్కడి నుండి తెరవలేరు',
   'err.noPermission': 'అనుమతి లేనందున ఈ ఫోల్డర్ తెరవలేము',
   'err.notFound': 'పాత్ కనబడలేదు',

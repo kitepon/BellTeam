@@ -205,7 +205,7 @@ The parent assembles one internal edge: browser `googleAutoLogin` -> auth-mediat
 ```mermaid
 flowchart LR
   Browser[browser service: needs a Google session in the owner profile]
-  Wire["application-services: googleAutoLogin closure, item 'browser-login google-quolu', origin 'https://accounts.google.com' (fixed here)"]
+  Wire["application-services: googleAutoLogin closure, item = install.json googleLoginItem, else 'browser-login google'; origin 'https://accounts.google.com' (fixed here)"]
   Port["createAuthMediationBrowserLogin: separate object, one method browserLogin(item, origin)"]
   Child[auth-mediation child: browserLogin.acquire, password + optional TOTP inside the module]
   Facade[createAuthMediationFacade: exec, sockets, direct-entry, http, ...: NO browserLogin]
@@ -342,7 +342,7 @@ stateDiagram-v2
 | SM05 | 道具一覧は`bellTeamTools`（freeze済み）で、プロセスの中では変わらない。一覧が変わるのは本体の再起動だけで、SM03で届く。`notifications/tools/list_changed`を送る契機はプロセス内に無い。 |
 | SM06 | 一覧のdigest（`SEAT_TOOLS_DIGEST`、道具一覧JSONのsha256）を`initialize`応答の`capabilities.experimental['ai.bellteam/tools.v1'].digest`に載せる。予備策B（executionが、digestの変わった席を待機中に休止・再開する）だけが読む。 |
 | SM07 | 6時間要求の無いセッションは、次の`initialize`の時に閉じる。CLIは次の要求の404から初期化し直す。`handle.close()`は中継（応答が流れている途中のPOST）と全セッションを閉じる。 |
-| SM08 | セッションが初期化時に持つのは、能力の広告（`ai.aiterm/handoff.v1`）だけ。道具の呼出しは、要求ごとに`toolsForSource`を呼び直し、その時の実行世代を選ぶ（[model-handoff](model-handoff.md) 要求ごとのMCP closure）。実行の世代が変わっても、同じセッションの次の`update_self`は新しい世代で受け付ける。 |
+| SM08 | セッションが初期化時に持つのは、能力の広告（`ai.aiterm/handoff.v1`）だけ。道具の呼出しは、要求ごとに`toolsForSource`を呼び直し、その時の実行世代を選ぶ（[model-handoff](model-handoff.md) 要求ごとのMCP closure）。実行の世代が変わっても、同じセッションの次の`update_self`は新しい世代で受け付ける。呼出しの取消し信号（SDKの`fullExtra.signal`）はその呼出しの`toolsForSource(executionSource, {signal})`と道具の`context.signal`へ渡し、内部APIの`GET`だけを中断する（書き込みの`POST`/`PATCH`/`DELETE`には渡さない。時間切れは足さない。Stage-4 F46）。本体内の読み道具では、`recall_memory`と`search_knowledge`が取消し信号を記憶の窓口へ渡し（[記憶runner](../runtime/memory-process.md)が子を止める）、`lattice`は信号を道具handlerとfacadeの`run(params, {signal})`へ渡す。facadeは読みの`run`だけ`controller.request(method, params, {signal})`へ渡し、取り消した読みは不通の診断を出さず`AbortError`のまま返す。書き込みは取り消さない。工程表の子がCLIを止めるのはlattice部品の窓口が受ける。 |
 | SM09 | 席の入口は、要求と結び付かない流れ（GETのSSE）を出さない。`/mcp`と`/mcp/call-bridge`のGETは、idの有無によらず405（`Allow: POST, DELETE`）で、通話ブリッジへも流さない。応答はPOSTの返りだけで届く。理由と実測は下の「本体の再起動をまたぐ席」。 |
 | SM10 | 席の名札が決まった要求（`from`の解決を通った後。初期化・セッションのPOST・SM04のPOST・DELETE・通話ブリッジへの中継・SM03の404になるPOSTも含む）ごとに、名札の生の値（execution の知る session 名）→ `now()` ms を覚える。解決前（名札なし・展開前・台帳に無い、400/503）とGET（405、SM09）は覚えない。記憶だけで、本体の再起動で空になる（再起動の後に来た席だけが残る）。`createSeatMcp` の返す handle が `seen(sessionName) -> ms \| null`（同期、ほかの値なし）を持ち、親がそれを execution へ `ports.ingress.seatMcp.seen` として渡す（factory が `supportsSeatMcpSeen === true` の時だけ。古いengineは知らない port を拒む）。execution の使い道は [remote-seat](../execution/remote-seat.md)「経路が戻った後の再開」。 |
 | SM11 | 通話ブリッジへの中継（`relayCallBridge`）は、合言葉を持たず、要求を本体専用の呼び出し元ソケット（`callers/bellteam-body`）で認証仲介の `http-stream`（項目 `http call-bridge-mcp-bellteam`）へ渡し、状態・許可した応答header・本文を流す。席の `Authorization` と名札は流さず、本体が名札 `X-Call-Bridge-Caller-Id` だけを付ける。断りは502 `CALL_BRIDGE_AUTH_FAILED`、届かない・混んでいるは502 `CALL_BRIDGE_UNREACHABLE`。正本は[usage flows](../usage/flows.md)「通話ブリッジの合言葉を設定に置かない」。 |
@@ -444,7 +444,7 @@ executionは`SERVER_MODEL_CONFIGURATION_FAILED`（bots）と`SERVER_TURN_TRACKIN
 
 ```mermaid
 flowchart LR
-  HTTP["業務HTTP: 認証→control→members refresh→feature"] --> Error["http-errors: 型付き503を選択"]
+  HTTP["業務HTTP: 認証→control→members 名簿（Owner GETはreadCached、他はrefresh）→feature"] --> Error["http-errors: 型付き503を選択"]
   Error --> Hold{"BOT_UPDATE_HOLD?"}
   Hold -- "はい（設計どおりの保留。解除が自己脱出）: 記録しない" --> Response
   Hold -- "いいえ" --> Cut{"応答先の接続が既に無い？（本体の停止で切られた要求）"}
@@ -994,7 +994,7 @@ candidate失敗と旧exit前drain timeoutの診断はruntimeの単一`validateMo
 
 既typed503の安全なroute正規化にroom/bot avatarを加え、queueと同じ固定code/HTTP段階/timeだけを既診断writerへ保存する。原request ID/本文/query/header/例外自由文は保存しない。22:50新room-avatar/全体queue事象は原code欠測のため根因未確定、PR287の前段profiles.read pin適用範囲と後段rooms/queueの担当確認を分け、過去の別scopeへ同根因を補完しない。
 
-Owner GET /api/queueはexecutionの同期queueItems投影だけを使い、不要な全members refreshを先行させない。Owner認証は既入口のまま、内部Bot APIの既fresh処理は保持する。room avatarはRoomRegistry.refreshの全room/member正規化に依存するため、前段freshを投影認可へ置き換えずPR287のprofiles.read pinを保持する。
+Owner GET /api/queueはexecutionの同期queueItems投影だけを使い、不要な全members refreshを先行させない。Owner認証は既入口のまま、内部Bot APIの既fresh処理は保持する。directReadでないfeature経路の名簿は、Ownerの`GET`（`/api/rooms`と`/api/rooms/`配下を除く）だけ`bots.readCached`（ACK済みの投影。使えない時と世代が違う時だけ読み直す、[profiles.md](../members/profiles.md)）を使い、内部Bot、`GET`以外、rooms配下は`bots.refresh`のまま（Stage-4 F7: 画面の定期読みが毎秒2回の全件読みを起こしていた）。room avatarはRoomRegistry.refreshの全room/member正規化に依存するため、前段freshを投影認可へ置き換えずPR287のprofiles.read pinを保持する。
 
 ### diagnosticsの親facadeと同controller
 

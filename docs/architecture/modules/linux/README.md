@@ -21,8 +21,8 @@
   | 未購読で送信などAIを使う操作（初回設定中の案内役は除く） | 何も送らず「購読はまだありません。」、下書きは残る |
 
   画面の購読が有効になると「購読なしで続ける」「読み取り専用」は消え、「サーバーにつなぐ」だけになる。関門にはサインインが残る間だけサインアウトと「アカウントを削除」を置く。
-- **子端末の取り消し（F9）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`）。状態の所有者は`LinuxAccountStore`（鍵 `BellTeam.DeviceRoles`、保留の add は `pending-add.json`）。本体接続のたびに保留の add を送り、自分の項目を読む。401 `not_signed_in` で受けた返事が残っていれば「親にほかの端末としてサインアウトされた」ので、`SignOutLocal` して最初の画面へ戻る（1回だけ。返事が無い端末は未登録のまま閲覧・書き出しを使える）。読み取りは`DeviceRoleCard.ReadEntryAsync`（Androidと共有、状態の表は[modules/android](../android/README.md)）。それ以外の失敗は設定の役割カードが見せる。
-- **鍵穴の接続先（F8）：** login-billing 0.31.4（契約1.76 §11.8）で、https と、loopback・私設LAN（RFC1918・リンクローカル・`.local`）の http。ほかの http はライブラリが `bad_request` で拒む。
+- **子端末の取り消し（F9）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`）。状態の所有者は`LinuxAccountStore`（鍵 `BellTeam.DeviceRoles`、保留の add は `pending-add.json`）。本体接続のたびに保留の add を送り、自分の項目を読む。401 `not_signed_in` で受けた返事が残っていれば「親にほかの端末としてサインアウトされた」ので、`SignOutLocal` して最初の画面へ戻る（1回だけ。返事が無い端末は未登録のまま閲覧・書き出しを使える）。読み取りは`DeviceRoleCard.ReadEntryAsync`（Androidと共有、状態の表は[modules/android](../android/README.md)）。保留の add が二度と通らない答え（`time_off`・`add_used`・`add_invalid`・`add_not_yours`・`signer_not_parent`）なら add を消し、最初の画面へ戻る時はその理由を一度だけ出す。それ以外の失敗は add を残して次の接続で送る。サインアウトとアカウント削除でも add を消す。
+- **鍵穴の接続先（F8）：** login-billing 0.31.13（契約1.76 §11.8）で、https と、loopback・私設LAN（RFC1918・リンクローカル・`.local`）の http。ほかの http はライブラリが `bad_request` で拒む。
 - **Cloudflare Accessのログイン（F11）：** システムブラウザと cloudflared 標準の転送サービス（`login.cloudflareaccess.org/transfer/<公開鍵>` のポーリング、NaCl箱の復号）。loopbackの受け口も埋め込みブラウザも使わない。`app_token` を `CF_Authorization` として0600のファイルに保つ（`DesktopAccessSession`）。
 - **端末ごとの文言：** 引き継ぎ画面は「どちらのアカウントでサインインしますか」（AppleまたはGoogle）、QRの有効期限を出し、待つ間は「確認しています」を出さない（F4）。最初の画面に規約・プライバシー・サポートのリンクを置く（F5）。入力欄はURL用の `TextInputOptions`（F13）。
 - **描画だけの見本は置かない：** `#lbj1:render-only-sample` と、描画専用の見本画面・見本コードは製品コードに持たない。起動引数は `--configure <URL>` だけで、`--render-*`・`*Render.cs`・`Launcher.Inspector.cs`・描画専用の入口（`ForRender`）は無い（トロニー裁定 2026-12-13）。試験用の模擬サーバー（`LatticeFixture`・`ApprovalsFixture`）は試験プロジェクトにだけある。画像はgitに置かず、画面の証拠は実機の実バイナリで撮って席の作業場に残す。

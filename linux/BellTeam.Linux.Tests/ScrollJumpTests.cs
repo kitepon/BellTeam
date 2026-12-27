@@ -16,6 +16,7 @@ public sealed class ScrollJumpTests(ITestOutputHelper output)
     private sealed class Server : HttpMessageHandler
     {
         public int OlderDelayMs;
+        public bool Held = true;   // an older read brings nothing while the list is being drawn for the test
         public bool Fresh;   // the newest rows have changed on the server: a refresh of the latest page brings one more row
         public int Older;
         private static string Rows(string prefix, int count, int minuteStart) => string.Join(",", Enumerable.Range(0, count).Select(index =>
@@ -28,12 +29,13 @@ public sealed class ScrollJumpTests(ITestOutputHelper output)
         {
             var path = request.RequestUri!.PathAndQuery;
             var older = path.Contains("/messages?limit=1000&before=");
+            if (older && Held) return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"items\":[],\"has_more\":true}", Encoding.UTF8, "application/json") };
             if (older) { Older++; if (OlderDelayMs > 0) await Task.Delay(OlderDelayMs, cancellationToken); }
             var body = path switch
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""",
                 "/api/setup" => """{"phase":"ready","harnesses":[],"complete":true}""",
-                "/api/bots?avatar=omit" => """{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true}]}""",
+                "/api/bots?avatar=omit&profile=omit" => """{"bots":[{"id":"b1","name":"ベル","displayName":"ベル","online":true}]}""",
                 "/api/rooms?avatar=omit" => """{"rooms":[]}""",
                 "/api/queue" => """{"items":[]}""",
                 "/api/owner?avatar=omit" => """{"owner":{"name":"利用者"}}""",
@@ -62,6 +64,8 @@ public sealed class ScrollJumpTests(ITestOutputHelper output)
         await model.ConnectAsync("http://localhost:1/", listen: false);
         await model.SelectAsync(model.Entries.Single());
         await Settle(100);
+        await RowWindowReading.Deepen(window, 100);
+        server.Held = false;
         return (server, model, window, ScrollOf(window));
     }
 

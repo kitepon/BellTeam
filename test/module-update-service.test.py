@@ -40,6 +40,7 @@ class BundledModuleTests(unittest.TestCase):
                 expected=current, expiresAt='2099-01-01T00:00:00+00:00', impact={'containerRestart': False}))
             updater.launcher = updater.worker  # Finite protocol fixture, no root/real installer claim.
             params = dict(requestId=request_id, planId=plan_id, confirmContainerRestart=False)
+            updater.start(params); updater.wait_launches()
             result = updater.start(params)
             self.assertEqual(result['phase'], 'completed')
             self.assertEqual(updater.start(params), result)

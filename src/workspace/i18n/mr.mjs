@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'फाइलनाव शोध (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'पूर्ण मजकूर शोध...',
   'toast.handoffDone': 'हँड-बॅक पूर्ण झाल्याचे Bot ला कळवले',
+  'toast.handoffFailed': 'बॉटला परत सोपवल्याची सूचना पाठवता आली नाही: {message}',
   'err.aboveRoot': 'हे फोल्डर येथून उघडता येत नाही',
   'err.noPermission': 'परवानगी नसल्याने हे फोल्डर उघडता येत नाही',
   'err.notFound': 'पाथ सापडला नाही',

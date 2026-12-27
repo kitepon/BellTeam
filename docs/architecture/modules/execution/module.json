@@ -43,12 +43,20 @@
       "port": "seatStream (cursor, ingest)"
     },
     {
+      "module": "ratchet",
+      "port": "bellteam.ratchet-remote.v1 (ratchet)"
+    },
+    {
       "module": "usage",
       "port": "settings"
     },
     {
       "module": "terminals",
       "port": "connection"
+    },
+    {
+      "module": "terminals",
+      "port": "registry"
     },
     {
       "module": "terminals",

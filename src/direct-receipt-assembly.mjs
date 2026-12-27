@@ -6,6 +6,7 @@ import { mcpRequestContext, sendOutcomeUnknown } from './mcp-request-context.mjs
 import { returnedExecutionError, returnedExecutionFailure } from './execution-error.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { readMemberSummary } from './members-facade.mjs'
+import { aitermFailureCause } from './agent-launch-error.mjs'
 
 const directFailureCodes = new Set([...diagnosticCauseCodes,
   'BOT_SESSION_UNCONFIRMED', 'BOT_INPUT_NOT_READY', 'BOT_SEND_OUTCOME_UNKNOWN', 'AGENT_SESSION_REQUIRED',
@@ -39,12 +40,16 @@ export function directFailureReport(error, context) {
   const execution = returnedExecutionError(error?.executionError)
   const executionFailure = context?.accepted === true && context.stage === 'status' && returnedExecutionFailure(error?.execution_failure)
   const boundPending = pending && context && pending.deliveryId === context.delivery_id && pending.botId === context.target
+  // BugHub 3beb1932 r16: a status-stage failure object carries no Aiterm answer; the thrown error's closed tokens come in the context.
+  const thrown = context?.thrown_cause
+  const thrownCause = /^[A-Z][A-Z0-9_]{2,63}$/u.test(thrown?.cause ?? '') ? thrown.cause : null
   return { code: stageCode(error, context), module: 'conversation', diagnostic_log: JSON.stringify({
     delivery_id: /^[a-f0-9-]{36}$/u.test(context?.delivery_id ?? '') ? context.delivery_id : null,
     target: /^bot-[a-z0-9_-]{1,64}$/u.test(context?.target ?? '') ? context.target : null,
     stage: ['status', 'preflight', 'acceptance', 'completion'].includes(context?.stage) ? context.stage : null,
-    code: safeCode(error?.code), cause_code: safeCode(failureCode(error?.cause)) ?? (failureCode(error) === 'MCP_REQUEST_TIMEOUT' ? 'MCP_REQUEST_TIMEOUT' : null),
-    returned: typeof error?.aitermResponseReturned === 'boolean' ? error.aitermResponseReturned : null,
+    code: safeCode(error?.code), cause_code: safeCode(failureCode(error?.cause)) ?? (failureCode(error) === 'MCP_REQUEST_TIMEOUT' ? 'MCP_REQUEST_TIMEOUT' : thrownCause),
+    returned: typeof error?.aitermResponseReturned === 'boolean' ? error.aitermResponseReturned : thrown?.returned ?? null,
+    ...(thrown?.native_reason ? { native_reason: thrown.native_reason } : {}),
     tool: request?.tool ?? null, request_phase: request?.phase ?? null,
     effect: boundPending ? 'not_started' : execution?.effect ?? null,
     outcome: request?.outcome ?? null,
@@ -53,7 +58,7 @@ export function directFailureReport(error, context) {
     ...(executionFailure ? { execution_failure: executionFailure } : {}),
     // BugHub 8c23f7cd: an agent_launch whose answer was lost has no text (private tool); its error type and known-cause tokens name the kind.
     failure: diagnosticFailureDetails(error),
-    ...(context?.evidence && error?.code === 'BOT_LAUNCH_FAILED' ? { evidence: context.evidence, evidence_code: /^[A-Z][A-Z0-9_]{2,63}$/u.test(context.evidence_code ?? '') ? context.evidence_code : null, evidence_effect: ['not_started', 'possible'].includes(context.evidence_effect) ? context.evidence_effect : null, remote_proof: context.remote_proof === true } : {}),
+    ...(context?.evidence && error?.code === 'BOT_LAUNCH_FAILED' ? { evidence: context.evidence, evidence_code: /^[A-Z][A-Z0-9_]{2,63}$/u.test(context.evidence_code ?? '') ? context.evidence_code : thrownCause, evidence_effect: ['not_started', 'possible'].includes(context.evidence_effect) ? context.evidence_effect : null, remote_proof: context.remote_proof === true } : {}),
   }) }
 }
 
@@ -134,7 +139,9 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       filed.add(key)
       if (filed.size > 1000) filed.delete(filed.values().next().value) // shortcut: oldest key forgotten past 1000 deliveries, so a very old retry may file once more
       // BugHub 3beb1932 (15:53Z, Body stop, SEAT_FORWARD_UNAVAILABLE still filed after #3980): say what the thrown evidence was, so the next row shows why the proof did not apply.
-      report(unknown ? evidence : error, { delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}),
+      const thrown = stage === 'status' && !accepted && evidence !== error
+        ? { ...aitermFailureCause(evidence), returned: typeof evidence?.aitermResponseReturned === 'boolean' ? evidence.aitermResponseReturned : null } : null
+      report(unknown ? evidence : error, { ...(thrown ? { thrown_cause: thrown } : {}), delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}),
         evidence: evidence === error ? 'same' : 'thrown', evidence_code: evidence?.code, evidence_effect: evidence?.effect, remote_proof: Boolean(evidence?.remoteSeatNotStarted) })
     }
     try {

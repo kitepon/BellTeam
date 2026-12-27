@@ -90,7 +90,8 @@ export function createWorkspaceBackend({ bots, seatRun = null, terminals = () =>
     return bot?.projectRoot || bot?.project || '/srv/bellteam'
   }
 
-  async function execute(bot, op, payload = {}) {
+  // signal stops a local seat process (its whole group, rg included) or the in-process op; a remote run finishes on its own.
+  async function execute(bot, op, payload = {}, { signal } = {}) {
     if (bot?.terminalId) {
       const termService = typeof terminals === 'function' ? terminals() : terminals
       if (!termService?.connection?.runRemote) {
@@ -112,11 +113,12 @@ export function createWorkspaceBackend({ bots, seatRun = null, terminals = () =>
       const res = await seatRun(process.execPath, [WORKER_PATH, op], {
         input: JSON.stringify(payload),
         acceptNonzero: true,
+        signal,
         maxBuffer: 24 * 1024 * 1024,
       })
       return unwrapWorkerOutput(res.stdout)
     }
-    return runWorkspaceWorkerOp(op, payload)
+    return runWorkspaceWorkerOp(op, payload, { signal })
   }
 
   return {

@@ -57,10 +57,12 @@ public partial class MainWindow : Window, IInspectorHost
         UpdateWelcome(); ProfileLayout();
         System.Collections.Specialized.NotifyCollectionChangedEventHandler onMessages = (_, _) => UpdateWelcome(); model.Messages.CollectionChanged += onMessages; unhook.Add(() => model.Messages.CollectionChanged -= onMessages);
         shown = new MessageWindow(model.Messages); MessageList.ItemsSource = shown; unhook.Add(shown.Detach);
-        MessageHost.Rows = MessageList; MarkdownView.OpenPath = path => ShowWorkspace(path); model.BrowserSessionOpened += BrowserSessionOpened; unhook.Add(() => model.BrowserSessionOpened -= BrowserSessionOpened);
+        MessageHost.Rows = MessageList; MessageHost.HasNewer = () => shown.HasNewer; MarkdownView.OpenPath = path => ShowWorkspace(path); model.BrowserSessionOpened += BrowserSessionOpened; unhook.Add(() => model.BrowserSessionOpened -= BrowserSessionOpened);
         MessageScroll.ScrollChanged += async (_, args) =>
         {
             if (!ReferenceEquals(args.OriginalSource, MessageScroll)) return;
+            shown.SetFollowing(MessageHost.IsNewest);
+            FillBelow();
             ShowLatestButton();
             NoteScrollUp(args);
             await PrefetchOlderAsync();
@@ -70,7 +72,7 @@ public partial class MainWindow : Window, IInspectorHost
         Closing += (_, args) => { if (!Reloading && page?.CanNavigateAway == false) args.Cancel = true; };
         DataObject.AddPastingHandler(Composer, Composer_Pasting);
         // a471-open-newest: the view is anchored to the newest end (BottomAnchoredScroller), so a new row at the end moves nothing to follow. Opening or sending anchors it there again; a reader elsewhere is told.
-        Action<bool> onScrollToBottom = force => { if (force) MessageHost.FollowNewest(); else if (!MessageHost.IsNewest) { unreadNew = true; ShowLatestButton(); } };
+        Action<bool> onScrollToBottom = force => { if (force) { shown.ShowNewest(); MessageHost.FollowNewest(); } else if (!MessageHost.IsNewest) { unreadNew = true; ShowLatestButton(); } };
         model.ScrollToBottom += onScrollToBottom; unhook.Add(() => model.ScrollToBottom -= onScrollToBottom);
         Action<string, ReplyReference?> onScrollToMessage = (id, quote) => Dispatcher.BeginInvoke(() => ScrollToMessageRow(id, quote), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         model.ScrollToMessage += onScrollToMessage; unhook.Add(() => model.ScrollToMessage -= onScrollToMessage);
@@ -190,6 +192,25 @@ public partial class MainWindow : Window, IInspectorHost
         finally { prefetching = false; }
     }
     private bool prefetching;
+    // F96, the Fill rule downward: draw newer held rows while less than one screen is drawn below the view. Each step adds rows, so it ends.
+    // The rows are laid out between steps: ScrollChanged comes from inside a layout pass, where the sizes are still the old ones.
+    private async void FillBelow()
+    {
+        if (fillingBelow || !shown.HasNewer) return;
+        fillingBelow = true;
+        try
+        {
+            while (true)
+            {
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+                MessageScroll.UpdateLayout();
+                if (!shown.HasNewer || MessageHost.ExtentHeight - MessageHost.VerticalOffset >= 2 * MessageHost.ViewportHeight) break;
+                shown.GrowNewer();
+            }
+        }
+        finally { fillingBelow = false; }
+    }
+    private bool fillingBelow;
     // At the newest (the open, nothing scrolled) an older page is read only while the drawn rows do not fill one screen; once the reader scrolls up, the margin rule applies (machine-stream.md "Fill rule").
     private bool NeedsOlder() => MessageHost.IsNewest
         ? HistoryPaging.NeedsFirstScreen(MessageList.ActualHeight, MessageScroll.ViewportHeight)
@@ -491,6 +512,7 @@ public partial class MainWindow : Window, IInspectorHost
         shown.Include(item); MessageScroll.UpdateLayout();
         if (MessageList.ItemContainerGenerator.ContainerFromItem(item) is not FrameworkElement row) return;
         MessageScroll.UpdateLayout(); MessageHost.Reveal(row);
+        MessageScroll.UpdateLayout(); FillBelow(); ShowLatestButton();
         if (VisualTreeHelper.GetChildrenCount(row) > 0 && VisualTreeHelper.GetChild(row, 0) is MessageCard card) card.Flash(quote);
     }
     private void ShowLatestButton()
@@ -500,7 +522,7 @@ public partial class MainWindow : Window, IInspectorHost
         System.Windows.Automation.AutomationProperties.SetName(NewMessagesButton, unreadNew ? AppStrings.MainWindow_xaml_ShowLatestButton_1 : AppStrings.MainWindow_xaml_ShowLatestButton_2);
         NewMessagesBand.Visibility = atBottom && !unreadNew ? Visibility.Collapsed : Visibility.Visible;
     }
-    private void NewMessages_Click(object sender, RoutedEventArgs e) { unreadNew = false; MessageHost.FollowNewest(); NewMessagesBand.Visibility = Visibility.Collapsed; }
+    private void NewMessages_Click(object sender, RoutedEventArgs e) { unreadNew = false; shown.ShowNewest(); MessageHost.FollowNewest(); NewMessagesBand.Visibility = Visibility.Collapsed; }
     private async void Reload_Click(object sender, RoutedEventArgs e) { if (model.Selected is { } entry) await model.SelectAsync(entry); }
     private async void StopBot_Click(object sender, RoutedEventArgs e) { if (sender is Button { Tag: ActivityRow { StopBotId: { } id } row }) await model.StopAsync(id, row.Name); }
     private async void StopCurrent_Click(object sender, RoutedEventArgs e) => await model.StopCurrentAsync();

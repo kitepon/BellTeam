@@ -1,6 +1,6 @@
 # BellTeam device roles
 
-BellTeam's public body serves login-billing 0.31.4, wire 1.66 §11 (contract 1.76 §11.8), at `/api/device-roles` on the selected body's origin. The native client uses this as the `KeyholeClient` base with app ID `dev.kitepon.bellbot`. Supported routes are `POST /api/device-roles/keys/{me,start,accept,recovery,recover,leave,others}`. The library verifies `Login-Billing-Key` over the original method, path, body and origin.
+BellTeam's public body serves login-billing 0.31.13 (`00dcc79adf39d3c8a0e960742d6bec59fcd8d3c0`), wire 1.66 §11 (contract 1.76 §11.8), at `/api/device-roles` on the selected body's origin. The native client uses this as the `KeyholeClient` base with app ID `dev.kitepon.bellbot`. Supported routes are `POST /api/device-roles/keys/{me,start,accept,recovery,recover,leave,others}`. The library verifies `Login-Billing-Key` over the original method, path, body and origin.
 
 ```mermaid
 flowchart LR
@@ -20,8 +20,8 @@ The parent process owns this handler and its database across Usage module exchan
 - A registered child reads `keys/recovery`, verifies a fresh same-account provider sign-in on the device and calls `keys/recover` with the original key. Success keeps the entry and other children and returns role `parent`. Existing parent keys are removed.
 - `keys/others` is the §11 "sign out my other devices" action (contract 1.75, client `signOutOthers()`): a parent's signed request makes the library remove every other keyhole of its entry and keep its own; a child is refused with `not_parent`. It is mounted with the same origin check, 4 KiB body limit, per-peer budget and serialized transaction as the other routes, and needs no operator setting.
 - The recovered parent can approve another child using a keyed bound code and sealed return link, followed by the child's `keys/accept`. The library accepts this role-only response independently of payment.
-- Older keyless installations have no registered child key. Library 0.31.4 cannot promote or migrate that installation. The body retains their existing application data and connection.
+- Older keyless installations have no registered child key. Library 0.31.13 cannot promote or migrate that installation. The body retains their existing application data and connection.
 
-[Published library and wire](https://github.com/kitepon/login-billing/blob/v0.31.4/docs/keyholes.md)
+[Published library and wire](https://github.com/kitepon/login-billing/blob/v0.31.13/docs/keyholes.md)
 
-The body image includes the unchanged JS server export and its runtime imports from the released `kitepon-login-billing-0.31.4.tgz`, SHA-256 `90866cd2b1cea220b4c2c113acf5be935853ab08fa982de95ad78e9f2652f495`. The Usage hot-swap artifact does not supply this parent-resident handler.
+The body image includes the unchanged JS server export and its runtime imports from the released `kitepon-login-billing-0.31.13.tgz`, SHA-256 `1e7523d86fdfc512b87f81474853fb77b0cfe8500cec8ae2b4d98cc3ef66cc28`. The Usage hot-swap artifact does not supply this parent-resident handler.

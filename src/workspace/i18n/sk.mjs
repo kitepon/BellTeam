@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Hľadať názov súboru (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Fulltextové hľadanie...',
   'toast.handoffDone': 'Odovzdanie dokončené, Bot upozornený',
+  'toast.handoffFailed': 'Oznámenie o odovzdaní späť sa botovi nepodarilo odoslať: {message}',
   'err.aboveRoot': 'Tento priečinok sa odtiaľto nedá otvoriť',
   'err.noPermission': 'Priečinok sa nedá otvoriť, chýba oprávnenie',
   'err.notFound': 'Cesta sa nenašla',

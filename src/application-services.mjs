@@ -56,7 +56,8 @@ import { createAuthMediationRelay } from './auth-mediation-relay.mjs'
 import { createAuthMediationCallerSockets } from './auth-mediation-caller-sockets.mjs'
 import { createRunningExclusions } from './running-exclusions.mjs'
 import { createSeatCredentials } from './seat-credentials.mjs'
-import { createTerminalKeyHolder, TERMINAL_KEY_OPERATOR, TERMINAL_KEYS } from './terminal-key-holder.mjs'
+import { createTerminalKeyHolder } from './terminal-key-holder.mjs'
+import { readGoogleLoginItem, readTerminalKeyConfig } from './install-config.mjs'
 import { createCredentialRefresh } from './secret-credential-refresh.mjs'
 import { REMOTE_SEAT_MCP_PATH, seatCredentialMatches } from './seat-mcp.mjs'
 import { TERMINALS_UNAVAILABLE } from './http-terminals-api.mjs'
@@ -101,7 +102,6 @@ import { MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { developerAccessAllowed } from './distribution-profile.mjs'
 import { createChromeOpsMcpClientFactory } from './browser/drivers.mjs'
 import { prepareOlrwManagement } from './olrw-management-loader.mjs'
-import { roomForwardSource } from './origin-reference.mjs'
 import { createHomeFront } from './home-login-front.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 
@@ -230,31 +230,29 @@ export function createBoundStreamSender({ getExecution, support, bots }) {
   return () => activeTransport() ? send : undefined
 }
 
-export function createApplicationTerminalKeyHolder({ configuration, bots, report, seatRunner = createSeatProcessRunner }) {
-  if (configuration === undefined) {
-    const project = bots.get(TERMINAL_KEY_OPERATOR)?.project
-    return project ? createTerminalKeyHolder({ run: seatRunner(project, { environment: 'base' }), report }) : null
-  }
+export function createApplicationTerminalKeyHolder({ configuration, bots, report, seatRunner = createSeatProcessRunner, keyConfig = readTerminalKeyConfig() }) {
+  const { operator, keys } = keyConfig
+  // The caller Bot is looked up at each run, so one created after boot is picked up by the holder's own restart.
+  const runAs = (botId, keyMap, path) => createTerminalKeyHolder({
+    keys: keyMap, path, report,
+    run: (...args) => {
+      const project = bots.get(botId)?.project
+      if (!project) throw Object.assign(new Error('TERMINAL_KEY_HOLDER_CALLER_UNAVAILABLE'), { code: 'TERMINAL_KEY_HOLDER_CALLER_UNAVAILABLE' })
+      return seatRunner(project, { environment: 'base' })(...args)
+    },
+  })
+  if (configuration === undefined) return operator ? runAs(operator, keys) : null
   let selection
   try { selection = JSON.parse(configuration) } catch { /* Report the same safe code for malformed settings. */ }
   const { callerBotId, terminalId, keyName } = selection ?? {}
   if (!selection || Object.keys(selection).sort().join(',') !== 'callerBotId,keyName,terminalId'
-    || typeof callerBotId !== 'string' || !/^bot-[0-9a-f]{8}$/u.test(callerBotId) || callerBotId === TERMINAL_KEY_OPERATOR
-    || typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/u.test(terminalId) || Object.hasOwn(TERMINAL_KEYS, terminalId)
-    || typeof keyName !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$/u.test(keyName) || Object.values(TERMINAL_KEYS).includes(keyName)) {
+    || typeof callerBotId !== 'string' || !/^bot-[0-9a-f]{8}$/u.test(callerBotId) || callerBotId === operator
+    || typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/u.test(terminalId) || Object.hasOwn(keys, terminalId)
+    || typeof keyName !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$/u.test(keyName) || Object.values(keys).includes(keyName)) {
     report({ code: 'TERMINAL_KEY_HOLDER_CONFIG_INVALID', reason: 'invalid isolated holder selection' })
     return null
   }
-  return createTerminalKeyHolder({
-    keys: { [terminalId]: keyName },
-    path: '/tmp/bellteam-terminals/agent/isolated.sock',
-    run: (...args) => {
-      const project = bots.get(callerBotId)?.project
-      if (!project) throw Object.assign(new Error('TERMINAL_KEY_HOLDER_CALLER_UNAVAILABLE'), { code: 'TERMINAL_KEY_HOLDER_CALLER_UNAVAILABLE' })
-      return seatRunner(project, { environment: 'base' })(...args)
-    },
-    report,
-  })
+  return runAs(callerBotId, { [terminalId]: keyName }, '/tmp/bellteam-terminals/agent/isolated.sock')
 }
 
 // The Owner's Approval Box answer reaches usage as the Owner actor; usage requires botId: null for it (validateUsageActor), else every submit is refused after the secret was taken.
@@ -395,7 +393,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // Remote seats (remote-seat-ingress.md): terminals core is an in-parent injectable; seat credentials are parent state.
   // The holder starts after the broker is assembled and uses its registered caller project.
   if (!terminalKeyReader) terminalKeyLoader = createApplicationTerminalKeyHolder({
-    configuration: environment.BELLTEAM_TERMINAL_KEY_HOLDER, bots,
+    configuration: environment.BELLTEAM_TERMINAL_KEY_HOLDER, bots, keyConfig: readTerminalKeyConfig(root),
     report: ({ code, reason }) => void Promise.resolve(diagnostics.record({ code, module: 'terminals', diagnostic_log: JSON.stringify({ reason }) })).catch(() => process.stderr.write(`BellTeam terminal key holder: ${code}: ${reason}\n`)),
   })
   const keyReader = terminalKeyReader ?? terminalKeyLoader
@@ -536,7 +534,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           }
         } : null
       const remote = factory.supportsRemoteSeats === true && terminals
-        ? { terminals: { connection: terminals.connection, watch: listener => {
+        ? { terminals: { connection: terminals.connection, ...(factory.supportsTerminalsRegistry === true ? { registry: { get: id => terminals.registry.get(id) } } : {}), watch: listener => {
           const off = [terminals.watch(listener), remoteSeatListener.watch(listener)]
           return () => { for (const stop of off) stop?.() }
         } }, ingress: { seatCredential,
@@ -577,7 +575,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     legacy: conversation.messenger, conversation: conversationAssembly, transport, aiControl, exchangeMutex, environmentReady: botEnvironments?.ready,
     // forward.md: a forward's original is read from the direct log or the room's saved messages (rooms is assigned below).
     forwardSource: async ({ kind, id, messageId }) => kind === 'bot' ? directMessages.receipts.store.forwardSource(id, messageId)
-      : roomForwardSource((await rooms.messages(id)).find(row => row.id === messageId)),
+      : store.messagePage ? (await store.messagePage({ kind: 'room-source', id, query: { id: messageId }, cards: [] })).items[0]?.item ?? null : rooms.forwardSource(id, messageId),
     executionReady: () => !execution || execution.controller.snapshot().phase === 'running' && execution.controller.snapshot().available && !execution.hold?.held,
     machineRow: async (botId, rowId) => machineStream.rowSource(botId, rowId),
     // room-v2: a row the body saved (the Owner's direct message, statuses of turns it runs) goes to the Bot's rooms; a failed room write never fails the save.
@@ -779,7 +777,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     onHandoff: item => notifications.question({ id: item.sessionId, botId: item.botId }),
     onSessionOpened: payload => notify?.({ type: 'browser_session_opened', ...payload }),
     // Built-in browser Google auto-login (integration README "Built-in browser auto-login wiring"): the item and origin are fixed here; the browser module cannot name another.
-    googleAutoLogin: () => authMediationBrowserLogin ? authMediationBrowserLogin.browserLogin({ item: 'browser-login google-quolu', origin: 'https://accounts.google.com' }) : Promise.reject(Object.assign(new Error('the authentication module is not running'), { code: 'AUTH_MEDIATION_UNAVAILABLE' })),
+    googleAutoLogin: () => authMediationBrowserLogin ? authMediationBrowserLogin.browserLogin({ item: readGoogleLoginItem(root), origin: 'https://accounts.google.com' }) : Promise.reject(Object.assign(new Error('the authentication module is not running'), { code: 'AUTH_MEDIATION_UNAVAILABLE' })),
   })
   await browser.initialize()
   // browser-cookie-export (developer builds only): the Body never touches the inbox; uid 1000 does, through the user-place runner.

@@ -35,6 +35,9 @@ internal static class LinuxAccountStore
             catch (JsonException) { File.Delete(PendingAddPath); return null; }   // a file this app wrote and cannot read back is no add
         }
     }
+    // The answer that killed the last kept add; the first screen says it once (TakeRejectedAdd). A registration that reads fine drops it.
+    private static string? rejectedAdd;
+    internal static string? TakeRejectedAdd() { var code = rejectedAdd; rejectedAdd = null; return code; }
     private static KeyholeClient? Client(Uri origin) => DeviceKeys.ForApp(RoleStorage) is { Pub: not null } keys ? new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, null) : null;
     private static Task LeaveAsync() => connected is { } origin && Client(origin) is { } client ? client.LeaveAsync(CancellationToken.None) : Task.CompletedTask;
     // Raised when the server no longer knows this device's key (the parent's 「ほかの端末をサインアウト」): the local proof is gone and the first screen must return.
@@ -44,18 +47,23 @@ internal static class LinuxAccountStore
     {
         connected = origin;
         if (Local is not { } local || Client(origin) is not { } client) return;
-        if (PendingAdd is not null) { await client.SendAddAsync(PendingAdd, token); File.Delete(PendingAddPath); }
+        if (PendingAdd is { } add)
+        {
+            try { await client.SendAddAsync(add, token); }
+            catch (LoginBillingException error) when (LocalFormText.AddIsDead(error.Code)) { rejectedAdd = error.Code; }
+            ForgetAdd();
+        }
         await ReadEntryAsync(client, token);
     }
     // A PC starts no entry. The lost registration is dropped once, with its accepted reply: a later read finds none, so reading and export stay open.
     private static Task<string?> ReadEntryAsync(KeyholeClient client, CancellationToken token) => DeviceRoleCard.ReadEntryAsync(
         async () => (await client.MeAsync(token)).Role, error => error is LoginBillingException { Code: "not_signed_in" }, () => Task.FromResult(false), () => Task.CompletedTask,
-        () => { Local?.SignOutLocal(); Revoked?.Invoke(); return Task.CompletedTask; }, () => { }, () => PendingAdd is null ? Local?.PaidUntil() : null);
+        () => { Local?.SignOutLocal(); Revoked?.Invoke(); return Task.CompletedTask; }, () => rejectedAdd = null, () => PendingAdd is null ? Local?.PaidUntil() : null);
 
     internal static DeviceRoleCard CreateRoleCard(Uri origin, CancellationToken token,
         string storage = "BellTeam.DeviceRoles", HttpMessageHandler? transport = null) => new(() =>
     {
-        // login-billing 0.31.4 (contract 1.76 11.8): https, or plain http on loopback and private-LAN hosts; the library refuses any other http origin as bad_request (F8).
+        // login-billing 0.31.13 (contract 1.76 11.8): https, or plain http on loopback and private-LAN hosts; the library refuses any other http origin as bad_request (F8).
         var keys = DeviceKeys.ForApp(storage);
         if (keys.Pub is null) return null;
         var client = new KeyholeClient(new Uri(origin, "/api/device-roles"), LocalFormIds.AppleBundleId, keys, transport);

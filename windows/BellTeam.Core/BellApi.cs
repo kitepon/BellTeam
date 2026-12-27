@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -37,8 +39,17 @@ public sealed class BellApi : IDisposable
     public string? SessionToken
     {
         get => client.DefaultRequestHeaders.Authorization?.Parameter;
-        set => client.DefaultRequestHeaders.Authorization = string.IsNullOrEmpty(value) ? null : new AuthenticationHeaderValue("Bearer", value);
+        set
+        {
+            if (value != SessionToken) ClearCache();
+            client.DefaultRequestHeaders.Authorization = string.IsNullOrEmpty(value) ? null : new AuthenticationHeaderValue("Bearer", value);
+        }
     }
+
+    // F71: the last member list body per path, sent back as If-None-Match; memory only.
+    private readonly ConcurrentDictionary<string, (EntityTagHeaderValue ETag, byte[] Body)> held = new();
+    public void ClearCache() => held.Clear();
+    private static bool IsMemberList(string path) => path == "/api/bots" || path.StartsWith("/api/bots?", StringComparison.Ordinal);
 
     public BellApi(Uri origin, HttpMessageHandler? handler = null, CookieContainer? cookies = null)
     {
@@ -208,15 +219,38 @@ public sealed class BellApi : IDisposable
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(limit ?? TimeSpan.FromSeconds(30));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        var list = request.Method == HttpMethod.Get && request.RequestUri?.OriginalString is { } path && IsMemberList(path) ? path : null;
+        (EntityTagHeaderValue ETag, byte[] Body) sent = default;
+        if (list is not null)
+        {
+            request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("gzip"));
+            if (held.TryGetValue(list, out sent)) request.Headers.IfNoneMatch.Add(sent.ETag);
+        }
         using var response = await client.SendAsync(request, timeout.Token);
+        // Before ValidateAsync: a 304 is this read's success, not a redirect to a sign-in.
+        if (response.StatusCode == HttpStatusCode.NotModified && sent.Body is not null) return (Parse<T>(sent.Body), 200);
         await ValidateAsync(response, timeout.Token);
         if (response.Content.Headers.ContentType?.MediaType != "application/json")
             throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_1);
-        try
+        var body = await response.Content.ReadAsByteArrayAsync(timeout.Token);
+        // The apps' handlers do not decompress, so the one request that asks for gzip reads it here.
+        if (response.Content.Headers.ContentEncoding.Contains("gzip"))
         {
-            return (await response.Content.ReadFromJsonAsync<T>(Json, timeout.Token)
-                ?? throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_2), (int)response.StatusCode);
+            using var plain = new MemoryStream();
+            using (var zip = new GZipStream(new MemoryStream(body), CompressionMode.Decompress)) zip.CopyTo(plain);
+            body = plain.ToArray();
         }
+        var value = Parse<T>(body);
+        if (list is not null)
+        {
+            if (response.Headers.ETag is { } tag) held[list] = (tag, body); else held.TryRemove(list, out _);
+        }
+        return (value, (int)response.StatusCode);
+    }
+
+    private static T Parse<T>(byte[] body)
+    {
+        try { return JsonSerializer.Deserialize<T>(new MemoryStream(body), Json) ?? throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_2); }
         catch (JsonException error) { throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_3(error.Message)); }
     }
 
@@ -331,5 +365,5 @@ public sealed class BellApi : IDisposable
         catch { response.Dispose(); throw; }
     }
 
-    public void Dispose() => client.Dispose();
+    public void Dispose() { ClearCache(); client.Dispose(); }
 }

@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Căutare nume fișier (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Căutare text integral...',
   'toast.handoffDone': 'Predare finalizată, Bot notificat',
+  'toast.handoffFailed': 'Notificarea de predare înapoi nu a putut fi trimisă botului: {message}',
   'err.aboveRoot': 'Acest dosar nu poate fi deschis de aici',
   'err.noPermission': 'Dosarul nu poate fi deschis din lipsă de permisiuni',
   'err.notFound': 'Calea nu a fost găsită',

@@ -12,11 +12,14 @@ export function dataKeys(o) {
     const dkAad = (id, n) => `lbt1/dk|${appId}|${id}|${n}`;
     const dataAad = (id, n, context) => `lbt1/data|${appId}|${id}|${n}|${context}`;
     const cached = new Map();
-    const drop = (id) => { const hit = cached.get(id); if (hit) {
+    const evict = (id) => { const hit = cached.get(id); if (hit) {
         for (const k of hit.data.keys.values())
             zero(k);
         cached.delete(id);
     } };
+    // counts the changes made here (rotate, retire, delete): a load that one of them overtook is not cached
+    const epochs = new Map();
+    const drop = (id) => { epochs.set(id, (epochs.get(id) ?? 0) + 1); evict(id); };
     async function newItem(id, n) {
         const dk = o.random(32);
         try {
@@ -27,9 +30,8 @@ export function dataKeys(o) {
             zero(dk);
         }
     }
-    const due = (dk) => { const newest = dk.items.find((i) => i.n === dk.current); return !!newest && now() - newest.created > o.rotateDays * DAY; };
-    async function load(id) {
-        const dk = (await o.read(id)) ?? o.missing();
+    const due = (dk) => { const newest = dk.items.find((i) => i.n === dk.current); return !!dk.rotatePending || (!!newest && now() - newest.created > o.rotateDays * DAY); };
+    async function load(id, dk) {
         const keys = new Map();
         try {
             for (const it of dk.items)
@@ -54,35 +56,53 @@ export function dataKeys(o) {
         await o.onRotated?.(id, n);
         return n;
     }
+    /** A due rotation, decided again under the lock: many callers that saw it due rotate once. */
+    async function rotateIfDue(id) {
+        const n = await o.locked(id, async () => (due((await o.read(id)) ?? o.missing()) ? rotateHeld(id) : undefined));
+        if (n !== undefined)
+            await o.onRotated?.(id, n);
+    }
     async function withDataKey(id, fn) {
-        const dk = (await o.read(id)) ?? o.missing();
-        if (due(dk))
-            await rotate(id);
-        return use(id, fn);
+        let dk = (await o.read(id)) ?? o.missing();
+        if (due(dk)) {
+            await rotateIfDue(id);
+            dk = (await o.read(id)) ?? o.missing();
+        }
+        return use(id, dk, fn);
     }
     /** withDataKey for a caller that already holds the owner's lock (it must not take it again): a due rotation runs inline and is told to `rotated`, which the caller reports after it leaves the lock. */
     async function withDataKeyHeld(id, fn, rotated) {
-        const dk = (await o.read(id)) ?? o.missing();
-        if (due(dk))
+        let dk = (await o.read(id)) ?? o.missing();
+        if (due(dk)) {
             rotated?.(await rotateHeld(id));
-        return use(id, fn);
-    }
-    async function use(id, fn) {
-        const hit = cached.get(id);
-        let data = hit && hit.until > now() ? hit.data : undefined;
-        if (!data) {
-            drop(id);
-            data = await load(id);
-            if (o.keyCacheSeconds > 0)
-                cached.set(id, { until: now() + o.keyCacheSeconds * 1000, data });
+            dk = (await o.read(id)) ?? o.missing();
         }
+        return use(id, dk, fn);
+    }
+    /**
+     * `dk` is the record just read: a cached entry is used only for the same current version and the same wrapped items, with no rotation owed. Version numbers alone
+     * would not do: a data set deleted and made again starts at 1 once more. A rotation elsewhere, or one that overtook a load, is seen the same way.
+     */
+    async function use(id, dk, fn) {
+        const hit = cached.get(id);
+        const items = dk.items.map((i) => `${i.n}:${i.keyName}:${i.blob}`).join("|");
+        let data = hit && hit.until > now() && !dk.rotatePending && hit.data.current === dk.current && hit.items === items ? hit.data : undefined;
+        if (!data) {
+            evict(id);
+            const epoch = epochs.get(id);
+            data = await load(id, dk);
+            // an overtaken load is not cached, and an entry that appeared while it loaded stays
+            if (o.keyCacheSeconds > 0 && epochs.get(id) === epoch && !cached.has(id))
+                cached.set(id, { until: now() + o.keyCacheSeconds * 1000, items, data });
+        }
+        // the cache's bytes are its own: each use gets a copy (taken before any await), so a drop never zeroes a key in use
+        const mine = cached.get(id)?.data === data ? { current: data.current, keys: new Map([...data.keys].map(([n, k]) => [n, new Uint8Array(k)])) } : data;
         try {
-            return await fn(data);
+            return await fn(mine);
         }
         finally {
-            if (!cached.has(id))
-                for (const k of data.keys.values())
-                    zero(k);
+            for (const k of mine.keys.values())
+                zero(k);
         }
     }
     const seal = (id, context, plain) => withDataKey(id, async ({ current, keys }) => {
@@ -120,6 +140,8 @@ export function dataKeys(o) {
     /** Moves the id's items wrapped under key name `from` to `to`; answers how many it moved. Resumable: an item already under `to` is left. */
     function rewrap(id, from, to) {
         return o.locked(id, async () => {
+            if (!(await o.read(id)))
+                return 0; // deleted since it was listed
             let moved = 0;
             await o.update(id, async (dk) => {
                 const items = [];

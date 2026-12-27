@@ -102,6 +102,8 @@ function sidecarTakeDownload(endpoint, slot, guid) {
   })
 }
 
+// Replies from our own sidecar (accessibility tree, DOM capture, screenshots) easily pass the 2 MiB app-facing cap.
+const MAX_CDP_MESSAGE_BYTES = 64 * 1024 * 1024
 const INPUT_AX_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'spinbutton'])
 
 export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdpTimeoutMs = 20_000 }) {
@@ -109,7 +111,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
   if (!launched?.wsEndpoint) throw browserError('BROWSER_SIDECAR_INVALID', 502, 'Sidecar did not return a CDP WebSocket endpoint')
   // The sidecar's Chromium listens on its own loopback only; the parent reaches CDP through the sidecar: its unix socket, or http://host:port on the project network.
   const tcp = /^https?:\/\//u.test(sidecarEndpoint)
-  const ws = await connectWebSocketClient(tcp ? new URL(new URL(launched.wsEndpoint).pathname, sidecarEndpoint.replace(/^http/u, 'ws')).href : launched.wsEndpoint, tcp ? {} : { socketPath: sidecarEndpoint })
+  const ws = await connectWebSocketClient(tcp ? new URL(new URL(launched.wsEndpoint).pathname, sidecarEndpoint.replace(/^http/u, 'ws')).href : launched.wsEndpoint, { maxPayload: MAX_CDP_MESSAGE_BYTES, ...(tcp ? {} : { socketPath: sidecarEndpoint }) })
 
   let nextId = 1
   const pending = new Map()
@@ -331,8 +333,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
       const axTree = await sendCdp('Accessibility.getFullAXTree', {}, sid).catch(() => null)
       const axCandidates = Array.isArray(axTree?.nodes) ? extractAxInteractiveCandidates(axTree.nodes) : []
       if (axCandidates.length > 0) {
-        const enriched = []
-        for (const cand of axCandidates.slice(0, limit * 2)) {
+        // Sent together on the one CDP link: a round trip per element took 120 ms for 600 of them.
+        const enriched = await Promise.all(axCandidates.slice(0, limit * 2).map(async cand => {
           const boxRes = await sendCdp('DOM.getBoxModel', { backendNodeId: cand.backendNodeId }, sid).catch(() => null)
           const box = boxFromQuad(boxRes?.model?.content)
           // The AX tree exposes no input type: ask the backing DOM node, and never let a password's value reach the snapshot (text falls back to value when unnamed).
@@ -343,8 +345,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
             secret = String(desc?.node?.nodeName ?? '').toLowerCase() === 'input'
               && attrs.some((a, idx) => idx % 2 === 0 && a.toLowerCase() === 'type' && String(attrs[idx + 1] ?? '').toLowerCase() === 'password')
           }
-          enriched.push({ ...(secret ? { ...cand, value: '', text: cand.name, type: 'password' } : cand), visible: Boolean(box), box })
-        }
+          return { ...(secret ? { ...cand, value: '', text: cand.name, type: 'password' } : cand), visible: Boolean(box), box }
+        }))
         const ordered = enriched.filter(e => e.visible).concat(enriched.filter(e => !e.visible)).slice(0, limit)
         const numbers = targetUidNumbers.get(targetId) ?? { next: 1, byNode: new Map() }
         const interactive = ordered.map((item, i) => {
@@ -818,8 +820,9 @@ function parseMcpToolJson(result, method) {
   catch { throw browserError('EXTERNAL_BROWSER_INVALID_RESPONSE', 502, `Invalid JSON from chrome-ops-mcp ${method}`) }
 }
 
-export function wrapChromeOpsToolCaller({ callTool, close = async () => {} }) {
+export function wrapChromeOpsToolCaller({ callTool, close = async () => {}, closed = undefined }) {
   return {
+    closed,
     async checkConnected() {
       const status = await callTool('chrome_status', {})
       if (!status?.connected) {
@@ -866,6 +869,7 @@ export function createChromeOpsMcpClientFactory({ project, terminals = () => nul
         ...(target.ssh.host_key_alias ? ['-o', `HostKeyAlias=${target.ssh.host_key_alias}`] : []),
         '-o', `IdentityAgent=${target.ssh.identity_agent}`,
         '-o', 'ForwardAgent=no', '-o', 'ClearAllForwardings=yes',
+        '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=3', // a dead network ends ssh, which closes the transport
         '-p', String(target.port ?? 22),
         `${target.user}@${target.host}`, '--', command,
       ]
@@ -875,6 +879,7 @@ export function createChromeOpsMcpClientFactory({ project, terminals = () => nul
     }
 
     const mcpClient = new Client({ name: 'bellteam-browser-external', version: '0.1.0' }, { capabilities: {} })
+    const closed = new Promise(resolve => { mcpClient.onclose = resolve }) // child exit or close(); a promise so a late listener still hears it
     try {
       await mcpClient.connect(new StdioClientTransport({ ...transportSpec, stderr: 'ignore' }))
     } catch {
@@ -883,6 +888,7 @@ export function createChromeOpsMcpClientFactory({ project, terminals = () => nul
     const wrapped = wrapChromeOpsToolCaller({
       callTool: async (name, args = {}) => parseMcpToolJson(await mcpClient.callTool({ name, arguments: args }), name),
       close: () => mcpClient.close().catch(() => {}),
+      closed,
     })
     try {
       await wrapped.checkConnected()
@@ -899,7 +905,7 @@ export function createExternalChromeOpsDriver({ externalClient }) {
     throw browserError('EXTERNAL_BROWSER_OFFLINE', 503, 'External Chrome Ops MCP is not configured or reachable')
   }
   return {
-    onTargetEvent() { return () => {} },
+    onTargetEvent(handler) { void externalClient.closed?.then(() => handler({ type: 'closed' })); return () => {} },
     async createTab(url) {
       const res = await externalClient.openTab(url)
       return { targetId: String(res.tabId), url: res.url ?? url, title: res.title ?? url }

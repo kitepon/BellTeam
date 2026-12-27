@@ -19,6 +19,41 @@
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
 
+## 操作引き継ぎの完了（`POST /api/browser/sessions/:id/handoff-complete`）
+
+Bot への通知が受け付けられてから状態を移す。セッションに `ownerBotId` が無ければ通知せず完了する（200）。
+
+| 状態 | 事象 | 次の状態 |
+| --- | --- | --- |
+| 引き継ぎ待ち（`handoffReason` あり） | 完了操作・通知の受付成功 | 完了（`handoffReason` を消して状態配信、認証ページは再読込。200） |
+| 引き継ぎ待ち | 完了操作・通知が例外／`failed`／`refused`（502）、または送信口なし（503） | 引き継ぎ待ちのまま（`BROWSER_HANDOFF_NOTIFY_FAILED`、`message` は利用者向けの短文、原因は stderr）。出口は押し直しかセッション終了 |
+| 通知待ちの間にセッション終了、または Bot が次の引き継ぎを依頼 | 通知の受付成功 | 何も消さず 200 |
+
+通知待ちの状態は保存しない（本体再起動でセッションごと消える）。
+
+## Abandoned sessions (handovers and external Chrome)
+
+Sessions live only in Body memory. Two ways out exist for the ones the idle reaper leaves behind.
+
+- A handover (`handoffReason` set) has a fixed bound of 24 h without activity instead of `idleTimeoutSec`. Activity is any Bot or Owner call, a repeated handover request, or a live-ws message. A session with any subscriber is never expired, so a login in progress is not cut. Expiry is the ordinary session close, run by the same 30 s reaper and by the capacity check; early eviction for capacity still never takes a handover. A subscriber leaving also counts as activity. A Gemini slot whose login tab is closed this way is stopped by the gemini-tab reconcile. The Bot's next call gets `BROWSER_SESSION_NOT_FOUND` and it may open and hand over again.
+- An external Chrome session is bound to its `chrome-ops-mcp` transport. When the transport closes, the driver is evicted exactly like a closed sidecar CDP socket (`lf-cdp-close`), and the next `browser_open` connects again. The SSH transport sends `ServerAliveInterval=30` / `ServerAliveCountMax=3`, so a dead network closes it within about 90 s.
+
+```mermaid
+flowchart LR
+  T[reaper 30 s / capacity check] -->|no subscriber, idle 24 h| S[engine sessions]
+  C[chrome-ops-mcp transport over ssh] -->|closed| D[external driver] -->|type closed| E[evictDriver] --> S
+```
+
+## Live view flow control (`browser-live-ws`)
+
+Client messages added for hidden or slow viewers. A client that sends none of them behaves as before.
+
+- `{type:"visibility", visible:boolean}`, or `?visible=0` on the WS URL: a paused subscriber gets no `frame` / `dom_snapshot` / `dom_patch` / `dom_scroll`, and its WebRTC peer is closed silently. It still gets `state`, `renderMode`, `pong` and errors, and its input, resize and navigate still apply. Screencast and DOM watch run only while at least one subscriber is Active.
+- `{type:"domPatch", baseSeq?}`, or `?domPatch=1`: later mirrors to this subscriber are splices against the last mirror actually written to it. The first message on a socket only opts in; `baseSeq: null`, or a repeat whose `baseSeq` differs from that mirror (or is absent), gets the full `dom_snapshot` again. A mirror equal to the last written one (tab, HTML, viewport) is not sent to anyone; a changed scroll position goes as `dom_scroll`.
+- `dom_patch` carries the `dom_snapshot` fields without `html`, plus `baseSeq`, `prefix`, `suffix` (UTF-16 units kept from each end of the base, never overlapping, never splitting a surrogate pair) and `insert`: `html = base.slice(0, prefix) + insert + base.slice(base.length - suffix)`.
+- Slow peer: while the socket is congested only the newest `frame` or mirror is held, and it is written on drain (the splice is computed then). Other messages are never dropped.
+- Sidecar CDP connection: replies up to 64 MiB (the app-facing socket keeps 2 MiB).
+
 ## DOM ミラー（Phase 1、既定の表示方式）
 
 設計の正本は [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md)（トロニー）。`browser-live-ws` への追加メッセージだけで、既存の `state` / `frame` / `mouse` / `wheel` / `key` / `insertText` は変えない。
@@ -240,6 +275,26 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | l3-suppressed | Launcher.Serving | the same condition within 10 min of the previous self-exit, or before 60 s uptime | Launcher.Serving | limit: no exit (l3Suppressed true, status stays Degraded); the restart operation is the way out | l3-suppressed, rts-self-exit-bound |
 | l3-sigterm | Launcher.Serving | SIGTERM (operator restart, docker stop) | Stopped | stop: reason sigterm written to .boot.json, exit 0 | l3-sigterm |
 | rt-legacy | Runtime.Unknown | first read: /v1/status answers 404 NOT_FOUND while /healthz answers (a runtime image older than the managed runtime, for example after a Body swap by an older updater that did not move the sidecar) | Runtime.Ready | none (build.version legacy, converged false, actionRequired true: the restart pulls the pin; an image that answers neither stays a failed read) | rt-legacy |
+| lf-pause | LiveSub.Active | visibility false while another subscriber is Active | LiveSub.Paused | no picture to it; its WebRTC peer closed | lf-pause |
+| lf-pause-last | LiveSub.Active | the last Active subscriber pauses or disconnects and only paused ones remain | LiveSub.Paused | stop: screencast and DOM watch stop, the cached picture and the subscriptions stay (not idle-reaped) | lf-pause-last |
+| lf-resume | LiveSub.Paused | visibility true | LiveSub.Active | cached picture at once, then the stream restarts if stopped (fresh picture even for a static page) | lf-resume |
+| lf-paused-attach | LiveSub.Absent | WS opens with ?visible=0 | LiveSub.Paused | no bringToFront, no stream, no picture | lf-paused-attach |
+| lf-paused-change | LiveSub.Paused | navigate, resize or a new URL while nobody is Active | LiveSub.Paused | stale pictures dropped, no stream started; webrtc_offer refused (unavailable) | lf-paused-change |
+| lf-slow-peer | LiveSub.Active | pictures while the socket is congested | LiveSub.Active | limit: one held picture, newest wins, written on drain; dropped on pause, tab or mode switch and disconnect | lf-slow-peer |
+| lf-base-patch | DomBase.None | domPatch opted in, a full mirror written, then a changed one | DomBase.Ready | dom_patch against the written mirror; tab, mode or stream switch returns to DomBase.None | lf-base-patch |
+| lf-base-same | DomBase.Ready | a capture equal to the written mirror | DomBase.Ready | nothing sent (dom_scroll if only the scroll moved) | lf-base-same |
+| lf-base-resync | DomBase.Ready | domPatch with baseSeq null, or repeated with a different or no baseSeq | DomBase.Ready | full dom_snapshot again (deferred while Paused) | lf-base-resync |
+| lf-cdp-close | Driver.Ready | the sidecar CDP socket closes (Chromium gone, sidecar restart, release, over the cap) | Stopped | stop: every session of that driver instance leaves the list, subscriber sockets close, Bot calls get BROWSER_SESSION_NOT_FOUND; the next browser_open makes a new driver | lf-cdp-close |
+| sc-ready-timeout | Slot.Starting | /json/version never answers | Slot.Absent | timeout: Chromium and its Xvfb are both stopped | sc-ready-timeout |
+| lf-gone-active | LiveSub.Active | WS closes or errors | Stopped | stop: the subscriber, its peer, its held picture and its base are dropped; with no subscriber left the stream and the cache go too | lf-gone |
+| lf-gone-paused | LiveSub.Paused | WS closes or errors | Stopped | stop: as LiveSub.Active; a reconnect starts Active unless it asks ?visible=0 | lf-gone |
+| lf-gone-session | LiveSub.Absent | WS opens for a session that is gone | Stopped | error: BROWSER_SESSION_NOT_FOUND, socket closed | lf-gone |
+| lf-gone-base-none | DomBase.None | WS closes | Stopped | stop: nothing kept | lf-gone |
+| lf-gone-base-ready | DomBase.Ready | WS closes | Stopped | stop: the base goes with the subscriber; a reconnect gets a full mirror | lf-gone |
+| ho-expire | Handoff.Waiting | no subscriber and no activity for 24 h (reaper or capacity check) | Stopped | timeout: session closed as by a manual close; its slot and capacity are freed | ho-expire |
+| ho-watched | Handoff.Waiting | older than 24 h but a subscriber is attached, or activity within 24 h | Handoff.Waiting | limit: not expired | ho-watched |
+| ext-closed | ExternalDriver.Ready | the chrome-ops-mcp transport closes (ssh exit, keepalive lost, server exit) | Stopped | stop: its sessions leave the list and their subscriber sockets close; the next browser_open makes a new driver | ext-closed |
+| gt-tabless-slot | GeminiSlot.TabGone | reconcile finds a seat with no tab and no fork, idle for idleMs or deleted | GeminiTab.Absent | stop: the seat's Xvfb and Chromium released | gt-tabless-slot |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。

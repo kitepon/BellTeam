@@ -360,12 +360,16 @@ async resync(bot, current, signal, reason) {
   }
 
   async write(signal) {
+    const body = `${JSON.stringify({ schema: 'bellteam.self-turns.v1', bots: this.state })}\n`
+    // F34: a read that changed nothing does not rewrite the file. A failed write leaves `written` as it was, so the next save retries.
+    if (body === this.written) return
     await mkdir(dirname(this.statePath), { recursive: true })
     const temporary = `${this.statePath}.${process.pid}.tmp`
     try {
-      await writeFile(temporary, `${JSON.stringify({ schema: 'bellteam.self-turns.v1', bots: this.state })}\n`, { mode: 0o600 })
+      await writeFile(temporary, body, { mode: 0o600 })
       signal?.throwIfAborted()
       await rename(temporary, this.statePath)
+      this.written = body
     } finally { await rm(temporary, { force: true }) }
   }
 }

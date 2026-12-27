@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Hae tiedostoa (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Kokotekstihaku...',
   'toast.handoffDone': 'Botille ilmoitettiin ohjauksen palautuksesta',
+  'toast.handoffFailed': 'Palautusilmoitusta ei voitu lähettää botille: {message}',
   'err.aboveRoot': 'Tätä kansiota ei voi avata täältä',
   'err.noPermission': 'Ei oikeutta avata tätä kansiota',
   'err.notFound': 'Polkua ei löytynyt',

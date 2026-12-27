@@ -35,7 +35,7 @@ flowchart TD
 
 Host prefixは `/srv/bellteam/shared/tools/bellteam-container-update-host`。releases/SHAにroot-owned全code/import/既installer closure、catalogに信頼済catalog、state0700/通常file0600、socket親root:1001/0750とupdate.sock0660。各祖先まで非symlink/root管理/非特権write禁止。実Hostの既shared祖先が成立しなければ権限を奪わず設置拒否する。normalへsocket親だけRO bindし `/run/bellteam-updater/update.sock` へ接続する。state/code/catalog/Docker socketをnormalへ渡さない。同1001子とのOS隔離とOwner本人性をpeer UIDだけで保証しない。
 
-`src/container-update-client.mjs:createContainerUpdateClient()` がcapabilities()/catalog(componentId)/plan({planId,catalogSha256,versionId})/start({requestId,planId,confirmContainerRestart})/operation(requestId)を提供する。checkCatalog()は閉操作`checkCatalog`（params `{}`）で、Host内の公式catalog取得`refresh_catalog`を要求時にも実行し、結果の`catalog/refresh.json`記録`{status,checkedAt,error}`を返す。取得失敗はstatus:failedの記録として返し503にしない。`refresh_catalog`はモジュール内一つの`threading.Lock`で直列化し、背景の15分thread・要求・同一process内の他要求が同時に二つのcatalogを入れ替えない（実行中なら待つ。`with`が戻り/例外で解放する）。このcheckCatalogだけclient timeoutを6分とし（取得3回×15秒＋検証120秒×待ち一回分）、他callは5秒のまま。requestIdとplanIdは共通API UUIDv4。planは正式catalogのcontainer/platform/versionを選択し現CID/image/sourceを固定、5分期限。startは再起動確認と現前提を再検証し、同ID異plan/別ID並行を拒否。送信後の期限・応答欠測はunknownとして同ID GETへ戻し、自動再発行しない。
+`src/container-update-client.mjs:createContainerUpdateClient()` がcapabilities()/catalog(componentId)/plan({planId,catalogSha256,versionId})/start({requestId,planId,confirmContainerRestart})/operation(requestId)を提供する。checkCatalog()は閉操作`checkCatalog`（params `{}`）で、Host内の公式catalog取得`refresh_catalog`を要求時にも実行し、結果の`catalog/refresh.json`記録`{status,checkedAt,error}`を返す。取得失敗はstatus:failedの記録として返し503にしない。`refresh_catalog`はモジュール内一つの`threading.Lock`で直列化し、背景の15分thread・要求・同一process内の他要求が同時に二つのcatalogを入れ替えない（実行中なら待つ。`with`が戻り/例外で解放する）。checkCatalogのclient timeoutは6分（取得3回×15秒＋検証120秒×待ち一回分）。plan・start・operation読み・admitJob・updateJob・memory limit適用・companion再起動はconnectだけ5秒で、frame送信後は応答を待つ（[update-jobs](update-jobs.md)）。他callは5秒。requestIdとplanIdは共通API UUIDv4。planは正式catalogのcontainer/platform/versionを選択し現CID/image/sourceを固定、5分期限。startは再起動確認と現前提を再検証し、同ID異plan/別ID並行を拒否。応答欠測はunknownとして同ID GETへ戻し、自動再発行しない。
 
 `container-update-host.py`のCLIは引数無し受付、固定--worker UUID、root限定--probe/--refresh-catalog/--install-catalogだけ。operationはcapabilities/catalog/checkCatalog/plan/start/getの閉集合、一接続一frame、JSON UTF8 64KiB/5秒/同時16、未知key/型/偽peerを作用前拒否。callerに任意entry/path/URL/env/Docker引数を供給させない。root stateにintentをfsyncしてから別worker serviceを起動し、workerの一回claim・PID出生/unit・永続ACK後だけaccepted。daemon再起動でunknownを再発行しない。
 
@@ -47,7 +47,7 @@ root管理のnormalモデルと固定設置先を使い、現在CID/source/image
 
 受付intentとworker受領の間、又は副作用中に失った処理はunknownを保持し、同ID又は別IDへ自動再発行しない。current/previousはledgerへの参照だけで、同target/時刻を要求同一性に使わない。root正常log/公開結果に要求自由本文/秘密/Host絶対pathを返さない。旧ledger/active codeを世代pruneで消さない。 期限切れplanのpruneはcurrent/previous pointerと未終端(unknown)operationが参照するplanを残す（reconciliation/終端bridgeが読む）。
 
-getはworkerの短い台帳公開と競合した時、既ledger排他の解放を待ってから最新原本を読む。worker消失の判定・unknown保存も同じ排他内に保つ。clientの5秒通信期限、受付/workerの非待機排他と一回claimは維持する。通信期限や実worker消失は引き続きunknownとして扱い、設置completedを親の交換成功へ補完しない。
+plan・start・getは台帳の短い読み書きと競合した時、ledger排他の解放を待つ（`HOST_UPDATE_BUSY`で断らない）。getは最新原本を読む。worker消失の判定・unknown保存も同じ排他内に保つ。clientの5秒通信期限、受付/workerの非待機排他と一回claimは維持する。通信期限や実worker消失は引き続きunknownとして扱い、設置completedを親の交換成功へ補完しない。
 
 保存済みphase unknownはgetでworker消失へ再分類せず、元error/updatedAt/原本bytesを保持する。実行例外のHOST_UPDATE_EXECUTION_UNKNOWNを、正常にworkerが終了した後のgetでHOST_UPDATE_WORKER_LOSTへ上書きしない。適用中に本人性を失ったworkerは従来どおり一回unknownを保存する。unknownをTERMINAL集合へ追加せず、新規要求/並行実行の既拒否と同UUIDの非再実行を維持する。保存原本に無い過去の原因や配置成否を復元したとは扱わない。
 

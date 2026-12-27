@@ -109,6 +109,7 @@ class ModuleHostTest(unittest.TestCase):
     def test_installer_uses_only_fixed_privileges_same_image_private_volume_and_readonly_input(self):
         plan = self.module_plan(); directory = self.prefix / 'state/operations' / str(uuid.uuid4()); directory.mkdir()
         module.atomic(directory / 'module-volume.json', {'privateVolume': 'fixture_state'})
+        self.updater.progress = lambda *args: None  # direct installer call: no job record to move
         commands = []
         def command(args, **options):
             commands.append(args)
@@ -149,7 +150,7 @@ class ModuleHostTest(unittest.TestCase):
         self.updater.command = lambda args, **options: command(args, **options) if args[1] == 'container' else b'{"privateVolume":"foreign"}'
         with self.assertRaises(module.Failure): module.HostUpdater.module_volume(self.updater, self.current, directory)
 
-    def test_installer_timeout_stays_unknown_and_same_uuid_never_runs_the_helper_again(self):
+    def test_installer_timeout_is_recorded_failed_and_same_uuid_never_runs_the_helper_again(self):
         self.config['docker'] = '/fixture/docker'; self.updater.execute = self.updater.install
         calls = []
         def command(args, **options):
@@ -159,7 +160,7 @@ class ModuleHostTest(unittest.TestCase):
         args = {'requestId': identifier, 'planId': plan['planId'], 'confirmContainerRestart': False}
         with patch.object(module, 'publication_opener', return_value=self.fake_opener()):
             self.updater.start(args); self.join()
-        self.assertEqual(self.updater.get(identifier)['phase'], 'unknown')
+        self.assertEqual(self.updater.get(identifier)['phase'], 'failed')
         self.updater.start(args)
         self.assertEqual(len(calls), 1)
 

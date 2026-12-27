@@ -41,9 +41,11 @@ export async function configureHarnesses(bots, home = runtimeHome(), { run = exe
       report(`BellTeam Aiterm: hookの登録に使う値を用意できませんでした（${safeMessage(error)}）`)
     }
   }
+  let personalFailures = []
   try {
-    await productEntries(home, { run, report, relay: await relay(), personalMcps, ...(vars ? { vars } : {}) })
+    personalFailures = (await productEntries(home, { run, report, relay: await relay(), personalMcps, ...(vars ? { vars } : {}) }))?.personalFailures ?? []
   } catch (error) {
+    personalFailures = [`MCPと hook の登録を適用できませんでした（${safeMessage(error)}）`]
     report(`BellTeam products: 製品のMCP・hook登録を適用できませんでした（${safeMessage(error)}）`)
   }
   // 旧登録（native以外）の席だけ、Aitermの公開登録関数で親配送hookを登録する。登録できなくてもBotは動かし、理由を記録する。
@@ -55,6 +57,7 @@ export async function configureHarnesses(bots, home = runtimeHome(), { run = exe
   } catch (error) {
     report(`BellTeam Aiterm: 親配送のhookを登録できませんでした（${safeMessage(error)}）`)
   }
+  return { personalFailures }
 }
 
 // CodexとCursorはMCPプロセスへ HOME・PATH・SHELL・TERM しか渡さない。Aitermは自分の環境を、開く端末へ受け継ぐ。

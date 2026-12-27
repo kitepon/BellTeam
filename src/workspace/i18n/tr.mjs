@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Dosya adı ara (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Tam metin ara...',
   'toast.handoffDone': 'Bot, devir tamamlandı bilgisiyle bilgilendirildi',
+  'toast.handoffFailed': 'Geri devir bildirimi bota gönderilemedi: {message}',
   'err.aboveRoot': 'Bu klasör buradan açılamaz',
   'err.noPermission': 'İzin olmadığından bu klasör açılamıyor',
   'err.notFound': 'Yol bulunamadı',

@@ -17,6 +17,7 @@ test('verified reader interface drives different real engine bundles through gen
   const signedRoot = join(root, 'signed'), versionId = 'a'.repeat(64), sourceCommit = 'b'.repeat(40)
   await mkdir(signedRoot)
   await cp(fileURLToPath(new URL('../src', import.meta.url)), join(signedRoot, 'src'), { recursive: true })
+  await cp(fileURLToPath(new URL('../integrations/ratchet', import.meta.url)), join(signedRoot, 'integrations/ratchet'), { recursive: true })
   await symlink(await realpath(new URL('../node_modules', import.meta.url)), join(signedRoot, 'node_modules'), 'dir')
   const business = join(signedRoot, 'src/bot-administration.mjs'), before = await readFile(business, 'utf8')
   assert.ok(before.includes('return { ...bot,'))

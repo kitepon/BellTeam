@@ -67,7 +67,9 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   // Nobody is refused by the facade's own timers (nudge, deliver, the refresh loop): their errors carry the cause but are not filed; the next tick tries again (BugHub d0a42588).
   const refuse = (cause, method) => { if (!BACKGROUND.has(method) && method !== 'refresh') try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
   const fail = (error, method, params) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge(naturalFor(params)) : PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : refuse(causeOf(error), method)
-  const send = (method, params) => Promise.resolve().then(() => controller.request(method, params)).catch(error => { throw fail(error, method, params) })
+  // A cancelled read is not an outage: it is rethrown as it is and nothing is filed.
+  const send = (method, params, signal) => Promise.resolve().then(() => controller.request(method, params, ...(signal ? [{ signal }] : [])))
+    .catch(error => { throw signal?.aborted ? error : fail(error, method, params) })
 
   // A lane is busy until the child finishes the write (the call's completion), not at the parent's IPC deadline: sent order stays child order.
   // Seat writes are taken first; a background write goes when no seat write could be sent now.
@@ -81,28 +83,36 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
         if (!job.waitForCompletion && !job.pending && !NO_AGE_EXPIRY.has(job.method) && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
         busyLanes.add(job.lane); job.sent = true
         const finish = () => { busyLanes.delete(job.lane); pump() }
-        const sendJob = params => {
+        // refused: an older child's LATTICE_INVALID goes there, and the lane stays held for it.
+        const sendJob = (params, refused = null) => {
           let request
           try { request = controller.request(job.method, params) } catch (error) { request = Promise.reject(error) }
+          const release = () => { Promise.resolve(request.completion ?? request).then(() => {}, () => {}).finally(finish) }
           // A write answered PENDING that outlives its IPC deadline still lands in the child: its real answer, not the deadline, is the outcome (lattice-child.md, Late answer).
           const settle = error => job.reject(fail(error, job.method, job.params))
-          request.then(job.resolve, error => job.late && error?.code === 'LATTICE_IPC_TIMEOUT' && request.completion ? Promise.resolve(request.completion).then(job.resolve, settle) : settle(error))
-          Promise.resolve(request.completion ?? request).then(() => {}, () => {}).finally(finish)
-        }
-        // Read at dispatch so a switch saved while the sweep was queued applies to this sweep.
-        if (job.method === 'nudge' && reminders) {
-          // Every chart the child knows, minus the ones switched OFF (a default ON covers charts with no setting).
-          void Promise.resolve(controller.request('charts', {})).then(({ charts }) => reminders.enabledOf(charts.map(chart => chart.projectId))).then(projectIds => sendJob({ projectIds }), () => {
-            job.reject(refuse('NUDGE_CHARTS_FAILED', 'nudge'))
-            finish()
+          if (refused) request.then(value => { job.resolve(value); release() }, error => {
+            if (error?.code === 'LATTICE_INVALID') return refused()
+            settle(error); release()
           })
-        } else sendJob(job.params)
+          else {
+            request.then(job.resolve, error => job.late && error?.code === 'LATTICE_IPC_TIMEOUT' && request.completion ? Promise.resolve(request.completion).then(job.resolve, settle) : settle(error))
+            release()
+          }
+        }
+        // Mixed versions: a child older than the self-applied switches needs the list. Every chart it knows, minus the ones switched OFF (a default ON covers charts with no setting).
+        const listed = () => void Promise.resolve(controller.request('charts', {})).then(({ charts }) => reminders.enabledOf(charts.map(chart => chart.projectId))).then(projectIds => sendJob({ projectIds }), () => {
+          job.reject(refuse('NUDGE_CHARTS_FAILED', 'nudge'))
+          finish()
+        })
+        // The child reads the switches itself (reminders.read) when the sweep runs.
+        if (job.method === 'nudge' && reminders) sendJob({}, listed)
+        else sendJob(job.params)
       }
     }
   }
 
   // A seat run that writes nothing (Flora's classifier, shared with the child) is a read too.
-  const call = (method, params, waitForCompletion = false) => READS.has(method) || method === 'run' && latticeRunReads(params) ? send(method, params) : new Promise((resolve, reject) => {
+  const call = (method, params, waitForCompletion = false, signal) => READS.has(method) || method === 'run' && latticeRunReads(params) ? send(method, params, signal) : new Promise((resolve, reject) => {
     const queue = queues[BACKGROUND.has(method) ? 'background' : 'seat']
     const job = { method, params, waitForCompletion, lane: latticeWriteLane(method, params), queuedAt: now(), sent: false, answered: false, timer: null,
       resolve: value => { late(job, { value }); job.answered = true; clearTimer(job.timer); resolve(value) }, reject: error => { late(job, { error }); job.answered = true; clearTimer(job.timer); reject(error) } }
@@ -178,8 +188,8 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     chart: projectId => call('chart', { projectId }),
     // One page of the closed trees' finished cards (README L24, a457); before = a previous page's `next` or null, limit 1-100.
     history: ({ projectId, before = null, limit = 50 }) => call('history', { projectId, before, limit }),
-    async run({ from, projectId, args, input = null, name }, { waitForCompletion = false } = {}) {
-      const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }) }, waitForCompletion)
+    async run({ from, projectId, args, input = null, name }, { waitForCompletion = false, signal } = {}) {
+      const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }) }, waitForCompletion, signal)
       // The run may have written the chart; its subscribers get the new snapshot now, not at the next tick.
       if (subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {})
       return value
@@ -241,7 +251,9 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
       }
     }
     if (method === 'members.list') return { members: (await bots.listForClient()).map(item => ({ id: text(item.id), name: text(item.name),
-      color: text(item.color), avatarVersion: text(item.avatarVersion), deleting: item.deleting === true })) }
+      color: text(item.color), avatarVersion: text(item.avatarVersion), deleting: item.deleting === true,
+      // Asked for only by a newer lattice child (older ones reject unknown keys).
+      ...(params.jobTitle === true && typeof item.jobTitleId === 'string' ? { jobTitleId: item.jobTitleId } : {}) })) }
     // Nudge (README L15): only 'working' means running; anything else, or no turn port, reads 'unknown'.
     // runningState = turn or own CLI work, never a schedule (Owner 2026-11-14, a72); older bodies fall back to currentTurn.
     const turnOf = async id => {

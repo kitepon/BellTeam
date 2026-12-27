@@ -60,13 +60,15 @@ struct MessageText: View, Equatable {
 
     /// 会話の本文を画面の外で組み立てておく。行は最初の配置から完成した本文と高さで出る。
     static func prerender(_ sources: [String], environment: EnvironmentValues) async {
-        await EnrichedMarkdownText.prerender(environment.openWorkspacePath == nil ? sources : sources.map(WorkspacePathLinks.linkify), flags: flags,
+        let shown = environment.openWorkspacePath == nil ? sources
+            : await Task.detached(priority: .userInitiated) { sources.map(WorkspacePathLinks.linked) }.value
+        await EnrichedMarkdownText.prerender(shown, flags: flags,
                                              theme: theme(fontSize: BellTheme.messageFontSize, lineSpacing: 4),
                                              environment: environment)
     }
 
     var body: some View {
-        EnrichedMarkdownText(openWorkspacePath == nil ? source : WorkspacePathLinks.linkify(source), flags: Self.flags)
+        EnrichedMarkdownText(openWorkspacePath == nil ? source : WorkspacePathLinks.linked(source), flags: Self.flags)
             .markdownTheme(Self.theme(fontSize: fontSize, lineSpacing: lineSpacing))
             .markdownSelectable(true)
             .markdownSelectionColor(BellTheme.violet)

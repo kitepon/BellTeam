@@ -101,6 +101,7 @@
     "test/workspace-browser-room-tabs.test.mjs",
     "test/workspace-browser-sessions.test.mjs",
     "test/workspace-files.test.mjs",
+    "test/workspace-perf.test.mjs",
     "test/workspace-i18n.test.mjs"
   ]
 }

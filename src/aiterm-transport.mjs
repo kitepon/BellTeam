@@ -817,11 +817,8 @@ export class AitermTransport {
     const freshAcp = acp && firstWake && (observed?.exists === false && observed.state === 'missing')
     const selectedAcp = antigravity ? harness : (keepAcp || freshAcp ? acp : null)
     const strictAcp = antigravity || keepAcp
-    const foxCodexFixture = !setupTest && !activeRecord && harness === 'codex-cli' && !fallback && bot.id === 'bot-dbd98e1a'
-      && currentSession === bot.id && (!boundSession || boundSession === bot.id)
-      && bot.terminalId === 'fox-windows' && bot.projectRoot === String.raw`C:\Users\kite_\BellTeam\codex-machine-fox-fixture-20261129`
     const codexObserved = harness === 'codex-cli' && !legacyResume ? sharedObservation : null
-    const useCodexMachine = keepCodexMachine || foxCodexFixture
+    const useCodexMachine = keepCodexMachine
       || (harness === 'codex-cli' && !legacyResume && (
         (codexObserved?.exists === true && codexObserved.harness === 'codex-machine')
         || (firstWake && codexObserved?.exists === false && codexObserved.state === 'missing')
@@ -897,7 +894,7 @@ export class AitermTransport {
             return invoke({ ...plain, append_system_prompt: baseCallerContext })
           }
         }
-        return foxCodexFixture || strictAcp ? call(args)
+        return strictAcp ? call(args)
           : launchWithMachine(args, call, name => { codeModeSkipped = name }, name => { machineSkipped = name })
       }
       try { launch = await launchWith(launchArgs) } catch (error) {
@@ -2568,7 +2565,7 @@ export class AitermTransport {
       let turnCompleted = false
       try {
         let failure = null
-        await Promise.race([watch.ended, wordsOnly ? watch.ended : this.waitUntilDone(turn, watch.stop.signal, session)
+        await Promise.race([watch.ended, wordsOnly ? watch.ended : this.waitUntilDone(turn, watch.stop.signal, session, null, lease?.client ?? null)
           .then(() => { turnCompleted = true }, error => { failure = error; turnCompleted = error.turnCompleted === true })])
         const seen = await interim?.stop()
         if (!failure || watch.stop.signal.aborted) return
@@ -2794,7 +2791,7 @@ export class AitermTransport {
     const background = (async () => {
       const interim = onInterim ? this.followInterim(sessionName, receipt, onInterim, { client: native.client }) : null
       try {
-        const completion = await this.waitUntilDone(receipt).finally(() => interim?.stop())
+        const completion = await this.waitUntilDone(receipt, null, receipt.session_id, null, native.client).finally(() => interim?.stop())
         const text = await this.readTurnAnswer({ session: sessionName, receipt }, completion, native.client)
         if (typeof text === 'string' && text.trim()) await onAnswer?.(text)
         await onStatus?.('delivered')
@@ -2939,9 +2936,10 @@ export class AitermTransport {
         const current = await this.currentFallback(bot, session)
         // Owner 2026-12-09: a harness BellTeam already knows is limited, with no fallback step, is not called. Nothing is sent to Aiterm;
         // the receipt keeps the same ID queued until resetAt or releaseRateLimitWait (durable-receipt.md "Rate-limit wait").
-        if (!fallback && !setupTest && (this.claudeAccountBot(bot) || this.homeAccountBot(bot)) && await this.ownerAccountDomain(bot, bot.harness)) {
+        if (!fallback && !setupTest && (this.claudeAccountBot(bot) || this.homeAccountBot(bot))) {
+          // Audit F59: the in-memory limit first; whose terminal it is matters only when something is limited.
           const limited = await this.rateLimitHold(bot, current)
-          if (limited) throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: the home harness is limited and no fallback step is usable'),
+          if (limited && await this.ownerAccountDomain(bot, bot.harness)) throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: the home harness is limited and no fallback step is usable'),
             { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt: limited.resetAt })
         }
         const renew = !fallback && this.claudeAccountBot(bot) && await this.accounts.renewDue(bot.id, 'claude', bot.model)
@@ -2958,10 +2956,9 @@ export class AitermTransport {
           }
         }
         const activeStep = current?.steps[current.index] ?? bot
-        if (session === originalSession && !setupTest && this.homeAccountBot(activeStep)
-          && await this.ownerAccountDomain(bot, activeStep.harness)) {
+        if (session === originalSession && !setupTest && this.homeAccountBot(activeStep)) {
           const limited = this.providerLimit(activeStep)
-          if (limited) {
+          if (limited && await this.ownerAccountDomain(bot, activeStep.harness)) {
             const alternate = fallback !== current
             const resetAt = alternate ? new Date(Math.min(Date.parse(limited.resetAt ?? '') || Infinity,
               this.accounts.now() + BUSY_FALLBACK_RETRY_MS)).toISOString() : limited.resetAt
@@ -3234,9 +3231,9 @@ export class AitermTransport {
 
   // signalは、追うのをやめた時に待ちのprocessを止める（watchTurn）。
   // The caller passes the seat it knows: a dispatch receipt or a seat_turns turn may carry no session_id, and a wait without a key skips the queue (Z213 live: launch wait + queued DM wait at once).
-  async waitUntilDone(receipt, signal = null, session = receipt.session_id, job = null) {
+  async waitUntilDone(receipt, signal = null, session = receipt.session_id, job = null, client = job?.native?.client ?? null) {
     const release = await this.#takeSeatWait(session, signal)
-    try { return await this.#followTurn(receipt, signal, session, job) } finally { release() }
+    try { return await this.#followTurn(receipt, signal, session, job, client) } finally { release() }
   }
 
   // Audit F9: an Aiterm that lists `agent_wait` (>= 0.70.154) waits for the turn over the existing MCP connection: no sudo, run-seat-command or
@@ -3245,11 +3242,12 @@ export class AitermTransport {
   // The call goes through the delivery job's own pinned Aiterm generation (aiterm-generation-pin.md), like its pty_send; a wait without a job
   // (seat-turn watch, fork) has no pinned client here and keeps the process path (shortcut: move those when their lease exposes its client).
   async waitStep(receipt, signal, session, client = null) {
-    const input = client ? agentWaitInput(receipt) : null
+    const input = client ? agentWaitInput(receipt, session) : null
     if (input && await this.agentWaitListed(client)) {
-      try { return await abortable(client.call('agent_wait', input).then(result => result.structuredContent), signal) } catch (error) {
+      try { return await abortable(client.call('agent_wait', input, signal ? { signal } : undefined).then(result => result.structuredContent), signal) } catch (error) {
         if (signal?.aborted) throw error
-        this.agentWaitSeen = { at: Date.now(), value: false } // process path for the next 10 minutes
+        // A refusal Aiterm returned is about this seat; anything else puts every wait on the process path for 10 minutes.
+        if (error.aitermResponseReturned !== true) this.agentWaitSeen = { at: Date.now(), value: false }
       }
     }
     // The session goes along: a remote seat's wait is `ssh ... '<aiterm-wait command>'` (one string, or base64 on Windows), so --session is not an argument of it.
@@ -3268,9 +3266,9 @@ export class AitermTransport {
     } catch { return false }
   }
 
-  async #followTurn(receipt, signal, session, job) {
+  async #followTurn(receipt, signal, session, job, client) {
     while (!signal?.aborted) {
-      const result = await this.waitStep(receipt, signal, receipt.session_id, job?.native?.client ?? null)
+      const result = await this.waitStep(receipt, signal, session, client)
       const recoveryFailure = recoverableTurnFailure(receipt, result)
       if (recoveryFailure?.quotaSource && await this.matchFallbackQuotaSession(job, receipt, result))
         recoveryFailure.quotaExceeded = true
@@ -3337,6 +3335,11 @@ export class AitermTransport {
 
   async ownerAccountDomain(bot, harness = 'claude') {
     if (!isRemoteBot(bot)) return true
+    // Audit F59: the registry record says whose machine it is; target() would open the terminal and update its CLI.
+    const registry = this.remoteSeats?.terminals?.registry
+    if (typeof registry?.get === 'function')
+      return (await registry.get(bot.terminalId).catch(() => null))?.accountOwner === 'owner'
+    // A parent body that does not mount the registry port yet: as before.
     const target = await this.remoteSeats?.terminals?.connection?.target?.({
       terminalId: bot.terminalId, memberId: bot.id, projectRoot: bot.projectRoot, harness: HARNESS.get(harness),
     }).catch(() => null)
@@ -3380,15 +3383,18 @@ export class AitermTransport {
   // Registry limits belong to the shared account. Keep independently authenticated remote seats out of that decision.
   async fallbackSkip(bot, steps = []) {
     if (!this.accounts) return () => false
-    const domains = new Map()
     const limited = new Set()
+    let harness = null
     for (const step of steps) {
       if (!ACCOUNT_HARNESSES.includes(step.harness)) continue
-      if (!domains.has(step.harness)) domains.set(step.harness, await this.ownerAccountDomain(bot, step.harness))
-      if (!domains.get(step.harness)) continue
-      if (step.harness === 'claude' && await this.accounts.bothLimited?.(step.model)) limited.add(step.model)
+      if (step.harness === 'claude' ? await this.accounts.bothLimited?.(step.model) : this.providerLimit(step) !== null) {
+        harness ??= step.harness
+        if (step.harness === 'claude') limited.add(step.model)
+      }
     }
-    return step => domains.get(step.harness) === true && (step.harness === 'claude'
+    // Audit F59: accountOwner belongs to the terminal, so it is read at most once, and only when a step is limited.
+    if (!harness || !await this.ownerAccountDomain(bot, harness)) return () => false
+    return step => ACCOUNT_HARNESSES.includes(step.harness) && (step.harness === 'claude'
       ? limited.has(step.model) : this.providerLimit(step) !== null)
   }
 
@@ -3852,8 +3858,9 @@ export class AitermTransport {
 
 
 // wait_process -> agent_wait input (audit F9). null = not a plain local aiterm-wait command: keep the process.
-const WAIT_FLAGS = new Map([['--cursor', 'cursor'], ['--input', 'input_id'], ['--input-ref', 'input_ref'], ['--operation', 'operation_id'], ['--launch', 'expected_launch_id'], ['--timeout', 'wait_ms']])
-export function agentWaitInput(receipt) {
+const WAIT_FLAGS = new Map([['--cursor', 'cursor'], ['--input', 'input_id'], ['--input-ref', 'input_ref'], ['--operation', 'operation_id'], ['--timeout', 'wait_ms'], ['--launch', 'expected_launch_id']])
+// session: a seat_turns row carries no session_id, so the caller names the seat it waits for.
+export function agentWaitInput(receipt, session = receipt?.session_id) {
   const args = receipt?.wait_process?.args
   if (!Array.isArray(args) || args.length < 2 || args.length % 2 === 0 || args.some(value => typeof value !== 'string')) return null
   // args = [script, --flag, value, ...]: the script path is whatever Aiterm gave; only the flags are read.
@@ -3863,7 +3870,7 @@ export function agentWaitInput(receipt) {
     if (!key || Object.hasOwn(input, key)) return null
     input[key] = args[i + 1]
   }
-  if (input.session_id !== receipt.session_id) return null
+  if (!session || input.session_id !== session) return null
   for (const key of ['cursor', 'wait_ms']) if (Object.hasOwn(input, key)) {
     if (!/^\d{1,9}$/u.test(input[key])) return null
     input[key] = Number(input[key]) * (key === 'wait_ms' ? 1000 : 1)

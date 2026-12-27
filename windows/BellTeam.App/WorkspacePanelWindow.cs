@@ -15,7 +15,7 @@ public sealed class WorkspacePanelWindow : EditorWindow
     private readonly Workspace workspace;
     private readonly string? botId, roomId, path, tab;
     private readonly WebView2 browser = new();
-    private readonly TextBlock status = new() { Text = AppStrings.Workspace_Opening, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12), Foreground = System.Windows.Media.Brushes.SlateGray };
+    private readonly TextBlock status = new() { Text = AppStrings.Workspace_Opening, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12), Foreground = SettingsUi.Muted };
     private bool started, closed;
     public WorkspacePanelWindow(Workspace workspace, string? botId, string? roomId, string? path, string? tab = null) : base(AppStrings.Workspace_Title)
     {

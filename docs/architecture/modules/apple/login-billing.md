@@ -59,7 +59,7 @@ iPhone・iPad・MacはGoogle Playで支払えず、Googleの親にもなれな�
 
 他の端末のサインアウト（契約1.75 11章、Mint裁定B5）：親端末の設定「利用と課金」の`RegisteredDeviceRecoveryCard`は、親の枝にだけ「ほかの端末をサインアウト」（`settings-sign-out-others`）を置く。確認のあと`RegisteredDeviceRecovery.client.signOutOthers()`（ライブラリ→サーバーの`POST /api/device-roles/keys/others`、自分以外の鍵穴を全て外し自分は残す、戻りは`removed`）を呼び、進行表示と結果の文（`settings-sign-out-others-result`）を横に出す。子の枝にはボタンを置かない（サーバーは子に403 `not_parent`）。A removed device returns to the first screen even with a server set ([ready-gate.md](ready-gate.md) 3a); the confirm dialog says so. Apple asks `keys/me` once on body entry and foreground return when this device runs on a parent reply. 状態の持ち主：鍵穴の登録はサーバー、画面は結果の文だけを持つ。失敗は`errorText`に出す。サーバーのルートは次のBodyリリースで利用者に届く。
 
-役割カードの読み直し：親と表示している間はカードを出している限り5秒ごとに`currentRole`を読み、親でなくなった答えだけを反映する（戻りのリンクの引き継ぎは相手の端末で後から終わり、この端末に合図が来ないため）。失敗はこの読み直しでは表示を変えない。`readRole`は、後の読みに追い越された古い読み（`CancellationError`）を文なしで捨てる。子の枝は「この端末は子端末です。」と役割を名乗り、「使えない親端末から引き継ぐ」は副ボタン（`.bordered`）。
+役割カードの読み直し：親と表示している間はカードを出している限り5秒ごとに`currentRole`を読み、親でなくなった答え（未登録の`nil`を含む）を反映する（戻りのリンクの引き継ぎは相手の端末で後から終わり、この端末に合図が来ないため）。失敗はこの読み直しでは表示を変えない。`readRole`は、後の読みに追い越された古い読み（`CancellationError`）を文なしで捨てる。子の枝は「この端末は子端末です。」と役割を名乗り、「使えない親端末から引き継ぐ」は副ボタン（`.bordered`）。
 
 ## 機種変更の必須3点（契約1.69 11.13）
 
@@ -168,7 +168,7 @@ flowchart TD
   Role -->|Registered parent| Parent
   Parent --> Check["Settings 別の端末を承認する (StoreAccountCard, the one approval box) → LocalAccount.approve → LocalForm.answer verifies the same account and asks for approval"]
   Check -->|Approved| Return["Show the sealed return link to the requesting device"]
-  Role -->|key_missing, no_key, or not_signed_in| Enroll["Choose initial parent or join as a child"]
+  Role -->|no_key or not_signed_in| Enroll["Choose initial parent or join as a child"]
   Enroll -->|"Initial parent (own Store purchase only)"| Start["ensureUnboundKey → signed keys/start (no sign-in)"]
   Enroll -->|Child| Request["Role form makeRequest → boundCode"]
   Request -->|Parent approves child code| Paste["Paste sealed return link into the role card"]
@@ -181,12 +181,12 @@ flowchart TD
   Pending -->|Discard and start over| Reconcile["Read keys/me with the same device key"]
   Reconcile -->|Already a child| Confirm
   Reconcile -->|Already a parent| Parent
-  Reconcile -->|key_missing or not_signed_in, then provider selected| Request
+  Reconcile -->|not_signed_in, then provider selected| Request
   Reconcile -->|Lookup failed| Pending
   Recover -->|Refused| Error["Show the refusal and leave account and purchase intact"]
 ```
 
-The library checks fresh sign-in against the registered key’s provider and account binding. Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. Enrollment is explicit. Starting a parent creates a new entry. Starting a parent from this card is offered only with this device's own Store purchase (`hasOwnStoreContract`); an unsubscribed or parent-reply-only device keeps child enrollment and the working-parent hand-over, and buying or restoring shows the button. The card re-reads the role when the account's work ends, so an entry started by 「購読する」 appears at once. Joining a child uses an existing parent’s signed add, with a retry for the exact add already taken from its link. A fresh request signature does not renew the signed add. Discarding it first reads the device’s current role so a lost acceptance response does not start a second enrollment. The card clears the add when that read confirms registration, returns `not_signed_in`, or reports `key_missing`. Without the local signing key, the device cannot retry an add bound to that key. The role form does not update the legacy purchase form. A keyless BellTeam device has no registered entry to recover.
+The library checks fresh sign-in against the registered key’s provider and account binding. Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. Enrollment is explicit. Starting a parent creates a new entry. Starting a parent from this card is offered only with this device's own Store purchase (`hasOwnStoreContract`); an unsubscribed or parent-reply-only device keeps child enrollment and the working-parent hand-over, and buying or restoring shows the button. The card re-reads the role when the account's work ends, so an entry started by 「購読する」 appears at once. Joining a child uses an existing parent’s signed add, with a retry for the exact add already taken from its link. A fresh request signature does not renew the signed add. Discarding it first reads the device’s current role so a lost acceptance response does not start a second enrollment. The card clears the add when that read confirms registration, or returns `not_signed_in`. Without the local signing key, the device cannot retry an add bound to that key. The role form does not update the legacy purchase form. A keyless BellTeam device has no registered entry to recover.
 
 ## First screen exits, return-link paste, copy (audit phase 1)
 

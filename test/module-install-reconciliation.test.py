@@ -338,6 +338,7 @@ for (const mutate of [f=>f.force=true,f=>f.action='consume',f=>f.requestId='wron
         host.atomic(self.updater.state/'module-current.json',dict(current=self.request,previous=None))
         new_request='97209269-7f41-4ac2-a6dc-c6f8611c37a0'
         new_plan={**host.read_json(self.updater.state/'plans'/(self.plan_id+'.json'),os.getuid()),
+            'catalogSha256':'a'*64,
             'expiresAt':(dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=5)).isoformat(),
             'impact':dict(containerRestart=False)}
         new_plan_id='b62229b1-b119-480b-b3f0-f1d439c02031';new_plan['planId']=new_plan_id
@@ -346,10 +347,8 @@ for (const mutate of [f=>f.force=true,f=>f.action='consume',f=>f.requestId='wron
         with self.assertRaisesRegex(host.Failure,'HOST_UPDATE_IN_PROGRESS'):self.updater.start(start)
         self.assertFalse((self.updater.state/'operations'/new_request).exists())
         self.updater.finalize_install_reconciliation(self.close_params())
-        with self.assertRaisesRegex(host.Failure,'HOST_UPDATE_HANDOFF_UNKNOWN'):self.updater.start(start)
-        self.assertTrue((self.updater.state/'operations'/new_request/'operation.json').exists())
-        with self.assertRaisesRegex(host.Failure,'HOST_UPDATE_IN_PROGRESS'):
-            self.updater.start({**start,'requestId':'5dc2cb96-a1ad-42ce-81e4-78fb2ff4899a'})
+        self.updater.start(start);self.updater.wait_launches()
+        self.assertEqual(self.updater.get(new_request)['error'],'HOST_UPDATE_HANDOFF_FAILED')
         self.assert_original_untouched()
 
     def test_private_client_validates_actual_receipt_and_closed_boundaries(self):

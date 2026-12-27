@@ -22,7 +22,7 @@ enum AccountDeletionWords {
 
     /// 終えられなかった部分と理由。通信が無い・運営に届かない・そのほか、の3つだけ。
     static func reason(_ error: Error) -> String {
-        if (error as? URLError)?.code == .notConnectedToInternet || (error as? LoginBillingError)?.code == "network" { return String(localized: "ネットワークにつながっていません") }
+        if (error as? URLError)?.code == .notConnectedToInternet || ["network", "request_failed"].contains((error as? LoginBillingError)?.code) { return String(localized: "ネットワークにつながっていません") }
         if let e = error as? LoginBillingError, e.status >= 500 || e.code == "internal" { return String(localized: "決裁箱の運営に届きません") }
         return String(localized: "処理できませんでした")
     }
@@ -493,8 +493,13 @@ struct RegisteredDeviceRecoveryCard: View {
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(5))
             guard entry?.role == .parent, !busy else { continue }
-            guard let next = try? await account.currentRole(recovery), next.role != .parent else { continue }
-            entry = next
+            // nil is an answer (no longer registered); only a failed read leaves the card as it is.
+            do {
+                let next = try await account.currentRole(recovery)
+                guard next?.role != .parent else { continue }
+                entry = next
+                canEnroll = next == nil
+            } catch {}
         }
     }
 

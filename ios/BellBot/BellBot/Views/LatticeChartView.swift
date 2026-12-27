@@ -1158,21 +1158,60 @@ struct LatticeWorkingArc: View {
     let reduceMotion: Bool
 
     var body: some View {
-        if reduceMotion {
-            arc(0)
-        } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
-                arc(timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8) / 8 * 360)
+        Group {
+            if reduceMotion {
+                Circle().trim(from: 0, to: 0.3).stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+            } else {
+                LatticeSpinningArc(color: color, diameter: diameter, line: line)
             }
         }
+        .frame(width: diameter, height: diameter)
+        .allowsHitTesting(false)
     }
+}
 
-    private func arc(_ degrees: Double) -> some View {
-        Circle().trim(from: 0, to: 0.3)
-            .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
-            .frame(width: diameter, height: diameter)
-            .rotationEffect(.degrees(degrees))
-            .allowsHitTesting(false)
+/// One turn per 8 s, run by Core Animation so the app draws nothing while it turns.
+private struct LatticeSpinningArc: UIViewRepresentable {
+    let color: Color
+    let diameter: CGFloat
+    let line: CGFloat
+
+    func makeUIView(context: Context) -> ArcView { ArcView() }
+    func updateUIView(_ view: ArcView, context: Context) { view.update(color: UIColor(color), diameter: diameter, line: line) }
+
+    final class ArcView: UIView {
+        private let arc = CAShapeLayer()
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            clipsToBounds = false
+            arc.fillColor = nil
+            arc.lineCap = .round
+            layer.addSublayer(arc)
+            let spin = CABasicAnimation(keyPath: "transform.rotation.z")
+            spin.fromValue = 0
+            spin.toValue = 2 * Double.pi
+            spin.duration = 8
+            spin.repeatCount = .infinity
+            spin.timeOffset = Date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8)
+            spin.isRemovedOnCompletion = false
+            arc.add(spin, forKey: "spin")
+        }
+
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+        func update(color: UIColor, diameter: CGFloat, line: CGFloat) {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            defer { CATransaction.commit() }
+            let center = CGPoint(x: diameter / 2, y: diameter / 2)
+            arc.bounds = CGRect(x: 0, y: 0, width: diameter, height: diameter)
+            arc.position = center
+            arc.path = UIBezierPath(arcCenter: center, radius: diameter / 2, startAngle: 0, endAngle: 0.6 * .pi, clockwise: true).cgPath
+            arc.strokeColor = color.resolvedColor(with: traitCollection).cgColor
+            arc.lineWidth = line
+        }
     }
 }
 
@@ -1208,14 +1247,26 @@ struct LatticeEdgesLayer: View {
     let animate: Bool
 
     var body: some View {
-        let hasWaiting = snapshot.edgeList.contains(where: \.waiting)
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animate || !hasWaiting)) { timeline in
-            Canvas { context, _ in draw(&context, now: timeline.date.timeIntervalSinceReferenceDate) }
+        // The edges are drawn when the chart changes; the particles move in Core Animation (lattice-chart.md).
+        Canvas { context, _ in draw(&context) }
+            .overlay { LatticeParticles(particles: animate ? particles() : []) }
+    }
+
+    private var cards: [String: LatticeCard] { Dictionary(snapshot.cardList.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }) }
+
+    private func particles() -> [LatticeParticles.Particle] {
+        let cards = cards
+        return snapshot.edgeList.compactMap { edge in
+            guard edge.waiting, let from = layout.frames[edge.from], let to = layout.frames[edge.to] else { return nil }
+            let lit = highlighted == nil || highlighted!.contains(edge.from) || highlighted!.contains(edge.to)
+            let blocked = cards[edge.from]?.status == .blocked
+            let color = blocked ? LatticePalette.red : LatticePalette.accent(lookup(cards[edge.from]?.owner))
+            return LatticeParticles.Particle(id: edge.id, path: LatticeCurve(from: from, to: to).path, color: color, slow: blocked, fade: lit ? 1.0 : 0.18)
         }
     }
 
-    private func draw(_ context: inout GraphicsContext, now: Double) {
-        let cards = Dictionary(snapshot.cardList.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    private func draw(_ context: inout GraphicsContext) {
+        let cards = cards
         // 満たされた辺を先に、前工程を待つ辺を上に描く。
         for edge in snapshot.edgeList.sorted(by: { !$0.waiting && $1.waiting }) {
             guard let from = layout.frames[edge.from], let to = layout.frames[edge.to] else { continue }
@@ -1242,14 +1293,80 @@ struct LatticeEdgesLayer: View {
             head.addLine(to: CGPoint(x: curve.p3.x - 8, y: curve.p3.y + 4.5))
             head.closeSubpath()
             context.fill(head, with: .color(onBranch ? LatticePalette.oldest.opacity(fade) : waiter.opacity(fade)))
-            guard animate else { continue }
-            for t in LatticeFlow.positions(now: now, slow: blocked) {
-                let point = curve.point(CGFloat(t))
-                let alpha = LatticeFlow.opacity(t) * fade
-                context.fill(Path(ellipseIn: CGRect(x: point.x - 6, y: point.y - 6, width: 12, height: 12)), with: .color(producer.opacity(0.22 * alpha)))
-                context.fill(Path(ellipseIn: CGRect(x: point.x - 3, y: point.y - 3, width: 6, height: 6)), with: .color(producer.opacity(alpha)))
-                context.fill(Path(ellipseIn: CGRect(x: point.x - 1.2, y: point.y - 1.2, width: 2.4, height: 2.4)), with: .color(.white.opacity(0.8 * alpha)))
+        }
+    }
+}
+
+/// The particles of the waiting edges: one per `LatticeFlow.spawn`, `travel` along the curve, repeated by the render server.
+struct LatticeParticles: UIViewRepresentable {
+    struct Particle: Equatable { let id: String; let path: Path; let color: Color; let slow: Bool; let fade: Double }
+    let particles: [Particle]
+
+    func makeUIView(context: Context) -> LayerView {
+        let view = LayerView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ view: LayerView, context: Context) { view.update(particles) }
+
+    final class LayerView: UIView {
+        private var layers: [String: (particle: Particle, layer: CALayer)] = [:]
+
+        /// Only a changed edge is rebuilt, so a redraw of the chart does not restart the others.
+        func update(_ particles: [Particle]) {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            defer { CATransaction.commit() }
+            let keep = Set(particles.map(\.id))
+            for (id, entry) in layers where !keep.contains(id) { entry.layer.removeFromSuperlayer(); layers[id] = nil }
+            for particle in particles where layers[particle.id]?.particle != particle {
+                layers[particle.id]?.layer.removeFromSuperlayer()
+                let made = make(particle)
+                layer.addSublayer(made)
+                layers[particle.id] = (particle, made)
             }
+        }
+
+        private func make(_ particle: Particle) -> CALayer {
+            let slow = particle.slow ? 2.0 : 1.0
+            let spawn = LatticeFlow.spawn * slow, travel = LatticeFlow.travel * slow
+            let count = Int((travel / spawn).rounded(.up))
+            let cycle = spawn * Double(count)
+
+            let dot = CALayer()
+            let color = UIColor(particle.color).resolvedColor(with: traitCollection)
+            for (size, fill) in [(12.0, color.withAlphaComponent(0.22 * particle.fade)), (6.0, color.withAlphaComponent(particle.fade)),
+                                 (2.4, UIColor.white.withAlphaComponent(0.8 * particle.fade))] {
+                let circle = CALayer()
+                circle.frame = CGRect(x: -size / 2, y: -size / 2, width: size, height: size)
+                circle.cornerRadius = size / 2
+                circle.backgroundColor = fill.cgColor
+                dot.addSublayer(circle)
+            }
+            dot.opacity = 0
+
+            let move = CAKeyframeAnimation(keyPath: "position")
+            move.path = particle.path.cgPath
+            move.duration = travel
+            let fade = CAKeyframeAnimation(keyPath: "opacity")
+            fade.values = [0, 1, 1, 0]
+            fade.keyTimes = [0, 0.07, 0.77, 1]
+            fade.duration = travel
+            let group = CAAnimationGroup()
+            group.animations = [move, fade]
+            group.duration = cycle
+            group.repeatCount = .infinity
+            group.beginTime = CACurrentMediaTime() - cycle
+            group.isRemovedOnCompletion = false
+            dot.add(group, forKey: "flow")
+
+            let replicator = CAReplicatorLayer()
+            replicator.instanceCount = count
+            replicator.instanceDelay = spawn
+            replicator.addSublayer(dot)
+            return replicator
         }
     }
 }

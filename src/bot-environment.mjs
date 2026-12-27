@@ -1,19 +1,50 @@
-import { spawn } from 'node:child_process'
-import { access, lstat, mkdir, mkdtemp, open, readFile, realpath, rm, rmdir } from 'node:fs/promises'
+import { execFile, spawn } from 'node:child_process'
+import { access, chmod, lstat, mkdir, mkdtemp, open, readFile, realpath, rename, rm, rmdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { runtimeEnvironment, runtimeHome } from './runtime-home.mjs'
+import { readGitIdentity } from './install-config.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
 import { checkResumeEnvironment } from './resume-policy.mjs'
 
 const root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam'
 // GitHubの認証とgit設定は全Botで共有する（オーナー裁定 2026-09-25）。HOMEは再設置で作り直すので永続領域を指す。
 const github = join(root, 'shared/tools/github')
-// The author and committer of every Bot commit are the Owner's noreply identity (same as shared/tools/github/gitconfig).
-// Environment variables win over `git -c user.email=...`, which seats wrote from the userEmail line their CLI shows them (SEC-111: 15 public commits carried the Owner's own address).
-// shortcut: duplicated from the gitconfig, not read from it; change both when the identity changes.
-export const BOT_GIT_IDENTITY = Object.freeze({ name: 'quolu', email: '226230081+quolu@users.noreply.github.com' })
+// Where the install config names an identity, every Bot commit uses it. Environment variables win over `git -c user.email=...`, which seats
+// wrote from the userEmail line their CLI shows them (SEC-111). Without one, git reads the install's own shared gitconfig (GIT_CONFIG_GLOBAL).
+export const BOT_GIT_IDENTITY = readGitIdentity()
+export { readGitIdentity } // remote seats re-read it at each launch
+const identityEnvironment = id => id ? { GIT_AUTHOR_NAME: id.name, GIT_AUTHOR_EMAIL: id.email, GIT_COMMITTER_NAME: id.name, GIT_COMMITTER_EMAIL: id.email } : {}
+
+// A fresh install has neither the folder GIT_CONFIG_GLOBAL points into nor an identity. Only missing keys are written, so what the Owner,
+// `gh auth setup-git` or `git config --global` put there stays. Runs as the seat user, which keeps the file writable for seats.
+export async function ensureSharedGitConfig(installRoot, { report = message => process.stderr.write(`${message}\n`) } = {}) {
+  const directory = join(installRoot, 'shared/tools/github'), file = join(directory, 'gitconfig')
+  const git = promisify(execFile)
+  try {
+    await mkdir(directory, { recursive: true })
+    for (const path of [directory, file]) {
+      const info = await lstat(path).catch(error => { if (error.code !== 'ENOENT') throw error })
+      if (info?.isSymbolicLink()) throw Object.assign(new Error('symlink'), { code: 'ELOOP' })
+    }
+    const missing = []
+    for (const [key, value] of [['name', 'BellTeam Bot'], ['email', 'bot@bellteam.invalid']]) {
+      // exit 1 = the key is unset
+      const current = await git('git', ['config', '--file', file, '--includes', '--get', `user.${key}`]).then(result => result.stdout.trim(), error => { if (error.code !== 1) throw error })
+      if (!current) missing.push(`\t${key} = ${value}\n`)
+    }
+    if (!missing.length) return
+    // Git takes the last value, and an includeIf does not match here: defaults go first so anything already in the file wins (F30).
+    const old = await readFile(file, 'utf8').catch(error => { if (error.code !== 'ENOENT') throw error; return '' })
+    const next = `${file}.${process.pid}.tmp`
+    await writeFile(next, `[user]\n${missing.join('')}${old.replace(/^\uFEFF/u, '')}`)
+    if (old) await chmod(next, (await lstat(file)).mode & 0o777)
+    await rename(next, file)
+  } catch (error) { report(`BellTeam git: 共有のgitconfigを用意できませんでした（${error.code ?? 'UNKNOWN'}）`) }
+}
+
 // Claude Code の Auto-Memory (~/.claude/projects/<slug>/memory/) は既定ONで、席リセット後も旧規範時代のメモを再注入して4層規範を上書きする。
 // グローバル設定やリモート端末の個人設定は書き換えず、Bot 起動プロセス単位の環境変数だけで抑止し、BellTeam 本体の memory/RAG と docs/ へ一本化する。
 export const SEAT_HARNESS_MEMORY_ENV = Object.freeze({ CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' })
@@ -28,8 +59,7 @@ export function baseBotEnvironment(project, inherited = process.env) {
     PIP_CACHE_DIR: join(project, '.cache/pip'),
     GH_CONFIG_DIR: join(github, 'gh'),
     GIT_CONFIG_GLOBAL: join(github, 'gitconfig'),
-    GIT_AUTHOR_NAME: BOT_GIT_IDENTITY.name, GIT_AUTHOR_EMAIL: BOT_GIT_IDENTITY.email,
-    GIT_COMMITTER_NAME: BOT_GIT_IDENTITY.name, GIT_COMMITTER_EMAIL: BOT_GIT_IDENTITY.email,
+    ...identityEnvironment(readGitIdentity(root)),
     // Claude Codeは自分を更新する時に `npm install -g` を流す。席のnpmの導入先は席の `.local` なので、
     // 席ごとに写しが出来て、席はコンテナの物ではなく写しを使い続ける（2026-10-06、18席に4つの版）。
     // 席では更新させず、全席がコンテナの物を使う。版は、ほかのCLIと同じく反映の時に変わる（オーナーの指摘 2026-10-06）。

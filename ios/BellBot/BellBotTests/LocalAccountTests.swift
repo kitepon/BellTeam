@@ -46,7 +46,7 @@ final class LocalAccountTests: XCTestCase {
             _ = try await client.me()
             XCTFail("An empty key store cannot sign keys/me.")
         } catch let error as LoginBillingError {
-            XCTAssertEqual(error.code, "key_missing")
+            XCTAssertEqual(error.code, "not_signed_in")
         }
 
         let account = LocalAccount(productId: "p", passStore: InMemoryPassStore())
@@ -70,7 +70,7 @@ final class LocalAccountTests: XCTestCase {
                 XCTAssertEqual(host, "active")
             } catch {
                 XCTAssertNotEqual(host, "active")
-                if host == "offline" { XCTAssertEqual((error as? LoginBillingError)?.code, "network") }
+                if host == "offline" { XCTAssertEqual((error as? LoginBillingError)?.code, "request_failed") }
             }
             XCTAssertEqual(billing.requiresPurchase, host == "expired")
             XCTAssertEqual(api.baseURL?.host, "\(host).bell.test.invalid")
@@ -164,7 +164,7 @@ final class LocalAccountTests: XCTestCase {
             _ = try await recovery.finishEnrollment(add)
             XCTFail("The acceptance reply should be lost.")
         } catch let error as LoginBillingError {
-            XCTAssertEqual(error.code, "network")
+            XCTAssertEqual(error.code, "request_failed")
         }
         let registered = try await recovery.discardPendingAdd()
         XCTAssertEqual(registered?.entry, "same-entry")

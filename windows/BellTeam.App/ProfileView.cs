@@ -100,7 +100,7 @@ public sealed class ProfileView : StackPanel
     private static string Key(Workspace workspace, ConversationEntry entry)
     {
         var parts = new List<string?> { entry.Target.ToString(), entry.Origin };
-        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
+        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.ProfileLoaded.ToString(), bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
         if (entry.Room is { } room) { parts.AddRange([room.Name, room.Purpose, room.AvatarVersion]); foreach (var id in room.MemberIds) { var member = workspace.MemberEntry(id); parts.AddRange([id, member?.Name, member?.Bot?.AvatarVersion, member?.Bot?.Color]); } }
         return string.Join('\u0001', parts);
     }
@@ -125,12 +125,16 @@ public sealed class ProfileView : StackPanel
             AddBlock(Hero(workspace, entry, bot));
             AddBlock(Divider());
             AddBlock(AiCard(workspace, entry, bot));
-            AddBlock(Heading(AppStrings.MemberEditors_Build_18));
-            // Mac BotProfileDetails: one tinted card per section, in this order; the position is in the hero.
-            var details = new StackPanel();
-            foreach (var (title, glyph, tint, value) in new[] { (AppStrings.MemberEditors_Build_17, "\uE821", Color.FromRgb(0x00, 0x7A, 0xFF), bot.Role), (AppStrings.MemberEditors_Build_15, "\uEB51", Color.FromRgb(0xFF, 0x2D, 0x55), bot.Personality), (AppStrings.MemberEditors_Build_16, "\uE8BD", Color.FromRgb(0x30, 0xB0, 0xC7), bot.SpeechStyle), (AppStrings.MemberEditors_Build_14, "\uE77B", Color.FromRgb(0xFF, 0x95, 0x00), bot.ProfileText) })
-            { var card = DetailCard(title, glyph, tint, value); card.Margin = new Thickness(0, details.Children.Count != 0 ? 12 : 0, 0, 0); details.Children.Add(card); }
-            AddBlock(details);
+            // F71: the cards wait for the texts, so an unread text never shows as blank.
+            if (bot.ProfileLoaded)
+            {
+                AddBlock(Heading(AppStrings.MemberEditors_Build_18));
+                // Mac BotProfileDetails: one tinted card per section, in this order; the position is in the hero.
+                var details = new StackPanel();
+                foreach (var (title, glyph, tint, value) in new[] { (AppStrings.MemberEditors_Build_17, "\uE821", Color.FromRgb(0x00, 0x7A, 0xFF), bot.Role), (AppStrings.MemberEditors_Build_15, "\uEB51", Color.FromRgb(0xFF, 0x2D, 0x55), bot.Personality), (AppStrings.MemberEditors_Build_16, "\uE8BD", Color.FromRgb(0x30, 0xB0, 0xC7), bot.SpeechStyle), (AppStrings.MemberEditors_Build_14, "\uE77B", Color.FromRgb(0xFF, 0x95, 0x00), bot.ProfileText) })
+                { var card = DetailCard(title, glyph, tint, value); card.Margin = new Thickness(0, details.Children.Count != 0 ? 12 : 0, 0, 0); details.Children.Add(card); }
+                AddBlock(details);
+            }
         }
         else if (entry.Room is { } room)
         {

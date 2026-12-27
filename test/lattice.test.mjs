@@ -321,6 +321,7 @@ function rig(extra = {}) {
     },
     async sources(ids) { cli.calls.push(`${SOURCE} ${ids.join(',')}`); if (cli.fail.has('source')) throw new Error('probe'); return new Map(ids.map(id => [id, cli.charts.includes(id) ? String(cli.tokens[id]) : null])) },
     exists: async id => cli.charts.includes(id),
+    setting: { state: 'valid', botId: 'bot-7b140b27' }, async coordinator() { return cli.setting },
     async setName(id, name, from) { cli.named.push([id, name, from]); cli.metas[id] = { ...cli.metas[id], name }; cli.tokens[id] = Number(cli.tokens[id] ?? 0) + 1 }, // K1: an identity change moves the token
     async migrateLegacy() { return { names: 0, record: false } },
     news: {}, async readNewsRecord() { return cli.news }, async writeNewsRecord(value) { cli.news = JSON.parse(JSON.stringify(value)) },
@@ -351,6 +352,35 @@ function chartRead({ agent = 'bot-7b140b27', minute = 1, status = 'in-progress' 
     deps: [{ from: ref('p1', 't1'), to: ref('p1', 't2') }], events: [ev('plan', 't1', agent, minute), ev('start', 't1', 'bot-a', minute + 1)] })])
 }
 const READ = 'todo display read --json --open', SOURCE = 'charts source'
+
+test('core: a body without the jobTitle param is asked the old way', async () => {
+  const x = rig()
+  const old = async (method, params) => { if (params?.jobTitle) throw Object.assign(new Error('LATTICE_INVALID'), { code: 'LATTICE_INVALID' }); return x.effect(method, params) }
+  assert.deepEqual((await x.core.chart({ projectId: 'alpha' }, old)).degraded, [])
+})
+
+test('core: coordinator = operator file, else 統括 job title; invalid file marks none', async () => {
+  const x = rig()
+  x.cli.setting = { state: 'absent' }
+  x.world.members = roster(['bot-7b140b27', 'bot-a']).map(member => ({ ...member, jobTitleId: member.id === 'bot-a' ? 'general' : 'coordinator' }))
+  const flag = async () => (await x.core.charts({}, x.effect)).charts[0].coordinator
+  await x.chart()
+  assert.equal(await flag(), true)
+  x.cli.setting = { state: 'valid', botId: null }
+  assert.equal(await flag(), false)
+  x.cli.setting = { state: 'invalid', detail: 'BAD_JSON' }
+  assert.deepEqual([await flag(), await flag(), x.logs.filter(line => line === 'lattice-coordinator BAD_JSON').length], [false, false, 1])
+})
+
+test('cli: coordinator.json is read, never touched', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'lattice-coordinator-')), cli = createLatticeCli({ stateDir: dir }), file = join(dir, 'coordinator.json')
+  assert.deepEqual(await cli.coordinator(), { state: 'absent' })
+  for (const [text, expected] of [['{"botId":"bot-a"}', { state: 'valid', botId: 'bot-a' }], ['{"botId":null}', { state: 'valid', botId: null }], ['{}', { state: 'invalid', detail: 'BAD_SHAPE' }], ['x', { state: 'invalid', detail: 'BAD_JSON' }]]) {
+    await writeFile(file, text)
+    assert.deepEqual([await cli.coordinator(), await readFile(file, 'utf8')], [expected, text])
+  }
+  await rm(dir, { recursive: true })
+})
 
 test('core: snapshot shape, members only for producers and waiters, coordinator flag', async () => {
   const x = rig()
@@ -1427,4 +1457,123 @@ test('core: a cold one-chart read is one probe and one open read; the catalogue 
   const listed = x.cli.calls.filter(call => call === 'list'), probes = x.cli.calls.filter(call => call.startsWith(SOURCE))
   assert.deepEqual([listed.length, probes.length], [1, 2], x.cli.calls.join(' | '))
   await assert.rejects(read('gone'), { code: 'LATTICE_CHART_NOT_FOUND' })
+})
+
+// Stage-4 F43 / F54 / F55: how many Lattice processes a list, a known-chart read and a sweep cost.
+const ALERT = 'a'.repeat(64)
+async function spawnCounter(t) {
+  const home = await mkdtemp(join(tmpdir(), 'lattice-s4-')); t.after(() => rm(home, { recursive: true, force: true }))
+  const world = { calls: [], charts: ['alpha', 'beta'], now: 0, hold: null }
+  const answer = args => {
+    if (args[0] === 'charts' && args[1] === 'list') return { charts: world.charts.map(id => ({ project_id: id, name: id, created_by: 'bot-a', source: id })),
+      wait_alerts: { deadlocks: [], broken_waits: [{ id: ALERT, task_ref: 'task:alpha/p/t', kind: 'k' }] } }
+    if (args[0] === 'charts') return { charts: Object.fromEntries(args.filter((_, i) => args[i - 1] === '--project').map(id => [id, world.charts.includes(id) ? id : null])) }
+    if (args[0] === 'todo' && args[1] === 'waits') return { waiting: [], deadlocks: [], broken_waits: [] }
+    return { state: 'unavailable' }
+  }
+  const spawnImpl = (node, argv) => {
+    const args = argv.slice(1), child = Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter(), kill() {} })
+    world.calls.push(args.join(' '))
+    const finish = () => {
+      const gone = args[0] === 'status' && world.gone
+      if (gone) child.stderr.emit('data', Buffer.from(JSON.stringify({ code: 'CHART_NOT_FOUND' })))
+      else child.stdout.emit('data', Buffer.from(JSON.stringify(answer(args))))
+      child.emit('close', gone ? 1 : 0)
+    }
+    if (world.hold && args[1] === 'note') world.hold.push(finish); else setImmediate(finish)
+    return child
+  }
+  const cli = createLatticeCli({ bin: '/x', chartsRoot: '/charts', home, stateDir: join(home, 'state'), spawnImpl, now: () => world.now })
+  return { world, cli, count: prefix => world.calls.filter(call => call.startsWith(prefix)).length }
+}
+const summary = cli => cli.list({ forSummary: true })
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+
+test('F54: the app list is served from the kept catalogue; a write re-reads only its row', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  await summary(cli); await summary(cli)
+  await cli.run({ id: 'alpha', args: ['status'] })
+  await cli.run({ id: 'alpha', args: ['todo', 'operation', 'show', '--json'] })
+  assert.deepEqual([count('charts list'), count('charts source')], [1, 0], 'reads change nothing')
+  world.hold = []
+  const write = cli.run({ id: 'alpha', args: ['todo', 'note'] })
+  while (!world.hold.length) await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual((await summary(cli)).map(row => row.source), [undefined, 'beta'], 'the written row is unknown, never its old token')
+  world.hold[0](); await write; await settle()
+  assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
+  await cli.setName('alpha', 'n', 'bot-a'); await settle()
+  assert.equal((await summary(cli))[0].name, 'n')
+  assert.deepEqual([count('charts list'), count('charts source')], [1, 2])
+})
+
+test('F54: a new chart or a failed row read drops the copy; a refused write does not', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  await summary(cli)
+  world.gone = true
+  await cli.run({ id: 'typo', args: ['status'] })
+  assert.equal((await cli.run({ id: 'typo', args: ['todo', 'start'] })).exitCode, 0)
+  await summary(cli)
+  assert.equal(count('charts list'), 2, 'a write of a chart the copy does not have')
+  world.charts = ['beta']
+  await cli.run({ id: 'alpha', args: ['todo', 'start'] }); await settle()
+  assert.deepEqual((await summary(cli)).map(row => row.id), ['beta'], 'the row read answered null')
+  assert.equal(count('charts list'), 3)
+})
+
+test('F54: a 90 s old copy is served at once and read behind; an overlapping write is re-read', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  await summary(cli)
+  world.now = 89999; await summary(cli)
+  assert.equal(count('charts list'), 1)
+  world.now = 90000; await summary(cli); await summary(cli); await settle()
+  assert.equal(count('charts list'), 2, 'one shared read behind')
+  world.hold = []
+  const write = cli.run({ id: 'alpha', args: ['todo', 'note'] })
+  while (!world.hold.length) await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual((await cli.list()).map(row => row.source), [undefined, 'beta'], 'a read during a write leaves that row unknown')
+  world.hold[0](); await write; await settle()
+  assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
+})
+
+test('F43: a sweep with {} applies the switches itself and lists once, wait alerts included', async t => {
+  const { cli, count, world } = await spawnCounter(t)
+  let switches = { default: false, charts: {} }
+  const effect = async method => {
+    if (method === 'reminders.read') return switches
+    if (method === 'members.list') return { members: roster(['bot-a']) }
+    if (method === 'schedules.read') return { schedules: [] }
+    if (method === 'messages.send') return { delivery: 'running' }
+    return {}
+  }
+  const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
+  assert.equal((await core.nudge({}, effect)).charts, 0)
+  assert.equal(world.calls.length, 0, 'every switch OFF and no process wait: no Lattice process')
+  switches = { default: true, charts: { beta: false } }
+  assert.equal((await core.nudge({}, effect)).charts, 1)
+  assert.equal(count('charts list'), 1)
+  assert.equal(count('todo waits'), 2, 'the dead-schedule check, plus the chain fetch for the alert that rode that one list')
+})
+
+test('F55: a chart of the last list is read without a probe; a removed one answers 404 and is forgotten', async t => {
+  const { world, cli, count } = await spawnCounter(t)
+  const core = createLatticeCore({ cli, log: () => {} })
+  const effect = async () => ({ members: [] })
+  await core.deliver({}, effect)
+  const before = count('charts source')
+  await core.run({ from: 'bot-a', projectId: 'alpha', args: ['status'] }, effect)
+  assert.equal(count('charts source'), before, 'known chart: one process')
+  world.gone = true; world.charts = ['beta']
+  assert.equal((await core.run({ from: 'bot-a', projectId: 'alpha', args: ['status'] }, effect)).result.code, 'CHART_NOT_FOUND')
+  await core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'blockers'] }, effect)
+  assert.ok(count('charts source') > before, 'forgotten: probed again')
+})
+
+test('F55: plan list of a chart removed after the last list is 404, not 503', async t => {
+  const { world, cli } = await spawnCounter(t)
+  const core = createLatticeCore({ cli, log: () => {} })
+  const effect = async () => ({ members: [] })
+  await core.deliver({}, effect)
+  world.charts = ['beta']
+  await assert.rejects(core.run({ from: 'bot-a', projectId: 'alpha', args: ['plan', 'list'] }, effect), { code: 'LATTICE_CHART_NOT_FOUND' })
 })

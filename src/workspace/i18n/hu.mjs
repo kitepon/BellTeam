@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Fájlnév keresése (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Szövegkeresés...',
   'toast.handoffDone': 'Az átadás kész, a Bot értesítve',
+  'toast.handoffFailed': 'Nem sikerült elküldeni a botnak a visszaadási értesítést: {message}',
   'err.aboveRoot': 'Ez a mappa innen nem nyitható meg',
   'err.noPermission': 'Ez a mappa jogosultság hiányában nem nyitható meg',
   'err.notFound': 'Az útvonal nem található',

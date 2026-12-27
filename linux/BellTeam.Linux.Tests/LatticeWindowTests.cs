@@ -28,6 +28,26 @@ public sealed class LatticeWindowTests
         LatticeWindow.Current!.Close();
     });
 
+    // F90: a poll that brings the same list keeps the page (cards and scroll position).
+    [Fact]
+    public Task AnUnchangedChartListIsNotRedrawn() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("list-many")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Height = 600 };
+        window.Show();
+        for (var wait = 0; wait < 100 && !window.ListSettled; wait++) await Task.Delay(20);
+        window.UpdateLayout();
+        window.ScrollListToEnd(); window.UpdateLayout();
+        Avalonia.Controls.ScrollViewer List() => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<Avalonia.Controls.ScrollViewer>().First();
+        var (view, offset) = (List(), List().Offset.Y);
+        Assert.True(offset > 0);
+        window.RenderList(); window.UpdateLayout();
+        Assert.Same(view, List());
+        Assert.Equal(offset, List().Offset.Y);
+        window.Close();
+    });
+
     // Oldest goal (screen-spec "Card states"): a marked card gets the orange frame and the text capsule, an unmarked one nothing, and the spoken name carries the text.
     [Fact]
     public Task OldestGoalMarksTheCardWithFrameAndText() => Ui.Run(() =>

@@ -29,11 +29,11 @@ packages:
     revision: 9f7204661671717ef90c701a23c8cba9ed54c613
   LoginBilling:
     url: https://github.com/kitepon/login-billing.git
-    exactVersion: 0.31.4
+    exactVersion: 0.31.13
   ApprovalBoxClient:
-    # SwiftPM requires the commit for the client-v0.12.0 tag.
+    # client-v0.12.0 plus its login-billing 0.31.13 call-site change (untagged commit).
     url: https://github.com/kitepon/approval-box-apps.git
-    revision: caa95540ba98b5e478aa6456449d93ead5b66079
+    revision: b52dbcf329dc796c9634a69ec2f3a702fce6aadf
 targets:
   BellTeam:
     type: application

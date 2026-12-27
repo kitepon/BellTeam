@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -52,6 +52,18 @@ test('初めて見るBotは今の位置から始め、過去のターンを画�
   assert.deepEqual(answers, [])
   const saved = JSON.parse(await readFile(statePath, 'utf8'))
   assert.deepEqual(saved.bots['bot-r'], { project: bots.get('bot-r').project, checkToken: 'tloc1.fixture1', cursor: 'c1', seen: ['a'], lastCompletedAt: 1000 })
+  await cleanup()
+})
+
+test('何も変わらない読みは状態ファイルを書き直さない (F34)', async () => {
+  const same = { status: 'delta', throughCursor: 'c1', page: { complete: true }, turns: [] }
+  const { service, reads, statePath, cleanup } = await feed([{ status: 'snapshot', throughCursor: 'c1', turns: [] }, same], { changed: async () => false })
+  await service.poll()
+  const first = await stat(statePath)
+  service.pending.add('bot-r')
+  await service.poll()
+  assert.equal(reads.length, 2)
+  assert.equal((await stat(statePath)).ino, first.ino)
   await cleanup()
 })
 

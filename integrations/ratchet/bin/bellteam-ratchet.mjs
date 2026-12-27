@@ -5,12 +5,15 @@
 // and a foreground CI/release wait (watch, a polling loop with sleep >= 10 s, sleep >= 5 s then a gh lookup) is denied with the start_process_wait route.
 // gh pr create / gh pr merge (and the GitHub MCP create_pull_request / merge_pull_request) are gated on testgate verify-tree and green CI (see PR gates below).
 // An edit of a code file (Claude, Grok, Codex, Cursor, Antigravity) is denied unless its owner module's README was read in this session (per-session ledger in the OS temp dir) or the file has no owner.
+// BELLTEAM_RATCHET_PROFILE=public (the public server image's entries): no in-house gate (diagram-first, bug lock, push/CI/PR/release, syntax); the
+// oversized-call deny and the unreadable/failed-rules warning still apply to upstream's evaluation of the listed rules.
 // Exit 0 always; the only thing stored is the tiny per-session read ledger above. See docs/architecture/modules/ratchet/README.md.
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, posix, win32 } from 'node:path'
+import { dirname, join, posix, resolve, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { MAX_BODY, TOO_LARGE, hasRules, shellTooLarge, unavailableText } from './bellteam-ratchet-remote.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const bin = process.env.BELLTEAM_RATCHET_BIN || join(here, 'ratchet')
@@ -325,12 +328,27 @@ export function pollLoop(command) {
   return m[0].split(/[;&|\n$()`]/).some(isExternalLookup)
 }
 
+// the files upstream reads (config/user-guidance): do they hold any rule? A missing one holds none; any other read error is reported.
+function ruleState(config) {
+  const state = { found: false, error: null }
+  const read = file => { try { return readFileSync(file, 'utf8') } catch (error) { if (error.code !== 'ENOENT') state.error = 'ルールを読めません: ' + error.code; return '' } }
+  for (const line of read(join(config, 'user-guidance')).split('\n')) {
+    const file = line.trim()
+    if (file && !file.startsWith('#') && hasRules(read(resolve(config, file)))) state.found = true
+  }
+  return state
+}
+// same shapes as the remote hook's warning
+const warnJson = (harness, reason) => JSON.stringify(harness === 'antigravity' ? { decision: 'allow', reason }
+  : harness === 'cursor' ? { permission: 'allow', user_message: reason } : { systemMessage: reason })
+
 function main() {
   const harness = process.argv[3] || 'claude'
   let raw = readFileSync(0)
   // Grok runs ~/.claude/settings.json hooks but names its shell tool run_terminal_command, which upstream's claude adapter ignores: say Bash.
   try { const i = JSON.parse(raw.toString()); if (i.tool_name === 'run_terminal_command') raw = Buffer.from(JSON.stringify({ ...i, tool_name: 'Bash' })) } catch {}
-  try { // diagram first: decided here alone, upstream knows nothing about it; every call also feeds the read ledger
+  const publicProfile = process.env.BELLTEAM_RATCHET_PROFILE === 'public' // end users' own repos: in-house conventions must not apply
+  if (!publicProfile) try { // diagram first: decided here alone, upstream knows nothing about it; every call also feeds the read ledger
     const i = JSON.parse(raw.toString())
     const tool = i.tool_name ?? i.toolName ?? i.toolCall?.name ?? ''
     const args = i.tool_input ?? i.toolInput ?? i.toolCall?.args ?? {}
@@ -349,24 +367,31 @@ function main() {
     noteCommand(sid, args.command ?? args.CommandLine) // gh pr list feeds the release-pr-sweep gate
     if (/^(Read|read_file|View|view_file|view_file_outline|view_code_item)$/.test(tool)) return
   } catch {}
-  let native = ''
-  try {
+  const config = process.env.BELLTEAM_RATCHET_CONFIG || join(here, '..', 'config')
+  const rules = existsSync(bin) ? ruleState(config) : {} // no binary (the ratchet-hook mirror): the server judges the rules
+  let tooLarge = false
+  if (rules.found) try { tooLarge = raw.length > MAX_BODY || shellTooLarge(JSON.parse(raw.toString())) } catch {}
+  let native = '', failed = rules.error
+  if (!tooLarge) try {
     const r = spawnSync(bin, ['hook', 'PreToolUse', '--harness', harness], { input: raw, encoding: 'utf8', timeout: 4000,
-      env: { ...process.env, RATCHET_CONFIG_DIR: process.env.BELLTEAM_RATCHET_CONFIG || join(here, '..', 'config'), XDG_STATE_HOME: '/dev/null' } })
-    if (r.status === 0) native = r.stdout || ''
-  } catch {}
+      env: { ...process.env, RATCHET_CONFIG_DIR: config, XDG_STATE_HOME: '/dev/null', RATCHET_DEADLINE_SCALE: '100' } }) // upstream passes a call silently after 100 ms; our 4 s timeout is the bound
+    if (r.status === 0) native = r.stdout || '' // EPIPE with exit 0 is a finished child, not a failure
+    else if (r.error?.code !== 'ENOENT') failed = r.error?.code === 'ETIMEDOUT' ? '4秒で応答がありません' : r.error?.code || r.signal || '終了値 ' + r.status
+  } catch (error) { failed = error.code || '起動できません' }
   let out = native.trim() // any native response (warning or decision) is forwarded unchanged
   const bareAllow = (s) => { try { const o = JSON.parse(s); return Object.keys(o).join() === 'permission' && o.permission === 'allow' } catch { return false } } // Cursor's silent allow
   let cmd = null, tool = '', sid, cwd, margs
   try { const i = JSON.parse(raw.toString()); cmd = i.tool_input?.command ?? i.command ?? i.toolCall?.args?.CommandLine; tool = i.tool_name ?? i.toolCall?.name ?? ''; margs = i.tool_input ?? i.toolInput ?? i.toolCall?.args; sid = i.session_id ?? i.sessionId ?? i.conversation_id ?? i.conversationId; cwd = i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] } catch {}
   const nativeDeny = (() => { try { const o = JSON.parse(out); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' } catch { return false } })()
   const here0 = cwd ?? process.cwd()
-  const gate = nativeDeny ? null : denyAll([commandIssue(cmd, here0, () => !sid || readNoted(sid, 'gh-pr-list')), // no session id: nothing to judge the sweep by
+  const gate = publicProfile || nativeDeny ? null : denyAll([commandIssue(cmd, here0, () => !sid || readNoted(sid, 'gh-pr-list')), // no session id: nothing to judge the sweep by
     ...(cmd ? [bugLockCommandIssue(cmd), prCommandIssue(cmd, here0)] : [mcpPrIssue(tool, margs, here0)])])
-  if (gate) out = denyJson(harness, gate) // a gate denial beats a native warning; a native denial is kept
-  else if (!out || bareAllow(out)) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
+  const deny = denyAll([tooLarge && TOO_LARGE, gate])
+  if (deny) out = denyJson(harness, deny) // a gate denial beats a native warning; a native denial is kept
+  else if (!publicProfile && (!out || bareAllow(out))) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
     if (shellSyntaxIssue(cmd, tool)) out = denyJson(harness, SYNTAX_DENY)
   }
+  if (failed && (!out || bareAllow(out))) out = warnJson(harness, unavailableText(failed))
   if (out) process.stdout.write(out)
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) try { main() } catch {} // realpath: the registered path goes through the current symlink

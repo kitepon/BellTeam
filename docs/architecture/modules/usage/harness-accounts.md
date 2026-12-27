@@ -45,7 +45,7 @@ Without an accounts port, default/1st continues the existing native default root
 
 During an open Claude auth session, a blocked native receipt is presented as waiting when that slot still has credentials, retaining the existing login label and unchanged native auth_ui/binding/prompt. Credential evidence is accounts.list loggedIn=true or the last pre-start authenticated receipt; nullable/unavailable account metadata falls back to a private per-slot loggedIn boolean in receipts. An explicit loggedIn=false clears carried evidence once the previous receipt is no longer authenticated. Native authenticated completion keeps its new label and normal close; cancel clears session/receipt evidence. No credentials means blocked, and one slot never borrows evidence or labels from another. The optional private receipt loggedIn boolean survives existing volatile handoff and never enters the public DTO.
 
-Each operation keeps selected-slot sessions separate. cancel/start for 2nd cannot terminate 1st. The existing input binding/native identity/prompt digest and unknown-result non-replay rules remain. A rejected validation/operation does not poison the serialized operation queue; later explicit status/cancel/start may proceed. No automatic auth retry or replay is added.
+Each operation keeps selected-slot sessions separate. cancel/start for 2nd cannot terminate 1st. The existing input binding/native identity/prompt digest and unknown-result non-replay rules remain. Operations are serialized in one queue per (harness, slot|terminal) key; keys are independent. A rejected validation/operation does not poison its queue; later explicit status/cancel/start may proceed. No automatic auth retry or replay is added.
 
 ## Impact and minimal checks
 

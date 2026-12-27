@@ -90,23 +90,23 @@ export function createContainerUpdateClient(path = socketPath) {
     catalog: componentId => call('catalog', { componentId }),
     // Official fetch (3 x 15 s) + verification (120 s), possibly queued behind one running refresh.
     checkCatalog: () => call('checkCatalog', {}, 360000),
-    plan: params => call('plan', params),
-    planModuleInstall: params => call('plan', params),
+    plan: params => call('plan', params, undefined, true),
+    planModuleInstall: params => call('plan', params, undefined, true),
     startModuleInstall: ({ requestId, planId, idempotencyKey }) => call('start', { requestId, planId, confirmContainerRestart: false, ...(idempotencyKey === undefined ? {} : { idempotencyKey }) }, undefined, true),
-    start: params => call('start', params),
-    operation: requestId => call('get', { requestId }, undefined, path === socketPath),
+    start: params => call('start', params, undefined, true),
+    operation: requestId => call('get', { requestId }, undefined, true),
     memoryInfo: () => call('memoryInfo', {}),
-    applyMemoryLimit: params => call('applyMemoryLimit', params),
-    memoryLimitOperation: requestId => call('get', { requestId }),
-    restartCompanion: params => call('restartCompanion', params),
-    admitJob: async params => checkedJob(await call('admitJob', params)),
+    applyMemoryLimit: params => call('applyMemoryLimit', params, undefined, true),
+    memoryLimitOperation: requestId => call('get', { requestId }, undefined, true),
+    restartCompanion: params => call('restartCompanion', params, undefined, true),
+    admitJob: async params => checkedJob(await call('admitJob', params, undefined, true)),
     job: async jobId => checkedJob(await call('getJob', { jobId })),
     jobs: async (limit = 16) => {
       const value = await call('listJobs', { limit })
       if (!Array.isArray(value?.jobs) || value.jobs.length > 16) throw Object.assign(failure('UNREADABLE'), { path, reason: 'JOB_RECORD_INVALID' })
       value.jobs.forEach(checkedJob); return value
     },
-    updateJob: async params => checkedJob(await call('updateJob', params, undefined, path === socketPath)),
+    updateJob: async params => checkedJob(await call('updateJob', params, undefined, true)),
     inspectModuleInstall: async params => checkedInstallReconciliation(await call('inspectModuleInstall', params)),
     readInstallReconciliation: async params => checkedInstallReconciliation(await call('readInstallReconciliation', params)),
     finalizeInstallReconciliation: async params => checkedInstallReconciliationFence(await call('finalizeInstallReconciliation', params)),

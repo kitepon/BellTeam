@@ -1,19 +1,43 @@
-// Apple/Google identity-token verification shared by browser recovery and teams. WebCrypto and provider public keys only.
+// Apple/Google identity-token verification for teams. WebCrypto and provider public keys only.
 import { fromB64u, utf8 } from "./crypto.js";
 const KEYS = { google: "https://www.googleapis.com/oauth2/v3/certs", apple: "https://appleid.apple.com/auth/keys" };
 const ISSUERS = { google: ["https://accounts.google.com", "accounts.google.com"], apple: ["https://appleid.apple.com"] };
-const SKEW_S = 120, AHEAD_S = 300, KEEP_MS = 3_600_000;
+const SKEW_S = 120, AHEAD_S = 300, KEEP_MS = 3_600_000, FETCH_TIMEOUT_MS = 10_000, REFETCH_COOLDOWN_MS = 30_000;
 const buf = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+/** The provider and key id a token claims, unverified: only to fetch keys ahead of the check. */
+export function tokenHint(token) {
+    if (token.length > 8192)
+        return {};
+    const part = (i) => { try {
+        return Object(JSON.parse(new TextDecoder().decode(fromB64u(token.split(".")[i] ?? ""))));
+    }
+    catch {
+        return {};
+    } };
+    const { kid } = part(0), { iss } = part(1);
+    const provider = ["google", "apple"].find((p) => ISSUERS[p].includes(iss));
+    return { ...(provider ? { provider } : {}), ...(typeof kid === "string" ? { kid } : {}) };
+}
 export function tokenChecker(r, refuse) {
-    const doFetch = r.fetch ?? ((u) => fetch(u));
+    const doFetch = r.fetch ?? ((u, init) => fetch(u, init));
     const now = r.now ?? Date.now;
     const cache = new Map();
-    async function keysOf(provider, force) {
+    const inFlight = new Map();
+    /** The cached keys, or one fetch shared by everyone waiting: when the cache is empty or old, or lacks `kid` and the cooldown is over. */
+    async function keysOf(provider, kid, allowFetch) {
         const hit = cache.get(provider);
-        if (hit && !force && now() - hit.at < KEEP_MS)
+        if (hit && now() - hit.at < KEEP_MS && (kid === undefined || hit.keys.some((k) => k.kid === kid) || now() - hit.at < (r.refetchCooldownMs ?? REFETCH_COOLDOWN_MS)))
             return hit.keys;
+        if (!allowFetch)
+            return refuse("token_unavailable");
+        let pending = inFlight.get(provider);
+        if (!pending)
+            inFlight.set(provider, (pending = fetchKeys(provider).finally(() => inFlight.delete(provider))));
+        return pending;
+    }
+    async function fetchKeys(provider) {
         try {
-            const res = await doFetch(KEYS[provider]);
+            const res = await doFetch(KEYS[provider], { signal: AbortSignal.timeout(r.fetchTimeoutMs ?? FETCH_TIMEOUT_MS) });
             if (!res.ok)
                 return refuse("token_unavailable");
             const body = (await res.json());
@@ -24,13 +48,13 @@ export function tokenChecker(r, refuse) {
             return keys;
         }
         catch (e) {
-            if (e.code)
-                throw e;
+            if (typeof e.code === "string")
+                throw e; // a DOMException's code is a number
             return refuse("token_unavailable");
         }
     }
     /** The token's sub, once signature, issuer, audience, time and nonce hold; token_invalid otherwise, token_unavailable when the provider's keys cannot be fetched. */
-    return async function check(provider, token, nonce) {
+    async function check(provider, token, nonce, { allowFetch = true } = {}) {
         if (typeof token !== "string" || token.length > 8192)
             return refuse("token_invalid");
         const parts = token.split(".");
@@ -47,9 +71,7 @@ export function tokenChecker(r, refuse) {
         }
         if (!head || head.alg !== "RS256" || typeof head.kid !== "string" || typeof claims !== "object" || claims === null)
             return refuse("token_invalid");
-        let jwk = (await keysOf(provider, false)).find((k) => k.kid === head.kid);
-        if (!jwk)
-            jwk = (await keysOf(provider, true)).find((k) => k.kid === head.kid); // a rotated key: one refetch
+        const jwk = (await keysOf(provider, head.kid, allowFetch)).find((k) => k.kid === head.kid);
         if (!jwk)
             return refuse("token_invalid");
         let ok = false;
@@ -71,5 +93,11 @@ export function tokenChecker(r, refuse) {
             && typeof claims.sub === "string" && claims.sub !== "" && claims.sub.length <= 256
             && claims.nonce === nonce;
         return good ? { sub: claims.sub } : refuse("token_invalid");
-    };
+    }
+    /** Fetches ahead what a later check needs; it never fails (the check answers for itself, in its own place). */
+    const warm = async (provider, kid) => { try {
+        await keysOf(provider, kid, true);
+    }
+    catch { /* see above */ } };
+    return Object.assign(check, { warm });
 }

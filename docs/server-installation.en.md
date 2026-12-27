@@ -4,7 +4,7 @@
 
 BellTeam connects native apps on iPhone, iPad, Mac, Android, Windows, and Linux to an AI team running on your own PC or server. After downloading the app, set up your server first. If you already have a BellTeam server running, enter its connection URL in the app to connect right away.
 
-You cannot host the BellTeam server on an iPhone or iPad alone — prepare a Mac, Windows PC, or Linux server. AI services run under your own vendor accounts.
+You cannot host the BellTeam server on a phone or tablet alone — prepare a Mac, Windows PC, or Linux server. AI services run under your own vendor accounts.
 
 ## Let an AI Set It Up for You
 

@@ -85,6 +85,13 @@ export function validateConversationInput(method, params, actor) {
       if (params.context === 'direct' ? params.contextId !== params.target : !roomId(params.contextId)) invalid()
       return true
     case 'history.page':
+      // history-store.md: a room page or one forward source cut in the child; no card sources.
+      if (params?.kind === 'room-list' || params?.kind === 'room-source') {
+        fields(params, { kind: oneOf('room-list', 'room-source'), id: roomId, cards: value => Array.isArray(value) && value.length === 0,
+          query: value => fields(value, params.kind === 'room-source' ? { id: v => nonempty(v) && v.length <= 200 }
+            : { limit: nullable(v => text(v) && /^[1-9][0-9]{0,2}$/u.test(v) && Number(v) <= 500), before: nullable(text), since: nullable(text), peer: nullable(text) }) })
+        return true
+      }
       fields(params, { kind: oneOf('bots', 'rooms'), id,
         query: value => fields(value, { limit: nullable(text), before: nullable(text), after: nullable(text) }),
         cards: array(array(value => fields(value, { id: text, at: text }))),

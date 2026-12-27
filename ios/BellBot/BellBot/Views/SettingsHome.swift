@@ -143,12 +143,14 @@ final class SettingsHomeState: ObservableObject {
         guard let store else { return }
         struct Target { let option: HarnessAuthenticationOption; let slot: String?; let name: String; let signedOut: Bool; let label: String?; let limitLine: String? }
         do {
-            let list: HarnessAuthenticationsResponse = try await store.api.get("/api/harness-auth")
+            async let listRead: HarnessAuthenticationsResponse = store.api.get("/api/harness-auth")
+            async let accountsRead: HarnessAccountsResponse = store.api.get("/api/accounts")
+            let list = try await listRead
             var claude: HarnessAccounts?
             var antigravity: HarnessAccounts?
             var accounts = ClaudeAccountsRead.listed
             do {
-                let response: HarnessAccountsResponse = try await store.api.get("/api/accounts")
+                let response = try await accountsRead
                 claude = response.harnesses.first { $0.harness == "claude" }
                 antigravity = response.harnesses.first { $0.harness == "antigravity" }
             } catch is CancellationError { throw CancellationError() }
@@ -171,21 +173,19 @@ final class SettingsHomeState: ObservableObject {
                     targets.append(Target(option: option, slot: nil, name: option.name, signedOut: false, label: nil, limitLine: limitLine))
                 }
             }
+            // The row order is fixed first; each login then fills its own place as it arrives (requests-and-auth.md).
+            let previous = aiEntries?.filter { $0 != ClaudeAccountsRead.unreadableEntry } ?? []
             var entries: [AIAuthEntry] = []
+            var reads: [(index: Int, path: String, install: CLIInstall?, signedOut: Bool)] = []
             for target in targets {
-                let path = "/api/harness-auth/\(target.option.id)" + (target.slot == "2nd" ? "?slot=2nd" : "")
-                var progress = AuthenticationProgress.unknown
+                var progress = previous.first { $0.harnessID == target.option.id && $0.slot == target.slot }?.progress ?? .checking
                 if let login = target.option.login {
                     progress = AuthenticationProgress(login: login)
                 } else if let install = target.option.install, install.isMissing {
                     progress = .notInstalled(install)
                 } else {
-                    do {
-                        let response: HarnessAuthenticationResponse = try await store.api.get(path)
-                        progress = AuthenticationProgress(response.auth, install: target.option.install, loaded: true, signedOut: target.signedOut)
-                    } catch is CancellationError { throw CancellationError() }
-                    catch let error where BellAPIError.isAuthenticationError(error) { throw error }
-                    catch { store.api.diagnostics.report(error, path: "/api/harness-auth", method: "GET", observation: .read(error, retainedData: false)) }
+                    let path = "/api/harness-auth/\(target.option.id)" + (target.slot == "2nd" ? "?slot=2nd" : "")
+                    reads.append((entries.count, path, target.option.install, target.signedOut))
                 }
                 entries.append(AIAuthEntry(harnessID: target.option.id, name: target.name, slot: target.slot, progress: progress,
                                            accountLabel: target.label, limitLine: target.limitLine, signedOut: target.signedOut))
@@ -194,6 +194,26 @@ final class SettingsHomeState: ObservableObject {
             harnessOptions = Dictionary(list.harnesses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             aiEntries = entries
             aiAnswered = true
+            let api = store.api
+            try await withThrowingTaskGroup(of: (Int, AuthenticationProgress).self) { group in
+                for read in reads {
+                    group.addTask { @MainActor in
+                        do {
+                            let response: HarnessAuthenticationResponse = try await api.get(read.path)
+                            return (read.index, AuthenticationProgress(response.auth, install: read.install, loaded: true, signedOut: read.signedOut))
+                        } catch is CancellationError { throw CancellationError() }
+                        catch let error where BellAPIError.isAuthenticationError(error) { throw error }
+                        catch {
+                            api.diagnostics.report(error, path: "/api/harness-auth", method: "GET", observation: .read(error, retainedData: false))
+                            return (read.index, .unknown)
+                        }
+                    }
+                }
+                for try await (index, progress) in group {
+                    entries[index].progress = progress
+                    aiEntries = entries
+                }
+            }
         } catch is CancellationError {
         } catch let error where BellAPIError.isAuthenticationError(error) {
             store.requireLogin(for: error)

@@ -56,6 +56,28 @@ runtime-detailsとdistribution-detailsのruntime所有章はここへ移管し�
 
 CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移行/復旧図は実装の意味を変えず、正本の場所と責任を明示した。公開窓口/接続先は変わらず、全体図の生成結果は不変。Throughline DB/WALのmtimeを読む旧席窓口は除去し、N102の公開observer-check consumerと同時に採用する。機能全体のsource分離や本番反映を完了扱いにしない。
 
+## Install config and bundled skills
+
+| Function | Contract |
+| --- | --- |
+| `src/install-config.mjs` | `shared/tools/install-config/install.json` -> `gitIdentity`, `terminalKeys`, `googleLoginItem`. Absent = none (public default), silent. A file or field that is present but unusable = none, plus one stderr line per distinct reason `{"component":"install-config","event":"INSTALL_CONFIG_INVALID","reason"}`; startup continues and the next read tries again (F23). Seats write it and the body reads it, so only a regular file up to 64 KiB is opened (no symlink); control characters in the identity, an empty key list or names outside the `BELLTEAM_TERMINAL_KEY_HOLDER` shapes = none. The holder's operator Bot is looked up at each run. State owner: the install. |
+| `ensureSharedGitConfig` (`src/bot-environment.mjs`) | configure-harnesses (seat user) creates `shared/tools/github/` and, only for a `user.name` / `user.email` missing from its `gitconfig`, writes the neutral `BellTeam Bot` / `bot@bellteam.invalid` **before** the existing content, so anything already in the file, including an `includeIf` that does not match where configure runs, wins (F30). An existing value is never changed; a failure is reported and configure continues (F20). |
+| `src/bundled-skills.mjs` | configure-harnesses (seat user) copies `integrations/assign-owner/` to `shared/tools/assign-owner/`, the path the send and Lattice gates name. Each file replaces its target by rename; a symlinked folder is refused. `who-owns.mjs` reads only the local clone (`origin/main`, else `HEAD`), never fetches. |
+
+| Skill folder state x configure | Next state |
+| --- | --- |
+| no SKILL.md | ours (marker `.bellteam-bundled`, files copied) |
+| ours | ours (files refreshed) |
+| SKILL.md without marker | unchanged (the install's own copy) |
+| copy fails | reported; configure continues; the next configure retries |
+
+| Shared gitconfig x configure | Next state |
+| --- | --- |
+| folder or file absent | created with the neutral identity |
+| identity key missing where configure runs | that key added as a `[user]` section at the top, by temp file and rename; later entries override it |
+| identity present (the Owner's, or `gh`/`git config` wrote it) | unchanged |
+| write fails | reported; the next configure retries |
+
 ## Seat-local user MCP discovery and execution
 
 | Function | Runtime contract |
@@ -71,3 +93,13 @@ CLI登録図はwriter所有と完成JSON公開を含む。起動/席実行/移�
 
 
 The 2026-11-07 durable job / real readiness / restart-limit contract is canonical in [update-jobs.md](update-jobs.md). It supersedes unknown-as-job-state and worker-bound-only acceptance text for new jobs. Legacy historical receipts remain unchanged.
+
+## Bundled Ratchet in the public image (Owner ruling F4, 2026-12-26)
+
+| Item | Content |
+| --- | --- |
+| Binary | `Dockerfile` runs `integrations/ratchet/install.sh --in-tree` (pinned v0.2.0, sha256 checked per arch); license `config/ratchet-LICENSE` |
+| Seat hooks | E2 item `ratchet` in `config/harness-products.json` -> `config/ratchet-harness-entries.json` (same matchers as the module, `/app` paths) |
+| Rules | `config/ratchet/user-guidance`: only `/srv/bellteam/state/ratchet-rules/custom-rules.md` (written by the server, read by seats). The entries set `BELLTEAM_RATCHET_PROFILE=public`, so no BellTeam in-house rule or wrapper gate runs (ratchet README) |
+| In-house | the host overlay's `ratchet` item replaces the bundled one in place |
+| Remote seats | custom rules only, judged by the server: `remote-seats.mjs` registers the terminal hook, which posts to the seat listener's `/ratchet` route (ratchet README "別の端末の席の追加ルール"); the image's evaluator and rules file are used, nothing is shipped to the terminal (F24) |

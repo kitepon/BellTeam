@@ -136,6 +136,20 @@ test('each harness read logs one line: harness, start, end, ms and outcome, plus
   assert.match(lines.find(line => line.includes('harness=codex ')), /ms=\d+ outcome=ok$/u)
 })
 
+test('F62: forHarnessCached reads one harness once a minute', async () => {
+  let opened = 0, clock = 0
+  const catalog = new LiveModelCatalog({ client: () => ({
+    call: async (name, args) => { opened++; return response(args.harness, 'm') }, close: async () => {},
+  }) })
+  const options = { now: () => clock }
+  await catalog.forHarnessCached('codex', options)
+  await catalog.forHarnessCached('codex', options)
+  assert.equal(opened, 1)
+  clock = 61_000
+  await catalog.forHarnessCached('codex', options)
+  assert.equal(opened, 2)
+})
+
 test('F47: listCached reads Aiterm once inside the ttl (5 connections, not 5 per call); list stays live', async () => {
   let opened = 0, clock = 0
   const catalog = new LiveModelCatalog({ client: () => ({

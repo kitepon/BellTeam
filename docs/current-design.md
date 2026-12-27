@@ -205,8 +205,7 @@ Bot が自分を描く時の正本は、オーナーが決定した設定画（`
 
 ## グループチャットルーム
 
-- ルームは自動生成 ID、ルーム名、目的、代表 Bot、メンバー、予定、アバターを持つ。公開 MCP は `invite_to_room`・`leave_room`・`sendroommessage`・`respond_to_room`。
-- **返信者判定と配送**：発言は Throughline のルーム文脈 API で直近 3 ターンを取得し、手動指定（`targets`）が無ければ TypeSafe Jev へ 1 回の要求で「継続必要か（確率 ≥ 0.6）」と「返信者 1 名」を判定させる（手動指定優先、「@名前」記法は使わない）。判定後、最新発言を返信者フラグ付きで全メンバーへ配送する。
-- **応答契約**：受信 Bot の通常最終回答はルームへ自動転送せず、返信者は `respond_to_room(action="reply", messageId?)`、それ以外は `respond_to_room(action="silent", messageId)` を呼ぶ（重複返信防止、`silent` は履歴非保存）。Bot の `reply` も新たなルーム発言として全員へ配送される。
-- **自動実行予定**：Bot 予定は `prompt` または `command`（Bot フォルダで `sh -c` 実行、非 0 終了時のみユーザー会話へ失敗記録）、ルーム予定は `prompt` のみ。頻度は一回・毎時・毎日・曜日指定・日おき（`interval_days`）・時間おき（`interval_hours`）・cron 式を共通処理で計算し、編集（`PUT`）と手動実行（`POST .../run`）に対応する。
+- ルームは自動生成 ID、ルーム名、目的、既定の宛先 `defaultBotId`、メンバー、予定、アバターを持つ。公開 MCP は部屋の管理（`list_rooms`／`get_room`／`create_room`／`update_room`／`delete_room`／`invite_to_room`／`leave_room`）と `list_room_messages` だけである（正本：[rooms.md](architecture/modules/conversation/rooms.md)）。
+- **部屋の表示と送信**：部屋はメンバーの会話を一本にまとめた表示と、宛先を選ぶ送信欄である。宛先は既定（`default`）・指定メンバー（`member`）・全員（`all`）・自動選択（`auto`、TypeSafe Jev が一人を選び、決まらなければ既定の宛先）で、宛先ごとに通常の直接送信をする。Bot は部屋へ投稿できない。
+- **自動実行予定**：Bot 予定は `prompt` または `command`（Bot フォルダで `sh -c` 実行、非 0 終了時のみユーザー会話へ失敗記録）、ルーム予定は `prompt` のみ（アプリ／HTTP から設定し、MCP の道具は無い）。頻度は一回・毎時・毎日・曜日指定・日おき（`interval_days`）・時間おき（`interval_hours`）・cron 式を共通処理で計算し、編集（`PUT`）と手動実行（`POST .../run`）に対応する。
 - **履歴ページング**：最新位置から開き、上端スクロールで過去ページを取得（高さ変化時も読み位置保持）。最新ページと `before` ページは `remaining_before`（秘密入力・質問カード含む残件数）を返す（`after` には付けない）。

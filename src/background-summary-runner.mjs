@@ -30,7 +30,7 @@ export function createBackgroundSummaryRunner({ project, models, harnessCli = nu
     if (!Object.hasOwn(instructions, purpose)) fail('BACKGROUND_SUMMARY_PURPOSE_INVALID')
     if (!['claude', 'codex'].includes(selection.harness)) fail('BACKGROUND_SUMMARY_HARNESS_UNSUPPORTED')
     if (harnessCliWait(typeof harnessCli === 'function' ? harnessCli() : harnessCli, selection.harness)) fail('BACKGROUND_SUMMARY_CLI_NOT_INSTALLED')
-    const catalog = await models.forHarness(selection.harness)
+    const catalog = await (models.forHarnessCached ?? models.forHarness).call(models, selection.harness)
     const model = catalog.models.find(model => model.id === selection.model)
     if (!model || (model.efforts.length ? !model.efforts.includes(selection.reasoningEffort) : selection.reasoningEffort !== ''))
       fail('BACKGROUND_SUMMARY_MODEL_INVALID')

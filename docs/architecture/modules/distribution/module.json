@@ -52,6 +52,7 @@
     "scripts/package-notifications.py",
     "scripts/verify-notifications.py",
     "scripts/module_artifact_package.py",
+    "test/web-gateway-payload.test.py",
     "scripts/module_artifact_verifier.py",
     "config/notifications-verification.json",
     ".github/workflows/publish-notifications.yml",

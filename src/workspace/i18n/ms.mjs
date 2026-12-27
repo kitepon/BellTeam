@@ -57,6 +57,7 @@ export default {
   'search.placeholderJump': 'Cari nama fail (Cmd/Ctrl+P)...',
   'search.placeholderGrep': 'Kata kunci carian teks penuh...',
   'toast.handoffDone': 'Bot dimaklumkan bahawa kawalan dipulangkan',
+  'toast.handoffFailed': 'Tidak dapat menghantar notis serahan balik kepada bot: {message}',
   'err.aboveRoot': 'Folder ini tidak boleh dibuka dari sini',
   'err.noPermission': 'Folder ini tidak boleh dibuka kerana tiada kebenaran',
   'err.notFound': 'Laluan tidak ditemui',

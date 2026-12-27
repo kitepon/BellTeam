@@ -34,6 +34,17 @@ class ContainerUpdaterTests(unittest.TestCase):
                            labels={'bellteam.container-update.request': self.identifier,
                                    'bellteam.container-update.project': self.config['projectName']})
 
+    def test_failed_launch_removes_the_never_started_worker_without_force(self):
+        commands = []
+        def command(args, **options):
+            commands.append((args, options))
+            if args[1] == 'run': raise subprocess.CalledProcessError(125, args)
+            return b''
+        self.updater.command = command
+        with self.assertRaises(subprocess.CalledProcessError): self.updater.launch_service(self.identifier)
+        self.assertEqual(commands[0][1], {'timeout': None})
+        self.assertEqual(commands[1][0][1:], ['rm', self.updater.worker_name(self.identifier)])
+
     def test_fixed_docker_worker_authority_and_identity_survive_admission_image_change(self):
         commands = []
         def command(args, **options):
@@ -76,7 +87,7 @@ class ContainerUpdaterTests(unittest.TestCase):
         self.updater.execute=execute
         self.updater.launcher = self.updater.worker
         params = dict(requestId=self.identifier, planId=plan_id, confirmContainerRestart=True)
-        self.assertEqual(self.updater.start(params)['phase'], 'completed')
+        self.updater.start(params); self.updater.wait_launches()
         self.assertEqual(self.updater.start(params)['phase'], 'completed')
         self.assertEqual(effects, ['once'])
         value = self.updater.read_operation(self.identifier)

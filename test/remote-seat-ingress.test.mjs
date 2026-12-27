@@ -189,6 +189,28 @@ test('credential refresh: recoveryNeeded without handles arms the timer until re
   assert.equal(recoveryListener, null)
 })
 
+test('remote seat listener: a bound seat hook gets the ratchet verdict; no credential, method or harness gets none', async t => {
+  const { createRemoteSeatServer } = await import('../src/seat-mcp.mjs')
+  const root = await mkdtemp(join(tmpdir(), 'seat-ratchet-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const credentials = createSeatCredentials({ path: join(root, 'c.json') })
+  const token = credentials.reveal(await credentials.issue({ botId: 'bot-aa', sessionName: 'bot-aa-1st-z9', terminalId: 'owner-macbook' }))
+  const fork = credentials.reveal(await credentials.issue({ botId: 'bot-aa', sessionName: 'bot-aa-1st-z9-fork-1', terminalId: 'owner-macbook', kind: 'fork' }))
+  const judged = []
+  const server = createRemoteSeatServer(createRemoteSeatIngress({ credentials, bots, seatMcp: () => assert.fail,
+    evaluate: async ({ harness, body }) => { judged.push([harness, body.toString()]); return { status: 200, output: '{"ok":1}' } } }))
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise(resolve => server.close(resolve)))
+  const url = `http://127.0.0.1:${server.address().port}/api/seat-mcp/ratchet`
+  const post = (bearer, query = '?harness=codex', method = 'POST') => fetch(url + query, { method, headers: { authorization: `Bearer ${bearer}` }, ...(method === 'POST' ? { body: 'call' } : {}) })
+  assert.equal(await (await post(token)).text(), '{"ok":1}')
+  assert.equal((await post(fork)).status, 200)
+  assert.equal((await post('wrong')).status, 400)
+  assert.equal((await post(token, '?harness=other')).status, 400)
+  assert.equal((await post(token, '?harness=codex', 'GET')).status, 405)
+  assert.deepEqual(judged, [['codex', 'call'], ['codex', 'call']])
+})
+
 test('remote seat listener: loopback server serves only the two seat MCP paths', async t => {
   const { createRemoteSeatServer } = await import('../src/seat-mcp.mjs')
   const seen = []
