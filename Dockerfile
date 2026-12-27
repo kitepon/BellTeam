@@ -25,7 +25,7 @@ RUN apt-get update \
 # npm itself too (t20 CVEs): the npm bundled with the Node image carries older undici / brace-expansion / glob / minimatch.
 ARG AITERM_MCP_VERSION=latest
 # KiteTab (owner イサベル), server side: seats drive the built-in browser through bellteam-kitetab. The same pin reaches terminal upkeep as KITETAB_VERSION.
-ARG KITETAB_VERSION=0.2.0
+ARG KITETAB_VERSION=0.2.1
 ENV KITETAB_VERSION=${KITETAB_VERSION}
 # The copies npm bundles are not ours to pin, so a fixed glob/minimatch/tar replaces older ones right after (BugHub security_update CVEs); the script smoke-tests npm and stops the build on failure.
 ARG NPM_BUNDLED_GLOB_VERSION=15.0.2
