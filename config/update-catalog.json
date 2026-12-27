@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-27T15:57:08Z",
-  "expiresAt": "2027-01-03T15:57:08Z",
+  "publishedAt": "2026-12-27T17:48:54Z",
+  "expiresAt": "2027-01-03T17:48:54Z",
   "releases": [
     {
       "componentId": "usage",
@@ -351,8 +351,8 @@
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c",
-      "versionId": "82399aa351ea0c54028cbe8e743a15b68ebc98ae9fa6dde5f4008d6d046648d5",
+      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
+      "versionId": "dca22cc43c34a0e290c5a86392acce65db61150502ac273a8037735bdb26ec79",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -360,16 +360,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232525Z/diagnostics-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-amd64.tar.gz",
-          "bytes": 3718344,
-          "sha256": "82399aa351ea0c54028cbe8e743a15b68ebc98ae9fa6dde5f4008d6d046648d5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174820Z/diagnostics-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-amd64.tar.gz",
+          "bytes": 3718748,
+          "sha256": "dca22cc43c34a0e290c5a86392acce65db61150502ac273a8037735bdb26ec79"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232525Z/diagnostics-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10932,
-          "sha256": "ee0270ef3f28e860fdb5bd5087df0c16e957b9647e02a3f6f7a36403d2127172"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174820Z/diagnostics-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10885,
+          "sha256": "a7c26d25ae6d260a22f61a37eac41c8e9458c22f431affeadc92dd6111319161"
         },
-        "signerCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c"
+        "signerCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -382,13 +382,13 @@
         }
       },
       "changes": [
-        "大きな画像を扱う時の上限をまとめ直し、使っている通信部品を更新しました。"
+        "内蔵ブラウザや Gemini Web が原因の失敗を、原因が分かる形で記録できるようにしました。"
       ]
     },
     {
       "componentId": "diagnostics",
-      "sourceCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c",
-      "versionId": "95cf914366a6bcd3a926d553a3a55aabe5acf8f2bfe10153f5e308635941b509",
+      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
+      "versionId": "81629bc3e48ce59fdb4da5db7d1d188e2a0317e38b227996e5ef801432b469bd",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -396,16 +396,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232525Z/diagnostics-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-arm64.tar.gz",
-          "bytes": 3718347,
-          "sha256": "95cf914366a6bcd3a926d553a3a55aabe5acf8f2bfe10153f5e308635941b509"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174820Z/diagnostics-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-arm64.tar.gz",
+          "bytes": 3718746,
+          "sha256": "81629bc3e48ce59fdb4da5db7d1d188e2a0317e38b227996e5ef801432b469bd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232525Z/diagnostics-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10685,
-          "sha256": "99dd549bbc1971f2c5e2c1f1991a5d7ea01a732e01cd08ae994335852aced465"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174820Z/diagnostics-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11073,
+          "sha256": "772e10c7de37aaec5fedeea38f9c04814dbc51f64fbafeb268eb39fa4de84543"
         },
-        "signerCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c"
+        "signerCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -418,13 +418,13 @@
         }
       },
       "changes": [
-        "大きな画像を扱う時の上限をまとめ直し、使っている通信部品を更新しました。"
+        "内蔵ブラウザや Gemini Web が原因の失敗を、原因が分かる形で記録できるようにしました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
-      "versionId": "9de96c41cc4893808a1991ad6fbf32eb6c5da21afc8ce82b7f560db589669dad",
+      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
+      "versionId": "b5f5aa8eb3fade8cc1bf681ec6cdf49746bf1212d1dabd4f3711b6a62d832403",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124754Z/web-gateway-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz",
-          "bytes": 5506570,
-          "sha256": "9de96c41cc4893808a1991ad6fbf32eb6c5da21afc8ce82b7f560db589669dad"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174835Z/web-gateway-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-amd64.tar.gz",
+          "bytes": 5509838,
+          "sha256": "b5f5aa8eb3fade8cc1bf681ec6cdf49746bf1212d1dabd4f3711b6a62d832403"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124754Z/web-gateway-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10771,
-          "sha256": "ed710a802e6065a9516697e6da2d3f17408ef52cd3563f26ff7a41b02f0af7fa"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174835Z/web-gateway-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10920,
+          "sha256": "ab1611bd0239d1f418fefe1f95bc88a46e3f28a7092218ab6de61c82b666917d"
         },
-        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
+        "signerCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "Gemini Web の承認カードの扱い、返信中の差し込み、端末の資料コピーの直しに対応した版に作り直しました。"
+        "内蔵ブラウザや Gemini Web の失敗の原因を記録できる版に作り直しました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
-      "versionId": "93a67adc8b971cb6f10b449b77c13adcfcb13dc99e2b47a69629e1dc1124f717",
+      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
+      "versionId": "6bec1818b05e0d4f250a59263541f6aef90b302605c9a6fbb2e5fbc0aed839d7",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124754Z/web-gateway-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz",
-          "bytes": 5506570,
-          "sha256": "93a67adc8b971cb6f10b449b77c13adcfcb13dc99e2b47a69629e1dc1124f717"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174835Z/web-gateway-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-arm64.tar.gz",
+          "bytes": 5509838,
+          "sha256": "6bec1818b05e0d4f250a59263541f6aef90b302605c9a6fbb2e5fbc0aed839d7"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124754Z/web-gateway-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10673,
-          "sha256": "3a12353387ea2776702bcc5f3a15a7df52ccdb378b50db3485fdf86baab6d0ca"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174835Z/web-gateway-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11061,
+          "sha256": "787f20584092dfc7aa974b6e5192a9207e48f59a3d3718e870ea923a4dca3fd2"
         },
-        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
+        "signerCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,13 +482,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "Gemini Web の承認カードの扱い、返信中の差し込み、端末の資料コピーの直しに対応した版に作り直しました。"
+        "内蔵ブラウザや Gemini Web の失敗の原因を記録できる版に作り直しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32",
-      "versionId": "9117f9093aecc955e9e2be2aba83bee25fe4eb4b32eb25f060782e2b7d2fbb4e",
+      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
+      "versionId": "0cc12caa7a7ff13029f573d5d7b7ef53e3593fe15a300ea83e75e2ef69d9c2fb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095055Z/execution-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-amd64.tar.gz",
-          "bytes": 4123699,
-          "sha256": "9117f9093aecc955e9e2be2aba83bee25fe4eb4b32eb25f060782e2b7d2fbb4e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174758Z/execution-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-amd64.tar.gz",
+          "bytes": 4124361,
+          "sha256": "0cc12caa7a7ff13029f573d5d7b7ef53e3593fe15a300ea83e75e2ef69d9c2fb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095055Z/execution-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10943,
-          "sha256": "6e138dbf24402f32e1ea46c0efcbc0005e908a168935c262630ca52bf253893d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174758Z/execution-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10833,
+          "sha256": "5ab12298231fc7a2cc94b623c91b759ec1897c276c00859f504b1da7a555be21"
         },
-        "signerCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32"
+        "signerCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web のメンバーが返信している途中でも、次のメッセージを差し込めるようになりました。分身どうしの問い合わせを長く待てるようになりました。"
+        "Gemini Web のメンバーへ文を入れる前に内蔵ブラウザが切れても、メッセージが失われず、あとで送り直されるようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32",
-      "versionId": "9960ac427ee18468aa7a634a6ee6443656c83686fef983fe9d21a2dd4bfbfabc",
+      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
+      "versionId": "921a74af4fa33a2aeac61d03c8905a7e17c8965f1a04b23fbd270c1036b52bb0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095055Z/execution-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-arm64.tar.gz",
-          "bytes": 4123699,
-          "sha256": "9960ac427ee18468aa7a634a6ee6443656c83686fef983fe9d21a2dd4bfbfabc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174758Z/execution-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-arm64.tar.gz",
+          "bytes": 4124361,
+          "sha256": "921a74af4fa33a2aeac61d03c8905a7e17c8965f1a04b23fbd270c1036b52bb0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095055Z/execution-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10990,
-          "sha256": "f31844b90525872171a98a37fc94c726b2848f82f41d0dd9249bc65a47505de5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174758Z/execution-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10825,
+          "sha256": "c79322ea9e0eb24ac5de00f058547198b6a92a2cc7ee2ec13a29d0adddfc04c4"
         },
-        "signerCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32"
+        "signerCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web のメンバーが返信している途中でも、次のメッセージを差し込めるようになりました。分身どうしの問い合わせを長く待てるようになりました。"
+        "Gemini Web のメンバーへ文を入れる前に内蔵ブラウザが切れても、メッセージが失われず、あとで送り直されるようにしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d735d699429983231995b3fe1f3ceae198161c89",
-      "versionId": "sha256:c1562cf4d9cc622372786c6653088c2f6fe7c3a0513dc9ed12fd79c188a3e125",
+      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
+      "versionId": "sha256:76e3ec9698c02fbd931981cfe8454594be3f31cfa7ea4e0e61f2722c8658b62b",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c1562cf4d9cc622372786c6653088c2f6fe7c3a0513dc9ed12fd79c188a3e125"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:76e3ec9698c02fbd931981cfe8454594be3f31cfa7ea4e0e61f2722c8658b62b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの安全対策を強化しました。AIの席から、内蔵ブラウザの操作口へ直接つなげないようにしました。更新後にもう一度同じ版の更新が案内されたら、続けて実行してください。"
+        "更新で内蔵ブラウザが入れ替わる時に、Gemini Web のメンバーへのメッセージが失われないようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d735d699429983231995b3fe1f3ceae198161c89",
-      "versionId": "sha256:c1562cf4d9cc622372786c6653088c2f6fe7c3a0513dc9ed12fd79c188a3e125",
+      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
+      "versionId": "sha256:76e3ec9698c02fbd931981cfe8454594be3f31cfa7ea4e0e61f2722c8658b62b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c1562cf4d9cc622372786c6653088c2f6fe7c3a0513dc9ed12fd79c188a3e125"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:76e3ec9698c02fbd931981cfe8454594be3f31cfa7ea4e0e61f2722c8658b62b"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの安全対策を強化しました。AIの席から、内蔵ブラウザの操作口へ直接つなげないようにしました。更新後にもう一度同じ版の更新が案内されたら、続けて実行してください。"
+        "更新で内蔵ブラウザが入れ替わる時に、Gemini Web のメンバーへのメッセージが失われないようにしました。"
       ]
     },
     {
