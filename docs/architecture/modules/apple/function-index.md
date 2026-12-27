@@ -164,7 +164,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [events](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L261) | byte列からSSE callback |
 | [data](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L287) | status無しData窓口 |
 | [dataWithStatus](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L292) | body設定、HTTP/JSON MIME検査、取消伝播 |
-| [load](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L315) | 通信計測・接続喪失GETの一回再取得 |
+| [load](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L315) | 通信計測・接続喪失GETの一回再取得・GET以外は要求ごとの専用セッションで1回だけ送信 |
 | [load内recordedAttempt](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L325) | 壁時計・単調時計・連続時計とアプリ状態の記録 |
 | [traced](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L396) | URLError/HTTPエラーにtraceを付ける |
 | [decode](../../../../ios/BellBot/BellBot/Core/BellAPI.swift#L408) | DecodingErrorへroute/statusを付ける |

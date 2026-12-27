@@ -351,6 +351,8 @@ flowchart TD
 | 部屋 | 宛先は選ばせない（mode省略のデフォルト宛先で送る） |
 | 追加の権限 | 新Bundle ID `<アプリID>.ShareExtension`、Keychain共有（署名時に作られる） |
 
+`ShareClient`のGET以外（メッセージのPOST）も、要求ごとに同じ設定・delegateの専用セッションで1回だけ送る（`BellAPI.load`と同じ。[状態と同期](state-and-sync.md)）。
+
 試験：`BellBotTests/ShareClientTests`（本文・期限・購読・別ホスト・送り先・言葉。URLProtocolで）。未確認：拡張の通し動作（共有シートに出る・送る）と署名後のKeychain共有、Mac(Catalyst)の共有メニュー、実機。
 
 ## 個別停止・再起動・端末画面・書出し
