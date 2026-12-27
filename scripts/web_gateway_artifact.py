@@ -78,6 +78,7 @@ src/seat-process.mjs
 src/self-turns.mjs
 src/server-address.mjs
 src/session-interruption.mjs
+src/throughline-runner.mjs
 src/timeline-index.mjs
 src/turn-reports.mjs
 src/usage/fcm-schema.mjs
@@ -418,6 +419,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/session-interruption.mjs',
     'src/stop-failure-report.mjs',
     'src/throughline-context.mjs',
+    'src/throughline-runner.mjs',
     'src/user-rules.mjs',
 )}
 

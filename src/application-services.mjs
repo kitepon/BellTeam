@@ -351,8 +351,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const seatPorts = seatRuntime ? {
     writeTemporaryImage: (path, bytes) => seatRuntime.writeTemporaryImage(path, bytes),
     removeTemporaryImage: path => seatRuntime.removeTemporaryImage(path),
-    handoffContext: project => latestThroughlineHandoffContext(project, { seatCommands: true }),
-    seatActivity: project => throughlineActivity(project, { seatCommands: true }),
+    handoffContext: project => latestThroughlineHandoffContext(project, { root, seatCommands: true }),
+    seatActivity: project => throughlineActivity(project, { root, seatCommands: true }),
     waitProcess: (process, signal) => runWaitProcess(process, signal, { seatProject: root }),
   } : {}
   const requireMember = async (bot, context) => {
@@ -474,6 +474,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const geminiTab = createGeminiTab({ developerAccessAllowed, seatExists: botId => botId === MODELS_TAB || bots.has(botId), browser: { geminiProfileDriver: botId => browser.geminiProfileDriver(botId), releaseGeminiSlot: botId => browser.releaseGeminiSlot(botId), adoptOwnerSession: input => browser.adoptOwnerSession(input), ensureGoogleLogin: input => browser.ensureGoogleLogin(input) } })
   const geminiSeat = () => geminiWebSeat ??= createGeminiWebSeat({
     geminiTab,
+    root,
     launchContext: botId => geminiLaunchText(bots)(botId),
     // The conversation store is built below; the closure reads it on the first new thread, long after that.
     summary: geminiSummary({ timeline: botId => conversationAssembly ? conversationAssembly.run({ kind: 'observer' }, () => (store.timelineView ?? store.timeline).call(store, botId)) : (store.timelineView ?? store.timeline).call(store, botId) }),
@@ -647,7 +648,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     membersAdmission: transport.membersAdmission,
     ...(conversationAssembly ? { moduleOperations: { withContext: (operation, context) => conversationAssembly.run({ kind: 'scheduler' }, () => conversationAssembly.moduleOperations.withContext(operation, context)) } } : {}),
     admitWork: () => aiControl.admit(),
-    ...(seatRuntime ? { completedTurns: project => completedThroughlineTurns(project, { seatCommands: true }),
+    ...(seatRuntime ? { completedTurns: project => completedThroughlineTurns(project, { root, seatCommands: true }),
       runCommand: request => runShellCommand(request, { seatProject: request.cwd }) } : {}),
     paused: () => aiControl.paused,
     assertWorkAllowed: () => aiControl.assertEnabled(),
