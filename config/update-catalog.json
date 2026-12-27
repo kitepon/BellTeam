@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-27T03:23:28Z",
-  "expiresAt": "2027-01-03T03:23:28Z",
+  "publishedAt": "2026-12-27T05:43:28Z",
+  "expiresAt": "2027-01-03T05:43:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008",
-      "versionId": "ed68632d8207fdd36f303dd7c22675819e318b6b44da51ed92676fe4fc31273c",
+      "sourceCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb",
+      "versionId": "7fdd9794e308b1a8632da9cbd1bd428ee602d9045e26bff0f1fdf796cc1c40a2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032259Z/web-gateway-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-amd64.tar.gz",
-          "bytes": 5500743,
-          "sha256": "ed68632d8207fdd36f303dd7c22675819e318b6b44da51ed92676fe4fc31273c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T054253Z/web-gateway-4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb-linux-amd64.tar.gz",
+          "bytes": 5502182,
+          "sha256": "7fdd9794e308b1a8632da9cbd1bd428ee602d9045e26bff0f1fdf796cc1c40a2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032259Z/web-gateway-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10920,
-          "sha256": "1f202e95aefea30f52ab1738bb75454fc4eabeda3160f9fcf8d41701ecee4d95"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T054253Z/web-gateway-4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10971,
+          "sha256": "71e706e4dcd03e940561d3aaf723160d7b0ac53c71678e852d701c95d26b8b8a"
         },
-        "signerCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008"
+        "signerCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "席の扱い、分身を断る時の表示、更新の引き継ぎと「使用中」で断られる不具合を直し、配信に失敗した時の原因が分かるようにしました。"
+        "配送の引き継ぎと Turbo の席の自動承認を直し、終了したブラウザ版の案内ページのライセンス表示を更新しました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008",
-      "versionId": "020f1f84afd2ee138300c65e4ddd29b23b8cd02d16ac9f5c162c1ef93148aa92",
+      "sourceCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb",
+      "versionId": "36bfef5abed06d4c86e6fc81fbfbf4ccc803754db2154c91ab59cc981e6f0b8c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032259Z/web-gateway-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-arm64.tar.gz",
-          "bytes": 5500743,
-          "sha256": "020f1f84afd2ee138300c65e4ddd29b23b8cd02d16ac9f5c162c1ef93148aa92"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T054253Z/web-gateway-4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb-linux-arm64.tar.gz",
+          "bytes": 5502182,
+          "sha256": "36bfef5abed06d4c86e6fc81fbfbf4ccc803754db2154c91ab59cc981e6f0b8c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032259Z/web-gateway-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10967,
-          "sha256": "9b6c74348ea7d80594c1cd9c6ee8591085f326c2448a3b6be2e84011f4bef072"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T054253Z/web-gateway-4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11053,
+          "sha256": "abcdb0f4d5f87b3395417043b6809490ad24af6fe70f663bb781d4830f5f8a84"
         },
-        "signerCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008"
+        "signerCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,13 +482,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "席の扱い、分身を断る時の表示、更新の引き継ぎと「使用中」で断られる不具合を直し、配信に失敗した時の原因が分かるようにしました。"
+        "配送の引き継ぎと Turbo の席の自動承認を直し、終了したブラウザ版の案内ページのライセンス表示を更新しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008",
-      "versionId": "2f3ddddcd010318105469a11cd3d866e9fdf59c61763d54c0a8c495f27dc1371",
+      "sourceCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb",
+      "versionId": "7629fa871f68e3579365503e834207a363721049b1e107efb971495416bdf9f1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032206Z/execution-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-amd64.tar.gz",
-          "bytes": 4121563,
-          "sha256": "2f3ddddcd010318105469a11cd3d866e9fdf59c61763d54c0a8c495f27dc1371"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T054233Z/execution-4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb-linux-amd64.tar.gz",
+          "bytes": 4122607,
+          "sha256": "7629fa871f68e3579365503e834207a363721049b1e107efb971495416bdf9f1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032206Z/execution-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10798,
-          "sha256": "45686ce85dd401cc48b309060223e7fea553004c954f31f45e47ba27440e0d21"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T054233Z/execution-4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11017,
+          "sha256": "47e286f8cb7001efb1bb7cb46b905794edfd5fbc3c4d7925188706894bc71e7b"
         },
-        "signerCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008"
+        "signerCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "BellTeam がまだ使っている席を閉じないようにしました。書き込み禁止で分身を作れない時は、理由の分かる断りを返します。"
+        "本体を止めずに部品を入れ替えた後、メンバーへの配送が失敗する不具合を直しました。Turbo の Cursor・Grok の席は、自動承認で動きます。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008",
-      "versionId": "9b7909ebf5a621abd201c7401feba41ff5b180c22ae42f7b71e1e951e50841d5",
+      "sourceCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb",
+      "versionId": "bdf4c361e4e9e79a8f48a96a2d80de3a190ff51e9158b01773a55924275e7f9b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032206Z/execution-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-arm64.tar.gz",
-          "bytes": 4121563,
-          "sha256": "9b7909ebf5a621abd201c7401feba41ff5b180c22ae42f7b71e1e951e50841d5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T054233Z/execution-4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb-linux-arm64.tar.gz",
+          "bytes": 4122607,
+          "sha256": "bdf4c361e4e9e79a8f48a96a2d80de3a190ff51e9158b01773a55924275e7f9b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T032206Z/execution-b3a8aea46134008ede594bb38bc89f5fbc3f4008-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10829,
-          "sha256": "648280b01105720839fecfbdd41a794cc2b5baff18a92a15182ee011cbe9f97c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T054233Z/execution-4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10986,
+          "sha256": "605ce3440ceb705e57f1cf413654fd861286e0211850c18fdfc309323b7555fd"
         },
-        "signerCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008"
+        "signerCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "BellTeam がまだ使っている席を閉じないようにしました。書き込み禁止で分身を作れない時は、理由の分かる断りを返します。"
+        "本体を止めずに部品を入れ替えた後、メンバーへの配送が失敗する不具合を直しました。Turbo の Cursor・Grok の席は、自動承認で動きます。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008",
-      "versionId": "sha256:081ac9eeab57ed90134e09c26b096b3692967de48cb3bc4bb506b1632cd95fb5",
+      "sourceCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb",
+      "versionId": "sha256:25f39cc162d7eee58c8c30a3ab7891423a242c364900c3fdc8f19221ec1731ef",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:081ac9eeab57ed90134e09c26b096b3692967de48cb3bc4bb506b1632cd95fb5"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:25f39cc162d7eee58c8c30a3ab7891423a242c364900c3fdc8f19221ec1731ef"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体の更新の引き継ぎが時間切れで失敗する不具合と、更新の計画が「使用中」で断られる不具合を直しました（引き継ぎの修正は、この版の次の更新から効きます）。席と会話まわりの不具合もまとめて直しました。"
+        "本体を止めずに部品を入れ替えた後の配送の失敗を直しました。内蔵ブラウザが標準で入るようになりました（設置済みの環境では、本体の更新のあと同じ版の更新がもう一度案内されて入ります）。Lattice のライセンス表示を直し、イメージに同梱しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b3a8aea46134008ede594bb38bc89f5fbc3f4008",
-      "versionId": "sha256:081ac9eeab57ed90134e09c26b096b3692967de48cb3bc4bb506b1632cd95fb5",
+      "sourceCommit": "4e5cf4b8dcea2031d513f4e1eebe4167d4f1ebdb",
+      "versionId": "sha256:25f39cc162d7eee58c8c30a3ab7891423a242c364900c3fdc8f19221ec1731ef",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:081ac9eeab57ed90134e09c26b096b3692967de48cb3bc4bb506b1632cd95fb5"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:25f39cc162d7eee58c8c30a3ab7891423a242c364900c3fdc8f19221ec1731ef"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体の更新の引き継ぎが時間切れで失敗する不具合と、更新の計画が「使用中」で断られる不具合を直しました（引き継ぎの修正は、この版の次の更新から効きます）。席と会話まわりの不具合もまとめて直しました。"
+        "本体を止めずに部品を入れ替えた後の配送の失敗を直しました。内蔵ブラウザが標準で入るようになりました（設置済みの環境では、本体の更新のあと同じ版の更新がもう一度案内されて入ります）。Lattice のライセンス表示を直し、イメージに同梱しました。"
       ]
     },
     {
