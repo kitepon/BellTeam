@@ -199,6 +199,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       }
       // harness-accounts.md "Known-limited hold": refused before any Aiterm call; not_started keeps the same ID queued until resetAt (null = unknown) or the release.
       if (error?.code === 'BOT_RATE_LIMIT_WAIT') { held = null; throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, effect: 'not_started', resetAt: error.resetAt }) }
+      // gemini-web-seat.md "Nothing typed yet": the browser was lost before any input; not_started keeps the same ID queued, no report.
+      if (error?.code === 'BOT_BROWSER_WAIT') { held = null; throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, effect: 'not_started' }) }
       if (held) { const failure = held; held = null; reportOnce(failure, 'status', false, error) }
       // update-hold.md H2: not_started keeps it queued; the hold release drains it (BugHub 95f155b7).
       if (error?.code === 'BOT_UPDATE_HOLD') throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, status: error.status, effect: 'not_started' })

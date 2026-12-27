@@ -633,6 +633,18 @@ test('a known-limited wait (BOT_RATE_LIMIT_WAIT) files no report and no failed r
   assert.deepEqual(f.errors, [])
 })
 
+test('a browser loss before any input (BOT_BROWSER_WAIT) files no report and no failed row (bug-ade188e47021-r8)', async t => {
+  let notified = 0
+  const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+    async notify() { notified++; throw Object.assign(new Error('BOT_BROWSER_WAIT'), { code: 'BOT_BROWSER_WAIT', effect: 'not_started' }) } }) })
+  f.direct.start(); f.aiControl.enable()
+  const saved = await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'while the sidecar restarts' }))
+  await settled(async () => notified >= 1)
+  const rows = (await f.direct.receipts.store.records()).filter(row => row.delivery_id === saved.delivery_id).map(row => row.delivery)
+  assert.equal(rows.includes('failed'), false)
+  assert.deepEqual(f.errors, [])
+})
+
 // BugHub 3beb1932: the same delivery's launch refusal (a seat not ready, typed not_started), asked again with a growing wait, is filed once per delivery.
 test('a not-started launch refusal asked again is filed once per delivery', async t => {
   let asks = 0
