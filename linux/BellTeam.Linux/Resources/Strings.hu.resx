@@ -598,9 +598,9 @@ Az értesítések leállítása sem fejeződött be. {0}</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Hitelesítési kód küldése</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>A művelet célja nem érhető el. Frissítse az állapotot.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>A BellTeam indítása</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Először válassza ki a használni kívánt AI-t, és hitelesítse a hivatalos oldalon. Ezután az útmutatóval beszélgetve végezheti el a beállítást.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Először válassz egy AI-t, és jelentkezz be a hivatalos webhelyén. További AI-kat később bármikor hozzáadhatsz a beállításokban.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Hivatalos hitelesítés</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Ellenőrzés és indítás</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Beszélgetés a segítővel</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Állapot frissítése</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>Másik AI választása</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>A hitelesítési képernyő frissült. Művelet előtt ellenőrizze az állapotot.</value></data>
@@ -910,21 +910,21 @@ Ezt szeretném beállítani</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>A(z) {0} beépített anyag nem található.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Újraellenőrzés</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>A product.json nem tartalmazza ezt: {0}.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Beállítás AI-val</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Beállítás AI-val (ajánlott)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub megnyitása böngészőben</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC-s útmutató és fájlok megnyitása</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Futtassa a BellTeam alkalmazást saját PC-jén vagy szerverén, majd csatlakozzon hozzá ebből az alkalmazásból.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Első használat</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker előkészítésétől az app csatlakoztatásáig</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Beállítás AI-val vagy 3 lépésben PC-n</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Ha a szerver már kész</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Ugyanazon a gépen adja meg a http://localhost:18891 címet, másik gépen pedig a BellTeam LAN-on elérhető URL-jét. Külső kapcsolathoz HTTPS szükséges.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Add meg az indításkor megjelenő URL-t (ugyanazon a PC-n például http://localhost:18891, telefonon vagy másik PC-n például http://192.168.x.x:18891). Külső kapcsolathoz használj HTTPS-t.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Tovább</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Nem sikerült kapcsolódni</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Újra</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>A BellTeam megnyitása</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam kapcsolati URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Az útmutató URL-jének másolása</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub URL és kérés másolása</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>URL és kérés másolása</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Eltávolítja ezt „{0}” esetén: {1}?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Eltávolítás után az eszköz a kulcs újbóli beállításáig nem érhető el. A függőben lévő beviteli mező is törlődik.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Eltávolítás után a sudo-t igénylő munkák a kulcs újbóli beállításáig leállnak. A függőben lévő beviteli mező is törlődik.</value></data>
@@ -1120,8 +1120,8 @@ Ezt szeretném beállítani</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>A szerver beszélgetései és beállításai nem törlődnek. Az újbóli használathoz be kell jelentkeznie.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Törli ezt: „{0}”?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>A BellTeam saját környezetben (Docker) fut, és a saját MI-szolgáltatás fiókjaihoz (például Claude Code vagy Codex) csatlakozik.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Folytatás előfizetés nélkül (ingyenes: beszélgetés az útmutatóval a kezdeti beállításkor, megtekintés, exportálás)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Adja meg a BellTeam URL-címét a LAN hálózaton. Külső kapcsolathoz HTTPS szükséges.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Tovább ingyen a szerver csatlakoztatásához és beállításához</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Add meg a PC-n indításkor megjelenő URL-t (például http://192.168.x.x:18891). Külső kapcsolathoz használj HTTPS-t.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Valami nem sikerült. Ellenőrizze a kapcsolatot, várjon egy kicsit, majd próbálja újra.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blokkolások listája</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Összes tervdiagram</value></data>
@@ -1191,4 +1191,40 @@ Ezt szeretném beállítani</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Kijelentkezett 1 másik eszközről.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Az eszköz szerepe: szülő</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Az eszköz szerepe: gyermek</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Nyisd meg a hivatalos webhelyet, és jelentkezz be</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>Bejelentkezés után másold ki a megjelenő hitelesítési kódot.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>URL másolása</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Illeszd be a megjelenő hitelesítési kódot</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Hitelesítési kód beillesztése</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Beillesztés</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Kód elküldése</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Hitelesítés…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Másold ki az ellenőrző kódot</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Kód másolása</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Nyisd meg a hivatalos webhelyet, és add meg a kódot</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Automatikus várakozás a bejelentkezésre…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Várakozás a böngészős bejelentkezésre… (utána automatikusan átvált)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Terminál és billentyűleütések megjelenítése (ha elakad)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>CLI indítása…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Jelentkezz be a hivatalos webhelyen, majd illeszd be a megjelenő hitelesítési kódot.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Másold ki az alábbi ellenőrző kódot, majd nyisd meg a hivatalos webhelyet, add meg a kódot, és jelentkezz be.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Nyisd meg a hivatalos webhelyet, és fejezd be a bejelentkezést. Ezután automatikusan átvált.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Válaszd ki a hivatalos bejelentkezés módját.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Hivatalos bejelentkezés: {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Másik AI választása</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Sikeres bejelentkezés</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Kezdj beszélgetést a segítővel, és hozd létre az első AI-csapatodat.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max vagy Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro vagy OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-fiók vagy API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-fiók)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (külön Google-fiók ajánlott az AI-hoz)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Ellenőrizd az Antigravity Google-fiókját</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Javasoljuk, hogy a szokásos Google-fiókod helyett külön, csak az Antigravityhez használt Google-fiókkal jelentkezz be. Folytatod?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>A hivatalos eszköz előkészítése… (első alkalommal kb. 20–30 másodperc)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>A hivatalos bejelentkezési képernyő előkészítése…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>A hivatalos eszköz telepítése… Ezután automatikusan megnyílik a bejelentkezési képernyő.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>A BellTeam szerver Mac, Windows PC vagy Linux rendszeren fut (önálló telefonon nem). Ha már fut, add meg az URL-t az előző képernyőn.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Add át egy PC-t kezelni képes AI-nak (például Claude Code, Codex vagy Cursor), indítsd el, majd add meg a megjelenő URL-t az előző képernyőn.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>A szervertelepítési útmutató, a segítővel végzett kezdeti beállítás, a megtekintés és az exportálás ingyenes</value></data>
 </root>

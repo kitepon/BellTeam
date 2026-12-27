@@ -270,8 +270,7 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Gönder</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>Resmî sitenin URL’si doğrulanamadı. Durumu yenileyin.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>İşlemin hedefi doğrulanamadı. Durumu yenileyin.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Doğrulama kodu</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Gönderiliyor…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Doğrulanıyor…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Doğrulama kodunu gönder</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Resmî siteyi aç</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Resmî site açılamadı. {0}</value></data>
@@ -542,16 +541,13 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Yanıtla</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Bu mesajı yanıtla</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Doğrulama durumu okunamadı.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Doğrulandı. Onaylayıp rehberle sohbete başlayın.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Doğrulama adımlarını kontrol edin.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Doğrulama başarısız. Gösterilen nedeni kontrol edin.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Resmî doğrulamanın tamamlanması bekleniyor.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam ile başlayın</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Önce kullanacağınız yapay zekâyı seçip resmî sitede doğrulamayı tamamlayın. Ardından rehberle sohbet ederek kuruluma devam edin.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>İlk kullanacağınız yapay zekâyı seçip resmî sitesinde oturum açın. Diğerlerini daha sonra ayarlardan ekleyebilirsiniz.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Resmî doğrulama</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Doğrulamayı kontrol et ve başla</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Durumu yenile</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Yapay zekâyı değiştir</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Sunucuyu değiştir</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Doğrulama ekranı güncellendi. Devam etmeden önce durumu kontrol edin.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Resmî doğrulamayı tamamlayıp tekrar kontrol edin.</value></data>
@@ -848,8 +844,8 @@ Bunu kurmak istiyorum</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Tarayıcı açılamadı. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Yerleşik {0} belgesi bulunamadı.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json dosyasında {0} yok.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Kurulumu yapay zekâya bırak</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>GitHub URL’sini ve isteği, PC’yi kullanabilen bir yapay zekâya verin.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Kurulumu yapay zekâya bırakın (önerilir)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Talimatları PC'yi kullanabilen bir yapay zekâya (Claude Code, Codex, Cursor vb.) verip sunucuyu başlatın ve gösterilen URL'yi önceki ekrana girin.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URL’yi ve isteği kopyala</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub’ı tarayıcıda aç</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC’de kılavuzu ve dağıtım dosyalarını aç</value></data>
@@ -857,9 +853,9 @@ Bunu kurmak istiyorum</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Devam</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>BellTeam’i PC’nizde veya sunucunuzda çalıştırın ve bu uygulamadan bağlanın.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>İlk kurulum</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker kurulumundan uygulamaya bağlanmaya kadar</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Kurulumu yapay zekâya bırakın veya PC'de 3 adımda tamamlayın</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Sunucum hazır</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Aynı cihazdaysa http://localhost:18891, aynı ağdaki başka bir cihazdaysa o cihazdaki BellTeam URL’sini girin. Dış bağlantılarda HTTPS kullanılır.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Başlangıçta gösterilen URL'yi girin (aynı PC'de http://localhost:18891, telefonda veya başka bir PC'de ör. http://192.168.x.x:18891). Dış bağlantılar için HTTPS kullanın.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam bağlantı URL’si</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam’e bağlanılamadı</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Sunucunun çalıştığını ve bu cihazın aynı ağda olduğunu kontrol edip tekrar deneyin.</value></data>
@@ -1125,7 +1121,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>“{0}” zamanlaması silinecek. Önceki çalıştırmaların sonuçları korunur. Silme işlemi geri alınamaz.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Kullanım Koşulları</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>İşleten: kitepon.dev　İletişim: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Abone olmadan devam et (ücretsiz: ilk kurulum sırasında rehberle sohbet, görüntüleme, dışa aktarma)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Sunucu bağlantısı ve ilk kuruluma ücretsiz geçin</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Kullanım Koşulları</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Gizlilik Politikası</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Destek</value></data>
@@ -1195,4 +1191,36 @@ Bunu kurmak istiyorum</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Bu MCP değiştirilemez.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Bu MCP bulunamadı (zaten silinmiş).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Girdi kabul edilmedi: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Resmî sitede oturum açıp gösterilen doğrulama kodunu yapıştırın.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Aşağıdaki onay kodunu kopyalayın, ardından resmî siteyi açıp kodu girerek oturum açın.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Resmî siteyi açıp oturum açma işlemini tamamlayın. Ardından ekran otomatik olarak değişir.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Resmî oturum açma yöntemini seçin.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Resmî siteyi açıp oturum açın</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Oturum açtıktan sonra doğrulama kodu gösterilirse kopyalayın.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>URL'yi kopyala</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Onay kodunu kopyalayın</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Resmî siteyi açıp kodu girin</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Oturum açmanız bekleniyor…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Gösterilen doğrulama kodunu yapıştırın</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Doğrulama kodunu yapıştırın</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Yapıştır</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Tarayıcıda oturum açmanız bekleniyor… (Tamamlandığında ekran otomatik olarak değişir)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Terminali ve tuş işlemlerini göster (sorun yaşarsanız)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>CLI başlatılıyor…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>{0} için resmî oturum açma</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Başka bir yapay zekâ seç</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Oturum açıldı</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Rehberle sohbete başlayarak ilk yapay zekâ ekibinizi oluşturabilirsiniz.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Rehberle sohbete başla</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max veya Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro veya OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI hesabı veya API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor hesabı)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (yapay zekâya özel bir Google hesabı önerilir)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Antigravity için Google hesabınızı kontrol edin</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Günlük Google hesabınızdan ayrı, yalnızca Antigravity için kullandığınız bir Google hesabıyla oturum açmanızı öneririz. Devam etmek istiyor musunuz?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Resmî araç hazırlanıyor… (İlk seferde yaklaşık 20–30 saniye sürer)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Resmî oturum açma ekranı hazırlanıyor…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam sunucusu Mac, Windows PC veya Linux'ta çalışır (tek başına telefon yeterli değildir). Sunucu zaten çalışıyorsa önceki ekrana URL'yi girin.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Sunucu kurulum kılavuzu, rehberle ilk kurulum, görüntüleme ve dışa aktarma ücretsizdir</value></data>
 </root>

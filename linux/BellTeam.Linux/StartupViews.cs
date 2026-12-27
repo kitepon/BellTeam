@@ -6,9 +6,9 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Input.Platform;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using BellTeam.Core;
@@ -183,7 +183,15 @@ internal sealed class ServerSetupView : StartupBackdrop
         column.Children.Add(MacUi.Text(OperatingSystem.IsAndroid() ? LinuxStrings.StartupViews_ServerSetupView_Android : LinuxStrings.StartupViews_ServerSetupView_7, 13, BellTheme.Muted, margin: new Thickness(0, 22, 0, 0)));
         AutomationProperties.SetName(address, LinuxStrings.StartupViews_address_1); address.Name = "server-address"; Avalonia.Input.TextInput.TextInputOptions.SetContentType(address, Avalonia.Input.TextInput.TextInputContentType.Url); Avalonia.Input.TextInput.TextInputOptions.SetAutoCapitalization(address, false);
         address.KeyDown += (_, args) => { if (args.Key == Key.Enter) { args.Handled = true; Continue(); } };
-        var card = MacUi.Card(address, new Thickness(18)); card.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(card);
+        Control field = address;
+        if (OperatingSystem.IsAndroid())
+        {
+            // A phone's long-press paste is hard to find: one tap while the field is empty.
+            var chip = MacUi.Bordered(LinuxStrings.GuidedAuth_Paste, () => _ = PasteAddress()); chip.Name = "server-address-paste"; chip.Margin = new Thickness(8, 0, 0, 0); chip.VerticalAlignment = VerticalAlignment.Center;
+            address.TextChanged += (_, _) => chip.IsVisible = string.IsNullOrEmpty(address.Text); chip.IsVisible = string.IsNullOrEmpty(address.Text);
+            var line = new DockPanel(); DockPanel.SetDock(chip, Dock.Right); line.Children.Add(chip); line.Children.Add(address); field = line;
+        }
+        var card = MacUi.Card(field, new Thickness(18)); card.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(card);
         column.Children.Add(error);
         var go = new Grid { Height = 60 }; var arrow = Icons.Draw(Icons.ChevronRight, 18, Brushes.White); arrow.HorizontalAlignment = HorizontalAlignment.Right;
         var label = MacUi.Text(LinuxStrings.StartupViews_ServerSetupView_9, 17, Brushes.White, FontWeight.SemiBold); label.VerticalAlignment = VerticalAlignment.Center; go.Children.Add(label); go.Children.Add(arrow);
@@ -195,6 +203,12 @@ var next = MacUi.Bare(fill, Continue, LinuxStrings.StartupViews_ServerSetupView_
         DetachedFromVisualTree += (_, _) => probeLife.Cancel();
         var probe = probeLocal ?? (OperatingSystem.IsAndroid() ? static _ => Task.FromResult(false) : ProbeDefaultLocalAsync);
         ProbeTask = RunLocalProbeAsync(probe);
+    }
+
+    private async Task PasteAddress()
+    {
+        try { if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard && await clipboard.TryGetTextAsync() is { } text) address.Text = text.Trim(); }
+        catch (Exception failure) { error.Text = failure.Message; error.IsVisible = true; }
     }
 
     internal void ConnectLocal()
@@ -250,16 +264,31 @@ internal sealed class ServerGuideView : ScrollViewer
         failure.IsVisible = false;
         VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto; HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
         var column = new StackPanel { MaxWidth = 720, Margin = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Center };
-        column.Children.Add(MacUi.Text(LinuxStrings.StartupViews_ServerGuideView_2, 13, BellTheme.Ink, FontWeight.Bold));
-        var copyRequest = MacUi.Prominent("", () => _ = Copy(AiRequest, copyRequestLabel, LinuxStrings.StartupViews_copyRequestLabel_1)); copyRequest.Content = copyRequestLabel; copyRequest.Margin = new Thickness(0, 12, 0, 0);
-        copyRequest.Name = "server-ai-request-copy"; column.Children.Add(copyRequest);
-        var repository = MacUi.Bordered(LinuxStrings.StartupViews_ServerGuideView_4, () => this.open(EmbeddedAsset.ProductUrl("repositoryUrl"))); repository.Margin = new Thickness(0, 12, 0, 0); column.Children.Add(repository);
+        var banner = MacUi.Text(LinuxStrings.StartupViews_GuidePrerequisite, 13, BellTheme.Muted); banner.TextWrapping = TextWrapping.Wrap; column.Children.Add(banner);
+        // Path A: hand the setup to an AI on the PC.
+        var path = new StackPanel { Spacing = 12 };
+        var head = new DockPanel();
+        var tile = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(12), Background = BellTheme.ProminentFill, Child = Icons.Draw(Icons.Sparkle, 20, Brushes.White), Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Top };
+        DockPanel.SetDock(tile, Dock.Left); head.Children.Add(tile);
+        var title = MacUi.Text(LinuxStrings.StartupViews_ServerGuideView_2, 15, BellTheme.Ink, FontWeight.Bold); title.TextWrapping = TextWrapping.Wrap; title.VerticalAlignment = VerticalAlignment.Center; head.Children.Add(title); path.Children.Add(head);
+        var about = MacUi.Text(LinuxStrings.StartupViews_GuidePathAbout, 13, BellTheme.Muted); about.TextWrapping = TextWrapping.Wrap; path.Children.Add(about);
+        var copyRequest = MacUi.Prominent("", () => _ = Copy(AiRequest, copyRequestLabel, LinuxStrings.StartupViews_copyRequestLabel_1)); copyRequest.Content = copyRequestLabel;
+        copyRequest.Name = "server-ai-request-copy"; path.Children.Add(copyRequest);
+        path.Children.Add(MacUi.Bordered(LinuxStrings.StartupViews_ServerGuideView_4, () => this.open(EmbeddedAsset.ProductUrl("repositoryUrl"))));
+        var pathCard = MacUi.Card(path, new Thickness(18)); pathCard.Margin = new Thickness(0, 16, 0, 0); column.Children.Add(pathCard);
         column.Children.Add(failure);
-        var body = new MarkdownView { FontSize = 18, Margin = new Thickness(0, 22, 0, 0) }; body.Source = EmbeddedAsset.Text(AppLanguage.ServerGuideDocument);
+        var body = new MarkdownView { FontSize = 18, Margin = new Thickness(0, 22, 0, 0) }; body.Source = ManualSteps(EmbeddedAsset.Text(AppLanguage.ServerGuideDocument));
         body.Name = "server-installation-content"; column.Children.Add(body);
         var pc = MacUi.Prominent(LinuxStrings.StartupViews_ServerGuideView_5, () => this.open(EmbeddedAsset.ProductUrl(AppLanguage.ServerGuideUrlKey))); pc.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(pc);
         var copyGuide = MacUi.Bordered("", () => _ = Copy(EmbeddedAsset.ProductUrl(AppLanguage.ServerGuideUrlKey).AbsoluteUri, copyGuideLabel, LinuxStrings.StartupViews_copyGuideLabel_1)); copyGuide.Content = copyGuideLabel; copyGuide.Margin = new Thickness(0, 12, 0, 0); column.Children.Add(copyGuide);
         Content = column;
+    }
+    // The document's first part repeats the card above; the app shows what follows the marker.
+    internal static string ManualSteps(string document)
+    {
+        const string marker = "<!-- MANUAL_SETUP_START -->";
+        var at = document.IndexOf(marker, StringComparison.Ordinal);
+        return at < 0 ? throw new InvalidOperationException("server installation guide has no " + marker) : document[(at + marker.Length)..].TrimStart();
     }
     private void Fail(string message) { failure.Text = message; failure.IsVisible = true; }
     // Mac: the label becomes 「コピーしました」 after the copy. A clipboard that cannot be written is shown, not hidden.

@@ -598,9 +598,9 @@
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>ధృవీకరణ కోడ్‌ను పంపు</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>చర్య లక్ష్యాన్ని గుర్తించలేకపోయాం. స్థితిని నవీకరించండి.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeamను ప్రారంభించు</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>మొదట ఉపయోగించే AIని ఎంచుకుని అధికారిక సైట్‌లో ధృవీకరించండి. తర్వాత మార్గదర్శితో సంభాషిస్తూ సెటప్ కొనసాగించవచ్చు.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>మొదట ఉపయోగించే AIని ఎంచుకుని అధికారిక సైట్‌లో లాగిన్ అవ్వండి. ఇతర AIలను తర్వాత ఎప్పుడైనా సెట్టింగ్‌లలో జోడించవచ్చు.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>అధికారిక ధృవీకరణ</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>ధృవీకరించి ప్రారంభించు</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>మార్గదర్శితో సంభాషణ ప్రారంభించండి</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>ధృవీకరణ స్థితిని నవీకరించు</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>ఉపయోగించే AIని మార్చు</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>ధృవీకరణ స్క్రీన్ నవీకరించబడింది. స్థితిని తనిఖీ చేసి కొనసాగించండి.</value></data>
@@ -901,7 +901,7 @@
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>ఇప్పటికే ఉన్న విండోను తెరిచే కనెక్షన్ విఫలమైంది. {0}</value></data>
   <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>ఒక వినియోగదారు-ఒక విండో కనెక్షన్‌ను సృష్టించలేకపోయాం: {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-దీన్ని సెటప్ చేయాలనుకుంటున్నాను</value></data>
+దీన్ని సెటప్ చేయాలి</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>కాపీ చేయలేకపోయాం. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>ఎప్పుడైనా, మీ టీమ్‌తో.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>లాగిన్ చేసి ప్రారంభించండి</value></data>
@@ -910,21 +910,21 @@
   <data name="StartupViews_Open_1" xml:space="preserve"><value>అంతర్నిర్మిత వనరు {0} కనబడలేదు.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>మళ్లీ తనిఖీ</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.jsonలో {0} లేదు.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>సెటప్‌ను AIకి అప్పగించండి</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>సెటప్‌ను AIకి అప్పగించండి (సిఫార్సు)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHubను బ్రౌజర్‌లో తెరవండి</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC సూచనలు, పంపిణీ ఫైళ్లను తెరవండి</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>మీ PC లేదా సర్వర్‌లో BellTeamను నడిపి, ఈ యాప్ నుంచి కనెక్ట్ అయి వాడండి.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>మొదటిసారి వాడండి</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Docker సిద్ధం చేయడం నుంచి యాప్ కనెక్షన్ వరకు</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AIకి అప్పగించండి లేదా PCలో 3 దశల్లో సిద్ధం చేయండి</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>సర్వర్ సిద్ధంగా ఉన్నవారు</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>అదే మెషీన్ అయితే http://localhost:18891, వేరే మెషీన్ అయితే LANలోని BellTeam URLను నమోదు చేయండి. బయటి కనెక్షన్‌కు HTTPS వాడండి.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>ప్రారంభించినప్పుడు కనిపించిన URLను నమోదు చేయండి (అదే PC అయితే http://localhost:18891, ఫోన్ లేదా మరో PC అయితే http://192.168.x.x:18891 వంటివి). బయటి కనెక్షన్‌లకు HTTPS ఉపయోగించండి.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>కొనసాగించండి</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>కనెక్ట్ కాలేకపోయాం</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>మళ్లీ ప్రయత్నించండి</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam తెరుస్తోంది</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam కనెక్షన్ URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>ఈ సూచనల URLను కాపీ చేయండి</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub URL, అభ్యర్థనను కాపీ చేయండి</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>URL, అభ్యర్థనను కాపీ చేయండి</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>“{0}” నుంచి {1}ను తీసేయాలా?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>తీసేస్తే, కీని మళ్లీ సెట్ చేసే వరకు ఈ పరికరానికి కనెక్ట్ కాలేరు. పెండింగ్ ఇన్‌పుట్ ఫీల్డ్ కూడా రద్దవుతుంది.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>తీసేస్తే, కీని మళ్లీ సెట్ చేసే వరకు sudo అవసరమైన పనులు ఆగుతాయి. పెండింగ్ ఇన్‌పుట్ ఫీల్డ్ కూడా రద్దవుతుంది.</value></data>
@@ -1120,8 +1120,8 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>ఈ సర్వర్‌లోని సంభాషణలు, సెట్టింగ్‌లు తొలగవు. మళ్లీ ఉపయోగించడానికి లాగిన్ కావాలి.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>「{0}」ను తొలగించాలా?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam మీ స్వంత వాతావరణంలో (Docker) నడుస్తుంది మరియు Claude Code లేదా Codex వంటి మీ స్వంత AI ఖాతాలకు కనెక్ట్ అవుతుంది.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>సబ్‌స్క్రిప్షన్ లేకుండా కొనసాగండి (ఉచితం: ప్రారంభ సెటప్ సమయంలో గైడ్‌తో చాట్, వీక్షణ, ఎగుమతి)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>LANలోని BellTeam URLను నమోదు చేయండి. బాహ్య కనెక్షన్‌కు HTTPS ఉపయోగించండి.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>ముందుగా ఉచితంగా సర్వర్ కనెక్షన్, ప్రారంభ సెటప్‌కు వెళ్లండి</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>PCలో ప్రారంభించినప్పుడు కనిపించిన URLను (http://192.168.x.x:18891 వంటివి) నమోదు చేయండి. బయటి కనెక్షన్‌లకు HTTPS ఉపయోగించండి.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>పని కాలేదు. కనెక్షన్‌ను తనిఖీ చేసి, కాసేపు ఆగి మళ్లీ ప్రయత్నించండి.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>బ్లాక్ అయినవి</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>అన్ని చార్ట్‌లు</value></data>
@@ -1191,4 +1191,40 @@
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>ఇతర 1 పరికరం నుంచి సైన్ అవుట్ చేశారు.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>ఈ పరికరం పాత్ర: పేరెంట్</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>ఈ పరికరం పాత్ర: చైల్డ్</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. అధికారిక సైట్ తెరిచి లాగిన్ అవ్వండి</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>లాగిన్ తర్వాత ధృవీకరణ కోడ్ కనిపిస్తే కాపీ చేయండి.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>URLను కాపీ చేయండి</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. కనిపించిన ధృవీకరణ కోడ్‌ను అతికించండి</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>ధృవీకరణ కోడ్‌ను అతికించండి</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>అతికించండి</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>ధృవీకరణ కోడ్‌ను పంపండి</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>ధృవీకరిస్తోంది…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. నిర్ధారణ కోడ్‌ను కాపీ చేయండి</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>కోడ్‌ను కాపీ చేయండి</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. అధికారిక సైట్ తెరిచి కోడ్‌ను నమోదు చేయండి</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>లాగిన్ పూర్తవడం కోసం స్వయంచాలకంగా వేచి ఉంది…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>బ్రౌజర్‌లో లాగిన్ పూర్తవడానికి వేచి ఉంది… (పూర్తయితే స్వయంచాలకంగా మారుతుంది)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>టెర్మినల్ స్క్రీన్, కీ చర్యలను చూపు (ముందుకు సాగకపోతే)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>CLI ప్రారంభమవుతోంది…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>అధికారిక సైట్‌లో లాగిన్ అయ్యి, కనిపించిన ధృవీకరణ కోడ్‌ను అతికించండి.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>కింది నిర్ధారణ కోడ్‌ను కాపీ చేసి, అధికారిక సైట్ తెరిచి, కోడ్‌ను నమోదు చేసి లాగిన్ అవ్వండి.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>అధికారిక సైట్ తెరిచి లాగిన్ పూర్తి చేయండి. పూర్తయితే స్వయంచాలకంగా మారుతుంది.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>అధికారిక లాగిన్ విధానాన్ని ఎంచుకోండి.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>{0} అధికారిక లాగిన్</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>మరో AIకి మారండి</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>లాగిన్ పూర్తయింది</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>మార్గదర్శితో సంభాషణ ప్రారంభించి, మీ మొదటి AI బృందాన్ని సృష్టించవచ్చు.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max లేదా Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro లేదా OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI ఖాతా లేదా API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor ఖాతా)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI కోసం ప్రత్యేక Google ఖాతా సిఫార్సు)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity కోసం Google ఖాతాను నిర్ధారించండి</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>మీ సాధారణ Google ఖాతాకు వేరుగా, Antigravity కోసం ప్రత్యేక Google ఖాతాతో లాగిన్ అవ్వాలని సిఫార్సు చేస్తున్నాం. ఇలాగే కొనసాగాలా?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>అధికారిక సాధనం సిద్ధమవుతోంది… (మొదటిసారి సుమారు 20–30 సెకన్లు పడుతుంది)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>అధికారిక లాగిన్ స్క్రీన్ సిద్ధమవుతోంది…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>అధికారిక సాధనం ఇన్‌స్టాల్ అవుతోంది… పూర్తయితే స్వయంచాలకంగా లాగిన్ స్క్రీన్‌కు మారుతుంది.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam సర్వర్ Mac, Windows PC, Linuxలో నడుస్తుంది (ఫోన్‌లో మాత్రమే నడవదు). ఇప్పటికే నడుస్తుంటే, మునుపటి స్క్రీన్‌లో URLను నమోదు చేయండి.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>దీన్ని PCని ఆపరేట్ చేయగల AIకి (Claude Code, Codex, Cursor వంటివి) ఇచ్చి ప్రారంభించండి; కనిపించిన URLను మునుపటి స్క్రీన్‌లో నమోదు చేయండి.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>సర్వర్ ఇన్‌స్టాలేషన్ గైడ్, మార్గదర్శితో ప్రారంభ సెటప్, వీక్షణ, ఎగుమతి ఉచితం</value></data>
 </root>

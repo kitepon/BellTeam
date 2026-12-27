@@ -84,7 +84,7 @@ public sealed class HarnessInstallTests
             var view = new OnboardingView(new SetupApi(api), JsonSerializer.Deserialize<SetupState>(absent, BellApi.Json)!, _ => Task.CompletedTask, () => { });
             Assert.Contains(Descendants<TextBlock>(view), text => text.Text == Missing);
             Assert.DoesNotContain(Descendants<TextBlock>(view), text => text.Text == "公式認証の完了を待っています。" || text.Text == "認証に必要な操作を確認してください。");
-            Assert.False(Named(view, "認証を確認して始める").IsEnabled);
+            Assert.DoesNotContain(Descendants<Button>(view), button => System.Windows.Automation.AutomationProperties.GetName(button) == "案内役との会話を始める");
             Named(view, "最新版を入れる").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var until = DateTime.UtcNow.AddSeconds(5); while (view.Busy) { if (DateTime.UtcNow > until) throw new TimeoutException(); Pump(); Thread.Sleep(1); }
             Assert.Equal(["POST /api/setup/install"], paths); Assert.Equal("waiting", view.State.Auth!.Status); Assert.True(view.Polling);

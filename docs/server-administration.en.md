@@ -172,6 +172,17 @@ In bundled installations, `sh install.sh` starts `bellteam`, `module-installer`,
 
 On standard bundled installations, open **Update** in the app, select **BellTeam Server Body**, review the published version and restart impact, finish any active member tasks, and confirm the planned restart. Your app connection will drop briefly while the container replaces; once reconnected, verify the active version and job status.
 
+To update from the command line, run the following inside your existing install directory. It refreshes only `compose.yaml` and `install.sh` while keeping your `.env`, override files, and saved data intact. Wait for active member tasks to finish before restarting:
+
+```sh
+curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/compose.yaml -o compose.yaml &&
+curl -fL https://raw.githubusercontent.com/kitepon/BellTeam/main/distribution/server/install.sh -o install.sh &&
+docker compose config --quiet &&
+sh install.sh
+```
+
+On bundled installations, `sh install.sh` starts `bellteam`, `module-installer`, and `container-updater` together. Only `container-updater` holds the host Docker socket (elevated container and volume privileges); the `bellteam` server, Bots, and `module-installer` never receive Docker socket access.
+
 #### Receiving Pre-Test Candidate Builds
 
 Production and everyday setups should omit `BELLTEAM_UPDATE_CHANNEL` (keeping the default `stable` channel). Only on dedicated test installations, add the following to `.env` and run `sh install.sh`:

@@ -270,8 +270,7 @@ Auch das Beenden der Benachrichtigungen schlug fehl. {0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Eingabe senden</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>URL der offiziellen Website nicht ermittelbar. Bitte Status aktualisieren.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>Ziel der Aktion unklar. Bitte Status aktualisieren.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Anmeldecode</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Sendet…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Anmeldung läuft…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Anmeldecode senden</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Offizielle Website öffnen</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>Offizielle Website konnte nicht geöffnet werden. {0}</value></data>
@@ -542,16 +541,13 @@ Auch das Beenden der Benachrichtigungen schlug fehl. {0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Antworten</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Auf diese Nachricht antworten</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>Anmeldestatus konnte nicht gelesen werden.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Du bist angemeldet. Bestätige, um den Chat mit dem Einrichtungsassistenten zu starten.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Prüfe die nötigen Schritte zur Anmeldung.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>Anmeldung fehlgeschlagen. Prüfe den angezeigten Grund.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Warte auf die Anmeldung beim Anbieter.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam starten</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Wähle deine erste KI und melde dich auf der offiziellen Website an. Danach führt dich der Einrichtungsassistent im Chat durch die Einrichtung.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Wählen Sie zunächst eine KI und melden Sie sich auf der offiziellen Website an. Weitere KIs können Sie später jederzeit in den Einstellungen hinzufügen.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Anmeldung beim Anbieter</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Anmeldung prüfen und starten</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Anmeldestatus aktualisieren</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>KI wechseln</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Server wechseln</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Die Anmeldeansicht wurde aktualisiert. Prüfe den Status, bevor du fortfährst.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Schließe die Anmeldung beim Anbieter ab und prüfe den Status erneut.</value></data>
@@ -848,8 +844,8 @@ Das möchte ich einrichten</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>Browser ließ sich nicht öffnen. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Integrierte Datei {0} fehlt.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>{0} fehlt in product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>KI richtet alles ein</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Geben Sie die GitHub-URL und den Auftrag an eine KI, die Ihren PC bedienen kann.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Einrichtung per KI (empfohlen)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Übergeben Sie die Anleitung einer KI mit PC-Zugriff (Claude Code, Codex, Cursor usw.). Lassen Sie sie den Server starten und geben Sie die angezeigte URL im vorherigen Bildschirm ein.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>URL und Auftrag kopieren</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub im Browser öffnen</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Anleitung und Dateien am PC öffnen</value></data>
@@ -857,9 +853,9 @@ Das möchte ich einrichten</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Weiter</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Starten Sie BellTeam auf Ihrem PC oder Server und verbinden Sie sich über diese App.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Erste Einrichtung</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Von Docker bis zur App-Verbindung</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Einrichtung per KI oder in 3 Schritten am PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server bereit</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Auf demselben Gerät http://localhost:18891 eingeben, auf einem anderen Gerät im selben Netzwerk die URL von BellTeam. Für externe Verbindungen HTTPS verwenden.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Geben Sie die beim Start angezeigte URL ein (auf demselben PC http://localhost:18891, auf dem Smartphone oder einem anderen PC z. B. http://192.168.x.x:18891). Verwenden Sie für externe Verbindungen HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>BellTeam-URL</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>BellTeam nicht erreichbar</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Prüfen Sie, ob der Server läuft und dieses Gerät im selben Netz ist. Versuchen Sie es dann erneut.</value></data>
@@ -1125,7 +1121,7 @@ Das möchte ich einrichten</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>Der Zeitplan „{0}“ wird gelöscht. Bisherige Ergebnisse bleiben erhalten. Das Löschen lässt sich nicht rückgängig machen.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Betreiber: kitepon.dev　Kontakt: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Ohne Abo fortfahren (kostenlos: Chat mit dem Assistenten bei der Ersteinrichtung, Anzeigen, Export)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Kostenlos fortfahren und Server verbinden und einrichten</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Datenschutzrichtlinie</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Support</value></data>
@@ -1195,4 +1191,36 @@ Das möchte ich einrichten</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Dieses MCP kann nicht geändert werden.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>Dieses MCP wurde nicht gefunden (bereits gelöscht).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>Eingabe konnte nicht akzeptiert werden: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Melden Sie sich auf der offiziellen Website an und fügen Sie den angezeigten Anmeldecode ein.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Kopieren Sie den Bestätigungscode unten, öffnen Sie die offizielle Website und geben Sie den Code zur Anmeldung ein.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Schließen Sie die Anmeldung auf der offiziellen Website ab. Danach geht es automatisch weiter.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Wählen Sie die Anmeldemethode auf der offiziellen Website.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Offizielle Website öffnen und anmelden</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Kopieren Sie den Anmeldecode, falls er nach der Anmeldung angezeigt wird.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>URL kopieren</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Bestätigungscode kopieren</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Offizielle Website öffnen und Code eingeben</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Warten auf Abschluss der Anmeldung…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Angezeigten Anmeldecode einfügen</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Anmeldecode einfügen</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Einfügen</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Warten auf Anmeldung im Browser… (Danach geht es automatisch weiter.)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Terminal und Tasteneingaben anzeigen (bei Problemen)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>CLI wird gestartet…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Offizielle Anmeldung bei {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Andere KI wählen</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Anmeldung erfolgreich</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Erstellen Sie im Gespräch mit dem Assistenten Ihr erstes KI-Team.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Chat mit dem Assistenten starten</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max oder Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro oder OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-Konto oder API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-Konto)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (separates Google-Konto für KI empfohlen)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Google-Konto für Antigravity prüfen</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Wir empfehlen, sich mit einem separaten Google-Konto anzumelden, das Sie ausschließlich für Antigravity verwenden. Möchten Sie fortfahren?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Offizielles Tool wird vorbereitet… (Beim ersten Mal ca. 20–30 Sekunden)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Offizielle Anmeldeseite wird vorbereitet…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Der BellTeam-Server läuft auf Mac, Windows-PC oder Linux. Ein Smartphone allein reicht nicht aus. Läuft der Server bereits, geben Sie die URL im vorherigen Bildschirm ein.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Die Serveranleitung, die Ersteinrichtung mit dem Assistenten, das Anzeigen und der Export sind kostenlos.</value></data>
 </root>

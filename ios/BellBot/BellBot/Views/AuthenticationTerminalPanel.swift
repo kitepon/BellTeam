@@ -6,8 +6,19 @@ struct AuthenticationTerminalPanel: View {
     let auth: SetupAuthentication
     let terminal: AuthenticationTerminal
     let busy: Bool
+    /// False while the guidance card above already shows the official link and code.
+    var showsLink = true
     let onSend: (_ text: String?, _ submit: Bool?, _ key: String?) -> Void
     @State private var text = ""
+    @Environment(\.horizontalSizeClass) private var widthClass
+
+    /// PTY rows without the blank ones above and below the CLI's output: with a bottom anchor they showed as a black box.
+    static func trimmed(_ screen: String) -> String {
+        var rows = screen.components(separatedBy: "\n")[...]
+        while rows.last?.allSatisfy(\.isWhitespace) == true { rows = rows.dropLast() }
+        while rows.first?.allSatisfy(\.isWhitespace) == true { rows = rows.dropFirst() }
+        return rows.joined(separator: "\n")
+    }
 
     private static let keyLabels = ["Enter": "Enter", "Up": "↑", "Down": "↓", "Left": "←", "Right": "→", "Escape": "Esc",
                                     "Tab": "Tab", "Backspace": "⌫", "Ctrl+C": "Ctrl+C", "Space": "Space"]
@@ -15,20 +26,25 @@ struct AuthenticationTerminalPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let url = AuthenticationUI.officialURL(auth.url) {
+            if showsLink, let url = AuthenticationUI.officialURL(auth.url) {
                 Link("公式サイトを開く", destination: url).buttonStyle(.borderless).accessibilityIdentifier("harness-auth-link")
             }
-            if let code = auth.userCode, !code.isEmpty {
+            if showsLink, let code = auth.userCode, !code.isEmpty {
                 HStack {
                     Text(code).font(.title3.monospaced()).textSelection(.enabled).accessibilityIdentifier("harness-auth-code")
                     Button("コピー") { UIPasteboard.general.string = code }.buttonStyle(.borderless)
                 }
             }
-            ScrollView([.vertical, .horizontal]) {
-                Text(terminal.screen.isEmpty ? " " : terminal.screen)
-                    .font(.system(.caption, design: .monospaced)).foregroundStyle(.white)
-                    .textSelection(.enabled).fixedSize(horizontal: true, vertical: false)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(10)
+            let screen = Self.trimmed(terminal.screen)
+            let wraps = widthClass == .compact
+            ScrollView(wraps ? .vertical : [.vertical, .horizontal]) {
+                Group {
+                    if screen.isEmpty { Text("CLIを起動しています…").foregroundStyle(.white.opacity(0.7)) }
+                    else { Text(verbatim: screen).foregroundStyle(.white) }
+                }
+                .font(.system(.caption, design: .monospaced))
+                .textSelection(.enabled).fixedSize(horizontal: !wraps, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(10)
             }
             .defaultScrollAnchor(.bottom)
             .frame(minHeight: 160, maxHeight: 280)

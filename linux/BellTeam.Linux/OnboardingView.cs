@@ -20,8 +20,9 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private readonly Action changeServer;
     private readonly CancellationToken lifetime;
     private readonly StackPanel column = new();
-    private readonly LiveTerminalPanel live;
-    private readonly TextBox code = new() { PasswordChar = '•', PlaceholderText = LinuxStrings.OnboardingView_code_1, FontSize = 13, MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly GuidedAuthPanel guided;
+    // The AI whose card was pressed (preparing), and the one waiting for the dedicated-account confirmation.
+    private string? selecting, confirming;
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private Window? window;
     private SetupState state;
@@ -32,129 +33,127 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     public string? ErrorText => writeError ?? readError;
     public bool Polling => timer.IsEnabled;
     public bool Busy => busy;
-    public string CodeInput => code.Text ?? "";
     public OnboardingView(SetupApi api, SetupState initial, Func<SetupState, Task> ready, Action changeServer, CancellationToken lifetime = default)
     {
-        this.api = api; live = new(SendText, SendKey); state = initial; this.ready = ready; this.changeServer = changeServer; this.lifetime = lifetime;
+        this.api = api; state = initial;
+        guided = new(address => MacUi.OpenUrl(address, Fail), (ui, response) => _ = RespondAsync(ui, response), SendText, SendKey, Fail); this.ready = ready; this.changeServer = changeServer; this.lifetime = lifetime;
         Children.Add(Scroll(column, 560, new Thickness(28, 56, 28, 28)));
-        AutomationProperties.SetName(code, LinuxStrings.OnboardingView_code_1); code.Name = "harness-auth-input";
         AttachedToVisualTree += (_, _) => { window = OwnerWindow.Of(this); if (window is not null) window.Deactivated += Deactivated; };
-        DetachedFromVisualTree += (_, _) => { if (window is not null) window.Deactivated -= Deactivated; window = null; code.Clear(); live.Clear(); };
+        DetachedFromVisualTree += (_, _) => { if (window is not null) window.Deactivated -= Deactivated; window = null; guided.Clear(); };
         // Mac: polls only while the app is active; the Linux window is the app.
         timer.Tick += async (_, _) => { if (OwnerWindow.IsActive(this)) await PollAsync(); };
         Render(); UpdatePolling();
     }
     // The pasted code leaves the field as soon as the window loses focus.
-    private void Deactivated(object? sender, EventArgs args) { code.Clear(); live.Clear(); }
-    public void Dispose() { disposed = true; timer.Stop(); code.Clear(); if (window is not null) window.Deactivated -= Deactivated; window = null; }
+    private void Deactivated(object? sender, EventArgs args) => guided.Clear();
+    private void Fail(string message) { writeError = message; Render(); }
+    public void Dispose() { disposed = true; timer.Stop(); guided.Clear(); if (window is not null) window.Deactivated -= Deactivated; window = null; }
     private bool Locked => busy || needsRefresh || ErrorText is not null;
 
     private void Render()
     {
-        (code.Parent as Panel)?.Children.Remove(code); (live.Parent as Panel)?.Children.Remove(live);
+        (guided.Parent as Panel)?.Children.Remove(guided);
         column.Children.Clear();
-        column.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Render_1, 34, BellTheme.Ink, FontWeight.Bold));
-        column.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Render_2, 13, BellTheme.Muted, margin: new Thickness(0, 22, 0, 0)));
         if (state.Phase == "select_harness")
+        {
+            column.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Render_1, 34, BellTheme.Ink, FontWeight.Bold));
+            column.Children.Add(Wrapped(LinuxStrings.OnboardingView_Render_2, 13, BellTheme.Muted));
             foreach (var harness in state.Harnesses) { var card = HarnessCard(harness); card.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(card); }
+            if (confirming is { } id) column.Children.Add(Confirmation(id));
+        }
         else
         {
-            column.Children.Add(MacUi.Text(state.Harnesses.FirstOrDefault(harness => harness.Id == state.Harness)?.Name ?? LinuxStrings.OnboardingView_Render_3, 17, BellTheme.Ink, FontWeight.Bold, new Thickness(0, 22, 0, 0)));
+            var name = state.Harnesses.FirstOrDefault(harness => harness.Id == state.Harness)?.Name ?? LinuxStrings.OnboardingView_Render_3;
+            var header = new DockPanel();
+            var menu = MacUi.Bordered(LinuxStrings.OnboardingView_SwitchAi, () => { }); menu.IsEnabled = !Locked; menu.VerticalAlignment = VerticalAlignment.Center; menu.Name = "setup-switch-ai"; ChooseMenu(menu);
+            DockPanel.SetDock(menu, Dock.Right); header.Children.Add(menu);
+            header.Children.Add(Wrapped(LinuxStrings.OnboardingView_SignInTo(name), 22, BellTheme.Ink, FontWeight.Bold, 0));
+            column.Children.Add(header);
             // a451: an AI that cannot run says so in the server's words and offers the install; the login follows once it can run.
-            if (!HarnessCliInstall.Ready(state.Install))
-            {
-                column.Children.Add(MacUi.Text(state.Install!.Message, 13, BellTheme.Muted, margin: new Thickness(0, 22, 0, 0)));
-                if (state.Install.CanPress) { var install = MacUi.Prominent(state.Install.ButtonLabel, () => _ = InstallAsync()); install.IsEnabled = !Locked; install.Name = "harness-install"; install.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(install); }
-            }
+            if (!HarnessCliInstall.Ready(state.Install)) column.Children.Add(InstallCard(state.Install!));
             else if (state.Auth is { } auth)
             {
-                column.Children.Add(MacUi.Text(Description(auth), 13, BellTheme.Muted, margin: new Thickness(0, 22, 0, 0)));
-                column.Children.Add(Instructions(auth));
+                if (auth.Status == "authenticated") column.Children.Add(Completion());
+                else
+                {
+                    if (Lead(auth) is { } lead) column.Children.Add(Wrapped(lead, 13, BellTheme.Muted));
+                    guided.Margin = new Thickness(0, 18, 0, 0); guided.Update(auth, !Locked, !needsRefresh); column.Children.Add(guided);
+                }
             }
-            var start = MacUi.Prominent(LinuxStrings.OnboardingView_Render_4, () => _ = StartAsync()); start.IsEnabled = !Locked && HarnessCliInstall.Ready(state.Install) && state.Auth?.Status == "authenticated"; start.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(start);
             var refresh = MacUi.Bordered(LinuxStrings.OnboardingView_Render_5, () => _ = RefreshAsync()); refresh.IsEnabled = !busy; refresh.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(refresh);
-            var menu = MacUi.Bordered(LinuxStrings.OnboardingView_Render_6, () => { }); menu.IsEnabled = !Locked; menu.Margin = new Thickness(0, 22, 0, 0); ChooseMenu(menu); column.Children.Add(menu);
         }
-        if (busy) column.Children.Add(new Spinner(BellTheme.Secondary, 16) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 22, 0, 0) });
-        if (ErrorText is { } error) column.Children.Add(MacUi.Text(error, 12, BellTheme.Red, margin: new Thickness(0, 22, 0, 0)));
+        if (busy && selecting is null) column.Children.Add(new Spinner(BellTheme.Secondary, 16) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 22, 0, 0) });
+        if (ErrorText is { } error) column.Children.Add(Wrapped(error, 12, BellTheme.Red));
         var server = MacUi.Bordered(LinuxStrings.ConnectView_ConnectView_5, changeServer); server.IsEnabled = !busy; server.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(server);
     }
-    private static string Description(AuthenticationState auth) => auth.Status switch
+    private static TextBlock Wrapped(string text, double size, IBrush color, FontWeight weight = FontWeight.Normal, double top = 22)
     {
-        "authenticated" => LinuxStrings.OnboardingView_Description_1, "blocked" => LinuxStrings.HarnessAuthenticationWindow_Render_5,
-        "failed" => LinuxStrings.OnboardingView_Description_3, _ => LinuxStrings.OnboardingView_Description_4
+        var block = MacUi.Text(text, size, color, weight, new Thickness(0, top, 0, 0)); block.TextWrapping = TextWrapping.Wrap; return block;
+    }
+    private static string? Lead(AuthenticationState auth) => auth.Status switch
+    {
+        "blocked" when auth.AuthUi is null && auth.Terminal is null => LinuxStrings.HarnessAuthenticationWindow_Render_5,
+        "failed" => LinuxStrings.OnboardingView_Description_3,
+        _ => auth.AuthUi?.Stage switch
+        {
+            "paste_code" => LinuxStrings.OnboardingView_LeadPaste, "device_code" => LinuxStrings.OnboardingView_LeadDevice,
+            "open_url" or "waiting" => LinuxStrings.OnboardingView_LeadOpen, "select" => LinuxStrings.OnboardingView_LeadSelect,
+            _ => null
+        }
+    };
+    private Control InstallCard(HarnessCliInstall install)
+    {
+        var box = new StackPanel { Spacing = 12 };
+        var message = MacUi.Text(install.Busy ? LinuxStrings.OnboardingView_Installing : install.Message, 13, BellTheme.Ink); message.TextWrapping = TextWrapping.Wrap; message.Name = "setup-install-message"; box.Children.Add(message);
+        if (install.Busy) box.Children.Add(new Spinner(BellTheme.Secondary, 16) { HorizontalAlignment = HorizontalAlignment.Left });
+        if (install.CanPress) { var press = MacUi.Prominent(install.ButtonLabel, () => _ = InstallAsync()); press.IsEnabled = !Locked; press.Name = "harness-install"; box.Children.Add(press); }
+        var card = MacUi.Card(box, new Thickness(18)); card.Margin = new Thickness(0, 22, 0, 0); return card;
+    }
+    private Control Completion()
+    {
+        var box = new StackPanel { Spacing = 12 };
+        box.Children.Add(Wrapped(LinuxStrings.OnboardingView_DoneTitle, 18, BellTheme.Ink, FontWeight.Bold, 0));
+        box.Children.Add(Wrapped(LinuxStrings.OnboardingView_DoneBody, 13, BellTheme.Muted, top: 0));
+        var start = MacUi.Prominent(LinuxStrings.OnboardingView_Render_4, () => _ = StartAsync()); start.IsEnabled = !Locked; start.HorizontalAlignment = HorizontalAlignment.Stretch; start.Name = "setup-start-guide"; box.Children.Add(start);
+        var card = MacUi.Card(box, new Thickness(18)); card.Margin = new Thickness(0, 22, 0, 0); return card;
+    }
+    private Control Confirmation(string id)
+    {
+        var box = new StackPanel { Spacing = 12 };
+        box.Children.Add(Wrapped(LinuxStrings.OnboardingView_AntigravityTitle, 15, BellTheme.Ink, FontWeight.Bold, 0));
+        box.Children.Add(Wrapped(LinuxStrings.OnboardingView_AntigravityBody, 13, BellTheme.Ink, top: 0));
+        var row = new WrapPanel();
+        var go = MacUi.Prominent(LinuxStrings.StartupViews_ServerSetupView_9, () => { confirming = null; _ = ChooseAsync(id); }); go.Margin = new Thickness(0, 0, 8, 0); go.Name = "setup-confirm-continue"; row.Children.Add(go);
+        row.Children.Add(MacUi.Bordered(LocalFormText.Cancel, () => { confirming = null; Render(); })); box.Children.Add(row);
+        var card = MacUi.Card(box, new Thickness(18)); card.Margin = new Thickness(0, 22, 0, 0); return card;
+    }
+    private static string? Cue(string id) => id switch
+    {
+        "claude" => LinuxStrings.OnboardingView_CueClaude, "codex" => LinuxStrings.OnboardingView_CueCodex, "grok" => LinuxStrings.OnboardingView_CueGrok,
+        "cursor" => LinuxStrings.OnboardingView_CueCursor, "antigravity" => LinuxStrings.OnboardingView_CueAntigravity, _ => null
     };
     private Button HarnessCard(HarnessOption harness)
     {
-        var row = new DockPanel(); var arrow = Icons.Draw(ArrowRight, 16); DockPanel.SetDock(arrow, Dock.Right); row.Children.Add(arrow);
-        row.Children.Add(MacUi.Text(harness.Name, 13, BellTheme.Ink, FontWeight.Bold));
-        var button = MacUi.Bare(MacUi.Card(row, new Thickness(22)), () => _ = ChooseAsync(harness.Id), harness.Name); button.IsEnabled = !busy; return button;
+        var chosen = selecting == harness.Id;
+        var row = new DockPanel();
+        Control mark = chosen ? new Spinner(BellTheme.Secondary, 16) : Icons.Draw(ArrowRight, 16); mark.VerticalAlignment = VerticalAlignment.Center; mark.Margin = new Thickness(8, 0, 0, 0);
+        DockPanel.SetDock(mark, Dock.Right); row.Children.Add(mark);
+        var words = new StackPanel { Spacing = 6 };
+        words.Children.Add(MacUi.Text(harness.Name, 13, BellTheme.Ink, FontWeight.Bold));
+        if (Cue(harness.Id) is { } cue) words.Children.Add(Wrapped(cue, 11, BellTheme.Muted, top: 0));
+        if (chosen) words.Children.Add(Wrapped(HarnessCliInstall.Ready(harness.Install) ? LinuxStrings.OnboardingView_PreparingSignIn : LinuxStrings.OnboardingView_PreparingTool, 12, BellTheme.Violet, top: 0));
+        row.Children.Add(words);
+        var card = MacUi.Card(row, new Thickness(22));
+        if (chosen) { card.BorderBrush = BellTheme.Violet; card.BorderThickness = new Thickness(1.5); }
+        var button = MacUi.Bare(card, () => { if (harness.Id == "antigravity") { confirming = harness.Id; Render(); } else _ = ChooseAsync(harness.Id); }, harness.Name);
+        button.IsHitTestVisible = !busy; button.Opacity = selecting is null || chosen ? 1 : .45; return button;
     }
-    // Mac Menu 「使うAIを変更」: a button that opens the list of AIs.
+    // Mac Menu 「別のAIに変更」: a button that opens the list of AIs.
     private void ChooseMenu(Button button)
     {
         var menu = new MenuFlyout { Placement = PlacementMode.Bottom };
         foreach (var harness in state.Harnesses) { var item = new MenuItem { Header = harness.Name }; item.Click += (_, _) => _ = ChooseAsync(harness.Id); menu.Items.Add(item); }
         button.Flyout = menu;
-    }
-
-    // Mac AuthenticationInstructions: only what the observed stage can accept.
-    private Control Instructions(AuthenticationState auth)
-    {
-        var panel = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
-        if (auth.Terminal is { } terminal)
-        {
-            // The best-effort hints stay on top; the terminal below is the real login.
-            if (Uri.TryCreate(auth.AuthUi?.Url ?? auth.Url, UriKind.Absolute, out var hint) && hint.Scheme == "https" && hint.UserInfo.Length == 0)
-            {
-                var open = MacUi.Link(LinuxStrings.OnboardingView_Instructions_1, () => MacUi.OpenUrl(hint, message => { writeError = message; Render(); })); open.Name = "harness-auth-link"; panel.Children.Add(open);
-            }
-            if (!string.IsNullOrEmpty(auth.AuthUi?.UserCode ?? auth.UserCode))
-            {
-                var shown = new TextBox { Classes = { "bare" }, Text = auth.AuthUi?.UserCode ?? auth.UserCode, IsReadOnly = true, FontFamily = BellTheme.Mono, FontSize = 15, Margin = new Thickness(0, 12, 0, 0), Name = "harness-auth-code" };
-                AutomationProperties.SetName(shown, LinuxStrings.HarnessAuthenticationWindow_Render_11); panel.Children.Add(shown);
-            }
-            live.Margin = new Thickness(0, 12, 0, 0); live.Update(terminal, auth.CanType); panel.Children.Add(live); return panel;
-        }
-        if (auth.AuthUi is { } ui)
-        {
-            panel.Children.Add(MacUi.Text(ui.Title ?? "", 13, BellTheme.Ink, FontWeight.Bold));
-            panel.Children.Add(MacUi.Text(ui.Message ?? "", 11, BellTheme.Ink, margin: new Thickness(0, 12, 0, 0)));
-            if (ui.OfficialUrl is { } address)
-            {
-                var link = MacUi.Link(LinuxStrings.OnboardingView_Instructions_1, () => MacUi.OpenUrl(address, message => { writeError = message; Render(); })); link.Margin = new Thickness(0, 12, 0, 0);
-                link.FontWeight = FontWeight.Normal; link.Name = "harness-auth-link"; panel.Children.Add(link);
-            }
-            else if (ui.Stage is "open_url" or "device_code" or "paste_code") panel.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Instructions_2, 12, BellTheme.Red, margin: new Thickness(0, 12, 0, 0)));
-            if (!string.IsNullOrEmpty(ui.UserCode))
-            {
-                panel.Children.Add(MacUi.Text(LinuxStrings.HarnessAuthenticationWindow_Render_11, 12, margin: new Thickness(0, 12, 0, 0)));
-                var shown = new TextBox { Classes = { "bare" }, Text = ui.UserCode, IsReadOnly = true, FontFamily = BellTheme.Mono, FontSize = 15, Margin = new Thickness(0, 12, 0, 0) };
-                shown.Name = "harness-auth-code"; AutomationProperties.SetName(shown, LinuxStrings.HarnessAuthenticationWindow_Render_11); panel.Children.Add(shown);
-            }
-            if (ui.CanReply)
-            {
-                var locked = Locked;
-                if (ui.Input == "authorization_code")
-                {
-                    code.Margin = new Thickness(0, 12, 0, 0); code.IsEnabled = !locked; panel.Children.Add(code);
-                    var send = MacUi.Bordered(LinuxStrings.OnboardingView_Instructions_5, () => { var value = code.Text ?? ""; code.Clear(); _ = RespondAsync(ui, new { kind = "authorization_code", value }, value.Length != 0); });
-                    send.IsEnabled = !locked && (code.Text ?? "").Length != 0; send.Margin = new Thickness(0, 12, 0, 0);
-                    send.Name = "harness-auth-submit"; panel.Children.Add(send);
-                    code.TextChanged -= UpdateSend; code.TextChanged += UpdateSend;
-                    void UpdateSend(object? sender, TextChangedEventArgs args) => send.IsEnabled = !Locked && (code.Text ?? "").Length != 0;
-                }
-                else
-                    foreach (var choice in ui.Choices ?? [])
-                    {
-                        var option = MacUi.Bordered(choice.Label, () => _ = RespondAsync(ui, new { kind = "choice", id = choice.Id }, true)); option.IsEnabled = !locked; option.Margin = new Thickness(0, 12, 0, 0);
-                        option.Name = "harness-auth-choice-" + choice.Id; panel.Children.Add(option);
-                    }
-            }
-            else if (ui.Input is not null) panel.Children.Add(MacUi.Text(LinuxStrings.OnboardingView_Instructions_6, 12, BellTheme.Red, margin: new Thickness(0, 12, 0, 0)));
-        }
-        else if (!string.IsNullOrEmpty(auth.Message)) panel.Children.Add(MacUi.Text(auth.Message, 11, BellTheme.Ink));
-        return panel;
     }
 
     // A message of the app itself (not a server answer): shown as is.
@@ -176,14 +175,19 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private void Accept(SetupState next)
     {
         if (next.Auth is { Status: not ("waiting" or "authenticated" or "blocked" or "failed") }) throw new BellApiException(LinuxStrings.HarnessAuthenticationWindow_Render_8);
-        if (next.Auth != state.Auth) code.Clear();
         var screenOnly = LiveTerminalPanel.OnlyScreenChanged(state.Auth, next.Auth);
         state = next;
-        if (screenOnly && next.Auth is { Terminal: { } terminal } auth) live.Update(terminal, auth.CanType);
+        if (screenOnly && next.Auth is { } auth) guided.UpdateScreen(auth);
     }
     private Task SendText(string value, bool submit) => PerformAsync(async () => Accept(await api.InputAsync(value, null, lifetime, state.Auth?.SessionId, submit)));
     private Task SendKey(string key) => PerformAsync(async () => Accept(await api.InputAsync(null, key, lifetime, state.Auth?.SessionId)));
-    private Task ChooseAsync(string harness) => PerformAsync(async () => Accept(await api.SelectAsync(harness, lifetime)));
+    private async Task ChooseAsync(string harness)
+    {
+        if (busy) return;
+        selecting = harness;
+        try { await PerformAsync(async () => Accept(await api.SelectAsync(harness, lifetime))); }
+        finally { selecting = null; if (!disposed) Render(); }
+    }
     private Task InstallAsync() => PerformAsync(async () => Accept(await api.InstallAsync(lifetime)));
     private Task RefreshAsync() => PerformAsync(async () => Accept(await api.StatusAsync(lifetime)), read: true);
     // Mac startGuide: the server must report ready, then the app leaves onboarding.
@@ -194,9 +198,9 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         await ready(next);
     });
     // Mac submitAuthResponse: the prompt must still be the one on screen, and a failed reply needs a status refresh before the next one.
-    private Task RespondAsync(AuthenticationUi ui, object response, bool valid) => PerformAsync(async () =>
+    private Task RespondAsync(AuthenticationUi ui, object response) => PerformAsync(async () =>
     {
-        if (needsRefresh || state.Auth?.AuthUi != ui || !ui.CanReply || !valid) throw new Notice(LinuxStrings.OnboardingView_RespondAsync_1);
+        if (needsRefresh || state.Auth?.AuthUi != ui || !ui.CanReply) throw new Notice(LinuxStrings.OnboardingView_RespondAsync_1);
         Accept(await api.RespondAsync(ui, response, lifetime));
     }, authReply: true);
 
