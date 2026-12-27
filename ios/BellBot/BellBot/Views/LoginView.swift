@@ -107,7 +107,7 @@ struct ServerSetupView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("server-installation-guide")
                     Text("サーバーを用意済みの方").font(.headline).padding(.top, 8)
-                    Text("起動時に表示されたURL（同じPCなら http://localhost:18891、スマホや別PCなら http://192.168.x.x:18891 など）を入力します。外部接続にはHTTPSを使います。")
+                    Text(String(localized: "起動時に表示されたURL（同じPCなら http://localhost:18891、スマホや別PCなら http://192.168.x.x:18891 など）を入力します。外部接続にはHTTPSを使います。"))
                         .foregroundStyle(BellTheme.muted)
                     TextField("BellTeamの接続先URL", text: $address, prompt: BellTheme.prompt("BellTeamの接続先URL"))
                         .textContentType(.URL)
