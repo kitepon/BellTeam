@@ -95,10 +95,10 @@ public sealed class HarnessInstallScreenTests
         await window.ConnectAsync("http://localhost:1/");
         var view = Assert.IsType<OnboardingView>(window.StartupContent); window.UpdateLayout(); Dispatcher.UIThread.RunJobs();
         Assert.Contains(Lines(view), line => line == "まだ入っていません。「最新版を入れる」で入れてください。");
-        Assert.False(Find(view, "認証を確認して始める").IsEnabled);
+        Assert.DoesNotContain(view.GetVisualDescendants().OfType<Button>(), button => button.Name == "setup-start-guide");
         view.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "harness-install").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await Until(() => server.Calls.Contains("setup-install") && view.State.Install?.Busy == true);
-        Assert.True(view.Polling); Assert.Contains(Lines(view), line => line == "入れています。数分かかることがあります。");
+        Assert.True(view.Polling); Assert.Contains(Lines(view), line => line == LinuxStrings.OnboardingView_Installing);
         window.Close(); workspace.Dispose();
     });
 

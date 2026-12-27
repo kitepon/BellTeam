@@ -598,9 +598,9 @@
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Отправить код авторизации</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Не удалось определить объект действия. Обновите статус.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Начать работу с BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Сначала выберите ИИ и авторизуйтесь на официальном сайте. Затем продолжите настройку в разговоре с помощником.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Сначала выберите один AI и войдите на официальном сайте. Другие AI можно добавить позже в настройках.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Официальная авторизация</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Проверить и начать</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Начать беседу с помощником</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Обновить статус</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>Сменить ИИ</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Экран авторизации обновлён. Проверьте статус перед действием.</value></data>
@@ -910,21 +910,21 @@
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Встроенный материал {0} не найден.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Проверить снова</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>В product.json нет {0}.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Поручить настройку ИИ</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Поручить настройку AI (рекомендуется)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Открыть GitHub в браузере</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Открыть инструкции и дистрибутивы на ПК</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Запустите BellTeam на своём ПК или сервере и подключайтесь к нему из этого приложения.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Первый запуск</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>От подготовки Docker до подключения приложения</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>AI настроит всё, или выполните 3 шага на ПК</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Сервер уже готов</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Если это та же машина, введите http://localhost:18891; если другая — URL BellTeam в LAN. Для внешнего подключения используйте HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Введите URL, показанный при запуске (на том же ПК — http://localhost:18891, на смартфоне или другом ПК — например, http://192.168.x.x:18891). Для внешнего подключения используйте HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Продолжить</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Не удалось подключиться</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Повторить</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>Открываем BellTeam</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>URL подключения к BellTeam</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>Скопировать URL инструкции</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Скопировать URL GitHub и текст запроса</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>Копировать URL и запрос</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Удалить у «{0}» {1}?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>После удаления подключение к устройству будет невозможно до повторной настройки ключа. Ожидающие ввода поля тоже будут отменены.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>После удаления задачи с sudo остановятся до повторной настройки ключа. Ожидающие ввода поля тоже будут отменены.</value></data>
@@ -1120,8 +1120,8 @@
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Разговоры и настройки на этом сервере сохранятся. Для повторного использования потребуется вход.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>Удалить «{0}»?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam работает в вашей собственной среде (Docker) и подключается к аккаунтам вашего собственного ИИ, например Claude Code или Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Продолжить без подписки (бесплатно: общение с помощником при первоначальной настройке, просмотр, экспорт)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Введите URL BellTeam в LAN. Для внешнего подключения используется HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Продолжить бесплатно: подключить и настроить сервер</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Введите URL, показанный при запуске на ПК (например, http://192.168.x.x:18891). Для внешнего подключения используйте HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Не удалось выполнить. Проверьте подключение, немного подождите и повторите.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Блокировки</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Все планы</value></data>
@@ -1191,4 +1191,40 @@
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>Выполнен выход на 1 другом устройстве.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Роль этого устройства: родительское</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Роль этого устройства: дочернее</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Откройте официальный сайт и войдите</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>После входа скопируйте появившийся код авторизации.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>Копировать URL</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Вставьте показанный код авторизации</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Вставьте код авторизации</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Вставить</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Отправить код</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Авторизация…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Скопируйте код подтверждения</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Копировать код</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Откройте официальный сайт и введите код</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Ждём завершения входа…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Ждём завершения входа в браузере… (экран переключится автоматически)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Показать терминал и нажатия клавиш (если возникли проблемы)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>Запуск CLI…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Войдите на официальном сайте и вставьте показанный код авторизации.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Скопируйте код подтверждения ниже, откройте официальный сайт, введите код и войдите.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Откройте официальный сайт и завершите вход. Экран переключится автоматически.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Выберите способ входа через официальный сайт.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Официальный вход в {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Выбрать другой AI</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Вход выполнен</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Начните беседу с помощником и создайте первую команду AI.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max или Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro или OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (аккаунт xAI или API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (аккаунт Cursor)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (рекомендуется отдельный аккаунт Google для AI)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Проверьте аккаунт Google для Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Рекомендуем входить через отдельный аккаунт Google только для Antigravity, а не через основной аккаунт Google. Продолжить?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Подготовка официального инструмента… (при первом запуске — около 20–30 секунд)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Подготовка официальной страницы входа…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Установка официального инструмента… После завершения страница входа откроется автоматически.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>Сервер BellTeam работает на Mac, ПК с Windows или Linux (только на смартфоне он не работает). Если сервер уже запущен, введите URL на предыдущем экране.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Передайте это AI, способному управлять ПК (Claude Code, Codex, Cursor и др.), запустите и введите показанный URL на предыдущем экране.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Руководство по установке сервера, первичная настройка с помощником, просмотр и экспорт — бесплатно</value></data>
 </root>

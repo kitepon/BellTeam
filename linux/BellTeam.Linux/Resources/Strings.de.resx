@@ -598,9 +598,9 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="OnboardingView_Instructions_5" xml:space="preserve"><value>Authentifizierungscode senden</value></data>
   <data name="OnboardingView_Instructions_6" xml:space="preserve"><value>Ziel der Aktion nicht verfügbar. Aktualisieren Sie den Status.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>BellTeam starten</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Wählen Sie zuerst die gewünschte KI und authentifizieren Sie sich auf der offiziellen Website. Danach können Sie die Einrichtung im Gespräch mit dem Assistenten fortsetzen.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Wählen Sie zunächst eine KI und melden Sie sich auf der offiziellen Website an. Weitere KIs können Sie später jederzeit in den Einstellungen hinzufügen.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Offizielle Authentifizierung</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Authentifizierung prüfen und starten</value></data>
+  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Gespräch mit dem Assistenten starten</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Status aktualisieren</value></data>
   <data name="OnboardingView_Render_6" xml:space="preserve"><value>KI wechseln</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>Die Authentifizierungsansicht wurde aktualisiert. Prüfen Sie vor der Aktion den Status.</value></data>
@@ -901,7 +901,7 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="SingleInstance_ListenAsync_1" xml:space="preserve"><value>Verbindung zum Öffnen des vorhandenen Fensters fehlgeschlagen. {0}</value></data>
   <data name="SingleInstance_SingleInstance_1" xml:space="preserve"><value>Verbindung für ein Fenster pro Benutzer konnte nicht erstellt werden: {0}</value></data>
   <data name="StartupViews_AiRequest_1" xml:space="preserve"><value>{0}
-Das möchte ich einrichten</value></data>
+Bitte richte das ein</value></data>
   <data name="StartupViews_Copy_1" xml:space="preserve"><value>Kopieren fehlgeschlagen. {0}</value></data>
   <data name="StartupViews_LoginView_1" xml:space="preserve"><value>Immer mit Ihrem Team.</value></data>
   <data name="StartupViews_LoginView_2" xml:space="preserve"><value>Anmelden und loslegen</value></data>
@@ -910,21 +910,21 @@ Das möchte ich einrichten</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>Die integrierte Ressource {0} wurde nicht gefunden.</value></data>
   <data name="StartupViews_PaywallView_1" xml:space="preserve"><value>Erneut prüfen</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>product.json enthält {0} nicht.</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>AI mit Einrichtung beauftragen</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Einrichtung der KI überlassen (empfohlen)</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>GitHub im Browser öffnen</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>PC-Anleitung und Dateien öffnen</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>BellTeam auf dem eigenen PC oder Server ausführen und mit dieser App verbinden.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Erste Schritte</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Von Docker bis zur App-Verbindung</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Per KI oder in 3 Schritten am PC einrichten</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Server bereits eingerichtet</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Auf demselben Rechner http://localhost:18891 eingeben, sonst die BellTeam-URL im LAN. Für externe Verbindungen HTTPS verwenden.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Geben Sie die beim Start angezeigte URL ein (auf demselben PC z. B. http://localhost:18891, auf einem Smartphone oder anderen PC z. B. http://192.168.x.x:18891). Verwenden Sie für externe Verbindungen HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_9" xml:space="preserve"><value>Fortfahren</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>Verbindung fehlgeschlagen</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="StartupViews_StartupOpeningView_1" xml:space="preserve"><value>BellTeam wird geöffnet</value></data>
   <data name="StartupViews_address_1" xml:space="preserve"><value>BellTeam-Verbindungs-URL</value></data>
   <data name="StartupViews_copyGuideLabel_1" xml:space="preserve"><value>URL dieser Anleitung kopieren</value></data>
-  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>GitHub-URL und Anfrage kopieren</value></data>
+  <data name="StartupViews_copyRequestLabel_1" xml:space="preserve"><value>URL und Anfrage kopieren</value></data>
   <data name="TerminalsView_AskRemoveKey_1" xml:space="preserve"><value>Soll {1} von „{0}“ entfernt werden?</value></data>
   <data name="TerminalsView_AskRemoveKey_2" xml:space="preserve"><value>Danach ist keine Verbindung zu diesem Gerät möglich, bis der Schlüssel neu eingerichtet ist. Offene Eingabefelder werden ebenfalls verworfen.</value></data>
   <data name="TerminalsView_AskRemoveKey_3" xml:space="preserve"><value>Danach bleiben Aufgaben mit sudo angehalten, bis der Schlüssel neu eingerichtet ist. Offene Eingabefelder werden ebenfalls verworfen.</value></data>
@@ -1120,8 +1120,8 @@ Das möchte ich einrichten</value></data>
   <data name="Confirm_SignOutBody" xml:space="preserve"><value>Unterhaltungen und Einstellungen auf diesem Server bleiben erhalten. Für die erneute Nutzung müssen Sie sich anmelden.</value></data>
   <data name="Confirm_ScheduleDelete" xml:space="preserve"><value>„{0}“ löschen?</value></data>
   <data name="AccountGate_SelfHost" xml:space="preserve"><value>BellTeam läuft in Ihrer eigenen Umgebung (Docker) und verbindet sich mit den Konten Ihrer eigenen KI, etwa Claude Code oder Codex.</value></data>
-  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Ohne Abo fortfahren (kostenlos: Chat mit dem Assistenten bei der Ersteinrichtung, Anzeigen, Export)</value></data>
-  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Geben Sie die URL von BellTeam im LAN ein. Externe Verbindungen nutzen HTTPS.</value></data>
+  <data name="AccountGate_ContinueFree" xml:space="preserve"><value>Kostenlos mit Serververbindung und Ersteinrichtung fortfahren</value></data>
+  <data name="StartupViews_ServerSetupView_Android" xml:space="preserve"><value>Geben Sie die beim Start am PC angezeigte URL ein (z. B. http://192.168.x.x:18891). Verwenden Sie für externe Verbindungen HTTPS.</value></data>
   <data name="Audit_GenericError" xml:space="preserve"><value>Das hat nicht geklappt. Prüfen Sie die Verbindung und versuchen Sie es später erneut.</value></data>
   <data name="Stops_Title" xml:space="preserve"><value>Blockierungen</value></data>
   <data name="Stops_Back" xml:space="preserve"><value>Alle Pläne</value></data>
@@ -1191,4 +1191,40 @@ Das möchte ich einrichten</value></data>
   <data name="DeviceRoleCard_SignedOutOne" xml:space="preserve"><value>1 anderes Gerät abgemeldet.</value></data>
   <data name="DeviceRoleCard_HeadingParent" xml:space="preserve"><value>Rolle dieses Geräts: Hauptgerät</value></data>
   <data name="DeviceRoleCard_HeadingChild" xml:space="preserve"><value>Rolle dieses Geräts: untergeordnetes Gerät</value></data>
+  <data name="GuidedAuth_OpenTitle" xml:space="preserve"><value>1. Offizielle Website öffnen und anmelden</value></data>
+  <data name="GuidedAuth_CopyAfterSignIn" xml:space="preserve"><value>Kopieren Sie nach der Anmeldung den angezeigten Authentifizierungscode.</value></data>
+  <data name="GuidedAuth_CopyUrl" xml:space="preserve"><value>URL kopieren</value></data>
+  <data name="GuidedAuth_PasteTitle" xml:space="preserve"><value>2. Angezeigten Authentifizierungscode einfügen</value></data>
+  <data name="GuidedAuth_CodePrompt" xml:space="preserve"><value>Authentifizierungscode einfügen</value></data>
+  <data name="GuidedAuth_Paste" xml:space="preserve"><value>Einfügen</value></data>
+  <data name="GuidedAuth_Submit" xml:space="preserve"><value>Authentifizierungscode senden</value></data>
+  <data name="GuidedAuth_Verifying" xml:space="preserve"><value>Authentifizierung läuft…</value></data>
+  <data name="GuidedAuth_CopyCodeTitle" xml:space="preserve"><value>1. Bestätigungscode kopieren</value></data>
+  <data name="GuidedAuth_CopyCode" xml:space="preserve"><value>Code kopieren</value></data>
+  <data name="GuidedAuth_EnterCodeTitle" xml:space="preserve"><value>2. Offizielle Website öffnen und Code eingeben</value></data>
+  <data name="GuidedAuth_WaitingCode" xml:space="preserve"><value>Warten automatisch auf den Abschluss der Anmeldung…</value></data>
+  <data name="GuidedAuth_WaitingBrowser" xml:space="preserve"><value>Warten auf den Abschluss der Anmeldung im Browser… (danach erfolgt der Wechsel automatisch)</value></data>
+  <data name="GuidedAuth_TerminalDisclosure" xml:space="preserve"><value>Terminal und Tasteneingaben anzeigen (bei Problemen)</value></data>
+  <data name="GuidedAuth_StartingCli" xml:space="preserve"><value>CLI wird gestartet…</value></data>
+  <data name="OnboardingView_LeadPaste" xml:space="preserve"><value>Melden Sie sich auf der offiziellen Website an und fügen Sie den angezeigten Authentifizierungscode ein.</value></data>
+  <data name="OnboardingView_LeadDevice" xml:space="preserve"><value>Kopieren Sie den Bestätigungscode unten, öffnen Sie die offizielle Website und melden Sie sich mit dem Code an.</value></data>
+  <data name="OnboardingView_LeadOpen" xml:space="preserve"><value>Öffnen Sie die offizielle Website und schließen Sie die Anmeldung ab. Danach erfolgt der Wechsel automatisch.</value></data>
+  <data name="OnboardingView_LeadSelect" xml:space="preserve"><value>Wählen Sie die Methode für die offizielle Anmeldung.</value></data>
+  <data name="OnboardingView_SignInTo" xml:space="preserve"><value>Offizielle Anmeldung bei {0}</value></data>
+  <data name="OnboardingView_SwitchAi" xml:space="preserve"><value>Andere KI wählen</value></data>
+  <data name="OnboardingView_DoneTitle" xml:space="preserve"><value>Anmeldung abgeschlossen</value></data>
+  <data name="OnboardingView_DoneBody" xml:space="preserve"><value>Starten Sie das Gespräch mit dem Assistenten und erstellen Sie Ihr erstes KI-Team.</value></data>
+  <data name="OnboardingView_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max oder Anthropic API)</value></data>
+  <data name="OnboardingView_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro oder OpenAI API)</value></data>
+  <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-Konto oder API)</value></data>
+  <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-Konto)</value></data>
+  <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (eigenes Google-Konto für KI empfohlen)</value></data>
+  <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Prüfen Sie Ihr Google-Konto für Antigravity</value></data>
+  <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Wir empfehlen, Ihr normales Google-Konto getrennt zu halten und sich mit einem eigenen Google-Konto für Antigravity anzumelden. Möchten Sie fortfahren?</value></data>
+  <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Offizielles Tool wird vorbereitet… (beim ersten Mal ca. 20–30 Sekunden)</value></data>
+  <data name="OnboardingView_PreparingSignIn" xml:space="preserve"><value>Offizielle Anmeldung wird vorbereitet…</value></data>
+  <data name="OnboardingView_Installing" xml:space="preserve"><value>Offizielles Tool wird installiert… Danach öffnet sich automatisch die Anmeldung.</value></data>
+  <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>Der BellTeam-Server läuft auf einem Mac, Windows-PC oder unter Linux (nicht allein auf einem Smartphone). Läuft er bereits, geben Sie die URL auf dem vorherigen Bildschirm ein.</value></data>
+  <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Übergeben Sie dies einer KI, die den PC bedienen kann (Claude Code, Codex, Cursor usw.). Starten Sie den Server und geben Sie die angezeigte URL auf dem vorherigen Bildschirm ein.</value></data>
+  <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Server-Anleitung, Ersteinrichtung mit Assistent, Anzeige und Export sind kostenlos</value></data>
 </root>
