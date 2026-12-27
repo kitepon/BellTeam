@@ -53,7 +53,7 @@ export function sidecarJsonRequest(endpoint, method, path, body = null) {
 export const releaseSidecarProfile = (endpoint, profileSlot) =>
   sidecarJsonRequest(endpoint, 'POST', '/v1/profiles/release', { profileSlot })
 
-function sidecarStageFile(endpoint, slot, { localPath = null, buffer = null, fileName, bytes }) {
+export function sidecarStageFile(endpoint, slot, { localPath = null, buffer = null, fileName, bytes }) {
   return new Promise((resolve, reject) => {
     const path = `/v1/files/stage?slot=${encodeURIComponent(slot)}&name=${encodeURIComponent(fileName)}`
     const req = httpRequest(sidecarHttpOpts(endpoint, 'POST', path, { 'content-type': 'application/octet-stream', 'content-length': bytes }), res => {
@@ -106,12 +106,18 @@ function sidecarTakeDownload(endpoint, slot, guid) {
 const MAX_CDP_MESSAGE_BYTES = 64 * 1024 * 1024
 const INPUT_AX_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'spinbutton'])
 
-export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdpTimeoutMs = 20_000 }) {
+// Ensures the slot's Chromium and opens one CDP connection to it (the driver, and each browser-cdp client).
+export async function connectSidecarCdp(sidecarEndpoint, profileSlot) {
   const launched = await sidecarJsonRequest(sidecarEndpoint, 'POST', '/v1/profiles/ensure', { profileSlot })
   if (!launched?.wsEndpoint) throw browserError('BROWSER_SIDECAR_INVALID', 502, 'Sidecar did not return a CDP WebSocket endpoint')
   // The sidecar's Chromium listens on its own loopback only; the parent reaches CDP through the sidecar: its unix socket, or http://host:port on the project network.
   const tcp = /^https?:\/\//u.test(sidecarEndpoint)
   const ws = await connectWebSocketClient(tcp ? new URL(new URL(launched.wsEndpoint).pathname, sidecarEndpoint.replace(/^http/u, 'ws')).href : launched.wsEndpoint, { maxPayload: MAX_CDP_MESSAGE_BYTES, ...(tcp ? {} : { socketPath: sidecarEndpoint }) })
+  return { ws, launched }
+}
+
+export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdpTimeoutMs = 20_000 }) {
+  const { ws, launched } = await connectSidecarCdp(sidecarEndpoint, profileSlot)
 
   let nextId = 1
   const pending = new Map()

@@ -11,7 +11,8 @@
     "ws-binary-upgrade",
     "browser-gemini-tab",
     "browser-cookie-export",
-    "browser-runtime-status"
+    "browser-runtime-status",
+    "browser-cdp"
   ],
   "uses": [
     {
@@ -65,6 +66,7 @@
     "src/browser/ux-audit.mjs",
     "src/browser/mcp.mjs",
     "src/browser/http-api.mjs",
+    "src/browser/cdp-proxy.mjs",
     "distribution/browser-sidecar/Dockerfile",
     "distribution/browser-sidecar/launcher.mjs",
     "distribution/browser-sidecar/runtime.mjs",
@@ -73,6 +75,9 @@
     "distribution/server/compose.browser-sidecar.yaml",
     ".github/workflows/publish-browser-sidecar.yml",
     "test/browser-cdp-limits.test.mjs",
+    "test/browser-cdp-proxy.test.mjs",
+    "test/browser-cdp-real.test.mjs",
+    "test/fixtures/browser/cdp-harness.mjs",
     "test/browser-close-tab-order.test.mjs",
     "test/browser-dom-mirror.test.mjs",
     "test/browser-gemini-tab.test.mjs",

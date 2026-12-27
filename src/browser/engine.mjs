@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { createCdpSidecarDriver, createExternalChromeOpsDriver, releaseSidecarProfile } from './drivers.mjs'
+import { createCdpProxy } from './cdp-proxy.mjs'
+import { connectSidecarCdp, createCdpSidecarDriver, createExternalChromeOpsDriver, releaseSidecarProfile, sidecarStageFile } from './drivers.mjs'
 import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, domSplice, sanitizeMirrorHtml } from './dom-mirror.mjs'
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
@@ -46,6 +47,8 @@ export function createBrowserService({
 } = {}) {
   const drivers = new Map() // driverKey -> Promise<driver>
   const openingCounts = new Map() // driverKey -> in-flight openSession count (guards against premature slot reclaim)
+  const pcdp = new Map() // driverKey -> { slot, conns: Set, keeper: Promise<targetId> | null }: slots held by browser-cdp connections
+  const releasing = new Map() // driverKey -> the slot release in flight; a new driver waits for it
   let uxAudits = 0
   const sessions = new Map() // sessionId -> session
   let reaperTimer = null
@@ -56,11 +59,12 @@ export function createBrowserService({
   }
 
   // The restart job was admitted: close every cached driver so no session keeps talking to the Chromium that is about to go (new work is refused by assertUsable).
-  runtime?.onUpdating(() => { for (const d of [...drivers.values()]) void Promise.resolve(d).then(x => x.close?.()).catch(() => {}); drivers.clear() })
+  runtime?.onUpdating(() => { void endCdp('BROWSER_RUNTIME_UPDATING'); for (const d of [...drivers.values()]) void Promise.resolve(d).then(x => x.close?.()).catch(() => {}); drivers.clear() })
 
   async function getDriver(engine, slot, externalTerminalId) {
     const key = engine === 'external' ? `external:${externalTerminalId || 'local'}` : `builtin:${slot}`
     if (engine !== 'external') runtime?.assertUsable()
+    if (releasing.has(key)) await releasing.get(key)
     if (!drivers.has(key)) {
       const creating = (async () => {
         const driver = driverFactory
@@ -71,6 +75,10 @@ export function createBrowserService({
         driver.onTargetEvent?.(event => event.type === 'closed' ? evictDriver(key, creating, driver) : handleDriverEvent(key, event))
         // Nobody holds this driver yet, so every page it lists that no session owns is a leftover of a previous process (browser README: browser-gemini-tab).
         const owned = [...sessions.values()].filter(s => s.driverKey === key).flatMap(s => [...s.allowedTargets.keys()])
+        // Open browser-cdp connections keep their tabs and the blank page.
+        for (const conn of pcdp.get(key)?.conns ?? []) owned.push(...conn.owned)
+        const keeper = await pcdp.get(key)?.sweepKeep
+        if (keeper) owned.push(keeper)
         await driver.sweepTabs?.(owned).catch(err => {
           if (err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED') { driver.close?.(); throw err }
         })
@@ -486,14 +494,81 @@ export function createBrowserService({
     }
     // Reclaim non-owner sidecar Xvfb + Chromium processes once their last session closes (owner stays resident for gemini-web and uxAudit).
     if (session.engine === 'builtin' && session.profileSlot !== 'owner' && !session.profileSlot.startsWith('gemini-')
-      && (openingCounts.get(session.driverKey) ?? 0) === 0
-      && ![...sessions.values()].some(s => s.driverKey === session.driverKey)) {
-      drivers.delete(session.driverKey)
-      if (typeof session.driver.release === 'function') await session.driver.release().catch(() => {})
-      else await session.driver.close?.().catch(() => {})
+      && !slotInUse(session.driverKey) && !pcdp.has(session.driverKey)) {
+      await releaseSlot(session.driverKey, session.driver)
     }
     return true
   }
+
+  const slotInUse = key => (openingCounts.get(key) ?? 0) > 0 || [...sessions.values()].some(s => s.driverKey === key)
+
+  async function releaseSlot(key, driver) {
+    drivers.delete(key)
+    const done = Promise.resolve(typeof driver.release === 'function' ? driver.release() : driver.close?.()).catch(() => {})
+    releasing.set(key, done)
+    await done
+    if (releasing.get(key) === done) releasing.delete(key)
+  }
+
+  // Slots only browser-cdp holds: each is one unit of maxConcurrentSessions, like a session.
+  const cdpOnly = except => [...pcdp].filter(([key]) => key !== except && ![...sessions.values()].some(s => s.driverKey === key))
+  const lastUsed = entry => Math.max(...[...entry.conns].map(c => c.lastActiveAt))
+  const endCdp = (reason, entries = [...pcdp.values()]) => Promise.all(entries.flatMap(entry => [...entry.conns]).map(conn => conn.end(reason)))
+
+  // browser-cdp admission: the slot comes from the saved setting only. The hold is reserved before the slot starts, so parallel connects are counted.
+  async function holdCdpSlot(botId) {
+    const resolved = settingsStore.resolveForBot(botId)
+    if (resolved.engine === 'external') throw browserError('BELLTEAM_CDP_ENGINE_EXTERNAL', 409, 'P-CDP needs the built-in browser')
+    const slot = profileSlotKey(resolved.profileMode, botId)
+    if (slot === 'owner') throw browserError('BELLTEAM_CDP_OWNER_PROFILE', 403, 'The owner profile is not available over P-CDP')
+    runtime?.assertUsable()
+    for (const s of expiredSessions()) await closeSessionInternal(s.sessionId)
+    const key = `builtin:${slot}`
+    if (!pcdp.has(key) && !slotInUse(key) && sessions.size + cdpOnly(key).length >= resolved.maxConcurrentSessions) {
+      throw browserError('BROWSER_CAPACITY_REACHED', 429, `Maximum concurrent browser sessions (${resolved.maxConcurrentSessions}) reached`)
+    }
+    const entry = pcdp.get(key) ?? { conns: new Set(), keeper: null, sweepKeep: null }
+    pcdp.set(key, entry)
+    let released = null
+    const conn = {
+      slot, idleMs: resolved.idleTimeoutSec * 1000, owned: new Set(), now, lastActiveAt: now(), cancelled: null,
+      // The proxy replaces this once serving; until then an eviction or restart fails the connect.
+      end: reason => { conn.cancelled = browserError(reason, 503, reason); return conn.release() },
+      release: () => released ??= (async () => {
+        entry.conns.delete(conn)
+        if (entry.conns.size) return
+        pcdp.delete(key)
+        const keeper = await entry.keeper?.catch(() => null)
+        const driver = await drivers.get(key)?.catch(() => null)
+        if (!driver) return
+        if (!slotInUse(key) && !pcdp.has(key)) await releaseSlot(key, driver)
+        else if (keeper) await driver.closeTab(keeper).catch(() => {})
+      })(),
+    }
+    entry.conns.add(conn)
+    try {
+      const driver = await getDriver('builtin', slot)
+      // Chromium quits with its last window: one blank page stays while any connection is open.
+      if (!entry.keeper) {
+        entry.keeper = driver.createTab('about:blank').then(({ targetId }) => targetId)
+        entry.sweepKeep = entry.keeper
+      }
+      await entry.keeper
+    } catch (err) {
+      entry.keeper = entry.sweepKeep = null
+      await conn.release()
+      throw err
+    }
+    return conn
+  }
+
+  const upgradeCdp = createCdpProxy({
+    bots,
+    hold: holdCdpSlot,
+    connect: async slot => (await connectSidecarCdp(sidecarEndpoint, slot)).ws,
+    stageFile: (slot, file) => sidecarStageFile(sidecarEndpoint, slot, file),
+    allowInternalPreviewOrigin,
+  })
 
   // Shared by openSession and adoptOwnerSession (browser-gemini-tab login handoff): builds, registers and announces one session for a driver tab.
   function registerSession({ ownerBotId, engine, profileMode, slot, driverKey, driver, created, safeUrl, handoffReason = null }) {
@@ -548,20 +623,23 @@ export function createBrowserService({
     return [...sessions.values()].filter(s => s.subscribers.size === 0 && current - s.lastActiveAt >= (s.handoffReason ? HANDOFF_IDLE_MS : idleTimeoutMs))
   }
 
-  async function enforceCapacity(maxConcurrentSessions) {
+  async function enforceCapacity(maxConcurrentSessions, targetKey) {
     for (const s of expiredSessions()) await closeSessionInternal(s.sessionId)
-    while (sessions.size >= maxConcurrentSessions) {
+    while (sessions.size + cdpOnly(targetKey).length >= maxConcurrentSessions) {
       const candidate = [...sessions.values()]
         .filter(s => !s.handoffReason && s.subscribers.size === 0)
         .sort((a, b) => a.lastActiveAt - b.lastActiveAt)[0]
-      if (!candidate) throw browserError('BROWSER_CAPACITY_REACHED', 429, `Maximum concurrent browser sessions (${maxConcurrentSessions}) reached`)
-      await closeSessionInternal(candidate.sessionId)
+      const held = cdpOnly(targetKey).map(([, entry]) => entry).sort((a, b) => lastUsed(a) - lastUsed(b))[0]
+      if (held && (!candidate || lastUsed(held) < candidate.lastActiveAt)) await endCdp('BROWSER_CAPACITY_REACHED', [held])
+      else if (candidate) await closeSessionInternal(candidate.sessionId)
+      else throw browserError('BROWSER_CAPACITY_REACHED', 429, `Maximum concurrent browser sessions (${maxConcurrentSessions}) reached`)
     }
   }
 
   return {
     settingsStore,
     runtime,
+    upgradeCdp, // browser-cdp: upgradeCdp(request, socket, head, { botId })
     runtimeHint: () => runtime?.hint(),
     assertRuntimeUsable: () => runtime?.assertUsable(),
 
@@ -592,10 +670,9 @@ export function createBrowserService({
     async openSession({ actorKind, botId = null, url = 'https://accounts.google.com/', engine = undefined, profileMode = undefined }) {
       const resolved = settingsStore.resolveForBot(botId, { engine, profileMode })
       const safeUrl = assertSafeNavigationUrl(url, { allowInternalPreviewOrigin })
-      await enforceCapacity(resolved.maxConcurrentSessions)
-
       const slot = profileSlotKey(resolved.profileMode, botId)
       const driverKey = resolved.engine === 'external' ? `external:${resolved.externalTerminalId || 'local'}` : `builtin:${slot}`
+      await enforceCapacity(resolved.maxConcurrentSessions, driverKey)
       openingCounts.set(driverKey, (openingCounts.get(driverKey) ?? 0) + 1)
       let driver, created
       try {
@@ -941,6 +1018,7 @@ export function createBrowserService({
     async close() {
       runtime?.stop()
       if (reaperTimer) { clearInterval(reaperTimer); reaperTimer = null }
+      await endCdp('BROWSER_SHUTTING_DOWN')
       for (const sid of [...sessions.keys()]) await closeSessionInternal(sid)
       for (const drv of drivers.values()) await Promise.resolve(drv).then(d => d.close()).catch(() => {})
       drivers.clear()

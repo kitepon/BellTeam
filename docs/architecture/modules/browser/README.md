@@ -130,7 +130,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 親が注入する資格情報 | `createBrowserService({ googleAutoLogin })`。`() => Promise<{ ok: true, username, password, totpCode: string \| null } \| { ok: false, outcome }>`。持ち主は auth-mediation（親が配線する。browser は秘密を保存・記録しない）。注入が無い、reject した（子の error code、`AUTH_MEDIATION_UNAVAILABLE`）、または `ok:false` なら `credentials_unavailable`。呼び出し側（gemini-web）はこれを受けて従来のオーナーハンドオフへ進む |
 | `google-login.mjs` | 手順の本体。タブの CDP ハンドルだけに触る（`Target.*` は元々拒否される） |
 
-状態 × 事象の遷移表（正本。CI が `scripts/validate-stateful-tables.mjs` で検査する：Row ID は一意、非終端の状態ごとに停止・失敗・時間切れの出口、Test ID は `test/browser-*.test.mjs` の `test(...)` の題に含まれる）。状態は系ごとに名前を分ける。`Autologin.*`（`Start`＝最初の読み取り／`Transient`＝読み込み中・読み取り不能／`Field`＝メール・パスワード・TOTP 欄（送信前）／`Submitting`＝欄を送信した直後（`submittedField`）／`Chooser`／`Another`／`Selection`）、`Sidecar.*`（サイドカーのスロット）、`Driver.*`（本体の driver）、`GeminiTab.*`（Gemini タブ表）、`GeminiFork.*`（同じスロットの使い捨てタブ）、`CookieExport.*`（`browser-cookie-export`）。再起動・永続状態からの回復は `sc-ensure-launch`（`Singleton*` の掃除）と `drv-sweep`（`sweepTabs`）の行。終端は `module.json` の `stateful.terminals`（`Done`・`Failed`・`Stopped`・`AwaitingLogin`＝Owner ハンドオフ・`Running`・`Ready`＝この表の外で動く定常状態・`Idle`）。`Next State` が `Done` の行は `reason` を `Exit/Abort` に書く。実際の Google の /challenge/pwd の構造は `test/fixtures/browser/` に取り込み済み（`extract-dom-structure.mjs` で作る）で、本物の `STATE_EXPR` に当てて確かめる（`gl-fixture-pwd-passkey`・`gl-fixture-pwd-invalid`）。
+状態 × 事象の遷移表（正本。CI が `scripts/validate-stateful-tables.mjs` で検査する：Row ID は一意、非終端の状態ごとに停止・失敗・時間切れの出口、Test ID は `test/browser-*.test.mjs` の `test(...)` の題に含まれる）。状態は系ごとに名前を分ける。`Autologin.*`（`Start`＝最初の読み取り／`Transient`＝読み込み中・読み取り不能／`Field`＝メール・パスワード・TOTP 欄（送信前）／`Submitting`＝欄を送信した直後（`submittedField`）／`Chooser`／`Another`／`Selection`）、`Sidecar.*`（サイドカーのスロット）、`Driver.*`（本体の driver）、`GeminiTab.*`（Gemini タブ表）、`GeminiFork.*`（同じスロットの使い捨てタブ）、`CookieExport.*`（`browser-cookie-export`）、`Cdp.*`（`browser-cdp` の1接続）、`Slot.Held`（`browser-cdp` が押さえるスロット）。再起動・永続状態からの回復は `sc-ensure-launch`（`Singleton*` の掃除）と `drv-sweep`（`sweepTabs`）の行。終端は `module.json` の `stateful.terminals`（`Done`・`Failed`・`Stopped`・`AwaitingLogin`＝Owner ハンドオフ・`Running`・`Ready`＝この表の外で動く定常状態・`Idle`）。`Next State` が `Done` の行は `reason` を `Exit/Abort` に書く。実際の Google の /challenge/pwd の構造は `test/fixtures/browser/` に取り込み済み（`extract-dom-structure.mjs` で作る）で、本物の `STATE_EXPR` に当てて確かめる（`gl-fixture-pwd-passkey`・`gl-fixture-pwd-invalid`）。
 
 <!-- stateful-table:start -->
 | Row ID | State | Event | Next State | Exit/Abort | Test ID |
@@ -295,6 +295,16 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | ho-watched | Handoff.Waiting | older than 24 h but a subscriber is attached, or activity within 24 h | Handoff.Waiting | limit: not expired | ho-watched |
 | ext-closed | ExternalDriver.Ready | the chrome-ops-mcp transport closes (ssh exit, keepalive lost, server exit) | Stopped | stop: its sessions leave the list and their subscriber sockets close; the next browser_open makes a new driver | ext-closed |
 | gt-tabless-slot | GeminiSlot.TabGone | reconcile finds a seat with no tab and no fork, idle for idleMs or deleted | GeminiTab.Absent | stop: the seat's Xvfb and Chromium released | gt-tabless-slot |
+| pc-refuse | Cdp.Connecting | no seat, owner profile, external engine, restart job, or capacity full | Done | error: reason returned before the upgrade, nothing held | pc-refuse |
+| pc-open | Cdp.Connecting | slot driver ready and upstream CDP open | Cdp.Open | none | pc-open |
+| pc-open-fail | Cdp.Connecting | sidecar, driver or upstream failure | Done | error: reason returned, the hold is dropped and an unheld slot released | pc-open-fail |
+| pc-client-close | Cdp.Open | client closes or `Browser.close` | Done | stop: own targets closed, hold dropped | pc-client-close |
+| pc-idle | Cdp.Open | timeout: no client command for `idleTimeoutSec` (`screencastFrameAck` not counted) | Done | timeout: own targets closed, socket closed with BROWSER_CDP_IDLE | pc-idle |
+| pc-evict | Cdp.Open | engine open needs capacity and this is the least recently used P-CDP-only slot | Done | stop: closed with BROWSER_CAPACITY_REACHED, slot released | pc-evict |
+| pc-upstream-closed | Cdp.Open | Chromium or sidecar CDP closes, or a restart job starts | Done | abort: client socket closed with the reason, the next connect starts with no tabs | pc-upstream-closed |
+| pc-slot-kept | Slot.Held | last `browser-mcp` session closes while a connection is open | Slot.Held | none | pc-slot-kept |
+| pc-keeper-close | Slot.Held | last connection ends while a session or opening exists | Running | stop: blank page closed, Chromium stays | pc-keeper-close |
+| pc-slot-release | Slot.Held | last connection ends and no session or opening exists | Stopped | stop: blank page and Chromium released, profile dir stays | pc-slot-release |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
@@ -449,9 +459,9 @@ seat / run-host / other container --X--> TCP 7788 (listens on the sidecar's loop
 | Done | On a live install a seat (uid 1000, without sudo) gets `EACCES` on the socket and a refused TCP 7788, and the Body's `/api/browser/runtime` is `ready` |
 | Verified | Real Docker 2026-12-27 (GitHub run 52125769844, throwaway branch): a `nocopy` mount created first, then the old-image mount, seeds 1002:1002 0755; after the directory step 1002:1001 0750; volume options `null`; uid 1001 connects, uid 1000 gets `EACCES`, also after restart and recreate; an unseeded root-owned volume yields no socket. Not run: the real images, the updater, a Body swap |
 
-## P-CDP `browser-cdp`: filtered CDP for KiteTab (slice I2, design, not implemented)
+## P-CDP `browser-cdp`: filtered CDP for KiteTab (slice I2; audit a5 CONDITIONAL_PASS, C1-C3 adopted; the internal-port route is integration's)
 
-Contract: `isabel-commercial-integration.md` 3.1-3.3 (distribution design, audits a1/a2). This section is how the browser module builds it; the allow list and the filter rules are that contract's 3.2 and are not repeated here.
+Contract: `isabel-commercial-integration.md` 3.1-3.3 (distribution design, audits a1/a2). This section is how the browser module builds it; the allow list and the filter rules are that contract's 3.2, and only what differs is written here.
 
 ```
 seat client --WS upgrade, internal port, X-Bellteam-Seat--> integration (resolves botId) --browser.upgradeCdp(request, socket, head, {botId})--> cdp-proxy.mjs
@@ -462,30 +472,21 @@ cdp-proxy --DOM.setFileInputFiles only--> file-transfer.mjs (check) --> sidecar 
 
 | Item | Decision |
 |---|---|
-| Port | `upgradeCdp(request, socket, head, {botId})`. Refusals are answered before the upgrade as HTTP status + `{"error":CODE}`: `BELLTEAM_CDP_OWNER_PROFILE` 403, `BELLTEAM_CDP_ENGINE_EXTERNAL` 409, `BROWSER_CAPACITY_REACHED` 429, the runtime's restart-job error, `BROWSER_SIDECAR_*`. The internal-port route that calls it is integration's (today that port refuses every upgrade) |
-| State owner | `cdp-proxy.mjs`, memory only, per connection: owned target ids, own CDP session ids (page, tab, child or browser), held events, last command time. A Body restart drops all of it and the first slot use sweeps the tabs |
-| Upstream | One CDP connection per client, so Chromium itself keeps another connection's session ids unreachable. The proxy's own commands (discover, ownership probe, close) use separate ids and their replies never reach the client |
-| Ownership | Own = a target this connection created; a target whose opener or parent session is own; the `tab` target whose auto-attached child is own (the probe KiteTab's relay uses: attach, `setAutoAttach`, read the children, detach). Target events that arrive while a `createTarget` reply is pending are held, then judged |
+| Port | `upgradeCdp(request, socket, head, {botId})`. Refusals are answered before the upgrade as HTTP status + `{"error":CODE}`: `BELLTEAM_SEAT_UNRESOLVED` 403 (no botId, in every profile mode), `BELLTEAM_CDP_OWNER_PROFILE` 403, `BELLTEAM_CDP_ENGINE_EXTERNAL` 409, `BROWSER_CAPACITY_REACHED` 429, the runtime's restart-job error, `BROWSER_SIDECAR_*`. A fork seat is served as its Bot |
+| State owner | `cdp-proxy.mjs` (per connection: owned target ids, own CDP sessions, held events) and `engine.mjs` (slot holds), memory only. A Body restart drops all of it and the first slot use sweeps the tabs |
+| Upstream | One CDP connection per client, so Chromium itself keeps another connection's session ids unreachable. The proxy's own commands (ownership probe on its own browser session, close) use separate ids and their replies never reach the client |
+| Ownership | Own = a target this connection created; a target whose opener is own; a target auto-attached under an own page, tab or child session; the `tab` target whose auto-attached child is own. The root session and a session from `Target.attachToBrowserTarget` confer nothing: they see every target of the slot. Target events that arrive while a `createTarget` reply is pending are held, then judged |
+| Foreign auto-attach | On the root and browser-level sessions `waitForDebuggerOnStart` is forced to `false`; a foreign target is resumed (`Runtime.runIfWaitingForDebugger`, always: Chromium holds a popup for each auto-attached client until then, whatever the flag says) and detached, and neither event reaches the client |
 | Order | Per connection, events and replies are delivered in the order Chromium sent them, also when judging one needs a probe |
-| Commands | A command names no target or session, or an own one; else an error. A session from `Target.attachToBrowserTarget` is a browser-level session under the same rules as the root. `flatten` is forced to `true` on `attachToTarget` and `setAutoAttach` (nested messages would pass the filter unread) |
-| Slot hold | Connect goes through the engine's driver for the slot (so the first use sweeps once), then opens one blank page kept by the engine while any connection is open on the slot |
-| Slot release | The engine releases a non-owner built-in slot only when it has no session, no opening and no P-CDP connection |
+| Commands | A command names no target or session, or an own one; else an error. `flatten` is forced to `true` on `attachToTarget` and `setAutoAttach` (nested messages would pass the filter unread) |
+| Cookies | Besides the contract's rules, `hasExtraInfo` / `redirectHasExtraInfo` are set to `false`, or Puppeteer keeps every response pending while it waits for the dropped events |
+| Methods added after recording the pinned clients | `Network.overrideNetworkState`, `Network.emulateNetworkConditions`, `Network.setUserAgentOverride`, `Network.emulateNetworkConditionsByRule` (only with an empty `urlPattern`), `Emulation.clear*`: they act on the connection's own page, and `chrome-devtools-mcp` `emulate` needs them |
+| Slot hold | Connect goes through the engine's driver for the slot (so the first use sweeps once; later sweeps leave the connection's tabs), then one blank page is kept while any connection is open on the slot |
+| Capacity | A slot held only by P-CDP is one unit of `maxConcurrentSessions`; joining a slot already held adds none. An engine open that needs room closes the least recently used of the idle sessions and the P-CDP-only slots |
 
-States of one connection (`Cdp.*`) and of the slot hold. Restart or sidecar loss always ends in `Done`.
+Recorded on 2026-12-28 (KiteTab 0.1.3 relay, `chrome-devtools-mcp` 1.17.0, `agent-browser` 0.45.1, real Chromium): page open, navigation, snapshot, screenshot, script, console, network list and detail, emulate, click, tab list and close work. `agent-browser cookies` is refused (by design). Still refused with no visible failure: `Debugger.*`, `CSS.enable`, `WebMCP.enable`, `Autofill.*`, `Profiler.enable`, `Storage.getStorageKey`, `Page.getResourceTree`, `Network.setAttachDebugStack`, `Log.startViolationsReport`, `Target.getDevToolsTarget`, `Runtime.getIsolateId`. `resize_page` fails here and without P-CDP (the relay blocks `Browser.setContentsSize`).
 
-| Row ID | Current State | Event / Command | Next State | Exit/Abort | Test ID |
-|---|---|---|---|---|---|
-| pc-refuse | Cdp.Connecting | owner profile, external engine, restart job, or capacity full | Done | error: reason returned before the upgrade, nothing held | pc-refuse |
-| pc-open | Cdp.Connecting | slot driver ready and upstream CDP open | Cdp.Open | none | pc-open |
-| pc-open-fail | Cdp.Connecting | sidecar, driver or upstream failure | Done | error: reason returned, the hold is dropped and an unheld slot released | pc-open-fail |
-| pc-client-close | Cdp.Open | client closes or `Browser.close` | Done | stop: own targets closed, hold dropped | pc-client-close |
-| pc-idle | Cdp.Open | no client command for `idleTimeoutSec` (`screencastFrameAck` not counted) | Done | timeout: own targets closed, socket closed with the reason | pc-idle |
-| pc-evict | Cdp.Open | engine open needs capacity and this is the least recently used P-CDP-only slot | Done | stop: closed with `BROWSER_CAPACITY_REACHED` | pc-evict |
-| pc-upstream-closed | Cdp.Open | Chromium or sidecar CDP closes, or a restart job starts | Done | abort: client socket closed with the reason, the next connect starts with no tabs | pc-upstream-closed |
-| pc-slot-kept | Slot.Held | last `browser-mcp` session closes while a connection is open | Slot.Held | none | pc-slot-kept |
-| pc-slot-release | Slot.Held | last connection ends and no session or opening exists | Stopped | stop: blank page and Chromium released, profile dir stays | pc-slot-release |
-
-Tests: the contract's required tests (3.2) plus the rows above against a fake CDP endpoint; `chrome-devtools-mcp` `new_page` / `list_pages`, the `noopener` popup, the `tab` probe and the recorded method list of both pinned clients against a real Chromium.
+Tests: `test/browser-cdp-proxy.test.mjs` (the `pc-*` rows against a stand-in CDP) and `test/browser-cdp-real.test.mjs` (real Chromium, skipped where none is installed: two connections and an engine tab on `shared`, popups with `noopener`, the `tab` probe, no cookie value crossing).
 
 ## Managed browser runtime `browser-runtime` (design d1, implemented i2, 2026-12-19; audit BR-01..06 and Trony's BR-06 ruling)
 
