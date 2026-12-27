@@ -161,17 +161,19 @@ services:
 
 6. BellTeamの通話設定には、接続先のURLだけを入れます。
 
-## 内蔵ブラウザのサイドカー（任意）
+## 内蔵ブラウザのサイドカー
 
-内蔵ブラウザ（Botがページを開き、オーナーが画面を引き継ぐ機能）は、専用のChromiumコンテナ（サイドカー）で動きます。既定では入りません。入れない場合、内蔵ブラウザは「サイドカーに繋がらない」（`BROWSER_SIDECAR_UNAVAILABLE`）と答えるだけで、他の機能は変わりません。
+内蔵ブラウザ（Botがページを開き、オーナーが画面を引き継ぐ機能）は、専用のChromiumコンテナ（サイドカー）で動き、標準で入ります。追加の設定は要りません。サイドカーの取得や起動に失敗しても、本体の設置と更新は成功し、内蔵ブラウザだけが使えません（install.shが1行表示します。アプリの更新画面の再起動か、もう一度の`sh install.sh`でやり直せます）。
 
-使うときは、`.env`のCOMPOSE_FILEへ`compose.browser-sidecar.yaml`を足して、`sh install.sh`を実行します。
+サイドカーは本体と同じComposeの内部ネットワークで動き、本体のコンテナへ新しい保存先は足しません。メモリの上限は16GB（予約ではありません。開く画面が多いと、その分だけ使います）、ブラウザのプロファイル（ログイン状態）は専用のvolume `browser-profiles`へ保存され、本体のバックアップには入りません。サイドカーの外向きの通信は、起動時にLAN・ループバック・リンクローカル・CGNATの範囲へ出られないように制限されます（本体のコンテナにも繋げません）。そのためにコンテナは`NET_ADMIN`などの権限を一時的に持ちますが（起動時に権限を捨ててから）、ブラウザが動くときは権限を持たない利用者で動きます。画像は`BELLTEAM_BROWSER_IMAGE`で変えられます（既定は版を固定した`ghcr.io/kitepon/bellteam-browser`）。
 
-```dotenv
-COMPOSE_FILE=compose.yaml:compose.browser-sidecar.yaml
+すでに設置している場合は、`compose.yaml`と`install.sh`を取り直して`sh install.sh`を実行すると入ります。アプリから更新する場合は、本体の更新のあと同じ版の更新がもう一度案内され、それで入ります。以前の`COMPOSE_FILE`に`compose.browser-sidecar.yaml`がある場合は、そのままで動きます。手元の古いfileは外してかまいません。
+
+Docker Desktop（Mac・Windows）で外部サイトの名前が引けるかは、次のコマンドで確かめられます（4項目がすべてtrueなら正常です）。
+
+```sh
+docker compose exec -u 1002 bellteam-browser node /app/egress-check.mjs
 ```
-
-サイドカーは本体と同じComposeの内部ネットワークで動き、本体のコンテナへ新しい保存先は足しません。メモリは最大16GB、ブラウザのプロファイル（ログイン状態）は専用のvolume `browser-profiles`へ保存され、本体のバックアップには入りません。サイドカーの外向きの通信は、起動時にLAN・ループバック・リンクローカル・CGNATの範囲へ出られないように制限されます（本体のコンテナにも繋げません）。そのためにコンテナは`NET_ADMIN`などの権限を一時的に持ちますが（起動時に権限を捨ててから）、ブラウザが動くときは権限を持たない利用者で動きます。画像は`BELLTEAM_BROWSER_IMAGE`で変えられます（既定は`ghcr.io/kitepon/bellteam-browser:latest`）。外すときは、COMPOSE_FILEから外して`sh install.sh`を実行したあと、`docker compose rm -sf bellteam-browser`でサイドカーを止めて消してください（外しただけでは、古いサイドカーが動いたまま残り、最大16GBのメモリを使い続けます）。
 
 ## 認証仲介の長く動く実行コンテナ（任意）
 

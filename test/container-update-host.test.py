@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import threading
@@ -431,9 +432,39 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         # Centi dc656aef: Compose saves the limits as bytes, which must count as the pin's 16g/4gb
         write({'image':pin['image'],'mem_limit':'17179869184','shm_size':'4294967296'});self.assertTrue(self.updater.sidecar_converged(self.current))
         write({'image':pin['image'],'mem_limit':'17179869184','shm_size':'1073741824'});self.assertFalse(self.updater.sidecar_converged(self.current))
-        write(None);self.assertTrue(self.updater.sidecar_converged(self.current))     # no sidecar installed
+        with patch.object(module,'sidecar_definition',return_value=None):
+            write(None);self.assertTrue(self.updater.sidecar_converged(self.current))  # no sidecar, the Body ships none
+        with patch.object(module,'sidecar_definition',return_value={'service':{}}):
+            write(None);self.assertFalse(self.updater.sidecar_converged(self.current)) # no sidecar, the Body ships it: one more run
         write(old);cat[0]=None;self.assertTrue(self.updater.sidecar_converged({**self.current,'imageId':'sha256:'+'9'*64}))  # another Body that ships no pin
         cat[0]=pin;(self.prefix/'installation/normal.json').write_text('x');self.assertTrue(self.updater.sidecar_converged(self.current))  # unreadable normal
+    def test_missing_sidecar_is_added_and_never_blocks_a_new_body(self):
+        pin={'schema':'bellteam.browser-sidecar-service.v1','image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'2'*64,'mem_limit':'16g','shm_size':'4gb'}
+        definition={'service':{'image':'x'},'volumes':{'browser-profiles':{'name':'bellteam_browser-profiles'}},'endpoint':'http://bellteam-browser:7788'}
+        self.updater.config['docker']='docker';failing=[False]
+        def command(args,**_):
+            if failing[0]:raise module.subprocess.CalledProcessError(1,args)
+            return b''
+        self.updater.command=command
+        model=lambda env=None:{'name':'bellteam','volumes':{},'services':{'bellteam':{'environment':env or {}}}}
+        with patch.object(module,'sidecar_definition',return_value=definition),patch.object(module,'sidecar_pin',return_value=pin):
+            normal=model();module.apply_sidecar(self.updater,'ref',normal)
+            self.assertEqual(normal['services']['bellteam-browser']['image'],pin['image'])
+            self.assertEqual(normal['services']['bellteam']['environment']['BELLTEAM_BROWSER_SIDECAR'],definition['endpoint'])
+            self.assertIn('browser-profiles',normal['volumes'])
+            for env in ({'BELLTEAM_BROWSER_SIDECAR':'http://own:1'},['BELLTEAM_BROWSER_SIDECAR=http://own:1']):
+                normal=model(env);module.apply_sidecar(self.updater,'ref',normal);self.assertEqual(normal,model(env))  # the operator's own sidecar
+            failing[0]=True
+            normal=model();module.apply_sidecar(self.updater,'ref',normal);self.assertEqual(normal,model())         # new Body goes on without it
+            with self.assertRaises(module.Failure):module.apply_sidecar(self.updater,'ref',model(),converge=True)
+    def test_sidecar_definition_is_read_from_the_shipped_compose(self):
+        compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.yaml').read_bytes()
+        self.updater.config.update(docker='docker',projectName='bellteam')
+        self.updater.command=lambda args,**_:compose if 'run' in args else subprocess.check_output(args)
+        found=module.sidecar_definition(self.updater,'sha256:'+'a'*64)
+        self.assertEqual(found['endpoint'],'http://bellteam-browser:7788')
+        self.assertEqual(found['volumes']['browser-profiles']['name'],'bellteam_browser-profiles')
+        self.assertIn('bellteam-browser@sha256:',found['service']['image'])
     def test_sidecar_pin_reads_an_image_id_once_and_keeps_no_failure(self):
         runs=[];self.updater.config['docker']='docker'
         answers=[module.subprocess.CalledProcessError(1,'docker'),module.subprocess.CalledProcessError(75,'docker')]
@@ -445,7 +476,7 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.assertEqual(len(runs),2)
     def test_shipped_sidecar_pin_matches_the_compose_limits(self):
         pin=json.loads((Path(__file__).resolve().parent.parent/'scripts/browser-sidecar-service.json').read_text())
-        compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.browser-sidecar.yaml').read_text()
+        compose=(Path(__file__).resolve().parent.parent/'distribution/server/compose.yaml').read_text()
         self.assertTrue(module.SIDECAR_IMAGE.fullmatch(pin['image']))
         # Centi 41842efe: the Body image is packaged from this allowlist; an unlisted file never reaches the image.
         self.assertIn("'scripts/browser-sidecar-service.json'",(Path(__file__).resolve().parent.parent/'scripts/package-server.mjs').read_text())

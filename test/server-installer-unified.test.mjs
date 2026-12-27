@@ -151,7 +151,8 @@ else if(a[0]==='run'){
  else if(a.includes('config')){
   const model=select();
   if(e.TEST_CONFIG_FAIL&&!e.COMPOSE_FILE&&!a.includes('-f'))process.exit(53);
-  if(a.includes('--images'))emit(model.services.bellteam.image);
+  if(a.includes('--services'))emit(Object.keys(model.services).join('\n'));
+  else if(a.includes('--images'))emit(model.services.bellteam.image);
   else if(a.includes('--hash'))emit('bellteam '+(e.TEST_HASH_MISMATCH?'wrong':'old-hash'));
   else if(a[a.indexOf('--format')+1]==='yaml')emit('name: selected-project\nservices:\n  bellteam:\n    image: '+model.services.bellteam.image+'\n  sidecar:\n    image: fixture:other\nvolumes:\n  cursor-cli:\n    name: fixture_cursor');
   else {
@@ -161,7 +162,8 @@ else if(a[0]==='run'){
     fs.writeFileSync(root+'/normal.json',JSON.stringify(model));
    }
   }
- }else if(a.includes('port'))emit(e.TEST_ENDPOINT??'127.0.0.1:18891');
+ }else if(a.includes('bellteam-browser')){if(e.TEST_BROWSER_FAIL&&(a.includes('up')||a.includes('pull')))process.exit(61);}
+ else if(a.includes('port'))emit(e.TEST_ENDPOINT??'127.0.0.1:18891');
  else if(a.includes('ps')){if(state())emit(state().Id);}
  else if(a.includes('run')){
   if(a.includes('module-worker-termination')){if(e.TEST_TERMINATION_FAIL){console.error('HOST_MODULE_TERMINATION_UNCONFIRMED');process.exit(67);}emit({code:'MODULE_WORKER_SWITCH',stage:'removed'});process.exit(0);}
@@ -239,6 +241,18 @@ test('公開2fileのみの初回はruntime bind元を作ってからprepare→to
  assert.equal(calls.some(c=>c.args[0]==='stop'),false)
 })
 
+test('内蔵ブラウザの取得・起動の失敗は設置の成否を変えず、digestは実際の参照から入り、復旧は追加分を消す',async t=>{
+ const f=await fixture(t,{server:true}),digest='sha256:'+'7'.repeat(64)
+ f.normal.services['bellteam-browser']={image:'ghcr.io/kitepon/bellteam-browser@'+digest};await f.writeModel()
+ const result=await f.run([],{TEST_BROWSER_FAIL:'1'}),saved=await f.saved()
+ assert.match(result.stderr,/内蔵ブラウザを起動できませんでした/)
+ const ups=(await f.calls()).filter(c=>c.args.includes('up'));assert.ok(!ups[0].args.includes('bellteam-browser'));assert.equal(ups[1].args.at(-1),'bellteam-browser')
+ const normal=JSON.parse(await readFile(saved+'/normal.json'));assert.equal(normal.services['bellteam-browser'].environment.BELLTEAM_BROWSER_IMAGE_DIGEST,digest)
+ await f.run(['--recover',saved])
+ assert.ok((await f.calls()).some(c=>c.args.includes('rm')&&c.args.at(-1)==='bellteam-browser'))
+ const g=await fixture(t);g.normal.services['bellteam-browser']={image:'ghcr.io/kitepon/bellteam-browser:latest',environment:{BELLTEAM_BROWSER_IMAGE_DIGEST:digest}};await g.writeModel();await g.run()
+ assert.deepEqual(JSON.parse(await readFile(await g.saved()+'/normal.json')).services['bellteam-browser'].environment,{})
+})
 test('legacy原本をhash確認後raw imageへ固定し、明示復旧は同CID削除→逆移行→旧設定upを行う',async t=>{
  const f=await fixture(t,{legacy:true});await f.run();const saved=await f.saved();
  const original=JSON.parse(await readFile(saved+'/previous-normal.json'))

@@ -383,8 +383,12 @@ class HostUpdater:
         """t2s: the installed sidecar service still differs from the pin the running Body ships (the first swap was done by an older updater),
         so the same Body is planned once more and apply_sidecar moves it. Unreadable pin or normal: no extra swap."""
         try:
-            service = read_json(self.prefix / 'installation/normal.json', self.uid, CATALOG_LIMIT)['services'].get(SIDECAR_SERVICE)
-            pin = sidecar_pin(self, current['imageId']) if service else None
+            normal = read_json(self.prefix / 'installation/normal.json', self.uid, CATALOG_LIMIT)
+            service = normal['services'].get(SIDECAR_SERVICE)
+            if service is None:
+                # The running Body ships the sidecar and this install has none (nor its own endpoint): run the same Body once more.
+                return own_sidecar_endpoint(normal) or sidecar_definition(self, current['imageId']) is None
+            pin = sidecar_pin(self, current['imageId'])
         except Exception:
             return True
         # Compose saves the limits as bytes ("16g" -> "17179869184"), so compare bytes, not the pin's spelling.
@@ -1232,14 +1236,68 @@ def pin_sidecar_digest(service, image):
     else: service['environment'] = {**(value or {}), name: digest}
 
 
-def apply_sidecar(updater, ref, normal):
-    """Move the installed sidecar service with the Body swap; fails before any change (no half Body/sidecar pair)."""
-    service = normal['services'].get(SIDECAR_SERVICE)
-    if service is None: return
-    pin = sidecar_pin(updater, ref)
-    if pin is None: return
-    try: updater.command([updater.config['docker'], 'pull', pin['image']], timeout=900)
+def own_sidecar_endpoint(normal):
+    value = normal['services'].get('bellteam', {}).get('environment') or {}
+    names = [str(item).split('=', 1)[0] for item in value]
+    return 'BELLTEAM_BROWSER_SIDECAR' in names
+
+
+def sidecar_definition(updater, ref):
+    """The sidecar service, its volumes and the body endpoint as the target Body's compose.yaml ships them; None when it ships none."""
+    cache = updater.__dict__.setdefault('sidecar_definitions', {})
+    if ref in cache: return cache[ref]
+    docker = updater.config['docker']
+    try:
+        text = updater.command([docker, 'run', '--rm', '--pull', 'never', '--network', 'none', '--read-only', '--entrypoint', '/usr/local/bin/node', ref, '-e',
+                                "try{process.stdout.write(require('fs').readFileSync('/app/compose.yaml'))}catch(e){process.exit(e.code==='ENOENT'?75:1)}"], timeout=120)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'compose.yaml'; path.write_bytes(text)
+            model = decode(updater.command([docker, 'compose', '--project-name', updater.config['projectName'], '--project-directory', directory,
+                                            '-f', str(path), 'config', '--format', 'json'], timeout=120))
+        service = model['services'].get(SIDECAR_SERVICE)
+        value = None
+        if service is not None:
+            names = [item['source'] for item in service.get('volumes', []) if item.get('type') == 'volume']
+            value = {'service': service, 'volumes': {name: model['volumes'][name] for name in names},
+                     'endpoint': model['services']['bellteam']['environment']['BELLTEAM_BROWSER_SIDECAR']}
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 75: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+        value = None
     except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+    if len(cache) >= 8: cache.clear()
+    cache[ref] = value
+    return value
+
+
+def pull_sidecar(updater, image):
+    try: updater.command([updater.config['docker'], 'pull', image], timeout=900)
+    except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
+
+
+def apply_sidecar(updater, ref, normal, converge=False):
+    """Move the installed sidecar service with the Body swap, or add it (default-on). An installed sidecar fails before any change
+    (no half Body/sidecar pair); a missing one blocks only the converge rerun, never a new Body."""
+    service = normal['services'].get(SIDECAR_SERVICE)
+    if service is None:
+        if own_sidecar_endpoint(normal): return
+        try:
+            definition = sidecar_definition(updater, ref)
+            pin = definition and sidecar_pin(updater, ref)
+            if not pin: return
+            pull_sidecar(updater, pin['image'])
+        except Failure:
+            if converge: raise
+            return
+        service = normal['services'][SIDECAR_SERVICE] = json.loads(json.dumps(definition['service']))
+        normal['volumes'] = {**normal.get('volumes', {}), **definition['volumes']}
+        body = normal['services']['bellteam']
+        environment, name = body.get('environment'), 'BELLTEAM_BROWSER_SIDECAR'
+        if isinstance(environment, list): body['environment'] = environment + [name + '=' + definition['endpoint']]
+        else: body['environment'] = {**(environment or {}), name: definition['endpoint']}
+    else:
+        pin = sidecar_pin(updater, ref)
+        if pin is None: return
+        pull_sidecar(updater, pin['image'])
     service['image'], service['mem_limit'], service['shm_size'] = pin['image'], pin['mem_limit'], pin['shm_size']
     pin_sidecar_digest(service, pin['image'])
 
@@ -1275,7 +1333,7 @@ def execute_installer(updater, plan, directory):
     atomic(inputs / 'previous-normal.json', previous_normal, CATALOG_LIMIT)
     atomic(inputs / 'previous-runtime.json', {'Id': plan['expected']['containerId'], 'Image': plan['expected']['imageId']})
     normal['services']['bellteam']['image'] = ref
-    apply_sidecar(updater, ref, normal)
+    apply_sidecar(updater, ref, normal, converge=selected == plan['expected']['imageId'])
     normal_file = inputs / 'input-normal.json'; atomic(normal_file, normal, CATALOG_LIMIT)
     env = {**updater.env, 'COMPOSE_FILE': str(normal_file), 'COMPOSE_PROJECT_NAME': config['projectName'],
            'COMPOSE_DISABLE_ENV_FILE': 'true', 'BELLTEAM_INSTALL_DIR': str(install_root), 'BELLTEAM_SERVER_IMAGE': ref,
@@ -1446,7 +1504,10 @@ def execute_companion_restart(updater, plan, directory):
     docker = config['docker']
     service = normal['services'][SIDECAR_SERVICE]
     # The worker already moved the job to 'downloading'; states only advance, so pull first, then verify, then swap.
-    if service.get('image') != pin['image']:
+    # The digest may be recorded without its image (an install or add whose pull failed).
+    try: updater.command([docker, 'image', 'inspect', '--format', '{{.Id}}', pin['image']]); present = True
+    except Exception: present = False
+    if service.get('image') != pin['image'] or not present:
         try: updater.command([docker, 'pull', pin['image']], timeout=900)
         except Exception: raise Failure('HOST_UPDATE_SIDECAR_UNAVAILABLE')
     updater.progress(directory, 'verifying')
