@@ -59,11 +59,6 @@ class ModuleHostTest(unittest.TestCase):
     def test_module_and_container_share_exclusion_and_active_module_plan_is_not_pruned(self):
         plan = self.module_plan(); self.release.clear()
         self.updater.start({'requestId': str(uuid.uuid4()), 'planId': plan['planId'], 'confirmContainerRestart': False})
-        # plan() takes ledger.lock without waiting: let the parked worker finish writing first.
-        self.updater.wait_launches()
-        until = time.monotonic() + 3
-        while next((self.prefix / 'state/jobs').glob('*.json')).read_text().find('"verifying"') < 0 and time.monotonic() < until: time.sleep(.001)
-        with module.locked(self.prefix / 'state/ledger.lock', wait=True): pass
         original = time.time()
         with patch.object(module.time, 'time', return_value=original + 301):
             container = self.updater.plan({'planId': str(uuid.uuid4()), 'catalogSha256': self.digest, 'versionId': 'sha256:' + 'e'*64})
