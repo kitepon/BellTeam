@@ -17,6 +17,9 @@ const invalid = [
   { code: 'OTHER_FAILURE', reason: 'OBSERVER_PROJECT_CHANGED' },
   ...['free text', 'lower_case', '', 1, null].map(reason => ({ code: 'CONVERSATION_OBSERVATION_FAILED', reason })),
   { code: 'CONVERSATION_OBSERVATION_FAILED', reason: 'OBSERVER_PROJECT_CHANGED', message: 'private' },
+  ...['free text', 'bot-', 'bot-A', `bot-${'a'.repeat(65)}`, '', 1, null].map(target => ({ code: 'CONVERSATION_OBSERVATION_FAILED', reason: 'OBSERVER_PROJECT_CHANGED', target })),
+  { code: 'CONVERSATION_OBSERVATION_FAILED', target: 'check' },
+  { code: 'OTHER_FAILURE', target: 'check' },
 ]
 function channels(t, raw = false) {
   const endpoints = [new EventEmitter(), new EventEmitter()], reports = []
@@ -49,10 +52,15 @@ test('diagnostic wire accepts only fixed corruption positions and preserves othe
   await h.child.diagnostic({ code: 'CONVERSATION_BACKGROUND_FAILED' })
   await h.child.diagnostic({ code: 'CONVERSATION_OBSERVATION_FAILED', reason: 'OBSERVER_PROJECT_CHANGED' })
   await h.child.diagnostic({ code: 'CONVERSATION_OBSERVATION_FAILED' })
+  for (const target of ['check', 'poll', 'state', 'child-result', 'bot-39be7047']) {
+    const value = { code: 'CONVERSATION_OBSERVATION_FAILED', reason: 'SEAT_PROCESS_FAILED', target }
+    await h.child.diagnostic(value)
+    assert.deepEqual(h.reports.at(-1), value)
+  }
   for (const value of [...invalid, null, {}, 'private'])
     assert.throws(() => h.child.diagnostic(value), { code: 'CONVERSATION_IPC_INVALID' })
-  assert.equal(h.reports.length, 7)
-  assert.deepEqual(h.reports.at(-2), { code: 'CONVERSATION_OBSERVATION_FAILED', reason: 'OBSERVER_PROJECT_CHANGED' })
+  assert.equal(h.reports.length, 12)
+  assert.deepEqual(h.reports[5], { code: 'CONVERSATION_OBSERVATION_FAILED', reason: 'OBSERVER_PROJECT_CHANGED' })
 })
 
 test('parent diagnostic wire rejects malformed corruption reports before the persistence callback', { timeout: 4000 }, async t => {
