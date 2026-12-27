@@ -8,6 +8,7 @@ A `gemini-web` seat has no Aiterm session: its turn runs in a browser tab driven
 
 | Function | Input -> output | Rule |
 | --- | --- | --- |
+| `steer({botId, text, images, onReady})` (optional key) | -> Promise<{delivery: 'steered'}> | Hands text to the running main turn (contract: [gemini-web README](../gemini-web/README.md) "返信の途中の差し込み"). `onReady()` once, right before the paste. `GEMINI_WEB_NOT_STEERABLE`: nothing typed. Passed only to an engine declaring `EXECUTION_GEMINI_WEB_STEER = true` (`supportsGeminiWebSteer`) |
 | `ready(botId)` | -> `{state: 'ready' \| 'login_required', notice: string \| null}`, synchronous | Cached answer of the driver; no I/O in execution |
 | `watch(listener)` | listener({botId \| null, state}) -> unsubscribe | Fires when a login finished (`ready`) or is needed again |
 | `run({botId, projectRoot, text, images, files, mode, signal, emit, model?, runtimeMode?})` | -> Promise<{text}> | One whole turn including the tool loop. `images` entries are `{ data, mime }` (base64 bytes, in memory) for every image the message carries bytes for, or a path string for an image that arrives path-only; `files` are `{ path, name, mime, size }` of local files execution wrote (same temporary list as Aiterm seats). Image bytes are never written to a temporary file by execution: the port runs as another uid (`bellteam-server`) than the seat parent, so a `/tmp` file written 0600 by the parent fails `EACCES` (2026-12-18 live probe). `mode` is `main` (fork seats are not routed here yet). `model`, `runtimeMode`: the job's live profile (Models and settings below). `emit({kind, ...})` is called per event, in order: `sent` {} (once, the page is open and signed in, the text goes in next; the acceptance point below), `text` {text}, `tool_use` {id, name, input}, `tool_result` {id, output}. Rejects with `code` `GEMINI_WEB_AUTH_REQUIRED`, `GEMINI_WEB_SELECTOR_BROKEN`, `GEMINI_WEB_REPLY_TIMEOUT`, `GEMINI_WEB_CONNECTOR_CONSENT`, `GEMINI_WEB_RATE_LIMITED`, or `ABORT_ERR` after `stop`. After `sent`, `REPLY_TIMEOUT` and `RATE_LIMITED` are [turn-end failures](wait-contract.md#turn-end-failure-public-error-fields-2026-11-09) (`turnCompleted: true`) |
@@ -56,7 +57,10 @@ flowchart LR
   GWS --> Gate{ready(botId)}
   Gate -->|login_required| Wait[BOT_AWAITING_USER reason GEMINI_WEB_LOGIN, not_started, notice on seatLaunch]
   Gate -->|ready| Busy{turn of this Bot in flight?}
-  Busy -->|yes| Refuse[BOT_AWAITING_USER reason SEAT_TURN_RUNNING, 409, not_started: the receipt stays queued, no failed row, no filing; the turn's end emitQueue re-delivers one by one]
+  Busy -->|"yes, port has steer and the message has no file attachment"| Steer[Steer a delivery into the running turn: table below]
+  Steer -->|refused, nothing typed| Refuse
+  Steer -->|the turn ended and no stop reached the job| Gate
+  Busy -->|"yes, otherwise"| Refuse[BOT_AWAITING_USER reason SEAT_TURN_RUNNING, 409, not_started: the receipt stays queued, no failed row, no filing; the turn's end emitQueue re-delivers one by one]
   Busy -->|no| Run[port.run: one whole turn]
   Run -->|emit text, tool_use, tool_result| Proj[envelope to seatStream.ingest]
   Run -->|"answer text; Gemini's own canned refusal (gw65) arrives as a notice text with state done, so the row is delivered, not failed"| Cb[onStatus running -> onAnswer -> delivered, onTurnEnd]
@@ -123,6 +127,24 @@ Contract (agreed with Freesia, gemini-web owner):
 
 `submit` resolves `accepted` at the turn's first event, and the first event of a turn is the port's `{ kind: 'sent' }` (emitted by the driver once the page is open and signed in, just before the first text goes in; it is not a chat line, `lineOf` ignores it). There is no timer: a cold signed-out tab can take longer than any bound to find itself signed out, and a 3 s bound acknowledged such a turn first (BugHub bug-39f23a1d88ed-r20, 2026-12-15 15:29 JST). A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above). After it the delivery **fails visibly** and is never queued again: tools may already have run (a resend would run `sendmessage` twice and put the prompt in the chat twice). The login notice is still shown, so the Owner logs in before the next message. This is the same as gemini-web README section 4 (`AwaitingLogin` is reachable only from `Acquiring`).
 
+## Steer into a running turn (Owner 2026-12-27)
+
+A delivery that finds a main turn in flight goes to `port.steer` when the port has it and the message has no non-image file (`steer` has no file input; a message with one keeps the busy refusal). It adds no turn: `tails`, `running`, `streams` and the tray stay the running turn's, and the running turn delivers the answer. Text and images are prepared and removed exactly as for `run`. `assertBrowserInput` and the admission `check()` run before the port call. The job is memory only; `GeminiWebSeats.unpasted` holds the jobs before `onReady`.
+
+| State | Event | Effect | Next |
+| --- | --- | --- | --- |
+| Unpasted | `onReady` | `inputMayHaveStarted`, `running`, `accepted({delivery:'steered'})`; leaves `unpasted` | Pasted |
+| Unpasted | stop (Owner, update, close) | the job is **not** marked stopped; it is marked halted; `port.stop` makes the driver reject `NOT_STEERABLE`; an update stop also waits for this job to settle, so its row is `queued` before quiesce answers | Unpasted |
+| Unpasted | `NOT_STEERABLE`, job halted | `BOT_AWAITING_USER` / `SEAT_TURN_RUNNING` (409, not_started) | Queued |
+| Unpasted | `NOT_STEERABLE`, not halted, the turn unwinds within 5 s (`unwound`) | the same job enters `turn` again and runs as a normal turn (nothing was typed): the re-dispatch, with no queue round trip | Turn |
+| Unpasted | `NOT_STEERABLE`, not halted, a turn still in flight after 5 s | `refused.add`, then the same refusal | Queued |
+| Unpasted | other error | the usual failure path with `not_started` rules (nothing typed) | Failed |
+| Pasted | resolve | `delivered` with `{steered:true}`, returns `{delivery:'steered'}` (also for an Owner `transcript` turn); no `onAnswer`, `onTurnEnd` or tray | Done |
+| Pasted | stop | `port.stop`; the job ends `stopped` | Stopped |
+| Pasted | error | that error; never queued again, never resent | Failed |
+
+Self-exit: the driver settles every `steer` promise when its turn ends, by any exit. Until then the row is `dispatching`; a stop or a Body update returns it to `queued` as above. A Queued row is re-asked at the turn's end, and at the latest by the existing 60 s awaiting-user review. A process crash before `onReady` leaves `dispatching` = unknown, not resent (the existing durable-receipt rule).
+
 ## Image tray (IT-01, IT-04)
 
 Tool images of one main turn (show_image, read_evidence_image) leave as ONE follow-up message at the turn's end ([integration README "Seat image tray"](../integration/README.md)). Execution consumes the port `geminiWebImageTray` = `{beginTurn(botId) -> token, flushTurn(botId, token), discardTurn(botId, token), forget(botId)}`; this engine declares `EXECUTION_GEMINI_WEB_IMAGE_TRAY = true` (execution-dispatcher; the parent mounts the port only then, `supportsGeminiWebImageTray`).
@@ -145,7 +167,7 @@ The order (seat freed first) keeps the follow-up from meeting `SEAT_TURN_RUNNING
 | Delivery (`submit`: turn, notify) | `port.run` (above) |
 | `wakeNow` (cold launch, explicit restart, resume, model-change restart) | No Aiterm launch and no session; it returns the seat's name. Readiness (login) is judged per turn by the gate |
 | `reconfigureNow`, model / effort / fast change on a `gemini-web` seat | No Aiterm `agent_configure`; nothing to apply to a process, the saved settings are read by the driver at its next turn. Answers `mode: 'configure'` with no call. A change of harness into `gemini-web` takes the restart path, whose `wakeNow` does not launch |
-| `interruptMany` (owner stop) | `port.stop`; the running turns end as stopped |
+| `interruptMany` (owner stop) | `port.stop`; the running turns end as stopped; a steer not yet pasted stays `queued` (Steer table) |
 | `stop` (explicit close) and member deletion (`allSessions`) | `port.stop`, the login notice and seatStream state of the Bot are dropped; no Aiterm `pty_close` (there is no session) |
 | `forkInquiry` | `GeminiWebSeats.forkInquiry` ([fork.md](fork.md) "gemini-web fork"): one stateless `port.run({mode:'fork', sessionName})` that never touches `tails`, `running`, `waits`, `streams` or `seatStream`; refused before `sent` as 409 not_started (`BOT_AWAITING_USER` on a login wait), the ACP machine refusal is unchanged |
 | `observe`, `runningBots` | A `gemini-web` seat has no Aiterm row, so it reads as not running; unchanged |
