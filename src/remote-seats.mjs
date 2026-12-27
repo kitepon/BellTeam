@@ -184,24 +184,29 @@ export class RemoteSeats {
       // Only with the container Aiterm that keeps a terminal's own same-name server (a138, >= 0.70.62): there the managed
       // servers carry replace (every terminal has its own stdio call-bridge) and user tools never do. Older: as before.
       const callerReplace = this.ingress.userTools?.callerReplace === true
-      let userTools = []
+      let userMcp = []
       if (callerReplace) {
-        try { userTools = await this.ingress.userTools.list(bot.id) ?? [] }
-        catch (error) { process.stderr.write(`BellTeam remote seat: user tools unavailable: ${bot.id}: ${error?.code ?? 'USER_TOOL_LIST_FAILED'}\n`) }
+        try { userMcp = (await this.ingress.userTools.list(bot.id) ?? []).map(({ name }) => name) }
+        catch (error) {
+          process.stderr.write(`BellTeam remote seat: user tools unavailable: ${bot.id}: ${error?.code ?? 'USER_TOOL_LIST_FAILED'}\n`)
+          // A failed list means unknown, not none: keep the names this session's last launch carried.
+          userMcp = (await Promise.resolve(this.recorded(sessionName)).catch(() => null))?.userMcp ?? []
+        }
       }
       const managed = callerReplace ? { replace: true } : {}
-      const userServers = Object.fromEntries(userTools.map(({ name }) => [name, { type: 'http', url: `${seatUrl}/user/${name}`, headers }]))
+      const userServers = names => Object.fromEntries(names.map(name => [name, { type: 'http', url: `${seatUrl}/user/${name}`, headers }]))
       // Owner ruling: the Owner's 1st/2nd login applies only on the Owner's terminals; others use the terminal's own login.
       // One login per slot (harness-accounts.md 2026-11-11): every slot, the 1st too, so no host login is needed.
       const claudeLogin = accountOwner === 'owner' && slot ? slot : null
       const root = workspaceRootFor(shared, projectRoot)
-      // remote-seat.md "Terminal products' MCP servers": spread first, so user tools and BellTeam's own servers win a name clash.
-      const configFor = products => ({ mcpServers: { ...products, ...userServers, bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } })
+      // remote-seat.md "... across a resume": terminal servers spread first, so user tools and BellTeam's own servers win a name clash.
+      const configFor = (products, userNames = userMcp) => ({ mcpServers: { ...products, ...userServers(userNames), bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } })
       const extraEnv = { ...gitIdentityEnv(), ...(root ? { BELLTEAM_ROOT: root } : {}), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}), ...(ratchetUrl ? { BELLTEAM_RATCHET_URL: ratchetUrl } : {}) }
       return {
         args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text,
           mcp_config: configFor(terminalMcp) },
         terminalMcp,
+        userMcp,
         configFor,
         claudeLogin,
         rules: context0.rulesRevision,

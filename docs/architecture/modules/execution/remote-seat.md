@@ -147,6 +147,7 @@ flowchart LR
 | first attempt (current) | accepted (fresh, or a resume with the same names) | record `current` | running |
 | first attempt | `AGENT_RESUME_CONFLICT`, `saved` != `current` (by name set) | one more launch inside the same `launchWith` (so the key-reload and fresh-after-close launches are covered too), same args, `mcp_config` rebuilt with the saved names (terminal servers: current definition where the name still exists, saved definition otherwise; user tools: the URL built from the saved name); nothing was launched by the refusal | saved attempt |
 | first attempt | `AGENT_RESUME_CONFLICT` with the same names, or `AGENT_RESUME_UNCONFIRMED` / `AGENT_RESUME_FAILED` | unchanged existing handling (no second attempt: a failed resume did start the CLI) | existing |
+| list fails (`userTools.list`) | the session has a record | the current user names are the saved `userMcp`, not none: a resume matches at once and a fresh launch keeps its tools (their URLs do not depend on the list). No record: none | first attempt |
 | saved attempt | accepted | record what was sent; the seat gets the new set at its next fresh launch | running |
 | saved attempt | resume refusal | the refusal had another cause (model, settings): existing handling, whose fresh launch sends `current` | existing |
 | any | other error | unchanged existing handling; the record is not written | existing |
@@ -155,7 +156,7 @@ The record is written from the arguments of the accepted launch, `{}` included, 
 
 Removal condition: every supported terminal runs Aiterm 0.70.193 or later (it keeps the seat's saved names itself), then the second attempt and `terminalMcp` / `userMcp` are removed, provided that release also keeps the names of header-carrying (user-tool) servers.
 
-Self-exit: at most one extra attempt per launch; there is no latched state. A fork is a fresh launch and sends `current`. Local seats have no `target()` and are unchanged. A saved definition whose binary was removed, or a saved user tool that the user deleted, leaves the resumed seat with one server that does not connect; the next fresh launch drops it.
+Self-exit: at most one extra attempt per launch; there is no latched state. A fork is a fresh launch and sends `current`. A tool the user adds reaches a hibernated seat at its next fresh launch, not at a resume. Local seats have no `target()` and are unchanged. A saved definition whose binary was removed, or a saved user tool that the user deleted, leaves the resumed seat with one server that does not connect; the next fresh launch drops it.
 
 ## Terminal key set from the app (R13, Aiterm 0.67.0; ruling 2026-11-09 17:3x)
 
