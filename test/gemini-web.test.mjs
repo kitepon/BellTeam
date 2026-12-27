@@ -1801,3 +1801,12 @@ test('gw76: a chat that reached 20 rounds is left at the head of the next delive
   await store.save('e', { chatUrl: URL0, chars: 99, turns: 5, chatTurns: 5 })
   assert.equal((await go('e', ['ok'], { extra: { maxChars: 5 } })).state.chatTurns, 1)
 })
+
+// Steer rows (gemini-web README stateful table): bodies are written after the design audit passes.
+test('gw80-steer-interrupt', { todo: true }, () => {})
+test('gw80-steer-defer', { todo: true }, () => {})
+test('gw80-steer-natural-end', { todo: true }, () => {})
+test('gw80-steer-ghost', { todo: true }, () => {})
+test('gw80-steer-sent', { todo: true }, () => {})
+test('gw80-steer-send-fail', { todo: true }, () => {})
+test('gw80-steer-unsent', { todo: true }, () => {})

@@ -66,7 +66,7 @@ flowchart LR
   PICK --> MEM
   PROF --> MEM
   AUTHUI --> EXEC
-  EXEC -->|"gemini-web-seat: run / stop / ready / watch / listModels"| GW
+  EXEC -->|"gemini-web-seat: run / steer / stop / ready / watch / listModels"| GW
   GW -->|"acquire(botId) -> cdp"| TAB
   TAB <--> CHR
   CHR <-->|"HTTPS"| GWEB
@@ -252,28 +252,32 @@ stateDiagram-v2
 
 ### 返信の途中の差し込み（Steer、オーナー指示 2026-12-27）
 
-実機の確認（2026-12-27 16:03 JST、未ログインの Gemini Web・Chat・自動モード）：生成中も入力欄には打てるが、送信ボタンは停止ボタンに替わり、Enter を押しても送られない。停止を押すと途中の返信はチャットに残り（"You stopped this response"）、同じチャットの次の送信はその途中の内容を踏まえて答える。よって Steer は「停止して、同じチャットへ次の 1 通を送る」で作る。未確認：ログイン済みの Task モード（コネクタの道具の実行中に停止した時の見え方）。
+実機の確認（2026-12-27 16:03 JST、**未ログイン**の Gemini Web・Chat・自動モード、コネクタなし）：生成中も入力欄には打てるが、送信ボタンは停止ボタンに替わり、Enter を押しても送られない。本文の生成中に停止を押すと途中の返信はチャットに残り（"You stopped this response"）、同じチャットの次の送信はその内容を踏まえて答える。**未確認**：ログイン済みの Task モードと `@Bellteam Mcp`。そのため、道具の実行中や思考中には停止を押さない（下の gw-steer-defer）。
 
-**port**：`steer({ botId, text, images }) -> Promise<{ delivery: 'steered' }>`。走っている本体（main）の turn に文を渡す。解決は、差し込む文を貼る直前（`send` の `onReady`）。`GEMINI_WEB_NOT_STEERABLE`（何も打っていない。呼び出し側は待ち行列に残す）で拒むのは、走っている turn が無い・fork だけ・turn が終わりに入った・停止や失敗で終わって貼る前だった、の場合。貼り始めた後の失敗はそのエラーで拒み、送り直さない。
+**port**（gemini-web が提供）：`steer({ botId, text, images, onReady }) -> Promise<{ delivery: 'steered' }>`。走っている本体（main）の turn に文を渡す。
 
-**ドライバ**：turn ごとに `steers`（未送の差し込み。メモリのみ）を持つ。`awaitReply` は、答えを待つ往復（分割送信の「OK」の往復は除く）でだけ、未送の差し込みがあり、生成が始まっていて（停止ボタンか新しい返信ノードを見た）、許可カードが出ていなければ、停止ボタンを 1 回押してその時点の本文（空も可）を返す。許可カードは先に今までどおり自動で許可する（残すとスレッドが汚れる、gw43）。次の往復の送信は、貼る前の「空きを待つ」（gw-send-busy）を通るので、停止が効かなければ生成の終わりを待って送る。
+- `onReady()` は差し込む文を貼る直前に 1 回呼ぶ。これより後は打ったかもしれないので、呼び出し側は待ち行列に戻さない。
+- 解決は、`page.send` が入力欄が空になったことを確かめた後だけ。
+- `GEMINI_WEB_NOT_STEERABLE`（何も打っていない。待ち行列に残す）：走っている main の turn が無い（fork だけを含む）・turn が終わりに入った・停止や失敗やログイン切れで `onReady` より前に終わった・文の行頭に `/new` がある（turn の後に配り直し、空のチャットで始める）。
+- `onReady` より後の失敗は、そのエラーで拒む（成功にしない・送り直さない）。
+- `images` のパス文字列は `seat-port` が `run` と同じく読み、`{ data, mime }` にする。
 
-- 次の往復の文：中断した場合は先頭に自然な文 `（返信の途中で次のメッセージが届いたので、いったん止めました。道具の操作は実行済みのものがあるかもしれません。）` を置き、差し込みの文を届いた順に空行でつなぐ。画像はその往復に付ける。
-- 返信が自然に終わった時に未送の差し込みがあれば、turn を返さず次の往復にする（上限の続き `CAP_CONTINUE` の代わりにもなる）。
-- 途中の返信は捨てない：turn の最後の本文は、途中の返信と最後の返信を空行でつないだもの。Throughline の記録は 1 件で、依頼は元の文と差し込みの文をつないだもの。
-- 道具の実行：Gemini 側で始まったコネクタの呼び出しは、停止しても本体の MCP で最後まで走る（結果が Gemini の文脈に戻らないことがあるので、上の自然な文で伝える）。
+**ドライバ**：turn ごとに `steers`（未送の差し込み。メモリのみ）を持つ。
 
-| State | Event | Next State | 備考 |
-| --- | --- | --- | --- |
-| 差し込みなし | steer（turn が開いている） | 未送 | |
-| 差し込みなし / 未送 | steer（turn が無い・閉じた） | 変わらず | その steer は NOT_STEERABLE |
-| 未送 | steer | 未送 | 順に貯める |
-| 未送 | 生成中を確認（カードなし） | 中断 | 停止ボタン 1 回、途中の本文を控える |
-| 未送 | 返信が自然に終わる | 送信中 | turn を返さない |
-| 中断 / 送信中 | 貼る直前 | 差し込みなし | steer を `steered` で解決 |
-| 未送 / 中断 / 送信中（貼る前） | turn の停止・失敗・ログイン切れ | 閉 | NOT_STEERABLE（待ち行列に残り、turn の後に配り直す） |
+- 停止を押すのは、答えを待つ往復（分割送信の「OK」の往復は除く）で、未送があり、**返信の本文が流れている最中**（新しい返信ノードがあり、本文が空でなく、生成中で、許可カードなし）だけ。1 回押し、停止ボタンが消えるのを最大 3 秒待って本文を読み直す。
+- 次の往復の文：止めた場合は先頭に自然な文 `（返信の途中で次のメッセージが届いたので、いったん止めました。）` を置き、未送の文を届いた順に空行でつなぐ。画像は届いた順に全部つなぐ。
+- 返信が自然に終わった時に未送があれば、turn を返さず次の往復にする（上限の続き `CAP_CONTINUE` の代わりにもなる）。
+- 続きの往復（差し込み・`CAP_CONTINUE`）では、`maxChars` による空のチャットへの切り替えをしない（前の文脈が無くなるため。次の配送の先頭で切り替わる）。
+- turn の最後の本文は、空でない往復の返信を順に全部、空行でつなぐ。`text` の emit は今までどおり turn の終わりに 1 回。
+- Throughline の記録は 1 件。依頼は元の文と、**貼った**差し込みの文だけをつなぐ。
+- 自己復帰：状態はメモリだけで、turn の終わり（どの出口でも）で未送はすべて解決か拒否になる。
 
-自己復帰：状態はメモリだけで、turn の終わり（どの出口でも）で未送はすべて解決か拒否になる。本体の再起動では配送の行が残り、今までどおり扱う。
+**execution / runtime 側に必要なこと**（持ち主はキロとモリー。この設計はそれぞれの工程で反映する）：
+
+- execution は `EXECUTION_GEMINI_WEB_STEER = true` を出し、`geminiWebSeat` port の任意の鍵 `steer` を受ける。runtime の `exactPort` は、その旗がある engine にだけ `steer` を渡す（古い engine は未知の鍵を断る。image tray と同じ形）。
+- 差し込みの job は `run` と同じ `sendText`・画像の準備と後片付けをする。`onReady` で `inputMayHaveStarted`・`running`・`accepted({ delivery: 'steered' })`、解決で `delivered`（`steered: true`）。`transcript` の呼び出しは `{ delivery: 'steered' }` を返し、`onTurnEnd` と tray は呼ばない。
+- `NOT_STEERABLE` は `BOT_AWAITING_USER`（409・not_started・`SEAT_TURN_RUNNING`）にする。その時点で前の turn がもう終わっていれば、`refused` に足すだけにせず配り直しを起こす（足すと取り残される）。
+- 停止（Owner・更新）は、まだ貼っていない差し込みの job を `stopped` にしない（待ち行列に残す）。
 
 ### 送信・待機・停止の状態遷移表（正本、gw46〜gw49）
 
@@ -349,6 +353,13 @@ stateDiagram-v2
 | gw-newchat | Idle | 行頭の `/new`、`new_chat` ツール、または使用量が上限を超えた Rollover | Opening | なし（chat URL を捨て、起動文脈と要約を付けて空のチャットで始める） | gw15b-new-thread |
 | gw-turn-rollover | Idle | 配送の始まりで `chatTurns` が 20（`maxTurns`）以上（オーナー指示 2026-12-25：長いチャットは毎回の読み直しで利用枠を使う） | Opening | chat URL を捨て（`chars` と `chatTurns` は 0）、起動文脈と `summary(botId)` を付けて空のチャットで始める。見るのは配送の先頭だけ：1 通の中の往復（分割・上限の続き）の途中では切り替えないので、配送 1 回で 20 を超えることはある。`chatTurns` は返信を受けた往復ごとに 1 増え、空のチャットに移るたびに 0 に戻る。`turns`（Throughline の `turnNumber`）は増え続ける。保存の前に失敗・停止した配送は保存した値が残り、次の配送がもう一度切り替える。`chatTurns` の無い古いファイルは 0 から数える。限界：`outbox` に未記録の往復が残っていても切り替える（指示どおり）。その分は新しいチャットの引き継ぎに入らない | gw76-turn-rollover |
 | gw-reset | Idle | 親が `reset(botId)` を呼ぶ | Idle | なし（走っている turn を停止して終わるのを待ち、保存した chat URL を消す） | gw15b-reset |
+| gw-steer-interrupt | Waiting | 未送の差し込みがあり、返信の本文が流れている最中（新しい返信ノードあり・本文が空でない・生成中・カードなし） | Sending | 停止ボタンを 1 回押し、消えるのを最大 3 秒待って途中の本文を控える（停止の失敗は次の `gw-steer-ghost` と `gw-send-timeout` が出口） | gw80-steer-interrupt |
+| gw-steer-defer | Waiting | 未送の差し込みがあるが、返信ノードが無い・本文が空（道具の実行中・思考中）・許可カードあり | Waiting | 停止は押さない（出口は今までの `gw-wait-*`。時間切れは `GEMINI_WEB_REPLY_TIMEOUT`） | gw80-steer-defer |
+| gw-steer-natural | Waiting | 返信が自然に終わり、未送の差し込みがある | Sending | turn を返さず、未送の文を次の往復で送る | gw80-steer-natural-end |
+| gw-steer-ghost | Sending | 止めた後も停止ボタンが残る | Sending | 残り物として扱い停止ボタンを最大 2 回押す（`thumb_up` が無くても）。消えなければ `gw-send-timeout` | gw80-steer-ghost |
+| gw-steer-sent | Submitting | 差し込みの文で入力欄が空になった | Waiting | `steer` を `steered` で解決 | gw80-steer-sent |
+| gw-steer-send-fail | Submitting | `onReady` の後の送信の失敗 | Failed | turn と同じエラーで `steer` を拒む（`GEMINI_WEB_SELECTOR_BROKEN` ほか。送り直さない） | gw80-steer-send-fail |
+| gw-steer-unsent | Waiting | 未送の差し込みがある turn に停止の信号が立つ・失敗する | Stopped | `steer` は `GEMINI_WEB_NOT_STEERABLE`（何も打っていない） | gw80-steer-unsent |
 <!-- stateful-table:end -->
 
 ## 5. 席から使えるツールと出どころ（G4）
