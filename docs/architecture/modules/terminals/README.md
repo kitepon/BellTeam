@@ -767,6 +767,43 @@ No guard is added: every outcome only records, and the next launch retries (self
 
 Real terminals, 2026-12-28, read only: on the Mac (macOS 27.3) `agent-desktop status` over ssh answers accessibility `granted` and TCC holds that grant for `/usr/libexec/sshd-keygen-wrapper`, not for agent-desktop. On Windows the same `status` answers `granted` but `list-windows` over ssh is empty while the user is logged in on the console (ssh runs outside that desktop session); on Linux `list-windows` over ssh answers `PLATFORM_NOT_SUPPORTED` (no display). So `status` alone does not prove Ready. The check runs under sshd and the tool under the seat's process tree: I5 compares both from a real seat on the Mac before `ready` is relied on.
 
+## Terminal products: KiteRecall (I6, isabel-commercial-integration.md sections 5, 7)
+
+Same upkeep run, lock, port, stored result and projection as KiteTab / agent-desktop above; this adds the product `kiterecall` to them. It runs after KiteTab in the same script. **Terminals only**: no server harness entry (`config/kiterecall-harness-entries.json` is not created), because the Body cannot read a Chrome History (parent section 5).
+
+KiteRecall is used through its own public surfaces, set up as its README says, because its entry commands (`open` / `keep`) are a CLI a seat reaches by PATH and its skill: an MCP server alone cannot open a page.
+
+```mermaid
+flowchart LR
+  U[product upkeep script] --> Q{"uv found"}
+  Q -->|no| N1[needs-person UV_MISSING]
+  Q -->|yes| I["uv tool install pinned source, default uv dirs"]
+  I --> P["kitetab on the seat PATH: ours is linked beside kiterecall only when none exists"]
+  P --> K{"kiterecall install (no argument) succeeds"}
+  K -->|no| N2[needs-person TYPESAFE_KEY with the exact command]
+  K -->|yes| H["kiterecall harness install"]
+  H --> S["kiterecall status"]
+  S --> R[ready / needs-person]
+```
+
+| Port | Contract |
+| --- | --- |
+| projection field `products.kiterecall` | same shape as the other products; `note` on every state except `failed`: page titles, host and path (and, on `keep`, masked page text) are sent to TypeSafe with the user's own key |
+| receipt `mcpServers.kiterecall` | `{command: <absolute kiterecall>, args: ['mcp']}`, claude-code only, when its state is `ready` or `needs-person: CHROME_REMOTE_DEBUGGING` |
+| Pin | `v0.4.0`, fetched as the GitHub source archive of commit `e7176b2011935881501c1c2c3efd73a8b4a9c930` (no git needed on the terminal). shortcut: dependencies resolve within the package's ranges, not its `uv.lock`; export constraints when a release breaks |
+| Secrets | BellTeam ships, reads and stores no TypeSafe key. The person writes their env file and runs `kiterecall install --typesafe-env <file>` |
+
+| Step | Rule | Failure |
+| --- | --- | --- |
+| uv | looked up on PATH, then `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`. BellTeam does not install uv | `needs-person: UV_MISSING` |
+| Install | a `kiterecall` the person installed themselves (no BellTeam marker) is never upgraded or replaced; it is used as it is (older than 0.4.0: `needs-person: KITERECALL_OLD`). Otherwise `uv tool install` in uv's default directories when absent or not the pin, and the marker `~/.bellteam/products/kiterecall` records the version | `failed: KITERECALL_INSTALL_FAILED` |
+| kitetab on PATH | KiteRecall finds `kitetab` on PATH only. None there: a link (Windows: `kitetab.cmd`) to our copy in uv's tool bin directory. An existing one is never overwritten | |
+| Configured | `kiterecall install` without an argument (public, idempotent) | `needs-person: TYPESAFE_KEY` |
+| Skill | `kiterecall harness install` (the product's own files in the person's harness folders, so their own AI sessions get the skill too) | `failed: KITERECALL_INSTALL_FAILED` |
+| Self-check | `kiterecall status`: `history_readable`, `remote_debugging_enabled` | `needs-person: CHROME_HISTORY` / `CHROME_REMOTE_DEBUGGING` |
+
+State transitions are those of the upkeep run above. Terminal removal uninstalls nothing (`kiterecall uninstall`, `uv tool uninstall kiterecall` stay valid).
+
 ## Terminal workspace root and container-mirrored Bot layout (Owner ruling 2026-12-09 19:14 JST)
 
 Supersedes per-member folder selection: the Owner configures **one BellTeam remote folder (`workspaceRoot`) per registered terminal** in the Terminal settings UI, and members select only `terminalId` (`''` = container seat, `<terminalId>` = remote seat on that terminal). Under `workspaceRoot`, the remote terminal mirrors the container `/srv/bellteam/` hierarchy identically.
