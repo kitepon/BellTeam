@@ -449,6 +449,44 @@ seat / run-host / other container --X--> TCP 7788 (listens on the sidecar's loop
 | Done | On a live install a seat (uid 1000, without sudo) gets `EACCES` on the socket and a refused TCP 7788, and the Body's `/api/browser/runtime` is `ready` |
 | Verified | Real Docker 2026-12-27 (GitHub run 52125769844, throwaway branch): a `nocopy` mount created first, then the old-image mount, seeds 1002:1002 0755; after the directory step 1002:1001 0750; volume options `null`; uid 1001 connects, uid 1000 gets `EACCES`, also after restart and recreate; an unseeded root-owned volume yields no socket. Not run: the real images, the updater, a Body swap |
 
+## P-CDP `browser-cdp`: filtered CDP for KiteTab (slice I2, design, not implemented)
+
+Contract: `isabel-commercial-integration.md` 3.1-3.3 (distribution design, audits a1/a2). This section is how the browser module builds it; the allow list and the filter rules are that contract's 3.2 and are not repeated here.
+
+```
+seat client --WS upgrade, internal port, X-Bellteam-Seat--> integration (resolves botId) --browser.upgradeCdp(request, socket, head, {botId})--> cdp-proxy.mjs
+cdp-proxy --engine: admit, hold the slot--> engine.mjs (drivers, sessions, capacity)
+cdp-proxy --one upstream CDP WebSocket per client connection, via /v1/cdp/<slot>--> slot Chromium
+cdp-proxy --DOM.setFileInputFiles only--> file-transfer.mjs (check) --> sidecar /v1/files/stage
+```
+
+| Item | Decision |
+|---|---|
+| Port | `upgradeCdp(request, socket, head, {botId})`. Refusals are answered before the upgrade as HTTP status + `{"error":CODE}`: `BELLTEAM_CDP_OWNER_PROFILE` 403, `BELLTEAM_CDP_ENGINE_EXTERNAL` 409, `BROWSER_CAPACITY_REACHED` 429, the runtime's restart-job error, `BROWSER_SIDECAR_*`. The internal-port route that calls it is integration's (today that port refuses every upgrade) |
+| State owner | `cdp-proxy.mjs`, memory only, per connection: owned target ids, own CDP session ids (page, tab, child or browser), held events, last command time. A Body restart drops all of it and the first slot use sweeps the tabs |
+| Upstream | One CDP connection per client, so Chromium itself keeps another connection's session ids unreachable. The proxy's own commands (discover, ownership probe, close) use separate ids and their replies never reach the client |
+| Ownership | Own = a target this connection created; a target whose opener or parent session is own; the `tab` target whose auto-attached child is own (the probe KiteTab's relay uses: attach, `setAutoAttach`, read the children, detach). Target events that arrive while a `createTarget` reply is pending are held, then judged |
+| Order | Per connection, events and replies are delivered in the order Chromium sent them, also when judging one needs a probe |
+| Commands | A command names no target or session, or an own one; else an error. A session from `Target.attachToBrowserTarget` is a browser-level session under the same rules as the root. `flatten` is forced to `true` on `attachToTarget` and `setAutoAttach` (nested messages would pass the filter unread) |
+| Slot hold | Connect goes through the engine's driver for the slot (so the first use sweeps once), then opens one blank page kept by the engine while any connection is open on the slot |
+| Slot release | The engine releases a non-owner built-in slot only when it has no session, no opening and no P-CDP connection |
+
+States of one connection (`Cdp.*`) and of the slot hold. Restart or sidecar loss always ends in `Done`.
+
+| Row ID | Current State | Event / Command | Next State | Exit/Abort | Test ID |
+|---|---|---|---|---|---|
+| pc-refuse | Cdp.Connecting | owner profile, external engine, restart job, or capacity full | Done | error: reason returned before the upgrade, nothing held | pc-refuse |
+| pc-open | Cdp.Connecting | slot driver ready and upstream CDP open | Cdp.Open | none | pc-open |
+| pc-open-fail | Cdp.Connecting | sidecar, driver or upstream failure | Done | error: reason returned, the hold is dropped and an unheld slot released | pc-open-fail |
+| pc-client-close | Cdp.Open | client closes or `Browser.close` | Done | stop: own targets closed, hold dropped | pc-client-close |
+| pc-idle | Cdp.Open | no client command for `idleTimeoutSec` (`screencastFrameAck` not counted) | Done | timeout: own targets closed, socket closed with the reason | pc-idle |
+| pc-evict | Cdp.Open | engine open needs capacity and this is the least recently used P-CDP-only slot | Done | stop: closed with `BROWSER_CAPACITY_REACHED` | pc-evict |
+| pc-upstream-closed | Cdp.Open | Chromium or sidecar CDP closes, or a restart job starts | Done | abort: client socket closed with the reason, the next connect starts with no tabs | pc-upstream-closed |
+| pc-slot-kept | Slot.Held | last `browser-mcp` session closes while a connection is open | Slot.Held | none | pc-slot-kept |
+| pc-slot-release | Slot.Held | last connection ends and no session or opening exists | Stopped | stop: blank page and Chromium released, profile dir stays | pc-slot-release |
+
+Tests: the contract's required tests (3.2) plus the rows above against a fake CDP endpoint; `chrome-devtools-mcp` `new_page` / `list_pages`, the `noopener` popup, the `tab` probe and the recorded method list of both pinned clients against a real Chromium.
+
 ## Managed browser runtime `browser-runtime` (design d1, implemented i2, 2026-12-19; audit BR-01..06 and Trony's BR-06 ruling)
 
 Status: **implemented** (launcher `/v1/status`, slot watchdog, stuck isolation, bounded self-exit, `.boot.json`; Body runtime-monitor, `GET /api/browser/runtime`, MCP `browser_runtime_status`, topic `browser`, refusal and Update Center wiring). Owner ruling 2026-12-19 (relayed by Trony): the browser must not be a separate box a coordinator resets by hand; BellTeam must see and manage its state. The state tables are in the canonical stateful block above (rows `rt-*` Runtime, `rts-*`/`sc-*` Slot, `l3-*` Launcher). Not yet verified on a real host: the host operation `restart_companion` (Centi, rabbit run) and the live probe against real Chromium.
