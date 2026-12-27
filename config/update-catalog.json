@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-27T17:48:54Z",
-  "expiresAt": "2027-01-03T17:48:54Z",
+  "publishedAt": "2026-12-27T18:21:01Z",
+  "expiresAt": "2027-01-03T18:21:01Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
-      "versionId": "sha256:76e3ec9698c02fbd931981cfe8454594be3f31cfa7ea4e0e61f2722c8658b62b",
+      "sourceCommit": "3b763da3abaaf652935547f1bab0d15d6bad3205",
+      "versionId": "sha256:efa158c9fb2ddd22ce63cef2adb9d328126826dc484aa65e482c5eed9634b30e",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:76e3ec9698c02fbd931981cfe8454594be3f31cfa7ea4e0e61f2722c8658b62b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efa158c9fb2ddd22ce63cef2adb9d328126826dc484aa65e482c5eed9634b30e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "更新で内蔵ブラウザが入れ替わる時に、Gemini Web のメンバーへのメッセージが失われないようにしました。"
+        "メンバーが自分の内蔵ブラウザを、対応する操作ツールからもつないで使える接続口（CDP）を追加しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
-      "versionId": "sha256:76e3ec9698c02fbd931981cfe8454594be3f31cfa7ea4e0e61f2722c8658b62b",
+      "sourceCommit": "3b763da3abaaf652935547f1bab0d15d6bad3205",
+      "versionId": "sha256:efa158c9fb2ddd22ce63cef2adb9d328126826dc484aa65e482c5eed9634b30e",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:76e3ec9698c02fbd931981cfe8454594be3f31cfa7ea4e0e61f2722c8658b62b"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efa158c9fb2ddd22ce63cef2adb9d328126826dc484aa65e482c5eed9634b30e"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "更新で内蔵ブラウザが入れ替わる時に、Gemini Web のメンバーへのメッセージが失われないようにしました。"
+        "メンバーが自分の内蔵ブラウザを、対応する操作ツールからもつないで使える接続口（CDP）を追加しました。"
       ]
     },
     {
