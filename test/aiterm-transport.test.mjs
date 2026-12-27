@@ -425,8 +425,8 @@ test('モデルとエフォートをCLI既定へ戻す時は記憶引き継ぎ�
 test('Throughlineからproject限定かつ案内なしで、直近の複数セッションの短期記憶を一回で受け取る', async () => {
   const calls = []
   const context = await latestThroughlineHandoffContext('/srv/bellteam/bots/bot-a/project', {
-    run: async (command, args) => {
-      calls.push([command, args])
+    run: async args => {
+      calls.push(args)
       // 0.15.0 の `--sessions recent` は、今までのキーに `sessions` を足して返す。
       return { stdout: JSON.stringify({
         schema: 'throughline.handoff_context.v1', status: 'ready',
@@ -440,11 +440,8 @@ test('Throughlineからproject限定かつ案内なしで、直近の複数セ�
   })
   assert.equal(context, '直近の会話文脈')
   assert.deepEqual(calls, [[
-    'throughline',
-    [
-      'handoff-context', '--project', '/srv/bellteam/bots/bot-a/project', '--json',
-      '--disclosure', 'silent', '--sessions', 'recent',
-    ],
+    'handoff-context', '--project', '/srv/bellteam/bots/bot-a/project', '--json',
+    '--disclosure', 'silent', '--sessions', 'recent',
   ]])
 })
 
@@ -469,16 +466,13 @@ test('Throughlineに前回会話がなければ空の短期記憶を受け取る
 test('Throughline Observerから現在セッションの完了ターン数だけを受け取る', async () => {
   const calls = []
   const count = await completedThroughlineTurns('/srv/bellteam/bots/bot-a/project', {
-    run: async (command, args) => {
-      calls.push([command, args])
+    run: async args => {
+      calls.push(args)
       return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v1', turns: Array(20).fill({}) }) }
     },
   })
   assert.equal(count, 20)
-  assert.deepEqual(calls, [[
-    'throughline',
-    ['observer-read', '--project', '/srv/bellteam/bots/bot-a/project', '--limit', '20', '--json'],
-  ]])
+  assert.deepEqual(calls, [['observer-read', '--project', '/srv/bellteam/bots/bot-a/project', '--limit', '20', '--json']])
 })
 
 test('停止後は短期記憶を起動指示へ準備してからプロンプトなしで起動する', async () => {

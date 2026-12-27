@@ -17,6 +17,7 @@
     "call-bridge delivery (/v0/directory, /v0/deliver)"
   ],
   "uses": [
+    { "module": "runtime", "port": "throughline-runner" },
     {
       "module": "execution",
       "port": "turn"

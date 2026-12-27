@@ -149,7 +149,7 @@ sequenceDiagram
 
 ### Throughline との引き継ぎ（gw75、オーナー指示 2026-12-24。gw15c の「Throughline を使わない」を置き換える）
 
-Web の席には CLI のフックが無いので、gemini-web が自分で書き、自分で読む。使うのは Throughline の公開 CLI（`turn-ingest` は 0.26.0 から。契約は Throughline の `docs/architecture/turn-ingest.md`）だけで、どちらも runtime `seat-process`（席ユーザー）で 10 秒の期限つきで呼ぶ。`projectPath` / `--project` は席の project（代わりの CLI 席と同じ）。
+Web の席には CLI のフックが無いので、gemini-web が自分で書き、自分で読む。使うのは Throughline の公開 CLI（`turn-ingest` は 0.26.0 から。契約は Throughline の `docs/architecture/turn-ingest.md`）だけで、どちらも runtime の共通 Throughline runner（[契約](../runtime/container-update-bundled.md#throughline-run-by-the-server-bughub-abf1b020a986-r6)：server 自身の実体を席ユーザー・設置 root・`environment: 'base'` で起こす。Bot の `PATH` と `environment/env.sh` は使わない）で 10 秒の期限つきで呼ぶ。`projectPath` / `--project` は席の project（代わりの CLI 席と同じ）。
 
 ```mermaid
 flowchart LR
@@ -336,7 +336,7 @@ stateDiagram-v2
 | gw-mem-new | Opening | 新しいチャットで始める | Sending | `handoff-context` の文脈を最初のプロンプトに付ける | gw75-handoff-new |
 | gw-mem-return | Opening | 保存したチャットを開き直し、`ingested` が一致・`outbox` が空で、最新の `sessionId` が別 | Sending | 文脈を依頼の前に 1 回付ける | gw75-handoff-return |
 | gw-mem-read-fail | Opening | `handoff-context` が失敗・期限切れ・空 | Sending | 新しいチャットは BellTeam の会話の要約、開き直しは何も付けない（turn は続ける） | gw75-handoff-fallback |
-| gw-mem-ingest | Waiting | fork でない turn が返信を得た | Done | `outbox` に積んで送り、`ready` なら外す | gw75-ingest |
+| gw-mem-ingest | Waiting | fork でない turn が返信を得た | Done | `outbox` に積んで共通 Throughline runner で送り、`ready` なら外す | gw75-ingest |
 | gw-mem-ingest-keep | Waiting | `turn-ingest` が一時的に失敗・期限切れ | Done | `outbox` に残して返信はそのまま返す | gw75-ingest-keep |
 | gw-mem-ingest-drop | Waiting | `E_TURN_INPUT` / `E_TURN_CONFLICT` / `E_TURN_PROJECT` | Done | 警告して外し、返信はそのまま返す | gw75-ingest-drop |
 | gw-pick-limited | Opening | `model` があり、対象の項目が上限の表示を持つか `disabled` / `aria-disabled="true"`（選択中の項目でも。`check` より先に見る） | Failed | `GEMINI_WEB_RATE_LIMITED`（何も押さず何も貼らない） | gw73-quota-notice, gw73-disabled |

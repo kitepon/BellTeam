@@ -1,7 +1,7 @@
 import { execFile, spawn } from 'node:child_process'
-import { access, chmod, lstat, mkdir, mkdtemp, open, readFile, realpath, rename, rm, rmdir, writeFile } from 'node:fs/promises'
+import { access, chmod, lstat, mkdir, mkdtemp, open, readFile, readlink, realpath, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, dirname, isAbsolute, join } from 'node:path'
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { runtimeEnvironment, runtimeHome } from './runtime-home.mjs'
@@ -147,6 +147,37 @@ export async function removeSeatClaudeCopies(bots, { report = message => process
       report(`BellTeam environment ${bot.id}: 席のClaude Codeの写しを片付けました`)
     } catch (error) {
       report(`BellTeam environment ${bot.id}: 席のClaude Codeの写しを片付けられませんでした（${error.message}）`)
+    }
+  }
+  return removed
+}
+
+// 席の `.local` に自分で入れたThroughlineを片付ける（container-update-bundled.md "Bot-local copies"）。
+// 古い写しは、素の名前で呼ぶ席の手で共有DBを古いschemaのまま読み書きする。
+// 親のどれかがリンクなら触らない（リンク先は席の外かもしれない）。写しがリンクならリンクだけを外す。
+export async function removeSeatThroughlineCopies(bots, { report = message => process.stderr.write(`${message}\n`) } = {}) {
+  const removed = []
+  const stat = path => lstat(path).catch(error => { if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null; throw error })
+  for (const bot of bots.values()) {
+    const prefix = join(bot.project, '.local')
+    const copy = join(prefix, 'lib/node_modules/throughline')
+    const entry = join(prefix, 'bin/throughline')
+    try {
+      let linkedParent = false
+      for (const dir of [prefix, join(prefix, 'lib'), join(prefix, 'lib/node_modules'), join(prefix, 'bin')]) if ((await stat(dir))?.isSymbolicLink()) linkedParent = true
+      if (linkedParent) continue
+      // Only a link into the copy (also a dangling one) is the copy's entry; a file the seat put there stays.
+      const link = (await stat(entry))?.isSymbolicLink() ? resolve(dirname(entry), await readlink(entry)) : null
+      const ownEntry = link?.startsWith(`${copy}/`)
+      const found = await stat(copy)
+      if (!found && !ownEntry) continue
+      if (found && !found.isSymbolicLink() && await insideUserPlace(copy)) { report(`BellTeam environment ${bot.id}: 利用者の置き場の中なので、Throughlineを片付けません`); continue }
+      if (ownEntry) await unlink(entry)
+      if (found) await (found.isSymbolicLink() ? unlink(copy) : rm(copy, { recursive: true }))
+      removed.push(bot.id)
+      report(`BellTeam environment ${bot.id}: 席のThroughlineの写しを片付けました`)
+    } catch (error) {
+      report(`BellTeam environment ${bot.id}: 席のThroughlineの写しを片付けられませんでした（${error.message}）`)
     }
   }
   return removed

@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { migrateThroughlineStorage, runtimeHome, runtimeEnvironment } from '../src/runtime-home.mjs'
 import { completedThroughlineTurns, latestThroughlineHandoffContext } from '../src/aiterm-transport.mjs'
+import { createThroughlineRunner } from '../src/throughline-runner.mjs'
 
 const root = new URL('../', import.meta.url)
 
@@ -35,12 +36,15 @@ test('本体だけが使う合鍵は、本体が起こす道具と席の環境�
 
 test('Throughlineの読み取りにも設定生成と同じホームを渡す', async () => {
   const calls = []
-  const run = async (command, args, options) => {
-    calls.push(options.env)
-    return { stdout: JSON.stringify(args[0] === 'observer-read'
-      ? { schema: 'throughline.observer_read.v1', turns: [] }
-      : { schema: 'throughline.handoff_context.v1', status: 'empty', sessionId: null, context: '' }) }
-  }
+  const run = createThroughlineRunner({
+    capture: async () => ({ components: { 'runtime-throughline': { bin: { throughline: '/server/bin/throughline' } } } }),
+    standalone: async (command, args, options) => {
+      calls.push(options.env)
+      return { stdout: JSON.stringify(args[0] === 'observer-read'
+        ? { schema: 'throughline.observer_read.v1', turns: [] }
+        : { schema: 'throughline.handoff_context.v1', status: 'empty', sessionId: null, context: '' }) }
+    },
+  })
   await completedThroughlineTurns('/project', { run })
   await latestThroughlineHandoffContext('/project', { run })
   for (const env of calls) assert.equal(env.HOME, runtimeHome())

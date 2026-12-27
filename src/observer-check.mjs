@@ -1,10 +1,6 @@
-import { execFile } from 'node:child_process'
 import { isAbsolute } from 'node:path'
-import { promisify } from 'node:util'
-import { runtimeEnvironment } from './runtime-home.mjs'
-import { createSeatProcessRunner } from './seat-process.mjs'
+import { createThroughlineRunner } from './throughline-runner.mjs'
 
-const execFileAsync = promisify(execFile)
 const REQUEST_SCHEMA = 'throughline.observer_check_request.v1'
 const RESULT_SCHEMA = 'throughline.observer_check_result.v1'
 const MAX_INPUT_BYTES = 1024 * 1024
@@ -14,27 +10,6 @@ const bounded = (value, max) => typeof value === 'string' && bytes(value) >= 1 &
 const exact = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key))
 const invalid = () => new Error('THROUGHLINE_OBSERVER_CHECK_INVALID')
-
-// execFile ignores an input option; explicitly close stdin and collect close even on abort.
-export async function runObserverCommand(command, args, options) {
-  const task = execFileAsync(command, args, options)
-  const child = task.child
-  const closed = new Promise(resolve => child.once('close', resolve))
-  let inputError, size = 0, overflow = false
-  const capture = chunk => {
-    size += Buffer.byteLength(chunk)
-    if (size > options.maxBuffer) { overflow = true; child.kill('SIGTERM') }
-  }
-  child.stdout.on('data', capture)
-  child.stderr.on('data', capture)
-  child.stdin.on('error', error => { inputError = error })
-  child.stdin.end(options.input)
-  try {
-    const result = await task
-    if (inputError || overflow) throw invalid()
-    return result
-  } finally { await closed }
-}
 
 // observation.md "Closed reason and target": a failed Throughline read keeps only a closed code, never stderr text or paths.
 function observerExitError({ signal, stderr }) {
@@ -53,15 +28,9 @@ function observerExitError({ signal, stderr }) {
   return Object.assign(new Error(reason), { code: reason })
 }
 
-// The seat runner answers a non-zero exit (acceptNonzero); execFile rejects with a numeric code or a signal. Both throw the same codes.
-export async function runObserver(execute, args, options, seatCommands) {
-  let result
-  try {
-    result = await execute('throughline', args, { ...options, ...(seatCommands ? { acceptNonzero: true } : { env: runtimeEnvironment() }) })
-  } catch (error) {
-    if (typeof error?.code === 'number' || error?.signal && !error.code) throw observerExitError(error)
-    throw error
-  }
+// The runner answers a non-zero exit in both modes, so both throw the same codes.
+export async function runObserver(run, args, options) {
+  const result = await run(args, { ...options, acceptNonzero: true })
   if (result.code || result.signal) throw observerExitError(result)
   return result
 }
@@ -113,10 +82,9 @@ export async function checkObserverProjects(request, { run, seatCommands = false
   const chunks = observerCheckRequests(request.projects)
   if (chunks.length !== 1 || chunks[0].projects.length !== request.projects.length) throw invalid()
   signal?.throwIfAborted()
-  const execute = run ?? (seatCommands ? createSeatProcessRunner(root, { environment: 'base' }) : runObserverCommand)
-  const { stdout, stderr } = await runObserver(execute, ['observer-check', '--json'], {
+  const { stdout, stderr } = await runObserver(run ?? createThroughlineRunner({ root, seatCommands }), ['observer-check', '--json'], {
     input: JSON.stringify(chunks[0]), signal, maxBuffer: 16 * 1024 * 1024,
-  }, seatCommands)
+  })
   signal?.throwIfAborted()
   if (stderr) throw invalid()
   let result

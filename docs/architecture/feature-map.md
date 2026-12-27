@@ -48,6 +48,7 @@ flowchart LR
   m_browser -->|"connection"| m_terminals
   m_browser -->|"HTTP/MCP"| m_integration
   m_browser -->|"ws-upgrade"| m_web
+  m_conversation -->|"throughline-runner"| m_runtime
   m_conversation -->|"turn"| m_execution
   m_conversation -->|"registry"| m_members
   m_conversation -->|"notify"| m_usage
@@ -59,6 +60,7 @@ flowchart LR
   m_conversation -->|"fork"| m_execution
   m_diagnostics -->|"module-runner"| m_runtime
   m_distribution -->|"update"| m_runtime
+  m_execution -->|"throughline-runner"| m_runtime
   m_execution -->|"harnessCli (installed, watch)"| m_usage
   m_execution -->|"diagnostics"| m_integration
   m_execution -->|"registry"| m_members
@@ -73,6 +75,7 @@ flowchart LR
   m_execution -->|"reachability"| m_terminals
   m_execution -->|"HTTP/MCP"| m_integration
   m_execution -->|"gemini-web-seat (developerAccessAllowed only)"| m_gemini_web
+  m_gemini_web -->|"throughline-runner"| m_runtime
   m_gemini_web -->|"browser-gemini-tab"| m_browser
   m_gemini_web -->|"HTTP/MCP"| m_integration
   m_gemini_web -->|"lattice-seat"| m_lattice
@@ -283,7 +286,7 @@ flowchart LR
 | [記憶・知識](modules/memory/README.md) | ビスケット | memory |
 | [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) / bellteam.ratchet-remote.v1 (ratchet) |
 | [RTK](modules/rtk/README.md) | ドリリー | hook / harness-entries.json |
-| [実行環境・更新復旧](modules/runtime/README.md) | モリー | lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host / mcp-inventory / kitetab-launcher |
+| [実行環境・更新復旧](modules/runtime/README.md) | モリー | throughline-runner / lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host / mcp-inventory / kitetab-launcher |
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / workspace / docs-transfer / tool-mirror / project-instructions / privilege / maintenance |
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |

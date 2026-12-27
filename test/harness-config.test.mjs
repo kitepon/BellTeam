@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test, { before, after } from 'node:test'
 
 import { configureHarnesses, writeHarnessConfig } from '../src/harness-config.mjs'
+import { throughlineBinary } from '../src/throughline-runner.mjs'
 
 // These fixtures exercise legacy registration; resume-runtime tests the explicit fixed H1 base.
 const inheritedStateBase = process.env.AITERM_STATE_BASE
@@ -154,7 +155,7 @@ test('BellTeam設定の後に公式Throughline installを実行する', async ()
     run: async (command, args, options) => { calls.push([command, args, options.env.HOME]) },
     aitermHooks: async value => { calls.push(['aiterm', value]) },
   })
-  assert.deepEqual(calls, [['throughline', ['install', '--own-files'], home], ['products', home, '/relay/mcp-lazy'], ['aiterm', home]])
+  assert.deepEqual(calls, [[await throughlineBinary(), ['install', '--own-files'], home], ['products', home, '/relay/mcp-lazy'], ['aiterm', home]])
   assert.match(await readFile(join(home, '.codex/config.toml'), 'utf8'), /mcp_servers\.bellteam/u)
 })
 

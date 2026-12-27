@@ -279,9 +279,9 @@ test('読み直しが書きかけに当たった時は位置を変えず、記�
 
 test('Throughlineへv2で全文を求め、v2でない返事は受け取らない', async () => {
   const calls = []
-  const run = async (command, args) => { calls.push([command, args]); return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v2', status: 'delta', turns: [] }) } }
+  const run = async args => { calls.push(args); return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v2', status: 'delta', turns: [] }) } }
   await readObserverTurns({ project: '/p', afterCursor: 'c1', throughCursor: 'c2', pageToken: 't' }, { run })
-  assert.deepEqual(calls, [['throughline', ['observer-read', '--project', '/p', '--wire', 'v2', '--limit', '100', '--json', '--after-cursor', 'c1', '--through-cursor', 'c2', '--page-token', 't']]])
+  assert.deepEqual(calls, [['observer-read', '--project', '/p', '--wire', 'v2', '--limit', '100', '--json', '--after-cursor', 'c1', '--through-cursor', 'c2', '--page-token', 't']])
   const old = async () => ({ stdout: JSON.stringify({ schema: 'throughline.observer_read.v1', status: 'delta', turns: [] }) })
   await assert.rejects(readObserverTurns({ project: '/p' }, { run: old }), /THROUGHLINE_OBSERVER_READ_INVALID/)
 })
@@ -364,7 +364,7 @@ test('読み直しの記録は時刻付きの1行で追記し、書けなくて�
 
 test('since読みの引数は--since-completed-atだけで、cursor系を付けない', async () => {
   const calls = []
-  const run = async (command, args) => { calls.push(args); return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v2', status: 'since', turns: [] }) } }
+  const run = async args => { calls.push(args); return { stdout: JSON.stringify({ schema: 'throughline.observer_read.v2', status: 'since', turns: [] }) } }
   await readObserverTurns({ project: '/p', afterCursor: 'c1', sinceCompletedAt: 1234 }, { run })
   assert.deepEqual(calls, [['observer-read', '--project', '/p', '--wire', 'v2', '--limit', '100', '--json', '--since-completed-at', '1234']])
 })
