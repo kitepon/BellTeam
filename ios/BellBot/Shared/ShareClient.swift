@@ -70,7 +70,11 @@ struct ShareClient {
 
     private func send(_ request: URLRequest) async throws -> Data {
         let data: Data, response: URLResponse
-        do { (data, response) = try await session.data(for: request) } catch { throw Failure.network }
+        // A write is never resent, so it gets an empty pool instead of a connection that may have died while the user was typing (same rule as BellAPI.load).
+        let writeSession = request.httpMethod != "GET"
+            ? URLSession(configuration: session.configuration, delegate: session.delegate, delegateQueue: nil) : nil
+        defer { writeSession?.finishTasksAndInvalidate() }
+        do { (data, response) = try await (writeSession ?? session).data(for: request) } catch { throw Failure.network }
         guard let http = response as? HTTPURLResponse else { throw Failure.network }
         // Cloudflare Accessのログイン画面へ飛ばされた（クッキー切れ）なら、別のホストが応答する。
         if http.url?.host != request.url?.host || http.statusCode == 401 || http.statusCode == 403 { throw Failure.expired }
