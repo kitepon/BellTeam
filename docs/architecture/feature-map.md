@@ -80,6 +80,8 @@ flowchart LR
   m_gemini_web -->|"instructions"| m_members
   m_gemini_web -->|"seat-process"| m_runtime
   m_gemini_web -->|"bellteam.ratchet-rules.v1 (ratchet)"| m_ratchet
+  m_integration -->|"harnessCli (installed, watch)"| m_usage
+  m_integration -->|"mcp-inventory"| m_runtime
   m_integration -->|"conversation-read-arm"| m_conversation
   m_integration -->|"lattice-read-arm"| m_lattice
   m_integration -->|"turn"| m_execution

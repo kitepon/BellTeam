@@ -113,3 +113,25 @@ export function createMcpInventory({ store, userToolNames = async () => [], over
     resync: () => serialize(async () => { await applyNow(); return { sync: syncView() } }),
   }
 }
+
+// mcp-inventory.md "Registration after a CLI is installed": the pass that registers products cannot write for a CLI that is not there,
+// so it runs again when one appears. `installed` is the install button's path (awaited, before usage reports the CLI ready);
+// the watch covers a CLI installed by hand and found by a recheck.
+export function createCliRegistration({ harnessCli, resync, stopped = () => false }) {
+  const last = new Map(Object.values(harnessCli.installed() ?? {}).filter(({ state }) => state !== 'checking').map(({ harness, state }) => [harness, state]))
+  const run = async () => { if (!stopped()) await Promise.resolve(resync()).catch(() => process.stderr.write('BellTeam: CLI導入後のMCP登録を実行できませんでした\n')) }
+  const close = harnessCli.watch(({ harness, state }) => {
+    if (state === 'checking') return
+    const before = last.get(harness)
+    last.set(harness, state)
+    if (state === 'installed' && before !== undefined && before !== 'installed') void run()
+  })
+  return {
+    async installed(harness) {
+      if (last.get(harness) === 'installed') return
+      last.set(harness, 'installed')
+      await run()
+    },
+    close,
+  }
+}

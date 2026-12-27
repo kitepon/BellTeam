@@ -319,6 +319,7 @@
     "test/harness-entries.test.mjs",
     "test/personal-mcp-store.test.mjs",
     "test/mcp-inventory.test.mjs",
+    "test/mcp-cli-registration.test.mjs",
     "test/http-mcp-servers-api.test.mjs",
     "test/commercial-purity.test.mjs",
     "test/seat-runtime-personal-mcps.test.mjs",
