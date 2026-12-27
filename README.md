@@ -1,23 +1,25 @@
 <p align="center">
   <img src="https://raw.githubusercontent.com/kitepon/BellTeam/main/.github/og.png" width="1280" alt="BellTeam Observed Worlds GitHub banner by kitepon.dev showing 6-OS native clients and Lattice parallel orchestration" />
 </p>
-<p align="center"><em>Self-hosted MIT OSS multi-AI engineering organization runtime with 6 native OS clients and zero-PII billing.</em></p>
+<p align="center"><em>Self-hosted multi-AI engineering organization runtime with 6 native OS clients and zero-PII billing.</em></p>
 
 # BellTeam
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Source: MIT](https://img.shields.io/badge/Source-MIT-blue.svg)](LICENSE)
 [![Container: GHCR](https://img.shields.io/badge/GHCR-bellteam--server-2563eb)](https://github.com/kitepon/BellTeam/pkgs/container/bellteam-server)
 [![Platforms](https://img.shields.io/badge/Apps-iOS%20%7C%20iPadOS%20%7C%20macOS%20%7C%20Android%20%7C%20Windows%20%7C%20Linux-6147d4)](#native-clients-6-platforms)
 
 **English** · [日本語](README.ja.md)
 
-[Product Page](https://bellteam.kitepon.dev/en/) · [Quick Start](#quick-start-3-steps) · [Server Installation](docs/server-installation.en.md) · [Onboarding & Features](docs/onboarding.en.md) · [Server Administration](docs/server-administration.en.md) · [Current Design (JA)](docs/current-design.md) · [Docs Index](docs/README.md) · [MIT License](LICENSE)
+[Product Page](https://bellteam.kitepon.dev/en/) · [Quick Start](#quick-start-3-steps) · [Server Installation](docs/server-installation.en.md) · [Onboarding & Features](docs/onboarding.en.md) · [Server Administration](docs/server-administration.en.md) · [Current Design (JA)](docs/current-design.md) · [Docs Index](docs/README.md) · [MIT License (source)](LICENSE) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)
+
+BellTeam's source code is MIT-licensed. The server also bundles Lattice, licensed under PolyForm Noncommercial 1.0.0, which is free for noncommercial use. While your BellTeam subscription is active, you may also use it for business as part of BellTeam. Any other commercial use requires a separate license.
 
 **Run an autonomous team of AI coding & operations agents on your own machine — and direct conversations, code diffs, live browser handoffs, and approvals from native apps across phone, tablet, and desktop.**
 
 Built and maintained by [Quo](https://x.com/QLyun35332) at [kitepon.dev](https://kitepon.dev/en).
 
-> - **Your machine, your AI subscriptions.** Self-hosted Docker server (prebuilt multi-arch images on GitHub Container Registry `ghcr.io/kitepon/bellteam-server`) — free and MIT-licensed.
+> - **Your machine, your AI subscriptions.** Self-hosted Docker server (prebuilt multi-arch images on GitHub Container Registry `ghcr.io/kitepon/bellteam-server`) — free for noncommercial use.
 > - **Mix 5 AI harnesses in one team.** Assign **Claude Code, Codex, Grok, Cursor, and Antigravity** per member role; members collaborate directly via DMs, group rooms, schedules, and dependency charts.
 > - **Side-by-side Workspace & Isolated Live Browser.** Inspect files, edit with ETag locking, review Git diffs, send line-scoped instructions, and watch or take over an isolated Chromium browser right beside the chat.
 > - **Zero PII on any server (`login-billing`).** What is not held cannot leak — no Stripe, no customer database, and one App Store / Google Play subscription unlocks all 6 native OS clients via direct LAN QR confirmation.
@@ -114,13 +116,13 @@ All clients share one HTTP/SSE contract over direct LAN or Cloudflare Access:
 | Workspace Previews & Edits | Sandboxed opaque-origin previews for HTML, SVG, PDF, and Markdown; file edits use ETag optimistic concurrency locking. |
 | Ownership & Code Boundaries | Enforces 4-layer rule precedence (`User > Common > Role > Bot`), `who-owns.mjs` 2-step ownership gates, and Lattice function-level conflict detection. |
 
-## Open-Source Building Blocks
+## Building Blocks
 
-BellTeam integrates standalone MIT-licensed tools from the [kitepon.dev](https://kitepon.dev/en) ecosystem:
+BellTeam integrates standalone tools from the [kitepon.dev](https://kitepon.dev/en) ecosystem. They are MIT-licensed except Lattice (PolyForm Noncommercial 1.0.0; patent pending) and Approval Box (connector MIT, server and web AGPL-3.0):
 - **[Aiterm (`aiterm-mcp`)](https://github.com/kitepon/aiterm-mcp)** — Persistent terminal & multi-harness AI launcher with zero-polling `Steer` delivery
-- **[Lattice (`@quolu/lattice`)](https://github.com/kitepon/Lattice)** — Multi-agent schedulability compiler and code-boundary plan engine
+- **[Lattice (`@quolu/lattice`)](https://github.com/kitepon/Lattice)** — Multi-agent schedulability compiler and code-boundary plan engine (PolyForm Noncommercial 1.0.0)
 - **[Throughline](https://github.com/kitepon/Throughline)** — Cross-session memory, room context, and autonomous turn handoff
-- **[Approval Box](https://github.com/kitepon/approval-box)** — Asynchronous human-in-the-loop decision inbox for AI teams
+- **[Approval Box](https://github.com/kitepon/approval-box)** — Asynchronous human-in-the-loop decision inbox for AI teams (connector MIT; server and web AGPL-3.0)
 - **[login-billing](https://github.com/kitepon/login-billing)** — Zero-PII store billing and LAN QR device authentication across 6 targets
 - **[RepoPeek](https://github.com/kitepon/repopeek-mcp) & [RepoPatch](https://github.com/kitepon/repopatch-mcp)** — Least-privilege read/write GitHub MCP pair for atomic diff commits and Draft PRs
 
