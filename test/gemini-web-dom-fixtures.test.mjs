@@ -50,6 +50,13 @@ const consentReplay = async ([name, tool, always, once]) => {
 }
 test('consent-card-jp: the real CONSENT_OF and ALWAYS_BTN find the card and only its always-allow button (fixture-jp-consent)', () => consentReplay(['consent-card-jp', 'sendmessage', '常に許可', '今回のみ許可']))
 test('consent-card-en: the real CONSENT_OF and ALWAYS_BTN find the card and only its always-allow button (fixture-en-consent)', () => consentReplay(['consent-card-en', 'sendmessage', 'Always allow', 'Allow once']))
+test('consent-card-draft-approval: a card without 常に許可 is detected, has nothing to press, and stops counting once settled (fixture-draft-approval)', async () => {
+  const { sandbox } = await page('consent-card-draft-approval')
+  assert.match(runInNewContext(CONSENT_OF, sandbox), /許可する/u)
+  assert.equal(runInNewContext(ALWAYS_BTN, sandbox), null)
+  const settled = await page('consent-card-draft-approval', s => { for (const x of ['許可しない', '許可する']) Object.assign(findSpec(s, e => e.x === x).a, { disabled: '', 'aria-disabled': 'true' }) })
+  assert.equal(runInNewContext(CONSENT_OF, settled.sandbox), '')
+})
 test('finished-reply-ghost-stop: a finished reply with a visible stop-button and no send-button is a ghost Stop (fixture-ghost-stop)', async () => {
   const { sandbox } = await page('finished-reply-ghost-stop')
   const stops = sandbox.document.querySelectorAll(SEL.stop)
