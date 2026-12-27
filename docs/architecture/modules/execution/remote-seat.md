@@ -116,7 +116,7 @@ Wrong-target guard (kept): a remote member with no terminals/ingress ports (olde
 
 ## Terminal products' and user tools' MCP servers across a resume (I4b, bug-remote-seat-user-tool-resume)
 
-`target()` may return `mcpServers` (stdio definitions of KiteTab / agent-desktop / KiteRecall, claude only; [terminals README](../terminals/README.md)). Execution spreads them first into `mcp_config`, so `bellteam`, `call-bridge` and user tools win a name clash; no `replace`.
+`target()` may return `mcpServers` (stdio definitions of KiteTab / agent-desktop / KiteRecall for claude-code, and for Codex / Grok / Cursor / Antigravity from Aiterm 0.70.193 on both the container and the terminal; [terminals README](../terminals/README.md) decides which). Execution does not look at the harness: it spreads them first into `mcp_config`, so `bellteam`, `call-bridge` and user tools win a name clash; no `replace`.
 
 A resume of a hibernated seat must name the same MCP servers as its launch, else Aiterm answers `AGENT_RESUME_CONFLICT` and the transport closes the record and starts fresh (the conversation is lost). Execution cannot tell before the launch whether Aiterm will resume, so the refusal is the signal.
 
