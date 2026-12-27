@@ -95,7 +95,7 @@ struct ServerSetupView: View {
                             Image(systemName: "shippingbox").font(.title2)
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("はじめて使う").font(.headline)
-                                Text("Dockerの準備からアプリへの接続まで").font(.subheadline)
+                                Text("AIにおまかせ、またはPCの3ステップで準備します").font(.subheadline).multilineTextAlignment(.leading)
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
@@ -107,7 +107,7 @@ struct ServerSetupView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("server-installation-guide")
                     Text("サーバーを用意済みの方").font(.headline).padding(.top, 8)
-                    Text("同じマシンならhttp://localhost:18891、iPhone・iPadならLAN上のBellTeamのURLを入力してください。外部接続はHTTPSを使います。")
+                    Text("起動時に表示されたURL（同じPCなら http://localhost:18891、スマホや別PCなら http://192.168.x.x:18891 など）を入力します。外部接続にはHTTPSを使います。")
                         .foregroundStyle(BellTheme.muted)
                     TextField("BellTeamの接続先URL", text: $address, prompt: BellTheme.prompt("BellTeamの接続先URL"))
                         .textContentType(.URL)
@@ -117,6 +117,11 @@ struct ServerSetupView: View {
                         .padding(18)
                         .bellCard()
                         .accessibilityIdentifier("server-address")
+                    Button("ペースト", systemImage: "doc.on.clipboard") {
+                        if let text = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty { address = text }
+                    }
+                    .buttonStyle(.bordered).controlSize(.small)
+                    .accessibilityIdentifier("server-address-paste")
                     if let errorText {
                         Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger)
                     }

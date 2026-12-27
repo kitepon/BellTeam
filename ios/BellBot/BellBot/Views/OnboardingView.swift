@@ -6,6 +6,8 @@ struct OnboardingView: View {
     @State private var input = ""
     @State private var busy = false
     @State private var errorText: String?
+    @State private var selecting: String?
+    @State private var confirmingAntigravity: String?
 
     var body: some View {
         ZStack {
@@ -15,39 +17,54 @@ struct OnboardingView: View {
                     Text("BellTeamを始める")
                         .font(.system(size: 34, weight: .bold, design: .rounded))
                         .foregroundStyle(BellTheme.ink)
-                    Text("最初に使うAIを選んで公式サイトで認証します。設定は、そのあと案内役と会話しながら進められます。")
-                        .foregroundStyle(BellTheme.muted)
                     if let setup = store.setup {
                         if let notice = setup.harnessNotice {
                             Text(notice).font(.footnote).foregroundStyle(BellTheme.warning)
                         }
                         if setup.phase == "select_harness" {
-                            ForEach(setup.harnesses) { harness in
-                                Button { perform { try await store.chooseHarness(harness.id) } } label: {
-                                    HStack {
-                                        Text(harness.name).font(.headline)
-                                        Spacer()
-                                        Image(systemName: "arrow.right")
-                                    }.padding(22).bellCard()
-                                }.disabled(busy)
-                            }
+                            Text("最初に使うAIを1つ選んで公式サイトでログインします。ほかのAIも、あとから設定でいつでも追加できます。")
+                                .foregroundStyle(BellTheme.muted)
+                            ForEach(setup.harnesses) { harness in harnessCard(harness) }
                         } else {
-                            Text(setup.harnesses.first { $0.id == setup.harness }?.name ?? String(localized: "公式認証"))
-                                .font(.title2.bold())
+                            let name = setup.harnesses.first { $0.id == setup.harness }?.name ?? String(localized: "公式認証")
+                            HStack {
+                                Text("\(name) の公式ログイン").font(.title2.bold()).foregroundStyle(BellTheme.ink)
+                                Spacer()
+                                Menu("別のAIに変更") {
+                                    ForEach(setup.harnesses) { harness in
+                                        Button(harness.name) { choose(harness.id) }
+                                    }
+                                }.disabled(busy || store.setupAuthNeedsRefresh || errorText != nil)
+                            }
                             if let install = setup.install, install.isMissing || install.busy {
                                 // a451: the AI is not there yet. The server's sentence and its button come before any login.
-                                Text(install.message).foregroundStyle(install.isMissing ? BellTheme.warning : BellTheme.muted)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .accessibilityIdentifier("setup-install-message")
-                                if install.busy { ProgressView().controlSize(.small) }
-                                if install.canPress {
-                                    Button { perform { try await store.installSetupHarness() } } label: { Text(install.buttonTitle).frame(maxWidth: .infinity) }
-                                        .buttonStyle(.bellPrimary)
-                                        .disabled(busy)
-                                        .accessibilityIdentifier("setup-install")
+                                VStack(alignment: .leading, spacing: 12) {
+                                    Text(install.message).foregroundStyle(install.isMissing ? BellTheme.warning : BellTheme.muted)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                        .accessibilityIdentifier("setup-install-message")
+                                    if install.busy { ProgressView().controlSize(.small) }
+                                    if install.canPress {
+                                        Button { perform { try await store.installSetupHarness() } } label: { Text(install.buttonTitle).frame(maxWidth: .infinity) }
+                                            .buttonStyle(.bellPrimary)
+                                            .disabled(busy)
+                                            .accessibilityIdentifier("setup-install")
+                                    }
                                 }
+                                .padding(18).frame(maxWidth: .infinity, alignment: .leading).bellCard()
+                            } else if let auth = setup.auth, auth.status == .authenticated {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    Label("ログインが完了しました", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(BellTheme.success)
+                                    Text("案内役との会話を始めて、最初のAIチームを作れます。").foregroundStyle(BellTheme.muted)
+                                    Button { perform { try await store.startGuide() } } label: { Text("案内役との会話を始める").frame(maxWidth: .infinity) }
+                                        .buttonStyle(.bellPrimary)
+                                        .disabled(busy || store.setupAuthNeedsRefresh || errorText != nil)
+                                        .accessibilityIdentifier("setup-start-guide")
+                                }
+                                .padding(18).frame(maxWidth: .infinity, alignment: .leading).bellCard()
                             } else if let auth = setup.auth {
-                                Text(authenticationText(auth)).foregroundStyle(BellTheme.muted)
+                                if auth.status == .failed || auth.authUi == nil {
+                                    Text(authenticationText(auth)).foregroundStyle(BellTheme.muted)
+                                }
                                 AuthenticationInstructions(auth: auth, code: $input,
                                                            busy: busy || store.setupAuthNeedsRefresh || errorText != nil, onRespond: { response, ui in
                                     input = ""
@@ -61,19 +78,10 @@ struct OnboardingView: View {
                                     }
                                 })
                             }
-                            Button("認証を確認して始める") { perform { try await store.startGuide() } }
-                                .buttonStyle(.bellPrimary)
-                                .disabled(busy || store.setupAuthNeedsRefresh || errorText != nil
-                                          || setup.auth?.status != .authenticated)
                             Button("認証の状態を更新") { perform(method: "GET") { try await store.refreshSetup(explicit: true) } }.disabled(busy)
-                            Menu("使うAIを変更") {
-                                ForEach(setup.harnesses) { harness in
-                                    Button(harness.name) { perform { try await store.chooseHarness(harness.id) } }
-                                }
-                            }.disabled(busy || store.setupAuthNeedsRefresh || errorText != nil)
                         }
                     }
-                    if busy { ProgressView() }
+                    if busy && selecting == nil { ProgressView() }
                     if let errorText { Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger) }
                     Button("接続先を変更") { Task { await store.changeServer() } }.disabled(busy)
                 }.padding(28).frame(maxWidth: 560)
@@ -108,7 +116,62 @@ struct OnboardingView: View {
                 }
             }
         }
-        .onChange(of: store.setup?.auth) { _, _ in input = "" }
+        // Keyed on the guidance: a live screen changes every second and would erase the typed code.
+        .onChange(of: store.setup?.auth?.authUi) { _, _ in input = "" }
+        .alert("Antigravity用のGoogleアカウントを確認してください", isPresented: Binding(get: { confirmingAntigravity != nil }, set: { if !$0 { confirmingAntigravity = nil } })) {
+            Button("続ける") { if let id = confirmingAntigravity { choose(id) } }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("普段お使いのGoogleアカウントと分け、Antigravity専用のGoogleアカウントでログインすることをおすすめします。このまま進みますか？")
+        }
+    }
+
+    private func harnessCard(_ harness: HarnessOption) -> some View {
+        let active = selecting == harness.id
+        return Button {
+            if harness.id == "antigravity" { confirmingAntigravity = harness.id } else { choose(harness.id) }
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(harness.name).font(.headline).foregroundStyle(BellTheme.ink)
+                    if let cue = Self.cue(harness.id) { Text(cue).font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted) }
+                    if active {
+                        Text(harness.install?.isMissing == true ? "公式ツールを準備しています…（初回は20〜30秒ほどかかります）" : "公式ログイン画面を準備しています…")
+                            .font(BellTheme.secondaryFont).foregroundStyle(BellTheme.violet)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer()
+                if active { ProgressView() } else { Image(systemName: "chevron.right").foregroundStyle(BellTheme.ink) }
+            }
+            .padding(22).bellCard()
+            .overlay { if active { RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(BellTheme.violet, lineWidth: 1.5) } }
+            .contentShape(Rectangle())
+        }
+        // Plain: a default-style button gets a gray push-button bezel on the Mac and tints the card's text.
+        .buttonStyle(.plain)
+        .opacity(selecting == nil || active ? 1 : 0.45)
+        .disabled(busy)
+    }
+
+    private static func cue(_ id: String) -> LocalizedStringKey? {
+        switch id {
+        case "claude": "Claude Code（Claude Pro / Max または Anthropic API）"
+        case "codex": "OpenAI Codex（ChatGPT Plus / Pro または OpenAI API）"
+        case "grok": "xAI Grok CLI（xAI アカウントまたは API）"
+        case "cursor": "Cursor CLI（Cursor アカウント）"
+        case "antigravity": "Google Antigravity（AI専用のGoogleアカウントを推奨）"
+        default: nil
+        }
+    }
+
+    private func choose(_ id: String) {
+        guard !busy else { return }
+        selecting = id
+        perform {
+            defer { selecting = nil }
+            try await store.chooseHarness(id)
+        }
     }
 
     private func authenticationText(_ auth: SetupAuthentication) -> String {
