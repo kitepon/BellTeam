@@ -309,6 +309,8 @@ internal sealed class ServerGuideView : ScrollViewer
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto; HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Background = StartupBackdrop.Wash();
         var column = new StackPanel { MaxWidth = 720, Margin = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Center };
+        var prerequisite = MacUi.Text(AppStrings.ServerGuide_Prerequisite, 13, MacUi.Muted, margin: new Thickness(0, 0, 0, 12));
+        System.Windows.Automation.AutomationProperties.SetAutomationId(prerequisite, "server-installation-prerequisite"); column.Children.Add(prerequisite);
         // The card: icon tile and caption, then the copy button; Windows has no share sheet, so 「GitHubをブラウザーで開く」 stands where the Mac 「共有」 is.
         var intro = new StackPanel();
         var head = new Grid(); head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); head.ColumnDefinitions.Add(new ColumnDefinition());
@@ -322,7 +324,8 @@ internal sealed class ServerGuideView : ScrollViewer
         var repository = MacUi.Bordered(AppStrings.StartupViews_ServerGuideView_4, () => this.open(EmbeddedAsset.ProductUrl("repositoryUrl")), "\uE8A7"); repository.Margin = new Thickness(10, 0, 0, 0); repository.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(repository, 1); actions.Children.Add(repository);
         intro.Children.Add(actions); column.Children.Add(MacUi.Card(intro, new Thickness(18)));
         column.Children.Add(failure);
-        var body = new MarkdownView { FontSize = 18, Source = EmbeddedAsset.Text(BellTeam.Core.AppLanguage.ServerGuideDocument), Margin = new Thickness(0, 22, 0, 0) };
+        // The part above the marker is the card above; only the manual steps are rendered here.
+        var body = new MarkdownView { FontSize = 18, Source = EmbeddedAsset.Text(BellTeam.Core.AppLanguage.ServerGuideDocument).Split("<!-- MANUAL_SETUP_START -->")[^1], Margin = new Thickness(0, 22, 0, 0) };
         System.Windows.Automation.AutomationProperties.SetAutomationId(body, "server-installation-content"); column.Children.Add(body);
         var pc = MacUi.Primary(AppStrings.StartupViews_ServerGuideView_5, () => this.open(EmbeddedAsset.ProductUrl(BellTeam.Core.AppLanguage.ServerGuideUrlKey))); pc.Margin = new Thickness(0, 22, 0, 0); column.Children.Add(pc);
         copyGuide = MacUi.Bordered(AppStrings.StartupViews_ServerGuideView_6, () => Copy(EmbeddedAsset.ProductUrl(BellTeam.Core.AppLanguage.ServerGuideUrlKey).AbsoluteUri, copyGuide!), "\uE8C8"); copyGuide.Margin = new Thickness(0, 12, 0, 0); column.Children.Add(copyGuide);

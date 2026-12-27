@@ -270,8 +270,7 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="HarnessAuthenticationWindow_Render_11" xml:space="preserve"><value>Envia les dades</value></data>
   <data name="HarnessAuthenticationWindow_Render_12" xml:space="preserve"><value>No es pot verificar l'URL oficial. Actualitza l'estat.</value></data>
   <data name="HarnessAuthenticationWindow_Render_13" xml:space="preserve"><value>No s'ha pogut identificar sobre què s'ha d'actuar. Actualitza l'estat.</value></data>
-  <data name="HarnessAuthenticationWindow_Render_14" xml:space="preserve"><value>Codi d'autenticació</value></data>
-  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Enviant…</value></data>
+  <data name="HarnessAuthenticationWindow_Render_15" xml:space="preserve"><value>Autenticant…</value></data>
   <data name="HarnessAuthenticationWindow_Render_16" xml:space="preserve"><value>Envia el codi</value></data>
   <data name="HarnessAuthenticationWindow_Render_17" xml:space="preserve"><value>Obre el web oficial</value></data>
   <data name="HarnessAuthenticationWindow_Render_18" xml:space="preserve"><value>No s'ha pogut obrir el web oficial. {0}</value></data>
@@ -542,16 +541,13 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="MessageCard_replyButton_1" xml:space="preserve"><value>Respon</value></data>
   <data name="MessageCard_replyButton_2" xml:space="preserve"><value>Respon al missatge</value></data>
   <data name="OnboardingView_Accept_1" xml:space="preserve"><value>No s’ha pogut llegir l’estat de l’autenticació.</value></data>
-  <data name="OnboardingView_Description_1" xml:space="preserve"><value>Ja t’has autenticat. Confirma-ho i comença a parlar amb l’assistent.</value></data>
   <data name="OnboardingView_Description_2" xml:space="preserve"><value>Revisa els passos per autenticar-te.</value></data>
   <data name="OnboardingView_Description_3" xml:space="preserve"><value>L’autenticació ha fallat. Consulta el motiu que es mostra.</value></data>
   <data name="OnboardingView_Description_4" xml:space="preserve"><value>Esperant que acabi l’autenticació oficial.</value></data>
   <data name="OnboardingView_Render_1" xml:space="preserve"><value>Comença amb BellTeam</value></data>
-  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Tria la IA i autentica’t al seu web oficial. Després podràs continuar la configuració parlant amb l’assistent.</value></data>
+  <data name="OnboardingView_Render_2" xml:space="preserve"><value>Tria una IA per començar i inicia sessió al web oficial. Més endavant podràs afegir altres IA a la configuració.</value></data>
   <data name="OnboardingView_Render_3" xml:space="preserve"><value>Autenticació oficial</value></data>
-  <data name="OnboardingView_Render_4" xml:space="preserve"><value>Confirma i comença</value></data>
   <data name="OnboardingView_Render_5" xml:space="preserve"><value>Actualitza l’estat</value></data>
-  <data name="OnboardingView_Render_6" xml:space="preserve"><value>Canvia d’IA</value></data>
   <data name="OnboardingView_Render_7" xml:space="preserve"><value>Canvia de servidor</value></data>
   <data name="OnboardingView_RespondAsync_1" xml:space="preserve"><value>La pantalla d’autenticació s’ha actualitzat. Revisa’n l’estat abans de continuar.</value></data>
   <data name="OnboardingView_StartAsync_1" xml:space="preserve"><value>Completa l’autenticació oficial i torna-ho a comprovar.</value></data>
@@ -848,8 +844,8 @@ Vull configurar-ho</value></data>
   <data name="StartupViews_OpenUrl_1" xml:space="preserve"><value>No s’ha pogut obrir el navegador. {0}</value></data>
   <data name="StartupViews_Open_1" xml:space="preserve"><value>No s’ha trobat el recurs integrat {0}.</value></data>
   <data name="StartupViews_ProductUrl_1" xml:space="preserve"><value>Falta {0} a product.json.</value></data>
-  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Configura-ho amb IA</value></data>
-  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Passa l’URL de GitHub i la petició a una IA que pugui controlar el PC.</value></data>
+  <data name="StartupViews_ServerGuideView_1" xml:space="preserve"><value>Configuració amb IA (recomanada)</value></data>
+  <data name="StartupViews_ServerGuideView_2" xml:space="preserve"><value>Passa les instruccions a una IA que pugui controlar el PC (Claude Code, Codex, Cursor, etc.) perquè iniciï el servidor i introdueix l'URL que aparegui a la pantalla anterior.</value></data>
   <data name="StartupViews_ServerGuideView_3" xml:space="preserve"><value>Copia l’URL i la petició</value></data>
   <data name="StartupViews_ServerGuideView_4" xml:space="preserve"><value>Obre GitHub al navegador</value></data>
   <data name="StartupViews_ServerGuideView_5" xml:space="preserve"><value>Obre la guia i els fitxers per a PC</value></data>
@@ -857,9 +853,9 @@ Vull configurar-ho</value></data>
   <data name="StartupViews_ServerSetupView_10" xml:space="preserve"><value>Continua</value></data>
   <data name="StartupViews_ServerSetupView_2" xml:space="preserve"><value>Executa BellTeam al teu PC o servidor i connecta-t’hi amb l’app.</value></data>
   <data name="StartupViews_ServerSetupView_3" xml:space="preserve"><value>Primera vegada</value></data>
-  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>De preparar Docker a connectar l’app</value></data>
+  <data name="StartupViews_ServerSetupView_4" xml:space="preserve"><value>Deixa-ho en mans de la IA o fes-ho en 3 passos al PC</value></data>
   <data name="StartupViews_ServerSetupView_6" xml:space="preserve"><value>Ja tens servidor</value></data>
-  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Si és la mateixa màquina, introduïu «http://localhost:18891». Si és una altra de la mateixa xarxa, introduïu l’URL de BellTeam d’aquella màquina. Les connexions externes fan servir HTTPS.</value></data>
+  <data name="StartupViews_ServerSetupView_7" xml:space="preserve"><value>Introdueix l'URL que apareix en iniciar el servidor (http://localhost:18891 al mateix PC o http://192.168.x.x:18891 des del mòbil o un altre PC, per exemple). Per a connexions externes, fes servir HTTPS.</value></data>
   <data name="StartupViews_ServerSetupView_8" xml:space="preserve"><value>URL de BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_1" xml:space="preserve"><value>No es pot connectar a BellTeam</value></data>
   <data name="StartupViews_StartupFailureView_2" xml:space="preserve"><value>Comprova que el servidor funcioni i que el dispositiu sigui a la mateixa xarxa. Torna-ho a provar.</value></data>
@@ -1125,7 +1121,7 @@ Vull configurar-ho</value></data>
   <data name="Audit_ScheduleDeleteMessage" xml:space="preserve"><value>S’eliminarà la tasca programada «{0}». Se’n conservaran els resultats anteriors. Aquesta acció és irreversible.</value></data>
   <data name="Audit_Terms" xml:space="preserve"><value>Condicions d’ús</value></data>
   <data name="Audit_Operator" xml:space="preserve"><value>Gestió: kitepon.dev　Contacte: contact@kitepon.dev</value></data>
-  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continua sense subscripció (gratis: xat amb el guia durant la configuració inicial, consulta i exportació)</value></data>
+  <data name="FirstScreen_ContinueFree" xml:space="preserve"><value>Continua gratis amb la connexió al servidor i la configuració inicial</value></data>
   <data name="FirstScreen_Terms" xml:space="preserve"><value>Condicions d’ús</value></data>
   <data name="FirstScreen_Privacy" xml:space="preserve"><value>Política de privadesa</value></data>
   <data name="FirstScreen_Support" xml:space="preserve"><value>Assistència</value></data>
@@ -1195,4 +1191,36 @@ Vull configurar-ho</value></data>
   <data name="SettingsMcp_NotEditable" xml:space="preserve"><value>Aquest MCP no es pot modificar.</value></data>
   <data name="SettingsMcp_Gone" xml:space="preserve"><value>No s’ha trobat aquest MCP (ja s’ha suprimit).</value></data>
   <data name="SettingsMcp_Invalid" xml:space="preserve"><value>No s’han pogut acceptar les dades: {0}</value></data>
+  <data name="AuthGuide_LeadPasteCode" xml:space="preserve"><value>Inicia sessió al web oficial i enganxa el codi d'autenticació que aparegui.</value></data>
+  <data name="AuthGuide_LeadDeviceCode" xml:space="preserve"><value>Copia el codi de verificació següent, obre el web oficial i introdueix el codi per iniciar sessió.</value></data>
+  <data name="AuthGuide_LeadOpenUrl" xml:space="preserve"><value>Obre el web oficial i acaba d'iniciar sessió. La pantalla canviarà automàticament.</value></data>
+  <data name="AuthGuide_LeadSelect" xml:space="preserve"><value>Tria com vols iniciar sessió al web oficial.</value></data>
+  <data name="AuthGuide_Step1Open" xml:space="preserve"><value>1. Obre el web oficial i inicia sessió</value></data>
+  <data name="AuthGuide_Step1Caption" xml:space="preserve"><value>Si apareix un codi d'autenticació després d'iniciar sessió, copia'l.</value></data>
+  <data name="AuthGuide_CopyUrl" xml:space="preserve"><value>Copia l'URL</value></data>
+  <data name="AuthGuide_Step1Code" xml:space="preserve"><value>1. Copia el codi de verificació</value></data>
+  <data name="AuthGuide_Step2Code" xml:space="preserve"><value>2. Obre el web oficial i introdueix el codi</value></data>
+  <data name="AuthGuide_WaitingDevice" xml:space="preserve"><value>Esperant que s'iniciï la sessió…</value></data>
+  <data name="AuthGuide_Step2Paste" xml:space="preserve"><value>2. Enganxa el codi d'autenticació que aparegui</value></data>
+  <data name="AuthGuide_CodePrompt" xml:space="preserve"><value>Enganxa el codi d'autenticació</value></data>
+  <data name="AuthGuide_Paste" xml:space="preserve"><value>Enganxa</value></data>
+  <data name="AuthGuide_WaitingBrowser" xml:space="preserve"><value>Esperant que iniciïs sessió al navegador… (La pantalla canviarà automàticament)</value></data>
+  <data name="AuthGuide_TerminalDisclosure" xml:space="preserve"><value>Mostra el terminal i les tecles premudes (si tens problemes)</value></data>
+  <data name="AuthGuide_TerminalStarting" xml:space="preserve"><value>Iniciant la CLI…</value></data>
+  <data name="Onboarding_PhaseTitle" xml:space="preserve"><value>Inici de sessió oficial de {0}</value></data>
+  <data name="Onboarding_SwitchAi" xml:space="preserve"><value>Canvia d'IA</value></data>
+  <data name="Onboarding_DoneTitle" xml:space="preserve"><value>Sessió iniciada</value></data>
+  <data name="Onboarding_DoneBody" xml:space="preserve"><value>Pots parlar amb l'assistent per crear el teu primer equip d'IA.</value></data>
+  <data name="Onboarding_StartGuide" xml:space="preserve"><value>Parla amb l'assistent</value></data>
+  <data name="Onboarding_CueClaude" xml:space="preserve"><value>Claude Code (Claude Pro / Max o Anthropic API)</value></data>
+  <data name="Onboarding_CueCodex" xml:space="preserve"><value>OpenAI Codex (ChatGPT Plus / Pro o OpenAI API)</value></data>
+  <data name="Onboarding_CueGrok" xml:space="preserve"><value>xAI Grok CLI (compte de xAI o API)</value></data>
+  <data name="Onboarding_CueCursor" xml:space="preserve"><value>Cursor CLI (compte de Cursor)</value></data>
+  <data name="Onboarding_CueAntigravity" xml:space="preserve"><value>Google Antigravity (es recomana un compte de Google exclusiu per a la IA)</value></data>
+  <data name="Onboarding_AntigravityTitle" xml:space="preserve"><value>Comprova el compte de Google per a Antigravity</value></data>
+  <data name="Onboarding_AntigravityBody" xml:space="preserve"><value>Et recomanem que iniciïs sessió amb un compte de Google exclusiu per a Antigravity, diferent del que fas servir habitualment. Vols continuar?</value></data>
+  <data name="Onboarding_PreparingInstall" xml:space="preserve"><value>Preparant l'eina oficial… (La primera vegada triga uns 20–30 segons)</value></data>
+  <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Preparant la pantalla oficial d'inici de sessió…</value></data>
+  <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>El servidor de BellTeam funciona en un Mac, un PC amb Windows o Linux (cal més que un mòbil). Si ja està en marxa, introdueix l'URL a la pantalla anterior.</value></data>
+  <data name="FirstScreen_FreeScope" xml:space="preserve"><value>La guia d'instal·lació del servidor, la configuració inicial amb l'assistent, la consulta i l'exportació són gratuïtes</value></data>
 </root>

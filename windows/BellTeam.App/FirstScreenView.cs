@@ -53,7 +53,12 @@ internal sealed class FirstScreenView : StackPanel
     // F10/F5: the free way in (guide chat, reading and export need no subscription), a compact way out once signed in, and the legal links of the store listing.
     private void Footer(bool signedIn)
     {
-        if (continueFree is not null) Children.Add(Button(AppStrings.FirstScreen_ContinueFree, Fill, Ink, continueFree, "first-screen-continue-free", bordered: true));
+        if (continueFree is not null)
+        {
+            Children.Add(Button(AppStrings.FirstScreen_ContinueFree, Fill, Ink, continueFree, "first-screen-continue-free", bordered: true));
+            var scope = Text(AppStrings.FirstScreen_FreeScope, 12, Muted, null, new Thickness(0, 6, 0, 0)); scope.TextAlignment = TextAlignment.Center; scope.HorizontalAlignment = HorizontalAlignment.Center;
+            System.Windows.Automation.AutomationProperties.SetAutomationId(scope, "first-screen-free-scope"); Children.Add(scope);
+        }
         if (signedIn)
         {
             var exit = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };

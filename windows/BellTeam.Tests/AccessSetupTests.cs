@@ -133,7 +133,7 @@ public sealed class AccessSetupTests
             Click(view, "認証コードを送る"); Settle(view); Assert.Equal(1, posts); Assert.Empty(input.Password);
             Assert.All(Descendants<TextBlock>(view), text => Assert.DoesNotContain(FakeSecret, text.Text));
             // Mac setupAuthNeedsRefresh: after a failed reply nothing is sent again until the status is refreshed.
-            Assert.NotNull(view.ErrorText); Assert.False(Named(view, "認証コードを送る").IsEnabled); Assert.False(Named(view, "認証を確認して始める").IsEnabled); Assert.False(input.IsEnabled);
+            Assert.NotNull(view.ErrorText); Assert.False(Named(view, "認証コードを送る").IsEnabled); Assert.DoesNotContain(Descendants<Button>(view), button => System.Windows.Automation.AutomationProperties.GetName(button) == "案内役との会話を始める"); Assert.False(input.IsEnabled);
             input.Password = FakeSecret; typeof(OnboardingView).GetMethod("Deactivated", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(view, [null, EventArgs.Empty]); Assert.Empty(input.Password);
             input.Password = FakeSecret; view.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent)); Assert.Empty(input.Password);
             Click(view, "認証の状態を更新"); Settle(view); Assert.Null(view.ErrorText); Assert.True(input.IsEnabled); Assert.Equal(1, posts);
@@ -165,20 +165,46 @@ public sealed class AccessSetupTests
     {
         RunSta(() =>
         {
-            var posts = 0; var left = new List<string>();
+            var posts = 0; var left = new List<string>(); var done = PasteCode.Replace("\"status\":\"waiting\"", "\"status\":\"authenticated\"");
+            var read = PasteCode;
             using var api = new BellApi(new("http://localhost/"), new StubHandler((request, _) =>
             {
-                if (request.Method == HttpMethod.Post) { posts++; Assert.EndsWith("/setup/start", request.RequestUri!.AbsolutePath); return Task.FromResult(StubHandler.Json(posts == 1 ? PasteCode : ReadyState)); }
-                return Task.FromResult(StubHandler.Json(PasteCode));
+                if (request.Method == HttpMethod.Post) { posts++; Assert.EndsWith("/setup/start", request.RequestUri!.AbsolutePath); return Task.FromResult(StubHandler.Json(posts == 1 ? done : ReadyState)); }
+                return Task.FromResult(StubHandler.Json(read));
             }));
             var view = new OnboardingView(new SetupApi(api), JsonSerializer.Deserialize<SetupState>(PasteCode, BellApi.Json)!, state => { left.Add(state.Phase); return Task.CompletedTask; }, () => { });
             var input = Descendants<PasswordBox>(view).Single(); input.Password = FakeSecret;
             Click(view, "認証の状態を更新"); Settle(view); Assert.Equal(FakeSecret, input.Password); Assert.Equal(0, posts);
+            read = done; Click(view, "認証の状態を更新"); Settle(view); Assert.Empty(Descendants<PasswordBox>(view)); Assert.Empty(input.Password);
             // Not ready yet: the Mac message, and the app stays on this screen.
-            Click(view, "認証を確認して始める"); Settle(view); Assert.Equal(1, posts); Assert.Empty(left); Assert.Equal("公式認証を完了してから、もう一度確認してください。", view.ErrorText);
+            Click(view, "案内役との会話を始める"); Settle(view); Assert.Equal(1, posts); Assert.Empty(left); Assert.Equal("公式認証を完了してから、もう一度確認してください。", view.ErrorText);
             Click(view, "認証の状態を更新"); Settle(view);
-            Click(view, "認証を確認して始める"); Settle(view); Assert.Equal(2, posts); Assert.Equal(new[] { "ready" }, left.ToArray()); Assert.Empty(input.Password);
+            Click(view, "案内役との会話を始める"); Settle(view); Assert.Equal(2, posts); Assert.Equal(new[] { "ready" }, left.ToArray());
             view.Dispose();
+        });
+    }
+    // The pasted code goes to the live terminal as one line; an antigravity sign-in asks first and a declined answer sends nothing.
+    [Fact]
+    public void OnboardingSendsThePastedCodeToTheLiveTerminalAndAsksBeforeAntigravity()
+    {
+        RunSta(() =>
+        {
+            var sent = new List<string>();
+            var live = PasteCode.Replace("\"input_required\":true,", "\"input_required\":true,\"session_id\":\"owned\",\"terminal\":{\"screen\":\"\\n\\nPaste code   \\n\\n\",\"alive\":true,\"seq\":1},");
+            using var api = new BellApi(new("http://localhost/"), new StubHandler(async (request, token) =>
+            {
+                if (request.Method == HttpMethod.Post) sent.Add(await request.Content!.ReadAsStringAsync(token));
+                return StubHandler.Json(live);
+            }));
+            var view = new OnboardingView(new SetupApi(api), JsonSerializer.Deserialize<SetupState>(live, BellApi.Json)!, _ => Task.CompletedTask, () => { });
+            Assert.False(Descendants<Expander>(view).Single().IsExpanded);
+            Assert.Equal("Paste code", Descendants<TextBox>(view).Single(box => System.Windows.Automation.AutomationProperties.GetAutomationId(box) == "harness-auth-terminal").Text);
+            Descendants<PasswordBox>(view).Single().Password = " abc\r\n"; Click(view, "認証コードを送る"); Settle(view);
+            Assert.Equal(["""{"session_id":"owned","text":"abc","submit":true}"""], sent); view.Dispose();
+
+            const string choose = """{"phase":"select_harness","harnesses":[{"id":"antigravity","name":"Antigravity"}],"complete":false,"auth":null}""";
+            var asked = 0; var refused = new OnboardingView(new SetupApi(api), JsonSerializer.Deserialize<SetupState>(choose, BellApi.Json)!, _ => Task.CompletedTask, () => { }, confirmAntigravity: () => { asked++; return false; });
+            Click(refused, "Antigravity"); Settle(refused); Assert.Equal((1, 1), (asked, sent.Count)); refused.Dispose();
         });
     }
     [Fact]
@@ -254,7 +280,7 @@ public sealed class AccessSetupTests
             Assert.Equal("https://github.com/kitepon/BellTeam\nこれセットアップしたい", ServerGuideView.AiRequest);
             var copied = new List<string>(); var opened = new List<Uri>();
             var guide = new ServerGuideView(copied.Add, opened.Add);
-            Assert.Contains("AIにセットアップを任せる", Descendants<TextBlock>(guide).Select(text => text.Text)); Assert.Contains("GitHubのURLと依頼文を、PCを操作できるAIへ渡します。", Descendants<TextBlock>(guide).Select(text => text.Text));
+            Assert.Contains("AIにセットアップを任せる（おすすめ）", Descendants<TextBlock>(guide).Select(text => text.Text)); Assert.Contains("PCを操作できるAI（Claude Code・Codex・Cursor 等）へ渡して起動し、表示されたURLを前の画面に入力します。", Descendants<TextBlock>(guide).Select(text => text.Text));
             Click(guide, "URLと依頼文をコピー"); Assert.Equal(new[] { ServerGuideView.AiRequest }, copied.ToArray()); Assert.Equal("コピーしました", System.Windows.Automation.AutomationProperties.GetName(Descendants<Button>(guide).First()));
             // The copy button then shows a check icon (E73E) in place of the copy icon (E8C8).
             Assert.Equal("\uE73E", ((TextBlock)((StackPanel)Descendants<Button>(guide).First().Content).Children[0]).Text);
@@ -262,7 +288,9 @@ public sealed class AccessSetupTests
             Click(guide, "GitHubをブラウザーで開く"); Click(guide, "PCで読む手順と配布ファイルを開く");
             Assert.Equal(new[] { "https://github.com/kitepon/BellTeam", "https://github.com/kitepon/BellTeam/blob/main/docs/server-installation.md" }, opened.Select(address => address.AbsoluteUri).ToArray());
             // The body is the bundled installation guide, rendered by the shared markdown view.
-            Assert.Contains("アプリからBellTeamを使い始める", new TextRange(Descendants<MarkdownView>(guide).Single().Document.ContentStart, Descendants<MarkdownView>(guide).Single().Document.ContentEnd).Text);
+            // Only the manual steps: the AI path is the card above, and no raw marker shows.
+            var body = Descendants<MarkdownView>(guide).Single().Document; var markdownText = new TextRange(body.ContentStart, body.ContentEnd).Text;
+            Assert.Contains("自分で進める（PCで3ステップ）", markdownText); Assert.DoesNotContain("AIにセットアップを任せる", markdownText); Assert.DoesNotContain("<!--", markdownText);
         });
     }
     [Fact]
