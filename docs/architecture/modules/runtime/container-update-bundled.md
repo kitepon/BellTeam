@@ -125,6 +125,28 @@ flowchart LR
 
 Ports: entry `execute_installer(updater, plan, directory)` (runtime owner); input the target image file above; state owner `installation/normal.json` (written only from the saved generation after verification, as before); failure codes above. Release step (Molly): after publishing the sidecar image, update `scripts/browser-sidecar-service.json` in a normal main PR before the Body that carries it is built. The file must be in `scripts/package-server.mjs` (the Body image is packaged from that allowlist; Centi 41842efe found it missing). On a bundled install the container-updater runs from the Body image, so the sidecar moves on the swap done by the NEW updater (the second swap); on a host updater the root code is installed first and the first swap moves it. The first Body with this file moves the sidecar only after the root updater code of that Body is installed (root code path), because the running updater is still the old code.
 
+## Built-in browser is part of the standard installation (default-on, Molly 2026-12-27 JST)
+
+Owner directive 2026-12-27 13:31 JST. The shipped `distribution/server/compose.yaml` contains the `bellteam-browser` service, the `browser-profiles` volume and the body environment `BELLTEAM_BROWSER_SIDECAR` (no body mount, port or network change). The default image there is the SAME digest as `scripts/browser-sidecar-service.json` (a test keeps them equal), with `BELLTEAM_BROWSER_IMAGE_DIGEST` beside it, so a fresh install is converged and `/v1/status` reports the pin. `compose.browser-sidecar.yaml` stays as an empty `services: {}` file so an existing `COMPOSE_FILE` that names it keeps working; an older local copy of it still overlays (identical entries merge).
+
+| path into the sidecar | actor | result |
+|---|---|---|
+| fresh install, `sh install.sh` | new compose.yaml | pulled and started with the body |
+| existing install, re-downloaded compose.yaml + `sh install.sh` | new compose.yaml | same |
+| `sh install.sh --no-pull` and the sidecar image is absent | install.sh, before anything is stopped | pulls only that image; failure exits non-zero, running body untouched |
+| existing install, Update Center Body swap | old updater moves the Body only; the NEW updater then reports not converged (`UPDATE_CONVERGE`, t2s) and its rerun adds the service | sidecar present after the second run |
+
+Converge and add rule (replaces the first row of the t2s table above): "the target Body ships the service" = `/app/compose.yaml` of that image has `services.bellteam-browser`, read with the image (`docker run cat` + `docker compose config --format json`).
+
+| installed normal | Body's compose.yaml | `sidecar_converged` | `apply_sidecar` on swap |
+|---|---|---|---|
+| no `bellteam-browser` | ships it | false (one more run of the same Body) | add service, `volumes.browser-profiles` (name `<project>_browser-profiles`) and body env `BELLTEAM_BROWSER_SIDECAR`; then image and limits from the pin, image pulled |
+| no `bellteam-browser` | does not ship it (older Body) | true | unchanged |
+| no `bellteam-browser` | read fails | true (no extra swap) | job fails `HOST_UPDATE_SIDECAR_UNAVAILABLE` before any change |
+| has it | any | unchanged t2s rule | unchanged t2s rule |
+
+Self-exit: the rerun saves a normal that has the service, so `converged` becomes true. A failed add, pull or start recovers with `previous-normal.json` (no sidecar) and the previous Body; the Body stays on the new image when only the converge run fails, and the offer returns for a retry. An orphan sidecar container may remain after recover; it holds only the browser profile volume. There is no opt-out switch (not requested).
+
 ## 再接続・後続の公開installer
 
 `createUpdateClients()`とMolly親DIはcontainer専用socketと既module socketを分ける。専用mountが無い旧Hostのみ同clientへ戻り、専用service起動待ちや通信欠測で別backendへfallbackしない。保存UUIDのGETだけを再開し、worker不在/未受領/作用不明を推測で再起動しない。

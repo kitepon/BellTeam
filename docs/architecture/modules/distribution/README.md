@@ -78,6 +78,17 @@ index digest to the already authorized product lab.
 
 After the normal completion line (`iPhone・iPad・別のMacなどからは、このマシンのLANアドレスの<port>番へ接続できます。`), `install.sh` performs best-effort IPv4 detection (or reads `BELLTEAM_INSTALL_LAN_IP` when set), validates strict 4-octet numeric IPv4 while excluding `127.*`, `0.*`, and link-local `169.254.*`, and prints `このマシンのLAN接続先候補: http://<LAN-IP>:<port>`. When stdout is a TTY (or `BELLTEAM_INSTALL_QR=1`), `BELLTEAM_INSTALL_QR` is not `0`, and `qrencode` is installed, it additionally prints an ANSI UTF-8 QR code for that URL. Missing tools, non-TTY output, or invalid/unresolvable IPs never fail or block installation.
 
+## Built-in browser sidecar in the standard installation
+
+The commercial `compose.yaml` starts `bellteam-browser` by default (Owner 2026-12-27). Composition, existing-install paths and the image pin: [runtime/container-update-bundled.md](../runtime/container-update-bundled.md) "Built-in browser is part of the standard installation". Publishing a new sidecar image updates `scripts/browser-sidecar-service.json` and the `compose.yaml` default in one PR.
+
+```mermaid
+flowchart LR
+  Compose[compose.yaml: bellteam + bellteam-browser] --> Install[install.sh]
+  Pin[scripts/browser-sidecar-service.json] -.same digest, tested.- Compose
+  Install --> Body[bellteam] -->|BELLTEAM_BROWSER_SIDECAR| Sidecar[bellteam-browser / browser-profiles volume]
+```
+
 ## 開発者向け profile
 
 src/distribution-profile.mjs は開発者の環境用の profile で、このモジュールが持つ。一般配布物は distribution/server/distribution-profile.mjs を使う（business-artifacts.md）。
