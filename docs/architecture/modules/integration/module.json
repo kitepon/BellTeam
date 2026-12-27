@@ -15,6 +15,14 @@
   ],
   "uses": [
     {
+      "module": "usage",
+      "port": "harnessCli (installed, watch)"
+    },
+    {
+      "module": "runtime",
+      "port": "mcp-inventory"
+    },
+    {
       "module": "conversation",
       "port": "conversation-read-arm"
     },

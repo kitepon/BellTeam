@@ -8,7 +8,7 @@ import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
-import { createMcpInventory } from './mcp-inventory.mjs'
+import { createCliRegistration, createMcpInventory } from './mcp-inventory.mjs'
 import { createDeviceRoleApi } from './usage/device-roles.mjs'
 import { createMcpBridgeServer, createRemoteSeatIngress, createRemoteSeatServer, createSeatMcp, internalApi, mcpBridgeConfig } from './seat-mcp.mjs'
 import { createBugHubSecurity } from './bughub-security.mjs'
@@ -59,6 +59,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       for (const bot of bots.values()) if (running.has(bot.id)) transport.stopForConfiguration(bot).catch(() => process.stderr.write('BellTeam: MCP設定をメンバーへ反映できませんでした (' + bot.id + ')\n'))
     },
   }) : null
+  const harnessCli = services.usageAssembly?.harnessCli
+  const cliRegistration = mcpInventory && harnessCli ? createCliRegistration({ harnessCli, resync: () => mcpInventory.resync(), stopped: () => stopRequested }) : null
+  if (cliRegistration) services.usageServices.cliRegistration = cliRegistration
   const webGatewayControl = createWebGatewayControl({ gateway: () => gateway, notify: () => services.updateCenter.notify() })
   const serverOptions = {
     webGatewayControl,
@@ -254,7 +257,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const close = () => {
     closing ??= (async () => {
       // Both close paths: no further startup step or remote seat bind/retry once disposal begins.
-      stopRequested = true; services.remoteSeatListener?.close()
+      stopRequested = true; services.remoteSeatListener?.close(); cliRegistration?.close()
       const errors = []
       for (const stop of [
         () => quiesceEndpoint?.close(),
@@ -293,7 +296,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   let stopping = null
   const stop = () => {
     stopping ??= (async () => {
-      stopRequested = true; services.remoteSeatListener?.close()
+      stopRequested = true; services.remoteSeatListener?.close(); cliRegistration?.close()
       interrupt()
       await contact('onShutdownSignal', SHUTDOWN_SIGNAL_MS, { phase: started ? 'running' : 'starting' })
       await starting?.catch(() => {})

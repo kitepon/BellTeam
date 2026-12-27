@@ -245,7 +245,11 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
         break
       }
       case 'cli.probe': result = await cliPort().probe(params.harness); break
-      case 'cli.install': result = await cliPort().install(params.harness); break
+      case 'cli.install':
+        result = await cliPort().install(params.harness)
+        // Registered before usage learns the CLI is ready, so no seat starts without its MCP entries and hooks.
+        await getServices().cliRegistration?.installed(params.harness)
+        break
       default: throw usageError('USAGE_EFFECT_UNSUPPORTED')
     }
     if (!usageEffectResultValid(method, result)) throw usageError('USAGE_EFFECT_RESULT_INVALID', 502)
