@@ -24,7 +24,7 @@ graph LR
     SEAT["seat CLI"] --> LA["bellteam-kitetab launcher (runtime, new)"]
     LA --> KT["kitetab mcp / ab"]
     KT --> RL["kitetab relay (one per bot)"]
-    RL -->|"P-CDP: seat-authenticated CDP upgrade"| BR["browser module (Ink)"]
+    RL -->|"P-CDP: filtered CDP upgrade"| BR["browser module (Ink)"]
     BM["browser-mcp (unchanged)"] --> BR
   end
   subgraph SC["bellteam-browser (image and egress rules unchanged)"]
@@ -56,29 +56,68 @@ graph LR
 
 | Port | Provider | Input -> output | State owner | Failure |
 | --- | --- | --- | --- | --- |
-| P-UP: `kitetab relay` upstream endpoint (**new, KiteTab**) | Isabel | env `KITETAB_UPSTREAM_URL` (ws URL) and `KITETAB_UPSTREAM_HEADERS` (JSON), never argv; replaces the `DevToolsActivePort` lookup. Without them behaviour is as today | relay | upstream refused: client closed 1011 with the reason |
-| P-CDP: `browser-cdp` (**new, browser**) | Ink | seat-authenticated WebSocket upgrade on the internal port -> CDP of the caller's own slot. Body resolves the slot with the existing `profileMode` rule and ensures it; the caller cannot name a slot | browser | 403 for `owner` and `gemini-*` slots (below); sidecar errors pass through as `BROWSER_SIDECAR_*` |
-| P-LAUNCH: `bellteam-kitetab mcp|ab` | runtime (Molly) | ensure the bot's relay (`--port 0`, state file private to the bot, not the shared `~/.config/kitetab`), then run `kitetab` with `--scope <botId>` | relay process and state file | relay does not answer in 10 s: exit with the reason; the next call retries |
+| P-UP: `kitetab relay` upstream endpoint (**new, KiteTab**) | Isabel | env `KITETAB_UPSTREAM_URL`, `KITETAB_UPSTREAM_HEADERS` (JSON), never argv; replaces the `DevToolsActivePort` lookup. `KITETAB_IDLE_EXIT_MS`: exit after that long without a client. All unset = behaviour as today | relay | upstream refused: client closed 1011 with the refusal body as the reason, not only the status code |
+| P-CDP: `browser-cdp` (**new, browser**) | Ink | WebSocket upgrade on the internal port -> **filtered** CDP of the caller's slot (3.2) | browser | refusal body names BellTeam's reason: `BELLTEAM_CDP_OWNER_PROFILE`, `BELLTEAM_CDP_ENGINE_EXTERNAL`, `BROWSER_CAPACITY`, the runtime's error during a restart job, `BROWSER_SIDECAR_*` |
+| P-LAUNCH: `bellteam-kitetab mcp|ab` | runtime (Molly) | under a per-bot lock, ensure the bot's relay (`--port 0`, state file private to the bot, not the shared `~/.config/kitetab`), then run `kitetab` with `--scope <botId>` | relay process and state file | relay does not answer in 10 s: exit with the reason; the next call retries |
 
-Named protection of the P-CDP 403: raw CDP reads every cookie. `browser-mcp` never returns cookies, so offering raw CDP on the Owner's logged-in profile would be a privilege escalation. Exit: use `browser-mcp` on that profile, or the Owner changes the bot's profile mode.
+**Precondition (SEC-359, task b1):** today a seat process can call the sidecar API directly. Every rule in 3.2 is void until only the Body server can reach the sidecar. I2 does not ship before b1 is live.
 
-Requirements on the browser module that come with P-CDP (Ink):
+**Who the caller is.** P-CDP uses the existing internal-port seat header (`X-Bellteam-Seat`), the same one `browser-mcp` uses. It is a name, not a secret, it has no lifetime, and all seats run as one user: a Bot can send another Bot's name. P-CDP therefore does **not** separate Bots from each other as a security boundary (no change from today). What it protects (owner profile, sidecar files, engine-typed credentials, other connections' tabs) holds whatever name is sent.
 
-1. `sweepTabs` on driver creation closes every page not in the engine's session table, which would close KiteTab tabs on a shared slot. It must only close tabs the engine itself created.
-2. A connected relay keeps a slot from being idle-reclaimed. The P-CDP proxy closes a connection that has carried no client command for 10 minutes; the relay reconnects on the next client.
+**Slot.** Taken from the saved `profileMode` setting only; there is no per-call override.
 
-### 3.2 State (per bot relay)
+### 3.2 P-CDP filter (enforced in the Body, never in the relay)
+
+| Rule | Content |
+| --- | --- |
+| Targets | A connection sees and drives only targets it created and their children (iframes, popups). Engine, Owner and other connections' targets are absent from `Target.*` results and events and cannot be attached. Browser-wide shared targets (shared / service workers not owned by it) are absent. When the connection closes, its targets are closed |
+| URLs | `Target.createTarget` and `Page.navigate`: `http`, `https`, `about:blank` only, through the same `assertSafeNavigationUrl` as the engine |
+| Files | `DOM.setFileInputFiles`: only paths inside that slot's staged upload folder. `Input.dispatchDragEvent` with `data.files`: refused |
+| Cookies | **Not exposed.** No cookie method; `Network.*ExtraInfo` events are dropped and `Cookie` / `Set-Cookie` headers removed. The Bot uses the slot's logins but cannot copy them (page script still sees non-HttpOnly cookies of its own page, as with any page operation) |
+| Methods | Allow list; anything else is answered with an error that names the method |
+
+Allowed methods (initial list):
+
+| Domain | Methods |
+| --- | --- |
+| Browser | `getVersion`, `close` (closes this connection's targets only) |
+| Target | `setDiscoverTargets`, `setAutoAttach`, `attachToBrowserTarget`, `attachToTarget`, `detachFromTarget`, `getTargets`, `getTargetInfo`, `createTarget`, `closeTarget` |
+| Page | `enable`, `navigate`, `reload`, `getNavigationHistory`, `navigateToHistoryEntry`, `getFrameTree`, `getLayoutMetrics`, `captureScreenshot`, `handleJavaScriptDialog`, `setLifecycleEventsEnabled`, `addScriptToEvaluateOnNewDocument`, `createIsolatedWorld`, `setInterceptFileChooserDialog`, `startScreencast`, `stopScreencast`, `screencastFrameAck` |
+| Runtime | `enable`, `evaluate`, `callFunctionOn`, `getProperties`, `releaseObject`, `releaseObjectGroup`, `runIfWaitingForDebugger`, `addBinding` |
+| DOM, DOMSnapshot, Accessibility | read methods, `DOM.focus`, `DOM.scrollIntoViewIfNeeded`, `DOM.setFileInputFiles` (rule above) |
+| Input | `dispatchKeyEvent`, `dispatchMouseEvent`, `dispatchTouchEvent`, `insertText`, `dispatchDragEvent` (rule above) |
+| Emulation | `set*` for viewport, media, user agent, locale, timezone, geolocation, focus |
+| Network, Log | `enable`, `disable`, `getResponseBody`, `getRequestPostData` |
+
+Not allowed, among others: `Storage`, `Fetch`, `Extensions`, `IO`, `Tracing`, download behaviour, `Network.loadNetworkResource`. Consequence: performance tracing of `chrome-devtools-mcp` is unavailable on the server. I2 records what the two pinned clients actually send; every addition to this list is reviewed by audit.
+
+Required tests (I2): a `file://` navigation and a file path outside the upload folder are refused; an engine tab on `accounts.google.com` is neither listed nor attachable; two connections on `shared` cannot see each other's tabs; no cookie value crosses the port; a seat cannot reach the sidecar directly (b1).
+
+### 3.3 Slot lifetime with a P-CDP connection (browser module)
+
+| Event | Behaviour |
+| --- | --- |
+| Last `browser-mcp` session of the slot closes | An open P-CDP connection counts like a session: the slot is not released |
+| Capacity | A slot held only by P-CDP counts against `maxConcurrentSessions` (and the sidecar's 16 slots). Full: the new connection gets `BROWSER_CAPACITY`. The engine may evict the least recently used P-CDP-only slot; its connection is closed with that reason |
+| Connections are opened | Only when a KiteTab tool is used, not because KiteTab is on by default |
+| First use of a slot by this Body process (engine or P-CDP) | One full tab sweep, before that use. Later sweeps leave out targets of open P-CDP connections |
+| No client command for 10 minutes (`Page.screencastFrameAck` does not count) | The proxy closes the connection; its tabs close and the slot becomes reclaimable. The next client reconnects **with no tabs** |
+
+### 3.4 Relay state (per bot)
 
 | State | Event | Next |
 | --- | --- | --- |
 | Absent | launcher call | Starting |
 | Starting | endpoint file answers | Up |
 | Starting | exit or no answer in 10 s | Absent (reason returned to the caller) |
-| Up | launcher call | Up |
-| Up | P-CDP closes (idle, sidecar restart, profile mode change) | Up, upstream none; next client reconnects |
-| Up | profile mode becomes `owner` | Up; next upstream connect gets 403 |
+| Starting | second launcher call (MCP and `ab` together) | waits on the lock; one relay |
+| Up | launcher call, endpoint answers | Up |
+| Up | relay process ends or endpoint does not answer | Absent; the next call starts it |
+| Up | P-CDP closes (idle, eviction, sidecar restart) | Up, no upstream; next client reconnects with no tabs |
+| Up | profile mode becomes `owner` or engine `external` | Up; next upstream connect is refused with the reason |
+| Up | no client for `KITETAB_IDLE_EXIT_MS` (30 min) | Absent |
 | Up | bot deleted | Absent (runtime stops it, removes the state file) |
-| Up | Body restart | Absent; tabs left in the slot are orphans closed when the slot is released |
+| Up | Body restart | Absent |
 
 ## 4. Desktop and remote terminals (macOS / Windows / Linux)
 
@@ -97,7 +136,10 @@ Owner of installation on a terminal: `terminals` maintenance (Crust), the same p
 | Unknown | upkeep runs | Ready / NeedsPerson(reason) / Failed(reason) |
 | NeedsPerson | person completes the step, next upkeep or self-check | Ready |
 | Failed | next launch's upkeep | retried |
-| Ready | pin raised by a BellTeam update | Updating -> Ready, or Failed with the old version still installed |
+| Ready | pin raised by a BellTeam update | Updating |
+| Updating | installed, relay restarted | NeedsPerson("Allow"): Chrome asks again on every relay start |
+| Updating | failed | Failed, old version still installed |
+| Ready | a later self-check fails (for example remote debugging turned off) | NeedsPerson(reason) |
 | any | terminal removed | nothing is uninstalled by BellTeam; the products' own uninstall commands stay valid |
 
 Self-checks: `kitetab --version` + endpoint file, `agent-desktop status`, `kitetab-mcp doctor`, `kiterecall status`.
@@ -122,9 +164,10 @@ Gate: `comprehensive-audit / kiterecall-20261227 / t8` done. Until then the imag
 
 | Slice | Owner | Depends on |
 | --- | --- | --- |
-| I1 P-UP upstream endpoint in KiteTab, release | Isabel | - |
-| I2 P-CDP, tab sweep scope, idle close | Ink | - |
-| I3 image pin, launcher, harness entry, notices | Molly | I1, I2 |
+| I1 P-UP upstream endpoint and idle exit in KiteTab, release | Isabel | its own design audit |
+| b1 sidecar reachable by the Body server only (SEC-359) | Ink | - |
+| I2 P-CDP filter, slot lifetime | Ink | b1, re-audit |
+| I3 image pin, launcher, harness entry, notices | Molly | I1, I2, re-audit |
 | I4 terminal upkeep for KiteTab and agent-desktop | Crust | - |
 | I5 product test on real installs (server + 3 OS) | Centi | I3, I4 |
 | I6 KiteRecall wiring | Molly / Crust | gate, public `v0.4.0` |
