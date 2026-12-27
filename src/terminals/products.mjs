@@ -7,10 +7,11 @@ const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 
 const KITETAB_MINIMUM = '0.1.4' // 0.1.3 fixed the relay's listener ownership
 const AGENT_DESKTOP = '1.4.1'
 const RUN_MS = 10 * 60_000
-const PRODUCTS = ['kitetab', 'agentDesktop']
+const PRODUCTS = ['kitetab', 'agentDesktop', 'kiterecall']
 const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.install', KITETAB_SERVICE_FAILED: 'products.relay', KITETAB_RELAY_NOT_RUNNING: 'products.relay',
   KITETAB_MACOS_SERVICE: 'products.macService', KITETAB_PORT_IN_USE: 'products.port', CHROME_REMOTE_DEBUGGING: 'products.chrome', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
-  SELF_CHECK_FAILED: 'products.retry', TERMINAL_UNAVAILABLE: 'products.retry', BUSY: 'products.retry' }
+  UV_MISSING: 'products.uv', KITERECALL_INSTALL_FAILED: 'products.install', KITERECALL_REMOVED: 'products.recallRun', KITERECALL_OLD: 'products.recallRun', KITERECALL_PATH: 'products.recallRun',
+  KITETAB_OLD: 'products.recallRun', TYPESAFE_KEY: 'products.typesafeKey', CHROME_HISTORY: 'products.history', SELF_CHECK_FAILED: 'products.retry', TERMINAL_UNAVAILABLE: 'products.retry', BUSY: 'products.retry' }
 
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false }
 export const kitetabPin = value => /^\d+\.\d+\.\d+$/.test(value ?? '') && newer(value, KITETAB_MINIMUM) ? value : KITETAB_MINIMUM
@@ -44,7 +45,7 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
     const before = current(record)
     // A run that could not answer keeps the previous states and shows why.
     const failed = Object.fromEntries(PRODUCTS.map(name => [name, before?.[name].state && before[name].state !== 'unknown' ? { ...before[name], lastRunReason: reason } : { state, reason }]))
-    const products = answer ? { kitetab: answer.kitetab, agentDesktop: answer.agentDesktop } : failed
+    const products = answer ? Object.fromEntries(PRODUCTS.map(name => [name, answer[name]])) : failed
     stored[terminalId] = { identity: identity(record), observedAt: now().toISOString(), ...products }
     save()
   }
@@ -63,18 +64,19 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
         const { state = 'unknown', reason, lastRunReason, note, version, installer } = entry?.[name] ?? {}
         const why = lastRunReason ?? reason
         return { state, ...(why ? { reason: why } : {}), ...(Object.hasOwn(ACTIONS, why ?? '') ? { action: message(ACTIONS[why], { command: installer ?? '' }) } : {}),
-          ...(note ? { note: message('products.allowNote') } : {}), ...(version ? { version } : {}) }
+          ...(note ? { note: message(note === 'TYPESAFE' ? 'products.typesafe' : 'products.allowNote') } : {}), ...(version ? { version } : {}) }
       }
-      return { observedAt: entry?.observedAt ?? null, running: busy, kitetab: show('kitetab'), agentDesktop: show('agentDesktop') }
+      return { observedAt: entry?.observedAt ?? null, running: busy, kitetab: show('kitetab'), agentDesktop: show('agentDesktop'), kiterecall: show('kiterecall') }
     },
     // Only claude-code's caller mcp_config takes a stdio server; the other harnesses' parsers in Aiterm refuse the whole launch.
     mcpServers(record, harness) {
       const entry = current(record)
       if (harness !== 'claude-code' || !entry) return null
-      const { kitetab, agentDesktop } = entry, servers = {}
+      const { kitetab, agentDesktop, kiterecall } = entry, servers = {}
       // The relay looks Chrome up on every connection, so a Chrome that was closed at the last check is no reason to withhold it.
       if (kitetab.command && (kitetab.state === 'ready' || kitetab.reason === 'CHROME_REMOTE_DEBUGGING')) servers.kitetab = { command: kitetab.command, args: kitetab.args }
       if (agentDesktop.command && agentDesktop.state === 'ready') servers['agent-desktop'] = { command: agentDesktop.command, args: agentDesktop.args }
+      if (kiterecall?.command && (kiterecall.state === 'ready' || kiterecall.reason === 'CHROME_REMOTE_DEBUGGING')) servers.kiterecall = { command: kiterecall.command, args: kiterecall.args }
       return Object.keys(servers).length ? servers : null
     },
     drop(terminalId) { if (delete stored[terminalId]) save() }

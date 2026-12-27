@@ -37,5 +37,10 @@
   "products.desktop": "Cette connexion ne peut pas contrôler le bureau (aucune session de bureau interactive).",
   "products.retry": "Ce terminal n’a pas pu être vérifié. Nouvel essai au prochain lancement.",
   "products.allowNote": "Chrome vous demandera d’autoriser l’accès à la première utilisation.",
-  "products.port": "Le port 9223 de ce terminal est utilisé par un autre programme (peut-être un ancien relais de navigateur). Pour utiliser KiteTab, arrêtez ce programme ; l’installation se fera au prochain lancement."
+  "products.port": "Le port 9223 de ce terminal est utilisé par un autre programme (peut-être un ancien relais de navigateur). Pour utiliser KiteTab, arrêtez ce programme ; l’installation se fera au prochain lancement.",
+  "products.uv": "Installez uv sur ce terminal.",
+  "products.recallRun": "Pour utiliser KiteRecall, exécutez sur ce terminal : {command}",
+  "products.typesafeKey": "Écrivez votre clé d’API TypeSafe dans un fichier, puis exécutez : {command} (pour reprendre les réglages de jev-bookmarks : kiterecall install)",
+  "products.history": "L’historique de Chrome est illisible. Lancez Chrome une fois sur ce terminal et autorisez l’accès à son historique.",
+  "products.typesafe": "KiteRecall envoie à TypeSafe, avec votre propre clé, les titres, noms d’hôte et chemins des pages (et, avec keep, du texte masqué)."
 }

@@ -37,5 +37,10 @@
   "products.desktop": "Kết nối này không thể điều khiển màn hình nền (không có phiên màn hình nền tương tác).",
   "products.retry": "Không thể kiểm tra thiết bị đầu cuối này. Sẽ thử lại ở lần khởi chạy sau.",
   "products.allowNote": "Chrome sẽ yêu cầu bạn Cho phép ở lần dùng đầu tiên.",
-  "products.port": "Cổng 9223 trên thiết bị đầu cuối này đang được chương trình khác sử dụng, có thể là bộ chuyển tiếp trình duyệt cũ. Để dùng KiteTab, hãy dừng chương trình đó; KiteTab sẽ được cài ở lần khởi chạy sau."
+  "products.port": "Cổng 9223 trên thiết bị đầu cuối này đang được chương trình khác sử dụng, có thể là bộ chuyển tiếp trình duyệt cũ. Để dùng KiteTab, hãy dừng chương trình đó; KiteTab sẽ được cài ở lần khởi chạy sau.",
+  "products.uv": "Hãy cài đặt uv trên thiết bị đầu cuối này.",
+  "products.recallRun": "Để dùng KiteRecall, hãy chạy trên thiết bị đầu cuối này: {command}",
+  "products.typesafeKey": "Ghi khóa API TypeSafe của bạn vào một tệp rồi chạy: {command} (để dùng lại thiết lập jev-bookmarks: kiterecall install)",
+  "products.history": "Không đọc được lịch sử Chrome. Hãy mở Chrome một lần trên thiết bị này và cho phép truy cập lịch sử.",
+  "products.typesafe": "KiteRecall gửi tiêu đề trang, tên máy chủ và đường dẫn (khi keep còn gửi văn bản đã che) đến TypeSafe bằng khóa của chính bạn."
 }

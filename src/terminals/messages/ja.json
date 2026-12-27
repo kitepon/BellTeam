@@ -37,5 +37,10 @@
   "products.desktop": "この接続からはデスクトップを操作できません（画面のある操作セッションがありません）。",
   "products.retry": "この端末を確認できませんでした。次の起動でもう一度試します。",
   "products.allowNote": "最初に使う時、Chromeに「許可」を求める画面が出ます。",
-  "products.port": "この端末のポート9223を別のプログラム（古いブラウザ中継の可能性があります）が使っています。KiteTabを使うには、そのプログラムを止めてください。次の起動でインストールされます。"
+  "products.port": "この端末のポート9223を別のプログラム（古いブラウザ中継の可能性があります）が使っています。KiteTabを使うには、そのプログラムを止めてください。次の起動でインストールされます。",
+  "products.uv": "この端末に uv をインストールしてください。",
+  "products.recallRun": "KiteRecall を使うには、この端末で次を実行してください: {command}",
+  "products.typesafeKey": "TypeSafe の API キーをファイルに書いてから、次を実行してください: {command}（jev-bookmarks の設定を引き継ぐ場合は kiterecall install）",
+  "products.history": "Chrome の閲覧履歴を読めません。この端末で Chrome を一度起動し、履歴へのアクセスを許可してください。",
+  "products.typesafe": "KiteRecall は、あなた自身のキーで、ページのタイトル・ホスト名・パス（keep の時は伏せ字にした本文の一部も）を TypeSafe に送ります。"
 }

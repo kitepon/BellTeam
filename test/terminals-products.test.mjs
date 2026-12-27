@@ -61,10 +61,50 @@ test('another program on the relay port: no service is installed until it is fre
   assert.equal((await run()).kitetab.reason, 'KITETAB_PORT_IN_USE', 'our stopped service and a taken port')
   await rm(unit); await new Promise(resolve => other.close(resolve))
   assert.deepEqual([(await run()).kitetab.reason, installs.length], ['KITETAB_RELAY_NOT_RUNNING', 1])
-  const { products } = upkeepFor(() => ({ kitetab: { state: 'needs-person', reason: 'KITETAB_PORT_IN_USE', command: '/n', args: ['k'] }, agentDesktop: { state: 'failed' } }))
+  const { products } = upkeepFor(() => ({ kitetab: { state: 'needs-person', reason: 'KITETAB_PORT_IN_USE', command: '/n', args: ['k'] }, agentDesktop: { state: 'failed' }, kiterecall: { state: 'failed' } }))
   products.start(record); await products.settled()
   assert.equal(products.mcpServers(record, 'claude-code'), null)
   assert.match(products.view(record).kitetab.action, /9223/)
+})
+
+test('KiteRecall: needs uv; a removed or unset-up copy asks a person; a set-up one gets skills once and is handed out', async t => {
+  const home = await temp(t), bin = join(home, '.local', 'bin'), prefix = join(home, '.bellteam', 'products')
+  mkdirSync(bin, { recursive: true })
+  const put = name => { writeFileSync(join(bin, name), '#!/bin/sh\n', { mode: 0o755 }) }
+  let listed = '', configured = false, skill = { detected: true, installed: false, current: false }
+  const calls = []
+  const exec = (command, args, options) => {
+    const line = [command.split('/').at(-1), ...args].join(' ')
+    calls.push(line)
+    if (command === '/bin/sh') return { status: 0, stdout: bin + '\n' }
+    if (line === 'uv tool dir --bin') return { status: 0, stdout: bin + '\n' }
+    if (line === 'uv tool list --show-version-specifiers') return { status: 0, stdout: listed }
+    if (line.startsWith('uv tool install')) { listed = 'kiterecall v0.4.1 [required:  https://github.com/kitepon/kiterecall/archive/x.tar.gz]\n- kiterecall\n'; put('kiterecall'); return { status: 0, stdout: '' } }
+    if (line === 'kitetab --version') return { status: 0, stdout: '0.1.4\n' }
+    if (line === 'kiterecall status') return { status: 0, stdout: JSON.stringify({ phonebooks: '/data/kiterecall/phonebooks', browser: { history_readable: true }, harnesses: { claude: skill, codex: { ...skill, detected: false } } }) }
+    if (line === 'kiterecall install') { assert.equal(options.env.KITERECALL_HOME, '/data/kiterecall'); return { status: configured ? 0 : 1, stdout: '' } }
+    return { status: 1, stdout: '' }
+  }
+  const run = async () => (await upkeep({ kitetab: '0.1.4', agentDesktop: '1.4.1' }, { platform: 'linux', arch: 'x64', home, env: {}, execPath: process.execPath, nodeVersion: '22.1.0', exec, waitMs: 1 })).kiterecall
+  assert.equal((await run()).reason, 'UV_MISSING')
+  put('uv'); put('kitetab')
+  assert.equal((await run()).reason, 'TYPESAFE_KEY')
+  assert.equal(calls.some(line => line.includes('harness install')), false, 'no skill before the person set it up')
+  configured = true
+  const set = await run()
+  assert.equal(set.reason, 'CHROME_REMOTE_DEBUGGING')
+  assert.deepEqual(calls.filter(line => line.includes('harness install')), ['kiterecall harness install claude'])
+  skill = { detected: true, installed: false, current: false }
+  calls.length = 0; await run()
+  assert.equal(calls.some(line => line.includes('harness install')), false, 'a removed skill stays removed')
+  listed = ''
+  assert.equal((await run()).reason, 'KITERECALL_REMOVED')
+  listed = 'kiterecall v0.4.0\n'
+  assert.equal((await run()).reason, 'KITERECALL_OLD')
+  const { products } = upkeepFor(() => ({ kitetab: { state: 'failed' }, agentDesktop: { state: 'failed' }, kiterecall: { ...set, note: 'TYPESAFE' } }))
+  products.start(record); await products.settled()
+  assert.deepEqual(products.mcpServers(record, 'claude-code'), { kiterecall: { command: join(bin, 'kiterecall'), args: ['mcp'] } })
+  assert.match(products.view(record).kiterecall.note, /TypeSafe/)
 })
 
 const record = { terminalId: 'mac', host: 'h', user: 'u', port: 22, os: 'macos' }
@@ -77,7 +117,7 @@ function upkeepFor(answer, file = null) {
 
 test('the stored result shows a state and an action, and only a claude-code launch gets the MCP servers', async t => {
   const file = join(await temp(t), 'terminal-products.json')
-  let answer = { kitetab: { state: 'needs-person', reason: 'CHROME_REMOTE_DEBUGGING', command: '/n', args: ['k'] }, agentDesktop: { state: 'needs-person', reason: 'ACCESSIBILITY', command: '/a', args: ['mcp'] } }
+  let answer = { kitetab: { state: 'needs-person', reason: 'CHROME_REMOTE_DEBUGGING', command: '/n', args: ['k'] }, agentDesktop: { state: 'needs-person', reason: 'ACCESSIBILITY', command: '/a', args: ['mcp'] }, kiterecall: { state: 'failed' } }
   const { products, sent } = upkeepFor(() => answer, file)
   assert.equal(products.view(record), null)
   products.start(record); await products.settled()
