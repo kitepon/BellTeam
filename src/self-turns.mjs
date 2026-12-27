@@ -9,11 +9,11 @@ import { randomUUID } from 'node:crypto'
 import { appendFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { createSeatProcessRunner } from './seat-process.mjs'
-import { checkObserverProjects, observerCheckRequests, validateObserverCheckResult, runObserverCommand, runObserver } from './observer-check.mjs'
+import { checkObserverProjects, observerCheckRequests, validateObserverCheckResult, runObserver } from './observer-check.mjs'
 import { readSelfTurnsState } from './conversation/restore.mjs'
 import { observerProjectScope, observerScopedRequests } from './conversation/observer.mjs'
 import { captureRuntime } from './runtime-selection.mjs'
+import { createThroughlineRunner } from './throughline-runner.mjs'
 
 // 公開checkと読み残しを確認する一巡の終了後から次巡までの間隔。
 const INTERVAL_MS = 5000
@@ -381,7 +381,7 @@ function requireReadPage(result, status = null) {
     throw new Error('THROUGHLINE_OBSERVER_READ_INVALID')
 }
 
-export async function readObserverTurns({ project, afterCursor, throughCursor, pageToken, sinceCompletedAt }, { run, seatCommands = false, signal } = {}) {
+export async function readObserverTurns({ project, afterCursor, throughCursor, pageToken, sinceCompletedAt }, { run, seatCommands = false, root, signal } = {}) {
   const args = ['observer-read', '--project', project, '--wire', 'v2', '--limit', '100', '--json']
   // since読みはcursor系の引数と一緒に使えない（Throughline契約）。
   if (Number.isFinite(sinceCompletedAt)) args.push('--since-completed-at', String(sinceCompletedAt))
@@ -391,8 +391,7 @@ export async function readObserverTurns({ project, afterCursor, throughCursor, p
     if (pageToken) args.push('--page-token', pageToken)
   }
   signal?.throwIfAborted()
-  const execute = run ?? (seatCommands ? createSeatProcessRunner(project, { environment: 'base' }) : runObserverCommand)
-  const { stdout } = await runObserver(execute, args, { signal, maxBuffer: 16 * 1024 * 1024 }, seatCommands)
+  const { stdout } = await runObserver(run ?? createThroughlineRunner({ root, seatCommands }), args, { signal, maxBuffer: 16 * 1024 * 1024 })
   signal?.throwIfAborted()
   const result = JSON.parse(stdout)
   if (result.schema !== 'throughline.observer_read.v2') throw new Error(`THROUGHLINE_OBSERVER_READ_INVALID: ${result.schema}`)
