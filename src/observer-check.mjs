@@ -36,6 +36,36 @@ export async function runObserverCommand(command, args, options) {
   } finally { await closed }
 }
 
+// observation.md "Closed reason and target": a failed Throughline read keeps only a closed code, never stderr text or paths.
+function observerExitError({ signal, stderr }) {
+  const lines = String(stderr ?? '').split('\n')
+  const throughline = () => {
+    for (const line of lines) {
+      try {
+        const { code } = JSON.parse(line)
+        if (/^E_OBSERVER_[A-Z_]{1,60}$/u.test(code)) return code
+      } catch { /* not the closed JSON line */ }
+    }
+    return 'SEAT_PROCESS_FAILED'
+  }
+  const reason = signal ? `SEAT_PROCESS_SIGNAL_${signal}`
+    : lines.includes('BELLTEAM_SEAT_COMMAND_FAILED') ? 'BELLTEAM_SEAT_COMMAND_FAILED' : throughline()
+  return Object.assign(new Error(reason), { code: reason })
+}
+
+// The seat runner answers a non-zero exit (acceptNonzero); execFile rejects with a numeric code or a signal. Both throw the same codes.
+export async function runObserver(execute, args, options, seatCommands) {
+  let result
+  try {
+    result = await execute('throughline', args, { ...options, ...(seatCommands ? { acceptNonzero: true } : { env: runtimeEnvironment() }) })
+  } catch (error) {
+    if (typeof error?.code === 'number' || error?.signal && !error.code) throw observerExitError(error)
+    throw error
+  }
+  if (result.code || result.signal) throw observerExitError(result)
+  return result
+}
+
 export function observerCheckRequests(projects) {
   const ids = new Set(), requests = []
   let chunk = []
@@ -84,10 +114,9 @@ export async function checkObserverProjects(request, { run, seatCommands = false
   if (chunks.length !== 1 || chunks[0].projects.length !== request.projects.length) throw invalid()
   signal?.throwIfAborted()
   const execute = run ?? (seatCommands ? createSeatProcessRunner(root, { environment: 'base' }) : runObserverCommand)
-  const { stdout, stderr } = await execute('throughline', ['observer-check', '--json'], {
+  const { stdout, stderr } = await runObserver(execute, ['observer-check', '--json'], {
     input: JSON.stringify(chunks[0]), signal, maxBuffer: 16 * 1024 * 1024,
-    ...(seatCommands ? {} : { env: runtimeEnvironment() }),
-  })
+  }, seatCommands)
   signal?.throwIfAborted()
   if (stderr) throw invalid()
   let result

@@ -333,3 +333,14 @@ test('local CLI input reaches EOF and early cancellation rejects after collectio
   controller.abort()
   await assert.rejects(pending, { name: 'AbortError' })
 })
+
+test('a failed Throughline read throws one closed code, from a seat result or an execFile rejection (BugHub 9d0288c9 r5)', async () => {
+  const reason = async (run, seatCommands) => readObserverTurns({ project: '/fixture/0' }, { run, seatCommands }).then(() => 'resolved', error => error.code)
+  const seat = result => async (_command, _args, options) => { assert.equal(options.acceptNonzero, true); return { stdout: 'ignored', stderr: '', ...result } }
+  const closed = '{"status":"error","code":"E_OBSERVER_READ_DB_IO","message":"private"}\n'
+  assert.equal(await reason(seat({ code: 1, signal: null, stderr: closed }), true), 'E_OBSERVER_READ_DB_IO')
+  assert.equal(await reason(seat({ code: 1, stderr: 'BELLTEAM_SEAT_COMMAND_FAILED\n' }), true), 'BELLTEAM_SEAT_COMMAND_FAILED')
+  assert.equal(await reason(seat({ code: null, signal: 'SIGKILL' }), true), 'SEAT_PROCESS_SIGNAL_SIGKILL')
+  assert.equal(await reason(seat({ code: 1, stderr: '/private/path failed' }), true), 'SEAT_PROCESS_FAILED')
+  assert.equal(await reason(async () => { throw Object.assign(new Error('Command failed'), { code: 1, signal: null, stderr: closed }) }, false), 'E_OBSERVER_READ_DB_IO')
+})

@@ -9,9 +9,8 @@ import { randomUUID } from 'node:crypto'
 import { appendFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { runtimeEnvironment } from './runtime-home.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
-import { checkObserverProjects, observerCheckRequests, validateObserverCheckResult, runObserverCommand } from './observer-check.mjs'
+import { checkObserverProjects, observerCheckRequests, validateObserverCheckResult, runObserverCommand, runObserver } from './observer-check.mjs'
 import { readSelfTurnsState } from './conversation/restore.mjs'
 import { observerProjectScope, observerScopedRequests } from './conversation/observer.mjs'
 import { captureRuntime } from './runtime-selection.mjs'
@@ -144,7 +143,7 @@ export class SelfTurns {
   fail(key, reason, message) {
     if (this.failures.get(key) === reason) return
     this.failures.set(key, reason)
-    this.report(message, { reason })
+    this.report(message, { reason, ...(/^(?:check|poll|state|child-result|bot-[a-z0-9_-]{1,64})$/u.test(key) ? { target: key } : {}) })
   }
 
   stateFor(bot) {
@@ -392,8 +391,8 @@ export async function readObserverTurns({ project, afterCursor, throughCursor, p
     if (pageToken) args.push('--page-token', pageToken)
   }
   signal?.throwIfAborted()
-  const execute = run ?? (seatCommands ? createSeatProcessRunner(project) : runObserverCommand)
-  const { stdout } = await execute('throughline', args, { signal, ...(seatCommands ? {} : { env: runtimeEnvironment() }), maxBuffer: 16 * 1024 * 1024 })
+  const execute = run ?? (seatCommands ? createSeatProcessRunner(project, { environment: 'base' }) : runObserverCommand)
+  const { stdout } = await runObserver(execute, args, { signal, maxBuffer: 16 * 1024 * 1024 }, seatCommands)
   signal?.throwIfAborted()
   const result = JSON.parse(stdout)
   if (result.schema !== 'throughline.observer_read.v2') throw new Error(`THROUGHLINE_OBSERVER_READ_INVALID: ${result.schema}`)
