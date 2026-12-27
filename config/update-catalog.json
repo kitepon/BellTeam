@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-27T18:21:01Z",
-  "expiresAt": "2027-01-03T18:21:01Z",
+  "publishedAt": "2026-12-27T19:08:44Z",
+  "expiresAt": "2027-01-03T19:08:44Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32",
-      "versionId": "f18e06299bd203742b9147435bb48b12c4c472f66955a36fbe8be40c9ac504d8",
+      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
+      "versionId": "94a98ddcfbad7ff761afa9d1ea5e0768961f00225d5218c840bc4b088adf8cd3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095034Z/conversation-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-amd64.tar.gz",
-          "bytes": 3821885,
-          "sha256": "f18e06299bd203742b9147435bb48b12c4c472f66955a36fbe8be40c9ac504d8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190816Z/conversation-255a76122c30196ddd080f64ea13e9701204f53b-linux-amd64.tar.gz",
+          "bytes": 3822783,
+          "sha256": "94a98ddcfbad7ff761afa9d1ea5e0768961f00225d5218c840bc4b088adf8cd3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095034Z/conversation-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10995,
-          "sha256": "1171a1748418400c2408b8dccbf5f34c9afd6a26e93be6419626896df5e2d8b7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190816Z/conversation-255a76122c30196ddd080f64ea13e9701204f53b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10811,
+          "sha256": "30bb3455aa8a2a226e0c7d04690312b4dd452e53192872e45887e48fcabf5e03"
         },
-        "signerCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32"
+        "signerCommit": "255a76122c30196ddd080f64ea13e9701204f53b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "分身どうしの問い合わせが、相手の答えを長く待つと約4分で打ち切られる不具合を直しました。"
+        "メンバーが自分から始めた作業の答えを読み取れなかった時に、理由と対象が分かる形で記録するようにしました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32",
-      "versionId": "550a918ef0b92c61a500b3674dca6d52193dd2092fc715dc56ea71fc56e4eb86",
+      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
+      "versionId": "aca535e685964f3e229c9f8550c9efbfb15e645974a98dc7d6d23b83c2906509",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095034Z/conversation-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-arm64.tar.gz",
-          "bytes": 3821885,
-          "sha256": "550a918ef0b92c61a500b3674dca6d52193dd2092fc715dc56ea71fc56e4eb86"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190816Z/conversation-255a76122c30196ddd080f64ea13e9701204f53b-linux-arm64.tar.gz",
+          "bytes": 3822779,
+          "sha256": "aca535e685964f3e229c9f8550c9efbfb15e645974a98dc7d6d23b83c2906509"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T095034Z/conversation-193f017d4a0773af082e6b66d90621cb0e0bbf32-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11030,
-          "sha256": "c4986fae64b5f6bae6abe1e6348d8878b25031b93b69b1f07b0bce38a44a6f02"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190816Z/conversation-255a76122c30196ddd080f64ea13e9701204f53b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10858,
+          "sha256": "6b9035a12b7574d522109c073360776e58e5399e84e6494d8383cabdb7df89d2"
         },
-        "signerCommit": "193f017d4a0773af082e6b66d90621cb0e0bbf32"
+        "signerCommit": "255a76122c30196ddd080f64ea13e9701204f53b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "分身どうしの問い合わせが、相手の答えを長く待つと約4分で打ち切られる不具合を直しました。"
+        "メンバーが自分から始めた作業の答えを読み取れなかった時に、理由と対象が分かる形で記録するようにしました。"
       ]
     },
     {
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
-      "versionId": "0cc12caa7a7ff13029f573d5d7b7ef53e3593fe15a300ea83e75e2ef69d9c2fb",
+      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
+      "versionId": "51e7939c94c8105a2425ec5e4f8f1a38f8c79eaf698a9a1a9e642b7457d53838",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174758Z/execution-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-amd64.tar.gz",
-          "bytes": 4124361,
-          "sha256": "0cc12caa7a7ff13029f573d5d7b7ef53e3593fe15a300ea83e75e2ef69d9c2fb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190830Z/execution-255a76122c30196ddd080f64ea13e9701204f53b-linux-amd64.tar.gz",
+          "bytes": 4124362,
+          "sha256": "51e7939c94c8105a2425ec5e4f8f1a38f8c79eaf698a9a1a9e642b7457d53838"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174758Z/execution-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10833,
-          "sha256": "5ab12298231fc7a2cc94b623c91b759ec1897c276c00859f504b1da7a555be21"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190830Z/execution-255a76122c30196ddd080f64ea13e9701204f53b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10782,
+          "sha256": "cb9242be7914f5e3baba1002c7cda3fcc0e7cafe6f4b00ab7c454b1d8d9ff18f"
         },
-        "signerCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b"
+        "signerCommit": "255a76122c30196ddd080f64ea13e9701204f53b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web のメンバーへ文を入れる前に内蔵ブラウザが切れても、メッセージが失われず、あとで送り直されるようにしました。"
+        "メンバーごとの環境設定に左右されずに、会話の記録を読むようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b",
-      "versionId": "921a74af4fa33a2aeac61d03c8905a7e17c8965f1a04b23fbd270c1036b52bb0",
+      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
+      "versionId": "2e876cf710ed8784eeeda5c6e6a35ab95d577abcf80b456d9985e7fda6e50af4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174758Z/execution-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-arm64.tar.gz",
-          "bytes": 4124361,
-          "sha256": "921a74af4fa33a2aeac61d03c8905a7e17c8965f1a04b23fbd270c1036b52bb0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190830Z/execution-255a76122c30196ddd080f64ea13e9701204f53b-linux-arm64.tar.gz",
+          "bytes": 4124362,
+          "sha256": "2e876cf710ed8784eeeda5c6e6a35ab95d577abcf80b456d9985e7fda6e50af4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T174758Z/execution-8dae58c1d578ed1397e628cd2a187aa8d5be097b-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10825,
-          "sha256": "c79322ea9e0eb24ac5de00f058547198b6a92a2cc7ee2ec13a29d0adddfc04c4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T190830Z/execution-255a76122c30196ddd080f64ea13e9701204f53b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "55e7d4e7b9e1751a3b54619422474cea349ea7860d134d54cc014d78aaa02e8d"
         },
-        "signerCommit": "8dae58c1d578ed1397e628cd2a187aa8d5be097b"
+        "signerCommit": "255a76122c30196ddd080f64ea13e9701204f53b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Web のメンバーへ文を入れる前に内蔵ブラウザが切れても、メッセージが失われず、あとで送り直されるようにしました。"
+        "メンバーごとの環境設定に左右されずに、会話の記録を読むようにしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "3b763da3abaaf652935547f1bab0d15d6bad3205",
-      "versionId": "sha256:efa158c9fb2ddd22ce63cef2adb9d328126826dc484aa65e482c5eed9634b30e",
+      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
+      "versionId": "sha256:73e6c06efd44b872236db212e18f6d8ff0eb81dbb6108111baec366491c41cb9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efa158c9fb2ddd22ce63cef2adb9d328126826dc484aa65e482c5eed9634b30e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:73e6c06efd44b872236db212e18f6d8ff0eb81dbb6108111baec366491c41cb9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "メンバーが自分の内蔵ブラウザを、対応する操作ツールからもつないで使える接続口（CDP）を追加しました。"
+        "会話の記録を読む部品（Throughline 0.27.3）を更新し、一部のメンバーで読み取りを繰り返して重くなる問題を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "3b763da3abaaf652935547f1bab0d15d6bad3205",
-      "versionId": "sha256:efa158c9fb2ddd22ce63cef2adb9d328126826dc484aa65e482c5eed9634b30e",
+      "sourceCommit": "255a76122c30196ddd080f64ea13e9701204f53b",
+      "versionId": "sha256:73e6c06efd44b872236db212e18f6d8ff0eb81dbb6108111baec366491c41cb9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:efa158c9fb2ddd22ce63cef2adb9d328126826dc484aa65e482c5eed9634b30e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:73e6c06efd44b872236db212e18f6d8ff0eb81dbb6108111baec366491c41cb9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "メンバーが自分の内蔵ブラウザを、対応する操作ツールからもつないで使える接続口（CDP）を追加しました。"
+        "会話の記録を読む部品（Throughline 0.27.3）を更新し、一部のメンバーで読み取りを繰り返して重くなる問題を直しました。"
       ]
     },
     {
