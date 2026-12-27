@@ -201,8 +201,8 @@ export class RemoteSeats {
       // One login per slot (harness-accounts.md 2026-11-11): every slot, the 1st too, so no host login is needed.
       const claudeLogin = accountOwner === 'owner' && slot ? slot : null
       const root = workspaceRootFor(shared, projectRoot)
-      // remote-seat.md "... across a resume": terminal servers spread first, so user tools and BellTeam's own servers win a name clash.
-      const configFor = (products, userNames = userMcp) => ({ mcpServers: { ...products, ...userServers(userNames), bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } })
+      // remote-seat.md "... across a resume": on a name clash BellTeam's own servers win, then the terminal's product server, then the user tool.
+      const configFor = (products, userNames = userMcp) => ({ mcpServers: { ...products, ...userServers(userNames.filter(name => !Object.hasOwn(products, name))), bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } })
       const extraEnv = { ...gitIdentityEnv(), ...(root ? { BELLTEAM_ROOT: root } : {}), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}), ...(ratchetUrl ? { BELLTEAM_RATCHET_URL: ratchetUrl } : {}) }
       return {
         args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd, append_system_prompt: text,

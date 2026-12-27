@@ -1160,6 +1160,30 @@ test('user tools: a resume replays the recorded names (kiterecall included); a f
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
+test('i5 Finding A: the terminal product server wins over a same-name user tool, at launch and on the saved resume attempt', async () => {
+  const { root, calls, transport, member, remote } = await transportFixture({ mcpServers: () => ({ kitetab: { command: 'terminal-kitetab' } }) })
+  let offered = ['kitetab', 'notes']
+  remote.seats.ingress.userTools = { callerReplace: true, list: async () => offered.map(name => ({ name })) }
+  remote.seats.recorded = async name => (await transport.readRuntimeLaunches())[name] ?? null
+  try {
+    let conflicts = 0
+    const original = transport.client.call
+    transport.client.call = async (name, args, options) => {
+      if (name === 'agent_launch' && conflicts-- > 0) { calls.push({ name, args }); throw Object.assign(new Error('aiterm: AGENT_RESUME_CONFLICT: x'), { aitermResponseReturned: true }) }
+      return original(name, args, options)
+    }
+    const launched = () => calls.filter(call => call.name === 'agent_launch').map(call => call.args.mcp_config.mcpServers)
+    await transport.wakeNow(member, { membersLease: 'L' })
+    offered = ['kitetab', 'notes', 'mail']; conflicts = 1
+    await transport.wakeNow(member, { membersLease: 'L' })
+    assert.equal(launched().length, 3)
+    for (const servers of launched()) {
+      assert.deepEqual(servers.kitetab, { command: 'terminal-kitetab' })
+      assert.match(servers.notes.url, /\/user\/notes$/u)
+    }
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
 test('a67: AGENT_RESUME_CONFLICT on agent_launch closes the hibernated record and launches fresh once', async () => {
   const { root, calls, transport, member } = await transportFixture()
   try {
