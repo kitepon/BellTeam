@@ -353,7 +353,7 @@ stateDiagram-v2
 | gw-newchat | Idle | 行頭の `/new`、`new_chat` ツール、または使用量が上限を超えた Rollover | Opening | なし（chat URL を捨て、起動文脈と要約を付けて空のチャットで始める） | gw15b-new-thread |
 | gw-turn-rollover | Idle | 配送の始まりで `chatTurns` が 20（`maxTurns`）以上（オーナー指示 2026-12-25：長いチャットは毎回の読み直しで利用枠を使う） | Opening | chat URL を捨て（`chars` と `chatTurns` は 0）、起動文脈と `summary(botId)` を付けて空のチャットで始める。見るのは配送の先頭だけ：1 通の中の往復（分割・上限の続き）の途中では切り替えないので、配送 1 回で 20 を超えることはある。`chatTurns` は返信を受けた往復ごとに 1 増え、空のチャットに移るたびに 0 に戻る。`turns`（Throughline の `turnNumber`）は増え続ける。保存の前に失敗・停止した配送は保存した値が残り、次の配送がもう一度切り替える。`chatTurns` の無い古いファイルは 0 から数える。限界：`outbox` に未記録の往復が残っていても切り替える（指示どおり）。その分は新しいチャットの引き継ぎに入らない | gw76-turn-rollover |
 | gw-reset | Idle | 親が `reset(botId)` を呼ぶ | Idle | なし（走っている turn を停止して終わるのを待ち、保存した chat URL を消す） | gw15b-reset |
-| gw-steer-interrupt | Waiting | 未送の差し込みがあり、返信の本文が流れている最中（新しい返信ノードあり・本文が空でない・生成中・カードなし） | Sending | 停止ボタンを 1 回押し、消えるのを最大 3 秒待って途中の本文を控える（停止の失敗は次の `gw-steer-ghost` と `gw-send-timeout` が出口） | gw80-steer-interrupt |
+| gw-steer-interrupt | Waiting | 未送の差し込みがあり、返信の本文が流れている最中（新しい返信ノードあり・本文が空でない・生成中・カードなし） | Sending | 停止ボタンを 1 回押し、消えるのを最大 3 秒待って途中の本文を控える（停止したノードに Gemini が出す通知の行 `stop_circle` + `停止しました` / `You stopped this response` は本文から除き、残りが空なら途中の返信は無し。停止の失敗は次の `gw-steer-ghost` と `gw-send-timeout` が出口） | gw80-steer-interrupt |
 | gw-steer-defer | Waiting | 未送の差し込みがあるが、返信ノードが無い・本文が空（道具の実行中・思考中）・許可カードあり | Waiting | 停止は押さない（出口は今までの `gw-wait-*`。時間切れは `GEMINI_WEB_REPLY_TIMEOUT`） | gw80-steer-defer |
 | gw-steer-natural | Waiting | 返信が自然に終わり、未送の差し込みがある | Sending | turn を返さず、未送の文を次の往復で送る | gw80-steer-natural-end |
 | gw-steer-ghost | Sending | 止めた後も停止ボタンが残る | Sending | 残り物として扱い停止ボタンを最大 2 回押す（`thumb_up` が無くても）。消えなければ `gw-send-timeout` | gw80-steer-ghost |

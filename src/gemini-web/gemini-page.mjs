@@ -75,6 +75,8 @@ const MAX_CLICKS_PER_CARD = 2
 // gw49: a reply that has finished (thumb_up, no aria-busy) while Stop is still on screen is a ghost Stop; THOUGHTS_OF is part of the progress signature.
 export const FINISHED_OF = `(last => !!last && [...last.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'thumb_up') && !last.closest('[aria-busy="true"]') && !last.querySelector('[aria-busy="true"]'))`
 const THOUGHTS_OF = `[...document.querySelectorAll('model-thoughts')].reduce((a, e) => a + (e.innerText || '').length, 0)`
+// The notice Gemini renders inside a reply node we stopped (live 2026-12-27, 試験席: 'stop_circle\n停止しました'; en UI: 'You stopped this response'). It is the page's text, not the reply.
+const STOPPED_NOTICE = /^[ \t]*(?:stop_circle[ \t]*\n\s*[^\n]*|You stopped this response[ \t]*)$/gmu
 const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
 // gw50: the in-page expressions below are exported so the fixture replay tests run the production strings, not copies.
 export const SEGMENT_TASK = `[...document.querySelectorAll(${JSON.stringify(SEL.segment)})].find(b => /^Task$/i.test(b.innerText.trim()))`
@@ -370,7 +372,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           await page.stop(); steer.onInterrupt()
           let after = state
           for (let i = 0; i < Math.ceil(3000 / pollMs) && after.busy; i++) { await sleep(pollMs); after = await read() }
-          return String(after.text || text)
+          return String(after.text || text).replace(STOPPED_NOTICE, '').trim()
         }
         if (text !== last || (state.busy && !state.ghost)) { last = text; since = Date.now() }
         // A finished reply with a ghost Stop still settles: press the Stop once and return the text.

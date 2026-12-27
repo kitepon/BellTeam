@@ -1915,3 +1915,10 @@ test('a Stop left by our own interrupt is pressed again before the paste althoug
     assert.equal(usual.state.clicks ?? 0, 0)
   } finally { console.warn = warn }
 })
+
+test('the notice Gemini puts in a reply we stopped is not part of the reply (gw80-steer-interrupt)', async () => {
+  for (const [shown, kept] of [['stop_circle\n停止しました', ''], ['half\n\nstop_circle\n停止しました', 'half'], ['stop_circle\n\n停止しました\n\nhalf', 'half'], ['half\nYou stopped this response', 'half']]) {
+    const cut = scripted([state(), state({ busy: false, text: shown })])
+    assert.equal(await cut.page.awaitReply({ interrupt: () => true, onInterrupt: () => {} }), kept)
+  }
+})
