@@ -13,7 +13,8 @@
     "update",
     "module-runner",
     "process-wait-host",
-    "mcp-inventory"
+    "mcp-inventory",
+    "kitetab-launcher"
   ],
   "uses": [
     {
@@ -79,6 +80,14 @@
     {
       "module": "members",
       "port": "process-waits"
+    },
+    {
+      "module": "kitetab",
+      "port": "relay CLI"
+    },
+    {
+      "module": "browser",
+      "port": "browser-cdp"
     }
   ],
   "source": [
@@ -99,6 +108,9 @@
     "src/mcp-inventory.mjs",
     "src/http-mcp-servers-api.mjs",
     "config/harness-products.json",
+    "src/kitetab-launcher.mjs",
+    "config/kitetab-harness-entries.json",
+    "test/kitetab-launcher.test.mjs",
     "src/run-seat-aiterm-launch.mjs",
     "src/rtk-hooks.mjs",
     "src/aiterm-hooks.mjs",

@@ -152,6 +152,10 @@
     {
       "module": "auth-mediation",
       "port": "browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)"
+    },
+    {
+      "module": "runtime",
+      "port": "kitetab-launcher"
     }
   ],
   "source": [
