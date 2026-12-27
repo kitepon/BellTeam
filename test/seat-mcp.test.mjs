@@ -291,3 +291,25 @@ test('席の名札が決まった要求だけを、その席が入口に来た�
   assert.equal(seatMcp.seen('bot-b'), 4000)
   assert.equal(seatMcp.seen('bot-a'), 2000)
 })
+
+// fetch has a 300 s headers deadline, so the default fork POST must not go through it (fork-inquiry.md "Fork wait continuation").
+test('the default fork POST avoids fetch and keeps the seat header, body and error text', async t => {
+  const seen = []
+  let answer = response => { response.writeHead(200, { 'content-type': 'application/json' }); response.end('{"delivery":"running"}') }
+  const server = createServer(async (request, response) => {
+    let body = ''
+    for await (const chunk of request) body += chunk
+    seen.push([request.method, request.url, request.headers[SEAT_HEADER.toLowerCase()], request.headers['content-type'], JSON.parse(body)])
+    setTimeout(() => answer(response), 20)
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  t.mock.method(globalThis, 'fetch', async () => { throw new Error('fetch must not carry the fork POST') })
+  const api = internalApi(server.address().port, undefined, { executionSource: { sourceSession: 'bot-a' } })
+  assert.deepEqual(await api.deliverForkInquiry({ target: 'bot-b' }), { delivery: 'running' })
+  assert.deepEqual(seen, [['POST', '/api/deliveries/fork', 'bot-a', 'application/json', { target: 'bot-b', executionSource: { sourceSession: 'bot-a' } }]])
+  answer = response => { response.writeHead(503); response.end('{"error":"FORK_UNAVAILABLE","message":"not now"}') }
+  await assert.rejects(api.deliverForkInquiry({}), { message: 'FORK_UNAVAILABLE: not now' })
+  answer = response => response.socket.destroy()
+  await assert.rejects(api.deliverForkInquiry({}), { code: 'ECONNRESET' })
+})

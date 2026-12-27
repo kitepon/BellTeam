@@ -195,13 +195,15 @@ export function createConversationParentChannel(child, { generation, admission, 
       if (method === 'user.turn') rejected.accepted = rejected
       return rejected
     }
-    const nativeTarget = kind === 'root' && method === 'user.turn' ? params.target : null
+    // The two calls whose caller deadline waits on a native delivery (process.md continuation, fork-inquiry.md "Fork wait continuation").
+    const continues = kind === 'root' && (method === 'user.turn' || method === 'fork.ask')
+    const nativeTarget = continues ? params.target : null
     return peer.call(kind, method, params, {
       timeout: method === 'fork.ask' ? FORK_IPC_TIMEOUT : undefined,
       context: Object.freeze({ generation, operationId: lease.correlation, actor: Object.freeze({ ...actor }), continuation: lease.epoch !== admission.capture().epoch }),
       onChunk: options.onChunk,
       getNativeContinuation: () => {
-        if (kind !== 'root' || method !== 'user.turn') return null
+        if (!continues) return null
         const record = records.get(requestId)
         if (!record) return null
         live(requestId, record.context)
