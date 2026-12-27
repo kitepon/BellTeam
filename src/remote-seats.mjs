@@ -8,6 +8,7 @@ import { RemoteRoutes } from './remote-route.mjs'
 import * as botEnvironment from './bot-environment.mjs'
 import { readFile } from 'node:fs/promises'
 import { remoteHooks } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
+import { throughlineBinary as resolveThroughlineBinary } from './throughline-runner.mjs'
 
 // remote-seat.md "Ratchet hooks on a remote seat": the E1 Ratchet publishes on the internal host, and the container path its commands carry.
 const RATCHET_E1 = '/srv/bellteam/shared/tools/ratchet/current/harness-entries.json'
@@ -68,10 +69,10 @@ export const remoteSeatNotStarted = (bot, deliveryId, error) =>
 // Throughline's public CLI runs on the server as the seat user (Rivalin remote-ingest.md, Throughline >= 0.17.0). The seat
 // runner passes argv only, so this bridge feeds the JSON pieces to the CLI's stdin and prints its one JSON result.
 export const THROUGHLINE_SCRIPT = `const { spawn } = require('node:child_process')
-const [args, ...parts] = process.argv.slice(1)
+const [bin, args, ...parts] = process.argv.slice(1)
 let out = '', done = false
 const finish = text => { if (!done) { done = true; process.stdout.write(text) } }
-const child = spawn('throughline', JSON.parse(args), { stdio: ['pipe', 'pipe', 'ignore'] })
+const child = spawn(bin, JSON.parse(args), { stdio: ['pipe', 'pipe', 'ignore'] })
 child.stdout.setEncoding('utf8').on('data', chunk => { out += chunk })
 child.on('error', () => finish(JSON.stringify({ status: 'error', code: 'THROUGHLINE_UNAVAILABLE' })))
 child.on('close', () => finish(out || JSON.stringify({ status: 'error', code: 'THROUGHLINE_EMPTY' })))
@@ -115,7 +116,8 @@ const forwardPort = async (client, args) => {
 export class RemoteSeats {
   // recorded(sessionName) reads the transport's launch record (D5), which keeps a remote seat's target, botId and launchId
   // across a body restart.
-  constructor({ terminals, ingress, launchContext, emitQueue = () => {}, notify = () => {}, seatCommand = null, recorded = async () => null, ratchetEntries = RATCHET_E1 }) {
+  constructor({ terminals, ingress, launchContext, emitQueue = () => {}, notify = () => {}, seatCommand = null, recorded = async () => null, ratchetEntries = RATCHET_E1, throughlineBinary = resolveThroughlineBinary }) {
+    this.throughlineBinary = throughlineBinary
     this.ratchetEntries = ratchetEntries
     this.seatCommand = seatCommand
     this.recorded = recorded
@@ -553,9 +555,11 @@ export class RemoteSeats {
     return ''
   }
 
-  throughline(args, input = '') {
-    if (!this.seatCommand) return Promise.reject(Object.assign(new Error('THROUGHLINE_UNAVAILABLE'), { code: 'THROUGHLINE_UNAVAILABLE' }))
-    return this.seatCommand({ executable: globalThis.process.execPath, args: ['-e', THROUGHLINE_SCRIPT, JSON.stringify(args), ...pieces(input)] }, null)
+  async throughline(args, input = '') {
+    if (!this.seatCommand) throw Object.assign(new Error('THROUGHLINE_UNAVAILABLE'), { code: 'THROUGHLINE_UNAVAILABLE' })
+    // The server's own binary, never a name looked up on a Bot's PATH; an unreadable runtime selection rejects here.
+    const binary = await this.throughlineBinary()
+    return this.seatCommand({ executable: globalThis.process.execPath, args: ['-e', THROUGHLINE_SCRIPT, binary, JSON.stringify(args), ...pieces(input)] }, null)
   }
 
   // Aiterm's transcript read, the same command for local and terminal seats (aiterm.transcript-read.v1).

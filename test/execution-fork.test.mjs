@@ -209,9 +209,10 @@ test('remote fork: credential kind fork, same MCP config shape, no launch notice
     ingress: { seatCredential: { issue: async request => { log.push(['issue', request]); return { url: 'http://127.0.0.1:4183/api/seat-mcp', credentialRef: {} } },
       revoke: async request => { log.push(['revoke', request]) }, reveal: async () => 'token' } },
     launchContext: async () => ({ text: 'RULES' }),
+    throughlineBinary: async () => '/server/bin/throughline',
     seatCommand: async ({ executable, args }) => {
       if (executable === 'aiterm-transcript-read') return log.some(entry => entry[0] === 'ingest') ? { entries: [] } : { entries: ['{}'], cursor: { claudeSessionId: 'c1', offset: 2 } }
-      log.push(['ingest', JSON.parse(args[2]), JSON.parse(args.slice(3).join(''))])
+      log.push(['ingest', JSON.parse(args[3]), JSON.parse(args.slice(4).join(''))])
       return { status: 'ready', ackedCursor: { claudeSessionId: 'c1', offset: 2 } }
     },
   })
