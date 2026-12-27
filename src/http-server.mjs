@@ -217,6 +217,14 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
       } catch { socket.destroy() }
       return
     }
+    // integration README "P-CDP upgrade route": the browser answers every refusal, including an unresolved seat.
+    if (internal && browser?.upgradeCdp && request.url === '/api/browser/cdp') {
+      try {
+        const { botId } = await resolveInternalSeat(request, bots, forkSeat)
+        browser.upgradeCdp(request, socket, head, { botId })
+      } catch { socket.destroy() }
+      return
+    }
     if (internal || !browser) {
       socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
       socket.destroy()
