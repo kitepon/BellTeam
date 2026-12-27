@@ -30,6 +30,8 @@ root expectationのwriterは通常installerのprivileged operatorから64/40/40h
 
 公開packagerの--archはamd64/arm64。native workflowは対応runner自身を必須とし、ローカルのcross-arch入力はlockにinstall script/CPU/OS制約がなく、インストール出力にnative binaryがないJS依存だけを許す。native binaryは`.node`、ELF（`\x7fELF`）、PE（`MZ`）で判定する。WebAssembly（`\0asm`）はarchに依存しないので許す（2026-11-11、latticeが収録するtree-sitter-wasms・web-tree-sitter）。native依存が増えたら対応runnerで作成する。署名していないローカル入力はnative両arch受入へ代用しない。
 
+収録pathの正本は`scripts/module_artifact_package.py`の`WEB_GATEWAY_PATHS`。PR CIの「Module payload gate」が`test/web-gateway-payload.test.py`で、収録する全`.mjs`の相対importが収録内に閉じることを検査する。
+
 検証fixtureはtest/web-gateway-artifact.test.py、既収録境界はtest/server-distribution.test.mjs。正の単体試験はmock wiringの検査で、crypto成功へ加算しない。実OIDC workflowはsource採否後の固定run原本で別に記録する。
 
 実archiveの子起動確認で、http-assets→http-server→subscriptionsがservices/subscriptions/{product,endpoints}.jsonをstatic importすることを確認。公開JSON2fileも固定収録し、完全自己完結を親/app fallbackで代用しない。#657以降はusage/http-api→harness-auth→onboardingがconfig/setup-guide.jsonをstatic importするため、これも固定収録する。

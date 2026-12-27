@@ -199,6 +199,7 @@ class HostUpdater:
         self.state = self.prefix / 'state'
         self.inspect = inspect or self.inspect_current
         self.launcher = launcher or self.launch_service
+        self.launches = {}  # requestId -> launcher thread; read and written under ledger.lock
         self.execute = execute or self.install
         self.env = {'PATH': '/usr/local/bin:/usr/bin:/bin', 'HOME': '/root', 'LANG': 'C.UTF-8',
                     'DOCKER_HOST': 'unix:///var/run/docker.sock', 'DOCKER_CONFIG': str(self.state / 'docker-config')}
@@ -301,7 +302,7 @@ class HostUpdater:
                 operation = self.read_operation(identifier)
                 worker = operation.get('worker')
                 lost = worker and operation['phase'] not in TERMINAL and not self.worker_alive(worker)
-                unbound = not worker and time.time() - parse_time(operation['updatedAt']) > 30
+                unbound = not worker and identifier not in self.launches and time.time() - parse_time(operation['updatedAt']) > 30
                 if lost and job['kind'] == 'runtime' and job['state'] == 'swapping' and self.runtime_committed(identifier):
                     # Commit already published and read back this job's generation: complete it, never re-select.
                     operation.update(phase='completed', execution='succeeded', verification='succeeded', error=None, updatedAt=stamp())
@@ -491,7 +492,7 @@ class HostUpdater:
         component = params.get('componentId', 'container')
         check(type(component) is str and component in MODULES | RUNTIMES | {'container'})
         identifier = request_id(params['planId']); catalog_id = digest(params['catalogSha256'])
-        with locked(self.state / 'ledger.lock'):
+        with locked(self.state / 'ledger.lock', wait=True):
             path = self.state / 'plans' / (identifier + '.json')
             if path.exists():
                 value = read_json(path, self.uid)
@@ -612,18 +613,37 @@ class HostUpdater:
             if not admitted: atomic(self.state / 'jobs' / (identifier + '.json'), job)
             atomic(pointer_path, {'current': identifier, 'previous': pointer['current']})
             self.prune_jobs()
-        # Acceptance is durable before launch; a repeated key only reads this record.
+            # Acceptance is durable before launch; a repeated key only reads this record.
+            self.launch(identifier)
+        return self.get(identifier)
+
+    def launch(self, identifier):
+        # A busy disk makes the launch slow, not failed: it runs unbounded, off the admission reply.
+        thread = self.launches[identifier] = threading.Thread(target=self.run_launch, args=(identifier,), daemon=True)
+        thread.start()
+
+    def run_launch(self, identifier):
         try:
             self.launcher(identifier)
+            failed = False
         except Exception:
-            with locked(self.state / 'ledger.lock', wait=True):
+            failed = True
+        with locked(self.state / 'ledger.lock', wait=True):
+            try:
                 value = self.read_operation(identifier)
                 if value['worker'] is None and self.read_job(identifier)['state'] == 'queued':
-                    code = 'HOST_UPDATE_HANDOFF_FAILED'
-                    value.update(phase='failed', execution='failed', verification='failed', error=code, updatedAt=stamp())
-                    atomic(directory / 'operation.json', value)
-                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
-        return self.get(identifier)
+                    if failed:
+                        code = 'HOST_UPDATE_HANDOFF_FAILED'
+                        value.update(phase='failed', execution='failed', verification='failed', error=code)
+                    # On success the 30 s claim deadline starts now, not at admission.
+                    value['updatedAt'] = stamp()
+                    atomic(self.state / 'operations' / identifier / 'operation.json', value)
+                    if failed: self.set_job(identifier, 'failed', {'code': code, 'message': code})
+            finally:
+                self.launches.pop(identifier, None)
+
+    def wait_launches(self):
+        for thread in list(self.launches.values()): thread.join()
 
     def launch_service(self, identifier):
         identifier = request_id(identifier)
@@ -642,7 +662,7 @@ class HostUpdater:
                    '--property=CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER',
                    '--property=ReadWritePaths=' + ' '.join([str(self.state), str(self.prefix / 'installation'), self.config['installRoot'], *self.config['writePaths']]),
                    self.config['python'], '-I', '-B', '-S', str(entry), '--worker', identifier]
-        self.command(command, timeout=5)
+        self.command(command, timeout=None)
 
     def worker(self, identifier):
         identifier = request_id(identifier)
@@ -819,16 +839,8 @@ class HostUpdater:
             pointer = read_json(pointer_path, self.uid) if pointer_path.exists() else {'current': None, 'previous': None}
             atomic(pointer_path, {'current': identifier, 'previous': pointer['current']})
             self.prune_jobs()
-        try:
-            self.launcher(identifier)
-        except Exception:
-            with locked(self.state / 'ledger.lock', wait=True):
-                value = self.read_operation(identifier)
-                if value['worker'] is None and self.read_job(identifier)['state'] == 'queued':
-                    code = 'HOST_UPDATE_HANDOFF_FAILED'
-                    value.update(phase='failed', execution='failed', verification='failed', error=code, updatedAt=stamp())
-                    atomic(directory / 'operation.json', value)
-                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
+            # Acceptance is durable before launch; a repeated key only reads this record.
+            self.launch(identifier)
         return self.get(identifier)
 
     def restart_companion(self, params):
@@ -875,16 +887,8 @@ class HostUpdater:
             pointer = read_json(pointer_path, self.uid) if pointer_path.exists() else {'current': None, 'previous': None}
             atomic(pointer_path, {'current': identifier, 'previous': pointer['current']})
             self.prune_jobs()
-        try:
-            self.launcher(identifier)
-        except Exception:
-            with locked(self.state / 'ledger.lock', wait=True):
-                value = self.read_operation(identifier)
-                if value['worker'] is None and self.read_job(identifier)['state'] == 'queued':
-                    code = 'HOST_UPDATE_HANDOFF_FAILED'
-                    value.update(phase='failed', execution='failed', verification='failed', error=code, updatedAt=stamp())
-                    atomic(directory / 'operation.json', value)
-                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
+            # Acceptance is durable before launch; a repeated key only reads this record.
+            self.launch(identifier)
         return self.get(identifier)
 
     def dispatch(self, frame):

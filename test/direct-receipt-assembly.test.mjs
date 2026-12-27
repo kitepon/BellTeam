@@ -375,6 +375,23 @@ for (const proven of [true, false]) {
   })
 }
 
+test('a thrown status-stage launch failure names the Aiterm cause in diagnostic_log (BugHub 3beb1932 r16)', async t => {
+  const rows = []
+  const f = await fixture(t, { onError: (error, context) => { rows.push(directFailureReport(error, context)) }, createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+    async notify(_bot, _envelope, options) {
+      await options.onStatus('failed', { code: 'BOT_LAUNCH_FAILED', delivery_error: { code: 'BOT_LAUNCH_FAILED' } })
+      throw Object.assign(new Error('aiterm: AGENT_LAUNCH_UNCONFIRMED: private words native_reason=process_start_unreadable'), { aitermResponseReturned: true })
+    } }) })
+  f.direct.start(); f.aiControl.enable()
+  await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'wake' }))
+  await settled(() => rows.length > 0)
+  const log = JSON.parse(rows[0].diagnostic_log)
+  assert.deepEqual([log.cause_code, log.returned, log.evidence_code, log.native_reason],
+    ['AGENT_LAUNCH_UNCONFIRMED', true, 'AGENT_LAUNCH_UNCONFIRMED', 'process_start_unreadable'])
+  assert.doesNotMatch(rows[0].diagnostic_log, /private words/u)
+  await f.direct.close()
+})
+
 test('a continuation refused as superseded (typed not_started) files no delivery-failure report (BugHub 19f8721f)', async t => {
   let seen = 0
   const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},

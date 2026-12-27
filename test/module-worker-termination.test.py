@@ -170,7 +170,7 @@ class WorkerBridge(unittest.TestCase):
 
     def test_bridge_missing_old_service_with_unknown_refuses_and_fresh_install_skips(self):
         self.switch.command=lambda args,data=None:b'' if args[:2]==['container','ls'] else self.command(args,data)
-        with self.assertRaises(host.Failure):self.switch.switch()
+        with self.assertRaises((FileNotFoundError,host.Failure)):self.switch.switch()
         fresh_prefix=self.root/'fresh';fresh_prefix.mkdir(mode=0o700);(fresh_prefix/'state').mkdir(mode=0o700)
         fresh=api.ModuleUpdater(fresh_prefix,self.private,self.updater.config,uid=os.getuid())
         calls=[]

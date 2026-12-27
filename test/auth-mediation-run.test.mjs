@@ -10,7 +10,7 @@ import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import { spawn } from 'node:child_process'
 import { pbkdf2 } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
-import { planRun, startRun, stopAllRuns, stopRuns, sweepStaleRuns } from '../src/auth-mediation/run.mjs'
+import { liveRuns, planRun, startRun, stopAllRuns, stopRuns, sweepStaleRuns } from '../src/auth-mediation/run.mjs'
 import { validateAuthMediationRequest } from '../src/auth-mediation-protocol.mjs'
 
 // The relay's side of a run: a socket the module child joins; frames come back as [tag, bytes].
@@ -65,6 +65,31 @@ test('run: one run per item at a time unless the item says run_parallel', async 
   const b = await relaySide(() => {})
   await assert.rejects(startRun(planRun(FIELDS), { item: 'run one', stream: b.path, root: join(b.dir, 'runs') }), /already in use/u)
   stopRuns('run one'); a.server.close(); b.server.close()
+})
+
+test('run: permanent single-instance runs take no slot; parallel and timed runs stay capped at 4', async () => {
+  const sides = []
+  const start = async (item, extra) => { const side = await relaySide(() => {}); sides.push(side); return startRun(planRun({ run_argv: JSON.stringify(['/bin/sh', '-c', 'sleep 30']), ...extra }), { item, stream: side.path, root: join(side.dir, 'runs') }) }
+  try {
+    for (let i = 0; i < 4; i++) await start(`run perm${i}`, { run_max_seconds: '0' })
+    for (let i = 0; i < 2; i++) await start(`run timed${i}`, { run_max_seconds: '20' })
+    for (let i = 0; i < 2; i++) await start('run par', { run_max_seconds: '0', run_parallel: '1' })
+    await assert.rejects(start('run timed9', { run_max_seconds: '20' }), /Too many runs are in progress/u)
+    await assert.rejects(start('run par', { run_max_seconds: '0', run_parallel: '1' }), /Too many runs are in progress/u)
+    await assert.rejects(start('run perm0', { run_max_seconds: '0' }), /already in use/u)
+    await start('run perm9', { run_max_seconds: '0' })
+  } finally { await stopAllRuns(); for (const side of sides) side.server.close() }
+})
+
+test('run: a second start of the same item while the first is starting is refused, and a stop during startup leaves no process', async () => {
+  const side = await relaySide(() => {})
+  const plan = planRun({ run_argv: JSON.stringify(['/bin/sh', '-c', 'sleep 30']), run_max_seconds: '0' })
+  const options = { item: 'run race', stream: side.path, root: join(side.dir, 'runs') }
+  const first = assert.rejects(startRun(plan, options), /stopped/u), second = assert.rejects(startRun(plan, options), /already in use/u)
+  stopRuns('run race')
+  await Promise.all([first, second])
+  assert.deepEqual(liveRuns(), []); assert.deepEqual(await readdir(join(side.dir, 'runs')), [])
+  side.server.close()
 })
 
 test('protocol: run takes exactly name, via, the relay\'s stream path and the caller identity', () => {
