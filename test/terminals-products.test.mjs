@@ -4,6 +4,7 @@ import { mkdtemp, rm, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
+import { createServer } from 'node:net'
 import test from 'node:test'
 import { createProductUpkeep, kitetabPin } from '../src/terminals/products.mjs'
 
@@ -16,9 +17,9 @@ test('the KiteTab pin is the higher of Body\'s value and the minimum; anything b
 
 test('the terminal program installs the pins once, and a failed install is reported per product without throwing', async t => {
   const home = await temp(t), installs = []
-  const exec = async (command, args) => {
-    if (args.includes('install') && args.includes('-g')) { installs.push(args.at(-1)); return { code: 1, stdout: '', stderr: 'offline' } }
-    return { code: 1, stdout: '', stderr: '' }
+  const exec = (command, args) => {
+    if (args.includes('install') && args.includes('-g')) installs.push(args.at(-1))
+    return { status: 1, stdout: '', stderr: 'offline' }
   }
   const run = () => upkeep({ kitetab: '0.1.4', agentDesktop: '1.4.1' }, { platform: 'linux', arch: 'x64', home, env: {}, execPath: process.execPath, nodeVersion: '22.1.0', exec, waitMs: 1 })
   const result = await run()
@@ -31,12 +32,39 @@ test('the terminal program installs the pins once, and a failed install is repor
 test('the terminal program leaves a run held by a live process alone', async t => {
   const home = await temp(t)
   mkdirSync(join(home, '.bellteam', 'products'), { recursive: true })
-  const exec = async () => ({ code: 1, stdout: '', stderr: '' })
+  const exec = () => ({ status: 1, stdout: '' })
   const deps = { platform: 'linux', arch: 'x64', home, env: {}, execPath: process.execPath, nodeVersion: '22.1.0', exec, waitMs: 1 }
   let inner
-  const slow = upkeep({ kitetab: '0.1.4', agentDesktop: '1.4.1' }, { ...deps, exec: async () => { inner ??= await upkeep({ kitetab: '0.1.4', agentDesktop: '1.4.1' }, deps); return { code: 1, stdout: '', stderr: '' } } })
-  await slow
-  assert.deepEqual(inner, { busy: true })
+  await upkeep({ kitetab: '0.1.4', agentDesktop: '1.4.1' }, { ...deps, exec: () => { inner ??= upkeep({ kitetab: '0.1.4', agentDesktop: '1.4.1' }, deps); return { status: 1, stdout: '' } } })
+  assert.deepEqual(await inner, { busy: true })
+})
+
+test('another program on the relay port: no service is installed until it is free; ours that lost the port asks a person too', async t => {
+  const home = await temp(t), installs = []
+  const unit = join(home, '.config', 'systemd', 'user', 'kitetab.service')
+  for (const [name, version] of [['kitetab', '0.1.4'], ['agent-desktop', '1.4.1']]) {
+    const dir = join(home, '.bellteam', 'products', 'lib', 'node_modules', name)
+    mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'package.json'), JSON.stringify({ version }))
+  }
+  const exec = (command, args) => {
+    if (args.includes('--version')) return { status: 0, stdout: '0.1.4\n' }
+    if (command === 'sh') { installs.push(args[0]); mkdirSync(join(home, '.config', 'systemd', 'user'), { recursive: true }); writeFileSync(unit, join(home, '.bellteam', 'products', 'lib', 'node_modules', 'kitetab')); return { status: 0, stdout: '' } }
+    return { status: 1, stdout: '' }
+  }
+  const other = createServer(socket => socket.destroy())
+  t.after(() => other.close())
+  await new Promise(resolve => other.listen(0, '127.0.0.1', resolve))
+  const relayPort = other.address().port
+  const run = () => upkeep({ kitetab: '0.1.4', agentDesktop: '1.4.1' }, { platform: 'linux', arch: 'x64', home, env: {}, execPath: process.execPath, nodeVersion: '22.1.0', exec, waitMs: 1, relayPort })
+  assert.deepEqual([(await run()).kitetab.reason, installs.length], ['KITETAB_PORT_IN_USE', 0])
+  mkdirSync(join(home, '.config', 'systemd', 'user'), { recursive: true }); writeFileSync(unit, join(home, '.bellteam', 'products', 'lib', 'node_modules', 'kitetab'))
+  assert.equal((await run()).kitetab.reason, 'KITETAB_PORT_IN_USE', 'our stopped service and a taken port')
+  await rm(unit); await new Promise(resolve => other.close(resolve))
+  assert.deepEqual([(await run()).kitetab.reason, installs.length], ['KITETAB_RELAY_NOT_RUNNING', 1])
+  const { products } = upkeepFor(() => ({ kitetab: { state: 'needs-person', reason: 'KITETAB_PORT_IN_USE', command: '/n', args: ['k'] }, agentDesktop: { state: 'failed' } }))
+  products.start(record); await products.settled()
+  assert.equal(products.mcpServers(record, 'claude-code'), null)
+  assert.match(products.view(record).kitetab.action, /9223/)
 })
 
 const record = { terminalId: 'mac', host: 'h', user: 'u', port: 22, os: 'macos' }

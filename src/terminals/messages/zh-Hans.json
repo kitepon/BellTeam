@@ -36,5 +36,6 @@
   "products.access": "请在此终端的“辅助功能”中允许来自 SSH 的控制。",
   "products.desktop": "此连接无法操作桌面（没有可交互的桌面会话）。",
   "products.retry": "无法检查此终端。下次启动时会重试。",
-  "products.allowNote": "首次使用时，Chrome 会请求“允许”。"
+  "products.allowNote": "首次使用时，Chrome 会请求“允许”。",
+  "products.port": "此终端的端口 9223 正被其他程序占用（可能是旧的浏览器中继）。要使用 KiteTab，请停止该程序；下次启动时会安装。"
 }

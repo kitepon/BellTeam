@@ -36,5 +36,6 @@
   "products.access": "Cho phép điều khiển qua SSH trong mục Trợ năng trên thiết bị đầu cuối này.",
   "products.desktop": "Kết nối này không thể điều khiển màn hình nền (không có phiên màn hình nền tương tác).",
   "products.retry": "Không thể kiểm tra thiết bị đầu cuối này. Sẽ thử lại ở lần khởi chạy sau.",
-  "products.allowNote": "Chrome sẽ yêu cầu bạn Cho phép ở lần dùng đầu tiên."
+  "products.allowNote": "Chrome sẽ yêu cầu bạn Cho phép ở lần dùng đầu tiên.",
+  "products.port": "Cổng 9223 trên thiết bị đầu cuối này đang được chương trình khác sử dụng, có thể là bộ chuyển tiếp trình duyệt cũ. Để dùng KiteTab, hãy dừng chương trình đó; KiteTab sẽ được cài ở lần khởi chạy sau."
 }

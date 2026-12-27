@@ -36,5 +36,6 @@
   "products.access": "이 터미널의 손쉬운 사용에서 SSH를 통한 제어를 허용하세요.",
   "products.desktop": "이 연결로는 데스크톱을 조작할 수 없습니다(대화형 데스크톱 세션이 없습니다).",
   "products.retry": "이 터미널을 확인하지 못했습니다. 다음 실행 때 다시 시도합니다.",
-  "products.allowNote": "처음 사용할 때 Chrome에서 허용을 요청합니다."
+  "products.allowNote": "처음 사용할 때 Chrome에서 허용을 요청합니다.",
+  "products.port": "이 터미널의 포트 9223을 다른 프로그램(이전 브라우저 중계일 수 있음)이 사용 중입니다. KiteTab을 사용하려면 해당 프로그램을 중지하세요. 다음 실행 때 설치됩니다."
 }

@@ -36,5 +36,6 @@
   "products.access": "Erlaube auf diesem Terminal unter „Bedienungshilfen“ die Steuerung über SSH.",
   "products.desktop": "Diese Verbindung kann den Desktop nicht steuern (keine interaktive Desktopsitzung).",
   "products.retry": "Dieses Terminal konnte nicht geprüft werden. Beim nächsten Start wird es erneut versucht.",
-  "products.allowNote": "Chrome fragt bei der ersten Verwendung nach „Zulassen“."
+  "products.allowNote": "Chrome fragt bei der ersten Verwendung nach „Zulassen“.",
+  "products.port": "Port 9223 auf diesem Terminal wird von einem anderen Programm belegt (möglicherweise ein älteres Browser-Relay). Beende es, um KiteTab zu nutzen; die Installation erfolgt beim nächsten Start."
 }

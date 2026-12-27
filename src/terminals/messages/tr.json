@@ -36,5 +36,6 @@
   "products.access": "Bu terminalde Erişilebilirlik bölümünden SSH üzerinden denetime izin verin.",
   "products.desktop": "Bu bağlantı masaüstünü denetleyemiyor (etkileşimli masaüstü oturumu yok).",
   "products.retry": "Bu terminal denetlenemedi. Sonraki başlatmada yeniden denenecek.",
-  "products.allowNote": "Chrome ilk kullanımda izin vermenizi isteyecek."
+  "products.allowNote": "Chrome ilk kullanımda izin vermenizi isteyecek.",
+  "products.port": "Bu terminalde 9223 numaralı bağlantı noktasını başka bir program (belki eski bir tarayıcı aktarıcısı) kullanıyor. KiteTab’i kullanmak için o programı durdurun; sonraki başlatmada kurulur."
 }

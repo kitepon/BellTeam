@@ -7,6 +7,7 @@ const INSTALL_MS = 8 * 60_000, LOCK_MS = 10 * 60_000
 
 async function upkeep(pins, deps = {}) {
   const { platform = process.platform, arch = process.arch, home = os.homedir(), env = process.env, execPath = process.execPath, nodeVersion = process.versions.node,
+    relayPort = 9223, // fixed: the package installers take no port
     exec = (command, args, options = {}) => childProcess.spawnSync(command, args, { encoding: 'utf8', timeout: 60_000, windowsHide: true, ...options }) } = deps
   const win = platform === 'win32', mac = platform === 'darwin'
   const prefix = path.join(home, '.bellteam', 'products')
@@ -53,15 +54,22 @@ async function upkeep(pins, deps = {}) {
     const port = () => { try { return Number(new URL(endpoint().url).port) } catch { return 0 } }
     const service = serviceOf(dir)
     let found = service.find()
-    if (!found && !mac) { if (!service.install()) return { state: 'failed', reason: 'KITETAB_SERVICE_FAILED', ...base }; found = service.find() }
-    if (!found && mac) return { state: 'needs-person', reason: 'KITETAB_MACOS_SERVICE', installer: `sh '${path.join(dir, 'deploy', 'macos', 'install.sh')}'`, ...base }
+    // A relay a person runs by hand is used as it is; anything else on the port would leave a new service crash-looping.
+    const byHand = !found && await relayAnswers(endpoint())
+    if (!found && !byHand && await listens(relayPort)) return { state: 'needs-person', reason: 'KITETAB_PORT_IN_USE', ...base }
+    if (!found && !byHand && !mac) { if (!service.install()) return { state: 'failed', reason: 'KITETAB_SERVICE_FAILED', ...base }; found = service.find() }
+    if (!found && !byHand && mac) return { state: 'needs-person', reason: 'KITETAB_MACOS_SERVICE', installer: `sh '${path.join(dir, 'deploy', 'macos', 'install.sh')}'`, ...base }
     // Only a service that runs our copy is ever started or restarted.
     if (found?.ours && found.enabled && !found.running) service.start()
     else if (found?.ours && found.running && (done.changed || (endpoint()?.version && endpoint().version !== pins.kitetab)) && port() && !connected(port())) service.restart()
     // A relay just (re)started writes its endpoint file a moment later.
     let answered = false
     for (let attempt = 0; attempt < 10 && !(answered = await relayAnswers(endpoint())); attempt++) await new Promise(resolve => setTimeout(resolve, deps.waitMs ?? 500))
-    if (!answered) return { state: 'failed', reason: 'KITETAB_RELAY_NOT_RUNNING', ...base }
+    if (!answered) {
+      // Ours lost the port to another program (after a reboot): a person has to stop that one; the service then recovers by itself.
+      if (found?.ours && !service.find()?.running && await listens(relayPort)) return { state: 'needs-person', reason: 'KITETAB_PORT_IN_USE', ...base }
+      return { state: 'failed', reason: 'KITETAB_RELAY_NOT_RUNNING', ...base }
+    }
     const chrome = env.KITETAB_CHROME_DIR || (mac ? path.join(home, 'Library', 'Application Support', 'Google', 'Chrome') : win ? path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Google', 'Chrome', 'User Data') : path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'google-chrome'))
     const debugPort = Number(String(read(path.join(chrome, 'DevToolsActivePort')) ?? '').split(/\r?\n/)[0])
     if (!debugPort || !await listens(debugPort)) return { state: 'needs-person', reason: 'CHROME_REMOTE_DEBUGGING', ...base }

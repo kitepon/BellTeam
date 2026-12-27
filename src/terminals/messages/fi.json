@@ -36,5 +36,6 @@
   "products.access": "Salli tällä päätteellä SSH:n kautta tapahtuva ohjaus kohdassa Käyttöapu.",
   "products.desktop": "Tämä yhteys ei voi ohjata työpöytää (vuorovaikutteista työpöytäistuntoa ei ole).",
   "products.retry": "Tätä päätettä ei voitu tarkistaa. Yritetään uudelleen seuraavalla käynnistyksellä.",
-  "products.allowNote": "Chrome pyytää ensimmäisellä käyttökerralla sallimaan käytön."
+  "products.allowNote": "Chrome pyytää ensimmäisellä käyttökerralla sallimaan käytön.",
+  "products.port": "Toinen ohjelma (mahdollisesti vanhempi selainvälitys) käyttää tämän päätteen porttia 9223. Pysäytä se, jotta voit käyttää KiteTabia; se asennetaan seuraavalla käynnistyksellä."
 }

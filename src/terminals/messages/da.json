@@ -36,5 +36,6 @@
   "products.access": "Tillad styring via SSH under Tilgængelighed på denne terminal.",
   "products.desktop": "Denne forbindelse kan ikke styre skrivebordet (der er ingen interaktiv skrivebordssession).",
   "products.retry": "Denne terminal kunne ikke kontrolleres. Der prøves igen ved næste start.",
-  "products.allowNote": "Chrome beder om Tillad ved første brug."
+  "products.allowNote": "Chrome beder om Tillad ved første brug.",
+  "products.port": "Port 9223 på denne terminal bruges af et andet program, muligvis et ældre browserrelæ. Stop det for at bruge KiteTab; det installeres ved næste start."
 }

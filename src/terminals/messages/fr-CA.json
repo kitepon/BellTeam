@@ -36,5 +36,6 @@
   "products.access": "Autorisez le contrôle par SSH dans Accessibilité sur ce terminal.",
   "products.desktop": "Cette connexion ne peut pas contrôler le bureau (aucune session de bureau interactive).",
   "products.retry": "Impossible de vérifier ce terminal. Nouvel essai au prochain lancement.",
-  "products.allowNote": "Chrome vous demandera d’autoriser l’accès à la première utilisation."
+  "products.allowNote": "Chrome vous demandera d’autoriser l’accès à la première utilisation.",
+  "products.port": "Le port 9223 de ce terminal est utilisé par un autre programme (peut-être un ancien relais de navigateur). Pour utiliser KiteTab, arrêtez ce programme; l’installation se fera au prochain lancement."
 }

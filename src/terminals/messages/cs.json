@@ -36,5 +36,6 @@
   "products.access": "Povolte na tomto terminálu v Zpřístupnění ovládání přes SSH.",
   "products.desktop": "Toto připojení nemůže ovládat plochu (není k dispozici interaktivní relace plochy).",
   "products.retry": "Tento terminál se nepodařilo zkontrolovat. Při příštím spuštění se to zkusí znovu.",
-  "products.allowNote": "Chrome při prvním použití požádá o povolení."
+  "products.allowNote": "Chrome při prvním použití požádá o povolení.",
+  "products.port": "Port 9223 na tomto terminálu používá jiný program, možná starší relay prohlížeče. Chcete-li používat KiteTab, ukončete ho; nainstaluje se při příštím spuštění."
 }

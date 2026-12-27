@@ -9,7 +9,7 @@ const AGENT_DESKTOP = '1.4.1'
 const RUN_MS = 10 * 60_000
 const PRODUCTS = ['kitetab', 'agentDesktop']
 const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.install', KITETAB_SERVICE_FAILED: 'products.relay', KITETAB_RELAY_NOT_RUNNING: 'products.relay',
-  KITETAB_MACOS_SERVICE: 'products.macService', CHROME_REMOTE_DEBUGGING: 'products.chrome', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
+  KITETAB_MACOS_SERVICE: 'products.macService', KITETAB_PORT_IN_USE: 'products.port', CHROME_REMOTE_DEBUGGING: 'products.chrome', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
   SELF_CHECK_FAILED: 'products.retry', TERMINAL_UNAVAILABLE: 'products.retry', BUSY: 'products.retry' }
 
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false }
