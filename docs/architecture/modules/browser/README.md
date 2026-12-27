@@ -394,15 +394,15 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 
 | 接続 | 内容 |
 | --- | --- |
-| 本体 → サイドカー | `BELLTEAM_BROWSER_SIDECAR`（既定 unix ソケット `/run/bellteam-browser/sidecar.sock`、任意配布では `http://bellteam-browser:7788`）。`/v1/profiles/ensure`、`/v1/profiles/release`、`/v1/files/stage`、`/v1/files/unstage`、`/v1/downloads/take`、`/healthz`、CDP の WebSocket 中継 `/v1/cdp/<slot>`（Host を loopback に直し、Origin は落とす） |
+| 本体 → サイドカー | `BELLTEAM_BROWSER_SIDECAR`（unix ソケット `/run/bellteam-browser/sidecar.sock`。コードの既定と商用配布で同じ。下の SEC-359）。`/v1/profiles/ensure`、`/v1/profiles/release`、`/v1/files/stage`、`/v1/files/unstage`、`/v1/downloads/take`、`/healthz`、CDP の WebSocket 中継 `/v1/cdp/<slot>`（Host を loopback に直し、Origin は落とす） |
 | サイドカー → 外 | 起動時に `entrypoint.sh` が iptables の OUTPUT で 10/8・172.16/12・192.168/16・169.254/16・100.64/10・127/8（lo 以外）・0/8・multicast を拒否し、確認してから uid 1002・権限なしに落とす。失敗すれば終了する（規則なしで Chromium は起動しない） |
-| 配布 | 商用配布の `distribution/server/compose.yaml` に含み、標準で起動する（2026-12-27 Owner指定。既存の設置への追加は[runtime の図](../runtime/container-update-bundled.md)）。画像 `ghcr.io/kitepon/bellteam-browser` は `publish-browser-sidecar.yml`（main の手動実行）。本体のサービスへは環境変数1つだけで、保存先は足さない（更新側の保存先検査は `bellteam` サービスだけを読む）。プロファイルは専用 volume `browser-profiles` |
+| 配布 | 商用配布の `distribution/server/compose.yaml` に含み、標準で起動する（2026-12-27 Owner指定。既存の設置への追加は[runtime の図](../runtime/container-update-bundled.md)）。画像 `ghcr.io/kitepon/bellteam-browser` は `publish-browser-sidecar.yml`（main の手動実行）。本体のサービスへは制御ソケットの volume `browser-control` と接続先の環境変数を足す。プロファイルは専用 volume `browser-profiles` |
 
-既知の限り：Chromium のサンドボックスは Docker 既定の seccomp で動かないため `--no-sandbox`（コンテナを境界とする）。制御口はプロジェクトの既定ネットワークにあり、同じネットワークの他コンテナ（`run-host`、設置者が足したサービス）からも TCP は届く。応えるのは本体だけ（下の「制御口の呼び手の確認」）。
+既知の限り：Chromium のサンドボックスは Docker 既定の seccomp で動かないため `--no-sandbox`（コンテナを境界とする）。制御口は `browser-control` volume の unix ソケット。TCP 7788 はサイドカーの loopback だけで聞く（下の SEC-359。反映前の設置は下の「制御口の呼び手の確認」のまま）。
 
 ### Control-port caller check (SEC-276)
 
-Real membership of the sidecar's network: the Compose project's default network, shared with `bellteam`, `bellteam-browser` (standard), the opt-in `run-host` / `run-host-prepare`, and anything an installer adds. TCP to 7788 is therefore reachable from all of them.
+Applies to installs still on the TCP endpoint (and to an operator's own TCP endpoint); the standard compose now listens on loopback only (SEC-359 below). Real membership of the sidecar's network: the Compose project's default network, shared with `bellteam`, `bellteam-browser` (standard), the opt-in `run-host` / `run-host-prepare`, and anything an installer adds. TCP to 7788 is therefore reachable from all of them.
 
 ```
 bellteam (Body) --TCP 7788--> launcher --allowed peer--> routes + /v1/cdp relay --> slot Chromium
@@ -423,7 +423,7 @@ launcher --DNS 127.0.0.11--> "bellteam" (the Body service name)
 
 States and events: rows `sc-peer-*` of the stateful table above.
 
-### Seats cannot reach the control port (SEC-359, design, not implemented)
+### Seats cannot reach the control port (SEC-359; compose and updater implemented, live check pending)
 
 The peer check above cannot stop a seat: seats (uid 1000) run inside the `bellteam` container, so they have the Body's address. The boundary between the Body server (uid 1001) and seats is file permission, so the control port moves from TCP to the launcher's existing unix socket on a volume only the Body server user can traverse.
 
