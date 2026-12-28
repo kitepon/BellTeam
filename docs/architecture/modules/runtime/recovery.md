@@ -52,6 +52,62 @@ flowchart TD
 
 起動の`compose up --wait`は最大300秒で打ち切る。bodyのhealthcheck起動猶予（start_period）も同じ300秒なので、起動中のbodyはこの期限より前にunhealthyにならない（[B-2](container-update-bundled.md#body-readiness-deadline-and-installer-restore-on-recovery-b-2-2026-11-08)）。有限上限であり、起動時間の保証ではない。unhealthy・container終了・期限超過の非0はそのまま返し、保存世代を保持する。通常更新とrecoverに共通で、後発healthyによって元installerの失敗を成功へ書き換えない。
 
+## Body swap: unrelated containers and recovery self-exit (design for bug-updater-dead-bind-body-outage-20261229, awaiting Eternity audit)
+
+This section is the target design. The code still behaves as "Today" until the implementation task lands.
+
+### Today (proven from code, incident 2026-12-28 23:48 to 2026-12-29 05:17 JST)
+
+`install.sh` runs `docker stop` and `docker rm` on the Body, then `assert-state-writers-stopped.sh`. An unrelated container held a RW bind of a deleted `/tmp` directory; `canonicalStateWriterSources` requires every `observed` source to exist, so the check exits `SERVER_STATE_WRITER_METADATA_INVALID`. `--recover` finds no Body container, runs the same check against the same unrelated container, and exits before `compose up`. Production stays without a Body and nothing in the flow can leave that state.
+
+### Target flow
+
+```mermaid
+flowchart TD
+  Model["saved generation + previous model captured"] --> Pre{"preflight: same checker,<br/>this project's containers exempt"}
+  Pre -->|fail: names container and path| Keep["exit; Body untouched, saved generation removed"]
+  Pre -->|pass| Stop["drain, stop, rm Body"]
+  Stop --> Check{"writer check"}
+  Check -->|fail| Rec["--recover"]
+  Check -->|pass| Mark["remove saved/state-untouched"]
+  Mark --> Mut["maintenance, cursor, compose up"]
+  Mut -->|fail| Rec
+  Rec --> RCheck{"writer check"}
+  RCheck -->|pass| RMut["maintenance (as today)"] --> Up["compose up previous model"]
+  RCheck -->|fail, direction=to-server or state-untouched present| Skip["warn with container and path; skip maintenance"] --> Up
+  RCheck -->|fail, to-legacy and state mutated| Manual["exit; print container and path, operator stops it, reruns --recover"]
+```
+
+| state | event | next state |
+|---|---|---|
+| Body running (old) | preflight fails | Body running (old), nothing changed |
+| Body running (old) | preflight passes | stopped/removed, `state-untouched` present |
+| removed, untouched | writer check fails | recovery -> previous Body running |
+| removed, untouched | writer check passes | `state-untouched` removed, mutation |
+| mutating, to-server | any failure | recovery -> previous Body running (writer check never blocks it) |
+| mutating, to-legacy | writer check fails in recovery | Body absent, named blocker; operator stops it and reruns `--recover` (self-exit) |
+| any, host reboot | rerun `--recover <saved>` | same rows; `state-untouched` is a file in the saved generation, a generation without it counts as mutated |
+
+### Contracts
+
+| point | contract |
+|---|---|
+| Missing path (`canonicalStateWriterSources`) | `ENOENT` on any component, including a symlink target, resolves lexically (existing ancestors resolved, missing tail appended) for `observed` as for `planned`. The overlap judgment is unchanged, so a deleted or renamed source under a state root still counts as a writer. `EACCES`, `ENOTDIR`, link loops still fail. |
+| Vanished container or volume | An ID or volume name that `inspect` cannot find and that a fresh listing no longer contains is dropped: it cannot write. Any other inspect failure still fails. |
+| Preflight | `install.sh`, forward run only, after `previous-normal.json` exists and before the drain request. Same script and image as the real check; exempts exactly the IDs of `docker ps -aq --filter label=com.docker.compose.project=<project>` (the installer stops those itself). Reads only; no maintenance, no resume step. Protection: the Body is never removed for a failure visible beforehand. |
+| Recovery gate | The writer check gates only a data-moving step. Recovery moves data only when `direction=to-legacy` and `state-untouched` is absent (protection: data loss by a concurrent writer). Otherwise a failed check skips maintenance and starts the previous model, which ran beside those same containers before the update. |
+| Failure output | Container short ID, name, and mount source for `SERVER_STATE_WRITERS_RUNNING` and `SERVER_STATE_WRITER_METADATA_INVALID` when a mount caused it (`docker inspect` adds `.Name`). No env, config, or raw Docker error. These go to the private installer/recover log. |
+
+Unchanged on purpose: unsupported volume drivers/options of unrelated containers still fail the check. With the preflight they stop the update before anything is touched, and they never block a to-server recovery.
+
+### Rollout
+
+The checker (`server-state-writers.mjs`, `assert-state-writers-stopped.sh`) is extracted from the selected (target) image by `install.sh`, so the missing-path, vanished-object and output changes apply to the first update carrying them. `install.sh` itself is the root code of the currently installed release, so preflight and the recovery gate apply from the update after that. The writer-check row below says the check runs with the swap-source image's code; the code path (`image=` from `saved/normal.json`) says otherwise. The implementation task settles this with a test and corrects whichever statement is wrong.
+
+### Tests (implementation task)
+
+Unrelated container with a deleted bind source: forward passes; a deleted source under a state root is still refused; preflight failure leaves the Body container untouched; `--recover` with a failing checker starts the previous model (to-server) and exits without starting it only for mutated to-legacy.
+
 ## 状態移行の三つの責任
 
 ```mermaid
