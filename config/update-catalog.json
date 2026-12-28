@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-28T01:22:46Z",
-  "expiresAt": "2027-01-04T01:22:46Z",
+  "publishedAt": "2026-12-28T02:57:53Z",
+  "expiresAt": "2027-01-04T02:57:53Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "0983e9c335ac90da521fd010943c684d71193455",
-      "versionId": "7da157dd35d1046123d0016edee13d850f774c99382fa8b0900da6341f67227d",
+      "sourceCommit": "6716db35a9344963fea3959cdda92ba3323c95fb",
+      "versionId": "bb278bcfcd95b5749f15af6eae5afca41a4387274276738f791443f8757abc73",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T231406Z/execution-0983e9c335ac90da521fd010943c684d71193455-linux-amd64.tar.gz",
-          "bytes": 4126187,
-          "sha256": "7da157dd35d1046123d0016edee13d850f774c99382fa8b0900da6341f67227d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T025737Z/execution-6716db35a9344963fea3959cdda92ba3323c95fb-linux-amd64.tar.gz",
+          "bytes": 4126449,
+          "sha256": "bb278bcfcd95b5749f15af6eae5afca41a4387274276738f791443f8757abc73"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T231406Z/execution-0983e9c335ac90da521fd010943c684d71193455-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11084,
-          "sha256": "5083415fd7ecd45af731258a9039b0b986686e759f2404722948e3531591bf2e"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T025737Z/execution-6716db35a9344963fea3959cdda92ba3323c95fb-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10939,
+          "sha256": "5f2becfd3fa599c7d0d12198c5f4427fd0bf16a6013a9a5439c4d778d7b77a2d"
         },
-        "signerCommit": "0983e9c335ac90da521fd010943c684d71193455"
+        "signerCommit": "6716db35a9344963fea3959cdda92ba3323c95fb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "端末の席で、同じ名前の利用者の道具よりも、端末に用意した道具（KiteTabなど）を使うようにしました。端末の席がサーバー側のブラウザを操作してしまうことを防ぎます。"
+        "Gemini Web席のターンの報告を、画像の処理が終わってから行うようにしました。ターンの追跡に失敗する不具合を直します。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "0983e9c335ac90da521fd010943c684d71193455",
-      "versionId": "85c412a1af4fef9b0038db33b83af3080b4e9c4caa6516f01fdd44a38ee86c9f",
+      "sourceCommit": "6716db35a9344963fea3959cdda92ba3323c95fb",
+      "versionId": "b15b8a3c77ecce9f0c66085c2dfbac59cab43515764ec0e54d0cb7454b8c7e64",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T231406Z/execution-0983e9c335ac90da521fd010943c684d71193455-linux-arm64.tar.gz",
-          "bytes": 4126187,
-          "sha256": "85c412a1af4fef9b0038db33b83af3080b4e9c4caa6516f01fdd44a38ee86c9f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T025737Z/execution-6716db35a9344963fea3959cdda92ba3323c95fb-linux-arm64.tar.gz",
+          "bytes": 4126450,
+          "sha256": "b15b8a3c77ecce9f0c66085c2dfbac59cab43515764ec0e54d0cb7454b8c7e64"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T231406Z/execution-0983e9c335ac90da521fd010943c684d71193455-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10986,
-          "sha256": "3adba3a2659e76ce57d6037ef3396cf6f575f35d6b1affdd7775693d26e0f9b1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T025737Z/execution-6716db35a9344963fea3959cdda92ba3323c95fb-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11037,
+          "sha256": "d3289665d3bc894d6439aba8eb35dd9311a0dbe05ce3a7e565efc34479370e9a"
         },
-        "signerCommit": "0983e9c335ac90da521fd010943c684d71193455"
+        "signerCommit": "6716db35a9344963fea3959cdda92ba3323c95fb"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "端末の席で、同じ名前の利用者の道具よりも、端末に用意した道具（KiteTabなど）を使うようにしました。端末の席がサーバー側のブラウザを操作してしまうことを防ぎます。"
+        "Gemini Web席のターンの報告を、画像の処理が終わってから行うようにしました。ターンの追跡に失敗する不具合を直します。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d8a69dd391d0dd338be5761219172c83eec7edc8",
-      "versionId": "sha256:b6740301b46b3c122d77c7d4aafa466cba0d917b29263f8da64cb014940e07a9",
+      "sourceCommit": "6716db35a9344963fea3959cdda92ba3323c95fb",
+      "versionId": "sha256:8ee07bae5403fc3a902287071ef25418d5bac9ac85b5f92af43a81f924b814ee",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b6740301b46b3c122d77c7d4aafa466cba0d917b29263f8da64cb014940e07a9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8ee07bae5403fc3a902287071ef25418d5bac9ac85b5f92af43a81f924b814ee"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "BellTeamに内蔵しているRTK（AIが使うコマンドの出力を短くする道具）を1.4.0に更新しました。"
+        "Gemini Web席で、送信の直前に状況が変わった場合も、送信待ちに戻ってメッセージを届けるようにしました。",
+        "Gemini Web席のターンの報告を、画像の処理が終わってから行うようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d8a69dd391d0dd338be5761219172c83eec7edc8",
-      "versionId": "sha256:b6740301b46b3c122d77c7d4aafa466cba0d917b29263f8da64cb014940e07a9",
+      "sourceCommit": "6716db35a9344963fea3959cdda92ba3323c95fb",
+      "versionId": "sha256:8ee07bae5403fc3a902287071ef25418d5bac9ac85b5f92af43a81f924b814ee",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b6740301b46b3c122d77c7d4aafa466cba0d917b29263f8da64cb014940e07a9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8ee07bae5403fc3a902287071ef25418d5bac9ac85b5f92af43a81f924b814ee"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "BellTeamに内蔵しているRTK（AIが使うコマンドの出力を短くする道具）を1.4.0に更新しました。"
+        "Gemini Web席で、送信の直前に状況が変わった場合も、送信待ちに戻ってメッセージを届けるようにしました。",
+        "Gemini Web席のターンの報告を、画像の処理が終わってから行うようにしました。"
       ]
     },
     {
