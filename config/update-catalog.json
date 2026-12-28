@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-28T03:50:00Z",
-  "expiresAt": "2027-01-04T03:50:00Z",
+  "publishedAt": "2026-12-28T04:43:36Z",
+  "expiresAt": "2027-01-04T04:43:36Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "808a407f12bc6e550cbae736b0010c2b44deabb2",
-      "versionId": "sha256:0b37f602913395c73fa3473d47c4104963b37d741ad91784138fb055ea5c9791",
+      "sourceCommit": "552302d531cd2e986fe7a02ee0e0f01be54236f6",
+      "versionId": "sha256:da36eb683d77f96158ff49b4886b63b23c7527bc732a57cffac0b9ab008044aa",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0b37f602913395c73fa3473d47c4104963b37d741ad91784138fb055ea5c9791"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:da36eb683d77f96158ff49b4886b63b23c7527bc732a57cffac0b9ab008044aa"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "オーナーが送ったメッセージのターンの報告を、画像の処理が終わってから行うようにしました。",
-        "30日より古い、作り直せるキャッシュ（ghとClaude Codeの記録）を自動で消すようにしました。"
+        "会話の通信が途中で切れた時に、内部エラー（500）ではなく「一時的に使えない」（503）と応答するようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "808a407f12bc6e550cbae736b0010c2b44deabb2",
-      "versionId": "sha256:0b37f602913395c73fa3473d47c4104963b37d741ad91784138fb055ea5c9791",
+      "sourceCommit": "552302d531cd2e986fe7a02ee0e0f01be54236f6",
+      "versionId": "sha256:da36eb683d77f96158ff49b4886b63b23c7527bc732a57cffac0b9ab008044aa",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:0b37f602913395c73fa3473d47c4104963b37d741ad91784138fb055ea5c9791"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:da36eb683d77f96158ff49b4886b63b23c7527bc732a57cffac0b9ab008044aa"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "オーナーが送ったメッセージのターンの報告を、画像の処理が終わってから行うようにしました。",
-        "30日より古い、作り直せるキャッシュ（ghとClaude Codeの記録）を自動で消すようにしました。"
+        "会話の通信が途中で切れた時に、内部エラー（500）ではなく「一時的に使えない」（503）と応答するようにしました。"
       ]
     },
     {
