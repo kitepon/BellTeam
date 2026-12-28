@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { aitermConnectionRegistration } from './aiterm-hooks.mjs'
 import { captureRuntime } from './runtime-selection.mjs'
 import { loadBotEnvironment } from './bot-environment.mjs'
-import { requireSeatProject, seatCommandSpec } from './seat-command.mjs'
+import { requireSeatProject, cloneLaunchCwd, seatCommandSpec } from './seat-command.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -176,7 +176,11 @@ export class AitermClient {
   prepareAuthConnection() { return authCapability(this) }
 
   async call(name, args = {}, options = {}) {
-    const { signal, env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv } = options
+    const { signal, env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv, cloneEnv } = options
+    // seat-clones s2: only a local agent_launch into the clone folder, with exactly the three names.
+    if (Object.hasOwn(options, 'cloneEnv') && (name !== 'agent_launch' || args.terminal || args.remote || !(env || launchProject)
+      || args.cwd !== (cloneLaunchCwd(launchProject ?? cloneEnv?.THROUGHLINE_PROJECT_PATH, cloneEnv) ?? false)))
+      throw Object.assign(new Error('SEAT_LAUNCH_ARGUMENTS'), { code: 'SEAT_LAUNCH_ARGUMENTS', effect: 'not_started' })
     // remote-seat.md: a terminal launch names only its private env; values are read here, at the launch, and go to the
     // seat launcher's stdin (never argv, log or disk).
     if (privateEnv && (name !== 'agent_launch' || !(args.terminal || args.remote) || !Array.isArray(privateEnv.names) || typeof privateEnv.resolve !== 'function'))
@@ -199,12 +203,12 @@ export class AitermClient {
     if (Object.hasOwn(options, 'launchProject')) {
       requireSeatProject(launchProject)
       // A terminal launch runs its launcher in the server member project; its cwd is the folder on the terminal.
-      if (this.seatProject === null || name !== 'agent_launch' || (!(args.terminal || args.remote) && args.cwd !== launchProject)
+      if (this.seatProject === null || name !== 'agent_launch' || (!(args.terminal || args.remote) && !cloneEnv && args.cwd !== launchProject)
         || Object.hasOwn(options, 'env') || Object.hasOwn(args, 'env_vars'))
         throw Object.assign(new Error('SEAT_LAUNCH_ARGUMENTS'), { code: 'SEAT_LAUNCH_ARGUMENTS' })
       const { stdout } = await createSeatProcessRunner(launchProject)(process.execPath,
         [fileURLToPath(new URL('./run-seat-aiterm-launch.mjs', import.meta.url))], {
-          input: JSON.stringify({ command: this.command, args: this.args, launch: args, meta, ...(runtime ? { runtime } : {}),
+          input: JSON.stringify({ command: this.command, args: this.args, launch: args, meta, ...(runtime ? { runtime } : {}), ...(cloneEnv ? { cloneEnv } : {}),
             ...(this.claudeConfigRoots && args.configuration_root ? { claudeConfigRoots: this.claudeConfigRoots } : {}),
             // Which login the seat-side launcher puts in the CLI env (harness-accounts.md); the token never passes here.
             ...(name === 'agent_launch' && ACCOUNT_LOGINS.includes(claudeLogin) ? { claudeLogin } : {}),
@@ -222,11 +226,11 @@ export class AitermClient {
       // Aitermは値ではなくMCPプロセスの変数名を受け取る。起動ごとに専用の短命接続を使う。
       const login = name === 'agent_launch' && ACCOUNT_LOGINS.includes(claudeLogin) ? await accountLoginEnvironment(claudeLogin, env) : {}
       const secret = privateEnv ? await privateEnv.resolve() : {}
-      const launcher = new AitermClient({ command: this.command, args: this.args, env: { ...env, ...login, ...secret }, claudeConfigRoots: this.claudeConfigRoots, ...(runtime ? { runtimeCapture: runtime } : {}) })
+      const launcher = new AitermClient({ command: this.command, args: this.args, env: { ...env, ...login, ...secret, ...cloneEnv }, claudeConfigRoots: this.claudeConfigRoots, ...(runtime ? { runtimeCapture: runtime } : {}) })
       try {
         // A terminal gets only its named private env and login, never this server's environment.
         const env_vars = privateEnv ? [...new Set([...privateEnv.names, ...Object.keys(login)])]
-          : [...Object.keys(env).filter(key => runtimeEnvironmentKeys.includes(key) || env[key] !== process.env[key]), ...Object.keys(login)]
+          : [...Object.keys(env).filter(key => runtimeEnvironmentKeys.includes(key) || env[key] !== process.env[key]), ...Object.keys(login), ...Object.keys(cloneEnv ?? {})]
         // A resume of a hibernated record keeps the record's saved env names: Aiterm refuses any other name set (AGENT_RESUME_CONFLICT); secret values still come from this launcher's env.
         if (resumeSavedEnv === true && !privateEnv) return await launcher.call(name, args, { meta })
         // The env names are one of the inputs Aiterm compares with the saved recipe on a resume (AGENT_RESUME_CONFLICT); the caller logs them.

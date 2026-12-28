@@ -8,6 +8,17 @@ Per-connection MCP paths and handoff imports remain immutable. Codex/Cursor pass
 
 [H1接続候補](resume.md)の対象では固定state baseを管理MCPへ登録し、relayで失わず、Codex/Cursorの任意env継承から分ける。通常launch/commandのBot env読込後も固定値を検証する。hookの公開setup/既scopeを使い、設定Promiseの成功を現在の全hook実適用へ補完しない。H1非対象の既存動的設定と管理外項目は保持する。
 
+## Clone seat launch (seat-clones s2)
+
+```mermaid
+flowchart LR
+  Exec["execution: AitermClient.call<br/>launchProject + cloneEnv"] -->|stdin: launch.cwd, cloneEnv| Launcher["run-seat-aiterm-launch (seat user)<br/>env loaded from the Bot project"]
+  Launcher -->|cwd = project/work/.clones/cloneId<br/>env_vars include THROUGHLINE_*| Aiterm["Aiterm agent_launch"]
+  Launcher -->|anything else| Refused["SEAT_LAUNCH_ARGUMENTS, not_started"]
+```
+
+`cloneEnv` is exactly `THROUGHLINE_SESSION_KIND=clone`, `THROUGHLINE_CLONE_ID` (12 hex) and `THROUGHLINE_PROJECT_PATH` (the Bot project); resume passes the same names. The clone folder and `cloneEnv` are accepted only together (`cloneLaunchCwd` in `seat-command.mjs`); terminal and remote launches have no clone form. Bot projects are git repositories, so Codex finds the project `AGENTS.md` from the clone folder (checked with codex 0.177.3); Claude reads parent folders.
+
 ## writerの所有と完了
 
 ```mermaid
