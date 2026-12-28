@@ -32,6 +32,8 @@ flowchart LR
   Route --> Layout["iPhone navigation stack or iPad/Mac workspace"]
 ```
 
+The room header of a matched Bot reads `name（assignment）` (`Bot.roomSenderName`: the roster `name` and trimmed `position`, the member list's second line), or `name` alone when the assignment is empty; it stays on one line and truncates at the tail. An author not in the roster keeps its own title.
+
 The room timeline matches the message author against the current bot roster. It refreshes visible rows when a represented member changes and checks membership again when the avatar is activated. Owner messages and avatars without a known bot ID offer no navigation. The avatar button uses the existing direct-conversation route. The message body keeps its text-selection and context-menu handlers.
 
 ## Machine-seat status in conversation details

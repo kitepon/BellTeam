@@ -4,6 +4,11 @@ struct Bot: Decodable, Identifiable, Equatable {
     let id: String
     let name: String
     let displayName: String
+    /// Room bubble header: `name（担当）`, or the name alone without an assignment (conversation.md).
+    var roomSenderName: String {
+        let duty = position.trimmingCharacters(in: .whitespacesAndNewlines)
+        return duty.isEmpty ? name : "\(name)（\(duty)）"
+    }
     let harness: String
     let model: String
     let reasoningEffort: String
