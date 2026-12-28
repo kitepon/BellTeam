@@ -103,12 +103,15 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
       if (signal?.aborted) throw fail('ABORT_ERR')
       const fork = mode === 'fork'
       if (fork && !sessionName) throw fail('GEMINI_WEB_FORK_NAME_REQUIRED')
-      const onAbort = () => driver.stop(fork ? sessionName : botId) // a fork's stop never reaches the parent's turn
+      // a fork's stop never reaches the parent's turn. catch: a rejected promise from an abort listener is an uncaught exception that ends the Body
+      const onAbort = () => { driver.stop(fork ? sessionName : botId).catch(() => {}) }
+      // driver.stop only knows a registered turn: the signal carries a stop that arrives outside driver.run
+      const aborted = () => { if (signal?.aborted) throw fail('ABORT_ERR') }
       signal?.addEventListener('abort', onAbort, { once: true })
       try {
         const launchContext = await instructions(botId)
         const attached = await Promise.all(images.map(loadImage))
-        const go = () => driver.run({ botId, sessionName, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) })
+        const go = () => { aborted(); return driver.run({ botId, sessionName, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) }) }
         let result = await go()
         // A fork never touches the parent's login state: no auto-login, no Owner login pane, no wait, no ready/login_required change.
         if (fork) {
@@ -117,7 +120,13 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
           emit({ kind: 'text', text: result.text })
           return { text: result.text }
         }
-        if (result.state === 'awaiting_login' && await autoLogin(botId)) result = await go()
+        if (result.state === 'awaiting_login') {
+          aborted()
+          const loggedIn = await autoLogin(botId)
+          if (loggedIn) clearTried(botId)
+          aborted()
+          if (loggedIn) result = await go()
+        }
         if (result.state !== 'awaiting_login') clearTried(botId)
         if (result.state === 'stopped') throw fail('ABORT_ERR')
         if (result.state === 'awaiting_login') { await ownerLogin(botId); throw fail(GEMINI_WEB_AUTH_REQUIRED) }

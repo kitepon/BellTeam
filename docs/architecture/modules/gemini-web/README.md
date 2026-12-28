@@ -195,7 +195,7 @@ stateDiagram-v2
   Failed --> Idle: 状態を残さない（次の turn がピッカーを読み直す）
   AwaitingLogin --> Acquiring: watch が ready を通知（オーナーがログイン）
   AwaitingLogin --> Acquiring: 自動ログイン成功（停止の信号が立っていない）
-  AwaitingLogin --> Idle: stop（自動ログインの終了を待って ABORT_ERR。開き直さず、オーナーのログイン画面も開かない）
+  AwaitingLogin --> Idle: stop（自動ログインの前なら始めずに ABORT_ERR。実行中なら終了を待って ABORT_ERR。開き直さず、オーナーのログイン画面も開かない）
   Sending --> Waiting: 入力・送信
   Waiting --> ToolRun: 応答に mcp_call
   ToolRun --> Sending: ツール結果を返信
@@ -222,7 +222,7 @@ stateDiagram-v2
   2. execution は N2 と同じく `BOT_AWAITING_USER`（reason `GEMINI_WEB_LOGIN`）で turn を永続レシートに残す。
   3. オーナーがログインすると、ドライバがタブの URL 変化を見て `watch` を `ready` で発火し、execution が既存の queue edge で turn を流し直す。待ち続ける期限は設けない。
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
-- **driver の外で届いた停止（本体と fork）**：`driver.stop` が止められるのは登録済みの turn だけなので、`seat-port.run` は `signal` を正本にする。`driver.run` を呼ぶ直前（起動文脈と画像の読み込み後、自動ログイン後の呼び直しを含む）と、自動ログインから戻った直後に `signal.aborted` を見て、立っていれば `ABORT_ERR` で終わる。確認と `driver.run` の登録の間に await は無いので、それ以後の停止は `signal` の listener から `driver.stop` に届く。分身は同じことを自分の記録（`seat-port` の entry）で行う。
+- **driver の外で届いた停止（本体と fork）**：`driver.stop` が止められるのは登録済みの turn だけなので、`seat-port.run` は `signal` を正本にする。`driver.run` を呼ぶ直前（起動文脈と画像の読み込み後、自動ログイン後の呼び直しを含む）と、自動ログインを始める直前と、そこから戻った直後に `signal.aborted` を見て、立っていれば `ABORT_ERR` で終わる。確認と `driver.run` の登録の間に await は無いので、それ以後の停止は `signal` の listener から `driver.stop` に届く。分身は同じことを自分の記録（`seat-port` の entry）で行う。listener の `driver.stop` の失敗はその場で受ける（abort の listener が返した失敗は未捕捉例外になり、Body 全体が落ちる。実行役の停止は自分の `port.stop` で同じ失敗を受け取る）。
 - **停止ボタン（ループ途中、gw49）**：`stop` を受けたら、実行中の turn の停止の信号を立て（`open` / `configure` / `send` / `awaitReply` の待ちはすぐ `GEMINI_WEB_STOPPED` で終わり、`run` は `{ state: 'stopped' }` を返す）、Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
 - **新しいスレッドの引き継ぎ（どの入り口でも同じ）**：新しいチャットを始める 6 つの入り口（初回、保存した URL が空の `/app` に落ちた、`SessionStore` の使用量が上限を超えた・Gemini が長さを理由に応答を拒んだ・今のチャットが 20 往復に達した Rollover〔保存した URL も捨てる〕、行頭の `/new`、`new_chat` ツール、再開したチャットの最初の送信が許可カード・固まった生成で止まった貼る前の入れ替え〔gw69〕）は、すべて同じ最初のプロンプト（起動文脈（members の `launchContext`。短期記憶は空で渡す）+ Compact 目録 + `summary(botId)`）で始める。`/new` だけ要約を省く、といった差は付けない。`summary(botId)` の中身は「Throughline との引き継ぎ」。上限値は実装時に実測して決める。
 - **明示のリセット（`reset(botId)`）**：ドライバと `seat-port` が持つ、親だけが呼ぶ入口（`listModels` と同じく `exactPort` には載せず、execution は呼ばない）。`stop(botId)` で走っている turn を止め、その turn が終わるのを待ってから、`session.json` の `chatUrl`・`chars`・`chatTurns` を消す（`turns` と `outbox` は残す）。次の turn は空のチャットを起動文脈 + `summary(botId)` で始める。`restart_session` の明示の再起動だけが使い、本体の再起動のあとの再開（保存した chat URL を開き直す）やモデルの変更には影響しない。
