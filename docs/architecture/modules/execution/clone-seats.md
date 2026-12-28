@@ -59,8 +59,9 @@ No Aiterm session and no new port key ([gemini-web](../gemini-web/README.md), cl
 | Body or browser update stop | abort clone runs through `signal` and wait for cleanup, as for forks. `port.stop` is only for `stopClone` and Owner stops, because it deletes the chat record |
 | routing | by the clone row's harness, not the Bot's current one |
 | `cloneStatus` | row and no run in flight: `hibernated`; run in flight: `live`, `working`; no row: `absent` |
+| no record | `GEMINI_WEB_CLONE_GONE` -> `CLONE_GONE`, row marked not resumable (`absent`). `GEMINI_WEB_CLONE_RECORD_UNREADABLE` (503, `not_started`) passes through and stays queued |
 | turn end | the run settling: `answer` = `text`, `outcome` from resolve or reject code, `turnId` is execution's |
-| `stopClone` / Bot or global stop | `port.stop({sessionName, botId, cwd})` (one object; a plain string stays the main seat's `stop(botId)`): stops, waits, deletes the port's record, idempotent -> `absent`. An abort through `signal` keeps the record |
+| `stopClone` / Bot or global stop | `port.stop({sessionName, botId, cwd})` (one object; a plain string stays the main seat's `stop(botId)`): stops, waits, deletes the port's record, idempotent -> `absent`; a rejection (stop timeout, delete failure) is `unknown` and is called again. An abort through `signal` keeps the record |
 ## Registry and restart
 
 One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, reasoningEffort, slot, phase:'launching'|'open', resumable, receipt}`. Written before `agent_launch`, removed only on a confirmed stop or a first launch that was refused without creating a seat. `launching` is the first launch only; a wake of an existing row is an in-memory `waking` and never deletes the row. The file survives a Body restart; `activity.clones` shares it with a successor engine, and a followed turn is a tracked operation, so the old engine retires after it. After a restart no old turn is re-followed: `turn` comes from the next observation and that turn raises no `onCloneTurn`.

@@ -132,3 +132,23 @@ test('a Bot stop closes its clones, and removal halts while a close is unanswere
   assert.deepEqual(await f.registry(), {})
   f.finish()
 })
+
+test('a gemini-web clone without its chat record is gone and reads absent', async t => {
+  const f = await fixture(t)
+  let lost = false
+  f.transport.geminiWebSeats.owns = () => true
+  f.transport.geminiWebSeats.assertBrowserInput = () => {}
+  f.transport.geminiWebSeats.gate = () => {}
+  f.transport.geminiWebSeats.port = { run: async ({ emit }) => {
+    if (lost) throw Object.assign(new Error('GEMINI_WEB_CLONE_GONE'), { code: 'GEMINI_WEB_CLONE_GONE' })
+    emit({ kind: 'sent' })
+    return { text: 'ok' }
+  } }
+  f.bot.harness = 'gemini-web'
+  await f.transport.runClone(f.input())
+  await Promise.all(f.tracked)
+  lost = true
+  await assert.rejects(f.transport.sendClone(NAME, 'more'), { code: 'CLONE_GONE', effect: 'not_started' })
+  assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'absent', turn: 'idle' })
+  assert.equal(f.calls.length, 0, 'no Aiterm call')
+})

@@ -88,8 +88,8 @@ export class CloneSeats {
   async status({ sessionName }, { inLane = false } = {}) {
     const row = this.state.rows.get(sessionName), entry = this.state.live.get(sessionName)
     if (!inLane && entry?.pending) return { state: 'unknown', turn: 'unknown' }
-    if (row?.gemini) return { state: entry?.run ? 'live' : 'hibernated', turn: entry?.run ? 'working' : 'idle' }
     if (row?.resumable === false) return { state: 'absent', turn: 'idle' }
+    if (row?.gemini) return { state: entry?.run ? 'live' : 'hibernated', turn: entry?.run ? 'working' : 'idle' }
     const { state, turn, seen } = await this.observe(sessionName)
     if (state === 'unknown') return { state, turn: 'unknown' }
     // The launch request has ended (nothing is pending, or the Body restarted): what Aiterm shows now is the truth.
@@ -299,6 +299,8 @@ export class CloneSeats {
       if (first) this.drop(row.sessionName)
       if (early.error.code === 'GEMINI_WEB_AUTH_REQUIRED') throw fail('CLONE_LAUNCH_HELD_SEAT', { cause: early.error })
       if (early.error.code === 'GEMINI_WEB_RATE_LIMITED') throw this.kit.rateLimitWait(undefined, early.error.resetAt ?? null)
+      // The port has no chat record to continue (SC2b): absent, so seat-clones relaunches with its addendum.
+      if (early.error.code === 'GEMINI_WEB_CLONE_GONE') { row.resumable = false; this.save(); throw fail('CLONE_GONE', { cause: early.error }) }
       throw first ? fail('CLONE_LAUNCH_FAILED', { cause: early.error }) : early.error
     }
     row.phase = 'open'
