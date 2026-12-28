@@ -241,6 +241,77 @@ Ordinary seat MCP pending and late delivery, task reads, explicit removal, settl
 
 A code chart is bound to its product repo so that Lattice's conflict check (`todo independence witness scaffold|declare|compile`) and code graph (`todo structure input|compile|realize`) read the real source. Since a102 the checkout, its git, the fast-forward and the sensor are Lattice's (K7, Lattice 0.101.0; L8): BellTeam only names the repo (`CODE_CHARTS`: `bellteam` -> `https://github.com/kitepon/BellTeam.git` `main`, Trony assignment 2026-11-12) and asks for a sync before a seat run on that chart, at most every 120 s, so a gate adoption is in the checkout at the next use. Lattice's sync fetches depth 1 the first time (later without depth, so history stays connected), fast-forwards only from its accepted tip, never resets or forces, and reports `dirty` / `diverged` / `failed` instead of touching someone's edits.
 
+## Seat clones (SC1, SC1b, SC3 lease)
+
+The contract of record is [seat-clones](../seat-clones/README.md) §3; this section is the Lattice side only. `taskKey` = `<project>/<plan>/<task>`. A *clone session* is a `sessionName` ending `-clone-<12 hex>`. Lattice stays the only judge of readiness and conflicts; seat-clones owns clones and leases.
+
+```mermaid
+flowchart LR
+  subgraph Child["lattice child"]
+    Sweep["nudge.mjs sweep (60 s)"]
+    Start["core.mjs run: todo start gate<br/>(inside the chart lock)"]
+    State["core.mjs tasks.state"]
+  end
+  Parent["parent effects (lattice-facade.mjs)"]
+  SC["seat-clones"]
+  CLI["lattice CLI"]
+  Sweep -->|"clones.dispatch"| Parent
+  Start -->|"clones.leaseOf / bind / confirm / unbind"| Parent
+  Parent --> SC
+  SC -->|"tasks.state (facade, read lane)"| State
+  Start -->|"todo start, LATTICE_TODO_ACTOR_SESSION = clone session"| CLI
+  State -->|"todo display read --open / todo show"| CLI
+  Sweep -->|"todo independence --plan P --json"| CLI
+```
+
+### Ports
+
+| Port | Entry and I/O | State owner | Failure |
+| --- | --- | --- | --- |
+| `clones.dispatch` (effect) | `{botId, mainRunning, allowSpawn, nudgePrompt, readyTasks, inProgressCloneTasks}` -> `{available:true, spawnedCloneId, heldTaskKeys}` or `{available:false}` | seat-clones | unavailable or a failed effect: the sweep skips only in-progress cards whose `started.session` is a clone session; ready cards are prompted as today |
+| `clones.leaseOf` | `{taskKey}` -> `{lease: {cloneId, sessionName, state} or null}` | seat-clones | unknown allows the main start |
+| `clones.bind` | `{sessionName, taskKey, unjudged}` -> `{bound:true}` or `{refused: TASK_LEASED_TO_CLONE, CLONE_NOT_RUNNING or SEAT_CLONES_UNAVAILABLE}` | seat-clones | refused or failed: the clone's start does not run |
+| `clones.confirm` / `clones.unbind` | `{sessionName, taskKey}` -> `{ok}` | seat-clones | logged; seat-clones repairs a lost call (contract §5.3) |
+| `tasks.state` (child method, read lane) | `{taskKeys}` -> `{states: {key: {status, openWait, holderSession, evidence} or "unknown"}}` | Lattice store | an unreadable chart or task is `unknown` |
+
+Refusals travel as values, not effect errors, so the IPC error list does not grow. `run` takes an optional `session` (the clone's `sessionName`, from the seat the MCP entrance resolved, never from tool arguments). Such a run sets `LATTICE_TODO_ACTOR_SESSION`, and its late `LATTICE_WRITE_PENDING` answer goes to `<botId>#<cloneId>`. `from` stays the Bot.
+
+### Sweep (before the working / cooldown / cap skips)
+
+One `dispatch` per Bot per tick, with the cards of all its charts whose reminder switch is ON.
+
+- `mainRunning` = `turns.read` says `working`. `allowSpawn` = false for a Claude seat with no free place; a spawn takes one place. The parent adds working clones to `claude.load`.
+- `readyTasks`: the Bot's ready cards in the shared order, without the *main pick*. `conflict` is `clear`, `unjudged` or `{conflictsWith:[taskKey]}` from `todo independence`, read only when the main seat is running.
+- `inProgressCloneTasks`: in-progress cards whose `started.session` is a clone session.
+- `nudgePrompt`: the standard nudge text over ready cards only, without those conflicting with an in-progress card, and with one of each conflicting ready pair. No in-progress, wait, audit, reassign or news lines.
+- `heldTaskKeys` are removed from the main seat's message. A message left empty is not sent.
+- *Main pick*: the task named first in the last accepted nudge to the Bot, kept in child memory with its send time. It leaves clone demand until `turns.lastEndedAt` is later than that time. A child restart forgets it.
+
+### todo start
+
+| Caller | Before the CLI, inside the chart lock | After the CLI |
+| --- | --- | --- |
+| main | `leaseOf`; a lease in `spawning, running, resuming, folding_prepare` refuses `TASK_LEASED_TO_CLONE` | - |
+| clone | `todo show`; in-progress under another or unknown session refuses `TASK_IN_PROGRESS_ELSEWHERE`. Then `bind` (`unjudged` when conflicts are not judged) | exit 0 -> `confirm`; refused by Lattice -> `unbind`; no exit code (outcome unknown) -> neither |
+
+The parent answers `PENDING` while this child call still runs, so `confirm` follows the real end of a pending write.
+
+State of one (clone, task) binding as Lattice drives it:
+
+| State | Event | Next |
+| --- | --- | --- |
+| none | `bind` refused or failed | none (start refused) |
+| none | `bind` ok | unconfirmed |
+| unconfirmed | start exit 0 | confirmed |
+| unconfirmed | start refused | none (`unbind`) |
+| unconfirmed | outcome unknown, child stopped, or `confirm`/`unbind` lost | unconfirmed; seat-clones confirms or drops it (contract §5.3) |
+
+### tasks.state
+
+- `status`: the card state from the open display read; a key missing there (done, retired) is read with `todo show`, which also gives `evidence`.
+- `openWait`: `none`; `process_wait_own` when every open wait is a process wait a clone started for it (the `schedules.read` row has `cloneId`); otherwise `other_wait` (any unmet predecessor or other open 接続; 優先接続 holds nothing).
+- `holderSession`: Lattice `started.session` (`@quolu/lattice` >= 0.137.0). `null` means holder unknown, never "not held".
+
 ## Seat tool `lattice` (public contract for seats)
 
 L1 discovery flows from `latticeTools` through `mcp-tools.mjs` to the seat. During reader rollout, use one intermediate source with both Members instructions and the tool description omitting task kind. Keep the owner checks and both root-cause exits. Restore both instructions together for the author release. If reader, drain or rollback verification is incomplete, keep serving the intermediate source. These source selections leave the handler, protocol and K3/K10 projections unchanged.
