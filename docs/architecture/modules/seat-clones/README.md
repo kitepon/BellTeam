@@ -102,7 +102,7 @@ flowchart LR
 
 ## 3. Data-Flow & Public Port Contracts
 
-`sessionName` = `<botId>-clone-<12hex>`, `taskKey` = `<project>/<plan>/<task>`, reply address = `<botId>#<cloneId>`.
+`sessionName` = any name of at most 64 characters ending in `-clone-<cloneId>` (normally `<botId>-clone-<12hex>`; a long `botId` is shortened with a hash, and `execution` requires nothing more), `taskKey` = `<project>/<plan>/<task>`, reply address = `<botId>#<cloneId>`.
 
 | Port (module.json) | Caller -> Provider | Contract |
 | --- | --- | --- |
