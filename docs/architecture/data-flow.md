@@ -412,6 +412,25 @@ flowchart LR
 
 Remote forks launch like local ones; until Elegg 0.70.5 + Kiro #946 are live their in-turn words are missing exactly like a remote main seat's, and the answer still arrives. A failure after receipt reaches the asker as one `FORK_FAILED` message on F7, or as the tool result on F8 when the asker is itself a fork. A fork's `sendmessage` keeps today's edges, labelled `from_seat` fork. In the module child assembly F2/F4/F6 cross the conversation facade (root `fork.ask`), `ConversationNative` (effect `execution.fork`) and the parent channel as a registered delivery, like `notify`; owners and contracts in [child boundary B1–B8](modules/conversation/fork-inquiry.md#module-child-boundary-production-defect-2026-11-11). The only refusal is `FORK_UNAVAILABLE{readonly_unenforceable}`. No fallback into the main queue.
 
+## Proposed seat clones (seat-clones)
+
+**Unimplemented target.** Ports, state machine and failure contracts are canonical in [seat-clones](modules/seat-clones/README.md); clone lifecycle, `taskKey` leases and fold manifests have one writer, the `seat-clones` child (`state.json`).
+
+```mermaid
+flowchart LR
+  LAT[lattice] -->|SC1 ready tasks / claimed, held| SC[seat-clones]
+  SC -->|SC1b task state| LAT
+  LAT -->|SC3 lease query| SC
+  SC -->|SC2 run, send, status, stop| EXE[execution / gemini-web]
+  EXE -->|SC4c turn events| SC
+  SC -->|main turn state read| EXE
+  INT[integration seat entrances] -->|SC3 session resolve| SC
+  CONV[conversation] -->|SC4a route, active list| SC
+  SC -->|SC4b fold handoff, release| CONV
+  CONV -->|clone delivery| EXE
+  SC -->|clone turn labels| TL[Throughline]
+```
+
 ## Coverage, inherited verification and concrete limits
 
 The composed owner contracts above cover the requested post-9fcc connections at body1731 plus the accepted A+B close-only delta in this diff. Existing author verification for per-target receipts, restart/resume/shared lifecycle, job/inspection/reporting, scoped updates, deferred input and target-only screen read is inherited; no internal source audit or successful test group was repeated for this documentation. The generated function map and module descriptors remain unchanged. This revision checks its own links and flow/store ownership, not runtime success.

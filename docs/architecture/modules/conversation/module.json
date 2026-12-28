@@ -5,6 +5,7 @@
   "scope": "直接・Bot間・部屋・通話の受付、発言/回答/保存画像、履歴・SSE内容と報告。native実行はキロ",
   "external": false,
   "provides": [
+    "clone-delivery",
     "messages",
     "history",
     "membership-cleanup",
@@ -17,6 +18,7 @@
     "call-bridge delivery (/v0/directory, /v0/deliver)"
   ],
   "uses": [
+    {"module":"seat-clones","port":"clone-route"},
     { "module": "runtime", "port": "throughline-runner" },
     {
       "module": "execution",

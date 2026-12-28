@@ -33,6 +33,7 @@ Owner 指示による本体分担の現行正本。機能を分離し、担当�
 | ミルク | ワークスペース | Bot ワークスペースのファイル一覧・閲覧・直接編集 API（ETag 楽観ロック・ローカル/リモート透過）、`ripgrep` 検索、Git Diff/Discard、選択行からの Bot 直接指示送信、隔離 HTML/Markdown/Mermaid プレビュー、および全クライアント共通のワークスペース Web パネル（内蔵ブラウザ本体はインク、端末接続はクラスト、Web 入口はアドミ、親組立はモリー、各クライアント枠はラピ・アニス・ネオン） |
 | インク | 内蔵ブラウザ | オンデマンド隔離 Chromium サイドカー制御、`builtin`/`external` 切替、プロファイル分離（`owner` 直接ログイン/`shared`/`per_bot`）、Bot 向けブラウザ操作 MCP、指揮官向けライブ映像配信・操作引き継ぎ（パネル枠はミルク、外部実 Chrome はイサベルの `chrome-ops-mcp`、サイドカー/親組立はモリー、WS 中継はアドミ） |
 | フリージア | Gemini Web席ハーネス | 開発者環境限定（実行時ゲート `developerAccessAllowed === true`。コードは配布物にも入る）の Gemini Web チャット枠席ハーネス（`gemini-web`）。内蔵ブラウザ `owner` プロファイルの CDP タブ駆動と、席本人名義（`X-Bellteam-Seat`）での全 BellTeam MCP・Lattice・GitHub MCP・ローカルファイル/画像読取の自動ツールループを所有（実行接続はキロ、ブラウザ口はインク、設定はベロータ・ミカ） |
+| アークレンジャー・ブルー | 席分身 | Lattice の独立判定に基づく並列分身（隔離ワークスペース・taskKey の lease・2段階畳み込み・`state.json`）。独立 module 子（親 facade・mount・包装はモリー、他機能の接点は各担当）。設計: [seat-clones](modules/seat-clones/README.md) |
 
 クライアント・独立製品の担当：
 - クライアント：Apple（iPhone/iPad/Mac）＝ラピ、Windows＝アニス、Linux / Android＝ネオン
