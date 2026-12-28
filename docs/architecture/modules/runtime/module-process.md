@@ -405,3 +405,41 @@ flowchart LR
 The request wait holds no active writer reference. The old generation drains accepted work before the next writer starts.
 
 `module-process.replace` logs one `MODULE_EXCHANGE_TIMING` summary with the component and monotonic elapsed milliseconds at each stage boundary (queue, prepare, parent drain, child quiesce, handoff, retirement, candidate and any rollback stages). Use these timings alongside the installer job timestamps to diagnose where a slow exchange spent its time. The log contains no request parameters, state payloads or error messages.
+
+## Lattice: reads stay on the old child while writes drain (design, awaiting audit)
+
+Bug `bug-5f3567ae4b16-r18` (Enikk `e1`): during a lattice exchange, `replace()` closes admission first and then drains up to 60 s for calls already running; every new call waits in `hold()` (60 s, the client's own limit). One running call therefore stalls every new `GET /api/lattice/*` until the client gives up. Which call held the 2026-12-28 drain is not proven (its log left with the container); the design does not depend on it.
+
+Only `lattice` changes. Every other component keeps the current order.
+
+```mermaid
+flowchart LR
+  R[replace] --> A[A: drain writes; reads still go to the old child]
+  A -->|no write running| B[B: seal reads; wait for reads already sent]
+  B --> Q[quiesce, export, retire, start candidate]
+  Q --> N[held calls go to the new child]
+  A -->|60 s budget spent| K[stop old child like a crash, as today]
+  B -->|60 s budget spent| K
+  K --> N
+```
+
+| State | New read | New write | Next |
+|---|---|---|---|
+| running | old child | old child | `replace` -> A |
+| A: writes draining | old child (tracked) | held | last write settled -> B; budget spent -> retire |
+| B: reads sealed | held | held | active empty -> quiesce; budget spent -> retire |
+| quiesce .. candidate start | held | held | candidate resumed, or rollback resumed -> running |
+| candidate `prepare` fails before retirement | old child | old child | old resumed -> running |
+| parent close during A or B | refused | refused | close path, unchanged |
+| old child dies during A | held | held | existing recovery; the exchange continues |
+
+Contract:
+
+- `createModuleProcess` takes one optional `readOnly(method, params): boolean`. Without it, A is empty and behaviour is exactly as today. `lattice-process.mjs` passes the classification the facade already uses (`LATTICE_READ_METHODS`, and `latticeRunReads(args)` for `run`); anything not proven a read is a write.
+- A tracked call remembers whether it is a read. A waits only for non-reads, so continuous polling cannot extend it. A and B share the existing 60 s drain budget; no new timeout.
+- Reads are admitted only in A, only to the same live, connected instance. The child is still `accepting` there (it flips on `quiesce`), so the child and the IPC do not change.
+- `MODULE_EXCHANGE_TIMING` gains the `reads_sealed` stage, so the length of the hold is visible: it is B through resume.
+
+Limit: a read already sent when B starts still delays the held calls until it ends (slow chart reads of 30-50 s are a lattice-module cost, Flora). Writes are still held for the whole exchange; seat writes already answer PENDING at 40 s. If `reads_sealed` -> resume is still long in the logs, that is a separate finding with its own cause.
+
+Test: one slow write and a polling read during `replace`: reads answer from the old child, the exchange starts quiescing right after the write settles, held reads reach the new child.
