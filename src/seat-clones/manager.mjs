@@ -253,6 +253,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       `Folder: ${clone.cloneDir}`,
       ...(manifest?.worktrees ?? []).map(record => `Worktree ${record.worktreePath}: branch ${record.branch}, head ${record.head}, ${record.commits.length} new commit(s)${record.dirtyPreserved ? ', includes a safety commit' : ''}`),
       ...(manifest?.repositories ?? []).map(path => `Unrecorded repository: ${path}`),
+      ...(manifest?.skipped ?? []).map(path => `Skipped worktree record outside the clone folder: ${path}`),
       files.length ? `Files (${files.length}): ${files.slice(0, 50).map(file => file.relativePath).join(', ')}` : '',
       clone.answer ? `Final answer:\n${clone.answer}` : '',
       ...Object.entries(clone.keys).map(([key, value]) => value.evidence ? `Lattice evidence ${key}: ${value.evidence}` : ''),
@@ -376,7 +377,19 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (clone.state === 'cleaned' && now() - clone.closedAt >= RETENTION_MS) delete data.clones[clone.cloneId]
   }
 
+  const forget = botId => {
+    for (const clone of all()) if (clone.botId === botId) delete data.clones[clone.cloneId]
+    delete data.unsupported[botId]
+    delete data.spawns[botId]
+    barred.delete(botId)
+  }
+
   const tick = () => locked(async () => {
+    // A Bot deleted while the child was down never got removeBot. Only a positive null counts.
+    for (const botId of new Set(all().map(clone => clone.botId))) {
+      try { if (await members.bot(botId) === null) forget(botId) }
+      catch (error) { log('members.bot', botId, error) }
+    }
     let states = {}
     touched.clear()
     try { states = await taskStates([...new Set(all().filter(clone => LAUNCHED.has(clone.state)).flatMap(keysOf))]) }
@@ -492,12 +505,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       return locked(() => stopClones(all().filter(clone => clone.botId === botId)))
     },
     releaseBot(botId) { barred.delete(botId) },
-    removeBot: botId => locked(() => {
-      for (const clone of all()) if (clone.botId === botId) delete data.clones[clone.cloneId]
-      delete data.unsupported[botId]
-      delete data.spawns[botId]
-      barred.delete(botId)
-    }),
+    removeBot: botId => locked(() => forget(botId)),
     resolveSession({ sessionName }) {
       const clone = all().find(item => item.sessionName === sessionName && HELD.has(item.state))
       if (!clone) return null

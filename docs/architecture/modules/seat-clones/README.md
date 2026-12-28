@@ -162,7 +162,7 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
 - **On-demand git worktrees (`M1`)**:
   - Do **NOT** eagerly create worktrees for every repo in `work/` at spawn time (would miss `<1s` and waste disk).
   - Instead, `<cloneDir>` starts as an empty writable directory (`< 10 ms`) with `<cloneDir>/out/` ready for non-git/media deliverables.
-  - A helper command / tool (`bellteam-clone-worktree <repoPath> [baseRef]`) creates a linked worktree on demand inside `<cloneDir>/repos/<name>` (detecting both `.git` directories AND `.git` files of linked worktrees, `M1`), recording `{ repoPath, worktreePath, branch: "clone/<cloneId>-<name>", baseSha }` in `<cloneDir>/.bellteam-clone/worktrees.json` at creation time (`B5`).
+  - A helper command / tool (`bellteam-clone-worktree <repoPath> [baseRef]`) creates a linked worktree on demand inside `<cloneDir>/repos/<name>` (detecting both `.git` directories AND `.git` files of linked worktrees, `M1`), recording `{ repoPath, worktreePath, branch: "clone/<cloneId>-<name>", baseSha }` in `<cloneDir>/.bellteam-clone/worktrees.json` at creation time (`B5`). `repoPath` is the main repository (`--git-common-dir`), so removing the source worktree does not orphan the record. The clone seat can edit this file: capture and cleanup act only on records whose `worktreePath` is a direct child of `<cloneDir>/repos` (symlinks resolved).
   - Default `baseRef` is `origin/main` (or the repo's remote default branch) rather than main seat's potentially dirty/unfinished `HEAD`, unless the task explicitly specifies a base ref (`M1`).
 - **Remote terminal seats**: Out of scope for v1 (`SC1` spawns nothing for remote Bots).
 
@@ -201,6 +201,7 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
 2. **Full-directory manifest across ALL of `<cloneDir>` (`B5`)**:
    - Exclude ONLY `<cloneDir>/.bellteam-clone/` and reinstallable dependency caches by exact name (`node_modules`, `.venv`, `__pycache__`, `.cache`).
    - For every git worktree recorded in `worktrees.json` (plus any `.git` dir/file found anywhere under `<cloneDir>`):
+     - A recorded `worktreePath` outside `<cloneDir>/repos` is not touched; `FoldManifest.skipped` (`[worktreePath]`, next to `worktrees`, `repositories`, `files`) and the handoff message name it.
      - Run `git status --porcelain --ignored` (ignoring only the reinstallable names above).
      - If dirty/untracked non-excluded files exist: stage and write safety commit with **`git commit --no-verify`** (`B5`) on the clone's branch (`dirtyPreserved: true`).
      - Record branches and commits from **this worktree's own `HEAD` reflog** since `baseSha` (NOT repo-wide branches, which are shared across worktrees — `C5`). List repo stashes as informational only (never blocking the fast path, since cleanup never deletes shared stashes — `C5`).
@@ -222,7 +223,7 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
    - On `clone_fold_ack`, transitions to **`folded`** and releases all its leases (`B4`).
    - If main seat ends a turn without calling `clone_fold_ack` (in `adopting` or `failed_preserved`), `FoldCoordinator` re-reminds with backoff `5m, 15m, 60m` (`M3`) — NEVER auto-deletes `<cloneDir>`.
 3. **Cleanup (`folded` -> `cleaned`, `C5`, `C6`)**:
-   - ONLY in `folded` **and only when `SC2.cloneStatus === "absent"`** (`C6`; if `live`/`hibernated`, call `stopClone` first; if `unknown`, stay `folded` and retry on next sweep): remove git worktrees (`git worktree remove --force`), delete ONLY `clone/<cloneId>-*` branches if merged or `deleteBranches: true` (never main's or other clones' branches — `C5`), and `rm -rf <cloneDir>` -> **`cleaned`** (pruned from `state.json` after 24h).
+   - ONLY in `folded` **and only when `SC2.cloneStatus === "absent"`** (`C6`; if `live`/`hibernated`, call `stopClone` first; if `unknown`, stay `folded` and retry on next sweep): remove git worktrees (`git worktree remove --force`), delete ONLY `clone/<cloneId>-*` branches if merged or `deleteBranches: true` (never main's or other clones' branches — `C5`), and `rm -rf <cloneDir>` (a missing `repoPath` or unreadable `worktrees.json` skips the git step and still removes the folder) -> **`cleaned`** (pruned from `state.json` after 24h).
 
 ---
 
@@ -291,6 +292,7 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
 | `cleaned` | `reply_arrived` (`SC4a`) | `cleaned` | Fallback-route reply to main seat `<botId>` |
 | `cleaned` | `(24h retention elapsed)` | `(pruned)` | Remove closed record from `state.json` |
 | `(any)` | `resume_all`, or child start with AI enabled | unchanged | Dispatch and `SC4b` delivery run again; no preserved clone is relaunched |
+| `(any)` | 60s sweep and the registry positively answers no such Bot (deleted while the child was down; a failed read changes nothing) | `cleaned` | Prune that Bot's records, as `removeBot` |
 | `(any)` | `removeBot(botId)` (`SC7`, confirmed Bot deletion) | `cleaned` | Prune records only; sessions were stopped before `bots.remove` and folders went with `bot.project` |
 
 ---

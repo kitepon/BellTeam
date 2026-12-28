@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cloneSessionName, createCloneManager, FOLD_SETTLE_MS } from '../src/seat-clones/manager.mjs'
@@ -56,6 +56,57 @@ test('dirty, ignored and loose files are captured and an unmerged branch survive
   assert.deepEqual(manifest.files.map(file => file.relativePath).sort(), ['out/video.bin', 'repos/repo/secret.log'])
   await cleanup(cloneDir)
   assert.match(sh(repo, 'branch', '--list', made.branch), /clone\/c2-repo/u)
+})
+
+test('cleanup ends after the source worktree or the repository is gone, or the list is broken', async t => {
+  const dir = await temp(t)
+  const repo = await repository(dir)
+  const linked = join(dir, 'linked')
+  sh(repo, 'worktree', 'add', '-q', '-b', 'side', linked)
+  const cloneDir = join(dir, 'c3')
+  await createWorkspace(cloneDir, 'task')
+  const made = await addWorktree(cloneDir, linked, 'side')
+  sh(repo, 'worktree', 'remove', linked)
+  await cleanup(cloneDir)
+  assert.equal(existsSync(cloneDir), false)
+  assert.equal(sh(repo, 'branch', '--list', made.branch), '')
+
+  const gone = join(dir, 'c4')
+  await createWorkspace(gone, 'task')
+  await addWorktree(gone, repo, 'main')
+  await rm(repo, { recursive: true, force: true })
+  await cleanup(gone)
+  assert.equal(existsSync(gone), false)
+
+  const broken = join(dir, 'c5')
+  await createWorkspace(broken, 'task')
+  await writeFile(join(broken, '.bellteam-clone', 'worktrees.json'), '{')
+  await assert.rejects(capture(broken))
+  await cleanup(broken)
+  assert.equal(existsSync(broken), false)
+})
+
+test('a record pointing outside the clone folder is named and never touched', async t => {
+  const dir = await temp(t)
+  const repo = await repository(dir)
+  const outside = join(dir, 'main-worktree')
+  sh(repo, 'worktree', 'add', '-q', '-b', 'mine', outside)
+  await writeFile(join(outside, 'a.txt'), 'uncommitted\n')
+  const cloneDir = join(dir, 'c6')
+  await createWorkspace(cloneDir, 'task')
+  await mkdir(join(cloneDir, 'repos'))
+  await symlink(outside, join(cloneDir, 'repos', 'link'))
+  const paths = [outside, join(cloneDir, 'repos', 'link'), `${cloneDir}/repos/../../main-worktree`]
+  await writeFile(join(cloneDir, '.bellteam-clone', 'worktrees.json'), JSON.stringify(paths.map(worktreePath =>
+    ({ repoPath: join(repo, '.git'), worktreePath, branch: 'clone/c6-x', baseSha: 'HEAD' }))))
+  const head = sh(outside, 'rev-parse', 'HEAD')
+  const manifest = await capture(cloneDir)
+  assert.deepEqual(manifest.skipped, paths)
+  assert.deepEqual(manifest.worktrees, [])
+  await cleanup(cloneDir)
+  assert.equal(existsSync(cloneDir), false)
+  assert.equal(sh(outside, 'rev-parse', 'HEAD'), head)
+  assert.equal(await readFile(join(outside, 'a.txt'), 'utf8'), 'uncommitted\n')
 })
 
 async function harness(t) {
@@ -341,6 +392,19 @@ test('stop preserves a clone with work, folds an empty one, bars removal dispatc
   await manager.removeBot('bot-a')
   assert.deepEqual(manager.listActiveClones(), [])
   assert.deepEqual(JSON.parse(await readFile(join(dir, 'state.json'), 'utf8')).clones, {})
+})
+
+test('a Bot deleted while the child was down is pruned on the sweep; a failed read changes nothing', async t => {
+  const { world, ports, manager } = await harness(t)
+  await manager.dispatch({ botId: 'bot-a', mainRunning: true, readyTasks: [{ taskKey: 'p/t1' }] })
+  await manager.settled()
+  ports.members.bot = async () => { throw new Error('registry down') }
+  await manager.tick()
+  assert.equal(manager.listActive('bot-a').length, 1)
+  ports.members.bot = async () => null
+  await manager.tick()
+  assert.equal(manager.listActive('bot-a').length, 0)
+  assert.equal(world.handoffs.length, 0)
 })
 
 test('session names stay inside the Aiterm limit', () => {
