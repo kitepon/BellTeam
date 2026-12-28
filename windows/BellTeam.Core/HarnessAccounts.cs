@@ -88,8 +88,8 @@ public static class AccountText
     {
         if (!DateTimeOffset.TryParse(iso, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)) return null;
         at = at.ToOffset(Jst); var today = now.ToOffset(Jst).Date;
-        var time = at.ToString(CoreStrings.Pattern_TimePadded);
-        return at.Date == today ? time : $"{at.ToString(CoreStrings.Pattern_MonthDay)} {time}";
+        var time = at.ToString(CoreStrings.Pattern_TimePadded, CultureInfo.CurrentUICulture);
+        return at.Date == today ? time : $"{at.ToString(CoreStrings.Pattern_MonthDay, CultureInfo.CurrentUICulture)} {time}";
     }
     // 'all' → 上限中 (HH:MMに解除); a family → Fableのみ上限中 (HH:MMに解除); no time → 解除時刻不明.
     public static string LimitText(string? scope, string? resetAt, DateTimeOffset now)

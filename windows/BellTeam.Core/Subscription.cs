@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace BellTeam.Core;
@@ -53,7 +54,7 @@ public static class SubscriptionText
     // a485 (Bready's final wording): where the server has no live contract or is not logged in, no app buys anything here.
     public static string BuyOnApple  => CoreStrings.Subscription_BuyOnApple_1;
     public static string Trial  => CoreStrings.Subscription_Trial_1;
-    public static string ValidUntil(DateTimeOffset value) => CoreStrings.Subscription_ValidUntil_2(value.ToLocalTime().ToString(CoreStrings.GoalModels_Date_1));
+    public static string ValidUntil(DateTimeOffset value) => CoreStrings.Subscription_ValidUntil_2(value.ToLocalTime().ToString(CoreStrings.GoalModels_Date_1, CultureInfo.CurrentUICulture));
     // The state lines of a plan that is active: expiry, then the trial note when it applies (the non-renewing line sits on the source's row: NotRenewingRow).
     public static IEnumerable<string> StateLines(SubscriptionState state)
     {

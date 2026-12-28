@@ -20,6 +20,21 @@ public sealed class AppLanguageTests
     }
 
     [Fact]
+    public void TimeWordsFollowTheAppLanguageNotTheRegion()
+    {
+        var region = System.Globalization.CultureInfo.CurrentCulture; var language = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("ja-JP");
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+            var at = new DateTimeOffset(new DateTime(2026, 12, 28, 22, 20, 0, DateTimeKind.Local));
+            Assert.Equal("10:20 PM", BellTeam.Core.Timeline.ShortTime(at, at));
+            Assert.Equal("Dec 28 (Mon) 22:20", BellTeam.Core.Timeline.LongTime(at));
+        }
+        finally { System.Globalization.CultureInfo.CurrentCulture = region; System.Globalization.CultureInfo.CurrentUICulture = language; }
+    }
+
+    [Fact]
     public void SaveThenLoadKeepsTheChoiceAndSystemIsEmpty()
     {
         // Stored(), not Load(): Load changes the process UI culture, which other tests in parallel would see.
