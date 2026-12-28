@@ -152,6 +152,17 @@ test('a handed back task keeps its lease, is reminded after 5 minutes and is rel
   assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }).state, 'adopting')
   await manager.foldAck({ botId: 'bot-a', cloneId: first })
   assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+  assert.deepEqual(await manager.foldAck({ botId: 'bot-a', cloneId: first }), { state: 'folded' })
+})
+
+test('the latest global stop or resume wins and the value given at child start replaces the saved one', async t => {
+  const { manager, offer, ports } = await harness(t)
+  await Promise.all([manager.stopAll(), manager.resumeAll(), manager.stopAll()])
+  assert.deepEqual((await offer('p/x/1')).claimedTaskKeys, [])
+  const restarted = await createCloneManager({ ...ports, paused: false })
+  const result = await restarted.dispatch({ botId: 'bot-a', readyTasks: [{ taskKey: 'p/x/1', conflict: 'clear' }] })
+  await restarted.settled()
+  assert.deepEqual(result.claimedTaskKeys, ['p/x/1'])
 })
 
 test('nothing is captured until the session is gone, and the fold is forced after the settle time', async t => {

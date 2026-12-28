@@ -24,11 +24,13 @@ export function cloneSessionName(botId, cloneId) {
 
 const ended = task => ['done', 'retired', 'blocked'].includes(task.status) || task.openWait === 'other_wait'
 
-export async function createCloneManager({ stateFile, members, lattice, execution, conversation, release = '',
+export async function createCloneManager({ stateFile, members, lattice, execution, conversation, release = '', paused,
   workspace = workspaces, now = Date.now, newId = () => randomBytes(6).toString('hex'), log = () => {} }) {
   let data = { clones: {}, unsupported: {}, stopped: false }
   try { data = JSON.parse(await readFile(stateFile, 'utf8')) }
   catch (error) { if (error.code !== 'ENOENT') throw error }
+  // AiControl owns the pause: its value at child start replaces the saved one.
+  if (paused !== undefined) data.stopped = paused
   // A restart re-queues an unacknowledged handoff; the folder is intact (§7 adopting x restart).
   for (const clone of Object.values(data.clones)) {
     if (clone.state === 'adopting') Object.assign(clone, { state: 'awaiting_main_adopt', awaitingAck: false, remindAt: 0 })
@@ -287,6 +289,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const clone = data.clones[cloneId]
     if (!clone) throw cloneError('CLONE_NOT_FOUND')
     if (clone.botId !== botId) throw cloneError('CLONE_NOT_OWNED')
+    // A repeated acknowledgement (lost response, late reminder) succeeds.
+    if (LEASE_FREE.has(clone.state)) return { state: 'folded' }
     // A delivered handoff stays acknowledgeable while its reminder is pending.
     const delivered = clone.state === 'awaiting_main_adopt' && clone.deliveredAt
     if (!delivered && clone.state !== 'adopting' && !(clone.state === 'failed_preserved' && clone.writersStopped)) {
@@ -327,7 +331,11 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       data.stopped = true
       return locked(() => stopClones(all()))
     },
-    resumeAll: () => locked(() => { data.stopped = false }),
+    // stopAll and resumeAll set the flag in call order, so the latest call wins; the lock only saves it.
+    resumeAll() {
+      data.stopped = false
+      return locked(() => {})
+    },
     stopBot(botId, { forRemoval = false } = {}) {
       if (forRemoval) barred.add(botId)
       return locked(() => stopClones(all().filter(clone => clone.botId === botId)))

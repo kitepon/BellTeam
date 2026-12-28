@@ -95,7 +95,7 @@ flowchart LR
   Fold -->|"SC4b: deliverFoldHandoff(botId, handoff)"| Msg
   RunClone -->|"SC5: Throughline clone-labeled turns"| TL
   SeatMCP -->|"SC5: remember / recall"| MemStore
-  AiCtrl -->|"SC7: stopAll / stopBot / removeBot"| SCFacade
+  AiCtrl -->|"SC7: stopAll / resumeAll / stopBot / releaseBot / removeBot"| SCFacade
 ```
 
 ---
@@ -120,7 +120,7 @@ flowchart LR
 | **SC4c** | `execution` -> listener | `onCloneTurn` (SC2). `seat-clones` persists answers deduplicated on `(sessionName,turnId)` and counts completed turns for `consecutiveZeroTurnLaunches`. The fold handoff works with no answer. |
 | **SC5** `clone session isolation` | `seat-clones` -> `Throughline` | New in Throughline: `THROUGHLINE_SESSION_KIND=clone`, `THROUGHLINE_CLONE_ID`, `THROUGHLINE_PROJECT_PATH=<bot.project>`; excluded from main `SelfTurns`; fail closed without clone ID or absolute project path. Codex clone rollouts under `<cloneDir>` must not leak into main observer feeds (isolated `CODEX_HOME` preferred, else Throughline excludes the clone path). `detail --clone <id> [time-spec]`: bad value exit 1, unknown id empty notice exit 0. **Limit**: gemini-web clone turns are not recorded until `turn-ingest` carries `cloneId`. |
 | **SC6** | `work-graph` -> `seat-clones` | `listActiveClones()` read-only; optional phase 2. |
-| **SC7** | `AiControl`/`BotAdministration` -> `seat-clones` | `stopAll() -> {unconfirmedBotIds,commandsConfirmed}` with a synchronous barrier; `stopBot(botId,{forRemoval})` (for removal it sets a per-Bot barrier: dispatch claims nothing; `releaseBot(botId)` lifts it if removal fails). `resumeAll()` on global resume ends the pause of handoff delivery and new spawns. Removal order: see Members below. Execution stops clone sessions from its own registry, so global stop never depends on the child; SC7 only records state, idempotently, and reconciles at child start. |
+| **SC7** | `AiControl`/`BotAdministration` -> `seat-clones` | `stopAll() -> {unconfirmedBotIds,commandsConfirmed}` with a synchronous barrier; `stopBot(botId,{forRemoval})` (for removal it sets a per-Bot barrier: dispatch claims nothing; `releaseBot(botId)` lifts it if removal fails). AiControl owns the pause: at every child start, before the first dispatch/tick, the parent gives the child AiControl's current paused value and it replaces the saved one; `stopAll`/`resumeAll()` are updates between starts, both set the pause flag synchronously in call order (the latest call wins), and a failed `resumeAll` is retried by the parent while AiControl is enabled. **Only the global stop pauses `SC4b` delivery and reminders**; after `stopBot` they continue when main is next idle. The removal barrier is in memory and ends by `releaseBot`, `removeBot` or child restart; the parent calls `releaseBot` on every path that leaves the Bot registered (halt on an unconfirmed clone session, or a failed `bots.remove`); it is idempotent and a no-op for an unknown Bot. Removal order: see Members below. Execution stops clone sessions from its own registry, so global stop never depends on the child; SC7 only records state, idempotently, and reconciles at child start. |
 | **SC8** | `approval-box` / `usage` | **SC8a**: clone calls `request_decision` etc. on the separate `approval-box` MCP (`session_label` dedup); it retracts and folds, the answer goes to main. Official-connector limit below. **SC8b**: `ask_owner`/`request_secret` store the `cloneId` from the resolved seat and deliver through SC4a `enqueueUserTurn`. `seat-clones` has no `uses` edge to `usage`. Usage parent and child ship before clones are enabled. |
 
 **Members** (`registry`, `process-waits`): handlers get the trusted `clone` (never as `fork`, never from tool args).
@@ -199,7 +199,7 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
    - Still delivers the context handoff via `SC4b`; once `SC4b` is durably accepted, transitions to **`folded`** (releasing the `taskKey` lease) and runs cleanup.
 2. **Artifact adoption path**:
    - When main seat `<botId>` is idle / finishes its current turn, `FoldCoordinator` calls `SC4b` (`deliverFoldHandoff`) with the full `FoldManifest` and transitions to **`adopting`**.
-   - Main seat adopts branches/files, updates canonical `docs/`/`memory`, and calls **`clone_fold_ack({ cloneId, deleteBranches? })`** (accepted ONLY from main seat of the same `<botId>`, and ONLY in `adopting` or `failed_preserved`, `M4`).
+   - Main seat adopts branches/files, updates canonical `docs/`/`memory`, and calls **`clone_fold_ack({ cloneId, deleteBranches? })`** (accepted ONLY from main seat of the same `<botId>`, and ONLY in `adopting`, `failed_preserved`, or `awaiting_main_adopt` once a handoff for this clone was accepted by `SC4b` (persisted on the lease, survives stop and restart); before that, `CLONE_ACK_STATE_INVALID`; an already `folded`/`cleaned` clone answers `{state:"folded"}`, `M4`).
    - On `clone_fold_ack`, transitions to **`folded`** and releases the `taskKey` lease (`B4`).
    - If main seat ends a turn without calling `clone_fold_ack` (in `adopting` or `failed_preserved`), `FoldCoordinator` re-reminds with backoff `5m, 15m, 60m` (`M3`) — NEVER auto-deletes `<cloneDir>`.
 3. **Cleanup (`folded` -> `cleaned`, `C5`, `C6`)**:
@@ -251,17 +251,17 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
 | `awaiting_main_adopt` | `main_turn_idle` -> `SC4b` accepted (strict fast-path, `B5`) | `folded` | Context handoff delivered; release `taskKey` lease; proceed to cleanup |
 | `awaiting_main_adopt` | `main_turn_idle` -> `SC4b` accepted (has local artifacts) | `adopting` | `FoldManifest` + handoff summary delivered to main seat |
 | `awaiting_main_adopt` | `reply_arrived` (`SC4a`) | `awaiting_main_adopt` | Fallback-route reply to main seat `<botId>` |
-| `awaiting_main_adopt` | `stop_bot_or_global_stop` (`SC7`) (`M2`) | `awaiting_main_adopt` | Pause `SC4b` delivery while stopped; keep `<cloneDir>` & lease |
+| `awaiting_main_adopt` | `stop_bot_or_global_stop` (`SC7`) (`M2`) | `awaiting_main_adopt` | Pause `SC4b` delivery during a global stop only; keep `<cloneDir>` & lease |
 | `awaiting_main_adopt` | `body_or_child_restart` | `awaiting_main_adopt` | Retry `SC4b` on next idle tick (`<cloneDir>` intact) |
 | `adopting` | `main_fold_ack({ cloneId })` (same Bot main seat only, `M4`) | `folded` | Release `taskKey` lease; proceed to cleanup |
 | `awaiting_main_adopt` | `main_fold_ack({ cloneId })` after a handoff was delivered (same Bot main seat only) | `folded` | A late acknowledgement is accepted while the reminder is pending |
 | `adopting` | `main_turn_ended_without_ack` | `awaiting_main_adopt` | Re-remind with backoff `5m, 15m, 60m`; never auto-delete `<cloneDir>` |
 | `adopting` | `reply_arrived` (`SC4a`) | `adopting` | Fallback-route reply to main seat `<botId>` |
-| `adopting` | `stop_bot_or_global_stop` (`SC7`) (`M2`) | `awaiting_main_adopt` | Keep `<cloneDir>` & lease; resume reminder once AI resumes |
+| `adopting` | `stop_bot_or_global_stop` (`SC7`) (`M2`) | `awaiting_main_adopt` | Keep `<cloneDir>` & lease; reminder resumes after a global stop ends (a `stopBot` does not pause it) |
 | `adopting` | `body_or_child_restart` | `awaiting_main_adopt` | Re-queue idempotent handoff delivery (`<cloneDir>` intact) |
 | `failed_preserved` | `main_fold_ack({ cloneId })` (same Bot main seat only, `M4`) | `folded` | Main seat salvaged or discarded preserved workspace; release lease |
 | `failed_preserved` | `main_turn_ended_without_ack` (`M3`) | `failed_preserved` | Re-remind main seat with backoff `5m, 15m, 60m` |
-| `failed_preserved` | `stop_bot_or_global_stop` (`SC7`) | `failed_preserved` | Reminders paused; `cancelClone` + `stopClone` |
+| `failed_preserved` | `stop_bot_or_global_stop` (`SC7`) | `failed_preserved` | `cancelClone` + `stopClone`; reminders pause during a global stop only |
 | `failed_preserved` | `reply_arrived` (`SC4a`) | `failed_preserved` | Fallback-route reply to main seat `<botId>` |
 | `failed_preserved` | `body_or_child_restart` | `failed_preserved` | Keep preserved & remind until main seat acks |
 | `folded` | `cleanup_ok` (after `cloneStatus == "absent"`, `C6`) | `cleaned` | Worktrees removed, only `clone/<cloneId>-*` deleted (`C5`), & `rm -rf <cloneDir>` succeeded |
@@ -271,6 +271,7 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
 | `folded` | `body_or_child_restart` | `folded` | Resume idempotent cleanup on startup |
 | `cleaned` | `reply_arrived` (`SC4a`) | `cleaned` | Fallback-route reply to main seat `<botId>` |
 | `cleaned` | `(24h retention elapsed)` | `(pruned)` | Remove closed record from `state.json` |
+| `(any)` | `resume_all`, or child start with AI enabled | unchanged | Dispatch and `SC4b` delivery run again; no preserved clone is relaunched |
 | `(any)` | `removeBot(botId)` (`SC7`, confirmed Bot deletion) | `cleaned` | Prune records only; sessions were stopped before `bots.remove` and folders went with `bot.project` |
 
 ---
