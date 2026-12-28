@@ -25,8 +25,8 @@ export function createApprovalBoxClient({ fetchImpl = fetch, base = APPROVAL_BOX
       return response.json
     },
     // long poll (~25 s on the server): one answer {status: waiting|claimed|delivered|rejected|expired, session?, expires_at?}
-    async pollPairing(id, secret) {
-      const response = await body(await send(`/connector/v1/pairing/${encodeURIComponent(id)}`, { method: 'GET', headers: { 'x-poll-secret': secret } }, 40_000))
+    async pollPairing(id, secret, signal) {
+      const response = await body(await send(`/connector/v1/pairing/${encodeURIComponent(id)}`, { method: 'GET', headers: { 'x-poll-secret': secret }, signal: AbortSignal.any([AbortSignal.timeout(40_000), ...(signal ? [signal] : [])]) }))
       if (response.status === 404) return { status: 'expired' }
       if (response.status !== 200 || typeof response.json?.status !== 'string') throw unavailable()
       return response.json

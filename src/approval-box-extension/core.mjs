@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { setTimeout as setTimeoutAsync } from 'node:timers/promises'
 import { createApprovalBoxClient } from './client.mjs'
 import { toViewDecision, summarize, attachmentView } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
@@ -21,7 +22,7 @@ const fileOps = {
   read: async path => readFile(path, 'utf8').catch(error => (error.code === 'ENOENT' ? null : Promise.reject(error))),
   write: async (path, text) => { await mkdir(join(path, '..'), { recursive: true, mode: 0o700 }); const temp = `${path}.${process.pid}.${randomUUID()}.tmp`; await writeFile(temp, text, { mode: 0o600 }); await rename(temp, path) },
 }
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+const sleep = (ms, signal) => setTimeoutAsync(ms, undefined, { signal }).catch(() => {}) // an abort only ends the wait early
 const JST = 9 * 3_600_000
 const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.parse(iso) + JST) / 86_400_000) === Math.floor((now + JST) / 86_400_000)
 
@@ -29,6 +30,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
   let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, epoch = 1, fullDone = 0, stream = null, sessionInvalid = false, lastEventId = null
+  const released = new AbortController() // the child is leaving: no stream or pairing poll may keep it alive
   const rowsPath = join(stateDir, 'links.json'), bookPath = join(stateDir, 'answers.json'), opsPath = join(stateDir, 'ops.json')
   let book = null
   const recoveryOnly = new Set()
@@ -194,7 +196,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const oweFull = () => { epoch++; caughtUp = false }
   const stopStream = () => { stream?.abort(); stream = null }
   const ensureStream = () => {
-    if (stream || !session) return
+    if (stream || !session || released.signal.aborted) return
     const controller = new AbortController(), token = session.token
     stream = controller
     void (async () => {
@@ -214,7 +216,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { sessionInvalid = true; stream = null; return } }
         if (controller.signal.aborted) return
         oweFull() // a gap: read the whole list once more
-        await sleep(backoff); backoff = Math.min(backoff * 2, 30_000)
+        await sleep(backoff, controller.signal); backoff = Math.min(backoff * 2, 30_000)
       }
     })()
   }
@@ -497,9 +499,9 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   }
   const pollLoop = async current => {
     let backoff = 1000
-    while (pairing === current && current.status === 'waiting') {
+    while (pairing === current && current.status === 'waiting' && !released.signal.aborted) {
       try {
-        const answer = await client.pollPairing(current.id, current.pollSecret)
+        const answer = await client.pollPairing(current.id, current.pollSecret, released.signal)
         backoff = 1000
         if (pairing !== current) return
         const step = nextConnect('waiting', { type: 'poll', status: answer.status })
@@ -507,11 +509,13 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         if (answer.status === 'claimed') { current.claimed = { session: answer.session, expires_at: answer.expires_at }; return }
         if (step.state === 'denied') { current.status = 'denied'; return }
         if (step.state !== 'waiting') { pairing = null; return }
-      } catch { await sleep(backoff); backoff = Math.min(backoff * 2, 30_000); if (Date.parse(current.expiresAt) < now()) { if (pairing === current) { pairing = null; connectState = 'not_connected' } return } }
+      } catch { await sleep(backoff, released.signal); backoff = Math.min(backoff * 2, 30_000); if (Date.parse(current.expiresAt) < now()) { if (pairing === current) { pairing = null; connectState = 'not_connected' } return } }
     }
   }
 
   return {
+    // For exit and parent disconnect only: a quiesce followed by resume keeps the stream.
+    release() { released.abort(); pairing = null; stopStream() },
     connection: (params, effect) => connection(effect),
     async connect(params, effect) {
       await ready(effect)
