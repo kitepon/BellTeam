@@ -97,26 +97,28 @@ export class ProcessWaitHost {
     if (job.terminal) this.move(record, 'settling', { ...patch, ...job.terminal, settleAction: 'remove' })
     else if (result.code === 0) this.move(record, 'settling', { ...patch, terminalOutcome: 'completed', settleAction: 'resolve', reason: 'exit_0' })
     else this.move(record, 'settling', { ...patch, terminalOutcome: 'failed', settleAction: 'remove', reason: result.spawnError ? 'spawn_error' : result.signal ? `signal_${result.signal}` : `exit_${result.code}` })
-    await this.settle(record)
+    if (!job.deferSettle) await this.settle(record)
     return result
   }
 
   // Kill the live group (if any) and settle; the job's exit path writes the settling state with this terminal.
-  async terminate(record, terminal) {
+  async terminate(record, terminal, { deferSettle = false } = {}) {
     const job = this.jobs.get(record.id)
     if (!job) return null
     job.terminal = terminal
+    job.deferSettle = deferSettle
     job.controller.abort()
     const result = await job.completion
     return result?.stopConfirmed ?? true
   }
 
-  async cancelRecord(record, reason, told) {
+  // deferSettle leaves the Lattice write to the next tick().
+  async cancelRecord(record, reason, told, { deferSettle = false } = {}) {
     const terminal = { terminalOutcome: 'cancelled', reason, told }
-    const confirmed = await this.terminate(record, terminal)
+    const confirmed = await this.terminate(record, terminal, { deferSettle })
     if (confirmed === null && ACTIVE.includes(record.status)) {
       this.move(record, 'settling', { ...terminal, settleAction: 'remove', endedAt: this.now().toISOString() })
-      await this.settle(record)
+      if (!deferSettle) await this.settle(record)
       return true
     }
     return confirmed
@@ -155,13 +157,14 @@ export class ProcessWaitHost {
   }
 
   // Lattice told us these connected tasks ended (R6): cancel only waits still active.
+  // This runs inside a lattice root call, so it must not wait for a new Lattice write (a module exchange holds it).
   async taskEnded(ids) {
     const accepted = []
     for (const id of ids) {
       const record = this.records.get(id)
       if (!record || !ACTIVE.includes(record.status)) continue
       accepted.push(id)
-      await this.cancelRecord(record, 'task_ended', true)
+      await this.cancelRecord(record, 'task_ended', true, { deferSettle: true })
     }
     return { accepted }
   }
