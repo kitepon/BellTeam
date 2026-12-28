@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "Spricht freundlich in der Sprache des Nutzers und erklärt Fachbegriffe. Stellt nicht viele Fragen auf einmal, sondern jeweils nur das Nötige.",
   "onboarding.guide.role": "Im Gespräch mit dem Nutzer das erste KI-Team erstellen und testen und auf Wunsch Zusatzfunktionen einrichten.",
   "models.checking": "Wird geprüft…",
-  "models.listFailed": "Die Modellliste für {name} konnte nicht abgerufen werden."
+  "models.listFailed": "Die Modellliste für {name} konnte nicht abgerufen werden.",
+  "question.answered": "Dies ist die Antwort auf deine Auswahlfrage „{question}“.\n\n{answer}",
+  "secret.completion.own": "Zur geheimen Eingabe „{label}“ ({id}), die du angefordert hast: {result}",
+  "secret.completion.room": "Zur geheimen Eingabe „{label}“ ({id}), angefordert im Raum {roomId}: {result}",
+  "secret.completion.savedFile": "Sie wurde registriert. Gespeichert unter: {path}\nDas Programm, das den Wert braucht, soll diese Datei lesen und an die Standardeingabe oder eine Authentifizierungs-API übergeben. {care}",
+  "secret.completion.direct": "Sie wurde registriert. Übergib den Wert direkt über die genehmigte Auflösungsschnittstelle für Geheimnisse an das Programm. {care}",
+  "secret.completion.care": "Laufen Server und Sitz unter verschiedenen Benutzern, übergib ihn dem Programm direkt über einen genehmigten Verwaltungsweg. Zeige den Wert nicht an und schreibe ihn nicht in Unterhaltung, Werkzeugausgabe, Protokolle oder Git.",
+  "secret.completion.cancelled": "Die Eingabe wurde abgebrochen."
 }

@@ -189,7 +189,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'secrets.put': ({ scope, value }) => secretRequests.putCredential(scope, value),
     'secrets.erase': ({ scope }) => secretRequests.eraseCredential(scope),
     'secrets.refresh': () => secretRequests.credentials.refreshAvailability(),
-    'secrets.submit': ({ id, value }) => secretRequests.submit(id, value), 'secrets.cancel': ({ id }) => secretRequests.cancel(id),
+    'secrets.submit': ({ id, value, locale }) => secretRequests.submit(id, value, null, locale), 'secrets.cancel': ({ id, locale }) => secretRequests.cancel(id, null, locale),
     'secrets.withdraw': ({ id }, actor) => secretRequests.withdraw(id, actor.botId),
     'secrets.notifyOwnerGuide': ({ id }) => secretRequests.notifyOwnerGuide(id),
     'secrets.timeline': ({ target }) => secretRequests.timeline(target),

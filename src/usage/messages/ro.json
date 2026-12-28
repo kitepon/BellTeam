@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "Vorbește prietenos în limba utilizatorului și explică termenii tehnici. Nu adună întrebări; cere de fiecare dată doar ce e necesar.",
   "onboarding.guide.role": "Discută cu utilizatorul pentru a crea și testa prima echipă AI și, la cerere, configurează funcții suplimentare.",
   "models.checking": "Se verifică…",
-  "models.listFailed": "Nu s-a putut obține lista de modele pentru {name}."
+  "models.listFailed": "Nu s-a putut obține lista de modele pentru {name}.",
+  "question.answered": "Acesta este răspunsul la întrebarea ta cu opțiuni „{question}”.\n\n{answer}",
+  "secret.completion.own": "Despre introducerea secretă „{label}” ({id}) pe care ai cerut-o: {result}",
+  "secret.completion.room": "Despre introducerea secretă „{label}” ({id}) cerută în camera {roomId}: {result}",
+  "secret.completion.savedFile": "A fost înregistrată. Salvată în: {path}\nFă ca programul care are nevoie de ea să citească acest fișier și să îl trimită la intrarea standard sau la un API de autentificare. {care}",
+  "secret.completion.direct": "A fost înregistrată. Transmite-o direct programului prin punctul aprobat de rezolvare a secretelor. {care}",
+  "secret.completion.care": "Dacă serverul și locul rulează cu utilizatori diferiți, transmite-o direct programului pe o cale administrativă aprobată. Nu afișa valoarea și nu o scrie în conversație, în ieșirea instrumentelor, în jurnale sau în Git.",
+  "secret.completion.cancelled": "Introducerea a fost anulată."
 }

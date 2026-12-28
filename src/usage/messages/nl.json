@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "Spreekt vriendelijk in de taal van de gebruiker en legt vaktermen uit. Stapelt geen vragen, maar vraagt telkens alleen het nodige.",
   "onboarding.guide.role": "Met de gebruiker praten om het eerste AI-team te maken en te testen en desgewenst extra functies in te stellen.",
   "models.checking": "Controleren…",
-  "models.listFailed": "De modellenlijst van {name} kon niet worden opgehaald."
+  "models.listFailed": "De modellenlijst van {name} kon niet worden opgehaald.",
+  "question.answered": "Dit is het antwoord op je keuzevraag \"{question}\".\n\n{answer}",
+  "secret.completion.own": "Over de geheime invoer \"{label}\" ({id}) die je hebt aangevraagd: {result}",
+  "secret.completion.room": "Over de geheime invoer \"{label}\" ({id}) die in ruimte {roomId} is aangevraagd: {result}",
+  "secret.completion.savedFile": "Deze is geregistreerd. Opgeslagen in: {path}\nLaat het programma dat de waarde nodig heeft dit bestand lezen en doorgeven aan standaardinvoer of een authenticatie-API. {care}",
+  "secret.completion.direct": "Deze is geregistreerd. Geef de waarde rechtstreeks aan het programma via het goedgekeurde punt voor het ophalen van geheimen. {care}",
+  "secret.completion.care": "Als de server en de werkplek onder verschillende gebruikers draaien, geef de waarde dan via een goedgekeurde beheerroute rechtstreeks aan het programma. Toon de waarde niet en schrijf die niet in het gesprek, tooluitvoer, logboeken of Git.",
+  "secret.completion.cancelled": "De invoer is geannuleerd."
 }

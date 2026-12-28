@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "Nói thân thiện bằng ngôn ngữ của người dùng và giải thích thuật ngữ. Không dồn câu hỏi, mỗi lần chỉ hỏi điều cần thiết.",
   "onboarding.guide.role": "Trò chuyện với người dùng để tạo và kiểm tra nhóm AI đầu tiên, và thiết lập tính năng bổ sung nếu được yêu cầu.",
   "models.checking": "Đang kiểm tra…",
-  "models.listFailed": "Không lấy được danh sách mô hình của {name}."
+  "models.listFailed": "Không lấy được danh sách mô hình của {name}.",
+  "question.answered": "Đây là câu trả lời cho câu hỏi lựa chọn \"{question}\" của bạn.\n\n{answer}",
+  "secret.completion.own": "Về mục nhập bí mật \"{label}\" ({id}) bạn đã yêu cầu: {result}",
+  "secret.completion.room": "Về mục nhập bí mật \"{label}\" ({id}) được yêu cầu trong phòng {roomId}: {result}",
+  "secret.completion.savedFile": "Đã đăng ký. Lưu tại: {path}\nHãy để chương trình cần dùng đọc tệp này và chuyển vào đầu vào chuẩn hoặc API xác thực. {care}",
+  "secret.completion.direct": "Đã đăng ký. Hãy chuyển trực tiếp cho chương trình qua cổng phân giải bí mật đã được phê duyệt. {care}",
+  "secret.completion.care": "Nếu máy chủ và chỗ ngồi dùng người dùng khác nhau, hãy chuyển trực tiếp cho chương trình qua đường quản trị đã được phê duyệt. Không hiển thị giá trị hay ghi vào cuộc trò chuyện, đầu ra công cụ, nhật ký hoặc Git.",
+  "secret.completion.cancelled": "Đã hủy mục nhập."
 }

@@ -77,6 +77,10 @@ sequenceDiagram
 
 提出済みrequestを元sessionへ入力する一回消費の経路は退役した（[退役の記録](submitted-secret-consumption.md)）。通常の秘密保存/通知と既setup入力の内部拒否は保持する。
 
+## Language of the message the Bot gets
+
+The answer of a question and the submit / cancel of a secret carry the Owner app's language: `createUsageApi` reads `Accept-Language` (never the body), passes a non-ja locale to `answer` / `submit` / `cancel`, and the card stores it as `locale`. `ownerAnswerMessage` and `secretCompletionMessage` render from the catalog (`src/usage/messages/`); no `locale` = Japanese (Approval Box mirroring sends none). The facade asks an older usage child once more without `locale`, so body and usage update in either order.
+
 ## Rabbit認証consumer候補
 
 [run・操作intent・Owner専用guide](olrw-auth.md)を参照する。秘密カード作成時の最初の更新通知より後にrunの案内が読取可能になるため、SecretRequests.notifyOwnerGuideはguide同期後に既存changeイベントを一回発行する。payloadは既存のtopic/bot/roomだけで、URLや新しい保存項目を加えない。

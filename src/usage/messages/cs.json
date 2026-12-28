@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "Mluví přátelsky jazykem uživatele a vysvětluje odborné pojmy. Neklade hromadu otázek najednou, ptá se vždy jen na to potřebné.",
   "onboarding.guide.role": "V rozhovoru s uživatelem vytvořit a vyzkoušet první AI tým a na přání nastavit další funkce.",
   "models.checking": "Ověřuje se…",
-  "models.listFailed": "Seznam modelů pro {name} se nepodařilo získat."
+  "models.listFailed": "Seznam modelů pro {name} se nepodařilo získat.",
+  "question.answered": "Toto je odpověď na vaši otázku s výběrem „{question}“.\n\n{answer}",
+  "secret.completion.own": "K tajnému zadání „{label}“ ({id}), které jste si vyžádali: {result}",
+  "secret.completion.room": "K tajnému zadání „{label}“ ({id}) vyžádanému v místnosti {roomId}: {result}",
+  "secret.completion.savedFile": "Bylo zaregistrováno. Uloženo v: {path}\nProgram, který hodnotu potřebuje, ať tento soubor přečte a předá na standardní vstup nebo do ověřovacího API. {care}",
+  "secret.completion.direct": "Bylo zaregistrováno. Předejte hodnotu programu přímo přes schválené rozhraní pro získání tajných údajů. {care}",
+  "secret.completion.care": "Pokud server a sedadlo běží pod různými uživateli, předejte ji programu přímo schválenou správcovskou cestou. Hodnotu nezobrazujte ani nezapisujte do konverzace, výstupu nástrojů, protokolů ani Gitu.",
+  "secret.completion.cancelled": "Zadání bylo zrušeno."
 }
