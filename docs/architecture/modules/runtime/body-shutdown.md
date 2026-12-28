@@ -1,6 +1,6 @@
 # Body shutdown (SIGTERM) and auth socket startup order
 
-Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` (cause proven by Enikk, `e1-enikk-root-cause`). Status: design, awaiting audit (`a1`). Not implemented.
+Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` (cause proven by Enikk, `e1-enikk-root-cause`). Status: audited (`a1`, Eternity CONDITIONAL_PASS; conditions 1-5 folded in, no re-audit). Not implemented.
 
 ## Proven causes
 
@@ -17,38 +17,64 @@ Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` 
 ```mermaid
 flowchart TD
   S[SIGTERM] --> I[no new startup step or dispatch; execution contact persists markers, bound 10 s]
-  I --> C1[stop intake: quiesce endpoint, timers, direct messages]
-  C1 --> K[kill live wait / schedule commands - members port]
-  K --> L[close listeners]
-  L --> P[in parallel: approval-box-extension, lattice, work-graph, auth-mediation children]
-  P --> Q[providers they call, in the current order: conversation, transport, members, usage, diagnostics]
-  Q --> G[gateway last, then exit when the event loop is empty]
+  I --> K[stopping flag, then kill live wait / schedule commands - members port]
+  K --> C1[stop intake: quiesce endpoint, timers, direct messages]
+  C1 --> L[close listeners]
+  L --> P[in parallel: work-graph, and the pair approval-box-extension then lattice]
+  P --> Q[conversation, transport]
+  Q --> A[auth-mediation relay, caller sockets, child]
+  A --> M[members, usage, diagnostics, in the current order]
+  M --> G[gateway last, then exit when the event loop is empty]
 ```
+
+The kill starts before `directMessages.close()`, so commands end even if the grace runs out. When the `seat-clones` child is present, its close (`seatClonesModule`) keeps its current place, before lattice and the providers its effects call.
 
 ## Contracts
 
-| Change | Owner | Contract | Failure |
-|---|---|---|---|
-| Kill on stop (A1) | Velota (members) | New `scheduler.shutdownCommands(): Promise<void>`: abort every schedule command job and every process-wait job and await them. A wait is recorded as `interrupted` / `body_restarted` (not `global_pause`; the AI pause state is not touched); the next boot sends its notice through the existing `reconcileBoot` path. An aborted schedule command records no result, as today. Velota states what a `once` schedule does after such an abort (it must not be lost). | A group that does not die: `killGroup` errors are logged; the next boot's `reconcileBoot` kills the recorded pgid. No wait is re-run. |
-| Parallel child close (A2) | Molly | Only the four module children above, which never call each other, close together (`Promise.allSettled`); every other step keeps its order, and no step is cut or given a timeout. `BODY_STOP_SLOW` names each child. | One failing close does not skip the others; errors are aggregated as today. |
-| Stream ends on quiesce (A3) | Delta (approval-box-extension) | `quiesce` aborts the events stream before it drains; `resume` lets the next tick reopen it and owe a full catch-up. `exit` leaves no open handle. | A quiesce that is followed by resume (module exchange rollback) reopens the stream; nothing is lost because catch-up reads the list. |
-| Retired report is dropped (A4) | Kilo (execution) | `reportError` of a `discarding` / `retired` generation returns without recording and without throwing; other `alive()` checks are unchanged. | A lost diagnostic from a retired generation is accepted; its successor observes the same seats. |
-| Sockets first (B) | Molly | The auth-mediation block (child, facade, caller sockets, relay) moves above `conversation.initialize()`. It uses only `bots`, usage credentials, the provider ingress and lazy reporters, all built before; the terminal key loader still starts after the relay. Nothing waits for it, as today. | If the child is not ready the sockets answer "not running", as today. |
+### A1: kill on stop (Velota, members)
+
+New `scheduler.shutdownCommands(): Promise<void>`.
+
+- It sets a **stopping flag synchronously first**, then aborts every schedule command job and every process-wait job and awaits them. `global_pause` and the AI pause state are not touched.
+- While the flag is set, `ProcessWaitHost.exited()` only saves the record as `settling` (`interrupted` / `body_restarted`): no Lattice call, no notice. The next boot's `tick()` settles it and notifies (`reconcileBoot()` does not handle `settling` records).
+- No new command starts: a `startWait()` that was waiting for its Lattice connect records `settling` / `body_restarted` after the answer and does not spawn; the scheduler checks the flag before `claimDue` and before running a command.
+- A `once` schedule aborted by the stop is **not re-run** (same rule as waits). During the stop one message "interrupted by a Body restart, not re-run" is saved to the owning Bot, or to the task's lane Bot when the schedule is connected to a task (the durable messenger still saves: conversation closes later). A repeating schedule simply runs at its next time.
+
+Failure: `killGroup` errors are logged. For a wait the next boot's `reconcileBoot` kills the recorded pgid; a schedule command has no saved pgid, so nothing kills a survivor after the Body is gone except the container teardown. No command is re-run.
+
+### A2: parallel child close (Molly)
+
+The four module children are **not** all independent: approval-box-extension calls Lattice through its effects and Lattice asks it for openCards; a step cut between them ends unknown and is reissued only after 15 min. So: close approval-box-extension **then** lattice; that pair runs in parallel with work-graph (`Promise.allSettled`). Auth-mediation closes after conversation and transport and before members and usage, which its calls need, so its sockets are not down earlier than today. No step is cut or given a timeout. One failing close does not skip the others; errors aggregate as today. `BODY_STOP_SLOW` names each child.
+
+### A3: event stream released on exit and disconnect (Delta, approval-box-extension)
+
+Release in the dispatcher's `exit` and `disconnect()`, **not** in `quiesce` (an in-flight refresh can reopen the stream after quiesce). The release aborts the stream, wakes the reconnect backoff sleep and ends the pairing poll loop. No root call can run after `exit`; a quiesce followed by resume keeps its stream. `disconnect()` needs it because `module-process close()` waits for the child without a kill after a failed drain.
+
+### A4: retired report is dropped (Kilo, execution)
+
+`reportError` of a `discarding` / `retired` generation returns without recording and without throwing; other `alive()` checks are unchanged. A lost diagnostic of a retired generation is accepted; its successor observes the same seats.
+
+### B: sockets first (Molly)
+
+The auth-mediation block (child, facade, caller sockets, relay) moves above `conversation.initialize()`. It uses only `bots`, usage credentials, diagnostics, the provider ingress and lazy reporters, all built before; the terminal key loader still starts after the relay. Nothing waits for it, as today. If the child is not ready the sockets answer "not running", as today.
 
 ## State
 
 | State | Event | Next | Persisted / restart |
 |---|---|---|---|
 | running | SIGTERM | stopping | - |
-| running wait command | stopping | interrupted (`body_restarted`) | record `settling`, notice sent after the next boot |
-| running schedule command | stopping | aborted | no result recorded |
+| starting (startup) | SIGTERM | stopping: startup stops at its next step, same close | - |
+| wait `connecting` | stopping | `settling` / `body_restarted`, not spawned | next boot settles and notifies |
+| running wait command | stopping | killed, `settling` | next boot `tick()` settles and notifies |
+| running `once` schedule command | stopping | aborted, message saved | stays disabled; not re-run |
+| running repeating schedule command | stopping | aborted | next scheduled time |
 | stopping | a close step fails | stopping (next step) | `APPLICATION_CLOSE_FAILED` after all steps |
 | stopping | second SIGTERM | same `stop()` promise | - |
-| stopping | grace expires | killed by Docker | next boot: `reconcileBoot` as today |
+| stopping | grace expires | killed by Docker | next boot: `reconcileBoot` for waits with a saved pgid |
 
 ## Not decided here
 
-- Why `directMessages.close` (11 s) and `transport.close` (15 s) were slow is not proven. After A1/A3/A2 the `BODY_STOP_SLOW` log shows whether they remain; a fix needs its own cause.
+- Why `directMessages.close` (11 s) and `transport.close` (15 s) were slow is not proven. After A1/A3/A2 the `BODY_STOP_SLOW` log shows whether they remain; a fix needs its own cause. Contact 10 s + direct messages 11 s + transport 15 s can still pass the 30 s grace, so "no SIGKILL" depends on these two.
 
 ## Acceptance
 
