@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace BellTeam.Core;
 
 // a529x (app-sessions.md 4a): one row per device login of the user's server, read from the home part (GET /api/home/sessions); ended with DELETE /api/home/sessions/{id}.
@@ -28,7 +29,7 @@ public static class HomeSessionText
         "apple" => CoreStrings.HomeSessions_KindOf_2, "windows" => "Windows", "linux" => "Linux", "android" => "Android", "web" => "Web", var other => other.Length == 0 ? "Web" : other
     };
     public static string Times(HomeSessionEntry row) => (row.Created is { } created ? CoreStrings.HomeSessions_Times_1(Time(created)) : "") + (row.LastUse is { } last ? CoreStrings.HomeSessions_Times_3((row.Created is null ? "" : CoreStrings.HarnessAccounts_LimitLine_2), Time(last)) : "");
-    public static string Time(DateTimeOffset time) => time.ToLocalTime().ToString(CoreStrings.Pattern_DateTime);
+    public static string Time(DateTimeOffset time) => time.ToLocalTime().ToString(CoreStrings.Pattern_DateTime, CultureInfo.CurrentUICulture);
     // Summary line under the title (Tronie 2026-11-23, apple/sessions-screen.md): n counts every row, this device included.
     public static string Summary(int count) => count == 1 ? CoreStrings.HomeSessions_Summary_1 : CoreStrings.HomeSessions_Summary_2(count);
     // Generic device glyphs, no brand marks (Tronie 2026-11-23): apple and android -> phone (the library does not say iPad or Mac), windows and linux -> desktop, web, console; an unknown kind takes web.

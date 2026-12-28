@@ -15,7 +15,7 @@ public sealed record GoalBinding(string SessionId, string LaunchId, string Threa
 public static class GoalText
 {
     public static string Number(double value) => value.ToString("#,##0.###", CultureInfo.CurrentCulture);
-    public static string Date(string text) => DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at) ? at.ToLocalTime().ToString(CoreStrings.GoalModels_Date_1, CultureInfo.CurrentCulture) : text;
+    public static string Date(string text) => DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at) ? at.ToLocalTime().ToString(CoreStrings.GoalModels_Date_1, CultureInfo.CurrentUICulture) : text;
     public static string StatusTitle(string status) => status switch
     {
         "active" => CoreStrings.GoalModels_StatusTitle_1, "paused" => CoreStrings.GoalModels_StatusTitle_2, "blocked" => CoreStrings.GoalModels_StatusTitle_3,

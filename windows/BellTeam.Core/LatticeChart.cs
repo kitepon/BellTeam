@@ -177,7 +177,7 @@ public static class LatticeChart
         => (int)Math.Min(30000, Math.Round(Math.Min(30000, 1000 * Math.Pow(2, Math.Max(0, attempt))) * (0.8 + 0.4 * (random ?? Random.Shared.NextDouble)())));
 
     private static readonly TimeZoneInfo Jst = TimeZoneInfo.CreateCustomTimeZone("JST", TimeSpan.FromHours(9), "JST", "JST");
-    public static string FormatJst(DateTimeOffset? value) => value is { } at ? TimeZoneInfo.ConvertTime(at, Jst).ToString(CoreStrings.LatticeChart_FormatJst_1) : "";
+    public static string FormatJst(DateTimeOffset? value) => value is { } at ? TimeZoneInfo.ConvertTime(at, Jst).ToString(CoreStrings.LatticeChart_FormatJst_1, CultureInfo.CurrentUICulture) : "";
     public static string SinceText(DateTimeOffset? value, DateTimeOffset now)
     {
         var minutes = value is { } at ? Math.Max(0, (int)Math.Floor((now - at).TotalMinutes)) : 0;
@@ -329,9 +329,9 @@ public static class LatticeChart
         foreach (var card in rows)
         {
             var day = card.DoneAt is { } at ? Local(at).Date : (DateTime?)null;
-            var heading = day is not { } date ? CoreStrings.LatticeChart_History_1 : date == today ? CoreStrings.Approvals_DayHeading_1 : date == today.AddDays(-1) ? CoreStrings.Approvals_DayHeading_2 : date.ToString(CoreStrings.LatticeChart_History_4);
+            var heading = day is not { } date ? CoreStrings.LatticeChart_History_1 : date == today ? CoreStrings.Approvals_DayHeading_1 : date == today.AddDays(-1) ? CoreStrings.Approvals_DayHeading_2 : date.ToString(CoreStrings.LatticeChart_History_4, CultureInfo.CurrentUICulture);
             if (groups.Count == 0 || groups[^1].Heading != heading) groups.Add((heading, []));
-            var owner = ownerOf(card); var info = StateInfo(card.State); var time = card.DoneAt is { } done ? Local(done).ToString(CoreStrings.Pattern_TimePadded) : "";
+            var owner = ownerOf(card); var info = StateInfo(card.State); var time = card.DoneAt is { } done ? Local(done).ToString(CoreStrings.Pattern_TimePadded, CultureInfo.CurrentUICulture) : "";
             groups[^1].Rows.Add(new(card.Id, card, owner, info, time, CoreStrings.LatticeChart_History_6(Title(card), info.Badge, (time.Length > 0 ? CoreStrings.LatticeChart_History_5(heading, time) : ""), NameOf(owner))));
         }
         return new(rows.Count, groups.Select(group => new LatticeHistoryGroup(group.Heading, group.Rows)).ToList());

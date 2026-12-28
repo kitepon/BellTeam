@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace BellTeam.Core;
 
 // a540 (login-billing contract 1.36 s10, "The local form"): what one request of the wanting device can end in. The library's own result type maps onto this (Purika's names come with t10b); only these words reach the person.
@@ -52,7 +53,7 @@ public static class LocalFormText
     public static string QrLabel  => CoreStrings.LocalForm_QrLabel_1;
     public static string Waiting  => CoreStrings.LocalForm_Waiting_1;
     // time = when the QR stops being taken (10 minutes after it was shown).
-    public static string WaitingUntil(DateTimeOffset expiry) => CoreStrings.LocalForm_WaitingUntil_1(expiry.ToLocalTime().ToString(CoreStrings.Pattern_Time));
+    public static string WaitingUntil(DateTimeOffset expiry) => CoreStrings.LocalForm_WaitingUntil_1(expiry.ToLocalTime().ToString(CoreStrings.Pattern_Time, CultureInfo.CurrentUICulture));
     public static string Cancel  => CoreStrings.AccountDeletionText_ConfirmNo_1;
     public static string PeriodEnded  => CoreStrings.LocalForm_PeriodEnded_1;
     // Not in the table: the cards of Linux/Android show them today; Windows' firewall step is the contract's (Windows, first listen).
@@ -69,7 +70,7 @@ public static class LocalFormText
     public const string TermsUrl = "https://kitepon.dev/apps/bellteam/terms/", PrivacyUrl = "https://kitepon.dev/apps/bellteam/privacy/", SupportUrl = "https://kitepon.dev/support/";
             public static string Purpose  => CoreStrings.LocalForm_Purpose_1;
             public static string WaitingTitle  => CoreStrings.LocalForm_WaitingTitle_1;
-    public static string ValidUntil(DateTimeOffset expiry) => CoreStrings.LocalForm_ValidUntil_1(expiry.ToLocalTime().ToString(CoreStrings.Pattern_Time));
+    public static string ValidUntil(DateTimeOffset expiry) => CoreStrings.LocalForm_ValidUntil_1(expiry.ToLocalTime().ToString(CoreStrings.Pattern_Time, CultureInfo.CurrentUICulture));
     public static string FirstSignIn  => CoreStrings.LocalForm_FirstSignIn_1;
     // Contract 1.68 11.12 (Android's layer 1 and 2): the join button's label is the contract's; the lead and 戻る are BellTeam's (wording for Rapi's table).
     public static string StartHere  => CoreStrings.LocalForm_StartHere_1;
@@ -99,7 +100,7 @@ public static class LocalFormText
     public static string OutdatedPeer  => CoreStrings.LocalForm_OutdatedPeer_1;
     public static string PermissionDenied  => CoreStrings.LocalForm_PermissionDenied_1;
     public static string ApproveLead  => CoreStrings.LocalForm_ApproveLead_1;
-    private static string End(DateTimeOffset end) => end.ToLocalTime().ToString(CoreStrings.GoalModels_Date_1);
+    private static string End(DateTimeOffset end) => end.ToLocalTime().ToString(CoreStrings.GoalModels_Date_1, CultureInfo.CurrentUICulture);
 
     // The outcomes of a try in the table's sentences. Paid is spoken by Status / PaidOk.
     public static string Of(LocalFormOutcome outcome) => outcome switch
