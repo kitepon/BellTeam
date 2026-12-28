@@ -418,9 +418,9 @@ Remote forks launch like local ones; until Elegg 0.70.5 + Kiro #946 are live the
 
 ```mermaid
 flowchart LR
-  LAT[lattice] -->|SC1 clones.held + dispatch, SC3 lease; SC1b tasks.state back| SC[seat-clones]
+  LAT[lattice] -->|SC1 held keys, then demand tasks + nudge prompt / spawned| SC[seat-clones]
   SC -->|SC1b task state| LAT
-  LAT -->|SC3 lease query| SC
+  LAT -->|SC3 lease: leaseOf / bind / confirm / unbind| SC
   SC -->|SC2 run, send, status, stop| EXE[execution / gemini-web]
   EXE -->|SC4c turn events| SC
   SC -->|main turn state read| EXE
