@@ -40,6 +40,7 @@ export class BotScheduler {
     this.admitWork = admitWork ?? (() => () => this.assertWorkAllowed())
     this.unconfirmedClaims = new Map()
     this.commandJobs = new Set()
+    this.stopping = false
     this.currentRun = null
     this.afterTurnRun = null
     this.afterTurnBots = new Set()
@@ -119,7 +120,7 @@ export class BotScheduler {
   }
 
   async runDue(now = new Date()) {
-    if (this.running || this.paused()) return
+    if (this.running || this.paused() || this.stopping) return
     this.running = true
     let release
     this.currentRun = new Promise(resolve => { release = resolve })
@@ -155,6 +156,7 @@ export class BotScheduler {
               if (expiredDeadline === null && (!schedule.nextRunAt || new Date(schedule.nextRunAt) > now || this.unconfirmedClaims.has(key))) continue
               let claimed
               try {
+                if (this.stopping) return
                 const check = this.admitWork()
                 check()
                 if (expiredDeadline !== null) {
@@ -263,6 +265,9 @@ export class BotScheduler {
     let result
     if (expired) {
       result = { code: 1, signal: null, stdout: '', stderr: `deadline passed: ${new Date(deadlineMs).toISOString()}`, expired: true }
+    } else if (this.stopping) {
+      job.controller.abort()
+      result = { code: null, signal: null, stdout: '', stderr: '', stopConfirmed: true }
     } else {
       try {
         result = await this.runCommand({ command: schedule.command, cwd: bot.project, signal: job.controller.signal })
@@ -270,7 +275,11 @@ export class BotScheduler {
         result = { code: null, signal: null, stdout: '', stderr: error.message }
       }
     }
-    if (job.controller.signal.aborted) return result
+    if (job.controller.signal.aborted) {
+      // A once schedule was disabled at claim, so this run is gone: say so while the messenger is still up. A manual run keeps its schedule.
+      if (this.stopping && schedule.kind === 'once' && !manual) await this.noticeRestartAbort(bot, schedule)
+      return result
+    }
     if (schedule.connect) return this.settleConnection(bot, schedule, result, { manual })
     if (schedule.notify === 'result' && expired) {
       let status
@@ -301,6 +310,12 @@ export class BotScheduler {
     if (failures.length === 1) throw failures[0]
     if (failures.length > 1) throw new AggregateError(failures, 'SCHEDULE_COMMAND_NOTIFICATION_FAILED')
     return result
+  }
+
+  async noticeRestartAbort(bot, schedule) {
+    const text = natural => `${natural ? '' : `[BellTeam schedule ${schedule.id}] `}予定「${nameOf(bot, schedule)}」${idOf(bot, schedule)}は本体の再起動で中断した。再実行はしていない。`
+    if (schedule.connect) return this.notifyLane(bot.id, schedule.connect, text)
+    await this.messenger.sendmessage({ from: 'scheduler', target: bot.id, message: text(isNatural(bot)) })
   }
 
   // A connected schedule is a one-shot check of a Lattice 他条件に接続: 0 resolves it, 75 waits, anything else tells the task's lane.
@@ -442,6 +457,18 @@ export class BotScheduler {
     for (const job of jobs) job.controller.abort()
     const [results, waitsConfirmed] = await Promise.all([Promise.allSettled(jobs.map(job => job.completion)), this.processWaits?.()?.interruptAll() ?? true])
     return waitsConfirmed && results.every(result => result.status === 'fulfilled' && result.value?.stopConfirmed === true)
+  }
+
+  // Body stop (runtime/body-shutdown.md A1): kill live commands so they do not hold the event loop. AI pause state is not touched.
+  async shutdownCommands() {
+    this.stopping = true
+    const jobs = [...this.commandJobs]
+    for (const job of jobs) job.controller.abort()
+    const [results] = await Promise.all([Promise.allSettled(jobs.map(job => job.completion)), this.processWaits?.()?.shutdown()])
+    for (const result of results) {
+      if (result.status === 'rejected') reportError(result.reason)
+      else if (result.value?.stopConfirmed === false) reportError(new Error('SCHEDULE_COMMAND_STOP_UNCONFIRMED'))
+    }
   }
 
   // 手動の「今すぐ実行」。予定の次回時刻と有効状態は動かさない。

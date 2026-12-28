@@ -51,12 +51,14 @@ export function createApprovalsDispatcher({ core }) {
     }
     if (!quiesced || active.size) throw approvalsError('APPROVALS_NOT_QUIESCED', 503)
     exiting = true
+    core.release?.()
     return { closed: true }
   }
   const disconnect = async () => {
     accepting = false
     exiting = true
     epoch++
+    core.release?.() // before the drain, so an in-flight root cannot reopen the stream afterwards
     await drain()
   }
   return { validateRequest, dispatch, control, disconnect }

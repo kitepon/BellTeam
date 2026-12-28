@@ -47,7 +47,7 @@ The child is hosted like the other module children: fixed C entry `bellteam-seat
 | Start | `initialize` carries AiControl's `paused` and the release id. |
 | Clock | The facade calls `tick` every 60 s, registers `onCloneTurn`, and retries an owed `resumeAll`. Quiesce drains calls and `manager.settled()`. |
 | Availability | Module not configured = facade `null` (nothing held, no clone route). A starting or restarting child rejects (`SEAT_CLONES_UNAVAILABLE`), never reads as absent. |
-| Rollout | The host updater's `MODULES` and the image's fixed entry ship in a body image before the first `seat-clones` catalog row. An execution generation without `supportsSeatClones` gets no clone port. |
+| Rollout | The host updater's `MODULES` and the image's fixed entry ship in a body image before the first `seat-clones` catalog row. An execution generation without `supportsSeatClones` gets no clone port; while it is selected the Body offers, dispatches, sweeps and watches no clone (leases stay), and `claude.load` counts no clone seats. A swapped engine generation is watched again. |
 
 ## 2. Function Diagram
 

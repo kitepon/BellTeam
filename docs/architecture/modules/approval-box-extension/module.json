@@ -57,6 +57,7 @@
     "src/approval-box-extension/secret-mirror.mjs",
     "test/approval-box-entries.test.mjs",
     "test/approval-box-extension-child.test.mjs",
+    "test/approval-box-extension-release.test.mjs",
     "test/approval-box-extension-core.test.mjs",
     "test/approval-box-extension-idle.test.mjs",
     "test/approval-box-extension-l20.test.mjs",

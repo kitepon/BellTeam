@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { AitermGenerationClient } from '../src/aiterm-generation-client.mjs'
 import { MembersAdmission } from '../src/members-admission.mjs'
 import { createExecutionFacade } from '../src/execution-facade.mjs'
+import { AitermTransport } from '../src/aiterm-transport.mjs'
 
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { promise, resolve, reject } }
 const tick = () => new Promise(resolve => setImmediate(resolve))
@@ -523,4 +524,17 @@ test('handover rebinds an older release SeatActivity in place and names the sess
   activity.endWatch(watch)
   assert.equal(activity.sessionInUse(bot.id, 'bot-synthetic-1st-adopted'), false)
   await next.engine.disconnect(); await f.engine.disconnect()
+})
+
+test('a retired generation drops its error report without recording or throwing', async t => {
+  let transport
+  const resume = AitermTransport.prototype.resumeMachineStreams
+  t.mock.method(AitermTransport.prototype, 'resumeMachineStreams', function () { transport = this; return resume.call(this) })
+  const f = await fixture(t), recorded = []
+  f.ports.diagnostics.record = report => { recorded.push(report.code) }
+  await transport.reportError({ code: 'BEFORE', module: 'execution' })
+  await f.engine.control('quiesce')
+  await f.engine.disconnect()
+  await transport.reportError({ code: 'AFTER', module: 'execution' })
+  assert.deepEqual(recorded, ['BEFORE'])
 })

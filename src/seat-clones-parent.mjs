@@ -63,7 +63,7 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
 }
 
 // The port every neighbor uses. A child that is starting or restarting rejects; it never reads as absent.
-export function createSeatClonesFacade({ controller, transport, paused = () => false, report = () => {}, setTimer = setInterval, clearTimer = clearInterval }) {
+export function createSeatClonesFacade({ controller, transport, engine = () => 'builtin', paused = () => false, report = () => {}, setTimer = setInterval, clearTimer = clearInterval }) {
   const call = async (method, params = {}) => {
     try { return await controller.request(method, params) }
     catch (error) {
@@ -73,21 +73,24 @@ export function createSeatClonesFacade({ controller, transport, paused = () => f
     }
   }
   // AiControl owns the pause; a failed resumeAll is retried while it stays enabled.
-  let resumeOwed = false, turnsWatched = false, timer = null, sweeping = false
+  let resumeOwed = false, watched = null, timer = null, sweeping = false
   const resumeAll = async () => {
     try { await call('resumeAll'); resumeOwed = false }
     catch (error) { resumeOwed = true; throw error }
   }
   const watchTurns = async () => {
-    if (turnsWatched) return
-    turnsWatched = true
+    // A listener lives in one engine generation, so a swapped engine is watched again.
+    const current = engine()
+    if (current === null || current === watched) return
+    watched = current
     try { await transport.onCloneTurn(turn => { void call('onCloneTurn', turn).catch(report) }) }
-    catch (error) { turnsWatched = false; throw error }
+    catch (error) { watched = null; throw error }
   }
   const sweep = async () => {
     if (sweeping) return
     sweeping = true
     try {
+      if (engine() === null) return
       await watchTurns().catch(report)
       if (resumeOwed && !paused()) await resumeAll()
       await call('tick')
@@ -95,8 +98,9 @@ export function createSeatClonesFacade({ controller, transport, paused = () => f
     finally { sweeping = false }
   }
   const facade = {
-    held: input => call('held', input),
-    dispatch: input => call('dispatch', input),
+    // Without a clone-capable engine the leases still hold; nothing new is offered or started.
+    held: async input => { const value = await call('held', input); return engine() === null ? { ...value, openKeys: [] } : value },
+    dispatch: async input => engine() === null ? { spawnedCloneId: null } : call('dispatch', input),
     leaseOf: input => call('leaseOf', input),
     bind: input => call('bind', input),
     confirm: input => call('confirm', input),

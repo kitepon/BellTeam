@@ -147,3 +147,17 @@ test('seat MCP resolves a clone by the live registry, counts it apart and allows
   assert.equal(cloneRefusal('auth_exec', {}, clone), true)
   assert.equal(cloneRefusal('clone_fold_ack', {}, clone), true)
 })
+
+test('without a clone-capable engine nothing is offered, dispatched or watched, and a swapped engine is watched again', async () => {
+  let engine = null, watches = 0
+  const calls = []
+  const facade = createSeatClonesFacade({ engine: () => engine, transport: { onCloneTurn: async () => { watches++ } },
+    controller: { request: async method => { calls.push(method); return { openKeys: ['a'], leasedTaskKeys: ['b'] } } } })
+  assert.deepEqual(await facade.held({}), { openKeys: [], leasedTaskKeys: ['b'] })
+  assert.deepEqual(await facade.dispatch({}), { spawnedCloneId: null })
+  await facade.sweep()
+  assert.deepEqual([calls, watches], [['held'], 0])
+  engine = 'g1'; await facade.sweep(); await facade.sweep()
+  engine = 'g2'; await facade.sweep()
+  assert.equal(watches, 2)
+})
