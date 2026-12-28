@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-27T23:14:22Z",
-  "expiresAt": "2027-01-03T23:14:22Z",
+  "publishedAt": "2026-12-28T01:22:46Z",
+  "expiresAt": "2027-01-04T01:22:46Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "b327169f11884a38fbba28688562993486a42059",
-      "versionId": "sha256:eafe724e9553b79c04b4af43f3734ce111aa8f7dad22ecddd7bcd121ab0b6f7d",
+      "sourceCommit": "d8a69dd391d0dd338be5761219172c83eec7edc8",
+      "versionId": "sha256:b6740301b46b3c122d77c7d4aafa466cba0d917b29263f8da64cb014940e07a9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:eafe724e9553b79c04b4af43f3734ce111aa8f7dad22ecddd7bcd121ab0b6f7d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b6740301b46b3c122d77c7d4aafa466cba0d917b29263f8da64cb014940e07a9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,24 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "あとから入れたAIのCLIでも、製品のMCPがすぐに使えるようになりました。",
-        "デスクトップのあるLinux端末でagent-desktopが動くようにし、KiteTabのポートが使用中でもぶつからないようにしました。",
-        "登録した端末のKiteTabなどの道具を、Claude Code以外のAIの席でも使えるようにしました。",
-        "席に残った古いThroughlineを片付け、本体は自分のThroughlineだけを使うようにしました。",
-        "内蔵ブラウザのKiteTabを0.2.1にし、Botのブラウザによる閲覧はkitepon.devのアクセス解析の対象外にしました。"
+        "BellTeamに内蔵しているRTK（AIが使うコマンドの出力を短くする道具）を1.4.0に更新しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "b327169f11884a38fbba28688562993486a42059",
-      "versionId": "sha256:eafe724e9553b79c04b4af43f3734ce111aa8f7dad22ecddd7bcd121ab0b6f7d",
+      "sourceCommit": "d8a69dd391d0dd338be5761219172c83eec7edc8",
+      "versionId": "sha256:b6740301b46b3c122d77c7d4aafa466cba0d917b29263f8da64cb014940e07a9",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:eafe724e9553b79c04b4af43f3734ce111aa8f7dad22ecddd7bcd121ab0b6f7d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b6740301b46b3c122d77c7d4aafa466cba0d917b29263f8da64cb014940e07a9"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,11 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "あとから入れたAIのCLIでも、製品のMCPがすぐに使えるようになりました。",
-        "デスクトップのあるLinux端末でagent-desktopが動くようにし、KiteTabのポートが使用中でもぶつからないようにしました。",
-        "登録した端末のKiteTabなどの道具を、Claude Code以外のAIの席でも使えるようにしました。",
-        "席に残った古いThroughlineを片付け、本体は自分のThroughlineだけを使うようにしました。",
-        "内蔵ブラウザのKiteTabを0.2.1にし、Botのブラウザによる閲覧はkitepon.devのアクセス解析の対象外にしました。"
+        "BellTeamに内蔵しているRTK（AIが使うコマンドの出力を短くする道具）を1.4.0に更新しました。"
       ]
     },
     {
