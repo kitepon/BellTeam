@@ -178,7 +178,7 @@ Tool images of one main turn (show_image, read_evidence_image) leave as ONE foll
 | gate passed, before `port.run` (main only; `forkInquiry` never) | `token = beginTurn(botId)` |
 | `onStatus('delivered')` returned | `completed = true` |
 | `finally`: tails, mains, ends and the refused re-drain cleared | `flushTurn(botId, token)` if completed, else `discardTurn` (stop, failure, login loss); then the turn-end report step below |
-| Owner turn (`transcript`) | the flush is scheduled after the reply text is returned (one macrotask), so the reply row precedes the attachment row |
+| Owner turn (`transcript`) | the flush and the report step run one macrotask after the reply text is returned, so the reply row precedes the attachment row |
 | flush / discard rejects | one stderr line; a delivered turn is never rejected |
 | `forget(botId)` | `forget(botId)` on the tray |
 
@@ -204,11 +204,12 @@ flowchart LR
 | Pending | delivered turn | the older `startedAt` stays | Pending |
 | Pending | report step: `flushTurn` delivered > 0, or `tails` has the Bot | nothing is called | Pending |
 | Pending | report step otherwise (`delivered: 0`, stale, `discardTurn`, no tray, rejected flush, or a turn that failed for good, before or after `sent`) | the current turn's `onTurnEnd({startedAt: pending, endedAt: now})` | Empty |
-| Pending | the current turn has no `onTurnEnd` (Owner turn, the report request itself) | nothing | Pending |
+| Pending | the current turn has no `onTurnEnd` (the report request itself, an Owner turn outside saved deliveries) | nothing | Pending |
+| Pending | a `transcript` turn that did not complete | nothing (conversation drops a failed turn's callback); the next delivered turn takes it | Pending |
 | Pending | turn re-queued under the same ID (`BOT_AWAITING_USER` login or busy, `BOT_RATE_LIMIT_WAIT`, `BOT_BROWSER_WAIT`, `BOT_UPDATE_HOLD`), steer, fork | untouched | Pending |
 | any | `stop` (Owner, update, close), a stopped turn, `forget(botId)` | dropped / not called | Empty |
 
-Owner turns (`transcript`) get no `onTurnEnd` here: `Messenger.finishUserTurn` (conversation module) fires it on its own, not ordered after this tray step. A report request that takes the seat first is then an ordinary steer target for the image follow-up, not a lost message (since r50 the pre-submit race no longer drops it); the ordering is tracked in `bug-owner-turn-tray-report-order-20261228`. Self-exit: the image follow-up is a delivery to this seat, and its end runs the pending report. Known limits: a follow-up that runs on a rate-limit fallback seat leaves the report pending until the next Gemini turn ends; a Body restart drops it (TurnReports' own state is memory only too).
+An Owner turn (`transcript`) of a saved Owner delivery hands its `onTurnEnd` to the seat like any other turn (`AitermTransport.turn` forwards it); it is called after the tray step and **never awaited**, and conversation holds it until the reply row is saved ([conversation observation.md](../conversation/observation.md) "Owner turn report order"). Self-exit: the image follow-up is a delivery to this seat, and its end runs the pending report. Known limits: a follow-up that runs on a rate-limit fallback seat leaves the report pending until the next Gemini turn ends; a Body restart drops it (TurnReports' own state is memory only too).
 
 ## Entry points other than a delivery (Endless K4)
 

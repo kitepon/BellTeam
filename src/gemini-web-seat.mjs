@@ -178,13 +178,19 @@ export class GeminiWebSeats {
       this.mains.delete(bot.id)
       this.ends.delete(bot.id); end()
       if (this.refused.delete(bot.id)) this.emitQueue({ bot: { id: bot.id } })
-      const followUps = turnToken !== null ? await this.endTray(bot.id, turnToken, completed, transcript) : 0
+      const tray = () => (turnToken !== null ? this.endTray(bot.id, turnToken, completed) : 0)
       // Only this turn's own onTurnEnd is called (an earlier delivery's lease is gone), and never ahead of an image follow-up or into a running turn.
-      const since = this.reports.get(bot.id)
-      if (since !== undefined && onTurnEnd && !requeued && !job.stopped && !followUps && !this.tails.has(bot.id)) {
+      const report = followUps => {
+        const since = this.reports.get(bot.id)
+        if (since === undefined || !onTurnEnd || requeued || job.stopped || followUps || this.tails.has(bot.id)) return
         this.reports.delete(bot.id)
         onTurnEnd({ startedAt: since, endedAt: this.now() })
       }
+      // A transcript (Owner) turn returns its reply text to the caller, so tray and report wait one macrotask: the reply row precedes the attachment row. shortcut: setImmediate is ordering, not a guarantee; upgrade if the caller exposes its reply-row completion.
+      // A failed Owner turn leaves the pending report: conversation drops a failed turn's callback.
+      if (!transcript) report(await tray())
+      else if (!completed) await tray()
+      else setImmediate(() => Promise.resolve(tray()).then(report).catch(error => process.stderr.write(`BellTeam gemini-web turn report: ${bot.id}: ${error?.code ?? error?.message}\n`)))
     }
   }
 
@@ -248,13 +254,11 @@ export class GeminiWebSeats {
   }
 
   // IT-01: only after tails/ends are cleared, so the follow-up the tray sends never meets SEAT_TURN_RUNNING. A flush failure never rejects a delivered turn.
-  // A transcript (Owner) turn returns its reply text to the caller, so the send waits one macrotask: the reply row precedes the attachment row. shortcut: setImmediate is ordering, not a guarantee; upgrade if the caller exposes its reply-row completion.
-  async endTray(botId, token, completed, transcript) {
-    const end = () => (completed ? this.imageTray.flushTurn(botId, token) : this.imageTray.discardTurn(botId, token))
+  // Resolves the number of images sent as a follow-up.
+  async endTray(botId, token, completed) {
+    return (completed ? this.imageTray.flushTurn(botId, token) : this.imageTray.discardTurn(botId, token))
       .then(result => result?.delivered ?? 0)
       .catch(error => { process.stderr.write(`BellTeam gemini-web image tray: ${botId}: ${error?.code ?? error?.message}\n`); return 0 })
-    if (completed && transcript) { setImmediate(end); return 0 }
-    return end()
   }
 
   // fork.md "gemini-web": a disposable, stateless fork of the Bot's chat (ask_readonly). It touches none of tails/running/waits/streams/seatStream:
