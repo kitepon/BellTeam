@@ -657,6 +657,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
 
         // Non-input button or hidden file input: intercept the opened FileChooser dialog and inject the staged file.
         await sendCdp('Page.setInterceptFileChooserDialog', { enabled: true }, sid)
+        let cancelChooser = () => {}
         try {
           const chooserPromise = new Promise((resolveChooser, rejectChooser) => {
             const timer = setTimeout(() => {
@@ -672,7 +673,10 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
               }
             }
             eventListeners.add(onChooser)
+            cancelChooser = () => { clearTimeout(timer); eventListeners.delete(onChooser) }
           })
+          // The click may throw or outlast the 5 s timer before the await below: an unhandled rejection would end the whole Body process.
+          chooserPromise.catch(() => {})
           await this.interact(targetId, { action: 'click', uid, selector, text })
           const chooser = await chooserPromise
           if (!Number.isInteger(chooser.backendNodeId)) {
@@ -682,6 +686,7 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
           attached = true
           return { ok: true, mode: 'file_chooser', fileName, bytes }
         } finally {
+          cancelChooser()
           await sendCdp('Page.setInterceptFileChooserDialog', { enabled: false }, sid).catch(() => {})
         }
       } finally {
