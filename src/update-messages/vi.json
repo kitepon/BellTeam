@@ -77,6 +77,7 @@
   "cause.parentInterrupted": "kết thúc giữa chừng vì lõi đã dừng",
   "cause.busy": "bị bỏ qua vì đang được sử dụng",
   "cause.installFailed": "thất bại giữa chừng khi thay thế",
+  "cause.writerPreflight": "đã hoãn mà không dừng gì cả vì bị một container khác cản trở",
   "cause.diagnosticInvalid": "dừng ở bước xử lý bản ghi nên không thực hiện được",
   "cause.aitermState": "đã chuyển sang bản mới nhưng bước chỉnh trạng thái các phiên đã thất bại",
   "cause.default": "không thực hiện được",

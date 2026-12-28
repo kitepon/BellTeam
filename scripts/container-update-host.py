@@ -699,12 +699,14 @@ class HostUpdater:
                     return
                 value.update(admission='accepted', worker=self.worker_identity(identifier), updatedAt=stamp())
                 atomic(directory / 'operation.json', value)
+            detail = None
             try:
                 self.progress(directory, 'downloading')
                 # Every operation.json replace happens under ledger.lock, so a locked reader never sees the rename mid-read.
                 with locked(self.state / 'ledger.lock', wait=True):
                     value.update(phase='applying', updatedAt=stamp()); atomic(directory / 'operation.json', value)
                 outcome = self.execute(plan, directory)
+                detail = outcome.pop('detail', None)
                 value.update(outcome)
                 value['phase'] = 'completed' if value['execution'] == value['verification'] == 'succeeded' else 'failed'
             except Exception as error:
@@ -716,7 +718,7 @@ class HostUpdater:
                 atomic(directory / 'operation.json', value)
                 if value['phase'] == 'failed':
                     code = value['error'] or 'HOST_UPDATE_EXECUTION_FAILED'
-                    self.set_job(identifier, 'failed', {'code': code, 'message': code})
+                    self.set_job(identifier, 'failed', {'code': code, 'message': f'{code} {detail}'[:256] if detail else code})
                 elif job_kind(plan['target']['componentId']) in {'container', 'runtime', 'companion'}:
                     # Runtime selection is committed and read back by install(); there is no parent activation step.
                     self.set_job(identifier, 'ready')
@@ -1396,8 +1398,9 @@ def execute_installer(updater, plan, directory):
     for path in [install_root / '.env']:
         if path.exists(): trusted(path, updater.uid)
     saved, state_failed = None, False
+    preflight_failed, detail = False, None
     def run(recover=False):
-        nonlocal saved, state_failed
+        nonlocal preflight_failed, detail, saved, state_failed
         args = [config['shell'], str(script)] + (['--recover', str(saved)] if recover else ['--no-pull'])
         with (directory / ('recover.log' if recover else 'installer.log')).open('wb') as log:
             child = subprocess.Popen(args, cwd=install_root, env=env, stdin=subprocess.DEVNULL,
@@ -1418,6 +1421,8 @@ def execute_installer(updater, plan, directory):
                         while b'\n' in partial:
                             line, partial = partial.split(b'\n', 1)
                             state_failed = state_failed or line == b'aiterm-state-apply=failed'
+                            preflight_failed = preflight_failed or line == b'writer-preflight=failed'
+                            if line.startswith(b'writer-check-detail='): detail = line[len(b'writer-check-detail='):].decode('utf-8', 'replace')
                             if line.startswith(b'saved-compose='):
                                 candidate = Path(os.fsdecode(line[len(b'saved-compose='):]))
                                 check(candidate.parent == install_root and re.fullmatch(r'\.bellteam-compose\.[A-Za-z0-9]{6}', candidate.name), 'HOST_UPDATE_GENERATION_INVALID')
@@ -1469,6 +1474,10 @@ def execute_installer(updater, plan, directory):
             pass
     updater.progress(directory, 'swapping')
     code = run()
+    if code and preflight_failed:
+        # install.sh refused before stopping anything.
+        return {'execution': 'failed', 'verification': 'failed', 'observed': None, 'cleanup': 'not_needed', 'rollback': 'not_needed',
+                'error': 'HOST_UPDATE_WRITER_PREFLIGHT_FAILED', **({'detail': detail} if detail else {})}
     actual, confirmed = (None, False)
     if code == 0:
         try:
@@ -1624,8 +1633,9 @@ def execute_memory_limit(updater, plan, directory):
     for path in [install_root / '.env']:
         if path.exists(): trusted(path, updater.uid)
     saved = None
+    preflight_failed, detail = False, None
     def run(recover=False):
-        nonlocal saved
+        nonlocal preflight_failed, detail, saved
         args = [config['shell'], str(script)] + (['--recover', str(saved)] if recover else ['--no-pull'])
         with (directory / ('recover.log' if recover else 'installer.log')).open('wb') as log:
             child = subprocess.Popen(args, cwd=install_root, env=env, stdin=subprocess.DEVNULL,
@@ -1645,6 +1655,8 @@ def execute_memory_limit(updater, plan, directory):
                         check(len(partial) <= 2 * LIMIT, 'HOST_UPDATE_INSTALL_OUTPUT_LIMIT')
                         while b'\n' in partial:
                             line, partial = partial.split(b'\n', 1)
+                            preflight_failed = preflight_failed or line == b'writer-preflight=failed'
+                            if line.startswith(b'writer-check-detail='): detail = line[len(b'writer-check-detail='):].decode('utf-8', 'replace')
                             if line.startswith(b'saved-compose='):
                                 candidate = Path(os.fsdecode(line[len(b'saved-compose='):]))
                                 check(candidate.parent == install_root and re.fullmatch(r'\.bellteam-compose\.[A-Za-z0-9]{6}', candidate.name), 'HOST_UPDATE_GENERATION_INVALID')
@@ -1679,6 +1691,10 @@ def execute_memory_limit(updater, plan, directory):
         return actual, confirmed
     updater.progress(directory, 'swapping')
     code = run()
+    if code and preflight_failed:
+        # install.sh refused before stopping anything.
+        return {'execution': 'failed', 'verification': 'failed', 'observed': None, 'cleanup': 'not_needed', 'rollback': 'not_needed',
+                'error': 'HOST_UPDATE_WRITER_PREFLIGHT_FAILED', **({'detail': detail} if detail else {})}
     actual, confirmed = (None, False)
     if code == 0:
         try:

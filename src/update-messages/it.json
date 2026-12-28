@@ -77,6 +77,7 @@
   "cause.parentInterrupted": "si è interrotto a metà perché il nucleo si è fermato",
   "cause.busy": "è stato rimandato perché la funzione era in uso",
   "cause.installFailed": "non è riuscito durante la sostituzione",
+  "cause.writerPreflight": "è stato rimandato senza fermare nulla perché un altro container lo impediva",
   "cause.diagnosticInvalid": "si è fermato durante l'elaborazione della registrazione e non è stato completato",
   "cause.aitermState": "è passato alla nuova versione, ma non è riuscito nel passaggio di preparazione dello stato delle sessioni",
   "cause.default": "non è stato completato",

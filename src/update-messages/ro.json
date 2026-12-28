@@ -77,6 +77,7 @@
   "cause.parentInterrupted": "s-a încheiat pe parcurs deoarece nucleul s-a oprit",
   "cause.busy": "a fost omisă deoarece era în uz",
   "cause.installFailed": "a eșuat în timpul înlocuirii",
+  "cause.writerPreflight": "a fost amânată fără a opri nimic, deoarece un alt container împiedica",
   "cause.diagnosticInvalid": "s-a oprit la procesarea înregistrării și nu a putut fi făcută",
   "cause.aitermState": "a trecut la noua versiune, dar a eșuat la pasul de pregătire a stării sesiunilor",
   "cause.default": "nu a putut fi făcută",
