@@ -18,37 +18,47 @@ The only Body purge is Claude auto-memory (`src/bot-environment.mjs` `purgeBotsC
 
 ```mermaid
 flowchart LR
-  T[Body start / once a day] --> R[runtime: home retention, runs as the seat user]
-  R -->|phase 1| C[allowlisted caches]
-  R -->|phase 2: list candidates| S["CODEX_HOME of each account slot: sessions older than 30d"]
-  A[aiterm port: session ids held for resume] --> R
-  L[throughline port: sources captured to EOF] --> R
-  R -->|codex delete id| S
+  T[harness configuration write: Body start and settings changes] --> R[runtime: cache retention, seat-user home]
+  R -->|phase 1, mtime only| C[".cache/gh and .cache/claude-cli-nodejs"]
 ```
 
-## Contract
+Phase 2 (not approved, not built): the same owner would delete Codex sessions, fed by a throughline port and an aiterm port.
+
+## Phase 1 contract (Eternity CONDITIONAL_PASS, 2026-12-28)
 
 | Item | Rule |
 | --- | --- |
-| Entry | Body start, then every 24h. Never blocks or fails startup. |
-| State owner | None. Each run recomputes from files and ports; nothing persisted. |
-| Phase 1, caches | npm: `npm cache clean --force`; uv: `uv cache prune`; pnpm: `pnpm store prune`; `.cache/gh`, `.cache/claude-cli-nodejs`: files with mtime older than 30d. Nothing else (installed browsers such as ms-playwright stay). |
-| Phase 2, Codex sessions | A session is deleted only if all hold: rollout mtime older than 30d; id not held for resume (aiterm port) and not a member's current session; Throughline reports it captured to EOF. Deletion goes through the official `codex delete`; BellTeam does not edit Codex files or SQLite. |
-| Unknown | A port that is absent, errors or does not list the session means keep (protection: data loss). The next run evaluates again. |
-| Failure | One entry's failure is logged and the run continues. |
-| Claude | Unchanged: the product already bounds it at 30d. BellTeam does not write the user's setting. |
-| Antigravity, Grok, Cursor | Unchanged: no verified delete interface, and 30d would free almost nothing. |
-
-## State (one run)
+| Entry | `writeHarnessConfig`. No separate timer: the Body restarts with every release. |
+| State owner | None. Nothing persisted. |
+| Condition | mtime only: a regular file older than 30 days. No ports. |
+| Paths | Explicit seat-user home; `lstat` on the two roots; symlinks are never followed or removed. |
+| Deadline | The caller waits at most 60s; a run that does not return is logged and startup continues. |
+| Failure | One file's failure is skipped; a failed run is logged and never fails startup. |
+| Excluded | `npm cache clean` (breaks running installs), `uv cache prune` (cache shared by several uv versions), `pnpm store prune` (store depends on the working directory), installed browsers, Claude (bounded by the product at 30d), Antigravity, Grok, Cursor. |
 
 | State | Event | Next |
 | --- | --- | --- |
-| Idle | start or 24h timer | Scanning |
-| Scanning | candidate passes every condition | Deleting |
-| Scanning | candidate kept (any condition false or unknown) | Scanning |
-| Deleting | success or failure (logged) | Scanning |
-| Scanning | no more candidates | Idle |
-| any | Body restart | Idle (next run starts over) |
+| Idle | configuration write | Scanning |
+| Scanning | regular file older than 30d | Deleting |
+| Scanning | anything else | Scanning |
+| Deleting | success or failure | Scanning |
+| Scanning | no more entries | Idle |
+| Scanning or Deleting | 60s deadline | Idle (logged; startup continues) |
+| any | Body restart | Idle |
+
+Expected effect: about 0.5G. `~/.cache/npm` (1.6G) is not covered: seats use `bots/<id>/.cache/npm`, so whatever still writes there is unidentified.
+
+## Phase 2 (not approved)
+
+Send to Eternity again once both ports are defined.
+
+| Condition to delete a Codex session | |
+| --- | --- |
+| Owner decision | required: Codex keeps sessions without limit today |
+| Started by BellTeam | a session the Owner started by hand is kept |
+| Older than 30d, not held for resume, not current | checked again immediately before each delete |
+| Captured by Throughline to the end of the rollout | unknown = keep |
+| Method | official `codex delete --force <UUID>`; no direct file or SQLite edits |
 
 ## Needed from other owners before phase 2
 
@@ -57,9 +67,4 @@ flowchart LR
 
 ## Unverified
 
-- `codex delete` in a non-interactive run, and whether it also shrinks `thread_history_1.sqlite`.
-- Effect of `codex delete` on Codex installations with several account slots.
-
-## Expected effect
-
-Phase 1 about 2G; phase 2 up to about 11G. Lowering Claude's period to 14 days would free about 11G more; that changes how long a user's history stays resumable and is not part of this design.
+- `codex delete --force` (exists in 0.177.3, not run): effect on `thread_history_1.sqlite`, forked sessions and several account slots needs a test on a scratch `CODEX_HOME`.

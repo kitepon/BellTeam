@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { runtimeEnvironment, runtimeHome } from './runtime-home.mjs'
-import { purgeBotsClaudeAutoMemory } from './bot-environment.mjs'
+import { purgeBotsClaudeAutoMemory, pruneHomeCaches } from './bot-environment.mjs'
 import { defaultCallBridgeMcpUrl } from './distribution-profile.mjs'
 import { BELLTEAM_MCP_PATH, CALL_BRIDGE_MCP_PATH, SEAT_HEADER, SEAT_VARIABLE, LAUNCH_HEADER, LAUNCH_VARIABLE } from './seat-mcp.mjs'
 import { configureHarnessEntries, safeMessage } from './harness-entries.mjs'
@@ -144,8 +144,14 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
     writeAntigravityMcp(join(home, '.gemini/config/mcp_config.json'), aitermFor('antigravity'))
       .catch(error => report(`BellTeam Antigravity: MCP登録を適用できませんでした（${safeMessage(error)}）`)),
     purgeBotsClaudeAutoMemory([...bots.values()].map(bot => bot.project), { home }).catch(() => {}),
+    withDeadline(pruneHomeCaches(home), 60_000).catch(error => report(`BellTeam cache: 古いキャッシュを消せませんでした（${safeMessage(error)}）`)),
   ])
 }
+
+const withDeadline = (work, ms) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error('DEADLINE')), ms)
+  work.then(resolve, reject).finally(() => clearTimeout(timer))
+})
 
 // 親配送を引き取る判定（aiterm-delivery-wake）がある親の種類。Grokの親には親配送が無い。
 const AITERM_WAKE_PARENTS = ['codex', 'claude', 'cursor']
