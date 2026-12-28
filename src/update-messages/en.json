@@ -77,6 +77,7 @@
   "cause.parentInterrupted": "ended partway because the core stopped",
   "cause.busy": "was skipped because it was in use",
   "cause.installFailed": "failed partway through the swap",
+  "cause.writerPreflight": "was put off without stopping anything because another container was in the way",
   "cause.diagnosticInvalid": "stopped while processing the record and could not be done",
   "cause.aitermState": "switched to the new version, but failed at the step that sets up the seat state",
   "cause.default": "could not be done",

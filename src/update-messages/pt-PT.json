@@ -77,6 +77,7 @@
   "cause.parentInterrupted": "terminou no meio porque o núcleo parou",
   "cause.busy": "foi adiada porque o funcionalidade estava em uso",
   "cause.installFailed": "falhou durante a substituição",
+  "cause.writerPreflight": "foi adiada sem parar nada porque outro contentor o impedia",
   "cause.diagnosticInvalid": "parou no processamento do registo e não foi concluída",
   "cause.aitermState": "mudou para a nova versão, mas falhou na etapa de preparar o estado das sessões",
   "cause.default": "não pôde ser concluída",

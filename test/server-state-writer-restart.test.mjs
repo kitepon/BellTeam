@@ -93,5 +93,10 @@ throw Error('unexpected Docker call');
   assert.match((await run(cid)).stdout, /"writers":0/)
   await assert.rejects(run(other), e => e.code === 1 && /WRITER_METADATA_INVALID/.test(e.stderr))
   await assert.rejects(run(cid, { ...selected, restartPolicy: 'always' }), e => e.code === 1 && /WRITERS_RUNNING/.test(e.stderr))
+  // Preflight exempts exactly the listed IDs, and a refusal names the container and mount.
+  await assert.rejects(run(''), e => new RegExp('writer-check-detail=container=c{12} source=' + runtime).test(e.stderr))
+  const preflight = exempt => exec('sh', [script], { env: { ...env, BELLTEAM_PREFLIGHT_EXEMPT: exempt, TEST_CONTAINER: JSON.stringify({ ...selected, running: true }) } })
+  assert.match((await preflight(cid + ' ')).stdout, /"writers":0/)
+  await assert.rejects(preflight(other), e => /WRITERS_RUNNING/.test(e.stderr))
   assert.doesNotMatch(await readFile(root + '/calls', 'utf8'), /docker\.sock|\/home\/bell/)
 })

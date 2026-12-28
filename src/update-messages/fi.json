@@ -77,6 +77,7 @@
   "cause.parentInterrupted": "päättyi kesken, koska ydin pysähtyi",
   "cause.busy": "ohitettiin, koska se oli käytössä",
   "cause.installFailed": "epäonnistui vaihdon aikana",
+  "cause.writerPreflight": "lykättiin mitään pysäyttämättä, koska toinen kontti oli esteenä",
   "cause.diagnosticInvalid": "pysähtyi tallenteen käsittelyyn, eikä onnistunut",
   "cause.aitermState": "vaihtui uuteen versioon, mutta istuntojen tilan valmistelu epäonnistui",
   "cause.default": "ei onnistunut",

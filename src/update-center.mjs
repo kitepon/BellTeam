@@ -15,7 +15,7 @@ export function updateNotificationCandidates(inventory, now = Date.now()) {
 const runningText = { queued: '更新の順番を待っています', downloading: '新しい版を取り込んでいます', verifying: '新しい版を確かめています', swapping: '新しい版に切り替えています' }
 const failureCause = { UPDATE_PARENT_INTERRUPTED: '本体が止まったため、途中で終わりました', EXECUTION_BUSY: '使用中だったため、見送りました',
   MODULE_EXCHANGE_BUSY: '使用中だったため、見送りました', BOT_UPDATE_HOLD: '使用中だったため、見送りました',
-  HOST_UPDATE_INSTALL_FAILED: '入れ替えの途中で失敗しました', DIAGNOSTIC_INVALID: '記録の処理で止まり、できませんでした',
+  HOST_UPDATE_INSTALL_FAILED: '入れ替えの途中で失敗しました', HOST_UPDATE_WRITER_PREFLIGHT_FAILED: '他のコンテナが妨げになるため、何も止めずに見送りました', DIAGNOSTIC_INVALID: '記録の処理で止まり、できませんでした',
   HOST_UPDATE_AITERM_STATE_FAILED: '新しい版に切り替わりましたが、席の状態を整える手順で失敗しました' }
 const updateText = { update_available: v => v ? `新しい版（${v}）があります。` : '新しい版があります。', up_to_date: () => '最新です。',
   incompatible: () => '新しい版はありますが、今の本体では使えません。' }

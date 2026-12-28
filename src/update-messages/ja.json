@@ -77,6 +77,7 @@
   "cause.parentInterrupted": "本体が止まったため、途中で終わりました",
   "cause.busy": "使用中だったため、見送りました",
   "cause.installFailed": "入れ替えの途中で失敗しました",
+  "cause.writerPreflight": "他のコンテナが妨げになるため、何も止めずに見送りました",
   "cause.diagnosticInvalid": "記録の処理で止まり、できませんでした",
   "cause.aitermState": "新しい版に切り替わりましたが、席の状態を整える手順で失敗しました",
   "cause.default": "できませんでした",

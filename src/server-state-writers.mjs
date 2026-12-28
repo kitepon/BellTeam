@@ -3,7 +3,14 @@ import { isAbsolute, posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { text as streamText } from 'node:stream/consumers'
 
-const invalid = () => { throw new Error('SERVER_STATE_WRITER_METADATA_INVALID') }
+const invalid = detail => { throw Object.assign(new Error('SERVER_STATE_WRITER_METADATA_INVALID'), { detail }) }
+// Host-operator facing only: container ID/name and mount source/volume, never env or config.
+const describe = (c, m) => ['container=' + c.id.slice(0, 12), c.name && 'name=' + c.name.replace(/^\//u, ''),
+  m && (m.Type === 'volume' ? 'volume=' + m.Name : 'source=' + m.Source)].filter(Boolean).join(' ')
+const unsupported = (containers, name) => {
+  for (const c of containers) for (const m of c.mounts) if (m.Type === 'volume' && m.Name === name) invalid(describe(c, m))
+  invalid('volume=' + name)
+}
 const path = value => {
   if (typeof value !== 'string' || !isAbsolute(value) || /[\0\r\n]/u.test(value)) invalid()
   return posix.resolve(value)
@@ -132,13 +139,13 @@ function volumePaths(plan, containers, volumes) {
   const result = new Map()
   for (const name of stateWriterVolumes(plan, containers)) {
     const record = descriptions.get(name)
-    if (!record || record.driver !== 'local') invalid()
+    if (!record || record.driver !== 'local') unsupported(containers, name)
     const paths = [path(record.mountpoint)]
     if (record.optionCount === 0) {
-      if ([record.type, record.device, record.options].some(value => value !== null)) invalid()
+      if ([record.type, record.device, record.options].some(value => value !== null)) unsupported(containers, name)
     } else {
       if (record.optionCount !== 3 || record.type !== 'none'
-        || !['bind', 'bind,rw', 'rw,bind', 'rbind'].includes(record.options)) invalid()
+        || !['bind', 'bind,rw', 'rw,bind', 'rbind'].includes(record.options)) unsupported(containers, name)
       const device = path(record.device)
       if (name === plan.stateVolume && device !== posix.join(posix.dirname(plan.roots[0]), 'server-only/state-data')) invalid()
       paths.push(device)
@@ -191,12 +198,17 @@ export function assertStateWritersStopped(plan, containers, canonical, volumes =
   // A subpath mount of the state volume names the volume but touches only a run host directory; judge it by its subpath, never by the volume name.
   const exemptSubpath = (c, m) => m.Type === 'volume' && m.Name === plan.stateVolume && (c.configMounts ?? []).some(cm => cm?.Type === 'volume'
     && cm.Source === m.Name && cm.Target === m.Destination && runHostSubpaths.some(sub => cm.VolumeOptions?.Subpath === sub || cm.VolumeOptions?.Subpath?.startsWith(sub + '/')))
-  const writers = containers.filter(c => participates(plan, c)).filter(c => c.mounts.some(m => m.RW && !exemptSubpath(c, m) && (
+  const writes = (c, m) => m.RW && !exemptSubpath(c, m) && (
     m.Type === 'volume' && [plan.volume, plan.stateVolume, ...(plan.resumeVolumes ?? [])].includes(m.Name)
     || m.Type === 'volume' && backing.get(m.Name).some(source => touchesState(aliases.get(source)))
     || m.Type === 'bind' && touchesState(aliases.get(m.Source))
-  ))).map(c => c.id)
-  if (writers.length) throw Object.assign(new Error('SERVER_STATE_WRITERS_RUNNING'), { writers })
+  )
+  const found = containers.filter(c => participates(plan, c)).flatMap(c => {
+    const mount = c.mounts.find(m => writes(c, m))
+    return mount ? [{ container: c, mount }] : []
+  })
+  if (found.length) throw Object.assign(new Error('SERVER_STATE_WRITERS_RUNNING'), {
+    writers: found.map(item => item.container.id), detail: found.map(item => describe(item.container, item.mount)).join('; ') })
   return { writers: 0 }
 }
 
@@ -209,6 +221,9 @@ export async function canonicalStateWriterSources(text, root) {
     const kind = lines[i], source = path(lines[i + 1])
     if (!['observed', 'planned', 'volume'].includes(kind)) invalid()
     let links = 0
+    // A deleted observed source resolves lexically: the overlap judgment still applies to where it was.
+    // A planned root keeps refusing a dangling link (wrong target, e.g. an unmounted disk).
+    const lexical = kind === 'observed'
     async function resolve(parts, required) {
       let resolved = '/'
       for (let n = 0; n < parts.length; n++) {
@@ -219,7 +234,7 @@ export async function canonicalStateWriterSources(text, root) {
         let info
         try { info = await lstat(posix.join(root, candidate)) }
         catch (error) {
-          if (error.code !== 'ENOENT' || required) throw error
+          if (error.code !== 'ENOENT' || required && !lexical) throw error
           return posix.join(candidate, ...parts.slice(n + 1))
         }
         if (info.isSymbolicLink()) {
@@ -228,11 +243,25 @@ export async function canonicalStateWriterSources(text, root) {
           const prefix = target.startsWith('/') ? [] : resolved.split('/')
           resolved = await resolve([...prefix, ...target.split('/')], true)
         } else resolved = candidate
-        if (n < parts.length - 1 && !(await lstat(posix.join(root, resolved))).isDirectory()) invalid()
+        if (n < parts.length - 1) {
+          let parent
+          try { parent = await lstat(posix.join(root, resolved)) }
+          catch (error) {
+            if (error.code !== 'ENOENT' || !lexical) throw error
+            return posix.join(resolved, ...parts.slice(n + 1))
+          }
+          if (!parent.isDirectory()) invalid()
+        }
       }
       return resolved
     }
-    const canonical = kind === 'volume' ? source : await resolve(source.split('/'), kind === 'observed')
+    let canonical
+    try { canonical = kind === 'volume' ? source : await resolve(source.split('/'), false) }
+    catch (error) {
+      if (error.code) error.detail = 'code=' + error.code + ' source=' + source
+      else error.detail ??= 'source=' + source
+      throw error
+    }
     result.push(source, canonical)
   }
   return result.join('\n') + '\n'
@@ -259,7 +288,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const stoppedContainer = (await readFile('/check/stopped-container.txt', 'utf8')).trim()
       if (stoppedContainer) plan.stoppedContainer = stoppedContainer
       const text = await readFile('/check/containers.jsonl', 'utf8')
-      const containers = text.split('\n').filter(Boolean).map(line => JSON.parse(line))
+      // Preflight only: the installer stops these itself (current Body, module installer).
+      const exempt = (await readFile('/check/exempt.txt', 'utf8').catch(error => {
+        if (error.code !== 'ENOENT') throw error
+        return ''
+      })).split(/\s+/u).filter(Boolean)
+      const containers = text.split('\n').filter(Boolean).map(line => JSON.parse(line)).filter(c => !exempt.includes(c.id))
       if (mode === 'volumes') console.log(stateWriterVolumes(plan, containers).join('\n'))
       else {
         const records = (await readFile('/check/volumes.jsonl', 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line))
@@ -287,6 +321,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } catch (error) {
     // Never include untrusted JSON, Compose env or Docker errors in output.
     console.error(error.message === 'SERVER_STATE_WRITERS_RUNNING' ? error.message : 'SERVER_STATE_WRITER_METADATA_INVALID')
+    if (error.detail) console.error('writer-check-detail=' + error.detail.replace(/[\0-\x1f\x7f]/gu, '?'))
     process.exitCode = 1
   }
 }

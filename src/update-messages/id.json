@@ -77,6 +77,7 @@
   "cause.parentInterrupted": "terhenti di tengah karena inti berhenti",
   "cause.busy": "ditunda karena sedang digunakan",
   "cause.installFailed": "gagal di tengah penggantian",
+  "cause.writerPreflight": "ditunda tanpa menghentikan apa pun karena terhalang kontainer lain",
   "cause.diagnosticInvalid": "terhenti saat memproses catatan sehingga tidak dapat dilakukan",
   "cause.aitermState": "sudah beralih ke versi baru, tetapi gagal pada langkah merapikan kondisi sesi",
   "cause.default": "tidak dapat dilakukan",
