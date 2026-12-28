@@ -43,8 +43,8 @@ RUN npm install --global npm@latest corepack@latest throughline@latest "aiterm-m
 # SEC-170: 第三者のinstall.shをmasterから取ってrootで実行しない。公式Releaseのtar.gzを、ここに記録したsha256で照合してから展開する。
 # 版を上げる時は、版と2つのsha256（rtk-<target>.tar.gzのRelease digest）を一緒に更新する（担当ドリリー）。1文字でも違えばbuildは止まる。
 ARG RTK_VERSION=v1.4.0
-ARG RTK_SHA256_AMD64=75f64525711be935657a6b228d929c24bd9d1ab7d640ea374a8b913e5b5bac05
-ARG RTK_SHA256_ARM64=cae1a911eda9e898dbb90039436e9d53922b20afb1e3e4ae341f749eb62b7781
+ARG RTK_SHA256_AMD64=de84bd34266d0bcf78b7a33c94e603611ad29df3eacf8cc24cec411466d141c9
+ARG RTK_SHA256_ARM64=ecea6d948997175637c118f5a083353276cd7f5e9e83b14bf687083121473167
 ARG RTK_INSTALL_DIR=/usr/local/bin
 ARG TARGETARCH
 RUN set -eu; arch=${TARGETARCH:-$(dpkg --print-architecture)}; \
