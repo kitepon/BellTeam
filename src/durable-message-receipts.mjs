@@ -198,7 +198,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const moved = this.toMain.get(record.delivery_id)
     if (moved) return moved
     if (!this.bots.has(record.target)) await this.bots.refresh?.()
-    let route = { route: 'main', taskKey: null, state: null }
+    let route = { route: 'main', taskKeys: [], state: null }
     if (this.cloneRoute && this.bots.has(record.target)) {
       try { route = await withinCloneDeadline(this.cloneRoute.resolveTarget(record.target, record.to_seat.clone_id), this.cloneRouteDeadlineMs) }
       catch { return { route: 'wait' } }

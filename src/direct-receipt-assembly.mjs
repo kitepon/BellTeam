@@ -112,7 +112,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
     if (!cloneRoute) return ''
     try {
       const rows = await withinCloneDeadline(cloneRoute.listActive(botId))
-      return rows.length ? `進行中の分身（返信は sendmessage の target にその宛先を指定）:\n${rows.map(row => `- ${botId}#${row.cloneId}（${row.taskKey}、${row.state}）`).join('\n')}` : ''
+      return rows.length ? `進行中の分身（返信は sendmessage の target にその宛先を指定）:\n${rows.map(row => `- ${botId}#${row.cloneId}（${row.taskKeys.join('、') || 'タスクなし'}、${row.state}）`).join('\n')}` : ''
     } catch { return '' }
   }
   const dispatch = async ({ record, route = null, images, files = [], queue, callbacks, executionSource }) => {
@@ -180,7 +180,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
           durableReceipt: true, ...(executionSource ? { executionSource } : {}) }
         const clones = toClone ? '' : await activeClones(record.target)
         const finished = route?.route === 'main' && cloneRoute
-          ? `（宛先の分身 ${record.to_seat.clone_id}${route.taskKey ? `（タスク ${route.taskKey}）` : ''}は終了しているため${route.state ? `（状態 ${route.state}）` : ''}、本体に届けました。）` : ''
+          ? `（宛先の分身 ${record.to_seat.clone_id}${route.taskKeys?.length ? `（タスク ${route.taskKeys.join('、')}）` : ''}は終了しているため${route.state ? `（状態 ${route.state}）` : ''}、本体に届けました。）` : ''
         const addressed = envelope => [finished, envelope, clones].filter(Boolean).join('\n\n')
         const ownerEnvelope = () => userEnvelope(record.from_identity ?? record.from, record.message, { replyTo: record.reply_to, origin: record.origin })
         if (record.from === 'user' && !toClone) {

@@ -48,7 +48,7 @@ test('a clone address is saved as target + to_seat; a waiting clone holds its la
 
 test('a definite main answer moves the row to the main lane, under the main hold', async t => {
   const f = await fixture(t)
-  f.route.answer = { route: 'main', taskKey: 'p/t', state: 'folded' }
+  f.route.answer = { route: 'main', taskKeys: ['p/t'], state: 'folded' }
   f.held.add('bot-b')
   await f.service.receive(to('late'))
   await f.service.drain()
@@ -72,7 +72,7 @@ test('a hung resolveTarget keeps the row queued; an absent port means main', asy
 
 test('a fold handoff is saved once per handoffId and only for its Bot', async t => {
   const f = await fixture(t)
-  const handoff = { handoffId: 'h1', cloneId: CLONE, taskKey: 'p/t', message: 'folded work' }
+  const handoff = { handoffId: 'h1', cloneId: CLONE, taskKeys: ['p/t'], message: 'folded work' }
   const [a, b] = await Promise.all([f.service.deliverFoldHandoff('bot-b', handoff), f.service.deliverFoldHandoff('bot-b', handoff)])
   assert.deepEqual(a, { accepted: true, delivery_id: 'handoff-h1' }); assert.deepEqual(b, a)
   const rows = await f.service.pending()
@@ -97,15 +97,15 @@ test('clone rows go to the clone seat; main envelopes carry the reply address, t
     async notify(bot, envelope, options) { sent.push({ envelope, clone: options.clone }); options.onStatus('running'); return { delivery: 'running' } } }
   const direct = createDirectReceiptAssembly({ root, bots, legacy: {}, transport, exchangeMutex: { waitForIdle: async () => {} },
     aiControl: { paused: false, watch: () => () => {}, admit: () => () => {} }, onMessage: () => {}, onTurnEnd: () => {},
-    cloneRoute: { resolveTarget: async () => answer.route, listActive: async () => [{ cloneId: CLONE, taskKey: 'p/t', state: 'running' }] } })
+    cloneRoute: { resolveTarget: async () => answer.route, listActive: async () => [{ cloneId: CLONE, taskKeys: [], state: 'running' }] } })
   t.after(async () => { await direct.close(); await rm(root, { recursive: true, force: true }) })
   direct.start()
   await direct.receipts.receive(to('to clone'))
   await settled(() => sent.length === 1)
   assert.deepEqual(sent[0].clone, { cloneId: CLONE, sessionName: 'seat-x' }); assert.doesNotMatch(sent[0].envelope, /進行中の分身/)
-  answer.route = { route: 'main', taskKey: 'p/t', state: 'folded' }
+  answer.route = { route: 'main', taskKeys: ['p/t', 'p/u'], state: 'folded' }
   await direct.receipts.receive({ ...to('late'), askerSeat: { kind: 'clone', cloneId: CLONE } })
   await settled(() => sent.length === 2)
   assert.equal(sent[1].clone, undefined)
-  assert.match(sent[1].envelope, /終了しているため/); assert.match(sent[1].envelope, new RegExp(`target に bot-a#${CLONE}`)); assert.match(sent[1].envelope, /進行中の分身/)
+  assert.match(sent[1].envelope, /タスク p\/t、p\/u）は終了しているため/); assert.match(sent[1].envelope, /（タスクなし、running）/); assert.match(sent[1].envelope, new RegExp(`target に bot-a#${CLONE}`)); assert.match(sent[1].envelope, /進行中の分身/)
 })

@@ -21,9 +21,9 @@ flowchart LR
 
 | Port | Shape | Failure |
 | --- | --- | --- |
-| uses `cloneRoute` (injected into `createDirectReceiptAssembly`, wired by integration) | `resolveTarget(botId,cloneId) -> {route:'clone',sessionName} \| {route:'wait'} \| {route:'main',taskKey\|null,state}`; `listActive(botId) -> [{cloneId,taskKey,state}]` | port absent (module absent/disabled) = main. `resolveTarget` throwing = stays queued. `listActive` throwing = list omitted |
+| uses `cloneRoute` (injected into `createDirectReceiptAssembly`, wired by integration) | `resolveTarget(botId,cloneId) -> {route:'clone',sessionName} \| {route:'wait'} \| {route:'main',taskKeys,state}`; `listActive(botId) -> [{cloneId,taskKeys,state}]` (`taskKeys` is an array, may be empty) | port absent (module absent/disabled) = main. `resolveTarget` throwing = stays queued. `listActive` throwing = list omitted |
 | provides `releaseCloneDeliveries(botId,cloneId)` | clears the backoff of queued rows for that clone and drains; no record change | unknown clone = no-op |
-| provides `deliverFoldHandoff(botId,{handoffId,cloneId,taskKey,message})` | `{accepted:true,delivery_id:'handoff-<handoffId>'}` once the row is fsynced | `BOT_NOT_FOUND` permanent; anything else retryable |
+| provides `deliverFoldHandoff(botId,{handoffId,cloneId,taskKeys,message})` | `{accepted:true,delivery_id:'handoff-<handoffId>'}` once the row is fsynced | `BOT_NOT_FOUND` permanent; anything else retryable |
 
 ## Records
 
@@ -58,7 +58,7 @@ The wait belongs to the lane `target#cloneId`, not to a row: the lane stops at i
 ## Envelope
 
 - Clone sender: heading marked 「（分身）」 plus one line telling the receiver to reply with `target` = `<botId>#<cloneId>`.
-- Main fallback: one banner line naming the clone id, task key (if known) and state, saying the clone has finished and the message came to the main seat.
+- Main fallback: one banner line naming the clone id, its task keys (if any) and state, saying the clone has finished and the message came to the main seat.
 - Main-seat envelopes (every conversation-built one): one block listing `listActive` entries with their reply address; omitted when empty, absent or failing.
 - Handoff: 「席分身」 heading, the message as given, and one line saying it needs no reply and is closed with `clone_fold_ack`.
 - A failed handoff keeps its `handoff-` delivery id in the failure report.
