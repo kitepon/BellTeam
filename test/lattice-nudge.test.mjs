@@ -15,7 +15,8 @@ const card = (taskId, state, lane) => ({ plan: 'p1', taskId, title: taskId.toUpp
 
 function rig({ charts, turns = {}, deliveries = {}, turnsFail = false }) {
   const sent = [], logs = [], reads = [], warned = new Map()
-  const effect = async (method, params) => { if (method === 'turns.lastEndedAt') throw new Error('old body');
+  const effect = async (method, params) => { if (method === 'turns.lastEndedAt' || method.startsWith('clones.')) throw new Error('old body');
+    if (method.startsWith('clones.')) throw new Error('old body')
     if (method === 'claude.load') return {}
     if (method === 'turns.read') { reads.push(params.botIds); if (turnsFail) throw new Error('down'); return { turns } }
     assert.equal(method, 'messages.send')
@@ -54,7 +55,7 @@ test('nudge: in-progress and startable cards, ONE prompt per lane Bot that is no
 
 test('nudge back-off: unchanged cards are re-prompted at 1, then 5, then 15 min; any change resets to 1 min (Tronie 2026-11-28)', async () => {
   const sent = []; let t = 0
-  const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'turns.read' ? { turns: { 'bot-a': 'idle' } } : method === 'claude.load' ? {} : (sent.push(t), { delivery: 'running' })
+  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'turns.read' ? { turns: { 'bot-a': 'idle' } } : method === 'claude.load' ? {} : (sent.push(t), { delivery: 'running' })
   const again = new Map(), cards = [card('t1', 'ready', 'bot-a')]
   const tick = async min => { t = min * 60_000; await nudgeSweep([{ projectId: 'alpha', cards }], { laneOf: laneResolver(members), log() {}, effect, again, clock: () => t }) }
   for (const min of [0, 1, 2, 6, 7, 11, 12, 20, 21, 36, 37, 50, 51]) await tick(min)
@@ -73,7 +74,7 @@ test('nudge back-off: unchanged cards are re-prompted at 1, then 5, then 15 min;
 // Owner 2026-11-28 rate-limit order: a Claude seat is started only while fewer than cap Claude seats work; fairest first; others and a failed read are not capped.
 function capRig({ load, turns = {} }) {
   const sent = [], logs = [], promptedAt = new Map()
-  const effect = async (method, params) => { if (method === 'turns.lastEndedAt') throw new Error('old body');
+  const effect = async (method, params) => { if (method === 'turns.lastEndedAt' || method.startsWith('clones.')) throw new Error('old body');
     if (method === 'claude.load') { if (load instanceof Error) throw load; return load }
     if (method === 'turns.read') return { turns: Object.fromEntries(params.botIds.map(id => [id, turns[id] ?? 'idle'])) }
     sent.push(params.target)
@@ -109,7 +110,7 @@ test('nudge cap: a seat that is not Claude, a seat already working and a failed 
 })
 
 test('nudge: a Bot that started a turn after the batch read is not prompted (a481)', async () => {
-  const sent = [], effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read'
+  const sent = [], effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read'
     ? { turns: { 'bot-a': params.botIds.length > 1 ? 'idle' : 'working', 'bot-c': 'idle' } }
     : (sent.push(params.target), { delivery: 'running' })
   const out = await nudgeSweep([{ projectId: 'alpha', cards: [card('t1', 'ready', 'bot-a'), card('t2', 'ready', 'bot-c')] }], { laneOf: laneResolver(members), log() {}, effect })
@@ -121,6 +122,7 @@ function cooldownRig(endedAt, { reject = false, late = null } = {}) {
   let t = 1_000_000
   const sent = [], logs = [], calls = []
   const effect = async (method, params) => {
+    if (method.startsWith('clones.')) throw new Error('old body')
     if (method === 'claude.load') return {}
     if (method === 'turns.read') return { turns: {} }
     if (method === 'turns.lastEndedAt') { calls.push(params.botIds); if (reject) throw new Error('unsupported'); return { endedAt: calls.length > 1 && late ? late : endedAt } }
@@ -176,7 +178,7 @@ test('nudge: a failed turns read prompts every Bot; a send not accepted counts f
 test('nudge: a task list over 4000 chars is ONE send per Bot, bounded, the rest counted', async () => {
   const cards = Array.from({ length: 40 }, (_, i) => ({ ...card(`t${i}`, 'ready', 'bot-a'), title: 'x'.repeat(80) }))
   const sends = []
-  const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle' } } : (sends.push(params), { delivery: 'running' })
+  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle' } } : (sends.push(params), { delivery: 'running' })
   const out = await nudgeSweep([{ projectId: 'a', cards }], { laneOf: lane => lane, log: () => {}, effect })
   assert.equal(sends.length, 1, 'exactly one prompt')
   assert.deepEqual([out.prompted, out.failed], [1, 0])
@@ -196,6 +198,7 @@ test('nudge: distinguish memory refusal from IPC failure without logging excepti
   for (const code of ['BOT_MEMORY_PRESSURE', 'LATTICE_EFFECT_FAILED']) {
     const effect = async method => {
       if (method === 'turns.read') return { turns: {} }
+      if (method.startsWith('clones.')) throw new Error('old body')
       if (method === 'claude.load') return {}
       if (code === 'BOT_MEMORY_PRESSURE') return { delivery: 'failed', code }
       throw Object.assign(new Error('private'), { code })
@@ -256,7 +259,7 @@ test('real Lattice: a predecessor on another chart holds the prompt until it is 
   t.after(() => rm(root, { recursive: true, force: true }))
   const core = createLatticeCore({ cli: createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') }), firstNudgeMs: 0, log: () => {} })
   const sent = []
-  const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: ['bot-a', 'bot-b'].map(id => ({ id, name: id, color: 'c', avatarVersion: 'v', deleting: false })) }
+  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: ['bot-a', 'bot-b'].map(id => ({ id, name: id, color: 'c', avatarVersion: 'v', deleting: false })) }
     : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : (sent.push(params), { delivery: 'queued', deliveryId: 'd' })
   const run = (from, projectId, args, input = null) => core.run({ from, projectId, args, input }, effect)
   const plan = (key, lane) => ({ schema: 'lattice.plan_create_input.v5', plan_key: key, phases: [{ phase_id: 'a', title: 'A' }],
@@ -344,7 +347,7 @@ test('nudge a509: a child answers the ticks of its first 3 minutes with the empt
 test('news: first sight is recorded silently; a state or content change is one line in the lane\'s one sweep message; the record advances only on an accepted send', async () => {
   const record = { value: {} }, io = { read: async () => record.value, write: async value => { record.value = JSON.parse(JSON.stringify(value)) } }
   const sent = [], accept = { value: 'running' }
-  const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle', 'bot-b': 'idle' } } : (sent.push(params), { delivery: accept.value })
+  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle', 'bot-b': 'idle' } } : (sent.push(params), { delivery: accept.value })
   const item = (extra = {}) => ({ cardId: 'p1/t1', ref: 'other/q/x', kind: 'task', state: 'open', reason: null, content: 'c1', targetTitle: 'X', chartName: 'Other', ...extra })
   const chart = (items, cards = [{ id: 'p1/t1', plan: 'p1', taskId: 't1', title: 'T1', state: 'pending', lane: 'bot-a' }], extra = {}) => ({ projectId: 'alpha', createdBy: 'bot-b', cards, news: items, verified: true, ...extra })
   const go = items => nudgeSweep([chart(items)], { laneOf: laneResolver(members), log() {}, effect, news: io })
@@ -381,7 +384,7 @@ test('news: first sight is recorded silently; a state or content change is one l
 test('news: an Owner lane advances silently, a lane that is no Bot goes to the creator, a verified read drops rows whose entry is gone', async () => {
   const record = { value: { 'alpha/p1/t1/other/q/x': { state: 'open', content: null }, 'alpha/p1/t2/other/q/x': { state: 'open', content: null }, 'alpha/gone/t/other/q/x': { state: 'open', content: null }, 'beta/p/t/r': { state: 'open', content: null } } }
   const io = { read: async () => record.value, write: async value => { record.value = JSON.parse(JSON.stringify(value)) } }
-  const sent = [], effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-b': 'idle' } } : (sent.push(params), { delivery: 'running' })
+  const sent = [], effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-b': 'idle' } } : (sent.push(params), { delivery: 'running' })
   const item = cardId => ({ cardId, ref: 'other/q/x', kind: 'task', state: 'settled', reason: 'target_done', content: null, targetTitle: null, chartName: null })
   const cards = [{ id: 'p1/t1', plan: 'p1', taskId: 't1', title: 'T1', state: 'pending', lane: 'owner' }, { id: 'p1/t2', plan: 'p1', taskId: 't2', title: 'T2', state: 'pending', lane: 'stranger' }]
   const out = await nudgeSweep([{ projectId: 'alpha', createdBy: 'bot-b', cards, news: [item('p1/t1'), item('p1/t2')], verified: true }, { projectId: 'beta', createdBy: 'bot-b', cards: [], news: [], verified: false }], { laneOf: laneResolver(members), log() {}, effect, news: io })
@@ -394,7 +397,7 @@ test('news: an Owner lane advances silently, a lane that is no Bot goes to the c
 test('nudge: a card done since the tick read is not prompted; a Bot left with nothing gets no message, others keep theirs', async () => {
   const charts = [{ projectId: 'alpha', cards: [card('t1', 'in-progress', 'bot-a'), card('t2', 'ready', 'bot-b')] }]
   const sent = []
-  const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'turns.read' ? { turns: {} } : method === 'messages.send' ? (sent.push(params), { delivery: 'running' }) : Promise.reject(new Error(method))
+  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'turns.read' ? { turns: {} } : method === 'messages.send' ? (sent.push(params), { delivery: 'running' }) : Promise.reject(new Error(method))
   const fresh = async entries => entries.filter(entry => entry.card.taskId !== 't1')
   const out = await nudgeSweep(charts, { laneOf: laneResolver(members), log: () => {}, effect, fresh })
   assert.deepEqual(sent.map(item => item.target), ['bot-b'])
@@ -440,7 +443,7 @@ test('audit_pending: projectChart extracts verified audit_pending phases and nud
   assert.deepEqual(projectChart({ read: { ...read, state: 'unverified' }, members }).auditPending, [])
 
   const sent = [], again = new Map()
-  const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : (sent.push(params), { delivery: 'running' })
+  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : (sent.push(params), { delivery: 'running' })
   const charts = [{ projectId: 'alpha', createdBy: 'bot-a', cards: [], auditPending: projected.auditPending }]
   let t = 0
   const out1 = await nudgeSweep(charts, { laneOf: laneResolver(members), log: () => {}, effect, again, clock: () => t })
@@ -493,7 +496,7 @@ test('core.nudge fresh(): keeps an audit_pending phase still open and drops one 
       run: async () => ({ exitCode: 0, stdout: JSON.stringify(makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready')), stderr: '' }),
     }
     const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
-    const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
+    const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
       : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : (sent.push(params), { delivery: 'running' })
     const out = await core.nudge({ projectIds: ['alpha'] }, effect)
     return { out, sent }
@@ -516,7 +519,7 @@ test('nudge tick asks approvals.openCards once for an Owner-lane task and a fail
   const core = createLatticeCore({ cli: createLatticeCli({ bin, chartsRoot: join(root, 'charts'), home: join(root, 'home'), stateDir: join(root, 'state') }), firstNudgeMs: 0, log: line => logs.push(line) })
   const asked = []
   let fail = false
-  const effect = async (method, params) => { if (method === 'turns.lastEndedAt') throw new Error('old body');
+  const effect = async (method, params) => { if (method === 'turns.lastEndedAt' || method.startsWith('clones.')) throw new Error('old body');
     if (method === 'approvals.openCards') { asked.push(params); if (fail) throw Object.assign(new Error('x'), { code: 'LATTICE_EFFECT_FAILED' }); return { results: Object.fromEntries(params.tasks.map(item => [`${item.projectId}/${item.plan}/${item.taskId}`, 'open'])) } }
     return method === 'members.list' ? { members: [{ id: 'bot-a', name: 'a', color: 'c', avatarVersion: 'v', deleting: false }] }
       : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : { delivery: 'queued', deliveryId: 'd' }
@@ -530,7 +533,7 @@ test('nudge tick asks approvals.openCards once for an Owner-lane task and a fail
 })
 
 test('nudge: a gemini-web seat gets MCP-tool text without shell, request_decision or schedule; others keep the standard text', async () => {
-  const sent = {}, effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'claude.load' ? { cap: 5, claude: [], working: [], geminiWeb: ['bot-a'] }
+  const sent = {}, effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? { cap: 5, claude: [], working: [], geminiWeb: ['bot-a'] }
     : method === 'turns.read' ? { turns: {} } : (sent[params.target] = params.message, { delivery: 'running' })
   await nudgeSweep([{ projectId: 'alpha', cards: [card('t1', 'ready', 'bot-a'), card('t2', 'ready', 'bot-b')] }], { laneOf: laneResolver(members), log() {}, effect })
   assert.match(sent['bot-a'], /p1\/t1 「T1」: can start -> start it now/)
@@ -544,7 +547,7 @@ test('nudge: a gemini-web seat gets MCP-tool text without shell, request_decisio
 test('news: a schedule its own Bot removed advances the record silently; another remover, an unlisted id or a failed read is told as before', async () => {
   const record = { value: {} }, io = { read: async () => record.value, write: async value => { record.value = JSON.parse(JSON.stringify(value)) } }
   const sent = [], self = { ids: ['s1'], fail: false }
-  const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle', 'bot-b': 'idle' } }
+  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle', 'bot-b': 'idle' } }
     : method === 'schedules.selfRemoved' ? (self.fail ? Promise.reject(new Error('x')) : { ids: self.ids }) : (sent.push(params), { delivery: 'running' })
   const item = (ref, state, reason = null) => ({ cardId: 'p1/t1', ref, kind: 'schedule', state, reason, content: null })
   const go = items => nudgeSweep([{ projectId: 'alpha', createdBy: 'bot-b', cards: [{ id: 'p1/t1', plan: 'p1', taskId: 't1', title: 'T1', state: 'pending', lane: 'bot-a' }], news: items, verified: true }], { laneOf: laneResolver(members), log() {}, effect, news: io })
@@ -594,7 +597,7 @@ test('core.nudge f1: the order data of Lattice open read next_ready reaches the 
       readNewsRecord: async () => ({}), writeNewsRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
       run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }) }
     const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
-    const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
+    const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
       : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : (sent.push(params), { delivery: 'running' })
     await core.nudge({ projectIds: ['alpha'] }, effect)
     return sent[0]?.message
@@ -631,7 +634,7 @@ test('core.nudge i1: tree_rank / tree_severity_rank / tree_goal_created_at of th
       readNewsRecord: async () => ({}), writeNewsRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
       run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }) }
     const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
-    const effect = async (method, params) => method === 'turns.lastEndedAt' ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
+    const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
       : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: {} } : method === 'schedules.read' ? { schedules: [] } : (sent.push(params), { delivery: 'running' })
     await core.nudge({ projectIds: ['alpha'] }, effect)
     return sent[0]?.message

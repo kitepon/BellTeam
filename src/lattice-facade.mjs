@@ -62,7 +62,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   // The seat was told PENDING: its real outcome goes to the body once, swallowed on failure (the seat's own todo show still tells the truth).
   // The caller's harness read at the moment of the answer; an unreadable lookup reads as the ordinary text.
   const naturalFor = params => { try { return harnessOf?.(params?.from) === 'gemini-web' } catch { return false } }
-  const late = (job, outcome) => { if (job.late && onLate) try { Promise.resolve(onLate({ from: job.params.from, projectId: job.params.projectId, args: job.params.args, natural: naturalFor(job.params), ...outcome })).catch(() => {}) } catch {} }
+  const late = (job, outcome) => { if (job.late && onLate) try { Promise.resolve(onLate({ from: job.params.from, to: job.params.session ? `${job.params.from}#${job.params.session.slice(-12)}` : job.params.from, projectId: job.params.projectId, args: job.params.args, natural: naturalFor(job.params), ...outcome })).catch(() => {}) } catch {} }
   // One server log line per refusal, swallowed on failure; the caller of the facade never waits on it.
   // Nobody is refused by the facade's own timers (nudge, deliver, the refresh loop): their errors carry the cause but are not filed; the next tick tries again (BugHub d0a42588).
   const refuse = (cause, method) => { if (!BACKGROUND.has(method) && method !== 'refresh') try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
@@ -186,10 +186,12 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     // Once per child generation (onGeneration; held until the child is ready). An old child refuses the method: swallowed, like refresh errors.
     deliver: () => call('deliver', {}).catch(() => null),
     chart: projectId => call('chart', { projectId }),
+    // SC1b: the tasks seat-clones leases.
+    tasksState: ({ taskKeys }) => call('tasks.state', { taskKeys }),
     // One page of the closed trees' finished cards (README L24, a457); before = a previous page's `next` or null, limit 1-100.
     history: ({ projectId, before = null, limit = 50 }) => call('history', { projectId, before, limit }),
-    async run({ from, projectId, args, input = null, name }, { waitForCompletion = false, signal } = {}) {
-      const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }) }, waitForCompletion, signal)
+    async run({ from, projectId, args, input = null, name, session }, { waitForCompletion = false, signal } = {}) {
+      const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }), ...(session !== undefined && { session }) }, waitForCompletion, signal)
       // The run may have written the chart; its subscribers get the new snapshot now, not at the next tick.
       if (subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {})
       return value
@@ -229,7 +231,7 @@ const PERMANENT = /^(SENDER_NOT_FOUND|BOT_NOT_FOUND|MESSAGE_REQUIRED)\b/u
 // The effects the child may call, inside a root call. Rows carry exactly the agreed keys and types.
 // runAs(actor, send): the conversation actor scope for a send; deliver and the nudge timer run outside any request scope.
 // decisions: createLatticeDecisions (lattice-decisions.mjs over P1, README L18-L19); absent -> LATTICE_DECISIONS_UNAVAILABLE, the child retries next tick.
-export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, openCards = null, processWaits = () => null, selfRemoved = () => [], runAs = (actor, send) => send() }) {
+export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, openCards = null, processWaits = () => null, selfRemoved = () => [], seatClones = () => null, cloneLoad = () => [], runAs = (actor, send) => send() }) {
   const text = value => value == null ? '' : String(value)
   return async (method, params) => {
     // Startable notices go through the public send path, the same as the sendmessage tool (Trony 2026-11-12).
@@ -277,7 +279,30 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
       const geminiWeb = roster.filter(item => item.harness === 'gemini-web').map(item => text(item.id))
       const states = await Promise.all(claude.map(turnOf))
       const cap = Number.parseInt(process.env.LATTICE_CLAUDE_CAP ?? '', 10)
-      return { cap: cap >= 1 ? cap : 5, claude, geminiWeb, working: claude.filter((id, i) => states[i] === 'working') }
+      return { cap: cap >= 1 ? cap : 5, claude, geminiWeb, working: [...claude.filter((id, i) => states[i] === 'working'), ...(await cloneLoad()).filter(item => item.harness === 'claude' && item.turn === 'working').map(item => item.sessionName)] }
+    }
+    // Seat clones (lattice README "Seat clones"): an absent or disabled module holds nothing; available:false means temporarily unreachable only.
+    if (method.startsWith('clones.')) {
+      const port = await seatClones()
+      if (method === 'clones.held') {
+        const none = { available: true, heldTaskKeys: [], leasedTaskKeys: [], openKeys: [] }
+        if (!port) return none
+        try { const { heldTaskKeys, leasedTaskKeys, openKeys } = await port.held(params); return { available: true, heldTaskKeys, leasedTaskKeys, openKeys } } catch { return { available: false } }
+      }
+      if (method === 'clones.dispatch') return { spawnedCloneId: port ? (await port.dispatch(params)).spawnedCloneId ?? null : null }
+      if (method === 'clones.leaseOf') {
+        const lease = port ? await port.leaseOf(params) : null
+        return { lease: lease ? { cloneId: lease.cloneId, sessionName: lease.sessionName, state: lease.state } : null }
+      }
+      if (method === 'clones.bind') {
+        if (!port) return { refused: 'SEAT_CLONES_UNAVAILABLE' }
+        try { await port.bind(params); return { bound: true } } catch (error) {
+          if (['TASK_LEASED_TO_CLONE', 'CLONE_NOT_RUNNING', 'SEAT_CLONES_UNAVAILABLE'].includes(error?.code)) return { refused: error.code }
+          throw error
+        }
+      }
+      await port?.[method.slice('clones.'.length)](params)
+      return { ok: true }
     }
     if (method === 'reminders.read') {
       if (!reminders) throw Object.assign(new Error('LATTICE_UNAVAILABLE'), { code: 'LATTICE_UNAVAILABLE', status: 503 })

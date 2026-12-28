@@ -255,7 +255,7 @@ flowchart LR
   Parent["parent effects (lattice-facade.mjs)"]
   SC["seat-clones"]
   CLI["lattice CLI"]
-  Sweep -->|"clones.dispatch"| Parent
+  Sweep -->|"clones.held, clones.dispatch"| Parent
   Start -->|"clones.leaseOf / bind / confirm / unbind"| Parent
   Parent --> SC
   SC -->|"tasks.state (facade, read lane)"| State
@@ -268,31 +268,37 @@ flowchart LR
 
 | Port | Entry and I/O | State owner | Failure |
 | --- | --- | --- | --- |
-| `clones.dispatch` (effect) | `{botId, mainRunning, allowSpawn, nudgePrompt, readyTasks, inProgressCloneTasks}` -> `{available:true, spawnedCloneId, heldTaskKeys}` or `{available:false}` | seat-clones | unavailable or a failed effect: the sweep skips only in-progress cards whose `started.session` is a clone session; ready cards are prompted as today |
+| `clones.held` (effect) | `{botId, readyKeys, inProgressCloneTasks}` -> `{available:true, heldTaskKeys, leasedTaskKeys, openKeys}` or `{available:false}`; no CLI call behind it | seat-clones | `available:false` means temporarily unreachable only: the sweep skips only in-progress cards whose `started.session` is a clone session. An absent or disabled module answers available with nothing held |
+| `clones.dispatch` (effect) | `{botId, mainRunning, allowSpawn, nudgePrompt, readyTasks, inProgressCloneTasks}` -> `{spawnedCloneId}` | seat-clones (re-checks under its own lock) | logged; the next tick tries again |
 | `clones.leaseOf` | `{taskKey}` -> `{lease: {cloneId, sessionName, state} or null}` | seat-clones | unknown allows the main start |
-| `clones.bind` | `{sessionName, taskKey, unjudged}` -> `{bound:true}` or `{refused: TASK_LEASED_TO_CLONE, CLONE_NOT_RUNNING or SEAT_CLONES_UNAVAILABLE}` | seat-clones | refused or failed: the clone's start does not run |
+| `clones.bind` | `{sessionName, taskKey, unjudged}` -> `{bound:true}` or `{refused: TASK_LEASED_TO_CLONE, CLONE_NOT_RUNNING or SEAT_CLONES_UNAVAILABLE}` | seat-clones | refused or failed: the clone's start does not run; an unknown outcome (timeout) also sends `unbind` |
 | `clones.confirm` / `clones.unbind` | `{sessionName, taskKey}` -> `{ok}` | seat-clones | logged; seat-clones repairs a lost call (contract §5.3) |
 | `tasks.state` (child method, read lane) | `{taskKeys}` -> `{states: {key: {status, openWait, holderSession, evidence} or "unknown"}}` | Lattice store | an unreadable chart or task is `unknown` |
 
 Refusals travel as values, not effect errors, so the IPC error list does not grow. `run` takes an optional `session` (the clone's `sessionName`, from the seat the MCP entrance resolved, never from tool arguments). Such a run sets `LATTICE_TODO_ACTOR_SESSION`, and its late `LATTICE_WRITE_PENDING` answer goes to `<botId>#<cloneId>`. `from` stays the Bot.
 
-### Sweep (before the working / cooldown / cap skips)
+### Sweep
 
-One `dispatch` per Bot per tick, with the cards of all its charts whose reminder switch is ON.
+**Step 1, before the working / cooldown / cap skips** (every Bot with ready or in-progress cards on a chart whose reminder switch is ON; no CLI call): `clones.held`.
 
-- `mainRunning` = `turns.read` says `working`. `allowSpawn` = false for a Claude seat with no free place; a spawn takes one place. The parent adds working clones to `claude.load`.
-- `readyTasks`: the Bot's ready cards in the shared order, without the *main pick*. `conflict` is `clear`, `unjudged` or `{conflictsWith:[taskKey]}` from `todo independence`, read only when the main seat is running.
-- `inProgressCloneTasks`: in-progress cards whose `started.session` is a clone session.
-- `nudgePrompt`: the standard nudge text over ready cards only, without those conflicting with an in-progress card, and with one of each conflicting ready pair. No in-progress, wait, audit, reassign or news lines.
+- `readyKeys`: all ready keys, the main pick included. `inProgressCloneTasks`: in-progress cards whose `started.session` is a clone session (also repairs a lost `bind`).
 - `heldTaskKeys` are removed from the main seat's message. A message left empty is not sent.
-- *Main pick*: the task named first in the last accepted nudge to the Bot, kept in child memory with its send time. It leaves clone demand until `turns.lastEndedAt` is later than that time. A child restart forgets it.
+- `leasedTaskKeys`: every key leased before `folded`. `openKeys`: ready keys a clone could be spawned for now.
+
+**Step 2, after the main nudges are sent**, per Bot that now reads `working`, has `openKeys` left after the main pick, and (Claude seat) a free place:
+
+1. Read `todo independence --plan P --json` plan by plan in the shared order (read-only: `latticeRunReads`), and stop at the first plan that gives a demand task.
+2. A demand task is an open ready key that conflicts with no in-progress or leased task; of a conflicting ready pair the first in the shared order counts. `conflict` is `clear`, `unjudged` or `{conflictsWith:[taskKey]}`. An unreadable or timed-out read, a missing, stale or superseded coverage, or a task listed `unknown` is `unjudged`.
+3. Build `nudgePrompt` (the standard nudge text over the demand tasks only) and `readyTasks` from the demand tasks, then `clones.dispatch` with `mainRunning:true, allowSpawn:true`. A spawn takes one Claude place; the parent adds working clones to `claude.load`.
+
+- *Main pick*: the task named first in the last accepted nudge to the Bot, kept in child memory with its send time. It is left out of step 2 until `turns.lastEndedAt` is later than that time, or cannot be read. A child restart forgets it.
 
 ### todo start
 
 | Caller | Before the CLI, inside the chart lock | After the CLI |
 | --- | --- | --- |
 | main | `leaseOf`; a lease in `spawning, running, resuming, folding_prepare` refuses `TASK_LEASED_TO_CLONE` | - |
-| clone | `todo show`; in-progress under another or unknown session refuses `TASK_IN_PROGRESS_ELSEWHERE`. Then `bind` (`unjudged` when conflicts are not judged) | exit 0 -> `confirm`; refused by Lattice -> `unbind`; no exit code (outcome unknown) -> neither |
+| clone | `todo show`; unreadable refuses `TASK_STATE_UNREADABLE` (retry; Lattice would accept a start on a task another session of the Bot runs). In-progress under another or unknown session refuses `TASK_IN_PROGRESS_ELSEWHERE`. Then `bind` (`unjudged` when conflicts are not judged) | exit 0 -> `confirm`; refused by Lattice -> `unbind`; no exit code (outcome unknown) -> neither |
 
 The parent answers `PENDING` while this child call still runs, so `confirm` follows the real end of a pending write.
 
@@ -300,7 +306,8 @@ State of one (clone, task) binding as Lattice drives it:
 
 | State | Event | Next |
 | --- | --- | --- |
-| none | `bind` refused or failed | none (start refused) |
+| none | `bind` refused | none (start refused) |
+| none | `bind` outcome unknown (timeout) | none (`unbind`, start refused) |
 | none | `bind` ok | unconfirmed |
 | unconfirmed | start exit 0 | confirmed |
 | unconfirmed | start refused | none (`unbind`) |
@@ -309,8 +316,8 @@ State of one (clone, task) binding as Lattice drives it:
 ### tasks.state
 
 - `status`: the card state from the open display read; a key missing there (done, retired) is read with `todo show`, which also gives `evidence`.
-- `openWait`: `none`; `process_wait_own` when every open wait is a process wait a clone started for it (the `schedules.read` row has `cloneId`); otherwise `other_wait` (any unmet predecessor or other open 接続; 優先接続 holds nothing).
-- `holderSession`: Lattice `started.session` (`@quolu/lattice` >= 0.137.0). `null` means holder unknown, never "not held".
+- `openWait`: `none`; `process_wait_own` when every open wait is a process wait a clone started for it (the `schedules.read` row has `cloneId`); `other_wait` for any unmet predecessor, any other open 接続 or a 接続 Lattice reports `gone` (優先接続 holds nothing). The key is `unknown`, never guessed, when `schedules.read` fails or an open `pw-` 接続 has no row.
+- `holderSession`: Lattice `started.session` (`@quolu/lattice` >= 0.137.0). On a `ready` task `null` means not held; on an `in-progress` task it means holder unknown (no transition).
 
 ## Seat tool `lattice` (public contract for seats)
 
@@ -638,6 +645,8 @@ Lattice K3 open read --(tree order, rank per task)--> child projection
 ```
 
 Snapshot validation (`validateLatticeResult`, both ends) accepts `phases`, `focus` and `history` (a457) and card `phase` / `parent` / `doneAt` / `archived` / `counted` / `waiters` / `addedBy` (2026-11-28; `connections` and `externals` follow the same rule) as optional keys, so a body with this validator takes both older and newer children. A child that sends them (`focus` included), or the `history` root method (a457), needs a body with this validator: they ship together in one body train (the builtin child follows the body image), never as a module-only exchange onto an older body.
+
+Seat-clone additions ([Seat clones](#seat-clones-sc1-sc1b-sc3-lease)): read root `tasks.state`; `run` takes an optional `session`; effects `clones.held / dispatch / leaseOf / bind / confirm / unbind`; `claude.load.working` also carries the working Claude clone sessions; `todo independence` without a subcommand is a read.
 
 Effects: `schedules.selfRemoved {}` -> `{ids: [string]}` (connected schedules their own Bot removed in the last day, from the parent scheduler; absent or failed read = not self, news as today), `members.list {}`, `messages.send {from, target, message}`, `turns.read {botIds}`, `claude.load {}` -> `{cap, claude, working, geminiWeb?}` (L15), `reminders.read {}` -> `{default, charts: {<id>: boolean}}` (the body's switches, L10b), `schedules.read {}` -> `{schedules: [{id, name, enabled, nextRunAt, source?, waitState?, ownerId?, leaseCount?, startedAt?, connect?}]}` (L28, the six optional keys exist only on a process-wait entry, L30, and an entry carrying any of them carries all six), `processWaits.taskEnded {ids: [pw-<uuid>]}` -> `{accepted: [pw-<uuid>]}` (L30, child -> parent; an older body answers `LATTICE_EFFECT_FAILED`, which the child treats as not accepted and does not retry inside the tick), `approvals.openCards {tasks: [{projectId, plan, taskId}]}` -> `{results: {"<projectId>/<plan>/<taskId>": 'open'|'deferred'|'none'|'unknown'}}` (L28b; the body asks the extension root `openCards`; any failure, timeout, absent extension or older body is `unknown`, never `none`), `decisions.file {title, context, options, requester, session_label}` -> `{decisionId, existing}` (the lattice child stops calling it on 2026-11-14, L18; the adapter still passes it to P1 `file`), `decisions.read {decisionId}` -> `{status, answer?}`, `decisions.cancel {decisionId, reason}` -> `{status: 'cancelled'}`; accepted only inside a pending root call. Effect errors: `LATTICE_DECISIONS_REFUSED` (409), `LATTICE_DECISIONS_GONE` (404, `decisions.read` of a request the Approval Box does not know, a490f) and `LATTICE_DECISIONS_UNAVAILABLE` (503) reach the child unchanged so L18 can tell skip-one-card from drop-the-record from end-the-tick; any other failure reaches it as `LATTICE_EFFECT_FAILED` (503). A child that uses `decisions.*` needs a body that answers them: they ship in one body train. The body answers `decisions.*` through the one Approval Box port of the 決裁箱拡張 module (Owner ruling 2026-11-26, f24, Delta's P1): `src/lattice-decisions.mjs` is a thin adapter over `approvals.decisions` (`file` with `origin: 'lattice'`, `read`, `cancel`; `src/approval-box-port.mjs`, Delta) and holds no token, secret card or connector of its own; the Lattice secret pair (`lattice-approval-box`) is retired. The facade is built before `approvals`, so the adapter gets the port through a getter; a missing `approvals` object is `UNAVAILABLE`. P1 error kinds map one to one: `UNAVAILABLE` (not linked, 401, a timeout of 5 s per call, a network failure, 5xx) -> `LATTICE_DECISIONS_UNAVAILABLE`, nothing is recorded, the tick's filing part ends, the next tick retries; `REFUSED` (a 4xx on a known id) -> `LATTICE_DECISIONS_REFUSED`, the child goes on with the next card; `GONE` -> `LATTICE_DECISIONS_GONE` for `read` (and `REFUSED` for `cancel`, as before). Controls `initialize {generation, mode}`, `quiesce`, `resume`, `exit` and `validateLatticeReady` exactly as work-graph. Root calls: writes (`run`, `unblock`, `deliver`, `nudge`) run one at a time in arrival order; reads (`charts`, `chart`, `refresh`, `blockers`, and a seat `run` that `latticeRunReads(args, input)` in `src/lattice-protocol.mjs` classifies as read-only: `--version`, `--help`, `help`, `status`, `session-context`, `plan show`, `plan list [--json]`, `todo show|status|blockers|display`, `todo note list`, `todo notice list`, never with `input` or `name` (a named run renames the chart: a write, ordered with the other writes; Epinel #1393); Centi Z2 lab 2026-11-14: a seat `--version` waited 37 s behind a write) never wait behind a write and run beside it; a read-only seat run on an existing chart (known from the last list, L3) also skips core's per-chart lock and the code-chart maintenance (on a chart that does not exist yet it keeps the lock, because the run makes and prunes the chart dir) (Lattice's display read and blockers take no store lock; the memo tolerates two syncs of one chart; seat runs on one chart stay serialized by the per-chart lock)  Only fixed error codes cross the wire.
 

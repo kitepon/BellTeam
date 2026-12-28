@@ -723,7 +723,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       onLate: late => {
         // A write answered LATTICE_WRITE_PENDING skipped the bug-lock ledger at accept time (exitCode null); record it when it really lands.
         if (late.value) recordBugLock({ from: late.from, project: late.projectId, args: late.args, result: late.value })
-        return latticeEffects('messages.send', { from: 'scheduler', target: late.from, message: lateAnswerText(late) })
+        return latticeEffects('messages.send', { from: 'scheduler', target: late.to, message: lateAnswerText(late) })
       } })
     void latticeModule.start().catch(() => {})
   }
