@@ -1,6 +1,6 @@
 # Seat Clones (`seat-clones`) — Architecture & Public Contracts (Design v2)
 
-- **Status**: Audited design v2.1 (**Eternity `CONDITIONAL_PASS`**, `a2-eternity-audit-v2`, all conditions `C1`–`C7` folded in as written; no re-audit needed). Ready for Owner to assign the dedicated module owner and begin Slice 1 (neighbor contract rollout).
+- **Status**: Audited design v2.1 (**Eternity `CONDITIONAL_PASS`**, `a2-eternity-audit-v2`, all conditions `C1`–`C7` folded in as written; no re-audit needed). Assigned to **Ark Ranger Blue (`bot-debf0bcb`, BellTeam席分身)** by Owner (`2026-12-28 21:12 JST`).
 - **Author**: Trony (`bot-7b140b27`, BellTeam Coordinator), `2026-12-28 JST`.
 - **Owner Rulings Locked In (`2026-12-28 JST`)**:
   1. **Lattice-triggered parallelism**: Parallel clone spawning is driven exclusively by Lattice's own readiness, conflict-avoidance (`owns`/`reads`), and refactor-splitting facts — never by ad-hoc user spawn buttons or AI-initiated split tools.
@@ -20,7 +20,7 @@ Module metadata is registered in [`module.json`](module.json) (`H8`); before any
 
 | Responsibility | Owner | Notes |
 | --- | --- | --- |
-| `seat-clones` child (`CloneManager`, `WorkspaceIsolator`, `FoldCoordinator`, atomic `state/seat-clones/state.json`), Body facade, MCP `clone_fold_ack` | Dedicated `seat-clones` module owner (to be assigned by Owner after audit) | Single state owner for clone lifecycles, leases, and fold manifests |
+| `seat-clones` child (`CloneManager`, `WorkspaceIsolator`, `FoldCoordinator`, atomic `state/seat-clones/state.json`), Body facade, MCP `clone_fold_ack` | Ark Ranger Blue (`bot-debf0bcb`, BellTeam席分身) | Single state owner for clone lifecycles, leases, and fold manifests |
 | `SC1` task-level startable candidates + Lattice conflict verdict (`H7`) + skip clone-held `in-progress` cards in `nudge.mjs` (`C1`) + `SC1b` `tasks.state` read with wait kind (`B2`, `C3`) + `started.session` (`LATTICE_TODO_ACTOR_SESSION`) projection (`B3`, `C1`) | Flora (`lattice`) + Snow White (Lattice CLI contract for conflict verdict & actor session) | `lattice` remains sole authority on readiness and conflict verdicts |
 | `SC2` `runClone` / `stopClone` / `cloneStatus` (`project` + `cwd`, separate clone registry, `LaunchGate`, `claude.load`, hibernation) (`H1`, `H2`, `H3`, `H4`) | Kilo (`execution`) | Clones never pollute main seat `isIdle`/`runningState`/stop maps |
 | `SC2b` `gemini-web` clone mode (own tab, own identity, own `cwd`) (`H1`) | Freesia (`gemini-web`) | Parallel to `acquireFork` but writable in `<cloneDir>` |
