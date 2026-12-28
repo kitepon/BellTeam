@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
@@ -10,6 +10,7 @@ import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 import { GEMINI_REFUSAL_NOTICE, STEER_NOTE } from '../src/gemini-web/driver.mjs'
 import { resetIso } from '../src/gemini-web/gemini-page.mjs'
 import { createMemory } from '../src/gemini-web/memory.mjs'
+import { createCloneStore } from '../src/gemini-web/session-store.mjs'
 
 // The tool-loop tests below run the old loop on purpose (pseudoMcp: true); the frozen default is tested at the end.
 const createDriver = options => createFrozenDriver({ pseudoMcp: true, connectorMention: '', ...options })
@@ -1956,4 +1957,84 @@ test('the notice Gemini puts in a reply we stopped is not part of the reply (gw8
     const cut = scripted([state(), state({ busy: false, text: shown })])
     assert.equal(await cut.page.awaitReply({ interrupt: () => true, onInterrupt: () => {} }), kept)
   }
+})
+
+// seat-clones SC2b: clone mode. A real clone store under a temp work/.clones/<12hex>, fake pages.
+const cloneRig = async ({ reply = () => 'ok', login = () => false, instructions = async () => 'CTX', ensureGoogleLogin = null, stopBoundMs, gate = null } = {}) => {
+  const cwd = join(await mkdtemp(join(tmpdir(), 'gw-')), 'work', '.clones', '0123456789ab')
+  const cloneStoreFor = () => createCloneStore(cwd, localRun)
+  const log = { sent: [], closed: 0, tabs: 0, events: [], atReply: null }
+  const newPage = () => ({ open: async url => url ?? 'https://gemini.google.com/app', url: () => 'https://gemini.google.com/app/c1', loginRequired: async () => login(), stop: async () => {},
+    send: async (text, images, onReady) => { onReady?.(); log.sent.push(text) },
+    awaitReply: async opts => { opts?.onUrl?.('https://gemini.google.com/app/c1'); await new Promise(r => setTimeout(r, 20)); log.atReply = await cloneStoreFor().load(); await gate; return reply() } })
+  const driver = createFrozenDriver({ cloneStoreFor, acquire: async () => newPage(), acquireFork: async () => { log.tabs++; return { page: newPage(), close: async () => { log.closed++ } } }, store: { load: async () => assert.fail('a clone never reads the member session'), save: async () => assert.fail('nor writes it') }, hubFor: async () => ({}), memory: { read: async () => assert.fail('no Throughline'), queue: () => assert.fail('no Throughline') }, summary: async () => assert.fail('no member summary') })
+  const port = createGeminiWebSeatPort({ driver, instructions, cloneStoreFor, ensureGoogleLogin, openMainTab: async () => log.events.push('openMain'), requestLogin: async () => log.events.push('ownerLogin'), ...(stopBoundMs ? { stopBoundMs } : {}) })
+  const run = (extra = {}) => port.run({ mode: 'clone', botId: 'b', sessionName: 'b-clone-0123456789ab', cwd, text: 'do the task', emit: e => log.events.push(e.kind), ...extra })
+  const stop = () => port.stop({ sessionName: 'b-clone-0123456789ab', botId: 'b', cwd })
+  return { cwd, log, driver, port, run, stop, record: () => cloneStoreFor().load(), store: cloneStoreFor() }
+}
+
+test('a clone launch saves its record and chat URL before the reply, speaks as its sessionName and closes its tab; the next delivery resumes the chat (gw-clone-run)', async () => {
+  const c = await cloneRig()
+  assert.deepEqual(await c.run({ addendumPrompt: 'ADD' }), { text: 'ok' })
+  assert.match(c.log.sent[0], /\(seatId: b-clone-0123456789ab\) You are a clone seat[\s\S]*CTX[\s\S]*ADD[\s\S]*do the task/u)
+  assert.equal(c.log.atReply.chatUrl, 'https://gemini.google.com/app/c1', 'saved while the reply was still being written')
+  await c.run({ text: 'nudge' })
+  assert.doesNotMatch(c.log.sent[1], /CTX/u); assert.equal(c.log.closed, 2); assert.equal((await c.record()).turns, 2)
+})
+test('a blank chat of a clone gets the start context, addendum, task and newest exchanges (gw-clone-memory)', async () => {
+  const c = await cloneRig({ reply: () => 'did step one' })
+  await c.run({ addendumPrompt: 'ADD' })
+  await c.store.save({ ...(await c.record()), chatTurns: 20 })
+  await c.run({ text: 'nudge' })
+  assert.match(c.log.sent[1], /CTX[\s\S]*ADD[\s\S]*Your task:\ndo the task[\s\S]*did step one[\s\S]*nudge/u)
+})
+test('no record and no addendum, or an unreadable record, starts nothing (gw-clone-gone)', async () => {
+  const c = await cloneRig()
+  await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_GONE', status: 409, effect: 'not_started' })
+  await mkdir(join(c.cwd, '.gemini-web', 'session.json'), { recursive: true })
+  await assert.rejects(c.run({ addendumPrompt: 'ADD' }), { code: 'GEMINI_WEB_CLONE_RECORD_UNREADABLE', effect: 'not_started' })
+  assert.equal(c.log.tabs, 0)
+  await assert.rejects(c.port.stop({ sessionName: 's', botId: 'b', cwd: '/srv/bellteam/bots/b' }), { code: 'GEMINI_WEB_CLONE_CWD_INVALID' })
+})
+test('a second run of a running clone is refused; stop ends it and deletes the record, a signal keeps it (gw-clone-busy, gw-clone-stop)', async () => {
+  let release; const gate = new Promise(r => { release = r })
+  const c = await cloneRig({ gate })
+  const first = c.run({ addendumPrompt: 'ADD' })
+  await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_BUSY', status: 409, effect: 'not_started' })
+  await new Promise(r => setTimeout(r, 60))
+  const stopping = c.stop(); release()
+  await assert.rejects(first, { code: 'ABORT_ERR' }); await stopping
+  assert.equal(await c.record(), null); await c.stop() // idempotent
+  const d = await cloneRig(), ac = new AbortController(); ac.abort()
+  await d.run({ addendumPrompt: 'ADD' })
+  await assert.rejects(d.run({ signal: ac.signal }), { code: 'ABORT_ERR' }); assert.ok(await d.record())
+})
+test('a stop during the start-context read sends nothing and leaves no record (gw-clone-stop-early)', async () => {
+  let release; const held = new Promise(r => { release = r })
+  const c = await cloneRig({ instructions: () => held })
+  const run = c.run({ addendumPrompt: 'ADD' }), stopping = c.stop(); release('CTX')
+  await assert.rejects(run, { code: 'ABORT_ERR' }); await stopping
+  assert.equal(c.log.sent.length, 0); assert.equal(await c.record(), null)
+})
+test('a turn that does not end within the bound rejects the stop and keeps the record (gw-clone-stop-timeout)', async () => {
+  let release; const gate = new Promise(r => { release = r })
+  const c = await cloneRig({ gate, stopBoundMs: 20 })
+  const run = c.run({ addendumPrompt: 'ADD' }).catch(() => {})
+  await new Promise(r => setTimeout(r, 60))
+  await assert.rejects(c.stop(), { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); assert.ok(await c.record())
+  await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_BUSY' })
+  const [one, two] = [c.stop(), c.stop()] // overlapping stops: neither reports success while the turn still runs
+  await assert.rejects(one, { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); await assert.rejects(two, { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); assert.ok(await c.record())
+  release(); await run; await c.stop(); assert.equal(await c.record(), null)
+})
+test('a signed-out clone logs in on the main tab, and leaves it alone while the main turn runs (gw-clone-login)', async () => {
+  let out = true
+  const c = await cloneRig({ login: () => out, ensureGoogleLogin: async () => { out = false; return { ok: true } } })
+  assert.deepEqual(await c.run({ addendumPrompt: 'ADD' }), { text: 'ok' })
+  assert.equal(c.log.events.filter(e => e === 'openMain').length, 1)
+  const d = await cloneRig({ login: () => true })
+  d.driver.busy = () => true
+  await assert.rejects(d.run({ addendumPrompt: 'ADD' }), { code: 'GEMINI_WEB_AUTH_REQUIRED' })
+  assert.ok(!d.log.events.includes('openMain') && !d.log.events.includes('ownerLogin'))
 })
