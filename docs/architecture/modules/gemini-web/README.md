@@ -280,6 +280,37 @@ stateDiagram-v2
 - `NOT_STEERABLE` は `BOT_AWAITING_USER`（409・not_started・`SEAT_TURN_RUNNING`）にする。その時点で前の turn がもう終わっていれば、`refused` に足すだけにせず配り直しを起こす（足すと取り残される）。
 - 停止（Owner・更新）は、まだ貼っていない差し込みの job を `stopped` にしない（待ち行列に残す）。
 
+### 分身（clone mode、seat-clones SC2b）
+
+親の契約は [seat-clones](../seat-clones/README.md)（SC2 `runClone` / `stopClone`、SC2b）。gemini-web が持つのは「分身 1 体 = 記録 1 件 + 走っている turn が最大 1 つ」だけで、起動の台帳・順番待ち・休眠と消滅の判定は execution、分身の身分の解決と道具の許可一覧は seat-mcp が持つ。
+
+```mermaid
+flowchart LR
+  EXEC["execution (キロ)\nrunClone / sendClone / stopClone"] -->|"run({mode:'clone', botId, sessionName, cwd, text, images, addendumPrompt?})"| GW["gemini-web"]
+  EXEC -->|"stop(sessionName, {botId, cwd})"| GW
+  GW -->|"席ユーザーで読み書き・削除"| REC["<cwd>/.gemini-web/session.json\n{chatUrl, chars, turns, chatTurns, addendum}"]
+  GW -->|"acquireFork({botId, forkId: sessionName}) → 1 turn → close"| TAB["分身のタブ"]
+  TAB -->|"@Bellteam Mcp (seatId: sessionName)"| MCP["seat-mcp（生きた分身の台帳で解決）"]
+```
+
+**port**（`run` と `stop` の引数を足すだけ。port の鍵は増やさない）：
+- `run({ mode: 'clone', botId, sessionName, cwd, text, images, addendumPrompt?, signal, emit, model?, reasoningEffort? }) -> { text }`。起動（`runClone`）は `text = initialPrompt` と `addendumPrompt`、続きの配達（`sendClone` / turn）は `addendumPrompt` なし。`resume` の旗は要らない（記録に chat URL があれば続き、無ければ空のチャットに 起動文脈 + 記録の `addendum` を付ける）。`envOverrides` は受け取らない。
+- 受理は今の `run` と同じ `sent` の emit。記録（`addendum`）はその前に保存する。
+- `stop(sessionName, { botId, cwd })`：走っている turn を止めて終わりを待ち、記録を消す。turn が無くても記録が無くても成功（冪等）。引数 1 つの `stop(botId)` は今のまま。
+
+**main との違い**：停止・`callCount`・seatId の鍵は `sessionName`。タブは turn ごとに開いて閉じる。Throughline は読まず書かない（`turn-ingest` に `cloneId` が無い。seat-clones の既知の限界）。BellTeam の会話の要約も付けない。steer は受けない。ログイン切れは main と同じ（自動ログイン → 駄目なら Owner の画面と `GEMINI_WEB_AUTH_REQUIRED`：プロファイルが同じ）。凍結中の擬似 MCP の道具は `cwd` を作業場所にし、`X-Bellteam-Seat: sessionName`、`call-bridge` は付けない。
+
+| 状態 | 事象 | 次の状態 | 出口・戻り値 |
+| --- | --- | --- | --- |
+| 記録なし | `run(clone)` + `addendumPrompt` | turn 中 | 記録を保存して送る |
+| 休眠（記録あり・turn なし） | `run(clone)` | turn 中 | chat URL があれば続き、無ければ空のチャット + 起動文脈 + `addendum` |
+| turn 中 | 同じ `sessionName` の `run` | turn 中 | `GEMINI_WEB_CLONE_BUSY`（409・not_started。何も開かない。execution が並べる） |
+| turn 中 | 返信を得た | 休眠 | chat URL を保存・タブを閉じる |
+| turn 中 | 失敗・時間切れ・ログイン切れ | 休眠 | 今の turn と同じコード。固まったチャットは `gw-stuck-exit` と同じく URL を捨てる。タブを閉じる |
+| turn 中 | `signal` の停止 | 休眠 | `ABORT_ERR`・タブを閉じる（記録は残す） |
+| turn 中 / 休眠 / 記録なし | `stop(sessionName, { botId, cwd })` | 記録なし | 止めて待ち、記録を消す |
+| turn 中 | 本体の再起動 | 休眠 | タブとメモリは消え、記録は残る。次の `run` が上の行を通る |
+
 ### 送信・待機・停止の状態遷移表（正本、gw46〜gw49）
 
 `send`（貼る前の待ちを含む）・`awaitReply`・停止を 1 つにまとめた表。上の文章は用語と根拠で、遷移はこの表だけが定める。状態：`Opening`（ページを開いて整える）、`Sending`（貼る前の待ち）、`AllowWait`（許可を押した後の待ち）、`Submitting`（貼って送った直後）、`Waiting`（`awaitReply`）。終端：`Idle` / `Done` / `Failed` / `Stopped` / `AwaitingLogin`。どの非終端の状態にも、停止・時間切れ・失敗の出口の行がある。各行の `Test ID` は `test/gemini-web*.test.mjs` の題名に書いてある（CI の機械検査）。`fixture-*` は `test/fixtures/gemini-web/` の構造だけの DOM（`consent-card-jp` / `consent-card-en` / `finished-reply-ghost-stop` / `composer-ready` / `mode-picker` / `signed-out-landing`）に本番の式（`CONSENT_OF` / `ALWAYS_BTN` / `BUSY_OF` / `FINISHED_OF` / `ITEMS_OF` / `SEGMENT_TASK` / `SIGNED_OUT` / `REPLY_NEW` / `SEL.*` と実物の `send()`）を当てて確かめる（`fixture-no-pii` が、実在のメール・チャット ID・トークン・クエリ付き URL が入っていないことを確かめる）。`module.json` の `stateful.terminals` が終端、`stateful.watch` が表の更新を求めるコードの範囲。
