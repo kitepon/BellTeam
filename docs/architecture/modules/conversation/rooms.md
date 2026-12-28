@@ -80,7 +80,7 @@ Ownerの部屋投稿の任意`reply_to`（部屋の行のid）は、直接送信
 
 ## Room log index checkpoint (bug-6c872f8d486f-r5, design; Eternity audit CONDITIONAL_PASS at a616e773, findings 1-6 folded in)
 
-Problem: a process that starts parses each room's whole log on its first read. Production (Enikk, e1): room logs total 4.1 GB; room-6d9a1bb0 is 1,326,549,885 bytes / 510,682 rows, first read 30,808 ms, second 2 ms; `history.recentRooms` reads the rooms one after another, so `GET /api/rooms` pays the sum (58-59 s). The client timeout is 15 s. Most of the large first read is index rebuilding, not parsing (audit measurement: 650k rows in 4,000-row `setMany` pieces 21.7 s, in one call 0.5 s).
+Problem: a process that starts parses each room's whole log on its first read. Production (Enikk, 2026-12-29 06:16 JST): 25 room logs, 4,314,591,624 bytes, 1,670,355 lines (a later line with the same id replaces the earlier one, so fewer index rows); the smallest is 6.4 MB, so every room reaches the 4 MiB minimum; room-6d9a1bb0 is 1,326,549,885 bytes / 510,682 rows, first read 30,808 ms, second 2 ms; `history.recentRooms` reads the rooms one after another, so `GET /api/rooms` pays the sum (58-59 s). The client timeout is 15 s. Most of the large first read is index rebuilding, not parsing (audit measurement: 650k rows in 4,000-row `setMany` pieces 21.7 s, in one call 0.5 s).
 
 ### Two changes
 
@@ -89,7 +89,7 @@ Problem: a process that starts parses each room's whole log on its first read. P
 
 Shared with the direct-log checkpoint in `conversation-index-checkpoint.mjs`: `tailHashOf`, the sliced atomic writer (header, rows, trailing string table) and the leftover-tmp removal. Supplied by each log: schema, header fields, row encoder, well-formed check, thresholds. The direct-log format does not change.
 
-"Well formed" for a room: schema, string `ino` and `tailHash`, integer `offset`; every ref has a string `id` and `at`, integer `off` and `len`, `peer` inside `strings` or -1.
+"Well formed" for a room: schema, string `ino` and `tailHash`, integer `offset`; every ref has a string `id`, `at` a string or `null` (a row without `at` is accepted by the index today; `null` is restored as `undefined`, one test), integer `off` and `len`, `peer` inside `strings` or -1.
 
 ```mermaid
 flowchart LR
@@ -114,7 +114,15 @@ flowchart LR
 
 Save due: `offset >= 4 MiB` and `offset - last saved >= max(4 MiB, min(64 MiB, offset / 16))` (constructor options). The step grows with the log, so a large index is not rewritten often, and each room's unparsed tail is below `max(4 MiB, size / 16)`, at most 64 MiB.
 
-Budget is the sum over rooms for the first `GET /api/rooms` after a restart, for any size distribution: tails at most about 24 x 4 MiB + 4.1 GB / 16 = 350 MiB (about 8 s at the measured, sort-inflated 23 ms/MiB), plus restoring about 1.6 M rows at about 2 us per row (about 3 s, estimated from the large room's rows per byte). Restoring one large room is one blocking turn of the child (audit: 650k rows about 1.2 s).
+Budget is the sum over rooms for the first `GET /api/rooms` after a restart. With the sizes below, the tails are at most 267 MiB in total (about 6.5 s at the measured, sort-inflated 23 ms/MiB of the large room), plus restoring at most 1.67 M rows at about 2 us per row (about 3.3 s): under 10 s, estimated, not measured. Restoring one large room is one blocking turn of the child (audit: 650k rows about 1.2 s).
+
+| Room log size (bytes) | Rooms |
+| --- | --- |
+| 1,327,752,405 (room-6d9a1bb0) | 1 |
+| 236 MB - 430 MB | 5 |
+| 119 MB - 148 MB | 7 |
+| 35 MB - 70 MB | 6 |
+| 6.4 MB - 32 MB | 6 |
 
 Acceptance (production-size logs, after a restart with checkpoints present): first `GET /api/rooms` and first `GET /api/rooms/room-6d9a1bb0/messages` each under 15 s.
 
