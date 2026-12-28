@@ -66,7 +66,7 @@ Usage stores `{schema:"bellteam.rate-limit-fallback.v1",revision,patterns}` unde
 | Shape validators | `rateLimitFallbackInputValid` / `rateLimitFallbackRecordValid` (channel, result and store checks) accept `CLI_IDS` plus `gemini-web` in `steps[0]`; `steps[1..]` stay `CLI_IDS`. `CLI_IDS` itself is unchanged |
 | GET, execution read | Unchanged: the stored record. A commercial server cannot have saved `gemini-web` |
 | Overlap, limits | Unchanged |
-| Native apps | The home picker offers `gemini-web` when `/api/models` lists it (or the step already holds it); target pickers never do, and a `gemini-web` home cannot be moved into a target position. No limit reset for it |
+| Native apps | The home picker offers `gemini-web` when `/api/models` lists it (or the step already holds it); target pickers never do, and a `gemini-web` home cannot be moved into a target position. Its limit is shown, matched to the step and reset as [execution defines](../execution/harness-accounts.md#gemini-web-in-the-account-list-bug-gemini-web-settings-limit-20261228) |
 | Mixed versions | New Body, older Usage child: the child refuses a `gemini-web` update (`USAGE_INPUT_INVALID`), nothing is written; other settings work |
 | Rollback | An older Body or Usage child treats a saved record holding `gemini-web` as invalid: the setting fails typed, the file stays, no fallback runs. Exit: roll forward. Before a lasting rollback, the Owner saves the list without `gemini-web` |
 

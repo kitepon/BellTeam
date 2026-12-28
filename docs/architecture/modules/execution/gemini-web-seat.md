@@ -26,7 +26,7 @@ A limited model is never replaced by another Gemini model. The seat uses the Own
 
 A read-back mismatch without a quota notice or a disabled item is not a limit: gemini-web raises `GEMINI_WEB_SELECTOR_BROKEN`.
 
-**Registry.** `gemini-web` joins the account registry with the one slot `1st` and scope `model:<model>`, the version prefix removed (`4-carbon` = `carbon`; `all` for a Bot with no model). The fallback home matches the model the same way and ignores effort. `recordLimit` keeps the existing rule: a trusted future `resetAt` (at most 8 days), else one hour. Expiry clears it (existing timer). `accounts.list()` does not add a `gemini-web` row, so the settings contract is unchanged.
+**Registry.** `gemini-web` joins the account registry with the one slot `1st` and scope `model:<model>`, the version prefix removed (`4-carbon` = `carbon`; `all` for a Bot with no model). The fallback home matches the model the same way and ignores effort. `recordLimit` keeps the existing rule: a trusted future `resetAt` (at most 8 days), else one hour. Expiry clears it (existing timer). `accounts.list()` lists these limits as the `gemini-web` row, shown and reset through the exact account API ([harness-accounts.md](harness-accounts.md#gemini-web-in-the-account-list-bug-gemini-web-settings-limit-20261228)).
 
 **Routing.** `onGeminiWeb(bot)` = home harness is `gemini-web` and the current session is not a fallback session. Every `owns(bot)` decision in `AitermTransport` (wake, configure, stop, update stop, delivery, fork, `streamDisplays`) reads it. A delivery first runs the existing pointer move (`switchAccount`) and then branches, so it never launches Aiterm for `gemini-web` itself.
 
