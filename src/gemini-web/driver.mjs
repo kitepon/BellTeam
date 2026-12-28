@@ -113,9 +113,9 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
         let repaired = false, sent = false, followUps = 0, refused = false, interrupted = false, capRound = false, steered = false
         const given = [] // every earlier round's answer (capped or steered), delivered together with the last one
         const allowedBefore = page.consentPresses?.() ?? 0
-        // onSent (execution's acceptance point) fires once per turn, when the page reports the thread clear and the paste is next (gw69); the call after send covers a page whose send takes no callback.
+        // onSent (execution's acceptance point) fires once per turn, when the page is about to submit the pasted message (gw69, r50); the call after send covers a page whose send takes no callback.
         const ready = () => { if (!sent) { sent = true; if (bridge) { session.bridgedFrom = bridge; save(botId, session).catch(() => {}) } onSent() } }
-        // gw69: the first send of a turn into a resumed chat may find a dead card or a stuck generation there (nothing is pasted yet). That chat is abandoned: Stop, forget its URL, open a blank chat, and send the whole message again with the start context.
+        // gw69: the first send of a turn into a resumed chat may find a dead card or a stuck generation there (nothing is sent yet). That chat is abandoned: Stop, forget its URL, open a blank chat, and send the whole message again with the start context.
         const steerReady = () => { ready(); for (const s of batch) if (!s.ready) { s.ready = true; s.onReady?.() } }
         let afterStop = false // the previous round was cut by the Stop button: a lingering one is a ghost (gw-steer-ghost)
         const sendOne = async (t, imgs) => {
@@ -240,7 +240,7 @@ export function createDriver({ acquire, acquireFork = null, store, hubFor, callC
         for (const s of [...batch, ...stop.steers.splice(0)]) s.reject(s.ready ? failure ?? fail('ABORT_ERR') : fail(GEMINI_WEB_NOT_STEERABLE))
         await saving.catch(() => {}); stop.page?.useSignal?.(null); if (stops.get(actorId) === stop) stops.delete(actorId); await stop.close?.(); try { await forked?.close?.() } catch { /* the fork tab is gone or closing already */ } finish() }
     },
-    // Hands a message to the running main turn. Resolves once it is in the chat; onReady fires just before it is typed.
+    // Hands a message to the running main turn. Resolves once it is in the chat; onReady fires just before it is submitted.
     steer(botId, { text, images = [], onReady }) {
       const s = stops.get(botId)
       if (!s?.open || s.stopped || NEW.test(text)) return Promise.reject(fail(GEMINI_WEB_NOT_STEERABLE))
