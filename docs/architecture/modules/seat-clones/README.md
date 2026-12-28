@@ -34,6 +34,19 @@ Module metadata is registered in [`module.json`](module.json) (`H8`); before any
 
 ---
 
+### Child hosting (SC7)
+
+The child is hosted like the other module children: fixed C entry `bellteam-seat-clones-start` (UID 1001, state folder `state/seat-clones`, `SEAT_CLONES_STATE`), private IPC P1 (`src/seat-clones-{protocol,ipc,dispatcher,entry,process}.mjs`), signed release `seat-clones` (stateCompatibility `{state:'seat-clones-v1'}`). The Body side is `src/seat-clones-parent.mjs` (facade, effects, workspace port).
+
+| Fact | Contract |
+| --- | --- |
+| Neighbor ports | The child holds no neighbor: every port of `createCloneManager` is an effect answered by the Body (`member.*`, `lattice.taskStates`, `execution.*`, `conversation.*`, `workspace.*`). Effects may run outside a root call. |
+| Workspace | The child (UID 1001) cannot write a Bot project, so workspace operations run in the Body as the seat user (`src/seat-clones/workspace-cli.mjs`). Only `<registered bot project>/work/.clones/<12hex>` is accepted. |
+| Start | `initialize` carries AiControl's `paused` and the release id. |
+| Clock | The facade calls `tick` every 60 s, registers `onCloneTurn`, and retries an owed `resumeAll`. Quiesce drains calls and `manager.settled()`. |
+| Availability | Module not configured = facade `null` (nothing held, no clone route). A starting or restarting child rejects (`SEAT_CLONES_UNAVAILABLE`), never reads as absent. |
+| Rollout | The host updater's `MODULES` and the image's fixed entry ship in a body image before the first `seat-clones` catalog row. An execution generation without `supportsSeatClones` gets no clone port. |
+
 ## 2. Function Diagram
 
 ```mermaid
