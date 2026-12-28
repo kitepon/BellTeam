@@ -406,40 +406,44 @@ The request wait holds no active writer reference. The old generation drains acc
 
 `module-process.replace` logs one `MODULE_EXCHANGE_TIMING` summary with the component and monotonic elapsed milliseconds at each stage boundary (queue, prepare, parent drain, child quiesce, handoff, retirement, candidate and any rollback stages). Use these timings alongside the installer job timestamps to diagnose where a slow exchange spent its time. The log contains no request parameters, state payloads or error messages.
 
-## Lattice: reads stay on the old child while writes drain (design, awaiting audit)
+## Lattice: reads stay on the old child while writes drain (design)
 
-Bug `bug-5f3567ae4b16-r18` (Enikk `e1`): during a lattice exchange, `replace()` closes admission first and then drains up to 60 s for calls already running; every new call waits in `hold()` (60 s, the client's own limit). One running call therefore stalls every new `GET /api/lattice/*` until the client gives up. Which call held the 2026-12-28 drain is not proven (its log left with the container); the design does not depend on it.
+Bug `bug-5f3567ae4b16-r18` (Enikk `e1`): during a lattice exchange, `replace()` closes admission first and then drains up to 60 s for calls already running; every new call waits in `hold()` (60 s, the client's own limit). One running call therefore stalls every new `GET /api/lattice/*` until the client gives up. Which call held the 2026-12-28 drain is not proven (its log left with the container); the design does not depend on it. Audit `a1` (Eternity) CONDITIONAL_PASS; conditions 1-3 are folded in, no re-audit.
 
 Only `lattice` changes. Every other component keeps the current order.
+
+Required result: a new read's wait does not depend on how long an old read takes.
 
 ```mermaid
 flowchart LR
   R[replace] --> A[A: drain writes; reads still go to the old child]
-  A -->|no write running| B[B: seal reads; wait for reads already sent]
-  B --> Q[quiesce, export, retire, start candidate]
-  Q --> N[held calls go to the new child]
-  A -->|60 s budget spent| K[stop old child like a crash, as today]
-  B -->|60 s budget spent| K
+  A -->|no write running| B[seal reads; retire the old child; its CLI reads end with it]
+  A -->|60 s budget spent| K[seal reads; stop old child like a crash, as today]
+  B --> N[start candidate; unfinished reads are sent again, held calls follow]
   K --> N
 ```
 
 | State | New read | New write | Next |
 |---|---|---|---|
 | running | old child | old child | `replace` -> A |
-| A: writes draining | old child (tracked) | held | last write settled -> B; budget spent -> retire |
-| B: reads sealed | held | held | active empty -> quiesce; budget spent -> retire |
-| quiesce .. candidate start | held | held | candidate resumed, or rollback resumed -> running |
+| A: writes draining | old child (tracked) | held | last write settled -> retiring; budget spent -> stopping |
+| retiring (quiesce, export, retire) | held | held | old child gone -> starting candidate |
+| budget spent, old child being stopped | held | held | old child gone -> success or failure of A continues as today; never admitted to the dying child |
+| candidate start | held; unfinished old reads queued | held | candidate resumed, or rollback resumed -> running |
 | candidate `prepare` fails before retirement | old child | old child | old resumed -> running |
-| parent close during A or B | refused | refused | close path, unchanged |
+| parent close during A | refused | refused | close path, unchanged |
 | old child dies during A | held | held | existing recovery; the exchange continues |
 
 Contract:
 
 - `createModuleProcess` takes one optional `readOnly(method, params): boolean`. Without it, A is empty and behaviour is exactly as today. `lattice-process.mjs` passes the classification the facade already uses (`LATTICE_READ_METHODS`, and `latticeRunReads(args)` for `run`); anything not proven a read is a write.
-- A tracked call remembers whether it is a read. A waits only for non-reads, so continuous polling cannot extend it. A and B share the existing 60 s drain budget; no new timeout.
-- Reads are admitted only in A, only to the same live, connected instance. The child is still `accepting` there (it flips on `quiesce`), so the child and the IPC do not change.
-- `MODULE_EXCHANGE_TIMING` gains the `reads_sealed` stage, so the length of the hold is visible: it is B through resume.
+- A tracked call remembers whether it is a read. A waits only for non-reads, so continuous polling cannot extend it. The existing 60 s drain budget is unchanged; no new timeout.
+- Reads are admitted only in A, only to the same live, connected instance. They are sealed when A ends, on success and on a spent budget.
+- Once writes have settled, the exchange does not wait for reads. It retires the old child at once; a read still unanswered is not failed to its caller but sent to the new child (or the resumed old version after rollback). Its running CLI reads end with the old child. Two children never run together: each needs the exclusive `state/lattice.lock`.
+- Exception to "accepted requests are never replayed": only a call `readOnly` proves to be a read is sent again, because it writes nothing. Writes are never replayed.
+- An effect served inside a lattice root call must not wait for a new lattice write: the exchange holds that write and the root call never settles. The one known case is `processWaits.taskEnded` (fixed at its source in process-waits: kill the command, save `settling`, answer; the existing `tick()` does the Lattice write).
+- `MODULE_EXCHANGE_TIMING` gains the `reads_sealed` stage, so the length of the hold is visible: it runs from there through resume.
 
-Limit: a read already sent when B starts still delays the held calls until it ends (slow chart reads of 30-50 s are a lattice-module cost, Flora). Writes are still held for the whole exchange; seat writes already answer PENDING at 40 s. If `reads_sealed` -> resume is still long in the logs, that is a separate finding with its own cause.
+Remaining cost: a read that was already slow starts again and may still reach its own limit; new reads do not wait for it. Writes are still held for the whole exchange; seat writes already answer PENDING at 40 s. The candidate start time is the hold that remains and is not measured here.
 
-Test: one slow write and a polling read during `replace`: reads answer from the old child, the exchange starts quiescing right after the write settles, held reads reach the new child.
+Test: (a) one slow write and a polling read during `replace`: reads answer from the old child and the exchange retires it right after the write settles; (b) a new read behind a slow old read does not wait for it, and the old read is answered by the new child; (c) a read arriving after the budget is spent is held, not sent to the dying child; (d) a nudge that reports an ended wait during `replace` does not use the full budget.
