@@ -10,7 +10,7 @@ const CALLS = {
   resolveTarget: (m, p) => m.resolveTarget(p.botId, p.cloneId), listActive: (m, p) => m.listActive(p.botId),
 }
 
-// createManager({paused, release, effect}) builds the single state owner at initialize, with AiControl's pause value.
+// createManager({paused, effect}) builds the single state owner at initialize, with AiControl's pause value.
 export function createSeatClonesDispatcher({ createManager }) {
   let manager = null, exiting = false, quiesced = false
   const active = new Set()
@@ -37,7 +37,7 @@ export function createSeatClonesDispatcher({ createManager }) {
     if (exiting) throw seatClonesError('SEAT_CLONES_CONTROL_INVALID')
     if (method === 'initialize') {
       if (manager) throw seatClonesError('SEAT_CLONES_CONTROL_INVALID')
-      manager = await createManager({ paused: params.paused, release: params.release, effect })
+      manager = await createManager({ paused: params.paused, effect })
       return { stateCompatibility: SEAT_CLONES_STATE_COMPATIBILITY }
     }
     if (!manager) throw seatClonesError('SEAT_CLONES_CONTROL_INVALID')

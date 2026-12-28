@@ -819,7 +819,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
         deliverFoldHandoff: (botId, handoff) => asScheduler(() => directMessages.deliverFoldHandoff(botId, handoff)) },
       workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null }) })
     seatClonesModule = seatClonesFactory({ root, exchangeMutex, prepareRelease: prepareSeatClones, onEffect: effects,
-      startValues: () => ({ paused: aiControl.paused, release: String(execution?.controller.snapshot().currentVersionId ?? builtinSourceCommit ?? '') }),
+      startValues: () => ({ paused: aiControl.paused }),
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
     seatClones = createSeatClonesFacade({ controller: seatClonesModule, transport, engine: cloneEngine, paused: () => aiControl.paused, report: reportCloneError })
     aiControl.watch(control => { if (!control.paused) void seatClones.resumeAll().catch(reportCloneError) })

@@ -49,9 +49,9 @@ test('the manager runs in the child and reaches every neighbor through Body effe
   const channel = createSeatClonesParentChannel(ends[0], { generation, onEffect: createSeatClonesEffects({ bots, transport,
     lattice: () => ({ tasksState: async ({ taskKeys }) => ({ states: Object.fromEntries(taskKeys.map(key => [key, { status: 'ready', openWait: 'none', holderSession: null }])) }) }),
     processWaits: () => ({ cancelClone: async () => ({ stopConfirmed: true }) }), conversation: {}, workspace: createCloneWorkspacePort({ bots }) }) })
-  createSeatClonesChildChannel({ event: ends[1], versionId: null, dispatcher: createSeatClonesDispatcher({ createManager: ({ paused, release, effect }) =>
-    createCloneManager({ stateFile: join(dir, 'state.json'), paused, release, log: () => {}, ...createChildPorts(effect) }) }) })
-  await channel.control('initialize', { generation, mode: 'bootstrap', paused: false, release: '' })
+  createSeatClonesChildChannel({ event: ends[1], versionId: null, dispatcher: createSeatClonesDispatcher({ createManager: ({ paused, effect }) =>
+    createCloneManager({ stateFile: join(dir, 'state.json'), paused, log: () => {}, ...createChildPorts(effect) }) }) })
+  await channel.control('initialize', { generation, mode: 'bootstrap', paused: false })
   await channel.ready
   await channel.control('resume')
   t.after(() => channel.dispose())

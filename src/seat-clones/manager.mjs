@@ -32,9 +32,9 @@ const handedBack = (key, task) => key.confirmed && task.status === 'ready' && ta
 const ended = (key, task) => ['done', 'retired'].includes(task.status)
   || (task.openWait !== 'process_wait_own' && (['blocked', 'pending'].includes(task.status) || task.openWait === 'other_wait' || handedBack(key, task)))
 
-export async function createCloneManager({ stateFile, members, lattice, execution, conversation, release = '', paused,
+export async function createCloneManager({ stateFile, members, lattice, execution, conversation, paused,
   workspace = workspaces, now = Date.now, newId = () => randomBytes(6).toString('hex'), log = () => {} }) {
-  let data = { clones: {}, unsupported: {}, spawns: {}, stopped: false }
+  let data = { clones: {}, spawns: {}, stopped: false }
   try { data = JSON.parse(await readFile(stateFile, 'utf8')) }
   catch (error) { if (error.code !== 'ENOENT') throw error }
   // AiControl owns the pause: its value at child start replaces the saved one.
@@ -122,8 +122,9 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     }
     log('launch', clone.cloneId, error.code ?? error.message)
     clone.lastError = error.code ?? 'CLONE_LAUNCH_UNKNOWN'
+    // A refusal that would repeat on every sweep holds the offered tasks back (R1).
+    if (state === 'spawning' && (error.code === 'CLONE_UNSUPPORTED' || error.code === 'CLONE_LAUNCH_FAILED' && error.effect === 'not_started')) backOff(clone)
     if (error.code === 'CLONE_UNSUPPORTED') {
-      data.unsupported[clone.botId] = { harness: clone.bot.harness, release }
       if (state === 'spawning') await discard(clone)
       else giveUp(clone, 'launch_failed')
     } else if (error.code === 'CLONE_RESUME_UNAVAILABLE') clone.noResume = true
@@ -151,10 +152,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   // The bot, when a clone could be started for it now.
   const spawnable = async botId => {
     const bot = await members.bot(botId)
-    const known = data.unsupported[botId]
     const spawnedAt = data.spawns[botId]?.at
     if (!bot || bot.terminalId || data.stopped || barred.has(botId)
-      || (known && known.harness === bot.harness && known.release === release)
       || (spawnedAt <= now() && now() - spawnedAt < SPAWN_GAP_MS)
       || all().some(clone => clone.botId === botId && LAUNCHED.has(clone.state) && !keysOf(clone).length && !clone.turns)) return null
     return bot
@@ -379,7 +378,6 @@ export async function createCloneManager({ stateFile, members, lattice, executio
 
   const forget = botId => {
     for (const clone of all()) if (clone.botId === botId) delete data.clones[clone.cloneId]
-    delete data.unsupported[botId]
     delete data.spawns[botId]
     barred.delete(botId)
   }
@@ -474,6 +472,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       } else if (clone.state === 'folding_prepare') {
         clone.forced = true
         await phaseOne(clone)
+        if (!clone.writersStopped) unconfirmed.add(clone.botId)
       } else if (clone.state === 'adopting') {
         clone.awaitingAck = false
         move(clone, 'awaiting_main_adopt')

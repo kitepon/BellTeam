@@ -386,6 +386,7 @@ test('a turn that starts during the fold returns the clone to running; an unconf
   world.stop = 'unknown'
   await sweep()
   assert.equal(manager.listActive('bot-a')[0].state, 'folding_prepare')
+  assert.deepEqual((await manager.stopBot('bot-a')).unconfirmedBotIds, ['bot-a'])
   world.clock += FOLD_SETTLE_MS
   world.stop = 'absent'
   await sweep()
@@ -430,8 +431,14 @@ test('launch refusals release the clone or leave it spawning as the table says',
   world.launchError = Object.assign(new Error('no'), { code: 'CLONE_UNSUPPORTED', effect: 'not_started', permanent: true })
   world.clock += 60_000
   await dispatch(['p/x/2'])
+  world.launchError = null
+  world.clock += 30_000
+  assert.equal((await dispatch(['p/x/2'])).spawnedCloneId, null)
+  world.clock += 30_000
+  assert.ok((await dispatch(['p/x/3'])).spawnedCloneId)
+  await manager.stopBot('bot-a')
   world.clock += 60_000
-  assert.equal((await dispatch(['p/x/3'])).spawnedCloneId, null)
+  assert.ok((await dispatch(['p/x/2'])).spawnedCloneId)
 })
 
 test('stop preserves a clone with work, folds an empty one, bars removal dispatch and prunes on removal', async t => {
