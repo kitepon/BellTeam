@@ -86,11 +86,11 @@ Parent wiring, the `schedules.read` extension, interruptCommands wiring and MCP 
 
 ## Seat-clone waits
 
-Contract: [seat-clones §3 Members](../seat-clones/README.md). Handlers get the trusted `clone {cloneId, sessionName, taskKey, cloneDir}` from the integration entrance, never from tool arguments. No `clone` = the main seat, unchanged.
+Contract: [seat-clones §3 Members](../seat-clones/README.md). Handlers get the trusted `clone {cloneId, sessionName, taskKeys[], cloneDir}` (a clone holds one or more tasks; Owner ruling 2026-12-28) from the integration entrance, never from tool arguments. No `clone` = the main seat, unchanged.
 
 ```mermaid
 flowchart LR
-  Clone["clone seat + trusted clone"] -->|"start: connect = own taskKey"| Svc["ProcessWaitHost"]
+  Clone["clone seat + trusted clone"] -->|"start: connect in own taskKeys"| Svc["ProcessWaitHost"]
   Svc -->|"record cloneId, cwd = cloneDir, project = bot.project"| Store["process-waits.json"]
   Svc -->|"runCommand {command, cwd, project}"| Run["runtime command runner"]
   Svc -->|"both notices: botId#cloneId"| Msg["conversation"]
@@ -100,7 +100,7 @@ flowchart LR
 
 | Caller / event | Rule |
 | --- | --- |
-| clone start on another task, or extend/cancel of a wait that is not its own | 403 `CLONE_MAIN_MUTATION_REFUSED`, nothing changes |
+| clone start on a task outside its `taskKeys`, or extend/cancel of a wait that is not its own | 403 `CLONE_MAIN_MUTATION_REFUSED`, nothing changes |
 | clone list | only its own waits; the main seat lists every wait of the Bot |
 | notice while the conversation registry is unavailable | send throws; the existing settle / decision retry sends it later |
 | `cancelClone` | kills every live wait of that clone, settles `remove`, reason `clone_stopped`, no notice |

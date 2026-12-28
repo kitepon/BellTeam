@@ -52,7 +52,7 @@ export class ProcessWaitHost {
     if (typeof command !== 'string' || !command.length || command.length > 8000) throw fail('PROCESS_WAIT_INVALID', 400)
     if (!Number.isInteger(checkAfterMinutes) || checkAfterMinutes < 1) throw fail('PROCESS_WAIT_INVALID', 400)
     if (!validConnect(connect)) throw fail('PROCESS_WAIT_CONNECT_REQUIRED', 400)
-    if (clone && `${connect.project}/${connect.plan}/${connect.task}` !== clone.taskKey) throw cloneRefused()
+    if (clone && !clone.taskKeys.includes(`${connect.project}/${connect.plan}/${connect.task}`)) throw cloneRefused()
     const bot = this.registry.get(ownerId)
     if (!bot) throw fail('BOT_NOT_FOUND', 404)
     const now = this.now()

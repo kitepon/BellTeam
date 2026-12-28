@@ -9,7 +9,7 @@ import { ProcessWaitHost } from '../src/members/process-waits.mjs'
 import { scheduleToolHandlers } from '../src/members/schedules-mcp.mjs'
 
 const connect = { project: 'bellteam', plan: 'p', task: 't' }
-const clone = { cloneId: 'aaaaaaaaaaaa', sessionName: 'bot-a-clone-aaaaaaaaaaaa', taskKey: 'bellteam/p/t', cloneDir: '/proj/work/.clones/aaaaaaaaaaaa' }
+const clone = { cloneId: 'aaaaaaaaaaaa', sessionName: 'bot-a-clone-aaaaaaaaaaaa', taskKeys: ['bellteam/p/first', 'bellteam/p/t'], cloneDir: '/proj/work/.clones/aaaaaaaaaaaa' }
 const refused = { code: 'CLONE_MAIN_MUTATION_REFUSED', status: 403 }
 const tick = () => new Promise(resolve => setImmediate(resolve))
 

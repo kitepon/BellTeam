@@ -57,10 +57,10 @@ function assertScheduleCaller({ registry, from, args, fork }) {
     throw Object.assign(new Error('SCHEDULE_COMMAND_FORK_FORBIDDEN'), { code: 'SCHEDULE_COMMAND_FORK_FORBIDDEN', status: 403 })
 }
 
-// A seat clone touches only the schedules of its own task (seat-clones README §3): the given and the stored connect both.
+// A seat clone touches only the schedules of the tasks it holds (seat-clones README §3): the given and the stored connect both.
 async function assertCloneSchedule({ registry, from, args, clone }, given) {
   if (!clone) return
-  const own = connect => Boolean(connect) && `${connect.project}/${connect.plan}/${connect.task}` === clone.taskKey
+  const own = connect => Boolean(connect) && clone.taskKeys.includes(`${connect.project}/${connect.plan}/${connect.task}`)
   const stored = args.id ? (await registry.listSchedules(from)).find(schedule => schedule.id === args.id) : null
   if ((args.botId ?? from) !== from || (given ? !own(args.connect) || stored && !own(stored.connect) : !own(stored?.connect)))
     throw Object.assign(new Error('CLONE_MAIN_MUTATION_REFUSED'), { code: 'CLONE_MAIN_MUTATION_REFUSED', status: 403 })
