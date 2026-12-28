@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "사용자의 언어로 친근하게, 전문 용어를 설명하며 말합니다. 질문을 한꺼번에 몰지 않고 한 번에 필요한 것만 묻습니다.",
   "onboarding.guide.role": "사용자와 대화하며 첫 AI 팀을 만들고 동작을 확인하며, 원하면 추가 기능을 설정합니다.",
   "models.checking": "확인하는 중…",
-  "models.listFailed": "{name}의 모델 목록을 가져올 수 없습니다."
+  "models.listFailed": "{name}의 모델 목록을 가져올 수 없습니다.",
+  "question.answered": "선택지로 물어본 \"{question}\"에 대한 답변입니다.\n\n{answer}",
+  "secret.completion.own": "요청하신 비밀 정보 입력 \"{label}\"({id})에 대해: {result}",
+  "secret.completion.room": "{roomId} 룸에서 요청한 비밀 정보 입력 \"{label}\"({id})에 대해: {result}",
+  "secret.completion.savedFile": "등록되었습니다. 저장 위치: {path}\n사용하는 프로그램이 이 파일을 읽어 표준 입력이나 인증 API에 전달하도록 하세요. {care}",
+  "secret.completion.direct": "등록되었습니다. 승인된 비밀 확인 창구를 통해 사용하는 프로그램에 직접 전달하세요. {care}",
+  "secret.completion.care": "본체와 자리의 사용자가 다르면 승인된 관리 경로로 프로그램에 직접 전달하세요. 값을 표시하거나 대화, 도구 출력, 로그, Git에 기록하지 마세요.",
+  "secret.completion.cancelled": "입력이 취소되었습니다."
 }

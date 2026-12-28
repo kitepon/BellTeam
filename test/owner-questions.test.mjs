@@ -62,6 +62,7 @@ test('選んだ答えか文章の答えをBotへ届け、答えたカードに�
   assert.equal(answered.answer, '入れて')
   assert.equal(answered.other, false)
   assert.equal(ownerAnswerMessage(notified[0]), 'あなたが選択肢で尋ねた「どうする？」への回答です。\n\n入れて')
+  assert.equal(ownerAnswerMessage({ ...notified[0], locale: 'en' }), 'This is the answer to your choice question "どうする？".\n\n入れて')
   await assert.rejects(questions.answer(item.id, { choice: '待って' }), /OWNER_QUESTION_CLOSED/u)
 })
 

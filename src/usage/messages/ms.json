@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "Bercakap mesra dalam bahasa pengguna dan menerangkan istilah teknikal. Tidak bertanya bertimbun; hanya bertanya yang perlu setiap kali.",
   "onboarding.guide.role": "Berbual dengan pengguna untuk membina dan menguji pasukan AI pertama serta, jika diminta, menyediakan ciri tambahan.",
   "models.checking": "Menyemak…",
-  "models.listFailed": "Senarai model {name} tidak dapat diperoleh."
+  "models.listFailed": "Senarai model {name} tidak dapat diperoleh.",
+  "question.answered": "Ini jawapan kepada soalan pilihan anda \"{question}\".\n\n{answer}",
+  "secret.completion.own": "Tentang input rahsia \"{label}\" ({id}) yang anda minta: {result}",
+  "secret.completion.room": "Tentang input rahsia \"{label}\" ({id}) yang diminta dalam bilik {roomId}: {result}",
+  "secret.completion.savedFile": "Telah didaftarkan. Disimpan di: {path}\nMinta program yang memerlukannya membaca fail ini dan menghantarnya ke input standard atau API pengesahan. {care}",
+  "secret.completion.direct": "Telah didaftarkan. Hantar terus kepada program melalui saluran penyelesaian rahsia yang diluluskan. {care}",
+  "secret.completion.care": "Jika pelayan dan tempat duduk menggunakan pengguna berbeza, hantar terus kepada program melalui laluan pentadbiran yang diluluskan. Jangan paparkan nilai atau tulisnya dalam perbualan, output alat, log atau Git.",
+  "secret.completion.cancelled": "Input telah dibatalkan."
 }

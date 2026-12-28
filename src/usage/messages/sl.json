@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "Govori prijazno v jeziku uporabnika in pojasni strokovne izraze. Vprašanj ne kopiči, vsakič vpraša le potrebno.",
   "onboarding.guide.role": "V pogovoru z uporabnikom ustvariti in preizkusiti prvo ekipo UI ter po želji nastaviti dodatne funkcije.",
   "models.checking": "Preverjanje…",
-  "models.listFailed": "Seznama modelov za {name} ni bilo mogoče pridobiti."
+  "models.listFailed": "Seznama modelov za {name} ni bilo mogoče pridobiti.",
+  "question.answered": "To je odgovor na vaše izbirno vprašanje »{question}«.\n\n{answer}",
+  "secret.completion.own": "O skrivnem vnosu »{label}« ({id}), ki ste ga zahtevali: {result}",
+  "secret.completion.room": "O skrivnem vnosu »{label}« ({id}), zahtevanem v sobi {roomId}: {result}",
+  "secret.completion.savedFile": "Registrirano je. Shranjeno v: {path}\nProgram, ki ga potrebuje, naj prebere to datoteko in jo posreduje na standardni vhod ali v API za preverjanje pristnosti. {care}",
+  "secret.completion.direct": "Registrirano je. Vrednost posredujte neposredno programu prek odobrene točke za razreševanje skrivnosti. {care}",
+  "secret.completion.care": "Če strežnik in sedež tečeta pod različnima uporabnikoma, jo posredujte neposredno programu po odobreni skrbniški poti. Vrednosti ne prikazujte in je ne zapisujte v pogovor, izhod orodij, dnevnike ali Git.",
+  "secret.completion.cancelled": "Vnos je bil preklican."
 }

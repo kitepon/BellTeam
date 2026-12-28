@@ -1,4 +1,5 @@
 import { CardTimelines } from './card-timelines.mjs'
+import { message } from './usage/messages.mjs'
 // Botがオーナーへ裁定や選択を求める選択肢カード（オーナー裁定 2026-10-01）。
 // Botは待たずにターンを終え、オーナーの答えは通常のオーナーからのメッセージとしてBotへ届く。
 import { randomUUID } from 'node:crypto'
@@ -64,7 +65,7 @@ export class OwnerQuestions {
   }
 
   // 選択肢を選ぶ時はchoice、「その他」で書く時はtextを渡す。
-  async answer(id, { choice = null, text = null } = {}) {
+  async answer(id, { choice = null, text = null, locale } = {}) {
     const item = this.get(id)
     if (item.status !== 'open' || this.busy.has(id)) throw new Error('OWNER_QUESTION_CLOSED')
     const answer = typeof choice === 'string' && item.options.includes(choice) ? choice
@@ -72,7 +73,7 @@ export class OwnerQuestions {
     if (!answer) throw new Error('OWNER_QUESTION_ANSWER_INVALID')
     this.busy.add(id)
     try {
-      const answered = { ...item, status: 'answered', answer, answeredAt: this.now(), other: answer !== choice }
+      const answered = { ...item, status: 'answered', answer, answeredAt: this.now(), other: answer !== choice, ...(locale ? { locale } : {}) }
       await this.save(answered)
       await this.notify(answered)
       return this.get(id)
@@ -93,5 +94,5 @@ export class OwnerQuestions {
 }
 
 export function ownerAnswerMessage(item) {
-  return `あなたが選択肢で尋ねた「${item.question}」への回答です。\n\n${item.answer}`
+  return message('question.answered', item, item.locale)
 }

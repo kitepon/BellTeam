@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "Habla con cercanía en el idioma de la persona usuaria y explica los tecnicismos. No acumula preguntas; pide solo lo necesario cada vez.",
   "onboarding.guide.role": "Conversar con la persona usuaria para crear y probar el primer equipo de IA y, si lo desea, configurar funciones adicionales.",
   "models.checking": "Comprobando…",
-  "models.listFailed": "No se pudo obtener la lista de modelos de {name}."
+  "models.listFailed": "No se pudo obtener la lista de modelos de {name}.",
+  "question.answered": "Esta es la respuesta a tu pregunta de opciones «{question}».\n\n{answer}",
+  "secret.completion.own": "Sobre la entrada secreta «{label}» ({id}) que solicitaste: {result}",
+  "secret.completion.room": "Sobre la entrada secreta «{label}» ({id}) solicitada en la sala {roomId}: {result}",
+  "secret.completion.savedFile": "Se ha registrado. Guardado en: {path}\nHaz que el programa que lo necesita lea este archivo y lo pase a la entrada estándar o a una API de autenticación. {care}",
+  "secret.completion.direct": "Se ha registrado. Pásalo directamente al programa que lo necesita mediante la vía aprobada de resolución de secretos. {care}",
+  "secret.completion.care": "Si el servidor y el asiento usan usuarios distintos, pásalo directamente al programa por una vía de administración aprobada. No muestres el valor ni lo escribas en la conversación, la salida de herramientas, los registros o Git.",
+  "secret.completion.cancelled": "La entrada se ha cancelado."
 }

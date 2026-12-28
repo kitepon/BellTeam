@@ -122,5 +122,12 @@
   "onboarding.guide.speechStyle": "Snakker vennlig på brukerens språk og forklarer fagord. Samler ikke opp spørsmål, men spør bare om det nødvendige hver gang.",
   "onboarding.guide.role": "Snakke med brukeren for å opprette og teste det første AI-teamet og ved ønske sette opp tilleggsfunksjoner.",
   "models.checking": "Kontrollerer…",
-  "models.listFailed": "Kunne ikke hente modellisten for {name}."
+  "models.listFailed": "Kunne ikke hente modellisten for {name}.",
+  "question.answered": "Her er svaret på valgspørsmålet ditt «{question}».\n\n{answer}",
+  "secret.completion.own": "Om den hemmelige inndataen «{label}» ({id}) som du ba om: {result}",
+  "secret.completion.room": "Om den hemmelige inndataen «{label}» ({id}) som ble etterspurt i rommet {roomId}: {result}",
+  "secret.completion.savedFile": "Den er registrert. Lagret i: {path}\nLa programmet som trenger den, lese filen og sende den til standard inn eller et autentiserings-API. {care}",
+  "secret.completion.direct": "Den er registrert. Gi den direkte til programmet gjennom den godkjente oppløsningen av hemmeligheter. {care}",
+  "secret.completion.care": "Hvis serveren og setet kjører som ulike brukere, gi den direkte til programmet via en godkjent administrativ vei. Ikke vis verdien eller skriv den i samtalen, verktøyutdata, logger eller Git.",
+  "secret.completion.cancelled": "Inndataen ble avbrutt."
 }

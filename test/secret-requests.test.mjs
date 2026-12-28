@@ -5,6 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { SecretRequests, secretCompletionMessage } from '../src/secret-requests.mjs'
+import { OwnerQuestions, ownerAnswerMessage } from '../src/owner-questions.mjs'
+import { createUsageApi } from '../src/usage/http-api.mjs'
+import { Readable } from 'node:stream'
 import { Diagnostics } from '../src/diagnostics.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
 import { callBellTeamTool } from '../src/mcp-tools.mjs'
@@ -279,4 +282,31 @@ test('oneTime request keeps the value in memory only, offers no 1Password, and r
   const [first, second] = await Promise.allSettled([service.resolveValue(request.id), service.resolveValue(request.id)])
   assert.equal(first.value, 'one-time-code')
   assert.match(second.reason.message, /SECRET_REQUEST_CLOSED/u)
+})
+
+test('the Owner app language travels from the answer header to the message the Bot gets; ja and no header stay Japanese', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-secret-locale-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const sent = []
+  const members = new Map([['bot-a', { id: 'bot-a' }]])
+  const secrets = new SecretRequests({ root, bots: members, rooms: new Map(), notify: async item => sent.push(secretCompletionMessage(item)) })
+  const questions = new OwnerQuestions({ root, bots: members, notify: async item => sent.push(ownerAnswerMessage(item)) })
+  await secrets.initialize(); await questions.initialize()
+  t.after(() => secrets.close())
+  const api = createUsageApi({ secretRequests: secrets, ownerQuestions: questions, authMode: () => 'local' })
+  const post = async (path, language, body) => {
+    const request = Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), { method: 'POST', socket: {},
+      headers: { 'content-type': 'application/json', ...(language ? { 'accept-language': language } : {}) } })
+    await api(request, { writeHead() {}, setHeader() {}, end() {} }, new URL(path, 'http://localhost'))
+  }
+  for (const language of ['en-US', undefined]) {
+    const secret = await secrets.create({ botId: 'bot-a', toolId: 'github', label: 'token', message: 'm' })
+    await post(`/api/secret-requests/${secret.id}/cancel`, language, {})
+    const question = await questions.create({ botId: 'bot-a', question: 'q', options: ['a', 'b'] })
+    await post(`/api/owner-questions/${question.id}/answer`, language, { choice: 'a', locale: 'fr' })
+  }
+  assert.match(sent[0], /^About the secret input "token" \(.+\) that you requested: The input was cancelled\.$/u)
+  assert.equal(sent[1], 'This is the answer to your choice question "q".\n\na')
+  assert.match(sent[2], /^あなたが依頼した「token」の秘密情報入力（.+）について、入力は取り消されました。$/u)
+  assert.equal(sent[3], 'あなたが選択肢で尋ねた「q」への回答です。\n\na')
 })

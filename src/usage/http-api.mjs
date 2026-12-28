@@ -33,6 +33,12 @@ export function localizingModelsResponse(response, acceptLanguage) {
   } }
 }
 
+// The Owner's app language for the message the Bot conversation gets (absent = ja); it comes from the header, never the body.
+const ownerLocale = request => {
+  const locale = resolveLocale(request.headers?.['accept-language'])
+  return locale === 'ja' ? undefined : locale
+}
+
 export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, developerAccessAllowed = distributionDeveloperAccess }) {
   // a374: the setup record crosses the usage IPC with its six fields; the notice for a retired AI is added here.
   // a451: an install takes minutes and is one long usage operation. Answer when it has visibly started (the parent copy shows busy) or has ended.
@@ -315,9 +321,10 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         return json(response, 400, { error: 'SECRET_REQUEST_INVALID' })
       }
       const body = await readJson(request, 131072)
+      const locale = ownerLocale(request)
       const result = action === 'submit'
-        ? await secretRequests.submit(id, body?.source === undefined ? body?.value : body, await context('secrets.submit'))
-        : await secretRequests.cancel(id, await context('secrets.cancel'))
+        ? await secretRequests.submit(id, body?.source === undefined ? body?.value : body, await context('secrets.submit'), locale)
+        : await secretRequests.cancel(id, await context('secrets.cancel'), locale)
       return json(response, 200, { request: result })
     }
     if (url.pathname.startsWith('/api/owner-questions')) {
@@ -330,7 +337,9 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       const [, id, action] = match
       if (request.method === 'GET' && !action) return json(response, 200, { question: ownerQuestions.read ? await ownerQuestions.read(id, await context('questions.get')) : ownerQuestions.get(id) })
       if (request.method !== 'POST' || !action || internal) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-      return json(response, 200, { question: await ownerQuestions.answer(id, await readJson(request, 65536), await context('questions.answer')) })
+      const { locale: _, ...input } = await readJson(request, 65536) ?? {}
+      const locale = ownerLocale(request)
+      return json(response, 200, { question: await ownerQuestions.answer(id, locale ? { ...input, locale } : input, await context('questions.answer')) })
     }
     return false
   }
