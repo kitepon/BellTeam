@@ -5,7 +5,7 @@ const reserved = lane => lane === 'callback' || lane === 'continuation'
 const exact = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).sort().join(',') === keys.split(',').sort().join(',')
 const validId = value => Number.isSafeInteger(value) && value > 0
-export const conversationStreamError = code => Object.assign(new Error(code), { code, outcome: 'unknown' })
+export const conversationStreamError = code => Object.assign(new Error(code), { code, outcome: 'unknown', status: 503 })
 const check = (condition, reason) => { if (!condition) throw Object.assign(conversationStreamError('CONVERSATION_STREAM_INVALID'), { reason }) }
 // 1fc891ba: the invalid frame itself never reached a log. Frame type and key names only (no values), from fixed spellings.
 const frameShape = frame => {

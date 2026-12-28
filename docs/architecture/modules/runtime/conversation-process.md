@@ -48,6 +48,13 @@ The wire already sends a status-less error as 503 (`conversation-channel.mjs`), 
 | child disconnects (`CONVERSATION_IPC_DISCONNECTED`) | connected | 503 | `SERVER_HTTP_503` |
 | child disconnects during the Body's own stop | already cut | none delivered | nothing |
 
+| Fault other than a disconnect (`CONVERSATION_STREAM_INVALID`, `STREAM_IDLE`, `STREAM_ABORTED`, `STREAM_UNCONSUMED`, `JSON_INVALID`, `BODY_TOO_LARGE`) | HTTP | Filed |
+|---|---|---|
+| client connected | 503 | `SERVER_HTTP_503` (warn, code only, no stack) |
+| client already cut | none delivered | nothing |
+
+The cause of these faults is the parent's `CONVERSATION_PARENT_PEER_FAILED` line (conversation/process.md). A route with its own fallback (`error.status ?? 400` or `502`, for example `http-bot-api.mjs`) answers 503 if such an error reaches it.
+
 Without `status` the parent skips the typed branch of `respondHttpError` and files `SERVER_HTTP_500` for a cut client (BugHub `401cb849`, r16 Body stop).
 
 ## 初期sourceの検証範囲
