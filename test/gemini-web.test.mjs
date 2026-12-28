@@ -716,7 +716,7 @@ test('gw46: English connector consent cards (Allow once) are caught like the Jap
 })
 
 // gw47: fake page where a card has 許可しない / 今回のみ許可 / 常に許可 (or EN); a real mouse press on a button runs its onPress.
-const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs } = {}) => {
+const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs, foreground } = {}) => {
   
   const state = { cards: [labels], pressed: [], calls: [], pasted: 0, reply: null }
   // gw68: a live button keeps its attributes across Runtime.evaluate calls (one element per card array and position, as in the real DOM); a replaced card is a new array.
@@ -733,9 +733,11 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
     querySelector: s => (s.includes('ql-editor') ? input : /^button\[data-bt-allow-press=/u.test(s) ? buttons().find(e => s === `button[data-bt-allow-press="${e.attrs['data-bt-allow-press']}"]`) ?? null : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, getComputedStyle: () => ({ visibility: 'visible' }), setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
     state.calls.push(m + (m === 'Runtime.evaluate' && /behavior: 'instant'/u.test(p.expression) ? ':rect' : ''))
+    if (state.throwFront && m === 'Page.bringToFront') throw new Error('no front')
+    if (state.onSendClick && m === 'Runtime.evaluate' && p.expression.endsWith('?.click()') && p.expression.includes('send-button')) state.onSendClick()
     if (m === 'Input.dispatchMouseEvent' && p.type === 'mousePressed') { const b = buttons().find(e => e.i * 100 + 25 === p.x); state.pressed.push(b?.innerText); if (/^(?:常に許可|Always allow|許可する)$/iu.test(b?.innerText)) onAlways(state); if (state.late && Date.now() >= state.late.at) state.late.done = true }
     return m === 'Runtime.evaluate' ? { result: { value: await runInNewContext(p.expression, sandbox) } } : {} } }
-  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs, ...(replyTimeoutMs ? { replyTimeoutMs } : {}) }) }
+  return { state, page: createGeminiPage({ cdp, pollMs: 1, settleMs, ...(replyTimeoutMs ? { replyTimeoutMs } : {}), ...(foreground ? { foreground } : {}) }) }
 }
 for (const labels of [['許可しない', '今回のみ許可', '常に許可'], ["Don't allow", 'Allow once', 'Always allow']]) {
   test(`gw47: ${labels[2]}: awaitReply presses only the always-allow button, logs once, and keeps waiting for the real reply (gw47-await-allow)`, async () => {
@@ -958,11 +960,29 @@ test('gw49: a stop signal during the post-allow wait ends send at once with GEMI
   page.useSignal(ac.signal)
   try { const t = Date.now(); await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_STOPPED'); assert.ok(Date.now() - t < 1000); assert.equal(state.pasted, 0) } finally { console.warn = warn }
 })
-test('gw48: a generation that starts at the paste instant fails without sending (gw48-paste-race)', async () => {
+test('gw48: a generation that starts at the paste instant is waited out, then sent once, within the one send deadline (gw48-paste-race)', async () => {
   const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
-  let calls = 0; state.cards = []; state.stopAt = () => ++calls === 2 // the dry look sees no Stop, the pasting look does
-  await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /started generating/u.test(err.message))
-  assert.equal(state.pasted, 0)
+  let calls = 0, ready = 0; state.cards = []; state.stopAt = () => ++calls === 2 // the dry look sees no Stop, the pasting look does
+  await page.send('hello', [], () => { ready++; assert.equal(state.pasted, 1, 'onReady fires after the paste') })
+  assert.equal(state.pasted, 1); assert.equal(ready, 1)
+  const b = consentPage(['許可しない', '今回のみ許可', '常に許可'], { replyTimeoutMs: 60 })
+  let looks = 0; b.state.cards = []; b.state.stopAt = () => ++looks % 2 === 0 // idle on every dry look, busy on every pasting look
+  await assert.rejects(b.page.send('hello', [], () => assert.fail('onReady')), { code: 'GEMINI_WEB_REPLY_TIMEOUT' })
+  assert.equal(b.state.pasted, 0)
+})
+test('r50: a stop while send waits for the foreground lock fires no onReady and sends nothing (gw50-lock-stop)', async () => {
+  const ac = new AbortController()
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { foreground: async fn => { ac.abort(); return fn() } })
+  page.useSignal(ac.signal); state.cards = []
+  await assert.rejects(page.send('hello', [], () => assert.fail('onReady')), { code: 'GEMINI_WEB_STOPPED' })
+  assert.ok(!state.calls.some(m => m.startsWith('Input.') || m === 'Page.bringToFront')); assert.ok(!state.clicked)
+})
+test('r50: onReady has fired exactly once before the fallback click when bringToFront throws (gw50-ready-fallback)', async () => {
+  let ready = 0, atClick = null
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { foreground: fn => { state.throwFront = true; return fn() } })
+  state.cards = []; state.onSendClick = () => { atClick = ready }
+  await page.send('hello', [], () => ready++)
+  assert.equal(ready, 1); assert.equal(atClick, 1)
 })
 test('g0e: seat-port passes { data, mime } images through without reading a file and still reads path strings as png (g0e-seat-port-images)', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'gw-'))

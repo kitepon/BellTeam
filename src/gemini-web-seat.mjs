@@ -29,6 +29,8 @@ const browserWait = (error, botId) => {
   try { process.stderr.write(`BellTeam gemini-web waits for the browser: ${botId} ${error.code}\n`) } catch { /* logging only */ }
   return Object.assign(new Error(`ブラウザの再起動を待ってから届けます (${botId})`, { cause: error }), { code: 'BOT_BROWSER_WAIT', status: 503, effect: 'not_started' })
 }
+// A turn refused with one of these is asked again under the same ID, so it runs no turn-end report (gemini-web-seat.md "Turn-end report").
+const REQUEUED = new Set(['BOT_AWAITING_USER', 'BOT_RATE_LIMIT_WAIT', 'BOT_BROWSER_WAIT', 'BOT_UPDATE_HOLD'])
 const loginRefusal = (notice, botId) => Object.assign(new Error(`${notice ?? NOTICE} (${botId})`),
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: GEMINI_WEB_LOGIN })
 
@@ -42,6 +44,7 @@ export class GeminiWebSeats {
     this.ends = new Map() // botId -> promise settled when that turn's finally has cleared tails/running (BR-N2: a drain after a stop must not meet SEAT_TURN_RUNNING)
     this.refused = new Set() // botIds that turned a delivery away while busy: the turn's end re-drains the queue
     this.mains = new Map() // botId -> the job of the turn in tails
+    this.reports = new Map() // botId -> startedAt of the oldest delivered turn whose report has not run yet
     this.steers = new Map() // steer job -> {pasted, halted} (gemini-web-seat.md "Steer into a running turn")
     this.streams = new Map() // botId -> {launch, n, cursor, tail}
     this.launches = 0
@@ -101,14 +104,14 @@ export class GeminiWebSeats {
     this.mains.set(bot.id, job)
     let end
     this.ends.set(bot.id, new Promise(resolve => { end = resolve }))
-    let temporary = [], turnToken = null, completed = false
+    let temporary = [], turnToken = null, completed = false, requeued = false
+    const startedAt = this.now()
     try {
       check()
       this.gate(bot)
       // Images with bytes go to the port in memory: a 0600 /tmp file of this uid is unreadable to the port's uid (EACCES). Only path-only images and non-image files use temporary files.
       const inline = images.filter(image => typeof image.data === 'string').map(image => ({ data: image.data, mime: image.mime || 'image/png' }))
       temporary = await this.imageFiles(images.filter(image => typeof image.data !== 'string'), files)
-      const startedAt = this.now()
       // IT-01: the tool-image tray of this main turn; a fork never opens one (forkInquiry).
       turnToken = this.imageTray?.beginTurn(bot.id) ?? null
       const stream = this.stream(bot.id)
@@ -164,15 +167,24 @@ export class GeminiWebSeats {
       if (!transcript && onAnswer && !this.displays() && text.trim()) await onAnswer(text)
       await onStatus?.('delivered')
       completed = true
-      onTurnEnd?.({ startedAt, endedAt: this.now() })
+      if (onTurnEnd && !this.reports.has(bot.id)) this.reports.set(bot.id, startedAt)
       return transcript ? text : { delivery: 'delivered' }
+    } catch (error) {
+      requeued = REQUEUED.has(error?.code)
+      throw error
     } finally {
       await this.removeImages(temporary).catch(() => {})
       this.tails.delete(bot.id)
       this.mains.delete(bot.id)
       this.ends.delete(bot.id); end()
       if (this.refused.delete(bot.id)) this.emitQueue({ bot: { id: bot.id } })
-      if (turnToken !== null) await this.endTray(bot.id, turnToken, completed, transcript)
+      const followUps = turnToken !== null ? await this.endTray(bot.id, turnToken, completed, transcript) : 0
+      // Only this turn's own onTurnEnd is called (an earlier delivery's lease is gone), and never ahead of an image follow-up or into a running turn.
+      const since = this.reports.get(bot.id)
+      if (since !== undefined && onTurnEnd && !requeued && !job.stopped && !followUps && !this.tails.has(bot.id)) {
+        this.reports.delete(bot.id)
+        onTurnEnd({ startedAt: since, endedAt: this.now() })
+      }
     }
   }
 
@@ -239,9 +251,10 @@ export class GeminiWebSeats {
   // A transcript (Owner) turn returns its reply text to the caller, so the send waits one macrotask: the reply row precedes the attachment row. shortcut: setImmediate is ordering, not a guarantee; upgrade if the caller exposes its reply-row completion.
   async endTray(botId, token, completed, transcript) {
     const end = () => (completed ? this.imageTray.flushTurn(botId, token) : this.imageTray.discardTurn(botId, token))
-      .catch(error => process.stderr.write(`BellTeam gemini-web image tray: ${botId}: ${error?.code ?? error?.message}\n`))
-    if (completed && transcript) setImmediate(end)
-    else await end()
+      .then(result => result?.delivered ?? 0)
+      .catch(error => { process.stderr.write(`BellTeam gemini-web image tray: ${botId}: ${error?.code ?? error?.message}\n`); return 0 })
+    if (completed && transcript) { setImmediate(end); return 0 }
+    return end()
   }
 
   // fork.md "gemini-web": a disposable, stateless fork of the Bot's chat (ask_readonly). It touches none of tails/running/waits/streams/seatStream:
@@ -302,6 +315,7 @@ export class GeminiWebSeats {
   // Stop: the driver presses Gemini's stop button; the running turns end as stopped.
   // reason 'update' (H11): the row also says a BellTeam update interrupted it, and stop waits (bounded) until each job's stopped status is saved, so a caller answering after it never races the write.
   async stop(bot, { reason } = {}) {
+    this.reports.delete(bot.id)
     const jobs = this.jobsOf(bot.id), held = new Set()
     // A steer not yet typed is halted, not stopped: the driver refuses it and its delivery stays queued.
     const halt = job => {
@@ -350,7 +364,7 @@ export class GeminiWebSeats {
   }
 
   // Deletion or an explicit close: the Bot's login notice and stream state go with it.
-  forget(botId) { this.clear(botId); this.streams.delete(botId); Promise.resolve(this.imageTray?.forget(botId)).catch(() => {}) }
+  forget(botId) { this.clear(botId); this.streams.delete(botId); this.reports.delete(botId); Promise.resolve(this.imageTray?.forget(botId)).catch(() => {}) }
 
   close() { this.unwatch?.() }
 }

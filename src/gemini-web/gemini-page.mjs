@@ -286,7 +286,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       // gw48: an unanswered card poisons the thread: allow it, then wait out the generation it resumes (follow-up cards are allowed too). Right after a click Stop is not rendered yet, so idle counts only once it has lasted settleMs.
       const giveUpAt = Date.now() + replyTimeoutMs // self-exit: a Stop button that never goes away must not hang the seat turn
       // gw49: Stop can stay on screen after the reply has finished (ghost): when the last reply is finished and the page has not changed for settleMs, press Stop (2 tries).
-      let quietSince = Date.now(), afterClick = false, look = await prepare(true), ghostSig = null, ghostSince = 0, ghostPresses = 0
+      let quietSince = Date.now(), afterClick = false, look = await prepare(true), ghostSig = null, ghostSince = 0, ghostPresses = 0, prep
+      for (;;) {
       while (look?.consent || look?.busy || (afterClick && Date.now() - quietSince < settleMs)) {
         if (Date.now() >= giveUpAt) throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
         if (look?.consent && await allowConsent(look.consent, ' in the thread, nothing sent')) afterClick = true
@@ -300,10 +301,10 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await sleep(pollMs)
         look = await prepare(true)
       }
-      onReady?.() // the thread is clear: the paste is next (gw69)
-      const prep = await prepare(false)
-      if (prep?.consent) throw fail('GEMINI_WEB_CONNECTOR_CONSENT', 'unanswered connector consent card in the thread, nothing sent ' + JSON.stringify(prep.consent))
-      if (prep?.busy) throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'the thread started generating before the paste')
+      prep = await prepare(false) // looks again in the same page call before pasting
+      if (!prep?.consent && !prep?.busy) break
+      look = prep // r50: a card or a generation appeared since the dry look: nothing is pasted, back to the same bounded wait
+      }
       if (typeof prep === 'string' || !prep) throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[prep] ?? String(prep))
       // Submitted = the composer emptied; a click on a dead composer must not count as sent. Null when submitted, else the diagnostic.
       const verify = () => prep.inputLenBefore ? evaluate(`(async () => {
@@ -321,6 +322,9 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       let diag
       // The foreground window: bringToFront + real mouse/key input + the short submit check, one tab at a time (README section 4).
       const submitted = await foreground(async () => {
+        // r50: the point of no return. Both stay ahead of any await and outside the try: a stop during the lock wait sends nothing, and the fallback click never sends without onReady.
+        if (signal?.aborted) throw stopped()
+        onReady?.()
         try {
           await cdp.send('Page.bringToFront') // a background tab ignores input
           await press(prep.ex, prep.ey) // focus the composer with a real click
