@@ -1,4 +1,4 @@
-// Single owner of clone lifecycles and taskKey leases (seat-clones README §3, §5-§7).
+// Single owner of clone lifecycles and taskKey leases, 0..N per clone (seat-clones README §3, §5-§7).
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -8,6 +8,10 @@ import * as workspaces from './workspace.mjs'
 export const FOLD_SETTLE_MS = 60_000
 const REMIND_MS = [5, 15, 60].map(minutes => minutes * 60_000)
 const RETENTION_MS = 24 * 60 * 60_000
+const SPAWN_GAP_MS = 55_000
+// AGAIN_MIN of the nudge: how long a clone that took nothing keeps the same tasks from counting again.
+const BACKOFF_MS = [1, 5, 15].map(minutes => minutes * 60_000)
+const UNCONFIRMED_MS = 10 * 60_000
 const LEASE_FREE = new Set(['folded', 'cleaned'])
 const HELD = new Set(['spawning', 'running', 'resuming', 'folding_prepare'])
 const WAITING = new Set(['spawning', 'resuming'])
@@ -22,11 +26,15 @@ export function cloneSessionName(botId, cloneId) {
   return `${prefix}-clone-${cloneId}`
 }
 
-const ended = task => ['done', 'retired', 'blocked'].includes(task.status) || task.openWait === 'other_wait'
+const keysOf = clone => Object.keys(clone.keys)
+const holdsNothing = clone => !keysOf(clone).length && !clone.dropped.length
+const handedBack = (key, task) => key.confirmed && task.status === 'ready' && task.holderSession == null && task.openWait === 'none'
+const ended = (key, task) => ['done', 'retired'].includes(task.status)
+  || (task.openWait !== 'process_wait_own' && (['blocked', 'pending'].includes(task.status) || task.openWait === 'other_wait' || handedBack(key, task)))
 
 export async function createCloneManager({ stateFile, members, lattice, execution, conversation, release = '', paused,
   workspace = workspaces, now = Date.now, newId = () => randomBytes(6).toString('hex'), log = () => {} }) {
-  let data = { clones: {}, unsupported: {}, stopped: false }
+  let data = { clones: {}, unsupported: {}, spawns: {}, stopped: false }
   try { data = JSON.parse(await readFile(stateFile, 'utf8')) }
   catch (error) { if (error.code !== 'ENOENT') throw error }
   // AiControl owns the pause: its value at child start replaces the saved one.
@@ -39,7 +47,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   let queue = Promise.resolve()
 
   const all = () => Object.values(data.clones)
-  const leaseFor = taskKey => all().find(clone => clone.taskKey === taskKey && !LEASE_FREE.has(clone.state))
+  const leaseFor = taskKey => all().find(clone => clone.keys[taskKey] && !LEASE_FREE.has(clone.state))
+  const launched = sessionName => all().find(clone => clone.sessionName === sessionName && LAUNCHED.has(clone.state))
   const save = () => writeAtomic(stateFile, data)
   // Mutations run one at a time; the lock-free reads below answer neighbours that call back during one.
   const locked = task => {
@@ -64,14 +73,13 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const taskStates = async keys => keys.length ? (await lattice.taskStates({ taskKeys: keys })).states : {}
 
   const taskText = clone => [
-    `# Clone task ${clone.taskKey}`,
-    clone.title,
+    `# Clone ${clone.cloneId}`,
     clone.prompt,
-    `Your only task is ${clone.taskKey}. Work in ${clone.cloneDir}; put non-git deliverables in out/.`,
+    'You are a clone seat. Start only ready tasks with todo start; each one you start is yours. Never start, retract, finish or edit a task you did not start.',
+    `You may take several related tasks one after another. Finish or retract each of your own before you stop. Work in ${clone.cloneDir}; put non-git deliverables in out/.`,
     'For repository work create a worktree with: bellteam-clone-worktree <repoPath> [baseRef]',
     'Declare your witness (todo independence witness declare) before todo start.',
     'Do not edit docs, memory or files outside your folder; the main seat adopts your work after the fold.',
-    clone.unjudged ? 'CONFLICT_STATUS: unjudged' : '',
   ].filter(Boolean).join('\n\n')
 
   // Only for a launch that certainly never started.
@@ -81,6 +89,21 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
   const preserve = (clone, reason) => { clone.reason = reason; clone.remindAt = 0; move(clone, 'failed_preserved') }
   const fold = (clone, reason) => { clone.reason = reason; clone.foldAt = now(); move(clone, 'folding_prepare') }
+  // A clone that never got a start through holds its offered tasks back for a while, so it is not respawned every tick.
+  const backOff = clone => {
+    if (clone.everStarted) return
+    const { backoff } = data.spawns[clone.botId] ??= { backoff: {} }
+    for (const key of clone.offered) {
+      const step = backoff[key]?.step ?? 0
+      backoff[key] = { step: step + 1, until: now() + BACKOFF_MS[Math.min(step, BACKOFF_MS.length - 1)] }
+    }
+  }
+  const giveUp = (clone, reason) => {
+    if (!holdsNothing(clone)) return preserve(clone, reason)
+    if (reason !== 'stopped') backOff(clone)
+    clone.forced = true
+    fold(clone, reason)
+  }
 
   const outcome = async (clone, state, error) => {
     if (data.clones[clone.cloneId] !== clone || clone.state !== state) return
@@ -94,11 +117,11 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (error.code === 'CLONE_UNSUPPORTED') {
       data.unsupported[clone.botId] = { harness: clone.bot.harness, release }
       if (state === 'spawning') await discard(clone)
-      else preserve(clone, 'launch_failed')
+      else giveUp(clone, 'launch_failed')
     } else if (error.code === 'CLONE_RESUME_UNAVAILABLE') clone.noResume = true
     else if (error.effect !== 'not_started') return
     else if (state === 'spawning') await discard(clone)
-    else if (error.permanent) preserve(clone, 'launch_failed')
+    else if (error.permanent) giveUp(clone, 'launch_failed')
   }
 
   // Outside the lock: a launch can take far longer than the lattice effect that asked for it.
@@ -109,7 +132,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       ...target(clone), bot: await members.bot(clone.botId) ?? clone.bot, project: clone.bot.project, cwd: clone.cloneDir, resume: state === 'resuming' && !clone.noResume, origin: 'sweep',
       envOverrides: { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: clone.cloneId, THROUGHLINE_PROJECT_PATH: clone.bot.project },
       addendumPrompt: taskText(clone),
-      initialPrompt: `Read ${join(clone.cloneDir, workspaces.META, 'CLONE_TASK.md')} and carry out task ${clone.taskKey}.`,
+      initialPrompt: `Read ${join(clone.cloneDir, workspaces.META, 'CLONE_TASK.md')} and follow it.`,
     })).then(() => null, error => error)
       .then(error => locked(() => outcome(clone, state, error)))
       .catch(error => log('launch outcome', error))
@@ -117,39 +140,57 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     launches.set(clone.cloneId, run)
   }
 
-  const dispatch = ({ botId, readyTasks, inProgressCloneTasks = [] }) => locked(async () => {
-    const claimed = []
-    const bot = await members.bot(botId)
-    const known = data.unsupported[botId]
-    if (bot && !bot.terminalId && !data.stopped && !barred.has(botId)
-      && !(known && known.harness === bot.harness && known.release === release)) {
-      const offered = new Set(readyTasks.map(task => task.taskKey))
-      const states = await taskStates(readyTasks.filter(task => !leaseFor(task.taskKey)).map(task => task.taskKey))
-      for (const task of readyTasks) {
-        const state = states[task.taskKey]
-        if (leaseFor(task.taskKey) || state?.status !== 'ready' || state.holderSession != null) continue
-        // A conflicting task that is not on offer is already active.
-        if (task.conflict?.conflictsWith?.some(key => !offered.has(key) || claimed.includes(key) || leaseFor(key))) continue
-        const cloneId = newId()
-        const clone = {
-          cloneId, botId, taskKey: task.taskKey, sessionName: cloneSessionName(botId, cloneId),
-          cloneDir: join(bot.project, 'work', '.clones', cloneId),
-          bot: { id: bot.id, project: bot.project, harness: bot.harness },
-          title: task.title, prompt: task.prompt, unjudged: task.conflict === 'unjudged',
-          state: 'spawning', startedAt: now(), turns: 0, turnsSinceLaunch: 0, zeroTurnLaunches: 0, turnIds: [], reminders: 0,
-        }
-        data.clones[cloneId] = clone
-        await save()
-        try { await workspace.createWorkspace(clone.cloneDir, taskText(clone)) }
-        catch (error) { log('workspace', error); await discard(clone); continue }
-        claimed.push(task.taskKey)
-        launch(clone)
+  const dispatch = ({ botId, mainRunning, allowSpawn = true, nudgePrompt = '', readyTasks, inProgressCloneTasks = [] }) => locked(async () => {
+    // A bind that never arrived is repaired from the holder the chart shows.
+    for (const { taskKey, sessionName } of inProgressCloneTasks) {
+      const clone = launched(sessionName)
+      if (clone?.botId === botId && !leaseFor(taskKey)) {
+        clone.keys[taskKey] = { confirmed: true, boundAt: now() }
+        clone.everStarted = true
       }
     }
-    const heldTaskKeys = [...new Set([...readyTasks.map(task => task.taskKey), ...inProgressCloneTasks])]
+    const spawnedCloneId = mainRunning === true && allowSpawn ? await spawn(botId, nudgePrompt, readyTasks) : null
+    const heldTaskKeys = [...new Set([...readyTasks, ...inProgressCloneTasks].map(task => task.taskKey))]
       .filter(key => HELD.has(leaseFor(key)?.state))
-    return { claimedTaskKeys: claimed, heldTaskKeys }
+    return { spawnedCloneId, heldTaskKeys }
   })
+
+  const spawn = async (botId, prompt, readyTasks) => {
+    const spawns = data.spawns[botId] ??= { backoff: {} }
+    const offered = new Set(readyTasks.map(task => task.taskKey))
+    // A task that left ready starts over.
+    for (const key of Object.keys(spawns.backoff)) if (!offered.has(key)) delete spawns.backoff[key]
+    const bot = await members.bot(botId)
+    const known = data.unsupported[botId]
+    if (!bot || bot.terminalId || data.stopped || barred.has(botId)
+      || (known && known.harness === bot.harness && known.release === release)) return null
+    if (all().some(clone => clone.botId === botId && LAUNCHED.has(clone.state) && !keysOf(clone).length && !clone.turns)) return null
+    if (spawns.at <= now() && now() - spawns.at < SPAWN_GAP_MS) return null
+    const candidates = readyTasks.filter(task => !leaseFor(task.taskKey) && !(spawns.backoff[task.taskKey]?.until > now()))
+    if (!candidates.length) return null
+    const states = await taskStates([...new Set(candidates.flatMap(task => [task.taskKey, ...task.conflict?.conflictsWith ?? []]))])
+    const demand = candidates.filter(task => {
+      const state = states[task.taskKey]
+      return state?.status === 'ready' && state.holderSession == null
+        && !task.conflict?.conflictsWith?.some(key => leaseFor(key) || states[key]?.status === 'in-progress')
+    })
+    if (!demand.length) return null
+    const cloneId = newId()
+    const clone = {
+      cloneId, botId, sessionName: cloneSessionName(botId, cloneId),
+      cloneDir: join(bot.project, 'work', '.clones', cloneId),
+      bot: { id: bot.id, project: bot.project, harness: bot.harness },
+      prompt, keys: {}, dropped: [], offered: demand.map(task => task.taskKey), everStarted: false,
+      state: 'spawning', startedAt: now(), turns: 0, turnsSinceLaunch: 0, zeroTurnLaunches: 0, turnIds: [], reminders: 0,
+    }
+    data.clones[cloneId] = clone
+    spawns.at = now()
+    await save()
+    try { await workspace.createWorkspace(clone.cloneDir, taskText(clone)) }
+    catch (error) { log('workspace', error); await discard(clone); return null }
+    launch(clone)
+    return cloneId
+  }
 
   // Kills the clone's own commands and its session; both must be confirmed before anything is captured.
   const stopWriters = async (clone, force) => {
@@ -159,14 +200,20 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
 
   const phaseOne = async clone => {
-    const force = data.stopped || barred.has(clone.botId) || now() - clone.foldAt >= FOLD_SETTLE_MS
-    if (!force && (await execution.cloneStatus(target(clone))).turn === 'working') return
+    const stopEvent = clone.forced || data.stopped || barred.has(clone.botId)
+    const force = stopEvent || now() - clone.foldAt >= FOLD_SETTLE_MS
+    if (!stopEvent) {
+      // A turn that began after the idle read goes back to running instead of being killed.
+      const { turn } = await execution.cloneStatus(target(clone))
+      if (turn === 'working' || (await execution.stopClone(target(clone), { force: false })).result === 'busy') return move(clone, 'running')
+    }
     const stopped = await stopWriters(clone, force)
     if (!stopped.commands || !stopped.session) return
     clone.writersStopped = true
     try { clone.manifest = await workspace.capture(clone.cloneDir) }
     catch (error) { log('capture', error); preserve(clone, 'capture_failed'); return }
     clone.remindAt = 0
+    if (holdsNothing(clone) && !workspace.hasArtifacts(clone.manifest)) return move(clone, 'folded')
     move(clone, 'awaiting_main_adopt')
   }
 
@@ -174,16 +221,18 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const manifest = clone.manifest
     const files = manifest?.files ?? []
     return [
-      `Clone ${clone.cloneId} finished with task ${clone.taskKey} (${clone.state === 'failed_preserved' ? 'preserved after a failure: ' : ''}${clone.reason}).`,
+      `Clone ${clone.cloneId} finished (${clone.state === 'failed_preserved' ? 'preserved after a failure: ' : ''}${clone.reason}).`,
+      `Tasks: ${keysOf(clone).join(', ') || 'none'}`,
+      clone.dropped.length ? `Taken over by another session: ${clone.dropped.join(', ')}` : '',
       `Folder: ${clone.cloneDir}`,
       ...(manifest?.worktrees ?? []).map(record => `Worktree ${record.worktreePath}: branch ${record.branch}, head ${record.head}, ${record.commits.length} new commit(s)${record.dirtyPreserved ? ', includes a safety commit' : ''}`),
       ...(manifest?.repositories ?? []).map(path => `Unrecorded repository: ${path}`),
       files.length ? `Files (${files.length}): ${files.slice(0, 50).map(file => file.relativePath).join(', ')}` : '',
       clone.answer ? `Final answer:\n${clone.answer}` : '',
-      clone.evidence ? `Lattice evidence: ${clone.evidence}` : '',
+      ...Object.entries(clone.keys).map(([key, value]) => value.evidence ? `Lattice evidence ${key}: ${value.evidence}` : ''),
       `Throughline clone session: ${clone.sessionName}`,
-      clone.unjudged ? 'CONFLICT_STATUS: unjudged - review carefully before adopting.' : '',
-      clone.reason === 'handed_back' ? 'The task was handed back: run todo start on it before acknowledging.' : '',
+      Object.values(clone.keys).some(key => key.unjudged) ? 'CONFLICT_STATUS: unjudged - review carefully before adopting.' : '',
+      clone.handedBack?.length ? `Handed back: run todo start on ${clone.handedBack.join(', ')} before acknowledging.` : '',
       `When adopted, call clone_fold_ack({ cloneId: "${clone.cloneId}" }).`,
     ].filter(Boolean).join('\n')
   }
@@ -203,7 +252,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (now() < clone.remindAt) return
     const fast = clone.state === 'awaiting_main_adopt' && clone.reason !== 'handed_back' && !workspace.hasArtifacts(clone.manifest)
     try {
-      await conversation.deliverFoldHandoff(clone.botId, { handoffId: randomUUID(), cloneId: clone.cloneId, taskKey: clone.taskKey, message: message(clone) })
+      await conversation.deliverFoldHandoff(clone.botId, { handoffId: randomUUID(), cloneId: clone.cloneId, taskKeys: keysOf(clone), message: message(clone) })
     } catch (error) { log('handoff', clone.cloneId, error.code ?? error.message); return }
     clone.deliveredAt = now()
     if (fast) return move(clone, 'folded')
@@ -211,37 +260,74 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (clone.state === 'awaiting_main_adopt') move(clone, 'adopting')
   }
 
-  const step = async (clone, task) => {
-    const known = task && task !== 'unknown'
+  // The fold trigger and the nudge need every bound task known; unknown changes nothing.
+  const readKeys = (clone, states) => {
+    let known = true
+    for (const [taskKey, key] of Object.entries(clone.keys)) {
+      const task = states[taskKey]
+      if (!task || task === 'unknown') { known = false; continue }
+      if (task.status === 'in-progress' && task.holderSession != null && task.holderSession !== clone.sessionName) {
+        delete clone.keys[taskKey]
+        clone.dropped.push(taskKey)
+        continue
+      }
+      if (task.holderSession === clone.sessionName || task.status !== 'ready') { key.confirmed = true; clone.everStarted = true }
+      if (task.evidence) key.evidence = task.evidence
+    }
+    return known
+  }
+  const foldIfOver = async (clone, states, known) => {
+    const keys = Object.entries(clone.keys)
+    if (!known || (keys.length ? !keys.every(([taskKey, key]) => ended(key, states[taskKey])) : !clone.turns)) return false
+    clone.handedBack = keys.filter(([taskKey, key]) => handedBack(key, states[taskKey])).map(([taskKey]) => taskKey)
+    const unbound = !keys.length
+    if (unbound) backOff(clone)
+    fold(clone, clone.handedBack.length ? 'handed_back' : unbound ? 'unbound' : 'ended')
+    await phaseOne(clone)
+    return true
+  }
+  const resume = clone => {
+    move(clone, 'resuming')
+    if (clone.zeroTurnLaunches >= 3) return giveUp(clone, 'crash_loop')
+    launch(clone)
+  }
+  const nudge = async (clone, states) => {
+    const keys = Object.entries(clone.keys)
+    const open = keys.filter(([taskKey]) => states[taskKey].status === 'in-progress' && states[taskKey].openWait === 'none').map(([taskKey]) => taskKey)
+    const returned = keys.some(([taskKey, key]) => !ended(key, states[taskKey]))
+      ? keys.filter(([taskKey, key]) => handedBack(key, states[taskKey])).map(([taskKey]) => taskKey) : []
+    const text = [
+      open.length ? `Still open: ${open.join(', ')}. Continue, or record why it cannot continue.` : '',
+      returned.length ? `Ready again and still yours: ${returned.join(', ')}. Run todo start to take it up, or say why not.` : '',
+      !keys.length && !clone.turns ? `Read ${join(clone.cloneDir, workspaces.META, 'CLONE_TASK.md')} and follow it.` : '',
+    ].filter(Boolean).join('\n')
+    if (text) await execution.sendClone(clone.sessionName, text, { origin: 'sweep' })
+  }
+
+  const step = async (clone, states) => {
     if (WAITING.has(clone.state)) {
-      if (known && task.openWait !== 'process_wait_own' && ended(task)) { fold(clone, 'task_ended'); return phaseOne(clone) }
+      const known = readKeys(clone, states)
       if (launches.has(clone.cloneId)) return
       const { state } = await execution.cloneStatus(target(clone))
       if (state === 'live' || state === 'hibernated') return move(clone, 'running')
       if (state !== 'absent') return
-      if (clone.state === 'spawning') return discard(clone)
-      if (clone.zeroTurnLaunches >= 3) return preserve(clone, 'crash_loop')
-      return launch(clone)
+      if (await foldIfOver(clone, states, known)) return
+      if (clone.state === 'spawning' && holdsNothing(clone)) return discard(clone)
+      return resume(clone)
     }
     if (clone.state === 'running') {
-      if (!known || task.openWait === 'process_wait_own') return
-      if (ended(task) || task.status === 'pending') { clone.evidence = task.evidence; fold(clone, 'task_ended'); return phaseOne(clone) }
-      if (task.status === 'in-progress' && task.holderSession != null && task.holderSession !== clone.sessionName) {
-        fold(clone, 'main_started')
-        return phaseOne(clone)
-      }
+      const known = readKeys(clone, states)
       const status = await execution.cloneStatus(target(clone))
       if (status.state === 'unknown') return
-      if (status.state === 'absent') {
-        move(clone, 'resuming')
-        if (clone.zeroTurnLaunches >= 3) return preserve(clone, 'crash_loop')
-        return launch(clone)
+      const absent = status.state === 'absent'
+      if (!absent && status.state !== 'hibernated' && status.turn !== 'idle') return
+      // A binding whose write never landed is dropped.
+      for (const [taskKey, key] of Object.entries(clone.keys)) {
+        if (!key.confirmed && states[taskKey]?.status === 'ready' && states[taskKey].holderSession == null && now() - key.boundAt >= UNCONFIRMED_MS) delete clone.keys[taskKey]
       }
-      if (status.turn !== 'idle') return
-      if (task.status === 'ready' && clone.turns > 0) { fold(clone, 'handed_back'); return phaseOne(clone) }
-      if (task.status === 'ready' || task.holderSession === clone.sessionName) {
-        await execution.sendClone(clone.sessionName, `Task ${clone.taskKey} is still open. Continue it, or record why it cannot continue.`, { origin: 'sweep' })
-      }
+      if (await foldIfOver(clone, states, known)) return
+      if (absent) return resume(clone)
+      if (known) await nudge(clone, states)
       return
     }
     if (clone.state === 'folding_prepare') return phaseOne(clone)
@@ -266,21 +352,47 @@ export async function createCloneManager({ stateFile, members, lattice, executio
 
   const tick = () => locked(async () => {
     let states = {}
-    try { states = await taskStates(all().filter(clone => LAUNCHED.has(clone.state)).map(clone => clone.taskKey)) }
+    try { states = await taskStates([...new Set(all().filter(clone => LAUNCHED.has(clone.state)).flatMap(keysOf))]) }
     catch (error) { log('tasks.state', error) }
     // One clone's failure must not stop the sweep for the others; it is retried next time.
     for (const clone of all()) {
-      try { await step(clone, states[clone.taskKey]) }
+      try { await step(clone, states) }
       catch (error) { log('sweep', clone.cloneId, error) }
     }
+  })
+
+  // Called by lattice inside the chart lock, around todo start.
+  const bind = ({ sessionName, taskKey, unjudged = false }) => locked(() => {
+    const clone = launched(sessionName)
+    if (!clone) throw cloneError('CLONE_NOT_RUNNING')
+    const holder = leaseFor(taskKey)
+    if (holder && holder !== clone) throw cloneError('TASK_LEASED_TO_CLONE')
+    clone.keys[taskKey] ??= { confirmed: false, boundAt: now() }
+    if (unjudged) clone.keys[taskKey].unjudged = true
+    clone.dropped = clone.dropped.filter(key => key !== taskKey)
+    return { bound: true }
+  })
+  const confirm = ({ sessionName, taskKey }) => locked(() => {
+    const clone = all().find(item => item.sessionName === sessionName && !LEASE_FREE.has(item.state))
+    if (!clone || (leaseFor(taskKey) ?? clone) !== clone) throw cloneError('CLONE_NOT_RUNNING')
+    clone.keys[taskKey] ??= { boundAt: now() }
+    clone.keys[taskKey].confirmed = true
+    clone.everStarted = true
+    delete data.spawns[clone.botId]?.backoff[taskKey]
+    return { confirmed: true }
+  })
+  const unbind = ({ sessionName, taskKey }) => locked(() => {
+    const clone = all().find(item => item.sessionName === sessionName)
+    if (clone?.keys[taskKey] && !clone.keys[taskKey].confirmed) delete clone.keys[taskKey]
   })
 
   const onCloneTurn = ({ sessionName, turnId, outcome: result, answer }) => locked(() => {
     const clone = all().find(item => item.sessionName === sessionName)
     if (!clone || clone.turnIds.includes(turnId)) return
     clone.turnIds = [...clone.turnIds, turnId].slice(-50)
-    if (result !== 'completed') return
+    // Any finished turn counts for the fold; only a completed one breaks a crash loop.
     clone.turns++
+    if (result !== 'completed') return
     clone.turnsSinceLaunch++
     clone.zeroTurnLaunches = 0
     if (answer) clone.answer = answer
@@ -311,9 +423,11 @@ export async function createCloneManager({ stateFile, members, lattice, executio
         if (!stopped.commands) commandsConfirmed = false
         if (!stopped.session) unconfirmed.add(clone.botId)
         clone.writersStopped = stopped.commands && stopped.session
-        if (clone.state !== 'failed_preserved') preserve(clone, 'stopped')
+        if (clone.state === 'failed_preserved') continue
+        giveUp(clone, 'stopped')
+        if (clone.state === 'folding_prepare') await phaseOne(clone)
       } else if (clone.state === 'folding_prepare') {
-        clone.foldAt = now() - FOLD_SETTLE_MS
+        clone.forced = true
         await phaseOne(clone)
       } else if (clone.state === 'adopting') {
         clone.awaitingAck = false
@@ -325,6 +439,9 @@ export async function createCloneManager({ stateFile, members, lattice, executio
 
   return {
     dispatch,
+    bind,
+    confirm,
+    unbind,
     tick,
     onCloneTurn,
     foldAck,
@@ -345,13 +462,14 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     removeBot: botId => locked(() => {
       for (const clone of all()) if (clone.botId === botId) delete data.clones[clone.cloneId]
       delete data.unsupported[botId]
+      delete data.spawns[botId]
       barred.delete(botId)
     }),
     resolveSession({ sessionName }) {
       const clone = all().find(item => item.sessionName === sessionName && HELD.has(item.state))
       if (!clone) return null
-      const { botId, cloneId, taskKey, cloneDir, state } = clone
-      return { botId, cloneId, taskKey, cloneDir, state }
+      const { botId, cloneId, cloneDir, state } = clone
+      return { botId, cloneId, taskKeys: keysOf(clone), cloneDir, state }
     },
     leaseOf({ taskKey }) {
       const clone = leaseFor(taskKey)
@@ -359,15 +477,15 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     },
     resolveTarget(botId, cloneId) {
       const clone = data.clones[cloneId]
-      if (!clone || clone.botId !== botId) return { route: 'main', taskKey: null, state: 'unknown' }
+      if (!clone || clone.botId !== botId) return { route: 'main', taskKeys: [], state: 'unknown' }
       if (clone.state === 'running') return { route: 'clone', sessionName: clone.sessionName }
       if (WAITING.has(clone.state)) return { route: 'wait' }
-      return { route: 'main', taskKey: clone.taskKey, state: clone.state }
+      return { route: 'main', taskKeys: keysOf(clone), state: clone.state }
     },
     listActive: botId => all().filter(clone => clone.botId === botId && !LEASE_FREE.has(clone.state))
-      .map(({ cloneId, taskKey, state }) => ({ cloneId, taskKey, state })),
+      .map(clone => ({ cloneId: clone.cloneId, taskKeys: keysOf(clone), state: clone.state })),
     listActiveClones: () => all().filter(clone => !LEASE_FREE.has(clone.state))
-      .map(({ cloneId, botId, taskKey, state, startedAt }) => ({ cloneId, botId, taskKey, state, startedAt })),
+      .map(clone => ({ cloneId: clone.cloneId, botId: clone.botId, taskKeys: keysOf(clone), state: clone.state, startedAt: clone.startedAt })),
     // Waits for launches in flight (child quiesce and tests).
     async settled() { await Promise.all(launches.values()); await queue },
   }

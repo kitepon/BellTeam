@@ -88,66 +88,147 @@ async function harness(t) {
     },
   }
   const manager = await createCloneManager(ports)
-  const offer = async (...tasks) => {
-    const result = await manager.dispatch({ botId: 'bot-a', readyTasks: tasks.map(task => typeof task === 'string' ? { taskKey: task, conflict: 'clear' } : task) })
+  const dispatch = async (keys, extra = {}) => {
+    const readyTasks = keys.map(task => typeof task === 'string' ? { taskKey: task, conflict: 'clear' } : task)
+    const result = await manager.dispatch({ botId: 'bot-a', mainRunning: true, nudgePrompt: 'ready tasks', readyTasks, ...extra })
     await manager.settled()
     return result
   }
-  return { world, manager, offer, ports, dir }
+  // Spawns the next clone (one tick later) and, like lattice around todo start, leases the given tasks to it.
+  const offer = async (...keys) => {
+    world.clock += 60_000
+    const { spawnedCloneId } = await dispatch(keys)
+    const sessionName = `bot-a-clone-${spawnedCloneId}`
+    for (const taskKey of keys) {
+      await manager.bind({ sessionName, taskKey })
+      await manager.confirm({ sessionName, taskKey })
+    }
+    return spawnedCloneId
+  }
+  const sweep = async () => { await manager.tick(); await manager.settled() }
+  return { world, manager, dispatch, offer, sweep, ports, dir }
 }
 const own = 'bot-a-clone-000000000001'
 const first = '000000000001'
 const open = (extra = {}) => ({ status: 'in-progress', openWait: 'none', holderSession: own, ...extra })
+const done = { status: 'done', openWait: 'none', holderSession: null, evidence: 'ok' }
+const idle = { state: 'live', turn: 'idle' }
+const turn = (manager, outcome = 'completed') => manager.onCloneTurn({ sessionName: own, turnId: 't1', outcome, answer: 'note' })
 
-test('dispatch claims once, holds the lease and blocks conflicts but not unjudged tasks', async t => {
-  const { world, manager, offer } = await harness(t)
-  const result = await offer('p/x/1', { taskKey: 'p/x/2', conflict: { conflictsWith: ['p/x/1'] } },
-    { taskKey: 'p/x/3', conflict: 'unjudged' }, { taskKey: 'p/x/4', conflict: { conflictsWith: ['p/x/active'] } })
-  assert.deepEqual(result.claimedTaskKeys, ['p/x/1', 'p/x/3'])
-  const again = await offer('p/x/1')
-  assert.deepEqual(again, { claimedTaskKeys: [], heldTaskKeys: ['p/x/1'] })
-  assert.equal(world.launches.length, 2)
+test('spawns only while main runs, one unbound clone per tick, and never a second while the first has done nothing', async t => {
+  const { world, manager, dispatch } = await harness(t)
+  assert.equal((await dispatch(['p/x/1'], { mainRunning: false })).spawnedCloneId, null)
+  assert.equal((await dispatch(['p/x/1'], { allowSpawn: false })).spawnedCloneId, null)
+  assert.equal((await dispatch(['p/x/1', 'p/x/2'])).spawnedCloneId, first)
+  assert.deepEqual(manager.listActive('bot-a')[0].taskKeys, [])
   assert.equal(world.launches[0].bot.model, 'm1')
-  assert.equal(manager.resolveSession({ sessionName: own }).taskKey, 'p/x/1')
-  assert.equal(manager.resolveTarget('bot-a', first).route, 'clone')
-  assert.ok(world.released.includes(first))
+  world.clock += 60_000
+  assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
+  await turn(manager)
+  await manager.bind({ sessionName: own, taskKey: 'p/x/1' })
+  world.clock += 1
+  assert.notEqual((await dispatch(['p/x/1', 'p/x/2'])).spawnedCloneId, null)
+  assert.equal((await dispatch(['p/x/1', 'p/x/2'])).spawnedCloneId, null)
 })
 
-test('a finished task is captured, handed over while main is idle and cleaned up without artifacts', async t => {
-  const { world, manager, offer } = await harness(t)
-  await offer('p/x/1')
-  world.tasks['p/x/1'] = { status: 'done', openWait: 'none', holderSession: null, evidence: 'ok' }
-  world.status = { state: 'live', turn: 'idle' }
-  await manager.tick()
+test('a conflict with a running or leased task is not demand, a ready pair is', async t => {
+  const { world, offer, dispatch } = await harness(t)
+  world.tasks['p/x/busy'] = open()
+  assert.equal((await dispatch([{ taskKey: 'p/x/1', conflict: { conflictsWith: ['p/x/busy'] } }])).spawnedCloneId, null)
+  assert.ok((await dispatch([{ taskKey: 'p/x/2', conflict: { conflictsWith: ['p/x/3'] } }, { taskKey: 'p/x/3', conflict: { conflictsWith: ['p/x/2'] } }])).spawnedCloneId)
+})
+
+test('bind leases several tasks to one clone and unbind releases only an unconfirmed one', async t => {
+  const { manager, offer, dispatch } = await harness(t)
+  await offer('p/x/1', 'p/x/2')
+  assert.deepEqual(manager.resolveSession({ sessionName: own }).taskKeys, ['p/x/1', 'p/x/2'])
+  assert.deepEqual((await dispatch(['p/x/1'], { mainRunning: false })).heldTaskKeys, ['p/x/1'])
+  await manager.bind({ sessionName: own, taskKey: 'p/x/3' })
+  await manager.unbind({ sessionName: own, taskKey: 'p/x/3' })
+  await manager.unbind({ sessionName: own, taskKey: 'p/x/1' })
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/3' }), null)
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }).cloneId, first)
+  await offer('p/x/4')
+  await assert.rejects(manager.bind({ sessionName: 'bot-a-clone-000000000002', taskKey: 'p/x/1' }), { code: 'TASK_LEASED_TO_CLONE' })
+  await assert.rejects(manager.bind({ sessionName: 'nobody', taskKey: 'p/x/9' }), { code: 'CLONE_NOT_RUNNING' })
+})
+
+test('a clone folds only when idle with every task ended, then hands over while main is idle', async t => {
+  const { world, manager, offer, sweep } = await harness(t)
+  await offer('p/x/1', 'p/x/2')
+  world.tasks['p/x/1'] = done
+  world.tasks['p/x/2'] = open()
+  world.status = idle
+  await sweep()
+  assert.deepEqual(world.sent, [own])
+  world.tasks['p/x/2'] = done
+  world.status = { state: 'live', turn: 'working' }
+  await sweep()
+  assert.equal(manager.listActive('bot-a')[0].state, 'running')
+  world.status = idle
+  await sweep()
   assert.equal(manager.listActive('bot-a')[0].state, 'awaiting_main_adopt')
-  await manager.tick()
+  await sweep()
   assert.equal(world.handoffs.length, 0)
   world.main = { running: false, lastTurnEndAt: 0 }
-  await manager.tick()
-  assert.equal(world.handoffs.length, 1)
+  await sweep()
+  assert.deepEqual(world.handoffs[0].taskKeys, ['p/x/1', 'p/x/2'])
   assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
   world.status = { state: 'absent', turn: 'unknown' }
-  await manager.tick()
+  await sweep()
   assert.deepEqual(manager.listActive('bot-a'), [])
 })
 
-test('a handed back task keeps its lease, is reminded after 5 minutes and is released by the ack', async t => {
-  const { world, manager, offer } = await harness(t)
-  await offer('p/x/1')
-  await manager.onCloneTurn({ sessionName: own, turnId: 't1', outcome: 'completed', answer: 'cannot' })
-  world.status = { state: 'live', turn: 'idle' }
+test('a clone that took nothing is cleaned without a handoff and holds its tasks back for 1 then 5 minutes', async t => {
+  const { world, manager, dispatch, sweep } = await harness(t)
+  await dispatch(['p/x/1'])
+  await turn(manager, 'failed')
+  world.status = idle
   world.main = { running: false, lastTurnEndAt: 0 }
-  await manager.tick()
-  await manager.tick()
-  assert.match(world.handoffs[0].message, /handed back/u)
+  await sweep()
+  assert.deepEqual(manager.listActive('bot-a'), [])
+  assert.equal(world.handoffs.length, 0)
+  world.clock += 59_000
+  assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
+  world.clock += 2_000
+  const second = (await dispatch(['p/x/1'])).spawnedCloneId
+  await manager.onCloneTurn({ sessionName: `bot-a-clone-${second}`, turnId: 't', outcome: 'completed' })
+  await sweep()
+  world.clock += 4 * 60_000
+  assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
+  assert.ok((await dispatch(['p/x/1', 'p/x/new'])).spawnedCloneId)
+})
+
+test('a binding whose write never landed is dropped after ten minutes', async t => {
+  const { world, manager, dispatch, sweep } = await harness(t)
+  await dispatch(['p/x/1'])
+  await manager.bind({ sessionName: own, taskKey: 'p/x/1' })
+  await turn(manager)
+  world.status = idle
+  await sweep()
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }).cloneId, first)
+  world.clock += 10 * 60_000
+  await sweep()
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+})
+
+test('a handed back task keeps its lease, is reminded after 5 minutes and is released by the ack', async t => {
+  const { world, manager, offer, sweep } = await harness(t)
+  await offer('p/x/1')
+  await turn(manager)
+  world.status = idle
+  world.main = { running: false, lastTurnEndAt: 0 }
+  await sweep()
+  await sweep()
+  assert.match(world.handoffs[0].message, /Handed back: run todo start on p\/x\/1/u)
   await assert.rejects(manager.foldAck({ botId: 'bot-b', cloneId: first }), { code: 'CLONE_NOT_OWNED' })
   world.clock += 10
   world.main = { running: false, lastTurnEndAt: world.clock }
-  await manager.tick()
-  await manager.tick()
+  await sweep()
+  await sweep()
   assert.equal(world.handoffs.length, 1)
   world.clock += 5 * 60_000
-  await manager.tick()
+  await sweep()
   assert.equal(world.handoffs.length, 2)
   assert.notEqual(world.handoffs[0].handoffId, world.handoffs[1].handoffId)
   assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }).state, 'adopting')
@@ -157,78 +238,87 @@ test('a handed back task keeps its lease, is reminded after 5 minutes and is rel
 })
 
 test('the latest global stop or resume wins and the value given at child start replaces the saved one', async t => {
-  const { manager, offer, ports } = await harness(t)
+  const { manager, dispatch, ports } = await harness(t)
   await Promise.all([manager.stopAll(), manager.resumeAll(), manager.stopAll()])
-  assert.deepEqual((await offer('p/x/1')).claimedTaskKeys, [])
+  assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
   const restarted = await createCloneManager({ ...ports, paused: false })
-  const result = await restarted.dispatch({ botId: 'bot-a', readyTasks: [{ taskKey: 'p/x/1', conflict: 'clear' }] })
+  const result = await restarted.dispatch({ botId: 'bot-a', mainRunning: true, readyTasks: [{ taskKey: 'p/x/1', conflict: 'clear' }] })
   await restarted.settled()
-  assert.deepEqual(result.claimedTaskKeys, ['p/x/1'])
+  assert.ok(result.spawnedCloneId)
 })
 
-test('nothing is captured until the session is gone, and the fold is forced after the settle time', async t => {
-  const { world, manager, offer } = await harness(t)
+test('a turn that starts during the fold returns the clone to running; an unconfirmed stop is forced later', async t => {
+  const { world, manager, offer, sweep } = await harness(t)
   await offer('p/x/1')
-  world.tasks['p/x/1'] = open({ status: 'retired' })
+  world.tasks['p/x/1'] = done
+  world.status = idle
   world.stop = 'busy'
-  await manager.tick()
-  world.clock += FOLD_SETTLE_MS
-  await manager.tick()
+  await sweep()
+  assert.equal(manager.listActive('bot-a')[0].state, 'running')
+  world.stop = 'unknown'
+  await sweep()
   assert.equal(manager.listActive('bot-a')[0].state, 'folding_prepare')
+  world.clock += FOLD_SETTLE_MS
   world.stop = 'absent'
-  await manager.tick()
+  await sweep()
   assert.equal(manager.listActive('bot-a')[0].state, 'awaiting_main_adopt')
 })
 
 test('a vanished clone resumes in place and a loop without turns is preserved', async t => {
-  const { world, manager, offer } = await harness(t)
+  const { world, manager, offer, sweep } = await harness(t)
   await offer('p/x/1')
   world.tasks['p/x/1'] = open()
   world.status = { state: 'absent', turn: 'unknown' }
-  for (let i = 0; i < 5; i++) { await manager.tick(); await manager.settled() }
+  for (let i = 0; i < 5; i++) await sweep()
   assert.equal(manager.listActive('bot-a')[0].state, 'failed_preserved')
   assert.equal(world.launches.length, 4)
   assert.equal(world.launches[1].resume, true)
   assert.equal(world.launches[1].cwd, world.launches[0].cwd)
 })
 
-test('own process wait keeps the clone, an idle open task is nudged, and state survives a restart', async t => {
-  const { world, manager, offer, ports } = await harness(t)
-  await offer('p/x/1')
+test('own process wait keeps the clone, a task taken by main is dropped, and state survives a restart', async t => {
+  const { world, manager, offer, sweep, ports } = await harness(t)
+  await offer('p/x/1', 'p/x/2')
   world.status = { state: 'hibernated', turn: 'idle' }
   world.tasks['p/x/1'] = open({ openWait: 'process_wait_own' })
-  await manager.tick()
+  world.tasks['p/x/2'] = open({ holderSession: 'bot-a' })
+  await sweep()
   assert.equal(world.sent.length, 0)
-  world.tasks['p/x/1'] = open()
-  await manager.tick()
-  assert.deepEqual(world.sent, [own])
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/2' }), null)
   const restarted = await createCloneManager(ports)
   assert.equal(restarted.leaseOf({ taskKey: 'p/x/1' }).state, 'running')
 })
 
-test('launch refusals release or keep the lease as the table says', async t => {
-  const { world, manager, offer } = await harness(t)
+test('launch refusals release the clone or leave it spawning as the table says', async t => {
+  const { world, manager, dispatch } = await harness(t)
   world.launchError = Object.assign(new Error('held'), { code: 'CLONE_LAUNCH_HELD_MEMORY', effect: 'not_started' })
-  await offer('p/x/1')
-  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+  await dispatch(['p/x/1'])
+  assert.deepEqual(manager.listActive('bot-a'), [])
   world.launchError = new Error('timeout')
-  await offer('p/x/1')
-  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }).state, 'spawning')
+  world.clock += 60_000
+  await dispatch(['p/x/1'])
+  assert.equal(manager.listActive('bot-a')[0].state, 'spawning')
+  await manager.stopBot('bot-a')
   world.launchError = Object.assign(new Error('no'), { code: 'CLONE_UNSUPPORTED', effect: 'not_started', permanent: true })
-  await offer('p/x/2')
-  assert.deepEqual((await offer('p/x/3')).claimedTaskKeys, [])
+  world.clock += 60_000
+  await dispatch(['p/x/2'])
+  world.clock += 60_000
+  assert.equal((await dispatch(['p/x/3'])).spawnedCloneId, null)
 })
 
-test('stop preserves running clones, bars removal dispatch and prunes on removal', async t => {
-  const { world, manager, offer, dir } = await harness(t)
+test('stop preserves a clone with work, folds an empty one, bars removal dispatch and prunes on removal', async t => {
+  const { world, manager, offer, dispatch, dir } = await harness(t)
   await offer('p/x/1')
+  await dispatch(['p/x/9'], { mainRunning: false })
+  world.clock += 60_000
+  await dispatch(['p/x/2'])
   assert.deepEqual(await manager.stopBot('bot-a', { forRemoval: true }), { unconfirmedBotIds: [], commandsConfirmed: true })
-  assert.equal(manager.listActive('bot-a')[0].state, 'failed_preserved')
-  assert.deepEqual((await offer('p/x/2')).claimedTaskKeys, [])
+  assert.deepEqual(manager.listActive('bot-a').map(row => row.state), ['failed_preserved'])
+  world.clock += 60_000
+  assert.equal((await dispatch(['p/x/3'])).spawnedCloneId, null)
   await manager.removeBot('bot-a')
   assert.deepEqual(manager.listActiveClones(), [])
   assert.deepEqual(JSON.parse(await readFile(join(dir, 'state.json'), 'utf8')).clones, {})
-  assert.equal(world.launches.length, 1)
 })
 
 test('session names stay inside the Aiterm limit', () => {
