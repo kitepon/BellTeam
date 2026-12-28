@@ -423,6 +423,7 @@ flowchart LR
   LAT -->|SC3 lease query| SC
   SC -->|SC2 run, send, status, stop| EXE[execution / gemini-web]
   EXE -->|SC4c turn events| SC
+  SC -->|main turn state read| EXE
   INT[integration seat entrances] -->|SC3 session resolve| SC
   CONV[conversation] -->|SC4a route, active list| SC
   SC -->|SC4b fold handoff, release| CONV
