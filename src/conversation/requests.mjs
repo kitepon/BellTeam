@@ -1,3 +1,4 @@
+import { CLONE_ID, splitCloneAddress } from '../direct-log-record.mjs'
 import { assertConversationRootAuthority } from './authority.mjs'
 import { CONVERSATION_CALLBACK_METHODS, validateConversationCallback } from './callbacks.mjs'
 import { validReplyQuote, validReplyTo } from '../reply-reference.mjs'
@@ -43,8 +44,11 @@ const post = { message: text, images: array(image) }
 // The module re-checks sizes and names (requireFiles); the request edge only fixes the shape.
 const validFilesShape = value => Array.isArray(value) && value.length <= 5
   && value.every(file => plain(file) && Object.keys(file).every(key => ['name', 'mime', 'data'].includes(key)) && text(file.name) && text(file.mime) && text(file.data))
-// Bound by the parent seat MCP from the resolved fork seat only (fork-inquiry B1/B2).
-const askerSeat = value => fields(value, { kind: oneOf('fork'), forkId: identity })
+// Bound by the parent seat MCP from the resolved fork or clone seat only (fork-inquiry B1/B2).
+const cloneId = value => typeof value === 'string' && CLONE_ID.test(value)
+const askerSeat = value => value?.kind === 'clone' ? fields(value, { kind: oneOf('clone'), cloneId }) : fields(value, { kind: oneOf('fork'), forkId: identity })
+// seat-clones SC4a: a delivery may address one clone as `<botId>#<cloneId>`.
+const address = value => id(splitCloneAddress(value).botId)
 
 // These are the private normalized payloads; ingress adapters preserve public aliases/defaults.
 export function validateConversationRequest(method, params, context) {
@@ -99,10 +103,10 @@ export function validateConversationInput(method, params, actor) {
       if (params.skipped && params.skipped.length !== params.cards.length) invalid()
       if (!(params.kind === 'bots' ? [2, 3] : [1]).includes(params.cards.length) || (params.kind === 'rooms' && !roomId(params.id))) invalid()
       return true
-    case 'direct.post': return fields(params, { from: id, target: id, ...post }, { askerSeat })
+    case 'direct.post': return fields(params, { from: id, target: address, ...post }, { askerSeat })
     case 'fork.ask': return fields(params, { from: id, target: id, message: text }, { askerSeat })
     case 'user.post': case 'user.turn':
-      fields(params, { target: id, ...post }, { recordUser: bool, replyTo: validReplyTo, replyQuote: validReplyQuote, forward: validForward, share: validShare, files: validFilesShape })
+      fields(params, { target: id, ...post }, { recordUser: bool, replyTo: validReplyTo, replyQuote: validReplyQuote, forward: validForward, share: validShare, files: validFilesShape, ...(method === 'user.post' ? { cloneId } : {}) })
       if (params.recordUser === false && actor.kind !== 'onboarding') invalid()
       return true
     case 'display.words':

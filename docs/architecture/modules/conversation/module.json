@@ -155,6 +155,7 @@
     "test/conversation-export.test.mjs",
     "test/conversation-failed-generation-recovery.test.mjs",
     "test/conversation-fixture-phase.test.mjs",
+    "test/clone-route.test.mjs",
     "test/conversation-generation-recovery.test.mjs",
     "test/conversation-history-page.test.mjs",
     "test/conversation-index-checkpoint.test.mjs",

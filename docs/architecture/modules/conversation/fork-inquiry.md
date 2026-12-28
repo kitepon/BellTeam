@@ -25,7 +25,7 @@ flowchart TD
     C3["askReadonly = prepareDirect + transport.forkInquiry<br/>record seat={kind:'fork',forkId}"]
     C4["notificationCallbacks (shared)<br/>status / interim / answer / turn-end -> TARGET history"]
     C5["relayForkAnswer = prepareDirect + transport.notify<br/>from=target, seat=fork, in_reply_to -> asker main"]
-    C6["asker is a fork (askerSeat): ask_readonly waits,<br/>answer or FORK_FAILED = tool result, no relay to main"]
+    C6["asker is a fork or clone (askerSeat): ask_readonly waits,<br/>answer or FORK_FAILED = tool result, no relay to main"]
     C7["sendmessage with askerSeat: today's receipt,<br/>record from_seat, envelope 「名前（分身）」"]
     C8["sweepForkNotices (root fork.sweep, observer tick)<br/>owed notice: relay failed, or inquiry left by a lost process"]
   end
@@ -48,7 +48,7 @@ flowchart TD
   C3 --> E1 --> E2 --> N1
   E2 -->|callbacks| C4
   C4 -->|onAnswer, main asker| C5 --> E3
-  C4 -->|onAnswer, fork asker| C6
+  C4 -->|onAnswer, fork or clone asker| C6
   C5 -.->|relay failed| C8
   Tick["parent 5 s observer tick (Molly)"] --> C8 --> C5
 ```
@@ -94,7 +94,7 @@ The handler also exposes the same UUID, stage and cause code plus the target cla
 | Edge | Data | Owner / state |
 | --- | --- | --- |
 | Asker → seat MCP | `{target, message}` | Molly: authenticates the seat; main and fork seats list every tool |
-| seat MCP → conversation | `{from, target, message, executionSource, askerSeat?}` over the existing internal HTTP, `/api/deliveries/fork` and `/api/deliveries/direct` | Molly: `askerSeat:{kind:'fork', forkId}` only from the resolved fork seat (execution registry or fork credential), never from tool arguments; absent for main seats. N102 handler in `http-delivery-api.mjs` |
+| seat MCP → conversation | `{from, target, message, executionSource, askerSeat?}` over the existing internal HTTP, `/api/deliveries/fork` and `/api/deliveries/direct` | Molly: `askerSeat:{kind:'fork', forkId}` only from the resolved fork seat (execution registry or fork credential), never from tool arguments; absent for main seats. A clone seat binds `{kind:'clone', cloneId}` the same way (required before clones are enabled; [clone-route](clone-route.md)): for `ask_readonly` a clone asker waits inline like a fork asker. N102 handler in `http-delivery-api.mjs` |
 | conversation → direct JSONL | `bellteam.direct-message.v1` with optional `seat:{kind:'fork',fork_id}`; later interim/answer rows under the same `delivery_id`; relay row with `in_reply_to` | N102, `ConversationWriter` (sole writer, unchanged) |
 | conversation → execution | `forkInquiry(bot, envelope, {forkId, deliveryId, executionSource, onStatus, onInterim, onAnswer, onTurnEnd})` | Kiro: fork lifecycle, never the main dispatch queue |
 | execution → Aiterm | `agent_launch {fork_from:{session_id, fork_id}}` (Aiterm 0.70.6) | Elegg: native fork and project-folder write ban |
@@ -191,7 +191,7 @@ Separate tool. `sendmessage` gets no flag and no change of meaning (spec items 6
 | description (ja, shown to AIs) | 「宛先Botへ読み取り専用の質問を送る。宛先の本体は中断されず、作業の待ち行列にも入らない。本体の最新状態から作った分身が、本体の作業を待たずにすぐ答える。分身の制限：プロジェクトフォルダ内の一切の書き込みを禁止。ファイルの書き込みのほか、プロジェクトフォルダ内にSQLなどがあればそれも更新も含めて禁止。それ以外は全て許可する。作業が必要ならsendmessageを使う。受付をすぐ返し、回答はメッセージで届く。分身の席から呼んだ時は、回答を待って道具の結果で返す。runningは受付済みなので再送しない。」 |
 | inputSchema | `{target: string(minLength 1) — Bot name or Bot ID, message: string(minLength 1)}`, both required. No `image` (not in the spec; Root ruling 3) |
 | annotations | `readOnlyHint: false` for the tool itself (it creates a fork and a record); the fork's own tool set is the read-only one |
-| result | Same shape as `sendmessage`, plus the label: `{delivery:'running', delivery_id, fork_id, from, target, seat:'fork'}`. Returned once the fork is accepted, not after the answer. Asker is a fork seat (`askerSeat`, Root ruling (a)): the call waits within the asking fork's lifetime and returns `{delivery:'answered', answer, delivery_id, fork_id, from, target, seat:'fork'}`; `answer` is the peer fork's answer or `FORK_FAILED: <reason>`. No relay to the asker's main, no new wait limit (spec item 9) |
+| result | Same shape as `sendmessage`, plus the label: `{delivery:'running', delivery_id, fork_id, from, target, seat:'fork'}`. Returned once the fork is accepted, not after the answer. Asker is a fork or clone seat (`askerSeat`, Root ruling (a); unlike a fork, a clone can receive later messages): the call waits within the asking fork's lifetime and returns `{delivery:'answered', answer, delivery_id, fork_id, from, target, seat:'fork'}`; `answer` is the peer fork's answer or `FORK_FAILED: <reason>`. No relay to the asker's main, no new wait limit (spec item 9) |
 | errors | The existing `sendmessage` codes from `prepareDirect`: `SENDER_NOT_FOUND`, `BOT_NOT_FOUND`, `MESSAGE_REQUIRED`, access and admission errors. New: `FORK_TARGET_USER` (target=user, the Owner is not forked; use sendmessage), `FORK_UNAVAILABLE{reason:'readonly_unenforceable'}` from execution when a read-only fork cannot be launched with enforcement (see guard below). No fallback into the main queue |
 | answer message | Delivered to the asker as a direct message from the target Bot with `seat:{kind:'fork',fork_id}` and `in_reply_to: delivery_id`. Envelope: 「「<名前>（分身）」からあなたへ次のメッセージが届いています。」 + answer text |
 | failure after receipt | ONE message to the asker on the same relay path: 「「<名前>（分身）」からあなたへ次のメッセージが届いています。」 + `FORK_FAILED: <reason>` (status failed/stopped and the reason execution passed). The delivery row keeps its own failed/stopped status. Root ruling 2: one result, failure included |
@@ -215,7 +215,7 @@ flowchart LR
 
 ## Messages sent by a fork seat (Root ruling 2026-11-10 JST)
 
-A fork may message peers (Owner 23:0x). It is disposable and cannot receive a later message.
+A fork may message peers (Owner 23:0x). It is disposable and cannot receive a later message. A clone seat also waits inline for `ask_readonly`, but its `sendmessage` carries a reply address and a reply reaches it ([clone-route](clone-route.md)).
 
 | Call from a fork seat | Behaviour |
 | --- | --- |
@@ -228,7 +228,7 @@ Wait limit: see [Fork wait continuation](#fork-wait-continuation-bughub-ef83d4ee
 
 ## Fork wait continuation (BugHub ef83d4ee r10)
 
-A fork asker's `ask_readonly` stays open until the peer fork answers. Production 2026-12-27T07:08:53Z: the peer fork `f148ba20` ran 350 s without error, the root `fork.ask` was rejected at 240 s (`CONVERSATION_IPC_TIMEOUT`, HTTP 503 after 248009 ms). Cause: the continuation that suspends the deadline was wired only for `user.turn`. The channel asked for `admittedSeen` (sent for `user.turn` only), the runtime hook returned null for any other method, and execution registered no continuation for a fork delivery. A second ceiling sits above it: the seat MCP's `fetch` gives up after 300 s without response headers.
+A fork or clone asker's `ask_readonly` stays open until the peer fork answers. Production 2026-12-27T07:08:53Z: the peer fork `f148ba20` ran 350 s without error, the root `fork.ask` was rejected at 240 s (`CONVERSATION_IPC_TIMEOUT`, HTTP 503 after 248009 ms). Cause: the continuation that suspends the deadline was wired only for `user.turn`. The channel asked for `admittedSeen` (sent for `user.turn` only), the runtime hook returned null for any other method, and execution registered no continuation for a fork delivery. A second ceiling sits above it: the seat MCP's `fetch` gives up after 300 s without response headers.
 
 A main asker is not affected: its root `fork.ask` returns right after accept.
 
@@ -250,7 +250,7 @@ flowchart LR
 | counting | 240 s, none (not accepted yet, other delivery, other generation) | `CONVERSATION_IPC_TIMEOUT` to the asker; the inquiry stays live, later answer relays or is owed (unchanged) |
 | waiting | Promise resolves or rejects (the fork ended and closed) | counting, 240 s restarts |
 | waiting or counting | root result | done |
-| waiting or counting | channel disconnect or body restart | request rejected; memory is gone; a main asker's notice is owed by [Owed notice](#owed-notice-production-defect-2026-11-11); a fork asker's tool call fails |
+| waiting or counting | channel disconnect or body restart | request rejected; memory is gone; a main asker's notice is owed by [Owed notice](#owed-notice-production-defect-2026-11-11); a fork or clone asker's tool call fails |
 
 Self-exit: the continuation is the fork's own background, which ends when the fork ends; after that the normal 240 s applies again.
 
