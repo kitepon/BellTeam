@@ -1,6 +1,6 @@
 # Body shutdown (SIGTERM) and auth socket startup order
 
-Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` (cause proven by Enikk, `e1-enikk-root-cause`). Status: audited (`a1`, Eternity CONDITIONAL_PASS; conditions 1-5 folded in, no re-audit). Not implemented.
+Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` (cause proven by Enikk, `e1-enikk-root-cause`). Status: audited (`a1`, Eternity CONDITIONAL_PASS; conditions 1-5 folded in, no re-audit). Implemented; not yet verified by a real Body restart.
 
 ## Proven causes
 
