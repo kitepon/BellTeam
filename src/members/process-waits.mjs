@@ -22,6 +22,7 @@ export class ProcessWaitHost {
     this.jobs = new Map()
     this.busy = new Set()
     this.timer = null
+    this.stopping = false
     this.records = new Map(load(file).map(record => [record.id, record]))
   }
 
@@ -57,6 +58,10 @@ export class ProcessWaitHost {
     this.records.set(record.id, record)
     this.save()
     const added = await this.runLattice(ownerId, connect.project, ['todo', 'connect', 'condition', 'add', '--plan', connect.plan, '--task', connect.task, '--to', `schedule:${record.id}`, '--reason', name])
+    if (added.ok && this.stopping) {
+      this.move(record, 'settling', { terminalOutcome: 'interrupted', reason: 'body_restarted', settleAction: 'remove', endedAt: this.now().toISOString() })
+      return { wait: view(record, this.now()) }
+    }
     if (added.ok) {
       this.move(record, 'running')
       this.spawn(record)
@@ -172,6 +177,17 @@ export class ProcessWaitHost {
     return confirms.every(Boolean)
   }
 
+  // Body stop: kill every live group and only record it; the next boot's tick() settles and notifies.
+  async shutdown() {
+    this.stopping = true
+    await Promise.all([...this.jobs].map(async ([id, job]) => {
+      job.terminal ??= { terminalOutcome: 'interrupted', reason: 'body_restarted', told: false }
+      job.controller.abort()
+      const result = await job.completion
+      if (result?.stopConfirmed === false) this.log(`BellTeam process-wait stop unconfirmed: ${id}`)
+    }))
+  }
+
   // Never re-run: a wait from an earlier boot kills its leftover group and settles as interrupted (A1).
   async reconcileBoot() {
     for (const record of this.records.values()) {
@@ -186,7 +202,7 @@ export class ProcessWaitHost {
   }
 
   async tick() {
-    if (this.paused()) return
+    if (this.paused() || this.stopping) return
     const now = this.now()
     for (const record of [...this.records.values()]) {
       if (record.status === 'settling') await this.settle(record)
@@ -210,7 +226,7 @@ export class ProcessWaitHost {
       const { project, plan, task } = record.connect
       const shown = await this.runLattice(record.ownerId, project, ['todo', 'show', '--plan', plan, '--task', task])
       // An exit, cancel, pause or extend during the await wins over this stale expiry.
-      if (this.paused() || record.status !== 'running' || record.leaseCount !== leaseCount || !this.jobs.has(record.id)) return
+      if (this.paused() || this.stopping || record.status !== 'running' || record.leaseCount !== leaseCount || !this.jobs.has(record.id)) return
       if (['done', 'retired'].includes(shown.value?.result?.state?.status) || shown.reason === 'NOTE_TASK_NOT_FOUND') return void await this.cancelRecord(record, 'task_ended', true)
       // The process is never signalled; the connection stays open and ownerId decides (A2).
       this.move(record, 'needs_decision', { decisionRequestedAt: this.now().toISOString(), decisionNotified: false })
@@ -234,7 +250,7 @@ export class ProcessWaitHost {
 
   // Retried every tick until Lattice is settled AND the owner was told (R1).
   async settle(record) {
-    if (this.busy.has(record.id) || record.status !== 'settling' || this.paused()) return
+    if (this.busy.has(record.id) || record.status !== 'settling' || this.paused() || this.stopping) return
     this.busy.add(record.id)
     try {
       record.settleAttempts += 1
