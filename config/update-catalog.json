@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-28T21:55:56Z",
-  "expiresAt": "2027-01-04T21:55:56Z",
+  "publishedAt": "2026-12-28T22:24:53Z",
+  "expiresAt": "2027-01-04T22:24:53Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "31bc6ccdfda361500da88cc02ede22ac55d8133e",
-      "versionId": "sha256:a6c3e49de6ea0edef42315143ec43c2604e109acd6ac8c024f39c8a3bbfcd7d2",
+      "sourceCommit": "0195e29b7094ccf99771e99f8e3c8700d9a16721",
+      "versionId": "sha256:9a32f362d24afc941171b9a7c85dc851c3b245216372c08cd8089e44e992030a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a6c3e49de6ea0edef42315143ec43c2604e109acd6ac8c024f39c8a3bbfcd7d2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9a32f362d24afc941171b9a7c85dc851c3b245216372c08cd8089e44e992030a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ほかのコンテナに削除済みのフォルダーの指定が残っていても、本体の更新が失敗して本体が止まったままにならないようにしました。",
-        "長く続いているルームの会話を、速く読み込めるようにしました。"
+        "Claudeの作業の完了を、別の依頼の完了と取り違えることがある不具合を直しました。",
+        "端末の応答が遅い時に、AIの席へのメッセージ送信が失敗することがある不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "31bc6ccdfda361500da88cc02ede22ac55d8133e",
-      "versionId": "sha256:a6c3e49de6ea0edef42315143ec43c2604e109acd6ac8c024f39c8a3bbfcd7d2",
+      "sourceCommit": "0195e29b7094ccf99771e99f8e3c8700d9a16721",
+      "versionId": "sha256:9a32f362d24afc941171b9a7c85dc851c3b245216372c08cd8089e44e992030a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a6c3e49de6ea0edef42315143ec43c2604e109acd6ac8c024f39c8a3bbfcd7d2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9a32f362d24afc941171b9a7c85dc851c3b245216372c08cd8089e44e992030a"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "ほかのコンテナに削除済みのフォルダーの指定が残っていても、本体の更新が失敗して本体が止まったままにならないようにしました。",
-        "長く続いているルームの会話を、速く読み込めるようにしました。"
+        "Claudeの作業の完了を、別の依頼の完了と取り違えることがある不具合を直しました。",
+        "端末の応答が遅い時に、AIの席へのメッセージ送信が失敗することがある不具合を直しました。"
       ]
     },
     {

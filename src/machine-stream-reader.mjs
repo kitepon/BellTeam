@@ -10,11 +10,32 @@ export class MachineStreamReaders {
   constructor({ client, port = null, current = () => true, gone = async () => false, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
     Object.assign(this, { client, port, current, gone, sleep })
     this.readers = new Map()
+    // End marks (machine-stream.md "Readers after a body restart"): what resume() must not bring back from a listed row.
+    this.ended = new Map() // session -> the launch whose reader ended by itself
+    this.stoppedAt = new Map() // session -> order number of stop(): covers list reads that began before it
+    this.reads = 0
+    this.closed = false
+  }
+
+  beginRead() { return ++this.reads }
+
+  // Offered by a listed live machine row, so it may repeat on every seat-view read.
+  resume(bot, session, identity, readAt) {
+    if (this.closed || this.readers.get(session)?.stopped === false || readAt < (this.stoppedAt.get(session) ?? 0)) return
+    if (this.ended.has(session) && this.ended.get(session) === (identity?.launchId ?? null)) return
+    this.start(bot, session, identity)
+  }
+
+  open() { this.closed = false; this.ended.clear(); this.stoppedAt.clear() }
+
+  #selfEnded(session, reader, launchId) {
+    if (!reader.stopped && this.readers.get(session) === reader) this.ended.set(session, launchId ?? null)
   }
 
   start(bot, session, identity = null) {
     // The legacy conversation reader consumes Claude only; other machine seats keep the normal words path until opt-in.
     if (!this.port || isMachineHarness(identity?.harness) && identity.harness !== 'claude-machine' && this.port.harnessIdentity !== true) return
+    this.ended.delete(session)
     const existing = this.readers.get(session)
     const binding = isMachineHarness(identity?.harness) && /^[a-f0-9]{32}$/u.test(identity.launchId ?? '') ? identity : null
     if (existing?.stopped === false) {
@@ -37,16 +58,21 @@ export class MachineStreamReaders {
     return reader?.idleSince != null && now - reader.seenAt <= 2 * WAIT_MS ? now - reader.idleSince : null
   }
 
-  stop(session) { const reader = this.readers.get(session); if (reader) reader.stopped = true }
+  stop(session) {
+    this.stoppedAt.set(session, ++this.reads)
+    const reader = this.readers.get(session)
+    if (reader) reader.stopped = true
+  }
 
   // An engine that quiesces or retires gives up every reader: its native calls are refused from then on, and the successor (or its own resume) starts them again.
-  stopAll() { for (const reader of this.readers.values()) reader.stopped = true }
+  stopAll() { this.closed = true; for (const reader of this.readers.values()) reader.stopped = true }
 
   async #run(botId, session, reader) {
     let cursor = null, sentState = null, delay = 0
     try { const saved = await this.port.cursor(botId); if (saved?.session === session && typeof saved.cursor === 'string') cursor = saved.cursor } catch {}
     while (!reader.stopped && await this.current(session)) {
       let read
+      const bound = reader.binding?.launchId
       try {
         read = (await this.client.call('stream_read', { session_id: session, ...(cursor ? { cursor } : {}), max_lines: MAX_LINES, wait_ms: WAIT_MS })).structuredContent
         if (!Array.isArray(read?.lines) || typeof read.cursor !== 'string' || (read.session_id && read.session_id !== session))
@@ -77,12 +103,12 @@ export class MachineStreamReaders {
           reader.seenAt = now
         }
         delay = 0
-        if (read.state?.state === 'exited' && !old) return
+        if (read.state?.state === 'exited' && !old) return this.#selfEnded(session, reader, read.launch_id)
       } catch (error) {
         // The launch's files are gone (seat closed): the cursor is stale, start over at the current launch.
         if (codeOf(error) === 'STREAM_CURSOR_STALE') { cursor = null; continue }
         // A seat that was launched before the stream tools (screen-based machine host) has no stream: nothing to read until its next launch starts a reader.
-        if (codeOf(error) === 'STREAM_UNSUPPORTED') return
+        if (codeOf(error) === 'STREAM_UNSUPPORTED') return this.#selfEnded(session, reader, bound)
         if (!delay) process.stderr.write(`BellTeam machine stream: ${session}: ${codeOf(error) ?? error?.message}\n`)
         if (await this.gone(session).catch(() => false)) return
         delay = Math.min(BACKOFF_MAX_MS, delay ? delay * 2 : BACKOFF_FIRST_MS)

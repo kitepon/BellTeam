@@ -60,7 +60,7 @@ No new guard: the only protection is "never fall back to `terminal` for a `remot
 
 ## What stage 3 reads for a switched terminal
 
-`sessions[]` of `pty_list({remote, include: ["turn", "own_work"]})` per terminal, one call per terminal per tick, the same row shape as the local ones (Elegg to confirm). A terminal whose Aiterm is older than `include` returns rows without `turn`: read as not returned (the unread of today), same rule as stage 3.
+`sessions[]` of `pty_list({remote, include: ["turn", "own_work"]})` per terminal, one call per terminal per tick, the same row shape as the local ones (Elegg to confirm). The same rows offer each live machine seat its stream reader, which is how a remote seat gets it back after a body restart once its terminal answers ([machine-stream.md](machine-stream.md) "Readers after a body restart"). A terminal whose Aiterm is older than `include` returns rows without `turn`: read as not returned (the unread of today), same rule as stage 3.
 
 ## Answers from Elegg (2026-11-23) and what they change
 
