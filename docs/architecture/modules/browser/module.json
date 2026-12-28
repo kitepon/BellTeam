@@ -94,6 +94,7 @@
     "test/browser-abandoned.test.mjs",
     "test/browser-login-unblock.test.mjs",
     "test/browser-play-console-hang.test.mjs",
+    "test/browser-upload-chooser.test.mjs",
     "test/browser-service.test.mjs",
     "test/browser-session-opened-event.test.mjs",
     "test/browser-sidecar-compose.test.mjs",
