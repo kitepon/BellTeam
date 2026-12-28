@@ -53,6 +53,35 @@ struct ConversationTimelineState {
         return additions.count
     }
 
+    /// machine-stream.md "Held unfinished rows are re-read".
+    private static let unfinished: Set<String> = ["queued", "dispatching", "running", "steered", "unknown"]
+
+    func unfinishedIDs(excluding returned: Set<String>) -> [String] {
+        receivedMessages.filter { item in
+            !returned.contains(item.id)
+                && ([item.delivery].compactMap { $0 } + (item.deliveries ?? []).map(\.delivery)).contains(where: Self.unfinished.contains)
+        }.map(\.id)
+    }
+
+    func successor(of id: String) -> TimelineMessage? {
+        guard let index = receivedMessages.firstIndex(where: { $0.id == id }), index + 1 < receivedMessages.count else { return nil }
+        return receivedMessages[index + 1]
+    }
+
+    /// Updates held rows and inserts the unheld ones, in page order, right before `before`. Returns whether any row was inserted.
+    mutating func upsert(_ page: [TimelineMessage], before: String) -> Bool {
+        var updated = receivedMessages
+        let indices = Dictionary(uniqueKeysWithValues: updated.enumerated().map { ($0.element.id, $0.offset) })
+        var additions: [TimelineMessage] = []
+        for item in page {
+            if let index = indices[item.id] { updated[index] = item } else { additions.append(item) }
+        }
+        if let index = indices[before] { updated.insert(contentsOf: additions, at: index) }
+        if updated != receivedMessages { receivedMessages = updated }
+        reconcileAcceptedSends()
+        return !additions.isEmpty && indices[before] != nil
+    }
+
     /// 開き直した時に届く最初の頁。持っている行と重なれば、頁の行で既知を直し、既知の最後より後の行だけ足して true を返す（持っている行は消さない）。
     /// 一つも重ならなければ（出ている間に頁の大きさより多く進んだ）何もせず false を返す。
     mutating func mergeLatestPage(_ items: [TimelineMessage]) -> Bool {
@@ -81,6 +110,27 @@ struct ConversationTimelineState {
         let receivedIDs = Set(receivedMessages.map(\.id))
         pendingSends.removeAll { pending in
             pending.acceptedID.map(receivedIDs.contains) ?? false
+        }
+    }
+}
+
+/// Reads, just before its successor, each unfinished held row that the base reads (`base`) did not return.
+/// A failed read ends it; the merged rows stay and the next refresh asks again.
+@MainActor
+func rereadUnfinishedRows(base: Set<String>, timeline: () -> ConversationTimelineState,
+                          upsert: ([TimelineMessage], String) -> Bool,
+                          read: (TimelineMessage) async throws -> [TimelineMessage]) async {
+    var returned = base
+    for id in timeline().unfinishedIDs(excluding: base) {
+        var cursor = timeline().successor(of: id)
+        while !returned.contains(id), let successor = cursor {
+            guard let page = try? await read(successor) else { return }
+            returned.formUnion(page.map(\.id))
+            if upsert(page, successor.id) {
+                cursor = timeline().successor(of: id)
+            } else {
+                cursor = base.contains(successor.id) ? nil : timeline().successor(of: successor.id)
+            }
         }
     }
 }
