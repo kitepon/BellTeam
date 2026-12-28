@@ -139,10 +139,13 @@ test('a conflict with a running or leased task is not demand, a ready pair is', 
 })
 
 test('bind leases several tasks to one clone and unbind releases only an unconfirmed one', async t => {
-  const { manager, offer, dispatch } = await harness(t)
+  const { world, manager, offer, dispatch } = await harness(t)
   await offer('p/x/1', 'p/x/2')
   assert.deepEqual(manager.resolveSession({ sessionName: own }).taskKeys, ['p/x/1', 'p/x/2'])
-  assert.deepEqual((await dispatch(['p/x/1'], { mainRunning: false })).heldTaskKeys, ['p/x/1'])
+  const view = await manager.held({ botId: 'bot-a', readyKeys: ['p/x/1', 'p/x/7'] })
+  assert.deepEqual([view.heldTaskKeys, view.leasedTaskKeys, view.openKeys], [['p/x/1'], ['p/x/1', 'p/x/2'], []])
+  world.clock += 60_000
+  assert.deepEqual((await manager.held({ botId: 'bot-a', readyKeys: ['p/x/1', 'p/x/7'] })).openKeys, ['p/x/7'])
   await manager.bind({ sessionName: own, taskKey: 'p/x/3' })
   await manager.unbind({ sessionName: own, taskKey: 'p/x/3' })
   await manager.unbind({ sessionName: own, taskKey: 'p/x/1' })
@@ -151,6 +154,25 @@ test('bind leases several tasks to one clone and unbind releases only an unconfi
   await offer('p/x/4')
   await assert.rejects(manager.bind({ sessionName: 'bot-a-clone-000000000002', taskKey: 'p/x/1' }), { code: 'TASK_LEASED_TO_CLONE' })
   await assert.rejects(manager.bind({ sessionName: 'nobody', taskKey: 'p/x/9' }), { code: 'CLONE_NOT_RUNNING' })
+})
+
+test('a lease is taken while a sweep is busy, and that sweep does not judge it from its older read', async t => {
+  const { world, manager, offer, ports } = await harness(t)
+  await offer('p/x/1')
+  world.tasks['p/x/1'] = done
+  let release
+  const blocked = new Promise(resolve => { release = resolve })
+  let entered
+  const inStatus = new Promise(resolve => { entered = resolve })
+  ports.execution.cloneStatus = async () => { entered(); await blocked; return idle }
+  const sweeping = manager.tick()
+  await inStatus
+  await manager.bind({ sessionName: own, taskKey: 'p/x/2' })
+  await manager.confirm({ sessionName: own, taskKey: 'p/x/2' })
+  release()
+  await sweeping
+  assert.equal(manager.listActive('bot-a')[0].state, 'running')
+  assert.deepEqual(manager.listActive('bot-a')[0].taskKeys, ['p/x/1', 'p/x/2'])
 })
 
 test('a clone folds only when idle with every task ended, then hands over while main is idle', async t => {

@@ -49,7 +49,15 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const all = () => Object.values(data.clones)
   const leaseFor = taskKey => all().find(clone => clone.keys[taskKey] && !LEASE_FREE.has(clone.state))
   const launched = sessionName => all().find(clone => clone.sessionName === sessionName && LAUNCHED.has(clone.state))
-  const save = () => writeAtomic(stateFile, data)
+  // Saves run one after another; the lease calls below save without joining the mutation queue.
+  let saving = Promise.resolve()
+  const save = () => {
+    const result = saving.then(() => writeAtomic(stateFile, data))
+    saving = result.catch(() => {})
+    return result
+  }
+  // Bindings changed since the sweep read the chart; that read says nothing about them.
+  const touched = new Set()
   // Mutations run one at a time; the lock-free reads below answer neighbours that call back during one.
   const locked = task => {
     const result = queue.then(async () => {
@@ -140,7 +148,21 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     launches.set(clone.cloneId, run)
   }
 
-  const dispatch = ({ botId, mainRunning, allowSpawn = true, nudgePrompt = '', readyTasks, inProgressCloneTasks = [] }) => locked(async () => {
+  // The bot, when a clone could be started for it now.
+  const spawnable = async botId => {
+    const bot = await members.bot(botId)
+    const known = data.unsupported[botId]
+    const spawnedAt = data.spawns[botId]?.at
+    if (!bot || bot.terminalId || data.stopped || barred.has(botId)
+      || (known && known.harness === bot.harness && known.release === release)
+      || (spawnedAt <= now() && now() - spawnedAt < SPAWN_GAP_MS)
+      || all().some(clone => clone.botId === botId && LAUNCHED.has(clone.state) && !keysOf(clone).length && !clone.turns)) return null
+    return bot
+  }
+  const backedOff = (botId, taskKey) => data.spawns[botId]?.backoff[taskKey]?.until > now()
+
+  // Once per Bot per sweep, before the nudge skips. No chart read and no wait for a sweep.
+  const held = async ({ botId, readyKeys, inProgressCloneTasks = [] }) => {
     // A bind that never arrived is repaired from the holder the chart shows.
     for (const { taskKey, sessionName } of inProgressCloneTasks) {
       const clone = launched(sessionName)
@@ -149,24 +171,28 @@ export async function createCloneManager({ stateFile, members, lattice, executio
         clone.everStarted = true
       }
     }
-    const spawnedCloneId = mainRunning === true && allowSpawn ? await spawn(botId, nudgePrompt, readyTasks) : null
-    const heldTaskKeys = [...new Set([...readyTasks, ...inProgressCloneTasks].map(task => task.taskKey))]
-      .filter(key => HELD.has(leaseFor(key)?.state))
-    return { spawnedCloneId, heldTaskKeys }
-  })
+    // A task that left ready starts over.
+    const backoff = data.spawns[botId]?.backoff ?? {}
+    for (const key of Object.keys(backoff)) if (!readyKeys.includes(key)) delete backoff[key]
+    const open = await spawnable(botId) ? readyKeys.filter(key => !leaseFor(key) && !backedOff(botId, key)) : []
+    const keys = [...new Set([...readyKeys, ...inProgressCloneTasks.map(task => task.taskKey)])]
+    await save()
+    return {
+      available: true,
+      heldTaskKeys: keys.filter(key => HELD.has(leaseFor(key)?.state)),
+      leasedTaskKeys: all().filter(clone => clone.botId === botId && !LEASE_FREE.has(clone.state)).flatMap(keysOf),
+      openKeys: open,
+    }
+  }
+
+  const dispatch = ({ botId, mainRunning, allowSpawn = true, nudgePrompt = '', readyTasks }) => locked(async () =>
+    ({ spawnedCloneId: mainRunning === true && allowSpawn ? await spawn(botId, nudgePrompt, readyTasks) : null }))
 
   const spawn = async (botId, prompt, readyTasks) => {
+    const bot = await spawnable(botId)
+    if (!bot) return null
     const spawns = data.spawns[botId] ??= { backoff: {} }
-    const offered = new Set(readyTasks.map(task => task.taskKey))
-    // A task that left ready starts over.
-    for (const key of Object.keys(spawns.backoff)) if (!offered.has(key)) delete spawns.backoff[key]
-    const bot = await members.bot(botId)
-    const known = data.unsupported[botId]
-    if (!bot || bot.terminalId || data.stopped || barred.has(botId)
-      || (known && known.harness === bot.harness && known.release === release)) return null
-    if (all().some(clone => clone.botId === botId && LAUNCHED.has(clone.state) && !keysOf(clone).length && !clone.turns)) return null
-    if (spawns.at <= now() && now() - spawns.at < SPAWN_GAP_MS) return null
-    const candidates = readyTasks.filter(task => !leaseFor(task.taskKey) && !(spawns.backoff[task.taskKey]?.until > now()))
+    const candidates = readyTasks.filter(task => !leaseFor(task.taskKey) && !backedOff(botId, task.taskKey))
     if (!candidates.length) return null
     const states = await taskStates([...new Set(candidates.flatMap(task => [task.taskKey, ...task.conflict?.conflictsWith ?? []]))])
     const demand = candidates.filter(task => {
@@ -261,11 +287,12 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
 
   // The fold trigger and the nudge need every bound task known; unknown changes nothing.
+  const allKnown = (clone, states) => Object.entries(clone.keys)
+    .every(([taskKey, key]) => !touched.has(key) && states[taskKey] && states[taskKey] !== 'unknown')
   const readKeys = (clone, states) => {
-    let known = true
     for (const [taskKey, key] of Object.entries(clone.keys)) {
       const task = states[taskKey]
-      if (!task || task === 'unknown') { known = false; continue }
+      if (touched.has(key) || !task || task === 'unknown') continue
       if (task.status === 'in-progress' && task.holderSession != null && task.holderSession !== clone.sessionName) {
         delete clone.keys[taskKey]
         clone.dropped.push(taskKey)
@@ -274,11 +301,10 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       if (task.holderSession === clone.sessionName || task.status !== 'ready') { key.confirmed = true; clone.everStarted = true }
       if (task.evidence) key.evidence = task.evidence
     }
-    return known
   }
-  const foldIfOver = async (clone, states, known) => {
+  const foldIfOver = async (clone, states) => {
     const keys = Object.entries(clone.keys)
-    if (!known || (keys.length ? !keys.every(([taskKey, key]) => ended(key, states[taskKey])) : !clone.turns)) return false
+    if (!allKnown(clone, states) || (keys.length ? !keys.every(([taskKey, key]) => ended(key, states[taskKey])) : !clone.turns)) return false
     clone.handedBack = keys.filter(([taskKey, key]) => handedBack(key, states[taskKey])).map(([taskKey]) => taskKey)
     const unbound = !keys.length
     if (unbound) backOff(clone)
@@ -306,28 +332,28 @@ export async function createCloneManager({ stateFile, members, lattice, executio
 
   const step = async (clone, states) => {
     if (WAITING.has(clone.state)) {
-      const known = readKeys(clone, states)
+      readKeys(clone, states)
       if (launches.has(clone.cloneId)) return
       const { state } = await execution.cloneStatus(target(clone))
       if (state === 'live' || state === 'hibernated') return move(clone, 'running')
       if (state !== 'absent') return
-      if (await foldIfOver(clone, states, known)) return
+      if (await foldIfOver(clone, states)) return
       if (clone.state === 'spawning' && holdsNothing(clone)) return discard(clone)
       return resume(clone)
     }
     if (clone.state === 'running') {
-      const known = readKeys(clone, states)
+      readKeys(clone, states)
       const status = await execution.cloneStatus(target(clone))
       if (status.state === 'unknown') return
       const absent = status.state === 'absent'
       if (!absent && status.state !== 'hibernated' && status.turn !== 'idle') return
       // A binding whose write never landed is dropped.
       for (const [taskKey, key] of Object.entries(clone.keys)) {
-        if (!key.confirmed && states[taskKey]?.status === 'ready' && states[taskKey].holderSession == null && now() - key.boundAt >= UNCONFIRMED_MS) delete clone.keys[taskKey]
+        if (!key.confirmed && !touched.has(key) && states[taskKey]?.status === 'ready' && states[taskKey].holderSession == null && now() - key.boundAt >= UNCONFIRMED_MS) delete clone.keys[taskKey]
       }
-      if (await foldIfOver(clone, states, known)) return
+      if (await foldIfOver(clone, states)) return
       if (absent) return resume(clone)
-      if (known) await nudge(clone, states)
+      if (allKnown(clone, states)) await nudge(clone, states)
       return
     }
     if (clone.state === 'folding_prepare') return phaseOne(clone)
@@ -352,6 +378,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
 
   const tick = () => locked(async () => {
     let states = {}
+    touched.clear()
     try { states = await taskStates([...new Set(all().filter(clone => LAUNCHED.has(clone.state)).flatMap(keysOf))]) }
     catch (error) { log('tasks.state', error) }
     // One clone's failure must not stop the sweep for the others; it is retried next time.
@@ -361,30 +388,35 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     }
   })
 
-  // Called by lattice inside the chart lock, around todo start.
-  const bind = ({ sessionName, taskKey, unjudged = false }) => locked(() => {
+  // Called by lattice inside the chart lock, around todo start: memory and a save only, never behind a sweep.
+  const bind = async ({ sessionName, taskKey, unjudged = false }) => {
     const clone = launched(sessionName)
     if (!clone) throw cloneError('CLONE_NOT_RUNNING')
     const holder = leaseFor(taskKey)
     if (holder && holder !== clone) throw cloneError('TASK_LEASED_TO_CLONE')
-    clone.keys[taskKey] ??= { confirmed: false, boundAt: now() }
-    if (unjudged) clone.keys[taskKey].unjudged = true
-    clone.dropped = clone.dropped.filter(key => key !== taskKey)
+    const key = clone.keys[taskKey] ??= { confirmed: false, boundAt: now() }
+    if (unjudged) key.unjudged = true
+    touched.add(key)
+    clone.dropped = clone.dropped.filter(item => item !== taskKey)
+    await save()
     return { bound: true }
-  })
-  const confirm = ({ sessionName, taskKey }) => locked(() => {
+  }
+  const confirm = async ({ sessionName, taskKey }) => {
     const clone = all().find(item => item.sessionName === sessionName && !LEASE_FREE.has(item.state))
     if (!clone || (leaseFor(taskKey) ?? clone) !== clone) throw cloneError('CLONE_NOT_RUNNING')
-    clone.keys[taskKey] ??= { boundAt: now() }
-    clone.keys[taskKey].confirmed = true
+    const key = clone.keys[taskKey] ??= { boundAt: now() }
+    key.confirmed = true
+    touched.add(key)
     clone.everStarted = true
     delete data.spawns[clone.botId]?.backoff[taskKey]
+    await save()
     return { confirmed: true }
-  })
-  const unbind = ({ sessionName, taskKey }) => locked(() => {
+  }
+  const unbind = async ({ sessionName, taskKey }) => {
     const clone = all().find(item => item.sessionName === sessionName)
     if (clone?.keys[taskKey] && !clone.keys[taskKey].confirmed) delete clone.keys[taskKey]
-  })
+    await save()
+  }
 
   const onCloneTurn = ({ sessionName, turnId, outcome: result, answer }) => locked(() => {
     const clone = all().find(item => item.sessionName === sessionName)
@@ -438,6 +470,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
 
   return {
+    held,
     dispatch,
     bind,
     confirm,
@@ -487,6 +520,6 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     listActiveClones: () => all().filter(clone => !LEASE_FREE.has(clone.state))
       .map(clone => ({ cloneId: clone.cloneId, botId: clone.botId, taskKeys: keysOf(clone), state: clone.state, startedAt: clone.startedAt })),
     // Waits for launches in flight (child quiesce and tests).
-    async settled() { await Promise.all(launches.values()); await queue },
+    async settled() { await Promise.all(launches.values()); await queue; await saving },
   }
 }
