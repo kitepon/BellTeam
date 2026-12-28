@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace BellTeam.Core;
 
@@ -64,6 +65,8 @@ public static class RateLimitFallback
         var scope = step.Harness switch
         {
             "antigravity" => step.Model.Length != 0 && !step.Model.StartsWith("gemini-", StringComparison.Ordinal) ? "third_party" : null,
+            // Registry scope model:<name>, the version prefix removed (harness-accounts.md "Gemini Web in the account list").
+            SeatControlApi.GeminiWebId => step.Model is "" or SeatControlApi.GeminiWebId ? null : "model:" + Regex.Replace(step.Model, "^[0-9]+-", ""),
             _ => step.Model
         };
         bool Limited(AccountSlot slot) => slot.Limits.Any(limit => limit.Scope == "all" || limit.Scope == scope ||
