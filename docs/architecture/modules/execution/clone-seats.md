@@ -40,7 +40,19 @@ A terminal-bound Bot answers `CLONE_UNSUPPORTED` (the clone folder is on the ser
 
 The facade lists `runClone`, `sendClone`, `stopClone`, `cloneStatus` and `onCloneTurn` as dispatch methods, `cloneLoad` and `mainState` as projections.
 
-gemini-web Bot: the same calls go to the gemini-web seat's clone mode (SC2b): no Aiterm session; a busy clone is not started and the receipt stays queued.
+### gemini-web Bot (SC2b, Freesia's port)
+
+No Aiterm session and no new port key ([gemini-web](../gemini-web/README.md), clone mode). `CloneSeats` keeps its own row and derives status and turn reports:
+
+| Clone call | Port call |
+| --- | --- |
+| `runClone` | `port.run({mode:'clone', botId, sessionName, cwd, text, images, addendumPrompt, signal, emit, model, reasoningEffort})`, `text` = `initialPrompt`; accepted at `emit({kind:'sent'})`. No resume flag: the port reads its record under `cwd` |
+| later input | the same call without `addendumPrompt`; `GEMINI_WEB_CLONE_BUSY` (409, `not_started`) keeps the receipt queued. No steer |
+| `cloneStatus` | row and no run in flight: `hibernated`; run in flight: `live`, `working`; no row: `absent` |
+| turn end | the run settling: `answer` = `text`, `outcome` from resolve or reject code, `turnId` is execution's |
+| `stopClone` / Bot or global stop | `port.stop(sessionName, {botId, cwd})`: stops, waits, deletes the port's record, idempotent -> `absent`. An abort through `signal` keeps the record |
+
+`src/gemini-web-mount.mjs` `exactPort` (runtime, Molly) forwards only `stop(botId)` today and must forward both arguments before SC2b works.
 
 ## Registry and restart
 
