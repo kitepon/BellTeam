@@ -248,7 +248,7 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
 | `spawning` / `running` / `resuming` | fold trigger (§5.6) | `folding_prepare` | Reason `handed_back` if any key was handed back, else `ended` / `unbound` |
 | `spawning` | `launch_accepted` | `running` | Persist `sessionName`; flush any queued `SC4a` replies to clone |
 | `spawning` | `launch_held` (`MEMORY` / `SEAT`) or definite `not_started` (`launch_failed`) | `cleaned` | Release lease; flush any queued `SC4a` replies to main seat `<botId>` (`M2`); remove empty `<cloneDir>` |
-| `spawning` | permanent refusal (`CLONE_UNSUPPORTED`) | `cleaned` | Release lease; record the Bot/harness as unsupported and spawn no clone for it until harness or release changes |
+| `spawning` | permanent refusal (`CLONE_UNSUPPORTED`) | `cleaned` | Release lease; back off the offered tasks like any launch that never started. No per-Bot or per-harness record is kept |
 | `spawning` | `BOT_RATE_LIMIT_WAIT` / `AI_STOPPED` | `cleaned` | Release lease; offered again later |
 | `spawning` | `launch_unknown` (timeout / IPC drop) (`M2`) | `spawning` | Keep leases & `<cloneDir>`; reconcile via `SC2.cloneStatus` on next tick (`H4`) |
 | `spawning` | `reply_arrived` (`SC4a`) | `spawning` | Queue reply until `running` (or flush to main on `launch_failed`) |
@@ -317,6 +317,8 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
 | Clone tool allowlist (`SC3`, `H6`) refusing `update_self`/`restart_session`/`delete_bot`/`revise_memory`/`write_member_doc` | **Overwriting existing state / privilege escalation** | Main seat applies canonical updates during Phase 2 adoption |
 | Live registry check for `<botId>-clone-<12hex>` (503 on registry unavailable, 400 on unknown) (`B1`) | **Privilege escalation / wrong target connection** | Valid registered clones pass; transient 503 clears once `seat-clones` child is ready |
 | Existing `LaunchGate` memory hold (sweep launches, `execution`) & global Claude cap (SC1, `lattice`) (`H2`) | **Data loss / host OOM crash** (Owner 2026-11-22 & 2026-11-28) | Held tasks stay unclaimed and are re-offered automatically on the next 60s sweep |
+| Bot removal halts while `execution` cannot confirm a clone session stopped (`CLONE_STOP_UNCONFIRMED`) | **Data loss / overwriting existing state** (`bots.remove` deletes `work/.clones` under a live writer) | Nothing is latched: the removal barrier is released (`releaseBot`), the Bot stays usable, the 60s sweep keeps force-stopping the clone, and the same removal passes once the stop is confirmed |
+| A third consecutive launch with no turn ends the relaunching (`resuming` -> `failed_preserved` / `folding_prepare`) | **Data loss** (a clone that cannot run would keep its lease and unmerged work out of the main seat's reach for ever) | No human step: holding nothing, it folds and the task is offered again after its back-off; holding work, the main seat (lease open to it in `failed_preserved`) salvages and calls `clone_fold_ack`, reminded at 5/15/60m |
 | **Explicitly omitted**: per-Bot concurrency cap | None (Owner 2026-12-28 ruling + `SECTION guards`) | N/A — omitted by design |
 
 ---
