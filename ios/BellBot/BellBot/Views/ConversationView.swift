@@ -963,6 +963,12 @@ private struct ConversationContent: View {
                 let newMessageCount = timeline.mergeRefresh(latest: page.items, after: additions.items)
                 if queue != queued.items { queue = queued.items }
                 if newMessageCount > 0 && !isAtBottom { hasUnreadMessages = true }
+                await rereadUnfinishedRows(base: Set((page.items + additions.items).map(\.id)), timeline: { timeline },
+                                           upsert: { timeline.upsert($0, before: $1) }) { successor in
+                    let path = target.path + "/messages?limit=\(ConversationHistoryPage.refreshPage)&before=\(ConversationHistoryPage.query(successor.id))&before_at=\(ConversationHistoryPage.query(successor.at))"
+                    let older: ListResponse<TimelineMessage> = try await store.api.get(path, timeout: ConversationHistoryPage.readTimeout)
+                    return older.items
+                }
             } else {
                 let page: ListResponse<TimelineMessage> = try await store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout)
                 let queued = try await waiting
