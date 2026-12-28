@@ -12,6 +12,7 @@
     "process-waits"
   ],
   "uses": [
+    {"module":"seat-clones","port":"seat-clones"},
     {
       "module": "execution",
       "port": "stop"

@@ -5,6 +5,7 @@
   "scope": "会話記録・引継ぎの公開契約",
   "external": true,
   "provides": [
+    "clone session isolation",
     "context CLI",
     "storage: THROUGHLINE_HOME, locate, export"
   ],

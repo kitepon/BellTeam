@@ -49,6 +49,7 @@ flowchart LR
   m_browser -->|"connection"| m_terminals
   m_browser -->|"HTTP/MCP"| m_integration
   m_browser -->|"ws-upgrade"| m_web
+  m_conversation -->|"clone-route"| m_seat_clones
   m_conversation -->|"throughline-runner"| m_runtime
   m_conversation -->|"turn"| m_execution
   m_conversation -->|"registry"| m_members
@@ -84,6 +85,7 @@ flowchart LR
   m_gemini_web -->|"instructions"| m_members
   m_gemini_web -->|"seat-process"| m_runtime
   m_gemini_web -->|"bellteam.ratchet-rules.v1 (ratchet)"| m_ratchet
+  m_integration -->|"seat-clones"| m_seat_clones
   m_integration -->|"harnessCli (installed, watch)"| m_usage
   m_integration -->|"mcp-inventory"| m_runtime
   m_integration -->|"conversation-read-arm"| m_conversation
@@ -120,9 +122,12 @@ flowchart LR
   m_integration -->|"process-wait-host"| m_runtime
   m_integration -->|"browser-login (parent-only: browserLogin.acquire, the body's built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)"| m_auth_mediation
   m_integration -->|"kitetab-launcher"| m_runtime
+  m_lattice -->|"clone-dispatch"| m_seat_clones
+  m_lattice -->|"clone-lease"| m_seat_clones
   m_lattice -->|"registry"| m_members
   m_lattice -->|"messages"| m_conversation
   m_lattice -->|"approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md)"| m_approval_box_extension
+  m_members -->|"seat-clones"| m_seat_clones
   m_members -->|"stop"| m_execution
   m_members -->|"project-files"| m_runtime
   m_members -->|"cli-registration"| m_runtime
@@ -148,12 +153,13 @@ flowchart LR
   m_runtime -->|"process-waits"| m_members
   m_runtime -->|"browser-cdp"| m_browser
   m_runtime -->|"seat-name"| m_integration
-  m_seat_clones -->|"lattice-chart"| m_lattice
-  m_seat_clones -->|"turn"| m_execution
-  m_seat_clones -->|"messages"| m_conversation
+  m_seat_clones -->|"lattice-clone-tasks"| m_lattice
+  m_seat_clones -->|"clone-seats"| m_execution
+  m_seat_clones -->|"clone-delivery"| m_conversation
   m_seat_clones -->|"registry"| m_members
-  m_seat_clones -->|"throughline-runner"| m_runtime
-  m_seat_clones -->|"HTTP/MCP"| m_integration
+  m_seat_clones -->|"process-waits"| m_members
+  m_seat_clones -->|"module-runner"| m_runtime
+  m_seat_clones -->|"lifecycle"| m_runtime
   m_terminals -->|"settings"| m_usage
   m_terminals -->|"registry"| m_members
   m_usage -->|"distribution-profile"| m_distribution
@@ -209,6 +215,7 @@ flowchart LR
   m_memory["記憶・知識 / ビスケット"]
   m_rtk["RTK / ドリリー"]
   m_runtime["実行環境・更新復旧 / モリー"]
+  m_seat_clones["席分身 / アークレンジャー・ブルー"]
   m_terminals["端末接続 / クラスト"]
   m_testgate["testgate / シラツル"]
   m_throughline["Throughline / リヴァリン"]
@@ -255,6 +262,7 @@ flowchart LR
   m_runtime -->|"registration v1 (item in RTK harness-entries.json)"| m_testgate
   m_runtime -->|"harness-entries.json"| m_rtk
   m_runtime -->|"relay CLI"| m_kitetab
+  m_seat_clones -->|"clone session isolation"| m_throughline
   m_terminals -->|"bin: aiterm-remote-terminal"| m_aiterm
   m_usage -->|"MCP tools (stdio)"| m_aiterm
   m_windows -->|"HTTP/SSE"| m_integration
@@ -278,14 +286,14 @@ flowchart LR
 | [BugHub](modules/bughub/README.md) | フラジャイル | public |
 | [Caveat](modules/caveat/README.md) | ノア | public |
 | [Chrome Ops MCP](modules/chrome-ops/README.md) | イサベル | chrome-ops.mcp (page/snapshot/interact/devtools/extensions) |
-| [会話・履歴](modules/conversation/README.md) | N102 | messages / history / membership-cleanup / room-access / durable-messages / fork-inquiry / conversation-read-arm / reply-reference / seatStream (cursor, ingest) / call-bridge delivery (/v0/directory, /v0/deliver) |
+| [会話・履歴](modules/conversation/README.md) | N102 | clone-delivery / messages / history / membership-cleanup / room-access / durable-messages / fork-inquiry / conversation-read-arm / reply-reference / seatStream (cursor, ingest) / call-bridge delivery (/v0/directory, /v0/deliver) |
 | [診断](modules/diagnostics/README.md) | シグナル | diagnostics |
 | [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact / distribution-profile |
-| [AI実行制御](modules/execution/README.md) | キロ | turn / configuration / stop / observation / members-admission / accounts / fork |
+| [AI実行制御](modules/execution/README.md) | キロ | clone-seats / turn / configuration / stop / observation / members-admission / accounts / fork |
 | [Gemini Web席ハーネス](modules/gemini-web/README.md) | フリージア | gemini-web-seat (developerAccessAllowed only) |
 | [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / seat-name / HTTP/SSE / diagnostics / remote-seat-port / lattice-effect: schedules.read (extended, process_wait entries) / lattice-effect: schedules.selfRemoved |
 | [KiteTab](modules/kitetab/README.md) | イサベル | relay CLI |
-| [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-chart / lattice-seat / lattice-read-arm / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
+| [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-clone-tasks / lattice-chart / lattice-seat / lattice-read-arm / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
 | [Lattice（製品 @quolu/lattice）](modules/lattice-product/README.md) | スノーホワイト | contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo |
 | [Linuxアプリ](modules/linux/README.md) | ネオン | public |
 | [mcp-lazy](modules/mcp-lazy/README.md) | レオナ | relay |
@@ -294,10 +302,10 @@ flowchart LR
 | [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) / bellteam.ratchet-remote.v1 (ratchet) |
 | [RTK](modules/rtk/README.md) | ドリリー | hook / harness-entries.json |
 | [実行環境・更新復旧](modules/runtime/README.md) | モリー | throughline-runner / lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host / mcp-inventory / kitetab-launcher |
-| [席分身](modules/seat-clones/README.md) | アークレンジャー・ブルー | seat-clones |
+| [席分身](modules/seat-clones/README.md) | アークレンジャー・ブルー | seat-clones / clone-dispatch / clone-lease / clone-route |
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / workspace / docs-transfer / tool-mirror / project-instructions / privilege / maintenance |
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
-| [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |
+| [Throughline](modules/throughline/README.md) | リヴァリン | clone session isolation / context CLI / storage: THROUGHLINE_HOME, locate, export |
 | [利用設定・通知](modules/usage/README.md) | ミカ | settings / notify / auth / secrets / secretRequests lifecycle (watchLifecycle, pending; submit/cancel with Owner capture) / harnessCli (installed, watch) / homeLogin (/api/home, bellteam-console) / deviceRoles |
 | [Web受付（アプリ用の公開入口）](modules/web/README.md) | アドミ | gateway / ratchet-rules-api / ws-upgrade |
 | [Windowsアプリ](modules/windows/README.md) | アニス | public |
