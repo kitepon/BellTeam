@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-28T20:54:55Z",
-  "expiresAt": "2027-01-04T20:54:55Z",
+  "publishedAt": "2026-12-28T21:55:56Z",
+  "expiresAt": "2027-01-04T21:55:56Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "808a407f12bc6e550cbae736b0010c2b44deabb2",
-      "versionId": "a143707388e3008e7be4ac66cfcc9f625e9616f8ed770c587b76a5e7373e5190",
+      "sourceCommit": "31bc6ccdfda361500da88cc02ede22ac55d8133e",
+      "versionId": "6975caf27017e7ca9ef309deb2d31e272569147ad4ac09758d2b8c733c409c91",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T034948Z/conversation-808a407f12bc6e550cbae736b0010c2b44deabb2-linux-amd64.tar.gz",
-          "bytes": 3823402,
-          "sha256": "a143707388e3008e7be4ac66cfcc9f625e9616f8ed770c587b76a5e7373e5190"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T215535Z/conversation-31bc6ccdfda361500da88cc02ede22ac55d8133e-linux-amd64.tar.gz",
+          "bytes": 3825257,
+          "sha256": "6975caf27017e7ca9ef309deb2d31e272569147ad4ac09758d2b8c733c409c91"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T034948Z/conversation-808a407f12bc6e550cbae736b0010c2b44deabb2-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11034,
-          "sha256": "a2a04d83739a37bf0c7e2a6e66860d31118e6f13ba2f6b7a9c06a7034c40a14b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T215535Z/conversation-31bc6ccdfda361500da88cc02ede22ac55d8133e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10572,
+          "sha256": "0cf60b89397a57d45183d839dac8e241d508a2158ed350f9db931790d14b78df"
         },
-        "signerCommit": "808a407f12bc6e550cbae736b0010c2b44deabb2"
+        "signerCommit": "31bc6ccdfda361500da88cc02ede22ac55d8133e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "保存してあるオーナーの送信は、返信を記録してからターンの報告を行うようにしました。"
+        "長く続いているルームの会話を、速く読み込めるようにしました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "808a407f12bc6e550cbae736b0010c2b44deabb2",
-      "versionId": "62f9bc638ee34e24bb831bc660d52ba7bf7fbe9ccfe3becbf23fbdb01bda205b",
+      "sourceCommit": "31bc6ccdfda361500da88cc02ede22ac55d8133e",
+      "versionId": "9f48b7daaa17798849e3ab922ac4269016ed20795ad3b97d324d5e2778974b79",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T034948Z/conversation-808a407f12bc6e550cbae736b0010c2b44deabb2-linux-arm64.tar.gz",
-          "bytes": 3823405,
-          "sha256": "62f9bc638ee34e24bb831bc660d52ba7bf7fbe9ccfe3becbf23fbdb01bda205b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T215535Z/conversation-31bc6ccdfda361500da88cc02ede22ac55d8133e-linux-arm64.tar.gz",
+          "bytes": 3825257,
+          "sha256": "9f48b7daaa17798849e3ab922ac4269016ed20795ad3b97d324d5e2778974b79"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T034948Z/conversation-808a407f12bc6e550cbae736b0010c2b44deabb2-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11183,
-          "sha256": "20be42819f0cf8f4f2d871d16353ddf021710fbe5a2de4cd9191106c58c66d0d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T215535Z/conversation-31bc6ccdfda361500da88cc02ede22ac55d8133e-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10619,
+          "sha256": "9dcfceeb8a6b2122c01eb609dff3f155eb59931c482e62f8758359bafee46010"
         },
-        "signerCommit": "808a407f12bc6e550cbae736b0010c2b44deabb2"
+        "signerCommit": "31bc6ccdfda361500da88cc02ede22ac55d8133e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "保存してあるオーナーの送信は、返信を記録してからターンの報告を行うようにしました。"
+        "長く続いているルームの会話を、速く読み込めるようにしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "18bf7f037f8ce9b6cf261b58b4e435330ee5549c",
-      "versionId": "sha256:8661c73a130d45f989ad6fc6cb5f2b33e920dc5ef342744ba78e48cbcba34313",
+      "sourceCommit": "31bc6ccdfda361500da88cc02ede22ac55d8133e",
+      "versionId": "sha256:a6c3e49de6ea0edef42315143ec43c2604e109acd6ac8c024f39c8a3bbfcd7d2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8661c73a130d45f989ad6fc6cb5f2b33e920dc5ef342744ba78e48cbcba34313"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a6c3e49de6ea0edef42315143ec43c2604e109acd6ac8c024f39c8a3bbfcd7d2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "大きな会話記録（約500MB超）でも、Claudeの終了時の記録が失敗しないようにしました。",
-        "ブラウザのファイル添付が遅いか失敗した時に、BellTeam本体が落ちないようにしました。"
+        "ほかのコンテナに削除済みのフォルダーの指定が残っていても、本体の更新が失敗して本体が止まったままにならないようにしました。",
+        "長く続いているルームの会話を、速く読み込めるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "18bf7f037f8ce9b6cf261b58b4e435330ee5549c",
-      "versionId": "sha256:8661c73a130d45f989ad6fc6cb5f2b33e920dc5ef342744ba78e48cbcba34313",
+      "sourceCommit": "31bc6ccdfda361500da88cc02ede22ac55d8133e",
+      "versionId": "sha256:a6c3e49de6ea0edef42315143ec43c2604e109acd6ac8c024f39c8a3bbfcd7d2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8661c73a130d45f989ad6fc6cb5f2b33e920dc5ef342744ba78e48cbcba34313"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a6c3e49de6ea0edef42315143ec43c2604e109acd6ac8c024f39c8a3bbfcd7d2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "大きな会話記録（約500MB超）でも、Claudeの終了時の記録が失敗しないようにしました。",
-        "ブラウザのファイル添付が遅いか失敗した時に、BellTeam本体が落ちないようにしました。"
+        "ほかのコンテナに削除済みのフォルダーの指定が残っていても、本体の更新が失敗して本体が止まったままにならないようにしました。",
+        "長く続いているルームの会話を、速く読み込めるようにしました。"
       ]
     },
     {
