@@ -103,6 +103,16 @@ final class RateLimitFallbackTests: XCTestCase {
         XCTAssertEqual(RateLimitFallbackHarness.choices(home: false, catalog: listed, current: .geminiWeb), clis)
     }
 
+    func testGeminiWebStepMatchesTheBareModelScope() {
+        let pattern = RateLimitFallbackPattern(steps: [.init(harness: .geminiWeb, model: "4-carbon"),
+                                                       .init(harness: .codex, model: "codex-home")])
+        XCTAssertEqual(pattern.activeStep(in: [account(.geminiWeb, limits: ["model:carbon"])]), 1)
+        XCTAssertEqual(pattern.activeStep(in: [account(.geminiWeb, limits: ["all"])]), 1)
+        XCTAssertNil(pattern.activeStep(in: [account(.geminiWeb, limits: ["model:neon"])]))
+        let noModel = RateLimitFallbackPattern(steps: [.init(harness: .geminiWeb, model: "gemini-web"), pattern.steps[1]])
+        XCTAssertNil(noModel.activeStep(in: [account(.geminiWeb, limits: ["model:gemini-web"])]))
+    }
+
     private func account(_ harness: RateLimitFallbackHarness, limits: [String] = [], known: [KnownLimitedScope]? = nil) -> HarnessAccounts {
         .init(harness: harness.rawValue,
               slots: [.init(slot: "1st", loggedIn: nil, label: nil, history: nil,
