@@ -32,6 +32,13 @@ final class HarnessAccountsTests: XCTestCase {
                        "1つ目と2つ目のアカウントがどちらもFableが上限中です（解除時刻不明）")
     }
 
+    func testGeminiWebScopeNameAndResetRequest() {
+        XCTAssertEqual(AccountText.scopedLimit(.init(scope: "model:carbon", resetAt: nil)), "Carbon · 解除時刻不明")
+        let slot = AccountSlot(slot: "1st", loggedIn: nil, label: nil, history: nil,
+                               limits: [.init(scope: "model:carbon", resetAt: nil, limitId: "L1")], seats: [])
+        XCTAssertEqual(AccountLimitResetRequest(harness: "gemini-web", slot: slot)?.harness, "gemini-web")
+    }
+
     func testAntigravityLimitLineAndResetRequest() throws {
         let json = #"{"harnesses":[{"harness":"antigravity","slots":[{"slot":"1st","loggedIn":null,"label":null,"history":"shared","limits":[{"scope":"all","since":"x","resetAt":"2099-01-02T03:00:00.000Z","resetSource":"assumed","limitId":"L1"}],"seats":[]}],"allLimited":[]}]}"#
         let account = try XCTUnwrap(JSONDecoder().decode(HarnessAccountsResponse.self, from: Data(json.utf8)).harnesses.first)
