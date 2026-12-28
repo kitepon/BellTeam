@@ -563,7 +563,7 @@ export class HarnessAccounts {
   async resetLimits(slot, observedLimits, harness = 'claude') {
     if (!ACCOUNT_SLOTS_OF[harness]) throw fail('ACCOUNT_HARNESS_INVALID')
     if (!hasSlot(harness, slot)) throw fail('ACCOUNT_SLOT_INVALID')
-    if (!Array.isArray(observedLimits) || (harness !== 'cursor' && observedLimits.length > SCOPES.size)) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
+    if (!Array.isArray(observedLimits) || (harness !== 'cursor' && harness !== 'gemini-web' && observedLimits.length > SCOPES.size)) throw fail('ACCOUNT_LIMIT_RESET_INVALID')
     const observed = new Map()
     for (const entry of observedLimits) {
       if (!validScope(harness, entry?.scope) || typeof entry.limitId !== 'string'
@@ -637,8 +637,7 @@ export class HarnessAccounts {
     const seats = Object.entries(this.state.seats).map(([botId, slot]) => ({ botId, harness: 'claude', slot }))
     const harnesses = []
     const claudeStamps = await this.stamps('claude')
-    // gemini-web limits are execution's own routing fact; the settings contract has no row for them.
-    for (const harness of ACCOUNT_HARNESSES.filter(name => name !== 'gemini-web')) {
+    for (const harness of ACCOUNT_HARNESSES) {
       const slots = []
       for (const slot of ACCOUNT_SLOTS_OF[harness]) {
         const limits = this.state.limits.filter(entry => entry.harness === harness && entry.slot === slot).map(publicLimit)
@@ -653,7 +652,7 @@ export class HarnessAccounts {
       }
       const scopes = [...new Set(this.state.limits.filter(entry => entry.harness === harness).map(entry => entry.scope))]
       const allLimited = scopes.flatMap(scope => {
-        const model = scope === 'all' ? '' : scope.replace(/^other_models:/u, '')
+        const model = scope === 'all' ? '' : scope.replace(/^(?:other_models|model):/u, '')
         const entries = ACCOUNT_SLOTS_OF[harness].map(slot => this.limitFor(harness, slot, model))
         if (entries.some(list => !list.length)) return []
         const known = entries.flat().map(entry => entry.resetAt).filter(Boolean).sort()

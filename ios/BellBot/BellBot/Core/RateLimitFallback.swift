@@ -39,6 +39,8 @@ private extension RateLimitFallbackStep {
         }
         let scope: String? = switch harness {
         case .antigravity: !model.isEmpty && !model.hasPrefix("gemini-") ? "third_party" : nil
+        // Registry scope model:<name>, the version prefix removed (4-carbon -> model:carbon).
+        case .geminiWeb: model.isEmpty || model == harness.rawValue ? nil : "model:" + model.replacing(/^[0-9]+-/, with: "")
         default: model
         }
         return account?.slots.contains { slot in
