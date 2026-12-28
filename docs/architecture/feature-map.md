@@ -24,6 +24,7 @@ flowchart LR
   m_memory["記憶・知識 / ビスケット"]
   m_ratchet["Ratchet共通ルール評価 / ギルティ"]
   m_runtime["実行環境・更新復旧 / モリー"]
+  m_seat_clones["席分身 / 未割当（設計監査後にオーナー指定）"]
   m_terminals["端末接続 / クラスト"]
   m_usage["利用設定・通知 / ミカ"]
   m_web["Web受付（アプリ用の公開入口） / アドミ"]
@@ -147,6 +148,12 @@ flowchart LR
   m_runtime -->|"process-waits"| m_members
   m_runtime -->|"browser-cdp"| m_browser
   m_runtime -->|"seat-name"| m_integration
+  m_seat_clones -->|"lattice-chart"| m_lattice
+  m_seat_clones -->|"turn"| m_execution
+  m_seat_clones -->|"messages"| m_conversation
+  m_seat_clones -->|"registry"| m_members
+  m_seat_clones -->|"throughline-runner"| m_runtime
+  m_seat_clones -->|"HTTP/MCP"| m_integration
   m_terminals -->|"settings"| m_usage
   m_terminals -->|"registry"| m_members
   m_usage -->|"distribution-profile"| m_distribution
@@ -287,6 +294,7 @@ flowchart LR
 | [Ratchet共通ルール評価](modules/ratchet/README.md) | ギルティ | bellteam.harness-entries.v1 (ratchet) / bellteam.ratchet-rules.v1 (ratchet) / bellteam.ratchet-remote.v1 (ratchet) |
 | [RTK](modules/rtk/README.md) | ドリリー | hook / harness-entries.json |
 | [実行環境・更新復旧](modules/runtime/README.md) | モリー | throughline-runner / lifecycle / seat-process / project-files / cli-registration / module-runner / update / module-runner / process-wait-host / mcp-inventory / kitetab-launcher |
+| [席分身](modules/seat-clones/README.md) | 未割当（設計監査後にオーナー指定） | seat-clones |
 | [端末接続](modules/terminals/README.md) | クラスト | registry / reachability / connection / trust / folder / workspace / docs-transfer / tool-mirror / project-instructions / privilege / maintenance |
 | [testgate](modules/testgate/README.md) | シラツル | registration v1 (item in RTK harness-entries.json) |
 | [Throughline](modules/throughline/README.md) | リヴァリン | context CLI / storage: THROUGHLINE_HOME, locate, export |
