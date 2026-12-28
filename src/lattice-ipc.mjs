@@ -135,7 +135,7 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
         }
       }
       check(message.kind === 'root' && message.context?.generation === generation)
-      // No count cap: callers beyond the 64 root slots already wait in module-ipc and CLI spawns wait in the spawn gate (lattice-child.md, CHILD_NOT_ACCEPTED).
+      // No count cap: callers beyond the 64 root slots already wait in module-ipc; CLI children are not gated (lattice-child.md, CHILD_NOT_ACCEPTED).
       if (!accepting) throw failure('LATTICE_NOT_ACCEPTED', 'not_accepted')
       dispatcher.validateRequest(message.method, message.params, message.context)
       quiesced = false

@@ -6,7 +6,7 @@ import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { checkSeatArgs, createLatticeCli, urgently } from '../src/lattice/cli.mjs'
+import { checkSeatArgs, createLatticeCli } from '../src/lattice/cli.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeApi } from '../src/lattice/http-api.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
@@ -900,77 +900,36 @@ test('cli: a hung process is killed at the timeout and the next call runs', asyn
   assert.deepEqual((await createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: fine.impl }).run({ id: 'alpha', args: ['status'] })).exitCode, 3)
 })
 
-test('cli: at most maxChildren CLI children run at once, the rest wait, and a slot frees on exit, kill or spawn error (a466f)', async t => {
+test('cli: no spawn gate: three long writes and a read all start at once, and the read answers (bug-875b8287f496-r17)', async t => {
   const chartsRoot = await chartsWithAlpha(t)
-  const open = []
-  let live = 0, peak = 0
-  const gated = fakeSpawn(child => { live++; peak = Math.max(peak, live); open.push(child) })
-  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: gated.impl, maxChildren: 2, timeoutMs: 40 })
-  const finished = []
-  const calls = [1, 2, 3, 4, 5].map(n => cli.run({ id: 'alpha', args: ['status', String(n)] }).then(result => finished.push([n, result.stderr])))
-  await new Promise(resolve => setTimeout(resolve, 10))
-  assert.deepEqual([gated.calls.length, peak], [2, 2])
-  open[0].emit('close', 0); live--
-  await new Promise(resolve => setTimeout(resolve, 5))
-  assert.equal(gated.calls.length, 3)
-  // The two never closed are killed at the timeout and free their slots; the last two then run.
-  await new Promise(resolve => setTimeout(resolve, 60))
-  assert.deepEqual(gated.calls.map(call => call.args.at(-1)).sort(), ['1', '2', '3', '4', '5'])
-  for (const child of open.slice(3)) child.emit('close', 0)
-  await Promise.all(calls)
-  const broken = fakeSpawn(child => child.emit('error', new Error('ENOENT')))
-  const one = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: broken.impl, maxChildren: 1 })
-  assert.deepEqual((await Promise.all([1, 2, 3].map(() => one.run({ id: 'alpha', args: ['status'] })))).map(result => result.stderr), Array(3).fill('LATTICE_CLI_SPAWN_FAILED'))
+  const held = []
+  const spawn = fakeSpawn((child, argv) => { if (argv[1] === 'status') child.emit('close', 0); else held.push(child) })
+  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl })
+  const writes = [1, 2, 3].map(n => cli.run({ id: 'alpha', args: ['todo', 'note', String(n)] }))
+  assert.equal((await cli.run({ id: 'alpha', args: ['status'] })).exitCode, 0)
+  assert.equal(held.length, 3, 'every write runs, none finished')
+  for (const child of held) child.emit('close', 0)
+  await Promise.all(writes)
 })
 
-test('cli: probes still waiting for a slot merge into one process; one that has started is not joined (bug-875b8287f496-r11)', async t => {
+test('cli: probes of one turn share one process; a later turn opens its own', async t => {
   const chartsRoot = await chartsWithAlpha(t)
   const open = []
   const spawn = fakeSpawn(child => { open.push(child) })
-  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl, maxChildren: 1 })
+  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl })
   const settle = () => new Promise(resolve => setTimeout(resolve, 15))
   const answer = (child, body) => { child.stdout.emit('data', Buffer.from(body)); child.emit('close', 0) }
-  const occupied = cli.run({ id: 'alpha', args: ['status'] })
+  const [a, b] = [cli.sources(['alpha']), cli.sources(['beta', 'alpha'])]
   await settle()
-  const [a, b, exists] = [cli.sources(['alpha']), cli.sources(['beta', 'alpha']), cli.exists('alpha')]
-  const lists = [cli.list(), cli.list()]
+  const late = cli.sources(['alpha'])
   await settle()
-  assert.equal(spawn.calls.length, 1) // everything waits behind the occupied slot
-  open[0].emit('close', 0)
-  await settle()
-  assert.deepEqual(spawn.calls.slice(1).map(call => call.args.slice(1)), [['charts', 'source', '--project', 'alpha', '--project', 'beta', '--json']])
-  const late = cli.sources(['alpha']) // the merged child has started: this call opens its own
-  answer(open[1], '{"charts":{"alpha":"s1","beta":null}}')
-  assert.deepEqual([[...await a], [...await b], await exists], [[['alpha', 's1']], [['beta', null], ['alpha', 's1']], true])
-  await settle()
-  assert.deepEqual(spawn.calls[2].args.slice(1, 3), ['charts', 'list']) // the two list calls share one child, queued before the late probe
-  answer(open[2], '{"charts":[]}')
-  await settle()
-  answer(open[3], '{"charts":{"alpha":"s2"}}')
-  assert.deepEqual([await Promise.all(lists), [...await late], spawn.calls.length], [[[], []], [['alpha', 's2']], 4])
-  await occupied
+  assert.deepEqual(spawn.calls.map(call => call.args.slice(1)), [['charts', 'source', '--project', 'alpha', '--project', 'beta', '--json'], ['charts', 'source', '--project', 'alpha', '--json']])
+  answer(open[0], '{"charts":{"alpha":"s1","beta":null}}')
+  answer(open[1], '{"charts":{"alpha":"s2"}}')
+  assert.deepEqual([[...await a], [...await b], [...await late]], [[['alpha', 's1']], [['beta', null], ['alpha', 's1']], [['alpha', 's2']]])
 })
 
-test('cli: a foreground call takes the next free slot ahead of waiting background calls (bug-875b8287f496-r11)', async t => {
-  const chartsRoot = await chartsWithAlpha(t)
-  const open = []
-  const spawn = fakeSpawn(child => { open.push(child) })
-  const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl, maxChildren: 1 })
-  const settle = () => new Promise(resolve => setTimeout(resolve, 15))
-  const calls = [cli.run({ id: 'alpha', args: ['status', 'first'] })]
-  await settle()
-  calls.push(cli.run({ id: 'alpha', args: ['status', 'background-1'] }))
-  await settle()
-  calls.push(cli.run({ id: 'alpha', args: ['status', 'background-2'] }))
-  await settle()
-  calls.push(urgently(() => cli.run({ id: 'alpha', args: ['status', 'seat-write'] })))
-  await settle()
-  for (let i = 0; i < 4; i++) { open[i].emit('close', 0); await settle() }
-  assert.deepEqual(spawn.calls.map(call => call.args.at(-1)), ['first', 'seat-write', 'background-1', 'background-2'])
-  await Promise.all(calls)
-})
-
-test('cli: concurrent catalogue calls bypass saturated ordinary slots in one process', async t => {
+test('cli: list callers without a kept copy join the running K1 read while another call runs', async t => {
   const { home, chartsRoot } = await scratch(t)
   let started
   const running = new Promise(resolve => { started = resolve })
@@ -979,7 +938,7 @@ test('cli: concurrent catalogue calls bypass saturated ordinary slots in one pro
     child.stdout.emit('data', Buffer.from('{"charts":[]}'))
     child.emit('close', 0)
   })
-  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl, maxChildren: 1, timeoutMs: 1000 })
+  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl, timeoutMs: 1000 })
   const occupied = cli.run({ id: 'alpha', args: ['status'] })
   const active = await running
   try {
@@ -993,7 +952,7 @@ test('cli: concurrent catalogue calls bypass saturated ordinary slots in one pro
   }
 })
 
-test('cli: aborting list hydration kills its active CLI and releases the ordinary slot', async t => {
+test('cli: aborting list hydration kills its active CLI; the next call runs', async t => {
   const { home, chartsRoot } = await scratch(t)
   let started
   const running = new Promise(resolve => { started = resolve })
@@ -1005,7 +964,7 @@ test('cli: aborting list hydration kills its active CLI and releases the ordinar
       child.emit('close', 0)
     }
   })
-  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl, maxChildren: 1 })
+  const cli = createLatticeCli({ bin: '/x', home, chartsRoot, spawnImpl: spawn.impl })
   const controller = new AbortController()
   const background = cli.run({ id: 'alpha', args: ['status'], signal: controller.signal })
   const active = await running
@@ -1289,7 +1248,7 @@ test('core: a write that moves the token does not list every chart again (d0a425
   assert.deepEqual([x.count('list'), x.count(READ)], [lists, 2])
 })
 
-test('cli: code chart maintenance never holds one of the gate slots (d0a42588)', async t => {
+test('cli: code chart maintenance runs one at a time beside seat runs (d0a42588)', async t => {
   const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
   const held = []
   const spawned = fakeSpawn((child, argv) => {
@@ -1297,12 +1256,12 @@ test('cli: code chart maintenance never holds one of the gate slots (d0a42588)',
     const finish = () => { child.stdout.emit('data', Buffer.from('{"status":"synced"}')); child.emit('close', 0) }
     if (args[1] === 'repo') held.push(finish); else finish()
   })
-  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl, maxChildren: 1 })
+  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl })
   const syncs = [cli.repoSync('alpha'), cli.repoSync('beta')]
   while (!held.length) await new Promise(resolve => setImmediate(resolve))
   assert.equal((await cli.run({ id: 'alpha', args: ['status'] })).exitCode, 0, 'a seat run goes through while a sync runs')
   assert.equal(held.length, 1, 'one maintenance child at a time')
-  // Either sync may reach the slot first: finish whichever child is held.
+  // Either sync may start first: finish whichever child is held.
   for (let done = 0; done < 2; done++) {
     while (!held.length) await new Promise(resolve => setImmediate(resolve))
     held.shift()()
@@ -1310,7 +1269,7 @@ test('cli: code chart maintenance never holds one of the gate slots (d0a42588)',
   await Promise.all(syncs)
 })
 
-test('core + cli: the receipt read goes ahead of background runs and answers unknown at its deadline (d0a42588)', async t => {
+test('core + cli: the receipt read runs beside background runs and answers unknown at its deadline (d0a42588)', async t => {
   const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
   const held = []
   const spawned = fakeSpawn(child => {
@@ -1318,30 +1277,20 @@ test('core + cli: the receipt read goes ahead of background runs and answers unk
     if (args[1] === 'source') { child.stdout.emit('data', Buffer.from('{"charts":{"alpha":"s1"}}')); child.emit('close', 0) }
     else held.push({ args, child })
   })
-  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl, maxChildren: 1 })
+  const cli = createLatticeCli({ bin: '/x/lattice.mjs', chartsRoot: '/charts', home, spawnImpl: spawned.impl })
   const core = createLatticeCore({ cli, log: () => {}, chartDeadlineMs: 200 })
   const until = async count => { while (held.length < count) await new Promise(resolve => setImmediate(resolve)) }
   const receipt = () => core.ownerTaskReceipt({ projectId: 'alpha', operationId: 'op' })
   const unknown = { projectId: 'alpha', operationId: 'op', invocationId: null, outcome: 'unknown', receipt: null }
-  // One background run holds the slot and two wait. The K2 probe takes a slot of its own, so one waiter may slip in between it and the read; the read then goes ahead of the rest.
+  // Background runs in flight do not delay the read; at the deadline the answer is unknown and its child is killed.
   const first = cli.run({ id: 'alpha', args: ['status'] }); await until(1)
-  const second = cli.run({ id: 'alpha', args: ['help'] }), third = cli.run({ id: 'alpha', args: ['--version'] })
   const asked = receipt()
-  await new Promise(resolve => setTimeout(resolve, 20))
-  held[0].child.emit('close', 0); await until(2)
-  await new Promise(resolve => setTimeout(resolve, 20)) // the probe has answered; let the read join the queue
-  held[1].child.emit('close', 0); await until(3)
-  assert.equal(held[2].args[1], 'operation')
-  // Running at the deadline: unknown, and its child is killed.
+  await until(2)
+  assert.equal(held[1].args[1], 'operation')
   assert.deepEqual(await asked, unknown)
-  assert.deepEqual(held[2].child.killed, ['SIGKILL'])
-  held[2].child.emit('close', null); await until(4)
-  // Still queued for a slot at the deadline: unknown, and it never spawns.
-  cli.exists = async () => true
-  assert.deepEqual(await receipt(), unknown)
-  held[3].child.emit('close', 0)
-  await Promise.all([first, second, third])
-  assert.equal(held.length, 4)
+  assert.deepEqual(held[1].child.killed, ['SIGKILL'])
+  held[1].child.emit('close', null); held[0].child.emit('close', 0)
+  await first
   // A stuck K2 probe: unknown, and no run after the probe answers late.
   let answer
   let runs = 0
