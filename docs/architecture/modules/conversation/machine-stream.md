@@ -392,7 +392,7 @@ Owner 2026-11-21 06:4x JST, on seeing the answer once as plain text and once as 
 - **Apps** draw a `words` entry with `bubble: true` as an ordinary incoming message bubble (the same look and Markdown rendering as a saved message; `**` is never shown raw), and any other `words` entry (the replayed input) as before. The app does not decide which words count; it reads `bubble`. Apps already draw exactly this; nothing changes in them.
 - The Bot list preview (`recent`) is unchanged: the latest `display: show` entry.
 - **The turn report check** (`turn-reports.mjs`) used `bubble` to find the turn's closing words. Every words row is a bubble now, so it takes the last words row of the turn as the final message and the earlier ones as progress notes, as before.
-- **Rule for every in-place change** (kept): it must sit within the newest 10 rows of the moment it is made, because the clients re-read only the newest 10 rows on a change event; a later rule that changes an older row has to say how the clients get it.
+- **Rule for every in-place change** (kept): it must sit within the newest 10 rows of the moment it is made, because the clients re-read only the newest 10 rows on a change event; a later rule that changes an older row has to say how the clients get it. Delivery status is such a change: see [Held unfinished rows](#held-unfinished-rows-are-re-read).
 
 ```mermaid
 flowchart LR
@@ -401,6 +401,37 @@ flowchart LR
   Row --> Page["Bot page / SSE: machine_event.bubble"]
   Page --> Apps["apps: bubble true = message bubble"]
   Row --> Report["turn report check: last words row = final, earlier = progress"]
+```
+
+## Held unfinished rows are re-read
+
+A sent row's `delivery` (and each `deliveries[].delivery` of a room post) changes in place, however many rows follow it. Without this rule a client that re-reads only the newest 10 rows keeps 「処理中」 until it reloads. No server change: the existing `/messages` cursors are enough.
+
+**Unfinished** = `delivery`, or any `deliveries[].delivery`, is `queued`, `dispatching`, `running` or `steered`. Every other value (and a row without one) is finished.
+
+On every refresh of a conversation (change event, reconnect, return to the app), after the existing `?limit=10` and `?after=<last held id>` reads:
+
+1. Take each held server row (not a local echo) that is unfinished and that neither of those reads returned.
+2. Let `S` be the held server row right after it. Read `<conversation>/messages?limit=10&before=<S.id>&before_at=<S.at>`. The page ends just before `S`, so it holds the unfinished row. A row already returned by such a page in this refresh needs no read of its own.
+3. Upsert the returned rows by `id`, like the other refresh reads. This page changes only rows: not `has_more`, the older-page cursor, the scroll position or the unread mark.
+
+| Held row | Event | Next |
+| --- | --- | --- |
+| unfinished, within the newest 10 or after the last held id | refresh | updated by the existing reads |
+| unfinished, older | refresh | read with `before=<successor>`; finished → no further reads for it |
+| unfinished, older | the page does not hold it (more than 10 rows appeared just before `S`) | those rows are now held, so the next refresh has a closer `S` |
+| unfinished | the read fails | unchanged; asked again on the next refresh |
+| any | `before` id unknown to the server (history replaced) | the server answers its newest page; the upsert is harmless |
+
+The cost is one bounded page per unfinished row outside the newest 10 (usually none or one). Do **not** move the `after` cursor back to before the unfinished row instead: `after` has no limit, and a long turn would re-read all its rows on every event.
+
+```mermaid
+flowchart LR
+  Event["change event / reconnect"] --> Base["?limit=10 and ?after=last"]
+  Base --> Held{"held unfinished row not returned?"}
+  Held -->|yes| Back["?limit=10&before=successor&before_at=successor.at"]
+  Held -->|no| Done["merge by id"]
+  Back --> Done
 ```
 
 ## Thinking is drawn as a bubble (a471-thinking-bubble)
