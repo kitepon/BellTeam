@@ -16,7 +16,7 @@ const bad = (fn, code) => assert.throws(fn, error => code ? error.code === code 
 
 test('protocol: latticeRunReads names only commands that write nothing (README L3)', () => {
   for (const args of [['--version'], ['help'], ['status', '--json'], ['session-context'], ['plan', 'show', '--plan', 'p'], ['todo', 'show', '--plan', 'p', '--task', 't'],
-    ['todo', 'status'], ['todo', 'blockers', '--json'], ['todo', 'display', 'read', '--json'], ['todo', 'note', 'list'], ['todo', 'notice', 'list']]) assert.equal(latticeRunReads({ args }), true, args.join(' '))
+    ['todo', 'status'], ['todo', 'blockers', '--json'], ['todo', '--help'], ['plan', 'revise', '--help'], ['plan', 'create', '--template', '--json'], ['plan', 'backchain', '--plan', 'p', '--template', '--json'], ['todo', 'display', 'read', '--json'], ['todo', 'note', 'list'], ['todo', 'notice', 'list']]) assert.equal(latticeRunReads({ args }), true, args.join(' '))
   for (const args of [['todo', 'start'], ['todo', 'note', '--message', 'x'], ['todo', 'notice', 'ack'], ['todo', 'add'], ['plan', 'create'], ['plan', 'revise'], ['todo'], [], 'status'])
     assert.equal(latticeRunReads({ args }), false, String(args))
   assert.equal(latticeRunReads({ args: ['status'], input: { a: 1 } }), false, 'an input always writes')
