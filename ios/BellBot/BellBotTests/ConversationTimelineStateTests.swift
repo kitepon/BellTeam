@@ -79,6 +79,56 @@ final class ConversationTimelineStateTests: XCTestCase {
         XCTAssertEqual(page.query("2026-11-20T11:00:00.123+09:00"), "2026-11-20T11%3A00%3A00.123%2B09%3A00")
     }
 
+    /// machine-stream.md "Held unfinished rows are re-read".
+    @MainActor
+    func testHeldUnfinishedRowIsReadAgainHoweverManyRowsFollow() async throws {
+        for count in [9, 10, 12, 25] {
+            let sent = try message("u", text: "依頼")
+            let done = try message("u", text: "依頼", delivery: "delivered")
+            let rows = try (1...count).map { try message("r\($0)", text: "行", delivery: "delivered") }
+            let server = [done] + rows
+            var state = ConversationTimelineState()
+            // U is the last held row and every following row arrives in one refresh.
+            state.replaceReceived([sent])
+            let latest = Array(server.suffix(10))
+            _ = state.mergeRefresh(latest: latest, after: rows)
+            var reads = 0
+            await rereadUnfinishedRows(base: Set((latest + rows).map(\.id)), timeline: { state },
+                                       upsert: { state.upsert($0, before: $1) }) { successor in
+                reads += 1
+                let end = server.firstIndex { $0.id == successor.id }!
+                return Array(server[..<end].suffix(10))
+            }
+            XCTAssertEqual(state.receivedMessages.first?.status, "delivered", "\(count)")
+            XCTAssertEqual(state.receivedMessages.map(\.id), server.map(\.id))
+            XCTAssertEqual(reads > 0, count >= 10, "\(count)")
+        }
+    }
+
+    @MainActor
+    func testExtraPageWithoutTheRowContinuesAndAFailedOneKeepsTheRows() async throws {
+        let sent = try message("u", text: "依頼")
+        let done = try message("u", text: "依頼", delivery: "delivered")
+        let gap = try (1...10).map { try message("g\($0)", text: "行", delivery: "delivered") }
+        let tail = try message("t", text: "行", delivery: "delivered")
+        let server = [done] + gap + [tail]
+        var state = ConversationTimelineState()
+        state.replaceReceived([sent, tail])
+        var reads = 0
+        await rereadUnfinishedRows(base: ["t"], timeline: { state }, upsert: { state.upsert($0, before: $1) }) { successor in
+            reads += 1
+            let end = server.firstIndex { $0.id == successor.id }!
+            return Array(server[..<end].suffix(10))
+        }
+        XCTAssertEqual(reads, 2)
+        XCTAssertEqual(state.receivedMessages.map(\.id), server.map(\.id))
+        XCTAssertEqual(state.receivedMessages.first?.status, "delivered")
+
+        state.replaceReceived([sent, tail])
+        await rereadUnfinishedRows(base: ["t"], timeline: { state }, upsert: { state.upsert($0, before: $1) }) { _ in throw URLError(.timedOut) }
+        XCTAssertEqual(state.receivedMessages.map(\.id), ["u", "t"])
+    }
+
     private func message(_ id: String, text: String, delivery: String = "running") throws -> TimelineMessage {
         let data = try JSONSerialization.data(withJSONObject: [
             "id": id, "kind": "message", "direction": "outgoing", "at": "2026-10-23T00:00:00Z",

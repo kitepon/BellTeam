@@ -124,6 +124,7 @@ public static class AccountText
         "all" => CoreStrings.AccountLimit_AllModels,
         "third_party" => CoreStrings.AccountLimit_ThirdPartyModels,
         _ when scope.StartsWith("other_models:", StringComparison.Ordinal) => scope["other_models:".Length..],
+        ['m', 'o', 'd', 'e', 'l', ':', var first, .. var rest] => char.ToUpperInvariant(first) + rest,
         _ => ScopeName(scope)
     };
 

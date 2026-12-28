@@ -619,6 +619,42 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         ShowMessages(merged);
         if (last is null) HasMore = page.HasMore;
         if (page.Items.Length != 0 && (last is null || merged.LastOrDefault()?.Id != last)) ScrollToBottom?.Invoke(false);
+        await RereadUnfinishedAsync(current, target, activeSelection, page.Items.Concat(after).Select(message => message.Id).ToHashSet(), token);
+    }
+
+    // machine-stream.md "Held unfinished rows are re-read": delivery changes in place, so an unfinished row the base reads did not return is read again with the page that ends just before its successor.
+    private async Task RereadUnfinishedAsync(BellApi current, ChatTarget target, CancellationTokenSource? activeSelection, HashSet<string> baseIds, CancellationToken token)
+    {
+        var read = new HashSet<string>(baseIds);
+        foreach (var id in Received().Where(message => Timeline.IsUnfinished(message) && !baseIds.Contains(message.Id)).Select(message => message.Id).ToArray())
+        {
+            var rows = Received().ToList();
+            var cursor = rows.FindIndex(message => message.Id == id) + 1;
+            while (!read.Contains(id) && cursor > 0 && cursor < rows.Count)
+            {
+                var successor = rows[cursor];
+                MessagePage older;
+                try { older = await current.GetAsync<MessagePage>(target.Path + "/messages?limit=10&before=" + Uri.EscapeDataString(successor.Id) + "&before_at=" + HistoryPaging.BeforeAt(successor.At), token); }
+                catch (Exception) when (!token.IsCancellationRequested) { return; } // the base reads stay; the next refresh asks again
+                if (selected?.Target != target || Loading || api != current || selection != activeSelection) return;
+                rows = Received().ToList();
+                var fresh = new List<TimelineMessage>();
+                foreach (var item in older.Items)
+                {
+                    read.Add(item.Id);
+                    var at = rows.FindIndex(message => message.Id == item.Id);
+                    if (at >= 0) rows[at] = item; else fresh.Add(item);
+                }
+                var before = rows.FindIndex(message => message.Id == successor.Id);
+                if (before < 0) break;
+                rows.InsertRange(before, fresh);
+                ShowMessages([.. rows]);
+                // New rows: ask again before the row now after it. None: move on, until the cursor was already among the base reads.
+                if (fresh.Count != 0) cursor = rows.FindIndex(message => message.Id == id) + 1;
+                else if (baseIds.Contains(successor.Id)) break;
+                else cursor = before + 1;
+            }
+        }
     }
 
     // The server history as the list holds it: everything except the local echoes.

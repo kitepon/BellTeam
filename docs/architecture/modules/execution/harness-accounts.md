@@ -416,12 +416,47 @@ The link-based `prepare` (only the execution module ships `src/harness-accounts.
 
 The serialized update removes only matching observations for the selected Claude slot. After durable persistence it returns `{slot, clearedScopes, limits}`, with the scopes removed and the remaining limit projections at that update. A stale or repeated observation is a successful no-op. A new limit in the same scope has a different ID, including when recorded in the same millisecond. The normal accounts-change notification drives card refresh and account review at the existing idle boundary. Running work and accepted inputs retain their existing lifecycle.
 
+## Gemini Web in the account list (`bug-gemini-web-settings-limit-20261228`)
+
+The registry already records Gemini Web limits ([gemini-web seat](gemini-web-seat.md#rate-limit-and-configured-fallback)). This section makes them visible and resettable. It adds no store, no copy and no new write path.
+
+```mermaid
+flowchart LR
+  Turn[gemini-web run rejects RATE_LIMITED] -->|recordLimit gemini-web/1st, model:name| Registry[(account registry)]
+  Registry -->|list: gemini-web row| Exact["GET /api/accounts?limitScopes=exact"]
+  Exact --> Settings[Settings: show limits, offer reset]
+  Exact --> Highlight[Fallback screen: active step]
+  Settings -->|observedLimits| Reset["POST /api/accounts/gemini-web/1st/limits/reset?limitScopes=exact"]
+  Reset -->|accounts.resetLimits| Registry
+  Registry -->|limitFor| Route[transport.accountFallback]
+```
+
+| Port | Contract |
+| --- | --- |
+| `accounts.list()` | One more row, always present like the other one-account providers: `{harness:'gemini-web', slots:[{slot:'1st', loggedIn:null, signedOutAt:null, label:null, history:'shared', limits, seats:[]}], allLimited}`. `limits` are the usual public rows with scope `all` or `model:<name>`. `allLimited` has one `{scope, earliestResetAt}` per limited scope; the list passes `limitFor` the bare `<name>` (the `model:` prefix removed, as `other_models:` is for Cursor), and `''` for `all`. |
+| `accounts.resetLimits(slot, observedLimits, 'gemini-web')` | Takes `1st` and these scopes. Like `cursor`, it has per-model scopes, so the observation count is not capped at the Claude scope count; the duplicate and scope checks stay. A cleared limit reaches routing through the existing accounts-change review. |
+| HTTP | Exact view and exact reset only ([Integration contract](../integration/README.md#account-limit-reset)). The legacy view and legacy reset do not change. An engine without the row answers reset with 404 through Integration's existing harness check. |
+| Client rule: does a fallback step match a limit | For a `gemini-web` step, a limit of `gemini-web/1st` applies when its scope is `all`, or `model:` + the step's model with a leading `<digits>-` removed (`4-carbon` -> `model:carbon`). A step model of `''` or `gemini-web` matches only `all`. The scope is shown as `<name>` with the first letter capitalized (`Carbon`). |
+| Client rule: where the row is shown | Limits and reset appear only on the Gemini Web row that `GET /api/harness-auth` lists. A client never creates a card from the account row alone, so a server that hides Gemini Web keeps hiding it. |
+
+| State (`gemini-web/1st` × scope) | Event | Next / what the screens show |
+| --- | --- | --- |
+| clear | turn rejected RATE_LIMITED | limited; row with `resetAt` (`provider`, or `assumed` one hour) |
+| limited | another rejection of the same scope | replaced by the new `limitId` and `resetAt` (an unreadable notice replaces a known time with one hour) |
+| limited | Owner resets the observed `limitId` | clear; the row is gone, routing reviews the seat |
+| limited | reset with an older `limitId` | stays limited (successful no-op) |
+| limited | `resetAt` passes | clear (existing timer) |
+| limited | Body restart | stays limited (persisted row) |
+| clear while Gemini still refuses | next turn or fork | limited again from that rejection |
+
+Known limit: Execution reads Gemini's limit only when a turn or fork runs. A limit whose notice gives no readable time (the English form, or unknown wording on a disabled item) is recorded for one hour, so after that hour the screens show no limit until the next turn records it again. A Japanese notice with a date up to 8 days ahead, which covers a weekly limit, keeps its real time. A weekly notice was seen live (production registry, 2026-12-28 21:33 JST, read by Trony): `model:carbon`, `resetSource: provider`, `resetAt: 2026-12-30T13:31:00.000Z`. A notice that neither disables the item nor matches the pattern is not detected, and is not guessed at here.
+
 ## Public HTTP (fixed 2026-11-08 by the feature owner; Admi's Web shape accepted)
 
 | Path | Contract | Owner of the route |
 | --- | --- | --- |
 | `GET /api/accounts` and `?limitScopes=exact` | See [Integration’s account limit contract](../integration/README.md#account-limit-reset). The Execution list adds `knownLimited: [{scope, resetAt}]` to the Claude row for the exact response. `scope: all` considers only account-wide limits; `fable`, `opus`, `sonnet`, and `haiku` also consider the relevant family limit. An applicable family row takes precedence over `all` for that family. Only confirmed, live limits on effective logged-in slots (legacy 1st if none) count. `resetAt` is an ISO timestamp or null, with the same earliest usable slot calculation as `knownLimit`. Empty array means no applicable limit; an absent field means this engine does not supply the projection. | Molly (HTTP); Kiro (Execution list) |
-| `POST /api/accounts/:harness/:slot/limits/reset` (`:harness` is `claude` or `antigravity`) | Owner-only [observed-limit reset](../integration/README.md#account-limit-reset) through `accounts.resetLimits(slot, observedLimits, harness)`. The `claude` path is unchanged. `antigravity` takes slot `1st` and scope `all`. | Molly (route file `src/http-accounts-api.mjs`); Kiro (`accounts` port) |
+| `POST /api/accounts/:harness/:slot/limits/reset` | Owner-only [observed-limit reset](../integration/README.md#account-limit-reset) through `accounts.resetLimits(slot, observedLimits, harness)`. Which harnesses and scopes the legacy and exact forms accept is defined there. | Molly (route file `src/http-accounts-api.mjs`); Kiro (`accounts` port) |
 | `DELETE /api/accounts/:harness/:slot/login` (`:harness` is `claude` or `antigravity`) | Owner-only login deletion through `accounts.removeLogin(harness, slot)`; the body answers `{harness, slot, loggedIn:false}`. 403 `ACCOUNT_OWNER_REQUIRED` for internal callers, 400 `ACCOUNT_SLOT_INVALID` / `ACCOUNT_HARNESS_INVALID` (the engine takes Claude only), 404 on an engine without the method. | Molly (route file `src/http-accounts-api.mjs`); Kiro (`accounts` port) |
 | `POST /api/accounts/rules` | Removed (Owner ruling 2026-11-09). An engine without `setRule` answers `EXECUTION_REQUEST_INVALID`, which the current route already maps to 404; Molly deletes the route with the next body. | Molly |
 | `GET /api/harness-auth/claude?slot=2nd` | the existing harness-auth status for that slot. No `slot` means 1st, and the response is unchanged for it. | Mika |

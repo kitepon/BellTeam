@@ -22,8 +22,10 @@ const READ_VERBS = new Set(['--version', '--help', 'help', 'status', 'session-co
 const READ_TODO = new Set(['show', 'status', 'blockers', 'display'])
 // Takes the run params whole: a `name` renames the chart (a write) and an `input` always writes, whatever the command.
 export const latticeRunReads = ({ args, input = null, name } = {}) => name === undefined && input === null && Array.isArray(args) && (READ_VERBS.has(args[0])
-  || isPlanList(args) || (args[0] === 'plan' && args[1] === 'show') || (args[0] === 'todo' && args[1] === 'independence' && (args.length === 2 || String(args[2]).startsWith('--')))
-  || (args[0] === 'todo' && (READ_TODO.has(args[1]) || (['note', 'notice'].includes(args[1]) && args[2] === 'list'))))
+  || args[1] === '--help' || args[2] === '--help' // only these positions: a later "--help" can be a --message text of a write
+  || (args[0] === 'plan' && (args[1] === 'create' || args[1] === 'backchain') && args.includes('--template'))
+  || (args[0] === 'todo' && args[1] === 'independence' && (args.length === 2 || String(args[2]).startsWith('--'))) // independence without a subcommand only reads
+  || isPlanList(args) || (args[0] === 'plan' && args[1] === 'show') || (args[0] === 'todo' && (READ_TODO.has(args[1]) || (['note', 'notice'].includes(args[1]) && args[2] === 'list'))))
 // Writes of one lane run one at a time, lanes beside each other (lattice-child.md: Call queue). `link` and the sweeps share the one Owner record file.
 // Read-only runs a caller may abort (README, Read-only cancel). `plan list` is a chart sync shared with other callers.
 export const latticeRunCancels = params => latticeRunReads(params) && !isPlanList(params.args)

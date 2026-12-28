@@ -3,7 +3,7 @@ import { json, readJson } from './http-response.mjs'
 // Accounts HTTP contract: docs/architecture/modules/integration/README.md#account-limit-reset.
 // An engine without the 'accounts' owner answers EXECUTION_REQUEST_INVALID; that body does not support accounts.
 const unsupported = error => error?.code === 'EXECUTION_REQUEST_INVALID'
-const resetRoute = /^\/api\/accounts\/(claude|antigravity|codex|grok|cursor)\/([^/]+)\/limits\/reset$/u
+const resetRoute = /^\/api\/accounts\/(claude|antigravity|codex|grok|cursor|gemini-web)\/([^/]+)\/limits\/reset$/u
 // Owner-only login deletion: DELETE /api/accounts/:harness/:slot/login -> accounts.removeLogin(harness, slot) (the engine refuses non-Claude with ACCOUNT_HARNESS_INVALID).
 const loginRoute = /^\/api\/accounts\/(claude|antigravity)\/([^/]+)\/login$/u
 
