@@ -180,9 +180,9 @@ public sealed class MessageCard : ContentControl
     private void BuildRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing;
-        stackName = new TextBlock { FontSize = 14, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
+        stackName = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 14, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         stackImages = new RemoteImages(Workspace) { Margin = new Thickness(0, 0, 0, 8) };
-        heading = new TextBlock { FontSize = 14, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
+        heading = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 14, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
         images = new RemoteImages(Workspace);
         imageLabel = new TextBlock { FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
         imagePlaceholder = new StackPanel { Orientation = Orientation.Horizontal, Children = { Glyph("", 15, Brushes.SlateGray), imageLabel } };
@@ -294,6 +294,8 @@ public sealed class MessageCard : ContentControl
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = Workspace.IsRoom;
         var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
+        // A room bubble from a member also names their 担当; a peer row's member is its sender, not the room row's owner.
+        if (isRoom && !outgoing && Workspace.Bots.FirstOrDefault(bot => bot.Id == (message.Kind == "peer" ? message.Sender?.Id : message.HeaderMember?.Id)) is { } member) senderName = member.RoomHeader;
         var hasStack = urls.Length > 1;
         var text = message.Message ?? "";
         var quote = message.ReplyTo;

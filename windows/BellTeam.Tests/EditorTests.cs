@@ -433,6 +433,16 @@ public sealed class EditorTests
     }
 
     [Fact]
+    public void RoomHeaderAddsTheAssignment()
+    {
+        Bot Read(string extra) => System.Text.Json.JsonSerializer.Deserialize<Bot>($$"""{"id":"b","name":"アニス","displayName":"アニス BellTeam Windows"{{extra}}}""", BellApi.Json)!;
+        Assert.Equal("アニス（BellTeam Windows）", Read(""","assignment":" BellTeam Windows ","position":"old" """).RoomHeader);
+        Assert.Equal("アニス（担当）", Read(""","position":"担当" """).RoomHeader); // an older server sends position only
+        Assert.Equal("アニス", Read(""","assignment":"  ","position":"old" """).RoomHeader);
+        Assert.Equal("アニス", Read("").RoomHeader);
+    }
+
+    [Fact]
     public void PeerRowReadsSenderArrowRecipient()
     {
         TimelineMessage Row(string direction) => new() { Id = "p", At = DateTimeOffset.Now, Kind = "peer", Direction = direction, PeerName = "ハル" };

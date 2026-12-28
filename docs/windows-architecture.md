@@ -20,6 +20,17 @@ flowchart LR
 
 ルームv2（契約は[rooms.md](architecture/modules/conversation/rooms.md)）：ルームの履歴は各メンバーの通常の会話の行を一本に集めた統合ログで、行は`bot:{id,name}`を持つ。Windowsは`TimelineMessage.RoomMember`（`bot`、無ければ`sender`）で行の持ち主を決め、受信の行には名前とアバター、送信の行には「名前宛て」を出す。入力欄の送信先は`RoomSendMode`の4つで、デフォルト（`room.defaultBotId`＝統括。外れていれば最初のメンバー）・自動判定（Jev）・全員・メンバーを選んだ個別。`Workspace.SetSendMode`が既定・自動・全員を選び、メンバーを1人でも選ぶと個別（`mode:"member"`＋`targets`）になる。`POST /api/rooms/:id/messages`には`mode`を付け、自動判定が使えない時のdefaultへの戻しはサーバーが決める（クライアントは設定を読まない）。ルームの編集は「デフォルトの送信先」（`defaultBotId`。空は最初のメンバー）を持つ。ルーム宛ての予定と、返信者の判定中・失敗の表示は無くなった。予定の担当はメンバーだけで、一覧の`room`の源は読み捨てる。
 
+## Room bubble sender line
+
+```mermaid
+flowchart LR
+  row[Room timeline row: sender bot id] --> card[MessageCard]
+  roster["Workspace.Bots (GET /api/bots: name, assignment)"] --> card
+  card --> line["name（assignment） — name only when assignment is empty; one line, ellipsis"]
+```
+
+Rows from a non-member and outgoing rows keep the name the row carries. A server without `assignment` sends the same value as `position`.
+
 ## Machine seat controls in member conversations
 
 ```mermaid

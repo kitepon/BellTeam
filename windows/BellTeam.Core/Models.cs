@@ -49,6 +49,9 @@ public sealed record Bot
     [JsonIgnore] public bool ProfileLoaded => (profileText ?? personality ?? speechStyle ?? role) is not null;
     // Same value as Assignment on a server that has job titles; old servers send only this.
     public string Position { get; init; } = "";
+    public string? Assignment { get; init; }
+    // The sender line of a room bubble: the name, then 担当 when there is one (DisplayName already joins the two, so it is not used here).
+    [JsonIgnore] public string RoomHeader => (Assignment ?? Position).Trim() is { Length: > 0 } assignment ? $"{Name}（{assignment}）" : Name;
     // Absent on a server that predates job titles (members/job-titles.md): "" / null = none.
     public string JobTitleId { get; init; } = "";
     public JobTitleRef? JobTitle { get; init; }
