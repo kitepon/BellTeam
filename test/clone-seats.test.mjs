@@ -1,0 +1,134 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { AitermTransport } from '../src/aiterm-transport.mjs'
+
+const CLONE = '0123456789ab'
+const NAME = `bot-aaaa1111-clone-${CLONE}`
+
+async function fixture(t, { launch = null, send = null, project = null, launchGate = null } = {}) {
+  const root = await mkdtemp(join(tmpdir(), 'clone-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const calls = [], tracked = [], seats = new Map()
+  let finish
+  const turn = new Promise(resolve => { finish = resolve })
+  const client = { call: async (name, args, options) => {
+    calls.push({ name, args, options })
+    const id = args.session_id ?? args.session_name
+    if (name === 'agent_launch') {
+      if (launch) await launch(args, calls)
+      seats.set(id, 'idle')
+      return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: id, harness: args.harness, launch_id: 'b'.repeat(32), startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
+    }
+    if (name === 'pty_observe') {
+      const state = seats.get(id) ?? 'missing'
+      return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: id, exists: state !== 'missing', state, launch_id: state === 'missing' ? null : 'b'.repeat(32) } }
+    }
+    if (name === 'pty_send') {
+      if (send) await send(args)
+      seats.set(id, 'busy')
+      return { structuredContent: { mode: 'agent_dispatch', input_id: 'a'.repeat(32), event_cursor: 1, wait_process: { command: 'wait', args: ['--session', id] } } }
+    }
+    if (name === 'pty_close') { if (args.hibernate) seats.set(id, 'hibernated'); else seats.delete(id) }
+    if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: 'the answer' } }
+    return { content: [], structuredContent: {} }
+  } }
+  const transport = new AitermTransport({ client, waitProcess: async () => { await turn; seats.set(NAME, 'idle'); return { outcome: 'done' } },
+    runtimeLaunchesPath: join(root, 'state', 'launches.json'), trackCompletion: promise => tracked.push(promise), interimInterval: 60_000, launchGate,
+    requestStop: async sessions => ({ status: 'sent', targets: sessions.map(session_id => ({ session_id, status: 'sent' })) }) })
+  transport.captureLaunchRuntime = async () => null
+  const bot = { id: 'bot-aaaa1111', name: 'Aaaa', harness: 'claude', project: project ?? root }
+  transport.resolveBot = () => bot
+  const input = extra => ({ bot, cloneId: CLONE, sessionName: NAME, project: bot.project, cwd: join(bot.project, 'work', '.clones', CLONE),
+    resume: false, origin: 'sweep', addendumPrompt: 'your task', initialPrompt: 'go', ...extra })
+  const registry = async () => JSON.parse(await readFile(join(root, 'state', 'clone-seats.json'), 'utf8'))
+  return { transport, bot, calls, tracked, seats, input, finish: () => finish(), registry }
+}
+
+test('runClone launches in the clone folder apart from the main seat and reports the finished turn', async t => {
+  const f = await fixture(t)
+  const turns = []
+  f.transport.onCloneTurn(turn => turns.push(turn))
+  assert.deepEqual(await f.transport.runClone(f.input()), { accepted: true, sessionName: NAME })
+  const launched = f.calls.find(call => call.name === 'agent_launch')
+  assert.equal(launched.args.cwd, join(f.bot.project, 'work', '.clones', CLONE))
+  assert.equal(launched.args.append_system_prompt, 'your task')
+  assert.deepEqual(launched.options.cloneEnv, { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: CLONE, THROUGHLINE_PROJECT_PATH: f.bot.project })
+  assert.equal(f.calls.find(call => call.name === 'pty_send').args.session_id, NAME)
+  assert.equal(f.transport.isIdle(f.bot.id), true)
+  assert.deepEqual(f.transport.cloneLoad(), [{ sessionName: NAME, botId: f.bot.id, harness: 'claude', turn: 'working' }])
+  assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'live', turn: 'working' })
+  assert.deepEqual(await f.transport.stopClone(f.input()), { result: 'busy' })
+  f.finish()
+  await Promise.all(f.tracked)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(turns.map(turn => [turn.sessionName, turn.outcome, turn.answer]), [[NAME, 'completed', 'the answer']])
+  assert.equal((await f.registry())[NAME].phase, 'open')
+  assert.deepEqual(await f.transport.stopClone(f.input()), { result: 'absent' })
+  assert.deepEqual(await f.registry(), {})
+  assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'absent', turn: 'idle' })
+})
+
+test('a wrong folder or name is refused before anything is launched, and a sweep launch waits while memory is full', async t => {
+  const f = await fixture(t, { launchGate: { tight: async () => true, launched: () => null, record: null } })
+  await assert.rejects(f.transport.runClone(f.input({ cwd: f.bot.project })), { code: 'CLONE_LAUNCH_FAILED', permanent: true })
+  await assert.rejects(f.transport.runClone(f.input({ sessionName: f.bot.id })), { code: 'CLONE_LAUNCH_FAILED' })
+  await assert.rejects(f.transport.runClone(f.input()), { code: 'CLONE_LAUNCH_HELD_MEMORY', effect: 'not_started' })
+  assert.equal(f.calls.length, 0)
+})
+
+test('a refused first launch leaves no row', async t => {
+  const f = await fixture(t, { launch: () => { throw Object.assign(new Error('aiterm: AGENT_STARTUP_BLOCKED'), { aitermResponseReturned: true }) } })
+  await assert.rejects(f.transport.runClone(f.input()), { code: 'CLONE_LAUNCH_FAILED', effect: 'not_started' })
+  assert.deepEqual(await f.registry(), {})
+})
+
+test('a hibernated clone wakes with its conversation; a definitive resume refusal makes it absent', async t => {
+  let refuse = false
+  const f = await fixture(t, { launch: args => { if (refuse && args.require_existing_resume) throw Object.assign(new Error('aiterm: AGENT_RESUME_FAILED: gone'), { aitermResponseReturned: true }) } })
+  await f.transport.runClone(f.input())
+  f.finish()
+  await Promise.all(f.tracked)
+  await f.transport.closeIdleClones({ bots: new Map([[f.bot.id, f.bot]]), idleMs: 0 })
+  assert.equal(f.calls.some(call => call.args.hibernate), false, 'an observation without the quiet facts keeps the seat')
+  f.seats.set(NAME, 'hibernated')
+  assert.deepEqual(await f.transport.sendClone(NAME, 'more'), { accepted: true })
+  assert.equal(f.calls.filter(call => call.name === 'agent_launch').at(-1).args.require_existing_resume, true)
+  await Promise.all(f.tracked)
+  f.seats.set(NAME, 'hibernated')
+  refuse = true
+  await assert.rejects(f.transport.sendClone(NAME, 'again'), { code: 'CLONE_GONE', effect: 'not_started' })
+  assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'absent', turn: 'idle' })
+  await assert.rejects(f.transport.runClone(f.input({ resume: true })), { code: 'CLONE_RESUME_UNAVAILABLE' })
+})
+
+test('notify with clone reports only its status, and an unknown clone is gone', async t => {
+  const f = await fixture(t)
+  await f.transport.runClone(f.input())
+  f.finish()
+  await Promise.all(f.tracked)
+  const statuses = []
+  const clone = { cloneId: CLONE, sessionName: NAME }
+  assert.deepEqual(await f.transport.notify(f.bot, 'reply', { clone, onStatus: async status => statuses.push(status) }), { delivery: 'running' })
+  await Promise.all(f.tracked)
+  assert.deepEqual(statuses, ['running', 'delivered'])
+  await assert.rejects(f.transport.notify(f.bot, 'reply', { clone: { cloneId: 'ffffffffffff', sessionName: 'bot-aaaa1111-clone-ffffffffffff' } }), { code: 'CLONE_GONE' })
+})
+
+test('a Bot stop closes its clones, and removal halts while a close is unanswered', async t => {
+  const f = await fixture(t)
+  await f.transport.runClone(f.input())
+  const original = f.transport.client.call
+  f.transport.client.call = async (name, args, options) => {
+    if (name === 'pty_close' && args.session_id === NAME) throw new Error('timeout')
+    return original(name, args, options)
+  }
+  await assert.rejects(f.transport.stop(f.bot, undefined, { allSessions: true }), { code: 'BOT_STOP_UNCONFIRMED' })
+  assert.deepEqual((await f.transport.interruptMany([f.bot])).unconfirmedBotIds, [f.bot.id])
+  f.transport.client.call = original
+  assert.deepEqual((await f.transport.interruptMany([f.bot])).unconfirmedBotIds, [])
+  assert.deepEqual(await f.registry(), {})
+  f.finish()
+})

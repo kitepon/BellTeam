@@ -13,7 +13,7 @@ export const UPDATE_STOP_NOTICE = 'BellTeamの更新で、このターンを中�
 const NOTICE = 'Gemini Webにログインしてください。ログインが済むと続きを送ります'
 
 const unavailable = message => Object.assign(new Error(message), { code: 'GEMINI_WEB_UNAVAILABLE', status: 503, effect: 'not_started' })
-const rateLimitWait = (notice, resetAt) => Object.assign(new Error(`BOT_RATE_LIMIT_WAIT: ${notice ?? 'the Gemini Web model is limited'}`),
+export const rateLimitWait = (notice, resetAt) => Object.assign(new Error(`BOT_RATE_LIMIT_WAIT: ${notice ?? 'the Gemini Web model is limited'}`),
   { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
 const busyRefusal = botId => Object.assign(new Error(`この席は前のターンを実行中です。終わってから届けます (${botId})`),
   { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started', awaitingReason: 'SEAT_TURN_RUNNING' })

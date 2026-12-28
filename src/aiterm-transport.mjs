@@ -24,12 +24,13 @@ import { isLimitText } from './claude-limit-text.mjs'
 import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel, bareModel } from './harness-accounts.mjs'
 import { quietSession } from './idle-sessions.mjs'
 import { LaunchGate } from './launch-gate.mjs'
+import { CloneSeats } from './clone-seats.mjs'
 import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { aitermFailureCause, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
-import { GeminiWebSeats, REROUTE } from './gemini-web-seat.mjs'
+import { GeminiWebSeats, REROUTE, rateLimitWait } from './gemini-web-seat.mjs'
 import { captureRuntime as captureSelectedRuntime } from './runtime-selection.mjs'
 import { normalizeSeatCapabilities, OBSERVE_RESULT_SCHEMA } from './execution-seat-capabilities.mjs'
 import { MachineStreamReaders } from './machine-stream-reader.mjs'
@@ -1474,6 +1475,9 @@ export class AitermTransport {
   }
 
   async stop(bot, version = this.captureStopVersion(bot), { membersLease, expected = this.membersAdmission.capture(), allSessions = false } = {}) {
+    // Removal deletes bot.project with its clone folders, so an unconfirmed clone seat stops it (clone-seats.md).
+    if (allSessions && this.cloneSeats.rowsOf([bot]).length && (await this.cloneSeats.closeBots([bot])).length)
+      throw Object.assign(new Error('BOT_STOP_UNCONFIRMED'), { code: 'BOT_STOP_UNCONFIRMED' })
     // harness-accounts.md "Member DELETE": deletion does not wait for the running turn; it closes like an explicit restart.
     // gw05: no Aiterm session to close; the driver stops a running turn.
     if (this.geminiWebSeats.owns(bot) && !this.onGeminiWeb(bot)) this.geminiWebSeats.forget(bot.id)
@@ -1552,6 +1556,18 @@ export class AitermTransport {
   }
 
   interruptMany(bots, options = {}) {
+    // A body or browser update stop keeps clone seats and their chats; an Owner or global stop closes the clones too.
+    if (!this.cloneSeats.rowsOf(bots).length) return this.#interruptMain(bots, options)
+    if (options.reason === 'update') return this.cloneSeats.stopForUpdate(bots).then(() => this.#interruptMain(bots, options))
+    const clones = this.cloneSeats.closeBots(bots)
+    const main = Promise.resolve().then(() => this.#interruptMain(bots, options))
+    return Promise.allSettled([main, clones]).then(([result, failed]) => {
+      if (result.status === 'rejected') throw result.reason
+      return { ...result.value, unconfirmedBotIds: [...new Set([...result.value.unconfirmedBotIds, ...failed.value])] }
+    })
+  }
+
+  #interruptMain(bots, options) {
     for (const bot of bots) this.modelHandoff?.ownerStop(bot.id)
     // gw05: a gemini-web seat has no Aiterm session; its driver stops the turn (gemini-web-seat.md).
     const own = bots.filter(bot => this.onGeminiWeb(bot))
@@ -1872,7 +1888,26 @@ export class AitermTransport {
 
   // 通知で始まったターンの最後の回答は誰にも配送しない。onAnswerがあれば、そのBotの会話画面へ出すために渡す。
   // onTurnEndは、差し込みではなく新しく始まったターンが終わった時だけ、その時間の幅を渡して呼ぶ。
-  notify(bot, message, options = {}) { return this.#notify(bot, message, options) }
+  notify(bot, message, options = {}) {
+    return options.clone ? this.cloneSeats.notify(bot, message, options) : this.#notify(bot, message, options)
+  }
+
+  get cloneSeats() {
+    return this.clones ??= new CloneSeats(this, { HARNESS, OPTIONAL_ACP, claudeLaunch, launchWithMachine, isMachineHarness, fallbackBot, operationLease, rateLimitWait })
+  }
+
+  // clone-seats.md: the seat-clones ports; CloneSeats owns the clone registry, apart from every main-seat map.
+  runClone(input) { return this.cloneSeats.runClone(input) }
+  sendClone(sessionName, message, options) { return this.cloneSeats.sendClone(sessionName, message, options) }
+  stopClone(target, options) { return this.cloneSeats.stopClone(target, options) }
+  cloneStatus(target) { return this.cloneSeats.cloneStatus(target) }
+  onCloneTurn(listener) { return this.cloneSeats.onTurn(listener) }
+  cloneLoad() { return this.cloneSeats.cloneLoad() }
+  closeIdleClones(options) { return this.cloneSeats.closeIdle(options) }
+  mainState(botId) {
+    const state = this.runningState(botId)
+    return state === 'unknown' ? 'unknown' : { running: state === 'working', lastTurnEndAt: this.lastTurnEndedAt(botId) }
+  }
 
   async #notify(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onSummary = null, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, summaryAuthority, durableReceipt = false } = {}, report = false) {
     const accountContinuation = await this.claimContinuation(bot, message, queue)
