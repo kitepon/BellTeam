@@ -5,13 +5,14 @@ import { memberIdentity } from './member-identity.mjs'
 import { ConversationStore } from './conversation-store.mjs'
 import { deliveryExecutionRef } from './execution-bridge.mjs'
 import { ConversationWriter } from './conversation-writer.mjs'
+import { CLONE_ID } from './direct-log-record.mjs'
 import { normalizeConversationCallbackError } from './conversation/callbacks.mjs'
 import { readImageBytes } from './message-assets.mjs'
 import { jst, replyNotice, requireReplyQuote, requireReplyTo, snapshotReply } from './reply-reference.mjs'
 import { originNotice, requireFiles, resolveOrigin } from './origin-reference.mjs'
 import { receiverLine, receiverTail } from './conversation/send-gate.mjs'
 
-export function directEnvelope(from, message, { fork = false, replyTo = null, origin = null, answer = false, to = null } = {}) {
+export function directEnvelope(from, message, { fork = false, replyAddress = null, replyTo = null, origin = null, answer = false, to = null } = {}) {
   const identity = typeof from === 'string' ? { id: from, name: from, position: '', role: '' } : from
   const isBot = !['user', 'scheduler'].includes(identity.id) && /^bot-/u.test(identity.id)
   // A3: a Bot sender's header carries its id and assignment, so the receiver needs no list_bots call.
@@ -22,7 +23,7 @@ export function directEnvelope(from, message, { fork = false, replyTo = null, or
   const raw = answer || ['user', 'scheduler'].includes(identity.id) ? '' : receiverLine(to)
   const line = raw ? `${raw}\n\n` : ''
   const tail = answer || ['user', 'scheduler'].includes(identity.id) ? '' : receiverTail(to)
-  return `「${name}${fork ? '（分身）' : ''}」${who}からあなたへ次のメッセージが届いています。\n\n${line}${origin ? originNotice(origin, message) : `${replyNotice(replyTo)}${message}`}${tail ? `\n\n${tail}` : ''}`
+  return `「${name}${fork ? '（分身）' : ''}」${who}からあなたへ次のメッセージが届いています。\n\n${replyAddress ? `返信は sendmessage の target に ${replyAddress} を指定してください。\n\n` : ''}${line}${origin ? originNotice(origin, message) : `${replyNotice(replyTo)}${message}`}${tail ? `\n\n${tail}` : ''}`
 }
 
 // fork-inquiry.md "Inquiry row and fork input": the fork answers in its last reply, which is relayed; a sendmessage would be a 2nd message.
@@ -31,7 +32,9 @@ export function forkInquiryEnvelope(from, message, { fork = false } = {}) {
   return `「${name}」から読み取り専用の問い合わせが届いています。あなたの最後の返答が、そのまま「${name}」へ届きます。答えはsendmessageなどの道具で送らず、最後の返答に書いてください。\n\n${message}`
 }
 
-function forkSeatLabel(seat) {
+// The saved sender seat of a fork or a clone; the value comes from the resolved seat, never from tool arguments.
+export function forkSeatLabel(seat) {
+  if (seat?.kind === 'clone') return CLONE_ID.test(seat.cloneId) ? { kind: 'clone', clone_id: seat.cloneId } : null
   return seat?.kind === 'fork' && typeof seat.forkId === 'string' && seat.forkId ? { kind: 'fork', fork_id: seat.forkId } : null
 }
 
@@ -106,7 +109,7 @@ export class BellTeamMessenger extends ConversationWriter {
     if (bot) {
       try { check() }
       catch (error) { await this.appendDeliveryStatus(deliveryId, 'stopped'); throw error }
-      delivery = await this.transport.notify(bot, directEnvelope(memberIdentity(this.bots, from), message, { to: bot, fork: label?.seat?.kind === 'fork' || label?.from_seat?.kind === 'fork', answer: typeof label?.in_reply_to === 'string' }), {
+      delivery = await this.transport.notify(bot, directEnvelope(memberIdentity(this.bots, from), message, { to: bot, fork: label?.seat?.kind === 'fork' || Boolean(label?.from_seat), answer: typeof label?.in_reply_to === 'string' }), {
         ...(admissionCheck ? { admissionCheck: () => { check(); admissionCheck() } } : {}),
         ...(membersLease === undefined ? {} : { membersLease }),
         ...(executionSource ? { executionSource } : {}),

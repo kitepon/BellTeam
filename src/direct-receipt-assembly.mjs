@@ -1,4 +1,4 @@
-import { DurableMessageReceipts } from './durable-message-receipts.mjs'
+import { DurableMessageReceipts, withinCloneDeadline } from './durable-message-receipts.mjs'
 import { directEnvelope, userEnvelope } from './messenger.mjs'
 import { normalInputPending } from './conversation-channel.mjs'
 import { diagnosticCauseCodes, diagnosticFailureDetails, failureCode } from './diagnostic-report-context.mjs'
@@ -44,7 +44,7 @@ export function directFailureReport(error, context) {
   const thrown = context?.thrown_cause
   const thrownCause = /^[A-Z][A-Z0-9_]{2,63}$/u.test(thrown?.cause ?? '') ? thrown.cause : null
   return { code: stageCode(error, context), module: 'conversation', diagnostic_log: JSON.stringify({
-    delivery_id: /^[a-f0-9-]{36}$/u.test(context?.delivery_id ?? '') ? context.delivery_id : null,
+    delivery_id: /^(?:[a-f0-9-]{36}|handoff-[A-Za-z0-9._-]{1,120})$/u.test(context?.delivery_id ?? '') ? context.delivery_id : null,
     target: /^bot-[a-z0-9_-]{1,64}$/u.test(context?.target ?? '') ? context.target : null,
     stage: ['status', 'preflight', 'acceptance', 'completion'].includes(context?.stage) ? context.stage : null,
     code: safeCode(error?.code), cause_code: safeCode(failureCode(error?.cause)) ?? (failureCode(error) === 'MCP_REQUEST_TIMEOUT' ? 'MCP_REQUEST_TIMEOUT' : thrownCause ?? (thrown?.code !== error?.code ? safeCode(thrown?.code) : null)),
@@ -64,7 +64,7 @@ export function directFailureReport(error, context) {
 
 // Durable receive is independent of AI admission; only saved new IDs reach execution.
 export function createDirectReceiptAssembly({ root, bots, assets, legacy, conversation, transport, aiControl,
-  exchangeMutex, executionReady = () => true, environmentReady = null, forwardSource = async () => null, onMessage, onTurnEnd, onError = error => console.error(error), onLogCorruption = null, machineRow = null }) {
+  exchangeMutex, executionReady = () => true, environmentReady = null, forwardSource = async () => null, onMessage, onTurnEnd, onError = error => console.error(error), onLogCorruption = null, machineRow = null, cloneRoute = null }) {
   let started = false, closed = false, requested = false, draining = null, unwatchQueue = null
   // BugHub 3beb1932: a delivery's refused launch is asked again with a growing wait; each stage is filed once per delivery, not once per ask. Memory only.
   const filed = new Set()
@@ -107,7 +107,16 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       }
     }
   }
-  const dispatch = async ({ record, images, files = [], queue, callbacks, executionSource }) => {
+  // seat-clones SC4 list: decoration on main-seat envelopes; omitted when absent, empty or failing.
+  const activeClones = async botId => {
+    if (!cloneRoute) return ''
+    try {
+      const rows = await withinCloneDeadline(cloneRoute.listActive(botId))
+      return rows.length ? `進行中の分身（返信は sendmessage の target にその宛先を指定）:\n${rows.map(row => `- ${botId}#${row.cloneId}（${row.taskKeys.join('、') || 'タスクなし'}、${row.state}）`).join('\n')}` : ''
+    } catch { return '' }
+  }
+  const dispatch = async ({ record, route = null, images, files = [], queue, callbacks, executionSource }) => {
+    const toClone = route?.route === 'clone'
     let invoked = false, reported = false, held = null
     const reportOnce = (error, stage, accepted = false, evidence = error) => {
       if (reported) return
@@ -169,16 +178,22 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
           }, membersLease, admissionCheck: check,
           // Kilo i2: this receipt requeues a seat awaiting its user, so execution must not write 'failed' first.
           durableReceipt: true, ...(executionSource ? { executionSource } : {}) }
-        if (record.from === 'user') {
+        const clones = toClone ? '' : await activeClones(record.target)
+        const finished = route?.route === 'main' && cloneRoute
+          ? `（宛先の分身 ${record.to_seat.clone_id}${route.taskKeys?.length ? `（タスク ${route.taskKeys.join('、')}）` : ''}は終了しているため${route.state ? `（状態 ${route.state}）` : ''}、本体に届けました。）` : ''
+        const addressed = envelope => [finished, envelope, clones].filter(Boolean).join('\n\n')
+        const ownerEnvelope = () => userEnvelope(record.from_identity ?? record.from, record.message, { replyTo: record.reply_to, origin: record.origin })
+        if (record.from === 'user' && !toClone) {
           invoked = true
-          const completion = transport.turn(bot, userEnvelope(record.from_identity ?? record.from, record.message, { replyTo: record.reply_to, origin: record.origin }), options)
+          const completion = transport.turn(bot, addressed(ownerEnvelope()), options)
           const saved = Promise.resolve(completion).then(onUserComplete)
           completions.add(saved)
           saved.then(() => completions.delete(saved), error => { completions.delete(saved); reportOnce(error, 'completion', true) })
           if (!completion?.accepted) throw Object.assign(new Error('DISPATCH_ACCEPTANCE_UNAVAILABLE'), { code: 'DISPATCH_ACCEPTANCE_UNAVAILABLE' })
           return await completion.accepted
         }
-        let envelope = directEnvelope(record.from_identity ?? record.from, record.message, { to: bot, fork: record.from_seat?.kind === 'fork', answer: typeof record.in_reply_to === 'string' })
+        let envelope = record.from === 'user' ? ownerEnvelope() : directEnvelope(record.from_identity ?? record.from, record.message, { to: bot, fork: Boolean(record.from_seat), answer: typeof record.in_reply_to === 'string',
+          replyAddress: record.from_seat?.kind === 'clone' ? `${record.from}#${record.from_seat.clone_id}` : null })
         if (record.session_id) {
           const identity = record.from_identity, party = record.call_event === 'session.reply' ? 'local' : 'member'
           const hint = record.call_reply_required === false ? ''
@@ -186,7 +201,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
           envelope = `「${identity.name}」（${identity.system ?? identity.position}:${record.from.split(':').slice(2).join(':')}）から通話が届いています。session_id=${record.session_id}${record.call_seq == null ? '' : ` seq=${record.call_seq}`}\n\n${record.message}${hint}`
         }
         invoked = true
-        return await transport.notify(bot, envelope, options)
+        if (toClone) return await transport.notify(bot, envelope, { ...options, clone: { cloneId: record.to_seat.clone_id, sessionName: route.sessionName } })
+        return await transport.notify(bot, addressed(envelope), options)
       })
       if (held) { const failure = held; held = null; reportOnce(failure, 'status', false) }
       return outcome
@@ -194,13 +210,15 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       // a413: refused before any input because the seat waits on its user; the same ID stays queued and is asked again later.
       if (error?.code === 'BOT_AWAITING_USER') {
         held = null
-        awaitUser(record.target)
+        if (!toClone) awaitUser(record.target)
         throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, status: error.status, effect: 'not_started' })
       }
       // harness-accounts.md "Known-limited hold": refused before any Aiterm call; not_started keeps the same ID queued until resetAt (null = unknown) or the release.
       if (error?.code === 'BOT_RATE_LIMIT_WAIT') { held = null; throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, effect: 'not_started', resetAt: error.resetAt }) }
       // gemini-web-seat.md "Nothing typed yet": the browser was lost before any input; not_started keeps the same ID queued, no report.
       if (error?.code === 'BOT_BROWSER_WAIT') { held = null; throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, effect: 'not_started' }) }
+      // clone-route.md: a clone's proven refusal (CLONE_GONE, held, stopped, unknown status) stays queued and is not a launch failure.
+      if (toClone && error?.effect === 'not_started') { held = null; throw error }
       if (held) { const failure = held; held = null; reportOnce(failure, 'status', false, error) }
       // update-hold.md H2: not_started keeps it queued; the hold release drains it (BugHub 95f155b7).
       if (error?.code === 'BOT_UPDATE_HOLD') throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, status: error.status, effect: 'not_started' })
@@ -214,7 +232,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
     }
   }
   const receipts = new DurableMessageReceipts({ root, bots, assets, dispatch, forwardSource, onMessage, onTurnEnd, deferred: botId => awaiting.has(botId),
-    onPending: requestDrain, onError: report, onLogCorruption, machineRow })
+    onPending: requestDrain, onError: report, onLogCorruption, machineRow, cloneRoute })
   const capture = (method, input) => conversation?.captureReceipt(method, input)
   const messenger = Object.assign(Object.create(legacy), {
     sendmessage(input, options) {
@@ -239,6 +257,9 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
   }
   const unwatch = aiControl.watch(state => { if (!state.paused && state.state === 'enabled') requestDrain() })
   return { receipts, messenger, requestDrain,
+    // seat-clones port clone-delivery.
+    releaseCloneDeliveries: (botId, cloneId) => receipts.releaseCloneDeliveries(botId, cloneId),
+    deliverFoldHandoff: (botId, handoff) => receipts.deliverFoldHandoff(botId, handoff),
     start() { if (!started && !closed) { started = true; unwatchQueue = transport.watchQueue(queueChanged); requestDrain() } },
     async close() {
       closed = true

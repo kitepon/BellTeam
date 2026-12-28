@@ -121,7 +121,7 @@ export function createConversationFacade({ getController, context, memberScoped 
     },
   }
   const user = (method, input, options) => invoke(method, { target: input.target, message: input.message, images: images(input),
-    ...pick(input, ['recordUser', 'replyTo', 'replyQuote', 'forward', 'share', 'files']) }, options)
+    ...pick(input, ['recordUser', 'cloneId', 'replyTo', 'replyQuote', 'forward', 'share', 'files']) }, options)
   const messenger = {
     enqueueUserTurn: (input, options) => user('user.post', input, options),
     userTurn: (input, options) => user('user.turn', input, options),
