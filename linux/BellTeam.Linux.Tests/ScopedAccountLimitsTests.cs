@@ -37,21 +37,25 @@ public sealed class ScopedAccountLimitsTests
                 ["antigravity-1st-third_party"] = ("third_party", Server.Recovery),
                 ["codex-1st-gpt-5"] = ("gpt-5", null),
                 ["grok-1st-grok-heavy"] = ("grok-heavy", null),
-                ["cursor-1st-all"] = ("all", null)
+                ["cursor-1st-all"] = ("all", null),
+                ["gemini-web-1st-model:carbon"] = ("model:carbon", Server.Recovery)
             };
             Assert.Equal(expected.Count, limits.Count);
             foreach (var (key, limit) in expected)
                 Assert.Equal(AccountText.ScopedLimitText(new(limit.Scope, null, limit.ResetAt, null)), limits["account-limit-" + key]);
             var resets = window.GetVisualDescendants().OfType<Button>()
                 .Select(AutomationProperties.GetAutomationId).Where(id => id?.StartsWith("account-limit-reset-", StringComparison.Ordinal) == true);
-            Assert.Equal(new[] { "antigravity-1st", "claude-1st", "claude-2nd", "codex-1st", "cursor-1st", "grok-1st" }
+            Assert.Equal(new[] { "antigravity-1st", "claude-1st", "claude-2nd", "codex-1st", "cursor-1st", "gemini-web-1st", "grok-1st" }
                 .Select(id => "account-limit-reset-" + id), resets.Order());
 
             await window.SelectAsync(SettingsPage.Fallback);
             Layout();
-            var active = Assert.Single(window.GetVisualDescendants().OfType<TextBlock>(),
-                row => AutomationProperties.GetAutomationId(row)?.StartsWith("fallback-active-step-", StringComparison.Ordinal) == true);
-            Assert.Equal("fallback-active-step-0-3", AutomationProperties.GetAutomationId(active));
+            var actives = window.GetVisualDescendants().OfType<TextBlock>()
+                .Where(row => AutomationProperties.GetAutomationId(row)?.StartsWith("fallback-active-step-", StringComparison.Ordinal) == true)
+                .ToDictionary(row => AutomationProperties.GetAutomationId(row)!);
+            // A limited Gemini Web home step (model "3-carbon" matches scope model:carbon) moves the highlight to the next step.
+            Assert.Equal(new[] { "fallback-active-step-0-3", "fallback-active-step-3-1" }, actives.Keys.Order());
+            var active = actives["fallback-active-step-0-3"];
             var highlight = Assert.IsType<Border>(active.GetVisualParent());
             Assert.NotNull(highlight.Background);
             Assert.NotNull(highlight.BorderBrush);
@@ -83,17 +87,19 @@ public sealed class ScopedAccountLimitsTests
                       {"harness":"antigravity","slots":[{"slot":"1st","limits":[{"scope":"third_party","resetAt":"{{Recovery}}","limitId":"antigravity-1"}]}]},
                       {"harness":"codex","slots":[{"slot":"1st","limits":[{"scope":"gpt-5","limitId":"codex-1"}]}]},
                       {"harness":"grok","slots":[{"slot":"1st","limits":[{"scope":"grok-heavy","limitId":"grok-1"}]}]},
-                      {"harness":"cursor","slots":[{"slot":"1st","limits":[{"scope":"all","limitId":"cursor-1"}]}]}
+                      {"harness":"cursor","slots":[{"slot":"1st","limits":[{"scope":"all","limitId":"cursor-1"}]}]},
+                      {"harness":"gemini-web","slots":[{"slot":"1st","loggedIn":true,"limits":[{"scope":"model:carbon","resetAt":"{{Recovery}}","limitId":"gemini-web-1"}]}]}
                     ]}
                     """,
                 "/api/harness-auth" => """
-                    {"harnesses":[{"id":"claude","name":"Claude"},{"id":"codex","name":"Codex"},{"id":"grok","name":"Grok"},{"id":"cursor","name":"Cursor"}]}
+                    {"harnesses":[{"id":"claude","name":"Claude"},{"id":"codex","name":"Codex"},{"id":"grok","name":"Grok"},{"id":"cursor","name":"Cursor"},{"id":"gemini-web","name":"Gemini Web"}]}
                     """,
                 "/api/settings/rateLimitFallback" => """
                     {"rateLimitFallback":{"revision":"test","patterns":[
                       {"steps":[{"harness":"claude","model":"sonnet"},{"harness":"antigravity","model":"claude-opus"},{"harness":"codex","model":"gpt-5"},{"harness":"grok","model":"grok-free"}]},
                       {"steps":[{"harness":"cursor","model":"auto"},{"harness":"codex","model":"gpt-5"}]},
-                      {"steps":[{"harness":"antigravity","model":"gemini-pro"},{"harness":"grok","model":"grok-free"}]}
+                      {"steps":[{"harness":"antigravity","model":"gemini-pro"},{"harness":"grok","model":"grok-free"}]},
+                      {"steps":[{"harness":"gemini-web","model":"3-carbon"},{"harness":"grok","model":"grok-free"}]}
                     ]}}
                     """,
                 "/api/models" => """{"models":{}}""",
