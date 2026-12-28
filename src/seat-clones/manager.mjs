@@ -104,8 +104,9 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   // Outside the lock: a launch can take far longer than the lattice effect that asked for it.
   const launch = clone => {
     const state = clone.state
-    const run = Promise.resolve().then(() => execution.runClone({
-      ...target(clone), project: clone.bot.project, cwd: clone.cloneDir, resume: state === 'resuming' && !clone.noResume, origin: 'sweep',
+    // Execution launches with the Bot's current model and settings, not the few fields kept in state.
+    const run = Promise.resolve().then(async () => execution.runClone({
+      ...target(clone), bot: await members.bot(clone.botId) ?? clone.bot, project: clone.bot.project, cwd: clone.cloneDir, resume: state === 'resuming' && !clone.noResume, origin: 'sweep',
       envOverrides: { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: clone.cloneId, THROUGHLINE_PROJECT_PATH: clone.bot.project },
       addendumPrompt: taskText(clone),
       initialPrompt: `Read ${join(clone.cloneDir, workspaces.META, 'CLONE_TASK.md')} and carry out task ${clone.taskKey}.`,

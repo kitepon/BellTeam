@@ -70,7 +70,7 @@ async function harness(t) {
     now: () => world.clock,
     newId: () => String(++ids).padStart(12, '0'),
     members: {
-      bot: async id => ({ id, project: dir, harness: 'claude-machine' }),
+      bot: async id => ({ id, project: dir, harness: 'claude-machine', model: 'm1' }),
       cancelClone: async () => ({ stopConfirmed: true }),
     },
     lattice: { taskStates: async ({ taskKeys }) => ({ states: Object.fromEntries(taskKeys.map(key =>
@@ -107,6 +107,7 @@ test('dispatch claims once, holds the lease and blocks conflicts but not unjudge
   const again = await offer('p/x/1')
   assert.deepEqual(again, { claimedTaskKeys: [], heldTaskKeys: ['p/x/1'] })
   assert.equal(world.launches.length, 2)
+  assert.equal(world.launches[0].bot.model, 'm1')
   assert.equal(manager.resolveSession({ sessionName: own }).taskKey, 'p/x/1')
   assert.equal(manager.resolveTarget('bot-a', first).route, 'clone')
   assert.ok(world.released.includes(first))
