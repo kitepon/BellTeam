@@ -8,7 +8,7 @@ A `gemini-web` seat has no Aiterm session: its turn runs in a browser tab driven
 
 | Function | Input -> output | Rule |
 | --- | --- | --- |
-| `steer({botId, text, images, onReady})` (optional key) | -> Promise<{delivery: 'steered'}> | Hands text to the running main turn (contract: [gemini-web README](../gemini-web/README.md) "返信の途中の差し込み"). `onReady()` once, right before the paste. `GEMINI_WEB_NOT_STEERABLE`: nothing typed. Passed only to an engine declaring `EXECUTION_GEMINI_WEB_STEER = true` (`supportsGeminiWebSteer`) |
+| `steer({botId, text, images, onReady})` (optional key) | -> Promise<{delivery: 'steered'}> | Hands text to the running main turn (contract: [gemini-web README](../gemini-web/README.md) "返信の途中の差し込み"). `onReady()` once, right before the submit. `GEMINI_WEB_NOT_STEERABLE`: nothing typed. Passed only to an engine declaring `EXECUTION_GEMINI_WEB_STEER = true` (`supportsGeminiWebSteer`) |
 | `ready(botId)` | -> `{state: 'ready' \| 'login_required', notice: string \| null}`, synchronous | Cached answer of the driver; no I/O in execution |
 | `watch(listener)` | listener({botId \| null, state}) -> unsubscribe | Fires when a login finished (`ready`) or is needed again |
 | `run({botId, projectRoot, text, images, files, mode, signal, emit, model?, runtimeMode?})` | -> Promise<{text}> | One whole turn including the tool loop. `images` entries are `{ data, mime }` (base64 bytes, in memory) for every image the message carries bytes for, or a path string for an image that arrives path-only; `files` are `{ path, name, mime, size }` of local files execution wrote (same temporary list as Aiterm seats). Image bytes are never written to a temporary file by execution: the port runs as another uid (`bellteam-server`) than the seat parent, so a `/tmp` file written 0600 by the parent fails `EACCES` (2026-12-18 live probe). `mode` is `main` (fork seats are not routed here yet). `model`, `runtimeMode`: the job's live profile (Models and settings below). `emit({kind, ...})` is called per event, in order: `sent` {} (once, the page is open and signed in, the text goes in next; the acceptance point below), `text` {text}, `tool_use` {id, name, input}, `tool_result` {id, output}. Rejects with `code` `GEMINI_WEB_AUTH_REQUIRED`, `GEMINI_WEB_SELECTOR_BROKEN`, `GEMINI_WEB_REPLY_TIMEOUT`, `GEMINI_WEB_CONNECTOR_CONSENT`, `GEMINI_WEB_RATE_LIMITED`, or `ABORT_ERR` after `stop`. After `sent`, `REPLY_TIMEOUT` and `RATE_LIMITED` are [turn-end failures](wait-contract.md#turn-end-failure-public-error-fields-2026-11-09) (`turnCompleted: true`) |
@@ -146,7 +146,7 @@ Contract (agreed with Freesia, gemini-web owner):
 
 ## Acceptance of a running turn
 
-`submit` resolves `accepted` at the turn's first event, and the first event of a turn is the port's `{ kind: 'sent' }` (emitted by the driver once the page is open and signed in, just before the first text goes in; it is not a chat line, `lineOf` ignores it). There is no timer: a cold signed-out tab can take longer than any bound to find itself signed out, and a 3 s bound acknowledged such a turn first (BugHub bug-39f23a1d88ed-r20, 2026-12-15 15:29 JST). A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above); a browser loss before it queues the same ID too ("Nothing typed yet"). After it the delivery **fails visibly** and is never queued again: tools may already have run (a resend would run `sendmessage` twice and put the prompt in the chat twice). The login notice is still shown, so the Owner logs in before the next message. This is the same as gemini-web README section 4 (`AwaitingLogin` is reachable only from `Acquiring`).
+`submit` resolves `accepted` at the turn's first event, and the first event of a turn is the port's `{ kind: 'sent' }` (emitted by the driver once the page is open and signed in, right before the first submit; it is not a chat line, `lineOf` ignores it). There is no timer: a cold signed-out tab can take longer than any bound to find itself signed out, and a 3 s bound acknowledged such a turn first (BugHub bug-39f23a1d88ed-r20, 2026-12-15 15:29 JST). A `GEMINI_WEB_AUTH_REQUIRED` before that is not counted as sent and the receipt queues the same ID (the login wait above); a browser loss before it queues the same ID too ("Nothing typed yet"). After it the delivery **fails visibly** and is never queued again: tools may already have run (a resend would run `sendmessage` twice and put the prompt in the chat twice). The login notice is still shown, so the Owner logs in before the next message. This is the same as gemini-web README section 4 (`AwaitingLogin` is reachable only from `Acquiring`).
 
 ## Steer into a running turn (Owner 2026-12-27)
 
@@ -155,7 +155,7 @@ A delivery that finds a main turn in flight goes to `port.steer` when the port h
 | State | Event | Effect | Next |
 | --- | --- | --- | --- |
 | Unpasted | `onReady`, not halted | `pasted`, `inputMayHaveStarted`, `running = onStatus('running').then(() => accepted({delivery:'steered'}))` | Pasted |
-| Unpasted | `onReady`, halted | ignored: the driver aborted its signal synchronously inside `port.stop`, so nothing is typed after it | Unpasted |
+| Unpasted | `onReady`, halted | ignored: the driver aborted its signal synchronously inside `port.stop`, so nothing is submitted after it | Unpasted |
 | Unpasted | stop (Owner, update, close, delete) | marked `halted` (with the reason), **not** marked stopped; then `port.stop`, and the driver rejects the steer | Unpasted |
 | Unpasted | halted before `port.steer` is called | the port is not called | Refusing |
 | Unpasted | `NOT_STEERABLE`, or any rejection of a halted job | | Refusing |
@@ -186,27 +186,29 @@ The order (seat freed first) keeps the follow-up from meeting `SEAT_TURN_RUNNING
 
 ### Turn-end report (`onTurnEnd`) after the tray (bug-39f23a1d88ed-r50)
 
-`onTurnEnd` starts the turn report ([turn-reports.mjs](../../../../src/turn-reports.mjs)), which may send this seat a new delivery. It is never called while the turn holds the seat, nor while the turn's image follow-up is still to be read: r50 called it before `tails` was cleared and before `flushTurn`, so the report request took the seat first and the 4-image follow-up was steered into the middle of it.
+`onTurnEnd` starts the turn report ([turn-reports.mjs](../../../../src/turn-reports.mjs)), which may send this seat a new delivery. The seat never calls it while the turn holds the seat, nor while the turn's image follow-up is still to be read: r50 called it before `tails` was cleared and before `flushTurn`, so the report request took the seat first and the 4-image follow-up was steered into the middle of it.
 
-State: `GeminiWebSeats.reports` botId -> the pending `{onTurnEnd, startedAt}` of completed main turns, oldest first (memory only).
+State: `GeminiWebSeats.reports` botId -> `startedAt` of the oldest delivered turn whose report has not run (data only, memory only). No callback is kept: `onTurnEnd` of a delivery that came through the conversation child is a lease call, released when its job completes, so only the current turn's own `onTurnEnd` is called, inside its `finally`.
 
 ```mermaid
 flowchart LR
-  D[delivered] --> P[append to reports] --> F[finally: free tails, mains, ends]
-  F --> T{tray step}
-  T -->|flushTurn delivered > 0| K[keep pending: the image follow-up turn comes next]
-  T -->|delivered 0, discard, no tray, or flush rejected| C[call every pending onTurnEnd, oldest first, endedAt = now; clear]
+  D[delivered, has onTurnEnd] --> P[keep oldest startedAt] --> F[finally: free tails, mains, ends]
+  F --> T[tray step]
+  T -->|follow-up sent, or another turn holds the seat| K[keep pending: that turn's end takes it]
+  T -->|otherwise| C[this turn's onTurnEnd with startedAt = pending, endedAt = now; clear]
 ```
 
 | State | Event | Effect | Next |
 | --- | --- | --- | --- |
-| any | main turn completed (`delivered`) | append its `{onTurnEnd, startedAt}` (before the tray step, so a follow-up that ends early still finds it) | Pending |
-| Pending | tray step of a started turn sent a follow-up (`delivered > 0`) | nothing is called | Pending |
-| Pending | tray step of a started turn sent nothing (`delivered: 0`, `discardTurn`, no tray, or a rejected flush: no follow-up is known to come) | call all, oldest first, one `endedAt`; TurnReports takes the oldest window and skips the rest as already covered | Empty |
-| any | turn ends stopped (Owner, update, close), or `forget(botId)` | drop | Empty |
-| any | turn that never reached `sent` (login, rate limit, browser wait, launch failure), steer, fork | untouched | same |
+| Empty | delivered turn with `onTurnEnd` | keep its `startedAt` (before the tray step) | Pending |
+| Pending | delivered turn | the older `startedAt` stays | Pending |
+| Pending | report step: `flushTurn` delivered > 0, or `tails` has the Bot | nothing is called | Pending |
+| Pending | report step otherwise (`delivered: 0`, stale, `discardTurn`, no tray, rejected flush, or a turn that failed for good, before or after `sent`) | the current turn's `onTurnEnd({startedAt: pending, endedAt: now})` | Empty |
+| Pending | the current turn has no `onTurnEnd` (Owner turn, the report request itself) | nothing | Pending |
+| Pending | turn re-queued under the same ID (`BOT_AWAITING_USER` login or busy, `BOT_RATE_LIMIT_WAIT`, `BOT_BROWSER_WAIT`, `BOT_UPDATE_HOLD`), steer, fork | untouched | Pending |
+| any | `stop` (Owner, update, close), a stopped turn, `forget(botId)` | dropped / not called | Empty |
 
-An Owner turn (`transcript`) runs the tray step after its reply is returned, as above; the report step follows that flush. Self-exit: the image follow-up is a delivery to this seat, and its end calls the pending reports. Known limits: if that follow-up runs on a rate-limit fallback seat instead, the pending report is called at the next Gemini turn's end; a Body restart drops it (TurnReports' own state is memory only too). If another queued delivery takes the seat before the follow-up exists, the follow-up is steered into that turn as any delivery is; no report is called ahead of it.
+Owner turns (`transcript`) get no `onTurnEnd` here: `Messenger.finishUserTurn` (conversation module) fires it on its own, not ordered after this tray step. A report request that takes the seat first is then an ordinary steer target for the image follow-up, not a lost message (since r50 the pre-submit race no longer drops it); the ordering is tracked in `bug-owner-turn-tray-report-order-20261228`. Self-exit: the image follow-up is a delivery to this seat, and its end runs the pending report. Known limits: a follow-up that runs on a rate-limit fallback seat leaves the report pending until the next Gemini turn ends; a Body restart drops it (TurnReports' own state is memory only too).
 
 ## Entry points other than a delivery (Endless K4)
 
