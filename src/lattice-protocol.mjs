@@ -86,7 +86,7 @@ const sendText = (value, max) => str(value) && value.length >= 1 && value.length
 const PROCESS_WAIT_ROW_KEYS = Object.freeze(['source', 'waitState', 'ownerId', 'leaseCount', 'startedAt', 'connect'])
 const processWaitRow = item => item.source === 'process_wait' && ['connecting', 'running', 'needs_decision', 'settling'].includes(item.waitState)
   && item.id.startsWith('pw-') && item.enabled === true && str(item.nextRunAt) && sendText(item.ownerId, 128) && Number.isInteger(item.leaseCount) && item.leaseCount >= 1
-  && str(item.startedAt) && latticeObject(item.connect, ['project', 'plan', 'task']) && ['project', 'plan', 'task'].every(key => sendText(item.connect[key], 128))
+  && str(item.startedAt) && (item.cloneId === undefined || sendText(item.cloneId, 128)) && latticeObject(item.connect, ['project', 'plan', 'task']) && ['project', 'plan', 'task'].every(key => sendText(item.connect[key], 128))
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
   if (method === 'members.list' ? !latticeObject(params, [], ['jobTitle']) || params.jobTitle !== undefined && typeof params.jobTitle !== 'boolean'
@@ -124,10 +124,10 @@ export function validateLatticeEffectResult(method, value) {
   else if (method === 'reminders.read') need(latticeObject(value, ['default', 'charts']) && typeof value.default === 'boolean' && plain(value.charts)
     && Object.values(value.charts).every(on => typeof on === 'boolean'))
   // Every Bot's schedules (README L28, dead schedule 接続): id, display name, switch and next run; never the command.
-  // A process-wait row (L30) carries all six optional keys or none: a half row would be neither a schedule nor a wait.
-  else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'], PROCESS_WAIT_ROW_KEYS)
+  // A process-wait row (L30) carries all six optional keys or none: a half row would be neither a schedule nor a wait. A clone's wait also carries cloneId.
+  else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'], [...PROCESS_WAIT_ROW_KEYS, 'cloneId'])
     && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt)
-    && (PROCESS_WAIT_ROW_KEYS.every(key => item[key] === undefined) || processWaitRow(item))))
+    && (PROCESS_WAIT_ROW_KEYS.every(key => item[key] === undefined) && item.cloneId === undefined || processWaitRow(item))))
   // Connected schedules their own Bot removed (README L26): the child advances their schedule_removed news silently.
   else if (method === 'schedules.selfRemoved') need(latticeObject(value, ['ids']) && list(value.ids, id => sendText(id, 128)))
   else if (method === 'processWaits.taskEnded') need(latticeObject(value, ['accepted']) && list(value.accepted, id => sendText(id, 128) && id.startsWith('pw-')))
