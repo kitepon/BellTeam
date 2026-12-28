@@ -407,23 +407,31 @@ flowchart LR
 
 A sent row's `delivery` (and each `deliveries[].delivery` of a room post) changes in place, however many rows follow it. Without this rule a client that re-reads only the newest 10 rows keeps 「処理中」 until it reloads. No server change: the existing `/messages` cursors are enough.
 
-**Unfinished** = `delivery`, or any `deliveries[].delivery`, is `queued`, `dispatching`, `running` or `steered`. Every other value (and a row without one) is finished.
+**Unfinished** = `delivery`, or any `deliveries[].delivery`, is `queued`, `dispatching`, `running`, `steered` or `unknown` (an unconfirmed send can still be reported `running` or `delivered` later, so a row that stays `unknown` for good costs one bounded page per refresh). Every other value (and a row without one) is finished.
 
 On every refresh of a conversation (change event, reconnect, return to the app), after the existing `?limit=10` and `?after=<last held id>` reads:
 
-1. Take each held server row (not a local echo) that is unfinished and that neither of those reads returned.
-2. Let `S` be the held server row right after it. Read `<conversation>/messages?limit=10&before=<S.id>&before_at=<S.at>`. The page ends just before `S`, so it holds the unfinished row. A row already returned by such a page in this refresh needs no read of its own.
-3. Upsert the returned rows by `id`, like the other refresh reads. This page changes only rows: not `has_more`, the older-page cursor, the scroll position or the unread mark.
+1. After merging the existing reads, take each held server row (not a local echo) that is unfinished and that neither read returned.
+2. `S` is the held server row right after it in the merged list. Read `<conversation>/messages?limit=10&before=<S.id>&before_at=<S.at>`. The page ends just before `S`, so it holds the unfinished row. A row already returned by such a page in this refresh needs no read of its own.
+3. Upsert the returned rows by `id`. Rows of this page that are not held are inserted, in page order, right before `S`; they do not count as new messages. This page changes only rows: not `has_more`, the older-page cursor, the scroll position or the unread mark.
+4. If the page does not hold the row, repeat in the same refresh: with the new successor when the page brought a row that was not held, otherwise with the next held row after `S`. Stop when the row is returned or the cursor reaches the rows of the base reads. Each step adds a row or moves the cursor forward, so it ends.
+
+A failed extra page does not discard the merged base reads and shows no conversation error.
 
 | Held row | Event | Next |
 | --- | --- | --- |
 | unfinished, within the newest 10 or after the last held id | refresh | updated by the existing reads |
 | unfinished, older | refresh | read with `before=<successor>`; finished → no further reads for it |
-| unfinished, older | the page does not hold it (more than 10 rows appeared just before `S`) | those rows are now held, so the next refresh has a closer `S` |
+| unfinished, older | the page does not hold it, and brought rows not held | insert them; read again in this refresh with the new successor |
+| unfinished, older | the page does not hold it, and brought nothing new | read again in this refresh with the next held row after `S`; stop at the base reads' rows |
 | unfinished | the read fails | unchanged; asked again on the next refresh |
-| any | `before` id unknown to the server (history replaced) | the server answers its newest page; the upsert is harmless |
+| unfinished, older | `S` is no longer listed by the server (history replaced, or a thinking row after thinking display is turned off) | `before_at` cuts the machine rows at that time, so the answer is not simply the newest page: the row can still be in it, and is missed when 10 or more saved (non-machine) rows follow it. Step 4 moves on to the next `S` |
 
-The cost is one bounded page per unfinished row outside the newest 10 (usually none or one). Do **not** move the `after` cursor back to before the unfinished row instead: `after` has no limit, and a long turn would re-read all its rows on every event.
+The cost is one bounded page per unfinished row outside the newest 10 (usually none or one; more only while step 4 is closing in).
+
+Known small limit: within one dispatch `failed` can go back to `queued`. A client that reads in that instant keeps `failed` when the row is already outside the newest 10.
+
+Client tests: 9, 10, 12 and 25 rows after the sent row; the unfinished row is the last held one and 25 rows arrive in one refresh; the first extra page brings 10 rows without it. Do **not** move the `after` cursor back to before the unfinished row instead: `after` has no limit, and a long turn would re-read all its rows on every event.
 
 ```mermaid
 flowchart LR
@@ -431,6 +439,7 @@ flowchart LR
   Base --> Held{"held unfinished row not returned?"}
   Held -->|yes| Back["?limit=10&before=successor&before_at=successor.at"]
   Held -->|no| Done["merge by id"]
+  Back -->|row not in page| Back
   Back --> Done
 ```
 
