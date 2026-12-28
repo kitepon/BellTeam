@@ -2024,6 +2024,8 @@ test('a turn that does not end within the bound rejects the stop and keeps the r
   await new Promise(r => setTimeout(r, 60))
   await assert.rejects(c.stop(), { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); assert.ok(await c.record())
   await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_BUSY' })
+  const [one, two] = [c.stop(), c.stop()] // overlapping stops: neither reports success while the turn still runs
+  await assert.rejects(one, { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); await assert.rejects(two, { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); assert.ok(await c.record())
   release(); await run; await c.stop(); assert.equal(await c.record(), null)
 })
 test('a signed-out clone logs in on the main tab, and leaves it alone while the main turn runs (gw-clone-login)', async () => {

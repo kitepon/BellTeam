@@ -38,7 +38,7 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
   // seat-clones SC2b: one entry per running clone turn (or stop), registered before the first await, so BUSY and stop see it at once.
   const clones = new Map() // sessionName -> { abort, done, end }
   const enter = sessionName => { const entry = { abort: new AbortController() }; entry.done = new Promise(resolve => { entry.end = resolve }); clones.set(sessionName, entry); return entry }
-  const leave = (sessionName, entry) => { if (clones.get(sessionName) === entry) clones.delete(sessionName); entry.end() }
+  const leave = (sessionName, entry) => { if (clones.get(sessionName) === entry) clones.delete(sessionName); entry.ended = true; entry.end() }
   // The record is deleted under cwd: anything but a clone folder could be a member's own session.
   const cloneFolder = cwd => { if (!/\/work\/\.clones\/[0-9a-f]{12}$/u.test(cwd ?? '')) throw fail('GEMINI_WEB_CLONE_CWD_INVALID') }
   // The clone's tab cannot log in: ensureGoogleLogin and the Owner's pane act on the main tab. A running main turn meets the same login by itself.
@@ -77,13 +77,15 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
   // Stop the clone's turn, wait for its last save, delete its record. Bounded: a turn that does not end, or a failed delete, rejects and keeps the record (execution reports unknown and asks again).
   const stopClone = async ({ sessionName, botId, cwd }) => {
     cloneFolder(cwd)
-    const prior = clones.get(sessionName), entry = enter(sessionName)
+    // Every stop waits for the run entry itself: another stop's entry ending (e.g. by timeout) says nothing about the turn.
+    const prior = clones.get(sessionName), running = prior && 'running' in prior ? prior.running : prior, entry = enter(sessionName)
+    entry.running = running
     try {
-      if (prior) {
-        prior.abort.abort()
+      if (running && !running.ended) {
+        running.abort.abort()
         let timer
-        const ended = await Promise.race([prior.done.then(() => true), new Promise(resolve => { timer = setTimeout(resolve, stopBoundMs, false) })]).finally(() => clearTimeout(timer))
-        if (!ended) { clones.set(sessionName, prior); throw fail('GEMINI_WEB_CLONE_STOP_TIMEOUT') }
+        const ended = await Promise.race([running.done.then(() => true), new Promise(resolve => { timer = setTimeout(resolve, stopBoundMs, false) })]).finally(() => clearTimeout(timer))
+        if (!ended) { if (clones.get(sessionName) === entry) clones.set(sessionName, running); throw fail('GEMINI_WEB_CLONE_STOP_TIMEOUT') }
       }
       await cloneStoreFor(botId, cwd).remove()
     } finally { leave(sessionName, entry) }
