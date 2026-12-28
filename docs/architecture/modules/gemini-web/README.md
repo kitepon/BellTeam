@@ -287,7 +287,7 @@ stateDiagram-v2
 ```mermaid
 flowchart LR
   EXEC["execution (キロ)\nrunClone / sendClone / stopClone"] -->|"run({mode:'clone', botId, sessionName, cwd, text, images, addendumPrompt?})"| GW["gemini-web"]
-  EXEC -->|"stop(sessionName, {botId, cwd})"| GW
+  EXEC -->|"stop({sessionName, botId, cwd})"| GW
   GW -->|"席ユーザーで読み書き・削除"| REC["<cwd>/.gemini-web/session.json\n{chatUrl, chars, turns, chatTurns, addendum}"]
   GW -->|"acquireFork({botId, forkId: sessionName}) → 1 turn → close"| TAB["分身のタブ"]
   TAB -->|"@Bellteam Mcp (seatId: sessionName)"| MCP["seat-mcp（生きた分身の台帳で解決）"]
@@ -296,7 +296,7 @@ flowchart LR
 **port**（`run` と `stop` の引数を足すだけ。port の鍵は増やさない）：
 - `run({ mode: 'clone', botId, sessionName, cwd, text, images, addendumPrompt?, signal, emit, model?, reasoningEffort? }) -> { text }`。起動（`runClone`）は `text = initialPrompt` と `addendumPrompt`、続きの配達（`sendClone` / turn）は `addendumPrompt` なし。`resume` の旗は要らない（記録に chat URL があれば続き、無ければ空のチャットに 起動文脈 + 記録の `addendum` を付ける）。`envOverrides` は受け取らない。
 - 受理は今の `run` と同じ `sent` の emit。記録（`addendum`）はその前に保存する。
-- `stop(sessionName, { botId, cwd })`：走っている turn を止めて終わりを待ち、記録を消す。turn が無くても記録が無くても成功（冪等）。引数 1 つの `stop(botId)` は今のまま。
+- `stop({ sessionName, botId, cwd })`：走っている turn を止めて終わりを待ち、記録を消す。turn が無くても記録が無くても成功（冪等）。文字列を渡す `stop(botId)` は今のまま（引数は 1 つなので、本体の `exactPort` は変えない）。
 
 **main との違い**：停止・`callCount`・seatId の鍵は `sessionName`。タブは turn ごとに開いて閉じる。Throughline は読まず書かない（`turn-ingest` に `cloneId` が無い。seat-clones の既知の限界）。BellTeam の会話の要約も付けない。steer は受けない。ログイン切れは main と同じ（自動ログイン → 駄目なら Owner の画面と `GEMINI_WEB_AUTH_REQUIRED`：プロファイルが同じ）。凍結中の擬似 MCP の道具は `cwd` を作業場所にし、`X-Bellteam-Seat: sessionName`、`call-bridge` は付けない。
 
@@ -308,7 +308,7 @@ flowchart LR
 | turn 中 | 返信を得た | 休眠 | chat URL を保存・タブを閉じる |
 | turn 中 | 失敗・時間切れ・ログイン切れ | 休眠 | 今の turn と同じコード。固まったチャットは `gw-stuck-exit` と同じく URL を捨てる。タブを閉じる |
 | turn 中 | `signal` の停止 | 休眠 | `ABORT_ERR`・タブを閉じる（記録は残す） |
-| turn 中 / 休眠 / 記録なし | `stop(sessionName, { botId, cwd })` | 記録なし | 止めて待ち、記録を消す |
+| turn 中 / 休眠 / 記録なし | `stop({ sessionName, botId, cwd })` | 記録なし | 止めて待ち、記録を消す |
 | turn 中 | 本体の再起動 | 休眠 | タブとメモリは消え、記録は残る。次の `run` が上の行を通る |
 
 ### 送信・待機・停止の状態遷移表（正本、gw46〜gw49）
