@@ -77,40 +77,72 @@ async function walk(root, visit, dir = root) {
   }
 }
 
-async function newCommits(worktreePath, baseSha) {
+const orAbsent = (promise, absent) => promise.catch(error => { if (['ENOENT', 'ENOTDIR'].includes(error.code)) return absent; throw error })
+
+// The worktree's admin folder, found from the repository's side: the clone's own .git may be gone or replaced.
+async function adminDir(repoPath, worktreePath) {
+  if (typeof repoPath !== 'string') return null
+  const home = await orAbsent(realpath(worktreePath), null)
+  if (home === null) return null
+  const root = join(repoPath, 'worktrees')
+  for (const name of await orAbsent(readdir(root), [])) {
+    const admin = join(root, name)
+    const pointer = await orAbsent(readFile(join(admin, 'gitdir'), 'utf8'), null)
+    if (pointer === null) continue
+    const target = resolve(admin, pointer.trim())
+    if (basename(target) === '.git' && await orAbsent(realpath(dirname(target)), null) === home) return admin
+  }
+  return null
+}
+
+async function pointsTo(worktreePath, admin) {
+  const path = join(worktreePath, '.git')
+  if (!(await orAbsent(lstat(path), null))?.isFile()) return false
+  const target = /^gitdir: (.+)/u.exec(await readFile(path, 'utf8'))?.[1].trim()
+  return target !== undefined && await orAbsent(realpath(resolve(worktreePath, target)), null) === await realpath(admin)
+}
+
+async function newCommits(run, baseSha) {
   const found = []
-  for (const sha of new Set(lines(await git(worktreePath, 'reflog', 'show', '--format=%H', 'HEAD')))) {
-    try { await git(worktreePath, 'merge-base', '--is-ancestor', sha, baseSha) }
+  for (const sha of new Set(lines(await run('reflog', 'show', '--format=%H', 'HEAD')))) {
+    try { await run('merge-base', '--is-ancestor', sha, baseSha) }
     catch (error) { if (error.code !== 1) throw error; found.push(sha) }
   }
   return found
 }
 
-const isDirty = async worktreePath => nul(await git(worktreePath, 'status', '--porcelain', '--ignored', '-z'))
+const isDirty = async run => nul(await run('status', '--porcelain', '--ignored', '-z'))
   .some(entry => entry.startsWith('!! ') ? false : !cached(entry.slice(3)))
 
-async function captureWorktree(record) {
-  const { worktreePath, baseSha } = record
+async function captureWorktree(run, record) {
   let dirtyPreserved = false
   // Ignored files stay outside the commit; the file walk lists them.
-  if (await isDirty(worktreePath)) {
-    await git(worktreePath, 'add', '-A', '--', '.', ...EXCLUDES)
-    if (lines(await git(worktreePath, 'diff', '--cached', '--name-only')).length) {
-      await git(worktreePath, '-c', 'user.name=seat-clones', '-c', 'user.email=seat-clones@bellteam.invalid',
+  if (await isDirty(run)) {
+    await run('add', '-A', '--', '.', ...EXCLUDES)
+    if (lines(await run('diff', '--cached', '--name-only')).length) {
+      await run('-c', 'user.name=seat-clones', '-c', 'user.email=seat-clones@bellteam.invalid',
         'commit', '--no-verify', '-qm', 'safety commit before clone fold')
       dirtyPreserved = true
     }
   }
   return {
     ...record,
-    head: (await git(worktreePath, 'rev-parse', 'HEAD')).trim(),
-    commits: await newCommits(worktreePath, baseSha),
+    head: (await run('rev-parse', 'HEAD')).trim(),
+    commits: await newCommits(run, record.baseSha),
     dirtyPreserved,
-    stashes: lines(await git(worktreePath, 'stash', 'list')),
+    stashes: lines(await run('stash', 'list')),
   }
 }
 
-const orAbsent = (promise, absent) => promise.catch(error => { if (error.code === 'ENOENT') return absent; throw error })
+// Without the worktree, its branch in the repository still holds the commits. Null when that cannot be read either.
+async function captureBranch(record) {
+  const { repoPath, branch, baseSha } = record
+  try {
+    const head = (await git(repoPath, 'rev-parse', '--verify', `refs/heads/${branch}^{commit}`)).trim()
+    const commits = lines(await git(repoPath, 'rev-list', '--end-of-options', `${baseSha}..${head}`))
+    return { ...record, head, commits, dirtyPreserved: false, stashes: [] }
+  } catch { return null }
+}
 
 // The clone seat can edit worktrees.json: git only ever touches a direct child of <cloneDir>/repos, symlinks resolved.
 async function isOwnWorktree(cloneDir, path) {
@@ -123,20 +155,29 @@ async function isOwnWorktree(cloneDir, path) {
 
 export async function capture(cloneDir) {
   const worktrees = [], skipped = []
-  const tracked = new Set()
+  const tracked = new Set(), pointed = new Set()
   for (const record of await readWorktrees(cloneDir)) {
-    if (!await isOwnWorktree(cloneDir, record?.worktreePath)) { skipped.push(String(record?.worktreePath)); continue }
-    try { await lstat(record.worktreePath) } catch (error) { if (error.code === 'ENOENT') continue; throw error }
-    worktrees.push(await captureWorktree(record))
-    const changed = new Set(nul(await git(record.worktreePath, 'diff', '--name-only', '-z', 'HEAD')))
-    for (const path of nul(await git(record.worktreePath, 'ls-files', '-z'))) {
-      if (!changed.has(path)) tracked.add(join(record.worktreePath, path))
+    const path = record?.worktreePath
+    if (!await isOwnWorktree(cloneDir, path)) { skipped.push(String(path)); continue }
+    const admin = (await orAbsent(lstat(path), null))?.isDirectory() ? await adminDir(record.repoPath, path) : null
+    if (!admin) {
+      const fromBranch = await captureBranch(record)
+      if (fromBranch) worktrees.push(fromBranch)
+      else skipped.push(path)
+      continue
+    }
+    const run = (...args) => git(path, `--git-dir=${admin}`, `--work-tree=${path}`, ...args)
+    worktrees.push(await captureWorktree(run, record))
+    if (await pointsTo(path, admin)) pointed.add(path)
+    const changed = new Set(nul(await run('diff', '--name-only', '-z', 'HEAD')))
+    for (const file of nul(await run('ls-files', '-z'))) {
+      if (!changed.has(file)) tracked.add(join(path, file))
     }
   }
   const files = [], repositories = []
   await walk(cloneDir, async (path, entry, isGit) => {
     if (isGit) {
-      if (!worktrees.some(record => record.worktreePath === dirname(path))) repositories.push(relative(cloneDir, dirname(path)))
+      if (!pointed.has(dirname(path))) repositories.push(relative(cloneDir, dirname(path)))
       return
     }
     if (tracked.has(path)) return
@@ -147,7 +188,7 @@ export async function capture(cloneDir) {
   return { worktrees, repositories, files, skipped }
 }
 
-export const hasArtifacts = manifest => manifest.files.length > 0 || manifest.repositories.length > 0
+export const hasArtifacts = manifest => manifest.files.length > 0 || manifest.repositories.length > 0 || manifest.skipped?.length > 0
   || manifest.worktrees.some(record => record.commits.length > 0 || record.dirtyPreserved)
 
 // Only this clone's clone/<cloneId>-* branches are ever deleted; unmerged ones only when main asked for it.
@@ -157,17 +198,19 @@ export async function cleanup(cloneDir, { deleteBranches = false } = {}) {
   const records = await readWorktrees(cloneDir).catch(() => [])
   for (const record of Array.isArray(records) ? records : []) {
     const { repoPath, worktreePath, branch } = record ?? {}
-    if (!await isOwnWorktree(cloneDir, worktreePath)) continue
-    if (typeof repoPath !== 'string' || await orAbsent(lstat(repoPath), null) === null) continue
-    try { await git(repoPath, 'worktree', 'remove', '--force', worktreePath) }
-    catch (error) {
-      try { await lstat(worktreePath); throw error }
-      catch (inner) { if (inner.code !== 'ENOENT') throw inner }
+    // Main has acknowledged: a git failure leaves at most an admin entry or a branch and never keeps the folder.
+    try {
+      if (!await isOwnWorktree(cloneDir, worktreePath)) continue
+      // Folder first, so prune sees the worktree as gone whatever happened to its .git.
+      await rm(worktreePath, { recursive: true, force: true })
+      if (typeof repoPath !== 'string' || await orAbsent(lstat(repoPath), null) === null) continue
       await git(repoPath, 'worktree', 'prune')
+      if (!String(branch).startsWith(prefix) || !(await git(repoPath, 'branch', '--list', branch)).trim()) continue
+      await git(repoPath, 'branch', deleteBranches ? '-D' : '-d', branch)
+    } catch (error) {
+      // An unmerged branch surviving is the intended result of -d.
+      if (!/not fully merged/u.test(error.stderr)) console.warn('seat-clones cleanup', worktreePath, error.message)
     }
-    if (!String(branch).startsWith(prefix) || !(await git(repoPath, 'branch', '--list', branch)).trim()) continue
-    try { await git(repoPath, 'branch', deleteBranches ? '-D' : '-d', branch) }
-    catch (error) { if (!/not fully merged/u.test(error.stderr)) throw error }
   }
   await rm(cloneDir, { recursive: true, force: true })
 }

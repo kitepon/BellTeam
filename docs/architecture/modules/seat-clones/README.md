@@ -210,6 +210,8 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
    - Exclude ONLY `<cloneDir>/.bellteam-clone/` and reinstallable dependency caches by exact name (`node_modules`, `.venv`, `__pycache__`, `.cache`).
    - For every git worktree recorded in `worktrees.json` (plus any `.git` dir/file found anywhere under `<cloneDir>`):
      - A recorded `worktreePath` outside `<cloneDir>/repos` is not touched; `FoldManifest.skipped` (`[worktreePath]`, next to `worktrees`, `repositories`, `files`) and the handoff message name it.
+     - Git is never left to discover the repository from the clone's folder. The worktree's admin folder `G` is the `<repoPath>/worktrees/*` entry whose `gitdir` file names `<worktreePath>/.git` (read as files); every capture command runs with `--git-dir=G --work-tree=<worktreePath>`, so a missing or replaced `.git` decides nothing.
+     - Without `G` or without the folder, no git runs in the folder (its files are listed as loose files); `head` and `commits` come from the recorded branch in `repoPath` (`rev-list <baseSha>..<branch>`). If that cannot be read either, the record is named in `skipped`. A `.git` that is not the pointer to `G` is listed under `repositories`. `skipped` counts as an artifact.
      - Run `git status --porcelain --ignored` (ignoring only the reinstallable names above).
      - If dirty/untracked non-excluded files exist: stage and write safety commit with **`git commit --no-verify`** (`B5`) on the clone's branch (`dirtyPreserved: true`).
      - Record branches and commits from **this worktree's own `HEAD` reflog** since `baseSha` (NOT repo-wide branches, which are shared across worktrees — `C5`). List repo stashes as informational only (never blocking the fast path, since cleanup never deletes shared stashes — `C5`).
@@ -231,7 +233,7 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
    - On `clone_fold_ack`, transitions to **`folded`** and releases all its leases (`B4`).
    - If main seat ends a turn without calling `clone_fold_ack` (in `adopting` or `failed_preserved`), `FoldCoordinator` re-reminds with backoff `5m, 15m, 60m` (`M3`) — NEVER auto-deletes `<cloneDir>`.
 3. **Cleanup (`folded` -> `cleaned`, `C5`, `C6`)**:
-   - ONLY in `folded` **and only when `SC2.cloneStatus === "absent"`** (`C6`; if `live`/`hibernated`, call `stopClone` first; if `unknown`, stay `folded` and retry on next sweep): remove git worktrees (`git worktree remove --force`), delete ONLY `clone/<cloneId>-*` branches if merged or `deleteBranches: true` (never main's or other clones' branches — `C5`), and `rm -rf <cloneDir>` (a missing `repoPath` or unreadable `worktrees.json` skips the git step and still removes the folder) -> **`cleaned`** (pruned from `state.json` after 24h).
+   - ONLY in `folded` **and only when `SC2.cloneStatus === "absent"`** (`C6`; if `live`/`hibernated`, call `stopClone` first; if `unknown`, stay `folded` and retry on next sweep): for each accepted record `rm -rf <worktreePath>`, then `git worktree prune` in `repoPath`, then delete ONLY `clone/<cloneId>-*` branches if merged or `deleteBranches: true` (never main's or other clones' branches — `C5`); finally `rm -rf <cloneDir>`. A git failure (or a missing `repoPath`, or an unreadable `worktrees.json`) is logged or skipped and never stops the removal — a locked worktree leaves its admin entry and branch -> **`cleaned`** (pruned from `state.json` after 24h).
 
 ---
 
@@ -294,7 +296,7 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
 | `failed_preserved` | `body_or_child_restart` | `failed_preserved` | Keep preserved & remind until main seat acks |
 | `folded` | `cleanup_ok` (after `cloneStatus == "absent"`, `C6`) | `cleaned` | Worktrees removed, only `clone/<cloneId>-*` deleted (`C5`), & `rm -rf <cloneDir>` succeeded |
 | `folded` | `cleanup_wait_stop` (`cloneStatus != "absent"`, `C6`) | `folded` | If `live`/`hibernated`, call `SC2.stopClone`; if `unknown`, retry next 60s sweep |
-| `folded` | `cleanup_failed` | `folded` | Log diagnostic; retry cleanup on next 60s sweep |
+| `folded` | `cleanup_failed` (only a failed `rm` of the folder) | `folded` | Log diagnostic; retry cleanup on next 60s sweep |
 | `folded` | `reply_arrived` (`SC4a`) (`M2`) | `folded` | Fallback-route reply to main seat `<botId>` |
 | `folded` | `body_or_child_restart` | `folded` | Resume idempotent cleanup on startup |
 | `cleaned` | `reply_arrived` (`SC4a`) | `cleaned` | Fallback-route reply to main seat `<botId>` |

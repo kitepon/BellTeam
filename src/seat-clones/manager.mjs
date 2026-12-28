@@ -253,7 +253,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       `Folder: ${clone.cloneDir}`,
       ...(manifest?.worktrees ?? []).map(record => `Worktree ${record.worktreePath}: branch ${record.branch}, head ${record.head}, ${record.commits.length} new commit(s)${record.dirtyPreserved ? ', includes a safety commit' : ''}`),
       ...(manifest?.repositories ?? []).map(path => `Unrecorded repository: ${path}`),
-      ...(manifest?.skipped ?? []).map(path => `Skipped worktree record outside the clone folder: ${path}`),
+      ...(manifest?.skipped ?? []).map(path => `Skipped worktree record (not inspected): ${path}`),
       files.length ? `Files (${files.length}): ${files.slice(0, 50).map(file => file.relativePath).join(', ')}` : '',
       clone.answer ? `Final answer:\n${clone.answer}` : '',
       ...Object.entries(clone.keys).map(([key, value]) => value.evidence ? `Lattice evidence ${key}: ${value.evidence}` : ''),

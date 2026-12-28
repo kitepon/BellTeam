@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cloneSessionName, createCloneManager, FOLD_SETTLE_MS } from '../src/seat-clones/manager.mjs'
@@ -107,6 +107,61 @@ test('a record pointing outside the clone folder is named and never touched', as
   assert.equal(existsSync(cloneDir), false)
   assert.equal(sh(outside, 'rev-parse', 'HEAD'), head)
   assert.equal(await readFile(join(outside, 'a.txt'), 'utf8'), 'uncommitted\n')
+})
+
+test('a lost or replaced .git never moves another branch and the folder still goes', async t => {
+  const breakers = {
+    missing: ({ made }) => rm(join(made.worktreePath, '.git')),
+    reinitialised: async ({ made }) => { await rm(join(made.worktreePath, '.git')); sh(made.worktreePath, 'init', '-q') },
+    'pointing at the repository': ({ repo, made }) => writeFile(join(made.worktreePath, '.git'), `gitdir: ${join(repo, '.git')}\n`),
+    'copy of another worktree': async ({ made, other }) => {
+      await rm(made.worktreePath, { recursive: true })
+      await cp(other, made.worktreePath, { recursive: true })
+    },
+    pruned: async ({ repo, made }) => { await rm(join(made.worktreePath, '.git')); sh(repo, 'worktree', 'prune') },
+  }
+  for (const [name, broke] of Object.entries(breakers)) {
+    const dir = await temp(t)
+    const repo = await repository(dir)
+    const other = join(dir, 'other')
+    sh(repo, 'worktree', 'add', '-q', '-b', 'other', other)
+    // The clone folder sits inside a project repository, as under <project>/work/.clones.
+    const project = join(dir, 'project')
+    await mkdir(project)
+    sh(project, 'init', '-q')
+    sh(project, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base', '--allow-empty')
+    const cloneDir = join(project, 'c7')
+    await createWorkspace(cloneDir, 'task')
+    const made = await addWorktree(cloneDir, repo, 'main')
+    const heads = () => [sh(project, 'rev-parse', 'HEAD'), sh(repo, 'rev-parse', 'main'), sh(repo, 'rev-parse', 'other')]
+    const before = heads()
+    await broke({ repo, made, other })
+    await writeFile(join(made.worktreePath, 'new.txt'), 'n')
+    const manifest = await capture(cloneDir)
+    assert.equal(hasArtifacts(manifest), true, name)
+    assert.deepEqual(heads(), before, name)
+    await cleanup(cloneDir, { deleteBranches: true })
+    assert.equal(existsSync(cloneDir), false, name)
+    assert.deepEqual(heads(), before, name)
+  }
+})
+
+test('commits stay visible after the clone deleted its worktree folder; a locked worktree does not stop cleanup', async t => {
+  const dir = await temp(t)
+  const repo = await repository(dir)
+  const cloneDir = join(dir, 'c8')
+  await createWorkspace(cloneDir, 'task')
+  const made = await addWorktree(cloneDir, repo, 'main')
+  await writeFile(join(made.worktreePath, 'a.txt'), 'work\n')
+  sh(made.worktreePath, 'commit', '-qam', 'work')
+  const head = sh(made.worktreePath, 'rev-parse', 'HEAD').trim()
+  sh(repo, 'worktree', 'lock', made.worktreePath)
+  await rm(made.worktreePath, { recursive: true })
+  const manifest = await capture(cloneDir)
+  assert.deepEqual(manifest.worktrees[0].commits, [head])
+  assert.equal(hasArtifacts(manifest), true)
+  await cleanup(cloneDir, { deleteBranches: true })
+  assert.equal(existsSync(cloneDir), false)
 })
 
 async function harness(t) {
