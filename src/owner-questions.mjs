@@ -37,7 +37,7 @@ export class OwnerQuestions {
     return { ...item }
   }
 
-  async create({ botId, question, options, allowOther = true }) {
+  async create({ botId, question, options, allowOther = true, cloneId }) {
     await this.bots.refresh?.()
     if (!this.bots.has(botId)) throw new Error('BOT_NOT_FOUND')
     const choices = Array.isArray(options) ? options.map(option => typeof option === 'string' ? option.trim() : '') : []
@@ -48,7 +48,7 @@ export class OwnerQuestions {
     }
     const item = {
       id: this.id(), botId, question: question.trim(), options: choices, allowOther,
-      at: this.now(), status: 'open',
+      at: this.now(), status: 'open', ...(cloneId ? { cloneId } : {}),
     }
     await this.save(item)
     this.onRequest(this.get(item.id))

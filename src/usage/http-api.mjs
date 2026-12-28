@@ -43,6 +43,12 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
   }
   const handle = async (request, response, url) => {
     const context = method => captureUsageContext?.(request, method)
+    // The asking clone comes only from the resolved seat (seat-clones SC8b); a body cloneId is dropped.
+    const asked = async (request, limit) => {
+      const { cloneId: _, ...body } = await readJson(request, limit) ?? {}
+      const clone = resolveSeat ? (await resolveSeat(request))?.clone : null
+      return clone ? { ...body, cloneId: clone.cloneId } : body
+    }
     if (url.pathname === '/api/setup' && request.method === 'GET') {
       if (!onboarding) return json(response, 200, { phase: 'ready', harness: null, harnesses: [], guideBotId: null, complete: true, auth: null })
       let setup = await onboarding.status(await context('onboarding.status'))
@@ -286,7 +292,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
     if (url.pathname.startsWith('/api/secret-requests')) {
       if (!secretRequests) return json(response, 404, { error: 'NOT_FOUND' })
       if (request.method === 'POST' && url.pathname === '/api/secret-requests' && internal) {
-        return json(response, 201, { request: await secretRequests.create(await readJson(request, 8192), await context('secrets.create')) })
+        return json(response, 201, { request: await secretRequests.create(await asked(request, 8192), await context('secrets.create')) })
       }
       const match = url.pathname.match(/^\/api\/secret-requests\/([a-f0-9-]+)(?:\/(submit|cancel|use))?$/u)
       if (!match) return json(response, 404, { error: 'NOT_FOUND' })
@@ -300,7 +306,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         if (!seat?.botId) return json(response, 403, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
         if (seat.fork) return json(response, 403, { error: 'FORK_PROJECT_WRITE_REFUSED' })
         const body = await readJson(request, 65536)
-        return json(response, 200, { result: await secretRequests.useValue(id, { command: body?.command, args: body?.args, botId: seat.botId }) })
+        return json(response, 200, { result: await secretRequests.useValue(id, { command: body?.command, args: body?.args, botId: seat.botId, ...(seat.clone ? { cwd: seat.clone.cloneDir } : {}) }) })
       }
       if (internal && request.method === 'POST' && action === 'cancel') {
         const body = await readJson(request, 8192)
@@ -323,7 +329,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
     if (url.pathname.startsWith('/api/owner-questions')) {
       if (!ownerQuestions) return json(response, 404, { error: 'NOT_FOUND' })
       if (request.method === 'POST' && url.pathname === '/api/owner-questions' && internal) {
-        return json(response, 201, { question: await ownerQuestions.create(await readJson(request, 65536), await context('questions.create')) })
+        return json(response, 201, { question: await ownerQuestions.create(await asked(request, 65536), await context('questions.create')) })
       }
       const match = url.pathname.match(/^\/api\/owner-questions\/([a-f0-9-]+)(?:\/(answer))?$/u)
       if (!match) return json(response, 404, { error: 'NOT_FOUND' })

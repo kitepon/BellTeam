@@ -56,7 +56,7 @@ export const usageMethods = {
   'harnessCli.install': spec(shape({ harness: settingsHarness }), kinds.owner),
   'harnessCli.recheck': spec(shape({ harness: settingsHarness }), ['owner', 'system']),
   'onboarding.install': spec(none, kinds.owner),
-  'secrets.create': spec(shape({ toolId: text, label: text, message: text }, { roomId: value => value === null || id(value), oneTime: value => typeof value === 'boolean' }), kinds.bot),
+  'secrets.create': spec(shape({ toolId: text, label: text, message: text }, { roomId: value => value === null || id(value), oneTime: value => typeof value === 'boolean', cloneId: id }), kinds.bot),
   'secrets.requestTerminalKey': spec(value => shape({ terminalId: id, purpose: text, label: text }, { os: terminalOs })(value)
     && (!Object.hasOwn(value, 'os') || value.purpose === 'terminal.login'), kinds.system),
   'secrets.current': spec(shape({ scope: credentialScopeValid }), kinds.system),
@@ -76,7 +76,7 @@ export const usageMethods = {
   'secrets.withdraw': spec(shape({ id }), kinds.bot),
   'secrets.notifyOwnerGuide': spec(shape({ id }), kinds.system),
   'secrets.timeline': spec(shape({ target }), kinds.system),
-  'questions.create': spec(shape({ question: text, options: Array.isArray }, { allowOther: value => typeof value === 'boolean' }), kinds.bot),
+  'questions.create': spec(shape({ question: text, options: Array.isArray }, { allowOther: value => typeof value === 'boolean', cloneId: id }), kinds.bot),
   'questions.get': cardRead,
   'questions.answer': spec(shape({ id, input: shape({}, { choice: value => value === null || text(value), text: value => value === null || text(value) }) }), kinds.owner),
   'questions.timeline': spec(shape({ target }), kinds.system),

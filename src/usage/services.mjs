@@ -125,11 +125,11 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
   const secretRequests = new SecretRequests({ root, bots, rooms, secretProviders, credentialRetryMs: 0,
     onSave: item => { if (initialized) publish({ type: 'secret', value: item }) },
     onRequest: item => background('secret.created', { item }),
-    notify: item => callEffect('secret.completed', { botId: item.botId, message: secretCompletionMessage(item) }) })
+    notify: item => callEffect('secret.completed', { botId: item.botId, message: secretCompletionMessage(item), ...(item.cloneId ? { cloneId: item.cloneId } : {}) }) })
   const ownerQuestions = new OwnerQuestions({ root, bots,
     onSave: item => publish({ type: 'question', value: item }),
     onRequest: item => background('question.created', { item }),
-    notify: item => callEffect('question.answered', { botId: item.botId, message: ownerAnswerMessage(item) }) })
+    notify: item => callEffect('question.answered', { botId: item.botId, message: ownerAnswerMessage(item), ...(item.cloneId ? { cloneId: item.cloneId } : {}) }) })
   const assertOpen = (method, actor) => {
     if (projectionFailed) throw usageError('USAGE_PROJECTION_UNAVAILABLE')
     if (!initialized && settingsReady && !stopped && actor.kind === 'system' && ['settings.list', 'settings.configuration', 'settings.setError', 'settings.backgroundAgent', 'settings.memoryBudget'].includes(method)) return
