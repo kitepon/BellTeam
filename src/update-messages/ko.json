@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Approval Box의 결재를 공정표에 연결하고 앱의 결재 화면에 전달합니다.",
   "component.auth-mediation.name": "인증 중개",
   "component.auth-mediation.description": "허용된 고정 명령 하나에만 비밀을 전달합니다.",
+  "component.seat-clones.name": "좌석 분신",
+  "component.seat-clones.description": "작업을 나눠 동시에 진행하는 좌석의 분신을 실행합니다.",
   "component.runtime.description": "AI 세션이 사용하는 실행 부품입니다. 다음 시작부터 적용됩니다. 실행 중인 세션은 현재 버전을 계속 사용합니다.",
   "component.browser-runtime.name": "브라우저 실행 환경",
   "component.browser-runtime.description": "Gemini 같은 브라우저 자동화를 실행하는 별도 컨테이너입니다. 본체 버전에 맞춰 교체됩니다.",

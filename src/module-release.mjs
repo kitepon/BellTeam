@@ -8,6 +8,7 @@ const validators = Object.freeze({
   lattice: value => assertBusinessModuleCompatibility('lattice', value),
   'approval-box-extension': value => assertBusinessModuleCompatibility('approval-box-extension', value),
   'auth-mediation': value => assertBusinessModuleCompatibility('auth-mediation', value),
+  'seat-clones': value => assertBusinessModuleCompatibility('seat-clones', value),
 })
 const exact = (value, names) => value && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).sort().join(',') === names.split(',').sort().join(',')

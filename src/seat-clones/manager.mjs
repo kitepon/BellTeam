@@ -1,6 +1,6 @@
 // Single owner of clone lifecycles and taskKey leases, 0..N per clone (seat-clones README §3, §5-§7).
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { readFile, rm } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { writeAtomic } from '../json-file.mjs'
 import * as workspaces from './workspace.mjs'
@@ -92,7 +92,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
 
   // Only for a launch that certainly never started.
   const discard = async clone => {
-    await rm(clone.cloneDir, { recursive: true, force: true })
+    await workspace.remove(clone.cloneDir)
     move(clone, 'cleaned')
   }
   const preserve = (clone, reason) => { clone.reason = reason; clone.remindAt = 0; move(clone, 'failed_preserved') }

@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Knytter Approval Box-avgjørelser til arbeidsplanen og leverer dem til appens avgjørelsesskjerm.",
   "component.auth-mediation.name": "Autentiseringsmegler",
   "component.auth-mediation.description": "Gir en hemmelighet kun til én tillatt, fast kommando.",
+  "component.seat-clones.name": "Seteklone",
+  "component.seat-clones.description": "Kjører kopier av et sete som deler oppgaver og arbeider samtidig.",
   "component.runtime.description": "Kjøringskomponent som øktene bruker. Gjelder fra neste oppstart. Økter som kjører, fortsetter med den nåværende versjonen.",
   "component.browser-runtime.name": "Kjøremiljø for nettleser",
   "component.browser-runtime.description": "En separat container som kjører nettleserautomatisering som Gemini. Den byttes ut slik at den passer til kjernens versjon.",

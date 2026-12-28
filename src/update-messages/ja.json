@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "決裁箱の決裁を工程表につなぎ、アプリの決裁画面へ届けます。",
   "component.auth-mediation.name": "認証仲介",
   "component.auth-mediation.description": "許可された固定のコマンド1つにだけ、秘密を渡します。",
+  "component.seat-clones.name": "席分身",
+  "component.seat-clones.description": "1つの席の分身を動かし、工程を分けて同時に進めます。",
   "component.runtime.description": "AIの席が使う実行部品。次回起動から適用。実行中の席は現在の版を継続します。",
   "component.browser-runtime.name": "ブラウザ実行環境",
   "component.browser-runtime.description": "Geminiなどのブラウザ操作を動かす別コンテナ。本体の版に合わせて入れ替えます。",

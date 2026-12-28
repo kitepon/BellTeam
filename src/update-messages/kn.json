@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Approval Box ಅನುಮೋದನೆಗಳನ್ನು ಪ್ರಕ್ರಿಯೆ ಪಟ್ಟಿಗೆ ಜೋಡಿಸಿ, ಆ್ಯಪ್‌ನ ಅನುಮೋದನೆ ಪರದೆಗೆ ತಲುಪಿಸುತ್ತದೆ.",
   "component.auth-mediation.name": "ಪ್ರಮಾಣೀಕರಣ ಮಧ್ಯವರ್ತಿ",
   "component.auth-mediation.description": "ಅನುಮತಿಸಿದ ಒಂದೇ ನಿಗದಿತ ಕಮಾಂಡ್‌ಗೆ ಮಾತ್ರ ರಹಸ್ಯವನ್ನು ನೀಡುತ್ತದೆ.",
+  "component.seat-clones.name": "ಸೀಟ್ ಕ್ಲೋನ್‌ಗಳು",
+  "component.seat-clones.description": "ಕೆಲಸಗಳನ್ನು ಹಂಚಿಕೊಂಡು ಒಟ್ಟಿಗೆ ಮಾಡುವ ಸೀಟಿನ ಪ್ರತಿಗಳನ್ನು ನಡೆಸುತ್ತದೆ.",
   "component.runtime.description": "AI ಸೀಟ್‌ಗಳು ಬಳಸುವ ರನ್‌ಟೈಮ್ ಭಾಗ. ಮುಂದಿನ ಪ್ರಾರಂಭದಿಂದ ಅನ್ವಯ. ಚಾಲನೆಯಲ್ಲಿರುವ ಸೀಟ್‌ಗಳು ಈಗಿನ ಆವೃತ್ತಿಯನ್ನೇ ಮುಂದುವರಿಸುತ್ತವೆ.",
   "component.browser-runtime.name": "ಬ್ರೌಸರ್ ರನ್‌ಟೈಮ್",
   "component.browser-runtime.description": "Gemini ಮುಂತಾದ ಬ್ರೌಸರ್ ಆಟೊಮೇಷನ್ ಅನ್ನು ನಡೆಸುವ ಪ್ರತ್ಯೇಕ ಕಂಟೇನರ್. ಮುಖ್ಯ ಭಾಗದ ಆವೃತ್ತಿಗೆ ಹೊಂದುವಂತೆ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ.",

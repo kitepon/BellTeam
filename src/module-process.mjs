@@ -27,7 +27,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
   exportHandoff = async () => undefined, admission, canContinue = () => false,
   onGeneration = () => {}, onState = () => {}, beforeExchange = async () => {}, onModuleChildExit, onModuleRestartLimit, probeCandidate, investigationsFile = null,
   startPaused = false, restoreAfterRestart = async () => {}, exchangeMutex = null, spawnProcess = spawn, requestWaitMs = REQUEST_ADMISSION_WAIT_MS }) {
-  if (!['conversation', 'usage', 'diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'].includes(component) || typeof root !== 'string'
+  if (!['conversation', 'usage', 'diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'].includes(component) || typeof root !== 'string'
     || typeof createChannel !== 'function' || typeof prepareRelease !== 'function' || typeof validateReady !== 'function'
     || component !== 'diagnostics' && investigationsFile !== null
     || startPaused && component !== 'usage'
@@ -220,7 +220,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
       markStage('channel')
       target.channel = createChannel(child, { generation: nextGeneration })
       // work-graph, lattice and approval-box-extension effects run only inside their root calls, which waitActive already drains.
-      if (!['diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'].includes(component) && typeof target.channel.drainIncoming !== 'function') throw fail('CHANNEL_INVALID')
+      if (!['diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'].includes(component) && typeof target.channel.drainIncoming !== 'function') throw fail('CHANNEL_INVALID')
       markStage('initialize')
       const params = await initializeParams({ generation: nextGeneration, mode, handoff })
       const initializing = target.channel.control('initialize', params, 45000)

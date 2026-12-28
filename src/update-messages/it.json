@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Collega le decisioni di Approval Box al piano di lavoro e le consegna alla schermata decisionale dell'app.",
   "component.auth-mediation.name": "Mediazione dell'autenticazione",
   "component.auth-mediation.description": "Consegna un segreto a un solo comando fisso autorizzato.",
+  "component.seat-clones.name": "Cloni di postazione",
+  "component.seat-clones.description": "Esegue copie di una postazione che si dividono i compiti e lavorano in parallelo.",
   "component.runtime.description": "Componente di esecuzione usato dalle sessioni dell'IA. Si applica dal prossimo avvio; le sessioni in corso mantengono la versione attuale.",
   "component.browser-runtime.name": "Ambiente di esecuzione del browser",
   "component.browser-runtime.description": "Un container separato che esegue l'automazione del browser, come Gemini. Viene sostituito in base alla versione del nucleo.",

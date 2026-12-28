@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Yhdistää Approval Boxin päätökset työaikatauluun ja toimittaa ne sovelluksen päätösnäkymään.",
   "component.auth-mediation.name": "Todennuksen välitys",
   "component.auth-mediation.description": "Antaa salaisuuden vain yhdelle sallitulle kiinteälle komennolle.",
+  "component.seat-clones.name": "Paikkakloonit",
+  "component.seat-clones.description": "Ajaa paikan kopioita, jotka jakavat tehtävät ja työskentelevät samanaikaisesti.",
   "component.runtime.description": "Tekoälyistuntojen käyttämät ajo-osat. Otetaan käyttöön seuraavasta käynnistyksestä; käynnissä olevat istunnot jatkavat nykyisellä versiolla.",
   "component.browser-runtime.name": "Selaimen suoritusympäristö",
   "component.browser-runtime.description": "Erillinen kontti, joka suorittaa selainautomaatiota, kuten Geminiä. Se vaihdetaan vastaamaan ytimen versiota.",

@@ -23,6 +23,9 @@ export async function createWorkspace(cloneDir, taskText) {
   await writeFile(join(cloneDir, META, 'CLONE_TASK.md'), taskText)
 }
 
+// Only for a clone folder whose launch certainly never started.
+export const remove = cloneDir => rm(cloneDir, { recursive: true, force: true })
+
 export async function readWorktrees(cloneDir) {
   try { return JSON.parse(await readFile(join(cloneDir, META, 'worktrees.json'), 'utf8')) }
   catch (error) { if (error.code === 'ENOENT') return []; throw error }

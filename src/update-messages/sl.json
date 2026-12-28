@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Odločitve v Approval Box povezuje z delovnim načrtom in jih dostavlja na odločitveni zaslon aplikacije.",
   "component.auth-mediation.name": "Posredovanje overitve",
   "component.auth-mediation.description": "Skrivnost preda samo enemu dovoljenemu, stalnemu ukazu.",
+  "component.seat-clones.name": "Kloni sedeža",
+  "component.seat-clones.description": "Poganja kopije sedeža, ki si razdelijo naloge in delajo hkrati.",
   "component.runtime.description": "Izvajalna komponenta, ki jo uporabljajo seje AI. Velja od naslednjega zagona. Seje, ki tečejo, nadaljujejo s trenutno različico.",
   "component.browser-runtime.name": "Izvajalno okolje brskalnika",
   "component.browser-runtime.description": "Ločen vsebnik, ki izvaja avtomatizacijo brskalnika, na primer Gemini. Zamenja se glede na različico jedra.",

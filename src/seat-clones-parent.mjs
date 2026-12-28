@@ -1,0 +1,114 @@
+// Body side of the seat-clones child (docs/architecture/modules/seat-clones/README.md §1 "Child hosting", SC7).
+import { fileURLToPath } from 'node:url'
+import * as workspaces from './seat-clones/workspace.mjs'
+
+const WORKSPACE_CLI = fileURLToPath(new URL('./seat-clones/workspace-cli.mjs', import.meta.url))
+const CLONE_DIR = /^(.+)\/work\/\.clones\/[0-9a-f]{12}$/u
+export const SWEEP_MS = 60_000
+const fail = (code, status = 503) => Object.assign(new Error(code), { code, status })
+
+// Workspace operations run as the seat user in the Bot project; without a seat runtime (dev, tests) they run here.
+export function createCloneWorkspacePort({ bots, runnerFor = null }) {
+  const run = async (op, cloneDir, input = {}) => {
+    const project = CLONE_DIR.exec(cloneDir ?? '')?.[1]
+    // Named protection: wrong target. Only a clone folder of a registered Bot is ever written or removed.
+    if (!project || ![...bots.values()].some(bot => bot.project === project)) throw fail('CLONE_WORKSPACE_INVALID', 400)
+    if (!runnerFor) {
+      return op === 'createWorkspace' ? workspaces.createWorkspace(cloneDir, input.taskText)
+        : op === 'cleanup' ? workspaces.cleanup(cloneDir, input.options) : workspaces[op](cloneDir)
+    }
+    const { stdout } = await runnerFor(project)(process.execPath, [WORKSPACE_CLI, op, cloneDir], { input: JSON.stringify(input) })
+    return JSON.parse(stdout)
+  }
+  return run
+}
+
+export function createSeatClonesEffects({ bots, transport, lattice, processWaits, conversation, workspace }) {
+  const botOf = async id => {
+    await (bots.readCached ?? bots.refresh)?.call(bots)
+    return bots.get(id) ?? null
+  }
+  // The child keeps only a few Bot fields; execution gets the registry's current record.
+  const current = async target => ({ ...target, bot: await botOf(target.bot.id) ?? target.bot })
+  const need = port => { if (!port) throw fail('SEAT_CLONES_NEIGHBOR_UNAVAILABLE'); return port }
+  const effects = {
+    'member.bot': ({ botId }) => botOf(botId),
+    'member.cancelClone': input => need(processWaits()).cancelClone(input),
+    'lattice.taskStates': input => need(lattice()).tasksState(input),
+    'execution.runClone': async ({ input }) => transport.runClone(await current(input)),
+    'execution.sendClone': ({ sessionName, message, options }) => transport.sendClone(sessionName, message, options),
+    'execution.cloneStatus': async ({ target }) => transport.cloneStatus(await current(target)),
+    'execution.stopClone': async ({ target, options }) => transport.stopClone(await current(target), options),
+    'execution.mainState': ({ botId }) => transport.mainState(botId),
+    'conversation.releaseCloneDeliveries': ({ botId, cloneId }) => conversation.releaseCloneDeliveries(botId, cloneId),
+    'conversation.deliverFoldHandoff': ({ botId, handoff }) => conversation.deliverFoldHandoff(botId, handoff),
+    'workspace.createWorkspace': ({ cloneDir, taskText }) => workspace('createWorkspace', cloneDir, { taskText }),
+    'workspace.capture': ({ cloneDir }) => workspace('capture', cloneDir),
+    'workspace.cleanup': ({ cloneDir, options }) => workspace('cleanup', cloneDir, { options }),
+    'workspace.remove': ({ cloneDir }) => workspace('remove', cloneDir),
+  }
+  return async (method, params) => effects[method](params)
+}
+
+// The port every neighbor uses. A child that is starting or restarting rejects; it never reads as absent.
+export function createSeatClonesFacade({ controller, transport, paused = () => false, report = () => {}, setTimer = setInterval, clearTimer = clearInterval }) {
+  const call = async (method, params = {}) => {
+    try { return await controller.request(method, params) }
+    catch (error) {
+      // Not reached the child: the one code the lattice and seat entrances know.
+      if (!/^SEAT_CLONES_(NOT_ACCEPTING|NOT_ACCEPTED|IPC_DISCONNECTED)$/u.test(error?.code)) throw error
+      throw fail('SEAT_CLONES_UNAVAILABLE')
+    }
+  }
+  // AiControl owns the pause; a failed resumeAll is retried while it stays enabled.
+  let resumeOwed = false, turnsWatched = false, timer = null, sweeping = false
+  const resumeAll = async () => {
+    try { await call('resumeAll'); resumeOwed = false }
+    catch (error) { resumeOwed = true; throw error }
+  }
+  const watchTurns = async () => {
+    if (turnsWatched) return
+    turnsWatched = true
+    try { await transport.onCloneTurn(turn => { void call('onCloneTurn', turn).catch(report) }) }
+    catch (error) { turnsWatched = false; throw error }
+  }
+  const sweep = async () => {
+    if (sweeping) return
+    sweeping = true
+    try {
+      await watchTurns().catch(report)
+      if (resumeOwed && !paused()) await resumeAll()
+      await call('tick')
+    } catch (error) { report(error) }
+    finally { sweeping = false }
+  }
+  const facade = {
+    held: input => call('held', input),
+    dispatch: input => call('dispatch', input),
+    leaseOf: input => call('leaseOf', input),
+    bind: input => call('bind', input),
+    confirm: input => call('confirm', input),
+    unbind: input => call('unbind', input),
+    foldAck: input => call('foldAck', input),
+    resolveSession: input => call('resolveSession', input),
+    resolveTarget: (botId, cloneId) => call('resolveTarget', { botId, cloneId }),
+    listActive: botId => call('listActive', { botId }),
+    stopAll: () => { resumeOwed = false; return call('stopAll') },
+    resumeAll,
+    async stopBot(botId, { removal = false } = {}) {
+      const { unconfirmedBotIds, commandsConfirmed } = await call('stopBot', { botId, forRemoval: removal })
+      return { unconfirmedCloneSessions: unconfirmedBotIds.includes(botId) ? [botId] : [], commandsConfirmed }
+    },
+    abortBotRemoval: botId => call('releaseBot', { botId }),
+    removeBot: botId => call('removeBot', { botId }),
+    sweep,
+    start() {
+      if (timer) return
+      void watchTurns().catch(report)
+      timer = setTimer(() => { void sweep() }, SWEEP_MS)
+      timer?.unref?.()
+    },
+    close() { clearTimer(timer); timer = null },
+  }
+  return facade
+}

@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Koppelt besluiten in de Approval Box aan het werkschema en levert ze aan het besluitscherm van de app.",
   "component.auth-mediation.name": "Authenticatiebemiddeling",
   "component.auth-mediation.description": "Geeft een geheim alleen door aan één toegestaan, vast commando.",
+  "component.seat-clones.name": "Stoelklonen",
+  "component.seat-clones.description": "Draait kopieën van een stoel die taken verdelen en tegelijk werken.",
   "component.runtime.description": "Uitvoeringsonderdeel voor de AI-sessies. Wordt toegepast vanaf de volgende start; lopende sessies blijven op de huidige versie.",
   "component.browser-runtime.name": "Browseruitvoeromgeving",
   "component.browser-runtime.description": "Een aparte container die browserautomatisering zoals Gemini uitvoert. Hij wordt vervangen zodat hij bij de versie van de kern past.",

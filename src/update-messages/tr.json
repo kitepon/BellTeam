@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Approval Box kararlarını iş planına bağlar ve uygulamanın karar ekranına iletir.",
   "component.auth-mediation.name": "Kimlik doğrulama aracısı",
   "component.auth-mediation.description": "Gizli bilgiyi yalnızca izin verilen tek bir sabit komuta iletir.",
+  "component.seat-clones.name": "Koltuk klonları",
+  "component.seat-clones.description": "Görevleri paylaşıp aynı anda çalışan koltuk kopyalarını yürütür.",
   "component.runtime.description": "Yapay zeka oturumlarının kullandığı yürütme bileşeni. Sonraki başlatmadan itibaren uygulanır; çalışan oturumlar mevcut sürümle devam eder.",
   "component.browser-runtime.name": "Tarayıcı çalışma ortamı",
   "component.browser-runtime.description": "Gemini gibi tarayıcı otomasyonunu çalıştıran ayrı bir kapsayıcı. Çekirdeğin sürümüne uyacak şekilde değiştirilir.",
