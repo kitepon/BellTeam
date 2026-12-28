@@ -48,5 +48,10 @@
       "port": "lifecycle"
     }
   ],
-  "source": []
+  "source": [
+    "src/seat-clones/workspace.mjs",
+    "src/seat-clones/manager.mjs",
+    "scripts/bellteam-clone-worktree.mjs",
+    "test/seat-clones.test.mjs"
+  ]
 }
