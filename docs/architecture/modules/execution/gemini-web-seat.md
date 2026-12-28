@@ -63,7 +63,7 @@ flowchart LR
   Busy -->|"yes, otherwise"| Refuse[BOT_AWAITING_USER reason SEAT_TURN_RUNNING, 409, not_started: the receipt stays queued, no failed row, no filing; the turn's end emitQueue re-delivers one by one]
   Busy -->|no| Run[port.run: one whole turn]
   Run -->|emit text, tool_use, tool_result| Proj[envelope to seatStream.ingest]
-  Run -->|"answer text; Gemini's own canned refusal (gw65) arrives as a notice text with state done, so the row is delivered, not failed"| Cb[onStatus running -> onAnswer -> delivered, onTurnEnd]
+  Run -->|"answer text; Gemini's own canned refusal (gw65) arrives as a notice text with state done, so the row is delivered, not failed"| Cb[onStatus running -> onAnswer -> delivered; onTurnEnd only after the seat is freed and the tray step, see Image tray]
   Sent["port's first event (sent)"] -->|"onStatus running, then accepted: never before port.run, so a receipt that saw running did start"| Cb
   Run -->|"GEMINI_WEB_AUTH_REQUIRED before the first event (the port's sent event)"| Wait
   Run -->|"GEMINI_WEB_AUTH_REQUIRED after it: the typed text is in the chat, so no resend"| Fail
@@ -177,12 +177,36 @@ Tool images of one main turn (show_image, read_evidence_image) leave as ONE foll
 | --- | --- |
 | gate passed, before `port.run` (main only; `forkInquiry` never) | `token = beginTurn(botId)` |
 | `onStatus('delivered')` returned | `completed = true` |
-| `finally`: tails, ends and the refused re-drain cleared | `flushTurn(botId, token)` if completed, else `discardTurn` (stop, failure, login loss) |
+| `finally`: tails, mains, ends and the refused re-drain cleared | `flushTurn(botId, token)` if completed, else `discardTurn` (stop, failure, login loss); then the turn-end report step below |
 | Owner turn (`transcript`) | the flush is scheduled after the reply text is returned (one macrotask), so the reply row precedes the attachment row |
 | flush / discard rejects | one stderr line; a delivered turn is never rejected |
 | `forget(botId)` | `forget(botId)` on the tray |
 
 The order (seat freed first) keeps the follow-up from meeting `SEAT_TURN_RUNNING`, which would strand its receipt `queued`.
+
+### Turn-end report (`onTurnEnd`) after the tray (bug-39f23a1d88ed-r50)
+
+`onTurnEnd` starts the turn report ([turn-reports.mjs](../../../../src/turn-reports.mjs)), which may send this seat a new delivery. It is never called while the turn holds the seat, nor while the turn's image follow-up is still to be read: r50 called it before `tails` was cleared and before `flushTurn`, so the report request took the seat first and the 4-image follow-up was steered into the middle of it.
+
+State: `GeminiWebSeats.reports` botId -> the pending `{onTurnEnd, startedAt}` of completed main turns, oldest first (memory only).
+
+```mermaid
+flowchart LR
+  D[delivered] --> P[append to reports] --> F[finally: free tails, mains, ends]
+  F --> T{tray step}
+  T -->|flushTurn delivered > 0| K[keep pending: the image follow-up turn comes next]
+  T -->|delivered 0, discard, no tray, or flush rejected| C[call every pending onTurnEnd, oldest first, endedAt = now; clear]
+```
+
+| State | Event | Effect | Next |
+| --- | --- | --- | --- |
+| any | main turn completed (`delivered`) | append its `{onTurnEnd, startedAt}` (before the tray step, so a follow-up that ends early still finds it) | Pending |
+| Pending | tray step of a started turn sent a follow-up (`delivered > 0`) | nothing is called | Pending |
+| Pending | tray step of a started turn sent nothing (`delivered: 0`, `discardTurn`, no tray, or a rejected flush: no follow-up is known to come) | call all, oldest first, one `endedAt`; TurnReports takes the oldest window and skips the rest as already covered | Empty |
+| any | turn ends stopped (Owner, update, close), or `forget(botId)` | drop | Empty |
+| any | turn that never reached `sent` (login, rate limit, browser wait, launch failure), steer, fork | untouched | same |
+
+An Owner turn (`transcript`) runs the tray step after its reply is returned, as above; the report step follows that flush. Self-exit: the image follow-up is a delivery to this seat, and its end calls the pending reports. Known limits: if that follow-up runs on a rate-limit fallback seat instead, the pending report is called at the next Gemini turn's end; a Body restart drops it (TurnReports' own state is memory only too). If another queued delivery takes the seat before the follow-up exists, the follow-up is steered into that turn as any delivery is; no report is called ahead of it.
 
 ## Entry points other than a delivery (Endless K4)
 
