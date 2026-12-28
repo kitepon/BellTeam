@@ -78,6 +78,82 @@ HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）
 
 Ownerの部屋投稿の任意`reply_to`（部屋の行のid）は、直接送信の`reply_to`として宛先へ渡る。引用の原本は部屋の統合ログの行から引く（[reply.md](reply.md)）。
 
+## Room log index checkpoint (bug-6c872f8d486f-r5, design; Eternity audit CONDITIONAL_PASS at a616e773, findings 1-6 folded in)
+
+Problem: a process that starts parses each room's whole log on its first read. Production (Enikk, 2026-12-29 06:16 JST): 25 room logs, 4,314,591,624 bytes, 1,670,355 lines (a later line with the same id replaces the earlier one, so fewer index rows); the smallest is 6.4 MB, so every room reaches the 4 MiB minimum; room-6d9a1bb0 is 1,326,549,885 bytes / 510,682 rows, first read 30,808 ms, second 2 ms; `history.recentRooms` reads the rooms one after another, so `GET /api/rooms` pays the sum (58-59 s). The client timeout is 15 s. Most of the large first read is index rebuilding, not parsing (audit measurement: 650k rows in 4,000-row `setMany` pieces 21.7 s, in one call 0.5 s).
+
+### Two changes
+
+1. **One `setMany` per read.** `readAppended` collects the entries of all 8 MiB pieces of one read (restored rows first) and calls `index.setMany` once at its end, also when a later line throws; `offset` moves together with that call, so offset and index never disagree. `record.item` is held only while the read has at most `ROOM_TIMELINE_PRIME` rows. This also shortens the first read after deploy, which no checkpoint can help.
+2. **Checkpoint.** `rooms/<id>/timeline.index.json` is a cache of the `RoomTimeline` index, never the truth: `{schema:'bellteam.room-index.v1', ino, offset, tailHash, refs, strings}`; one ref per row id in first-appearance order (the insertion order of `state.keys`, which decides rows with equal time): `[id, at, off, len, peer]` (`peer` indexes `strings`, -1 = none). `readAppended` copies `at` onto the Ref, so a save reads Refs only. No message body. No port, log format, writer, or watcher topic changes (`RoomRegistry.watch` ignores other file names).
+
+Shared with the direct-log checkpoint in `conversation-index-checkpoint.mjs`: `tailHashOf`, the sliced atomic writer (header, rows, trailing string table) and the leftover-tmp removal. Supplied by each log: schema, header fields, row encoder, well-formed check, thresholds. The direct-log format does not change.
+
+"Well formed" for a room: schema, string `ino` and `tailHash`, integer `offset`; every ref has a string `id`, `at` a string or `null` (a row without `at` is accepted by the index today; `null` is restored as `undefined`, one test), integer `off` and `len`, `peer` inside `strings` or -1.
+
+```mermaid
+flowchart LR
+  Writers["child + body: appendRoomEntries (unchanged)"] --> Log["rooms/id/timeline.jsonl (truth)"]
+  Read["RoomTimeline.readAppended"] -->|"offset 0"| Load{"checkpoint: same inode, offset <= size, same 64 KiB before offset, well formed?"}
+  Load -->|yes| Restore["batch starts with every ref of the file"]
+  Load -->|no| Zero["empty batch, offset 0"]
+  Restore --> Tail["parse lines after offset (8 MiB pieces)"]
+  Zero --> Tail
+  Log --> Tail
+  Tail --> Past{"a restored ref past the file's offset the tail did not set again?"}
+  Past -->|yes| Drop["remove the file, full read"]
+  Past -->|no| Apply["one index.setMany"]
+  Drop --> Apply
+  Apply --> Due{"save due?"}
+  Due -->|yes| Save["tail hash from this read's open handle; then background: remove old tmp, slices with a turn between, fsync, rename"]
+  Save --> File["rooms/id/timeline.index.json"]
+  File --> Load
+```
+
+### Thresholds and budget
+
+Save due: `offset >= 4 MiB` and `offset - last saved >= max(4 MiB, min(64 MiB, offset / 16))` (constructor options). The step grows with the log, so a large index is not rewritten often, and each room's unparsed tail is below `max(4 MiB, size / 16)`, at most 64 MiB.
+
+Budget is the sum over rooms for the first `GET /api/rooms` after a restart. With the sizes below, the tails are at most 267 MiB in total (about 6.5 s at the measured, sort-inflated 23 ms/MiB of the large room), plus restoring at most 1.67 M rows at about 2 us per row (about 3.3 s): under 10 s, estimated, not measured. Restoring one large room is one blocking turn of the child (audit: 650k rows about 1.2 s).
+
+| Room log size (bytes) | Rooms |
+| --- | --- |
+| 1,327,752,405 (room-6d9a1bb0) | 1 |
+| 236 MB - 430 MB | 5 |
+| 119 MB - 148 MB | 7 |
+| 35 MB - 70 MB | 6 |
+| 6.4 MB - 32 MB | 6 |
+
+Acceptance (production-size logs, after a restart with checkpoints present): first `GET /api/rooms` and first `GET /api/rooms/room-6d9a1bb0/messages` each under 15 s.
+
+### State of one `RoomTimeline`
+
+The `state` object is owned by `RoomTimeline` and replaced only inside its queue.
+
+| State | Event | Next |
+| --- | --- | --- |
+| empty (offset 0) | read, valid checkpoint | indexed, marked restored, tail parsed |
+| empty | read, no / invalid / unreadable checkpoint | full read |
+| indexed | read, log appended | parse the new lines, one `setMany`; save when due |
+| indexed | read, other inode / shorter / same-size rewrite | empty (then the empty rows, same read) |
+| restored | `#draw`: JSON parse failure, short read, or id mismatch | the call fails `ROOM_TIMELINE_INVALID`; the state is only marked suspect (`#draw` runs outside the queue) |
+| indexed, not restored | the same draw failure | the call fails `ROOM_TIMELINE_INVALID`; nothing else changes |
+| indexed | `#draw`: open or I/O error | the error is returned; not suspect |
+| suspect | next read (inside the queue) | delete the checkpoint file, empty, full read |
+| saving | state replaced by a reset | temporary file dropped, nothing renamed |
+| saving | room directory removed, write error, process killed | nothing renamed; the old file (or none) stays |
+| any | before a new save | leftover `timeline.index.json.*.tmp` of this room are removed (another process may lose its own save: only time) |
+| any | process restart | empty; the file on disk is judged by the rows above |
+
+- The snapshot of a save is `ino`, `offset` and the refs that exist then. A ref changed in place by a later append while slices are written points past `offset`; the tail parse after a restore reads that line again and sets it.
+- A bad line throws as today; the rows before it are indexed, and no checkpoint is saved by a failed read, so a checkpoint never covers a bad line.
+- Self-exit: the only refusal is the existing `ROOM_TIMELINE_INVALID`; a wrong restored ref costs one failed call, then the file is gone. After a full read the file is not the cause, so no forced full read per request.
+- Limit: the first read after deploy (and after a restart that interrupted it) has no checkpoint and parses everything once. Start time still grows with the row count.
+
+### Tests (with the implementation)
+
+One `setMany` per read with the same result as before (also a bad line in a later piece); restore + tail equals a full read, with rows changed before, during and after the save and equal times; wrong ref: one failed call, file gone, next read correct; draw failure during a running append read; many mid-size rooms in one `recentRooms`; leftover tmp.
+
 ## 部屋予定の消化保存
 
 ```mermaid
