@@ -31,6 +31,7 @@ export const updateComponents = [
   ['lattice', 'Lattice工程表', 'プロジェクトごとの工程表を保管し、席の道具とアプリの画面へ届けます。'],
   ['approval-box-extension', '決裁箱拡張', '決裁箱の決裁を工程表につなぎ、アプリの決裁画面へ届けます。'],
   ['auth-mediation', '認証仲介', '許可された固定のコマンド1つにだけ、秘密を渡します。'],
+  ['seat-clones', '席分身', '1つの席の分身を動かし、工程を分けて同時に進めます。'],
 ]
 
 // Companion row: listed only when the install has the browser sidecar (src/update-center.mjs adds it from the injected monitor).

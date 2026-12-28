@@ -101,6 +101,7 @@ RUN mkdir /tmp/lattice-deps && cp distribution/lattice/package.json distribution
 # Seats reach the code graph through these two (E1 lattice, config/lattice-harness-entries.json): lattice-mcp is registered for every CLI, lattice-sensor-init indexes the member's own clone.
 # The clients of the authentication module, on every seat's PATH (the module seals `grant` by its real path).
 RUN ln -s /app/scripts/auth-mediation/auth /app/scripts/auth-mediation/auth-admin /app/scripts/auth-mediation/grant /usr/local/bin/
+RUN ln -s /app/scripts/bellteam-clone-worktree.mjs /usr/local/bin/bellteam-clone-worktree
 RUN chmod 0755 /app/src/kitetab-launcher.mjs && ln -s /app/src/kitetab-launcher.mjs /usr/local/bin/bellteam-kitetab
 RUN ln -s /app/src/lattice/node_modules/@quolu/lattice/bin/lattice-mcp.mjs /usr/local/bin/lattice-mcp \
   && install -o root -g root -m 0755 scripts/lattice-sensor-init /usr/local/bin/lattice-sensor-init
@@ -122,8 +123,9 @@ RUN /usr/sbin/groupadd -g 1001 bellteam-server \
   && cc -O2 -Wall -Wextra -Werror scripts/lattice-start.c -o /usr/local/libexec/bellteam-lattice-start \
   && cc -O2 -Wall -Wextra -Werror scripts/approval-box-extension-start.c -o /usr/local/libexec/bellteam-approval-box-extension-start \
   && cc -O2 -Wall -Wextra -Werror scripts/auth-mediation-start.c -o /usr/local/libexec/bellteam-auth-mediation-start \
-  && chown root:root /usr/local/libexec/bellteam-notifications-start /usr/local/libexec/bellteam-members-start /usr/local/libexec/bellteam-usage-start /usr/local/libexec/bellteam-diagnostics-start /usr/local/libexec/bellteam-conversation-start /usr/local/libexec/bellteam-work-graph-start /usr/local/libexec/bellteam-lattice-start /usr/local/libexec/bellteam-approval-box-extension-start /usr/local/libexec/bellteam-auth-mediation-start \
-  && chmod 0755 /usr/local/libexec/bellteam-notifications-start /usr/local/libexec/bellteam-members-start /usr/local/libexec/bellteam-usage-start /usr/local/libexec/bellteam-diagnostics-start /usr/local/libexec/bellteam-conversation-start /usr/local/libexec/bellteam-work-graph-start /usr/local/libexec/bellteam-lattice-start /usr/local/libexec/bellteam-approval-box-extension-start /usr/local/libexec/bellteam-auth-mediation-start \
+  && cc -O2 -Wall -Wextra -Werror scripts/seat-clones-start.c -o /usr/local/libexec/bellteam-seat-clones-start \
+  && chown root:root /usr/local/libexec/bellteam-notifications-start /usr/local/libexec/bellteam-members-start /usr/local/libexec/bellteam-usage-start /usr/local/libexec/bellteam-diagnostics-start /usr/local/libexec/bellteam-conversation-start /usr/local/libexec/bellteam-work-graph-start /usr/local/libexec/bellteam-lattice-start /usr/local/libexec/bellteam-approval-box-extension-start /usr/local/libexec/bellteam-auth-mediation-start /usr/local/libexec/bellteam-seat-clones-start \
+  && chmod 0755 /usr/local/libexec/bellteam-notifications-start /usr/local/libexec/bellteam-members-start /usr/local/libexec/bellteam-usage-start /usr/local/libexec/bellteam-diagnostics-start /usr/local/libexec/bellteam-conversation-start /usr/local/libexec/bellteam-work-graph-start /usr/local/libexec/bellteam-lattice-start /usr/local/libexec/bellteam-approval-box-extension-start /usr/local/libexec/bellteam-auth-mediation-start /usr/local/libexec/bellteam-seat-clones-start \
   && chown root:root /usr/local/libexec/bellteam-seat-exec /usr/local/libexec/bellteam-server-start \
   && chmod 0755 /usr/local/libexec/bellteam-seat-exec /usr/local/libexec/bellteam-server-start \
   && printf 'bellteam-server ALL=(root) NOPASSWD: /usr/local/libexec/bellteam-seat-exec -- *\n' > /etc/sudoers.d/bellteam-server \

@@ -1,0 +1,5 @@
+#define MODULE_NAME "seat-clones"
+#define MODULE_ENTRY "seat-clones-entry"
+#define MODULE_ERROR "SEAT_CLONES_ADMISSION_FAILED"
+#define MODULE_STATE_ENV "SEAT_CLONES_STATE"
+#include "module-start.c"

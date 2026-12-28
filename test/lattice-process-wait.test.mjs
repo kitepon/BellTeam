@@ -22,6 +22,10 @@ test('schedules.read adds live pw rows only, never the command or tail, and the 
   validateLatticeEffectResult('schedules.read', value)
   assert.deepEqual((await readSchedules(bots)).schedules.map(item => item.id), ['s1'], 'no provider: the old answer')
   await assert.rejects(readSchedules(bots, async () => { throw new Error('STORE') }), /STORE/u)
+  const cloned = await readSchedules(bots, async () => [wait({ cloneId: '0123456789ab' })])
+  assert.equal(cloned.schedules[1].cloneId, '0123456789ab')
+  validateLatticeEffectResult('schedules.read', cloned)
+  assert.throws(() => validateLatticeEffectResult('schedules.read', { schedules: [{ id: 's1', name: 'n', enabled: true, nextRunAt: 'x', cloneId: 'c' }] }), { code: 'LATTICE_IPC_INVALID' })
   const half = { schedules: [{ id: 'pw-1', name: 'n', enabled: true, nextRunAt: 'x', source: 'process_wait' }] }
   assert.throws(() => validateLatticeEffectResult('schedules.read', half), { code: 'LATTICE_IPC_INVALID' })
   validateLatticeEffect('processWaits.taskEnded', { ids: ['pw-1'] })

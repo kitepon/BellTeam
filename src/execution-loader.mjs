@@ -82,6 +82,7 @@ export function createExecutionFactoryLoader({ prepareRelease = prepareExecution
       supportsGeminiWebSteer: namespace.EXECUTION_GEMINI_WEB_STEER === true,
       supportsRateLimitFallback: namespace.EXECUTION_RATE_LIMIT_FALLBACK === true,
       supportsMemoryBudget: namespace.EXECUTION_MEMORY_BUDGET === true,
+      supportsSeatClones: namespace.EXECUTION_SEAT_CLONES === true,
       supportsSeatStream: namespace.EXECUTION_SEAT_STREAM === true,
       supportsSeatStreamHarnessIdentity: namespace.EXECUTION_SEAT_STREAM_HARNESS_IDENTITY === true,
       supportsSeatStreamFencedSend: namespace.EXECUTION_SEAT_STREAM_FENCED_SEND === true,

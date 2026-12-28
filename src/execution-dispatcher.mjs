@@ -50,20 +50,22 @@ export const EXECUTION_SEAT_STREAM_FENCED_SEND = true
 export const EXECUTION_LOCAL_SEAT_MCP = true
 export const EXECUTION_RATE_LIMIT_FALLBACK = true
 export const EXECUTION_MEMORY_BUDGET = true
+export const EXECUTION_SEAT_CLONES = true
 const COMPATIBILITY = EXECUTION_STATE_COMPATIBILITY
 const failure = code => Object.assign(new Error(code), { code, effect: 'not_started', status: 503 })
 const asyncMethods = {
   transport: ['isRunning', 'runningBots', 'screen', 'ensure', 'wake', 'restart', 'reconfigure',
     'reconcileConfiguration', 'stop', 'interrupt', 'interruptMany', 'reconcileLaunch', 'closeLaunch',
     'observe', 'seatCapabilities', 'seatControl', 'seatInspect', 'goalTargets', 'closeIdle', 'stopForConfiguration', 'turn', 'setupTest', 'notify', 'notifyReport',
-    'idle', 'restartIfIdle', 'updateWorkSummary', 'seatTurns', 'watchSeatTurns', 'screenKey', 'screenApproval', 'forkInquiry', 'streamSend', 'streamSendBound', 'readSeatImage'],
+    'idle', 'restartIfIdle', 'updateWorkSummary', 'seatTurns', 'watchSeatTurns', 'screenKey', 'screenApproval', 'forkInquiry', 'streamSend', 'streamSendBound', 'readSeatImage',
+    'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn'],
   administration: ['configureFromMcp', 'update', 'reconcile', 'readConfigurationOperation', 'stop', 'restart', 'remove'],
   goals: ['list', 'inspect', 'mutate'],
   accounts: ['list', 'prepare', 'resetLimits', 'removeLogin'],
 }
 const syncMethods = {
   transport: ['session', 'currentWork', 'currentWorkBinding', 'shownInSelfTurn', 'consumeShownWords',
-    'isIdle', 'deliveryBots', 'queueItems', 'currentTurn', 'ownWork', 'runningState', 'lastTurnEndedAt', 'seatAccount', 'seatLaunch', 'seatFallback', 'forkSeat'],
+    'isIdle', 'deliveryBots', 'queueItems', 'currentTurn', 'ownWork', 'runningState', 'lastTurnEndedAt', 'seatAccount', 'seatLaunch', 'seatFallback', 'forkSeat', 'cloneLoad', 'mainState'],
   administration: ['view'],
 }
 export const EXECUTION_METHODS = Object.freeze({
@@ -71,7 +73,7 @@ export const EXECUTION_METHODS = Object.freeze({
   project: Object.freeze(Object.entries(syncMethods).flatMap(([owner, names]) => names.map(name => `${owner}.${name}`))),
 })
 const portNames = ['native', 'membersAdmission', 'conversationAdmission', 'moduleOperations', 'bots', 'rooms', 'configurationStorage',
-  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'geminiWebSeat', 'geminiWebImageTray', 'seatStream', 'localSeatMcp', 'memoryBudget']
+  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'geminiWebSeat', 'geminiWebImageTray', 'seatStream', 'localSeatMcp', 'memoryBudget', 'seatClones']
 
 export const EXECUTION_NATIVE_METHODS = new Set(['pty_list', 'pty_read', 'pty_observe', 'pty_send', 'pty_close', 'pty_key',
   'agent_launch', 'agent_configure', 'agent_stop', 'agent_goal', 'stream_read', 'stream_send', 'image_read', 'ensure_forward', 'claude_approval', 'agent_approval', 'agent_wait'])
@@ -99,7 +101,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
     terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop', 'steer'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
-    localSeatMcp: ['internalPort', 'callBridgeEnabled'],
+    localSeatMcp: ['internalPort', 'callBridgeEnabled'], seatClones: ['stopBot', 'abortBotRemoval', 'removeBot'],
   }
   for (const [name, allowed] of Object.entries(groups))
     if (ports[name] && Object.keys(ports[name]).some(key => !allowed.includes(key))) throw failure('EXECUTION_PORTS_INVALID')
@@ -217,7 +219,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     reportError: reporter(report => ports.diagnostics?.record?.(report)),
   })
   const administration = new BotAdministration({ bots: ports.bots, rooms: ports.rooms, transport, moduleOperations: ports.moduleOperations,
-    reportError: reporter(report => ports.diagnostics?.record?.(report)), trackCompletion: trackAdministrative })
+    reportError: reporter(report => ports.diagnostics?.record?.(report)), trackCompletion: trackAdministrative,
+    seatClones: ports.seatClones ?? null })
   const modelHandoff = new ModelHandoff({ transport, requests, readAnchor: ports.storage?.deliveryAnchor,
     trackCompletion: trackAdministrative, records: administration.automaticConfigurationOperations })
   administration.handoff = modelHandoff; transport.modelHandoff = modelHandoff
@@ -285,7 +288,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     accounts: { list: () => accounts.list(), prepare: (harness, slot) => accounts.prepare(harness, slot),
       resetLimits: (slot, observedLimits, harness) => accounts.resetLimits(slot, observedLimits, harness),
       removeLogin: (harness, slot) => accounts.removeLogin(harness, slot) } }
-  const deliveryMethods = new Set(['transport.turn', 'transport.notify', 'transport.notifyReport', 'transport.setupTest', 'transport.forkInquiry'])
+  const deliveryMethods = new Set(['transport.turn', 'transport.notify', 'transport.notifyReport', 'transport.setupTest', 'transport.forkInquiry', 'transport.runClone', 'transport.sendClone'])
   const invoke = (request, type) => {
     enterFor({ type, method: request?.method }); validateRequest(request, type)
     const [owner, method] = request.method.split('.')

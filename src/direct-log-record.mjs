@@ -1,5 +1,12 @@
 import { validateConversationCallback } from './conversation/callbacks.mjs'
 
+// seat-clones SC4a: a reply address is `<botId>#<cloneId>`; anything else after `#` stays part of the (unknown) Bot id.
+export const CLONE_ID = /^[a-f0-9]{12}$/u
+export function splitCloneAddress(target) {
+  const match = typeof target === 'string' ? /^([^#]+)#([a-f0-9]{12})$/u.exec(target) : null
+  return match ? { botId: match[1], cloneId: match[2] } : { botId: target, cloneId: null }
+}
+
 const fail = () => { throw Object.assign(new Error('DIRECT_LOG_RECORD_INVALID'), { code: 'DIRECT_LOG_RECORD_INVALID' }) }
 const text = value => typeof value === 'string'
 const id = value => text(value) && value.length > 0 && !value.includes('\0')
@@ -19,6 +26,8 @@ const origin = value => value?.kind === 'forward'
   ? object(value, { kind: kind => kind === 'forward', from: from => object(from, { id, name: text }), at: id, content_start: Number.isSafeInteger })
   : object(value, { kind: kind => kind === 'share', content_start: Number.isSafeInteger }, { app: text, urls: urls => Array.isArray(urls) && urls.every(text) })
 const forkSeat = value => object(value, { kind: kind => kind === 'fork', fork_id: id })
+const cloneSeat = value => object(value, { kind: kind => kind === 'clone', clone_id: clone => CLONE_ID.test(clone) })
+const fromSeat = value => value?.kind === 'clone' ? cloneSeat(value) : forkSeat(value)
 
 export function validateDirectLogRecord(record) {
   if (record?.schema === 'bellteam.direct-message.v1') return object(record, {
@@ -29,7 +38,7 @@ export function validateDirectLogRecord(record) {
     image_assets: value => Array.isArray(value) && value.every(asset), durable_receipt: value => value === true,
     session_id: id, call_event: value => ['session.message', 'session.reply'].includes(value),
     call_seq: value => value === null || Number.isFinite(value), call_reply_required: value => typeof value === 'boolean',
-    seat: forkSeat, from_seat: forkSeat, in_reply_to: id, reply_to: replyTo, origin,
+    seat: forkSeat, from_seat: fromSeat, to_seat: cloneSeat, in_reply_to: id, reply_to: replyTo, origin,
     file_assets: files => Array.isArray(files) && files.every(file => object(file, { owner: id, file: id, name: text, mime: text, size: Number.isSafeInteger })),
     file_count: Number.isSafeInteger, stream: value => value === true })
   if (record?.schema === 'bellteam.interim-word.v1') return object(record, {

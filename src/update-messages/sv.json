@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Kopplar Approval Box-beslut till arbetsplanen och levererar dem till appens beslutsskärm.",
   "component.auth-mediation.name": "Autentiseringsförmedling",
   "component.auth-mediation.description": "Lämnar en hemlighet endast till ett enda tillåtet, fast kommando.",
+  "component.seat-clones.name": "Platskloner",
+  "component.seat-clones.description": "Kör kopior av en plats som delar upp uppgifter och arbetar samtidigt.",
   "component.runtime.description": "Körkomponent som sessionerna använder. Gäller från nästa start. Sessioner som körs fortsätter med den nuvarande versionen.",
   "component.browser-runtime.name": "Körmiljö för webbläsaren",
   "component.browser-runtime.description": "En separat container som kör webbläsarautomatisering som Gemini. Den byts ut så att den matchar kärnans version.",

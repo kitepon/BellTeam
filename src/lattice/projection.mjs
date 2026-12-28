@@ -29,6 +29,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
   // Facts of a task connected on another chart: external_tasks, keyed `<project>:<plan>/<task>`.
   const outside = new Map(list(read?.external_tasks).filter(item => text(item?.project_id) && ref(item)).map(item => [`${item.project_id}:${ref(item)}`, item]))
   let first = null, updatedAt = null
+  const sessions = new Map() // card id -> Lattice started.session (>= 0.137.0); absent = holder unknown
   for (const member of list(read?.store?.members)) {
     const plan = member?.plan, key = text(plan?.plan_key)
     if (!key) continue
@@ -65,6 +66,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
       if (!id) continue
       changed.set(id, later(changed.get(id) ?? null, stamp(item.changed_at)))
       if (agent) starts.set(id, { agent, at })
+      if (text(item.started?.session)) sessions.set(`${key}/${id}`, item.started.session)
       if (text(item.added?.agent)) added.set(id, item.added.agent)
     }
     for (const task of list(plan.tasks)) {
@@ -173,7 +175,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
   const closedTasks = Number.isInteger(read?.closed?.tasks) && read.closed.tasks >= 0 ? read.closed.tasks : 0
   // Oldest goal (README, Oldest-goal focus): Lattice's focus {planKey, goalCardIds, cardIds}, carried as read; only a verified store has one.
   const oldestGoal = state === 'verified' ? focus : null
-  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, oldestGoal, focus: ready instanceof Map ? ready : new Map(), cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
+  return { state, verifiedAt: stamp(read?.verified_at), closedTasks, oldestGoal, focus: ready instanceof Map ? ready : new Map(), sessions, cards: all, edges, waits, phases, auditPending, externals: [...externals.values()], news,
     memberIds: [...new Set([...all.map(card => card.producer), ...waits.map(wait => wait.waiter), ...[...externals.values()].map(item => item.producer),
       ...all.flatMap(card => card.connections.map(entry => entry.agent))].filter(id => id && id !== 'owner'))].sort(),
     counts: { total: counted.length, done: count('done') + count('retired'), working: count('in-progress'), blocked: count('blocked'),

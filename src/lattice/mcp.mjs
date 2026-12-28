@@ -68,7 +68,7 @@ async function taskCard(lattice, start, waitMs) {
 }
 
 export const latticeToolHandlers = {
-  async lattice({ lattice, from, args, registry, addGate = defaultAddGate, fork = false, cardWaitMs = 5000, signal }) {
+  async lattice({ lattice, from, args, registry, addGate = defaultAddGate, fork = false, clone = null, cardWaitMs = 5000, signal }) {
     const sender = registry?.get(from) ?? null, web = isGeminiWeb(sender)
     if (args.input != null) args = { ...args, input: inputObject(args.input, web) }
     if (args.args?.[0] === 'todo' && args.args[1] === 'block')
@@ -105,7 +105,9 @@ export const latticeToolHandlers = {
         }
       }
     }
-    const params = { from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }) }
+    const params = { from, projectId: args.project, args: args.args, input: args.input ?? null, ...(args.name !== undefined && { name: args.name }),
+      // The clone the MCP entrance resolved (seat-clones SC3); never a tool argument.
+      ...(clone && { session: clone.sessionName }) }
     // Only a read takes the caller's cancel; the gate reads above never do.
     const result = await lattice.run(params, ...(signal && latticeRunReads(params) ? [{ signal }] : []))
     // Read-to-Arm: the seat's own successful todo show passes its first todo start; a fork's read is not the Bot's (integration passes fork).

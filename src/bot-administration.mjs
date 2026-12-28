@@ -26,7 +26,8 @@ function restartFailure(error) {
 // Botの設定変更・停止・削除の業務判断。HTTP APIと、HTTP経由で届く席MCPのupdate_self/update_bot/delete_botが
 // 同じ判断を使う。応答の形と状態コードはHTTPが持ち、ここは保存と稼働中の席への反映の順序を決める。
 export class BotAdministration {
-  constructor({ bots, rooms, transport, moduleOperations = null, writeLog = line => process.stderr.write(line), reportError = () => {}, trackCompletion = () => {} }) {
+  constructor({ bots, rooms, transport, moduleOperations = null, writeLog = line => process.stderr.write(line), reportError = () => {}, trackCompletion = () => {}, seatClones = null }) {
+    this.seatClones = seatClones
     this.bots = bots
     this.rooms = rooms
     this.transport = transport
@@ -235,6 +236,8 @@ export class BotAdministration {
       const result = await this.transport.interrupt(bot)
       if (result?.botId !== bot.id || !(result.status === 'stop_sent' || result.status === 'interrupted' && result.sessionPreserved === true))
         throw new Error('BOT_STOP_UNCONFIRMED')
+      // seat-clones SC7: execution stopped the sessions; the child records it and stops clone commands. It never fails the Bot stop.
+      await this.seatClones?.stopBot(bot.id).catch(error => this.writeLog(`BellTeam stop: seat-clones error: ${bot.id}: ${error.message}\n`))
       return result
     } catch (error) {
       try { this.writeLog(`BellTeam stop failure: ${JSON.stringify(stopFailureReport(bot.id, error))}\n`) }
@@ -262,7 +265,7 @@ export class BotAdministration {
 
   remove(botId) {
     return startMemberRemoval(botId, { bots: this.bots, rooms: this.rooms, transport: this.transport,
-      writeLog: this.writeLog, trackCompletion: this.trackCompletion,
+      writeLog: this.writeLog, trackCompletion: this.trackCompletion, seatClones: this.seatClones,
       onRemoved: id => { this.applications.delete(id); this.automaticConfigurationOperations.delete(id) }, moduleOperations: this.moduleOperations })
   }
 }

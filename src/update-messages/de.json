@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Verknüpft die Entscheidungen der Approval Box mit dem Ablaufplan und liefert sie an den Entscheidungsbildschirm der App.",
   "component.auth-mediation.name": "Authentifizierungsvermittlung",
   "component.auth-mediation.description": "Gibt ein Geheimnis nur an einen einzigen erlaubten, festen Befehl weiter.",
+  "component.seat-clones.name": "Platzklone",
+  "component.seat-clones.description": "Betreibt Kopien eines Platzes, die Aufgaben aufteilen und gleichzeitig bearbeiten.",
   "component.runtime.description": "Laufzeitkomponente der KI-Sitzungen. Gilt ab dem nächsten Start; laufende Sitzungen behalten ihre aktuelle Version.",
   "component.browser-runtime.name": "Browser-Laufzeit",
   "component.browser-runtime.description": "Ein separater Container, der Browser-Automatisierung wie Gemini ausführt. Er wird passend zur Version des Kerns ausgetauscht.",

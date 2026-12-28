@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "เชื่อมการอนุมัติของ Approval Box เข้ากับตารางงาน และส่งไปยังหน้าจออนุมัติของแอป",
   "component.auth-mediation.name": "ตัวกลางยืนยันตัวตน",
   "component.auth-mediation.description": "ส่งความลับให้เฉพาะคำสั่งตายตัวที่ได้รับอนุญาตเพียงคำสั่งเดียว",
+  "component.seat-clones.name": "ร่างแยกของที่นั่ง",
+  "component.seat-clones.description": "รันสำเนาของที่นั่งที่แบ่งงานกันและทำไปพร้อมกัน",
   "component.runtime.description": "ส่วนประกอบสำหรับรัน ที่เซสชัน AI ใช้ จะมีผลตั้งแต่การเริ่มครั้งถัดไป เซสชันที่กำลังทำงานจะใช้เวอร์ชันปัจจุบันต่อไป",
   "component.browser-runtime.name": "สภาพแวดล้อมรันไทม์ของเบราว์เซอร์",
   "component.browser-runtime.description": "คอนเทนเนอร์แยกที่ใช้รันระบบอัตโนมัติของเบราว์เซอร์ เช่น Gemini และจะถูกสลับให้ตรงกับเวอร์ชันของส่วนหลัก",

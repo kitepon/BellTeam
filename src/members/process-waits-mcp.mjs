@@ -29,11 +29,11 @@ export const processWaitTools = [
   },
 ]
 
-const call = (method, extra = {}) => ({ processWaits, from, args, fork }) => {
+const call = (method, extra = {}) => ({ processWaits, from, args, fork, clone }) => {
   const host = typeof processWaits === 'function' ? processWaits() : processWaits
   // The host is parent-resident; before it exists nothing is saved.
   if (!host) throw Object.assign(new Error('PROCESS_WAIT_UNAVAILABLE'), { code: 'PROCESS_WAIT_UNAVAILABLE', status: 503 })
-  return host[method]({ ...args, ownerId: from, fork, ...extra })
+  return host[method]({ ...args, ownerId: from, fork, ...(clone && { clone }), ...extra })
 }
 
 export const processWaitToolHandlers = {

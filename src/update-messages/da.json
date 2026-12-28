@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Forbinder afgørelser i Approval Box med arbejdsplanen og leverer dem til appens afgørelsesskærm.",
   "component.auth-mediation.name": "Godkendelsesformidling",
   "component.auth-mediation.description": "Giver kun en hemmelighed videre til én tilladt, fast kommando.",
+  "component.seat-clones.name": "Sædekloner",
+  "component.seat-clones.description": "Kører kopier af et sæde, der deler opgaver og arbejder samtidig.",
   "component.runtime.description": "Kørselsdele, som AI-sessionerne bruger. Anvendes fra næste start; kørende sessioner fortsætter med den nuværende version.",
   "component.browser-runtime.name": "Browser-kørselsmiljø",
   "component.browser-runtime.description": "En separat container, der kører browserautomatisering som Gemini. Den udskiftes, så den passer til kernens version.",

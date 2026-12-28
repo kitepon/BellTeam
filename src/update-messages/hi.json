@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Approval Box की स्वीकृतियों को कार्य-सारणी से जोड़कर ऐप की स्वीकृति स्क्रीन तक पहुँचाता है।",
   "component.auth-mediation.name": "प्रमाणीकरण मध्यस्थ",
   "component.auth-mediation.description": "गोपनीय जानकारी केवल एक अनुमत, तय कमांड को ही सौंपता है।",
+  "component.seat-clones.name": "सीट क्लोन",
+  "component.seat-clones.description": "सीट की प्रतियाँ चलाता है, जो काम बाँटकर एक साथ करती हैं।",
   "component.runtime.description": "AI की सीट द्वारा उपयोग किया जाने वाला निष्पादन घटक। अगली शुरुआत से लागू होगा। चल रही सीट वर्तमान संस्करण पर बनी रहेगी।",
   "component.browser-runtime.name": "ब्राउज़र रनटाइम",
   "component.browser-runtime.description": "Gemini जैसे ब्राउज़र ऑटोमेशन को चलाने वाला अलग कंटेनर। इसे मुख्य भाग के संस्करण के अनुसार बदला जाता है।",

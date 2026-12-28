@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Menghubungkan persetujuan Approval Box ke jadwal kerja dan menyajikannya ke layar persetujuan aplikasi.",
   "component.auth-mediation.name": "Mediasi Autentikasi",
   "component.auth-mediation.description": "Menyerahkan rahasia hanya kepada satu perintah tetap yang diizinkan.",
+  "component.seat-clones.name": "Klon kursi",
+  "component.seat-clones.description": "Menjalankan salinan kursi yang membagi tugas dan bekerja secara bersamaan.",
   "component.runtime.description": "Komponen eksekusi yang dipakai sesi AI. Berlaku mulai peluncuran berikutnya. Sesi yang sedang berjalan tetap memakai versi saat ini.",
   "component.browser-runtime.name": "Lingkungan eksekusi browser",
   "component.browser-runtime.description": "Kontainer terpisah yang menjalankan otomatisasi browser seperti Gemini. Kontainer ini diganti agar sesuai dengan versi inti.",

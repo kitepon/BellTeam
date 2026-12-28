@@ -48,5 +48,26 @@
       "port": "lifecycle"
     }
   ],
-  "source": []
+  "source": [
+    "src/seat-clones/workspace.mjs",
+    "src/seat-clones/manager.mjs",
+    "scripts/bellteam-clone-worktree.mjs",
+    "src/seat-clones/workspace-cli.mjs",
+    "src/seat-clones/child-ports.mjs",
+    "src/seat-clones-protocol.mjs",
+    "src/seat-clones-ipc.mjs",
+    "src/seat-clones-dispatcher.mjs",
+    "src/seat-clones-entry.mjs",
+    "src/seat-clones-process.mjs",
+    "src/seat-clones-parent.mjs",
+    "scripts/seat-clones-start.c",
+    "scripts/package-seat-clones.py",
+    "scripts/verify-seat-clones.py",
+    "scripts/install-seat-clones-release.py",
+    "scripts/probe-seat-clones-runtime.mjs",
+    "config/seat-clones-verification.json",
+    ".github/workflows/publish-seat-clones.yml",
+    "test/seat-clones-child.test.mjs",
+    "test/seat-clones.test.mjs"
+  ]
 }

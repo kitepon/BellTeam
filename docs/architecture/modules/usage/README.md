@@ -10,6 +10,18 @@
 
 Rabbit認証consumerの未配布候補は[認証runとOwner案内の契約](olrw-auth.md)。Rootからの固定参照注入専用で、通常HTTP/MCPの認証権限は拡張しない。
 
+## Clone-seat origin (seat-clones SC8b)
+
+[seat-clones](../seat-clones/README.md) is the design; this is usage's side. The asking clone is read from the resolved seat (`seat.clone`, supplied by integration), never from a tool argument or request body.
+
+| Edge | Contract |
+| --- | --- |
+| seat → `POST /api/secret-requests`, `/api/owner-questions` | `createUsageApi` drops any body `cloneId` and adds the seat's; the card stores `cloneId` (absent = main seat) |
+| answer / cancel → `conversation.messages` | `enqueueUserTurn({target:botId, message, cloneId?})` (effects `secret.completed` / `question.answered` carry the optional `cloneId`). Clone-or-main routing is conversation's SC4a, not usage's |
+| seat → `/api/secret-requests/:id/use` | A clone's command starts in `seat.clone.cloneDir`; the environment still comes from the Bot project |
+
+`cancel_secret_request` by the asking seat sends no notice, as before. Usage ships before clones are enabled.
+
 ## 機能内の正本
 
 [AI CLIの導入状態と「最新版を入れる」](harness-cli.md)（a451）が、AIの認証・初期設定・実行制御・各アプリへ渡す契約の正本。

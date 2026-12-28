@@ -63,7 +63,10 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const cliRegistration = mcpInventory && harnessCli ? createCliRegistration({ harnessCli, resync: () => mcpInventory.resync(), stopped: () => stopRequested }) : null
   if (cliRegistration) services.usageServices.cliRegistration = cliRegistration
   const webGatewayControl = createWebGatewayControl({ gateway: () => gateway, notify: () => services.updateCenter.notify() })
+  // seat-clones SC3: the live clone registry; null when the module is absent.
+  const cloneSeat = services.seatClones ? sessionName => services.seatClones.resolveSession({ sessionName }) : null
   const serverOptions = {
+    cloneSeat,
     webGatewayControl,
     notificationsReleaseControl: notifications.controller,
     updateCenter: services.updateCenter,
@@ -148,8 +151,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     admitWork: () => aiControl.admit(),
     // SK01: engines without the registry have no fork seats.
     forkSeat: name => typeof transport.forkSeat === 'function' ? transport.forkSeat(name) : null,
+    cloneSeat,
     assertWorkAllowed: () => aiControl.assertEnabled(),
-    tools: { processWaits: () => services.processWaits, imageTray: () => services.imageTray, registry: bots,
+    tools: { seatClones: () => services.seatClones, processWaits: () => services.processWaits, imageTray: () => services.imageTray, registry: bots,
       // show_image's follow-up is the scheduler's message to the calling seat; the seat's own bot actor scope may only send as itself (conversation-assembly captureReceipt).
       scheduledMessage: input => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'scheduler' }, () => messenger.sendmessage(input)) : messenger.sendmessage(input),
       botView: bot => administration.view(bot), sharedToolsRoot: join(root, 'shared/tools'), messenger, store, rooms, roomMessenger, memory, ownerProfile, userRules, bugHubSecurity: createBugHubSecurity({ root }), terminals: () => services.terminals, terminalKeys: () => services.terminalKeys, runningExclusions: () => services.runningExclusions, authMediation: () => services.authMediation, browser: () => services.browser, internalUrl: `http://127.0.0.1:${internalPort}`, lattice: services.lattice, ...internalApi(internalPort) },
@@ -279,7 +283,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => olrwAuthCaller?.close(),
         () => services.updateCenter.close(),
         () => webGatewayControl.close(),
-        () => scheduler.stop(), () => services.processWaits.stop(), () => services.runningExclusions?.stop(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
+        () => scheduler.stop(), () => services.processWaits.stop(), () => services.runningExclusions?.stop(), () => services.seatClones?.close(), () => services.seatClonesModule?.close(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
         () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => mcpBridgeServer && closeServer(mcpBridgeServer), () => features.close(),
         // Before the providers they call (usage, diagnostics, native client) close.
         () => services.cookieExport?.stop(), () => services.browser?.close(),

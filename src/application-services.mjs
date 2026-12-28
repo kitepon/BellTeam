@@ -40,6 +40,7 @@ import { AiControl, stopRegisteredWork } from './ai-control.mjs'
 import { prepareModuleRelease } from './module-release.mjs'
 import { createDiagnosticsFacade } from './diagnostics-facade.mjs'
 import { createWorkGraphFacade, createWorkGraphEffects } from './work-graph-facade.mjs'
+import { createCloneWorkspacePort, createSeatClonesEffects, createSeatClonesFacade } from './seat-clones-parent.mjs'
 import { createLatticeFacade, createLatticeEffects, lateAnswerText } from './lattice-facade.mjs'
 import { createLatticeReminders } from './lattice/reminders.mjs'
 import { recordBugLock } from './lattice/bug-lock.mjs'
@@ -268,14 +269,27 @@ export async function makeSharedToolsListable(root, run) {
     await run('/usr/bin/chmod', ['0755', '--', tools])
   } catch (error) { console.warn('shared/tools mode repair failed; listing its root stays refused until the next start:', error.message) }
 }
-export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, seatRuntime = null, seatRunner = createSeatProcessRunner, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, hasViewer = () => true, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
+export async function createApplicationServices({ root, moduleChildExitReporter = createModuleChildExitReporter(), exchangeMutex = createModuleExchangeMutex(), aiterm, bots, ownerProfile, settings, userRules, environment = process.env, client, seatRuntime = null, seatRunner = createSeatProcessRunner, botEnvironments = null, olrwManagement = undefined, createNotificationsProcess: createProcess = createNotificationsProcess, gateway = () => null, models = null, notify = null, hasViewer = () => true, createMembersProcess: membersFactory, createDiagnosticsProcess: diagnosticsFactory, createWorkGraphProcess: workGraphFactory, prepareWorkGraphRelease: prepareWorkGraph = (versionId, options) => prepareModuleRelease('work-graph', versionId, options), createLatticeProcess: latticeFactory, createApprovalBoxExtensionProcess: approvalsFactory, createAuthMediationProcess: authMediationFactory, createSeatClonesProcess: seatClonesFactory, prepareSeatClonesRelease: prepareSeatClones = (versionId, options) => prepareModuleRelease('seat-clones', versionId, options), prepareAuthMediationRelease: prepareAuthMediation = (versionId, options) => prepareModuleRelease('auth-mediation', versionId, options), prepareLatticeRelease: prepareLattice = (versionId, options) => prepareModuleRelease('lattice', versionId, options), prepareApprovalBoxExtensionRelease: prepareApprovals = (versionId, options) => prepareModuleRelease('approval-box-extension', versionId, options), hostUpdateClient: hostClient, prepareDiagnosticsRelease: prepareDiagnostics = (versionId, options) => prepareModuleRelease('diagnostics', versionId, options), builtinSourceCommit = null, usageAssembly = null, attachUsageServices = () => {}, prepareUsageRelease: prepareUsage = (versionId, options) => prepareModuleRelease('usage', versionId, options), createConversationAssembly: conversationFactory, createExecutionAssembly: executionFactory, loadExecutionFactory: loadExecution = loadExecutionFactory, createExecutionAdoptionStore: adoptionFactory = createExecutionAdoptionStore, prepareExecutionRelease: prepareExecution = prepareExecutionRelease, createTerminalsCore = null, terminalKeyReader = null }) {
   let authMediationBrowserLogin = null, providerIngress = null, terminals = null, credentialRefresh = null, members = null, diagnosticsModule = null, workGraphModule = null, workGraph = null, latticeModule = null, lattice = null, approvalsModule = null, approvals = null, authMediationModule = null, authMediation = null, authMediationRelay = null, authMediationCallerSockets = null, terminalKeyLoader = null, conversationAssembly = null, execution = null, executionClient, memory, rooms, assets, updateCenter, backgroundSummary, directMessages = null
   let scheduleTurns = null, browser = null, cookieExport = null // declared here: the catch below closes it, and a const inside the try is out of its scope
   // a164: the members assembly reads the scheduler lazily; it is built after the members child starts.
   let scheduler = null, processWaits = null // processWaits: the members process-wait host (L30), built beside the scheduler
   const membersAdmission = new MembersAdmission()
+  // seat-clones SC7: null facade = module absent. Neighbors hold these ports from the start; the child is built further down.
+  let seatClones = null, seatClonesModule = null, reportCloneError = () => {}
+  // The selected execution engine that can run clones (its generation), or null. An older release rejects the clone methods.
+  const cloneEngine = () => {
+    if (!execution) return 'builtin'
+    const current = execution.controller.snapshot()
+    return current.available && executionCloneSupport.get(current.currentVersionId) === true ? current.generation : null
+  }
+  const cloneRoute = seatClonesFactory ? { resolveTarget: async (botId, cloneId) => seatClones.resolveTarget(botId, cloneId),
+    listActive: async botId => seatClones.listActive(botId) } : null
+  const cloneLifecycle = seatClonesFactory ? { stopBot: async (botId, options) => seatClones.stopBot(botId, options),
+    abortBotRemoval: async botId => seatClones.abortBotRemoval(botId), removeBot: async botId => seatClones.removeBot(botId) } : null
   const executionHandoffSupport = new Map()
   const executionBoundStreamSupport = new Map()
+  const executionCloneSupport = new Map()
   const modelHandoffGeneration = () => {
     const current = execution?.controller.snapshot()
     return current?.available && executionHandoffSupport.get(current.currentVersionId) === true ? current.generation : null
@@ -329,7 +343,12 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   await memory.initialize()
   const aiControl = new AiControl({
     path: join(root, seatRuntime ? 'state/ai-control.json' : 'shared/ai-control.json'),
-    stopAll: () => stopRegisteredWork({ bots, transport, scheduler }),
+    stopAll: async () => {
+      // Both barriers are set before the first await; execution stops clone sessions itself, the child only records it.
+      const [result, clones] = await Promise.all([stopRegisteredWork({ bots, transport, scheduler }),
+        seatClones?.stopAll().catch(error => { reportCloneError(error); return null })])
+      return clones?.commandsConfirmed === false ? { ...result, commandsConfirmed: false } : result
+    },
     beforeResume: at => scheduler.prepareResume(new Date(at)),
   })
   await aiControl.initialize()
@@ -510,9 +529,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
         messenger: { sendmessage: (...args) => conversationAssembly ? conversationAssembly.run({ kind: 'scheduler' }, () => messenger.sendmessage(...args)) : messenger.sendmessage(...args) } },
     }, loadFactory: async (...args) => {
       const factory = await loadExecution(...args)
+      const clonePort = factory.supportsSeatClones === true && cloneLifecycle ? { seatClones: cloneLifecycle } : {}
       const supported = factory.supportsModelHandoff === true
       executionHandoffSupport.set(factory.versionId, supported)
       executionBoundStreamSupport.set(factory.versionId, factory.supportsSeatStreamFencedSend === true)
+      executionCloneSupport.set(factory.versionId, factory.supportsSeatClones === true)
       // Older engines reject unknown port keys; remote-seat ports go only to engines that declare them.
       const cli = usageAssembly?.harnessCli
       const harnessPort = factory.supportsHarnessCli === true && cli && typeof cli.installed === 'function' && typeof cli.watch === 'function'
@@ -542,7 +563,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsSeatMcpSeen === true ? { seatMcp: { seen: name => seatMcpSeen(name) } } : {}),
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
-        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...(memoryBudget ? { memoryBudget } : {}) } }
+        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...clonePort, ...(memoryBudget ? { memoryBudget } : {}) } }
         if (rateLimitFallback) input.ports.continuation = { ...input.ports.continuation, rateLimitFallback }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })
@@ -583,6 +604,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     onMessage: record => { roomRows.records(record, saved => directMessages.receipts.store.rowsOf(saved)).catch(error => roomRows.report(error)); return notifications.direct(record) },
     onTurnEnd: turn => directTurnReports.afterTurn(turn),
     onError: (error, context) => diagnostics.record(directFailureReport(error, context)),
+    ...(cloneRoute ? { cloneRoute } : {}),
     onLogCorruption: conversationDiagnosticPort(diagnostics) })
   conversationPorts.directReceipts = directMessages.receipts
   const messenger = directMessages.messenger
@@ -653,7 +675,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const { selfTurns, seatTurns } = conversationServices
   // Eternity RP-01: the Owner's room posts are saved by the durable direct messenger, not the child's user.post.
   const roomMessenger = conversationAssembly ? createOwnerRoomPost({ roomMessenger: conversationServices.roomMessenger, messenger }) : conversationServices.roomMessenger
-  const commandRunner = seatRuntime ? request => runShellCommand(request, { seatProject: request.cwd }) : runShellCommand
+  // A clone's process wait runs in its clone folder with the Bot project's environment.
+  const commandRunner = seatRuntime ? request => runShellCommand(request, { seatProject: request.project ?? request.cwd }) : runShellCommand
   // Notices use the scheduler conversation context like BotScheduler's: members' sendmessage refuses a call without it (CONVERSATION_CONTEXT_REQUIRED).
   const waitMessenger = conversationAssembly ? { sendmessage: input => conversationAssembly.run({ kind: 'scheduler' }, () => conversationAssembly.moduleOperations.withContext(options => messenger.sendmessage(input, options))) } : messenger
   processWaits = new ProcessWaitHost({ file: join(root, 'state/process-waits.json'), registry: bots, messenger: waitMessenger, runCommand: commandRunner,
@@ -679,7 +702,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     : new CharacterSheets({ projectPath: id => bots.projectPath(id) })
   // Bot設定変更・停止・削除の業務判断。公開APIと席MCPが同じ判断を使う。
   const beforeRestart = geminiResetBeforeRestart({ seat: geminiSeat, mounted: () => geminiWebMounted })
-  const administration = execution?.administration ?? new BotAdministration({ bots, rooms, transport, ...(conversationAssembly ? { moduleOperations: conversationAssembly.moduleOperations } : {}),
+  const administration = execution?.administration ?? new BotAdministration({ bots, rooms, transport, seatClones: cloneLifecycle, ...(conversationAssembly ? { moduleOperations: conversationAssembly.moduleOperations } : {}),
     reportError: report => diagnostics.record(report) })
   if (!execution) transport.continuation = new CapacityContinuation({ bots, administration, messenger, models, harnessAuth,
     assertEnabled: () => aiControl.assertEnabled() })
@@ -689,7 +712,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   } : new SecretRequests({
     root, bots, rooms,
     onRequest: item => notifications.secret(item),
-    notify: item => messenger.enqueueUserTurn({ target: item.botId, message: secretCompletionMessage(item) }),
+    notify: item => messenger.enqueueUserTurn({ target: item.botId, message: secretCompletionMessage(item), ...(item.cloneId ? { cloneId: item.cloneId } : {}) }),
   })
   if (!usageAssembly) await secretRequests.initialize()
   if (seatRuntime) secretRequests.useValue = createSecretUse({ projectPath: id => bots.projectPath(id),
@@ -698,7 +721,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const ownerQuestions = usage?.ownerQuestions ?? new OwnerQuestions({
     root, bots,
     onRequest: item => notifications.question(item),
-    notify: item => messenger.enqueueUserTurn({ target: item.botId, message: ownerAnswerMessage(item) }),
+    notify: item => messenger.enqueueUserTurn({ target: item.botId, message: ownerAnswerMessage(item), ...(item.cloneId ? { cloneId: item.cloneId } : {}) }),
   })
   if (!usageAssembly) await ownerQuestions.initialize()
   for (const source of [usage?.secretRequests ?? secretRequests, ownerQuestions]) if (typeof source?.watch === 'function' && typeof source.timelineView === 'function') roomRows.watchCards(source)
@@ -725,6 +748,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       openCards: () => approvals?.openCards, // built after the Lattice one, like decisions
       processWaits: () => processWaits, // the members process-wait host (L30); null until it exists
       selfRemoved: () => scheduler?.selfRemovedIds() ?? [], // L26: connected schedules their own Bot removed
+      seatClones: () => seatClones, cloneLoad: () => cloneEngine() ? transport.cloneLoad?.() ?? [] : [],
       runAs: (actor, send) => conversationAssembly ? conversationAssembly.run(actor, send) : send() })
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,
       onGeneration: () => { void lattice?.deliver() },
@@ -742,7 +766,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       onLate: late => {
         // A write answered LATTICE_WRITE_PENDING skipped the bug-lock ledger at accept time (exitCode null); record it when it really lands.
         if (late.value) recordBugLock({ from: late.from, project: late.projectId, args: late.args, result: late.value })
-        return latticeEffects('messages.send', { from: 'scheduler', target: late.from, message: lateAnswerText(late) })
+        return latticeEffects('messages.send', { from: 'scheduler', target: late.to, message: lateAnswerText(late) })
       } })
     void latticeModule.start().catch(() => {})
   }
@@ -785,19 +809,35 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   await browser.initialize()
   // browser-cookie-export (developer builds only): the Body never touches the inbox; uid 1000 does, through the user-place runner.
   if (developerAccessAllowed) { cookieExport = createCookieExport({ geminiTab, sourceBotId: MODELS_TAB, developerAccessAllowed, seatRun: createUserPlaceRunner(environment), inboxDir: environment.BELLTEAM_COOKIE_EXPORT_INBOX ?? DEFAULT_COOKIE_INBOX }); cookieExport.start() }
+  // 席分身 (seat-clones README): optional child; the single owner of clone state. Sweeps and turn reports start after listen.
+  if (seatClonesFactory) {
+    reportCloneError = error => { void Promise.resolve(diagnostics.record({ code: 'SEAT_CLONES_FAILED', module: 'integration',
+      diagnostic_log: String(error?.code ?? error?.message ?? 'UNKNOWN').slice(0, 200) })).catch(() => {}) }
+    const asScheduler = send => conversationAssembly ? conversationAssembly.run({ kind: 'scheduler' }, send) : send()
+    const effects = createSeatClonesEffects({ bots, transport, lattice: () => lattice, processWaits: () => processWaits,
+      conversation: { releaseCloneDeliveries: (botId, cloneId) => directMessages.releaseCloneDeliveries(botId, cloneId),
+        deliverFoldHandoff: (botId, handoff) => asScheduler(() => directMessages.deliverFoldHandoff(botId, handoff)) },
+      workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null }) })
+    seatClonesModule = seatClonesFactory({ root, exchangeMutex, prepareRelease: prepareSeatClones, onEffect: effects,
+      startValues: () => ({ paused: aiControl.paused }),
+      onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
+    seatClones = createSeatClonesFacade({ controller: seatClonesModule, transport, engine: cloneEngine, paused: () => aiControl.paused, report: reportCloneError })
+    aiControl.watch(control => { if (!control.paused) void seatClones.resumeAll().catch(reportCloneError) })
+    void seatClonesModule.start().catch(() => {})
+  }
   const updateClients = hostClient ? { container: hostClient, module: hostClient } : await createUpdateClients()
   const containerMemoryControl = createContainerMemoryControl({ client: updateClients.container })
   const hostUpdate = createHostUpdateAdapter({ root, client: updateClients.container })
   const moduleCatalog = createModuleUpdateCatalog({ client: updateClients.module })
   const moduleExecutor = await createModuleUpdateExecutor({ root, catalog: moduleCatalog, host: hostUpdate, moduleHost: updateClients.module,
     adapters: createModuleUpdateAdapters({ gateway, builtinSourceCommit, notifications, members, memory: seatRuntime?.memoryModule, diagnostics: diagnosticsModule,
-      prepareDiagnostics, workGraph: workGraphModule, prepareWorkGraph, lattice: latticeModule, prepareLattice, approvals: approvalsModule, prepareApprovals, authMediation: authMediationModule, prepareAuthMediation, usage: usageAssembly?.controller, prepareUsage, conversation: conversationAssembly?.controller, prepareConversation: (versionId, options) => prepareModuleRelease('conversation', versionId, options), execution: execution?.controller, prepareExecution }), notify: change => updateCenter?.notify(change) })
+      prepareDiagnostics, workGraph: workGraphModule, prepareWorkGraph, lattice: latticeModule, prepareLattice, approvals: approvalsModule, prepareApprovals, authMediation: authMediationModule, prepareAuthMediation, seatClones: seatClonesModule, prepareSeatClones, usage: usageAssembly?.controller, prepareUsage, conversation: conversationAssembly?.controller, prepareConversation: (versionId, options) => prepareModuleRelease('conversation', versionId, options), execution: execution?.controller, prepareExecution }), notify: change => updateCenter?.notify(change) })
   // Restart job: the scoped browser hold first (execution H7-H10), then the monitor refuses new browser work; both end when the job ends (the monitor then judges by one probe).
   const browserHold = { jobId: null,
     async acquire() { const jobId = randomUUID(); await execution?.lifecycle?.holdBrowser?.({ jobId }); this.jobId = jobId; browserRuntime.beginUpdate() },
     async release() { const jobId = this.jobId; this.jobId = null; try { if (jobId) await execution?.lifecycle?.releaseBrowser?.(jobId) } finally { await browserRuntime.endUpdate() } } }
   updateCenter = createUpdateCenter({ browserRuntime: createBrowserRuntimeUpdate({ monitor: browserRuntime, client: updateClients.container, hold: browserHold }), gateway, builtinSourceCommit, notifications, members, host: hostUpdate, moduleCatalog, moduleExecutor,
-    onCatalogCheckError: error => { void Promise.resolve(diagnostics.record({ code: 'UPDATE_CATALOG_CHECK_FAILED', module: 'update', diagnostic_log: /^[A-Z][A-Z0-9_]{0,99}$/.test(error?.code ?? '') ? error.code : 'UNKNOWN' })).catch(() => {}) }, jobReader: createUpdateJobReader(updateClients), problemReader: async () => moduleRestartLimitProblems(await diagnostics.list('all', 1000)), memory: seatRuntime?.memoryModule, diagnostics: diagnosticsModule, workGraph: workGraphModule, lattice: latticeModule, approvals: approvalsModule, authMediation: authMediationModule, usage: usageAssembly?.controller, conversation: conversationAssembly?.controller, execution: execution?.controller, captureRuntime })
+    onCatalogCheckError: error => { void Promise.resolve(diagnostics.record({ code: 'UPDATE_CATALOG_CHECK_FAILED', module: 'update', diagnostic_log: /^[A-Z][A-Z0-9_]{0,99}$/.test(error?.code ?? '') ? error.code : 'UNKNOWN' })).catch(() => {}) }, jobReader: createUpdateJobReader(updateClients), problemReader: async () => moduleRestartLimitProblems(await diagnostics.list('all', 1000)), memory: seatRuntime?.memoryModule, diagnostics: diagnosticsModule, workGraph: workGraphModule, lattice: latticeModule, approvals: approvalsModule, authMediation: authMediationModule, seatClones: seatClonesModule, usage: usageAssembly?.controller, conversation: conversationAssembly?.controller, execution: execution?.controller, captureRuntime })
   Object.assign(usageServices, { bots, rooms, transport, messenger, notifications, settings, updateCenter, conversationAssembly, backgroundSummary, accounts, terminals, geminiWebReady: geminiWebReady({ bots, seat: geminiSeat, mounted: () => geminiWebMounted, harnesses: MEMBER_HARNESSES }) })
   if (usageAssembly) await usageAssembly.initializeServices()
   // Missing or corrupt summary settings must not prevent the main application from starting.
@@ -832,15 +872,15 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
     roomMessenger, messenger, store, transport, memory,
     ownerProfile, userRules, characterSheets, assets,
-    cookieExport, bindSeatMcpCallCount, imageTray, scheduler, processWaits, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller, usageServices,
+    cookieExport, bindSeatMcpCallCount, imageTray, scheduler, processWaits, diagnostics, diagnosticsModule, workGraph, workGraphModule, lattice, latticeModule, approvals, approvalsModule, authMediation, authMediationModule, providerIngress, authMediationRelay, authMediationCallerSockets, seatClones, seatClonesModule, accounts, terminals, terminalKeys, terminalKeyLoader, runningExclusions, seatApprovals, workspace, browser, seatEntries, seatCredentials, userToolRelay, remoteSeatListener, bindSeatMcpSeen, credentialRefresh, idleSessions, selfTurns, seatTurns, administration, beforeRestart, goals, olrwAuthCaller, usageServices,
     // Saved direct input drains after listen (Z-c). Starting before the hold release is safe and needs no bound:
     // executionReady is false while held, and the release's hold.watch → requestDrain drains it.
     lifecycle: { ...execution?.lifecycle,
-      afterListenReady: async () => { directMessages.start(); void credentialRefresh?.refreshNow(); void homeFront?.start(environment.BELLTEAM_CONSOLE_SOCKET ?? '/run/bellteam-server/console.sock').catch(() => {}); await execution?.lifecycle?.afterListenReady?.() } },
+      afterListenReady: async () => { directMessages.start(); seatClones?.start(); void credentialRefresh?.refreshNow(); void homeFront?.start(environment.BELLTEAM_CONSOLE_SOCKET ?? '/run/bellteam-server/console.sock').catch(() => {}); await execution?.lifecycle?.afterListenReady?.() } },
   }
   } catch (error) {
     const failures = []
-    for (const close of [() => cookieExport?.stop(), () => browser?.close(), () => terminalKeyLoader?.stop(), () => credentialRefresh?.stop(), () => terminals?.close?.(), () => directMessages?.close(), () => backgroundSummary?.close(), () => moduleChildExitReporter.close(), () => updateCenter?.close(), () => seatRuntime?.memoryModule?.close(),
+    for (const close of [() => seatClones?.close(), () => seatClonesModule?.close(), () => cookieExport?.stop(), () => browser?.close(), () => terminalKeyLoader?.stop(), () => credentialRefresh?.stop(), () => terminals?.close?.(), () => directMessages?.close(), () => backgroundSummary?.close(), () => moduleChildExitReporter.close(), () => updateCenter?.close(), () => seatRuntime?.memoryModule?.close(),
       () => conversationAssembly?.close(), () => execution?.controller.close(), () => execution && executionClient?.close(),
       () => members?.close(), () => usageAssembly?.close(), () => diagnosticsModule?.close(), () => workGraphModule?.close(), () => approvals?.close(), () => approvalsModule?.close(), () => authMediationRelay?.close(), () => authMediationCallerSockets?.close(), () => authMediationModule?.close(), () => latticeModule?.close()]) {
       try { await close() } catch (cleanupError) { failures.push(cleanupError) }

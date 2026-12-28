@@ -1,6 +1,6 @@
 // Planned Linux container boundary. Installation and production wiring are
 // separate; never substitute the developer checkout for the root-owned entry.
-import { isAbsolute } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fixedResumeBase } from './resume-policy.mjs'
 
@@ -9,6 +9,15 @@ export function requireSeatProject(project) {
   if (typeof project !== 'string' || !isAbsolute(project) || project.includes('\0'))
     throw invalid('SEAT_PROJECT_INVALID')
   return project
+}
+
+// seat-clones s2 (runtime/cli-registration.md): a local clone launch keeps the Bot project's env, runs in its clone folder and
+// carries exactly these three names. Returns that folder, or null for anything else.
+export function cloneLaunchCwd(project, cloneEnv) {
+  const id = cloneEnv?.THROUGHLINE_CLONE_ID
+  return typeof project === 'string' && isAbsolute(project) && typeof id === 'string' && /^[0-9a-f]{12}$/u.test(id) && Object.keys(cloneEnv).length === 3
+    && cloneEnv.THROUGHLINE_SESSION_KIND === 'clone' && cloneEnv.THROUGHLINE_PROJECT_PATH === project
+    ? join(project, 'work', '.clones', id) : null
 }
 
 // O2 (runtime/auth-mediation-child.md): a secret environment reaches the seat command only as one JSON line first on stdin (flag --env-stdin in argv, never a value),

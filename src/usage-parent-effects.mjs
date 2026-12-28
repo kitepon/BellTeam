@@ -236,7 +236,7 @@ export function createUsageParentEffects({ getServices, getFeatures, seatRuntime
       case 'secret.created': await complete(notifications.secret(params.item)); break
       case 'question.created': await complete(notifications.question(params.item)); break
       case 'secret.completed': case 'question.answered':
-        await complete(messenger.enqueueUserTurn({ target: params.botId, message: params.message }))
+        await complete(messenger.enqueueUserTurn({ target: params.botId, message: params.message, ...(params.cloneId ? { cloneId: params.cloneId } : {}) }))
         break
       case 'subscription.setupTest': {
         const bot = await readMember(bots, params.botId, context)
