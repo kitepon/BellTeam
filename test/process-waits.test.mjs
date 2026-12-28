@@ -77,13 +77,36 @@ test('lease expiry keeps the process alive, asks the owner, extend resumes it', 
   assert.equal(r.status, 'running'); assert.equal(r.leaseCount, 3)
 })
 
+test('taskEnded answers while the Lattice write is held; the next tick writes', async () => {
+  const writes = []
+  let release
+  const held = new Promise(resolve => { release = resolve })
+  const s = setup({ run: async (from, project, args) => {
+    if (args[3] === 'add') return ok
+    writes.push(args[3])
+    await held
+    return ok
+  } })
+  const { wait } = await start(s.host)
+  await tick()
+  assert.deepEqual(await s.host.taskEnded([wait.id]), { accepted: [wait.id] })
+  assert.equal(s.host.records.get(wait.id).status, 'settling')
+  assert.equal(s.host.jobs.size, 0)
+  assert.deepEqual(writes, [])
+  const settling = s.host.tick()
+  release(); await settling
+  assert.deepEqual(writes, ['remove'])
+  assert.equal(s.host.records.get(wait.id).status, 'closed')
+})
+
 test('owner isolation, fork refusal, cancel, task_ended and bot deletion', async () => {
   const s = setup()
   const { wait } = await start(s.host)
   await assert.rejects(s.host.cancel({ ownerId: 'bot-b', id: wait.id }), { code: 'PROCESS_WAIT_NOT_FOUND' })
   await assert.rejects(processWaitToolHandlers.cancel_process_wait({ processWaits: s.host, from: 'bot-a', args: { id: wait.id }, fork: true }), { code: 'PROCESS_WAIT_FORK_FORBIDDEN' })
   assert.deepEqual(await s.host.taskEnded([wait.id, 'pw-none']), { accepted: [wait.id] })
-  await tick()
+  assert.equal(s.host.records.get(wait.id).status, 'settling')
+  await s.host.tick()
   assert.equal(s.host.records.get(wait.id).reason, 'task_ended')
   assert.equal(s.host.records.get(wait.id).status, 'closed'); assert.equal(s.sent.length, 0)
   const second = await start(s.host)
