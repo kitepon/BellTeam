@@ -2021,7 +2021,7 @@ test('a turn that does not end within the bound rejects the stop and keeps the r
   let release; const gate = new Promise(r => { release = r })
   const c = await cloneRig({ gate, stopBoundMs: 20 })
   const run = c.run({ addendumPrompt: 'ADD' }).catch(() => {})
-  await new Promise(r => setTimeout(r, 60))
+  while (!c.log.atReply?.chatUrl) await new Promise(r => setTimeout(r, 10)) // the turn must be held at the gate before the stop
   await assert.rejects(c.stop(), { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); assert.ok(await c.record())
   await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_BUSY' })
   const [one, two] = [c.stop(), c.stop()] // overlapping stops: neither reports success while the turn still runs
