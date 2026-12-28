@@ -157,15 +157,17 @@ Selection is the OS's own, of any range inside one text block (a selection does 
 
 | Where | Selectable |
 | --- | --- |
-| 詳細 | title; requester / origin line and session name; 受付 time and 期限; 背景; AIの推奨; option descriptions; the confirm sentence; the answered answer and comment; attachment names; 経過 lines; delivery and failure sentences |
+| 詳細 | title; requester / origin line and session name; 受付 time and 期限; 背景; AIの推奨; the confirm sentence; the answered answer and comment; attachment names; 経過 lines and the amended note; the withdrawal reason (AIが取り下げました…); the external-origin block; delivery and failure sentences |
 | 一覧カード, 済み row | title, the note line (工程表「…」…), the requester name, 「あなたの答え：…」 |
 | 工程とのつながり | task titles and the sentences |
 | 秘密カード | title and 背景 as above; never the secret input or its value |
 
-- A click or tap that selects nothing does what it did before (opens the card, follows a link). A drag (desktop) or long press (touch) selects and does not open the card. Links in 背景 still open in one tap.
-- An option button stays a button (a tap answers it): right-click / long press on it offers コピー (label, then description on the next line). This is the one place without range selection; the confirm sentence repeats the label and is selectable.
+- A click or tap that selects nothing does what it did before (opens the card, follows a link). A drag (desktop) or long press (touch) selects and does not open the card; a vertical swipe still scrolls. Links in 背景 still open in one tap.
+- Cards are buttons, and a selectable text view inside a button swallows the click (measured by the audit: Avalonia 12.1.6, `SelectableTextBlock` in a `Button`, the button never fired). So the text itself passes a plain click or tap on to the card. A long press is not a tap, even where the control reports it as one. Check the same for a WPF `TextBox` in a `Button` and a `UITextView` in a SwiftUI `Button` label.
+- Touch without a mouse or keyboard: after a selection, a visible コピー appears and copies the selected characters. Avalonia's `SelectableTextBlock` on Android selects by sideways drag or double tap but opens no copy menu, so Neon picks a control or adds the button (背景 included). Acceptance is on a real Android device.
+- An option button stays a button (a tap opens the confirm step): right-click / long press on it offers コピー of the label. A long press that opens コピー does not also choose the option. This is the one place without range selection; the confirm sentence repeats the label and is selectable.
 - A redraw (stream event, re-read) that does not change a block's text keeps that block and its selection. Apps that rebuild the whole list or 詳細 on each event must reuse the unchanged text views.
-- Apple: the existing `SelectableText` view (`UITextView`), not SwiftUI `.textSelection`, which does not give a range on iPhone. Windows: a read-only, borderless text box or an equivalent that keeps the look. Linux and Android: `SelectableTextBlock`, as messages do (背景 already is).
+- Apple: the existing `SelectableText` view (`UITextView`), not SwiftUI `.textSelection`, which does not give a range on iPhone. Windows: a read-only, borderless text box or an equivalent that keeps the look. Linux and Android: `SelectableTextBlock`, as messages do (背景 already is), with the two rules above.
 
 ### Quote when opening the requester's chat
 
@@ -185,8 +187,8 @@ Wherever チャットを開く appears on a decision, it opens the chat and writ
 - `決裁箱「…」` follows the app's display language like its other strings.
 
 ```
-quoteIntoDraft(draft, quote):
-  draft contains quote          -> draft
+quoteIntoDraft(draft, header, title, context):   header is the app's localized format, ja 「決裁箱「{title}」」
+  draft holds this quote        -> draft
   draft is empty or whitespace  -> quote + "\n\n"
   otherwise                     -> quote + "\n\n" + draft
 ```
@@ -198,12 +200,17 @@ quoteIntoDraft(draft, quote):
 | already holds this quote | チャットを開く again | unchanged (no second copy) |
 | holds another decision's quote | チャットを開く | the new quote goes above it |
 | send in flight (text cleared) | チャットを開く | quote goes into the empty composer; if the send fails, the existing restore rule joins the texts |
-| any | the conversation cannot be opened (not in the list, or an editor blocks leaving) | unchanged; the existing message is shown |
+| any | not opened (member not in the list, or an editor blocks leaving) | unchanged; the existing message is shown |
+| history loading or failed | that member's conversation is selected | quote goes into that member's draft |
 | quoted | Owner deletes or edits it | ordinary text; nothing is restored |
 | quoted | Owner leaves the chat without sending | stays in the draft, as long as the app keeps drafts |
 | quoted | send | an ordinary message; the Bot reads the quoted title and finds the request in its own list |
 
-The pure function is one per code base (`BellTeam.Core` for Windows, Linux and Android; Swift for Apple) and each is tested with [quote-cases.json](contract/fixtures/quote-cases.json). Acceptance on each OS, on the real screen: select part of 背景 and paste exactly that part elsewhere; open the chat from a card with an unsent draft and see the quote above the untouched draft; press it again and see one quote.
+"Holds this quote": the quote occurs in the draft at the start of a line and is not followed by another `>` line (a title-only quote is not found inside a longer quote of the same title).
+
+**Opened** means that member's conversation is selected, before its history loads and whether or not the load succeeds. The quote is written to that member's draft by id, never to "the draft of whatever is selected" after an await (on Windows, Linux and Android `DraftText` is the selected conversation's, and `SelectAsync` returns only after the history loaded). The open functions return nothing today; they return whether the conversation opened. An already selected conversation counts as opened and still gets the quote (Android returns early there today).
+
+The pure function is one per code base (`BellTeam.Core` for Windows, Linux and Android; Swift for Apple) and each is tested with [quote-cases.json](contract/fixtures/quote-cases.json). Acceptance on each OS, on the real screen: select part of 背景 and paste exactly that part elsewhere; on a touch device copy a selection without mouse or keyboard; a plain tap on a card's title still opens the card; open the chat from a card with an unsent draft and see the quote above the untouched draft; press it again and see one quote.
 
 ## つなぐ (connecting BellTeam to Approval Box, Owner 2026-11-15)
 
