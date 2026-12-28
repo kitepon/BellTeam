@@ -204,7 +204,7 @@ public sealed class MessageCard : ContentControl
     private void BuildRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing;
-        stackName = new TextBlock { FontSize = 14, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
+        stackName = new TextBlock { FontSize = 14, FontWeight = FontWeight.Bold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         stackImages = new RemoteImages(workspace) { Margin = new Thickness(0, 0, 0, 8) };
         heading = new TextBlock { FontSize = 14, FontWeight = FontWeight.Bold };
         images = new RemoteImages(workspace);
@@ -295,7 +295,7 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
+        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : workspace.MemberEntry(who.Id)?.Bot?.RoomHeader ?? who.Title : null;
         var hasStack = urls.Length > 1;
         // A forwarded or shared row: the Owner's comment in the bubble's own text, the content as a quoted block (forward.md "History").
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;

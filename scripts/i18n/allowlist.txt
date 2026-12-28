@@ -21,3 +21,6 @@ file:windows/BellTeam.App/AppLanguage.cs|the language picker own-language names
 linux/BellTeam.Linux/MemberEditors.cs|一般
 # a CJK probe character for the Android font match, never shown
 android/BellTeam.Android/AndroidCjkFonts.cs|中
+# Room sender header "<name>（<assignment>）": one format in every language (feat-room-sender-assignment-20261228).
+windows/BellTeam.Core/Models.cs|（
+windows/BellTeam.Core/Models.cs|）

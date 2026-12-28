@@ -1428,6 +1428,7 @@ private struct MessageRow: View, Equatable {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).font(.system(size: 16.5, weight: .bold)).foregroundStyle(color)
+                        .lineLimit(1).truncationMode(.tail)
                     if let lead, !lead.first.isEmpty {
                         Spacer(minLength: 0)
                         MessageText(source: lead.first, accessibilityIdentifier: "message-text-\(message.id)",
@@ -1439,6 +1440,7 @@ private struct MessageRow: View, Equatable {
             }
         } else {
             Text(name).font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold)).foregroundStyle(color)
+                .lineLimit(1).truncationMode(.tail)
         }
     }
 
@@ -1448,6 +1450,7 @@ private struct MessageRow: View, Equatable {
             && lhs.bot?.avatar == rhs.bot?.avatar
             && lhs.senderBot?.id == rhs.senderBot?.id && lhs.senderBot?.color == rhs.senderBot?.color
             && lhs.senderBot?.avatar == rhs.senderBot?.avatar
+            && lhs.senderBot?.roomSenderName == rhs.senderBot?.roomSenderName
             && lhs.api === rhs.api && lhs.thinking == rhs.thinking
             && (lhs.onReply == nil) == (rhs.onReply == nil) && (lhs.onForward == nil) == (rhs.onForward == nil)
             && lhs.highlight == rhs.highlight
@@ -1455,7 +1458,7 @@ private struct MessageRow: View, Equatable {
 
     private var senderName: String? {
         if message.isPeer { return message.peerName }
-        if isRoom && !message.isOutgoing { return message.author?.title }
+        if isRoom && !message.isOutgoing { return senderBot?.roomSenderName ?? message.author?.title }
         return nil
     }
     private var bubbleAccent: Color { AvatarTone.accent(for: isRoom ? senderBot : bot) }

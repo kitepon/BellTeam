@@ -160,6 +160,16 @@ final class ConversationAppearanceTests: XCTestCase {
         XCTAssertFalse(try room("ready", "").completionUnknown)
     }
 
+    func testRoomSenderNameAddsTheAssignmentOnlyWhenPresent() throws {
+        for (position, expected) in [("BellTeam統括", "ユキ（BellTeam統括）"), (" 担当 ", "ユキ（担当）"), ("  ", "ユキ"), ("", "ユキ")] {
+            let bot = try JSONDecoder().decode(Bot.self, from: Data("""
+            {"id":"bot-a","name":"ユキ","displayName":"ユキ x","harness":"claude","model":"","reasoningEffort":"","fastMode":false,
+             "color":"indigo","profileText":"","personality":"","speechStyle":"","position":"\(position)","role":"","avatar":"","online":true}
+            """.utf8))
+            XCTAssertEqual(bot.roomSenderName, expected)
+        }
+    }
+
     func testMalformedDeliveryTrackingDecodesWithoutThrowing() throws {
         let decoder = JSONDecoder()
         for value in [#""text""#, "42", "[1]", "true", #"{"schema":1,"admission":[],"completion":{}}"#] {
