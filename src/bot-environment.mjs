@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process'
-import { access, chmod, lstat, mkdir, mkdtemp, open, readFile, readlink, realpath, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
+import { access, chmod, lstat, mkdir, mkdtemp, open, readdir, readFile, readlink, realpath, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -117,6 +117,23 @@ export async function purgeBotsClaudeAutoMemory(projects, options = {}) {
     if (await purgeSeatClaudeAutoMemory(project, options)) purged.push(project)
   }
   return purged
+}
+
+// docs/architecture/modules/runtime/home-retention.md phase 1: only these two caches, only by age, never through a symlink.
+export async function pruneHomeCaches(home, { now = Date.now(), maxAgeMs = 30 * 24 * 60 * 60 * 1000 } = {}) {
+  let removed = 0
+  const sweep = async dir => {
+    for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) await sweep(path)
+      else if (entry.isFile() && await lstat(path).then(info => now - info.mtimeMs > maxAgeMs && unlink(path).then(() => true), () => false).catch(() => false)) removed += 1
+    }
+  }
+  for (const name of ['gh', 'claude-cli-nodejs']) {
+    const root = join(home, '.cache', name)
+    if ((await lstat(root).catch(() => null))?.isDirectory()) await sweep(root)
+  }
+  return removed
 }
 
 const insideUserPlace = async path => {

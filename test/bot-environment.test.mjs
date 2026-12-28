@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { access, lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { access, lstat, mkdir, mkdtemp, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { BOT_GIT_IDENTITY, loadBotEnvironment, removeSeatClaudeCopies, removeSeatThroughlineCopies, restoreBotEnvironments, restoreBotEnvironmentsInBackground } from '../src/bot-environment.mjs'
+import { BOT_GIT_IDENTITY, loadBotEnvironment, removeSeatClaudeCopies, removeSeatThroughlineCopies, pruneHomeCaches, restoreBotEnvironments, restoreBotEnvironmentsInBackground } from '../src/bot-environment.mjs'
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
 import { runShellCommand } from '../src/scheduler.mjs'
 import { runtimeEnvironment, runtimeEnvironmentKeys, runtimeHome } from '../src/runtime-home.mjs'
@@ -321,4 +321,25 @@ test('利用者の置き場（HOMEの.local）の中のClaude Codeは、起動�
   assert.equal(await readFile(join(copy, 'cli.js'), 'utf8'), 'shared')
   assert.equal(await readFile(join(place, 'bin/claude'), 'utf8'), 'shared')
   assert.ok(reports.some(message => message.includes('bot-alias') && message.includes('置き場')))
+})
+
+test('home cache retention removes only old files of the two caches and never follows a symlink', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'bt-retention-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  const put = async (path, days) => {
+    await mkdir(join(home, path, '..'), { recursive: true })
+    await writeFile(join(home, path), 'x')
+    const at = new Date(Date.now() - days * 86_400_000)
+    await utimes(join(home, path), at, at)
+  }
+  await put('.cache/gh/deep/old', 31)
+  await put('.cache/gh/new', 1)
+  await put('.cache/claude-cli-nodejs/old', 40)
+  await put('.cache/npm/old', 90)
+  await put('outside/old', 90)
+  await symlink(join(home, 'outside'), join(home, '.cache/gh/link'))
+  assert.equal(await pruneHomeCaches(home), 2)
+  for (const kept of ['.cache/gh/new', '.cache/npm/old', 'outside/old']) await access(join(home, kept))
+  await assert.rejects(access(join(home, '.cache/gh/deep/old')))
+  await lstat(join(home, '.cache/gh/link'))
 })
