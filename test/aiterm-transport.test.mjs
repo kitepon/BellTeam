@@ -1494,11 +1494,24 @@ test('a478b: エンジン再起動後の読み手は、休止した機械席に�
     return { structuredContent: { sessions: [{ session_id: 's1', current_command: 'node' }, { session_id: 's2', current_command: 'hibernated' }] } }
   } } })
   transport.readRuntimeLaunches = async () => ({ s1: { machine: true, botId: 'a' }, s2: { machine: true, botId: 'b' } })
-  transport.resolveBot = id => ({ id })
+  transport.resolveBot = id => ({ id, session: id === 'a' ? 's1' : 's2' })
   transport.machineStreams.port = {}
   transport.machineStreams.start = (bot, session) => started.push(session)
   await transport.resumeMachineStreams()
   assert.deepEqual(started, ['s1'])
+})
+
+test('machine-stream: a seat-view read offers readers to the current session only, without needing a turn field or a remote body-start row', async () => {
+  const started = [], rows = [{ session_id: 's1', launch_id: 'L', current_command: 'node' }]
+  const extra = { rows: [], unread: ['r1'], listed: [{ session_id: 'r1', launch_id: 'R', current_command: 'node' }, { session_id: 'old', launch_id: 'O', current_command: 'node' }] }
+  const transport = new AitermTransport({ client: { async call() { return { structuredContent: { sessions: rows }, _meta: { 'aiterm/seat_turns': { schema: 'aiterm.seat-turns.v1', seats: [] } } } } } })
+  transport.remoteSeats = { routes: { views: async () => extra, keep: async () => {} } }
+  transport.readRuntimeLaunches = async () => ({ s1: { machine: true, botId: 'a' }, r1: { machine: true, botId: 'b' }, old: { machine: true, botId: 'b' } })
+  transport.resolveBot = id => ({ id, session: id === 'a' ? 's1' : 'r1' })
+  transport.machineStreams.port = {}
+  transport.machineStreams.start = (bot, session) => started.push(session)
+  await transport.seatTurns([])
+  assert.deepEqual(started, ['s1', 'r1'])
 })
 
 test('同じ席の待つ配送は、待ちのprocessを同時に1つだけ持つ（前の配送の待ちが終わってから次を始める）', async () => {

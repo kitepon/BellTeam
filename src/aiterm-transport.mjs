@@ -574,16 +574,26 @@ export class AitermTransport {
   }
 
   // N5 screen input (screen-input.md): one Owner key or approval answer into the seat the screen view shows.
-  // machine-stream.md: after an engine start, every listed machine seat of this Aiterm gets its reader again (it reads its cursor from conversation).
-  // shortcut: a terminal seat has no row in this Aiterm's pty_list, so remote machine seats get theirs at their next launch; step 3 (a471-remotes) covers them.
+  // machine-stream.md: after an engine start, every listed machine seat gets its reader again (it reads its cursor from conversation).
+  // A remote seat, or a terminal that connects later, is offered by the seat-view reads (#seatTurns).
   async resumeMachineStreams() {
     if (!this.machineStreams.port) return
+    this.machineStreams.open()
+    const readAt = this.machineStreams.beginRead()
+    await this.#offerMachineStreams((await this.client.call('pty_list')).structuredContent?.sessions, readAt)
+  }
+
+  // One filter for both reads: the Bot's current main session, a machine launch record, a row that is running.
+  async #offerMachineStreams(rows, readAt) {
+    if (!this.machineStreams.port || !Array.isArray(rows)) return
     const launches = await this.readRuntimeLaunches()
-    for (const row of (await this.client.call('pty_list')).structuredContent?.sessions ?? []) {
-      const seat = launches[row?.session_id], bot = seat?.machine === true && seat.botId ? this.resolveBot?.(seat.botId) : null
-      // A hibernated row has no stream to read; its reader starts at its next wake.
-      if (bot && !dormantSeats.has(row.current_command)) this.machineStreams.start(bot, row.session_id,
-        { harness: row.harness, launchId: row.launch_id })
+    for (const row of rows) {
+      try {
+        const seat = launches[row?.session_id], bot = seat?.machine === true && seat.botId ? this.resolveBot?.(seat.botId) : null
+        // A hibernated row has no stream to read; its reader starts when it is listed running again.
+        if (bot && this.session(bot) === row.session_id && !dormantSeats.has(row.current_command)) this.machineStreams.resume(bot, row.session_id,
+          { harness: row.harness, launchId: row.launch_id }, readAt)
+      } catch (error) { process.stderr.write(`BellTeam machine stream resume: ${row?.session_id}: ${error?.message}\n`) }
     }
   }
 
@@ -2430,17 +2440,22 @@ export class AitermTransport {
     }
     const sent = exclusions && exclusionsMeta(exclusions, read.targets)
     read.digest = sent?.digest ?? null
-    let result
+    const readAt = this.machineStreams.beginRead()
+    let result, extra = null
     try { result = await client.call('pty_list', { include: ['turn', 'own_work'] }, { meta: sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : CALLER_META })
     } catch (error) { this.workState.endRead(read, null); throw error }
     const aiterm = result?._meta?.['aiterm/seat_turns']
     let data = genericSeatData(aiterm, result?.structuredContent?.sessions)
     // remote-route.md: seats launched on `remote` are not in this relayed list; one pty_list per machine adds their rows (same shape).
     if (data && Array.isArray(data.seats) && this.remoteSeats) {
-      const extra = await this.remoteSeats.routes.views(sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : null).catch(() => null)
+      extra = await this.remoteSeats.routes.views(sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : null).catch(() => null)
       if (extra) data = { ...data, seats: [...data.seats, ...extra.rows], unread: [...(Array.isArray(data.unread) ? data.unread : []), ...extra.unread] }
       void this.remoteSeats.routes.keep()
     }
+    // machine-stream.md "Readers after a body restart": listed rows (with or without a turn) offer their stream reader; never breaks the seat view.
+    const listed = result?.structuredContent?.sessions
+    await this.#offerMachineStreams([...(Array.isArray(listed) ? listed : []), ...(extra?.listed ?? [])], readAt)
+      .catch(error => process.stderr.write(`BellTeam machine stream resume: ${error?.message}\n`))
     this.workState.endRead(read, data)
     try { this.seatViewShadow.compare(aiterm, result) } catch { this.seatViewShadow.unavailable++ }
     if (this.seatMcpSeen && Array.isArray(data?.seats)) this.resumeLostRoutes(bots, data.seats)

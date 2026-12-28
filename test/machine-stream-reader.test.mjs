@@ -152,3 +152,29 @@ test('ACP relay refreshes an unchanged pending request only for the confirmed cu
   legacy.start()
   assert.equal(legacy.readers.readers.size, 0)
 })
+
+test('machine-stream resume: repeated rows keep one reader; stop, self-end and stopAll decide what a row may bring back', async () => {
+  let release, reads = []
+  const client = { call: async (name, args) => { reads.push(args.session_id); return new Promise(resolve => { release = value => resolve({ structuredContent: value }) }) } }
+  const port = { cursor: async () => null, ingest: async () => ({ status: 'stored' }) }
+  const readers = new MachineStreamReaders({ client, port, sleep: async () => {} })
+  const settle = () => new Promise(resolve => setTimeout(resolve, 5))
+  const bot = { id: 'bot-a' }, id = launchId => ({ harness: 'claude-machine', launchId: launchId.repeat(32) })
+  const offer = (launch, readAt = readers.beginRead()) => readers.resume(bot, 's1', id(launch), readAt)
+  const exit = async launch => { release({ launch_id: launch.repeat(32), lines: [], cursor: 'c', state: { state: 'exited', pending: [] } }); await settle() }
+  offer('a'); offer('a'); await settle()
+  assert.equal(reads.length, 1, 'one reader')
+  await exit('a'); readers.stop('s1')
+  offer('a'); await settle(); assert.equal(reads.length, 1, 'the ended launch stays ended')
+  offer('b'); await settle(); assert.equal(reads.length, 2, 'a new launch after exited-then-stop')
+  const before = readers.beginRead()
+  readers.stop('s1'); await exit('b')
+  offer('c', before); await settle(); assert.equal(reads.length, 2, 'a row read before stop() is stale')
+  offer('c'); await settle(); assert.equal(reads.length, 3)
+  // start(L2) rebinds while L1's end is still on its way: L1 is marked, so the next L2 row reads L2.
+  readers.start(bot, 's1', id('d')); await exit('c')
+  offer('d'); await settle(); assert.equal(reads.length, 4)
+  readers.stopAll(); offer('e'); await settle(); assert.equal(reads.length, 4, 'closed engine')
+  readers.open(); offer('e'); await settle(); assert.equal(reads.length, 5)
+  readers.stopAll(); release({ launch_id: 'e', lines: [], cursor: 'c', state: null })
+})
