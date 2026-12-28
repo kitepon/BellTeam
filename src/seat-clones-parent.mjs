@@ -9,6 +9,8 @@ const fail = (code, status = 503) => Object.assign(new Error(code), { code, stat
 
 // Workspace operations run as the seat user in the Bot project; without a seat runtime (dev, tests) they run here.
 export function createCloneWorkspacePort({ bots, runnerFor = null }) {
+  // One operation per clone folder at a time: an effect timeout or child restart does not stop the seat command.
+  const tails = new Map()
   const run = async (op, cloneDir, input = {}) => {
     const project = CLONE_DIR.exec(cloneDir ?? '')?.[1]
     // Named protection: wrong target. Only a clone folder of a registered Bot is ever written or removed.
@@ -18,9 +20,19 @@ export function createCloneWorkspacePort({ bots, runnerFor = null }) {
         : op === 'cleanup' ? workspaces.cleanup(cloneDir, input.options) : workspaces[op](cloneDir)
     }
     const { stdout } = await runnerFor(project)(process.execPath, [WORKSPACE_CLI, op, cloneDir], { input: JSON.stringify(input) })
-    return JSON.parse(stdout)
+    const answer = JSON.parse(stdout)
+    if (!answer.ok) throw Object.assign(new Error(answer.message), { code: answer.code, status: 503 })
+    return answer.value
   }
-  return run
+  return (op, cloneDir, input = {}) => {
+    const key = JSON.stringify([op, input]), last = tails.get(cloneDir)
+    if (last?.key === key) return last.done // the same call again joins the running one
+    const entry = { key, done: (last?.done.catch(() => {}) ?? Promise.resolve()).then(() => run(op, cloneDir, input)) }
+    tails.set(cloneDir, entry)
+    const drop = () => { if (tails.get(cloneDir) === entry) tails.delete(cloneDir) }
+    entry.done.then(drop, drop)
+    return entry.done
+  }
 }
 
 export function createSeatClonesEffects({ bots, transport, lattice, processWaits, conversation, workspace }) {

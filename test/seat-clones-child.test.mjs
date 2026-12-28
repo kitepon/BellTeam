@@ -92,6 +92,22 @@ test('the workspace port runs the CLI as the seat user and only touches clone fo
     await assert.rejects(workspace('remove', wrong), { code: 'CLONE_WORKSPACE_INVALID' })
 })
 
+test('the workspace port joins an identical running capture, queues a different one and rethrows the seat failure', async t => {
+  const dir = await temp(t)
+  const bots = new Map([['bot-a', { id: 'bot-a', project: dir }]])
+  const calls = []
+  const workspace = createCloneWorkspacePort({ bots, runnerFor: () => async (command, [, op]) => {
+    calls.push(op)
+    await new Promise(resolve => setTimeout(resolve, 5))
+    return { stdout: JSON.stringify(op === 'remove' ? { ok: false, code: 'EACCES', message: 'denied' } : { ok: true, value: calls.length }) }
+  } })
+  const cloneDir = join(dir, 'work/.clones/0123456789ab')
+  const first = workspace('capture', cloneDir), again = workspace('capture', cloneDir), other = workspace('remove', cloneDir)
+  assert.equal(first, again)
+  await assert.rejects(other, { code: 'EACCES', message: 'denied' })
+  assert.deepEqual(calls, ['capture', 'remove'])
+})
+
 test('a starting child rejects as unavailable instead of looking absent', async () => {
   const facade = createSeatClonesFacade({ controller: { request: async () => { throw Object.assign(new Error('x'), { code: 'SEAT_CLONES_NOT_ACCEPTING' }) } }, transport: {} })
   await assert.rejects(facade.held({ botId: 'bot-a' }), { code: 'SEAT_CLONES_UNAVAILABLE', status: 503 })

@@ -1,6 +1,6 @@
 # Seat Clones (`seat-clones`) — Architecture & Public Contracts (Design v4)
 
-- **Status**: **Design v4** = audited v3 plus the Owner ruling of `2026-12-28 22:45 JST` (relayed by Trony): clones are spawned only while the main seat runs, at most one per Bot per sweep tick, unbound, and take N tasks by `todo start`. Eternity audited the v4 delta at `9b77550c` (conditional pass); R1–R9 and P1 are folded in as written, so no re-audit is needed. Owner: **Ark Ranger Blue (`bot-debf0bcb`, BellTeam席分身)**. Neighbor ports below are targets, not implemented.
+- **Status**: **Design v4** = audited v3 plus the Owner ruling of `2026-12-28 22:45 JST` (relayed by Trony): clones are spawned only while the main seat runs, at most one per Bot per sweep tick, unbound, and take N tasks by `todo start`. Eternity audited the v4 delta at `9b77550c` (conditional pass); R1–R9 and P1 are folded in as written, so no re-audit is needed. Owner: **Ark Ranger Blue (`bot-debf0bcb`, BellTeam席分身)**. Neighbor ports are hosted as in §1 "Child hosting".
 - **Author**: Trony (`bot-7b140b27`, BellTeam Coordinator), `2026-12-28 JST`.
 - **Owner Rulings Locked In (`2026-12-28 JST`)**:
   1. **Lattice-triggered parallelism**: Parallel clone spawning is driven exclusively by Lattice's own readiness, conflict-avoidance (`owns`/`reads`), and refactor-splitting facts — never by ad-hoc user spawn buttons or AI-initiated split tools.
@@ -20,7 +20,7 @@ Module metadata is registered in [`module.json`](module.json) (`H8`); before any
 
 | Responsibility | Owner | Notes |
 | --- | --- | --- |
-| `seat-clones` child (`CloneManager`, `WorkspaceIsolator`, `FoldCoordinator`, atomic `state/seat-clones/state.json`), Body facade, MCP `clone_fold_ack` | Ark Ranger Blue (`bot-debf0bcb`, BellTeam席分身) | Single state owner for clone lifecycles, leases, and fold manifests |
+| `seat-clones` child (`CloneManager`, `FoldCoordinator`, atomic `state/seat-clones/state.json`), `WorkspaceIsolator` (run by the Body as the seat user), Body facade, MCP `clone_fold_ack` | Ark Ranger Blue (`bot-debf0bcb`, BellTeam席分身) | Single state owner for clone lifecycles, leases, and fold manifests |
 | `SC1` task-level startable candidates + Lattice conflict verdict (`H7`) + skip clone-held `in-progress` cards in `nudge.mjs` (`C1`) + `SC1b` `tasks.state` read with wait kind (`B2`, `C3`) + `started.session` (`LATTICE_TODO_ACTOR_SESSION`) projection (`B3`, `C1`) | Flora (`lattice`) + Snow White (Lattice CLI contract for conflict verdict & actor session) | `lattice` remains sole authority on readiness and conflict verdicts |
 | `SC2` `clone-seats` (`project` + `cwd`, separate clone registry, `LaunchGate`, hibernation) (`H1`, `H2`, `H3`, `H4`) | Kilo (`execution`) | Clones never pollute main seat `isIdle`/`runningState`/stop maps |
 | `SC2b` `gemini-web` clone mode (own tab per turn, own identity, record, `cwd`) (`H1`) | Freesia (`gemini-web`) | Parallel to `acquireFork` but writable in `<cloneDir>` |
@@ -41,7 +41,9 @@ The child is hosted like the other module children: fixed C entry `bellteam-seat
 | Fact | Contract |
 | --- | --- |
 | Neighbor ports | The child holds no neighbor: every port of `createCloneManager` is an effect answered by the Body (`member.*`, `lattice.taskStates`, `execution.*`, `conversation.*`, `workspace.*`). Effects may run outside a root call. |
-| Workspace | The child (UID 1001) cannot write a Bot project, so workspace operations run in the Body as the seat user (`src/seat-clones/workspace-cli.mjs`). Only `<registered bot project>/work/.clones/<12hex>` is accepted. |
+| Workspace | The child (UID 1001) cannot write a Bot project, so workspace operations run in the Body as the seat user (`src/seat-clones/workspace-cli.mjs`). Only `<registered bot project>/work/.clones/<12hex>` is accepted. A compromised child can still create, capture or delete a clone folder of any registered Bot: inherent in the child owning clone state. |
+| Workspace calls | The Body port runs one operation per clone folder at a time; a repeated identical call joins the running one, a different one waits. A failed operation returns `{ok:false, code, message}` and the port rethrows it. |
+| IPC contract | The Body's copy of `workspace.mjs` writes the fold manifest and the child's copy reads it (`hasArtifacts`), and the two ship apart: the manifest shape is part of the IPC contract. A manifest over 16 MiB (runner and IPC limit) ends as `capture_failed` → `failed_preserved` → ack; nothing is lost. |
 | Start | `initialize` carries AiControl's `paused` and the release id. |
 | Clock | The facade calls `tick` every 60 s, registers `onCloneTurn`, and retries an owed `resumeAll`. Quiesce drains calls and `manager.settled()`. |
 | Availability | Module not configured = facade `null` (nothing held, no clone route). A starting or restarting child rejects (`SEAT_CLONES_UNAVAILABLE`), never reads as absent. |
@@ -64,9 +66,13 @@ flowchart LR
 
   subgraph Clones["seat-clones child (single state owner)"]
     Mgr["CloneManager<br/>taskKey -> cloneId leases, 0..N per clone (until folded, B4)<br/>state machine + restart reconciliation"]
-    WS["WorkspaceIsolator<br/>on-demand git worktree (dir or file .git, M1)<br/>full cloneDir manifest + --no-verify (B5)"]
     Fold["FoldCoordinator<br/>Phase 1 stopClone + capture<br/>Phase 2 main adopt + clone_fold_ack"]
     Store["/srv/bellteam/state/seat-clones/state.json<br/>(atomic rename)"]
+  end
+
+  subgraph SeatUser["seat user (Body-run)"]
+    WS["workspace-cli -> WorkspaceIsolator<br/>on-demand git worktree (dir or file .git, M1)<br/>full cloneDir manifest + --no-verify (B5)"]
+    CloneDir["clone folder + project repository"]
   end
 
   subgraph Exec["execution (Kilo) + gemini-web (Freesia)"]
@@ -92,7 +98,9 @@ flowchart LR
   Sweep -->|"SC3 lease: leaseOf / bind / confirm / unbind (inside the chart lock)"| SCFacade
   Mgr -->|"SC1b: tasks.state({taskKeys}) (B2)"| TaskState
   Mgr <-->|"atomic read/write"| Store
-  Mgr --> WS
+  Mgr -->|"workspace.* effect"| SCFacade
+  SCFacade -->|"one operation per cloneDir (seat uid)"| WS
+  WS --> CloneDir
   Mgr -->|"SC2: runClone / stopClone / cloneStatus"| RunClone
   RunClone -->|"gemini-web harness"| GWClone
   RunClone -->|"MCP calls (X-Bellteam-Seat: botId-clone-12hex)"| SeatMCP

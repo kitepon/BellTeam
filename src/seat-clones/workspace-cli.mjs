@@ -11,4 +11,10 @@ const run = {
   remove: () => remove(cloneDir),
 }[op]
 if (!run) throw new Error('CLONE_WORKSPACE_OPERATION_INVALID')
-process.stdout.write(JSON.stringify(await run() ?? null))
+// A failure is answered on stdout: the seat process runner drops stderr, and the reason must reach the Body log.
+let answer
+try { answer = { ok: true, value: await run() ?? null } }
+catch (error) {
+  answer = { ok: false, code: typeof error.code === 'string' ? error.code : 'CLONE_WORKSPACE_FAILED', message: String(error.stderr || error.message).slice(0, 2000) }
+}
+process.stdout.write(JSON.stringify(answer))
