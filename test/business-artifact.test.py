@@ -75,7 +75,13 @@ process.stdout.write(JSON.stringify(missing));
 
     def test_auth_mediation_payload_holds_every_relative_import(self):
         # Same trap as approval-box-extension: a new import in the child must also be in the payload list or the signed child dies on import.
-        files = sorted(name.removeprefix('payload/') for name in BUSINESS_FILES['auth-mediation'])
+        self.assert_relative_imports_listed('auth-mediation')
+
+    def test_seat_clones_payload_holds_every_relative_import(self):
+        self.assert_relative_imports_listed('seat-clones')
+
+    def assert_relative_imports_listed(self, component):
+        files = sorted(name.removeprefix('payload/') for name in BUSINESS_FILES[component])
         script = """
 import { SourceTextModule } from 'node:vm';
 import { readFileSync } from 'node:fs';
