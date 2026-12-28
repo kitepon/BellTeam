@@ -14,12 +14,14 @@ const NEVER_ADDED = /NOT_FOUND|NOT_ADDED|NOT_CONNECTED/i
 // Lattice answers a missing connection as code CONNECTION_INVALID with the cause only in message/detail.reason, so all three are read.
 const refusalText = out => [out.reason, out.value?.result?.message, out.value?.result?.detail?.reason].filter(Boolean).join(' ')
 const fail = (code, status) => Object.assign(new Error(code), { code, status })
+const cloneRefused = () => fail('CLONE_MAIN_MUTATION_REFUSED', 403)
 const tailOf = (stdout = '', stderr = '') => (stdout.trim() || stderr.trim()).split('\n').slice(-20).join('\n').slice(-4096)
 
 export class ProcessWaitHost {
   constructor({ file, registry, messenger, runLattice, runCommand, paused = () => false, bootId = randomUUID(), now = () => new Date(), killGroup = defaultKillGroup, log = line => process.stderr.write(line + '\n'), intervalMs = 15_000 }) {
     Object.assign(this, { file, registry, messenger, runLattice, runCommand, paused, bootId, now, killGroup, log, intervalMs })
     this.jobs = new Map()
+    this.adding = new Map()
     this.busy = new Set()
     this.timer = null
     this.records = new Map(load(file).map(record => [record.id, record]))
@@ -43,20 +45,36 @@ export class ProcessWaitHost {
     this.log(JSON.stringify({ processWait: record.id, ownerId: record.ownerId, from, to, pgid: record.pgid, leaseCount: record.leaseCount, settleAttempts: record.settleAttempts, told: record.told, latticeOutcome: record.lastLatticeOutcome, elapsedSec: elapsed(record, this.now()), reason: record.reason }))
   }
 
-  async startWait({ ownerId, fork, name, command, checkAfterMinutes, connect }) {
+  async startWait({ ownerId, fork, clone, name, command, checkAfterMinutes, connect }) {
     if (fork) throw fail('PROCESS_WAIT_FORK_FORBIDDEN', 403)
     if (this.paused()) throw fail('AI_GLOBAL_PAUSED', 423)
     if (typeof name !== 'string' || !name.length || name.length > 100) throw fail('PROCESS_WAIT_INVALID', 400)
     if (typeof command !== 'string' || !command.length || command.length > 8000) throw fail('PROCESS_WAIT_INVALID', 400)
     if (!Number.isInteger(checkAfterMinutes) || checkAfterMinutes < 1) throw fail('PROCESS_WAIT_INVALID', 400)
     if (!validConnect(connect)) throw fail('PROCESS_WAIT_CONNECT_REQUIRED', 400)
+    if (clone && !clone.taskKeys.includes(`${connect.project}/${connect.plan}/${connect.task}`)) throw cloneRefused()
     const bot = this.registry.get(ownerId)
     if (!bot) throw fail('BOT_NOT_FOUND', 404)
     const now = this.now()
-    const record = { id: `pw-${randomUUID()}`, name, ownerId, bootId: this.bootId, startedAt: now.toISOString(), checkAfter: addMinutes(now, checkAfterMinutes), leaseCount: 1, revision: 0, connect: { ...connect }, command, pgid: null, status: 'connecting', told: false, settleAttempts: 0, lastLatticeOutcome: null, tail: '', project: bot.project }
+    const record = { id: `pw-${randomUUID()}`, name, ownerId, bootId: this.bootId, startedAt: now.toISOString(), checkAfter: addMinutes(now, checkAfterMinutes), leaseCount: 1, revision: 0, connect: { ...connect }, command, pgid: null, status: 'connecting', told: false, settleAttempts: 0, lastLatticeOutcome: null, tail: '', project: bot.project, ...(clone && { cloneId: clone.cloneId, cwd: clone.cloneDir }) }
     this.records.set(record.id, record)
     this.save()
-    const added = await this.runLattice(ownerId, connect.project, ['todo', 'connect', 'condition', 'add', '--plan', connect.plan, '--task', connect.task, '--to', `schedule:${record.id}`, '--reason', name])
+    // A stop that arrives while the add is in flight is applied here, instead of spawning.
+    const { promise: done, resolve } = Promise.withResolvers()
+    const adding = { done, stop: null }
+    this.adding.set(record.id, adding)
+    try {
+      return await this.connectAndSpawn(record, adding, () => this.runLattice(ownerId, connect.project, ['todo', 'connect', 'condition', 'add', '--plan', connect.plan, '--task', connect.task, '--to', `schedule:${record.id}`, '--reason', name]))
+    } finally { this.adding.delete(record.id); resolve() }
+  }
+
+  async connectAndSpawn(record, adding, add) {
+    const added = await add()
+    if (added.ok && adding.stop) {
+      this.move(record, 'settling', { ...adding.stop, settleAction: 'remove', endedAt: this.now().toISOString() })
+      await this.settle(record)
+      return { wait: view(record, this.now()) }
+    }
     if (added.ok) {
       this.move(record, 'running')
       this.spawn(record)
@@ -78,7 +96,7 @@ export class ProcessWaitHost {
     const job = { controller, terminal: null }
     this.jobs.set(record.id, job)
     job.completion = Promise.resolve()
-      .then(() => this.runCommand({ command: record.command, cwd: record.project, signal: controller.signal, onSpawn: pid => { record.pgid = pid; this.save() } }))
+      .then(() => this.runCommand({ command: record.command, cwd: record.cwd ?? record.project, project: record.project, signal: controller.signal, onSpawn: pid => { record.pgid = pid; this.save() } }))
       // An abort we requested rejects with ABORT_ERR; that is not output, so keep the tail empty.
       .catch(error => ({ code: null, signal: null, stdout: '', stderr: controller.signal.aborted ? '' : error.message, spawnError: !controller.signal.aborted }))
       .then(result => this.exited(record, job, result))
@@ -98,6 +116,12 @@ export class ProcessWaitHost {
 
   // Kill the live group (if any) and settle; the job's exit path writes the settling state with this terminal.
   async terminate(record, terminal) {
+    const adding = this.adding.get(record.id)
+    if (adding) {
+      adding.stop = terminal
+      await adding.done
+      return true
+    }
     const job = this.jobs.get(record.id)
     if (!job) return null
     job.terminal = terminal
@@ -117,29 +141,30 @@ export class ProcessWaitHost {
     return confirmed
   }
 
-  owned(ownerId, id) {
+  owned(ownerId, id, clone) {
     const record = this.records.get(id)
     if (!record || record.ownerId !== ownerId) throw fail('PROCESS_WAIT_NOT_FOUND', 404)
+    if (clone && record.cloneId !== clone.cloneId) throw cloneRefused()
     return record
   }
 
-  list({ ownerId, includeClosed = false }) {
+  list({ ownerId, clone, includeClosed = false }) {
     const now = this.now()
-    return { waits: [...this.records.values()].filter(r => r.ownerId === ownerId && (includeClosed || r.status !== 'closed')).map(r => view(r, now, this.jobs.has(r.id))) }
+    return { waits: [...this.records.values()].filter(r => r.ownerId === ownerId && (!clone || r.cloneId === clone.cloneId) && (includeClosed || r.status !== 'closed')).map(r => view(r, now, this.jobs.has(r.id))) }
   }
 
-  async extend({ ownerId, fork, id, checkAfterMinutes }) {
+  async extend({ ownerId, fork, clone, id, checkAfterMinutes }) {
     if (fork) throw fail('PROCESS_WAIT_FORK_FORBIDDEN', 403)
     if (!Number.isInteger(checkAfterMinutes) || checkAfterMinutes < 1) throw fail('PROCESS_WAIT_INVALID', 400)
-    const record = this.owned(ownerId, id)
+    const record = this.owned(ownerId, id, clone)
     if (!['running', 'needs_decision'].includes(record.status) || !this.jobs.has(id)) throw fail('PROCESS_WAIT_NOT_EXTENDABLE', 409)
     this.move(record, 'running', { checkAfter: addMinutes(this.now(), checkAfterMinutes), leaseCount: record.leaseCount + 1, decisionRequestedAt: null, decisionNotified: false })
     return { wait: view(record, this.now(), true) }
   }
 
-  async cancel({ ownerId, fork, id, reason }) {
+  async cancel({ ownerId, fork, clone, id, reason }) {
     if (fork) throw fail('PROCESS_WAIT_FORK_FORBIDDEN', 403)
-    const record = this.owned(ownerId, id)
+    const record = this.owned(ownerId, id, clone)
     if (!ACTIVE.includes(record.status)) throw fail('PROCESS_WAIT_NOT_ACTIVE', 409)
     const stopConfirmed = await this.cancelRecord(record, reason || 'cancelled by owner', true)
     return { id, status: record.status, stopConfirmed }
@@ -147,6 +172,13 @@ export class ProcessWaitHost {
 
   cancelOwner(ownerId) {
     return Promise.all([...this.records.values()].filter(r => r.ownerId === ownerId && ACTIVE.includes(r.status)).map(r => this.cancelRecord(r, 'bot_deleted', true)))
+  }
+
+  // seat-clones stops a clone's writers before capturing its folder; false = a command may still be writing.
+  async cancelClone({ ownerId, cloneId }) {
+    if (!cloneId) throw fail('PROCESS_WAIT_INVALID', 400)
+    const confirms = await Promise.all([...this.records.values()].filter(r => r.ownerId === ownerId && r.cloneId === cloneId && ACTIVE.includes(r.status)).map(r => this.cancelRecord(r, 'clone_stopped', true)))
+    return { stopConfirmed: confirms.every(confirmed => confirmed !== false) }
   }
 
   // Lattice told us these connected tasks ended (R6): cancel only waits still active.
@@ -182,7 +214,7 @@ export class ProcessWaitHost {
   }
 
   readSchedules() {
-    return [...this.records.values()].filter(r => LIVE.includes(r.status)).map(r => ({ id: r.id, name: r.name, enabled: true, nextRunAt: r.checkAfter, source: 'process_wait', waitState: r.status, ownerId: r.ownerId, leaseCount: r.leaseCount, startedAt: r.startedAt, connect: r.connect }))
+    return [...this.records.values()].filter(r => LIVE.includes(r.status)).map(r => ({ id: r.id, name: r.name, enabled: true, nextRunAt: r.checkAfter, source: 'process_wait', waitState: r.status, ownerId: r.ownerId, leaseCount: r.leaseCount, startedAt: r.startedAt, connect: r.connect, ...(r.cloneId && { cloneId: r.cloneId }) }))
   }
 
   async tick() {
@@ -224,8 +256,8 @@ export class ProcessWaitHost {
 
   async sendDecisionNotice(record, leaseCount) {
     try {
-      if (natural(this.registry.get(record.ownerId))) await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: `「${record.name}」の待ち時間が過ぎたが、処理はまだ動いている（経過${elapsed(record, this.now())}秒、延長${record.leaseCount - 1}回）。止めてはいない。待ち続けるなら待ち時間を延ばし、やめるなら待ちを取り消してほしい。` })
-      else await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: `[BellTeam process wait ${record.id}] 「${record.name}」は期限（${record.checkAfter}）を過ぎてもまだ動いている（経過${elapsed(record, this.now())}秒、延長${record.leaseCount - 1}回）。止めてはいない。続けるなら extend_process_wait、やめるなら cancel_process_wait を呼ぶ。出力の末尾は list_process_waits で見る。` })
+      if (natural(this.registry.get(record.ownerId))) await this.messenger.sendmessage({ from: 'scheduler', target: replyTo(record), message: `「${record.name}」の待ち時間が過ぎたが、処理はまだ動いている（経過${elapsed(record, this.now())}秒、延長${record.leaseCount - 1}回）。止めてはいない。待ち続けるなら待ち時間を延ばし、やめるなら待ちを取り消してほしい。` })
+      else await this.messenger.sendmessage({ from: 'scheduler', target: replyTo(record), message: `[BellTeam process wait ${record.id}] 「${record.name}」は期限（${record.checkAfter}）を過ぎてもまだ動いている（経過${elapsed(record, this.now())}秒、延長${record.leaseCount - 1}回）。止めてはいない。続けるなら extend_process_wait、やめるなら cancel_process_wait を呼ぶ。出力の末尾は list_process_waits で見る。` })
       if (record.status !== 'needs_decision' || record.leaseCount !== leaseCount) return
       record.decisionNotified = true
       this.save()
@@ -256,7 +288,7 @@ export class ProcessWaitHost {
         record.latticeDone = out.ok || (record.settleAction === 'remove' && NEVER_ADDED.test(refusalText(out)))
       }
       if (!record.told && this.registry.get(record.ownerId)) {
-        try { await this.messenger.sendmessage({ from: 'scheduler', target: record.ownerId, message: finalNotice(record, this.now(), natural(this.registry.get(record.ownerId))) }); record.told = true }
+        try { await this.messenger.sendmessage({ from: 'scheduler', target: replyTo(record), message: finalNotice(record, this.now(), natural(this.registry.get(record.ownerId))) }); record.told = true }
         catch (error) { this.log(`BellTeam process-wait notice failed: ${error.message}`) }
       } else if (!record.told) record.told = true
       if (record.latticeDone && record.told) this.move(record, 'closed', { endedAt: record.endedAt ?? this.now().toISOString() })
@@ -264,6 +296,9 @@ export class ProcessWaitHost {
     } finally { this.busy.delete(record.id) }
   }
 }
+
+// A clone's notice goes to the clone; conversation falls back to the main seat after the fold.
+const replyTo = record => record.cloneId ? `${record.ownerId}#${record.cloneId}` : record.ownerId
 
 // A gemini-web seat gets pure natural language: no [BellTeam ...] tag, no exit-code or reason-code syntax.
 const natural = bot => bot?.harness === 'gemini-web'
@@ -284,7 +319,7 @@ const addMinutes = (now, minutes) => new Date(now.getTime() + Math.min(minutes, 
 
 function view(record, now, pidAlive = false) {
   const { id, name, status, terminalOutcome = null, startedAt, checkAfter, leaseCount, pgid, exitCode = null, signal = null, reason = null, settleAttempts, lastLatticeOutcome, told, tail, connect } = record
-  return { id, name, status, terminalOutcome, startedAt, elapsedSec: elapsed(record, now), checkAfter, leaseCount, pidAlive, pgid, exitCode, signal, reason, settleAttempts, lastLatticeOutcome, told, tail, connect }
+  return { id, name, status, terminalOutcome, startedAt, elapsedSec: elapsed(record, now), checkAfter, leaseCount, pidAlive, pgid, exitCode, signal, reason, settleAttempts, lastLatticeOutcome, told, tail, connect, ...(record.cloneId && { cloneId: record.cloneId }) }
 }
 
 function load(file) {
