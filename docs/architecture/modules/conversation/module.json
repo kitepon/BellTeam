@@ -235,6 +235,7 @@
     "test/room-preview-row.test.mjs",
     "test/room-registry.test.mjs",
     "test/room-summary.test.mjs",
+    "test/room-timeline-checkpoint.test.mjs",
     "test/room-watch-dialects.test.mjs",
     "test/self-turns-concurrent.test.mjs",
     "test/self-turns.test.mjs",
