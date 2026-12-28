@@ -50,10 +50,7 @@ No Aiterm session and no new port key ([gemini-web](../gemini-web/README.md), cl
 | later input | the same call without `addendumPrompt`; `GEMINI_WEB_CLONE_BUSY` (409, `not_started`) keeps the receipt queued. No steer |
 | `cloneStatus` | row and no run in flight: `hibernated`; run in flight: `live`, `working`; no row: `absent` |
 | turn end | the run settling: `answer` = `text`, `outcome` from resolve or reject code, `turnId` is execution's |
-| `stopClone` / Bot or global stop | `port.stop(sessionName, {botId, cwd})`: stops, waits, deletes the port's record, idempotent -> `absent`. An abort through `signal` keeps the record |
-
-`src/gemini-web-mount.mjs` `exactPort` (runtime, Molly) forwards only `stop(botId)` today and must forward both arguments before SC2b works.
-
+| `stopClone` / Bot or global stop | `port.stop({sessionName, botId, cwd})` (one object; a plain string stays the main seat's `stop(botId)`): stops, waits, deletes the port's record, idempotent -> `absent`. An abort through `signal` keeps the record |
 ## Registry and restart
 
 One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, reasoningEffort, slot, phase:'launching'|'open', receipt}`. Written before `agent_launch`, removed only on a confirmed stop or a launch that was refused without creating a seat. The file survives a Body restart; `activity.clones` shares it with a successor engine, and a followed turn is a tracked operation, so the old engine retires after it. After a restart no old turn is re-followed: `turn` comes from the next observation and that turn raises no `onCloneTurn`.
