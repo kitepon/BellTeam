@@ -342,6 +342,7 @@ stateDiagram-v2
   recheck --> failed: HOST_UPDATE_CURRENT_CHANGED (body changed during preflight)
   preflight --> failed: definite fail / HOST_UPDATE_PREFLIGHT_FAILED / old body untouched, rollback not_needed
   failed --> [*]: next target gets a fresh plan and a fresh preflight
+  swapping --> failed: install.sh writer preflight refused / HOST_UPDATE_WRITER_PREFLIGHT_FAILED / nothing stopped, rollback not_needed (recovery.md)
   swapping --> [*]: install.sh as before
 ```
 

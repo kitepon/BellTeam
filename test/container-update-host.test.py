@@ -382,6 +382,15 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.assertFalse((install/'applied').exists());self.assertEqual(module.read_json(directory/'preflight.json',os.getuid())['result'],'fail')
         verdict='not json';second=self.prefix/'state/fixture-result-2';second.mkdir()
         self.assertEqual(module.execute_installer(self.updater,self.plan(),second)['verification'],'succeeded')
+    def test_writer_preflight_refusal_changes_nothing_and_names_the_container(self):
+        install=self.executor_fixture()
+        (self.prefix/'releases'/('a'*40)/'install.sh').write_text(
+            "#!/bin/sh\necho 'writer-check-detail=container=abc name=other source=/tmp/x'\necho writer-preflight=failed\nexit 1\n")
+        directory=self.prefix/'state/fixture-result';directory.mkdir()
+        result=module.execute_installer(self.updater,self.plan(),directory)
+        self.assertEqual((result['error'],result['rollback'],result['detail']),
+                         ('HOST_UPDATE_WRITER_PREFLIGHT_FAILED','not_needed','container=abc name=other source=/tmp/x'))
+        self.assertFalse((install/'recovered').exists())
     def sidecar_case(self,cat,pull_fails=False):
         install=self.executor_fixture()
         old={'image':'ghcr.io/kitepon/bellteam-browser@sha256:'+'1'*64,'mem_limit':'4g','shm_size':'1gb'}

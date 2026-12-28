@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "została przerwana, ponieważ rdzeń się zatrzymał",
   "cause.busy": "została pominięta, bo funkcja była używana",
   "cause.installFailed": "nie powiodła się w trakcie wymiany",
+  "cause.writerPreflight": "została odłożona bez zatrzymywania czegokolwiek, bo przeszkadzał inny kontener",
   "cause.diagnosticInvalid": "zatrzymała się na przetwarzaniu zapisów i nie została wykonana",
   "cause.aitermState": "przełączyła się na nową wersję, ale nie powiódł się krok porządkowania stanu sesji",
   "cause.default": "nie powiodła się",

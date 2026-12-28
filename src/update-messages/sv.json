@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "avbröts på vägen eftersom kärnan stoppades",
   "cause.busy": "hoppades över eftersom den var i bruk",
   "cause.installFailed": "misslyckades mitt i bytet",
+  "cause.writerPreflight": "sköts upp utan att något stoppades eftersom en annan container var i vägen",
   "cause.diagnosticInvalid": "stannade i hanteringen av loggen och kunde inte genomföras",
   "cause.aitermState": "byttes till den nya versionen men misslyckades i steget som ordnar sessionernas tillstånd",
   "cause.default": "kunde inte genomföras",

@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "sluttede midtvejs, fordi kernen stoppede",
   "cause.busy": "blev udskudt, fordi den var i brug",
   "cause.installFailed": "mislykkedes under udskiftningen",
+  "cause.writerPreflight": "blev udskudt uden at stoppe noget, fordi en anden container stod i vejen",
   "cause.diagnosticInvalid": "stoppede ved behandlingen af registreringen og kunne ikke gennemføres",
   "cause.aitermState": "skiftede til den nye version, men trinnet med at gøre sessionernes tilstand klar mislykkedes",
   "cause.default": "kunne ikke gennemføres",

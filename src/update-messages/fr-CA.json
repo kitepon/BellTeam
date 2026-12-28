@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "s'est arrêtée en cours de route, car le noyau s'est arrêté",
   "cause.busy": "a été reportée, car la fonctionnalité était en cours d'utilisation",
   "cause.installFailed": "a échoué en cours de remplacement",
+  "cause.writerPreflight": "a été reportée sans rien arrêter, car un autre conteneur faisait obstacle",
   "cause.diagnosticInvalid": "s'est arrêtée lors du traitement de l'enregistrement et n'a pas pu aboutir",
   "cause.aitermState": "a basculé vers la nouvelle version, mais a échoué à l'étape de préparation de l'état des sessions",
   "cause.default": "n'a pas pu être effectuée",

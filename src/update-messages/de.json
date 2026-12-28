@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "wurde unterbrochen, weil der Kern angehalten wurde",
   "cause.busy": "wurde zurückgestellt, weil die Funktion in Benutzung war",
   "cause.installFailed": "ist beim Austausch fehlgeschlagen",
+  "cause.writerPreflight": "wurde ohne Anhalten verschoben, weil ein anderer Container im Weg war",
   "cause.diagnosticInvalid": "ist bei der Verarbeitung der Aufzeichnung stehen geblieben und konnte nicht durchgeführt werden",
   "cause.aitermState": "hat auf die neue Version umgeschaltet, ist aber beim Herrichten des Sitzungsstatus fehlgeschlagen",
   "cause.default": "konnte nicht durchgeführt werden",

@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "skončila predčasne, pretože sa jadro zastavilo",
   "cause.busy": "bola vynechaná, pretože sa používalo",
   "cause.installFailed": "zlyhala počas výmeny",
+  "cause.writerPreflight": "bola odložená bez zastavenia čohokoľvek, pretože jej bránil iný kontajner",
   "cause.diagnosticInvalid": "zastavila sa pri spracovaní záznamu, a preto sa nepodarila",
   "cause.aitermState": "prepla na novú verziu, ale zlyhala pri kroku úpravy stavu relácií",
   "cause.default": "sa nepodarila",

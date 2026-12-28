@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "is halverwege beëindigd, omdat de kern stopte",
   "cause.busy": "is overgeslagen, omdat de functie in gebruik was",
   "cause.installFailed": "is halverwege het vervangen mislukt",
+  "cause.writerPreflight": "is uitgesteld zonder iets te stoppen omdat een andere container in de weg zat",
   "cause.diagnosticInvalid": "is vastgelopen bij het verwerken van de logboeken en kon niet worden voltooid",
   "cause.aitermState": "heeft de nieuwe versie geactiveerd, maar de stap om de status van de sessies op orde te brengen is mislukt",
   "cause.default": "kon niet worden uitgevoerd",

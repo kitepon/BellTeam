@@ -82,6 +82,7 @@ flowchart TD
 | --- | --- |
 | logs/direct-messages.jsonl | ConversationWriter / ConversationStore |
 | rooms/id/room.json、timeline.jsonl（統合ログ） | RoomRegistry / RoomRegistry・RoomTimeline（書き手はRoomFanInだけ） |
+| rooms/id/timeline.index.json（索引の控え、真実ではない） | RoomTimeline / RoomTimeline |
 | 保存画像のowner別領域 | MessageAssets.save/saveAll/open。席path読取はruntimeの公開窓口。ownerは送り主のBot ID／`user`。送り主が`scheduler`（show_image等）のときは宛先Botをownerにする（`state/bots/scheduler`を作らない。旧BotRegistryはstate/bots配下の全BOT_ID名dirをBotとして読み、bot.json無しでENOENTになる）。読取は記録のdescriptorの`owner`をそのまま使う |
 | logs/self-turns.json | SelfTurns。cursor/seen/pendingはこの機能が持つ |
 | rooms/id/schedule.json | 親RoomRegistryが唯一writer。membersの予定定義を使い、targets/command拒否/資格とclaim/skip消化保存はconversation |

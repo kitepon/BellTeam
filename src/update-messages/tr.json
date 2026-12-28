@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "çekirdek durduğu için yarıda kaldı",
   "cause.busy": "kullanımda olduğu için ertelendi",
   "cause.installFailed": "değiştirme sırasında başarısız oldu",
+  "cause.writerPreflight": "başka bir konteyner engel olduğu için hiçbir şey durdurulmadan ertelendi",
   "cause.diagnosticInvalid": "kayıt işleminde durduğu için tamamlanamadı",
   "cause.aitermState": "yeni sürüme geçti ancak oturum durumunu düzenleme adımı başarısız oldu",
   "cause.default": "yapılamadı",

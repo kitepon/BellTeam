@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "terhenti separuh jalan kerana teras berhenti",
   "cause.busy": "ditangguhkan kerana sedang digunakan",
   "cause.installFailed": "gagal semasa penukaran",
+  "cause.writerPreflight": "ditangguhkan tanpa menghentikan apa-apa kerana dihalang oleh bekas lain",
   "cause.diagnosticInvalid": "terhenti pada pemprosesan rekod dan tidak dapat dilakukan",
   "cause.aitermState": "telah beralih ke versi baharu, tetapi gagal pada langkah menyediakan keadaan sesi",
   "cause.default": "tidak dapat dilakukan",

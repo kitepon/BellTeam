@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "ble avbrutt underveis fordi kjernen stoppet",
   "cause.busy": "ble hoppet over fordi den var i bruk",
   "cause.installFailed": "mislyktes midt i byttet",
+  "cause.writerPreflight": "ble utsatt uten å stoppe noe fordi en annen container sto i veien",
   "cause.diagnosticInvalid": "stoppet i behandlingen av loggen og kunne ikke gjennomføres",
   "cause.aitermState": "byttet til den nye versjonen, men mislyktes i trinnet som ordner øktenes tilstand",
   "cause.default": "kunne ikke gjennomføres",

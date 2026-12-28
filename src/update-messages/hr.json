@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "prekinuto je usred postupka jer se jezgra zaustavila",
   "cause.busy": "odgođeno je jer je bilo u upotrebi",
   "cause.installFailed": "nije uspjelo tijekom zamjene",
+  "cause.writerPreflight": "odgođeno je bez zaustavljanja ičega jer ga je ometao drugi spremnik",
   "cause.diagnosticInvalid": "zaustavilo se pri obradi zapisa i nije izvedeno",
   "cause.aitermState": "prešlo je na novu verziju, ali korak pripreme stanja sesija nije uspio",
   "cause.default": "nije izvedeno",

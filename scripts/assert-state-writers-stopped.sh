@@ -35,6 +35,7 @@ trap 'rm -rf "$staging"' 0
 trap 'exit 1' 1 2 15
 printf '%s\n' "$stopped_container" > "$staging/stopped-container.txt"
 printf '%s\n' "$resume_source" > "$staging/resume-source-volume.txt"
+printf '%s\n' "${BELLTEAM_PREFLIGHT_EXEMPT:-}" > "$staging/exempt.txt"
 config=$(docker compose config --format json)
 if "$maintenance"; then
   # Normalize first so .env-selected files, project and relative paths survive.
@@ -50,8 +51,18 @@ if [ -n "$ids" ]; then
   # Docker emits hexadecimal IDs, never arbitrary shell input.
   set -- $ids
   for id do case "$id" in *[!a-f0-9]*|'') echo SERVER_STATE_CONTAINER_ID_INVALID >&2; exit 1;; esac; done
-  docker inspect --format '{"id":{{json .Id}},"running":{{json .State.Running}},"restarting":{{json .State.Restarting}},"restartPolicy":{{json .HostConfig.RestartPolicy.Name}},"mounts":{{json .Mounts}},"configMounts":{{json (index .HostConfig "Mounts")}}}' \
-    "$@" > "$staging/containers.jsonl"
+  inspect_format='{"id":{{json .Id}},"name":{{json .Name}},"running":{{json .State.Running}},"restarting":{{json .State.Restarting}},"restartPolicy":{{json .HostConfig.RestartPolicy.Name}},"mounts":{{json .Mounts}},"configMounts":{{json (index .HostConfig "Mounts")}}}'
+  if ! docker inspect --format "$inspect_format" "$@" > "$staging/containers.jsonl"; then
+    # A short-lived container may exit between the listing and inspect; one that no longer exists cannot write.
+    : > "$staging/containers.jsonl"
+    for id do
+      if docker inspect --format "$inspect_format" "$id" > "$staging/one.json"; then cat "$staging/one.json" >> "$staging/containers.jsonl"
+      else
+        remaining=$(docker ps -aq --no-trunc)
+        case " $(echo $remaining) " in *" $id "*) echo SERVER_STATE_WRITER_METADATA_INVALID >&2; echo "writer-check-detail=container=$id" >&2; exit 1;; esac
+      fi
+    done
+  fi
 fi
 reader() {
   docker run --pull never --rm --network none --read-only --user 0:0 \
@@ -66,8 +77,19 @@ while IFS= read -r volume; do
   # Read backing metadata, not arbitrary driver option values. Unsupported
   # drivers/options remain unknown; credentials in remote-driver options are
   # never copied to the evidence directory.
-  docker volume inspect --format '{"name":{{json .Name}},"driver":{{json .Driver}},"mountpoint":{{json .Mountpoint}},"optionCount":{{len .Options}},"type":{{if and (eq .Driver "local") (eq (index .Options "type") "none")}}{{json (index .Options "type")}}{{else}}null{{end}},"device":{{if and (eq .Driver "local") (eq (index .Options "type") "none") (or (eq (index .Options "o") "bind") (eq (index .Options "o") "bind,rw") (eq (index .Options "o") "rw,bind") (eq (index .Options "o") "rbind"))}}{{json (index .Options "device")}}{{else}}null{{end}},"options":{{if and (eq .Driver "local") (eq (index .Options "type") "none") (or (eq (index .Options "o") "bind") (eq (index .Options "o") "bind,rw") (eq (index .Options "o") "rw,bind") (eq (index .Options "o") "rbind"))}}{{json (index .Options "o")}}{{else}}null{{end}}}' \
-    "$volume" >> "$staging/volumes.jsonl"
+  if ! docker volume inspect --format '{"name":{{json .Name}},"driver":{{json .Driver}},"mountpoint":{{json .Mountpoint}},"optionCount":{{len .Options}},"type":{{if and (eq .Driver "local") (eq (index .Options "type") "none")}}{{json (index .Options "type")}}{{else}}null{{end}},"device":{{if and (eq .Driver "local") (eq (index .Options "type") "none") (or (eq (index .Options "o") "bind") (eq (index .Options "o") "bind,rw") (eq (index .Options "o") "rw,bind") (eq (index .Options "o") "rbind"))}}{{json (index .Options "device")}}{{else}}null{{end}},"options":{{if and (eq .Driver "local") (eq (index .Options "type") "none") (or (eq (index .Options "o") "bind") (eq (index .Options "o") "bind,rw") (eq (index .Options "o") "rw,bind") (eq (index .Options "o") "rbind"))}}{{json (index .Options "o")}}{{else}}null{{end}}}' \
+    "$volume" >> "$staging/volumes.jsonl"; then
+    # Dropped only when the volume and its container are both gone; a volume named by the plan stays required by the reader.
+    listed=$(docker volume ls --format '{{.Name}}')
+    case " $(echo $listed) " in *" $volume "*) echo SERVER_STATE_WRITER_METADATA_INVALID >&2; echo "writer-check-detail=volume=$volume" >&2; exit 1;; esac
+    remaining=$(docker ps -aq --no-trunc)
+    : > "$staging/remaining.jsonl"
+    while IFS= read -r line; do
+      id=${line#'{"id":"'}; id=${id%%'"'*}
+      case " $(echo $remaining) " in *" $id "*) printf '%s\n' "$line" >> "$staging/remaining.jsonl";; esac
+    done < "$staging/containers.jsonl"
+    cp "$staging/remaining.jsonl" "$staging/containers.jsonl"
+  fi
 done < "$staging/volume-names.txt"
 reader sources > "$staging/sources.txt"
 # Protected mounts need the daemon's filesystem credentials, not a Host chmod.
@@ -86,8 +108,7 @@ else
 : > "$staging/canonical.txt"
 while IFS= read -r kind && IFS= read -r source; do
   case "$kind" in
-    observed) [ -e "$source" ] || { echo SERVER_STATE_HOST_PATH_UNAVAILABLE >&2; exit 1; };;
-    planned) ;;
+    observed|planned) ;;
     volume)
       # Native volume paths belong to the Docker VM, not the host filesystem.
       printf '%s\n%s\n' "$source" "$source" >> "$staging/canonical.txt"

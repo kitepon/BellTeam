@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "terminó a mitad de camino porque BellTeam principal se detuvo",
   "cause.busy": "se pospuso porque estaba en uso",
   "cause.installFailed": "falló durante el reemplazo",
+  "cause.writerPreflight": "se pospuso sin detener nada porque otro contenedor lo impedía",
   "cause.diagnosticInvalid": "se detuvo al procesar el registro y no pudo completarse",
   "cause.aitermState": "cambió a la versión nueva, pero falló en el paso que prepara el estado de la sesión",
   "cause.default": "no se pudo realizar",

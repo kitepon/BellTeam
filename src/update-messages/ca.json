@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "va acabar a mig perquè el nucli es va aturar",
   "cause.busy": "es va ometre perquè estava en ús",
   "cause.installFailed": "va fallar durant la substitució",
+  "cause.writerPreflight": "s'ha ajornat sense aturar res perquè un altre contenidor ho impedia",
   "cause.diagnosticInvalid": "es va aturar en processar el registre i no es va poder fer",
   "cause.aitermState": "va passar a la versió nova, però va fallar el pas de preparar l'estat de les sessions",
   "cause.default": "no es va poder fer",

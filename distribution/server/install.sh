@@ -149,6 +149,7 @@ for path in compose.cursor-update.yaml compose.state-maintenance.json scripts/up
 done
 if ! "$recovery"; then
   saved=$(mktemp -d "$PWD/.bellteam-compose.XXXXXX")
+  : > "$saved/state-untouched"
   docker compose --project-directory "$PWD" -f "$staging/compose.state-maintenance.json" \
     config --format json > "$staging/maintenance.raw.json"
   {
@@ -233,6 +234,12 @@ project=$(docker compose config --format json | docker run --pull never --rm -i 
   --entrypoint /usr/local/bin/node "$image" -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(d.name)')
 case "$project" in ''|*[!a-zA-Z0-9_.-]*) echo SERVER_STATE_PROJECT_INVALID >&2; exit 1;; esac
 COMPOSE_PROJECT_NAME=$project
+if "$recovery"; then
+  # A maintenance container left by a killed installer belongs to the daemon and may still be writing; a killed migration is resumable.
+  leftover=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$project" \
+    --filter label=com.docker.compose.service=state-maintenance --filter label=com.docker.compose.oneoff=True)
+  if [ -n "$leftover" ]; then docker rm -f $leftover; fi
+fi
 export COMPOSE_PROJECT_NAME
 # The frozen maintenance model carries the selected volume across updates and recovery.
 docker run --pull never --rm -i --network none --read-only --entrypoint /usr/local/bin/node "$image" -e '
@@ -449,6 +456,16 @@ if ! "$recovery"; then
     echo RESUME_STATE_UNAVAILABLE >&2;exit 1
   fi
 fi
+if ! "$recovery" && grep -q BELLTEAM_PREFLIGHT_EXEMPT "$staging/scripts/assert-state-writers-stopped.sh"; then
+  # Refuse before the Body is touched. An older selected image has no exemption and skips this.
+  installer=$(docker ps -aq --no-trunc --filter "label=com.docker.compose.project=$project" --filter label=com.docker.compose.service=module-installer)
+  if ! BELLTEAM_PREFLIGHT_EXEMPT="$stopped_container $installer" BELLTEAM_STOPPED_CONTAINER_ID= BELLTEAM_RESUME_SOURCE_VOLUME=$resume_source \
+    sh "$staging/scripts/assert-state-writers-stopped.sh" --maintenance; then
+    echo 'writer-preflight=failed'
+    echo 'まだ何も止めていません。上に表示されたコンテナを止めるか直して、もう一度実行してください。' >&2
+    exit 1
+  fi
+fi
 keep_saved=true
 printf 'saved-compose=%s\n' "$saved"
 if [ -f "$saved/module-installer.json" ]; then
@@ -496,17 +513,37 @@ if "$recovery"; then
   resume_source=$(cat "$saved/previous-normal.json" | docker run --pull never --rm -i --network none --read-only \
     --entrypoint /usr/local/bin/node "$image" -e 'const p=JSON.parse(require("fs").readFileSync(0,"utf8").replaceAll("$$","$")),v=p.services.bellteam.volumes.find(m=>m.target==="/srv/bellteam-aiterm");console.log(v?p.volumes[v.source].name:"")')
 fi
-BELLTEAM_STOPPED_CONTAINER_ID=$stopped_container BELLTEAM_RESUME_SOURCE_VOLUME=$resume_source \
-  sh "$staging/scripts/assert-state-writers-stopped.sh" --maintenance
+# Recovery moves data only back to the legacy layout after a mutation, or when an interrupted migration left data sealed.
+data_moves=true
+if "$recovery"; then
+  if [ "$direction" != to-legacy ] || [ -e "$saved/state-untouched" ]; then
+    sealed=0
+    docker run --pull never --rm --network none --read-only --user 0:0 --mount "type=bind,source=$runtime,target=/runtime,readonly" \
+      --entrypoint /usr/local/bin/node "$image" -e 'const i=require("fs").lstatSync("/runtime/data",{throwIfNoEntry:false});process.exit(i&&i.isDirectory()?0:75)' || sealed=$?
+    case "$sealed" in
+      0) data_moves=false;;
+      75) ;;
+      *) echo SERVER_STATE_LAYOUT_INVALID >&2; exit 1;;
+    esac
+  fi
+fi
+if "$data_moves"; then
+  BELLTEAM_STOPPED_CONTAINER_ID=$stopped_container BELLTEAM_RESUME_SOURCE_VOLUME=$resume_source \
+    sh "$staging/scripts/assert-state-writers-stopped.sh" --maintenance
+fi
 
 maintenance() {
   docker compose --project-directory "$PWD" -f "$saved/compose.state-maintenance.json" \
     -p "$project" run --pull never --rm --no-deps -T state-maintenance "$1"
 }
+# Synced before the first mutation: a lost unlink would read as "untouched".
+if ! "$recovery"; then rm -f "$saved/state-untouched"; sync; fi
 if [ -n "$resume_volume" ]; then resume_initialize;fi
-maintenance prepare
-if [ -n "$resume_volume" ]; then resume_capture;fi
-maintenance "$direction"
+if "$data_moves"; then
+  maintenance prepare
+  if [ -n "$resume_volume" ]; then resume_capture;fi
+  maintenance "$direction"
+fi
 if "$recovery"; then
   # A sidecar that the failed run added is removed (its profile volume stays); it would otherwise keep restarting.
   if docker compose config --services | grep -qx bellteam-browser \

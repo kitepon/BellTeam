@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "se je sredi postopka končala, ker se je jedro ustavilo",
   "cause.busy": "je bila preskočena, ker je bila v uporabi",
   "cause.installFailed": "ni uspela med zamenjavo",
+  "cause.writerPreflight": "je bila preložena brez zaustavitve česar koli, ker jo je ovirala druga posoda",
   "cause.diagnosticInvalid": "se je ustavila pri obdelavi zapisa in ni uspela",
   "cause.aitermState": "je preklopila na novo različico, vendar ni uspela pri koraku urejanja stanja sej",
   "cause.default": "ni uspela",

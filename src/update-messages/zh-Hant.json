@@ -79,6 +79,7 @@
   "cause.parentInterrupted": "因主程式停止而中途結束",
   "cause.busy": "因正在使用而被延後",
   "cause.installFailed": "在替換過程中失敗",
+  "cause.writerPreflight": "因受其他容器妨礙，未停止任何內容即已暫緩",
   "cause.diagnosticInvalid": "在記錄處理中停止，未能完成",
   "cause.aitermState": "已切換到新版本，但在整理席位狀態的步驟中失敗",
   "cause.default": "未能完成",

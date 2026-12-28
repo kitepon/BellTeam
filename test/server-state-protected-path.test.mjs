@@ -44,8 +44,13 @@ test('不可視bindは固定RO読取へ渡し、別保存先を許可・絶対sy
   assert.match((await run()).stdout,/"writers":0/)
   await rm(daemon+source,{recursive:true});await symlink(selected+'/home',daemon+source)
   await assert.rejects(run(),e=>e.code===1&&/SERVER_STATE_WRITERS_RUNNING/.test(e.stderr))
+  // A deleted observed source is judged by where it was: unrelated passes (2026-12-29 outage), under a state root still refuses.
   await rm(daemon+source);await symlink('/missing-target',daemon+source)
-  await assert.rejects(run(),e=>e.code===1&&/SERVER_STATE_WRITER_METADATA_INVALID/.test(e.stderr))
+  assert.match((await run()).stdout,/"writers":0/)
+  await rm(daemon+source);await symlink(selected+'/data/state/deleted',daemon+source)
+  await assert.rejects(run(),e=>e.code===1&&/SERVER_STATE_WRITERS_RUNNING/.test(e.stderr))
+  await symlink('/missing-target',daemon+'/dangling-root')
+  await assert.rejects(canonicalStateWriterSources('planned\n/dangling-root/data\n',daemon),{code:'ENOENT'})
   assert.equal(await canonicalStateWriterSources('planned\n'+selected+'/future/child\nvolume\n/vm/volume\n',daemon),
     selected+'/future/child\n'+selected+'/future/child\n/vm/volume\n/vm/volume\n')
 })
