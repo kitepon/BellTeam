@@ -24,6 +24,14 @@ public static class Timeline
         return values.Count == 0 ? null : "delivered";
     }
 
+    // machine-stream.md "Held unfinished rows are re-read": a delivery that can still change.
+    public static bool IsUnfinished(TimelineMessage message)
+    {
+        static bool Open(string? status) => status is "queued" or "dispatching" or "running" or "steered" or "unknown";
+        return Open(message.Delivery) || message.Deliveries.ValueKind == JsonValueKind.Array
+            && message.Deliveries.EnumerateArray().Any(item => item.ValueKind == JsonValueKind.Object && item.TryGetProperty("delivery", out var status) && status.ValueKind == JsonValueKind.String && Open(status.GetString()));
+    }
+
     public static string StatusText(string? status) => status switch
     {
         "submitting" => CoreStrings.Timeline_StatusText_1, "accepted" => CoreStrings.Timeline_StatusText_2, "queued" => CoreStrings.QueueState_Line_1, "running" => CoreStrings.QueueState_Line_2,
