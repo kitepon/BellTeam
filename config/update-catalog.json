@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-28T14:34:43Z",
-  "expiresAt": "2027-01-04T14:34:43Z",
+  "publishedAt": "2026-12-28T20:54:55Z",
+  "expiresAt": "2027-01-04T20:54:55Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2",
-      "versionId": "sha256:c46c17c5ec0c0eec7b37358d012605b622fb7f670166507868bd6f550a9246b9",
+      "sourceCommit": "18bf7f037f8ce9b6cf261b58b4e435330ee5549c",
+      "versionId": "sha256:8661c73a130d45f989ad6fc6cb5f2b33e920dc5ef342744ba78e48cbcba34313",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c46c17c5ec0c0eec7b37358d012605b622fb7f670166507868bd6f550a9246b9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8661c73a130d45f989ad6fc6cb5f2b33e920dc5ef342744ba78e48cbcba34313"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの利用制限を、利用状況の一覧に表示して解除できるようにしました。",
-        "質問への回答と秘密情報の入力を伝える通知を、オーナーのアプリの言語で届けるようにしました。"
+        "大きな会話記録（約500MB超）でも、Claudeの終了時の記録が失敗しないようにしました。",
+        "ブラウザのファイル添付が遅いか失敗した時に、BellTeam本体が落ちないようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2",
-      "versionId": "sha256:c46c17c5ec0c0eec7b37358d012605b622fb7f670166507868bd6f550a9246b9",
+      "sourceCommit": "18bf7f037f8ce9b6cf261b58b4e435330ee5549c",
+      "versionId": "sha256:8661c73a130d45f989ad6fc6cb5f2b33e920dc5ef342744ba78e48cbcba34313",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:c46c17c5ec0c0eec7b37358d012605b622fb7f670166507868bd6f550a9246b9"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:8661c73a130d45f989ad6fc6cb5f2b33e920dc5ef342744ba78e48cbcba34313"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの利用制限を、利用状況の一覧に表示して解除できるようにしました。",
-        "質問への回答と秘密情報の入力を伝える通知を、オーナーのアプリの言語で届けるようにしました。"
+        "大きな会話記録（約500MB超）でも、Claudeの終了時の記録が失敗しないようにしました。",
+        "ブラウザのファイル添付が遅いか失敗した時に、BellTeam本体が落ちないようにしました。"
       ]
     },
     {
