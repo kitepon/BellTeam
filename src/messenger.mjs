@@ -428,7 +428,8 @@ export class BellTeamMessenger extends ConversationWriter {
     const { target, deliveryId, startedAt } = prepared
     if (reply?.delivery === 'steered') return { delivery: 'steered', delivery_id: deliveryId, from: target, target: 'user' }
     const result = await this.recordUserReply(prepared, reply)
-    this.onTurnEnd({ botId: target, context: 'owner', startedAt, endedAt: this.now() })
+    // A saved Owner delivery hands onTurnEnd to execution, which calls it after the image tray (observation.md, r50 B4).
+    if (!prepared.turnEndByExecution) this.onTurnEnd({ botId: target, context: 'owner', startedAt, endedAt: this.now() })
     return result
   }
 

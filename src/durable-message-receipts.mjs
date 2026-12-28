@@ -160,7 +160,10 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     await this.appendDeliveryStatus(deliveryId, 'dispatching')
     let observed = false
     const callbacks = this.notificationCallbacks(record.target, deliveryId, record.session_id ? 'call' : 'direct')
-    const prepared = { target: record.target, deliveryId, startedAt: this.now() }
+    const prepared = { target: record.target, deliveryId, startedAt: this.now(), turnEndByExecution: record.from === 'user' }
+    // Never awaited by execution: the Owner turn's report waits here for the saved reply row, so its window holds the reply.
+    const replySaved = Promise.withResolvers()
+    const turnEnd = window => void replySaved.promise.then(() => this.onTurnEnd({ botId: record.target, context: 'owner', ...window, endedAt: this.now() }))
     let result
     try {
       const options = {
@@ -181,7 +184,8 @@ export class DurableMessageReceipts extends BellTeamMessenger {
             return callbacks.onStatus(status, error, tracking, mark)
           },
           onStreamReply: () => { prepared.stream = true }, // a471: the answer row of a machine seat's turn is labelled stream:true (not drawn), as in messenger.startUserTurn
-          onUserComplete: reply => this.finishUserTurn(prepared, reply),
+          ...(prepared.turnEndByExecution ? { onTurnEnd: turnEnd } : {}),
+          onUserComplete: async reply => { const saved = await this.finishUserTurn(prepared, reply); replySaved.resolve(); return saved },
         },
       }
       result = await this.dispatch(options)
