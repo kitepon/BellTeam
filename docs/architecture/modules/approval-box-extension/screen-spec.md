@@ -131,9 +131,79 @@ Every button leads to exactly one next view. Re-reads: on open, 読み直す, on
 | confirm | やめる / Esc / tap elsewhere | back to the options |
 | 詳細 | 選ばずに、指示を書いて返す + 指示を送る | the same two steps with the text in the confirm; sends `text` |
 | 詳細 | 保留にする | the card moves to 保留 (dashed), the task stays; 保留を戻す undoes |
-| 一覧カード | チャットを開く | that member's chat (BellTeam members on the roster only; external decisions show no button) |
+| 一覧カード | チャットを開く | that member's chat (BellTeam members on the roster only; external decisions show no button), with the decision quoted in the composer ([Copy and quote](#copy-and-quote-owner-2026-12-29)) |
 | 詳細 / つながり | 工程表で見る / 工程表の工程を開く | the 工程表 screen at that card's 詳細 (the chart owns the way back; the 決裁を開く block in Lattice 詳細 returns here) |
 | 回答済み (unknown) | 再開の文をコピー | copies the decision's `resume_phrase`; the button reads 「コピーしました」 for 2 s |
+
+## Copy and quote (Owner 2026-12-29)
+
+Both are client-only, in the four native apps (Windows Anis; Linux and Android Neon; iPhone, iPad and Mac Rapi). No server route, message field, module port or Approval Box call changes, and nothing new is stored: the app uses the decision it already draws and the composer draft it already holds.
+
+```mermaid
+flowchart LR
+  Dec["decision on screen (title, context)"] --> Sel["selectable text: OS selection, OS copy"]
+  Sel --> Clip["clipboard: exactly the selected characters"]
+  Dec --> Btn["一覧カード チャットを開く"]
+  Btn --> Open["open that member's direct conversation"]
+  Open -->|opened| Q["quoteIntoDraft(draft, title, context)"]
+  Open -->|"not opened"| Keep["existing message; draft unchanged"]
+  Q --> Draft["composer draft of that member (existing owner: the app)"]
+  Draft -->|"Owner types, sends"| Msg["ordinary POST /api/bots/{id}/messages"]
+```
+
+### Selectable text
+
+Selection is the OS's own, of any range inside one text block (a selection does not have to cross blocks). Copy is the OS copy (⌘C / Ctrl+C, the selection menu, right-click); the clipboard receives the selected characters only.
+
+| Where | Selectable |
+| --- | --- |
+| 詳細 | title; requester / origin line and session name; 受付 time and 期限; 背景; AIの推奨; option descriptions; the confirm sentence; the answered answer and comment; attachment names; 経過 lines; delivery and failure sentences |
+| 一覧カード, 済み row | title, the note line (工程表「…」…), the requester name, 「あなたの答え：…」 |
+| 工程とのつながり | task titles and the sentences |
+| 秘密カード | title and 背景 as above; never the secret input or its value |
+
+- A click or tap that selects nothing does what it did before (opens the card, follows a link). A drag (desktop) or long press (touch) selects and does not open the card. Links in 背景 still open in one tap.
+- An option button stays a button (a tap answers it): right-click / long press on it offers コピー (label, then description on the next line). This is the one place without range selection; the confirm sentence repeats the label and is selectable.
+- A redraw (stream event, re-read) that does not change a block's text keeps that block and its selection. Apps that rebuild the whole list or 詳細 on each event must reuse the unchanged text views.
+- Apple: the existing `SelectableText` view (`UITextView`), not SwiftUI `.textSelection`, which does not give a range on iPhone. Windows: a read-only, borderless text box or an equivalent that keeps the look. Linux and Android: `SelectableTextBlock`, as messages do (背景 already is).
+
+### Quote when opening the requester's chat
+
+Wherever チャットを開く appears on a decision, it opens the chat and writes the decision into that member's composer as ordinary, editable text. It never sends. The reply band (`reply_to`) is not used: it names a message of the conversation, and a decision is not one.
+
+```text
+> 決裁箱「<title>」
+> <context line 1>
+> <context line 2>…
+                      (one empty line; the cursor is at the end)
+<the draft that was already there, if any>
+```
+
+- `title`: runs of whitespace, newlines included, become one space; trimmed.
+- `context`: CRLF → LF, leading and trailing whitespace removed; over 300 Unicode code points it is cut at 300 and ends with `…` (the bound [reply.md](../conversation/reply.md) uses). Empty context: the title line only. An empty line inside is written `>`.
+- Nothing else is added: no decision id, session label, project, plan, task, options or answer. The title and context are the AI's own words, copied as they are.
+- `決裁箱「…」` follows the app's display language like its other strings.
+
+```
+quoteIntoDraft(draft, quote):
+  draft contains quote          -> draft
+  draft is empty or whitespace  -> quote + "\n\n"
+  otherwise                     -> quote + "\n\n" + draft
+```
+
+| Composer state | Event | Next |
+| --- | --- | --- |
+| empty | チャットを開く, conversation opened | quote, empty line; focused, cursor at end |
+| has draft | チャットを開く, conversation opened | quote above the draft; the draft, attachments and reply band are unchanged; cursor at end |
+| already holds this quote | チャットを開く again | unchanged (no second copy) |
+| holds another decision's quote | チャットを開く | the new quote goes above it |
+| send in flight (text cleared) | チャットを開く | quote goes into the empty composer; if the send fails, the existing restore rule joins the texts |
+| any | the conversation cannot be opened (not in the list, or an editor blocks leaving) | unchanged; the existing message is shown |
+| quoted | Owner deletes or edits it | ordinary text; nothing is restored |
+| quoted | Owner leaves the chat without sending | stays in the draft, as long as the app keeps drafts |
+| quoted | send | an ordinary message; the Bot reads the quoted title and finds the request in its own list |
+
+The pure function is one per code base (`BellTeam.Core` for Windows, Linux and Android; Swift for Apple) and each is tested with [quote-cases.json](contract/fixtures/quote-cases.json). Acceptance on each OS, on the real screen: select part of 背景 and paste exactly that part elsewhere; open the chat from a card with an unsent draft and see the quote above the untouched draft; press it again and see one quote.
 
 ## つなぐ (connecting BellTeam to Approval Box, Owner 2026-11-15)
 
