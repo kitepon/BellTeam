@@ -34,6 +34,29 @@ root slotと受付済delivery lifetimeは別。AIが長ければ60秒drain失敗
 
 署名runtime互換は作者CONVERSATION_STATE_COMPATIBILITYの厳密7key（配列順含む）、stateSchema:null、protocol1、Node26。catalogはconversationのみ厳密5key、readerとarchiveと現consumer一致を計画/交換直前に検査。readrestoreの実state検証とは別。readyでJev/外部effect/observer/migration/cleanup/新予定発行0。通常bootstrapとrestoreを分離。
 
+## Stream and channel error contract (public HTTP)
+
+| Constructor | Fields | Reaches HTTP as |
+|---|---|---|
+| `conversationStreamError(code)` (`src/module-streams.mjs`) | `code`, `outcome:'unknown'`, `status:503` | typed 503 with that code |
+| `conversationChannelError(code, outcome, status)` (`src/conversation-channel.mjs`) | default `status:503` | typed 503 with that code |
+
+The wire already sends a status-less error as 503 (`conversation-channel.mjs`), so only errors raised inside the parent change. A caller that sets another `outcome` (`CONVERSATION_STREAM_BUSY`: `not_accepted`) keeps it.
+
+| Event while a request is pending on the child | Client | HTTP | Filed |
+|---|---|---|---|
+| child disconnects (`CONVERSATION_IPC_DISCONNECTED`) | connected | 503 | `SERVER_HTTP_503` |
+| child disconnects during the Body's own stop | already cut | none delivered | nothing |
+
+| Fault other than a disconnect (`CONVERSATION_STREAM_INVALID`, `STREAM_IDLE`, `STREAM_ABORTED`, `STREAM_UNCONSUMED`, `JSON_INVALID`, `BODY_TOO_LARGE`) | HTTP | Filed |
+|---|---|---|
+| client connected | 503 | `SERVER_HTTP_503` (warn, code only, no stack) |
+| client already cut | none delivered | nothing |
+
+The cause of these faults is the parent's `CONVERSATION_PARENT_PEER_FAILED` line (conversation/process.md). A route with its own fallback (`error.status ?? 400` or `502`, for example `http-bot-api.mjs`) answers 503 if such an error reaches it.
+
+Without `status` the parent skips the typed branch of `respondHttpError` and files `SERVER_HTTP_500` for a cut client (BugHub `401cb849`, r16 Body stop).
+
 ## 初期sourceの検証範囲
 
 stream/親FD・save gate/固定C/署名reader・roothelper・installer selectorを先着実装。CはcurrentUIDのcompile-time path fixtureによる実kernel flock・Buffer advanced IPC・空env・旧OS終了後再起動を確認し、本番root1001成立へ補完しない。実Node IPCの試験は既waitNotificationsChildClose（OS exit＋IPC断＋stdio close）を使う。親disconnect時にNode26のcloseイベント単独が発火しない事象をAstra有限再現で切り分け、通信往復自体は正常だった。

@@ -1,4 +1,4 @@
-# /home/bell retention (design, not implemented)
+# /home/bell retention (phase 1 implemented; phase 2 not approved)
 
 Owner module: runtime (Molly). Chart: `chore-home-bell-retention-20261228`. Scope: the Body's seat-user home on the BellTeam host. Remote terminals are out of scope.
 

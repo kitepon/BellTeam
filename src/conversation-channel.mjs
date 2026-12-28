@@ -38,7 +38,7 @@ const CALL_ID_WINDOW = 2048
 const exitFailureCodes = new Set(['IPC_INVALID', 'IPC_DISCONNECTED', 'IPC_TIMEOUT', 'IPC_ACK_TIMEOUT', 'IPC_SEND_FAILED',
   'CHILD_EXITED', 'BACKGROUND_UNCONFIRMED', 'DELIVERY_RELEASE_UNCONFIRMED', 'PROTOCOL_UNCONFIRMED'].map(code => `CONVERSATION_${code}`))
 // Closed set for the parent-side line: the child's exit codes plus the stream and call failures that make the parent close the channel.
-const parentFailureCodes = new Set([...exitFailureCodes, 'CONVERSATION_STREAM_IDLE', 'CONVERSATION_STREAM_ABORTED', 'CONVERSATION_STREAM_INVALID', 'CONVERSATION_STREAM_BUSY', 'CONVERSATION_STREAM_UNCONSUMED', 'CONVERSATION_IPC_INVALID'])
+const parentFailureCodes = new Set([...exitFailureCodes, 'CONVERSATION_STREAM_IDLE', 'CONVERSATION_STREAM_ABORTED', 'CONVERSATION_STREAM_INVALID', 'CONVERSATION_STREAM_BUSY', 'CONVERSATION_STREAM_UNCONSUMED', 'CONVERSATION_IPC_INVALID', 'CONVERSATION_JSON_INVALID', 'CONVERSATION_BODY_TOO_LARGE'])
 const historyMethods = ['history.listMessages', 'history.listRoomMessages', 'history.page', 'history.recentBatch', 'history.recentRooms']
 const streamLane = kind => ['control', 'effect', 'event', 'diagnostic'].includes(kind) ? 'continuation' : kind
 async function encodedLength(value) {

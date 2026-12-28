@@ -362,6 +362,7 @@
     "test/module-start-state-folder.test.mjs",
     "test/module-start.test.mjs",
     "test/module-streams-close.test.mjs",
+    "test/module-streams-http-status.test.mjs",
     "test/module-streams-open-order.test.mjs",
     "test/module-termination-observation.test.mjs",
     "test/module-update-compose.test.mjs",
