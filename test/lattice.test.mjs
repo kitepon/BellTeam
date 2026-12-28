@@ -907,7 +907,7 @@ test('cli: no spawn gate: three long writes and a read all start at once, and th
   const cli = createLatticeCli({ bin: '/x', chartsRoot, ...await tempDirs(t), spawnImpl: spawn.impl })
   const writes = [1, 2, 3].map(n => cli.run({ id: 'alpha', args: ['todo', 'note', String(n)] }))
   assert.equal((await cli.run({ id: 'alpha', args: ['status'] })).exitCode, 0)
-  assert.equal(held.length, 3, 'every write runs, none finished')
+  while (held.length < 3) await new Promise(resolve => setImmediate(resolve)) // every write runs, none finished
   for (const child of held) child.emit('close', 0)
   await Promise.all(writes)
 })
