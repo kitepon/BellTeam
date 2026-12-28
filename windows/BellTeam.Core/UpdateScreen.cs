@@ -86,7 +86,7 @@ public static class UpdateScreen
         return component.Comparison.State switch { "up_to_date" => UpdateBadge.UpToDate, "update_available" => UpdateBadge.Available, "incompatible" => UpdateBadge.Incompatible, _ => UpdateBadge.Unknown };
     }
 
-    public static string? Moment(string? value) => DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at) ? at.ToLocalTime().ToString(CoreStrings.UpdateScreen_Moment_1) : null;
+    public static string? Moment(string? value) => DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at) ? at.ToLocalTime().ToString(CoreStrings.UpdateScreen_Moment_1, CultureInfo.CurrentUICulture) : null;
 
     // Never shows a hash: built-in, a named version, the publish time, or the latest/current wording.
     public static string VersionName(UpdateComponent component)

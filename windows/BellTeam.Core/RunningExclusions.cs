@@ -1,4 +1,5 @@
 using System.Net;
+using System.Globalization;
 using System.Text.Json;
 
 namespace BellTeam.Core;
@@ -66,7 +67,7 @@ public static class RunningExclusions
     };
 
     private static readonly TimeZoneInfo Jst = TimeZoneInfo.CreateCustomTimeZone("JST", TimeSpan.FromHours(9), "JST", "JST");
-    private static string At(DateTimeOffset? value) => value is { } at ? TimeZoneInfo.ConvertTime(at, Jst).ToString(CoreStrings.LatticeChart_FormatJst_1) : "";
+    private static string At(DateTimeOffset? value) => value is { } at ? TimeZoneInfo.ConvertTime(at, Jst).ToString(CoreStrings.LatticeChart_FormatJst_1, CultureInfo.CurrentUICulture) : "";
 
     /// <summary>A process reads "&lt;exe&gt; &lt;args&gt;" (the words the card's reason shows); a child seat reads as that AI's child seat.</summary>
     public static string Summary(RunningExclusionEntry entry) => entry.Kind == "child"

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace BellTeam.Core;
@@ -120,9 +121,9 @@ public static class Timeline
     public static string ShortTime(DateTimeOffset at, DateTimeOffset now)
     {
         var local = at.ToLocalTime(); var today = now.ToLocalTime().Date;
-        return local.Date == today ? local.ToString(CoreStrings.Pattern_Time) : local.Date == today.AddDays(-1) ? CoreStrings.Approvals_DayHeading_2 : CoreStrings.Approvals_DayHeading_3(local.Month, local.Day);
+        return local.Date == today ? local.ToString(CoreStrings.Pattern_Time, CultureInfo.CurrentUICulture) : local.Date == today.AddDays(-1) ? CoreStrings.Approvals_DayHeading_2 : CoreStrings.Approvals_DayHeading_3(local.Month, local.Day);
     }
-    public static string LongTime(DateTimeOffset at) => at.ToLocalTime().ToString(CoreStrings.Timeline_LongTime_1);
+    public static string LongTime(DateTimeOffset at) => at.ToLocalTime().ToString(CoreStrings.Timeline_LongTime_1, CultureInfo.CurrentUICulture);
 
     // 最新ページは既存行の本文・配送状態を更新し、差分ページは30件を超える新着を補う。
     public static TimelineMessage[] Merge(IEnumerable<TimelineMessage> loaded, IEnumerable<TimelineMessage> updates)
