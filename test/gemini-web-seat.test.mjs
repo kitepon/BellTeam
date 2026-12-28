@@ -605,7 +605,9 @@ test('a rate limit before sent queues the delivery, the next one takes the fallb
   assert.deepEqual(f.statuses, [])
   assert.deepEqual(f.tray, ['begin', 'forget'])
   assert.equal(f.accounts.limitFor('gemini-web', '1st', 'carbon')[0].resetAt, resetAt)
-  assert.equal((await f.accounts.list()).harnesses.some(row => row.harness === 'gemini-web'), false)
+  const row = (await f.accounts.list()).harnesses.find(row => row.harness === 'gemini-web')
+  assert.deepEqual(row.slots[0].limits.map(limit => [limit.scope, limit.resetAt]), [['model:carbon', resetAt]])
+  assert.deepEqual(row.allLimited, [{ scope: 'model:carbon', earliestResetAt: resetAt }])
 
   await f.deliver().catch(() => {})
   assert.match(f.member.session, /^bot-gw-1st-fallback/u)
