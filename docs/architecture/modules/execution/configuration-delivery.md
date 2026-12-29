@@ -38,6 +38,55 @@ flowchart LR
   Apply -->|other failure / stop / no running turn| Fail[visible failure, saved for next launch]
 ```
 
+## Restart path of a settings change: login required and known limit (BugHub b5159a79 r6, 2026-12-29)
+
+Design for implementation (chart bellteam `bug-b96926576e08-r6`). Incident: three terminal seats on a claude-machine rate-limit fallback got a saved change to Antigravity. `needsRestart` was true, the live seat was closed, and the fresh `antigravity-machine` launch was refused `AGENT_AUTH_REQUIRED` (`not_started`, no session; that terminal had no Antigravity login). BotAdministration filed it as `SERVER_MODEL_CONFIGURATION_FAILED`.
+
+### Login required at launch is a wait, not a server failure
+
+`RemoteSeats.launchFailed` already records the launch notice for a launch refusal with a valid `aiterm/launch_error` or a Claude auth preflight ([remote-seat](remote-seat.md) "Launch notice"). The missing part is BotAdministration's application result.
+
+| Condition (all) | Result of the application |
+| --- | --- |
+| `error.effect` is `not_started` or `not_issued`; `error.code` is `AGENT_AUTH_REQUIRED` or `CLAUDE_AUTH_NOT_AUTHENTICATED`; `transport.seatLaunch(botId)?.code === error.code` (the notice the Owner sees exists) | Same as `deferred`: the application is dropped; no `reportExecutionFailure`, no `SERVER_MODEL_CONFIGURATION_FAILED`, no fastMode revert. The stderr `reconfigure error` line stays. Saved settings are used at the next launch; the notice says what to do and `launched()` clears it. |
+| Anything else, including a local seat with no notice | Today's failed application and report |
+
+Exit: the Owner logs in on that terminal; the next delivery launches the saved settings (`wakeNow`). A queued delivery keeps its ID under the existing remote not-started proof.
+
+No fallback is kept or chosen for a missing login. The configured fallback is a rate-limit route only: `accountFallback` returns null here, and `dispatch` also moves such a seat to its saved home. Running a member on a model other than the saved one because login is missing would be a new product rule (Owner decision), not part of this repair.
+
+### Known limit: a fallback seat is not closed for a home that would not be called
+
+`dispatch` does not call a home it knows is limited; `reconfigureNow`'s restart path closes the seat and launches that home without asking. The restart path asks the same question first:
+
+| State at the restart path of `reconfigureNow` | Action |
+| --- | --- |
+| Live session is a fallback session, `next` is a Claude or home-account harness, `ownerAccountDomain(next)`, and its home is known-limited (`accounts.knownLimit(model)` for Claude, `providerLimit(next)` otherwise) | No `pty_close`, no launch: return `deferred` (reason `rate_limited`). The next delivery's `dispatch` is the one router: usable step → `switchAccount`; no step → `BOT_RATE_LIMIT_WAIT` without a call; limit ended → saved home |
+| Otherwise (not a fallback session, or home not known-limited) | Today's `restartNow` |
+
+Limited to fallback sessions because `dispatch` always re-routes those. A home seat of another harness would take the next message on the old harness, so it still restarts. An explicit Owner restart is unchanged.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Saved: save settings, needsRestart
+  Saved --> Deferred: fallback session and next home known-limited (seat kept)
+  Saved --> Restarting: otherwise (pty_close, wake)
+  Restarting --> Applied: launch ready
+  Restarting --> LoginWait: launch not_started, login required, notice recorded (application dropped, no report)
+  Restarting --> Failed: any other error (failed application, report)
+  Deferred --> Routed: next delivery, dispatch account routing
+  LoginWait --> Restarting: next delivery or launch
+  Routed --> [*]
+  Applied --> [*]
+  Failed --> [*]: next save or delivery
+```
+
+The state is not persisted by this path: saved settings live in the member record, the fallback plan in the launch record, the notice in `RemoteSeats.notices` (handed over on engine exchange, empty after a body restart until the next refused launch records it again).
+
+DFD: member save → BotAdministration → `reconfigure` → (limit check: accounts) → `restartNow` → `wakeNow` → `agent_launch` refusal → `launchFailed` notice → BotAdministration reads `seatLaunch` → application dropped.
+
+Focused tests for the implementation: (1) not-started `AGENT_AUTH_REQUIRED` with a notice → no report, no failed view; without a notice → today's report; (2) fallback session + known-limited next home → no `pty_close`, `deferred`; not limited → restart.
+
 ## Guard and wait inventory
 
 The allowed protection names below are data loss, wrong target, secret exposure, privilege escalation, and overwriting state. A terminal rejection exits that request; it does not authorize replay or undo an explicit Owner stop. Existing component owners retain their own implementations.
@@ -54,6 +103,7 @@ The allowed protection names below are data loss, wrong target, secret exposure,
 | Register/admit job | Keep bookkeeping, not an acceptance prerequisite from a historical receipt | Released on completion/failure; failed projection is outside active jobs |
 | Explicit stop epoch/job stop check, executionStopping wait | Keep: privilege escalation by running canceled work; wrong target during stop/restart | Stop operation settles; canceled request ends, independent later request proceeds |
 | Nondeferred restart/reset barrier | Keep: wrong target and overwriting state while replacing a session | Explicit operation settles success/error; subsequent dispatch judges target afresh |
+| Restart path keeps a fallback seat whose next home is known-limited | Keep: overwriting existing state (a working seat closed for a launch that cannot answer) | The next delivery routes it; the limit reset, another save or an explicit restart also ends it |
 | Deferred model/effort/fast wait before current-turn message | Remove: no allowed protection from holding an authorized steer | Input goes to current turn; captured boundary applies settings before later BellTeam delivery |
 | Claude model/effort change waits for the running turn (b8) | Remove: no allowed protection; Claude's picker works mid-turn and a session-only pick leaves the new-session default untouched | Applied at once in dispatch order; a refusal while a turn runs falls to the a53 row; fast, goal, reapply and other harnesses keep the wait |
 | Deferred apply refused because a new turn already runs (a53) | None held: the refusal is Aiterm's, not issued (`not_applied`, `later_effect: excluded`, no `aiterm/configure_error`) | The apply runs again when the turns running at the refusal end; it repeats only for this refusal while a turn runs. A picker refusal (`refusal.code` from `aiterm/configure_error`, a78) is never retried here: it ends the operation at once as a visible `not_applied` with its reason. A stop, another failure, or a refusal with no running turn ends the operation as before |
