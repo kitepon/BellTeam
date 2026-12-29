@@ -1260,6 +1260,33 @@ test('a stale summary omits its stamp and a fresh detail never joins its backgro
     [1, at(21), latest.epoch, latest.version], 'an older background result cannot overwrite the fresh detail')
 })
 
+test('core: callers of one chart at one token share one display read, and one cancel keeps it for the others', async () => {
+  const x = rig()
+  await x.chart()
+  x.cli.tokens.alpha = 2
+  const run = x.cli.run
+  let release, started = 0, killed = 0
+  const gate = new Promise(resolve => { release = resolve })
+  x.cli.run = async call => {
+    if (call.args.join(' ') !== READ) return run(call)
+    started++
+    call.signal?.addEventListener('abort', () => killed++, { once: true })
+    await gate
+    return run(call)
+  }
+  await x.core.charts({}, x.effect) // the cancellable list refresh
+  await new Promise(resolve => setImmediate(resolve))
+  await new Promise(resolve => setImmediate(resolve))
+  const chart = x.chart(), state = x.core['tasks.state']({ taskKeys: ['alpha/p1/t1'] }, x.effect) // with and without a catalogue row
+  await new Promise(resolve => setImmediate(resolve))
+  x.cli.tokens.alpha = 3 // a write lands while the read runs
+  await x.core.refresh({ projectIds: ['alpha'] }, x.effect) // a live round does not start a second read
+  await x.core.stopListRefresh()
+  release()
+  await Promise.all([chart, state])
+  assert.deepEqual([started, killed], [1, 0])
+})
+
 test('core: a chart read answers at its deadline, degraded, and cancels its own display read (d0a42588)', async () => {
   const x = rig({ chartDeadlineMs: 20 })
   assert.equal((await x.chart()).degraded.length, 0)
