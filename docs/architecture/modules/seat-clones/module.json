@@ -20,10 +20,6 @@
       "port": "clone-seats"
     },
     {
-      "module": "execution",
-      "port": "observation"
-    },
-    {
       "module": "conversation",
       "port": "clone-delivery"
     },

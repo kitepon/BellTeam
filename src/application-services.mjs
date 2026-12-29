@@ -826,8 +826,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const activeCounts = createActiveCounts({ report: reportCloneError })
     const effects = createSeatClonesEffects({ bots, transport, lattice: () => lattice, processWaits: () => processWaits, activeCounts,
       conversation: { recordCloneTurn: (botId, input) => asScheduler(() => directMessages.recordCloneTurn(botId, input)),
-        releaseCloneDeliveries: (botId, cloneId) => directMessages.releaseCloneDeliveries(botId, cloneId),
-        deliverFoldHandoff: (botId, handoff) => asScheduler(() => directMessages.deliverFoldHandoff(botId, handoff)) },
+        releaseCloneDeliveries: (botId, cloneId) => directMessages.releaseCloneDeliveries(botId, cloneId) },
       workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null }) })
     seatClonesModule = seatClonesFactory({ root, exchangeMutex, prepareRelease: prepareSeatClones, onEffect: effects,
       startValues: () => ({ paused: aiControl.paused }),

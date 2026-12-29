@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { nudgeSweep } from '../src/lattice/nudge.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeEffects } from '../src/lattice-facade.mjs'
-import { latticeRunReads, validateLatticeEffect, validateLatticeEffectResult, validateLatticeRequest, validateLatticeResult } from '../src/lattice-protocol.mjs'
+import { latticeRunReads, latticeWriteLane, validateLatticeEffect, validateLatticeEffectResult, validateLatticeRequest, validateLatticeResult } from '../src/lattice-protocol.mjs'
 import { laneResolver } from '../src/lattice/projection.mjs'
 
 // README "Seat clones (SC1, SC1b, SC3 lease)".
@@ -77,7 +77,7 @@ test('todo start: main is refused a leased task; a clone binds before the start 
   assert.deepEqual([killed.value.code, killed.effects], ['LATTICE_CLI_FAILED', ['clones.bind']])
   const lost = await gate({ clone: true, bind: null })
   assert.equal(lost.value.result.code, 'SEAT_CLONES_UNAVAILABLE'); assert.deepEqual(lost.effects, ['clones.bind', 'clones.unbind'])
-  const other = await gate({ clone: true, show: { state: { status: 'in_progress' }, started_session: null } })
+  const other = await gate({ clone: true, show: { state: { status: 'in-progress' }, started_session: null } })
   assert.equal(other.value.result.code, 'TASK_IN_PROGRESS_ELSEWHERE'); assert.equal(other.started, undefined)
 })
 
@@ -109,4 +109,40 @@ test('effects and protocol: an absent module holds nothing, a failing one is una
   validateLatticeRequest('run', { from: 'bot-a', projectId: 'alpha', args: [], input: null, session }, { generation: 'g' })
   assert.throws(() => validateLatticeRequest('run', { from: 'bot-a', projectId: 'alpha', args: [], input: null, session: 'bot-a' }, { generation: 'g' }), { code: 'LATTICE_INVALID' })
   validateLatticeRequest('tasks.state', { taskKeys: ['alpha/p/t1'] }, { generation: 'g' })
+})
+
+// SC1c (README "Seat clones").
+test('tasks.note: a plain note as the Bot on the project lane; only a missing chart, plan or task is a refusal value', async () => {
+  const runs = [], answer = { exitCode: 0, stdout: '{}', stderr: '' }
+  const core = createLatticeCore({ log: () => {}, cli: { exists: async id => id === 'alpha', run: async call => { runs.push(call); return answer } } })
+  const params = { botId: 'bot-a', taskKey: 'alpha/p/t1', text: '--weird' }
+  validateLatticeRequest('tasks.note', params, { generation: 'g' })
+  const note = async () => { const value = await core['tasks.note'](params); validateLatticeResult('tasks.note', value); return value }
+  assert.deepEqual(await note(), { ok: true })
+  assert.deepEqual([runs[0].args, runs[0].env], [['todo', 'note', '--plan', 'p', '--task', 't1', '--message', ' --weird'], { LATTICE_SEAT_ID: 'bot-a' }])
+  Object.assign(answer, { exitCode: 1, stderr: JSON.stringify({ code: 'NOTE_TASK_NOT_FOUND' }) })
+  assert.deepEqual(await note(), { refused: 'NOTE_TASK_NOT_FOUND' })
+  Object.assign(answer, { stderr: JSON.stringify({ code: 'CHART_BUSY' }) })
+  await assert.rejects(core['tasks.note'](params), { code: 'LATTICE_CLI_EXIT_1' })
+  assert.deepEqual(await core['tasks.note']({ ...params, taskKey: 'beta/p/t1' }), { refused: 'CHART_NOT_FOUND' })
+  assert.equal(latticeWriteLane('tasks.note', params), 'project:alpha')
+})
+
+test('todo start: a clone confirm says verified only when the start answer itself is verified with no conflict or uncovered task', async () => {
+  const clean = { coverage: 'verified', conflicts_with_active: [], uncovered_active_task_ids: [] }
+  const confirmed = async advisory => {
+    let sent
+    const core = createLatticeCore({ log: () => {}, codeCharts: { maintain: async () => {} }, cli: { exists: async () => true,
+      run: async ({ args }) => ({ exitCode: 0, stdout: JSON.stringify(args[1] === 'show' ? { state: { status: 'pending' } } : { advisory }), stderr: '' }) } })
+    await core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'start', '--plan', 'p', '--task', 't1'], input: null, session }, async (method, params) => {
+      if (method === 'members.list') return { members: [] }
+      validateLatticeEffect(method, params)
+      if (method === 'clones.confirm') sent = params
+      return method === 'clones.bind' ? { bound: true } : { ok: true }
+    })
+    return sent.verified
+  }
+  assert.equal(await confirmed(clean), true)
+  for (const advisory of [undefined, { ...clean, coverage: 'missing' }, { ...clean, conflicts_with_active: ['t2'] }, { ...clean, uncovered_active_task_ids: ['t2'] }])
+    assert.equal(await confirmed(advisory), undefined)
 })

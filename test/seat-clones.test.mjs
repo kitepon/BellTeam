@@ -6,7 +6,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cloneSessionName, createCloneManager, FOLD_SETTLE_MS } from '../src/seat-clones/manager.mjs'
-import { addWorktree, capture, cleanup, createWorkspace, hasArtifacts } from '../src/seat-clones/workspace.mjs'
+import { addWorktree, capture, cleanup, createWorkspace, hasArtifacts, integrate, outDir } from '../src/seat-clones/workspace.mjs'
 
 const sh = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8' })
 const temp = async t => {
@@ -30,7 +30,7 @@ async function repository(dir) {
 test('an untouched worktree is artifact free and is removed with its branch', async t => {
   const dir = await temp(t)
   const repo = await repository(dir)
-  const cloneDir = join(dir, 'c1')
+  const cloneDir = join(dir, 'work', '.clones', 'c1')
   await createWorkspace(cloneDir, 'task')
   const made = await addWorktree(cloneDir, repo, 'main')
   await mkdir(join(made.worktreePath, 'node_modules'))
@@ -44,7 +44,7 @@ test('an untouched worktree is artifact free and is removed with its branch', as
 test('dirty, ignored and loose files are captured and an unmerged branch survives cleanup', async t => {
   const dir = await temp(t)
   const repo = await repository(dir)
-  const cloneDir = join(dir, 'c2')
+  const cloneDir = join(dir, 'work', '.clones', 'c2')
   await createWorkspace(cloneDir, 'task')
   const made = await addWorktree(cloneDir, repo, 'main')
   await writeFile(join(made.worktreePath, 'a.txt'), 'changed\n')
@@ -53,9 +53,11 @@ test('dirty, ignored and loose files are captured and an unmerged branch survive
   const manifest = await capture(cloneDir)
   assert.equal(manifest.worktrees[0].dirtyPreserved, true)
   assert.equal(manifest.worktrees[0].commits.length, 1)
-  assert.deepEqual(manifest.files.map(file => file.relativePath).sort(), ['out/video.bin', 'repos/repo/secret.log'])
+  assert.deepEqual(manifest.files.map(file => file.relativePath).sort(), ['repos/repo/secret.log'])
   await cleanup(cloneDir)
   assert.match(sh(repo, 'branch', '--list', made.branch), /clone\/c2-repo/u)
+  // The deliverable stays where it was cited.
+  assert.equal(await readFile(join(outDir(cloneDir), 'video.bin'), 'utf8'), 'v')
 })
 
 test('cleanup ends after the source worktree or the repository is gone, or the list is broken', async t => {
@@ -63,7 +65,7 @@ test('cleanup ends after the source worktree or the repository is gone, or the l
   const repo = await repository(dir)
   const linked = join(dir, 'linked')
   sh(repo, 'worktree', 'add', '-q', '-b', 'side', linked)
-  const cloneDir = join(dir, 'c3')
+  const cloneDir = join(dir, 'work', '.clones', 'c3')
   await createWorkspace(cloneDir, 'task')
   const made = await addWorktree(cloneDir, linked, 'side')
   sh(repo, 'worktree', 'remove', linked)
@@ -71,14 +73,14 @@ test('cleanup ends after the source worktree or the repository is gone, or the l
   assert.equal(existsSync(cloneDir), false)
   assert.equal(sh(repo, 'branch', '--list', made.branch), '')
 
-  const gone = join(dir, 'c4')
+  const gone = join(dir, 'work', '.clones', 'c4')
   await createWorkspace(gone, 'task')
   await addWorktree(gone, repo, 'main')
   await rm(repo, { recursive: true, force: true })
   await cleanup(gone)
   assert.equal(existsSync(gone), false)
 
-  const broken = join(dir, 'c5')
+  const broken = join(dir, 'work', '.clones', 'c5')
   await createWorkspace(broken, 'task')
   await writeFile(join(broken, '.bellteam-clone', 'worktrees.json'), '{')
   await assert.rejects(capture(broken))
@@ -92,11 +94,11 @@ test('a record pointing outside the clone folder is named and never touched', as
   const outside = join(dir, 'main-worktree')
   sh(repo, 'worktree', 'add', '-q', '-b', 'mine', outside)
   await writeFile(join(outside, 'a.txt'), 'uncommitted\n')
-  const cloneDir = join(dir, 'c6')
+  const cloneDir = join(dir, 'work', '.clones', 'c6')
   await createWorkspace(cloneDir, 'task')
   await mkdir(join(cloneDir, 'repos'))
   await symlink(outside, join(cloneDir, 'repos', 'link'))
-  const paths = [outside, join(cloneDir, 'repos', 'link'), `${cloneDir}/repos/../../main-worktree`]
+  const paths = [outside, join(cloneDir, 'repos', 'link'), `${cloneDir}/repos/../../../../main-worktree`]
   await writeFile(join(cloneDir, '.bellteam-clone', 'worktrees.json'), JSON.stringify(paths.map(worktreePath =>
     ({ repoPath: join(repo, '.git'), worktreePath, branch: 'clone/c6-x', baseSha: 'HEAD' }))))
   const head = sh(outside, 'rev-parse', 'HEAD')
@@ -130,7 +132,7 @@ test('a lost or replaced .git never moves another branch and the folder still go
     await mkdir(project)
     sh(project, 'init', '-q')
     sh(project, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base', '--allow-empty')
-    const cloneDir = join(project, 'c7')
+    const cloneDir = join(project, 'work', '.clones', 'c7')
     await createWorkspace(cloneDir, 'task')
     const made = await addWorktree(cloneDir, repo, 'main')
     const heads = () => [sh(project, 'rev-parse', 'HEAD'), sh(repo, 'rev-parse', 'main'), sh(repo, 'rev-parse', 'other')]
@@ -140,7 +142,7 @@ test('a lost or replaced .git never moves another branch and the folder still go
     const manifest = await capture(cloneDir)
     assert.equal(hasArtifacts(manifest), true, name)
     assert.deepEqual(heads(), before, name)
-    await cleanup(cloneDir, { deleteBranches: true })
+    await cleanup(cloneDir)
     assert.equal(existsSync(cloneDir), false, name)
     assert.deepEqual(heads(), before, name)
   }
@@ -149,7 +151,7 @@ test('a lost or replaced .git never moves another branch and the folder still go
 test('commits stay visible after the clone deleted its worktree folder; a locked worktree does not stop cleanup', async t => {
   const dir = await temp(t)
   const repo = await repository(dir)
-  const cloneDir = join(dir, 'c8')
+  const cloneDir = join(dir, 'work', '.clones', 'c8')
   await createWorkspace(cloneDir, 'task')
   const made = await addWorktree(cloneDir, repo, 'main')
   await writeFile(join(made.worktreePath, 'a.txt'), 'work\n')
@@ -160,15 +162,88 @@ test('commits stay visible after the clone deleted its worktree folder; a locked
   const manifest = await capture(cloneDir)
   assert.deepEqual(manifest.worktrees[0].commits, [head])
   assert.equal(hasArtifacts(manifest), true)
-  await cleanup(cloneDir, { deleteBranches: true })
+  await cleanup(cloneDir)
   assert.equal(existsSync(cloneDir), false)
+})
+
+async function work(t, { commit = true } = {}) {
+  const dir = await temp(t)
+  const repo = await repository(dir)
+  sh(repo, 'checkout', '-q', '-b', 'feature')
+  const cloneDir = join(dir, 'work', '.clones', 'c9')
+  await createWorkspace(cloneDir, 'task')
+  const made = await addWorktree(cloneDir, repo)
+  await writeFile(join(made.worktreePath, 'new.txt'), 'n\n')
+  if (commit) { sh(made.worktreePath, 'add', '.'); sh(made.worktreePath, 'commit', '-qm', 'work') }
+  const run = async (merge = true) => integrate(cloneDir, { manifest: await capture(cloneDir), merge })
+  return { dir, repo, cloneDir, made, run }
+}
+const change = async (path, text, message) => { await writeFile(join(path, 'a.txt'), text); if (message) sh(path, 'commit', '-qam', message) }
+
+test('finished work is merged into the checked-out branch; unverified, uncommitted and main work is left', async t => {
+  const merged = await work(t)
+  assert.equal(merged.made.target, 'feature')
+  assert.equal((await merged.run(false)).worktrees[0].outcome, 'left')
+  assert.deepEqual((await merged.run()).worktrees[0].outcome, 'merged')
+  assert.equal(await readFile(join(merged.repo, 'new.txt'), 'utf8'), 'n\n')
+  assert.equal((await merged.run()).worktrees[0].outcome, 'merged')
+  await cleanup(merged.cloneDir)
+  assert.equal(existsSync(merged.cloneDir), false)
+  assert.equal(sh(merged.repo, 'branch', '--list', merged.made.branch), '')
+
+  const dirty = await work(t, { commit: false })
+  assert.equal((await dirty.run()).worktrees[0].outcome, 'left')
+  assert.equal(existsSync(join(dirty.repo, 'new.txt')), false)
+
+  const main = await work(t)
+  sh(main.repo, 'checkout', '-q', 'main')
+  const records = join(main.cloneDir, '.bellteam-clone', 'worktrees.json')
+  await writeFile(records, (await readFile(records, 'utf8')).replace('"target":"feature"', '"target":"main"').replace('"target": "feature"', '"target": "main"'))
+  assert.equal((await main.run()).worktrees[0].outcome, 'left')
+})
+
+test('a conflict or an overlap with uncommitted files changes nothing in the tree; a free branch is merged by ref', async t => {
+  const conflict = await work(t)
+  await change(conflict.made.worktreePath, 'clone\n', 'clone')
+  await change(conflict.repo, 'seat\n', 'seat')
+  await writeFile(join(conflict.repo, 'mine.txt'), 'uncommitted')
+  const before = sh(conflict.repo, 'status', '--porcelain')
+  assert.equal((await conflict.run()).worktrees[0].outcome, 'conflict')
+  assert.equal(sh(conflict.repo, 'status', '--porcelain'), before)
+
+  const overlap = await work(t)
+  await writeFile(join(overlap.repo, 'new.txt'), 'mine\n')
+  assert.equal((await overlap.run()).worktrees[0].outcome, 'refused')
+  assert.equal(await readFile(join(overlap.repo, 'new.txt'), 'utf8'), 'mine\n')
+
+  const free = await work(t)
+  sh(free.repo, 'checkout', '-q', 'main')
+  assert.equal((await free.run()).worktrees[0].outcome, 'merged')
+  assert.equal(sh(free.repo, 'show', 'feature:new.txt'), 'n\n')
+})
+
+test('a branch under rebase is not moved, and an ignored file alone does not retain the folder', async t => {
+  const busy = await work(t)
+  const head = sh(busy.repo, 'rev-parse', 'feature')
+  await change(busy.repo, 'seat\n', 'seat')
+  sh(busy.repo, 'checkout', '-q', 'main')
+  await mkdir(join(busy.repo, '.git', 'rebase-merge'))
+  await writeFile(join(busy.repo, '.git', 'rebase-merge', 'head-name'), 'refs/heads/feature\n')
+  assert.equal((await busy.run()).worktrees[0].outcome, 'refused')
+  assert.notEqual(sh(busy.repo, 'rev-parse', 'feature'), head)
+  await writeFile(join(busy.made.worktreePath, 'secret.log'), 's')
+  assert.equal((await busy.run()).retained, false)
+  await writeFile(join(busy.cloneDir, 'loose.txt'), 'x')
+  assert.equal((await busy.run()).retained, true)
+  await cleanup(busy.cloneDir, { retain: true })
+  assert.equal(existsSync(busy.made.worktreePath), true)
 })
 
 async function harness(t) {
   const dir = await temp(t)
   const world = {
     clock: 1_000, tasks: {}, status: { state: 'live', turn: 'working' }, main: { running: true, lastTurnEndAt: 0 },
-    stop: 'absent', launches: [], handoffs: [], released: [], sent: [], launchError: null,
+    stop: 'absent', launches: [], notes: [], noteError: null, outcome: 'unchanged', merges: [], handoffs: [], released: [], sent: [], launchError: null,
   }
   let ids = 0
   const ports = {
@@ -180,19 +255,26 @@ async function harness(t) {
       cancelClone: async () => ({ stopConfirmed: true }),
     },
     lattice: { taskStates: async ({ taskKeys }) => ({ states: Object.fromEntries(taskKeys.map(key =>
-      [key, world.tasks[key] ?? { status: 'ready', openWait: 'none', holderSession: null }])) }) },
+      [key, world.tasks[key] ?? { status: 'ready', openWait: 'none', holderSession: null }])) }),
+      taskNote: async input => { if (world.noteError) throw world.noteError; world.notes.push(input) } },
     execution: {
       runClone: async input => { world.launches.push(input); if (world.launchError) throw world.launchError; return { accepted: true } },
       sendClone: async name => { world.sent.push(name) },
       cloneStatus: async () => world.status,
       stopClone: async () => ({ result: world.stop }),
-      mainState: async () => world.main,
     },
     conversation: {
       releaseCloneDeliveries: async (botId, cloneId) => { world.released.push(cloneId) },
-      deliverFoldHandoff: async (botId, payload) => { world.handoffs.push(payload) },
     },
   }
+  // The real workspace, with the integration outcome chosen by the test (merge behaviour is tested above).
+  ports.workspace = { META: '.bellteam-clone', createWorkspace, capture, hasArtifacts, cleanup, remove: path => rm(path, { recursive: true, force: true }),
+    integrate: async (cloneDir, { manifest, merge } = {}) => {
+      if (!existsSync(cloneDir)) return { gone: true, worktrees: [], retained: false }
+      if (!manifest) return null
+      world.merges.push(merge)
+      return { worktrees: [{ branch: 'clone/x', target: 'feature', head: 'abc', on: 'clone/x', outcome: world.outcome }], retained: false }
+    } }
   const manager = await createCloneManager(ports)
   const dispatch = async (keys, extra = {}) => {
     const readyTasks = keys.map(task => typeof task === 'string' ? { taskKey: task, conflict: 'clear' } : task)
@@ -207,7 +289,7 @@ async function harness(t) {
     const sessionName = `bot-a-clone-${spawnedCloneId}`
     for (const taskKey of keys) {
       await manager.bind({ sessionName, taskKey })
-      await manager.confirm({ sessionName, taskKey })
+      await manager.confirm({ sessionName, taskKey, verified: true })
     }
     return spawnedCloneId
   }
@@ -282,7 +364,7 @@ test('a lease is taken while a sweep is busy, and that sweep does not judge it f
   assert.deepEqual(manager.listActive('bot-a')[0].taskKeys, ['p/x/1', 'p/x/2'])
 })
 
-test('a clone folds only when idle with every task ended, then hands over while main is idle', async t => {
+test('a clone folds only when idle with every task ended, merges and records itself without any message to main', async t => {
   const { world, manager, offer, sweep } = await harness(t)
   await offer('p/x/1', 'p/x/2')
   world.tasks['p/x/1'] = done
@@ -295,20 +377,88 @@ test('a clone folds only when idle with every task ended, then hands over while 
   await sweep()
   assert.equal(manager.listActive('bot-a')[0].state, 'running')
   world.status = idle
+  world.outcome = 'merged'
   await sweep()
-  assert.equal(manager.listActive('bot-a')[0].state, 'awaiting_main_adopt')
-  await sweep()
-  assert.equal(world.handoffs.length, 0)
-  world.main = { running: false, lastTurnEndAt: 0 }
-  await sweep()
-  assert.deepEqual(world.handoffs[0].taskKeys, ['p/x/1', 'p/x/2'])
+  assert.deepEqual(world.merges, [true])
+  assert.deepEqual(world.notes.map(note => note.taskKey), ['p/x/1', 'p/x/2'])
+  assert.match(world.notes[0].text, /Merged clone\/x abc into feature\./u)
   assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+  assert.deepEqual(manager.listActive('bot-a'), [])
   world.status = { state: 'absent', turn: 'unknown' }
+  await sweep()
+  assert.equal(manager.listActiveClones().length, 0)
+})
+
+test('retired or unverified work is never merged', async t => {
+  const { world, manager, offer, dispatch, sweep } = await harness(t)
+  await offer('p/x/1')
+  world.tasks['p/x/1'] = { ...done, status: 'retired' }
+  world.status = idle
+  await sweep()
+  world.status = { state: 'live', turn: 'working' }
+  world.clock += 60_000
+  const second = (await dispatch(['p/x/2'])).spawnedCloneId
+  const sessionName = `bot-a-clone-${second}`
+  await manager.bind({ sessionName, taskKey: 'p/x/2' })
+  await manager.confirm({ sessionName, taskKey: 'p/x/2' })
+  world.tasks['p/x/2'] = done
+  world.status = idle
+  await sweep()
+  assert.deepEqual(world.merges, [false, false])
+})
+
+test('a conflict is kept lease-free, noted once, retried and closed without an acknowledgement', async t => {
+  const { world, manager, offer, sweep } = await harness(t)
+  await offer('p/x/1', 'p/x/2')
+  world.tasks['p/x/1'] = world.tasks['p/x/2'] = done
+  world.status = idle
+  world.outcome = 'conflict'
+  world.noteError = Object.assign(new Error('down'), { code: 'LATTICE_UNAVAILABLE' })
+  await sweep()
+  assert.deepEqual(manager.listActive('bot-a').map(row => [row.state, row.reason, row.branch, row.target]), [['kept', 'conflict', 'clone/x', 'feature']])
+  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+  world.noteError = null
+  await sweep()
+  await sweep()
+  assert.equal(world.notes.length, 2)
+  assert.match(world.notes[0].text, /KEPT, not merged: conflict/u)
+  world.outcome = 'merged'
+  world.clock += 5 * 60_000
   await sweep()
   assert.deepEqual(manager.listActive('bot-a'), [])
 })
 
-test('a clone that took nothing is cleaned without a handoff and holds its tasks back for 1 then 5 minutes', async t => {
+test('a refused merge waits, then is kept after an hour and closes when the folder is removed', async t => {
+  const { world, manager, offer, sweep, dir } = await harness(t)
+  await offer('p/x/1')
+  world.tasks['p/x/1'] = done
+  world.status = idle
+  world.outcome = 'refused'
+  await sweep()
+  assert.equal(manager.listActive('bot-a')[0].state, 'integrating')
+  world.clock += 60 * 60_000
+  await sweep()
+  assert.equal(manager.listActive('bot-a')[0].reason, 'refused')
+  await rm(join(dir, 'work', '.clones', first), { recursive: true })
+  await sweep()
+  assert.deepEqual(manager.listActive('bot-a'), [])
+})
+
+test('clones saved by v4 while waiting on main are folded again and never merged', async t => {
+  const { world, manager, offer, ports } = await harness(t)
+  await offer('p/x/1')
+  await manager.settled()
+  const saved = JSON.parse(await readFile(ports.stateFile, 'utf8'))
+  saved.clones[first].state = 'adopting'
+  await writeFile(ports.stateFile, JSON.stringify(saved))
+  const restarted = await createCloneManager(ports)
+  await restarted.tick()
+  assert.deepEqual(world.merges, [false])
+  assert.deepEqual(restarted.listActive('bot-a'), [])
+  assert.equal(world.notes.length, 1)
+})
+
+test('a clone that took nothing is cleaned without a note and holds its tasks back for 1 then 5 minutes', async t => {
   const { world, manager, dispatch, sweep } = await harness(t)
   await dispatch(['p/x/1'])
   await turn(manager, 'failed')
@@ -316,7 +466,7 @@ test('a clone that took nothing is cleaned without a handoff and holds its tasks
   world.main = { running: false, lastTurnEndAt: 0 }
   await sweep()
   assert.deepEqual(manager.listActive('bot-a'), [])
-  assert.equal(world.handoffs.length, 0)
+  assert.equal(world.notes.length, 0)
   world.clock += 59_000
   assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
   world.clock += 2_000
@@ -341,29 +491,18 @@ test('a binding whose write never landed is dropped after ten minutes', async t 
   assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
 })
 
-test('a handed back task keeps its lease, is reminded after 5 minutes and is released by the ack', async t => {
-  const { world, manager, offer, sweep } = await harness(t)
+test('a handed back task is noted, released and held back before another clone takes it', async t => {
+  const { world, manager, offer, dispatch, sweep } = await harness(t)
   await offer('p/x/1')
   await turn(manager)
   world.status = idle
-  world.main = { running: false, lastTurnEndAt: 0 }
   await sweep()
-  await sweep()
-  assert.match(world.handoffs[0].message, /Handed back: run todo start on p\/x\/1/u)
-  await assert.rejects(manager.foldAck({ botId: 'bot-b', cloneId: first }), { code: 'CLONE_NOT_OWNED' })
-  world.clock += 10
-  world.main = { running: false, lastTurnEndAt: world.clock }
-  await sweep()
-  await sweep()
-  assert.equal(world.handoffs.length, 1)
-  world.clock += 5 * 60_000
-  await sweep()
-  assert.equal(world.handoffs.length, 2)
-  assert.notEqual(world.handoffs[0].handoffId, world.handoffs[1].handoffId)
-  assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }).state, 'adopting')
-  await manager.foldAck({ botId: 'bot-a', cloneId: first })
+  assert.match(world.notes[0].text, /handed_back/u)
   assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
-  assert.deepEqual(await manager.foldAck({ botId: 'bot-a', cloneId: first }), { state: 'folded' })
+  world.clock += 56_000
+  assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
+  world.clock += 5_000
+  assert.ok((await dispatch(['p/x/1'])).spawnedCloneId)
 })
 
 test('the latest global stop or resume wins and the value given at child start replaces the saved one', async t => {
@@ -391,16 +530,17 @@ test('a turn that starts during the fold returns the clone to running; an unconf
   world.clock += FOLD_SETTLE_MS
   world.stop = 'absent'
   await sweep()
-  assert.equal(manager.listActive('bot-a')[0].state, 'awaiting_main_adopt')
+  assert.deepEqual(manager.listActive('bot-a'), [])
 })
 
-test('a vanished clone resumes in place and a loop without turns is preserved', async t => {
+test('a vanished clone resumes in place and a loop without turns is folded', async t => {
   const { world, manager, offer, sweep } = await harness(t)
   await offer('p/x/1')
   world.tasks['p/x/1'] = open()
   world.status = { state: 'absent', turn: 'unknown' }
   for (let i = 0; i < 5; i++) await sweep()
-  assert.equal(manager.listActive('bot-a')[0].state, 'failed_preserved')
+  assert.deepEqual(manager.listActive('bot-a'), [])
+  assert.match(world.notes[0].text, /crash_loop/u)
   assert.equal(world.launches.length, 4)
   assert.equal(world.launches[1].resume, true)
   assert.equal(world.launches[1].cwd, world.launches[0].cwd)
@@ -427,11 +567,10 @@ test('clones get the lowest free number per Bot, reused after the fold and backf
   assert.deepEqual(numbers(), [1, 2])
   assert.equal(manager.resolveSession({ sessionName: `bot-a-clone-${first}` }).cloneNumber, 1)
   world.status = { state: 'live', turn: 'idle' }
-  world.main = { running: false, lastTurnEndAt: 0 }
   world.tasks['p/x/1'] = open({ status: 'done' })
+  world.tasks['p/x/2'] = open({ holderSession: 'bot-a-clone-000000000002' })
   await sweep()
-  await sweep()
-  assert.equal(world.handoffs[0].cloneNumber, 1)
+  assert.match(world.notes[0].text, /^Clone 1 /u)
   await offer('p/x/3')
   assert.deepEqual(numbers().sort(), [1, 2])
 
@@ -531,14 +670,15 @@ test('launch refusals release the clone or leave it spawning as the table says',
   assert.ok((await dispatch(['p/x/2'])).spawnedCloneId)
 })
 
-test('stop preserves a clone with work, folds an empty one, bars removal dispatch and prunes on removal', async t => {
+test('stop folds every clone, bars removal dispatch and prunes on removal', async t => {
   const { world, manager, offer, dispatch, dir } = await harness(t)
   await offer('p/x/1')
   await dispatch(['p/x/9'], { mainRunning: false })
   world.clock += 60_000
   await dispatch(['p/x/2'])
   assert.deepEqual(await manager.stopBot('bot-a', { forRemoval: true }), { unconfirmedBotIds: [], commandsConfirmed: true })
-  assert.deepEqual(manager.listActive('bot-a').map(row => row.state), ['failed_preserved'])
+  assert.deepEqual(manager.listActive('bot-a').map(row => row.state), ['folding_prepare', 'folding_prepare'])
+  assert.equal(world.notes.length, 0)
   world.clock += 60_000
   assert.equal((await dispatch(['p/x/3'])).spawnedCloneId, null)
   await manager.removeBot('bot-a')
@@ -556,7 +696,36 @@ test('a Bot deleted while the child was down is pruned on the sweep; a failed re
   ports.members.bot = async () => null
   await manager.tick()
   assert.equal(manager.listActive('bot-a').length, 0)
-  assert.equal(world.handoffs.length, 0)
+})
+
+test('end to end with the real workspace: a finished clone is merged, noted and removed, with no message to main', async t => {
+  const { world, ports, dir } = await harness(t)
+  const repo = await repository(dir)
+  sh(repo, 'checkout', '-q', '-b', 'feature')
+  delete ports.workspace
+  const manager = await createCloneManager({ ...ports, stateFile: join(dir, 'e2e.json') })
+  const sweep = async () => { await manager.tick(); await manager.settled() }
+  const { spawnedCloneId: id } = await manager.dispatch({ botId: 'bot-a', mainRunning: true, readyTasks: [{ taskKey: 'p/x/1', conflict: 'clear' }] })
+  await manager.settled()
+  const sessionName = `bot-a-clone-${id}`
+  await manager.bind({ sessionName, taskKey: 'p/x/1' })
+  await manager.confirm({ sessionName, taskKey: 'p/x/1', verified: true })
+  const cloneDir = join(dir, 'work', '.clones', id)
+  const made = await addWorktree(cloneDir, repo)
+  await writeFile(join(made.worktreePath, 'new.txt'), 'n\n')
+  sh(made.worktreePath, 'add', '.')
+  sh(made.worktreePath, 'commit', '-qm', 'work')
+  await writeFile(join(cloneDir, 'out', 'report.md'), 'r')
+  world.tasks['p/x/1'] = done
+  world.status = idle
+  await sweep()
+  world.status = { state: 'absent', turn: 'unknown' }
+  await sweep()
+  assert.equal(await readFile(join(repo, 'new.txt'), 'utf8'), 'n\n')
+  assert.equal(await readFile(join(dir, 'work', 'clone-out', id, 'report.md'), 'utf8'), 'r')
+  assert.equal(existsSync(cloneDir), false)
+  assert.match(world.notes[0].text, /Merged clone\/.+ into feature\./u)
+  assert.deepEqual(manager.listActiveClones(), [])
 })
 
 test('session names stay inside the Aiterm limit', () => {

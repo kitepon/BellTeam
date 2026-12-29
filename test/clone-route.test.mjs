@@ -75,15 +75,12 @@ test('a hung resolveTarget keeps the row queued; an absent port means main', asy
   assert.deepEqual(absent.sent, [{ message: 'y', route: 'main' }])
 })
 
-test('a fold handoff is saved once per handoffId and only for its Bot', async t => {
+test('a v4 fold handoff row still queued is stopped and never starts a turn', async t => {
   const f = await fixture(t)
-  const handoff = { handoffId: 'h1', cloneId: CLONE, cloneNumber: 2, taskKeys: ['p/t'], message: 'folded work' }
-  const [a, b] = await Promise.all([f.service.deliverFoldHandoff('bot-b', handoff), f.service.deliverFoldHandoff('bot-b', handoff)])
-  assert.deepEqual(a, { accepted: true, delivery_id: 'handoff-h1' }); assert.deepEqual(b, a)
-  const rows = await f.service.pending()
-  assert.equal(rows.length, 1); assert.match(rows[0].from_identity.name, /（分身2）$/u); validateDirectLogRecord(rows[0])
-  await assert.rejects(f.service.deliverFoldHandoff('bot-a', handoff), /HANDOFF_TARGET_MISMATCH/)
-  await assert.rejects(f.service.deliverFoldHandoff('bot-z', { ...handoff, handoffId: 'h2' }), /BOT_NOT_FOUND/)
+  await f.service.appendDurable({ ...f.service.record({ deliveryId: 'handoff-h1', from: 'scheduler', target: 'bot-b', delivery: 'queued', message: 'folded work' }), durable_receipt: true })
+  await f.service.drain(); await f.service.drain()
+  assert.deepEqual([f.sent, await f.service.pending()], [[], []])
+  assert.equal((await f.service.store.durableOf('handoff-h1'))[0].delivery, 'stopped')
 })
 
 test('requests accept a clone address, a clone asker and the Owner answer cloneId', () => {
@@ -102,7 +99,7 @@ test('clone rows go to the clone seat; main envelopes carry the reply address, t
     async notify(bot, envelope, options) { sent.push({ envelope, clone: options.clone }); options.onStatus('running'); return { delivery: 'running' } } }
   const direct = createDirectReceiptAssembly({ root, bots, legacy: {}, transport, exchangeMutex: { waitForIdle: async () => {} },
     aiControl: { paused: false, watch: () => () => {}, admit: () => () => {} }, onMessage: () => {}, onTurnEnd: () => {},
-    cloneRoute: { resolveTarget: async () => answer.route, listActive: async () => [{ cloneId: CLONE, taskKeys: [], state: 'running' }] } })
+    cloneRoute: { resolveTarget: async () => answer.route, listActive: async () => [{ cloneId: CLONE, taskKeys: [], state: 'running' }, { cloneId: 'ffffffffffff', cloneNumber: 3, taskKeys: ['p/k'], state: 'kept', reason: 'merge_conflict', branch: 'clone/x', target: 'main' }] } })
   t.after(async () => { await direct.close(); await rm(root, { recursive: true, force: true }) })
   direct.start()
   await direct.receipts.receive(to('to clone'))
@@ -114,6 +111,7 @@ test('clone rows go to the clone seat; main envelopes carry the reply address, t
   assert.equal(sent[1].clone, undefined)
   assert.match(sent[1].envelope, /「A（分身2）」/u)
   assert.match(sent[1].envelope, /タスク p\/t、p\/u）は終了しているため/); assert.match(sent[1].envelope, /（タスクなし、running）/); assert.match(sent[1].envelope, new RegExp(`target に bot-a#${CLONE}`)); assert.match(sent[1].envelope, /進行中の分身/)
+  assert.match(sent[1].envelope, /返信の宛先はありません）:\n- 分身3 ffffffffffff（p\/k、merge_conflict、ブランチ clone\/x、取り込み先 main）/); assert.doesNotMatch(sent[1].envelope, /bot-a#ffffffffffff/)
 })
 
 test('a clone is named 「<BotName>（分身N）」 in its saved seat, envelope and rows; without a number 「（分身）」', () => {

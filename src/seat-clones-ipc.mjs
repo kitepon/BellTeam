@@ -7,7 +7,7 @@ const failure = (code, outcome = 'unknown', status = 503) => Object.assign(new E
 const check = value => { if (!value) throw failure('SEAT_CLONES_IPC_INVALID') }
 const acknowledged = value => seatClonesObject(value, ['acknowledged']) && value.acknowledged === true
 // A sweep, a fold capture or a stop of many clones runs commands; lease and route calls only touch memory.
-const LONG_METHODS = new Set(['tick', 'onCloneTurn', 'foldAck', 'stopAll', 'resumeAll', 'stopBot', 'removeBot', 'dispatch'])
+const LONG_METHODS = new Set(['tick', 'onCloneTurn', 'stopAll', 'resumeAll', 'stopBot', 'removeBot', 'dispatch'])
 const LONG_MS = 10 * 60_000
 
 // Effects may run outside any root call: a clone launch outlives the dispatch that asked for it.

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { SEAT_COMMANDS, checkSeatArgs } from './cli.mjs'
-import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeRunReads } from '../lattice-protocol.mjs'
+import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeRunReads, NOTE_REFUSALS } from '../lattice-protocol.mjs'
 import { todoStartTarget } from './add-gate.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
@@ -509,6 +509,19 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       }))
       return { states }
     },
+    // SC1c (README "Seat clones"): one plain note on the task, any status. Only a definite "no such task" is a refusal value; anything else throws (retryable).
+    async 'tasks.note'({ botId, taskKey, text }) {
+      const [projectId, plan, task] = taskKey.split('/')
+      if (!await cli.exists(projectId)) return { refused: 'CHART_NOT_FOUND' }
+      return locked(projectId, async () => {
+        // Lattice reads a value starting "--" as a flag.
+        const result = await cli.run({ id: projectId, args: ['todo', 'note', '--plan', plan, '--task', task, '--message', text.startsWith('--') ? ` ${text}` : text], env: { LATTICE_SEAT_ID: botId } })
+        if (result.exitCode === 0) return { ok: true }
+        const code = parse(result.stderr)?.code
+        if (NOTE_REFUSALS.includes(code)) return { refused: code }
+        throw latticeError(latticeCliCode(result.exitCode, result.stderr), 503)
+      })
+    },
     // Owner stop list (L16): a read, so no chart lock; a chart that fails is named in unreadCharts.
     async blockers() {
       const { ids, rows: listedRows } = await listed(), rows = [], unreadCharts = []
@@ -629,19 +642,21 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (!session) {
       const lease = await effect('clones.leaseOf', { taskKey }).then(value => value.lease, () => null)
       return lease && CLONE_HELD_STATES.has(lease.state)
-        ? refuse('TASK_LEASED_TO_CLONE', 'Your own clone is working on this task. Take another one; its result comes to you when it finishes.') : {}
+        ? refuse('TASK_LEASED_TO_CLONE', 'Your own clone is working on this task. Take another one; the clone records its result on the task when it finishes.') : {}
     }
     const shown = await lattice(projectId, ['todo', 'show', '--plan', plan, '--task', task, '--json']).catch(() => null)
     if (!shown?.state) return refuse('TASK_STATE_UNREADABLE', 'The task could not be read. Run the same todo start again.')
-    if (shown.state.status === 'in_progress' && shown.started_session !== session) return refuse('TASK_IN_PROGRESS_ELSEWHERE', 'Another session is working on this task. Start a ready one.')
+    if (shown.state.status === 'in-progress' && shown.started_session !== session) return refuse('TASK_IN_PROGRESS_ELSEWHERE', 'Another session is working on this task. Start a ready one.')
     const lease = { sessionName: session, taskKey }
-    const settle = method => effect(method, lease).catch(error => log(`lattice-${method} ${error?.code ?? 'FAILED'}`))
+    const settle = (method, extra) => effect(method, { ...lease, ...extra }).catch(error => log(`lattice-${method} ${error?.code ?? 'FAILED'}`))
     const answer = await effect('clones.bind', { ...lease, unjudged: unjudged.has(taskKey) }).catch(() => null)
     // A lost answer may have left a lease behind: drop it, and do not start.
     if (!answer) { await settle('clones.unbind'); return refuse('SEAT_CLONES_UNAVAILABLE', 'The lease could not be taken. Run the same todo start again later.') }
     if (answer.refused) return refuse(answer.refused, 'This task cannot be started by this clone. Take another ready one.')
     // No exit code = the outcome is unknown: neither confirm nor unbind, seat-clones settles it.
-    return { settle: exitCode => exitCode === 0 ? settle('clones.confirm') : exitCode === null ? null : settle('clones.unbind') }
+    // verified only when this start's own answer says so; it lets the fold merge the work without anyone reviewing it.
+    const verified = ({ advisory } = {}) => advisory?.coverage === 'verified' && advisory.conflicts_with_active?.length === 0 && advisory.uncovered_active_task_ids?.length === 0
+    return { settle: ({ exitCode, stdout }) => exitCode === 0 ? settle('clones.confirm', verified(parse(stdout) ?? undefined) && { verified: true }) : exitCode === null ? null : settle('clones.unbind') }
   }
   async function runOnce({ from, sender = from, projectId, args, input, name, session, ids = {} }, effect, read = false, signal) {
     if (isPlanList(args) && name === undefined && input == null) {
@@ -682,7 +697,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const gate = start ? await startGate(start, session, effect) : {}
     if (gate.refusal) return gate.refusal
     const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...session && { LATTICE_TODO_ACTOR_SESSION: session }, ...ids }, input, ...(signal && { signal }) })
-    await gate.settle?.(result.exitCode)
+    await gate.settle?.(result)
     // A seat write with no exit code (killed at the CLI limit) may have been saved: fail it as unknown, so no late answer calls it "refused".
     // Extension writes (ownerTask, from 'owner') keep the raw answer.
     if (!read && from !== 'owner' && result.exitCode === null) throw latticeError(latticeCliCode(null, result.stderr), 503)
