@@ -282,6 +282,7 @@ BUSINESS_FILES = {
         'src/auth-mediation-ipc.mjs',
         'src/auth-mediation-protocol.mjs',
         'src/auth-mediation-runhost.mjs',
+        'src/auth-mediation/audit-log.mjs',
         'src/auth-mediation/browser-login.mjs',
         'src/auth-mediation/core.mjs',
         'src/auth-mediation/direct-entry.mjs',
