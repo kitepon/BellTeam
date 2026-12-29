@@ -295,6 +295,7 @@
     "test/http-seat-capabilities.test.mjs",
     "test/idle-sessions.test.mjs",
     "test/clone-seats.test.mjs",
+    "test/execution-shutdown-waits.test.mjs",
     "test/known-limited-hold.test.mjs",
     "test/launch-count.test.mjs",
     "test/launch-gate.test.mjs",
