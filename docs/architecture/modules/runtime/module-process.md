@@ -431,7 +431,7 @@ flowchart LR
 | budget spent, old child being stopped | held | held | old child gone -> success or failure of A continues as today; never admitted to the dying child |
 | candidate start | held; unfinished old reads queued | held | candidate resumed, or rollback resumed -> running |
 | candidate `prepare` fails before retirement | old child | old child | old resumed -> running |
-| parent close during A | refused | refused | close path, unchanged |
+| parent close during A | refused | refused | A ends first, then the close rule below |
 | old child dies during A | held | held | existing recovery; the exchange continues |
 
 Contract:
@@ -443,6 +443,12 @@ Contract:
 - Exception to "accepted requests are never replayed": only a call `readOnly` proves to be a read is sent again, because it writes nothing. Writes are never replayed.
 - An effect served inside a lattice root call must not wait for a new lattice write: the exchange holds that write and the root call never settles. The one known case is `processWaits.taskEnded` (fixed at its source in process-waits: kill the command, save `settling`, answer; the existing `tick()` does the Lattice write).
 - `MODULE_EXCHANGE_TIMING` gains the `reads_sealed` stage, so the length of the hold is visible: it runs from there through resume.
+
+At `close()` (body-shutdown.md C):
+
+- If `beforeExchange` is given, it runs after any operation in progress and before the child stops accepting requests, so its own requests reach the child.
+- A module with `readOnly` or `abandonOnClose(method, params)` waits only for calls that are neither. No new read is admitted. If a read or an abandonable call is still running after that, the child's process group is killed instead of quiesce/exit. Such a child is spawned as its own process group.
+- `abandonOnClose` changes nothing in `replace`: the call is waited for as a write and never replayed. Lattice passes `nudge`.
 
 Remaining cost: a read that was already slow starts again and may still reach its own limit; new reads do not wait for it. Writes are still held for the whole exchange; seat writes already answer PENDING at 40 s. The candidate start time is the hold that remains and is not measured here.
 

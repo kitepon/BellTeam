@@ -1,6 +1,6 @@
 # Body shutdown (SIGTERM) and auth socket startup order
 
-Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` (cause proven by Enikk, `e1-enikk-root-cause`). Status: audited (`a1`, Eternity CONDITIONAL_PASS; conditions 1-5 folded in, no re-audit). Implemented; not yet verified by a real Body restart.
+Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` (cause proven by Enikk, `e1-enikk-root-cause`). Status: audited (`a1`, Eternity CONDITIONAL_PASS; conditions 1-5 folded in, no re-audit). C audited (`a2`, Eternity CONDITIONAL_PASS; conditions B1-B5 folded in, no re-audit). Implemented; not yet verified by a real Body restart.
 
 ## Proven causes
 
@@ -10,17 +10,19 @@ Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` 
 | A2 | close steps run one after another and add up past the 30 s grace | `application-runtime.mjs close()` |
 | A3 | the approval-box-extension child keeps its `/v1/events` stream after quiesce/exit and is killed at 5 s | `approval-box-extension/core.mjs` |
 | A4 | a retired execution engine throws from `reportError` inside an unawaited promise; close() is skipped | `execution-dispatcher.mjs`, `aiterm-transport.mjs routeRetryAt` |
-| B | auth caller sockets start after `conversation.initialize()` (7-9.5 s of the gap) | `application-services.mjs` |
+| B | auth caller sockets start after `conversationAssembly.initialize()` / `conversation.initialize()` (7-9.5 s of the gap) | `application-services.mjs` |
+| C (e2) | `latticeModule.close()` waited on chart reads and on a `nudge` in flight until SIGKILL; the facade had no close for its timers | `module-process.mjs close()`, `lattice-facade.mjs` |
 
 ## Shutdown flow
 
 ```mermaid
 flowchart TD
   S[SIGTERM] --> I[no new startup step or dispatch; execution contact persists markers, bound 10 s]
-  I --> K[stopping flag, then kill live wait / schedule commands - members port]
+  I --> N[lattice facade stop: no new nudge, deliver or refresh]
+  N --> K[stopping flag, then kill live wait / schedule commands - members port]
   K --> C1[stop intake: quiesce endpoint, timers, direct messages]
   C1 --> L[close listeners]
-  L --> P[in parallel: work-graph, and the pair approval-box-extension then lattice]
+  L --> P[in parallel: work-graph, and the chain approval-box-extension, lattice facade writes, lattice child]
   P --> Q[conversation, transport]
   Q --> A[auth-mediation relay, caller sockets, child]
   A --> M[members, usage, diagnostics, in the current order]
@@ -62,10 +64,11 @@ The auth-mediation block (child, facade, caller sockets, relay) moves above both
 
 The 2026-12-29 11:22:56 JST swap still ended in SIGKILL: `latticeModule.close()` waited on chart reads and on a `nudge` in flight (seen to run 160 s).
 
-- The lattice facade gets `close()`, called with the timer stops: no new `nudge`, `refresh` or `deliver` starts. Queued seat writes are untouched.
-- `module-process close()` of a module that declares `readOnly` (lattice) waits for writes only, as an exchange does (module-process.md). Reads still running, with no write running, end by killing the child's process group; their callers get the failure.
-- A root `nudge` in flight is not waited for either (`lattice-process.mjs` declares it abandonable). Nobody waits on its result, the next Body's tick sweeps again, and Docker kills it at 30 s today. A prompt may be sent twice, as today. Seat writes and `deliver` are still waited for under the existing 60 s drain budget; no new timeout.
-- `module-process close()` calls `beforeExchange()` first, as `replace()` does: auth-mediation ends its session-long `provider-open` calls before the drain waits.
+- Facade `stop()`, the first close step: timers cleared, unsent `nudge` / `deliver` dropped, no new `nudge`, `refresh` or `deliver`. Seat writes are still taken (seat MCP and the approval box are still open).
+- Facade `close()`, between `approvalsModule.close()` and `latticeModule.close()`: new writes are refused (`FACADE_CLOSING`), and every accepted write is waited for, including those still queued in the parent (the child's drain cannot see them). The sweep is not waited for, nor what is queued behind its lane (`link`, `unlink`: their caller, the approval box, is already closed). Bound 60 s, so a hung child cannot hold the close here.
+- `module-process close()` of a module that declares `readOnly` or `abandonOnClose` (lattice) waits for the other calls only (module-process.md). Reads still running after that end by killing the child's process group; their callers get the failure.
+- A root `nudge` in flight is not waited for either (`lattice-process.mjs` declares it abandonable). Nobody waits on its result, the next Body's tick sweeps again, and Docker kills it at 30 s today. A prompt may be sent twice, as today. Seat writes and `deliver` are still waited for under the existing 60 s drain budget. `nudge` is not classified as a read: an exchange waits for it and never replays it.
+- `module-process close()` calls `beforeExchange()` while the child still accepts requests, as `replace()` does: auth-mediation ends its session-long `provider-open` calls before the drain waits.
 
 | Lattice child at close | Next |
 |---|---|
@@ -86,6 +89,7 @@ Not covered: the approval-box `ownerScan` still in flight delays `approvalsModul
 | running `once` schedule command | stopping | aborted, message saved | stays disabled; not re-run |
 | running repeating schedule command | stopping | aborted | next scheduled time |
 | stopping | a close step fails | stopping (next step) | `APPLICATION_CLOSE_FAILED` after all steps |
+| stopping | accepted lattice write still queued | facade waits, then closes the child | refused only for new writes |
 | stopping | second SIGTERM | same `stop()` promise | - |
 | stopping | grace expires | killed by Docker | next boot: `reconcileBoot` for waits with a saved pgid |
 

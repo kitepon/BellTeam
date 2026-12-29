@@ -33,7 +33,7 @@ async function fixture(t, options = {}) {
     child.emit('exit', 0, null); child.emit('close', 0, null)
   }
   const process = createModuleProcess({ component, root, investigationsFile: component === 'diagnostics' ? '/fixture/notes.json' : null,
-    exchangeMutex: options.exchangeMutex, admission: options.admission, requestWaitMs: options.requestWaitMs, readOnly: options.readOnly, abandonOnClose: options.abandonOnClose,
+    exchangeMutex: options.exchangeMutex, admission: options.admission, requestWaitMs: options.requestWaitMs, readOnly: options.readOnly, abandonOnClose: options.abandonOnClose, beforeExchange: options.beforeExchange,
     probeCandidate: channel => behavior.probe ? behavior.probe(channel) : Promise.resolve(),
     exportHandoff: () => behavior.export?.() ?? Promise.resolve(undefined),
     prepareRelease: async (versionId, expected) => {
@@ -567,4 +567,13 @@ test('close without reads or abandonable calls still quiesces and exits the chil
   await fx.process.start()
   await fx.process.close()
   assert.deepEqual(fx.controls.map(c => c.method).filter(method => method === 'quiesce' || method === 'exit'), ['quiesce', 'exit'])
+})
+
+test('close runs beforeExchange while the child still accepts its requests', async t => {
+  let fx
+  const seen = []
+  fx = await fixture(t, { component: 'auth-mediation', beforeExchange: async () => { seen.push(await fx.process.request('provider-close', {})) } })
+  await fx.process.start()
+  await fx.process.close()
+  assert.deepEqual(seen, ['result'])
 })
