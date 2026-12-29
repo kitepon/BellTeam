@@ -40,6 +40,7 @@ import { AiControl, stopRegisteredWork } from './ai-control.mjs'
 import { prepareModuleRelease } from './module-release.mjs'
 import { createDiagnosticsFacade } from './diagnostics-facade.mjs'
 import { createWorkGraphFacade, createWorkGraphEffects } from './work-graph-facade.mjs'
+import { readSeatFallback } from './http-accounts-api.mjs'
 import { createActiveCounts, createCloneWorkspacePort, createSeatClonesEffects, createSeatClonesFacade } from './seat-clones-parent.mjs'
 import { createLatticeFacade, createLatticeEffects, lateAnswerText } from './lattice-facade.mjs'
 import { createLatticeReminders } from './lattice/reminders.mjs'
@@ -588,6 +589,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     soft: () => positive(readMemoryBudget()?.softPercent, 0.01), idleMs: () => positive(readMemoryBudget()?.idleMinutes, 60_000) })
   const goals = execution?.goals ?? new BotGoals({ transport, admitWork: () => aiControl.admit(), reportError: goalError })
   conversationPorts.transport = transport
+  // profiles.md "Model pill display label": a changed label redraws only the Bots that show that harness.
+  models.watchLabels?.(harness => {
+    const botIds = [...bots.values()].filter(bot => bot.harness === harness || readSeatFallback(transport, bot.id)?.harness === harness).map(bot => bot.id)
+    if (botIds.length) notify?.({ all: false, topics: ['bots'], botIds, roomIds: [] })
+  })
   const conversation = conversationAssembly ? { ...conversationAssembly.facade, assets: conversationAssembly.assets }
     : createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime, seatObservation: !execution,
       onLogCorruption: report => diagnostics.record({ code: report.code, module: 'conversation', diagnostic_log: JSON.stringify(report) }) })

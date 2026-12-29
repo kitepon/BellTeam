@@ -109,11 +109,13 @@ public sealed class SeatControlBar : StackPanel
 
     private static readonly IBrush FallbackFill = new SolidColorBrush(Color.Parse("#FFF1B8")), FallbackBorder = new SolidColorBrush(Color.Parse("#D9A400")), FallbackInk = new SolidColorBrush(Color.Parse("#3D2E00"));
 
+    // members/profiles.md "Model pill display label": the name comes from the shared helper.
     internal static string PillText(Bot bot)
     {
+        var name = ModelPill.Name(bot);
         if (bot.ActiveFallback is { } fallback)
-            return fallback.ReasoningEffort is { Length: > 0 } effort ? $"{fallback.Model} · {EffortText.Label(effort)}" : fallback.Model;
-        var label = string.IsNullOrEmpty(bot.Model) ? LinuxStrings.SeatControl_DefaultModel : bot.Model;
+            return fallback.ReasoningEffort is { Length: > 0 } effort ? $"{name} · {EffortText.Label(effort)}" : name;
+        var label = name.Length == 0 ? LinuxStrings.SeatControl_DefaultModel : name;
         if (bot.ReasoningEffort.Length != 0) label += $" · {EffortText.Label(bot.ReasoningEffort)}";
         return bot.FastMode ? label + " ⚡" : label;
     }

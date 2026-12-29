@@ -482,7 +482,7 @@ public sealed class SeatControlBar : StackPanel
     /// <summary>The bottom model pill's text: the fallback model and effort while the seat is in fallback, else the configured model, effort and fast mark.</summary>
     public static string ModelLabel(Bot bot)
     {
-        var model = bot.ActiveFallback?.Model ?? bot.Model; var effort = bot.ActiveFallback is { } fallback ? fallback.ReasoningEffort : bot.ReasoningEffort;
+        var model = ModelPill.Name(bot); var effort = bot.ActiveFallback is { } fallback ? fallback.ReasoningEffort : bot.ReasoningEffort;
         var label = string.IsNullOrEmpty(model) ? AppStrings.SeatControlBar_Refresh_6 : model;
         if (!string.IsNullOrEmpty(effort)) label += $" · {EffortText.Label(effort)}";
         if (bot.ActiveFallback is null && bot.FastMode) label += " ⚡";

@@ -18,6 +18,10 @@
       "port": "stop"
     },
     {
+      "module": "execution",
+      "port": "model-catalog"
+    },
+    {
       "module": "runtime",
       "port": "project-files"
     },

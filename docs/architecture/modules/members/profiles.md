@@ -95,3 +95,44 @@ Coalescing (BugHub MEMBERS_IPC_CAPACITY, t20): every `profiles.read` and every p
 Existence checks (2026-11-26): `profile.read {botId, summary:true}` returns the same fresh `{bot}` without the four image strings (`hasAvatar`/`hasAvatarLarge` kept, no version fields). The callers that only confirm a member exists or is authorized (seat identity, conversation `current`, `requireMember`, direct receipt, HTTP `exists`) read about 1 MB per Bot without it. An older child rejects the field with `MEMBERS_INPUT_INVALID`, so the parent retries without `summary`. The roster snapshot itself is not skipped inside the child: only the parent knows whether its projection is still available (`projection.unavailable()` can run while the same child stays alive). Every roster-changing root already snapshots before it returns, so a conversation dispatch may read the parent's available same-generation projection instead of asking the child for a new snapshot.
 
 単一配列をIPCへ追加せず、既streamの一件ごとの16MiB上限とactual completion寿命を維持する。600名metadataが合計16MiB超でも一snapshotで扱う。全体図の既registry接続内の修理なので、全体のport追加はない。
+
+## Model pill display label (`feat-chat-model-pill-display-label-20261229`, design)
+
+Owner, 2026-12-29 11:58 JST: the chat composer's model pill (configured model and `activeFallback`) shows the same name as the Fallback Settings screen (`gemini-pro-orchestrator` -> `Orchestrator (Carbon)`) on all four OSes, from the first chat paint.
+
+The Settings name is the model catalog's `display_name` (`LiveModelCatalog`, `GET /api/models`). A catalog read spawns a CLI query and has taken over 100 s, so the Bot list never awaits one.
+
+```mermaid
+flowchart LR
+  Reads["every successful catalog read<br/>(Settings, model change, miss fill)"] --> Labels["execution: LiveModelCatalog<br/>labels per harness, memory only"]
+  List["members.profiles-http<br/>GET /api/bots, GET /api/bots/:id"] -->|"labelOf(harness, model), synchronous"| Labels
+  Labels -->|"miss: one background read per CLI harness"| Aiterm["Aiterm CLI catalog"]
+  Labels -->|"labels changed"| Events["integration: /api/events topics ['bots']"]
+  List -->|"modelLabel"| App["apps: composer pill"]
+```
+
+### Contract
+
+| Port | Shape and failure | Owner |
+| --- | --- | --- |
+| `labelOf(harness, modelId)` | Synchronous, never throws, never waits: `string` (the trimmed `display_name`, stored only when it is a non-blank string, never `""`) or `null`. A miss starts one background `forHarness(harness)` (single flight per harness), only for the CLI catalog harnesses (`CATALOG_HARNESSES`). That excludes retired or unknown harness names and `gemini-web`: its list read drives a browser tab and, signed out, runs the auto-login and opens the Owner's login pane, so a Bot list request must never start it. Its labels come only from reads someone asked for (Settings, model change); until then the raw ID shows. After a read ends (success or failure) a further miss of the same harness starts no new read for 10 minutes, so an unknown or removed model cannot cause a read per list request. A failed read keeps the labels already held. `HARNESS_NOT_INSTALLED` (including the start-up `checking` state, which spawns nothing) does **not** start the quiet time, so the next miss asks again. The map is updated inside `forHarness`, so every successful read feeds it. This is the contracted port `model-catalog`: `execution` `provides` it, `members` `uses` it (both `module.json`s and the execution catalog doc change with the implementation). | execution (model catalog) |
+| `watchLabels(listener) -> stop` | Called with the harness whose label map changed. | execution |
+| `GET /api/bots` item; `bot` of `GET /api/bots/:id`, `POST /api/bots` and `PATCH /api/bots/:id` | `modelLabel` beside `model`, and `activeFallback.modelLabel` beside `activeFallback.model`. The key is absent when the model is empty, the label is unknown, or no catalog port is wired. `model` stays the only value saved or sent back; `modelLabel` is never an input. `createMemberProfileApi` takes an optional `models` port. | members |
+| wiring | Body passes the catalog to the Bot API; a label change sends `{all:false, topics:['bots'], botIds, roomIds:[]}` for the listed Bots whose harness or fallback harness (`readSeatFallback`) is that one, and nothing when there are none. Without `roomIds`, `http-events` widens the event to a full reload. | integration |
+| pill text | `nonEmpty(modelLabel) ?? model`; while `activeFallback` is present, `nonEmpty(activeFallback.modelLabel) ?? activeFallback.model` and never the configured `modelLabel`. Windows and Linux/Android share one `BellTeam.Core` helper. An empty model keeps today's default wording; effort and fast mark are appended as today. An older Body sends no key, so the raw ID shows. | each app |
+
+### State (one harness's labels)
+
+| State | Event | Next |
+| --- | --- | --- |
+| empty (Body start) | `labelOf` miss, CLI catalog harness | reading; the response has no key |
+| empty or held | `labelOf` miss, any other harness (`gemini-web`) | unchanged; the response has no key |
+| reading | `labelOf` miss | reading (no second read) |
+| reading | read succeeds | held; watchers called if the map changed |
+| reading | read fails | previous map (or empty); quiet for 10 minutes |
+| reading | `HARNESS_NOT_INSTALLED` / still checking | previous map (or empty); not quiet |
+| held / empty, quiet over | `labelOf` miss, CLI catalog harness | reading |
+| any | another successful catalog read | held with the newer map; watchers called if changed |
+| any | Body restart | empty |
+
+No persisted state and no guard: nothing is refused. Limits: the first list after a Body restart can show raw IDs until the background read ends and the `bots` event makes the app read again; a renamed model keeps its old label until some catalog read happens; a remote terminal seat is labelled from the Body's catalog and shows the raw ID when that catalog does not know it.
