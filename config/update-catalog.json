@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T10:02:04Z",
-  "expiresAt": "2027-01-05T10:02:04Z",
+  "publishedAt": "2026-12-29T10:14:07Z",
+  "expiresAt": "2027-01-05T10:14:07Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20",
-      "versionId": "sha256:229cac98504f36ec18452a66e27ec56e36ec62cad3341b39d707e01f527221ea",
+      "sourceCommit": "d69da03afccdc8b8483a11174680dcf8faa4fe15",
+      "versionId": "sha256:4135854a63c3109e55edc79bf60d6c402df3e1ae8c82a8750f9e059380d4c741",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:229cac98504f36ec18452a66e27ec56e36ec62cad3341b39d707e01f527221ea"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4135854a63c3109e55edc79bf60d6c402df3e1ae8c82a8750f9e059380d4c741"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵の工程表も同じ新しい版にそろえました。"
+        "Antigravityのモデル選びで、同じ考える深さが二重に表示される点を直し、モデルと深さを別々に選べるようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20",
-      "versionId": "sha256:229cac98504f36ec18452a66e27ec56e36ec62cad3341b39d707e01f527221ea",
+      "sourceCommit": "d69da03afccdc8b8483a11174680dcf8faa4fe15",
+      "versionId": "sha256:4135854a63c3109e55edc79bf60d6c402df3e1ae8c82a8750f9e059380d4c741",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:229cac98504f36ec18452a66e27ec56e36ec62cad3341b39d707e01f527221ea"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4135854a63c3109e55edc79bf60d6c402df3e1ae8c82a8750f9e059380d4c741"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵の工程表も同じ新しい版にそろえました。"
+        "Antigravityのモデル選びで、同じ考える深さが二重に表示される点を直し、モデルと深さを別々に選べるようにしました。"
       ]
     },
     {
