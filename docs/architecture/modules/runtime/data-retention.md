@@ -76,7 +76,7 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 | --- | --- | --- |
 | `transcripts` (30) | runtime | one session or Antigravity family. Kept: used by a running, hibernated or vanished seat (aiterm list; an unreadable record removes nothing), or not started by BellTeam (recorded working folder outside the BellTeam root, or none). Antigravity: `agy conversations clean --yes <id>`, then `brain/<id>/.system_generated`; generated media stays. Codex: `codex delete --force <UUID>` (test on a scratch `CODEX_HOME` first). Claude: the folder `<session>/` belongs to the item; when BellTeam must keep sessions longer than Claude does (move mode, or days over 30) it sets `cleanupPeriodDays` and puts the previous value back afterwards. |
 | `projects` (14) | runtime | deleted without a copy in both modes (rebuilt by tools): `node_modules`, `target`, `.venv`, `.next` beside their manifest, ignored and untracked, project unchanged, no process inside; `bots/<id>/.cache/{npm,pip,uv,go-build}` unchanged and no process inside. No other `.cache` folder. |
-| `audit` | auth-mediation (Rai) | copy closed request day files before the module's own 90-day expiry; nothing else changes |
+| `audit` | auth-mediation (Rai) | copy closed request day files before the module's own 90-day expiry; nothing else changes. Built (`src/retention/audit.mjs`, parent-only port of [auth-mediation](../auth-mediation/README.md)): `moveOnly`, no policy day, `list` ignores the period, `archived` is not counted as moved. It is the one exception to "nothing is deleted": if copying keeps failing, the 90-day expiry removes the file without a copy |
 | `lattice` (90) | Lattice (Ludmilla, Alice) | finished archived plans, through the Store's offload port (Lattice `dfd-store-offload.md`, audited). `remove` with a digest answers `changed` when files differ: export again and drop the superseded copy (only the copy matching `removed.digest` restores; `gone` returns that digest). `in_git` true: a copy stays in the chart's Git history, so never say it is deleted. A restored plan counts as fresh from `restored_at`. History lists stay visible; only details and notes are away. Built after the compaction release and then the port are released; the kind stays unlisted until then |
 
 `throughline.db` is not in scope: it is the memory that remains.
@@ -134,10 +134,10 @@ Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Goog
 | Key | English | Japanese |
 | --- | --- | --- |
 | delete | Data older than the period is deleted. It cannot be brought back. | 期間より古いデータは消します。元に戻せません。 |
-| move | Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. The copy there may be the only one. | 期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。 |
+| move | Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. The copy there may be the only one. The authentication audit records (callers, item names, folders, API paths; no secret values) are copied there too. | 期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）も保存先へコピーします。 |
 | chat | Older conversation history no longer appears on screen. | 古い会話の履歴は画面に表示されなくなります。 |
 | workdirs | Unused work folders are moved to your storage; a Bot brings one back when it needs it. | 使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。 |
-| unavailable | Nothing is being deleted: {reason} | 何も消していません。理由: {reason} |
+| unavailable | Nothing is being deleted: {reason} Authentication audit records still expire after 90 days. | 何も消していません。理由: {reason}。ただし認証の監査記録は90日で消えます。 |
 | no_choice | Nothing is deleted until you choose a method and save. | 方式を選んで保存するまで、何も消しません。 |
 
 ## Build order
