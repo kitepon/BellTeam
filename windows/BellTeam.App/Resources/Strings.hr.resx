@@ -1235,11 +1235,11 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dana</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Bez ograničenja</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Podaci stariji od zadanog razdoblja trajno će se izbrisati.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Podaci stariji od zadanog razdoblja kopirat će se na odredište i nakon provjere izbrisati s ovog poslužitelja. Preuzete biblioteke i generirane datoteke izbrisat će se bez kopiranja. Svatko tko ima pristup odredištu može čitati sadržaj. Kopija na odredištu može ostati jedina kopija.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Podatke starije od zadanog razdoblja kopiramo na odredište i nakon provjere brišemo s ovog poslužitelja. Preuzete biblioteke i generirane datoteke brišemo bez kopiranja. Svatko tko ima pristup odredištu može čitati sadržaj. Kopija na odredištu može biti jedina preostala kopija. Na odredište kopiramo i revizijske zapise o autentifikaciji (pozivatelj, naziv stavke, mapa i putanja API-ja, bez tajnih vrijednosti).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Povijest starih razgovora više se neće prikazivati.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nekorištene radne mape premjestit će se na odredište. Bot će ih vratiti po potrebi.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Nakon isteka roka uklanjaju se pojedinosti i bilješke dovršenih zadataka. Naslov i datumi ostaju. Kopije ostaju u Git povijesti plana.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Ništa nije izbrisano. Razlog: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ništa nije izbrisano. Razlog: {0}. Revizijski zapisi o autentifikaciji ipak se brišu nakon 90 dana.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Spremi</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Postavke NAS-a</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Poslužitelj</value></data>

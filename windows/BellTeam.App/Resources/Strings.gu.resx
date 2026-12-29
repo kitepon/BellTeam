@@ -1235,11 +1235,11 @@
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} દિવસ</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>સમયમર્યાદા વિના</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>નિર્ધારિત અવધિ કરતાં જૂનો ડેટા કાઢી નાખવામાં આવશે. તેને પાછો મેળવી શકાશે નહીં.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>નિર્ધારિત અવધિ કરતાં જૂનો ડેટા સંગ્રહસ્થાને કૉપિ કરી, ચકાસ્યા પછી આ સર્વર પરથી કાઢી નાખવામાં આવશે. ડાઉનલોડ કરેલી લાઇબ્રેરીઓ અને જનરેટ કરેલી ફાઇલો કૉપિ કર્યા વિના કાઢી નાખવામાં આવશે. સંગ્રહસ્થાન ખોલી શકતી કોઈપણ વ્યક્તિ તેમાંનો ડેટા વાંચી શકે છે. સંગ્રહસ્થાનની કૉપિ એકમાત્ર બૅકઅપ હોઈ શકે છે.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>નિર્ધારિત સમયગાળા કરતાં જૂનો ડેટા સંગ્રહસ્થાને કૉપિ કરી, ચકાસ્યા પછી આ સર્વર પરથી કાઢી નાખવામાં આવશે. ડાઉનલોડ કરેલી લાઇબ્રેરીઓ અને જનરેટ કરેલી ફાઇલો કૉપિ કર્યા વિના કાઢી નાખવામાં આવશે. સંગ્રહસ્થાન ખોલી શકતી કોઈપણ વ્યક્તિ તેની સામગ્રી વાંચી શકે છે. સંગ્રહસ્થાનની કૉપિ એકમાત્ર બૅકઅપ હોઈ શકે છે. પ્રમાણીકરણના ઑડિટ રેકોર્ડ (કૉલ કરનાર, આઇટમનું નામ, ફોલ્ડર અને API પાથ. ગુપ્ત મૂલ્યો સામેલ નથી) પણ સંગ્રહસ્થાને કૉપિ કરવામાં આવશે.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>જૂની વાતચીતનો ઇતિહાસ હવે સ્ક્રીન પર દેખાશે નહીં.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ઉપયોગમાં ન હોય તેવાં કાર્ય ફોલ્ડર સંગ્રહસ્થાને ખસેડવામાં આવશે. જરૂર પડ્યે Bot તેમને પાછાં લાવશે.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>નિર્ધારિત સમય વીતી ગયા પછી પૂર્ણ થયેલાં કાર્યોની વિગતો અને નોંધો દૂર થશે. શીર્ષક અને તારીખ રહેશે. ચાર્ટના Git ઇતિહાસમાં રહેલી નકલો પણ રહેશે.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>કંઈ કાઢી નાખ્યું નથી. કારણ: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>કંઈ કાઢી નાખ્યું નથી. કારણ: {0}. જોકે પ્રમાણીકરણના ઑડિટ રેકોર્ડ 90 દિવસ પછી કાઢી નાખવામાં આવશે.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>સાચવો</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS સેટિંગ્સ</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>સર્વર</value></data>

@@ -1235,11 +1235,11 @@ To želim nastaviti</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dni</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Brez omejitve</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Podatki, starejši od izbranega obdobja, bodo izbrisani. Tega ni mogoče razveljaviti.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Starejši podatki bodo kopirani na cilj in po preverjanju izbrisani s tega strežnika. Prenesene knjižnice in ustvarjene datoteke bodo izbrisane brez kopiranja. Kdor ima dostop do cilja, lahko prebere vsebino. Kopija na cilju je lahko edina preostala kopija.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Podatke, starejše od izbranega obdobja, kopiramo na cilj in jih po preverjanju izbrišemo s tega strežnika. Prenesene knjižnice in ustvarjene datoteke izbrišemo brez kopiranja. Vsebino lahko bere vsakdo z dostopom do cilja. Kopija na cilju je lahko edina varnostna kopija. Na cilj kopiramo tudi revizijske zapise preverjanja pristnosti (klicatelj, ime elementa, mapa in pot API-ja, brez skrivnih vrednosti).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Zgodovina starejših pogovorov ne bo več prikazana.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Neuporabljene delovne mape bodo premaknjene na cilj. Bot jih bo po potrebi vrnil.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Po izteku obdobja se odstranijo podrobnosti in zapiski dokončanih opravil. Naslovi in datumi se ohranijo. Kopije v zgodovini Git načrta se ohranijo.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič ni bilo izbrisano. Razlog: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič ni bilo izbrisano. Razlog: {0}. Revizijski zapisi preverjanja pristnosti pa se izbrišejo po 90 dneh.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Shrani</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Nastavitve NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Strežnik</value></data>
