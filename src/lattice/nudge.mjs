@@ -131,6 +131,8 @@ function taskMessage(entries, web, limit) {
 export const AGAIN_MIN = [1, 5, 15]
 // A Bot whose turn ended less than this ago is not swept: its async chart write or projection may not have landed yet (Trony 2026-12-20, NC-01..NC-04). Self-exits by elapsed time.
 export const POST_TURN_COOLDOWN_MS = 60_000
+// A main seat that began working less than this ago may not have run `todo start` yet: no seat clone for it (Owner 2026-12-29). Self-exits by elapsed time.
+export const CLONE_WORKING_GRACE_MS = 50_000
 export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
   unjudged = new Set(), independence = async () => null }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
@@ -259,12 +261,16 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   // Seat clones, step 2: after the main sends, so a slow conflict read never delays a nudge. Only while the main seat runs.
   const conflicts = new Map()
   const readConflicts = (projectId, plan) => { const id = `${projectId}/${plan}`; if (!conflicts.has(id)) conflicts.set(id, independence(projectId, plan).catch(() => null)); return conflicts.get(id) }
+  // An old body lacks the effect, and null or a future time is unknown: no grace (fail open).
+  const workingSinceOf = ids => effect('turns.workingSince', { botIds: ids }).then(value => value.workingSince ?? {}, () => ({}))
+  const warmingUp = since => { const nowMs = clock(); return typeof since === 'number' && Number.isFinite(since) && since >= 0 && since <= nowMs && nowMs - since < CLONE_WORKING_GRACE_MS }
   for (const [bot] of order) {
     const clone = clones.get(bot)
     if (!clone) continue
     const open = new Set(clone.open)
     if (!open.size || claude.has(bot) && places <= 0) continue
     if (await effect('turns.read', { botIds: [bot] }).then(value => value.turns[bot], () => 'unknown') !== 'working') continue
+    if (warmingUp((await workingSinceOf([bot]))[bot])) continue
     const demand = await demandOf(readyOrder(clone.own).filter(entry => open.has(keyOf(entry))), clone.leased, charts, readConflicts)
     if (!demand.length) continue
     const web = readFailed || geminiWeb.has(bot)
