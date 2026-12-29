@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T15:58:57Z",
-  "expiresAt": "2027-01-05T15:58:57Z",
+  "publishedAt": "2026-12-29T16:13:09Z",
+  "expiresAt": "2027-01-05T16:13:09Z",
   "releases": [
     {
       "componentId": "usage",
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
-      "versionId": "e19e3ede101170820743188b8e36810ee5698dabecb0d6b905c1fc74de1f9e11",
+      "sourceCommit": "da759acaaff330defce65f48a9ad3e8e8046ae8d",
+      "versionId": "f097d1af02948739b2aa192a2ae27b8f461bc3df5161c1ea2bbd1745fe2c7756",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155840Z/web-gateway-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz",
-          "bytes": 5646445,
-          "sha256": "e19e3ede101170820743188b8e36810ee5698dabecb0d6b905c1fc74de1f9e11"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T161246Z/web-gateway-da759acaaff330defce65f48a9ad3e8e8046ae8d-linux-amd64.tar.gz",
+          "bytes": 5646610,
+          "sha256": "f097d1af02948739b2aa192a2ae27b8f461bc3df5161c1ea2bbd1745fe2c7756"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155840Z/web-gateway-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11014,
-          "sha256": "6136af823b571de9c7ba2494b86ff451c2abc13b52e675f3b0b02bf1f5f4d27d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T161246Z/web-gateway-da759acaaff330defce65f48a9ad3e8e8046ae8d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11112,
+          "sha256": "feeef7a2a8b459424848bee90a6aa59cedc34c14baea90d11ffff563f287d995"
         },
-        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
+        "signerCommit": "da759acaaff330defce65f48a9ad3e8e8046ae8d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,14 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "作業画面のブラウザで、タップや入力の順番が崩れる不具合、画面の動画が消える不具合を直しました。",
-        "アドレス欄はEnterで開くようにし、iPhoneで入力時に画面が拡大しないようにしました。"
+        "作業画面の入力欄の案内文と、選択中の項目の文字を読みやすくしました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
-      "versionId": "dabb430ce9fd2d423c72a323339adf77a92bc4afcb5735c3881db53b3c13ad02",
+      "sourceCommit": "da759acaaff330defce65f48a9ad3e8e8046ae8d",
+      "versionId": "68d1335014c38195cb7fb498df3ea59283cceb67202c30454541a413ef303660",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -465,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155840Z/web-gateway-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz",
-          "bytes": 5646445,
-          "sha256": "dabb430ce9fd2d423c72a323339adf77a92bc4afcb5735c3881db53b3c13ad02"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T161246Z/web-gateway-da759acaaff330defce65f48a9ad3e8e8046ae8d-linux-arm64.tar.gz",
+          "bytes": 5646610,
+          "sha256": "68d1335014c38195cb7fb498df3ea59283cceb67202c30454541a413ef303660"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155840Z/web-gateway-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10912,
-          "sha256": "fcb63f7dd9ec298ede951093a7cce410f106df43ebc193535d14630f7cd2ae4c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T161246Z/web-gateway-da759acaaff330defce65f48a9ad3e8e8046ae8d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11065,
+          "sha256": "6fb0cd6fac68a75628f9cfdfd5c582fda65538e24ea90418e84280b72d1af4d6"
         },
-        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
+        "signerCommit": "da759acaaff330defce65f48a9ad3e8e8046ae8d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -483,8 +482,7 @@
         "containerUpdate": null
       },
       "changes": [
-        "作業画面のブラウザで、タップや入力の順番が崩れる不具合、画面の動画が消える不具合を直しました。",
-        "アドレス欄はEnterで開くようにし、iPhoneで入力時に画面が拡大しないようにしました。"
+        "作業画面の入力欄の案内文と、選択中の項目の文字を読みやすくしました。"
       ]
     },
     {
@@ -711,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
-      "versionId": "sha256:37cb186f94319298047ee26e3fd19917e07dba5891cbfc8c582383adc481f476",
+      "sourceCommit": "da759acaaff330defce65f48a9ad3e8e8046ae8d",
+      "versionId": "sha256:f285ef366240ddd19217b9fc2b00367ddbe56ac6554f962b48e59607036853a4",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:37cb186f94319298047ee26e3fd19917e07dba5891cbfc8c582383adc481f476"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f285ef366240ddd19217b9fc2b00367ddbe56ac6554f962b48e59607036853a4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -728,21 +726,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身が、ブラウザの操作を除いて、本体の席と同じ道具を使えるようにしました。",
-        "止めたコマンドの後始末が残って、本体の終了が遅れる不具合を直しました。"
+        "大きな検索や集計で、全員が共有する一時領域がいっぱいになる不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
-      "versionId": "sha256:37cb186f94319298047ee26e3fd19917e07dba5891cbfc8c582383adc481f476",
+      "sourceCommit": "da759acaaff330defce65f48a9ad3e8e8046ae8d",
+      "versionId": "sha256:f285ef366240ddd19217b9fc2b00367ddbe56ac6554f962b48e59607036853a4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:37cb186f94319298047ee26e3fd19917e07dba5891cbfc8c582383adc481f476"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f285ef366240ddd19217b9fc2b00367ddbe56ac6554f962b48e59607036853a4"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -751,8 +748,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身が、ブラウザの操作を除いて、本体の席と同じ道具を使えるようにしました。",
-        "止めたコマンドの後始末が残って、本体の終了が遅れる不具合を直しました。"
+        "大きな検索や集計で、全員が共有する一時領域がいっぱいになる不具合を直しました。"
       ]
     },
     {
