@@ -25,7 +25,7 @@ const LAUNCHED = new Set(['spawning', 'running', 'resuming'])
 // Seats that are (or may be) alive: addressable, and stopped by a stop.
 const ALIVE = new Set([...LAUNCHED, 'settling', 'standby'])
 // A reuse send refused without anything typed: the clone goes back to waiting.
-const SEND_REFUSED = new Set(['BOT_RATE_LIMIT_WAIT', 'AI_STOPPED', 'CLONE_LAUNCH_HELD_MEMORY', 'CLONE_LAUNCH_HELD_SEAT', 'CLONE_RESUME_UNAVAILABLE'])
+const SEND_REFUSED = new Set(['BOT_RATE_LIMIT_WAIT', 'AI_STOPPED', 'BOT_UPDATE_HOLD', 'BOT_BROWSER_WAIT', 'CLONE_LAUNCH_HELD_MEMORY', 'CLONE_LAUNCH_HELD_SEAT', 'CLONE_RESUME_UNAVAILABLE'])
 const REUSE_TEXT = 'Your earlier work was integrated and its worktrees removed. Start only ready tasks; create new worktrees with bellteam-clone-worktree <repoPath>.'
 
 export const cloneError = code => Object.assign(new Error(code), { code })
@@ -258,7 +258,12 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     return bot
   }
   const paced = botId => { const at = data.spawns[botId]?.at; return at <= now() && now() - at < SPAWN_GAP_MS }
-  const wake = clone => { if (clone.state === 'standby') { delete clone.idleSince; move(clone, 'running') } }
+  const wake = clone => {
+    if (clone.state !== 'standby') return
+    delete clone.idleSince
+    Object.assign(clone, { turns: 0, turnsSinceLaunch: 0, reminders: 0 })
+    move(clone, 'running')
+  }
   const waiting = clone => clone.state === 'standby' && !keysOf(clone).length
   const standbys = botId => all().filter(clone => clone.botId === botId && waiting(clone)).sort((a, b) => b.idleSince - a.idleSince)
   // The warmest standby clone that can take a turn now; no process starts, so spawn pacing does not apply.
@@ -345,6 +350,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     delete clone.idleSince
     move(clone, 'running')
     await save()
+    // CLONE_TASK.md carries this assignment too.
+    await workspace.createWorkspace(clone.cloneDir, taskText(clone)).catch(error => log('workspace', error))
     const send = Promise.resolve().then(() => execution.sendClone(clone.sessionName, clone.reusePrompt, { origin: 'sweep' }))
       .then(() => null, error => error)
       .then(error => locked(() => reuseOutcome(clone, idleSince, error)))
@@ -366,6 +373,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       await phaseOne(clone)
     } else if (error.effect === 'not_started' || SEND_REFUSED.has(error.code)) {
       clone.idleSince = idleSince
+      clone.offered = []
       move(clone, 'standby')
       arm(clone)
     }
@@ -443,6 +451,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       return bail(clone, true)
     }
     const settled = clone.settled
+    // A reply that arrives after the standby teardown still names what this clone worked on.
+    clone.pastTaskKeys = [...new Set([...clone.pastTaskKeys ?? [], ...settled.keys])]
     for (const key of settled.keys) delete clone.keys[key]
     clone.dropped = clone.dropped.filter(key => !settled.dropped.includes(key))
     for (const field of ['manifest', 'result', 'refusedAt', 'reason', 'reusePrompt', 'settled']) delete clone[field]
@@ -732,7 +742,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       if (clone.state === 'standby') {
         clone.idleSince = now()
         arm(clone)
-      } else await settleNow(clone)
+        // A stopped turn is the stop's to handle.
+      } else if (result !== 'stopped') await settleNow(clone)
     })
   }
   // Integration starts when the turn ends; the tick is the backstop.
@@ -816,7 +827,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       if (!clone || clone.botId !== botId) return { route: 'main', taskKeys: [], state: 'unknown' }
       if (['running', 'standby'].includes(clone.state)) return { route: 'clone', sessionName: clone.sessionName }
       if (QUEUES.has(clone.state)) return { route: 'wait' }
-      return { route: 'main', cloneNumber: clone.number, taskKeys: keysOf(clone), state: clone.state }
+      return { route: 'main', cloneNumber: clone.number, taskKeys: keysOf(clone).length ? keysOf(clone) : clone.pastTaskKeys ?? [], state: clone.state }
     },
     listActive: botId => all().filter(clone => clone.botId === botId && !CLOSED.has(clone.state))
       .map(clone => {

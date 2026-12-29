@@ -141,6 +141,7 @@ async function newCommits(run, baseSha) {
 const isDirty = async run => nul(await run('status', '--porcelain', '--ignored', '-z'))
   .some(entry => entry.startsWith('!! ') ? false : !cached(entry.slice(3)))
 
+const SAFETY_EMAIL = 'seat-clones@bellteam.invalid'
 const worktreeGit = (path, admin, options = []) => (...args) => git(path, `--git-dir=${admin}`, `--work-tree=${path}`, ...options, ...args)
 
 async function captureWorktree(run, record, commitDirty) {
@@ -150,11 +151,13 @@ async function captureWorktree(run, record, commitDirty) {
   if (dirty && commitDirty) {
     await run('add', '-A', '--', '.', ...EXCLUDES)
     if (lines(await run('diff', '--cached', '--name-only')).length) {
-      await run('-c', 'user.name=seat-clones', '-c', 'user.email=seat-clones@bellteam.invalid',
-        'commit', '--no-verify', '-qm', 'safety commit before clone fold')
+      await run('-c', 'user.name=seat-clones', '-c', `user.email=${SAFETY_EMAIL}`,
+        'commit', '--no-verify', `--author=seat-clones <${SAFETY_EMAIL}>`, '-qm', 'safety commit before clone fold')
       dirtyPreserved = true
     }
   }
+  // A safety commit made before a restart (the manifest not yet saved) is still one.
+  dirtyPreserved ||= !!(await run('log', '--no-merges', '--format=%H', `--author=${SAFETY_EMAIL}`, `${record.baseSha}..HEAD`)).trim()
   return {
     ...record,
     ...(dirty && !commitDirty && { dirty: true }),
@@ -211,6 +214,8 @@ export async function capture(cloneDir, { commitDirty = true } = {}) {
   }
   const files = [], repositories = []
   await walk(cloneDir, async (path, entry, isGit) => {
+    // gemini-web keeps its own session record at the clone folder's root; it is not work.
+    if (relative(cloneDir, path).split('/')[0] === '.gemini-web') return
     if (isGit) {
       if (!pointed.has(dirname(path))) repositories.push(relative(cloneDir, dirname(path)))
       return
@@ -300,7 +305,7 @@ export async function integrate(cloneDir, { manifest = null, merge = false } = {
 }
 
 // The folder of one recorded worktree, then its branch if merged. Only this clone's clone/<cloneId>-* branches are ever deleted.
-async function dropWorktree(cloneDir, { repoPath, worktreePath, branch }) {
+async function dropWorktree(cloneDir, { repoPath, worktreePath, branch, target }) {
   // Folder first, so prune sees the worktree as gone whatever happened to its .git.
   await rm(worktreePath, { recursive: true, force: true })
   // A git failure leaves at most an admin entry or a branch and never keeps the folder.
@@ -308,7 +313,14 @@ async function dropWorktree(cloneDir, { repoPath, worktreePath, branch }) {
     if (typeof repoPath !== 'string' || await orAbsent(lstat(repoPath), null) === null) return
     await git(repoPath, 'worktree', 'prune')
     if (!String(branch).startsWith(`clone/${basename(cloneDir)}-`) || !(await git(repoPath, 'branch', '--list', branch)).trim()) return
-    await git(repoPath, 'branch', '-d', branch)
+    try { await git(repoPath, 'branch', '-d', branch) }
+    catch (error) {
+      // -d judges against the repository's HEAD; the work was merged into target, often checked out elsewhere.
+      const head = await resolveRef(repoPath, `refs/heads/${branch}`)
+      if (!/not fully merged/u.test(error.stderr) || !target || !await resolveRef(repoPath, `refs/heads/${target}`)
+        || !await isAncestor(repoPath, head, `refs/heads/${target}`)) throw error
+      await git(repoPath, 'update-ref', '-d', `refs/heads/${branch}`, head)
+    }
   } catch (error) {
     // An unmerged branch surviving is the intended result of -d.
     if (!/not fully merged/u.test(error.stderr)) console.warn('seat-clones cleanup', worktreePath, error.message)

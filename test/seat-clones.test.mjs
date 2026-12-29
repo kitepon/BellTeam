@@ -855,6 +855,31 @@ test('a late confirm keeps the clone working, and a turn during a reuse send is 
   assert.equal(late.state(), undefined)
 })
 
+test('a gemini-web record is not work, a branch merged outside HEAD is removed, and a safety commit stays one', async t => {
+  const dir = await temp(t)
+  const repo = await repository(dir)
+  const linked = join(dir, 'linked')
+  sh(repo, 'worktree', 'add', '-q', '-b', 'side', linked)
+  const cloneDir = join(dir, 'work', '.clones', 'd1')
+  await createWorkspace(cloneDir, 'task')
+  await mkdir(join(cloneDir, '.gemini-web'))
+  await writeFile(join(cloneDir, '.gemini-web', 'session.json'), '{}')
+  const made = await addWorktree(cloneDir, linked, 'side')
+  await change(made.worktreePath, 'w\n', 'work')
+  const manifest = await captureReadOnly(cloneDir)
+  assert.equal(retained(manifest), false)
+  assert.equal((await integrate(cloneDir, { manifest, merge: true })).worktrees[0].outcome, 'merged')
+  await recycle(cloneDir, { manifest })
+  assert.equal(sh(repo, 'branch', '--list', made.branch), '')
+  assert.equal(existsSync(join(cloneDir, '.gemini-web', 'session.json')), true)
+
+  const again = await addWorktree(cloneDir, linked, 'side')
+  await writeFile(join(again.worktreePath, 'a.txt'), 'half done\n')
+  assert.equal((await capture(cloneDir)).worktrees[0].dirtyPreserved, true)
+  // The restart case: captured again, now clean.
+  assert.equal((await capture(cloneDir)).worktrees[0].dirtyPreserved, true)
+})
+
 test('recycle removes nothing when any worktree changed, and a reused clone takes a new branch name', async t => {
   const dir = await temp(t)
   const repo = await repository(dir)
