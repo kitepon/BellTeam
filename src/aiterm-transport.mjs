@@ -97,6 +97,12 @@ const RESUME_RETRY_MS = 60_000
 const SCREEN_SHARE_MS = 500
 // Claude's prompt cache lives one hour after the last turn.
 const PROMPT_CACHE_MS = 60 * 60_000
+// delivery-details.md "Stale verdict" (Owner 2026-12-30): a hibernated conversation over this many tokens starts fresh.
+const FRESH_CONTEXT_TOKENS = 200_000
+const CONTEXT_SIZE_LIMIT_MS = 2000
+const CONTEXT_USAGE_REQUEST = { type: 'control_request', request: { subtype: 'get_context_usage' } }
+const controlSuccess = (msg, id) => msg?.type === 'control_response' && msg.response?.request_id === id && msg.response?.subtype === 'success'
+  ? (msg.response.response ?? null) : undefined
 // pty_close {hibernate:true} answers about the seat itself (background work, no resume recipe): asking again before it works is futile.
 const SEAT_REFUSALS = new Set(['AGENT_BUSY', 'AGENT_HIBERNATE_UNAVAILABLE'])
 // A remote seat's refusal can arrive with the code only in the "aiterm: CODE: text" message (BugHub 829de1dc, 1,659: reason=none, AGENT_BUSY).
@@ -860,9 +866,12 @@ export class AitermTransport {
       ? await this.remoteSeats.handoffContext(bot.id) : await this.handoffContext(bot.project)
     const startupRules = await this.prepareStartup(bot, shortTermMemory, { membersLease })
     this.membersAdmission.assertLease(membersLease)
-    // Owner 2026-11-28 (fresh-wake-after-cache): a hibernated Claude seat idle past its 1-hour prompt cache with a long conversation starts fresh from Throughline memory.
+    // fresh-wake-after-cache (Owner 2026-11-28, 2026-12-30): a hibernated Claude seat over 200K tokens, or long and past its 1-hour prompt cache, starts fresh from Throughline memory.
     // Its observation is reused below so one wake observes once.
-    const staleSeen = !boundSession && !crossedProvider && harness === 'claude-code' ? await this.discardStaleHibernated(bot, version) : undefined
+    const staleSeen = !boundSession && !crossedProvider && harness === 'claude-code' ? await this.discardStaleHibernated(bot, version, () => {
+      this.membersAdmission.assertLease(membersLease)
+      admissionCheck?.()
+    }) : undefined
     const runtime = await this.captureLaunchRuntime()
     // Protects the wrong target: a terminal-bound member never starts in the server folder. Exit: an engine with the
     // terminals ports (next body start) drains the same queued ID.
@@ -1138,20 +1147,50 @@ export class AitermTransport {
     return session
   }
 
-  // Closes (discards) the hibernated record so the launch below starts fresh. Any unknown (no record, unreadable observation or
-  // Throughline, no time) leaves the record for the ordinary resume: nothing here can keep a seat from waking.
-  async discardStaleHibernated(bot, version) {
-    if (isRemoteBot(bot) || !this.seatActivity) return
-    let stale = false, seen
+  // delivery-details.md "Stale verdict": why the hibernated record should not be resumed ('size' / 'age'). Every unknown resumes, so
+  // nothing here can keep a seat from waking. `seen` is the observation taken, for the launch to reuse.
+  async staleSeat(bot) {
+    if (isRemoteBot(bot) || !this.seatActivity) return {}
+    let seen
     try {
       seen = await this.observe(bot)
-      stale = seen?.state === 'hibernated' && await this.seatActivity(bot.project).then(({ turns, lastCompletedAt }) =>
-        turns >= NIGHTLY_RESTART_TURNS && Number.isFinite(lastCompletedAt) && Date.parse(this.now()) - lastCompletedAt > PROMPT_CACHE_MS)
+      if (seen?.state !== 'hibernated') return { seen }
+      const { turns, lastCompletedAt } = await this.seatActivity(bot.project)
+      if (!Number.isFinite(lastCompletedAt)) return { seen }
+      if ((await this.readRuntimeLaunches())[this.session(bot)]?.contextTokens > FRESH_CONTEXT_TOKENS) return { seen, reason: 'size' }
+      if (turns >= NIGHTLY_RESTART_TURNS && Date.parse(this.now()) - lastCompletedAt > PROMPT_CACHE_MS) return { seen, reason: 'age' }
     } catch {}
-    if (!stale) return seen
+    return { seen }
+  }
+
+  // Closes (discards) the hibernated record so the launch below starts fresh.
+  async discardStaleHibernated(bot, version, admit = () => {}) {
+    const { seen, reason } = await this.staleSeat(bot)
+    if (!reason) return seen
+    // Observed again directly before the close: pty_close has no "only if hibernated".
+    const latest = await this.observe(bot).catch(() => null)
+    if (latest?.state !== 'hibernated') return latest ?? undefined
     this.requireStopVersion(bot.id, version)
-    process.stderr.write(`BellTeam Aiterm: hibernated seat past its prompt cache, starting fresh: ${bot.id}\n`)
+    admit()
+    process.stderr.write(`BellTeam Aiterm: hibernated seat ${reason === 'size' ? 'over 200K tokens' : 'past its prompt cache'}, starting fresh: ${bot.id}\n`)
     await this.changeSession(bot, 'pty_close', { session_id: this.session(bot) })
+  }
+
+  // The same verdict before the first send: pty_send would resume the record without passing wakeNow.
+  async hibernatedPastResume(bot, session) {
+    const fallback = fallbackSession(bot.id, session) ? await this.currentFallback(bot, session) : null
+    if (fallbackSession(bot.id, session) && !fallback) return false
+    if (HARNESS.get((fallback ? fallbackBot(bot, fallback) : bot).harness) !== 'claude-code') return false
+    return Boolean((await this.staleSeat(bot)).reason)
+  }
+
+  // The size a resume would re-read, asked of the live seat before the idle sweep hibernates it. No answer in time removes it.
+  async recordContextSize(bot, session) {
+    if (isRemoteBot(bot)) return
+    const record = (await this.readRuntimeLaunches())[session]
+    if (!record?.harness || baseHarness(record.harness) !== 'claude-code') return
+    const answer = await within(this.queryControl(session, CONTEXT_USAGE_REQUEST, controlSuccess), CONTEXT_SIZE_LIMIT_MS).catch(() => null)
+    await this.patchRuntimeLaunch(session, { contextTokens: Number.isFinite(answer?.totalTokens) ? answer.totalTokens : undefined })
   }
 
   // configuration-delivery.md (a469g): Aiterm 0.70.81 resumes a fast seat that already runs a turn without restoring fast. The turn is
@@ -1709,6 +1748,31 @@ export class AitermTransport {
     throw Object.assign(new Error('SEAT_CONTROL_INVALID'), { code: 'SEAT_CONTROL_INVALID', status: 400 })
   }
 
+  // One control request on a live machine stream; null on any failure or after 1.5 s of polling.
+  async queryControl(session_id, line, matchResponse) {
+    try {
+      const before = (await this.client.call('stream_read', { session_id, max_lines: 1000, wait_ms: 0 }, INSPECT_READ))?.structuredContent
+      let cursor = before?.cursor
+      const sent = (await this.client.call('stream_send', { session_id, lines: [line] }))?.structuredContent
+      const reqId = sent?.items?.[0]?.request_id
+      if (!reqId) return null
+      const deadline = Date.now() + 1500
+      while (Date.now() < deadline) {
+        const poll = (await this.client.call('stream_read', { session_id, ...(cursor ? { cursor } : {}), max_lines: 200, wait_ms: 300 }, INSPECT_READ))?.structuredContent
+        if (poll?.cursor) cursor = poll.cursor
+        for (const raw of poll?.lines ?? []) {
+          if (!raw.includes(reqId)) continue
+          try {
+            const parsed = JSON.parse(raw)
+            const matched = matchResponse(parsed, reqId)
+            if (matched !== undefined) return matched
+          } catch { /* ignore non-JSON */ }
+        }
+      }
+    } catch { /* best-effort inspection */ }
+    return null
+  }
+
   async seatInspect(bot) {
     const target = this.resolveBot?.(bot.id) ?? bot
     const session_id = this.session(target)
@@ -1734,37 +1798,11 @@ export class AitermTransport {
     const initialRead = (await this.client.call('stream_read', { session_id, max_lines: 1, wait_ms: 0 }, INSPECT_READ).catch(() => null))?.structuredContent
     if (initialRead?.state?.effective) base.effective = initialRead.state.effective
 
-    const queryControl = async (line, matchResponse) => {
-      try {
-        const before = (await this.client.call('stream_read', { session_id, max_lines: 1000, wait_ms: 0 }, INSPECT_READ))?.structuredContent
-        let cursor = before?.cursor
-        const sent = (await this.client.call('stream_send', { session_id, lines: [line] }))?.structuredContent
-        const reqId = sent?.items?.[0]?.request_id
-        if (!reqId) return null
-        const deadline = Date.now() + 1500
-        while (Date.now() < deadline) {
-          const poll = (await this.client.call('stream_read', { session_id, ...(cursor ? { cursor } : {}), max_lines: 200, wait_ms: 300 }, INSPECT_READ))?.structuredContent
-          if (poll?.cursor) cursor = poll.cursor
-          for (const raw of poll?.lines ?? []) {
-            if (!raw.includes(reqId)) continue
-            try {
-              const parsed = JSON.parse(raw)
-              const matched = matchResponse(parsed, reqId)
-              if (matched !== undefined) return matched
-            } catch { /* ignore non-JSON */ }
-          }
-        }
-      } catch { /* best-effort inspection */ }
-      return null
-    }
+    const queryControl = (line, matchResponse) => this.queryControl(session_id, line, matchResponse)
 
     if (observedHarness === 'claude-machine') {
       const [ctx, mcp] = await Promise.all([
-        queryControl(
-          { type: 'control_request', request: { subtype: 'get_context_usage' } },
-          (msg, id) => msg?.type === 'control_response' && msg.response?.request_id === id && msg.response?.subtype === 'success'
-            ? (msg.response.response ?? null) : undefined,
-        ),
+        queryControl(CONTEXT_USAGE_REQUEST, controlSuccess),
         queryControl(
           { type: 'control_request', request: { subtype: 'mcp_status' } },
           (msg, id) => msg?.type === 'control_response' && msg.response?.request_id === id && msg.response?.subtype === 'success'
@@ -1823,6 +1861,7 @@ export class AitermTransport {
     // 休止・閉じている間の送信は、設定変更と同じ順序で、終わってから通常の不達復旧へ進める。
     return this.memberOperation(bot, () => this.activity.configurationChanges.track(bot.id, (async () => {
       const session = this.session(bot)
+      await this.recordContextSize(bot, session)
       try { await this.changeSession(bot, 'pty_close', { session_id: session, hibernate: true }) } catch (error) {
         const code = error?.aitermErrorCode ?? error?.code ?? /^(?:aiterm: )?([A-Z][A-Z0-9_]+):/u.exec(String(error?.message ?? ''))?.[1]
         if (code === 'AGENT_BUSY') return false
@@ -3079,10 +3118,14 @@ export class AitermTransport {
 
   // A configure that landed moves the recorded settings (capturedAt and the rest of the launch record stay).
   recordSeatSettings(session, bot) {
+    return this.patchRuntimeLaunch(session, { settings: seatSettings(bot) })
+  }
+
+  patchRuntimeLaunch(session, patch) {
     const pending = this.runtimeLaunchQueue.then(async () => {
       const launches = await this.readRuntimeLaunches()
       if (!launches[session]) return
-      launches[session] = { ...launches[session], settings: seatSettings(bot) }
+      launches[session] = { ...launches[session], ...patch }
       if (this.runtimeLaunchesPath) {
         await mkdir(dirname(this.runtimeLaunchesPath), { recursive: true, mode: 0o700 })
         await writeAtomic(this.runtimeLaunchesPath, { schema: 'bellteam.runtime-launches.v1', launches })
@@ -3180,7 +3223,8 @@ export class AitermTransport {
         if (executionJob) executionJob.nativeSession = session
         // Aiterm's pty_send resumes a hibernated record under its SAVED harness and accepts the input, so a harness change never meets
         // the refusal below: a hibernated seat of another harness takes the refusal's recovery (close, start fresh) before any send.
-        if (await this.hibernatedOtherHarness(bot, session) || await this.hibernatedStaleSettings(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness or settings'),
+        if (await this.hibernatedOtherHarness(bot, session) || await this.hibernatedStaleSettings(bot, session)
+          || !setupTest && !executionJob?.execution && await this.hibernatedPastResume(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness or settings'),
           { code: 'AGENT_SESSION_REQUIRED', aitermResponseReturned: true, effect: 'not_started' })
         if (!setupTest) { await this.keepTurbo(bot, session, { beforeSend: true }); check() }
         result = await this.sendToSession(session, message, imageFiles, check, executionJob?.native?.client, executionJob)

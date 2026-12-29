@@ -112,10 +112,56 @@ Every exit of this recovery writes one stderr line `BellTeam Aiterm send recover
 |---|---|
 | `state=hibernated` (same harness, Aiterm holds the conversation and the resume recipe) | No close. The ordinary `wake` (`agent_launch`, same session name, this launch's login and seat credential) resumes the same conversation; then the same words are sent. The wake of a local hibernated record sends no `env_vars` (the launcher process still carries the full Bot environment): Aiterm keeps the record's saved env names (non-secret values from the saved recipe, secret names from that process; a name added after the record was launched is not applied until a fresh launch, aiterm-mcp contract confirmed by Elegg 2026-12-13), while any `env_vars` whose name set differs from the saved one is refused as `AGENT_RESUME_CONFLICT` (aiterm-mcp `core.ts` resume validation). Execution adds names over time (`CLAUDE_CODE_DISABLE_AUTO_MEMORY` since 2026-12-11), so a name-set send breaks every record launched before the addition (BugHub 3beb1932-r11, bot-a5022c62 record e2d3f40f). A launch after the refused-resume close is fresh and sends the names again. A launch right after this transport plain-closed the seat (`plainClosed`, set by a `pty_close` without hibernate, cleared by the next `agent_launch` or a hibernate close) is fresh too and does not observe the record again: the close just removed it. Any other local wake observes the record once (a wake reuses the observation it already took, e.g. the stale-hibernated check or the codex/ACP check) |
 | `state=hibernated` of a different harness (non-fallback session, e.g. hibernated `claude-machine` after switching the Bot to `antigravity`) | Close the old hibernated record (`pty_close`, no `hibernate: true`) and start fresh under the Bot's saved harness, avoiding `AGENT_RESUME_CONFLICT` on ACP harnesses where `wakeNow` does not auto-close on resume refusal. Aiterm's `pty_send` resumes a hibernated record under its SAVED harness (aiterm 0.70.142: no `AGENT_SESSION_REQUIRED`), so there is no refused send for a Codex record: when the runtime record of the session names another base harness than the saved one, `hibernatedOtherHarness` observes the seat BEFORE the first send and, if hibernated, raises the same refusal (typed `AGENT_SESSION_REQUIRED`, not started) so this row applies. Same base harness: no extra observe for this check (a Turbo cursor/grok machine seat is observed before the send by its own rule, [seat-capabilities.md](modules/execution/seat-capabilities.md) "Turbo baseline"). An unreadable observation (`observed` null) never throws: it takes the ordinary wake path |
-| `state=hibernated`, Claude, container seat, and Throughline (`observer-read`, the seat's project) says >= 20 completed turns AND the newest `completed_at` is over 60 min ago (fresh-wake-after-cache, Owner 2026-11-28: the 1-hour prompt cache is gone, a resume re-reads the whole long conversation at full price) | Checked once in `wakeNow` before `agent_launch` (`discardStaleHibernated`, stop version checked): `pty_close` of the record, one stderr line `hibernated seat past its prompt cache, starting fresh`, then the launch starts a new conversation with Throughline short-term memory. Unknown (no record, observation or Throughline unreadable, no time, remote seat) or < 20 turns or within 60 min: no close, the row above. No timer: the 10-min hibernate and the 03:00 restart are unchanged |
+| `state=hibernated`, Claude **main** seat of the container, and the stale verdict below is "fresh" (fresh-wake-after-cache: Owner 2026-11-28, the 1-hour prompt cache is gone and a resume re-reads the whole conversation at full price; Owner 2026-12-30, over 200K tokens a resume is not worth it even while the cache is alive) | `pty_close` of the record (stop version checked), one stderr line `hibernated seat past its prompt cache, starting fresh` (age) or `hibernated seat over 200K tokens, starting fresh` (size), then the launch starts a new conversation with Throughline short-term memory. Verdict "resume": no close, the row above. State x event: "Stale verdict" below |
 | That resume refused by Aiterm (`AGENT_RESUME_CONFLICT`, `AGENT_RESUME_UNCONFIRMED`, `AGENT_RESUME_FAILED` in `wakeNow`) | Close the record and start fresh, as before (Owner 2026-11-07: a delivery wakes the seat; it fails only when the wake fails). One stderr line `hibernated seat not resumed, starting fresh` |
 | The launch outcome is unknown (no answer from Aiterm, or `AGENT_LAUNCH_UNCONFIRMED`), or a stop / admission change / closed members lease seen before or after the resume (also after a returned refusal) | Nothing closed; the delivery fails as a launch failure and the next delivery decides again from a new observation |
 | Any other record without a running turn (failed, vanished, live but refusing) | Close and start fresh (unchanged) |
+
+#### Stale verdict (fresh-wake-after-cache)
+
+Inputs, all about the hibernated record of the Bot's current session:
+
+| Input | Source | Unknown when |
+|---|---|---|
+| `size`: tokens the conversation re-reads | `contextTokens` in that session's entry of `execution-runtime-launches.json`. `closeIdle` writes it just before its `pty_close {hibernate:true}`: the live seat's `get_context_usage` control request only (the query `seatInspect` also makes), field `totalTokens`, with one 2 s limit on the whole query because deliveries wait on the sweep meanwhile. A failed, late or non-numeric answer removes the field; the hibernate goes on either way. A new launch of the session rewrites the entry, so the field never crosses into a new conversation | Every harness other than `claude-machine` (terminal `claude-code` seats included), a record hibernated by anything but `closeIdle` and never sized before, an entry from an older engine |
+| `age`: time since the newest completed turn | Throughline `observer-read` of the seat's project (`completed_at`) | Throughline unreadable or no time |
+| `turns`: completed turns, counted up to 20 | the same read | Throughline unreadable |
+
+| `age` | `turns` | `size` | Verdict |
+|---|---|---|---|
+| unknown (Throughline unreadable, or no completed turn) | any | any | resume |
+| known | any | over 200,000 | fresh (size) |
+| over 60 min | 20 or more | 200,000 or less, or unknown | fresh (age) |
+| over 60 min | under 20 | 200,000 or less, or unknown | resume |
+| 60 min or less | any | 200,000 or less, or unknown | resume |
+
+Size over 200,000 starts fresh whatever the turns, before and after 60 min (Trony 2026-12-30). An unknown `age` resumes because a fresh start would either have no Throughline memory or fail to read it.
+
+Scope: local `claude-code` / `claude-machine` main seats, the same seats as before, fallback steps included. Remote seats, other harnesses, clones ([clone-seats.md](modules/execution/clone-seats.md)) and a wake pinned to a given session never get a verdict. No setting and no screen.
+
+The verdict is taken at both places that resume a hibernated record, with one predicate:
+
+The order is: observe (only a hibernated record goes on), read `age`, `turns` and `size`, then, before a close, observe again as the last step. Anything but `hibernated` then means no close and the ordinary path, because `pty_close` has no "only if hibernated" condition. The close also checks the stop version, the members lease and the admission.
+
+- `dispatch`, before the first `pty_send`, beside `hibernatedOtherHarness`, with the exclusions of `wakeNow` (setup test, bound execution, fallback session without a live plan, remote): `pty_send` can resume a hibernated record inside the call, so `wakeNow` alone is not on every wake's path. "fresh" raises the same not-started refusal, which takes `wake_hibernated` into `wakeNow`.
+- `wakeNow`, before `agent_launch` (`discardStaleHibernated`): restart, configuration and recovery wakes.
+
+The restart resume of a turn that was running (`resumePreviouslyActive`) is not a wake of a resting seat and takes no verdict.
+
+| Seat state | Event | Next state |
+|---|---|---|
+| live, idle | idle sweep, hibernate accepted | hibernated; `size` recorded or removed |
+| live, idle | idle sweep, `AGENT_BUSY` or no answer | live; the next sweep records again |
+| live, idle | idle sweep, hibernate refused | closed (unchanged); the next launch rewrites the entry |
+| live (idle or busy) | delivery, restart, configuration | unchanged behavior: no verdict, never closed by this rule |
+| hibernated | delivery or wake, verdict "resume" | live, same conversation |
+| hibernated | delivery or wake, verdict "fresh" | closed, then live with a new conversation and the same words |
+| hibernated | delivery, observation unreadable | no verdict: the ordinary send, as today |
+| hibernated | stop or admission change before the close | hibernated; nothing closed |
+| closed by the verdict | launch fails or has no answer | no record; the delivery fails as a launch failure and the next one launches fresh |
+| hibernated | body or engine restart | hibernated; `contextTokens` is read back from the file |
+
+Known limit: `size` is as of the last sweep hibernate. A seat that `pty_send` resumed and something other than the sweep hibernated again keeps the earlier value.
 
 Known limit: a Bot whose model or effort was changed while its seat was hibernated gets `AGENT_RESUME_CONFLICT` and a fresh conversation on the new settings. Proof of "same conversation" is the vendor transcript (same session file grows), never the answer text.
 
