@@ -6,6 +6,7 @@ using Kitepon.LoginBilling.Desktop;
 namespace BellTeam.Tests;
 
 // login-billing 1.76 B1/D1.5: without a paid period only the first setup's guide Bot may use AI, and a refusal sends nothing.
+[Collection("AccountState")]
 public sealed class AiGateTests
 {
     private sealed class BrokenStore : IPassStore

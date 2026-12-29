@@ -11,6 +11,7 @@ using BellTeam.Core;
 namespace BellTeam.Tests;
 
 // a485, C-04 (app-sessions.md sections 2 and 4): the console code, the Bearer header, the DPAPI token file, the code screen. Cases follow the Linux AppLoginTests.
+[Collection("AccountState")]
 public sealed class AppLoginTests
 {
     private sealed class Server(params string[] polls) : HttpMessageHandler
