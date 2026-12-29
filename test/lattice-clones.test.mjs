@@ -48,7 +48,7 @@ test('sweep: no clone while the main seat has worked under 50 s, even right afte
   assert.throws(() => validateLatticeEffect('turns.workingSince', { botIds: [] }), { code: 'LATTICE_INVALID' })
 })
 
-test('sweep: no clone for a task created under 50 s ago, nor for its direct conflict partner; unknown creation time fails open', async () => {
+test('sweep: no clone for a task created under 120 s ago, nor for its direct conflict partner; unknown creation time fails open', async () => {
   const held = { available: true, heldTaskKeys: [], leasedTaskKeys: [], openKeys: ['alpha/p/t1', 'alpha/p/t2', 'alpha/p/t3'] }
   const cards = [card('t1', 'ready'), card('t2', 'ready'), card('t3', 'ready')]
   const iso = ms => new Date(ms).toISOString(), fresh = iso(1_000_000 - CLONE_TASK_ADDED_GRACE_MS + 1), old = iso(1_000_000 - CLONE_TASK_ADDED_GRACE_MS)
