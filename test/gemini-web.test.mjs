@@ -328,6 +328,18 @@ test('assembly: seat-mcp gets the seat header, login wait ends by itself when th
   assert.deepEqual(events, ['login_required', 'ready'])
 })
 
+test('assembly: a clone gets the call-bridge backend as the Bot, with its own seat header (seat-clones §3)', async () => {
+  const made = []
+  const mcpBackend = opts => { made.push(opts); return { init: async () => {}, names: () => [], call: async () => '', close: async () => {} } }
+  const cdp = { send: async () => { throw new Error('tab gone') } }
+  const tab = { acquire: async () => ({ cdp }), acquireFork: async () => ({ cdp, close: async () => {} }), requestOwnerLogin: async () => ({ ok: true }) }
+  const dir = await mkdtemp(join(tmpdir(), 'gw-'))
+  const cwd = join(dir, 'work', '.clones', '0123456789ab')
+  const seat = createGeminiWebSeat({ pseudoMcp: true, userTools: () => [], geminiTab: tab, launchContext: async () => 'CTX', projectRoot: () => dir, internalPort: 4181, callBridgeEnabled: true, mcpBackend, seatRunner: () => localRun })
+  await assert.rejects(seat.run({ mode: 'clone', botId: 'b', sessionName: 'b-clone-0123456789ab', cwd, text: 'task', addendumPrompt: 'a' }), /tab gone/u)
+  assert.deepEqual(made.map(m => m.headers), [{ 'X-Bellteam-Seat': 'b-clone-0123456789ab' }, { 'X-Call-Bridge-Caller-Id': 'b', 'X-Bellteam-Seat': 'b-clone-0123456789ab' }])
+})
+
 test('gw04f: chatUrlOf keeps only /app/<chatId>; awaitReply re-reads the SPA url so the root /app is never saved', async () => {
   assert.equal(chatUrlOf('https://gemini.google.com/app'), null)
   assert.equal(chatUrlOf('https://gemini.google.com/app?hl=ja'), null)
