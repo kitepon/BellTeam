@@ -244,11 +244,11 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private void Attached()
     {
         if (TopLevel.GetTopLevel(this) is not { } top) return;
-        // The soft keyboard covers the bottom of the page: lift the page by the height it occupies so the focused field stays visible.
+        // Android 15+ (edge-to-edge) leaves the window full height under the keyboard, so the page is lifted here; older versions already shrink it (AdjustResize), and lifting again doubles the gap.
         if (top.InputPane is { } pane) pane.StateChanged += (_, e) =>
         {
             if (retired) return;
-            root.Margin = new Thickness(0, 0, 0, e.NewState == Avalonia.Controls.Platform.InputPaneState.Open ? e.EndRect.Height : 0);
+            root.Margin = new Thickness(0, 0, 0, e.NewState == Avalonia.Controls.Platform.InputPaneState.Open && OperatingSystem.IsAndroidVersionAtLeast(35) ? e.EndRect.Height : 0);
             DispatcherTimer.RunOnce(() => Reveal(top.FocusManager?.GetFocusedElement() as Control), TimeSpan.FromMilliseconds(150));
         };
         top.BackRequested += (_, e) =>
