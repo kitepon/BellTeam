@@ -50,6 +50,7 @@
   ],
   "source": [
     "src/auth-mediation/core.mjs",
+    "src/auth-mediation/audit-log.mjs",
     "src/auth-mediation/policy.mjs",
     "src/auth-mediation/items.mjs",
     "src/auth-mediation/env.mjs",
@@ -81,6 +82,7 @@
     "scripts/auth-mediation/opend-unlock.mjs",
     "scripts/auth-mediation/auth-admin",
     "test/auth-mediation-audit-tail.test.mjs",
+    "test/auth-mediation-audit-log.test.mjs",
     "test/auth-mediation-browser-login.test.mjs",
     "test/auth-mediation-caller-sockets.test.mjs",
     "test/auth-mediation-clients.test.mjs",

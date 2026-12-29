@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile, readFile } from 'node:fs/promises'
+import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -34,7 +34,8 @@ async function fixture({ token = true } = {}) {
   const dispatcher = createAuthMediationDispatcher({ core: service })
   await dispatcher.control('initialize', { generation, mode: 'bootstrap' }); await dispatcher.control('resume', {})
   const call = (method, params) => dispatcher.dispatch(method, params, { generation }, effect)
-  return { call, dir, ran: () => ran, stored: () => stored }
+  const audit = async () => (await call('admin', { botId: 'bot-admin', verb: 'audit' })).lines
+  return { call, audit, dir, ran: () => ran, stored: () => stored }
 }
 
 test('protocol shapes are exact', () => {
@@ -59,7 +60,7 @@ test('MCP path runs the one command, redacts the secret, audits without values',
   const r = await f.call('resolve', { command: ['node', 'app.mjs'], args: ['--flag'], cwd: '/srv/bellteam/bots/bot-a', via: 'mcp', botId: 'bot-a' })
   assert.equal(r.outcome, 'granted'); assert.equal(r.stdout, 'key=[redacted:API_KEY]'); assert.equal(r.exit_code, 0)
   assert.deepEqual(f.ran().argv, ['node', 'app.mjs', '--flag']); assert.deepEqual(f.ran().env, { API_KEY: SECRET })
-  assert.ok(!(await readFile(join(f.dir, 'audit.jsonl'), 'utf8')).includes(SECRET))
+  const audited = await f.audit(); assert.equal(audited.length, 1); assert.ok(!audited.join().includes(SECRET))
   const denied = await f.call('resolve', { command: ['node', 'other.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'mcp', botId: 'bot-a' })
   assert.equal(denied.outcome, 'denied')
 })
@@ -76,6 +77,9 @@ test('container socket gets env back, identity from peer cwd; no token = error u
   assert.deepEqual(await f.call('status', {}), { state: 'ready' })
   assert.deepEqual((await f.call('resolve', req)).env, { API_KEY: SECRET })
   assert.equal((await f.call('admin', { botId: 'bot-admin', verb: 'token.clear' })).outcome, 'ok'); assert.equal(f.stored(), null)
+  await f.call('admin', { botId: 'bot-admin', verb: 'flush' }); await f.call('admin', { botId: 'bot-admin', verb: 'token.clear' })
+  const changes = (await f.audit()).map(l => JSON.parse(l)).filter(l => l.via === 'admin' && l.outcome !== 'denied')
+  assert.deepEqual(changes.map(l => l.outcome), ['token.set', 'token.clear', 'flush', 'token.clear']); assert.ok(!JSON.stringify(changes).includes('tok2'))
 })
 
 test('MCP tool: one fixed command, the seat Bot ID comes from the seat, not the arguments', async () => {
@@ -143,8 +147,8 @@ test('a long MCP run does not block a socket caller, and each call keeps its own
 })
 
 test('audit lines carry the call\'s wait_ms from the queue store, and none outside a queued call', async () => {
-  const { call, dir } = await fixture(), req = { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'container-socket' }
-  const lines = async () => { await new Promise(r => setTimeout(r, 20)); return (await readFile(join(dir, 'audit.jsonl'), 'utf8')).trim().split('\n').map(l => JSON.parse(l)) }
+  const { call, audit } = await fixture(), req = { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'container-socket' }
+  const lines = async () => (await audit()).map(l => JSON.parse(l))
   await call('resolve', req); const before = (await lines()).length
   await queueStore.run({ wait_ms: 1234 }, () => call('resolve', req))
   const all = await lines(); assert.equal(all.slice(0, before).some(l => 'wait_ms' in l), false); assert.ok(all.length > before); assert.ok(all.slice(before).every(l => l.wait_ms === 1234))

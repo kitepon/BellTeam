@@ -38,7 +38,7 @@ test('lab: the approved member is the only admin, one key item is served from th
   const ownerPath = join(dir, 'owner.json') // neither the owner file nor persisted admins have power in a lab
   await writeFile(ownerPath, JSON.stringify({ admins: ['bot-a5022c62'], vault: 'v' }), { mode: 0o644 })
   await writeFile(join(dir, 'policy'), JSON.stringify({ admins: ['bot-a5022c62'] }))
-  const service = createAuthMediationService({ policyPath: join(dir, 'policy'), auditPath: join(dir, 'audit'), lab: LAB, ownerPath, ownerUid: process.getuid(), appendLine: async () => {} })
+  const service = createAuthMediationService({ policyPath: join(dir, 'policy'), auditPath: join(dir, 'audit'), lab: LAB, ownerPath, ownerUid: process.getuid() })
   const admin = (cwd, verb, args = {}) => service.admin({ cwd, verb, args }, effect)
   assert.equal((await admin(MEMBER, 'show')).outcome, 'ok')
   assert.deepEqual((await admin(MEMBER, 'show')).policy.admins, [LAB.botId])
@@ -64,7 +64,7 @@ test('lab: the approved member is the only admin, one key item is served from th
 
 test('outside a lab the ordinary route is unchanged: persisted admins, no lab provider', async () => {
   await writeFile(join(dir, 'policy2'), JSON.stringify({ admins: ['bot-a5022c62'] }))
-  const service = createAuthMediationService({ policyPath: join(dir, 'policy2'), auditPath: join(dir, 'audit2'), ownerPath: join(dir, 'no-owner'), appendLine: async () => {}, runOp: async () => { throw new Error('op') } })
+  const service = createAuthMediationService({ policyPath: join(dir, 'policy2'), auditPath: join(dir, 'audit2'), ownerPath: join(dir, 'no-owner'), runOp: async () => { throw new Error('op') } })
   const effect = async method => method === 'members.roots' ? { roots: { 'bot-a5022c62': '/seat/sakura', [LAB.botId]: MEMBER } } : assert.fail(method)
   assert.equal((await service.admin({ cwd: '/seat/sakura', verb: 'show', args: {} }, effect)).outcome, 'ok')
   assert.equal((await service.admin({ cwd: MEMBER, verb: 'show', args: {} }, effect)).outcome, 'denied')

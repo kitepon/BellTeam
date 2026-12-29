@@ -30,7 +30,7 @@ test('owner file: absent is silent; only the exact shape from the right owner is
 
 test('owner file: live grant and revocation, never persisted by admin writes', async () => {
   const policyPath = join(dir, 'policy.json'), ownerPath = join(dir, 'owner.json')
-  const service = createAuthMediationService({ policyPath, auditPath: join(dir, 'audit'), ownerPath, ownerUid: me, appendLine: async () => {} })
+  const service = createAuthMediationService({ policyPath, auditPath: join(dir, 'audit'), ownerPath, ownerUid: me })
   const effect = async method => method === 'members.roots' ? { roots: { 'bot-aaaaaaaa': '/seat/a' } } : { unavailable: true }
   const admin = (verb, args = {}) => service.admin({ cwd: '/seat/a', verb, args }, effect)
   assert.equal((await admin('show')).outcome, 'denied') // no owner yet

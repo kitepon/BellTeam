@@ -105,7 +105,8 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
       if (!registration?.key) return { outcome: 'error', error: 'entry needs device, account, field' + (verb === 'entry.register' ? ', an https origin, user, label and an Ed25519 device_key.' : '.') }
       policy.direct_entries ??= {}
       if (verb === 'entry.register') policy.direct_entries[registration.key] = registration.value
-      else delete policy.direct_entries[registration.key]    } else if (verb === 'flush') { items.flush(args.command); return { outcome: 'ok' } }
+      else delete policy.direct_entries[registration.key]    } else if (verb === 'flush') { items.flush(args.command); record(base(), verb); return { outcome: 'ok' } }
+    else if (verb === 'token.set' || verb === 'token.clear') { record(base(), verb); return { outcome: 'ok' } } // the service already changed the token
     else if (verb === 'show') return { outcome: 'ok', policy }
     else if (verb === 'import') { const out = importV1(policy, args.policy, args.host); Object.assign(policy, out.policy); result = { count: out.count } }
     else return { outcome: 'error', error: 'Unknown verb.' }
