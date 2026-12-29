@@ -48,6 +48,7 @@ test('exit 0 resolves with metadata only, tells the owner with the tail, then cl
   assert.deepEqual(s.calls, ['add', 'resolve:message'])
   assert.match(s.sent[0].message, /終了コード0/)
   assert.ok(s.sent[0].message.includes('a\nb'))
+  assert.ok(s.sent[0].message.endsWith('\n他の操作（マージ・編集・確認など）をする前に、まず Lattice で bellteam/p/t を todo start してから作業を再開すること。'))
   assert.ok(s.logs.every(line => !line.includes('a\nb')))
 })
 
