@@ -16,7 +16,7 @@ const readBody = async request => { const chunks = []; for await (const chunk of
 export function createUserToolRelay({ spawnHost, log = message => process.stderr.write(`${message}\n`) }) {
   const hosts = new Map() // `${sessionName}\0${name}` -> host
   const adopting = new Map() // same key -> in-flight adopt, shared by concurrent requests (parallel calls after a restart)
-  let seq = 0
+  let seq = 0, closed = false
 
   const start = (binding, name) => {
     const child = spawnHost(binding, name)
@@ -36,6 +36,8 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
       host.exited = true
       for (const [id, resolve] of host.pending) resolve(rpcError(JSON.parse(id), `USER_TOOL_EXITED${stderr.trim() ? `: ${stderr.trim().split('\n').at(-1)}` : ''}`))
       host.pending.clear()
+      // Every exit: a process the host left behind can hold these pipes, and a self-exited host is no longer in the map.
+      for (const pipe of [child.stdin, child.stdout, child.stderr]) pipe?.destroy()
       if (hosts.get(key(binding.sessionName, name)) === host) hosts.delete(key(binding.sessionName, name))
       if (stderr.trim()) log(`BellTeam user tool ${binding.sessionName}/${name} exited: ${stderr.trim().split('\n').at(-1)}`)
     })
@@ -82,6 +84,8 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
       let body
       try { body = JSON.parse(await readBody(request)) } catch { return json(response, 400, rpcError(null, 'PARSE_ERROR')) }
       const messages = Array.isArray(body) ? body : [body]
+      // Body shutdown: a request read after closeAll() must not start a host nothing will stop.
+      if (closed) return json(response, 503, rpcError(messages.find(message => message?.id !== undefined)?.id ?? null, 'USER_TOOL_EXITED'))
       const initialize = messages.find(message => message?.method === 'initialize')
       let host = hosts.get(key(binding.sessionName, name))
       let session = sessionId
@@ -113,6 +117,12 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
     // Launch replaced (credential issue) or seat closed (revoke): its hosts end with it.
     closeSeat(sessionName) {
       for (const [entry, host] of hosts) if (host.sessionName === sessionName) { hosts.delete(entry); stop(host) }
+    },
+    // Body shutdown: stop every host without waiting and start no other.
+    closeAll() {
+      closed = true
+      for (const host of hosts.values()) stop(host)
+      hosts.clear()
     },
     size: () => hosts.size,
   }
