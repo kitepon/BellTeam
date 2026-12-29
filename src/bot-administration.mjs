@@ -3,6 +3,7 @@ import { configurationRequestFailure } from './configuration-request.mjs'
 import { stopFailureReport } from './stop-failure-report.mjs'
 import { startMemberRemoval } from './members/deletion.mjs'
 import { executionFailureReport, reportExecutionFailure } from './execution-failure-report.mjs'
+import { designedLaunchWait } from './remote-seats.mjs'
 import { automaticConfigurationApplication, automaticConfigurationView, validConfigurationOperationId, configurationOperationError } from './automatic-configuration-application.mjs'
 
 // a312: オーナーが固定したBotの動作設定を、AI（席のBot）の変更で上書きさせない。出口はオーナーが固定を切ること。
@@ -163,10 +164,14 @@ export class BotAdministration {
       })
       .catch(async error => {
         handoffIngress?.resolve(null)
-        void reportExecutionFailure(this.reportError, current.id, 'configuration', error)
+        // configuration-delivery.md "Restart path": the launch waits on the Owner and the member shows why; nothing failed.
+        const waiting = ['not_started', 'not_issued'].includes(error.effect) && designedLaunchWait(error)
+          && this.transport.seatLaunch?.(current.id)?.code === error.code
+        if (!waiting) void reportExecutionFailure(this.reportError, current.id, 'configuration', error)
         try { this.writeLog(`BellTeam reconfigure error: ${JSON.stringify(executionFailureReport(current.id, 'configuration', error))}\n`) }
         catch { /* Logging must not change the application result. */ }
         if (this.applications.get(current.id) !== application) return
+        if (waiting) { this.applications.delete(current.id); return }
         const request = configurationRequestFailure(error)
         if (request) application.requestId = request.binding.id
         application.state = 'failed'

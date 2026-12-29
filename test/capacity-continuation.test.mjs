@@ -126,6 +126,14 @@ test('bound Fable capacity error closes old native, selects live latest Sol and 
   assert.equal(rows.filter(x => x.schema === 'bellteam.direct-message.v1').length, 2)
 })
 
+test('a switch whose launch waits on a login still sends the continuation (application dropped)', async t => {
+  const f = await fixture(t, { changeFailure: x => ({ ...x, failure: { ...x.failure, category: 'capacity' } }) })
+  f.transport.reconfigure = async () => { throw Object.assign(Error('AGENT_AUTH_REQUIRED'), { code: 'AGENT_AUTH_REQUIRED', effect: 'not_started', preLaunch: true }) }
+  f.transport.seatLaunch = () => ({ code: 'AGENT_AUTH_REQUIRED' })
+  await f.start(); await f.settle(); await sent(f, 2)
+  assert.equal(f.admin.applications.size, 0)
+})
+
 test('capacity recovery reaches Antigravity when the other harnesses are signed out', async t => {
   const f = await fixture(t, { changeFailure: x => ({ ...x, failure: { ...x.failure, category: 'capacity' } }) })
   f.recovery.harnessAuth = { status: async harness => ({ status: harness === 'antigravity' ? 'authenticated' : 'unauthenticated' }) }
