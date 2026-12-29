@@ -1,6 +1,6 @@
 // Run as the seat user by the Body (seat-clones-parent.mjs): one workspace operation, JSON on stdin and stdout.
 import { text } from 'node:stream/consumers'
-import { capture, cleanup, createWorkspace, integrate, remove } from './workspace.mjs'
+import { capture, captureReadOnly, cleanup, createWorkspace, integrate, recycle, remove } from './workspace.mjs'
 
 const [op, cloneDir] = process.argv.slice(2)
 const input = JSON.parse(await text(process.stdin) || '{}')
@@ -9,6 +9,8 @@ const run = {
   capture: () => capture(cloneDir),
   integrate: () => integrate(cloneDir, input.options),
   cleanup: () => cleanup(cloneDir, input.options),
+  captureReadOnly: () => captureReadOnly(cloneDir),
+  recycle: () => recycle(cloneDir, input.options),
   remove: () => remove(cloneDir),
 }[op]
 if (!run) throw new Error('CLONE_WORKSPACE_OPERATION_INVALID')
