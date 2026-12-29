@@ -11,6 +11,8 @@ export function createLatticeDispatcher({ core }) {
   }
   const drain = async () => { while (active.size) await Promise.allSettled([...active]) }
   const stopListRefresh = () => core.stopListRefresh?.()
+  // Acks are queued by active calls as they end (README L11a), so their queues are awaited after the calls, never beside them.
+  const settle = async () => { await Promise.all([stopListRefresh(), drain()]); await core.drainAcks?.() }
   const validate = (method, params, context) => {
     validateLatticeRequest(method, params, context)
     if (exiting) throw latticeError('LATTICE_GENERATION_EXITING', 503)
@@ -49,11 +51,11 @@ export function createLatticeDispatcher({ core }) {
     if (method === 'quiesce') {
       accepting = false
       const current = ++epoch
-      await Promise.all([stopListRefresh(), drain()])
+      await settle()
       quiesced = current === epoch && !accepting && !exiting
       return { quiesced }
     }
-    if (!quiesced || active.size) throw latticeError('LATTICE_NOT_QUIESCED', 503)
+    if (!quiesced || active.size || core.acksPending?.()) throw latticeError('LATTICE_NOT_QUIESCED', 503)
     exiting = true
     return { closed: true }
   }
@@ -61,7 +63,7 @@ export function createLatticeDispatcher({ core }) {
     accepting = false
     exiting = true
     epoch++
-    await Promise.all([stopListRefresh(), drain()])
+    await settle()
   }
   return { validateRequest, dispatch, control, disconnect, stopListRefresh }
 }
