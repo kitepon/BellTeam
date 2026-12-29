@@ -349,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Em curso</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Bloqueada</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Por iniciar</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Concluída</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Retirada</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Bloqueada</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>A aguardar decisão</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>A aguardar o fim das tarefas anteriores</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>mais {0}</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>A aguardar ligação</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>A aguardar intervenção de {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Pronta a iniciar</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Pode iniciar assim que for atribuída</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Ainda não iniciada</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Predecessoras {0} ・ Sucessoras {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Registo</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Fim {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Mostrar tudo</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Fechar</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Agora</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Tarefa sem nome</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Sem responsável</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Aparece automaticamente quando os registos estiverem prontos.</value></data>

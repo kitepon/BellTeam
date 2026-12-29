@@ -65,7 +65,9 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
         object[] Waiters(string id) => id == "t08"
             ? [new { @ref = "call-bridge:cb/release", reason = "橋の新しい版は、この部品が済んでから出す", since = Ago(30) }, new { @ref = "guide:g/intro", reason = (string?)null, since = Ago(10) }]
             : [];
-        return [
+        // 「detail-long」: screen-spec 詳細 "Check on each platform" (a 3-line title, a 200-line memo, a long blocked reason, 20 predecessors on t08).
+        var cards = new List<object>
+        {
             Card("t01", "決定済み仕様の確認", "done", "bot-flora", 0, "仕様の要点を一覧にする", finished: 95),
             Card("t02", "Latticeの読取口の確認", "done", "bot-flora", 0, "読取の2つの入口を確かめる", finished: 60 * 27, archived: true),
             Card("t03", "旧・組込案の比較", "retired", "bot-admi", 0, archived: true),
@@ -77,7 +79,12 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
             Card("t09", scene == "authored" ? "iPhone/Mac画面の工程表と、接続パネルの横めくり" : "iPhone/Mac画面", "pending", scene == "unknown" ? "bot-ghost" : "bot-rapi", 3, "実画面で承認される", authored: "anis"),
             Card("t10", "Web画面", "pending", "bot-flora", 3, "Webで工程表が開く", authored: "kiro"),
             Card("t11", "受け取り確認", "pending", scene is "owner" or "owner-lanes" ? "owner" : null, 4, "3画面を実画面で承認"),
-        ];
+        };
+        if (scene != "detail-long") return [.. cards];
+        cards[7] = Card("t08", string.Concat(Enumerable.Repeat("部品の本体をつくり、席から工程表を読めるようにする。", 4)), "blocked", "bot-flora", 2, string.Join("\n", Enumerable.Range(1, 12).Select(line => $"終了条件の{line}行目")),
+            string.Join("\n", Enumerable.Range(1, 200).Select(line => $"設計メモの{line}行目")), reason: string.Join("\n", Enumerable.Range(1, 10).Select(line => $"止まっている理由の{line}行目")));
+        cards.AddRange(Enumerable.Range(1, 20).Select(index => Card($"x{index:00}", $"前の工程 その{index}", "in-progress", "bot-kiro", 1)));
+        return [.. cards];
     }
 
     private object Snapshot(string projectId)
@@ -95,7 +102,7 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
             state = State, verifiedAt = Ago(State == "last_verified" ? 46 : 0), degraded = scene == "degraded" ? new[] { "lattice-read", "members" } : [],
             members = Members.Where(member => referenced.Contains(member.Id)).Select(member => new { botId = member.Id, name = member.Name, color = member.Color, avatarVersion = "" }),
             history = scene.StartsWith("history", StringComparison.Ordinal) ? new { closed = ClosedCards.Length } : null,
-            cards, phases = Phases.Select(phase => new { id = $"p1/{phase.Id}", title = phase.Title }), edges = Edges.Select(edge => new { from = $"p1/{edge[0]}", to = $"p1/{edge[1]}", waiting = !Finished(edge[0]) && !Finished(edge[1]) }), externals
+            cards, phases = Phases.Select(phase => new { id = $"p1/{phase.Id}", title = phase.Title }), edges = Edges.Concat(scene == "detail-long" ? Enumerable.Range(1, 20).Select(index => new[] { $"x{index:00}", "t08" }) : []).Select(edge => new { from = $"p1/{edge[0]}", to = $"p1/{edge[1]}", waiting = !Finished(edge[0]) && !Finished(edge[1]) }), externals
         };
     }
     private static readonly Dictionary<string, (string? Name, string CreatedBy)> Names = new()

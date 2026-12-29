@@ -349,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Pågår</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blokkert</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Ikke startet</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Fullført</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Trukket tilbake</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Blokkert</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Venter på avgjørelse</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Venter på at forrige oppgave fullføres</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>{0} til</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Venter på tilkobling</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Venter på {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Kan startes</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Kan startes når en ansvarlig er valgt</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Ikke startet ennå</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Forrige {0} ・ Neste {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Logg</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Avsluttet {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Vis alle</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Lukk</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Nå</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Navnløs oppgave</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Ingen ansvarlig</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Vises automatisk når loggen er klar.</value></data>

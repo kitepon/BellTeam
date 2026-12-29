@@ -2,6 +2,7 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using BellTeam.App;
 using BellTeam.Core;
@@ -355,6 +356,61 @@ public sealed class LatticeChartTests
         Assert.Equal(scene == "unknown", rows.Any(row => row.Producer is { Known: false } && !row.CanChat));
         Assert.Equal(scene == "unknown", texts.Contains(LatticeChart.UnknownMember));
         Assert.Equal(scene == "unverified", LogicalTree.Find<Button>(window.Content).Any(button => button.Content as string == "統括と話す"));
+        chart.Stop(); window.Close();
+    });
+
+    // screen-spec "いま block": the headline is that of the first part that applies; a finished card has nothing else.
+    [Fact]
+    public void TheNowBlockTakesTheHeadlineOfTheFirstPartThatApplies() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        var snapshot = chart.Feed.Snapshot!; var at = window.Now();
+        LatticeNow Of(string id, LatticeDecision? decision = null) => LatticeChart.Now(snapshot, LatticeChart.Detail(snapshot, id, at)!, decision, at);
+        var blocked = Of("p1/t08", new LatticeDecision("K-1", "pending"));
+        Assert.Equal(("ブロックされています", true), (blocked.Headline, blocked.Alert));
+        Assert.Equal(23, blocked.Previous.Count); Assert.Single(blocked.Priority); Assert.Empty(blocked.Connections);
+        Assert.Equal("決裁を待っています", Of("p1/t11", new LatticeDecision("K-1", "held")).Headline);
+        Assert.Equal("前の工程が終わるのを待っています", Of("p1/t11", new LatticeDecision("K-1", "answered")).Headline);
+        Assert.Equal("前の工程が終わるのを待っています", Of("p1/t10").Headline);
+        Assert.Equal(2, Of("p1/t10").Connections.Count);
+        Assert.StartsWith("作業中", Of("p1/t05").Headline);
+        Assert.Equal("着手できます", Of("p1/t07").Headline);
+        var done = Of("p1/t01");
+        Assert.Equal("終わりました", done.Headline); Assert.EndsWith("JST", done.Time); Assert.Empty(done.Previous);
+        Assert.Equal("取り下げられました", Of("p1/t03").Headline);
+        chart.Stop(); window.Close();
+    });
+
+    // screen-spec "詳細": a fixed header, then いま first; what the reader opened survives a redraw of the same card.
+    [Fact]
+    public void TheDetailKeepsWhatTheReaderOpenedWhenItIsDrawnAgain() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        chart.OpenDetail("p1/t08", morph: false);
+        LatticeDetailPanel Panel() => LogicalTree.Find<LatticeDetailPanel>(window.Content).Single();
+        Expander Links() => LogicalTree.Find<Expander>(Panel()).Single();
+        TextBox Memo() => LogicalTree.Find<TextBox>(Panel()).Single(box => box.Text.StartsWith("設計メモの1行目", StringComparison.Ordinal));
+        var panel = Panel(); var memo = Memo();
+        Assert.False(Links().IsExpanded);
+        Assert.Equal("前の工程 23 ・ 次の工程 3", Links().Header);
+        Links().IsExpanded = true;
+        LogicalTree.Find<Button>(panel).First(button => button.Tag as string == "all:memo").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        memo.Select(0, 4);
+        chart.OpenDetail("p1/t08", morph: false);
+        Assert.Same(panel, Panel()); Assert.Same(memo, Memo()); Assert.Equal("設計メモ", memo.SelectedText);
+        Assert.True(Links().IsExpanded); Assert.Equal(double.PositiveInfinity, memo.MaxHeight);
+        chart.OpenDetail("p1/t04", morph: false);
+        Assert.NotSame(panel, Panel());
         chart.Stop(); window.Close();
     });
 
