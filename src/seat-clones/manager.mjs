@@ -43,6 +43,18 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   for (const clone of Object.values(data.clones)) {
     if (clone.state === 'adopting') Object.assign(clone, { state: 'awaiting_main_adopt', awaitingAck: false, remindAt: 0 })
   }
+  // The display number 「（分身N）」: the lowest one no unfolded clone of the Bot holds; folded and cleaned release it.
+  const freeNumber = botId => {
+    const taken = new Set(Object.values(data.clones).filter(clone => clone.botId === botId && !LEASE_FREE.has(clone.state)).map(clone => clone.number))
+    let number = 1
+    while (taken.has(number)) number++
+    return number
+  }
+  // Clones saved before numbers existed, oldest first; saved at once because resolveSession reads without the lock.
+  const unnumbered = Object.values(data.clones).filter(clone => !LEASE_FREE.has(clone.state) && !clone.number)
+    .sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0) || a.cloneId.localeCompare(b.cloneId))
+  for (const clone of unnumbered) clone.number = freeNumber(clone.botId)
+  if (unnumbered.length) await writeAtomic(stateFile, data)
   const barred = new Set(), launches = new Map(), releases = []
   let queue = Promise.resolve()
 
@@ -202,7 +214,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (!demand.length) return null
     const cloneId = newId()
     const clone = {
-      cloneId, botId, sessionName: cloneSessionName(botId, cloneId),
+      cloneId, number: freeNumber(botId), botId, sessionName: cloneSessionName(botId, cloneId),
       cloneDir: join(bot.project, 'work', '.clones', cloneId),
       bot: { id: bot.id, project: bot.project, harness: bot.harness },
       prompt, keys: {}, dropped: [], offered: demand.map(task => task.taskKey), everStarted: false,
@@ -278,7 +290,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (now() < clone.remindAt) return
     const fast = clone.state === 'awaiting_main_adopt' && clone.reason !== 'handed_back' && !workspace.hasArtifacts(clone.manifest)
     try {
-      await conversation.deliverFoldHandoff(clone.botId, { handoffId: randomUUID(), cloneId: clone.cloneId, taskKeys: keysOf(clone), message: message(clone) })
+      await conversation.deliverFoldHandoff(clone.botId, { handoffId: randomUUID(), cloneId: clone.cloneId, cloneNumber: clone.number, taskKeys: keysOf(clone), message: message(clone) })
     } catch (error) { log('handoff', clone.cloneId, error.code ?? error.message); return }
     clone.deliveredAt = now()
     if (fast) return move(clone, 'folded')
@@ -508,8 +520,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     resolveSession({ sessionName }) {
       const clone = all().find(item => item.sessionName === sessionName && HELD.has(item.state))
       if (!clone) return null
-      const { botId, cloneId, cloneDir, state } = clone
-      return { botId, cloneId, taskKeys: keysOf(clone), cloneDir, state }
+      const { botId, cloneId, number, cloneDir, state } = clone
+      return { botId, cloneId, cloneNumber: number, taskKeys: keysOf(clone), cloneDir, state }
     },
     leaseOf({ taskKey }) {
       const clone = leaseFor(taskKey)
@@ -520,12 +532,12 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       if (!clone || clone.botId !== botId) return { route: 'main', taskKeys: [], state: 'unknown' }
       if (clone.state === 'running') return { route: 'clone', sessionName: clone.sessionName }
       if (WAITING.has(clone.state)) return { route: 'wait' }
-      return { route: 'main', taskKeys: keysOf(clone), state: clone.state }
+      return { route: 'main', cloneNumber: clone.number, taskKeys: keysOf(clone), state: clone.state }
     },
     listActive: botId => all().filter(clone => clone.botId === botId && !LEASE_FREE.has(clone.state))
-      .map(clone => ({ cloneId: clone.cloneId, taskKeys: keysOf(clone), state: clone.state })),
+      .map(clone => ({ cloneId: clone.cloneId, cloneNumber: clone.number, taskKeys: keysOf(clone), state: clone.state })),
     listActiveClones: () => all().filter(clone => !LEASE_FREE.has(clone.state))
-      .map(clone => ({ cloneId: clone.cloneId, botId: clone.botId, taskKeys: keysOf(clone), state: clone.state, startedAt: clone.startedAt })),
+      .map(clone => ({ cloneId: clone.cloneId, cloneNumber: clone.number, botId: clone.botId, taskKeys: keysOf(clone), state: clone.state, startedAt: clone.startedAt })),
     // Waits for launches in flight (child quiesce and tests).
     async settled() { await Promise.all(launches.values()); await queue; await saving },
   }
