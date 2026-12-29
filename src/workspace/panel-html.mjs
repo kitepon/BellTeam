@@ -84,6 +84,8 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .rail-right .topbar { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; width: 52px; height: auto; padding: 6px 4px; border-bottom: none; border-left: 1px solid var(--border); }
 .rail-right .topbar > button { width: 44px; }
 @media (pointer: coarse) { .browser-bar button, .editor-toolbar button, .more summary { min-width: 44px; min-height: 44px; } }
+/* iOS zooms the page when a focused field's text is under 16px, pushing the edge buttons off screen. */
+@media (pointer: coarse) { input, select { font-size: 16px; } }
 #homeBtn { display: inline-flex; align-items: center; justify-content: center; }
 #homeBtn.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
 .rail-right .tab-strip { flex-direction: column; overflow-x: hidden; overflow-y: auto; width: 100%; align-items: center; }

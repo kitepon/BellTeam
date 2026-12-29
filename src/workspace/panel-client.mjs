@@ -1126,6 +1126,12 @@ const WS_DEAD_MS = 50000 // no inbound frame (pong included) for this long = dea
 function clearBrowserWsTimers() { clearInterval(state.browserPing); clearTimeout(state.browserRetry); state.browserPing = state.browserRetry = null }
 function setBrowserConn(text) { const el = $('browserConnStatus'); el.textContent = text; el.style.display = text ? '' : 'none' }
 
+function clearBrowserPicture() {
+  resetDom()
+  const canvas = $('browserCanvas')
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+}
+
 function connectBrowserSession(sessionId, attempt = 0) {
   clearBrowserWsTimers()
   setBrowserConn('')
@@ -1133,7 +1139,7 @@ function connectBrowserSession(sessionId, attempt = 0) {
   state.browserSessionId = sessionId
   $('browserSessionSelect').value = sessionId
   syncTextBar()
-  if (!sessionId) return
+  if (!sessionId) { clearBrowserPicture(); return } // nothing left to show: the last frame must not stay behind the empty hint
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
   state.browserVisible = browserVisible()
   const hidden = !state.browserVisible // said in the URL too, so the server does not start streaming for a hidden view
@@ -1199,7 +1205,7 @@ function connectBrowserSession(sessionId, attempt = 0) {
     } else if (msg.type === 'frame' && msg.data && dom.mode !== 'dom') {
       $('browserEmptyHint').style.display = 'none'
       const img = new Image()
-      img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      img.onload = () => { if (state.browserWs === ws) ctx.drawImage(img, 0, 0, canvas.width, canvas.height) } // a frame still decoding must not outlive its socket
       img.src = 'data:' + (msg.mime || 'image/jpeg') + ';base64,' + msg.data
     }
   }

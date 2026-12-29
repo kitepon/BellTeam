@@ -614,6 +614,18 @@ test('文字送信の行: 頼むまで隠し、指の端末の映像では「文
   assert.deepEqual(run({ session: '', textBar: true }), [false, false, true, false])
 })
 
+test('指の端末の入力欄は16px（iOSのフォーカス拡大を防ぐ）、セッションが無くなれば映像を消す', async () => {
+  const { WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  assert.match(WORKSPACE_PANEL_CSS, /@media \(pointer: coarse\) \{ input, select \{ font-size: 16px; \} \}/)
+  const src = js.match(/function connectBrowserSession\([\s\S]*?\n\}\n/)[0]
+  let cleared = 0
+  const state = { browserWs: null }
+  new Function('state', '$', 'clearBrowserWsTimers', 'setBrowserConn', 'syncTextBar', 'clearBrowserPicture', src + "connectBrowserSession('')")(
+    state, () => ({}), () => {}, () => {}, () => {}, () => cleared++)
+  assert.equal(cleared, 1)
+})
+
 test('初期HTMLでツリーは閉じ（ちらつき防止）、ビューポートはペインに追従して送る', async () => {
   const { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
