@@ -196,3 +196,14 @@ test('labelOf answers from memory: one background read per miss, quiet for 10 mi
   assert.deepEqual(changed, ['claude', 'claude'])
   assert.equal(catalog.labelOf('nope', 'a'), null)
 })
+
+test('a gemini-web label miss never reads the list; an asked read still feeds the labels', async () => {
+  let reads = 0
+  const catalog = new LiveModelCatalog({ log: () => {}, harnesses: ['gemini-web'], geminiWeb: { listModels: async () => { reads++; return { models: [{ id: 'g', label: 'Gemini', efforts: [] }] } } } })
+  assert.equal(catalog.labelOf('gemini-web', 'g'), null)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(reads, 0)
+  await catalog.forHarness('gemini-web')
+  assert.equal(catalog.labelOf('gemini-web', 'g'), 'Gemini')
+  assert.equal(reads, 1)
+})

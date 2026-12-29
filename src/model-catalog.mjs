@@ -39,7 +39,8 @@ export class LiveModelCatalog {
     if (!modelId) return null
     const label = this.labels.get(harness)?.get(modelId)
     if (label) return label
-    if (!this.labelFills.has(harness) && !(this.now() < this.labelQuietUntil.get(harness))) {
+    // gemini-web is read only when asked: its list drives a browser tab and, signed out, opens the Owner's login pane.
+    if (harness !== 'gemini-web' && !this.labelFills.has(harness) && !(this.now() < this.labelQuietUntil.get(harness))) {
       this.labelFills.add(harness)
       // The read logs its own failure (forHarness); the labels already held stay.
       this.forHarness(harness).catch(() => {}).finally(() => this.labelFills.delete(harness))
