@@ -78,6 +78,8 @@ jobs:
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label 'org.opencontainers.image.description=自分のマシンで動かすBellTeamの一般配布版' \
             -t "$BELLTEAM_SERVER_IMAGE" runtime/server-image
+          # An official image without the Drive client secret would silently drop Google Drive from installs that use it.
+          docker run --rm --network none --read-only --entrypoint test "$BELLTEAM_SERVER_IMAGE" -s /usr/local/share/bellteam/google-drive-client-secret
           if [ "$AITERM_MCP_VERSION" != latest ]; then
             installed=$(docker run --rm --network none --read-only --entrypoint node "$BELLTEAM_SERVER_IMAGE" \
               -p 'require("/usr/local/lib/node_modules/aiterm-mcp/package.json").version')

@@ -74,6 +74,8 @@ test('refused, offline and revoked sign-ins name the reason; a second sign-in ke
   google.answers.push(granted('gone'))
   await until(async () => (await drive.state()).reason === 'auth_failed')
   assert.match(await readFile(config, 'utf8'), /gone/u)
+  // A waiting sign-in does not run rclone on the old token.
+  assert.equal((await drive.configure()).ready, true)
 })
 
 test('only leaving Drive in a saved policy revokes the token and removes it', async t => {

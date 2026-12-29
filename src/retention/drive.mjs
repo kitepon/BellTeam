@@ -65,6 +65,8 @@ export function createDriveDestination({ root, clientSecret, command, env, fetch
   async function state() {
     const signIn = pending ? { signIn: pending } : {}
     if (!await config()) return { ready: false, reason: pending ? 'sign_in_pending' : failure ?? 'not_configured', ...signIn }
+    // While a new sign-in waits, rclone is not asked: refreshing the old token would rewrite the config over the new one.
+    if (pending) return { ready: true, ...signIn }
     try {
       await rclone.output(configPath, ['lsf', 'drive:', '--max-depth', '1'])
       return { ready: true, ...signIn }

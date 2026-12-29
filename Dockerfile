@@ -105,11 +105,6 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --cache /root/.npm
 COPY . .
 COPY distribution/server/install-resume-state.sh distribution/server/compose.aiterm-checkpoint.yaml ./
-# Google Drive client secret for data retention (data-retention.md "Destinations"), given by the release build and kept out of git.
-# A build without it leaves the file empty, and Drive is not offered.
-RUN --mount=type=secret,id=drive_client_secret \
-  mkdir -p /usr/local/share/bellteam && { cat /run/secrets/drive_client_secret 2>/dev/null || true; } > /usr/local/share/bellteam/google-drive-client-secret \
-  && chmod 0444 /usr/local/share/bellteam/google-drive-client-secret
 # Bundled prohibition rules: the pinned, sha256-checked upstream Ratchet next to the wrapper (license: config/ratchet-LICENSE).
 RUN bash integrations/ratchet/install.sh --in-tree
 # The builtin lattice child runs the same pinned Lattice CLI as its signed asset (docs/architecture/modules/runtime/lattice-child.md).
@@ -150,6 +145,11 @@ RUN /usr/sbin/groupadd -g 1001 bellteam-server \
   && printf 'bellteam-server ALL=(root) NOPASSWD: /usr/local/libexec/bellteam-seat-exec -- *\n' > /etc/sudoers.d/bellteam-server \
   && chmod 0440 /etc/sudoers.d/bellteam-server \
   && chown -R root:root /app
+# Google Drive client secret for data retention (data-retention.md "Destinations"), given by the release build and kept out of git.
+# Only the server user reads it. A build without it leaves the file empty, and Drive is not offered.
+RUN --mount=type=secret,id=drive_client_secret \
+  mkdir -p /usr/local/share/bellteam && { cat /run/secrets/drive_client_secret 2>/dev/null || true; } > /usr/local/share/bellteam/google-drive-client-secret \
+  && chown 1001:1001 /usr/local/share/bellteam/google-drive-client-secret && chmod 0400 /usr/local/share/bellteam/google-drive-client-secret
 
 
 USER bellteam-server
