@@ -1,4 +1,4 @@
-import { CLONE_ID, splitCloneAddress } from '../direct-log-record.mjs'
+import { isCloneNumber, CLONE_ID, splitCloneAddress } from '../direct-log-record.mjs'
 import { assertConversationRootAuthority } from './authority.mjs'
 import { CONVERSATION_CALLBACK_METHODS, validateConversationCallback } from './callbacks.mjs'
 import { validReplyQuote, validReplyTo } from '../reply-reference.mjs'
@@ -46,7 +46,7 @@ const validFilesShape = value => Array.isArray(value) && value.length <= 5
   && value.every(file => plain(file) && Object.keys(file).every(key => ['name', 'mime', 'data'].includes(key)) && text(file.name) && text(file.mime) && text(file.data))
 // Bound by the parent seat MCP from the resolved fork or clone seat only (fork-inquiry B1/B2).
 const cloneId = value => typeof value === 'string' && CLONE_ID.test(value)
-const askerSeat = value => value?.kind === 'clone' ? fields(value, { kind: oneOf('clone'), cloneId }) : fields(value, { kind: oneOf('fork'), forkId: identity })
+const askerSeat = value => value?.kind === 'clone' ? fields(value, { kind: oneOf('clone'), cloneId }, { cloneNumber: isCloneNumber }) : fields(value, { kind: oneOf('fork'), forkId: identity })
 // seat-clones SC4a: a delivery may address one clone as `<botId>#<cloneId>`.
 const address = value => id(splitCloneAddress(value).botId)
 

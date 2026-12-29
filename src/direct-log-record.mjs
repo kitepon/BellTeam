@@ -10,6 +10,10 @@ export function splitCloneAddress(target) {
 const fail = () => { throw Object.assign(new Error('DIRECT_LOG_RECORD_INVALID'), { code: 'DIRECT_LOG_RECORD_INVALID' }) }
 const text = value => typeof value === 'string'
 const id = value => text(value) && value.length > 0 && !value.includes('\0')
+// seat-clones display number; a clone without one (older rows) reads 「（分身）」.
+export const isCloneNumber = value => Number.isSafeInteger(value) && value > 0
+export const cloneName = (name, number) => `${name}（分身${number ?? ''}）`
+
 const object = (value, required, optional = {}) => {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).some(key => !Object.hasOwn(required, key) && !Object.hasOwn(optional, key))
@@ -26,7 +30,7 @@ const origin = value => value?.kind === 'forward'
   ? object(value, { kind: kind => kind === 'forward', from: from => object(from, { id, name: text }), at: id, content_start: Number.isSafeInteger })
   : object(value, { kind: kind => kind === 'share', content_start: Number.isSafeInteger }, { app: text, urls: urls => Array.isArray(urls) && urls.every(text) })
 const forkSeat = value => object(value, { kind: kind => kind === 'fork', fork_id: id })
-const cloneSeat = value => object(value, { kind: kind => kind === 'clone', clone_id: clone => CLONE_ID.test(clone) })
+const cloneSeat = value => object(value, { kind: kind => kind === 'clone', clone_id: clone => CLONE_ID.test(clone) }, { number: isCloneNumber })
 const fromSeat = value => value?.kind === 'clone' ? cloneSeat(value) : forkSeat(value)
 
 export function validateDirectLogRecord(record) {
