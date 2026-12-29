@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { nudgeSweep } from '../src/lattice/nudge.mjs'
+import { CLONE_WORKING_GRACE_MS, nudgeSweep } from '../src/lattice/nudge.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeEffects } from '../src/lattice-facade.mjs'
 import { latticeRunReads, latticeWriteLane, validateLatticeEffect, validateLatticeEffectResult, validateLatticeRequest, validateLatticeResult } from '../src/lattice-protocol.mjs'
@@ -9,19 +9,20 @@ import { laneResolver } from '../src/lattice/projection.mjs'
 // README "Seat clones (SC1, SC1b, SC3 lease)".
 const session = 'bot-a-clone-0123456789ab'
 const card = (taskId, state) => ({ id: `p/${taskId}`, plan: 'p', taskId, title: taskId, state, lane: 'bot-a' })
-const sweep = async ({ held, independence, turn = 'idle', cards, ended = null }) => {
+const sweep = async ({ held, independence, turn = 'idle', cards, ended = null, since = null }) => {
   const calls = [], sent = []
   const effect = async (method, params) => {
     calls.push([method, params])
     if (method === 'turns.read') return { turns: { 'bot-a': calls.some(([name]) => name === 'messages.send') ? 'working' : turn } }
     if (method === 'turns.lastEndedAt') return { endedAt: { 'bot-a': ended } }
     if (method === 'claude.load') return { cap: 5, claude: ['bot-a'], working: [] }
+    if (method === 'turns.workingSince') { validateLatticeEffect(method, params); if (since === 'old-body') throw new Error('unsupported'); return { workingSince: { 'bot-a': since } } }
     if (method === 'clones.held') { validateLatticeEffect(method, params); return held }
     if (method === 'clones.dispatch') { validateLatticeEffect(method, params); return { spawnedCloneId: '0123456789ab' } }
     sent.push(params.message); return { delivery: 'running' }
   }
   const charts = [{ projectId: 'alpha', createdBy: 'bot-a', cards: cards ?? [card('t1', 'ready'), card('t2', 'ready'), card('t3', 'ready'), card('t4', 'in-progress')], sessions: new Map([['p/t4', session]]) }]
-  await nudgeSweep(charts, { laneOf: laneResolver([{ id: 'bot-a' }]), log: () => {}, effect, independence })
+  await nudgeSweep(charts, { laneOf: laneResolver([{ id: 'bot-a' }]), log: () => {}, effect, independence, clock: () => 1_000_000 })
   return { calls, sent, dispatch: calls.find(([name]) => name === 'clones.dispatch')?.[1] }
 }
 
@@ -31,6 +32,20 @@ test('sweep: held tasks leave the main message; an unreachable seat-clones skips
   assert.equal(held.dispatch, undefined)
   const down = await sweep({ held: { available: false } })
   assert.ok(down.sent[0].includes('p/t2') && !down.sent[0].includes('p/t4'))
+})
+
+test('sweep: no clone while the main seat has worked under 50 s, even right after this tick woke it; unknown start fails open', async () => {
+  const held = { available: true, heldTaskKeys: [], leasedTaskKeys: [], openKeys: ['alpha/p/t1'] }
+  const run = (since, turn = 'working') => sweep({ turn, since, held, independence: async () => null })
+  assert.equal((await run(1_000_000 - CLONE_WORKING_GRACE_MS + 1)).dispatch, undefined)
+  assert.equal((await run(1_000_000)).dispatch, undefined)
+  const woken = await run(999_000, 'idle')
+  assert.deepEqual([woken.sent.length, woken.dispatch], [1, undefined])
+  for (const since of [1_000_000 - CLONE_WORKING_GRACE_MS, null, 1_000_001, 'old-body']) assert.ok((await run(since)).dispatch, String(since))
+  for (const value of [0, null, 1.7e12]) validateLatticeEffectResult('turns.workingSince', { workingSince: { 'bot-a': value } })
+  for (const bad of [-1, NaN, Infinity, '1', undefined]) assert.throws(() => validateLatticeEffectResult('turns.workingSince', { workingSince: { 'bot-a': bad } }), { code: 'LATTICE_IPC_INVALID' })
+  assert.throws(() => validateLatticeEffectResult('turns.workingSince', { workingSince: {}, extra: 1 }), { code: 'LATTICE_IPC_INVALID' })
+  assert.throws(() => validateLatticeEffect('turns.workingSince', { botIds: [] }), { code: 'LATTICE_INVALID' })
 })
 
 test('sweep: dispatch carries only demand tasks; an unread conflict verdict is unjudged', async () => {
