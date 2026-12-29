@@ -354,6 +354,7 @@ function rig(extra = {}) {
     async migrateLegacy() { return { names: 0, record: false } },
     news: {}, async readNewsRecord() { return cli.news }, async writeNewsRecord(value) { cli.news = JSON.parse(JSON.stringify(value)) },
     archived: [], archiveReply: { exitCode: 0, stdout: '{"archived":[]}', stderr: '' }, record: {},
+    hold: {}, async readRetractHoldRecord() { return structuredClone(cli.hold) }, async writeRetractHoldRecord(value) { cli.hold = structuredClone(value) },
     async readArchiveRecord() { return structuredClone(cli.record) }, async writeArchiveRecord(value) { cli.record = structuredClone(value) },
     async run({ id, args, env, input }) {
       const key = args.join(' ')

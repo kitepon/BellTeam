@@ -60,6 +60,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   // BellTeam's own record (README L18), in BellTeam's own state dir, never inside Lattice's charts root (a102).
   const recordFile = join(stateDir, 'owner-decisions.json'), newsFile = join(stateDir, 'connection-news.json'), waitAlertFile = join(stateDir, 'wait-alerts.json') // README L26, L28
   const archiveFile = join(stateDir, 'archived-charts.json') // README L4c
+  const retractHoldFile = join(stateDir, 'retract-holds.json') // README "Retract hold"
   // Only a missing path means "nothing yet"; any other I/O error is LATTICE_UNAVAILABLE and nothing is cached.
   const failed = (error, missing = ['ENOENT', 'ENOTDIR']) => { if (missing.includes(error?.code)) return null; throw Object.assign(latticeError(/^[A-Z0-9]{1,16}$/u.test(error?.code) ? `LATTICE_IO_${error.code}` : 'LATTICE_IO_FAILED', 503), { detail: error?.code ?? 'EIO' }) }
 
@@ -259,6 +260,8 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     // README L4c: which charts have had their finished trees moved out of the working store once.
     readArchiveRecord: () => readRecord(archiveFile),
     writeArchiveRecord: value => writeRecord(archiveFile, value),
+    readRetractHoldRecord: () => readRecord(retractHoldFile),
+    writeRetractHoldRecord: value => writeRecord(retractHoldFile, value),
     readNewsRecord: () => readRecord(newsFile),
     writeNewsRecord: value => writeRecord(newsFile, value),
     // README L28: the whole chain of a wait alert (todo waits), and the told record {<id>: {to: [Bot ids]}}.
