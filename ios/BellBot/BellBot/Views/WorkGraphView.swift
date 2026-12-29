@@ -406,6 +406,7 @@ struct WorkGraphView: View {
         }
         if let symbol = layer.resolveSymbol(id: body.node.botId) {
             var avatar = layer
+            let undimmed = avatar.opacity
             if !body.node.working { avatar.opacity *= 0.55 }
             avatar.translateBy(x: look.point.x, y: look.point.y)
             avatar.scaleBy(x: look.scale, y: look.scale)
@@ -416,6 +417,10 @@ struct WorkGraphView: View {
                 back.draw(symbol, at: CGPoint(x: side * 0.14, y: -side * 0.14))
                 let outline = CGRect(x: -side / 2 - 1, y: -side / 2 - 1, width: side + 2, height: side + 2)
                 avatar.stroke(Path(roundedRect: outline, cornerRadius: side * 0.31 + 1, style: .continuous), with: .color(BellTheme.canvas), lineWidth: 2)
+                // Avatars are translucent: without this the back copy shows through the front one.
+                var cover = avatar
+                cover.opacity = undimmed
+                cover.fill(Path(roundedRect: outline.insetBy(dx: 1, dy: 1), cornerRadius: side * 0.31, style: .continuous), with: .color(BellTheme.canvas))
             }
             avatar.draw(symbol, at: .zero)
         }
