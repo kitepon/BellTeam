@@ -94,7 +94,7 @@ jobs:
       # The runner forbids sudo; container root of its rootless Docker is uid 0 for the one test that must chown.
       - name: Ownership test that needs root
         if: steps.diff.outputs.code == 'true'
-        run: docker run --rm --network none -v "$GITHUB_WORKSPACE:/app:ro" -w /app node:26-slim node --test test/conversation-preservation.test.mjs
+        run: docker run --rm --network none -v "$GITHUB_WORKSPACE:/app:ro" -w /app node:26-slim node --test --test-name-pattern='managed root' test/conversation-preservation.test.mjs
       # The module payload gate (every signed module's file list holds its relative imports) otherwise runs only in publish-*.yml, after the merge: #4513 went green here and broke the auth-mediation publish.
       # 0.6 s on the bare runner, so it runs on every code change rather than behind a path filter that could miss a module.
       - name: Module payload gate
