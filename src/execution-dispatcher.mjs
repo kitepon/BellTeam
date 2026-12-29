@@ -246,13 +246,14 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   transport.watchSeatTurns = (bots, options) => originalWatch(bots, { ...options, allowNew: () => phase === 'running' })
   const observer = new SeatTurns({ bots: ports.bots, transport,
     appendInterimWords: (...args) => { alive(); return track(ports.observer?.appendInterimWords?.(...args)) },
-    report: message => { alive(); ports.observer?.report?.(message) },
+    // A retired engine drops it, as reportError does (body-shutdown.md A4): a throw here rejects the unawaited poll and observer.stop().
+    report: message => { if (!retired()) ports.observer?.report?.(message) },
   })
   // bd03: the Approval Box capability is in the seat user's home; read it as the seat user (lab Z4: uid 1001 got EACCES).
   const idle = new IdleSessions({ bots: ports.bots, transport, pressure, soft: softThreshold, idleMs: idleCloseMs, record: memoryRecord, allowClose: () => phase === 'running',
     ...(typeof ports.seat?.waitProcess === 'function'
       ? { pendingDecisions: approvalBoxWakeDecisions({ run: approvalBoxVersionAsSeat(ports.seat.waitProcess, runtimeHome()) }) } : {}),
-    report: message => { alive(); ports.observer?.report?.(message) },
+    report: message => { if (!retired()) ports.observer?.report?.(message) },
   })
   const poll = observer.poll.bind(observer)
   observer.poll = () => { alive(); const observing = Promise.all([poll(), modelHandoff.poll()]); return track(observing) }
@@ -337,7 +338,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       if (idleStarted) { idleStarted = false; track(idle.stop()) }
       transport.machineStreams.stopAll()
       const deadline = performance.now() + timeoutMs
-      while (!ready()) {
+      const leaving = () => transport.leaving.signal.aborted
+      while (!leaving() && !ready()) {
         // Close only: deferred continuation can only run after resume; preserve it and end this drain.
         // A handover never refuses for it; exportState passes the intent to the successor.
         if (!handover && deferredRecovery.length) throw failure('EXECUTION_BUSY')
@@ -346,7 +348,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       }
       // No existing watch requires the observer after actual zero.
       if (observerStarted) { observerStarted = false; await observer.stop() }
-      if (!ready()) throw failure('EXECUTION_BUSY')
+      // A shutdown retire took the engine over; this drain must not write 'quiesced' over it.
+      if (leaving() || !ready()) throw failure('EXECUTION_BUSY')
       clearTimeout(transport.workState.timer); transport.workState.timer = null
       phase = 'quiesced'
       return { quiesced: true }
@@ -431,8 +434,10 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   // shutdown: the parent is closing for good; running work is not waited for (recorded interrupted by update-hold, resumed by the next Body).
   async function retire({ shutdown = false } = {}) {
     if (phase === 'retired') return { closed: true }
+    if (shutdown) transport.endTurnWaits() // first: every wait ends before the parent closes the Aiterm client
     const settled = () => shutdown || (handedOver ? !pending.size && !continuation?.pending.size : idleNow())
-    if (!['created', 'failed', 'quiesced'].includes(phase) || !settled()) throw failure('EXECUTION_BUSY')
+    // Shutdown also leaves a running or draining engine; only a handover or cold retire needs it quiesced first.
+    if (!['created', 'failed', 'quiesced', ...(shutdown ? ['running', 'quiescing'] : [])].includes(phase) || !settled()) throw failure('EXECUTION_BUSY')
     phase = 'discarding'
     try {
       transport.machineStreams.stopAll()

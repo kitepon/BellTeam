@@ -374,6 +374,7 @@ export class AitermTransport {
     this.writeTemporaryImage = writeTemporaryImage
     this.removeTemporaryImage = removeTemporaryImage
     this.waitProcess = waitProcess
+    this.leaving = new AbortController() // aborted once, by endTurnWaits (wait-contract.md "Body shutdown ends turn waits")
     this.reportError = reportError
     this.handoffContext = handoffContext
     this.seatActivity = seatActivity
@@ -1853,11 +1854,12 @@ export class AitermTransport {
     let broken = false
     let wake = null
     const seen = { error: false }
+    const leaving = this.leaving.signal // a leaving engine reads no more: a read after client.close() would start Aiterm again
     const read = async () => {
-      if (broken) return
+      if (broken || leaving.aborted) return
       try {
         const data = await this.readInterim(session, after, from, client)
-        if (!data || data.event_cursor !== receipt.event_cursor) return
+        if (leaving.aborted || !data || data.event_cursor !== receipt.event_cursor) return
         const fresh = data.words.filter(word => word.seq > after)
         if (!fresh.length) return
         after = fresh.at(-1).seq
@@ -1873,10 +1875,11 @@ export class AitermTransport {
       }
     }
     const loop = (async () => {
-      while (!stopped) {
+      while (!stopped && !leaving.aborted) {
         await new Promise(resolve => {
-          const timer = setTimeout(resolve, this.interimInterval)
-          wake = () => { clearTimeout(timer); resolve() }
+          const timer = setTimeout(() => wake(), this.interimInterval)
+          wake = () => { clearTimeout(timer); leaving.removeEventListener('abort', wake); resolve() }
+          leaving.addEventListener('abort', wake, { once: true })
         })
         if (!stopped) await read()
       }
@@ -2232,7 +2235,8 @@ export class AitermTransport {
         if (!job.nativeUnconfirmed || job.nativeClosure) { this.activity.release(job); job.native.release(); this.#jobEnded(job, acknowledged) }
       }
     }
-    const finishActivity = () => this.workState.finishedActivity(bot.id, job.restartActivity)
+    // A leaving engine refuses the rest of the delivery; that is not its end, so the resume record stays.
+    const finishActivity = () => { if (!this.leaving.signal.aborted) this.workState.finishedActivity(bot.id, job.restartActivity) }
     completion.then(finishActivity, finishActivity)
     job.completion = completion.then(async value => { await release(); return value }, async error => { await release(); throw error })
     job.completion.catch(() => {})
@@ -3387,10 +3391,22 @@ export class AitermTransport {
   // The call goes through the delivery job's own pinned Aiterm generation (aiterm-generation-pin.md), like its pty_send; a wait without a job
   // (seat-turn watch, fork) has no pinned client here and keeps the process path (shortcut: move those when their lease exposes its client).
   async waitStep(receipt, signal, session, client = null) {
+    const leaving = this.leaving.signal
+    if (leaving.aborted) return parked()
+    try {
+      const result = await this.#waitOnce(receipt, signal ? AbortSignal.any([signal, leaving]) : leaving, session, client)
+      if (!leaving.aborted) return result
+    } catch (error) { if (!leaving.aborted) throw error }
+    return parked()
+  }
+
+  async #waitOnce(receipt, signal, session, client) {
     const input = client ? agentWaitInput(receipt, session) : null
-    if (input && await this.agentWaitListed(client)) {
-      try { return await abortable(client.call('agent_wait', input, signal ? { signal } : undefined).then(result => result.structuredContent), signal) } catch (error) {
-        if (signal?.aborted) throw error
+    const listed = input && await this.agentWaitListed(client)
+    if (this.leaving.signal.aborted) return null // left during the tool-list read: nothing may start now
+    if (listed) {
+      try { return await abortable(client.call('agent_wait', input, { signal }).then(result => result.structuredContent), signal) } catch (error) {
+        if (signal.aborted) throw error
         // A refusal Aiterm returned is about this seat; anything else puts every wait on the process path for 10 minutes.
         if (error.aitermResponseReturned !== true) this.agentWaitSeen = { at: Date.now(), value: false }
       }
@@ -3398,6 +3414,9 @@ export class AitermTransport {
     // The session goes along: a remote seat's wait is `ssh ... '<aiterm-wait command>'` (one string, or base64 on Windows), so --session is not an argument of it.
     return this.waitProcess(receipt.wait_process, signal, { session })
   }
+
+  // Body shutdown: end this engine's waits and start none. An ended wait never settles, so nothing is reported or recorded and the next Body resumes.
+  endTurnWaits() { this.leaving.abort() }
 
   // Does the connected Aiterm list agent_wait? One tool-list read per 10 minutes; a failed read is not remembered.
   async agentWaitListed(client) {
@@ -4001,6 +4020,8 @@ export class AitermTransport {
 }
 
 
+
+const parked = () => new Promise(() => {}) // holds no handle; the process exit is its end
 
 // wait_process -> agent_wait input (audit F9). null = not a plain local aiterm-wait command: keep the process.
 const WAIT_FLAGS = new Map([['--cursor', 'cursor'], ['--input', 'input_id'], ['--input-ref', 'input_ref'], ['--operation', 'operation_id'], ['--timeout', 'wait_ms'], ['--launch', 'expected_launch_id']])

@@ -10,6 +10,7 @@ Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` 
 | A2 | close steps run one after another and add up past the 30 s grace | `application-runtime.mjs close()` |
 | A3 | the approval-box-extension child keeps its `/v1/events` stream after quiesce/exit and is killed at 5 s | `approval-box-extension/core.mjs` |
 | A4 | a retired execution engine throws from `reportError` inside an unawaited promise; close() is skipped | `execution-dispatcher.mjs`, `aiterm-transport.mjs routeRetryAt` |
+| E (e3) | a retired execution engine keeps its turn waits; closing the Aiterm client turns each into a new `aiterm-wait` process | `aiterm-transport.mjs waitStep`, `execution-dispatcher.mjs retire` |
 | B | auth caller sockets start after `conversationAssembly.initialize()` / `conversation.initialize()` (7-9.5 s of the gap) | `application-services.mjs` |
 | C (e2) | `latticeModule.close()` waited on chart reads and on a `nudge` in flight until SIGKILL; the facade had no close for its timers | `module-process.mjs close()`, `lattice-facade.mjs` |
 
@@ -56,6 +57,10 @@ Release in the dispatcher's `exit` and `disconnect()`, **not** in `quiesce` (an 
 
 `reportError` of a `discarding` / `retired` generation returns without recording and without throwing; other `alive()` checks are unchanged. A lost diagnostic of a retired generation is accepted; its successor observes the same seats.
 
+### E: execution ends its turn waits (Kilo, execution)
+
+In the `conversation, transport` step, engine dispose ends the engine's turn waits and starts no new one, before `transport.client.close()`. Nothing is settled or recorded; the next Body resumes as after a kill. Diagrams and records: [execution wait-contract](../execution/wait-contract.md) "Body shutdown ends turn waits".
+
 ### B: sockets first (Molly)
 
 The auth-mediation block (child, facade, caller sockets, relay) moves above both conversation initialize paths (`conversationAssembly.initialize()`, which production takes, and the legacy `conversation.initialize()`). It uses only `bots`, usage credentials, diagnostics, the provider ingress and lazy reporters, all built before; the terminal key loader still starts after the relay. Nothing waits for it, as today. If the child is not ready the sockets answer "not running", as today.
@@ -90,6 +95,7 @@ Not covered: the approval-box `ownerScan` still in flight delays `approvalsModul
 | running repeating schedule command | stopping | aborted | next scheduled time |
 | stopping | a close step fails | stopping (next step) | `APPLICATION_CLOSE_FAILED` after all steps |
 | stopping | accepted lattice write still queued | facade waits, then closes the child | refused only for new writes |
+| turn wait running or about to start | execution engine disposed for shutdown | parked, its process killed | nothing saved; next boot resumes from `execution-activity.json` |
 | stopping | second SIGTERM | same `stop()` promise | - |
 | stopping | grace expires | killed by Docker | next boot: `reconcileBoot` for waits with a saved pgid |
 

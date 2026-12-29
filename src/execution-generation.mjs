@@ -79,13 +79,16 @@ export function createExecutionGeneration({ ports, loadFactory, onAdopt, backgro
     if (versionId === null) builtinSourceCommit = value.sourceCommit
     return value
   }
+  const engines = new Set() // every engine not yet disconnected, the current one included
   const make = (factory, handoff) => {
     const generation = `${factory.versionId ?? 'builtin'}:${randomUUID()}`
     recovery.restarting()
     const engine = factory.createExecutionDispatcher({ generation, ports, handoff, backgroundSummary, requestRestartSummary })
     if (!engine || !['validateRequest', 'dispatch', 'project', 'control', 'exportState', 'disconnect'].every(key => typeof engine[key] === 'function'))
       throw fail('FACTORY_INVALID')
-    return { engine, generation, factory, initialized: false, quiesced: false }
+    const target = { engine, generation, factory, initialized: false, quiesced: false }
+    engines.add(target)
+    return target
   }
   const initialize = async target => {
     target.initializing = Promise.resolve(target.engine.control('initialize')).then(result => {
@@ -128,23 +131,26 @@ export function createExecutionGeneration({ ports, loadFactory, onAdopt, backgro
     if (resumed?.resumed !== true) throw fail('RESUME_FAILED')
     target.quiesced = false; state('running', true)
   }
-  // shutdown (generation close): the process is leaving, so live turns are not waited for; update-hold already recorded them interrupted and the next Body resumes them.
+  // shutdown (generation close): the process is leaving, so live turns are not waited for. disconnect ends the engine's turn waits
+  // without settling them, and the next Body resumes from execution-activity.json (wait-contract.md).
   const dispose = async (target, { shutdown = false } = {}) => {
     if (!target) return
     target.retiring = true
     await target.initializing?.catch(() => {})
-    if (target.initialized && !target.quiesced) await quiesce(target, { handover: shutdown })
+    // A failed quiesce must not keep a shutdown from disconnecting.
+    if (target.initialized && !target.quiesced) await quiesce(target, { handover: shutdown }).catch(error => { if (!shutdown) throw error })
     if ((await within(target.engine.disconnect(shutdown ? { shutdown: true } : undefined), 5000, 'CLEANUP_UNCONFIRMED'))?.closed !== true) throw fail('CLEANUP_UNCONFIRMED')
+    engines.delete(target)
     if (instance === target) instance = null
   }
   // Cleanup only: an engine that refused the handover finishes its own accepted turns, then stops; it drains only its own work, not the whole generation's.
   const retireUnreleased = async old => {
     // An engine that never became ready has no work of its own to finish.
-    if (!old.ready) { await within(Promise.resolve().then(() => old.engine.disconnect()), 5000, 'CLEANUP_UNCONFIRMED').catch(() => {}); return }
+    if (!old.ready) { await within(Promise.resolve().then(() => old.engine.disconnect()), 5000, 'CLEANUP_UNCONFIRMED').then(() => engines.delete(old), () => {}); return }
     while (!closed) {
       try {
         if ((await old.engine.control('quiesce', { timeoutMs: 60_000 }))?.quiesced === true
-          && (await within(old.engine.disconnect(), 5000, 'CLEANUP_UNCONFIRMED'))?.closed === true) return
+          && (await within(old.engine.disconnect(), 5000, 'CLEANUP_UNCONFIRMED'))?.closed === true) { engines.delete(old); return }
       } catch {}
       await new Promise(resolve => setTimeout(resolve, 1000).unref?.())
     }
@@ -270,7 +276,7 @@ export function createExecutionGeneration({ ports, loadFactory, onAdopt, backgro
         }
       } finally {
         // The old engine keeps serving reads during this exchange, finishes its own accepted turns, then retires.
-        if (handoff?.released?.then) void handoff.released.then(() => old.engine.disconnect()).catch(() => {})
+        if (handoff?.released?.then) void handoff.released.then(() => old.engine.disconnect()).then(() => engines.delete(old)).catch(() => {})
       }
     })
   }
@@ -298,10 +304,12 @@ export function createExecutionGeneration({ ports, loadFactory, onAdopt, backgro
   const close = () => closing ??= (async () => {
     closed = true; recovery.close(); reservation?.cancel?.(); state('closing')
     await operation?.catch(() => {})
-    if (instance) {
-      try { await dispose(instance, { shutdown: true }) }
-      catch (error) { state('unavailable'); throw error }
-    }
+    // An old engine still finishing its own turns holds waits too: all of them leave before the parent closes the Aiterm client.
+    const others = [...engines].filter(target => target !== instance).map(async target =>
+      within(target.engine.disconnect({ shutdown: true }), 5000, 'CLEANUP_UNCONFIRMED'))
+    const current = instance ? dispose(instance, { shutdown: true }) : Promise.resolve()
+    const [last] = await Promise.allSettled([current, ...others])
+    if (last.status === 'rejected') { state('unavailable'); throw last.reason }
     state('closed')
   })()
   const api = Object.freeze({ start, replace, reserve, snapshot, close,
