@@ -85,7 +85,8 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 
 [rclone](https://rclone.org/) (MIT), pinned and sha256-checked in the image; read-back check with [`check --download`](https://rclone.org/commands/rclone_check/) or an equivalent streamed read. Its config `state/retention/rclone.conf` (0600, server user) holds the token or password; never logged, returned by HTTP or put on a command line.
 
-- **NAS:** an SMB server, share, folder, user and password through rclone's [SMB backend](https://rclone.org/smb/); the password is obscured in the config (not encryption; the 0600 file protects it). The marker file `bellteam-archive.json` written at setup must be there, or the share is the wrong one.
+- **NAS:** an SMB server, share, folder, user and password through rclone's [SMB backend](https://rclone.org/smb/); the password is obscured in the config (not encryption; the 0600 file protects it). The marker file `bellteam-archive.json` written at setup must be there, or the share is the wrong one. The copy there may be the only one, so each copy is read back before the source is removed.
+  - The Owner's install (Vesti, 2026-12-30): `//192.168.1.3/bellteam-archive`, folder `body/`, account `bellteam-svc`; share and account do not exist yet, SMB3 encryption required (rclone against it is untested; S1 proves it). No snapshots and no off-site copy of that share. The container cannot reach TCP 445 today (main-server `DOCKER-USER`, SEC-022): it needs a narrow Owner-approved exception. The Owner types the password into Settings.
 - **Google Drive:** the existing `bellteam-drive-cache` project (External, Production, `drive.file` only, branding set) plus a client of the type the [device flow](https://developers.google.com/identity/protocols/oauth2/limited-input-device) needs. The screen shows a code and a URL. BellTeam sees only files it created and never creates a share link. No encryption of BellTeam's own.
 
 ## Settings screen and HTTP (Owner only)
@@ -101,7 +102,7 @@ Choice: delete (default) / Google Drive / NAS; days per kind; sign-in; the last 
 | Key | English | Japanese |
 | --- | --- | --- |
 | delete | Data older than the period is deleted. It cannot be brought back. | 期間より古いデータは消します。元に戻せません。 |
-| move | Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. | 期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。 |
+| move | Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. The copy there may be the only one. | 期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。 |
 | chat | Older conversation history no longer appears on screen. | 古い会話の履歴は画面に表示されなくなります。 |
 | workdirs | Unused work folders are moved to your storage; a Bot brings one back when it needs it. | 使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。 |
 | unavailable | Nothing is being deleted: {reason} | 何も消していません。理由: {reason} |
