@@ -329,7 +329,7 @@ Refusals travel as values, not effect errors, so the IPC error list does not gro
 **Step 1, before the working / cooldown / cap skips** (every Bot with ready or in-progress cards on a chart whose reminder switch is ON; no CLI call): `clones.held`.
 
 - `readyKeys`: all ready keys. `inProgressCloneTasks`: in-progress cards whose `started.session` is a clone session (also repairs a lost `bind`).
-- `heldTaskKeys` are removed from the main seat's message. A message left empty is not sent.
+- `heldTaskKeys` are removed from the main seat's message, except a `ready` card that was retracted or started before (it has `startedAt`, or a retract record), because `seat-clones` keeps a clone's lease on a retracted key while that clone runs. An `in-progress` card held by a session that is not a clone session (main took it over) stays too. A message left empty is not sent.
 - `leasedTaskKeys`: every key leased before `folded`. `openKeys`: ready keys a clone could be spawned for now.
 
 **Step 2, after the main nudges are sent**, per Bot that now reads `working`, has `openKeys`, and (Claude seat) a free place:
@@ -343,29 +343,45 @@ Refusals travel as values, not effect errors, so the IPC error list does not gro
 | `working`, `since` >= 50 s old, null, unreadable or in the future | `0 <= now - at < 50 s` | `held` answers no `openKeys`; `dispatch` neither reuses nor spawns |
 | `working`, `since` >= 50 s old, null, unreadable or in the future | >= 50 s old, none, or in the future | go on to the task grace |
 
-**Task grace** (Owner 2026-12-29; 120 s and the return to ready, Owner 2026-12-30): a ready task whose **grace start** is less than 120 s ago (`CLONE_TASK_ADDED_GRACE_MS`) may still be waiting for a `todo start` (its creator's, or the next owner's after a retract), so it is not a demand task this tick, and neither is a direct `serialize_pairs` conflict partner of it. Older non-conflicting tasks are dispatched as usual; with every open task warming, no `todo independence` read and no dispatch. Stateless: the task is eligible on a later tick. Step 1 (main-seat nudge and `clones.held`) is unaffected, so the main seat is still prompted at once.
+**Task-added grace** (Owner 2026-12-29; 120 s, Owner 2026-12-30): a ready task created less than 120 s ago (`CLONE_TASK_ADDED_GRACE_MS`) may still be waiting for its creator's `todo start`, so it is not a demand task this tick, and neither is a direct `serialize_pairs` conflict partner of it. Older non-conflicting tasks are dispatched as usual; with every open task warming, no `todo independence` read and no dispatch. The creation time is the off-wire `projection.addedAt` (`activity.tasks[].added.at`, else `plan_created_at`, else `created_by.at`; none on an unverified read), passed by `core.nudge` with its clock. Stateless: the task is eligible on a later tick. Step 1 (main-seat nudge and `clones.held`) is unaffected.
 
-Grace start = the latest of:
-
-- the creation time: the off-wire `projection.addedAt` (`activity.tasks[].added.at`, else `plan_created_at`, else `created_by.at`);
-- the time it came back to ready: the card's `changedAt` (`activity.tasks[].changed_at`, the task's latest journal event), counted only when the card also has `startedAt` (it was started before). On a ready card that event is the `todo retract` (`start_retracted`). A `reopen` of a finished task, and an `unblock` of an old block, leave the same shape and get the same grace: the compact read carries no event kind, and in each case the task has only just returned to ready.
-
-Both times are read from the Lattice journal and passed with the cards by `core.nudge` with its clock: nothing new is stored, so a body or child restart keeps the grace. An unverified read, or a Lattice without `activity`, has neither time (fail open). The retracting seat makes no difference (main, clone, another Bot, or the standalone CLI).
-
-| Ready task's grace start at a Step 2 tick | Next |
+| Ready task's `addedAt` at a Step 2 tick | Next |
 | --- | --- |
-| `0 <= now - start < 120 s` | held back, with its direct conflict partners; re-evaluated on the next tick |
-| `now - start >= 120 s` | demand candidate |
-| no readable time (each of the two that is absent, unparsable, negative or in the future is ignored) | demand candidate (fail open) |
+| `0 <= now - addedAt < 120 s` | held back, with its direct conflict partners; re-evaluated on the next tick |
+| `now - addedAt >= 120 s` | demand candidate |
+| absent, unparsable, negative or in the future | demand candidate (fail open) |
 
-| Task event | Grace start becomes |
-| --- | --- |
-| added to a plan | the creation time |
-| `todo start` | none needed: the task is not ready |
-| `todo retract` (in-progress -> ready) | the retract time; a new 120 s |
-| start again, retract again | the latest retract time |
-| returns to pending but is not ready (a predecessor or wait was linked first) | no dispatch; when the wait ends, only what is left of 120 s from the retract (the predecessor's end does not restart it) |
-| body or child restart | unchanged (journal) |
+#### Retract hold (Owner 2026-12-30 01:53 JST)
+
+A task a seat handed back (`todo retract`) is kept from **other** clones for 30 minutes (`RETRACT_HOLD_MS` = 1,800,000).
+
+- **Record** (owned by this module): `/srv/bellteam/state/lattice-module/retract-holds.json`, `{<project>/<plan>/<task>: {retractedAt, session}}`, same file rules as the other records (0700 directory, atomic temp + rename, an unreadable body is set aside). `session` is the retracting clone's `sessionName`, or `null` for any non-clone seat. Writer: `core.mjs` `runOnce`, after an accepted (`exitCode === 0`) `todo retract` sets the row and an accepted `todo start` deletes it; rows older than 30 min are dropped at each write. Readers: `startGate` and the sweep. It survives plan revisions, body and child restarts, and is never inferred from the journal (`reopen` and `unblock` make no row). A read failure is no row; a write failure is logged `lattice-retract-hold <code>`, the row stays in child memory, and the seat's call is unchanged.
+- **Direct `todo start`**: `startGate`, inside the chart lock and before `bind`, refuses a clone whose `sessionName` differs from a live row's `session` with `TASK_HELD_AFTER_RETRACT` (`next_action`: take another ready task; the time the hold ends). A non-clone seat (no session: the main seat, any Bot) is never refused. The retracting clone is never refused.
+- **Automatic dispatch**: Step 2 leaves a held key out of the candidates for every dispatch, whoever retracted it: `dispatch` spawns or reuses a clone that lattice cannot choose, so it cannot target the retracting one. Step 1 is unaffected: the main seat is still prompted.
+- **Conflict partners are not held**: a retracted task is being worked by nobody, so a partner cannot collide with it. Holding partners would stall unrelated work for 30 minutes. (A partner is still excluded while a running clone holds the retracted key's lease, the existing `leased` rule.)
+- **Named protection**: overwriting existing state: another clone redoing, or overwriting the partial work of, a task a seat just handed back (out of scope, missing diagrams, needs the main seat's browser).
+- **Self-exit**: 30 minutes pass, or any accepted start (main seat or the retracting clone, at once). A clock stepped back (`retractedAt` > now) holds nothing. No path blocks the main seat.
+- **Not covered**: a retract run by the standalone Lattice CLI (not a seat of this module) makes no row; a retract whose CLI ended without an exit code makes none (fail open).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Free
+  Free --> Held: accepted todo retract (row: retractedAt, session)
+  Held --> Held: other clone's todo start refused / dispatch skips the task
+  Held --> Held: accepted todo retract again (new time, new session)
+  Held --> Free: accepted todo start (main seat or retracting clone), row deleted
+  Held --> Free: 30 min passed
+  Held --> Held: plan revision, body or child restart (row persisted)
+```
+
+| Caller of `todo start` on a held task | Retracted by the main seat | Retracted by clone A |
+| --- | --- | --- |
+| a main seat | runs | runs |
+| clone A | refused `TASK_HELD_AFTER_RETRACT` | runs |
+| any other clone | refused `TASK_HELD_AFTER_RETRACT` | refused `TASK_HELD_AFTER_RETRACT` |
+| Step 2 automatic dispatch | task skipped | task skipped |
+
+`seat-clones` also applies its own `handed_back` back-off (1 / 5 / 15 min) to a key after the retracting clone's turn ends; it can outlast an early restart's clearing of this hold. No new port and no `seat-clones` change.
 
 1. Read `todo independence --plan P --json` plan by plan in the shared order (read-only: `latticeRunReads`), and stop at the first plan that gives a demand task.
 2. A demand task is an open ready key that conflicts with no in-progress or leased task; of a conflicting ready pair the first in the shared order counts. `conflict` is `clear`, `unjudged` or `{conflictsWith:[taskKey]}`. An unreadable or timed-out read, a missing, stale or superseded coverage, or a task listed `unknown` is `unjudged`.
@@ -377,8 +393,8 @@ Both times are read from the Lattice journal and passed with the cards by `core.
 
 | Caller | Before the CLI, inside the chart lock | After the CLI |
 | --- | --- | --- |
-| main | `leaseOf`; a lease in `spawning, running, resuming, folding_prepare` refuses `TASK_LEASED_TO_CLONE` | - |
-| clone | `todo show`; unreadable refuses `TASK_STATE_UNREADABLE` (retry; Lattice would accept a start on a task another session of the Bot runs). In-progress under another or unknown session refuses `TASK_IN_PROGRESS_ELSEWHERE`. Then `bind` (`unjudged` when conflicts are not judged) | exit 0 -> `confirm`; refused by Lattice -> `unbind`; no exit code (outcome unknown) -> neither |
+| main | `leaseOf`; a lease in `spawning, running, resuming, folding_prepare` refuses `TASK_LEASED_TO_CLONE`, unless `todo show` reads the task and it is not `in-progress` (the clone retracted it; main's start gives `holderSession` `session`, and `seat-clones` then drops the clone's key at its next state read). An unreadable show keeps the refusal | - |
+| clone | `todo show`; unreadable refuses `TASK_STATE_UNREADABLE` (retry; Lattice would accept a start on a task another session of the Bot runs). In-progress under another or unknown session refuses `TASK_IN_PROGRESS_ELSEWHERE`. A live retract hold of another session refuses `TASK_HELD_AFTER_RETRACT`. Then `bind` (`unjudged` when conflicts are not judged) | exit 0 -> `confirm`; refused by Lattice -> `unbind`; no exit code (outcome unknown) -> neither |
 
 The parent answers `PENDING` while this child call still runs, so `confirm` follows the real end of a pending write.
 
@@ -446,7 +462,7 @@ Owner 2026-12-04 19:34 JST (`plan backchain` draft lanes), Owner 2026-12-10 21:4
   - First call of a `(caller Bot from, lane Bot)` pair (key `plan|from|laneBot`): nothing runs; the tool errors `TODO_ADD_OWNER_CHECK_REQUIRED` naming each unarmed lane Bot (`name`, `jobTitle / assignment / role`, `id`) and asking the caller to verify ownership with skill `assign-owner` (`who-owns.mjs`). Next call for the pair runs; the pass is spent when Lattice accepts the write (`exitCode === 0` or `LATTICE_WRITE_PENDING`). A refused write keeps the pass.
 - **Task-start reminder (Owner 2026-12-30 01:34 JST; replaces the former two-call start gate)**: `todo start` runs on the first call; the wrapper keeps no key and refuses nothing for it.
   - Trigger: `args` start `todo start` (not `--help`/`-h`, not `--dry-run`) with both `--plan <P>` and `--task <T>`, answered with `exitCode === 0` or `LATTICE_WRITE_PENDING`. A start Lattice refuses carries only Lattice's own refusal.
-  - Effect: the tool result gains a top-level `advisory` string (the field the acceptance-lane advisory uses): check with skill `assign-owner` (`who-owns.mjs`) that the task is in your scope, that the target diagrams exist and reflect prior steps (`SECTION diagrams`), and for a bug prove the upstream root cause before editing code (`RULE completion.root-cause`); if it is out of scope or a diagram is missing or stale, run `todo retract` and remand to the coordinator or creator. Main and clone seats get the same text. Nothing else in the result changes; the task card is not repeated (Lattice's start answer carries the design memo and done condition).
+  - Effect: the tool result gains a top-level `advisory` string, `{ ...response, advisory }` (the field the acceptance-lane advisory uses; `response.result.advisory`, Lattice's witness object, is never touched): check with skill `assign-owner` (`who-owns.mjs`) that the task is in your scope, that the target diagrams exist and reflect prior steps (`SECTION diagrams`), and for a bug prove the upstream root cause before editing code (`RULE completion.root-cause`); if it is out of scope or a diagram is missing or stale, run `todo retract` and remand to the coordinator or creator. Main and clone seats get the same text. Nothing else in the result changes. The `lattice` tool description says the start runs first time and drops the old two-call text; the task card is not repeated (Lattice's start answer carries the design memo and done condition).
 - **Read-to-Arm (task `audit-mcp-efficiency-20261222`; Owner direction 2026-12-22 via Eternity/Trony; audited `t2`)**: a read that already shows the caller what the plan-write refusal would have told it arms the same key, so the first write runs. An unread key is refused exactly as above. Port (lattice provides `lattice-read-arm`; caller: integration): `addGate.armRead(from, botIds: string[]) -> void`, synchronous, never throws.
   - **Lanes**: a successful seat `get_bot` / `list_bots` calls `armRead(from, ids)` with exactly the Bot ids in the returned result (a filtered `list_bots` arms only the matches; `get_self`, errors and the Owner seat arm nothing). Members emits `onRolesRead(from, botIds)` (Belorta, `t1a`); integration (`src/mcp-tools.mjs`, Molly) passes it to `addGate.armRead` and to the send gate's `armRead` of the same signature (N102, `t1b`). Members imports neither gate.
   - **Forks**: a fork seat (`context.fork`) arms nothing: its reads are not the parent Bot's reads. Integration skips the callback and passes `fork` to the lattice handler.
@@ -506,7 +522,7 @@ flowchart LR
   Gate1 -- armed --> Run["facade.run (L2)"]
   G1 -- no --> G2{"todoStartTarget: todo start<br/>with --plan & --task?"}
   G2 -- yes --> Run
-  Run -- "accepted todo start" --> Remind["result.advisory = start reminder<br/>(todo retract if out of scope or diagrams missing)"]
+  Run -- "accepted todo start" --> Remind["{ ...response, advisory } = start reminder (top-level;<br/>response.result.advisory preserved)"]
   G2 -- no --> G3{"todoDoneTarget: todo done<br/>with --plan & --task?"}
   G3 -- no --> Run
   G3 -- yes --> Chart["facade.chart(target project) and any distinct follow-up project"]
@@ -735,6 +751,7 @@ Effects: `schedules.selfRemoved {}` -> `{ids: [string]}` (connected schedules th
 | Owner-lane filing record | `/srv/bellteam/state/lattice-module/owner-decisions.json` (BellTeam's own state dir, 0700; moved from the charts root by the a102 one-time migration) `{<project>/<plan>/<task>: {status:'asked', askedAt, remindedAt? (legacy, no longer written since a211)} | {projectId, plan, taskId, status:'linked', linkedAt} (L20; the extension drives the card) | {decisionId, status:'open'|'reask'|'routed'|'closed', filedAt}}` (`open` and `reask` only for legacy Lattice-filed requests, L19; `reask` = withdraw and hand over, kept until the cancel is seen) | child `owner-decisions.mjs` and root `link` (core.mjs), both under the child's one-at-a-time root writes (temp + rename) | child, every nudge tick |
 | Archived-chart record (L4c) | `/srv/bellteam/state/lattice-module/archived-charts.json` | the lattice child | child chart sync |
 | Connection news record (L26) | `/srv/bellteam/state/lattice-module/connection-news.json` (BellTeam's own state dir, 0700, atomic temp + rename; one row per waiting connection: key `<project>/<plan>/<task>/<ref>` -> `{state, content}`; shortcut: rows are deleted when the entry leaves a verified read, so it stays as small as the open connections; upgrade if it grows past ~10k rows) | child `nudge` | child `nudge` |
+| Retract hold record | `/srv/bellteam/state/lattice-module/retract-holds.json` (see Retract hold) | child `run` (accepted `todo retract` / `todo start`) | child `startGate`, `nudge` |
 | Coordinator setting | `/srv/bellteam/state/lattice-module/coordinator.json` | installation operator | child |
 | Lattice HOME | `/srv/bellteam/state/lattice-home/` | Lattice CLI | Lattice CLI |
 | Memo, epoch, version, last snapshot, last read, token and view key per chart | child memory | child | child |
