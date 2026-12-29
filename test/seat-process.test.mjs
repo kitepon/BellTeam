@@ -5,7 +5,13 @@ import { runShellCommand } from '../src/scheduler.mjs'
 import { restoreBotEnvironments } from '../src/bot-environment.mjs'
 import { runWaitProcess } from '../src/aiterm-transport.mjs'
 import { seatCommandSpec, validateSecretEnv } from '../src/seat-command.mjs'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { once } from 'node:events'
+import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 
 test('席readerはserver評価envや不正入力を子起動前に拒否する', () => {
@@ -73,4 +79,45 @@ test('O2: run-seat-command reads exactly one stdin line, merges it for the comma
   const eof = spawnSync(process.execPath, [entry, '/tmp', '--base-environment', '--env-stdin', '--', 'sh', '-c', 'echo started'], { input: '{"A":"b"}', encoding: 'utf8', env: { PATH: process.env.PATH } })
   assert.notEqual(eof.status, 0)
   assert.ok(!eof.stdout.includes('started'))
+})
+
+// The entry is replaced by sh; a setsid helper (standing for ssh's ControlMaster) leaves the group and keeps stdout/stderr open.
+async function heldPipes(t, script, options = {}, helper = 'exec sleep 30') {
+  const dir = await mkdtemp(join(tmpdir(), 'seat-pipe-')), pidFile = join(dir, 'pid')
+  let child
+  const run = createSeatProcessRunner('/synthetic-project', { spawn: (_command, _args, spawnOptions) => (child = spawn('sh',
+    ['-c', `setsid sh -c 'echo $$ > "$1"; ${helper}' helper "$1" & while [ ! -s "$1" ]; do sleep 0.01; done; ${script}`, 'entry', pidFile], spawnOptions)) })
+  t.after(async () => {
+    if (existsSync(pidFile)) try { process.kill(Number(readFileSync(pidFile, 'utf8')), 'SIGKILL') } catch {}
+    await rm(dir, { recursive: true, force: true })
+  })
+  const result = run('true', [], options)
+  return { result, child, ready: async () => { while (!existsSync(pidFile) || !readFileSync(pidFile, 'utf8')) await delay(10) } }
+}
+const linuxOnly = { skip: process.platform !== 'linux', timeout: 10000 }
+
+test('a stopped run settles on the entry exit although an outside process holds its pipes: abort before exit', linuxOnly, async t => {
+  const controller = new AbortController()
+  const { result, ready } = await heldPipes(t, 'exec sleep 30', { signal: controller.signal })
+  await ready()
+  controller.abort()
+  await assert.rejects(result, { code: 'ABORT_ERR' })
+})
+
+test('a stopped run settles: abort after the entry already exited', linuxOnly, async t => {
+  const controller = new AbortController()
+  const { result, child } = await heldPipes(t, 'exit 0', { signal: controller.signal })
+  await once(child, 'exit')
+  controller.abort()
+  await assert.rejects(result, { code: 'ABORT_ERR' })
+})
+
+test('a stopped run settles: output over maxBuffer', linuxOnly, async t => {
+  const { result } = await heldPipes(t, 'echo 0123456789; exec sleep 30', { maxBuffer: 4 })
+  await assert.rejects(result, { code: 'SEAT_BUFFER_EXCEEDED' })
+})
+
+test('a run that was not stopped is still read to the end after the entry exits', linuxOnly, async t => {
+  const { result } = await heldPipes(t, 'echo early; exit 0', {}, 'sleep 0.3; echo late')
+  assert.deepEqual((await result).stdout.split('\n').filter(Boolean).sort(), ['early', 'late'])
 })

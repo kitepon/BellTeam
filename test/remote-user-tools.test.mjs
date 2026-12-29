@@ -127,6 +127,29 @@ test('U3: a host that cannot start rejects that request only, with no unhandled 
   } finally { process.off('unhandledRejection', listener) }
 })
 
+test('U3: every host exit destroys its pipes; closeAll stops the hosts and refuses a request still being read', async () => {
+  const { started, spawnHost } = fakeHosts()
+  const relay = createUserToolRelay({ spawnHost, log: () => {} })
+  const seat = { sessionName: 'bot-a-1st-x', botId: 'bot-a' }
+  const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } }
+  const destroyed = child => [child.stdin, child.stdout, child.stderr].every(pipe => pipe.destroyed)
+  await exchange(relay, seat, 'meta', { body: initialize })
+  started[0].child.emit('exit', 1) // on its own, not stopped by the relay
+  assert.equal(destroyed(started[0].child), true)
+  assert.equal(relay.size(), 0)
+
+  await exchange(relay, seat, 'meta', { body: initialize })
+  const reading = new PassThrough()
+  reading.method = 'POST'; reading.headers = {}
+  const refused = new Promise(resolve => relay.handle(reading, { writeHead(status) { this.status = status }, end(text) { resolve({ status: this.status, body: JSON.parse(text) }) } }, seat, 'xarticle'))
+  relay.closeAll()
+  reading.end(JSON.stringify(initialize))
+  assert.deepEqual(await refused, { status: 503, body: { jsonrpc: '2.0', id: 1, error: { code: -32603, message: 'USER_TOOL_EXITED' } } })
+  assert.equal(started.length, 2, 'nothing was spawned after closeAll')
+  assert.equal(destroyed(started[1].child), true)
+  assert.equal(relay.size(), 0)
+})
+
 test('U4: prepare adds one http entry per user tool with the seat headers; a list failure still prepares the launch', async () => {
   const make = (list, callerReplace = true) => new RemoteSeats({
     terminals: { connection: { async target(request) { return { terminal: { ref: 't', target: {} }, cwd: request.projectRoot, accountOwner: 'owner' } } }, watch: () => () => {} },

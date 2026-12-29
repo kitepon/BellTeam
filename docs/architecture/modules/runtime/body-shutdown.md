@@ -11,6 +11,8 @@ Owner: Molly (runtime/integration). Bug: `bug-body-restart-45s-outage-20261228` 
 | A3 | the approval-box-extension child keeps its `/v1/events` stream after quiesce/exit and is killed at 5 s | `approval-box-extension/core.mjs` |
 | A4 | a retired execution engine throws from `reportError` inside an unawaited promise; close() is skipped | `execution-dispatcher.mjs`, `aiterm-transport.mjs routeRetryAt` |
 | E (e3) | a retired execution engine keeps its turn waits; closing the Aiterm client turns each into a new `aiterm-wait` process | `aiterm-transport.mjs waitStep`, `execution-dispatcher.mjs retire` |
+| D (e4) | an aborted remote turn wait exits, but Aiterm's ssh ControlMaster keeps its stderr copy and the seat runner waits for `close` | `seat-process.mjs` |
+| D2 (code) | user-tool hosts (stdio children of the Body) are stopped only on DELETE or a credential change, so a live one keeps the event loop | `remote-user-tools.mjs`, `application-runtime.mjs close()` |
 | B | auth caller sockets start after `conversationAssembly.initialize()` / `conversation.initialize()` (7-9.5 s of the gap) | `application-services.mjs` |
 | C (e2) | `latticeModule.close()` waited on chart reads and on a `nudge` in flight until SIGKILL; the facade had no close for its timers | `module-process.mjs close()`, `lattice-facade.mjs` |
 
@@ -23,7 +25,8 @@ flowchart TD
   N --> K[stopping flag, then kill live wait / schedule commands - members port]
   K --> C1[stop intake: quiesce endpoint, timers, direct messages]
   C1 --> L[close listeners]
-  L --> P[in parallel: work-graph, and the chain approval-box-extension, lattice facade writes, lattice child]
+  L --> U[userToolRelay.closeAll: after the remote seat listener]
+  U --> P[in parallel: work-graph, and the chain approval-box-extension, lattice facade writes, lattice child]
   P --> Q[conversation, transport]
   Q --> A[auth-mediation relay, caller sockets, child]
   A --> M[members, usage, diagnostics, in the current order]
@@ -33,6 +36,18 @@ flowchart TD
 The kill starts before `directMessages.close()`, so commands end even if the grace runs out. When the `seat-clones` child is present, its close (`seatClonesModule`) keeps its current place, before lattice and the providers its effects call.
 
 ## Contracts
+
+### D: stopped runs and user-tool hosts (Molly)
+
+- Seat runs: [execution.md "Stopped seat runs"](execution.md#stopped-seat-runs-child-exit-ends-the-wait).
+- New `userToolRelay.closeAll()`: a close step directly after the `remoteSeatServer` listener closes. It stops every host (stdin end + SIGTERM, as DELETE does) and refuses to start another. It does not wait; each host's handle ends with its exit. Every host exit, stopped or not, destroys that host's stdio (a self-exited host has left the map, so `closeAll()` cannot reach it later). Inside the relay pending calls get `USER_TOOL_EXITED` (the client only sees its connection dropped, as the listener is already closed); the next Body adopts the client's session as after any restart.
+
+| Relay | Event | Next |
+|---|---|---|
+| open | request | host started or reused |
+| open | `closeAll()` | closed: hosts stopped, map emptied |
+| closed | request still being read | refused (`USER_TOOL_EXITED`), nothing spawned |
+| closed | next Body boot | open (nothing persisted) |
 
 ### A1: kill on stop (Velota, members)
 
