@@ -35,7 +35,28 @@ export function createCloneWorkspacePort({ bots, runnerFor = null }) {
   }
 }
 
-export function createSeatClonesEffects({ bots, transport, lattice, processWaits, conversation, workspace }) {
+// SC6: the last counts the child published, display only. A child restart keeps them until the new child publishes.
+export function createActiveCounts({ report = () => {} } = {}) {
+  let counts = {}, addressable = {}
+  const listeners = new Set()
+  return {
+    replace({ counts: next = {}, addressable: listed = {} }) {
+      const changed = [...new Set([...Object.keys(counts), ...Object.keys(next), ...Object.keys(addressable), ...Object.keys(listed)])]
+        .filter(botId => counts[botId] !== next[botId] || JSON.stringify(addressable[botId]) !== JSON.stringify(listed[botId]))
+      counts = { ...next }
+      addressable = { ...listed }
+      if (!changed.length) return
+      for (const listener of listeners) {
+        try { listener(changed) } catch (error) { report(error) }
+      }
+    },
+    read: () => ({ ...counts }),
+    addressable: () => ({ ...addressable }),
+    watch(listener) { listeners.add(listener); return () => { listeners.delete(listener) } },
+  }
+}
+
+export function createSeatClonesEffects({ bots, transport, lattice, processWaits, conversation, workspace, activeCounts = null }) {
   const botOf = async id => {
     await (bots.readCached ?? bots.refresh)?.call(bots)
     return bots.get(id) ?? null
@@ -45,6 +66,8 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
   const need = port => { if (!port) throw fail('SEAT_CLONES_NEIGHBOR_UNAVAILABLE'); return port }
   const effects = {
     'member.bot': ({ botId }) => botOf(botId),
+    'observe.activeCounts': published => need(activeCounts).replace(published),
+    'conversation.recordCloneTurn': ({ botId, input }) => need(conversation.recordCloneTurn && conversation).recordCloneTurn(botId, input),
     'member.cancelClone': input => need(processWaits()).cancelClone(input),
     'lattice.taskStates': input => need(lattice()).tasksState(input),
     'execution.runClone': async ({ input }) => transport.runClone(await current(input)),
@@ -63,7 +86,7 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
 }
 
 // The port every neighbor uses. A child that is starting or restarting rejects; it never reads as absent.
-export function createSeatClonesFacade({ controller, transport, engine = () => 'builtin', paused = () => false, report = () => {}, setTimer = setInterval, clearTimer = clearInterval }) {
+export function createSeatClonesFacade({ controller, transport, engine = () => 'builtin', paused = () => false, report = () => {}, setTimer = setInterval, clearTimer = clearInterval, activeCounts = createActiveCounts({ report }) }) {
   const call = async (method, params = {}) => {
     try { return await controller.request(method, params) }
     catch (error) {
@@ -73,7 +96,7 @@ export function createSeatClonesFacade({ controller, transport, engine = () => '
     }
   }
   // AiControl owns the pause; a failed resumeAll is retried while it stays enabled.
-  let resumeOwed = false, watched = null, timer = null, sweeping = false
+  let resumeOwed = false, watched = null, heard = null, timer = null, sweeping = false
   const resumeAll = async () => {
     try { await call('resumeAll'); resumeOwed = false }
     catch (error) { resumeOwed = true; throw error }
@@ -86,12 +109,21 @@ export function createSeatClonesFacade({ controller, transport, engine = () => '
     try { await transport.onCloneTurn(turn => { void call('onCloneTurn', turn).catch(report) }) }
     catch (error) { watched = null; throw error }
   }
+  // An engine without clone words yet records answers only.
+  const watchWords = async () => {
+    const current = engine()
+    if (current === null || current === heard) return
+    heard = current
+    try { await transport.onCloneWords?.(words => { void call('onCloneWords', words).catch(report) }) }
+    catch (error) { heard = null; throw error }
+  }
   const sweep = async () => {
     if (sweeping) return
     sweeping = true
     try {
       if (engine() === null) return
       await watchTurns().catch(report)
+      await watchWords().catch(report)
       if (resumeOwed && !paused()) await resumeAll()
       await call('tick')
     } catch (error) { report(error) }
@@ -118,9 +150,13 @@ export function createSeatClonesFacade({ controller, transport, engine = () => '
     abortBotRemoval: botId => call('releaseBot', { botId }),
     removeBot: botId => call('removeBot', { botId }),
     sweep,
+    activeCounts: () => activeCounts.read(),
+    addressableClones: () => activeCounts.addressable(),
+    watchActiveCounts: listener => activeCounts.watch(listener),
     start() {
       if (timer) return
       void watchTurns().catch(report)
+      void watchWords().catch(report)
       timer = setTimer(() => { void sweep() }, SWEEP_MS)
       timer?.unref?.()
     },
