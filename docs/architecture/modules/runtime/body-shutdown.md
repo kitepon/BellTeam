@@ -56,7 +56,24 @@ Release in the dispatcher's `exit` and `disconnect()`, **not** in `quiesce` (an 
 
 ### B: sockets first (Molly)
 
-The auth-mediation block (child, facade, caller sockets, relay) moves above `conversation.initialize()`. It uses only `bots`, usage credentials, diagnostics, the provider ingress and lazy reporters, all built before; the terminal key loader still starts after the relay. Nothing waits for it, as today. If the child is not ready the sockets answer "not running", as today.
+The auth-mediation block (child, facade, caller sockets, relay) moves above both conversation initialize paths (`conversationAssembly.initialize()`, which production takes, and the legacy `conversation.initialize()`). It uses only `bots`, usage credentials, diagnostics, the provider ingress and lazy reporters, all built before; the terminal key loader still starts after the relay. Nothing waits for it, as today. If the child is not ready the sockets answer "not running", as today.
+
+### C: lattice close (Molly; cause `e2-enikk-close-hang-root-cause`)
+
+The 2026-12-29 11:22:56 JST swap still ended in SIGKILL: `latticeModule.close()` waited on chart reads and on a `nudge` in flight (seen to run 160 s).
+
+- The lattice facade gets `close()`, called with the timer stops: no new `nudge`, `refresh` or `deliver` starts. Queued seat writes are untouched.
+- `module-process close()` of a module that declares `readOnly` (lattice) waits for writes only, as an exchange does (module-process.md). Reads still running, with no write running, end by killing the child's process group; their callers get the failure.
+- A root `nudge` in flight is not waited for either (`lattice-process.mjs` declares it abandonable). Nobody waits on its result, the next Body's tick sweeps again, and Docker kills it at 30 s today. A prompt may be sent twice, as today. Seat writes and `deliver` are still waited for under the existing 60 s drain budget; no new timeout.
+- `module-process close()` calls `beforeExchange()` first, as `replace()` does: auth-mediation ends its session-long `provider-open` calls before the drain waits.
+
+| Lattice child at close | Next |
+|---|---|
+| only reads and/or a `nudge` running | group killed, closed |
+| a seat write or `deliver` running | wait for it, then group killed (reads or `nudge` left) or quiesce/exit, closed |
+| drain budget spent | disconnect, wait for the child to end, error aggregated (unchanged) |
+
+Not covered: the approval-box `ownerScan` still in flight delays `approvalsModule.close()` (9.5 s measured; Delta), and `nudge` itself is not abortable (Flora).
 
 ## State
 
