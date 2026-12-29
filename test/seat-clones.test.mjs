@@ -228,6 +228,7 @@ test('spawns only while main runs, one unbound clone per tick, and never a secon
   assert.equal((await dispatch(['p/x/1', 'p/x/2'])).spawnedCloneId, first)
   assert.deepEqual(manager.listActive('bot-a')[0].taskKeys, [])
   assert.equal(world.launches[0].bot.model, 'm1')
+  assert.match(world.launches[0].addendumPrompt, /Do not duplicate work the main seat is already doing\./u)
   world.clock += 60_000
   assert.equal((await dispatch(['p/x/1'])).spawnedCloneId, null)
   await turn(manager)
