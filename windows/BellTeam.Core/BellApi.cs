@@ -118,8 +118,12 @@ public sealed class BellApi : IDisposable
         var (result, status) = await JsonWithStatusAsync<BotStopResponse>(request, token);
         return result.Outcome(status, botId) ?? throw new BellApiException(CoreStrings.BellApi_StopBotAsync_1);
     }
-    public async Task<Uri> WorkspacePanelAsync(string? botId, string? path, CancellationToken token = default, string? roomId = null)
-        => new Uri(Origin, (await PostAsync<PanelTicket>("/api/workspace/panel-ticket", new { botId, roomId, path }, token)).OpenPath);
+    // hostClose: the caller embeds the panel and can intercept its ×; a server that draws it says so and gets close=1 (workspace README "App frames").
+    public async Task<Uri> WorkspacePanelAsync(string? botId, string? path, CancellationToken token = default, string? roomId = null, bool hostClose = false)
+    {
+        var ticket = await PostAsync<PanelTicket>("/api/workspace/panel-ticket", new { botId, roomId, path }, token);
+        return new Uri(Origin, hostClose && ticket.HostClose ? ticket.OpenPath + (ticket.OpenPath.Contains('?') ? "&" : "?") + "close=1" : ticket.OpenPath);
+    }
     public async Task<T> PostAsync<T>(string path, object body, CancellationToken token = default, TimeSpan? limit = null)
         => await WriteAsync<T>(HttpMethod.Post, path, body, token, limit);
     // Following the OS language sends no Accept-Language; a request whose answer or stored text depends on it names the UI culture in effect.
