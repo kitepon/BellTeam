@@ -645,7 +645,8 @@ test('新しく始まった通知のターンが終わると、その時間の�
   await transport.idle(bot.id)
   assert.deepEqual(order, [
     ['status', 'running'], ['answer', '返したよ'], ['status', 'delivered'],
-    ['end', { startedAt: '2026-10-01T00:00:00.000Z', endedAt: '2026-10-01T00:00:01.000Z' }],
+    // この時計は読むたびに1秒進む。job作成と受付（admittedAt）で2回読んだ後が終わりの時刻。
+    ['end', { startedAt: '2026-10-01T00:00:00.000Z', endedAt: '2026-10-01T00:00:02.000Z' }],
   ])
 })
 
