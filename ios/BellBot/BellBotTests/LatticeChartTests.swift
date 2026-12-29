@@ -73,6 +73,15 @@ final class LatticeChartTests: XCTestCase {
         }
     }
 
+    func testStoredHistoryCardSaysWhereTheDetailsWent() throws {
+        func note(_ stored: String) throws -> String? {
+            try JSONDecoder().decode(LatticeCard.self, from: Data(#"{"id":"p/t","title":"t","state":"done"\#(stored)}"#.utf8)).storedNote
+        }
+        XCTAssertEqual(try note(#","stored":"elsewhere""#), "詳細とメモは保管先へ移しました")
+        XCTAssertEqual(try note(#","stored":"deleted""#), "詳細とメモは削除しました")
+        XCTAssertNil(try note(""))
+    }
+
     /// Conversation sender names sit on an 18% tint of the raw accent; green and yellow avatars read at 1.7:1 before.
     func testAccentNameReadsAt45OnItsOwnBubble() {
         let traits = UITraitCollection(userInterfaceStyle: .light)
