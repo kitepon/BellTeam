@@ -296,7 +296,7 @@ internal sealed class LatticeChartPage : Grid
     private readonly Dictionary<string, Border> historyFrames = [];
     private readonly ScrollViewer scroller;
     private readonly Grid stage = new();
-    // Two groups (switcher + view switch, then progress + counters); a narrow window wraps the second to its own row instead of cutting it off.
+    // Two groups (switcher + view switch, then progress + counters); each wraps item by item, so a phone never cuts a control or draws the gear over it.
     private readonly WrapPanel toolbar = new() { ItemSpacing = 26, LineSpacing = 10 };
     private readonly Border bannerHost = new();
     private readonly StackPanel rail = new() { Margin = new Thickness(0, 6, 0, 0) };
@@ -468,7 +468,8 @@ internal sealed class LatticeChartPage : Grid
             if (View != "history" || past.ClosedAtLoad is { } loaded && loaded != (snapshot.History?.Closed ?? 0)) past.Reset();
             if (View == "history") { if (!past.Opened) LoadHistory(); RenderHistory(past.With(snapshot), now); }
             Control center = View switch { "tree" => Tree, "history" => history, _ => Board };
-            if (!ReferenceEquals(scroller.Content, center)) scroller.Content = center;
+            if (!ReferenceEquals(scroller.Content, center)) { scroller.Content = center; treeOpened = false; }
+            if (View == "tree" && !treeOpened) Avalonia.Threading.Dispatcher.UIThread.Post(OpenTree, Avalonia.Threading.DispatcherPriority.Background);
         }
         var live = Feed.Connection == LatticeConnection.Live;
         Board.Flowing = live;
@@ -479,6 +480,18 @@ internal sealed class LatticeChartPage : Grid
         if (pendingDetail is { } pending) { pendingDetail = null; if (LatticeChart.Detail(shown, pending, now) is not null) OpenDetail(pending, morph: false); }
         if (SelectedCard is { } selected) ShowDetail(selected, false);
         RenderPills();
+    }
+
+    // The tree opens at its left edge, where a phone-wide board shows only links: there it opens on the first card instead.
+    private bool treeOpened;
+    private void OpenTree()
+    {
+        if (treeOpened || View != "tree" || Tree.Layout.Cards.Count == 0) return;
+        scroller.UpdateLayout();
+        if (scroller.Viewport.Width <= 0) return;
+        treeOpened = true;
+        var first = Tree.Layout.Cards.Values.MinBy(node => node.Y)!;
+        if (SelectedCard is null && first.X + first.Width > scroller.Viewport.Width) scroller.Offset = new Vector(first.X - 8, scroller.Offset.Y);
     }
 
     private void RenderPills()
@@ -509,20 +522,21 @@ internal sealed class LatticeChartPage : Grid
         var switcher = Plain(Glass(switcherContent, 14, new Thickness(12, 8, 14, 8), 0xB3), LinuxStrings.LatticeWindow_RenderToolbar_2(ChartName, (Coordinator ? LinuxStrings.LatticeWindow_RenderToolbar_1 : "")));
         switcher.Click += (_, _) => window.ShowList(fromChart: true);
         AutomationProperties.SetAutomationId(switcher, "lattice-switcher");
-        var lead = Row(switcher); toolbar.Children.Add(lead);
+        var lead = new WrapPanel { ItemSpacing = 14, LineSpacing = 10, Children = { switcher } }; toolbar.Children.Add(lead);
         var live = Feed.Connection == LatticeConnection.Live;
         var dot = new Ellipse { Width = 8, Height = 8, Fill = Brush(live ? Color.FromRgb(0x2E, 0xB3, 0x9E) : Muted) };
         if (live) Loop(dot, Pulse(1, .35, TimeSpan.FromSeconds(1.2)));
         var livePill = Pill(Row(dot, Spaced(Text(live ? LinuxStrings.ApprovalsViews_Toolbar_4 : LinuxStrings.LatticeWindow_RenderToolbar_4, 12, live ? Color.FromRgb(0x1F, 0x86, 0x76) : Muted, FontWeight.SemiBold), 6)), live ? Color.FromRgb(0x2E, 0xB3, 0x9E) : Muted, 0x1F);
-        livePill.Margin = new Thickness(14, 0, 0, 0); lead.Children.Add(livePill);
+        lead.Children.Add(livePill);
         if (snapshot is null or { State: "unavailable" }) return;
         lead.Children.Add(ViewSwitch(LatticeChart.HistoryCount(snapshot)));
         var counts = LatticeChart.Counts(snapshot);
-        var stats = Row(new LatticeRing(counts.Done, counts.Total, 40)); toolbar.Children.Add(stats);
-        stats.Children.Add(Spaced(new StackPanel { Children = { Text(LinuxStrings.LatticeWindow_RenderToolbar_5, 11, Muted), Text($"{counts.Done} / {counts.Total}", 14, Ink, FontWeight.SemiBold) }, VerticalAlignment = VerticalAlignment.Center }, 8));
-        stats.Children.Add(Counter(Arc(14, Violet, 1.8), LinuxStrings.LatticeWindow_RenderToolbar_6, counts.Working, Violet, 22));
-        stats.Children.Add(Counter(Shape(LinkGeometry, 13, Violet), LinuxStrings.LatticeWindow_LatticeChartPage_3, counts.Connections, Violet, 8));
-        stats.Children.Add(Counter(Shape(OctagonGeometry, 13, Red), LinuxStrings.LatticeWindow_RenderToolbar_8, counts.Blocked, Red, 8));
+        var progress = Row(new LatticeRing(counts.Done, counts.Total, 40)); progress.Margin = new Thickness(0, 0, 14, 0);
+        var stats = new WrapPanel { ItemSpacing = 8, LineSpacing = 10, Children = { progress } }; toolbar.Children.Add(stats);
+        progress.Children.Add(Spaced(new StackPanel { Children = { Text(LinuxStrings.LatticeWindow_RenderToolbar_5, 11, Muted), Text($"{counts.Done} / {counts.Total}", 14, Ink, FontWeight.SemiBold) }, VerticalAlignment = VerticalAlignment.Center }, 8));
+        stats.Children.Add(Counter(Arc(14, Violet, 1.8), LinuxStrings.LatticeWindow_RenderToolbar_6, counts.Working, Violet));
+        stats.Children.Add(Counter(Shape(LinkGeometry, 13, Violet), LinuxStrings.LatticeWindow_LatticeChartPage_3, counts.Connections, Violet));
+        stats.Children.Add(Counter(Shape(OctagonGeometry, 13, Red), LinuxStrings.LatticeWindow_RenderToolbar_8, counts.Blocked, Red));
     }
     /// <summary>The segmented control ツリー / 担当 / 過去ログ N.</summary>
     private Border ViewSwitch(int finished)
@@ -537,7 +551,7 @@ internal sealed class LatticeChartPage : Grid
             button.Click += (_, _) => SetView(view);
             return button;
         }
-        return new Border { Child = Row(Segment(LinuxStrings.LatticeWindow_ViewSwitch_3, "tree"), Segment(LinuxStrings.LatticeWindow_ViewSwitch_4, "lanes"), Segment(LinuxStrings.LatticeWindow_ViewSwitch_5(finished), "history")), CornerRadius = new CornerRadius(10), Padding = new Thickness(3), Background = Brush(Muted, 0x1F), Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        return new Border { Child = Row(Segment(LinuxStrings.LatticeWindow_ViewSwitch_3, "tree"), Segment(LinuxStrings.LatticeWindow_ViewSwitch_4, "lanes"), Segment(LinuxStrings.LatticeWindow_ViewSwitch_5(finished), "history")), CornerRadius = new CornerRadius(10), Padding = new Thickness(3), Background = Brush(Muted, 0x1F), VerticalAlignment = VerticalAlignment.Center };
     }
     /// <summary>Switches the center between the tree, the lanes and 過去ログ; 詳細, highlight and the selected card's scroll position carry over.</summary>
     internal void SetView(string view)
@@ -602,10 +616,10 @@ internal sealed class LatticeChartPage : Grid
         }
     }
 
-    private static Border Counter(Control glyph, string label, int count, Color color, double left)
+    private static Border Counter(Control glyph, string label, int count, Color color)
     {
         var pill = Pill(Row(glyph, Spaced(Text(label, 12.5, Ink), 6), Spaced(Text(count.ToString(), 14, color, FontWeight.Bold), 6)), Colors.White, 0xB3, new Thickness(12, 6, 13, 6));
-        pill.BorderBrush = Brush(Colors.White); pill.BorderThickness = new Thickness(1); pill.Margin = new Thickness(left, 0, 0, 0);
+        pill.BorderBrush = Brush(Colors.White); pill.BorderThickness = new Thickness(1);
         AutomationProperties.SetName(pill, $"{label} {count}");
         return pill;
     }

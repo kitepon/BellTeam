@@ -113,6 +113,34 @@ public sealed class LatticeWindowTests
         window.Close();
     });
 
+    // At phone width every header control stays inside the page and left of the gear, and the tree opens on a card.
+    [Fact]
+    public Task APhoneWidthChartKeepsTheHeaderUncutAndOpensTheTreeOnACard() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("chart")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var view = LatticeChartPage.View; LatticeChartPage.View = "tree";
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { MinWidth = 0, Width = 400, Height = 800 };
+        try
+        {
+            window.Show(); window.OpenChart("lattice");
+            for (var wait = 0; wait < 100 && window.Chart!.Feed.Snapshot is null; wait++) await Task.Delay(20);
+            window.UpdateLayout(); await Task.Delay(100); window.UpdateLayout();
+            var controls = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<Avalonia.Controls.Button>().ToList();
+            Avalonia.Rect At(Avalonia.Controls.Control control) => new(Avalonia.VisualExtensions.TranslatePoint(control, default, window)!.Value, control.Bounds.Size);
+            Avalonia.Controls.Button Id(string id) => controls.Single(button => Avalonia.Automation.AutomationProperties.GetAutomationId(button) == id);
+            var gear = At(Id("lattice-chart-settings"));
+            foreach (var id in new[] { "lattice-switcher", "lattice-view-tree", "lattice-view-lanes", "lattice-view-history" })
+            {
+                Assert.True(At(Id(id)).Right <= gear.Left, id);
+                Assert.False(At(Id(id)).Intersects(gear), id);
+            }
+            var scroller = Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<Avalonia.Controls.ScrollViewer>(window.Chart!.Tree)!;
+            Assert.True(scroller.Offset.X > 0);
+        }
+        finally { LatticeChartPage.View = view; window.Close(); }
+    });
+
     // The card entrance, the change settle, the completion bloom and the card-to-detail morph start their animations on real controls (a wrong target type throws when the animation is applied).
     [Fact]
     public Task TheCardAnimationsStartOnTheirControls() => Ui.Run(async () =>
