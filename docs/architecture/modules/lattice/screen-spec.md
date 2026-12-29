@@ -119,7 +119,7 @@ Every button leads to exactly one next view; every failure view says what happen
 | 工程表 | tap a member in the rail | highlight that member's cards and waits, dim the rest; tap again or tap empty canvas -> clear |
 | 接続 row | 会話を開く | the producer's chat (existing chat screen); back returns to this 工程表 |
 | 接続 row | 工程へ移動 | canvas scrolls/zooms to the awaited card and opens its 詳細; an awaited card on another chart opens that chart at it |
-| 詳細 of an Owner-lane card (`producer` is `owner`) | (shown by itself, no tap) | The app asks the Approval Box extension `GET /api/approvals/by-task?project=<chartId>&plan=<plan>&task=<taskId>` once when the 詳細 opens (not on every snapshot). 200 `{decisionId, status: pending\|held\|answered\|cancelled, title}` -> a 決裁 block under 終了条件: the decision's own `title` (as Approval Box has it) and its state in words 待ち / 保留 / 回答済み / 取り下げ, and the button 決裁を開く. 404, 401, 503, network, bad JSON, or no extension -> no block and nothing else changes (no message, no retry: the next 詳細 asks again). The id never shows |
+| 詳細 of an Owner-lane card (`producer` is `owner`) | (shown by itself, no tap) | The app asks the Approval Box extension `GET /api/approvals/by-task?project=<chartId>&plan=<plan>&task=<taskId>` once when the 詳細 opens (not on every snapshot). 200 `{decisionId, status: pending\|held\|answered\|cancelled, title}` -> a 決裁 row (in [いま, or in 記録 for a finished card](#詳細-layout-and-order-2026-12-29)): the decision's own `title` (as Approval Box has it; it can be empty, then only the state shows) and its state in words 待ち / 保留 / 回答済み / 取り下げ, and the button 決裁を開く. 404, 401, 503, network, bad JSON, or no extension -> no block and nothing else changes (no message, no retry: the next 詳細 asks again). The id never shows |
 | 詳細 | 決裁を開く | The extension's 決裁箱 screen with that decision's 詳細 selected (Apple route `approvals/<decisionId>`; Web: the 工程表 dialog closes and the hash becomes `#approvals/<decisionId>`; Windows/Linux: the extension's window). Delta owns that screen and its way back (工程表で見る) |
 | 詳細 | tap 前の工程 / 次の工程 item | 詳細 of that card, canvas follows; an item on another chart (a predecessor of another chart, or a waiter) opens that chart and its 詳細 (back to the first chart: the chart switcher) |
 | 詳細 | close / swipe down / Esc | 工程表, same scroll position |
@@ -248,30 +248,32 @@ The panel is two parts. The **header** never scrolls. The **body** is the only s
 2. Title, at most 3 lines, then an ellipsis; tapping the title shows all of it, and an opened title longer than half the panel scrolls inside the header.
 3. Owner face + name; 会話を開く when that owner can be chatted with.
 
+The header takes at most half of the panel, also with larger system text. When it would take more, the title is clamped to fewer lines, down to 1; at the iPhone 160 height the badge and owner share one row, the title is 1 line, and 会話を開く moves to the top of the body.
+
 ### Body, in this order
 
 | # | Section | Content | Folding |
 | --- | --- | --- | --- |
 | 1 | **いま** | Why it is where it is and what happens next ([below](#いま-block)). A tinted card, always first | never folded; a reason text over 6 lines is clamped with すべて表示 |
-| 2 | 終了条件 | `doneCondition` | clamped at 6 lines, すべて表示 / 閉じる |
+| 2 | 終了条件 | `doneCondition`, selectable | clamped at 6 lines, すべて表示 / 閉じる |
 | 3 | 設計メモ | `designMemo`, Markdown as plain text, selectable | clamped at 6 lines, すべて表示 / 閉じる |
 | 4 | 前後の工程 | One disclosure row 「前の工程 N ・ 次の工程 N」 (次 counts the waiters). Inside: the 前の工程 list, then the 次の工程 list with the waiters | **folded** when the panel opens |
-| 5 | 記録 | 着手 time; 終了 time (`doneAt`) for a finished card; muted text | shown |
+| 5 | 記録 | 着手 time; 終了 time (`doneAt`) for a finished card; muted text. On a `done` or `retired` Owner-lane card, also the 決裁 row (title, state, 決裁を開く) | shown |
 
 A section with nothing to show is not drawn (no 「なし」 rows). "すべて表示" appears only when the text is actually longer than the clamp.
 
 ### いま block
 
-A `done` card shows 「終わりました」 with the `doneAt` time and a `retired` card 「取り下げられました」; nothing else. Otherwise show every part that applies, in this order. The **headline** is that of the first part that applies.
+A `done` card shows 「終わりました」 with the `doneAt` time and a `retired` card 「取り下げられました」; nothing else in this block (its 決裁 row is in 記録). Otherwise show every part that applies, in this order. The **headline** is that of the first part that has one.
 
 | Part | Applies when | Headline and content |
 | --- | --- | --- |
-| ブロック | state `blocked` | 「ブロックされています」 and `blockedReason` in full (clamp above) |
+| ブロック | state `blocked` | 「ブロックされています」 and `blockedReason` in full (clamp above), selectable |
 | 決裁 | the decision block of an Owner-lane card exists (User path) | headline 「決裁を待っています」 only for 待ち / 保留. The decision's title, its state, 決裁を開く |
-| 前工程 | a same-chart predecessor is neither `done` nor `retired` | 「前の工程が終わるのを待っています」 and those cards as tappable rows |
-| 接続 | open `task` or `schedule` entries in `connections` | 「接続を待っています」; one row per entry, oldest first, with the words of the [接続 panel](#接続-and-ブロック-a161), the entry's reason (2 lines), and for a task entry a tap that opens that chart at that card |
+| 前工程 | a same-chart predecessor is neither `done` nor `retired` | 「前の工程が終わるのを待っています」 and those cards as tappable rows: the first 3, then 「ほか N 件」 which unfolds the rest |
+| 接続 | open `task` or `schedule` entries in `connections` | 「接続を待っています」; one row per entry, oldest first (the first 3, then 「ほか N 件」 which unfolds the rest), with the words of the [接続 panel](#接続-and-ブロック-a161), the entry's reason (2 lines), and for a task entry a tap that opens that chart at that card |
 | 優先接続 | open `priority` entries | one muted line each, the panel's words; never a headline |
-| 次の一手 | none of ブロック / 決裁 (待ち, 保留) / 前工程 / 接続 applies | `in-progress`: the state text (「作業中」 and since when). `pending`: Owner lane 「<owner name>の対応を待っています」, another owner 「着手できます」, no owner 「担当が決まれば着手できます」 |
+| 次の一手 | none of ブロック / 決裁 (待ち, 保留) / 前工程 / 接続 applies | `in-progress`: the state text (「作業中」 and since when). `ready` (only Lattice says a task can start; the apps never work it out): Owner lane 「<owner name>の対応を待っています」, another owner 「着手できます」, no owner 「担当が決まれば着手できます」. `pending`: 「まだ始まっていません」 (the owner is in the header; no claim that it can start) |
 
 ### Data flow
 
@@ -284,7 +286,7 @@ flowchart LR
   UI["UI state: scroll offset, opened sections"] <--> Panel
 ```
 
-The panel owns only its UI state (scroll offset, what is unfolded). Nothing is saved.
+The panel owns only its UI state (scroll offset, what is unfolded, and the last drawn card). Nothing is saved.
 
 ### Panel states
 
@@ -293,15 +295,17 @@ stateDiagram-v2
   [*] --> Closed
   Closed --> Open: tap a card (top, all folded)
   Open --> Open: unfold / fold (scroll kept)
-  Open --> Open: new snapshot or decision arrives for the same card (scroll and unfolded sections kept)
+  Open --> Open: new snapshot or decision arrives for the same card (scroll, unfolded sections, text selection and keyboard focus kept)
   Open --> Open: tap a linked card (that card, top, all folded)
-  Open --> Closed: close / swipe down / Esc
-  Open --> Closed: the card left the snapshot
+  Open --> Open: the card is no longer in the snapshot or the loaded history (keep what was last shown)
+  Open --> Closed: close / swipe down / Esc / Android Back
 ```
 
-A new snapshot must not rebuild the panel in a way that jumps back to the top or folds what the reader opened. A read failure keeps the panel on the last good snapshot (the chart's banner says so).
+The card is looked up in the snapshot plus the loaded history pages; one that disappears (for example, the last task of a tree finishes) stays as last shown until the reader closes it. On Android, Back closes 詳細 first and leaves 工程表 only on the next press. A new snapshot must not rebuild the panel in a way that jumps back to the top, folds what the reader opened, or drops their selection or focus. A read failure keeps the panel on the last good snapshot (the chart's banner says so).
 
 ### Check on each platform
+
+Reproduce the overflow on the platform before changing it: the Mac/iPad panel has no scroll view, while the Windows and Linux bodies already have one, so their cause must be seen on a running app.
 
 With a card that has a 3-line-plus title, a memo of 200 lines, a long blocked reason and 20 predecessors, at the smallest window the app allows (phones: portrait and landscape): the header stays, the panel stays inside the screen, the last row is reachable, and the reading place survives a snapshot update. Screen readers reach close first, and each disclosure says whether it is open.
 
