@@ -185,9 +185,10 @@ flowchart TB
 | Part | Rule |
 | --- | --- |
 | Top bar | 44px high (was 52); buttons 36 x 40, chips 36 high. The right rail stays 52px wide; there `×` is the first item. |
-| Address field | One bordered box that takes all width left by `←` `→` `…`; the input flexes inside it, `↻` (`#navReloadBtn`) and `↵` (`#browserGoBtn`) sit at its right end (32 x 44). The input's Enter key is unchanged. At 360px wide the input keeps about 160px. |
+| Address field | One bordered box that takes all width left by `←` `→` `…`; the input flexes inside it, `↻` (`#navReloadBtn`) and `↵` (`#browserGoBtn`) sit at its right end (32 x 44). For `↵` and the input's Enter key see "Committing the address field". At 360px wide the input keeps about 160px. |
 | `…` menu | Gains the DOM / 映像 pill (`#renderPill`) and the session select (`#browserSessionSelect`), plus the 文字送信 row; keeps login profile, open browser, Google login, close session. Element ids and handlers are unchanged. |
 | Reload keeps the address | `↻` does not take focus from the input (`mousedown` is prevented), so a mistaken tap does not let the next state message overwrite the typed address. |
+| No zoom on focus | On a coarse pointer every `input` and `select` is 16px: below that iOS zooms the page on focus and cuts off the edge buttons. |
 | Touch size | Bar buttons 36 x 40 and in-field buttons 32 wide with the full 44px bar height replace the 44 x 44 coarse-pointer minimum on this bar only (above WCAG 2.5.8's 24px). |
 | Hand back | `#handoffDoneBtn` is an action the Bot is waiting for, so it gets its own row and is never in the menu. |
 | Strips | The session strip is hidden when it has no chip; the page strip shows only with 2 or more pages (one page is already named by the address field, and it closes through `…`). |
@@ -236,6 +237,23 @@ App header (only when `close=1` was appended; otherwise always shown). "The pane
 | Windows | Anis | `WorkspacePanelWindow.AsPage`: hide the top row when ready; cancel in `NavigationStarting` |
 | Linux desktop | none | The panel opens in the external browser: there is no app header, and no `close=1` |
 
+### Committing the address field (`↵` button, or Enter in the URL input)
+
+"Session" means `state.browserSessionId` is set. Without one, committing does what 「ブラウザを開く」 does, through the same `openBrowser('url')` path (same URL handling, login profile and failure toast).
+
+| State | Event | Next | Effect |
+| --- | --- | --- | --- |
+| No session | `↵` or Enter, box not empty | Opening | `POST /api/browser/sessions` with the typed URL; the input loses focus |
+| No session | `↵` or Enter, box empty (or spaces) | No session | nothing |
+| Opening | the call succeeds | Session | the new session is connected |
+| Opening | the call fails | No session | `toast.browserStartFailed`; the box keeps the text |
+| Session | `↵` or Enter, box not empty | Session | `{type:'navigate', url}` on the live WS (dropped while reconnecting, as today); the input loses focus, so the address follows the page again and the keyboard closes |
+| Session | the server refuses the URL (`{type:'error'}` with `BROWSER_URL_INVALID`, `BROWSER_URL_SCHEME_FORBIDDEN` or `BROWSER_SSRF_BLOCKED`; on this socket only navigate raises them) | Session | toast with the reason; the box keeps the text |
+| Session | `↵` or Enter, box empty | Session | nothing |
+| any | Enter during IME composition (`isComposing`, keyCode 229) or auto-repeat | unchanged | nothing |
+
+A second tap during Opening behaves like a second tap on 「ブラウザを開く」 (no extra lock).
+
 ## Live Browser: session list and closing
 
 A Bot's `browser_open` makes one new browser session; the panel's "pages" are those sessions (Ink's `src/browser/`). Data flow, panel side only:
@@ -252,7 +270,7 @@ flowchart LR
 | Piece | Behaviour |
 | --- | --- |
 | Heartbeat + reconnect | The live WS is held by `connectBrowserSession`. While OPEN it sends `{type:'ping'}` every 20 s; Ink's `attachLiveSubscriber` answers `{type:'pong'}` (no ids/payload). No inbound frame for 50 s, or `onclose`, makes the *current* ws `lost`: `stopRtc`, show `#browserConnStatus` ("reconnecting", `role=status`) and reconnect the **same** session after 1 s, 2 s, 4 s … capped at 10 s (a socket that never opened keeps backing off; one that had opened restarts at 1 s). Reconnect re-sends the viewport (`view.sent = ''`) and the server re-sends state / renderMode / frame. A stale ws (replaced, or closed by the panel) is no longer `state.browserWs` and never reconnects; switching or closing a session, or the 5 s list dropping it, calls `connectBrowserSession`, which clears the ping and retry timers. |
-| Close a session | `closeBrowserSession(id)` calls `DELETE /api/browser/sessions/:id` (owner route; the panel cookie reaches it), then `refreshBrowserSessions()`. If the closed one was connected, the first remaining session is connected, else the empty hint returns. A failure is a toast; the list is untouched. The Browser tab's own x still only hides the view (dismiss), it does not end sessions. |
+| Close a session | `closeBrowserSession(id)` calls `DELETE /api/browser/sessions/:id` (owner route; the panel cookie reaches it), then `refreshBrowserSessions()`. If the closed one was connected, the first remaining session is connected, else the empty hint returns over a blank stage (picture and DOM mirror are cleared whenever no session is connected). A failure is a toast; the list is untouched. The Browser tab's own x still only hides the view (dismiss), it does not end sessions. |
 | Close a tab | Tab chips (popups inside one session) get an x only when the session has 2+ tabs and send `{ type: 'closeTab', targetId }` over the live WS (Ink's engine closes the target; its existing `destroyed` handling picks the fallback and re-broadcasts `state`). The last tab is the session: it closes through the session chip / `…` menu. |
 | Layout | The × buttons are small siblings inside the existing horizontally scrolling strips, and "close this session" is one more row of the `…` popover, so the toolbar stays single-row on the ~500px rail. |
 
@@ -384,7 +402,7 @@ The canvas (JPEG) and the `<video>` share one input path (`bindLive`). Mouse and
 
 The Live Browser's `…` menu and its empty view (no session open) carry the same selector, 「ログイン方式」: 共有（全Bot共通）= `shared`, オーナー専用 = `owner`, Botごと = `per_bot`, with a one-line note of what is active. `loadProfile()` reads `GET /api/settings/browser` (`{ browser: { revision, settings.profileMode } }`); a change is `PATCH /api/settings/browser` with `expectedRevision` (one reload-and-retry on a 409 revision conflict) and a toast. This is the same setting Bots get as their default, so changing it changes theirs too. Settings that cannot be read disable the selector and say so; opening a browser then forces nothing (the server's default applies).
 
-`openBrowser(kind)` replaces the hardcoded owner profile: 「ブラウザを開く」 (`data-open="url"`, the URL box or the server default) and 「Googleにログイン」 (`data-open="google"`, https://accounts.google.com/) both `POST /api/browser/sessions` with `profileMode` = the selection, plus `botId` = the panel's Bot when it is `per_bot`. The server already lets that call override the Bot/global setting for this one session.
+`openBrowser(kind)` (also called by committing the address field with no session) replaces the hardcoded owner profile: 「ブラウザを開く」 (`data-open="url"`, the URL box or the server default) and 「Googleにログイン」 (`data-open="google"`, https://accounts.google.com/) both `POST /api/browser/sessions` with `profileMode` = the selection, plus `botId` = the panel's Bot when it is `per_bot`. The server already lets that call override the Bot/global setting for this one session.
 
 **Scope note.** The panel session cookie (`isPanelCookieAllowedPath`) now also reaches `/api/settings/browser` (exact path), because the panel authenticates with that cookie, not the owner token. That endpoint also holds engine, externalTerminalId and limits; the panel only sends `profileMode`, but the cookie could send more. Same trust level as the browser sessions it already reaches (an owner-profile session is a logged-in Google account).
 

@@ -614,6 +614,46 @@ test('文字送信の行: 頼むまで隠し、指の端末の映像では「文
   assert.deepEqual(run({ session: '', textBar: true }), [false, false, true, false])
 })
 
+test('指の端末の入力欄は16px（iOSのフォーカス拡大を防ぐ）、セッションが無くなれば映像を消す', async () => {
+  const { WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  assert.match(WORKSPACE_PANEL_CSS, /@media \(pointer: coarse\) \{ input, select \{ font-size: 16px; \} \}/)
+  const src = js.match(/function connectBrowserSession\([\s\S]*?\n\}\n/)[0]
+  let cleared = 0
+  const state = { browserWs: null }
+  new Function('state', '$', 'clearBrowserWsTimers', 'setBrowserConn', 'syncTextBar', 'clearBrowserPicture', src + "connectBrowserSession('')")(
+    state, () => ({}), () => {}, () => {}, () => {}, () => cleared++)
+  assert.equal(cleared, 1)
+})
+
+test('URL欄の確定: セッション中は移動、無ければ開く、空なら何もしない', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = js.match(/function commitAddress\(\) \{[\s\S]*?\n\}\n/)[0]
+  const run = (value, browserSessionId) => {
+    const did = []
+    new Function('state', '$', 'sendBrowserWs', 'openBrowser', src + 'commitAddress()')(
+      { browserSessionId }, () => ({ value, blur: () => did.push('blur') }), m => did.push(m.url), kind => did.push('open:' + kind))
+    return did
+  }
+  assert.deepEqual(run(' https://a.example ', 's1'), ['blur', 'https://a.example'])
+  assert.deepEqual(run('https://a.example', ''), ['blur', 'open:url'])
+  assert.deepEqual(run('  ', ''), [])
+  assert.match(js, /ev\.key !== 'Enter' \|\| ev\.isComposing \|\| ev\.keyCode === 229 \|\| ev\.repeat/)
+  assert.match(js, /\['BROWSER_URL_INVALID', 'BROWSER_URL_SCHEME_FORBIDDEN', 'BROWSER_SSRF_BLOCKED'\]\.includes\(msg\.code\)/)
+})
+
+test('state の受信で、大きさが同じ映像キャンバスは消さない', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = js.match(/if \(canvas\.width !== msg\.viewport\.width\).*\n.*canvas\.height = msg\.viewport\.height/)[0]
+  const writes = []
+  const canvas = { get width() { return 390 }, set width(v) { writes.push(v) }, get height() { return 600 }, set height(v) { writes.push(v) } }
+  const apply = new Function('canvas', 'msg', src)
+  apply(canvas, { viewport: { width: 390, height: 600 } })
+  assert.deepEqual(writes, [])
+  apply(canvas, { viewport: { width: 800, height: 700 } })
+  assert.deepEqual(writes, [800, 700])
+})
+
 test('初期HTMLでツリーは閉じ（ちらつき防止）、ビューポートはペインに追従して送る', async () => {
   const { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')

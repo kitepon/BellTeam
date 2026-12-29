@@ -95,8 +95,8 @@ export function createBrowserService({
     return drivers.get(key)
   }
 
-  function broadcastState(session) {
-    const payload = {
+  function statePayload(session) {
+    return {
       type: 'state',
       sessionId: session.sessionId,
       profileMode: session.profileMode,
@@ -108,6 +108,9 @@ export function createBrowserService({
       tabs: [...session.allowedTargets.values()],
       ...rtcFields(session),
     }
+  }
+  function broadcastState(session) {
+    const payload = statePayload(session)
     for (const sub of session.subscribers) sub.send(payload)
   }
 
@@ -204,7 +207,7 @@ export function createBrowserService({
   }
   const quiet = promise => Promise.resolve(promise).catch(() => {})
   // Owner live pane (README "ライブ画面のタブを前面に出す"): best effort, never blocks the input; external Chrome has no bringToFront.
-  const front = session => session.activeTargetId && typeof session.driver.bringToFront === 'function' ? quiet(session.driver.bringToFront(session.activeTargetId)) : Promise.resolve()
+  const front = (session, targetId = session.activeTargetId) => targetId && typeof session.driver.bringToFront === 'function' ? quiet(session.driver.bringToFront(targetId)) : Promise.resolve()
 
   function startStream(session) {
     const id = session.activeTargetId
@@ -339,6 +342,7 @@ export function createBrowserService({
     if (!session.allowedTargets.has(targetId)) return
     const removed = session.allowedTargets.get(targetId)
     session.allowedTargets.delete(targetId)
+    session.inputOrder.delete(targetId)
     if (session.activeTargetId === targetId) {
       const fallback = (removed?.openerId && session.allowedTargets.has(removed.openerId))
         ? removed.openerId
@@ -577,6 +581,7 @@ export function createBrowserService({
       sessionId,
       ownerBotId,
       engine,
+      inputOrder: new Map(), // targetId -> promise of the last live input's turn
       profileMode,
       profileSlot: slot,
       driverKey,
@@ -889,7 +894,8 @@ export function createBrowserService({
         void front(session)
         if (activeSubscribers(session).length === 1) startStream(session)
       }
-      broadcastState(session)
+      // Only the newcomer: nothing changed for the others, and a `state` would clear their static picture.
+      wsConn.send(statePayload(session))
       wsConn.send(modeMessage(session))
       if (visible) {
         const cached = cachedPicture(session)
@@ -973,9 +979,12 @@ export function createBrowserService({
             }
           } else if (msg.type === 'domInput' && ['click', 'input', 'key', 'scroll'].includes(msg.action)) {
             if (session.renderMode !== 'dom' || !supportsDom(session)) return
-            await front(session)
+            const targetId = session.activeTargetId
+            if (!targetId) return
+            await front(session, targetId)
+            if (!session.allowedTargets.has(targetId)) return
             const num = value => Number.isFinite(value) ? value : undefined
-            await session.driver.domInput(session.activeTargetId, { action: msg.action,
+            await session.driver.domInput(targetId, { action: msg.action,
               btId: typeof msg.btId === 'string' ? msg.btId : undefined, x: num(msg.x), y: num(msg.y),
               value: typeof msg.value === 'string' ? msg.value : '', key: typeof msg.key === 'string' ? msg.key : '',
               scrollX: num(msg.scrollX), scrollY: num(msg.scrollY) })
@@ -997,8 +1006,15 @@ export function createBrowserService({
           } else if (msg.type === 'ping') {
             wsConn.send({ type: 'pong' }) // client heartbeat: keeps idle proxies/gateways from dropping the WS (touch() above already counted it)
           } else if (['insertText', 'key', 'mouse', 'wheel'].includes(msg.type)) {
-            if (msg.type !== 'wheel' && !(msg.type === 'mouse' && msg.action !== 'mousePressed')) await front(session)
-            await session.driver.dispatchLiveInput(session.activeTargetId, msg)
+            // Receipt order per tab: a release must not overtake its press while the tab is brought to front. The reply is not part of the turn.
+            const targetId = session.activeTargetId
+            if (!targetId) return
+            const raise = msg.type !== 'wheel' && !(msg.type === 'mouse' && msg.action !== 'mousePressed') ? front(session, targetId) : undefined
+            const turn = (session.inputOrder.get(targetId) ?? Promise.resolve()).then(() => raise)
+            session.inputOrder.set(targetId, turn)
+            await turn
+            if (!session.allowedTargets.has(targetId)) return
+            await session.driver.dispatchLiveInput(targetId, msg)
           }
         })().catch(err => {
           wsConn.send({ type: 'error', code: err?.code ?? 'BROWSER_LIVE_ACTION_FAILED', message: err?.message ?? 'Action failed' })

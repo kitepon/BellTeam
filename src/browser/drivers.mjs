@@ -211,8 +211,16 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
     }
   })
 
-  async function ensureAttached(targetId) {
-    if (targetSessions.has(targetId)) return targetSessions.get(targetId)
+  // Concurrent callers share one attach: a later input must not be sent while the tab is still being set up.
+  const attaching = new Map() // targetId -> promise of the attach in flight
+  function ensureAttached(targetId) {
+    if (attaching.has(targetId)) return attaching.get(targetId)
+    if (targetSessions.has(targetId)) return Promise.resolve(targetSessions.get(targetId))
+    const attach = attachTarget(targetId).finally(() => attaching.delete(targetId))
+    attaching.set(targetId, attach)
+    return attach
+  }
+  async function attachTarget(targetId) {
     const { sessionId } = await sendCdp('Target.attachToTarget', { targetId, flatten: true })
     targetSessions.set(targetId, sessionId)
     await sendCdp('Page.enable', {}, sessionId)
@@ -759,8 +767,8 @@ export async function createCdpSidecarDriver({ sidecarEndpoint, profileSlot, cdp
         await sendCdp('Input.insertText', { text: msg.text }, sid)
       } else if (msg.type === 'key' && typeof msg.key === 'string') {
         const code = msg.key === 'Enter' ? 13 : msg.key === 'Backspace' ? 8 : msg.key === 'Tab' ? 9 : 0
-        await sendCdp('Input.dispatchKeyEvent', { type: 'keyDown', key: msg.key, windowsVirtualKeyCode: code }, sid)
-        await sendCdp('Input.dispatchKeyEvent', { type: 'keyUp', key: msg.key, windowsVirtualKeyCode: code }, sid)
+        // Both frames go out at once, so no later input slips between them.
+        await Promise.all(['keyDown', 'keyUp'].map(type => sendCdp('Input.dispatchKeyEvent', { type, key: msg.key, windowsVirtualKeyCode: code }, sid)))
       } else if (msg.type === 'mouse') {
         await sendCdp('Input.dispatchMouseEvent', {
           type: msg.action,
