@@ -1243,4 +1243,16 @@ final class CloneCountTests: XCTestCase {
         let node = #"{"botId":"b","name":"n","color":"rose","state":"working","activeCloneCount":1}"#
         XCTAssertEqual(try JSONDecoder().decode(WorkGraphNode.self, from: Data(node.utf8)).activeCloneCount, 1)
     }
+
+    @MainActor
+    func testNameAtTheCanvasEdgeStaysInside() {
+        let canvas = CGRect(x: 0, y: 0, width: 600, height: 400)
+        for x in [CGFloat(0), 536] {
+            let avatar = CGRect(x: x, y: 100, width: 64, height: 64)
+            let frame = WorkGraphModel.placeName(avatar: avatar, name: "ラプラスラプラス", width: 140, height: 20, others: [], within: canvas).frame
+            let text = min(frame.width, ceil(NSAttributedString(string: "ラプラスラプラス", attributes: [.font: UIFont.systemFont(ofSize: BellTheme.listNameFontSize, weight: .semibold)]).size().width))
+            XCTAssertGreaterThanOrEqual(frame.midX - text / 2, canvas.minX)
+            XCTAssertLessThanOrEqual(frame.midX + text / 2, canvas.maxX)
+        }
+    }
 }

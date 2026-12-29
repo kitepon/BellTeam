@@ -55,6 +55,20 @@ final class LatticeChartTests: XCTestCase {
         }
     }
 
+    /// Conversation sender names sit on an 18% tint of the raw accent; green and yellow avatars read at 1.7:1 before.
+    func testAccentNameReadsAt45OnItsOwnBubble() {
+        let traits = UITraitCollection(userInterfaceStyle: .light)
+        let paper = UIColor(BellTheme.violetLight).resolvedColor(with: traits)
+        for accent in [Color.green, .yellow, .orange, .white, BellTheme.accent("mint")] {
+            let text = UIColor(LatticePalette.readable(accent, over: BellTheme.violetLight, fill: 0.18)).resolvedColor(with: traits)
+            var (r, g, b, a, r2, g2, b2, a2) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            UIColor(accent).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+            paper.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+            let bubble = UIColor(red: r2 + (r - r2) * 0.18, green: g2 + (g - g2) * 0.18, blue: b2 + (b - b2) * 0.18, alpha: 1)
+            XCTAssertGreaterThanOrEqual(LatticePalette.contrast(text, bubble), 4.5, "\(accent)")
+        }
+    }
+
     func testCountsAndUnknownStateIsPending() throws {
         let chart = try snapshot()
         let counts = LatticeCounts(chart)
