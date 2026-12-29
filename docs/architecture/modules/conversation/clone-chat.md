@@ -1,6 +1,12 @@
 # Owner ↔ clone chat (feat-owner-clone-chat-interface-20261229, design; Eternity audit pending)
 
-Owner, 2026-12-29 10:36 JST: show clone turns inline in the Bot's 1-on-1 chat and in rooms with the group-room speaker header, labelled `<BotName>（分身<N>）`; pick main or a clone with the room's target picker.
+Owner, 2026-12-29 10:36 JST: show clone turns inline in the Bot's 1-on-1 chat and in rooms with the group-room speaker header, labelled `<BotName>（分身<N>）`.
+
+Owner additions (relayed by Trony, same day):
+
+- The 1-on-1 chat shows main and every clone together by default. A tab bar **All / 本体 / 分身1 / 分身2 …** both filters the log and sets the send target.
+- The room layout applies **only to the center chat pane** of the 1-on-1 chat (speaker headers and tabs). **The right pane (Workspace / Bot pane) is unchanged; no client touches it.**
+- Rooms: active clones join the existing target picker and message display.
 
 ## Today (code on main e91a21cf1)
 
@@ -31,7 +37,8 @@ flowchart LR
 | caller of it | `seat-clones` keeps unrecorded answers in its saved state and retries on `tick`; interim words are sent once | Blue |
 | clone words | `CloneSeats` follows the words of a clone turn and reports them beside `onCloneTurn`. A harness that yields none shows answers only | Kiro. To confirm: what `followInterim` yields for machine harnesses in a clone session |
 | `number` | stable display number per Bot, from `feat-clone-sender-display-name-20261229` b1 | Blue |
-| `GET /api/bots` item | `clones: [{cloneId, number, working}]`, absent when none; a change uses the existing `queue` topic. Extends the unmerged SC6 `activeCounts` design (`work-graph/clone-ui-design`), so there is one cache, not two | Blue (cache), members (field), integration (event) |
+| `GET /api/bots` item | `clones: [{cloneId, number?, working}]` (from `listActiveClones`), absent when none; a change uses the existing `queue` topic. Extends the unmerged SC6 `activeCounts` design (`work-graph/clone-ui-design`), so there is one cache, not two | Blue (cache), members (field), integration (event) |
+| history page | `seat` (above) | conversation |
 | direct post | body gains optional `clone_id` -> `enqueueUserTurn({cloneId})`; only the Owner route | conversation |
 | room post | `mode:'member'`, `targetBotId` may be `<botId>#<cloneId>`; membership is checked on `botId`; the response `id` is built from `botId` (room rows are `<botId>:<delivery_id>`). `default`/`all`/`auto` choose main seats as today | conversation |
 | web gateway | no new route or topic | nothing to change (its owner to confirm) |
@@ -46,17 +53,34 @@ flowchart LR
 
 ## Apps (Apple / Windows / Linux / Android, each app owner)
 
-1. 1-on-1 chat: a row with `from_seat.kind === 'clone'` is drawn with the room's speaker header (`sender`).
-2. While `clones` is non-empty, the 1-on-1 composer shows the room's target picker: main (default), 分身1, 分身2… In rooms the same entries appear under the member.
-3. A selected clone that disappears from `clones` resets the picker to main before the next send.
+Scope: the center chat pane only. The right pane (Workspace / Bot pane) stays exactly as it is.
+
+1. 1-on-1 chat: while the Bot has clones, or a loaded row has a clone seat, every Bot row is drawn with the room's speaker header (`<BotName>` for main, `sender` for a clone row).
+2. Tab bar above the log, shown while `clones` is non-empty:
+
+| Tab | Log (history query) | Send target |
+| --- | --- | --- |
+| All (default) | no `seat` | **main**. There is no implicit broadcast and no guessing from the last speaker; a clone is addressed only by choosing its tab. The composer shows "送信先: 本体" |
+| 本体 | `seat=main` | main |
+| 分身N | `seat=<cloneId>` | that clone (`clone_id`) |
+
+3. A selected clone that disappears from `clones` returns the tab to All before the next send. A folded clone has no tab; its rows stay in All.
+4. Rooms: the existing target picker lists, under each member, its active clones as `<BotName>（分身N）`; no tabs and no filter in rooms.
 
 Old apps: ignore the new fields, show clone rows under the Bot's name.
+
+## Log filter (`seat`)
+
+`GET /api/bots/:id/messages` gains optional `seat`: `main` or a 12-hex `cloneId`. The filter runs on the server so paging (`limit`/`before`, `has_more`) counts only matching rows. A row belongs to clone X when `from_seat` or `to_seat` is clone X; every other row (Owner, peers, fork and main words, cards) belongs to main. Without `seat` the page is as today. An unknown `cloneId` gives an empty page; a malformed value is 400.
+
+The index keeps this on the row's Ref (`clone`), so a page reads no bodies it does not return. That changes the direct-log checkpoint shape: its schema becomes `bellteam.direct-index.v2`, and an old file is ignored (one full read after deploy, as designed in [history-store.md](history-store.md#checkpoint-f31-jiz-phase-2)). An old app never sends `seat`.
 
 ## State (Owner message to a picked clone)
 
 | State | Event | Next |
 | --- | --- | --- |
-| picker = clone | clone leaves `clones` | picker = main |
+| tab = 分身N | clone leaves `clones` | tab = All (send target main) |
+| tab = All / 本体 / 分身N | Owner selects a tab | log reloads with its `seat`; send target follows |
 | sent, clone alive | SC4 route = clone | delivered to the clone; its words and answer appear as clone rows |
 | sent, clone folded meanwhile | SC4 route = main | delivered to main with the existing banner; main answers |
 | sent | route = wait | queued (existing clone lane) |
@@ -73,11 +97,11 @@ Clone tool lines, question and approval cards are not shown (a clone has no stre
 
 | Work | Owner |
 | --- | --- |
-| `recordCloneTurn`, row label, `clone_id` / room address | N102 |
+| `recordCloneTurn`, row label, `clone_id` / room address, `seat` filter | N102 |
 | number, record call with retry, clone list | Blue |
 | clone words | Kiro |
 | `/api/bots` field | members owner |
 | wiring of the ports | Molly |
-| picker and header | Rapi, Anis, Neon |
+| center pane (header, tabs), room picker | Rapi, Anis, Neon |
 
 Ship order: validator and port (Body) first, then `seat-clones`, then apps.
