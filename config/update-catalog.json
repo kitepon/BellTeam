@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T07:38:28Z",
-  "expiresAt": "2027-01-05T07:38:28Z",
+  "publishedAt": "2026-12-29T10:02:04Z",
+  "expiresAt": "2027-01-05T10:02:04Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "26380c1ddc846fbfba937358c5064658f88e548c",
-      "versionId": "sha256:b82a4f7b8d725f2bb9ae783ce1b62e183fa9c519653ebe4b7dbce666cae7b95d",
+      "sourceCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20",
+      "versionId": "sha256:229cac98504f36ec18452a66e27ec56e36ec62cad3341b39d707e01f527221ea",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b82a4f7b8d725f2bb9ae783ce1b62e183fa9c519653ebe4b7dbce666cae7b95d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:229cac98504f36ec18452a66e27ec56e36ec62cad3341b39d707e01f527221ea"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Macで確認の処理が固まり、AIの席へ送った結果が分からなくなることがある点を直しました。"
+        "内蔵の工程表も同じ新しい版にそろえました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "26380c1ddc846fbfba937358c5064658f88e548c",
-      "versionId": "sha256:b82a4f7b8d725f2bb9ae783ce1b62e183fa9c519653ebe4b7dbce666cae7b95d",
+      "sourceCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20",
+      "versionId": "sha256:229cac98504f36ec18452a66e27ec56e36ec62cad3341b39d707e01f527221ea",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b82a4f7b8d725f2bb9ae783ce1b62e183fa9c519653ebe4b7dbce666cae7b95d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:229cac98504f36ec18452a66e27ec56e36ec62cad3341b39d707e01f527221ea"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Macで確認の処理が固まり、AIの席へ送った結果が分からなくなることがある点を直しました。"
+        "内蔵の工程表も同じ新しい版にそろえました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "525d9e03a768ae304184ee4c5286141ea5179229",
-      "versionId": "bc38e406b9a488835becf1f1ccebba8383de6570f92d9ffc696fc9a09f47ba1a",
+      "sourceCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20",
+      "versionId": "147faf39fd4b61bbfcf4423f196d369c8253bf0d180eb93e24e58d9a985f61c6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T054500Z/lattice-525d9e03a768ae304184ee4c5286141ea5179229-linux-amd64.tar.gz",
-          "bytes": 15563632,
-          "sha256": "bc38e406b9a488835becf1f1ccebba8383de6570f92d9ffc696fc9a09f47ba1a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T100149Z/lattice-df6a598a5d97e442fe7d115ca6b71b006a30aa20-linux-amd64.tar.gz",
+          "bytes": 15571425,
+          "sha256": "147faf39fd4b61bbfcf4423f196d369c8253bf0d180eb93e24e58d9a985f61c6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T054500Z/lattice-525d9e03a768ae304184ee4c5286141ea5179229-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "03a3d6789a673f58b8d1eeb886f23508c461ce48371e298aed0416582b61c4a7"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T100149Z/lattice-df6a598a5d97e442fe7d115ca6b71b006a30aa20-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10664,
+          "sha256": "5b8d7f78a58c20c28231a5beeb05de3314bc55cb0d1cf2491f89e2030cc8385c"
         },
-        "signerCommit": "525d9e03a768ae304184ee4c5286141ea5179229"
+        "signerCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "工程表の操作が、実際の結果と違うエラーを返すことがある不具合を直し、同時の読み込みをまとめました。"
+        "終わった工程のまとまりを一度だけ保管へ移し、工程表を軽くします。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "525d9e03a768ae304184ee4c5286141ea5179229",
-      "versionId": "5b422837808572d6b9eab44aab4cb46f5a7a8ca973c875f0a4781746d78b3a7b",
+      "sourceCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20",
+      "versionId": "a4dbc8bfc698a9c2a6830c7fcbbb92f0a9628e892f2a890a8e7060b2464c4030",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T054500Z/lattice-525d9e03a768ae304184ee4c5286141ea5179229-linux-arm64.tar.gz",
-          "bytes": 15563632,
-          "sha256": "5b422837808572d6b9eab44aab4cb46f5a7a8ca973c875f0a4781746d78b3a7b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T100149Z/lattice-df6a598a5d97e442fe7d115ca6b71b006a30aa20-linux-arm64.tar.gz",
+          "bytes": 15571426,
+          "sha256": "a4dbc8bfc698a9c2a6830c7fcbbb92f0a9628e892f2a890a8e7060b2464c4030"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T054500Z/lattice-525d9e03a768ae304184ee4c5286141ea5179229-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10809,
-          "sha256": "4d417b254c04d7320f109cb4bd96bbe6142b994b2578f6681ec04ad809c3e92a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T100149Z/lattice-df6a598a5d97e442fe7d115ca6b71b006a30aa20-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10758,
+          "sha256": "85d2318c4329ecf7f8453f54f15a5a99dcd2fd29efd75a00e6d04ce4289ce935"
         },
-        "signerCommit": "525d9e03a768ae304184ee4c5286141ea5179229"
+        "signerCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "工程表の操作が、実際の結果と違うエラーを返すことがある不具合を直し、同時の読み込みをまとめました。"
+        "終わった工程のまとまりを一度だけ保管へ移し、工程表を軽くします。"
       ]
     },
     {
