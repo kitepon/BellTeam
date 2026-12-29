@@ -526,7 +526,7 @@ internal sealed class LatticeChartPage : Grid
         var live = Feed.Connection == LatticeConnection.Live;
         var dot = new Ellipse { Width = 8, Height = 8, Fill = Brush(live ? Color.FromRgb(0x2E, 0xB3, 0x9E) : Muted) };
         if (live) Loop(dot, Pulse(1, .35, TimeSpan.FromSeconds(1.2)));
-        var livePill = Pill(Row(dot, Spaced(Text(live ? LinuxStrings.ApprovalsViews_Toolbar_4 : LinuxStrings.LatticeWindow_RenderToolbar_4, 12, live ? Color.FromRgb(0x1F, 0x86, 0x76) : Muted, FontWeight.SemiBold), 6)), live ? Color.FromRgb(0x2E, 0xB3, 0x9E) : Muted, 0x1F);
+        var livePill = Pill(Row(dot, Spaced(Text(live ? LinuxStrings.ApprovalsViews_Toolbar_4 : LinuxStrings.LatticeWindow_RenderToolbar_4, 12, live ? Color.FromRgb(0x17, 0x6A, 0x5D) : Muted, FontWeight.SemiBold), 6)), live ? Color.FromRgb(0x2E, 0xB3, 0x9E) : Muted, 0x1F);
         lead.Children.Add(livePill);
         if (snapshot is null or { State: "unavailable" }) return;
         lead.Children.Add(ViewSwitch(LatticeChart.HistoryCount(snapshot)));
