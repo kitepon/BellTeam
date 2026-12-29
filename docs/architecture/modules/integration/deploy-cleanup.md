@@ -1,6 +1,6 @@
 # 通常deployとimage cleanup結果の接続
 
-共通callerと結果保存はモリー、image選択・保護・削除helperはruntime（エピネル）。本番実行・採否はトロニー。公開接点は既runtime.updateで、新API/queue/IDを追加しない。
+共通callerと結果保存はモリー、image選択・保護・削除helperはruntime（モリー）。本番実行・採否はトロニー。公開接点は既runtime.updateで、新API/queue/IDを追加しない。
 
 ```mermaid
 flowchart LR

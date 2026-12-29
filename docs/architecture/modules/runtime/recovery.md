@@ -1,6 +1,6 @@
 # installer・状態移行・backup/restore
 
-責任者：エピネル。公開窓口は[runtime](README.md)の`update`。配布構成・採用imageと公開は[distribution](../distribution/README.md)、本番実行はトロニー、OSは各Host担当。既installerは以下の現行契約を保持する。アプリからの限定Host受付とworkerのsourceは[container更新](container-update.md)へ分離し、source実装と実Host導入を区別する。
+責任者：モリー。公開窓口は[runtime](README.md)の`update`。配布構成・採用imageと公開は[distribution](../distribution/README.md)、本番実行はトロニー、OSは各Host担当。既installerは以下の現行契約を保持する。アプリからの限定Host受付とworkerのsourceは[container更新](container-update.md)へ分離し、source実装と実Host導入を区別する。
 
 H1対応の保存要求では、旧CID停止/再起動防止・writer検査・private準備後にoffline checkpointを行い、通常bootstrap前に復元を採用する。[H1接続候補](resume.md)を参照。保持非対応の旧/tmp初回と通常リセット更新を区別し、正式版へ供給済みとはしない。
 
@@ -178,5 +178,20 @@ flowchart LR
   Plan --> Save[Molly: 同世代stdout/stderr/exit保存]
   Result --> Save
 ```
+
+`remove_image` (one target image). Every error releases `image_lock` and leaves the already healthy body in place; `rm` never uses `--force`.
+
+| State (`rm` run so far) | Event | Next |
+| --- | --- | --- |
+| none | image gone | error: disappeared before cleanup |
+| one or more | image gone | removed |
+| one or more | image present, no tags (containerd store keeps a parent image untagged) | removed; no further reference check |
+| any other | a container references the image | error: new container reference |
+| any other | tags not a subset of the planned ones, or family changed (includes no tags before any `rm`) | error: tags changed |
+| any other | no tag left that was not already tried | error: no progress |
+| any other | `rm --no-prune <ref>` exit 0 | print the command row, repeat |
+| any other | `rm`, inspect or reference query fails | error |
+
+A later run does not list an untagged image (`image ls <repo>`), so the kept parent is ignored.
 
 保存済06:37実績はunknownのまま。新Host照会/cleanup再走/配備をこのsource修理から発行しない。
