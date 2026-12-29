@@ -128,7 +128,7 @@ export const AGAIN_MIN = [1, 5, 15]
 // A Bot whose turn ended less than this ago is not swept: its async chart write or projection may not have landed yet (Trony 2026-12-20, NC-01..NC-04). Self-exits by elapsed time.
 export const POST_TURN_COOLDOWN_MS = 60_000
 export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
-  picks = new Map(), unjudged = new Set(), independence = async () => null }) {
+  unjudged = new Set(), independence = async () => null }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false, selfRemoved = null
@@ -237,8 +237,6 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
       out.prompted++
       promptedAt.set(bot, clock())
       again.set(bot, { sig, count: last?.sig === sig ? last.count + 1 : 1, at: clock() })
-      const reserved = readyOrder(open)[0]
-      if (reserved) picks.set(bot, { key: keyOf(reserved), at: clock() })
       if (claude.has(bot)) places--
       for (const entry of entries) { if (entry.key) warned.set(entry.key, bot); if (entry.newsKey) { record[entry.newsKey] = entry.next; recordDirty = true } }
       await flush()
@@ -252,16 +250,10 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   // Seat clones, step 2: after the main sends, so a slow conflict read never delays a nudge. Only while the main seat runs.
   const conflicts = new Map()
   const readConflicts = (projectId, plan) => { const id = `${projectId}/${plan}`; if (!conflicts.has(id)) conflicts.set(id, independence(projectId, plan).catch(() => null)); return conflicts.get(id) }
-  for (const [bot, entries] of order) {
+  for (const [bot] of order) {
     const clone = clones.get(bot)
     if (!clone) continue
-    const pick = picks.get(bot)
-    if (pick) { const ended = (await endedAtOf([bot]))[bot]; if (typeof ended !== 'number' || ended > pick.at) picks.delete(bot) }
-    // A task is held back for the main seat only while it has no in-progress task of its own (clone-held ones are already out of `entries`):
-    // with one, main continues it, and holding the first ready task would keep the most urgent one from everybody.
-    if (entries.some(entry => isOwn(entry) && entry.card.state === 'in-progress')) picks.delete(bot)
     const open = new Set(clone.open)
-    open.delete(picks.get(bot)?.key)
     if (!open.size || claude.has(bot) && places <= 0) continue
     if (await effect('turns.read', { botIds: [bot] }).then(value => value.turns[bot], () => 'unknown') !== 'working') continue
     const demand = await demandOf(readyOrder(clone.own).filter(entry => open.has(keyOf(entry))), clone.leased, charts, readConflicts)

@@ -9,7 +9,7 @@ import { laneResolver } from '../src/lattice/projection.mjs'
 // README "Seat clones (SC1, SC1b, SC3 lease)".
 const session = 'bot-a-clone-0123456789ab'
 const card = (taskId, state) => ({ id: `p/${taskId}`, plan: 'p', taskId, title: taskId, state, lane: 'bot-a' })
-const sweep = async ({ held, independence, turn = 'idle', cards, picks, ended = null }) => {
+const sweep = async ({ held, independence, turn = 'idle', cards, ended = null }) => {
   const calls = [], sent = []
   const effect = async (method, params) => {
     calls.push([method, params])
@@ -21,7 +21,7 @@ const sweep = async ({ held, independence, turn = 'idle', cards, picks, ended = 
     sent.push(params.message); return { delivery: 'running' }
   }
   const charts = [{ projectId: 'alpha', createdBy: 'bot-a', cards: cards ?? [card('t1', 'ready'), card('t2', 'ready'), card('t3', 'ready'), card('t4', 'in-progress')], sessions: new Map([['p/t4', session]]) }]
-  await nudgeSweep(charts, { laneOf: laneResolver([{ id: 'bot-a' }]), log: () => {}, effect, independence, picks })
+  await nudgeSweep(charts, { laneOf: laneResolver([{ id: 'bot-a' }]), log: () => {}, effect, independence })
   return { calls, sent, dispatch: calls.find(([name]) => name === 'clones.dispatch')?.[1] }
 }
 
@@ -43,17 +43,12 @@ test('sweep: dispatch carries only demand tasks; an unread conflict verdict is u
   assert.equal(unread.dispatch.readyTasks[0].conflict, 'unjudged')
 })
 
-test('sweep: one ready task is held back for main only while it has no in-progress task of its own', async () => {
+test('sweep: no ready task is held back from clones, with or without in-progress work of main', async () => {
   const held = { available: true, heldTaskKeys: [], leasedTaskKeys: [], openKeys: ['alpha/p/t1', 'alpha/p/t2'] }, independence = async () => null
-  const offered = x => x.dispatch.readyTasks.map(task => task.taskKey)
-  const busy = await sweep({ held, independence, ended: 0, cards: [card('t1', 'ready'), card('t2', 'ready'), card('t5', 'in-progress')] })
-  assert.deepEqual(offered(busy), ['alpha/p/t1', 'alpha/p/t2'])
-  const picks = new Map()
-  const idle = await sweep({ held, independence, ended: 0, picks, cards: [card('t1', 'ready'), card('t2', 'ready')] })
-  assert.deepEqual(offered(idle), ['alpha/p/t2'])
-  // main then starts the other one: the first is no longer held back
-  const later = await sweep({ held: { ...held, openKeys: ['alpha/p/t1'] }, independence, ended: 0, picks, turn: 'working', cards: [card('t1', 'ready'), card('t2', 'in-progress')] })
-  assert.deepEqual(offered(later), ['alpha/p/t1'])
+  for (const extra of [[], [card('t5', 'in-progress')]]) {
+    const x = await sweep({ held, independence, ended: 0, cards: [card('t1', 'ready'), card('t2', 'ready'), ...extra] })
+    assert.deepEqual(x.dispatch.readyTasks.map(task => task.taskKey), ['alpha/p/t1', 'alpha/p/t2'])
+  }
 })
 
 const gate = async ({ clone, show = { state: { status: 'pending' } }, bind = { bound: true }, lease = null, exit = 0 }) => {
