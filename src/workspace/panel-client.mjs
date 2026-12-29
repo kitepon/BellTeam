@@ -574,7 +574,7 @@ async function refreshChanges() {
 
 function renderDock() {
   const dock = $('changeDock'), files = state.diffData?.isGitRepo ? state.diffData.files : []
-  const show = files.length > 0 && curSpecial() !== 'diff'
+  const show = files.length > 0 && !curSpecial() && !curTab() // the Welcome only: any file or special view hides it
   dock.style.display = show ? 'flex' : 'none'
   if (!show) return
   dock.classList.toggle('collapsed', state.dockCollapsed)
