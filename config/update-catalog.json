@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T14:49:31Z",
-  "expiresAt": "2027-01-05T14:49:31Z",
+  "publishedAt": "2026-12-29T15:14:18Z",
+  "expiresAt": "2027-01-05T15:14:18Z",
   "releases": [
     {
       "componentId": "usage",
@@ -893,8 +893,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "d735d699429983231995b3fe1f3ceae198161c89",
-      "versionId": "649f2feee58f8adcb8f22bba1759154fdd9f5310a8faa5493bf87ca3e0b9e0c2",
+      "sourceCommit": "42620ab417661e2b531c09a9b8c7e81fc2405edc",
+      "versionId": "7b15d881efb9f61ff07ee6e2edd35c7065ff8c6b61552625b6183fd9b4f40d12",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -902,16 +902,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T154952Z/auth-mediation-d735d699429983231995b3fe1f3ceae198161c89-linux-amd64.tar.gz",
-          "bytes": 3767178,
-          "sha256": "649f2feee58f8adcb8f22bba1759154fdd9f5310a8faa5493bf87ca3e0b9e0c2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T151407Z/auth-mediation-42620ab417661e2b531c09a9b8c7e81fc2405edc-linux-amd64.tar.gz",
+          "bytes": 3771010,
+          "sha256": "7b15d881efb9f61ff07ee6e2edd35c7065ff8c6b61552625b6183fd9b4f40d12"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T154952Z/auth-mediation-d735d699429983231995b3fe1f3ceae198161c89-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10937,
-          "sha256": "7dcc4baee21789ca5900c6dc6667b505eacafbfd92ffe02b416be50b018da997"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T151407Z/auth-mediation-42620ab417661e2b531c09a9b8c7e81fc2405edc-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11078,
+          "sha256": "2343e8d2a9c6eb0104b636859922548ff983a27df84f09e0d0da03255d8e90d3"
         },
-        "signerCommit": "d735d699429983231995b3fe1f3ceae198161c89"
+        "signerCommit": "42620ab417661e2b531c09a9b8c7e81fc2405edc"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -923,16 +923,13 @@
         }
       },
       "changes": [
-        "動き続けるサービスが実行枠を使い切って、ほかの短い実行が断られる不具合を直しました。",
-        "更新用の宛先から新しいアクセストークンが見えてしまう不具合を直しました。",
-        "HTTPの鍵を、読み取り（GET）だけに限って許可できるようになりました。",
-        "大きな依頼が重なった時に、すぐ断らず順番を待つようになりました。"
+        "認証仲介の監査記録を、種類ごとに保存期間を決めて分けるようにしました。増え続けていた1つの大きな記録ファイルは、件数を確かめてから分割します。通常の呼び出し記録は90日（定期確認の成功分は7日）で消え、管理操作の記録は残ります。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "d735d699429983231995b3fe1f3ceae198161c89",
-      "versionId": "32fcd39e03c118e52efaf4eea5207fc5ea73ad723f6adac3be35f98bd6d86450",
+      "sourceCommit": "42620ab417661e2b531c09a9b8c7e81fc2405edc",
+      "versionId": "5b8ef0b2b84e54271bf0e8b856b6917a33bb49b07c93e56230abac51f75b135c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -940,16 +937,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T154952Z/auth-mediation-d735d699429983231995b3fe1f3ceae198161c89-linux-arm64.tar.gz",
-          "bytes": 3767176,
-          "sha256": "32fcd39e03c118e52efaf4eea5207fc5ea73ad723f6adac3be35f98bd6d86450"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T151407Z/auth-mediation-42620ab417661e2b531c09a9b8c7e81fc2405edc-linux-arm64.tar.gz",
+          "bytes": 3771008,
+          "sha256": "5b8ef0b2b84e54271bf0e8b856b6917a33bb49b07c93e56230abac51f75b135c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T154952Z/auth-mediation-d735d699429983231995b3fe1f3ceae198161c89-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10894,
-          "sha256": "f3f2be5a4e219df02cbc1c75d6ef557a136b8a7cab130e652f23244deaadd2e1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T151407Z/auth-mediation-42620ab417661e2b531c09a9b8c7e81fc2405edc-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11027,
+          "sha256": "11969ab2bbe88bd871250f968e9c00dd4ced1c17e3689e402a99959f9124f1cd"
         },
-        "signerCommit": "d735d699429983231995b3fe1f3ceae198161c89"
+        "signerCommit": "42620ab417661e2b531c09a9b8c7e81fc2405edc"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -961,10 +958,7 @@
         }
       },
       "changes": [
-        "動き続けるサービスが実行枠を使い切って、ほかの短い実行が断られる不具合を直しました。",
-        "更新用の宛先から新しいアクセストークンが見えてしまう不具合を直しました。",
-        "HTTPの鍵を、読み取り（GET）だけに限って許可できるようになりました。",
-        "大きな依頼が重なった時に、すぐ断らず順番を待つようになりました。"
+        "認証仲介の監査記録を、種類ごとに保存期間を決めて分けるようにしました。増え続けていた1つの大きな記録ファイルは、件数を確かめてから分割します。通常の呼び出し記録は90日（定期確認の成功分は7日）で消え、管理操作の記録は残ります。"
       ]
     }
   ],
