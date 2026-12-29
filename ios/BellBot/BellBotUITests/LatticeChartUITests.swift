@@ -172,6 +172,37 @@ final class LatticeChartUITests: XCTestCase {
         shot(app, "light-08-tree-detail")
     }
 
+    /// screen-spec 「詳細: layout and order」 on the iPhone sheet: a long card keeps its header and reaches its last row.
+    func testLongDetailSheetScrolls() async throws {
+        _ = try await call("/test/mode?long=1")
+        let app = launch([])
+        defer { app.terminate() }
+        element(app, "lattice-chart-lattice").tap()
+        XCTAssertTrue(element(app, "lattice-wait-row-0").waitForExistence(timeout: 10))
+        let face = element(app, "lattice-tree-icon-p1/t08")
+        XCTAssertTrue(scrollTo(face, in: app))
+        settle()
+        face.tap()
+        let peek = element(app, "lattice-tree-peek")
+        XCTAssertTrue(peek.waitForExistence(timeout: 5))
+        peek.tap()
+        let now = app.staticTexts["前の工程が終わるのを待っています"]
+        XCTAssertTrue(now.waitForExistence(timeout: 5))
+        settle()
+        shot(app, "light-09-long-detail-medium")
+        let links = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '前の工程 23 ・'")).firstMatch
+        let screen = app.windows.firstMatch.frame
+        for _ in 0..<12 where !(links.exists && links.isHittable && links.frame.maxY <= screen.maxY) { app.swipeUp() }
+        XCTAssertTrue(links.isHittable, "最後の行まで届く")
+        settle()
+        shot(app, "light-10-long-detail-end")
+        // Down to the 160 pt stop: header only needs one row for badge and owner, and one title line.
+        let grabber = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09))
+        grabber.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
+        settle()
+        shot(app, "light-11-long-detail-small")
+    }
+
     /// a97 (Owner iPhone 2026-11-14): 「過去ログ 35」 showed as 「過去ログ 1…」 in the 工程 header's switch.
     func testPastLogCountFitsOnTheSwitch() async throws {
         _ = try await call("/test/mode?history=1")

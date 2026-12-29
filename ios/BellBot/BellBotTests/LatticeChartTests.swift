@@ -192,12 +192,22 @@ final class LatticeChartTests: XCTestCase {
         XCTAssertEqual(LatticeLayout(snapshot).lanes.map(\.id), ["owner"], "メンバーと同じく自分のレーン")
     }
 
+    /// screen-spec "いま block": open predecessors come first; 次の一手 only when nothing else holds the card.
+    func testDetailSaysWhatHoldsTheCard() throws {
+        let held = try XCTUnwrap(LatticeDetail(try snapshot(), cardId: "p1/t08", now: now))
+        XCTAssertFalse(held.openPrevious.isEmpty)
+        XCTAssertNil(held.nextStep)
+        let working = try XCTUnwrap(LatticeDetail(try snapshot(), cardId: "p1/t04", now: now))
+        XCTAssertTrue(working.openPrevious.isEmpty)
+        XCTAssertEqual(working.nextStep, working.stateText)
+    }
+
     func testDetailLinksAndPlainMemo() throws {
         let detail = try XCTUnwrap(LatticeDetail(try snapshot(), cardId: "p1/t08", now: now))
         XCTAssertEqual(detail.previous.map(\.id), ["p1/t04", "p1/t06", "p1/t07"])
         XCTAssertEqual(detail.next.map(\.id), ["p1/t09"])
         XCTAssertEqual(detail.stateText, "未着手: 担当 フローラ")
-        XCTAssertEqual(detail.startedText, "まだ着手されていません")
+        XCTAssertNil(detail.startedText)
         XCTAssertEqual(detail.card.designMemo, "**太字**のまま")
         let started = try XCTUnwrap(LatticeDetail(try snapshot(), cardId: "p1/t04", now: now))
         XCTAssertEqual(started.next.map(\.id), ["p1/t08"], "取り下げた後続（t03）は次の工程に出さない")

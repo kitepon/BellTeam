@@ -97,6 +97,51 @@ final class LatticeTabletUITests: XCTestCase {
         shot(app, "landscape-51-chart-from-member")
     }
 
+    /// screen-spec 「詳細: layout and order」: the panel stays inside the screen, the header stays and the last row is reachable.
+    func testLongDetailStaysOnScreenAndScrolls() async throws {
+        _ = try await fixtureCall(server: server, path: "/test/mode?long=1")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-server", server, "-bellbot-preview-lattice"]
+            + fixtureLaunchArguments(server: server)
+        app.launch()
+        allowLocalNetworkAlertIfShown()
+        openChart(app)
+        settle()
+        // The chart's container identifier overrides the cards', so the card is found by its words.
+        let card = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "部品の実装。公開")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        shot(app, "landscape-59-long-chart")
+        let board = app.coordinate(withNormalizedOffset: CGVector(dx: 0.65, dy: 0.8))
+        for _ in 0..<15 where !card.isHittable {
+            board.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.65, dy: 0.35)))
+        }
+        card.tap()
+        XCTAssertTrue(app.buttons["閉じる"].firstMatch.waitForExistence(timeout: 5))
+        settle()
+        shot(app, "landscape-60-long-detail")
+        // The chart's container identifier overrides the panel's, so its parts are found by their words.
+        let screen = app.windows.firstMatch.frame
+        let close = app.buttons["閉じる"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        let top = close.frame
+        XCTAssertTrue(app.staticTexts["前の工程が終わるのを待っています"].exists, "いまが先頭に出る")
+        let links = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '前の工程 23 ・'")).firstMatch
+        let onScreen = { links.exists && links.isHittable && links.frame.maxY <= screen.maxY }
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        for _ in 0..<20 where !onScreen() {
+            origin.withOffset(CGVector(dx: top.midX - 150, dy: screen.maxY - 120))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: top.midX - 150, dy: top.maxY + 120)))
+        }
+        XCTAssertTrue(onScreen(), "本体を送ると最後の行まで画面の中で届く")
+        XCTAssertEqual(close.frame, top, "見出しは動かない")
+        settle()
+        shot(app, "landscape-61-long-detail-end")
+        links.tap()
+        settle()
+        shot(app, "landscape-62-long-detail-links")
+    }
+
     private func sidebarAnswers(orientation: UIDeviceOrientation, tag: String) throws {
         XCUIDevice.shared.orientation = orientation
         let app = XCUIApplication()
