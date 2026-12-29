@@ -518,28 +518,40 @@ A user who chose an archive keeps closed request day files past the 90-day expir
 
 ```mermaid
 flowchart LR
-  Run["runtime: retention run, move mode only"] -->|"list / read / archived"| Parent["parent: audit data owner (runtime)"]
+  Run["runtime: retention run, move mode only"] -->|"list / export / remove"| Parent["parent: audit data owner (runtime)"]
   Parent <-->|"IPC roots retention.list, retention.read, retention.archived"| Log["audit-log: the only owner of audit/"]
   Log --> R["request-DAY[.import-STAMP].jsonl[.gz]"]
   Log --> M["ITEM.archived (empty marker)"]
   Run --> D["NAS or Google Drive"]
 ```
 
-Item: one closed `request` file (its day is before today, UTC, and no `import-STAMP.source` of its stamp is pending). `item_id` is the file name without `.jsonl[.gz]`, so compressing a file does not make it a new item. `poll` and `permanent` files are not items.
+Item: one `request` file older than 7 days (the day in its name, UTC) and not older than 90, with no `import-STAMP.source` of its stamp pending. Waiting past day 7 means the gzipped file is what gets copied; the condition is the age, so a file that keeps failing to compress is still offered. `item_id` is the file name without `.jsonl[.gz]` (`^request-YYYY-MM-DD(.import-N)?$`, never a path), so compressing a file does not make it a new item. `poll` and `permanent` files are not items.
 
 | Root method | Input | Output and failure |
 | --- | --- | --- |
-| `retention.list` | `{}` | `{items: [{item_id}]}`: closed request files without a marker, after the appends already asked for. |
-| `retention.read` | `{item_id, offset}` | `{name, data, eof}`: at most 256 KiB of the file's stored bytes (base64) from `offset`; `name` is the file name on disk (the `.gz` when both exist). A file that is no longer there, or an `item_id` that is not one, is the root call's error: that item is tried again by the next run. |
-| `retention.archived` | `{item_id, name, bytes}`, sent only after the run has checked the copy | `{outcome}`: `archived` (marker written), `changed` (the file is now another name or size: no marker, copied again next run), `gone` (expired meanwhile). |
+| `retention.list` | `{}` | `{items: [{item_id}]}`: items without a marker, after the appends already asked for. |
+| `retention.read` | `{item_id, offset, name?}`; `name` (from the first chunk) is required when `offset` > 0 | `{name, bytes, data, eof}`: at most 256 KiB of the file's stored bytes (base64) from `offset`; `name` and `bytes` are the file name and size on disk (the `.gz` when both exist). No such item, or a `name` that is no longer the file's, is the root call's error, so two encodings are never mixed in one copy; the next run tries again. |
+| `retention.archived` | `{item_id, name, bytes}`, sent only after the run has checked the copy | `{outcome}`: `archived` (marker written), `changed` (another name or size now: no marker, copied again next run), `gone` (no longer an item). |
 
-| Item state \ event | list | copy checked, `archived` | gzip | 90-day expiry | Body or child restart |
+The three roots write no audit line. Only the Body reaches them, over the child IPC: no relay socket op, no `admin` verb, and not on the facade the seat paths receive.
+
+Contract of the parent's data owner (runtime implements it):
+
+- `kind: 'audit'`, `moveOnly: true`. Delete mode must never reach it: there `remove` would mark a file that was not copied.
+- `list` ignores `before` (`policy.days` has no `audit`, so it is an invalid date): the port decides which files are due.
+- `export` reads from offset 0 to `eof`, passing the first `name` on; `proof` is `{name, bytes}`; an error ends the stream with that error.
+- `remove` calls `retention.archived` and returns its outcome. `archived` is not counted as moved: the source stays.
+- Limit of "keeps": the 90-day expiry never waits. If copying keeps failing until then, the file is removed without a copy, even while the retention screen says nothing was deleted.
+- The archived files hold callers, item names, working folders and API paths (no secret values); the user-facing move text and the published terms have to say so before release.
+
+| Item state \ event | list | copy checked, `archived` | gzip | age > 90 days | Body or child restart |
 | --- | --- | --- | --- | --- | --- |
-| Open (today) | not offered; Closed at the next UTC day | - | - | - | Open |
-| Closed | offered | Archived (`changed`: stays Closed) | Closed (new `name`) | unlinked | Closed |
-| Archived | not offered | Archived | Archived | file and marker unlinked | Archived |
+| Young (7 days or less) | not offered; Due on day 8 | `gone` | stays Young | - | Young |
+| Import source pending | not offered; Due or Young once the split ends | `gone` | - | split drops expired lines | pending; the split restarts |
+| Due | offered | Archived (`changed`: stays Due) | Due (new `name`) | file unlinked | Due |
+| Archived | not offered | Archived | Archived | file and marker unlinked (the marker by the day in its own name) | Archived |
 
-- The marker is why one file is copied once and not on each of its 90 days. After the destination is changed, files already marked stay on the old one, as moved data of other kinds does.
+- The marker is why one file is copied once and not on each remaining day. A lost marker only means one more copy under the same stored name. After the destination is changed, files already marked stay on the old one, as moved data of other kinds does.
 - A copy that fails leaves no marker; the file is offered again until it expires.
 
 ## Child protocol (protocol v1, `src/auth-mediation-protocol.mjs`)
