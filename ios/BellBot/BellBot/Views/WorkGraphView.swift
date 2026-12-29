@@ -140,7 +140,7 @@ struct WorkGraphView: View {
 
     private func avatar(_ node: WorkGraphNode) -> some View {
         let bot = store.bots.first { $0.id == node.botId }
-        return AvatarView(name: node.name, avatar: bot?.avatar ?? "", color: BellTheme.accent(node.color), size: side)
+        return AvatarView(name: node.name, avatar: bot?.avatar ?? "", color: AvatarTone.accent(avatar: bot?.avatar, color: node.color), size: side)
             .frame(width: side, height: side)
     }
 

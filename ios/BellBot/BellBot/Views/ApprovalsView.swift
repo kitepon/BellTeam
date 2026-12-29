@@ -91,7 +91,7 @@ private struct ApprovalOriginFace: View {
     var body: some View {
         if decision.origin.isBellTeam {
             if let bot = store.bots.first(where: { $0.id == decision.requester?.botId }) {
-                AvatarView(name: bot.displayName, avatar: bot.avatar, color: BellTheme.accent(bot.color), size: size)
+                AvatarView(name: bot.displayName, avatar: bot.avatar, color: AvatarTone.accent(for: bot), size: size)
             } else {
                 tile(nil, symbol: decision.origin.tileSymbol)
             }

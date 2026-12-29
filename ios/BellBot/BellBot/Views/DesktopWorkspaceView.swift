@@ -288,7 +288,7 @@ struct DesktopWorkspaceView: View {
                     if membersExpanded {
                         ForEach(visibleBots) { bot in
                             row(target: .bot(bot.id), name: bot.displayName, subtitle: CurrentWork.label(bot.currentWork),
-                                avatar: bot.avatar, color: BellTheme.accent(bot.color), online: bot.online,
+                                avatar: bot.avatar, color: AvatarTone.accent(for: bot), online: bot.online,
                                 working: bot.isWorking, fastMode: bot.fastMode,
                                 seatLaunch: bot.seatLaunch?.line, pinned: bot.isPinned,
                                 approvalPending: store.seatApprovalBots.contains(bot.id),
@@ -469,7 +469,7 @@ private struct DesktopInspector: View {
                         if let member = store.bots.first(where: { $0.id == id }) {
                             Button { store.chatPath = [.bot(id)] } label: {
                                 HStack(spacing: 10) {
-                                    AvatarView(name: member.name, avatar: member.avatar, color: BellTheme.accent(member.color), size: 34)
+                                    AvatarView(name: member.name, avatar: member.avatar, color: AvatarTone.accent(for: member), size: 34)
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(member.name).font(BellTheme.profileMemberFont.weight(.semibold))
                                         if !member.position.isEmpty {

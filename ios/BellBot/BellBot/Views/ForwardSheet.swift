@@ -67,7 +67,7 @@ struct ForwardSheet: View {
                         pick = entry.target
                     } label: {
                         HStack(spacing: 10) {
-                            AvatarView(name: entry.name, avatar: entry.avatar, color: BellTheme.accent(entry.color),
+                            AvatarView(name: entry.name, avatar: entry.avatar, color: entry.target.isRoom ? BellTheme.violet : AvatarTone.accent(avatar: entry.avatar, color: entry.color),
                                        size: 32, isRoom: entry.target.isRoom)
                             Text(entry.name)
                             if entry.target.isRoom { Text("部屋").font(.caption).foregroundStyle(BellTheme.muted) }
