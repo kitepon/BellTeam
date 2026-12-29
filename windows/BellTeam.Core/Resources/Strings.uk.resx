@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Контекст</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Терміновість</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Рекомендація</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Погодження «{title}»</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Ви</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Були інші дії</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>Запит від {0}</value></data>

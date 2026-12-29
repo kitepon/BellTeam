@@ -331,9 +331,19 @@ internal sealed class ApprovalsPage : Grid
 
     // MARK: drawing
 
+    // A repaint rebuilds the tree; a text that did not change keeps its layer, so the Owner's selection stays.
+    private Dictionary<string, SelectionLayer> layers = [], painted = [];
+    private Grid Select(TextBlock look, string key)
+    {
+        var layer = painted.TryGetValue(key, out var kept) && kept.Text == SelectionLayer.TextOf(look) ? kept : new SelectionLayer();
+        layers[key] = layer; return layer.Over(look);
+    }
+
     private void Paint(string? focus = null)
     {
-        var keep = focus ?? KeyOf(Keyboard.FocusedElement as DependencyObject);
+        var selecting = focus is null ? Keyboard.FocusedElement as SelectionLayer : null;
+        var keep = focus ?? (selecting is null ? KeyOf(Keyboard.FocusedElement as DependencyObject) : null);
+        painted = layers; layers = [];
         var state = Device?.State.Status;
         pill.Visibility = Running && state == RuntimeStatus.Retrying ? Visibility.Visible : Visibility.Collapsed; pillText.Text = Approvals.Reconnect;
         var root = new Grid(); root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); root.RowDefinitions.Add(new RowDefinition());
@@ -346,6 +356,7 @@ internal sealed class ApprovalsPage : Grid
         FrameworkElement main = NotJoined ? Scroll(new ChildJoinView(Join!), new Thickness(0)) : linkOpen ? LinkPanel() : Device is null ? NotUsable() : Columns(state == RuntimeStatus.Retrying && !DeviceLive);
         SetRow(main, 2); root.Children.Add(main);
         body.Children.Clear(); body.Children.Add(root);
+        if (selecting is not null && layers.ContainsValue(selecting)) Dispatcher.BeginInvoke(() => selecting.Focus(), System.Windows.Threading.DispatcherPriority.Input);
         if (keep is not null) Dispatcher.BeginInvoke(() => Focus(root, keep), System.Windows.Threading.DispatcherPriority.Input);
     }
     private static string? KeyOf(DependencyObject? at)
@@ -455,7 +466,7 @@ internal sealed class ApprovalsPage : Grid
     }
     private Border Banner(string text)
     {
-        var line = Row(ApprovalsLook.Glyph("info", 16, Violet), Spaced(Text(text, 14, Ink, FontWeights.SemiBold, TextWrapping.Wrap), 10));
+        var line = Row(ApprovalsLook.Glyph("info", 16, Violet), Spaced(Select(Text(text, 14, Ink, FontWeights.SemiBold, TextWrapping.Wrap), "banner"), 10));
         var border = new Border { Child = line, CornerRadius = new CornerRadius(14), Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(18, 0, 18, 10), Background = Brush(Violet, 0x1A), BorderBrush = Brush(Violet, 0x55), BorderThickness = new Thickness(1) };
         System.Windows.Automation.AutomationProperties.SetAutomationId(border, "approvals-banner"); SetRow(border, 1); return border;
     }
@@ -564,12 +575,12 @@ internal sealed class ApprovalsPage : Grid
         var row = Approvals.CardRow(decision, Now()); var held = decision.Status == "held"; var selected = SelectedId == decision.Id;
         var top = new WrapPanel(); foreach (var badge in row.Badges) top.Children.Add(ApprovalsLook.Badge(badge));
         top.Children.Add(Text(row.Age, 11.5, Muted));
-        var who = Row(ApprovalsLook.Origin(row.Origin, 22, PersonOf, Avatar), Spaced(Text(NameOf(row.Origin), 12.5, Ink), 8)); who.Margin = new Thickness(0, 8, 0, 0);
-        if (row.Origin.Member?.BotId is { Length: > 0 } botId && Workspace.Bots.Any(bot => bot.Id == botId)) { var chat = Action(AppStrings.ApprovalsWindow_Card_1, ""); chat.Margin = new Thickness(10, 0, 0, 0); chat.Padding = new Thickness(9, 2, 9, 2); chat.FontSize = 12; chat.Click += (_, _) => hub.OpenChat?.Invoke(botId); who.Children.Add(Key(chat, "chat:" + decision.Id)); }
+        var who = Row(ApprovalsLook.Origin(row.Origin, 22, PersonOf, Avatar), Spaced(Select(Text(NameOf(row.Origin), 12.5, Ink), "card-who:" + decision.Id), 8)); who.Margin = new Thickness(0, 8, 0, 0);
+        if (row.Origin.Member?.BotId is { Length: > 0 } botId && Workspace.Bots.Any(bot => bot.Id == botId)) { var chat = Action(AppStrings.ApprovalsWindow_Card_1, ""); chat.Margin = new Thickness(10, 0, 0, 0); chat.Padding = new Thickness(9, 2, 9, 2); chat.FontSize = 12; chat.Click += (_, _) => hub.OpenChat?.Invoke(botId, decision); who.Children.Add(Key(chat, "chat:" + decision.Id)); }
         var title = Text(row.Title, 15.5, Ink, FontWeights.Bold, TextWrapping.Wrap); title.Margin = new Thickness(0, 8, 0, 0); title.MaxHeight = 15.5 * 1.34 * 2; title.TextTrimming = TextTrimming.CharacterEllipsis;
         var noteColor = row.Note.Tone == "link" ? Violet : Muted;
-        var note = Row(ApprovalsLook.Glyph("link", 13, noteColor), Spaced(Text(row.Note.Text, 12.5, noteColor, null, TextWrapping.Wrap), 6)); note.Margin = new Thickness(0, 8, 0, 0);
-        var stack = new StackPanel { Children = { top, who, title, note } };
+        var note = Row(ApprovalsLook.Glyph("link", 13, noteColor), Spaced(Select(Text(row.Note.Text, 12.5, noteColor, null, TextWrapping.Wrap), "card-note:" + decision.Id), 6)); note.Margin = new Thickness(0, 8, 0, 0);
+        var stack = new StackPanel { Children = { top, who, Select(title, "card-title:" + decision.Id), note } };
         if (row.Chips.Count > 0) { var chips = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) }; foreach (var chip in row.Chips) chips.Children.Add(Pill(Text(chip, 11.5, Slate), Slate, 0x14, new Thickness(8, 2, 8, 2))); chips.Children.OfType<Border>().ToList().ForEach(c => c.Margin = new Thickness(0, 0, 6, 0)); stack.Children.Add(chips); }
         var frame = new Border { Child = stack, CornerRadius = new CornerRadius(18), Padding = new Thickness(16, 12, 14, 12), Margin = new Thickness(0, 0, 0, 10),
             Background = Brush(held ? Muted : Colors.White, held ? (byte)0x14 : (byte)0xE6), BorderBrush = held ? Brush(Muted, 0x66) : selected || decision.Status == "pending" ? Brush(Violet, selected ? (byte)0xFF : (byte)0x80) : Brush(Colors.White), BorderThickness = new Thickness(selected ? 2 : 1.4) };
@@ -594,7 +605,7 @@ internal sealed class ApprovalsPage : Grid
                 var glyph = ApprovalsLook.Glyph(row.Cancelled ? "xmark" : "seal", 16, row.Cancelled ? Muted : ApprovalsLook.Tone("ok")); glyph.Margin = new Thickness(0, 0, 10, 0); DockPanel.SetDock(glyph, Dock.Left); dock.Children.Add(glyph);
                 var title = Text(row.Title, 13.5, row.Cancelled ? Muted : Ink, FontWeights.SemiBold); if (row.Cancelled) title.TextDecorations = TextDecorations.Strikethrough;
                 var line = string.Join(AppStrings.ApprovalsWindow_DoneRows_1, new[] { row.Line, row.Origin.External ? AppStrings.ApprovalsWindow_DoneRows_2 : null }.OfType<string>().Where(part => part.Length > 0));
-                dock.Children.Add(new StackPanel { Children = { title, Text(line, 11.5, Muted) }, VerticalAlignment = VerticalAlignment.Center });
+                dock.Children.Add(new StackPanel { Children = { Select(title, "done-title:" + row.Id), Select(Text(line, 11.5, Muted), "done-line:" + row.Id) }, VerticalAlignment = VerticalAlignment.Center });
                 var frame = new Border { Child = dock, CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6), Background = Brush(Colors.White, 0xD9), BorderBrush = selected ? Brush(Violet) : Brush(Line), BorderThickness = new Thickness(selected ? 2 : 1) };
                 stack.Children.Add(Open(frame, AppStrings.ApprovalsWindow_DoneRows_3(row.Title, line), row.Id));
             }
@@ -619,22 +630,22 @@ internal sealed class ApprovalsPage : Grid
         var close = Action("", ""); close.Content = ApprovalsLook.Glyph("xmark", 14, Ink); close.Padding = new Thickness(8); close.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(close, Dock.Right); close.Click += (_, _) => { SelectedId = null; answer = null; Paint(); };
         System.Windows.Automation.AutomationProperties.SetName(close, AppStrings.ApprovalsWindow_DetailColumn_2); head.Children.Add(Key(close, "close"));
         var badges = new WrapPanel(); foreach (var badge in Approvals.BadgesOf(decision)) badges.Children.Add(ApprovalsLook.Badge(badge)); head.Children.Add(badges); stack.Children.Add(head);
-        var title = Text(decision.Title ?? "", 21, Ink, FontWeights.Bold, TextWrapping.Wrap); title.Margin = new Thickness(0, 10, 0, 8); stack.Children.Add(title);
+        var title = Text(decision.Title ?? "", 21, Ink, FontWeights.Bold, TextWrapping.Wrap); title.Margin = new Thickness(0, 10, 0, 8); stack.Children.Add(Select(title, "title:" + decision.Id));
         var sub = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
-        sub.Children.Add(Row(ApprovalsLook.Origin(origin, 20, PersonOf, Avatar), Spaced(Text(NameOf(origin), 13.5, Ink, FontWeights.SemiBold), 8)));
+        sub.Children.Add(Row(ApprovalsLook.Origin(origin, 20, PersonOf, Avatar), Spaced(Select(Text(NameOf(origin), 13.5, Ink, FontWeights.SemiBold), "who:" + decision.Id), 8)));
         var facts = AppStrings.ApprovalsWindow_DetailColumn_5((origin.Member is not null && origin.Session.Length > 0 ? AppStrings.ApprovalsWindow_DetailColumn_3(origin.Session) : ""), Approvals.Clock(decision.CreatedAt), (open && decision.Deadline is not null ? AppStrings.ApprovalsWindow_DetailColumn_4(LatticeStops.StopTime(decision.Deadline, Now())) : ""));
-        sub.Children.Add(Spaced(Text(facts, 12.5, Muted), 10)); stack.Children.Add(sub);
+        sub.Children.Add(Spaced(Select(Text(facts, 12.5, Muted), "facts:" + decision.Id), 10)); stack.Children.Add(sub);
         if (origin.External)
         {
-            var info = Row(ApprovalsLook.Origin(origin, 40, PersonOf, Avatar), Spaced(new StackPanel { Children = { Text(AppStrings.ApprovalsWindow_DetailColumn_6, 13.5, Ink, FontWeights.Bold),
-                Text(string.Join(" · ", new[] { origin.Tool, origin.Via, origin.Session.Length > 0 ? AppStrings.ApprovalsWindow_DetailColumn_7(origin.Session) : "" }.Where(part => part.Length > 0)), 12, Muted) }, VerticalAlignment = VerticalAlignment.Center }, 12));
+            var info = Row(ApprovalsLook.Origin(origin, 40, PersonOf, Avatar), Spaced(new StackPanel { Children = { Select(Text(AppStrings.ApprovalsWindow_DetailColumn_6, 13.5, Ink, FontWeights.Bold), "outside:" + decision.Id),
+                Select(Text(string.Join(" · ", new[] { origin.Tool, origin.Via, origin.Session.Length > 0 ? AppStrings.ApprovalsWindow_DetailColumn_7(origin.Session) : "" }.Where(part => part.Length > 0)), 12, Muted), "outside-from:" + decision.Id) }, VerticalAlignment = VerticalAlignment.Center }, 12));
             var card = new Border { Child = info, CornerRadius = new CornerRadius(14), Padding = new Thickness(12), Margin = new Thickness(0, 6, 0, 6), Background = Brush(Muted, 0x12), BorderBrush = Brush(Line), BorderThickness = new Thickness(1) };
             System.Windows.Automation.AutomationProperties.SetAutomationId(card, "approvals-outside"); stack.Children.Add(card);
         }
-        if (decision.Context is { Length: > 0 } context) { Section(stack, "doc", AppStrings.ApprovalsWindow_DetailColumn_8); stack.Children.Add(Linkified(context)); }
+        if (decision.Context is { Length: > 0 } context) { Section(stack, "doc", AppStrings.ApprovalsWindow_DetailColumn_8); stack.Children.Add(Select(Linkified(context), "context:" + decision.Id)); }
         Attachments(stack, decision);
         if (open && decision.Options?.FirstOrDefault(option => option.Recommended) is { } rec)
-        { var line = Row(ApprovalsLook.Glyph("check", 14, Violet), Spaced(Text(AppStrings.ApprovalsWindow_DetailColumn_9(origin.Who, rec.Label), 13, Violet, FontWeights.SemiBold), 8)); line.Margin = new Thickness(0, 14, 0, 0); stack.Children.Add(line); }
+        { var line = Row(ApprovalsLook.Glyph("check", 14, Violet), Spaced(Select(Text(AppStrings.ApprovalsWindow_DetailColumn_9(origin.Who, rec.Label), 13, Violet, FontWeights.SemiBold), "recommended:" + decision.Id), 8)); line.Margin = new Thickness(0, 14, 0, 0); stack.Children.Add(line); }
         if (open) AnswerArea(stack, decision, origin); else Answered(stack, decision, origin);
         if (open)
         {
@@ -642,15 +653,15 @@ internal sealed class ApprovalsPage : Grid
             { var hold = Action(decision.Status == "held" ? AppStrings.ApprovalsWindow_DetailColumn_10 : AppStrings.ApprovalsWindow_DetailColumn_11, ""); hold.Click += (_, _) => _ = HoldAsync(decision); acts.Children.Add(Key(hold, "hold")); }
             if (Approvals.LinkPanel(decision).Ids is { } ids) { var chart = Action(AppStrings.ApprovalsWindow_DetailColumn_12, ""); chart.Click += (_, _) => hub.OpenChart?.Invoke(ids.ProjectId, ids.CardId); acts.Children.Add(Key(chart, "chart")); }
             stack.Children.Add(acts);
-            if (holdNotes.GetValueOrDefault(decision.Id!) is { } holdNote) stack.Children.Add(FailLine(holdNote, "approvals-hold-note"));
+            if (holdNotes.GetValueOrDefault(decision.Id!) is { } holdNote) stack.Children.Add(Select(FailLine(holdNote, "approvals-hold-note"), "hold-note"));
         }
         var rows = Approvals.HistoryRows(decision, Now());
         if (rows.Count > 0)
         {
             Section(stack, "hour", AppStrings.ApprovalsWindow_DetailColumn_13);
-            foreach (var item in rows)
+            foreach (var (item, at) in rows.Select((item, at) => (item, at)))
             {
-                var line = Row(Text(item.Time, 12, Muted), Spaced(Text(item.Text, 13, Ink), 10)); if (item.Amended) line.Children.Add(Spaced(ApprovalsLook.Badge(new ApprovalBadge(AppStrings.ApprovalsWindow_DetailColumn_14, "ind", "pencil")), 8)); line.Margin = new Thickness(0, 0, 0, 5); stack.Children.Add(line);
+                var line = Row(Text(item.Time, 12, Muted), Spaced(Select(Text(item.Text, 13, Ink), $"history:{decision.Id}:{at}"), 10)); if (item.Amended) line.Children.Add(Spaced(ApprovalsLook.Badge(new ApprovalBadge(AppStrings.ApprovalsWindow_DetailColumn_14, "ind", "pencil")), 8)); line.Margin = new Thickness(0, 0, 0, 5); stack.Children.Add(line);
             }
         }
         return Wrap(stack);
@@ -714,15 +725,15 @@ internal sealed class ApprovalsPage : Grid
     private void Answered(StackPanel stack, ViewDecision decision, ApprovalOriginView origin)
     {
         Section(stack, decision.Status == "cancelled" ? "xmark" : "seal", decision.Status == "cancelled" ? AppStrings.ApprovalsWindow_Answered_1 : AppStrings.ApprovalsWindow_Answered_2);
-        if (decision.Status == "cancelled") { stack.Children.Add(Text(decision.CancelReason is { Length: > 0 } reason ? AppStrings.ApprovalsWindow_Answered_3(origin.Who, reason) : AppStrings.ApprovalsWindow_Answered_4(origin.Who), 14, Ink, null, TextWrapping.Wrap)); return; }
-        stack.Children.Add(Text(Approvals.AnswerText(decision), 14.5, Ink, FontWeights.SemiBold, TextWrapping.Wrap));
-        if (decision.Answer?.Attachments is { Length: > 0 } files) { var names = Text(AppStrings.ApprovalsWindow_Answered_6(string.Join(AppStrings.ApprovalsWindow_Answered_5, files.Select(file => file.Name))), 12.5, Muted, null, TextWrapping.Wrap); names.Margin = new Thickness(0, 4, 0, 0); stack.Children.Add(names); }
+        if (decision.Status == "cancelled") { stack.Children.Add(Select(Text(decision.CancelReason is { Length: > 0 } reason ? AppStrings.ApprovalsWindow_Answered_3(origin.Who, reason) : AppStrings.ApprovalsWindow_Answered_4(origin.Who), 14, Ink, null, TextWrapping.Wrap), "cancelled:" + decision.Id)); return; }
+        stack.Children.Add(Select(Text(Approvals.AnswerText(decision), 14.5, Ink, FontWeights.SemiBold, TextWrapping.Wrap), "answer:" + decision.Id));
+        if (decision.Answer?.Attachments is { Length: > 0 } files) { var names = Text(AppStrings.ApprovalsWindow_Answered_6(string.Join(AppStrings.ApprovalsWindow_Answered_5, files.Select(file => file.Name))), 12.5, Muted, null, TextWrapping.Wrap); names.Margin = new Thickness(0, 4, 0, 0); stack.Children.Add(Select(names, "answer-files:" + decision.Id)); }
         var at = Row(); at.Margin = new Thickness(0, 8, 0, 0);
         if (Approvals.DeliveryBadge(decision) is { } badge) at.Children.Add(ApprovalsLook.Badge(badge));
         if (decision.Answer?.AnsweredAt is { } answered) at.Children.Add(Text(LatticeStops.StopTime(answered, Now()), 12, Muted));
         stack.Children.Add(at);
         var note = Approvals.DeliveryNote(decision);
-        var color = ApprovalsLook.Tone(note.Tone); var text = Text(note.Text, 13, color, FontWeights.SemiBold, TextWrapping.Wrap); text.Margin = new Thickness(0, 10, 0, 0); System.Windows.Automation.AutomationProperties.SetAutomationId(text, "approvals-delivery"); stack.Children.Add(text);
+        var color = ApprovalsLook.Tone(note.Tone); var text = Text(note.Text, 13, color, FontWeights.SemiBold, TextWrapping.Wrap); text.Margin = new Thickness(0, 10, 0, 0); System.Windows.Automation.AutomationProperties.SetAutomationId(text, "approvals-delivery"); stack.Children.Add(Select(text, "delivery:" + decision.Id));
         if (note.Copy)
         {
             var copy = Action(copied == decision.Id ? AppStrings.ApprovalsWindow_Answered_7 : AppStrings.ApprovalsWindow_Answered_8, ""); copy.Margin = new Thickness(0, 8, 0, 0); copy.HorizontalAlignment = HorizontalAlignment.Left; copy.Click += (_, _) => CopyResume(decision); stack.Children.Add(Key(copy, "copy"));
@@ -740,10 +751,10 @@ internal sealed class ApprovalsPage : Grid
         if (decision.IsSecret) { SecretArea(stack, decision); return; }
         if (mine is { Step: "confirm" })
         {
-            var box = new StackPanel(); var ask = Text(Approvals.ConfirmText(decision, mine.Label ?? "", mine.Text ?? ""), 14, Ink, FontWeights.SemiBold, TextWrapping.Wrap); System.Windows.Automation.AutomationProperties.SetAutomationId(ask, "approvals-confirm-text"); box.Children.Add(ask);
-            if (mine.Text is { Length: > 0 } text) { var quote = Text(text, 13, Muted, null, TextWrapping.Wrap); quote.Margin = new Thickness(10, 8, 0, 0); box.Children.Add(quote); }
-            if (mine.Files.Length > 0) { var names = Text(AppStrings.ApprovalsWindow_Answered_6(string.Join(AppStrings.ApprovalsWindow_Answered_5, mine.Files.Select(file => file.Name))), 13, Muted, null, TextWrapping.Wrap); names.Margin = new Thickness(10, 8, 0, 0); box.Children.Add(names); }
-            if (mine.Note is { } note) box.Children.Add(FailLine(note, "approvals-answer-note"));
+            var box = new StackPanel(); var ask = Text(Approvals.ConfirmText(decision, mine.Label ?? "", mine.Text ?? ""), 14, Ink, FontWeights.SemiBold, TextWrapping.Wrap); System.Windows.Automation.AutomationProperties.SetAutomationId(ask, "approvals-confirm-text"); box.Children.Add(Select(ask, "confirm:" + decision.Id));
+            if (mine.Text is { Length: > 0 } text) { var quote = Text(text, 13, Muted, null, TextWrapping.Wrap); quote.Margin = new Thickness(10, 8, 0, 0); box.Children.Add(Select(quote, "confirm-note:" + decision.Id)); }
+            if (mine.Files.Length > 0) { var names = Text(AppStrings.ApprovalsWindow_Answered_6(string.Join(AppStrings.ApprovalsWindow_Answered_5, mine.Files.Select(file => file.Name))), 13, Muted, null, TextWrapping.Wrap); names.Margin = new Thickness(10, 8, 0, 0); box.Children.Add(Select(names, "confirm-files:" + decision.Id)); }
+            if (mine.Note is { } note) box.Children.Add(Select(FailLine(note, "approvals-answer-note"), "answer-note"));
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
             var no = Action(AppStrings.ApprovalsWindow_DeviceStrip_1, ""); no.Click += (_, _) => CancelAnswer(true); buttons.Children.Add(Key(no, "cancel"));
             var yes = Action(AppStrings.ApprovalsWindow_AnswerArea_3, "", true); yes.Click += (_, _) => _ = SendAsync(decision, mine); buttons.Children.Add(Key(yes, "confirm")); box.Children.Add(buttons);
@@ -757,6 +768,9 @@ internal sealed class ApprovalsPage : Grid
             if (option.Recommended) row.Children.Add(Spaced(Pill(Text(AppStrings.ApprovalsWindow_AnswerArea_5, 11.5, Violet, FontWeights.Bold), Colors.White, 0xE6, new Thickness(8, 1, 8, 1)), 10));
             var frame = new Border { Child = row, CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), Background = option.Recommended ? Brush(Violet) : Brush(Colors.White, 0xE0), BorderBrush = option.Recommended ? Brush(Violet) : Brush(Line), BorderThickness = new Thickness(1) };
             var button = Plain(frame, $"{option.Label}{(option.Recommended ? AppStrings.ApprovalsWindow_AnswerArea_6 : "")}"); button.HorizontalContentAlignment = HorizontalAlignment.Stretch; var id = option.Id; var label = option.Label; button.Click += (_, _) => Ask(decision, id, label, CommentOf(decision));
+            // The one place without range selection: a tap still opens the confirm step, a right click or long press offers the label.
+            var copyLabel = new MenuItem { Header = AppStrings.MessageCard_copyButton_1 }; copyLabel.Click += (_, _) => { try { Clipboard.SetText(label ?? ""); } catch (System.Runtime.InteropServices.ExternalException) { } };
+            button.ContextMenu = new ContextMenu { Items = { copyLabel } };
             stack.Children.Add(Key(button, "o:" + option.Id));
         }
         Section(stack, "pencil", AppStrings.ApprovalsWindow_AnswerArea_8);
@@ -768,9 +782,9 @@ internal sealed class ApprovalsPage : Grid
         {
             var remove = Plain(Text(AppStrings.ApprovalsWindow_Attach_Remove, 12, Violet, FontWeights.SemiBold), AppStrings.ApprovalsWindow_Attach_Remove + " " + file.Name); var attached = file;
             remove.Click += async (_, _) => { if (Device is { } d && (await d.DeleteDraftAsync(decision.Id!, attached.Id)).Ack is "ok" or "gone") files.Remove(attached); else attachNote = AppStrings.ApprovalsWindow_Attach_Failed(AttachWhy("failed")); if (Running) Paint("attach"); };
-            var line = Row(Text(file.Name, 13, Ink, null, TextWrapping.Wrap), Spaced(remove, 10)); line.Margin = new Thickness(0, 6, 0, 0); stack.Children.Add(line);
+            var line = Row(Select(Text(file.Name, 13, Ink, null, TextWrapping.Wrap), "draft-file:" + file.Id), Spaced(remove, 10)); line.Margin = new Thickness(0, 6, 0, 0); stack.Children.Add(line);
         }
-        if (attachNote is { } why) stack.Children.Add(FailLine(why, "approvals-attach-note"));
+        if (attachNote is { } why) stack.Children.Add(Select(FailLine(why, "approvals-attach-note"), "attach-note"));
         var composeButtons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
         var attach = Action(AppStrings.ApprovalsWindow_Attach_Add, ""); attach.Click += async (_, _) => await AttachAsync(decision); composeButtons.Children.Add(Key(attach, "attach"));
         var send = Action(AppStrings.ApprovalsWindow_AnswerArea_10, ""); send.Margin = new Thickness(8, 0, 0, 0);
@@ -817,27 +831,27 @@ internal sealed class ApprovalsPage : Grid
         var stack = new StackPanel { Margin = new Thickness(16, 16, 16, 18) };
         stack.Children.Add(Row(ApprovalsLook.Glyph("link", 16, Violet), Spaced(Text(AppStrings.ApprovalsWindow_LinksColumn_1, 16, Ink, FontWeights.Bold), 8)));
         var lead = Text(panel?.Kind == "linked" ? (decision!.Status == "answered" ? AppStrings.ApprovalsWindow_LinksColumn_2 : AppStrings.ApprovalsWindow_LinksColumn_3) : AppStrings.ApprovalsWindow_LinksColumn_4, 12.5, Muted, null, TextWrapping.Wrap);
-        lead.Margin = new Thickness(0, 6, 0, 12); stack.Children.Add(lead);
+        lead.Margin = new Thickness(0, 6, 0, 12); stack.Children.Add(Select(lead, "links-lead"));
         if (panel is null) { }
         else if (panel.Kind == "connecting") stack.Children.Add(Neutral(panel.Title, []));
         else if (panel.Kind == "unlinked") stack.Children.Add(Neutral(panel.Title, panel.Lines));
         else
         {
             foreach (var item in panel.Previous) stack.Children.Add(Mini(item, AppStrings.ApprovalsWindow_LinksColumn_5, panel));
-            var self = new Border { Child = Row(ApprovalsLook.Glyph("inbox", 16, Violet), Spaced(new StackPanel { Children = { Text(panel.Task?.Title ?? "", 13.5, Ink, FontWeights.Bold, TextWrapping.Wrap), Text(decision!.Status == "answered" ? AppStrings.ApprovalsWindow_Toolbar_10 : AppStrings.ApprovalsWindow_LinksColumn_7, 11.5, Violet) } }, 10)),
+            var self = new Border { Child = Row(ApprovalsLook.Glyph("inbox", 16, Violet), Spaced(new StackPanel { Children = { Select(Text(panel.Task?.Title ?? "", 13.5, Ink, FontWeights.Bold, TextWrapping.Wrap), "self-task:" + decision!.Id), Select(Text(decision.Status == "answered" ? AppStrings.ApprovalsWindow_Toolbar_10 : AppStrings.ApprovalsWindow_LinksColumn_7, 11.5, Violet), "self-state:" + decision.Id) } }, 10)),
                 CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(0, 0, 0, 8), Background = Brush(Violet, 0x14), BorderBrush = Brush(Violet), BorderThickness = new Thickness(1.6) };
             System.Windows.Automation.AutomationProperties.SetAutomationId(self, "approvals-self"); stack.Children.Add(self);
             foreach (var item in panel.Next) stack.Children.Add(Mini(item, AppStrings.ApprovalsWindow_LinksColumn_8, panel));
-            var sentence = Text(panel.Sentence, 13, Ink, null, TextWrapping.Wrap); sentence.Margin = new Thickness(0, 6, 0, 10); System.Windows.Automation.AutomationProperties.SetAutomationId(sentence, "approvals-sentence"); stack.Children.Add(sentence);
+            var sentence = Text(panel.Sentence, 13, Ink, null, TextWrapping.Wrap); sentence.Margin = new Thickness(0, 6, 0, 10); System.Windows.Automation.AutomationProperties.SetAutomationId(sentence, "approvals-sentence"); stack.Children.Add(Select(sentence, "sentence"));
             if (panel.Ids is { } ids) { var open = Action(AppStrings.ApprovalsWindow_LinksColumn_9, "", true); open.HorizontalAlignment = HorizontalAlignment.Left; open.Click += (_, _) => hub.OpenChart?.Invoke(ids.ProjectId, ids.CardId); stack.Children.Add(Key(open, "chart2")); }
-            if (panel.Chart.Length > 0) { var chart = Text(AppStrings.ApprovalsWindow_LinksColumn_10(panel.Chart), 12, Muted); chart.Margin = new Thickness(0, 8, 0, 0); stack.Children.Add(chart); }
+            if (panel.Chart.Length > 0) { var chart = Text(AppStrings.ApprovalsWindow_LinksColumn_10(panel.Chart), 12, Muted); chart.Margin = new Thickness(0, 8, 0, 0); stack.Children.Add(Select(chart, "chart-name")); }
         }
         var glass = Glass(Scroll(stack, new Thickness(0)), 22, new Thickness(0), 0xC7); glass.Margin = new Thickness(6, 4, 16, 16); System.Windows.Automation.AutomationProperties.SetAutomationId(glass, "approvals-links"); return glass;
     }
-    private static FrameworkElement Neutral(string title, IReadOnlyList<string> lines)
+    private FrameworkElement Neutral(string title, IReadOnlyList<string> lines)
     {
-        var inner = new StackPanel { Children = { Row(ApprovalsLook.Glyph("link", 15, Muted), Spaced(Text(title, 13.5, Muted, FontWeights.Bold), 8)) } };
-        for (var i = 0; i < lines.Count; i++) { var line = Text(lines[i], 12.5, i == 0 ? Ink : Muted, null, TextWrapping.Wrap); line.Margin = new Thickness(0, 8, 0, 0); inner.Children.Add(line); }
+        var inner = new StackPanel { Children = { Row(ApprovalsLook.Glyph("link", 15, Muted), Spaced(Select(Text(title, 13.5, Muted, FontWeights.Bold), "unlinked"), 8)) } };
+        for (var i = 0; i < lines.Count; i++) { var line = Text(lines[i], 12.5, i == 0 ? Ink : Muted, null, TextWrapping.Wrap); line.Margin = new Thickness(0, 8, 0, 0); inner.Children.Add(Select(line, "unlinked:" + i)); }
         var dashed = new Grid(); dashed.Children.Add(new System.Windows.Shapes.Rectangle { RadiusX = 14, RadiusY = 14, Stroke = Brush(Muted, 0x80), StrokeThickness = 1.3, StrokeDashArray = [5, 4], Fill = Brush(Colors.White, 0x40) });
         dashed.Children.Add(new Border { Child = inner, Padding = new Thickness(14, 12, 14, 12) }); System.Windows.Automation.AutomationProperties.SetAutomationId(dashed, "approvals-unlinked"); return dashed;
     }
@@ -845,7 +859,7 @@ internal sealed class ApprovalsPage : Grid
     {
         var info = LatticeChart.StateInfo(item.State); var glyph = StateGlyph(item.State ?? "pending", 15, Violet); glyph.Margin = new Thickness(0, 0, 10, 0);
         var row = new DockPanel(); DockPanel.SetDock(glyph, Dock.Left); row.Children.Add(glyph);
-        row.Children.Add(new StackPanel { Children = { Text(item.Title ?? "", 13.5, Ink, FontWeights.SemiBold, TextWrapping.Wrap), Text($"{label} · {info.Badge}", 11.5, Muted) } });
+        row.Children.Add(new StackPanel { Children = { Select(Text(item.Title ?? "", 13.5, Ink, FontWeights.SemiBold, TextWrapping.Wrap), $"task:{label}:{item.CardId}:{item.Title}"), Text($"{label} · {info.Badge}", 11.5, Muted) } });
         var frame = new Border { Child = row, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 8), Background = Brush(Colors.White, 0xB0), BorderBrush = Brush(Line), BorderThickness = new Thickness(1) };
         if (panel.Ids is not { } ids || item.CardId is not { Length: > 0 } card) return frame;
         var button = Plain(frame, AppStrings.ApprovalsWindow_Mini_1(item.Title)); button.HorizontalContentAlignment = HorizontalAlignment.Stretch; button.Click += (_, _) => hub.OpenChart?.Invoke(ids.ProjectId, card); return Key(button, "n:" + card);

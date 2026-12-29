@@ -27,7 +27,7 @@ public sealed class ApprovalsDeviceStripTests
         await workspace.ConnectAsync("http://localhost", listen: false);
         var device = new FakeDevice { State = state };
         var hub = new ApprovalsHub(workspace, device); hub.ReadLinks();
-        var window = new ApprovalsWindow(hub, workspace, (_, _) => { }, _ => { });
+        var window = new ApprovalsWindow(hub, workspace, (_, _) => { }, (_, _) => { });
         window.Show();
         return (window, hub, device);
     }

@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Kontext</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Naliehavosť</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Odporúčanie</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box„{title}“</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Vy</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Došlo k ďalšej aktivite</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0}: žiadosť odoslaná</value></data>

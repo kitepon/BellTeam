@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>背景</value><comment> | sites: Approvals.cs:238 Field: - | ja chars: 2</comment></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>急ぎ度</value><comment> | sites: Approvals.cs:238 Field: - | ja chars: 3</comment></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>推奨</value><comment> | sites: Approvals.cs:238 Field: - | ja chars: 2</comment></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>決裁箱「{title}」</value><comment> | sites: Workspace.cs QuoteDecision | ja chars: 10</comment></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>あなた</value><comment> | sites: Approvals.cs:248 HistoryRows: Approvals_HistoryRows_2() ; Workspace.cs:75 OwnerName: - ; Workspace.cs:274 ConnectAsync: OwnerName = ...;  ; Workspace.cs:789 SignOut: OwnerName = ...;  | ja chars: 3</comment></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>その他の動きがありました</value><comment> | sites: Approvals.cs:251 HistoryRows: statement | ja chars: 12</comment></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0}が申請しました</value><comment>{0} = (item.By == "user" ? "あなた" : who);  | sites: Approvals.cs:248 HistoryRows: statement | ja chars: 10</comment></data>

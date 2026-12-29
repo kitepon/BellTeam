@@ -26,7 +26,7 @@ public sealed class ApprovalsChildJoinTests
         await workspace.ConnectAsync("http://localhost", listen: false);
         var device = new Device { BoundCode = boundCode }; if (state is { } s) device.State = s;
         var source = new JoinFixtureSource(device, join);
-        var window = new ApprovalsWindow(new ApprovalsHub(workspace, source), workspace, (_, _) => { }, _ => { });
+        var window = new ApprovalsWindow(new ApprovalsHub(workspace, source), workspace, (_, _) => { }, (_, _) => { });
         window.Show(); for (var wait = 0; wait < 100 && !window.Settled; wait++) await Task.Delay(20);
         return (window, source, device);
     }
@@ -224,7 +224,7 @@ public sealed class ApprovalsChildJoinTests
     {
         var workspace = new LinuxWorkspace(origin => new BellApi(origin, new ApprovalsFixture("connected")));
         await workspace.ConnectAsync("http://localhost", listen: false);
-        var window = new ApprovalsWindow(new ApprovalsHub(workspace, new Device()), workspace, (_, _) => { }, _ => { });
+        var window = new ApprovalsWindow(new ApprovalsHub(workspace, new Device()), workspace, (_, _) => { }, (_, _) => { });
         window.Show(); for (var wait = 0; wait < 100 && !window.Settled; wait++) await Task.Delay(20);
         try { Assert.False(Has(window, ChildJoinText.Title)); } finally { window.Close(); }
     });

@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Achtergrond</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Urgentie</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Advies</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>U</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Er was andere activiteit</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} diende de aanvraag in</value></data>

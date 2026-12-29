@@ -109,6 +109,7 @@ internal static class CoreStrings
     public static string Approvals_Field_3 => Get("Approvals_Field_3");
     public static string Approvals_Field_5 => Get("Approvals_Field_5");
     public static string Approvals_Field_6 => Get("Approvals_Field_6");
+    public static string Approvals_QuoteHeader => Get("Approvals_QuoteHeader");
     public static string Approvals_HistoryRows_1 => Get("Approvals_HistoryRows_1");
     public static string Approvals_HistoryRows_10 => Get("Approvals_HistoryRows_10");
     public static string Approvals_HistoryRows_2(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Approvals_HistoryRows_2"), a0);

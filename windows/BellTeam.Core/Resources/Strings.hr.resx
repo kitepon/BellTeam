@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Kontekst</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Hitnost</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Preporuka</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box„{title}“</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Vi</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Bilo je drugih aktivnosti</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>Zahtjev je poslao: {0}</value></data>

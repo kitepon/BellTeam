@@ -86,20 +86,21 @@ internal sealed partial class ApprovalsWindow
         var badges = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         foreach (var badge in Approvals.BadgesOf(decision)) { var pill = BadgePill(badge); pill.Margin = new Thickness(0, 0, 6, 4); badges.Children.Add(pill); }
         stack.Children.Add(badges);
-        stack.Children.Add(new TextBlock { Text = decision.Title ?? "", FontSize = 19, FontWeight = FontWeight.Bold, Foreground = Brush(Ink), TextWrapping = TextWrapping.Wrap });
-        var meta = Row(Face(origin, 26), Spaced(Text(origin.Name, 13, Muted), 8));
+        var id = decision.Id;
+        stack.Children.Add(Copyable("title:" + id, new TextBlock { Text = decision.Title ?? "", FontSize = 19, FontWeight = FontWeight.Bold, Foreground = Brush(Ink), TextWrapping = TextWrapping.Wrap }));
+        var meta = Row(Face(origin, 26), Spaced(Copyable("who:" + id, Text(origin.Name, 13, Muted)), 8));
         var times = new List<string> { LinuxStrings.ApprovalsDetail_DetailColumn_2(Approvals.AgeText(decision.CreatedAt, Now())) };
         if (open && DateTimeOffset.TryParse(decision.Deadline, out _)) times.Add(LinuxStrings.ApprovalsDetail_DetailColumn_3(LatticeStops.StopTime(decision.Deadline, Now())));
-        meta.Children.Add(Spaced(Text(LinuxStrings.ApprovalsDetail_DetailColumn_5(string.Join(LinuxStrings.ApprovalsDetail_DetailColumn_4, times.Where(item => item.Length > 3))), 12.5, Muted), 4)); meta.Margin = new Thickness(0, 10, 0, 0); stack.Children.Add(meta);
-        if (banner is { Length: > 0 }) stack.Children.Add(Banner(banner, Violet));
-        if (origin.External) stack.Children.Add(ExternalBlock(origin));
+        meta.Children.Add(Spaced(Copyable("times:" + id, Text(LinuxStrings.ApprovalsDetail_DetailColumn_5(string.Join(LinuxStrings.ApprovalsDetail_DetailColumn_4, times.Where(item => item.Length > 3))), 12.5, Muted)), 4)); meta.Margin = new Thickness(0, 10, 0, 0); stack.Children.Add(meta);
+        if (banner is { Length: > 0 }) stack.Children.Add(Banner("banner:" + id, banner, Violet));
+        if (origin.External) stack.Children.Add(ExternalBlock(id, origin));
 
         stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_DetailColumn_6));
-        stack.Children.Add(new SelectableTextBlock { Text = decision.Context ?? "", FontSize = 14, Foreground = Brush(Ink), TextWrapping = TextWrapping.Wrap, LineHeight = 21 });
+        stack.Children.Add(Copyable("context:" + id, new TextBlock { Text = decision.Context ?? "", FontSize = 14, Foreground = Brush(Ink), TextWrapping = TextWrapping.Wrap, LineHeight = 21 }));
         foreach (Match match in Regex.Matches(decision.Context ?? "", @"https?://[^\s)）」』]+").Cast<Match>().DistinctBy(match => match.Value).ToArray())
         { var url = match.Value; var link = Action(url.Length > 46 ? url[..46] + "…" : url, null); link.Margin = new Thickness(0, 6, 0, 0); link.Click += (_, _) => OpenWebLink(url); AutomationProperties.SetName(link, LinuxStrings.ApprovalsDetail_DetailColumn_8); stack.Children.Add(link); }
         if (decision.RequestAttachments is { Length: > 0 } attachments) { stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_DetailColumn_9)); stack.Children.Add(Pictures(decision, attachments)); }
-        if (decision.Options?.FirstOrDefault(item => item.Recommended) is { } recommended) stack.Children.Add(Gap(Text(LinuxStrings.ApprovalsDetail_DetailColumn_10(recommended.Label), 13.5, Violet, FontWeight.SemiBold), 0, 12));
+        if (decision.Options?.FirstOrDefault(item => item.Recommended) is { } recommended) stack.Children.Add(Copyable("recommended:" + id, Gap(Text(LinuxStrings.ApprovalsDetail_DetailColumn_10(recommended.Label), 13.5, Violet, FontWeight.SemiBold), 0, 12)));
 
         if (open) stack.Children.Add(Answering(decision));
         else stack.Children.Add(Answered(decision));
@@ -109,14 +110,14 @@ internal sealed partial class ApprovalsWindow
     }
     private static T Gap<T>(T element, double left, double top) where T : Control { element.Margin = new Thickness(left, top, 0, 0); return element; }
 
-    private static Border Banner(string text, Color tone)
+    private Border Banner(string key, string text, Color tone)
     {
         var mark = Icon(Pencil, 15, tone); mark.VerticalAlignment = VerticalAlignment.Top; mark.Margin = new Thickness(0, 2, 8, 0); DockPanel.SetDock(mark, Dock.Left);
-        var border = Pill(new DockPanel { Children = { mark, Text(text, 13, Ink, wrap: true) } }, tone, 0x1A, new Thickness(12, 8, 12, 8)); border.Margin = new Thickness(0, 12, 0, 0); border.CornerRadius = new CornerRadius(12); return border;
+        var border = Pill(new DockPanel { Children = { mark, Copyable(key, Text(text, 13, Ink, wrap: true)) } }, tone, 0x1A, new Thickness(12, 8, 12, 8)); border.Margin = new Thickness(0, 12, 0, 0); border.CornerRadius = new CornerRadius(12); return border;
     }
-    private Control ExternalBlock(ApprovalOriginView origin)
+    private Control ExternalBlock(string? id, ApprovalOriginView origin)
     {
-        var lines = new StackPanel { Children = { Text(LinuxStrings.ApprovalsDetail_ExternalBlock_1, 13.5, Ink, FontWeight.SemiBold), Text($"{origin.Tool}{(origin.Via.Length > 0 ? LinuxStrings.ApprovalsDetail_DetailColumn_5(origin.Via) : "")}{(origin.Session.Length > 0 ? LinuxStrings.ApprovalsDetail_DetailColumn_5(origin.Session) : "")}", 12.5, Muted, wrap: true) } };
+        var lines = new StackPanel { Children = { Copyable("external:" + id, Text(LinuxStrings.ApprovalsDetail_ExternalBlock_1, 13.5, Ink, FontWeight.SemiBold)), Copyable("external-from:" + id, Text($"{origin.Tool}{(origin.Via.Length > 0 ? LinuxStrings.ApprovalsDetail_DetailColumn_5(origin.Via) : "")}{(origin.Session.Length > 0 ? LinuxStrings.ApprovalsDetail_DetailColumn_5(origin.Session) : "")}", 12.5, Muted, wrap: true)) } };
         var block = new Border { CornerRadius = new CornerRadius(14), Background = Brush(Muted, 0x12), Padding = new Thickness(12, 10), Margin = new Thickness(0, 12, 0, 0), Child = Row(Face(origin, 30), Spaced(lines, 10)) };
         return block;
     }
@@ -165,7 +166,7 @@ internal sealed partial class ApprovalsWindow
                 stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answering_2)); stack.Children.Add(new Border { Child = Spinner(20), HorizontalAlignment = HorizontalAlignment.Left }); break;
             case Step.Choose or Step.Confirm:
                 stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answering_3));
-                stack.Children.Add(Text(step == Step.Confirm ? Approvals.ConfirmText(decision, text: writeText ?? "") : Approvals.ConfirmText(decision, chosenLabel ?? ""), 14, Ink, wrap: true));
+                stack.Children.Add(Copyable("confirm:" + decision.Id, Text(step == Step.Confirm ? Approvals.ConfirmText(decision, text: writeText ?? "") : Approvals.ConfirmText(decision, chosenLabel ?? ""), 14, Ink, wrap: true)));
                 if (step == Step.Choose)
                 {
                     // An option can carry a comment (api.md: option_id and text in one answer); the comment is optional and survives a failed send.
@@ -176,7 +177,7 @@ internal sealed partial class ApprovalsWindow
                 var go = Action(LinuxStrings.ApprovalsDetail_Answering_4, null, primary: true); go.Margin = new Thickness(0, 10, 8, 0); go.Click += (_, _) => _ = SendAsync(decision);
                 var cancel = Action(LinuxStrings.ApprovalsDetail_Answering_5, null); cancel.Margin = new Thickness(0, 10, 0, 0); cancel.Click += (_, _) => { ResetStep(); Render(); };
                 stack.Children.Add(Row(go, cancel));
-                if (stepMessage is { Length: > 0 }) stack.Children.Add(Gap(Text(stepMessage, 13, Amber, wrap: true), 0, 8));
+                if (stepMessage is { Length: > 0 }) stack.Children.Add(Copyable("step:" + decision.Id, Gap(Text(stepMessage, 13, Amber, wrap: true), 0, 8)));
                 break;
             case Step.Writing:
                 stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answering_6));
@@ -199,7 +200,7 @@ internal sealed partial class ApprovalsWindow
         var hold = Action(decision.Status == "held" ? LinuxStrings.ApprovalsDetail_Answering_13 : LinuxStrings.ApprovalsDetail_Answering_14, Pause); hold.Click += (_, _) => _ = ToggleHoldAsync(decision); actions.Children.Add(hold);
         if (decision.Link?.Chart?.ProjectId is { Length: > 0 } project && decision.Link.Task?.CardId is { Length: > 0 } card) { var chart = Action(LinuxStrings.ApprovalsDetail_Answering_15, ForwardGlyph); chart.Click += (_, _) => openCard(project, card); actions.Children.Add(chart); }
         stack.Children.Add(actions);
-        if (stepMessage is { Length: > 0 } && step is Step.None) stack.Children.Add(Gap(Text(stepMessage, 13, Amber, wrap: true), 0, 6));
+        if (stepMessage is { Length: > 0 } && step is Step.None) stack.Children.Add(Copyable("step:" + decision.Id, Gap(Text(stepMessage, 13, Amber, wrap: true), 0, 6)));
         return stack;
     }
 
@@ -222,7 +223,7 @@ internal sealed partial class ApprovalsWindow
         go.Click += (_, _) => _ = SendSecretAsync(decision, decline: false);
         var decline = Action(LinuxStrings.RequestCards_decline_1); decline.Margin = new Thickness(0, 10, 0, 0); decline.Click += (_, _) => _ = SendSecretAsync(decision, decline: true);
         var stack = new StackPanel { Children = { Heading(LinuxStrings.ApprovalsDetail_Secret_1), field, Row(go, decline) } };
-        if (stepMessage is { Length: > 0 }) stack.Children.Add(Gap(Text(stepMessage, 13, Amber, wrap: true), 0, 8));
+        if (stepMessage is { Length: > 0 }) stack.Children.Add(Copyable("step:" + decision.Id, Gap(Text(stepMessage, 13, Amber, wrap: true), 0, 8)));
         return stack;
     }
 
@@ -232,20 +233,25 @@ internal sealed partial class ApprovalsWindow
         var label = Row(Text(option.Label ?? "", 14.5, accent ? Colors.White : Ink, FontWeight.SemiBold, wrap: true));
         if (accent) label.Children.Add(Spaced(Pill(Text(LinuxStrings.ApprovalsDetail_OptionButton_1, 11.5, Violet, FontWeight.Bold), Colors.White, 0xFF, new Thickness(8, 1, 8, 1)), 10));
         var frame = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(16, 11), Margin = new Thickness(0, 0, 0, 8), Background = accent ? Brush(Violet) : Brush(Colors.White, 0xCC), BorderBrush = Brush(accent ? Violet : Line), BorderThickness = new Thickness(1), Child = label };
-        var button = Plain(frame, $"{option.Label}{(accent ? LinuxStrings.ApprovalsDetail_OptionButton_2 : "")}"); button.HorizontalContentAlignment = HorizontalAlignment.Stretch; button.Click += (_, _) => ChooseOption(decision, option);
+        var button = Plain(frame, $"{option.Label}{(accent ? LinuxStrings.ApprovalsDetail_OptionButton_2 : "")}"); button.HorizontalContentAlignment = HorizontalAlignment.Stretch; // Right-click / long press offers コピー of the label; the long press that opened it does not also choose the option.
+        var menu = false; var item = new MenuItem { Header = LinuxStrings.MessageCard_ReplyMenu_3 }; item.Click += (_, _) => _ = CopyText.CopyAsync(button, option.Label);
+        var flyout = new MenuFlyout { Items = { item } }; flyout.Opened += (_, _) => menu = true; button.ContextFlyout = flyout;
+        button.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent, (_, _) => menu = false, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        button.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, _) => menu = false, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        button.Click += (_, _) => { if (!menu) ChooseOption(decision, option); };
         return button;
     }
 
     private Control Answered(ViewDecision decision)
     {
         var stack = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
-        if (decision.Status == "cancelled") { stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answered_1)); stack.Children.Add(Text(decision.CancelReason is { Length: > 0 } reason ? reason : LinuxStrings.ApprovalsDetail_Answered_2(Approvals.OriginOf(decision).Who), 14, Muted, wrap: true)); return stack; }
-        stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answered_3)); stack.Children.Add(Text(Approvals.AnswerText(decision), 14.5, Ink, FontWeight.SemiBold, wrap: true));
-        if (decision.Answer?.Attachments is { Length: > 0 } files) stack.Children.Add(Gap(Text(LinuxStrings.ApprovalsDetail_Answered_5(string.Join(LinuxStrings.ApprovalsDetail_Answered_4, files.Select(file => file.Name))), 12.5, Muted, wrap: true), 0, 6));
+        if (decision.Status == "cancelled") { stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answered_1)); stack.Children.Add(Copyable("cancelled:" + decision.Id, Text(decision.CancelReason is { Length: > 0 } reason ? reason : LinuxStrings.ApprovalsDetail_Answered_2(Approvals.OriginOf(decision).Who), 14, Muted, wrap: true))); return stack; }
+        stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_Answered_3)); stack.Children.Add(Copyable("answer:" + decision.Id, Text(Approvals.AnswerText(decision), 14.5, Ink, FontWeight.SemiBold, wrap: true)));
+        if (decision.Answer?.Attachments is { Length: > 0 } files) stack.Children.Add(Copyable("files:" + decision.Id, Gap(Text(LinuxStrings.ApprovalsDetail_Answered_5(string.Join(LinuxStrings.ApprovalsDetail_Answered_4, files.Select(file => file.Name))), 12.5, Muted, wrap: true), 0, 6)));
         var delivery = Approvals.DeliveryNote(decision); var fresh = noteFor == decision.Id && note is not null;
         var tone = Tone(delivery.Tone);
         var noteIcon = Icon(delivery.Tone == "amb" ? Pencil : Seal, 15, tone); noteIcon.VerticalAlignment = VerticalAlignment.Top; noteIcon.Margin = new Thickness(0, 2, 8, 0); DockPanel.SetDock(noteIcon, Dock.Left);
-        stack.Children.Add(Gap(Pill(new DockPanel { Children = { noteIcon, Text(delivery.Text, 13, Ink, wrap: true) } }, tone, 0x1A, new Thickness(12, 9, 12, 9)), 0, 12));
+        stack.Children.Add(Gap(Pill(new DockPanel { Children = { noteIcon, Copyable("delivery:" + decision.Id, Text(delivery.Text, 13, Ink, wrap: true)) } }, tone, 0x1A, new Thickness(12, 9, 12, 9)), 0, 12));
         if (delivery.Copy) { var copy = Action(copied ? LinuxStrings.ApprovalsDetail_Answered_6 : LinuxStrings.ApprovalsDetail_Answered_7, Copy); copy.Margin = new Thickness(0, 8, 0, 0); copy.Click += (_, _) => _ = CopyResumeAsync(decision); stack.Children.Add(copy); }
         _ = fresh;
         return stack;
@@ -256,7 +262,7 @@ internal sealed partial class ApprovalsWindow
         var stack = new StackPanel(); var rows = Approvals.HistoryRows(decision, Now());
         if (rows.Count == 0) return stack;
         stack.Children.Add(Heading(LinuxStrings.ApprovalsDetail_History_1));
-        foreach (var row in rows) stack.Children.Add(Gap(Row(Text(row.Time, 12, Muted), Spaced(Text(row.Text, 13, row.Amended ? Violet : Ink, wrap: true), 12)), 0, 4));
+        foreach (var (row, at) in rows.Select((row, at) => (row, at))) stack.Children.Add(Gap(Row(Copyable($"history-time:{decision.Id}:{at}", Text(row.Time, 12, Muted)), Spaced(Copyable($"history:{decision.Id}:{at}", Text(row.Text, 13, row.Amended ? Violet : Ink, wrap: true)), 12)), 0, 4));
         return stack;
     }
 
@@ -271,15 +277,15 @@ internal sealed partial class ApprovalsWindow
             switch (panel.Kind)
             {
                 case "linked":   // ids and state only (by-decision): the words come from the state, the button opens the task on its chart
-                    stack.Children.Add(Text(LinkSentence(decision), 13, Ink, wrap: true));
+                    stack.Children.Add(Copyable("chain:" + decision.Id, Text(LinkSentence(decision), 13, Ink, wrap: true)));
                     if (panel.Ids is { } ids) { var go = Action(LinuxStrings.ApprovalsDetail_ChainColumn_2, ForwardGlyph); go.Click += (_, _) => openCard(ids.ProjectId, ids.CardId); stack.Children.Add(go); }
                     break;
                 case "connecting":
-                    stack.Children.Add(Dashed(new Border { Padding = new Thickness(14, 12), Child = Text(panel.Title, 13.5, Muted, wrap: true) }, 14));
+                    stack.Children.Add(Dashed(new Border { Padding = new Thickness(14, 12), Child = Copyable("chain:" + decision.Id, Text(panel.Title, 13.5, Muted, wrap: true)) }, 14));
                     break;
                 default:
-                    var lines = new StackPanel { Spacing = 6, Children = { Text(panel.Title, 14, Ink, FontWeight.SemiBold) } };
-                    foreach (var line in panel.Lines) lines.Children.Add(Text(line, 12.5, Muted, wrap: true));
+                    var lines = new StackPanel { Spacing = 6, Children = { Copyable("chain:" + decision.Id, Text(panel.Title, 14, Ink, FontWeight.SemiBold)) } };
+                    foreach (var (line, at) in panel.Lines.Select((line, at) => (line, at))) lines.Children.Add(Copyable($"chain:{decision.Id}:{at}", Text(line, 12.5, Muted, wrap: true)));
                     stack.Children.Add(Dashed(new Border { Padding = new Thickness(14, 12), Child = lines }, 14));
                     break;
             }
