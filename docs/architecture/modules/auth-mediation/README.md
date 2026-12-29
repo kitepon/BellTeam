@@ -512,6 +512,36 @@ stateDiagram-v2
 
 Expected size at the sampled rates: poll files at most about 3 GB (7 days), request files well under 1 GB (90 days, gzip about 9:1 on the sample).
 
+## Retention archive port (data-retention.md "Later kinds": `audit`; target contract)
+
+A user who chose an archive keeps closed request day files past the 90-day expiry. This module only offers the files and remembers which were copied; runtime's retention run owns the copy and its check. Expiry, classes and the `audit` verb are unchanged, and nothing is removed by this port.
+
+```mermaid
+flowchart LR
+  Run["runtime: retention run, move mode only"] -->|"list / read / archived"| Parent["parent: audit data owner (runtime)"]
+  Parent <-->|"IPC roots retention.list, retention.read, retention.archived"| Log["audit-log: the only owner of audit/"]
+  Log --> R["request-DAY[.import-STAMP].jsonl[.gz]"]
+  Log --> M["ITEM.archived (empty marker)"]
+  Run --> D["NAS or Google Drive"]
+```
+
+Item: one closed `request` file (its day is before today, UTC, and no `import-STAMP.source` of its stamp is pending). `item_id` is the file name without `.jsonl[.gz]`, so compressing a file does not make it a new item. `poll` and `permanent` files are not items.
+
+| Root method | Input | Output and failure |
+| --- | --- | --- |
+| `retention.list` | `{}` | `{items: [{item_id}]}`: closed request files without a marker, after the appends already asked for. |
+| `retention.read` | `{item_id, offset}` | `{name, data, eof}`: at most 256 KiB of the file's stored bytes (base64) from `offset`; `name` is the file name on disk (the `.gz` when both exist). A file that is no longer there, or an `item_id` that is not one, is the root call's error: that item is tried again by the next run. |
+| `retention.archived` | `{item_id, name, bytes}`, sent only after the run has checked the copy | `{outcome}`: `archived` (marker written), `changed` (the file is now another name or size: no marker, copied again next run), `gone` (expired meanwhile). |
+
+| Item state \ event | list | copy checked, `archived` | gzip | 90-day expiry | Body or child restart |
+| --- | --- | --- | --- | --- | --- |
+| Open (today) | not offered; Closed at the next UTC day | - | - | - | Open |
+| Closed | offered | Archived (`changed`: stays Closed) | Closed (new `name`) | unlinked | Closed |
+| Archived | not offered | Archived | Archived | file and marker unlinked | Archived |
+
+- The marker is why one file is copied once and not on each of its 90 days. After the destination is changed, files already marked stay on the old one, as moved data of other kinds does.
+- A copy that fails leaves no marker; the file is offered again until it expires.
+
 ## Child protocol (protocol v1, `src/auth-mediation-protocol.mjs`)
 
 Root requests (up to 8 run side by side per channel and up to 256 are accepted in all, so a burst waits in order and is not answered "not running" (each audit line of a call carries `wait_ms`, the milliseconds it waited for a free slot); a long MCP run must not hold up the socket callers; admin verbs are serialized inside the child because they rewrite `policy.json`): `resolve {command[], cwd, via, args?, botId?, unit?, timeoutSec?}` (`mcp` requires `botId`) -> `{outcome, error?, env?, cache?, exit_code?, stdout?, stderr?, truncated?}` (`env` only for the two socket transports; the MCP path returns redacted run output); `admin {botId|cwd, verb, args?, program?}` (verbs grant, revoke, stop, resume, show, flush, import, audit, entry.set, token.set, token.clear; `program {path, sha256, sealed}` is the peer program the relay read) -> `{outcome, error?, count?, policy?}`; `status {}` -> `{state: 'ready'|'no-token'}`; `keyuse {action: wrap|unwrap|sign|sign-digest|ssh-identity|ssh-sign, name, data?, aad?, flags?, via?, cwd?, unit?}` (the caller is named by the transport: a caller socket's unit, the host socket's folder, or the container socket's peer folder) -> `{outcome, error?, data?}` (`data` is the only value that leaves: the wrapped blob or the unwrapped bytes, base64); `http {name, method, path, headers?, body?, timeoutSec?, via, cwd?, unit?, botId?}` -> `{outcome, error?, status?, headers?, body?, truncated?}`. `browserLogin.acquire {item, origin}` (internal caller only, F27) -> `{ok: true, username, password, totpCode}` or `{ok: false, outcome}`.
