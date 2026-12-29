@@ -1,7 +1,7 @@
 # Data retention and archive (design; phase 1 cache pruning implemented)
 
 Owner module: runtime (Molly). Chart: `feat-data-retention-archive-20261230`. Replaces `home-retention.md`.
-Status: everything except [Implemented today](#implemented-today) is a design awaiting Eternity's audit.
+Status: audited (a1); the destination request format and the build order passed a2 with E1-E8, which are adopted here. Built: policy, daily run, ports and `GET` / `PUT policy` (S1, not switched on). The browser UI was retired on 2026-11-22, so the settings screens are in the native apps.
 
 **The feature, and no more:** once a day, take what is past its period; delete it, or copy it to the chosen place, check the copy, delete it. Settings: delete / NAS / Google Drive, and the days.
 
@@ -28,7 +28,7 @@ flowchart LR
   "days": { "chat": 90, "workdirs": 14, "transcripts": 30, "projects": 14, "lattice": 90 } }
 ```
 
-- `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Days: 7, 14, 30, 90, 180, 365 or never.
+- `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Until `r3-molly-default-on` the run is temporarily held where no policy file exists (see [Build order](#build-order)). Days: 7, 14, 30, 90, 180, 365 or never.
 - A file that cannot be read: the run is skipped and reported; saving replaces it. The choice may have been `move`.
 - `move` with a destination that is not usable (never signed in, unreachable, full, refused): nothing is deleted, the Owner is told once with the reason, the next day retries.
 - The Owner's install is written as `move`, NAS, before the first release with the run is swapped in; nothing is deleted there until the NAS answers.
@@ -86,18 +86,49 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 [rclone](https://rclone.org/) (MIT), pinned and sha256-checked in the image; read-back check with [`check --download`](https://rclone.org/commands/rclone_check/) or an equivalent streamed read. Its config `state/retention/rclone.conf` (0600, server user) holds the token or password; never logged, returned by HTTP or put on a command line.
 
 - **NAS:** an SMB server, share, folder, user and password through rclone's [SMB backend](https://rclone.org/smb/); the password is obscured in the config (not encryption; the 0600 file protects it). The marker file `bellteam-archive.json` written at setup must be there, or the share is the wrong one. The copy there may be the only one, so each copy is read back before the source is removed.
-  - The Owner's install (Vesti, 2026-12-30): `//192.168.1.3/bellteam-archive`, folder `body/`, account `bellteam-svc`; share and account do not exist yet, SMB3 encryption required (rclone against it is untested; S1 proves it). No snapshots and no off-site copy of that share. The container cannot reach TCP 445 today (main-server `DOCKER-USER`, SEC-022): it needs a narrow Owner-approved exception. The Owner types the password into Settings.
+  - The Owner's install (Vesti, 2026-12-30): `//192.168.1.3/bellteam-archive`, folder `body/`, account `bellteam-svc`; SMB3 encryption required. No snapshots and no off-site copy of that share. A mediated run (`n3b-sakura-nas-setup-run`) posts the password to the destination route. Share, account and the tcp/445 exception are live (`n1`, `n2`); an SMB login from the Body and rclone against required encryption are not tested yet.
 - **Google Drive:** the existing `bellteam-drive-cache` project (External, Production, `drive.file` only, branding set) plus a client of the type the [device flow](https://developers.google.com/identity/protocols/oauth2/limited-input-device) needs. The screen shows a code and a URL. BellTeam sees only files it created and never creates a share link. It never deletes a completed copy. Choosing delete or NAS instead revokes the token and removes it from the config; folders already moved there can be called back after signing in again. No encryption of BellTeam's own.
 
 ## Settings screen and HTTP (Owner only)
 
-Choice: delete (default) / Google Drive / NAS; days per kind; sign-in; the last run and its reason when nothing happened.
+Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Google Drive / NAS; days per kind; destination setup; the last run and its reason when nothing happened. The gateway forwards these routes like other Owner routes; a seat gets 403.
 
-| Route | Does |
-| --- | --- |
-| `GET /api/retention` | policy, destination state, last run |
-| `PUT /api/retention/policy` | save |
-| `POST /api/retention/destination` | start sign-in or NAS setup (password write-only) |
+| Route | Request | Reply |
+| --- | --- | --- |
+| `GET /api/retention` | - | `{policy, destinations:{nas, drive}, lastRun, waiting}`; `policy` is null when the file cannot be read |
+| `PUT /api/retention/policy` | `{version:1, mode, destination:'nas'\|'drive'\|null, days}` | `{policy}`; 400 `RETENTION_POLICY_INVALID` (unknown kinds included) |
+| `POST /api/retention/destination` (NAS) | `{kind:'nas', server, port?, share, folder, user, password}` | 200 `{destination}` after sign-in, marker write and read back; 400 `RETENTION_DESTINATION_INVALID`; 422 `{error:'RETENTION_DESTINATION_UNREACHABLE', reason}`, and the previous setting stays |
+| `POST /api/retention/destination` (Drive) | `{kind:'drive'}` | 200 `{destination}` with `signIn`; a second call replaces the code; 422 as above when Google cannot be reached |
+
+- A kind left out of `days` keeps its saved value. `days` in a reply holds only the kinds that act on this server; an app shows and sends only those.
+- `policy: null`: the screen selects no choice, and saving needs one.
+- `waiting` is `'no_choice'` while the run is held because no choice was saved (until r3), else null. It is shown on the screen only; no chat notice. An app then shows it instead of saying that old data is deleted.
+- `lastRun` is null or `{lastRunAt, blocked, removed, moved, failed:[{kind, item?, error}]}`. Screens show `lastRunAt`, the `blocked` text, the two counts and the number of failed items.
+- A destination this server does not offer is absent from `destinations` (r1 has no `drive`).
+- The NAS password is required in every NAS request, so a saved one is never sent to a changed server. A NAS setup answers within 60 seconds (422 `unreachable` past that); apps wait 90 seconds.
+- The mediated run (`n3b`) calls `http://127.0.0.1:4180`, where a caller from the Body's own container is the Owner (`authMode` local, SEC-049). The route keeps the same Owner check as the other Owner routes. Under enforced login it needs a console-issued session instead.
+- Drive: the token is revoked only when a saved policy changes from `drive` to something else. Starting sign-in again while signed in keeps the working token until the new sign-in succeeds.
+- A `destinations` entry is `{ready, reason?}` plus, for NAS, `server, port, share, folder, user` (never the password), and, while a Drive sign-in waits, `signIn:{userCode, verificationUrl, expiresAt}`.
+- `reason` (destinations and `lastRun.blocked`, also the chat notice) is one of the closed list below; anything else is `failed`.
+
+| reason | English | Japanese |
+| --- | --- | --- |
+| not_configured | No storage is set up. | 保存先が設定されていません |
+| unreachable | The storage cannot be reached. | 保存先につながりません |
+| auth_failed | Sign-in to the storage failed. | 保存先のサインインに失敗しました |
+| share_not_found | The shared folder was not found. | 共有フォルダが見つかりません |
+| marker_missing | This is not the storage that was set up. | 設定した時の保存先と違います |
+| sign_in_pending | Waiting for you to finish signing in. | サインインの完了を待っています |
+| sign_in_denied | Sign-in was refused. | サインインが拒否されました |
+| sign_in_expired | The sign-in code expired. | サインインの期限が切れました |
+| destination_full | The storage is full. | 保存先の空きがありません |
+| write_refused | The storage refused to save. | 保存先へ書き込めません |
+| copy_mismatch | The copy did not match the original. | コピーの確認が合いませんでした |
+| policy_unreadable | The retention settings cannot be read. | 保存期間の設定を読めません |
+| failed | The storage reported an error. | 保存先でエラーが起きました |
+- Drive progress is read with `GET /api/retention`. A Body restart drops a waiting code (`not_configured`); starting again gets a new one.
+- Setting a destination does not select it: `PUT policy` chooses `mode` and `destination`.
+- The request body with the password is never logged.
 
 | Key | English | Japanese |
 | --- | --- | --- |
@@ -109,19 +140,19 @@ Choice: delete (default) / Google Drive / NAS; days per kind; sign-in; the last 
 
 ## Build order
 
-**The run is switched on in the release where Settings on Web can choose delete, NAS or Google Drive, never earlier.** That release is also published no earlier than the effective date of the changed terms (the pages' go-live plus 14 days; a shorter notice is the Owner's decision), its notes state the 90-day chat default, that deleted data cannot be restored and where to change it, and Poli is told before any release deletes or moves another kind or changes a default or the choice of days. Chat history and idle work folders to the NAS are the first path to be built and tried; Google Drive is built for users who choose it.
+Three releases, each published by Molly. Chart ids in `feat-data-retention-archive-20261230`.
 
-| Slice | Owner | Contents | After |
-| --- | --- | --- | --- |
-| S1 | runtime (Molly) | policy, daily run, NAS (SMB) and marker through rclone (with distribution: rclone in the image), check, remove, HTTP, the one notification | - |
-| S2 | runtime (Molly), `restore_work_folder` in the BellTeam MCP entrance (integration) | `workdirs`, moved note, restore | S1 |
-| S3 | conversation (N102) | `chat` list, export, remove, paging change, room log rows | S1 (port) |
-| S4 | Cielo, with Owner actions | device-flow client in the existing `bellteam-drive-cache` project; privacy text by Polly only if Google asks for it | - |
-| S5 | runtime (Molly) | Google Drive destination and device-flow sign-in | S1, S4 |
-| S6 | Web (Mika), gateway route (Admi) | Settings screen: choice, days, sign-in, last run | S1 |
-| R | runtime (Molly) | the release that switches the run on | S1-S6 |
+| Release | Contents | Acts where |
+| --- | --- | --- |
+| `r1-molly-release-nas` | `s1` policy and run (built), `s2` work folders and restore, `s3` chat port (N102, built), `s5` NAS through rclone (rclone in the image) | only an install where a policy file was saved (an explicit choice, such as the Owner's NAS) |
+| `r2-molly-release-drive` | `s4` Google Drive and device-flow sign-in (client: `g1`) | same |
+| `r3-molly-default-on` | removes the hold | every install; only after the settings screens (`s6a` Apple, `s6b` Windows, `s6c` Linux and Android) are in the released apps and the changed terms are in effect (pages' go-live + 14 days; a shorter notice is the Owner's decision) |
 
-Later, each when ready and each on its own: `transcripts` (runtime; Elegg for the seat list), `projects` (runtime), `audit` (Rai), `lattice` (Ludmilla, Alice), Settings on the other apps (Rapi, Anis, Neon).
+**Temporary condition (r1 until r3):** the daily run does nothing where no policy file exists, so no install loses data before it can choose. `r3-molly-default-on` removes it. It and the call that starts the daily run went in as one commit with slice `s2`, with a test that nothing is listed or removed without a policy file; r3 removes both the hold and that test.
+
+The notes of the release that turns deletion by default on state the 90-day chat default, that deleted data cannot be restored and where to change it. Poli is told before any release deletes or moves another kind or changes a default or the choice of days.
+
+Later, each when ready and each on its own: `transcripts` (runtime; Elegg for the seat list), `projects` (runtime), `audit` (Rai), `lattice` (Ludmilla, Alice).
 
 ## Implemented today
 
