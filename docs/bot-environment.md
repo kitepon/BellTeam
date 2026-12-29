@@ -75,4 +75,6 @@ env.shはBashで読み、変数の代入も自動的にexportする。関数やa
 
 KiteTab（ブラウザ操作の標準MCP）は、BellTeamのBotの席では本体内蔵のブラウザへ `bellteam-kitetab mcp` でつながる。MCPの呼び出しが理由を示さず失敗する時は、`bellteam-kitetab ab get url` を一度実行すると理由が標準エラーに出る。仕組みは[KiteTabの起動口](architecture/modules/runtime/kitetab-launcher.md)。
 
+保存期間の設定が「保存先へ移す」の時、長く使っていない `work/<名前>` は保存先へ移り、跡に `work/<名前>.moved.md` が残る。必要になったら BellTeam MCP の `restore_work_folder` で戻す。
+
 複数Botが使うツールは、共通の置き場へ一つだけ置く。置き方とMCP登録先は規範に従う。共有ツールの導入が必要なBotは、自分のsetup.shから共通の構築スクリプトを呼べる。共有領域に置いたという理由で全Botへ導入・登録することはない。

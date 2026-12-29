@@ -6,7 +6,8 @@ import { createHttpGatewayProcess } from './http-gateway-process.mjs'
 import { prepareGatewayRelease } from './web-gateway-release.mjs'
 import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
-import { createRetention } from './retention/run.mjs'
+import { createRetention, REASONS as RETENTION_REASONS } from './retention/run.mjs'
+import { createWorkFolders } from './retention/work-folders.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
 import { createCliRegistration, createMcpInventory } from './mcp-inventory.mjs'
@@ -66,10 +67,14 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const webGatewayControl = createWebGatewayControl({ gateway: () => gateway, notify: () => services.updateCenter.notify() })
   // seat-clones SC3: the live clone registry; null when the module is absent.
   const cloneSeat = services.seatClones ? sessionName => services.seatClones.resolveSession({ sessionName }) : null
-  // data-retention.md: data owners and destinations plug in here; the daily run is started by the release that lets Web choose the destination.
+  // data-retention.md: data owners and destinations plug in here.
   const retentionDestinations = {}
-  const retention = { root, destinations: retentionDestinations, retention: createRetention({ root, destinations: retentionDestinations,
-    notify: reason => services.messenger.sendmessage({ from: 'scheduler', target: 'user', message: `古いデータの整理が止まっています。何も消していません。理由: ${reason}` }) }) }
+  const workFolders = createWorkFolders({ root, bots: () => [...bots.values()].map(({ id, project }) => ({ id, project })),
+    commands: async () => Object.fromEntries(await Promise.all([...bots.keys()].map(async id =>
+      [id, (await bots.listSchedules(id)).filter(schedule => schedule.enabled && schedule.command).map(schedule => schedule.command)]))) })
+  const retention = { root, destinations: retentionDestinations, retention: createRetention({ root, destinations: retentionDestinations, owners: [workFolders.owner],
+    notify: reason => services.messenger.sendmessage({ from: 'scheduler', target: 'user', message: `古いデータの整理が止まっています。何も消していません。理由: ${RETENTION_REASONS[reason]}` }) }) }
+  retention.restoreWorkFolder = (botId, name) => workFolders.restore(botId, name, retentionDestinations)
   const serverOptions = {
     retention,
     cloneSeat,
@@ -160,7 +165,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     forkSeat: name => typeof transport.forkSeat === 'function' ? transport.forkSeat(name) : null,
     cloneSeat,
     assertWorkAllowed: () => aiControl.assertEnabled(),
-    tools: { seatClones: () => services.seatClones, processWaits: () => services.processWaits, imageTray: () => services.imageTray, registry: bots,
+    tools: { retention, seatClones: () => services.seatClones, processWaits: () => services.processWaits, imageTray: () => services.imageTray, registry: bots,
       // show_image's follow-up is the scheduler's message to the calling seat; the seat's own bot actor scope may only send as itself (conversation-assembly captureReceipt).
       scheduledMessage: input => services.conversationAssembly ? services.conversationAssembly.run({ kind: 'scheduler' }, () => messenger.sendmessage(input)) : messenger.sendmessage(input),
       botView: bot => administration.view(bot), sharedToolsRoot: join(root, 'shared/tools'), messenger, store, rooms, roomMessenger, memory, ownerProfile, userRules, bugHubSecurity: createBugHubSecurity({ root }), terminals: () => services.terminals, terminalKeys: () => services.terminalKeys, runningExclusions: () => services.runningExclusions, authMediation: () => services.authMediation, browser: () => services.browser, internalUrl: `http://127.0.0.1:${internalPort}`, lattice: services.lattice, ...internalApi(internalPort) },
@@ -242,6 +247,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       services.updateCenter.startNotifications()
       await services.processWaits.reconcileBoot(); services.processWaits.start()
       scheduler.start()
+      retention.retention.start()
       selfTurns.start()
       seatTurns?.start()
       idleSessions?.start()
@@ -292,6 +298,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => olrwAuthCaller?.close(),
         () => services.updateCenter.close(),
         () => webGatewayControl.close(),
+        () => retention.retention.close(),
         () => scheduler.stop(), () => services.processWaits.stop(), () => services.runningExclusions?.stop(), () => services.seatClones?.close(), () => services.seatClonesModule?.close(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
         () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => services.userToolRelay?.closeAll(), () => mcpBridgeServer && closeServer(mcpBridgeServer), () => features.close(),
         // Before the providers they call (usage, diagnostics, native client) close.

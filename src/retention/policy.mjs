@@ -27,7 +27,9 @@ export async function readPolicy(root) {
 }
 
 export async function savePolicy(root, value) {
-  const policy = parsePolicy(value)
+  // A kind the caller leaves out keeps its saved value: an older app must not reset "never" to the default.
+  const saved = await readPolicy(root).catch(() => null)
+  const policy = parsePolicy(saved && record(value) && record(value.days) ? { ...value, days: { ...saved.days, ...value.days } } : value)
   await mkdir(join(root, 'state/retention'), { recursive: true, mode: 0o700 })
   await writeAtomic(join(root, 'state/retention/policy.json'), policy)
   return policy

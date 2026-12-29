@@ -11,7 +11,7 @@
 //   state()                                    { ready: true } | { ready: false, reason }
 //   put(path, readable), read(path), rename(from, to)
 import { createHash } from 'node:crypto'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PassThrough, pipeline } from 'node:stream'
 import { writeAtomic } from '../json-file.mjs'
@@ -19,6 +19,25 @@ import { readPolicy } from './policy.mjs'
 
 const DAY_MS = 86_400_000
 const SEGMENT = /^(?!\.\.?$)[A-Za-z0-9._#-]{1,200}$/u
+
+// The closed list of reasons a run or a destination can give (design "Settings screen and HTTP"); anything else is "failed".
+export const REASONS = Object.freeze({
+  not_configured: '保存先が設定されていません',
+  unreachable: '保存先につながりません',
+  auth_failed: '保存先のサインインに失敗しました',
+  share_not_found: '共有フォルダが見つかりません',
+  marker_missing: '設定した時の保存先と違います',
+  sign_in_pending: 'サインインの完了を待っています',
+  sign_in_denied: 'サインインが拒否されました',
+  sign_in_expired: 'サインインの期限が切れました',
+  destination_full: '保存先の空きがありません',
+  write_refused: '保存先へ書き込めません',
+  copy_mismatch: 'コピーの確認が合いませんでした',
+  policy_unreadable: '保存期間の設定を読めません',
+  failed: '保存先でエラーが起きました',
+})
+const CODES = { ENOSPC: 'destination_full', EACCES: 'write_refused', EPERM: 'write_refused', EROFS: 'write_refused' }
+const reasonOf = value => Object.hasOwn(REASONS, value) ? value : CODES[value] ?? 'failed'
 
 class DestinationError extends Error {}
 const atDestination = promise => promise.catch(error => { throw new DestinationError(error.code ?? error.message) })
@@ -45,14 +64,14 @@ async function copyAndCheck(owner, destination, itemId) {
   const back = createHash('sha256')
   let read = 0
   await atDestination((async () => { for await (const chunk of await destination.read(partial)) { back.update(chunk); read += chunk.length } })())
-  if (read !== bytes || back.digest('hex') !== digest) throw new DestinationError('COPY_MISMATCH')
+  if (read !== bytes || back.digest('hex') !== digest) throw new DestinationError('copy_mismatch')
   // The digest in the name keeps an earlier part of the same item from being overwritten.
   const stored = `${folder}/${digest.slice(0, 16)}-${source.name}`
   await atDestination(destination.rename(partial, stored))
   // The destination may have changed while copying (an unmounted or swapped share).
   const state = await atDestination(destination.state())
   if (!state.ready) throw new DestinationError(state.reason)
-  return { stored, proof: source.proof }
+  return { stored, digest, bytes, proof: source.proof }
 }
 
 export function createRetention({ root, owners = [], destinations = {}, notify = async () => {}, now = Date.now, report = message => process.stderr.write(`${message}\n`) }) {
@@ -69,7 +88,7 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
       let destination = null
       if (policy.mode === 'move') {
         destination = destinations[policy.destination]
-        if (!destination) throw new DestinationError('destination_not_set')
+        if (!destination) throw new DestinationError('not_configured')
         const state = await atDestination(destination.state())
         if (!state.ready) throw new DestinationError(state.reason)
       }
@@ -82,7 +101,7 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
         for (const { item_id: itemId } of items) {
           try {
             if (!SEGMENT.test(itemId)) throw new Error('RETENTION_ITEM_INVALID')
-            const copy = destination ? await copyAndCheck(owner, destination, itemId) : {}
+            const copy = destination ? { ...await copyAndCheck(owner, destination, itemId), destination: policy.destination } : {}
             const outcome = await owner.remove(itemId, { mode: policy.mode, ...copy })
             if (outcome === 'removed') result[destination ? 'moved' : 'removed'] += 1
           } catch (error) {
@@ -93,7 +112,7 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
       }
     } catch (error) {
       if (!(error instanceof DestinationError)) throw error
-      result.blocked = error.message
+      result.blocked = reasonOf(error.message)
     }
     // Told once per reason, also across restarts; a failed notice is tried again by the next run.
     let told = result.blocked && previous?.blocked === result.blocked ? previous.told : null
@@ -106,15 +125,17 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
     return result
   }
 
-  const run = () => running ??= once().finally(() => { running = null })
+  // Temporary until r3-molly-default-on (design "Build order"): where nobody has saved a policy, nothing is deleted.
+  const held = () => stat(join(root, 'state/retention/policy.json')).then(() => false, error => error.code === 'ENOENT')
+  const run = () => running ??= held().then(hold => hold ? null : once()).finally(() => { running = null })
   const runIfDue = async () => {
     const last = Date.parse((await readStatus())?.lastRunAt ?? '')
     if (!(now() - last < DAY_MS)) await run()
   }
   return {
-    run, runIfDue,
+    run, runIfDue, held,
+    kinds: Object.freeze(owners.map(owner => owner.kind)),
     status: readStatus,
-    // Switched on by the release where Web Settings can choose the destination (design "Build order").
     start() {
       const tick = () => { runIfDue().catch(error => report(`RETENTION_RUN_FAILED ${error.code ?? error.message}`)) }
       tick()

@@ -28,8 +28,11 @@ async function fixture(t) {
 }
 const move = { version: 1, mode: 'move', destination: 'nas', days: {} }
 
-test('no policy file deletes past the default period', async t => {
-  const { retention, calls, items } = await fixture(t)
+test('a saved default policy deletes past the default period; with no policy file nothing is touched', async t => {
+  const { root, retention, calls, items } = await fixture(t)
+  assert.equal(await retention.run(), null)
+  assert.equal(calls.length, 0)
+  await savePolicy(root, DEFAULT_POLICY)
   assert.equal((await retention.run()).removed, 2)
   assert.equal(items.size, 0)
   assert.equal(calls[0][1], new Date(NOW - 90 * 86_400_000).toISOString())
@@ -52,15 +55,15 @@ test('a destination that is away or returns other bytes removes nothing and is t
   await retention.run()
   await retention.run()
   nas.ready = true; nas.corrupt = true
-  assert.equal((await retention.run()).blocked, 'COPY_MISMATCH')
+  assert.equal((await retention.run()).blocked, 'copy_mismatch')
   assert.equal(items.size, 2)
-  assert.deepEqual(told, ['unreachable', 'COPY_MISMATCH'])
+  assert.deepEqual(told, ['unreachable', 'copy_mismatch'])
 })
 
 test('move without a destination and an unreadable policy remove nothing', async t => {
   const { root, retention, items } = await fixture(t)
   await savePolicy(root, { ...move, destination: null })
-  assert.equal((await retention.run()).blocked, 'destination_not_set')
+  assert.equal((await retention.run()).blocked, 'not_configured')
   await writeFile(join(root, 'state/retention/policy.json'), '{')
   assert.equal((await retention.run()).blocked, 'policy_unreadable')
   assert.equal(items.size, 2)
@@ -83,7 +86,8 @@ test('one item that fails is kept and the others go on; never and move-only kind
 })
 
 test('the daily run is due only a day after the last one', async t => {
-  const { retention, calls } = await fixture(t)
+  const { root, retention, calls } = await fixture(t)
+  await savePolicy(root, DEFAULT_POLICY)
   await retention.runIfDue()
   await retention.runIfDue()
   assert.equal(calls.filter(call => call[0] === 'list').length, 1)
@@ -99,10 +103,13 @@ test('HTTP: Owner reads and saves; seats are refused', async t => {
     return `http://127.0.0.1:${server.address().port}/api/retention`
   }
   const owner = await serve(false)
-  assert.deepEqual(await (await fetch(owner)).json(), { policy: DEFAULT_POLICY, destinations: { nas: { ready: true } }, lastRun: null })
+  assert.deepEqual(await (await fetch(owner)).json(), { policy: { ...DEFAULT_POLICY, days: { chat: 90 } }, destinations: { nas: { ready: true } }, lastRun: null, waiting: 'no_choice' })
   const put = body => fetch(`${owner}/policy`, { method: 'PUT', body: JSON.stringify(body) })
   assert.equal((await put(move)).status, 200)
   assert.equal((await readPolicy(root)).mode, 'move')
+  await put({ ...move, days: { lattice: 'never' } })
+  await put({ ...move, days: { chat: 30 } })
+  assert.equal((await readPolicy(root)).days.lattice, 'never')
   assert.equal((await put({ ...move, days: { chat: 3 } })).status, 400)
   assert.equal((await fetch(await serve(true))).status, 403)
 })

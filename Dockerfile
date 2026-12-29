@@ -13,7 +13,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl git procps tmux \
      sudo python3 python3-pip python3-venv python3-dev build-essential pkg-config \
-     cmake rsync ripgrep jq zip unzip \
+     cmake rsync ripgrep jq zip unzip zstd \
   && mkdir -p -m 755 /etc/apt/keyrings \
   && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
   && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
