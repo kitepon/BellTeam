@@ -104,7 +104,7 @@ The Settings name is the model catalog's `display_name` (`LiveModelCatalog`, `GE
 flowchart LR
   Reads["every successful catalog read<br/>(Settings, model change, miss fill)"] --> Labels["execution: LiveModelCatalog<br/>labels per harness, memory only"]
   List["members.profiles-http<br/>GET /api/bots, GET /api/bots/:id"] -->|"labelOf(harness, model), synchronous"| Labels
-  Labels -->|"miss: one background read per harness"| Aiterm["Aiterm / Gemini Web catalog"]
+  Labels -->|"miss: one background read per CLI harness"| Aiterm["Aiterm CLI catalog"]
   Labels -->|"labels changed"| Events["integration: /api/events topics ['bots']"]
   List -->|"modelLabel"| App["apps: composer pill"]
 ```
@@ -113,7 +113,7 @@ flowchart LR
 
 | Port | Shape and failure | Owner |
 | --- | --- | --- |
-| `labelOf(harness, modelId)` | Synchronous, never throws, never waits: `string` (the trimmed `display_name`, stored only when it is a non-blank string, never `""`) or `null`. A miss starts one background `forHarness(harness)` (single flight per harness), except for `gemini-web`: its list read drives a browser tab and, signed out, runs the auto-login and opens the Owner's login pane, so a Bot list request must never start it. Its labels come only from reads someone asked for (Settings, model change); until then the raw ID shows. After a read ends (success or failure) a further miss of the same harness starts no new read for 10 minutes, so an unknown or removed model cannot cause a read per list request. A failed read keeps the labels already held. `HARNESS_NOT_INSTALLED` (including the start-up `checking` state, which spawns nothing) does **not** start the quiet time, so the next miss asks again. The map is updated inside `forHarness`, so every successful read feeds it. This is the contracted port `model-catalog`: `execution` `provides` it, `members` `uses` it (both `module.json`s and the execution catalog doc change with the implementation). | execution (model catalog) |
+| `labelOf(harness, modelId)` | Synchronous, never throws, never waits: `string` (the trimmed `display_name`, stored only when it is a non-blank string, never `""`) or `null`. A miss starts one background `forHarness(harness)` (single flight per harness), only for the CLI catalog harnesses (`CATALOG_HARNESSES`). That excludes retired or unknown harness names and `gemini-web`: its list read drives a browser tab and, signed out, runs the auto-login and opens the Owner's login pane, so a Bot list request must never start it. Its labels come only from reads someone asked for (Settings, model change); until then the raw ID shows. After a read ends (success or failure) a further miss of the same harness starts no new read for 10 minutes, so an unknown or removed model cannot cause a read per list request. A failed read keeps the labels already held. `HARNESS_NOT_INSTALLED` (including the start-up `checking` state, which spawns nothing) does **not** start the quiet time, so the next miss asks again. The map is updated inside `forHarness`, so every successful read feeds it. This is the contracted port `model-catalog`: `execution` `provides` it, `members` `uses` it (both `module.json`s and the execution catalog doc change with the implementation). | execution (model catalog) |
 | `watchLabels(listener) -> stop` | Called with the harness whose label map changed. | execution |
 | `GET /api/bots` item; `bot` of `GET /api/bots/:id`, `POST /api/bots` and `PATCH /api/bots/:id` | `modelLabel` beside `model`, and `activeFallback.modelLabel` beside `activeFallback.model`. The key is absent when the model is empty, the label is unknown, or no catalog port is wired. `model` stays the only value saved or sent back; `modelLabel` is never an input. `createMemberProfileApi` takes an optional `models` port. | members |
 | wiring | Body passes the catalog to the Bot API; a label change sends `{all:false, topics:['bots'], botIds, roomIds:[]}` for the listed Bots whose harness or fallback harness (`readSeatFallback`) is that one, and nothing when there are none. Without `roomIds`, `http-events` widens the event to a full reload. | integration |
@@ -123,12 +123,13 @@ flowchart LR
 
 | State | Event | Next |
 | --- | --- | --- |
-| empty (Body start) | `labelOf` miss | reading; the response has no key |
+| empty (Body start) | `labelOf` miss, CLI catalog harness | reading; the response has no key |
+| empty or held | `labelOf` miss, any other harness (`gemini-web`) | unchanged; the response has no key |
 | reading | `labelOf` miss | reading (no second read) |
 | reading | read succeeds | held; watchers called if the map changed |
 | reading | read fails | previous map (or empty); quiet for 10 minutes |
 | reading | `HARNESS_NOT_INSTALLED` / still checking | previous map (or empty); not quiet |
-| held / empty, quiet over | `labelOf` miss | reading |
+| held / empty, quiet over | `labelOf` miss, CLI catalog harness | reading |
 | any | another successful catalog read | held with the newer map; watchers called if changed |
 | any | Body restart | empty |
 
