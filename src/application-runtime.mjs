@@ -8,8 +8,11 @@ import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
 import { createRetention, REASONS as RETENTION_REASONS } from './retention/run.mjs'
 import { createWorkFolders } from './retention/work-folders.mjs'
+import { createProjectsRetention } from './retention/projects.mjs'
+import { createTranscriptsRetention } from './retention/transcripts.mjs'
 import { createNasDestination } from './retention/nas.mjs'
 import { createChatRetention } from './chat-retention.mjs'
+import { createAuditRetention } from './retention/audit.mjs'
 import { createDriveDestination, readClientSecret } from './retention/drive.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
@@ -77,8 +80,10 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const workFolders = createWorkFolders({ root, bots: () => [...bots.values()].map(({ id, project }) => ({ id, project })),
     commands: async () => Object.fromEntries(await Promise.all([...bots.keys()].map(async id =>
       [id, (await bots.listSchedules(id)).filter(schedule => schedule.enabled && schedule.command).map(schedule => schedule.command)]))) })
-  const retention = { root, destinations: retentionDestinations, retention: createRetention({ root, destinations: retentionDestinations, owners: [workFolders.owner, createChatRetention({ root, machineStream })],
-    notify: reason => services.messenger.sendmessage({ from: 'scheduler', target: 'user', message: `古いデータの整理が止まっています。何も消していません。理由: ${RETENTION_REASONS[reason]}` }) }) }
+  const retention = { root, destinations: retentionDestinations, retention: createRetention({ root, destinations: retentionDestinations, owners: [workFolders.owner, createChatRetention({ root, machineStream }),
+    createProjectsRetention({ bots: () => [...bots.values()].map(({ id, project }) => ({ id, project })) }), createTranscriptsRetention({ root, home, aiterm: { call: (...args) => transport.client.call(...args) } }),
+    ...services.authMediationRetention ? [createAuditRetention({ port: services.authMediationRetention })] : []],
+    notify: reason => services.messenger.sendmessage({ from: 'scheduler', target: 'user', message: `古いデータの整理が止まっています。何も消していません。理由: ${RETENTION_REASONS[reason]}。ただし認証の監査記録は90日で消えます。` }) }) }
   retention.restoreWorkFolder = (botId, name) => workFolders.restore(botId, name, retentionDestinations)
   const serverOptions = {
     retention,

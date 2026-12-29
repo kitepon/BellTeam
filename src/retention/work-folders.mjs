@@ -28,6 +28,19 @@ const exit = child => new Promise((resolve, reject) => {
   child.once('close', resolve)
 })
 
+// A tar.zst of `paths` under `folder`, read as the seat user.
+export function tarStream(seat, project, folder, paths) {
+  const child = seat.spawn(project, 'tar', ['--zstd', '-C', folder, '-cf', '-', '--', ...paths])
+  const out = new PassThrough()
+  child.stdout.pipe(out, { end: false })
+  child.stderr.resume()
+  child.stdin.end()
+  // A tar that failed ("file changed as we read it" too) must never pass for a whole archive.
+  exit(child).then(code => code === 0 ? out.end() : out.destroy(failure('RETENTION_PACK_FAILED')), error => out.destroy(error))
+  out.once('close', () => { if (child.exitCode === null) child.kill('SIGTERM') })
+  return out
+}
+
 // `bots()` answers the local Bots [{ id, project }]; `commands()` answers { botId: [active command schedule] }.
 export function createWorkFolders({ root, bots, commands = async () => ({}), seat = seatAccess, now = Date.now }) {
   const movedPath = join(root, 'state/retention/moved.json')
@@ -50,18 +63,6 @@ export function createWorkFolders({ root, bots, commands = async () => ({}), sea
     return { bot, name }
   }
 
-  function pack(bot, name) {
-    const child = seat.spawn(bot.project, 'tar', ['--zstd', '-C', join(bot.project, 'work'), '-cf', '-', '--', name])
-    const out = new PassThrough()
-    child.stdout.pipe(out, { end: false })
-    child.stderr.resume()
-    child.stdin.end()
-    // A tar that failed ("file changed as we read it" too) must never pass for a whole archive.
-    exit(child).then(code => code === 0 ? out.end() : out.destroy(failure('RETENTION_PACK_FAILED')), error => out.destroy(error))
-    out.once('close', () => { if (child.exitCode === null) child.kill('SIGTERM') })
-    return out
-  }
-
   const owner = {
     kind: 'workdirs', moveOnly: true,
     list: ({ before }) => serial(async () => {
@@ -73,7 +74,7 @@ export function createWorkFolders({ root, bots, commands = async () => ({}), sea
     async export(itemId) {
       const { bot, name } = await find(itemId)
       const proof = await seat.call(bot.project, { op: 'describe', bot, name })
-      return { name: `${name}.tar.zst`, stream: pack(bot, name), proof }
+      return { name: `${name}.tar.zst`, stream: tarStream(seat, bot.project, join(bot.project, 'work'), [name]), proof }
     },
     async remove(itemId, { proof, stored, digest, bytes, destination }) {
       const { bot, name } = await find(itemId)

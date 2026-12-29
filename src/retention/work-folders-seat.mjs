@@ -41,7 +41,7 @@ async function inspect(folder) {
   return { proof: manifest.digest('hex'), latest, bytes, linked }
 }
 
-async function processUses(folder) {
+export async function processUses(folder) {
   for (const pid of await readdir('/proc').catch(absent) ?? []) {
     if (!/^\d+$/u.test(pid) || Number(pid) === process.pid) continue
     const base = join('/proc', pid)
