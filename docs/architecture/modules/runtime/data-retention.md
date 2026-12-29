@@ -109,7 +109,7 @@ Choice: delete (default) / Google Drive / NAS; days per kind; sign-in; the last 
 
 ## Build order
 
-**The run is switched on in the release where Settings on Web can choose delete, NAS or Google Drive, never earlier.** Chat history and idle work folders to the NAS are the first path to be built and tried; Google Drive is built for users who choose it.
+**The run is switched on in the release where Settings on Web can choose delete, NAS or Google Drive, never earlier.** That release is also published no earlier than the effective date of the changed terms (the pages' go-live plus 14 days; a shorter notice is the Owner's decision), its notes state the 90-day chat default, that deleted data cannot be restored and where to change it, and Poli is told before any release deletes or moves another kind or changes a default or the choice of days. Chat history and idle work folders to the NAS are the first path to be built and tried; Google Drive is built for users who choose it.
 
 | Slice | Owner | Contents | After |
 | --- | --- | --- | --- |
