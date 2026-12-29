@@ -341,7 +341,7 @@ Refusals travel as values, not effect errors, so the IPC error list does not gro
 | `idle` / `unknown` | any | Step 2 skipped |
 | `working`, `0 <= now - since < 50 s` | any | Step 2 skipped |
 | `working`, `since` >= 50 s old, null, unreadable or in the future | `0 <= now - at < 50 s` | `held` answers no `openKeys`; `dispatch` neither reuses nor spawns |
-| `working`, `since` >= 50 s old, null, unreadable or in the future | >= 50 s old, none, or in the future | go on to the task grace |
+| `working`, `since` >= 50 s old, null, unreadable or in the future | >= 50 s old, none, or in the future | go on to the task-added grace |
 
 **Task-added grace** (Owner 2026-12-29; 120 s, Owner 2026-12-30): a ready task created less than 120 s ago (`CLONE_TASK_ADDED_GRACE_MS`) may still be waiting for its creator's `todo start`, so it is not a demand task this tick, and neither is a direct `serialize_pairs` conflict partner of it. Older non-conflicting tasks are dispatched as usual; with every open task warming, no `todo independence` read and no dispatch. The creation time is the off-wire `projection.addedAt` (`activity.tasks[].added.at`, else `plan_created_at`, else `created_by.at`; none on an unverified read), passed by `core.nudge` with its clock. Stateless: the task is eligible on a later tick. Step 1 (main-seat nudge and `clones.held`) is unaffected.
 
