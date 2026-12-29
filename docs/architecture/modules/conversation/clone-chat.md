@@ -34,10 +34,10 @@ flowchart LR
 | Port | Shape | Owner / failure |
 | --- | --- | --- |
 | provides `recordCloneTurn(botId, input)` | `{cloneId, number, turnId, kind:'interim'\|'answer', seq, text, at}` -> `{accepted:true, id}` once fsynced. `id` = `clone-<cloneId>-<turnId>-<kind>-<seq>`; an existing id is returned without writing. `number` is an optional positive safe integer everywhere (without it the label is `（分身）`) | conversation (N102). Bad input `MESSAGE_INPUT_INVALID`, unknown Bot `BOT_NOT_FOUND` (both permanent); anything else is retried |
-| caller of it | `seat-clones` keeps unrecorded answers in its saved state and retries on `tick`; interim words are sent once | Blue |
-| clone words | `CloneSeats` follows the words of a clone turn and reports them beside `onCloneTurn`. A harness that yields none shows answers only | Kiro. To confirm: what `followInterim` yields for machine harnesses in a clone session |
+| caller of it | `seat-clones` keeps unrecorded answers of completed turns in `state.json`, apart from the clone record (they outlive fold and prune; `removeBot` drops them), retries on `tick`, and drops one on `MESSAGE_INPUT_INVALID` / `BOT_NOT_FOUND`; interim words are sent once | Blue |
+| clone words, `execution` -> `seat-clones` | `onCloneWords(listener)`: `{sessionName, cloneId, turnId, seq, text, at}`, `seq` from 1 within a turn, at most once, not kept across restarts. `seat-clones` forwards each once as `kind:'interim'` and saves none. A harness that yields none shows answers only | Kiro (port), Blue (listener). To confirm: what `followInterim` yields for machine harnesses in a clone session |
 | `number` | stable display number per Bot, from `feat-clone-sender-display-name-20261229` b1 | Blue |
-| `GET /api/bots` item | `clones: [{cloneId, number?, working}]` (from `listActiveClones`), absent when none; a change uses the existing `queue` topic. Extends the unmerged SC6 `activeCounts` design (`work-graph/clone-ui-design`), so there is one cache, not two | Blue (cache), members (field), integration (event) |
+| `GET /api/bots` item | `clones: [{cloneId, number?}]`, only **addressable** clones (`spawning`/`running`/`resuming`: SC4 route clone or wait), absent when none. A clone that would route to main has no tab, so the Owner's words never go to main from a clone tab. One SC6 publish and cache (`work-graph/clone-ui-design` 83907e77f) carries per Bot `[{cloneId, number?, sessionName}]`; its counts stay as that design defines them. No turn ("working") state in v1. A change uses the existing `queue` topic | Blue (publish, cache), members (field), integration (event) |
 | history page | `seat` (above) | conversation |
 | direct post | body gains optional `clone_id` -> `enqueueUserTurn({cloneId})`; only the Owner route | conversation |
 | room post | `mode:'member'`, `targetBotId` may be `<botId>#<cloneId>`; membership is checked on `botId`; the response `id` is built from `botId` (room rows are `<botId>:<delivery_id>`). `default`/`all`/`auto` choose main seats as today | conversation |
@@ -98,7 +98,7 @@ Clone tool lines, question and approval cards are not shown (a clone has no stre
 | Work | Owner |
 | --- | --- |
 | `recordCloneTurn`, row label, `clone_id` / room address, `seat` filter | N102 |
-| number, record call with retry, clone list | Blue |
+| number, record call with retry, words forwarding, addressable clone list | Blue |
 | clone words | Kiro |
 | `/api/bots` field | members owner |
 | wiring of the ports | Molly |
