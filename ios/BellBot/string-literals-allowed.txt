@@ -4,7 +4,9 @@ ios/BellBot/BellBot/Core/PreviewFixtures.swift  # DEBUG preview/test fixtures
 ios/BellBot/BellBot/Core/SeatApprovals.swift::approve_once  # DEBUG preview
 ios/BellBot/BellBot/Core/SeatApprovals.swift::sa-preview  # DEBUG preview
 ios/BellBot/BellBot/Core/SeatApprovals.swift::Claude Codeが承認  # DEBUG preview
-ios/BellBot/BellBot/Core/Approvals.swift::context: "背景"  # DEBUG preview
+ios/BellBot/BellBot/Core/Approvals.swift::context: String = "背景"  # DEBUG preview
+ios/BellBot/BellBot/Core/Approvals.swift::options: [.init(id: "a", label: "はい")  # DEBUG preview
+ios/BellBot/BellBot/Core/Approvals.swift::古いブランチ  # DEBUG preview
 ios/BellBot/BellBot/Core/Approvals.swift::sessionLabel: "Macのレシート整理"  # DEBUG preview
 ios/BellBot/BellBot/Core/Approvals.swift::請求の自動更新  # DEBUG preview
 ios/BellBot/BellBot/Design/BellTheme.swift::joiner == .dot ? "・" : "、"  # ja historical list joiner

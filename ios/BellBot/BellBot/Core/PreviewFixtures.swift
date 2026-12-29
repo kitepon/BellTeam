@@ -88,6 +88,7 @@ extension AppStore {
             if arguments.contains("-bellbot-preview-open-chat") { chatPath = [.bot("bot-one")] }
         }
         if arguments.contains("-bellbot-preview-approvals-joining") { approvals.setPreviewJoining() }
+        if arguments.contains("-bellbot-preview-approvals-live") { approvals.setPreviewJoining(.live) }
         if arguments.contains("-bellbot-preview-connection-error") {
             connectionError = "更新へ接続できません。再接続しています。"
         }

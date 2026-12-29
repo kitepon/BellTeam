@@ -299,15 +299,17 @@ final class ApprovalsModel: ObservableObject {
 
     #if DEBUG
     /// `-bellbot-preview-approvals-joining`: the component holds decisions and has stepped back to joining (retryNow / pull to refresh), through the real gate and window.
-    func setPreviewJoining() {
+    func setPreviewJoining(_ state: ApprovalBoxLink.State = .joining) {
         previewing = true
         let now = Date()
-        func record(_ id: String, _ title: String, urgency: String = "normal") -> PeerDecisionRecord {
-            PeerDecisionRecord(id: id, title: title, context: "背景", options: [.init(id: "a", label: "はい"), .init(id: "b", label: "いいえ")], recommendation: "a", urgency: urgency, deadline: nil,
+        func record(_ id: String, _ title: String, urgency: String = "normal", context: String = "背景") -> PeerDecisionRecord {
+            PeerDecisionRecord(id: id, title: title, context: context, options: [.init(id: "a", label: "はい"), .init(id: "b", label: "いいえ")], recommendation: "a", urgency: urgency, deadline: nil,
                                client: "claude-code", sessionLabel: "Macのレシート整理", via: "peer", status: "pending", answer: nil, cancelReason: nil, createdAt: now, updatedAt: now, version: 1)
         }
-        linkState = .joining
-        apply([record("p1", "請求の自動更新を有効にしますか？", urgency: "high"), record("p2", "古いブランチを削除してよいですか？")])
+        linkState = state
+        var first = record("p1", "請求の自動更新を有効にしますか？", urgency: "high", context: state == .live ? "更新を有効にすると、毎月の支払いが自動になります。\n\n止める時はいつでも戻せます。" : "背景")
+        if state == .live { first.requesterBotId = "bot-one" }
+        apply([first, record("p2", "古いブランチを削除してよいですか？")])
     }
     #endif
 
@@ -455,5 +457,26 @@ final class ApprovalsModel: ObservableObject {
         case .refused("too_large"): notes[d.id] = Note(text: String(localized: "ファイルは1つ20MBまでです。小さくして、もう一度送ってください。"), tone: .orange)
         case .draftKept, .refused: notes[d.id] = Note(text: ApprovalText.sendFailed, tone: .orange)
         }
+    }
+}
+
+/// Quote written into the requester's composer (screen-spec "Copy and quote"; cases in contract/fixtures/quote-cases.json).
+enum ApprovalQuote {
+    static func quoteIntoDraft(_ draft: String, header: String, title: String, context: String) -> String {
+        let title = title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        var body = context.replacingOccurrences(of: "\r\n", with: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        if body.unicodeScalars.count > 300 { body = String(String.UnicodeScalarView(body.unicodeScalars.prefix(300))) + "…" }
+        var lines = [header.replacingOccurrences(of: "{title}", with: title)]
+        if !body.isEmpty { lines += body.components(separatedBy: "\n") }
+        let quote = lines.map { $0.isEmpty ? ">" : "> \($0)" }.joined(separator: "\n")
+
+        var from = draft.startIndex
+        while let found = draft.range(of: quote, options: .literal, range: from..<draft.endIndex) {
+            let atLineStart = found.lowerBound == draft.startIndex || draft[..<found.lowerBound].last?.isNewline == true
+            if atLineStart && !draft[found.upperBound...].hasPrefix("\n>") { return draft }
+            from = draft.index(after: found.lowerBound)
+        }
+        let blank = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return quote + "\n\n" + (blank ? "" : draft)
     }
 }

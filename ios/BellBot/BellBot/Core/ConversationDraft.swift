@@ -36,6 +36,15 @@ final class ConversationDraft: ObservableObject {
     var selectedTargets: Set<String> = []
     var roomMode: RoomSendMode = .standard
 
+    /// Set by 決裁箱's チャットを開く: the composer takes focus with the cursor at the end, once.
+    var focusPending = false
+
+    func quoteDecision(title: String, context: String) {
+        text = ApprovalQuote.quoteIntoDraft(text, header: String(localized: "決裁箱「{title}」"), title: title, context: context)
+        focusPending = true
+        textRevision += 1
+    }
+
     func setTextFromInput(_ value: String) {
         updateText(value, publishRevision: false)
     }
