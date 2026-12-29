@@ -1237,10 +1237,10 @@ Je veux configurer ceci</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Déplacer vers le NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Déplacer vers Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Les données plus anciennes seront supprimées définitivement.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Les données plus anciennes seront copiées vers la destination, vérifiées, puis supprimées de ce serveur. Les bibliothèques téléchargées et les fichiers générés seront supprimés sans être copiés. Toute personne ayant accès à la destination pourra en lire le contenu. La copie de destination peut devenir l’unique sauvegarde.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Les données plus anciennes seront copiées vers la destination, vérifiées, puis supprimées de ce serveur. Les bibliothèques téléchargées et les fichiers générés seront supprimés sans être copiés. Toute personne ayant accès à la destination pourra en lire le contenu. La copie de destination peut devenir l’unique sauvegarde. Les journaux d’audit d’authentification (appelants, noms d’éléments, dossiers, chemins d’API ; aucune valeur secrète) y sont aussi copiés.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>L’ancien historique des conversations ne sera plus affiché.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les dossiers de travail inutilisés seront déplacés vers la destination. Un Bot les restaurera au besoin.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Rien n’a été supprimé. Motif : {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Rien n’a été supprimé. Motif : {0}. Les journaux d’audit d’authentification expirent toujours après 90 jours.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Rien n’est supprimé tant que vous n’avez pas choisi une méthode et enregistré.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Durée de conservation</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Historique des conversations</value></data>

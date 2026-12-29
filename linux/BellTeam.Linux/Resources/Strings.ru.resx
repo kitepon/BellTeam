@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>Перенести на NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Перенести на Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Данные старше срока будут удалены без возможности восстановления.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Данные старше срока будут скопированы в место хранения, проверены и удалены с этого сервера. Скачанные библиотеки и созданные материалы удаляются без копирования. Все, у кого есть доступ к месту хранения, смогут прочитать содержимое. Копия там может оказаться единственной резервной копией.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Данные старше срока будут скопированы в место хранения, проверены и удалены с этого сервера. Скачанные библиотеки и созданные материалы удаляются без копирования. Все, у кого есть доступ к месту хранения, смогут прочитать содержимое. Копия там может оказаться единственной резервной копией. Туда же копируются записи аудита аутентификации (кто обращался, названия элементов, папки, пути API; без секретных значений).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>История старых разговоров больше не будет отображаться.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Неиспользуемые рабочие папки будут перенесены в место хранения. При необходимости Bot вернёт их.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Ничего не удалено. Причина: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ничего не удалено. Причина: {0}. Записи аудита аутентификации всё равно удаляются через 90 дней.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Ничего не удаляется, пока вы не выберете способ и не сохраните.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Срок хранения</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>История разговоров</value></data>

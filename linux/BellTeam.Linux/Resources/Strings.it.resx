@@ -1237,10 +1237,10 @@ Vorrei configurarlo</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Sposta su NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Sposta in Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>I dati oltre il periodo saranno eliminati. Non è possibile annullare.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>I dati oltre il periodo saranno copiati nella destinazione e, dopo la verifica, eliminati da questo server. Librerie scaricate e output saranno eliminati senza copiarli. Chi può accedere alla destinazione può leggerne il contenuto. La copia nella destinazione potrebbe essere l’unico backup.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>I dati oltre il periodo saranno copiati nella destinazione e, dopo la verifica, eliminati da questo server. Librerie scaricate e output saranno eliminati senza copiarli. Chi può accedere alla destinazione può leggerne il contenuto. La copia nella destinazione potrebbe essere l’unico backup. Vengono copiati lì anche i registri di controllo dell’autenticazione (chiamanti, nomi degli elementi, cartelle, percorsi API; nessun valore segreto).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>La cronologia delle vecchie conversazioni non sarà più visibile.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Le cartelle di lavoro inutilizzate saranno spostate nella destinazione. Il Bot le ripristinerà quando serviranno.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nessun dato eliminato. Motivo: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nessun dato eliminato. Motivo: {0}. I registri di controllo dell’autenticazione scadono comunque dopo 90 giorni.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nulla viene eliminato finché non scegli un metodo e salvi.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Periodo di conservazione</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Cronologia conversazioni</value></data>

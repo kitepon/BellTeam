@@ -1237,10 +1237,10 @@ Ik wil dit instellen</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Naar NAS verplaatsen</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Naar Google Drive verplaatsen</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Gegevens ouder dan de termijn worden verwijderd. Dit kan niet ongedaan worden gemaakt.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Gegevens ouder dan de termijn worden naar de bestemming gekopieerd, gecontroleerd en daarna van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden zonder kopie verwijderd. Iedereen met toegang tot de bestemming kan de inhoud lezen. De kopie op de bestemming kan de enige reservekopie zijn.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Gegevens ouder dan de termijn worden naar de bestemming gekopieerd, gecontroleerd en daarna van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden zonder kopie verwijderd. Iedereen met toegang tot de bestemming kan de inhoud lezen. De kopie op de bestemming kan de enige reservekopie zijn. De auditgegevens van de verificatie (aanroepers, itemnamen, mappen, API-paden; geen geheime waarden) worden daar ook naartoe gekopieerd.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Oude gespreksgeschiedenis wordt niet meer weergegeven.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ongebruikte werkmappen worden naar de bestemming verplaatst. Een Bot zet ze terug wanneer nodig.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Niets verwijderd. Reden: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Niets verwijderd. Reden: {0}. Auditgegevens van de verificatie verlopen nog steeds na 90 dagen.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Er wordt niets verwijderd totdat je een methode kiest en bewaart.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Bewaartermijn</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Gespreksgeschiedenis</value></data>

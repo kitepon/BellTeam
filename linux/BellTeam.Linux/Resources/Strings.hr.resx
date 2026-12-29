@@ -1237,10 +1237,10 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Premjesti na NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Premjesti na Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Podaci stariji od razdoblja bit će izbrisani. Nije ih moguće vratiti.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Podaci stariji od razdoblja kopiraju se na odredište te se nakon provjere brišu s ovog poslužitelja. Preuzete biblioteke i generirani sadržaji brišu se bez kopiranja. Svatko tko može otvoriti odredište može čitati sadržaj. Kopija na odredištu može biti jedina sigurnosna kopija.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Podaci stariji od razdoblja kopiraju se na odredište te se nakon provjere brišu s ovog poslužitelja. Preuzete biblioteke i generirani sadržaji brišu se bez kopiranja. Svatko tko može otvoriti odredište može čitati sadržaj. Kopija na odredištu može biti jedina sigurnosna kopija. Tamo se kopiraju i revizijski zapisi provjere autentičnosti (pozivatelji, nazivi stavki, mape, API putanje; bez tajnih vrijednosti).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Povijest starih razgovora više se neće prikazivati.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nekorištene radne mape premjestit će se na odredište. Bot će ih vratiti po potrebi.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Ništa nije izbrisano. Razlog: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ništa nije izbrisano. Razlog: {0}. Revizijski zapisi provjere autentičnosti i dalje istječu nakon 90 dana.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Ništa se neće brisati dok ne odaberete način i spremite.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Razdoblje čuvanja</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Povijest razgovora</value></data>

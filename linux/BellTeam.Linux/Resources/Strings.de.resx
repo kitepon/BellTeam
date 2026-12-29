@@ -1237,10 +1237,10 @@ Bitte richte das ein</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Auf NAS verschieben</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Auf Google Drive verschieben</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Ältere Daten werden gelöscht. Dies kann nicht rückgängig gemacht werden.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Ältere Daten werden zum Speicherziel kopiert, geprüft und dann von diesem Server gelöscht. Heruntergeladene Bibliotheken und Ausgaben werden ohne Kopie gelöscht. Wer das Speicherziel öffnen kann, kann den Inhalt lesen. Die Kopie dort ist möglicherweise die einzige Sicherung.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Ältere Daten werden zum Speicherziel kopiert, geprüft und dann von diesem Server gelöscht. Heruntergeladene Bibliotheken und Ausgaben werden ohne Kopie gelöscht. Wer das Speicherziel öffnen kann, kann den Inhalt lesen. Die Kopie dort ist möglicherweise die einzige Sicherung. Die Audit-Einträge zur Authentifizierung (Aufrufer, Elementnamen, Ordner, API-Pfade; keine geheimen Werte) werden ebenfalls dorthin kopiert.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Ältere Chatverläufe werden nicht mehr angezeigt.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ungenutzte Arbeitsordner werden zum Speicherziel verschoben. Bei Bedarf stellt der Bot sie wieder her.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nichts gelöscht. Grund: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nichts gelöscht. Grund: {0}. Audit-Einträge zur Authentifizierung verfallen trotzdem nach 90 Tagen.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nichts wird gelöscht, bis Sie eine Methode wählen und speichern.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Aufbewahrungsdauer</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Chatverlauf</value></data>

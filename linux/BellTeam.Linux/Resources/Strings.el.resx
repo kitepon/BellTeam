@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>Μεταφορά σε NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Μεταφορά στο Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Τα δεδομένα πέραν της περιόδου διαγράφονται. Δεν ανακτώνται.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Τα δεδομένα πέραν της περιόδου αντιγράφονται στον προορισμό, ελέγχονται και μετά διαγράφονται από αυτόν τον διακομιστή. Οι ληφθείσες βιβλιοθήκες και τα παραγόμενα διαγράφονται χωρίς αντιγραφή. Όποιος έχει πρόσβαση στον προορισμό μπορεί να διαβάσει τα περιεχόμενα. Το αντίγραφο εκεί μπορεί να είναι το μόνο εφεδρικό.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Τα δεδομένα πέραν της περιόδου αντιγράφονται στον προορισμό, ελέγχονται και μετά διαγράφονται από αυτόν τον διακομιστή. Οι ληφθείσες βιβλιοθήκες και τα παραγόμενα διαγράφονται χωρίς αντιγραφή. Όποιος έχει πρόσβαση στον προορισμό μπορεί να διαβάσει τα περιεχόμενα. Το αντίγραφο εκεί μπορεί να είναι το μόνο εφεδρικό. Εκεί αντιγράφονται και οι εγγραφές ελέγχου ταυτοποίησης (καλούντες, ονόματα στοιχείων, φάκελοι, διαδρομές API· χωρίς μυστικές τιμές).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Το παλιό ιστορικό συνομιλιών δεν θα εμφανίζεται πλέον.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Οι ανενεργοί φάκελοι εργασίας μεταφέρονται στον προορισμό. Το Bot θα τους επαναφέρει όταν χρειαστούν.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Δεν διαγράφηκε τίποτα. Αιτία: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Δεν διαγράφηκε τίποτα. Αιτία: {0}. Οι εγγραφές ελέγχου ταυτοποίησης εξακολουθούν να λήγουν μετά από 90 ημέρες.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Δεν διαγράφεται τίποτα μέχρι να επιλέξετε μέθοδο και να αποθηκεύσετε.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Περίοδος διατήρησης</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Ιστορικό συνομιλιών</value></data>

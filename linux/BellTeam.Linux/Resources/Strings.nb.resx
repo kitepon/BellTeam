@@ -1237,10 +1237,10 @@ Jeg vil sette opp dette</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Flytt til NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Flytt til Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Data eldre enn perioden slettes. Dette kan ikke angres.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Data eldre enn perioden kopieres til lagringsstedet og slettes fra denne serveren etter kontroll. Nedlastede biblioteker og genererte filer slettes uten å kopieres. Alle med tilgang til lagringsstedet kan lese innholdet. Kopien på lagringsstedet kan bli den eneste sikkerhetskopien.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Data eldre enn perioden kopieres til lagringsstedet og slettes fra denne serveren etter kontroll. Nedlastede biblioteker og genererte filer slettes uten å kopieres. Alle med tilgang til lagringsstedet kan lese innholdet. Kopien på lagringsstedet kan bli den eneste sikkerhetskopien. Revisjonsloggene for autentisering (kallere, elementnavn, mapper, API-baner; ingen hemmelige verdier) kopieres også dit.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Eldre samtalehistorikk vises ikke lenger.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrukte arbeidsmapper flyttes til lagringsstedet. Bot-en henter dem tilbake ved behov.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Ingenting er slettet. Årsak: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ingenting er slettet. Årsak: {0}. Revisjonslogger for autentisering utløper likevel etter 90 dager.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Ingenting slettes før du velger en metode og arkiverer.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Oppbevaringsperiode</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Samtalehistorikk</value></data>

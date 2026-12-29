@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS ’ਤੇ ਭੇਜੋ</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive ’ਤੇ ਭੇਜੋ</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ।</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕਰਕੇ ਜਾਂਚ ਮਗਰੋਂ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਚੀਜ਼ਾਂ ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ। ਟਿਕਾਣਾ ਖੋਲ੍ਹ ਸਕਣ ਵਾਲੇ ਲੋਕ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦੇ ਹਨ। ਉੱਥੋਂ ਦੀ ਕਾਪੀ ਹੀ ਇਕੱਲਾ ਬੈਕਅੱਪ ਹੋ ਸਕਦੀ ਹੈ।</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕਰਕੇ ਜਾਂਚ ਮਗਰੋਂ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਚੀਜ਼ਾਂ ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ। ਟਿਕਾਣਾ ਖੋਲ੍ਹ ਸਕਣ ਵਾਲੇ ਲੋਕ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦੇ ਹਨ। ਉੱਥੋਂ ਦੀ ਕਾਪੀ ਹੀ ਇਕੱਲਾ ਬੈਕਅੱਪ ਹੋ ਸਕਦੀ ਹੈ। ਪ੍ਰਮਾਣੀਕਰਨ ਦੇ ਆਡਿਟ ਰਿਕਾਰਡ (ਕਾਲ ਕਰਨ ਵਾਲੇ, ਆਈਟਮ ਦੇ ਨਾਮ, ਫੋਲਡਰ, API ਪਾਥ; ਕੋਈ ਗੁਪਤ ਮੁੱਲ ਨਹੀਂ) ਵੀ ਉੱਥੇ ਕਾਪੀ ਕੀਤੇ ਜਾਂਦੇ ਹਨ।</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ਪੁਰਾਣੀ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਹੁਣ ਸਕ੍ਰੀਨ ’ਤੇ ਨਹੀਂ ਦਿਖੇਗਾ।</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ਨਾ ਵਰਤੇ ਕੰਮ ਫੋਲਡਰ ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਭੇਜੇ ਜਾਣਗੇ। ਲੋੜ ਪੈਣ ’ਤੇ Bot ਉਨ੍ਹਾਂ ਨੂੰ ਵਾਪਸ ਲਿਆਵੇਗਾ।</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ। ਕਾਰਨ: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ। ਕਾਰਨ: {0}. ਫਿਰ ਵੀ ਪ੍ਰਮਾਣੀਕਰਨ ਦੇ ਆਡਿਟ ਰਿਕਾਰਡ 90 ਦਿਨਾਂ ਬਾਅਦ ਖਤਮ ਹੋ ਜਾਂਦੇ ਹਨ।</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਤਰੀਕਾ ਚੁਣ ਕੇ ਸੰਭਾਲਦੇ ਨਹੀਂ, ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ।</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>ਸੰਭਾਲ ਮਿਆਦ</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ</value></data>

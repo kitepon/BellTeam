@@ -1237,10 +1237,10 @@ Chcem to nastaviť</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Presunúť na NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Presunúť na Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Údaje staršie než dané obdobie sa odstránia. Nedajú sa obnoviť.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Údaje staršie než dané obdobie sa skopírujú do cieľa a po overení odstránia z tohto servera. Stiahnuté knižnice a výstupy sa odstránia bez kopírovania. Každý s prístupom k cieľu si môže obsah prečítať. Cieľová kópia môže byť jedinou zálohou.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Údaje staršie než dané obdobie sa skopírujú do cieľa a po overení odstránia z tohto servera. Stiahnuté knižnice a výstupy sa odstránia bez kopírovania. Každý s prístupom k cieľu si môže obsah prečítať. Cieľová kópia môže byť jedinou zálohou. Kopírujú sa tam aj auditné záznamy overovania (volajúci, názvy položiek, priečinky, cesty API; žiadne tajné hodnoty).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>História starých konverzácií sa už nebude zobrazovať.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nepoužívané pracovné priečinky sa presunú do cieľa. Bot ich v prípade potreby vráti.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič nebolo odstránené. Dôvod: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič nebolo odstránené. Dôvod: {0}. Auditné záznamy overovania však aj tak po 90 dňoch zanikajú.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Kým nevyberiete spôsob a neuložíte, nič sa neodstráni.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Doba uchovávania</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>História konverzácií</value></data>

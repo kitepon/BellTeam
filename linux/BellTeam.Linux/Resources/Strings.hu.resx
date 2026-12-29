@@ -1237,10 +1237,10 @@ Ezt szeretném beállítani</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Áthelyezés NAS-ra</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Áthelyezés Google Drive-ra</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>A megőrzési időnél régebbi adatok végleg törlődnek.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>A megőrzési időnél régebbi adatokat a célhelyre másoljuk, ellenőrizzük, majd töröljük erről a szerverről. A letöltött könyvtárak és létrehozott fájlok másolás nélkül törlődnek. A célhelyhez hozzáférők elolvashatják a tartalmukat. Előfordulhat, hogy a célhelyen lévő másolat lesz az egyetlen biztonsági példány.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>A megőrzési időnél régebbi adatokat a célhelyre másoljuk, ellenőrizzük, majd töröljük erről a szerverről. A letöltött könyvtárak és létrehozott fájlok másolás nélkül törlődnek. A célhelyhez hozzáférők elolvashatják a tartalmukat. Előfordulhat, hogy a célhelyen lévő másolat lesz az egyetlen biztonsági példány. A hitelesítés naplóbejegyzései (hívók, elemnevek, mappák, API-útvonalak; titkos értékek nélkül) is átmásolódnak oda.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>A régi beszélgetések előzményei többé nem jelennek meg.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>A nem használt munkamappákat áthelyezzük a célhelyre. Szükség esetén a Bot visszaállítja őket.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Semmit sem töröltünk. Ok: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Semmit sem töröltünk. Ok: {0}. A hitelesítés naplóbejegyzései azonban 90 nap után így is lejárnak.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Amíg nem választ módszert és nem menti, semmi sem törlődik.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Megőrzési idő</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Beszélgetési előzmények</value></data>

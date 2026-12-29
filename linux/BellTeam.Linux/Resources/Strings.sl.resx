@@ -1237,10 +1237,10 @@ To želim nastaviti</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Premakni v NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Premakni v Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Podatki, starejši od obdobja, bodo izbrisani. Tega ni mogoče razveljaviti.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Podatki, starejši od obdobja, se kopirajo na mesto hrambe in po preverjanju izbrišejo s tega strežnika. Prenesene knjižnice in ustvarjeni izdelki se izbrišejo brez kopiranja. Kdor lahko odpre mesto hrambe, lahko prebere vsebino. Kopija na mestu hrambe je lahko edina varnostna kopija.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Podatki, starejši od obdobja, se kopirajo na mesto hrambe in po preverjanju izbrišejo s tega strežnika. Prenesene knjižnice in ustvarjeni izdelki se izbrišejo brez kopiranja. Kdor lahko odpre mesto hrambe, lahko prebere vsebino. Kopija na mestu hrambe je lahko edina varnostna kopija. Tja se kopirajo tudi revizijski zapisi preverjanja pristnosti (klicatelji, imena elementov, mape, poti API; brez skrivnih vrednosti).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Zgodovina starih pogovorov ne bo več prikazana.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Neuporabljene delovne mape bodo premaknjene na mesto hrambe. Bot jih po potrebi vrne.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič ni bilo izbrisano. Razlog: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič ni bilo izbrisano. Razlog: {0}. Revizijski zapisi preverjanja pristnosti kljub temu potečejo po 90 dneh.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Dokler ne izberete načina in shranite, se nič ne izbriše.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Obdobje hrambe</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Zgodovina pogovorov</value></data>
