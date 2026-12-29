@@ -178,6 +178,29 @@ Self-exit: range ends by scrolling down (`GrowNewer`), by "latest" or sending (`
 View obligations (all three apps): while `HasNewer`, the bottom of the drawn rows is not the newest end. The view keeps its row anchor there, calls `GrowNewer` while less than one screen is drawn below (the Fill rule, downward; also right after a jump), and shows the "latest" control. "Latest", sending and opening call `ShowNewest` before following the newest end. Windows: `BottomAnchoredScroller` asks the window for `HasNewer`; while it is true neither a layout pass nor a scroll to the bottom turns into "at the newest", and the scroll keeps its row anchor.
 | any | `Detach` (view closed) | stops following; the view drops it |
 
+## メンバーの色（オーナー 2026-12-30）
+
+メンバーの色は、アバター画像の代表色。アバターが無い、または色が取れない（白黒）時だけプロフィールのテーマ色。持ち主は`MemberAccent`だけで、描く側は`MemberAccent.Of(botId, テーマ色)`を使う（吹き出し・見出し、アバター下地、プロフィール、工程表の札・線・粒・左の列・ツリー・詳細、稼働図）。文字に使う時は`MemberAccent.Ink`（自分の色を薄く敷いた地に対し4.5:1）。Ownerと名簿にないメンバーの扱い、ブロックの赤、最古ゴールの橙、完了の灰、色の設定欄は変えない。保存する状態はない。
+
+```mermaid
+flowchart LR
+  R[Workspace 名簿の読み直し<br/>RosterChanged] -->|botId と AvatarUrl| M[MemberAccent]
+  M -->|AvatarAsync url| C[Workspace 画像cache]
+  C -->|画像| P[WorkGraphColors.Representative] -->|色または無し| M
+  M -->|Of / Changed| V[画面: 会話・アバター・プロフィール・工程表・稼働図]
+```
+
+| 状態（botIdごと） | 出来事 | 次 |
+|---|---|---|
+| 色なし | 名簿にアバターURL U | 読込中(U) |
+| 読込中(U) | 色が取れた | 色あり(U) |
+| 読込中(U) | 白黒 | 色なし(U確定。読み直さない) |
+| 読込中(U) | 読めない | 直前の色のまま、次の名簿読みで再試行 |
+| 色あり・色なし | URLがU2へ | 読込中(U2)。直前の色のまま |
+| どれでも | アバターやメンバーが無くなる | 色なし |
+| どれでも | 接続先が替わる | 全部消す |
+| 読込中(U) | U以外の古い結果 | 捨てる |
+
 ## 画面構成（Mac版と同じ構成）
 
 工程W-MAC（オーナー指示 2026-11-08）で、Windowsの画面をMac版（main `f62a4286`の`ios/`、Mac Catalyst）と同じ構成へ作り直す。下の2つの図は作り直し後の構成で、各PRがこの図に沿って画面を置き換える。差分と進み具合は[差分一覧](windows-mac-parity-gaps.md)に置く。OSの違いだけをWindowsの作法へ置き換える（⌘→Ctrl、窓の操作ボタン、タイトルバー）。Mac版の購入とAPNsの登録は移植しない。「利用と課金」は案内とリンクだけ、「通知」は起動中の通知の切替だけを置く（トロニー裁定 2026-11-08）。

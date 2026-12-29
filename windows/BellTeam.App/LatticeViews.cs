@@ -14,6 +14,7 @@ internal static class LatticeLook
         Violet = Color.FromRgb(0x61, 0x47, 0xD4), Red = Color.FromRgb(0xE0, 0x53, 0x3D), Done = Color.FromRgb(0x5E, 0x8F, 0x7E), Amber = Color.FromRgb(0xB8, 0x6E, 0x00), Slate = Color.FromRgb(0x4A, 0x5B, 0x70);
     public static SolidColorBrush Brush(Color color, byte alpha = 255) { var brush = new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B)); brush.Freeze(); return brush; }
     public static Color Accent(string? color) => BellColors.Accent(color);
+    public static Color Accent(LatticePerson person) => MemberAccent.Of(person.BotId, person.Color);
     // Oldest goal (screen-spec "Card states"): thick orange frame on every focus.cardIds card, the text on a capsule at its top edge, never colour alone.
     public static readonly Color Orange = Color.FromRgb(0xF5, 0x82, 0x0A);
     public static string OldestText(string kind) => kind == "goal" ? AppStrings.Lattice_OldestGoal : AppStrings.Lattice_OldestTree;
@@ -121,7 +122,7 @@ internal sealed class LatticeAvatar : Grid
     public LatticeAvatar(LatticePerson? person, double size, Func<string, string, Task<System.Windows.Media.Imaging.BitmapSource>>? load)
     {
         Width = Height = size; VerticalAlignment = VerticalAlignment.Center; IsHitTestVisible = false;
-        var accent = person is { Known: true } ? LatticeLook.Accent(person.Color) : Color.FromRgb(0xA4, 0xA7, 0xB6);
+        var accent = person is { Known: true } ? LatticeLook.Accent(person) : Color.FromRgb(0xA4, 0xA7, 0xB6);
         var face = new Border { CornerRadius = new CornerRadius(size * .31), Background = new LinearGradientBrush(Color.FromArgb(190, accent.R, accent.G, accent.B), accent, 45), BorderBrush = Brushes.White, BorderThickness = new Thickness(size > 30 ? 2 : 1.5) };
         var initial = person is null ? "–" : !person.Known && !person.Authored ? "?" : person.Name.Length > 0 ? person.Name[..1] : "?";
         face.Child = new TextBlock { Text = initial, FontSize = size * .42, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };

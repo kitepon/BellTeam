@@ -95,11 +95,11 @@ internal sealed class LatticeDetailPanel : Border
 
     private void Header(LatticeDetail detail)
     {
-        var accent = detail.Producer is { Known: true } ? Accent(detail.Producer.Color) : Violet;
+        var accent = detail.Producer is { Known: true } ? Accent(detail.Producer) : Violet;
         var head = new DockPanel();
         var close = Action("", ""); close.Tag = "close"; close.Content = Icon("\uE711", 12, Muted); close.Padding = new Thickness(8); close.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(close, Dock.Right); close.Click += (_, _) => actions.Close();
         System.Windows.Automation.AutomationProperties.SetName(close, AppStrings.ApprovalsWindow_DetailColumn_2); head.Children.Add(close);
-        head.Children.Add(Row(StateGlyph(detail.Card.State, 18, accent), Spaced(Text(detail.Info.Badge, 13, detail.Card.State == "blocked" ? Red : accent, FontWeights.SemiBold), 7)));
+        head.Children.Add(Row(StateGlyph(detail.Card.State, 18, accent), Spaced(Text(detail.Info.Badge, 13, detail.Card.State == "blocked" ? Red : MemberAccent.Ink(accent), FontWeights.SemiBold), 7)));
         header.Children.Add(head);
         titleText = Text(LatticeChart.Title(detail.Card), 21, Ink, FontWeights.Bold, TextWrapping.Wrap); titleText.LineHeight = TitleLine; titleText.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         var title = Plain(titleText, LatticeChart.Title(detail.Card)); title.Tag = "title"; title.HorizontalContentAlignment = HorizontalAlignment.Left; title.Click += (_, _) => { if (!open.Remove("title")) open.Add("title"); FitTitle(); };
@@ -224,7 +224,7 @@ internal sealed class LatticeDetailPanel : Border
     private FrameworkElement LinkRow(LatticeLink link)
     {
         var lines = new StackPanel { Children = { Text(link.Title, 13.5, Ink, FontWeights.SemiBold), Text(AppStrings.LatticeWindow_Links_2(LatticeChart.NameOf(link.Producer), link.StateText), 11.5, Muted) } };
-        var button = RowButton(StateGlyph(link.State, 15, link.Producer is { Known: true } ? Accent(link.Producer.Color) : Violet), lines, AppStrings.LatticeWindow_Links_3(link.Title, LatticeChart.StateInfo(link.State).Badge, LatticeChart.NameOf(link.Producer)));
+        var button = RowButton(StateGlyph(link.State, 15, link.Producer is { Known: true } ? Accent(link.Producer) : Violet), lines, AppStrings.LatticeWindow_Links_3(link.Title, LatticeChart.StateInfo(link.State).Badge, LatticeChart.NameOf(link.Producer)));
         button.Tag = "link:" + link.Id; button.Click += (_, _) => actions.GoTo(link.Id);
         return button;
     }
@@ -232,7 +232,7 @@ internal sealed class LatticeDetailPanel : Border
     {
         var lines = new StackPanel { Children = { Text(waiter.Title, 13.5, Ink, FontWeights.SemiBold), Text(waiter.Chart, 11.5, Muted), Text(AppStrings.LatticeWindow_Links_2(LatticeChart.NameOf(waiter.Producer), waiter.StateText), 11.5, Muted) } };
         if (waiter.Reason.Length > 0) lines.Children.Add(Text(waiter.Reason, 11.5, Muted, null, TextWrapping.Wrap));
-        var button = RowButton(StateGlyph(waiter.State.Length > 0 ? waiter.State : "pending", 15, waiter.Producer is { Known: true } ? Accent(waiter.Producer.Color) : Violet), lines, waiter.Label);
+        var button = RowButton(StateGlyph(waiter.State.Length > 0 ? waiter.State : "pending", 15, waiter.Producer is { Known: true } ? Accent(waiter.Producer) : Violet), lines, waiter.Label);
         button.Tag = "waiter:" + waiter.External.ProjectId + "/" + waiter.External.CardId; button.Click += (_, _) => actions.OpenCard(waiter.External);
         System.Windows.Automation.AutomationProperties.SetAutomationId(button, "lattice-waiter");
         return button;

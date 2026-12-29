@@ -53,13 +53,21 @@ public sealed class LatticeWindow : Window
         SourceInitialized += (_, _) => UseMica();
         IsVisibleChanged += (_, _) => Sync(); StateChanged += (_, _) => Sync();
         workspace.PropertyChanged += WorkspaceChanged;
+        MemberAccent.Changed += Recolor;
         PreviewKeyDown += (_, e) =>
         {
             if (Stops is { } stops && e.Key is Key.Escape or Key.F5) { if (e.Key == Key.F5) stops.Read(); else stops.Escape(); e.Handled = true; }
             else if (e.Key == Key.Escape && (Chart?.CloseReminders() == true || Chart?.CloseDetail() == true || (Chart is null && ReturnToChart()))) e.Handled = true;
         };
         Activated += (_, _) => Stops?.Foreground();
-        Closed += (_, _) => { workspace.PropertyChanged -= WorkspaceChanged; StopAll(); if (ReferenceEquals(Current, this)) Current = null; };
+        Closed += (_, _) => { workspace.PropertyChanged -= WorkspaceChanged; MemberAccent.Changed -= Recolor; StopAll(); if (ReferenceEquals(Current, this)) Current = null; };
+    }
+
+    private void Recolor()
+    {
+        if (!Dispatcher.CheckAccess()) { Dispatcher.BeginInvoke(Recolor); return; }
+        listShown = "";
+        if (Chart is { } chart) chart.Render(); else if (Stops is null) RenderList();
     }
 
     private void WorkspaceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
@@ -647,7 +655,7 @@ internal sealed class LatticeChartPage : Grid
             var ring = new Border { CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(2.4), BorderBrush = HighlightedMember == item.BotId ? Brush(Violet) : Brushes.Transparent };
             face.Children.Add(ring);
             face.Children.Add(new LatticeAvatar(item.Member, 40, window.Avatar) { HorizontalAlignment = HorizontalAlignment.Center });
-            if (item.Working) face.Children.Add(Arc(50, Accent(item.Member.Color), 2.2));
+            if (item.Working) face.Children.Add(Arc(50, Accent(item.Member), 2.2));
             if (item.Blocked) face.Children.Add(new System.Windows.Shapes.Ellipse { Width = 12, Height = 12, Fill = Brush(Red), Stroke = Brushes.White, StrokeThickness = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top });
             if (item.Connections > 0)
             {
