@@ -192,6 +192,25 @@ The earlier values (`kr = 0.00009 × m³ × min(1, 6/n)`, `L = 0.38 × m`, gravi
   - Hit testing, top first: node (avatar, name, 44×44 pt area, which opens the chat), then unblocked chips, then blocked chips, then edge lines. A chip under hover or tap is drawn above everything else while hovered or tapped, so a blocked chip can be read in full, but a press that starts inside a node's hit area always goes to the node.
 - A name that would overlap another node's disc moves above its own avatar; if that overlaps too, it is hidden until hover (Mac/Web/Windows) or long-press on the node (iPhone). A tap on a node opens a chat instead (see below).
 
+## Active clones
+
+Owner spec 2026-12-29 10:28 JST. One rule for all four OS (Apple iOS/Mac, Windows, Linux, Android): `total = 1 + activeCloneCount` (the main seat plus its active clones). Nothing clone-related is drawn when the key is absent or 0. There is no upper bound on `total`. The data is `activeCloneCount` on the graph node ([contract](README.md#public-contract)) and on each `GET /api/bots` item.
+
+### Member list
+
+- Badge `×<total>` (`×2`, `×3`, …) immediately **before** the Bot name, in the name line, only when `activeCloneCount >= 1`. It does not depend on `currentWork`.
+- The badge never truncates or wraps; the name gives up the width. Style: a small accent capsule in the app's existing row-badge style. Its text is its accessibility text.
+- The member summary preview under the name takes up to **2 lines** across the whole text column, truncated at the end of line 2. Room rows are unchanged.
+
+### 相関図 node
+
+- `total >= 2`: draw the same avatar twice. The back copy is offset **up and to the right** by `0.14 × S` on each axis and is drawn at `0.7` opacity; the front avatar stays exactly where it is. The front avatar has a 2 pt outline in the canvas color (same rounded shape, drawn above the back copy), so identical flat or initial-letter avatars stay two layers; it stays inside the blink ring at `S/2 + 5`. Never more than these 2 layers.
+- `total >= 3`: in addition, a `×<total>` badge centered on the bottom-right corner of the front avatar, drawn above the avatar and the name. `total = 2` has no badge.
+- Both layers and the badge move, fade, scale, dim (`linked` 0.55) and desaturate (stream drop) with the node.
+- Layout, `S`, collision, bounds, chip obstacles, hit area, ring and clock are unchanged. The back copy may reach into the 24 pt padding of `D`.
+- Accessibility: append `、×<total>` to the node's label.
+- A count change arrives as `member-update` in a change batch, so it follows the existing batch rules (`α = 1`).
+
 ## Empty state
 
 No nodes: centered text `いま動いているメンバーはいません` in muted, `listNameFontSize`, plus one soft accent circle (violet 0.08, 220 pt, blur 50) behind it. No animation. When the first member enters, the text fades out over 300 ms.

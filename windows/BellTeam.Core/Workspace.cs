@@ -21,6 +21,7 @@ public sealed record ConversationEntry(ChatTarget Target, string Name, string Su
     public string? SeatLaunchLine => Bot?.SeatLaunch?.Line;
     // The terminal and AI whose login the notice asks for (opens that terminal's AI authentication); null for any other notice.
     public (string TerminalId, string Harness)? SeatLaunchLogin => Bot is { SeatLaunch: { LoginRequired: true, TerminalId: { Length: > 0 } terminalId }, Harness: { Length: > 0 } harness } ? (terminalId, harness) : null;
+    public string? CloneBadge => CloneCount.Badge(Bot?.ActiveCloneCount ?? 0);
     public string PreviewText => TextContent.Normalize(Subtitle).Replace('\n', ' ');
     // Mac BotPresenceDot: red (pulsing in the row template) while working, mint when online, the line colour when offline; each app maps the tone to its colour.
     public PresenceTone PresenceTone => Working ? PresenceTone.Working : Bot?.Online == true ? PresenceTone.Online : PresenceTone.Offline;

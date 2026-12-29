@@ -291,7 +291,8 @@ struct DesktopWorkspaceView: View {
                                 avatar: bot.avatar, color: BellTheme.accent(bot.color), online: bot.online,
                                 working: bot.isWorking, fastMode: bot.fastMode,
                                 seatLaunch: bot.seatLaunch?.line, pinned: bot.isPinned,
-                                approvalPending: store.seatApprovalBots.contains(bot.id))
+                                approvalPending: store.seatApprovalBots.contains(bot.id),
+                                cloneTotal: CloneCount.total(bot.activeCloneCount))
                             .botPinMenu(bot)
                         }
                     }
@@ -355,7 +356,7 @@ struct DesktopWorkspaceView: View {
 
     private func row(target: ChatTarget, name: String, subtitle: String, avatar: String, color: Color,
                      online: Bool, working: Bool = false, fastMode: Bool = false, seatLaunch: String? = nil,
-                     pinned: Bool = false, approvalPending: Bool = false) -> some View {
+                     pinned: Bool = false, approvalPending: Bool = false, cloneTotal: Int? = nil) -> some View {
         Button {
             store.selectedTab = 0
             store.chatPath = [target]
@@ -363,6 +364,7 @@ struct DesktopWorkspaceView: View {
         } label: {
             SidebarRowLabel(name: name, subtitle: subtitle, avatar: avatar, color: color, isRoom: target.isRoom,
                             online: online, working: working, fastMode: fastMode, seatLaunch: seatLaunch, pinned: pinned, approvalPending: approvalPending,
+                            cloneTotal: cloneTotal,
                             selected: selection == target && store.selectedTab == 0, metrics: .current)
             .contentShape(Rectangle())
         }
@@ -564,6 +566,7 @@ struct SidebarRowLabel: View {
     var seatLaunch: String?
     var pinned = false
     var approvalPending = false
+    var cloneTotal: Int? = nil
     var selected = false
     var metrics: SidebarRowMetrics = .current
 
@@ -575,6 +578,7 @@ struct SidebarRowLabel: View {
                 }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
+                    if let cloneTotal { CloneCountBadge(total: cloneTotal) }
                     Text(name).font(.system(size: metrics.nameFont, weight: .semibold)).lineLimit(1)
                     if fastMode { BotFastModeBadge() }
                     if pinned { PinMark() }

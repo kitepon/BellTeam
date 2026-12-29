@@ -178,6 +178,7 @@ flowchart LR
   m_usage -->|"sign (a signature or MAC made inside the module; the key never leaves)"| m_auth_mediation
   m_web -->|"HTTP/SSE"| m_integration
   m_web -->|"bellteam.ratchet-rules.v1 (ratchet)"| m_ratchet
+  m_work_graph -->|"seat-clones"| m_seat_clones
   m_work_graph -->|"observation"| m_execution
   m_work_graph -->|"registry"| m_members
   m_work_graph -->|"history"| m_conversation

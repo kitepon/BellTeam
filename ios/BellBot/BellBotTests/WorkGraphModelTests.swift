@@ -1229,3 +1229,18 @@ private final class WorkGraphProtocol: URLProtocol {
     }
     override func stopLoading() {}
 }
+
+final class CloneCountTests: XCTestCase {
+    func testOnlyActiveClonesAreCounted() {
+        XCTAssertNil(CloneCount.total(nil))
+        XCTAssertNil(CloneCount.total(0))
+        XCTAssertEqual(CloneCount.total(1), 2)
+    }
+
+    func testMemberAndNodeReadTheCount() throws {
+        let bot = #"{"id":"b","name":"n","displayName":"n","harness":"claude","model":"","reasoningEffort":"","fastMode":false,"color":"rose","profileText":"","personality":"","speechStyle":"","position":"","role":"","online":true,"activeCloneCount":2}"#
+        XCTAssertEqual(try JSONDecoder().decode(Bot.self, from: Data(bot.utf8)).activeCloneCount, 2)
+        let node = #"{"botId":"b","name":"n","color":"rose","state":"working","activeCloneCount":1}"#
+        XCTAssertEqual(try JSONDecoder().decode(WorkGraphNode.self, from: Data(node.utf8)).activeCloneCount, 1)
+    }
+}

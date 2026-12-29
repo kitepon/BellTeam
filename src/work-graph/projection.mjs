@@ -8,7 +8,7 @@ export function edgeLabel(item) {
   return (typeof item?.requestSummary === 'string' ? item.requestSummary.trim() : '') || null
 }
 
-export function projectGraph({ members, turns = {}, queue, responders = {}, previous = null, now, leaveGraceMs = 4000 }) {
+export function projectGraph({ members, turns = {}, queue, responders = {}, clones = {}, previous = null, now, leaveGraceMs = 4000 }) {
   const known = new Map(members.filter(member => !member.deleting).map(member => [member.id, member]))
   const before = new Map((previous?.nodes ?? []).map(node => [node.botId, node]))
   const oldEdges = new Map((previous?.edges ?? []).map(edge => [edge.id, edge]))
@@ -45,7 +45,10 @@ export function projectGraph({ members, turns = {}, queue, responders = {}, prev
       nextAt = Math.min(nextAt ?? Infinity, since + leaveGraceMs)
     }
   }
-  return { nodes, edges: [...edges.values()], absent, nextAt }
+  // Active clones decorate a node and never make one; a node in its leave grace takes the current count too.
+  const counted = nodes.map(({ activeCloneCount: _, ...node }) => known.has(node.botId) && clones[node.botId] > 0
+    ? { ...node, activeCloneCount: clones[node.botId] } : node)
+  return { nodes: counted, edges: [...edges.values()], absent, nextAt }
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
