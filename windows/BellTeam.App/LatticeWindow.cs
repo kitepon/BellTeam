@@ -506,7 +506,7 @@ internal sealed class LatticeChartPage : Grid
         var live = Feed.Connection == LatticeConnection.Live;
         var dot = new System.Windows.Shapes.Ellipse { Width = 8, Height = 8, Fill = Brush(live ? Color.FromRgb(0x2E, 0xB3, 0x9E) : Muted) };
         if (live && Motion) dot.BeginAnimation(OpacityProperty, new DoubleAnimation(1, .35, TimeSpan.FromSeconds(1.2)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-        var livePill = Pill(Row(dot, Spaced(Text(live ? AppStrings.ApprovalsWindow_Toolbar_2 : AppStrings.ApprovalsWindow_Toolbar_3, 12, live ? Color.FromRgb(0x1F, 0x86, 0x76) : Muted, FontWeights.SemiBold), 6)), live ? Color.FromRgb(0x2E, 0xB3, 0x9E) : Muted, 0x1F);
+        var livePill = Pill(Row(dot, Spaced(Text(live ? AppStrings.ApprovalsWindow_Toolbar_2 : AppStrings.ApprovalsWindow_Toolbar_3, 12, live ? Color.FromRgb(0x17, 0x6F, 0x61) : Muted, FontWeights.SemiBold), 6)), live ? Color.FromRgb(0x2E, 0xB3, 0x9E) : Muted, 0x1F);
         livePill.Margin = new Thickness(14, 0, 0, 0); toolbar.Children.Add(livePill);
         // 工程表の設定 (screen-spec): in every view, and while the chart cannot be drawn, so a missing chart can say so.
         gear = Plain(Glass(new Border { Child = Icon("\uE713", 15, Ink), Width = 22, Height = 24 }, 14, new Thickness(9, 8, 9, 8), 0xB3), LatticeReminderSheet.Heading);
