@@ -78,7 +78,7 @@ export async function resolveCloneSeat(name, bots, cloneSeat) {
   try { found = await cloneSeat?.(name) ?? null }
   catch { throw Object.assign(new Error('SEAT_CLONES_UNAVAILABLE'), { code: 'SEAT_CLONES_UNAVAILABLE', status: 503 }) }
   const botId = found ? await memberId(found.botId, bots) : null
-  return botId ? { botId, clone: { cloneId: found.cloneId, sessionName: name, taskKeys: found.taskKeys, cloneDir: found.cloneDir } } : null
+  return botId ? { botId, clone: { cloneId: found.cloneId, cloneNumber: found.cloneNumber, sessionName: name, taskKeys: found.taskKeys, cloneDir: found.cloneDir } } : null
 }
 
 // SK07: the internal HTTP API's seat. A running fork (execution's forkSeat registry) speaks for its Bot on every
@@ -418,7 +418,7 @@ export async function bindAskerSeat(request, fork, clone = null) {
   if (body && typeof body === 'object' && !Array.isArray(body)) {
     delete body.askerSeat
     if (fork) body.askerSeat = { kind: 'fork', forkId: fork.forkId }
-    if (clone) body.askerSeat = { kind: 'clone', cloneId: clone.cloneId }
+    if (clone) body.askerSeat = { kind: 'clone', cloneId: clone.cloneId, cloneNumber: clone.cloneNumber }
   }
   const bytes = Buffer.from(JSON.stringify(body))
   // The delivery API reads the request with for-await; hand it the rewritten body instead of the consumed stream.

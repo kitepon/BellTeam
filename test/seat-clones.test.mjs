@@ -419,6 +419,31 @@ test('own process wait keeps the clone, a task taken by main is dropped, and sta
   assert.equal(restarted.leaseOf({ taskKey: 'p/x/1' }).state, 'running')
 })
 
+test('clones get the lowest free number per Bot, reused after the fold and backfilled for saved clones', async t => {
+  const { world, manager, offer, sweep, ports } = await harness(t)
+  const numbers = () => manager.listActive('bot-a').map(row => row.cloneNumber)
+  const first = await offer('p/x/1')
+  await offer('p/x/2')
+  assert.deepEqual(numbers(), [1, 2])
+  assert.equal(manager.resolveSession({ sessionName: `bot-a-clone-${first}` }).cloneNumber, 1)
+  world.status = { state: 'live', turn: 'idle' }
+  world.main = { running: false, lastTurnEndAt: 0 }
+  world.tasks['p/x/1'] = open({ status: 'done' })
+  await sweep()
+  await sweep()
+  assert.equal(world.handoffs[0].cloneNumber, 1)
+  await offer('p/x/3')
+  assert.deepEqual(numbers().sort(), [1, 2])
+
+  await manager.settled()
+  const saved = JSON.parse(await readFile(ports.stateFile, 'utf8'))
+  for (const clone of Object.values(saved.clones)) delete clone.number
+  await writeFile(ports.stateFile, JSON.stringify(saved))
+  const restarted = await createCloneManager(ports)
+  assert.deepEqual(restarted.listActive('bot-a').map(row => row.cloneNumber).sort(), [1, 2])
+  assert.equal(Object.values(JSON.parse(await readFile(ports.stateFile, 'utf8')).clones).filter(clone => clone.number).length, 2)
+})
+
 test('launch refusals release the clone or leave it spawning as the table says', async t => {
   const { world, manager, dispatch } = await harness(t)
   world.launchError = Object.assign(new Error('held'), { code: 'CLONE_LAUNCH_HELD_MEMORY', effect: 'not_started' })
