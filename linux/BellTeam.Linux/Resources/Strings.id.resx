@@ -1237,10 +1237,10 @@ Saya ingin menyiapkan ini</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Pindah ke NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Pindah ke Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Data yang melewati masa simpan akan dihapus. Tidak dapat dipulihkan.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Data yang melewati masa simpan akan disalin ke tujuan, diverifikasi, lalu dihapus dari server ini. Pustaka unduhan dan hasil buatan akan dihapus tanpa disalin. Siapa pun yang dapat membuka tujuan dapat membaca isinya. Salinan di tujuan mungkin menjadi satu-satunya cadangan.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Data yang melewati masa simpan akan disalin ke tujuan, diverifikasi, lalu dihapus dari server ini. Pustaka unduhan dan hasil buatan akan dihapus tanpa disalin. Siapa pun yang dapat membuka tujuan dapat membaca isinya. Salinan di tujuan mungkin menjadi satu-satunya cadangan. Catatan audit autentikasi (pemanggil, nama item, folder, jalur API; tanpa nilai rahasia) juga disalin ke sana.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Riwayat percakapan lama tidak akan ditampilkan lagi.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindah ke tujuan. Bot akan mengembalikannya saat diperlukan.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Tidak ada yang dihapus. Alasan: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Tidak ada yang dihapus. Alasan: {0}. Catatan audit autentikasi tetap kedaluwarsa setelah 90 hari.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Tidak ada yang dihapus sampai Anda memilih metode dan menyimpan.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Masa penyimpanan</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Riwayat percakapan</value></data>

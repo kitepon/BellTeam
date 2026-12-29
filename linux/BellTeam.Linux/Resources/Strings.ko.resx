@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS로 이동</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive로 이동</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>보관 기간보다 오래된 데이터는 삭제합니다. 되돌릴 수 없습니다.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>보관 기간보다 오래된 데이터는 저장소로 복사하고 확인한 뒤 이 서버에서 삭제합니다. 다운로드한 라이브러리와 생성물은 복사하지 않고 삭제합니다. 저장소를 열 수 있는 사람은 내용을 읽을 수 있습니다. 저장소의 복사본이 유일한 백업일 수 있습니다.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>보관 기간보다 오래된 데이터는 저장소로 복사하고 확인한 뒤 이 서버에서 삭제합니다. 다운로드한 라이브러리와 생성물은 복사하지 않고 삭제합니다. 저장소를 열 수 있는 사람은 내용을 읽을 수 있습니다. 저장소의 복사본이 유일한 백업일 수 있습니다. 인증 감사 기록(호출자, 항목 이름, 폴더, API 경로. 비밀 값은 포함하지 않음)도 그곳에 복사합니다.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>오래된 대화 기록은 화면에 표시되지 않습니다.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>사용하지 않는 작업 폴더는 저장소로 이동합니다. 필요하면 Bot이 복원합니다.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>아무것도 삭제하지 않았습니다. 이유: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>아무것도 삭제하지 않았습니다. 이유: {0}. 단, 인증 감사 기록은 90일이 지나면 삭제됩니다.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>방식을 선택해 저장하기 전에는 아무것도 삭제하지 않습니다.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>보관 기간</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>대화 기록</value></data>

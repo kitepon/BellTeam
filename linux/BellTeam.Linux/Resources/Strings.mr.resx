@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS वर हलवा</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive वर हलवा</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>कालावधीपेक्षा जुना डेटा हटवला जाईल. हे पूर्ववत करता येणार नाही.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>कालावधीपेक्षा जुना डेटा साठवण ठिकाणी कॉपी केला जाईल आणि पडताळणीनंतर या सर्व्हरवरून हटवला जाईल. डाउनलोड केलेल्या लायब्ररी व निर्मित सामग्री कॉपी न करता हटवली जाईल. साठवण ठिकाण उघडू शकणारे त्यातील मजकूर वाचू शकतात. तेथील प्रत ही एकमेव बॅकअप असू शकते.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>कालावधीपेक्षा जुना डेटा साठवण ठिकाणी कॉपी केला जाईल आणि पडताळणीनंतर या सर्व्हरवरून हटवला जाईल. डाउनलोड केलेल्या लायब्ररी व निर्मित सामग्री कॉपी न करता हटवली जाईल. साठवण ठिकाण उघडू शकणारे त्यातील मजकूर वाचू शकतात. तेथील प्रत ही एकमेव बॅकअप असू शकते. प्रमाणीकरणाच्या ऑडिट नोंदी (कॉल करणारे, आयटमची नावे, फोल्डर, API पाथ; कोणतीही गुप्त मूल्ये नाहीत) देखील तेथे कॉपी केल्या जातात.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>जुन्या संभाषणांचा इतिहास स्क्रीनवर दिसणार नाही.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>वापरात नसलेले कार्य फोल्डर साठवण ठिकाणी हलवले जातील. गरज पडल्यास Bot ते परत आणेल.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>काहीही हटवले नाही. कारण: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>काहीही हटवले नाही. कारण: {0}. तरीही प्रमाणीकरणाच्या ऑडिट नोंदी 90 दिवसांनंतर कालबाह्य होतात.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>तुम्ही पद्धत निवडून जतन करेपर्यंत काहीही हटवले जाणार नाही.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>साठवण कालावधी</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>संभाषण इतिहास</value></data>

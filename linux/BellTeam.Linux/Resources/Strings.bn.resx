@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS-এ সরান</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive-এ সরান</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>মেয়াদের চেয়ে পুরোনো ডেটা মুছে ফেলা হবে। ফেরানো যাবে না।</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>মেয়াদের চেয়ে পুরোনো ডেটা গন্তব্যে কপি করে যাচাইয়ের পর এই সার্ভার থেকে মুছে ফেলা হবে। ডাউনলোড করা লাইব্রেরি ও তৈরি সামগ্রী কপি না করেই মুছে ফেলা হবে। গন্তব্যে প্রবেশাধিকার থাকা ব্যক্তিরা বিষয়বস্তু পড়তে পারবেন। গন্তব্যের কপিটিই একমাত্র ব্যাকআপ হতে পারে।</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>মেয়াদের চেয়ে পুরোনো ডেটা গন্তব্যে কপি করে যাচাইয়ের পর এই সার্ভার থেকে মুছে ফেলা হবে। ডাউনলোড করা লাইব্রেরি ও তৈরি সামগ্রী কপি না করেই মুছে ফেলা হবে। গন্তব্যে প্রবেশাধিকার থাকা ব্যক্তিরা বিষয়বস্তু পড়তে পারবেন। গন্তব্যের কপিটিই একমাত্র ব্যাকআপ হতে পারে। প্রমাণীকরণের অডিট রেকর্ডও (কলার, আইটেমের নাম, ফোল্ডার, API পাথ; কোনো গোপন মান নয়) সেখানে কপি করা হয়।</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>পুরোনো কথোপকথনের ইতিহাস আর পর্দায় দেখা যাবে না।</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>অব্যবহৃত কাজের ফোল্ডার গন্তব্যে সরানো হবে। দরকার হলে Bot ফিরিয়ে আনবে।</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>কিছুই মোছা হয়নি। কারণ: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>কিছুই মোছা হয়নি। কারণ: {0}. তবে প্রমাণীকরণের অডিট রেকর্ডের মেয়াদ 90 দিন পরে শেষ হয়ে যায়।</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>আপনি একটি পদ্ধতি বেছে সেভ না করা পর্যন্ত কিছুই মোছা হবে না।</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>সংরক্ষণের মেয়াদ</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>কথোপকথনের ইতিহাস</value></data>

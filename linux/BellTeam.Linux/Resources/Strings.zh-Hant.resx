@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>移至 NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>移至 Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>超過保留期間的資料將被刪除，且無法復原。</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>超過保留期間的資料會複製到儲存位置，確認後再從此伺服器刪除。已下載的函式庫與產出不會複製，將直接刪除。能開啟儲存位置的人都可讀取內容。儲存位置中的複本可能是唯一備份。</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>超過保留期間的資料會複製到儲存位置，確認後再從此伺服器刪除。已下載的函式庫與產出不會複製，將直接刪除。能開啟儲存位置的人都可讀取內容。儲存位置中的複本可能是唯一備份。身分驗證稽核記錄（呼叫端、項目名稱、資料夾、API 路徑；不含任何機密值）也會複製到該處。</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>舊對話記錄將不再顯示於畫面。</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>未使用的工作資料夾會移至儲存位置。需要時 Bot 會將其移回。</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>未刪除任何資料。原因：{0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>未刪除任何資料。原因：{0}。但身分驗證稽核記錄仍會在 90 天後過期。</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>在選擇方式並儲存之前，不會刪除任何內容。</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>保留期間</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>對話記錄</value></data>

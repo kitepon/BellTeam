@@ -1237,10 +1237,10 @@ Saya mahu sediakan ini</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Pindah ke NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Pindah ke Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Data yang melebihi tempoh akan dipadam. Tindakan ini tidak boleh dibuat asal.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Data yang melebihi tempoh akan disalin ke destinasi dan dipadam daripada pelayan ini selepas disahkan. Pustaka yang dimuat turun dan hasil jana akan dipadam tanpa disalin. Sesiapa yang boleh membuka destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya sandaran.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Data yang melebihi tempoh akan disalin ke destinasi dan dipadam daripada pelayan ini selepas disahkan. Pustaka yang dimuat turun dan hasil jana akan dipadam tanpa disalin. Sesiapa yang boleh membuka destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya sandaran. Rekod audit pengesahan (pemanggil, nama item, folder, laluan API; tiada nilai rahsia) turut disalin ke sana.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Sejarah perbualan lama tidak lagi dipaparkan pada skrin.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindahkan ke destinasi. Bot akan mengembalikannya apabila diperlukan.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Tiada apa dipadam. Sebab: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Tiada apa dipadam. Sebab: {0}. Rekod audit pengesahan masih luput selepas 90 hari.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Tiada apa-apa dipadam sehingga anda memilih kaedah dan menyimpan.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Tempoh simpanan</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Sejarah perbualan</value></data>

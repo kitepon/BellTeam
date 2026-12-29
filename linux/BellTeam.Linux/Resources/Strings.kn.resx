@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NASಗೆ ಸರಿಸಿ</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Driveಗೆ ಸರಿಸಿ</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಅದನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ನಕಲಿಸಿ, ಪರಿಶೀಲಿಸಿದ ನಂತರ ಈ ಸರ್ವರ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫಲಿತಾಂಶಗಳನ್ನು ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಗಮ್ಯಸ್ಥಾನವನ್ನು ತೆರೆಯಬಲ್ಲವರು ಅದರ ವಿಷಯವನ್ನು ಓದಬಹುದು. ಗಮ್ಯಸ್ಥಾನದ ನಕಲುವೇ ಏಕೈಕ ಬ್ಯಾಕಪ್ ಆಗಿರಬಹುದು.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ನಕಲಿಸಿ, ಪರಿಶೀಲಿಸಿದ ನಂತರ ಈ ಸರ್ವರ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫಲಿತಾಂಶಗಳನ್ನು ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಗಮ್ಯಸ್ಥಾನವನ್ನು ತೆರೆಯಬಲ್ಲವರು ಅದರ ವಿಷಯವನ್ನು ಓದಬಹುದು. ಗಮ್ಯಸ್ಥಾನದ ನಕಲುವೇ ಏಕೈಕ ಬ್ಯಾಕಪ್ ಆಗಿರಬಹುದು. ದೃಢೀಕರಣದ ಆಡಿಟ್ ದಾಖಲೆಗಳನ್ನೂ (ಕರೆ ಮಾಡಿದವರು, ಐಟಂ ಹೆಸರುಗಳು, ಫೋಲ್ಡರ್‌ಗಳು, API ಮಾರ್ಗಗಳು; ಯಾವುದೇ ರಹಸ್ಯ ಮೌಲ್ಯಗಳಿಲ್ಲ) ಅಲ್ಲಿಗೆ ನಕಲಿಸಲಾಗುತ್ತದೆ.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ಹಳೆಯ ಸಂಭಾಷಣೆ ಇತಿಹಾಸ ಇನ್ನು ಪರದೆಯಲ್ಲಿ ಕಾಣಿಸುವುದಿಲ್ಲ.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ಬಳಸದ ಕೆಲಸದ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ಸರಿಸಲಾಗುತ್ತದೆ. ಬೇಕಾದಾಗ Bot ಅವನ್ನು ಮರಳಿ ತರುತ್ತದೆ.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>ಏನನ್ನೂ ಅಳಿಸಿಲ್ಲ. ಕಾರಣ: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ಏನನ್ನೂ ಅಳಿಸಿಲ್ಲ. ಕಾರಣ: {0}. ಆದರೂ ದೃಢೀಕರಣದ ಆಡಿಟ್ ದಾಖಲೆಗಳು 90 ದಿನಗಳ ನಂತರ ಅವಧಿ ಮುಗಿಯುತ್ತವೆ.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>ನೀವು ವಿಧಾನವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ಉಳಿಸುವವರೆಗೆ ಯಾವುದನ್ನೂ ಅಳಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>ಉಳಿಸುವ ಅವಧಿ</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>ಸಂಭಾಷಣೆ ಇತಿಹಾಸ</value></data>

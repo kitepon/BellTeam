@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>ย้ายไป NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>ย้ายไป Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาจะถูกลบและกู้คืนไม่ได้</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาจะถูกคัดลอกไปยังปลายทาง ตรวจสอบแล้วจึงลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและผลงานที่สร้างจะถูกลบโดยไม่คัดลอก ผู้ที่เปิดปลายทางได้จะอ่านข้อมูลได้ และสำเนาที่ปลายทางอาจเป็นข้อมูลสำรองเพียงชุดเดียว</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาจะถูกคัดลอกไปยังปลายทาง ตรวจสอบแล้วจึงลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและผลงานที่สร้างจะถูกลบโดยไม่คัดลอก ผู้ที่เปิดปลายทางได้จะอ่านข้อมูลได้ และสำเนาที่ปลายทางอาจเป็นข้อมูลสำรองเพียงชุดเดียว บันทึกการตรวจสอบการยืนยันตัวตน (ผู้เรียก ชื่อรายการ โฟลเดอร์ และพาธ API โดยไม่มีค่าลับ) จะถูกคัดลอกไปที่นั่นด้วย</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ประวัติการสนทนาเก่าจะไม่แสดงบนหน้าจออีก</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>โฟลเดอร์งานที่ไม่ได้ใช้จะถูกย้ายไปยังปลายทาง Bot จะนำกลับมาเมื่อจำเป็น</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>ไม่ได้ลบอะไร เหตุผล: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ไม่ได้ลบอะไร เหตุผล: {0} อย่างไรก็ตาม บันทึกการตรวจสอบการยืนยันตัวตนยังคงหมดอายุหลังจาก 90 วัน</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>จะไม่มีการลบข้อมูลใดจนกว่าคุณจะเลือกวิธีและบันทึก</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>ระยะเวลาเก็บ</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>ประวัติการสนทนา</value></data>
