@@ -81,7 +81,7 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 
 ### lattice (archived plans)
 
-Lattice 0.140.0 or later, its [offload port](https://github.com/kitepon/Lattice/blob/main/docs/architecture/dfd-store-offload.md) (`todo archive list / export / remove`). Not built; the kind stays unlisted until it is. An item is one archived plan of one chart, `item_id = <project_id>#<plan_key>`. Only Lattice reads or writes the Store.
+Lattice 0.140.0 or later, its [offload port](https://github.com/kitepon/Lattice/blob/main/docs/architecture/dfd-store-offload.md) (`todo archive list / export / remove`). Built: the module port and the adapter; released by `r1-molly-release-lattice-kind`. Any Body release after the adapter is in `main` lists the kind, so it enters `main` only once the release floor below holds. An item is one archived plan of one chart, `item_id = <project_id>#<plan_key>`. Only Lattice reads or writes the Store.
 
 ```mermaid
 flowchart LR
@@ -111,7 +111,7 @@ flowchart LR
 | `remove`, delete mode | the run passes its own `before` (a small change in `run.mjs`), which Lattice checks again under its lock. No export; cannot be undone |
 | `gone` | not counted. Copies already sent stay; the one that restores is the one whose `export.json` digest equals the digest `gone` carries |
 
-The run reads the policy again before each kind, so a `never` saved during a long run counts.
+The run reads the policy again before each kind, so a `never` saved during a long run counts; a method or destination changed meanwhile ends the run and takes effect at the next one.
 
 **What the Owner sees.** Titles, state, dates and connections stay in the history; details, notes, assignee, done condition and design memo go. A history card carries Lattice's `stored` mark as an optional key and apps show "moved to storage" or "deleted", not an empty memo. The seat answer to `todo show` says where the copy is instead of naming `todo archive restore`. The released Apple, Windows, Linux and Android apps show this row before the kind is listed (the Linux period label "Charts" becomes "Finished plans"):
 
