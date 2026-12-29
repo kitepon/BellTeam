@@ -176,7 +176,7 @@ export class AitermClient {
   prepareAuthConnection() { return authCapability(this) }
 
   async call(name, args = {}, options = {}) {
-    const { signal, env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv, cloneEnv } = options
+    const { signal, timeoutMs, env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv, cloneEnv } = options
     // seat-clones s2: only a local agent_launch into the clone folder, with exactly the three names.
     if (Object.hasOwn(options, 'cloneEnv') && (name !== 'agent_launch' || args.terminal || args.remote || !(env || launchProject)
       || args.cwd !== (cloneLaunchCwd(launchProject ?? cloneEnv?.THROUGHLINE_PROJECT_PATH, cloneEnv) ?? false)))
@@ -333,7 +333,8 @@ export class AitermClient {
         : name === 'agent_launch' ? { timeout: SEND_TIMEOUT_MS }
         // agent_wait holds the request for wait_ms (up to 600 s), far past the SDK's 60 s default.
         // signal cancels the request in Aiterm, so a stopped watch leaves no 600 s call behind (quiesce waits for it).
-        : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000, ...(signal ? { signal } : {}) } : undefined) }
+        : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000, ...(signal ? { signal } : {}) }
+        : timeoutMs ? { timeout: timeoutMs } : undefined) }
       catch (error) {
         const end = childEnds.get(callClient)
         const captured = captureMcpRequest(error, 'call', name)

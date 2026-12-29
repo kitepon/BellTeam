@@ -90,7 +90,7 @@ test('既存Bot.sessionのlaunchを観測し、同scopeのagent_goalからnative
   assert.deepEqual(snapshot.binding, binding)
   assert.deepEqual(snapshot.goal, goal)
   assert.equal(snapshot.availability, 'available')
-  assert.deepEqual(calls, [['agent_goal', { session_id: 'owned-seat', launch_id: launch, action: 'inspect' }, {}]])
+  assert.deepEqual(calls, [['agent_goal', { session_id: 'owned-seat', launch_id: launch, action: 'inspect' }, { timeoutMs: 15_000 }]])
   assert.equal(snapshot.capabilities.pause, true)
   assert.equal(snapshot.capabilities.resume, false)
   assert.equal(snapshot.capabilities.create, false)

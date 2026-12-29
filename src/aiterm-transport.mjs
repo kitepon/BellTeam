@@ -43,6 +43,9 @@ export { AitermClient } from './aiterm-client.mjs'
 export { runWaitProcess } from './aiterm-wait-process.mjs'
 export { completedThroughlineTurns, latestThroughlineHandoffContext, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 
+// control-details.md: reads a screen waits on; the MCP SDK cancels them in Aiterm at this limit.
+const INSPECT_READ = Object.freeze({ timeoutMs: 15_000 })
+
 const HARNESS = new Map([
   ['claude', 'claude-code'],
   ['codex', 'codex-cli'],
@@ -557,7 +560,7 @@ export class AitermTransport {
   async readScreen(bot, { history = false } = {}) {
     let result
     try {
-      const acp = await this.seatAcpEvidence(bot, { observe: true })
+      const acp = await this.seatAcpEvidence(bot, { observe: true, options: INSPECT_READ })
       if (acp) {
         const { observation } = acp
         const machine = observation?.harness === acp.harness
@@ -565,7 +568,7 @@ export class AitermTransport {
       }
       result = await this.client.call('pty_read', {
         session_id: this.session(bot), screen: true, raw: true, timeout: 0, lines: history ? 10000 : 40,
-      })
+      }, INSPECT_READ)
     } catch (error) {
       console.error('Screen read failed', error)
       return { online: false, screen: '', machine: false }
@@ -1616,8 +1619,8 @@ export class AitermTransport {
   }
 
   // セッションの状態と活動をAitermに観測させる。cursorを渡すと、前回の観測からの変化も返る。
-  async observe(bot, cursor) {
-    const result = await this.client.call('pty_observe', { session_id: this.session(bot), ...(cursor ? { cursor } : {}) })
+  async observe(bot, cursor, options) {
+    const result = await this.client.call('pty_observe', { session_id: this.session(bot), ...(cursor ? { cursor } : {}) }, options)
     return result.structuredContent
   }
 
@@ -1640,10 +1643,10 @@ export class AitermTransport {
     const runtime = { route: isRemoteBot(target) ? 'remote' : 'local', generation }
     let observe = null
     try {
-      observe = (await lease.client.call('pty_observe', { session_id })).structuredContent
+      observe = (await lease.client.call('pty_observe', { session_id }, INSPECT_READ)).structuredContent
       if (generation !== undefined && observe?.schema === OBSERVE_RESULT_SCHEMA && observe.session_id === session_id && observe.launch_id
         && runtime.route === 'local' && typeof lease.client.readToolSchemas === 'function') {
-        const list = (await lease.client.call('pty_list')).structuredContent
+        const list = (await lease.client.call('pty_list', undefined, INSPECT_READ)).structuredContent
         const sameLaunch = list?.schema === 'aiterm.pty-list-result.v1' && Array.isArray(list.sessions)
           && list.sessions.some(row => row?.session_id === session_id && row.launch_id === observe.launch_id && row.harness === observe.harness)
         if (sameLaunch) {
@@ -1697,7 +1700,7 @@ export class AitermTransport {
   async seatInspect(bot) {
     const target = this.resolveBot?.(bot.id) ?? bot
     const session_id = this.session(target)
-    const observe = (await this.client.call('pty_observe', { session_id }).catch(() => null))?.structuredContent
+    const observe = (await this.client.call('pty_observe', { session_id }, INSPECT_READ).catch(() => null))?.structuredContent
     const observedHarness = observe?.harness ?? null
     const liveMachine = observe?.exists === true && isMachineHarness(observedHarness)
       && !['dead', 'missing', 'hibernated'].includes(observe.state)
@@ -1716,19 +1719,19 @@ export class AitermTransport {
     }
     if (!liveMachine) return base
 
-    const initialRead = (await this.client.call('stream_read', { session_id, max_lines: 1, wait_ms: 0 }).catch(() => null))?.structuredContent
+    const initialRead = (await this.client.call('stream_read', { session_id, max_lines: 1, wait_ms: 0 }, INSPECT_READ).catch(() => null))?.structuredContent
     if (initialRead?.state?.effective) base.effective = initialRead.state.effective
 
     const queryControl = async (line, matchResponse) => {
       try {
-        const before = (await this.client.call('stream_read', { session_id, max_lines: 1000, wait_ms: 0 }))?.structuredContent
+        const before = (await this.client.call('stream_read', { session_id, max_lines: 1000, wait_ms: 0 }, INSPECT_READ))?.structuredContent
         let cursor = before?.cursor
         const sent = (await this.client.call('stream_send', { session_id, lines: [line] }))?.structuredContent
         const reqId = sent?.items?.[0]?.request_id
         if (!reqId) return null
         const deadline = Date.now() + 1500
         while (Date.now() < deadline) {
-          const poll = (await this.client.call('stream_read', { session_id, ...(cursor ? { cursor } : {}), max_lines: 200, wait_ms: 300 }))?.structuredContent
+          const poll = (await this.client.call('stream_read', { session_id, ...(cursor ? { cursor } : {}), max_lines: 200, wait_ms: 300 }, INSPECT_READ))?.structuredContent
           if (poll?.cursor) cursor = poll.cursor
           for (const raw of poll?.lines ?? []) {
             if (!raw.includes(reqId)) continue
@@ -1769,9 +1772,18 @@ export class AitermTransport {
     return base
   }
 
+  // control-details.md Goal: what is known about a terminal seat without a native call; null = a body seat.
+  async goalSeat(bot) {
+    if (!isRemoteBot(bot)) return null
+    const session = this.session(bot)
+    const live = this.workState.live(bot.id, session)
+    // routes.of names a seat launched on Aiterm's `remote` input (agent_goal cannot reach it); a terminal-bound seat has none.
+    return { live, remoteRoute: live !== false && await this.remoteSeats?.routes.of(session) != null }
+  }
+
   // Goal一覧の対象だけをまとめて読む。Goal本体と変更権限は、このsnapshotから作らない。
   async goalTargets(bots) {
-    const result = (await this.client.call('pty_list')).structuredContent
+    const result = (await this.client.call('pty_list', undefined, INSPECT_READ)).structuredContent
     if (result?.schema !== 'aiterm.pty-list-result.v1' || !Array.isArray(result.sessions)
       || !Number.isFinite(Date.parse(result.observed_at))) throw new Error('GOAL_TARGETS_INVALID')
     const sessions = new Map()
@@ -2199,8 +2211,9 @@ export class AitermTransport {
           failureStatusSaved = true
           if (!limited && !job.stopped && !awaitingUser && !swapped && !remoteProof && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE') await this.noticeSenderOfFailure(info, bot, stage, error)
           if (!acknowledged && !job.stopped && !awaitingUser && !swapped && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE' && !remoteProof
-            // remote-seat.md: a receipted launch failure is filed once, by direct-receipt-assembly (SERVER_DELIVERY_LAUNCH_FAILED).
-            && !(durableReceipt && stage === 'BOT_LAUNCH_FAILED')) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error))
+            // delivery-failure-report.md: the receipt holder (direct-receipt-assembly) is the only reporter of its delivery.
+            && !durableReceipt) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error),
+              { accepted: tracking.length > 0, outcomeUnknown: sendOutcomeUnknown(error) })
         } catch (callbackError) { if (!conversationDelivery) throw callbackError }
         finally { if (!acknowledged) rejectAcceptance(error) }
         throw error
@@ -2449,15 +2462,15 @@ export class AitermTransport {
       : this.claudeAccountBot(bot) && codexAccountSession(bot.id, session) ? 'codex-cli' : HARNESS.get(bot.harness)
   }
 
-  async seatAcpEvidence(bot, { observe = false } = {}) {
+  async seatAcpEvidence(bot, { observe = false, options } = {}) {
     const record = (await this.readRuntimeLaunches())[this.session(bot)]
     const effective = record?.fallback ? record.harness : HARNESS.get(bot.harness)
     const recorded = effective === 'antigravity-machine' ? effective
       : record?.machine === true ? OPTIONAL_ACP.get(record.harness) : null
-    if (recorded) return { harness: recorded, observation: observe ? await this.observeForDispatch(bot) : null }
+    if (recorded) return { harness: recorded, observation: observe ? await this.observeForDispatch(bot, undefined, null, options) : null }
     const harness = OPTIONAL_ACP.get(effective)
     if (record || !harness) return null
-    const observation = await this.observeForDispatch(bot)
+    const observation = await this.observeForDispatch(bot, undefined, null, options)
     return observation?.exists === true && observation.harness === harness ? { harness, observation } : null
   }
 
@@ -2980,24 +2993,28 @@ export class AitermTransport {
 
   // One filing per delivery and stage: a durable receipt re-asks a not-started launch every ~1 s, and each attempt filed again
   // (BugHub 7681ba25 reached 11,997 from a few deliveries retried for up to an hour). The retry itself belongs to the receipt drain.
-  async recordDeliveryFailure(botId, deliveryId, code, cause = {}) {
+  async recordDeliveryFailure(botId, deliveryId, code, cause = {}, { accepted = false, outcomeUnknown = false } = {}) {
     const key = `${botId}|${deliveryId}|${code}`
     if (this.filedDeliveryFailures.has(key)) return
     this.filedDeliveryFailures.add(key)
     // shortcut: oldest-first drop at 2000 keys; a very old delivery that fails again after that is filed once more.
     if (this.filedDeliveryFailures.size > 2000) this.filedDeliveryFailures.delete(this.filedDeliveryFailures.values().next().value)
     try {
-      await this.reportError({ code: 'SERVER_TURN_TRACKING_FAILED', module: 'queue',
+      // delivery-failure-report.md: TURN_TRACKING only for accepted input.
+      const report = accepted ? 'SERVER_TURN_TRACKING_FAILED' : outcomeUnknown ? 'SERVER_DELIVERY_OUTCOME_UNKNOWN'
+        : ['BOT_LAUNCH_FAILED', 'RESTART_RESUME_UNCONFIRMED'].includes(code) ? 'SERVER_DELIVERY_LAUNCH_FAILED'
+          : code === 'BOT_SEND_FAILED' ? 'SERVER_DELIVERY_SEND_FAILED' : 'SERVER_DELIVERY_FAILED'
+      await this.reportError({ code: report, module: 'queue',
         diagnostic_log: JSON.stringify({ stage: 'delivery', botId, deliveryId, code, ...cause }) })
     } catch { /* Diagnostic failure never changes admission. */ }
   }
 
-  async observeForDispatch(bot, check = () => {}, remote = null) {
+  async observeForDispatch(bot, check = () => {}, remote = null, options) {
     let observed
     try {
       observed = remote
         ? (await this.client.call('pty_observe', { session_id: this.session(bot), remote })).structuredContent
-        : await this.observe(bot)
+        : await this.observe(bot, undefined, options)
     }
     catch { check(); return null }
     check()
