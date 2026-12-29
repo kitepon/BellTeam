@@ -19,6 +19,20 @@ struct BotPresenceDot: View {
     }
 }
 
+/// `×N` before a member's name while it runs clones. Never truncates; the name gives up the width.
+struct CloneCountBadge: View {
+    let total: Int
+
+    var body: some View {
+        Text(verbatim: "×\(total)")
+            .font(.system(size: 11, weight: .bold))
+            .foregroundStyle(BellTheme.violetText)
+            .padding(.horizontal, 6).padding(.vertical, 1)
+            .background(BellTheme.pill(BellTheme.violet), in: Capsule())
+            .fixedSize()
+    }
+}
+
 struct BotFastModeBadge: View {
     var body: some View {
         Text("⚡ ファスト")
