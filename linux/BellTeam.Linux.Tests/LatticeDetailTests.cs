@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BellTeam.Core;
@@ -44,6 +45,33 @@ public sealed class LatticeDetailTests
                 Assert.True(at.X >= 0 && at.Y >= 0 && at.X + panel.Bounds.Width <= width + .5 && at.Y + panel.Bounds.Height <= height + .5, $"{width}x{height}: {at} {panel.Bounds.Size}");
                 Assert.True(panel.Bounds.Height >= Math.Min(height, LatticeDetailPanel.Tall) / 2, $"{width}x{height}: {panel.Bounds.Size}");
             }
+        }
+        finally { window.Close(); }
+    });
+
+    // A redraw restores the focus; the focus must not scroll the body to the focused control.
+    [Fact]
+    public Task ARedrawWithFocusInTheDetailKeepsTheReadingPlace() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Width = 900, Height = 600 };
+        try
+        {
+            window.Show(); window.OpenChart("lattice");
+            var chart = window.Chart!;
+            for (var wait = 0; wait < 100 && chart.Feed.Snapshot is null; wait++) await Task.Delay(20);
+            window.UpdateLayout();
+            void Settle() { window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); window.UpdateLayout(); }
+            chart.OpenDetail("p1/t08", morph: false); Settle();
+            var panel = window.GetVisualDescendants().OfType<LatticeDetailPanel>().Single();
+            Button All() => panel.GetVisualDescendants().OfType<Button>().Single(button => button.Tag as string == "all:memo");
+            All().Focus(); All().RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            var body = panel.GetVisualDescendants().OfType<ScrollViewer>().Single(view => view.Content is StackPanel);
+            body.Offset = new Vector(0, 900); Settle();
+            Assert.True(All().IsFocused); Assert.Equal(900, body.Offset.Y);
+            chart.OpenDetail("p1/t08", morph: false); Settle();
+            Assert.True(All().IsFocused); Assert.Equal(900, body.Offset.Y);
         }
         finally { window.Close(); }
     });

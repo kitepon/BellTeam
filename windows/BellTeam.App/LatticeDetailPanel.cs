@@ -72,7 +72,15 @@ internal sealed class LatticeDetailPanel : Border
         Links(detail);
         Record(detail, decision);
         FitTitle();
-        if (focused is not null) Tagged(this, focused)?.Focus();
+        if (focused is not null && Tagged(this, focused) is { } again) Refocus(again);
+    }
+    // Focusing a control asks the scroll viewer to bring it into view; restoring the focus of a redraw must leave the reading place alone.
+    private void Refocus(FrameworkElement again)
+    {
+        RequestBringIntoViewEventHandler stay = (_, e) => e.Handled = true;
+        body.AddHandler(RequestBringIntoViewEvent, stay);
+        again.Focus();
+        body.RemoveHandler(RequestBringIntoViewEvent, stay);
     }
     private bool IsInside(DependencyObject at) { for (var node = at; node is not null; node = LogicalTreeHelper.GetParent(node) ?? VisualTreeHelper.GetParent(node)) if (ReferenceEquals(node, this)) return true; return false; }
     private static FrameworkElement? Tagged(DependencyObject root, string tag)
