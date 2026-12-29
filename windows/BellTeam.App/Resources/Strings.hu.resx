@@ -1223,4 +1223,50 @@ Szeretném ezt beállítani.</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>A hivatalos bejelentkezési oldal előkészítése…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>A BellTeam szerver Macen, Windows PC-n vagy Linuxon fut (telefonon önmagában nem). Ha már fut, írd be az URL-t az előző képernyőn.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>A szervertelepítési útmutató, a segítővel végzett kezdeti beállítás, a megtekintés és az exportálás ingyenes.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Törlés (alapértelmezett)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Megőrzési idő</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Beszélgetési előzmények</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Munkamappák</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI-futtatási naplók</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Letöltött könyvtárak és létrehozott fájlok</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Befejezett feladatok</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} nap</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Korlátlan</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>A megadott időnél régebbi adatok törlődnek. Ez nem vonható vissza.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>A megadott időnél régebbi adatokat a célhelyre másoljuk, majd ellenőrzés után töröljük erről a szerverről. A letöltött könyvtárakat és a létrehozott fájlokat másolás nélkül töröljük. Aki hozzáfér a célhelyhez, elolvashatja az adatokat. Előfordulhat, hogy csak a célhelyen marad másolat.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>A régi beszélgetési előzmények többé nem jelennek meg.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>A nem használt munkamappákat a célhelyre helyezzük át. Szükség esetén a Bot visszahelyezi őket.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Semmit sem töröltünk. Ok: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Mentés</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-beállítások</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Szerver</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Megosztás neve</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Mappa</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Felhasználónév</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Jelszó</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Kapcsolat tesztelése</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Használható</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive beállításai</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Bejelentkezés</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>A bejelentkezési képernyőn add meg ezt a kódot: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Bejelentkezési oldal megnyitása</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Utolsó futtatás: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Törölve: {0} · Áthelyezve: {1} · Sikertelen: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Ezen a szerveren az adatmegőrzési beállítások nem érhetők el.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Betöltés…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Nem sikerült betölteni a beállításokat: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Nincs beállítva célhely</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>A célhely nem érhető el</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Nem sikerült bejelentkezni a célhelyre</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>A megosztott mappa nem található</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>A célhely eltér a beállítottól</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Várakozás a bejelentkezés befejezésére</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>A bejelentkezést elutasították</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>A bejelentkezési idő lejárt</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Nincs szabad hely a célhelyen</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Nem lehet írni a célhelyre</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>A másolat nem egyezik az eredetivel</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>A megőrzési idő beállításai nem olvashatók</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Hiba történt a célhelyen</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Amíg nem választ és ment egy módszert, semmit sem törlünk.</value></data>
 </root>

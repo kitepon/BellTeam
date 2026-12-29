@@ -1223,4 +1223,50 @@
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>กำลังเตรียมหน้าเข้าสู่ระบบทางการ…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>เซิร์ฟเวอร์ BellTeam ทำงานบน Mac, Windows PC หรือ Linux (ใช้มือถืออย่างเดียวไม่ได้) หากเซิร์ฟเวอร์ทำงานอยู่แล้ว ให้กรอก URL ในหน้าก่อนหน้า</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>คู่มือติดตั้งเซิร์ฟเวอร์ การตั้งค่าเริ่มต้นกับผู้แนะนำ การดูและส่งออกข้อมูล ใช้ได้ฟรี</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>ลบ (ค่าเริ่มต้น)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>ระยะเวลาเก็บข้อมูล</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>ประวัติการสนทนา</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>โฟลเดอร์ทำงาน</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>บันทึกการทำงานของ AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>ไลบรารีที่ดาวน์โหลดและไฟล์ที่สร้างขึ้น</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>งานที่เสร็จแล้ว</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} วัน</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>ไม่มีกำหนด</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>ข้อมูลที่เกินระยะเวลาจะถูกลบและกู้คืนไม่ได้</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ข้อมูลที่เกินระยะเวลาจะถูกคัดลอกไปยังปลายทางและตรวจสอบก่อนลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและไฟล์ที่สร้างขึ้นจะถูกลบโดยไม่คัดลอก ผู้ที่เข้าถึงปลายทางได้จะอ่านข้อมูลได้ สำเนาที่ปลายทางอาจเป็นสำเนาเดียวที่เหลืออยู่</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>ประวัติการสนทนาเก่าจะไม่แสดงบนหน้าจออีก</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>โฟลเดอร์ทำงานที่ไม่ได้ใช้จะถูกย้ายไปยังปลายทาง เมื่อจำเป็น Bot จะย้ายกลับมา</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ไม่ได้ลบข้อมูลใด ๆ เหตุผล: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>บันทึก</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>การตั้งค่า NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>เซิร์ฟเวอร์</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>ชื่อแชร์</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>โฟลเดอร์</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>ชื่อผู้ใช้</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>รหัสผ่าน</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>เชื่อมต่อและตรวจสอบ</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>พร้อมใช้งาน</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>การตั้งค่า Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>เข้าสู่ระบบ</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>ป้อนรหัสนี้ในหน้าลงชื่อเข้าใช้: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>เปิดหน้าเข้าสู่ระบบ</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>ทำงานล่าสุด: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>ลบ {0} รายการ・ย้าย {1} รายการ・ล้มเหลว {2} รายการ</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>เซิร์ฟเวอร์นี้ไม่รองรับการตั้งค่าจัดการข้อมูลเก่า</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>กำลังโหลด…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>โหลดการตั้งค่าไม่ได้: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>ยังไม่ได้ตั้งค่าปลายทาง</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>เชื่อมต่อปลายทางไม่ได้</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>เข้าสู่ระบบปลายทางไม่สำเร็จ</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>ไม่พบโฟลเดอร์ที่แชร์</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>ปลายทางไม่ตรงกับที่ตั้งค่าไว้</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>กำลังรอให้เข้าสู่ระบบเสร็จ</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>การเข้าสู่ระบบถูกปฏิเสธ</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>การเข้าสู่ระบบหมดเวลาแล้ว</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>พื้นที่ปลายทางเต็ม</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>เขียนข้อมูลไปยังปลายทางไม่ได้</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>ตรวจสอบแล้วพบว่าสำเนาไม่ตรงกับต้นฉบับ</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>อ่านการตั้งค่าระยะเวลาเก็บข้อมูลไม่ได้</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>เกิดข้อผิดพลาดที่ปลายทาง</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>จะไม่ลบอะไรจนกว่าจะเลือกวิธีและบันทึก</value></data>
 </root>

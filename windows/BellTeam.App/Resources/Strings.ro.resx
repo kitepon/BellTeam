@@ -1223,4 +1223,50 @@ Vreau să configurez asta</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Se pregătește ecranul oficial de autentificare…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Serverul BellTeam rulează pe Mac, PC cu Windows sau Linux (nu poate rula doar pe telefon). Dacă rulează deja, introdu URL-ul pe ecranul anterior.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Ghidul de instalare a serverului, configurarea inițială cu ghidul, vizualizarea și exportul sunt gratuite.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Ștergere (implicit)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Perioada de păstrare</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Istoricul conversațiilor</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Foldere de lucru</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Jurnale de execuție AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Biblioteci descărcate și fișiere generate</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Sarcini finalizate</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} zile</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Fără termen</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Datele mai vechi decât perioada stabilită vor fi șterse definitiv.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Datele mai vechi decât perioada stabilită vor fi copiate la destinație, verificate și apoi șterse de pe acest server. Bibliotecile descărcate și fișierele generate vor fi șterse fără a fi copiate. Oricine are acces la destinație poate citi conținutul. Copia de la destinație poate fi singura rămasă.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Istoricul conversațiilor vechi nu va mai fi afișat.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folderele de lucru neutilizate vor fi mutate la destinație. Botul le va readuce când va fi nevoie.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nu s-a șters nimic. Motiv: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Salvează</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Setări NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Nume partajare</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nume de utilizator</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Parolă</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Conectează și verifică</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Disponibil</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Setări Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Autentificare</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Introdu acest cod pe ecranul de autentificare: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Deschide autentificarea</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Ultima execuție: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Șterse: {0} · Mutate: {1} · Eșuate: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Setările pentru datele vechi nu sunt disponibile pe acest server.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Se încarcă…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Nu s-au putut încărca setările: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Destinația nu este configurată</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Nu se poate realiza conexiunea la destinație</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Autentificarea la destinație a eșuat</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Folderul partajat nu a fost găsit</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Destinația diferă de cea configurată inițial</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Se așteaptă finalizarea autentificării</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Autentificarea a fost refuzată</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Timpul pentru autentificare a expirat</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Nu mai este spațiu liber la destinație</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Nu se poate scrie la destinație</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Copia nu corespunde originalului</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nu se pot citi setările perioadei de păstrare</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>A apărut o eroare la destinație</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nu se șterge nimic până nu alegi și salvezi metoda.</value></data>
 </root>

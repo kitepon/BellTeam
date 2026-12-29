@@ -1223,4 +1223,50 @@
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>अधिकृत लॉग इन स्क्रीन तयार होत आहे…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam सर्व्हर Mac, Windows PC किंवा Linux वर चालतो (फक्त स्मार्टफोनवर चालत नाही). सर्व्हर सुरू असल्यास मागील स्क्रीनवर URL टाका.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>सर्व्हर स्थापनेचे मार्गदर्शन, मार्गदर्शकासह प्रारंभिक सेटअप, पाहणे आणि निर्यात करणे मोफत आहे</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>हटवा (डीफॉल्ट)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>साठवण कालावधी</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>संभाषणाचा इतिहास</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>कामाचे फोल्डर</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI च्या कार्यवाहीच्या नोंदी</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>डाउनलोड केलेल्या लायब्ररी आणि तयार झालेल्या फाइल्स</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>पूर्ण झालेली कामे</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} दिवस</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>मुदत नाही</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>ठरवलेल्या कालावधीपेक्षा जुना डेटा हटवला जाईल. तो परत मिळवता येणार नाही.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ठरवलेल्या कालावधीपेक्षा जुना डेटा साठवण ठिकाणी कॉपी केला जाईल आणि पडताळणीनंतर या सर्व्हरवरून हटवला जाईल. डाउनलोड केलेल्या लायब्ररी आणि तयार झालेल्या फाइल्स कॉपी न करता हटवल्या जातील. साठवण ठिकाणी प्रवेश असलेले लोक त्यातील मजकूर वाचू शकतात. तिथली प्रत ही एकमेव शिल्लक प्रत असू शकते.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>जुन्या संभाषणांचा इतिहास यापुढे स्क्रीनवर दिसणार नाही.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>वापरात नसलेले कामाचे फोल्डर साठवण ठिकाणी हलवले जातील. गरज पडल्यावर Bot ते परत आणेल.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>काहीही हटवलेले नाही. कारण: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>जतन करा</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS सेटिंग्ज</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>सर्व्हर</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>शेअरचे नाव</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>फोल्डर</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>वापरकर्तानाव</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>पासवर्ड</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>जोडून तपासा</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>वापरासाठी तयार</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive सेटिंग्ज</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>साइन इन करा</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>साइन इन स्क्रीनवर हा कोड टाका: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>साइन इन स्क्रीन उघडा</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>शेवटची कार्यवाही: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>हटवले {0} · हलवले {1} · अयशस्वी {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>या सर्व्हरवर जुन्या डेटाची सेटिंग्ज उपलब्ध नाहीत.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>लोड होत आहे…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>सेटिंग्ज लोड करता आली नाहीत: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>साठवण ठिकाण सेट केलेले नाही</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>साठवण ठिकाणाशी जोडता येत नाही</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>साठवण ठिकाणी साइन इन करता आले नाही</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>शेअर केलेला फोल्डर सापडला नाही</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>हे आधी सेट केलेले साठवण ठिकाण नाही</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>साइन इन पूर्ण होण्याची प्रतीक्षा आहे</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>साइन इन नाकारले गेले</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>साइन इनची मुदत संपली</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>साठवण ठिकाणी जागा शिल्लक नाही</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>साठवण ठिकाणी डेटा लिहिता येत नाही</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>पडताळणीत प्रत मूळ डेटाशी जुळली नाही</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>साठवण कालावधीची सेटिंग्ज वाचता येत नाहीत</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>साठवण ठिकाणी त्रुटी आली</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>पद्धत निवडून जतन करेपर्यंत काहीही हटवले जाणार नाही.</value></data>
 </root>

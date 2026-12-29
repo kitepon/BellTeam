@@ -1223,4 +1223,50 @@ Vorrei configurarlo</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Preparazione della schermata di accesso ufficiale…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Il server BellTeam richiede un Mac, un PC Windows o Linux. Uno smartphone da solo non basta. Se il server è già attivo, inserisci l’URL nella schermata precedente.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>La guida all’installazione del server, la configurazione iniziale con la guida, la consultazione e l’esportazione sono gratuite.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Elimina (predefinito)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Periodo di conservazione</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Cronologia chat</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Cartelle di lavoro</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Registri di esecuzione IA</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Librerie scaricate e file generati</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Attività completate</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} giorni</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Senza scadenza</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>I dati più vecchi del periodo indicato verranno eliminati. L’operazione è irreversibile.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>I dati più vecchi del periodo indicato verranno copiati nella destinazione, verificati e poi eliminati da questo server. Le librerie scaricate e i file generati verranno eliminati senza copiarli. Chi ha accesso alla destinazione può leggerne il contenuto. La copia nella destinazione potrebbe essere l’unica disponibile.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Le conversazioni meno recenti non saranno più visibili.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Le cartelle di lavoro inutilizzate verranno spostate nella destinazione. Il Bot le ripristinerà quando necessario.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nessun dato eliminato. Motivo: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Salva</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Impostazioni NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Nome condivisione</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Cartella</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nome utente</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Connetti e verifica</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Disponibile</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Impostazioni Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Accedi</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Inserisci questo codice nella schermata di accesso: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Apri schermata di accesso</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Ultima esecuzione: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Eliminati: {0} · Spostati: {1} · Errori: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Le impostazioni di conservazione dei dati non sono disponibili su questo server.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Caricamento…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Impossibile caricare le impostazioni: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Destinazione non configurata</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Destinazione non raggiungibile</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Accesso alla destinazione non riuscito</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Cartella condivisa non trovata</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>La destinazione è diversa da quella configurata</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>In attesa del completamento dell’accesso</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Accesso negato</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Tempo per l’accesso scaduto</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Spazio esaurito nella destinazione</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Impossibile scrivere nella destinazione</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>La copia non corrisponde all’originale</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Impossibile leggere le impostazioni di conservazione</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Si è verificato un errore nella destinazione</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Non verrà eliminato nulla finché non scegli e salvi una modalità.</value></data>
 </root>

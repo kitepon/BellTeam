@@ -1223,4 +1223,50 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Valmistellaan virallista kirjautumissivua…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam-palvelin toimii Mac-, Windows- tai Linux-tietokoneella. Pelkkä puhelin ei riitä. Jos palvelin on jo käynnissä, syötä URL edellisessä näkymässä.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Palvelimen asennusohjeet, alkuasetukset oppaan kanssa, katselu ja vienti ovat maksuttomia</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Poista (oletus)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Säilytysaika</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Keskusteluhistoria</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Työkansiot</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Tekoälyn suorituslokit</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Ladatut kirjastot ja tuotokset</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Valmiit tehtävät</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} pv</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Ei aikarajaa</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Säilytysajan ylittäneet tiedot poistetaan. Poistoa ei voi kumota.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Säilytysajan ylittäneet tiedot kopioidaan kohteeseen ja poistetaan tältä palvelimelta, kun kopio on tarkistettu. Ladatut kirjastot ja tuotokset poistetaan kopioimatta. Kaikki, joilla on pääsy kohteeseen, voivat lukea sen sisällön. Kohteessa oleva kopio voi jäädä ainoaksi kappaleeksi.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Vanha keskusteluhistoria ei enää näy näytöllä.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Käyttämättömät työkansiot siirretään kohteeseen. Bot palauttaa ne tarvittaessa.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Mitään ei poistettu. Syy: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Tallenna</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-asetukset</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Palvelin</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Jaon nimi</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Kansio</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Käyttäjänimi</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Salasana</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Testaa yhteys</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Käyttövalmis</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive ‑asetukset</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Kirjaudu sisään</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Anna tämä koodi kirjautumisnäytössä: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Avaa kirjautumisnäyttö</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Viimeisin suoritus: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Poistettu {0} · Siirretty {1} · Epäonnistunut {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Tietojen säilytysasetukset eivät ole käytettävissä tällä palvelimella.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Ladataan…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Asetusten lataaminen epäonnistui: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Tallennuskohdetta ei ole määritetty</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Tallennuskohteeseen ei saada yhteyttä</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Kirjautuminen tallennuskohteeseen epäonnistui</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Jaettua kansiota ei löydy</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Tallennuskohde ei vastaa alun perin määritettyä kohdetta</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Odotetaan kirjautumisen valmistumista</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Kirjautuminen evättiin</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Kirjautumisaika umpeutui</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Tallennuskohteessa ei ole vapaata tilaa</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Tallennuskohteeseen ei voi kirjoittaa</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Kopio ei vastannut alkuperäistä</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Säilytysaika-asetuksia ei voi lukea</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Tallennuskohteessa tapahtui virhe</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Mitään ei poisteta ennen kuin valitset tavan ja tallennat sen.</value></data>
 </root>

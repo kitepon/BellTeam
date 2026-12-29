@@ -98,7 +98,7 @@ public sealed partial class SettingsWindow : EditorWindow
             {
                 SettingsPage.Profile => ProfilePageAsync(token), SettingsPage.Ai => AiPageAsync(token), SettingsPage.Summary => SummaryPageAsync(token), SettingsPage.Terminals => TerminalsPageAsync(token), SettingsPage.Exclusions => ExclusionsPageAsync(token),
                 SettingsPage.OnePassword => OnePasswordPageAsync(token), SettingsPage.Notifications => NotificationsPageAsync(token), SettingsPage.Rules => RulesPageAsync(token), SettingsPage.RatchetRules => RatchetRulesPageAsync(token), SettingsPage.JobTitles => JobTitlesPageAsync(token),
-                SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Mcp => McpPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token), SettingsPage.Memory => MemoryPageAsync(token),
+                SettingsPage.Integrations or SettingsPage.Features => IntegrationsPageAsync(token), SettingsPage.Mcp => McpPageAsync(token), SettingsPage.Retention => RetentionPageAsync(token), SettingsPage.Advanced => AdvancedPageAsync(token), SettingsPage.Memory => MemoryPageAsync(token),
                 SettingsPage.Connection => ConnectionPageAsync(token), SettingsPage.Display => DisplayPageAsync(token), SettingsPage.Billing => BillingPage(), SettingsPage.Update => UpdatePageAsync(), SettingsPage.About => AboutPage(), _ => StopPageAsync(token)
             });
         }
@@ -140,7 +140,9 @@ public sealed partial class SettingsWindow : EditorWindow
             if (section.Heading is { Length: > 0 } heading)
                 list.Children.Add(SettingsUi.Text(heading, 11, SettingsUi.Secondary, FontWeights.SemiBold, new Thickness(18, sectionIndex == 0 ? 4 : 14, 12, 4)));
             var first = true;
-            foreach (var page in section.Pages)
+            // 古いデータ sits before 詳細設定; it is Windows' own row, shown only once the server answers it.
+            var pages = section.Pages.Contains(SettingsPage.Advanced) ? section.Pages.SelectMany(page => page == SettingsPage.Advanced ? [SettingsPage.Retention, page] : new[] { page }).ToArray() : section.Pages;
+            foreach (var page in pages)
             {
                 if (page == SettingsPage.Profile)
                 {
@@ -174,7 +176,7 @@ public sealed partial class SettingsWindow : EditorWindow
         System.Windows.Automation.AutomationProperties.SetName(row, name); System.Windows.Automation.AutomationProperties.SetAutomationId(row, "settings-row-" + page.ToString().ToLowerInvariant());
         row.MouseLeftButtonUp += (_, _) => _ = SelectAsync(page);
         row.KeyDown += (_, args) => { if (args.Key is Key.Enter or Key.Space) { _ = SelectAsync(page); args.Handled = true; } };
-        rows[page] = row; return row;
+        rows[page] = row; if (page == SettingsPage.Retention) row.Visibility = Visibility.Collapsed; return row;
     }
     // Mac settings list selection (rebuilt settings): a light grey rounded row; titles and badges keep their colours.
     private void Highlight() { foreach (var (page, row) in rows) row.Background = page == selected ? SettingsUi.Selection : Brushes.Transparent; }
@@ -246,7 +248,7 @@ public sealed partial class SettingsWindow : EditorWindow
             do
             {
                 homePending = false;
-                await Task.WhenAll(LoadAiAsync(), LoadSettingsAsync(), LoadModelsAsync(), LoadRulesAsync(), LoadControlAsync(), LoadUpdateAsync(), LoadExclusionsAsync(), workspace.Terminals.RefreshAsync(Token));
+                await Task.WhenAll(LoadAiAsync(), LoadSettingsAsync(), LoadModelsAsync(), LoadRulesAsync(), LoadControlAsync(), LoadUpdateAsync(), LoadExclusionsAsync(), LoadRetentionAsync(), workspace.Terminals.RefreshAsync(Token));
                 RefreshRows();
             } while (homePending && !Token.IsCancellationRequested);
         }

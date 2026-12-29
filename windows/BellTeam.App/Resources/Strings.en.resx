@@ -1223,4 +1223,50 @@ Please set this up for me</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Preparing official sign-in…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>The BellTeam server runs on a Mac, Windows PC, or Linux machine (not on a phone alone). If it is already running, enter its URL on the previous screen.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Server setup guide, Guide Bot onboarding, browsing, and export are free</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Delete (default)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Retention period</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Chat history</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Working folders</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI execution logs</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Downloaded libraries and build artifacts</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Completed tasks</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>No expiration</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Data older than the retention period will be deleted. This cannot be undone.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data older than the retention period will be copied to the destination, verified, then deleted from this server. Downloaded libraries and build artifacts will be deleted without copying. Anyone with access to the destination can read the data. The destination copy may be the only copy left.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Older chat history will no longer appear on screen.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Unused working folders will be moved to the destination. Bots will restore them when needed.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nothing was deleted. Reason: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS settings</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Share name</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Username</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Connect and verify</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive settings</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Enter this code on the sign-in page: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Open sign-in page</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Last run: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Deleted {0} · Moved {1} · Failed {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Data retention settings are unavailable on this server.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Could not load settings: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>No destination configured</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Cannot connect to the destination</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Failed to sign in to the destination</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Shared folder not found</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Destination differs from the one configured</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Waiting for sign-in to complete</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Sign-in denied</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Sign-in expired</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>No space left at the destination</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Cannot write to the destination</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Copy verification failed</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Cannot read retention settings</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>An error occurred at the destination</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nothing is deleted until you choose a method and save.</value></data>
 </root>

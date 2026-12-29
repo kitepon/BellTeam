@@ -1223,4 +1223,50 @@
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>அதிகாரப்பூர்வ உள்நுழைவுத் திரை தயாராகிறது…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam சேவையகம் Mac, Windows PC அல்லது Linux-இல் இயங்கும் (ஸ்மார்ட்போனில் மட்டும் இயங்காது). ஏற்கெனவே இயங்கினால் முந்தைய திரையில் URL-ஐ உள்ளிடுங்கள்.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>சேவையக நிறுவல் வழிகாட்டி, வழிகாட்டியுடன் தொடக்க அமைப்பு, பார்வையிடல், ஏற்றுமதி ஆகியவை இலவசம்</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>நீக்கு (இயல்பு)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>சேமிப்புக் காலம்</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>உரையாடல் வரலாறு</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>பணிக் கோப்புறைகள்</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI இயக்கப் பதிவுகள்</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>பதிவிறக்கிய நூலகங்களும் உருவாக்கிய கோப்புகளும்</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>முடிந்த பணிகள்</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} நாட்கள்</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>காலவரம்பில்லை</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>காலவரம்பை கடந்த தரவு நீக்கப்படும். மீட்டெடுக்க முடியாது.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>காலவரம்பைக் கடந்த தரவு சேமிப்பிடத்திற்கு நகலெடுக்கப்பட்டு, சரிபார்த்த பின் இந்தச் சேவையகத்திலிருந்து நீக்கப்படும். பதிவிறக்கிய நூலகங்களும் உருவாக்கிய கோப்புகளும் நகலெடுக்காமல் நீக்கப்படும். சேமிப்பிடத்தை அணுகக்கூடியவர்கள் உள்ளடக்கத்தைப் படிக்கலாம். சேமிப்பிடத்தில் உள்ள நகல் மட்டுமே எஞ்சியிருக்கலாம்.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>பழைய உரையாடல் வரலாறு இனி திரையில் தெரியாது.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>பயன்பாட்டில் இல்லாத பணிக் கோப்புறைகள் சேமிப்பிடத்திற்கு நகர்த்தப்படும். தேவைப்படும்போது Bot அவற்றை மீட்டெடுக்கும்.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>எதுவும் நீக்கப்படவில்லை. காரணம்: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>சேமி</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS அமைப்புகள்</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>சேவையகம்</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>பகிர்வின் பெயர்</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>கோப்புறை</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>பயனர்பெயர்</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>கடவுச்சொல்</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>இணைத்துச் சரிபார்</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>பயன்படுத்தலாம்</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive அமைப்புகள்</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>உள்நுழை</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>உள்நுழைவுத் திரையில் இந்தக் குறியீட்டை உள்ளிடவும்: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>உள்நுழைவுத் திரையைத் திற</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>கடைசி இயக்கம்: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>நீக்கியவை {0}・நகர்த்தியவை {1}・தோல்விகள் {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>இந்தச் சேவையகத்தில் பழைய தரவுக்கான அமைப்புகள் கிடைக்கவில்லை.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>ஏற்றுகிறது…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>அமைப்புகளை ஏற்ற முடியவில்லை: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>சேமிப்பிடம் அமைக்கப்படவில்லை</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>சேமிப்பிடத்துடன் இணைக்க முடியவில்லை</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>சேமிப்பிடத்தில் உள்நுழைய முடியவில்லை</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>பகிரப்பட்ட கோப்புறை கிடைக்கவில்லை</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>இது முதலில் அமைத்த சேமிப்பிடம் அல்ல</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>உள்நுழைவு முடியக் காத்திருக்கிறது</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>உள்நுழைவு மறுக்கப்பட்டது</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>உள்நுழைவுக்கான நேரம் முடிந்தது</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>சேமிப்பிடத்தில் இடமில்லை</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>சேமிப்பிடத்தில் எழுத முடியவில்லை</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>சரிபார்ப்பில் நகல் பொருந்தவில்லை</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>சேமிப்புக் கால அமைப்புகளைப் படிக்க முடியவில்லை</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>சேமிப்பிடத்தில் பிழை ஏற்பட்டது</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>முறையைத் தேர்ந்தெடுத்துச் சேமிக்கும் வரை எதுவும் நீக்கப்படாது.</value></data>
 </root>

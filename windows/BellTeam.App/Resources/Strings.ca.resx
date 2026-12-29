@@ -1223,4 +1223,50 @@ Vull configurar-ho</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Preparant la pantalla oficial d'inici de sessió…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>El servidor de BellTeam funciona en un Mac, un PC amb Windows o Linux (cal més que un mòbil). Si ja està en marxa, introdueix l'URL a la pantalla anterior.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>La guia d'instal·lació del servidor, la configuració inicial amb l'assistent, la consulta i l'exportació són gratuïtes</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Suprimeix (per defecte)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Període de conservació</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Historial de converses</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Carpetes de treball</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Registres d'execució de la IA</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Biblioteques baixades i fitxers generats</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tasques completades</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dies</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Sense límit</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Se suprimiran les dades que superin aquest període. Aquesta acció és irreversible.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Les dades que superin aquest període es copiaran a la destinació i, un cop verificades, se suprimiran d'aquest servidor. Les biblioteques baixades i els fitxers generats se suprimiran sense copiar-los. Qui tingui accés a la destinació podrà llegir-ne el contingut. La còpia de la destinació pot ser l'única que quedi.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>L'historial de converses antigues deixarà de mostrar-se.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les carpetes de treball en desús es mouran a la destinació. El Bot les restaurarà quan calgui.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>No s'ha suprimit res. Motiu: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Desa</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Configuració del NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Nom del recurs compartit</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nom d'usuari</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Contrasenya</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Connecta i comprova</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Disponible</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Configuració de Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Inicia la sessió</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Introdueix aquest codi a la pantalla d'inici de sessió: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Obre l'inici de sessió</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Última execució: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Suprimits: {0} · Moguts: {1} · Errors: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>La configuració de conservació de dades no està disponible en aquest servidor.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>S'està carregant…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>No s'ha pogut carregar la configuració: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>No s'ha configurat la destinació</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>No es pot connectar amb la destinació</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>No s'ha pogut iniciar la sessió a la destinació</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>No s'ha trobat la carpeta compartida</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>La destinació no coincideix amb la configurada</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>S'està esperant que es completi l'inici de sessió</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>S'ha denegat l'inici de sessió</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Ha caducat el termini per iniciar la sessió</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>No queda espai a la destinació</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>No es pot escriure a la destinació</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>La còpia no coincideix amb l'original</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>No es pot llegir la configuració del període de conservació</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>S'ha produït un error a la destinació</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>No s’esborrarà res fins que triïs un mètode i el desis.</value></data>
 </root>

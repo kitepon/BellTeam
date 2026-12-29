@@ -1173,4 +1173,6 @@ AI തരം: {7}
   <data name="CloneChat_Name" xml:space="preserve"><value>{0} (ക്ലോൺ {1})</value></data>
   <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (ക്ലോൺ)</value></data>
   <data name="CloneChat_SendTo" xml:space="preserve"><value>സ്വീകർത്താവ്: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>പഴയ ഡാറ്റ</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>പഴയ ഡാറ്റ നീക്കലും മാറ്റലും</value></data>
 </root>
