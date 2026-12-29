@@ -59,7 +59,8 @@ export async function addWorktree(cloneDir, repoPath, baseRef) {
   const mainRepo = (await git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir')).trim()
   // A reused clone must never take the name of a branch it left unmerged, or of a commit pinned for it.
   const refs = lines(await git(mainRepo, 'for-each-ref', '--format=%(refname)', `refs/heads/clone/${basename(cloneDir)}-*`, `refs/clone-kept/${basename(cloneDir)}`))
-  const taken = name => records.some(record => basename(record.worktreePath) === name) || refs.includes(`refs/heads/clone/${basename(cloneDir)}-${name}`)
+  const onDisk = await orAbsent(readdir(join(cloneDir, 'repos')), [])
+  const taken = name => onDisk.includes(name) || records.some(record => basename(record.worktreePath) === name) || refs.includes(`refs/heads/clone/${basename(cloneDir)}-${name}`)
     || refs.some(ref => ref.startsWith(`refs/clone-kept/${basename(cloneDir)}/${name}-`) && /^\d+$/u.test(ref.slice(ref.lastIndexOf('/') + name.length + 2)))
   let name = basename(repo)
   for (let n = 2; taken(name); n++) name = `${basename(repo)}-${n}`
@@ -199,7 +200,8 @@ export async function capture(cloneDir, { commitDirty = true } = {}) {
     }
     const run = worktreeGit(path, admin, commitDirty ? [] : ['--no-optional-locks'])
     const captured = { ...await captureWorktree(run, record, commitDirty), inspected: true, on: await branchOf(run) }
-    await pin(cloneDir, captured)
+    // A read-only capture writes no ref either; recycle pins just before it removes.
+    if (commitDirty) await pin(cloneDir, captured)
     worktrees.push(captured)
     if (await pointsTo(path, admin)) pointed.add(path)
     const changed = new Set(nul(await run('diff', '--name-only', '-z', 'HEAD')))
@@ -221,7 +223,7 @@ export async function capture(cloneDir, { commitDirty = true } = {}) {
   return { worktrees, repositories, files, skipped }
 }
 
-export const inspect = cloneDir => capture(cloneDir, { commitDirty: false })
+export const captureReadOnly = cloneDir => capture(cloneDir, { commitDirty: false })
 
 export const hasArtifacts = manifest => manifest.files.length > 0 || manifest.repositories.length > 0 || manifest.skipped?.length > 0
   || manifest.worktrees.some(record => record.commits.length > 0 || record.dirtyPreserved)
@@ -329,20 +331,27 @@ export async function cleanup(cloneDir, { retain = false } = {}) {
 // Removes the integrated worktrees of a clone that lives on (README §6.1). Every worktree is validated before any is removed.
 export async function recycle(cloneDir, { manifest }) {
   const records = await readWorktrees(cloneDir)
+  const checked = new Map()
   for (const record of records) {
     const path = record?.worktreePath
     const unsafe = () => Object.assign(new Error(`worktree changed since it was captured: ${path}`), { code: 'CLONE_RECYCLE_UNSAFE' })
-    if (!await isOwnWorktree(cloneDir, path)) throw unsafe()
-    if (await orAbsent(lstat(path), null) === null) continue
+    // A record the capture never saw (added since) is never removed.
     const captured = manifest.worktrees.find(item => item.worktreePath === path)
-    const admin = captured?.inspected ? await adminDir(record.repoPath, path) : null
-    if (!admin) throw unsafe()
+    if (!captured || !await isOwnWorktree(cloneDir, path)) throw unsafe()
+    checked.set(path, captured)
+    if (await orAbsent(lstat(path), null) === null) continue
+    const admin = captured.inspected ? await adminDir(record.repoPath, path) : null
+    if (!admin || !await pointsTo(path, admin)) throw unsafe()
     const run = worktreeGit(path, admin, ['--no-optional-locks'])
     if (await isDirty(run) || (await run('rev-parse', 'HEAD')).trim() !== captured.head) throw unsafe()
   }
   const list = join(cloneDir, META, 'worktrees.json')
   for (const [index, record] of records.entries()) {
-    try { await dropWorktree(cloneDir, record) }
+    try {
+      const { commits } = checked.get(record.worktreePath)
+      if (commits.length) await pin(cloneDir, { ...record, commits })
+      await dropWorktree(cloneDir, record)
+    }
     catch (error) {
       // What is already gone leaves the list, so the fold that follows does not report it as lost.
       await writeAtomic(list, records.slice(index))

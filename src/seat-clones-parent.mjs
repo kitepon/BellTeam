@@ -81,7 +81,7 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
     'workspace.integrate': ({ cloneDir, options }) => workspace('integrate', cloneDir, { options }),
     'workspace.cleanup': ({ cloneDir, options }) => workspace('cleanup', cloneDir, { options }),
     'workspace.remove': ({ cloneDir }) => workspace('remove', cloneDir),
-    'workspace.inspect': ({ cloneDir }) => workspace('inspect', cloneDir),
+    'workspace.captureReadOnly': ({ cloneDir }) => workspace('captureReadOnly', cloneDir),
     'workspace.recycle': ({ cloneDir, options }) => workspace('recycle', cloneDir, { options }),
   }
   return async (method, params) => effects[method](params)

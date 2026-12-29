@@ -23,7 +23,7 @@ export function createChildPorts(effect) {
       capture: cloneDir => effect('workspace.capture', { cloneDir }),
       integrate: (cloneDir, options) => effect('workspace.integrate', { cloneDir, options }),
       cleanup: (cloneDir, options) => effect('workspace.cleanup', { cloneDir, options }),
-      inspect: cloneDir => effect('workspace.inspect', { cloneDir }),
+      captureReadOnly: cloneDir => effect('workspace.captureReadOnly', { cloneDir }),
       recycle: (cloneDir, options) => effect('workspace.recycle', { cloneDir, options }),
       remove: cloneDir => effect('workspace.remove', { cloneDir }),
     },

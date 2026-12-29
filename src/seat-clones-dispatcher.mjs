@@ -42,11 +42,11 @@ export function createSeatClonesDispatcher({ createManager }) {
     }
     if (!manager) throw seatClonesError('SEAT_CLONES_CONTROL_INVALID')
     if (method === 'resume') { quiesced = false; manager.startObserving(); return { resumed: true } }
-    if (method === 'quiesce') { manager.pause?.(); await drain(); quiesced = true; return { quiesced: true } }
+    if (method === 'quiesce') { manager.stopTimers?.(); await drain(); quiesced = true; return { quiesced: true } }
     if (!quiesced || active.size) throw seatClonesError('SEAT_CLONES_NOT_QUIESCED', 503)
     exiting = true
     return { closed: true }
   }
-  const disconnect = async () => { exiting = true; manager?.pause?.(); await drain().catch(() => {}) }
+  const disconnect = async () => { exiting = true; manager?.stopTimers?.(); await drain().catch(() => {}) }
   return { dispatch, control, disconnect }
 }

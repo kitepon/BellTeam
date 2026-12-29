@@ -6,7 +6,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cloneSessionName, createCloneManager, FOLD_SETTLE_MS, IDLE_STANDBY_MS } from '../src/seat-clones/manager.mjs'
-import { addWorktree, capture, cleanup, createWorkspace, hasArtifacts, inspect, integrate, outDir, recycle, retained } from '../src/seat-clones/workspace.mjs'
+import { addWorktree, capture, cleanup, createWorkspace, captureReadOnly, hasArtifacts, integrate, outDir, recycle, retained } from '../src/seat-clones/workspace.mjs'
 
 const sh = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8' })
 const temp = async t => {
@@ -268,7 +268,7 @@ async function harness(t) {
     },
   }
   // The real workspace, with the integration outcome chosen by the test (merge behaviour is tested above).
-  ports.workspace = { META: '.bellteam-clone', createWorkspace, capture, hasArtifacts, cleanup, inspect, retained, recycle, remove: path => rm(path, { recursive: true, force: true }),
+  ports.workspace = { META: '.bellteam-clone', createWorkspace, capture, hasArtifacts, cleanup, captureReadOnly, retained, recycle, remove: path => rm(path, { recursive: true, force: true }),
     integrate: async (cloneDir, { manifest, merge } = {}) => {
       if (!existsSync(cloneDir)) return { gone: true, worktrees: [], retained: false }
       if (!manifest) return null
@@ -519,7 +519,7 @@ test('the latest global stop or resume wins and the value given at child start r
 test('a turn that starts during the fold returns the clone to running; an unconfirmed stop is forced later', async t => {
   const { world, manager, offer, sweep, ports } = await harness(t)
   // Settling cannot read the workspace, so the normal fold runs.
-  ports.workspace.inspect = async () => { throw new Error('unreadable') }
+  ports.workspace.captureReadOnly = async () => { throw new Error('unreadable') }
   await offer('p/x/1')
   world.tasks['p/x/1'] = done
   world.status = idle
@@ -801,7 +801,7 @@ test('the turn end integrates at once; the standby clone is reused without pacin
 test('settling never commits on a live seat: dirty, raced or refused work goes back or folds', async t => {
   let inspected
   const raced = await finishedClone(t, ({ ports }) => {
-    ports.workspace.inspect = async () => { inspected?.(); return { worktrees: [], repositories: [], files: [], skipped: [] } }
+    ports.workspace.captureReadOnly = async () => { inspected?.(); return { worktrees: [], repositories: [], files: [], skipped: [] } }
   })
   // A turn that starts and ends during the read is seen although settling holds the lock.
   inspected = () => { inspected = null; void raced.manager.onCloneTurn({ sessionName: own, turnId: 'raced', outcome: 'completed', answer: '' }) }
@@ -813,7 +813,7 @@ test('settling never commits on a live seat: dirty, raced or refused work goes b
   assert.equal(raced.world.notes.length, 1)
 
   const dirty = await finishedClone(t, ({ ports }) => {
-    ports.workspace.inspect = async () => ({ worktrees: [{ dirty: true, commits: [] }], repositories: [], files: [], skipped: [] })
+    ports.workspace.captureReadOnly = async () => ({ worktrees: [{ dirty: true, commits: [] }], repositories: [], files: [], skipped: [] })
   })
   await dirty.finish()
   assert.notEqual(dirty.state(), 'standby')
@@ -835,6 +835,26 @@ test('a stop tears a standby clone down and a refused reuse send returns it to s
   assert.equal(refused.state(), undefined)
 })
 
+test('a late confirm keeps the clone working, and a turn during a reuse send is settled after it', async t => {
+  let during
+  const late = await finishedClone(t, ({ ports }) => {
+    ports.workspace.captureReadOnly = async () => { await during?.(); during = null; return { worktrees: [], repositories: [], files: [], skipped: [] } }
+    ports.execution.sendClone = async () => { void late.manager.onCloneTurn({ sessionName: own, turnId: 'in-flight', outcome: 'failed', answer: null }) }
+  })
+  during = () => late.manager.confirm({ sessionName: own, taskKey: 'p/x/9' })
+  await late.finish()
+  assert.equal(late.state(), 'running')
+  assert.deepEqual(late.manager.listActive('bot-a')[0].taskKeys, ['p/x/9'])
+  late.world.tasks['p/x/9'] = done
+  await late.finish('t2')
+  assert.equal(late.state(), 'standby')
+  await late.offer('p/x/2')
+  // The clone took nothing in that turn: the next sweep folds it, as a new clone would.
+  await late.manager.tick()
+  await late.manager.settled()
+  assert.equal(late.state(), undefined)
+})
+
 test('recycle removes nothing when any worktree changed, and a reused clone takes a new branch name', async t => {
   const dir = await temp(t)
   const repo = await repository(dir)
@@ -844,13 +864,14 @@ test('recycle removes nothing when any worktree changed, and a reused clone take
   const changed = await addWorktree(cloneDir, repo, 'main')
   await change(clean.worktreePath, 'work\n', 'work')
   await writeFile(join(changed.worktreePath, 'a.txt'), 'dirty\n')
-  const manifest = await inspect(cloneDir)
+  const manifest = await captureReadOnly(cloneDir)
   assert.deepEqual(manifest.worktrees.map(record => record.dirty ?? false), [false, true])
   assert.equal(sh(repo, 'log', '--oneline', changed.branch).trim().split('\n').length, 1)
+  assert.equal(sh(repo, 'for-each-ref', 'refs/clone-kept'), '')
   await assert.rejects(recycle(cloneDir, { manifest }), { code: 'CLONE_RECYCLE_UNSAFE' })
   assert.equal(existsSync(clean.worktreePath), true)
   sh(changed.worktreePath, 'checkout', '-q', 'a.txt')
-  await recycle(cloneDir, { manifest: await inspect(cloneDir) })
+  await recycle(cloneDir, { manifest: await captureReadOnly(cloneDir) })
   assert.equal(existsSync(clean.worktreePath), false)
   assert.equal(existsSync(cloneDir), true)
   // The unmerged branch survives and its name is not taken again.
