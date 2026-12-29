@@ -33,6 +33,7 @@ button:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button.danger { color: var(--red); border-color: var(--danger-border); }
 input, select, textarea { background: var(--inset); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .spacer { flex: 1; }
 .roots { display: flex; gap: 4px; align-items: center; overflow-x: auto; padding: 4px 8px; border-bottom: 1px solid var(--border); }
@@ -55,7 +56,7 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .st-M { color: var(--yellow); } .st-A, .st-\? { color: var(--green); } .st-D { color: var(--red); }
 .cnt-add { color: var(--green); font-weight: 600; } .cnt-del { color: var(--red); font-weight: 600; }
 .tree-row:hover { background: var(--panel-alt); }
-.tree-row.active { background: var(--accent-bg); color: var(--accent); }
+.tree-row.active { background: var(--accent-bg); color: var(--bd-violet); }
 .workspace-body { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .topbar { position: relative; display: flex; align-items: center; gap: 4px; height: 44px; padding: 2px 6px; background: var(--bg); border-bottom: 1px solid var(--border); }
 .topbar > button { flex-shrink: 0; min-width: 36px; height: 40px; padding: 0 6px; }
@@ -68,14 +69,14 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 .tab-chip:hover { background: var(--panel-alt); }
 .tab-chip.active { background: var(--panel); border-color: var(--border); color: var(--text); font-weight: 600; }
 .tab-chip .x { padding: 0 4px; border-radius: 4px; }
-.tab-chip .x:hover { background: var(--accent-bg); color: var(--accent); }
+.tab-chip .x:hover { background: var(--accent-bg); color: var(--bd-violet); }
 .popover { position: absolute; right: 8px; top: 42px; z-index: 40; display: none; flex-direction: column; min-width: 190px; padding: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow); }
 .popover.open { display: flex; }
 .popover button { text-align: left; border: none; background: transparent; padding: 8px 10px; border-radius: 6px; }
 .popover button:hover { background: var(--accent-bg); }
 .pill { display: inline-flex; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
 .pill button { border: none; background: transparent; border-radius: 999px; padding: 2px 10px; color: var(--muted); }
-.pill button.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.pill button.active { background: var(--accent-bg); color: var(--bd-violet); font-weight: 600; }
 .more { position: relative; }
 .more summary { cursor: pointer; list-style: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; }
 .more > div { position: absolute; right: 0; top: 28px; z-index: 40; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); }
@@ -87,7 +88,7 @@ input, select, textarea { background: var(--inset); border: 1px solid var(--bord
 /* iOS zooms the page when a focused field's text is under 16px, pushing the edge buttons off screen. */
 @media (pointer: coarse) { input, select { font-size: 16px; } }
 #homeBtn { display: inline-flex; align-items: center; justify-content: center; }
-#homeBtn.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+#homeBtn.active { background: var(--accent-bg); color: var(--bd-violet); border-color: var(--accent); }
 .rail-right .tab-strip { flex-direction: column; overflow-x: hidden; overflow-y: auto; width: 100%; align-items: center; }
 .rail-right .tab-chip { position: relative; flex-direction: column; justify-content: center; gap: 0; width: 44px; height: 44px; max-width: none; padding: 2px; border-radius: 10px; }
 .rail-right .tab-chip .ic { display: block; font-size: 16px; line-height: 1; }

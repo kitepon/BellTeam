@@ -237,6 +237,29 @@ test('パネルCSSはBellTeamのlight/dark配色を変数で持ち、GitHub配�
   assert.doesNotMatch(WORKSPACE_PANEL_CSS, /#0d1117|#161b22|#58a6ff|#090d13|#1f6feb|#12131C|#6355E0/i)
 })
 
+test('パネルの選択中ラベルと入力欄の案内文字は明暗どちらも4.5:1以上', () => {
+  const [dark, light] = WORKSPACE_PANEL_CSS.split('@media (prefers-color-scheme: light)')
+  const tokens = css => Object.fromEntries([...css.matchAll(/--([\w-]+): (#[0-9A-Fa-f]{6}|rgba\([^)]*\));/g)].map(m => [m[1], m[2]]))
+  const rgba = v => v.startsWith('#') ? [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)).concat(1) : v.match(/[\d.]+/g).map(Number)
+  const over = (top, under) => top.slice(0, 3).map((c, i) => c * top[3] + under[i] * (1 - top[3]))
+  const lum = c => c.slice(0, 3).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
+  for (const selector of ['.tree-row.active', '.tab-chip .x:hover', '.pill button.active', '#homeBtn.active']) {
+    assert.ok(WORKSPACE_PANEL_CSS.includes(selector + ' { background: var(--accent-bg); color: var(--bd-violet);'), selector)
+  }
+  assert.match(WORKSPACE_PANEL_CSS, /input::placeholder, textarea::placeholder \{ color: var\(--muted\); opacity: 1; \}/)
+  for (const [theme, t] of [['dark', tokens(dark)], ['light', { ...tokens(dark), ...tokens(light) }]]) {
+    for (const under of ['bg', 'panel', 'panel-alt']) {
+      const selected = ratio(rgba(t['bd-violet']), over(rgba(t['accent-bg']), rgba(t[under])))
+      assert.ok(selected >= 4.5, `${theme} selected on ${under}: ${selected.toFixed(2)}`)
+    }
+    for (const under of ['inset', 'bg', 'panel']) {
+      const hint = ratio(rgba(t.muted), rgba(t[under]))
+      assert.ok(hint >= 4.5, `${theme} placeholder on ${under}: ${hint.toFixed(2)}`)
+    }
+  }
+})
+
 test('パネル上部はブラウザ型タブ1本: 固定モード・Jump・全文検索・ブランド名が無く、+メニューは3項目', async () => {
   const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
   const { WORKSPACE_PANEL_JS } = await import('../src/workspace/panel-client.mjs')
