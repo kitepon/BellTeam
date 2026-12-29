@@ -48,6 +48,8 @@ flowchart LR
 
 Client messages added for hidden or slow viewers. A client that sends none of them behaves as before.
 
+Attaching sends `state` to the newly attached subscriber only; the others are sent nothing.
+
 - `{type:"visibility", visible:boolean}`, or `?visible=0` on the WS URL: a paused subscriber gets no `frame` / `dom_snapshot` / `dom_patch` / `dom_scroll`, and its WebRTC peer is closed silently. It still gets `state`, `renderMode`, `pong` and errors, and its input, resize and navigate still apply. Screencast and DOM watch run only while at least one subscriber is Active.
 - `{type:"domPatch", baseSeq?}`, or `?domPatch=1`: later mirrors to this subscriber are splices against the last mirror actually written to it. The first message on a socket only opts in; `baseSeq: null`, or a repeat whose `baseSeq` differs from that mirror (or is absent), gets the full `dom_snapshot` again. A mirror equal to the last written one (tab, HTML, viewport) is not sent to anyone; a changed scroll position goes as `dom_scroll`.
 - `dom_patch` carries the `dom_snapshot` fields without `html`, plus `baseSeq`, `prefix`, `suffix` (UTF-16 units kept from each end of the base, never overlapping, never splitting a surrogate pair) and `insert`: `html = base.slice(0, prefix) + insert + base.slice(base.length - suffix)`.
@@ -248,7 +250,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | ux-final-url-blocked | UxAudit.Running | redirect ended on an internal host | Failed | error: BROWSER_SSRF_BLOCKED (tab closed) | ux-ssrf-refused |
 | ux-secret-guard | UxAudit.Running | the tab is a secret-entry tab | Failed | abort: BROWSER_TARGET_SECRET_ENTRY (no measurement, no screenshot) | ux-secret-guard |
 | lp-attach | LivePane.Attached | first subscriber attaches to a session tab (the shared owner Chromium window holds the Owner's own tabs) | LivePane.Foreground | none (Page.bringToFront, best effort) | lp-foreground |
-| lp-input | LivePane.Foreground | Owner mouse press, key, insertText or domInput on the session tab | LivePane.Foreground | none (tab brought to front first; a failing bringToFront never blocks the input) | lp-foreground |
+| lp-input | LivePane.Foreground | Owner mouse press, key, insertText or domInput on the session tab | LivePane.Foreground | none (tab brought to front first; a failing bringToFront never blocks the input; live inputs keep receipt order) | lp-foreground |
 | lp-tab-switch | LivePane.Foreground | activateTab to another tab of the session | LivePane.Foreground | none (the new tab is brought to front) | lp-foreground |
 | lp-detach | LivePane.Foreground | last subscriber leaves, session closes or idle reaper fires | Stopped | stop: streams stopped, nothing left in front on purpose | lp-foreground |
 | lp-attach-closed | LivePane.Attached | session closed or the only subscriber left before the first bringToFront | Stopped | stop: nothing brought to front | lp-foreground |
@@ -381,7 +383,9 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 事象 | 動き |
 | --- | --- |
 | 最初の購読者がつながる／`activateTab` | ドライバーの `bringToFront(targetId)`（CDP `Page.bringToFront`）をそのタブへ。失敗・未対応（外部 Chrome）でも続ける |
-| オーナーの `mouse`（`mousePressed`）・`key`・`insertText`・`domInput` | 入力の直前に同じタブを前面へ（毎回。前面なら何も起きない）。`mouseMoved`・`wheel` は呼ばない |
+| オーナーの `mouse`（`mousePressed`）・`key`・`insertText`・`domInput` | 入力の直前に同じタブを前面へ（毎回。前面なら何も起きない）。`mouseReleased`・`mouseMoved`・`wheel` は呼ばない（同じタブで進行中の前面化は待つ） |
+
+ライブ入力（`insertText`・`key`・`mouse`・`wheel`）は、受けた時点の `activeTargetId` のタブに結び付き、タブごとに受けた順でドライバーへ渡る（離しは押下を追い越さない）。順番待ちに含むのは前面化までで、前の入力への CDP の返事は待たない。`key` は `keyDown` と `keyUp` を続けて送る。前面化を待つ間にタブが閉じた入力は捨てる（`domInput` も同じ）。順番（`inputOrder`）は `browser` のセッションがメモリにだけ持ち、タブ・セッションの終了と本体再起動で消える。
 
 状態の遷移は、正本表の `LivePane.*` の行。他の席が入力の間だけ前に出す短い窓（Gemini 席の foreground lock）とは競合しない: どちらも入力の直前に自分のタブを前へ出す。
 

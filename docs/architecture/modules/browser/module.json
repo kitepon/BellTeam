@@ -78,6 +78,7 @@
     "test/browser-cdp-proxy.test.mjs",
     "test/browser-optout.test.mjs",
     "test/browser-cdp-real.test.mjs",
+    "test/browser-input-order.test.mjs",
     "test/fixtures/browser/cdp-harness.mjs",
     "test/browser-close-tab-order.test.mjs",
     "test/browser-dom-mirror.test.mjs",
