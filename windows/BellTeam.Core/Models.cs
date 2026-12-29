@@ -33,6 +33,8 @@ public sealed record RecentMessage
 public sealed record ActiveFallback(string Harness = "", string Model = "", string? ReasoningEffort = null);
 public sealed record Bot
 {
+    // GET /api/bots `activeCloneCount`: absent (0) when the member has no active clone.
+    public int ActiveCloneCount { get; init; }
     public required string Id { get; init; }
     public required string Name { get; init; }
     public required string DisplayName { get; init; }

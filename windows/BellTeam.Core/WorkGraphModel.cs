@@ -8,12 +8,13 @@ namespace BellTeam.Core;
 // 相関図 (work graph) data contract (docs/architecture/modules/work-graph/README.md) and motion (behavior-spec.md).
 // Port of Mac Core/WorkGraphModel.swift. Unknown keys are ignored. Only `seat` is read leniently (a wrong type means no seat); any other key of the wrong type throws JsonException.
 
-public sealed record WorkGraphNode(string BotId, string Name, string Color, string? AvatarVersion, string State, string? ActiveSince)
+public sealed record WorkGraphNode(string BotId, string Name, string Color, string? AvatarVersion, string State, string? ActiveSince, int ActiveCloneCount = 0)
 {
     public bool Working => State == "working";
 
     public static WorkGraphNode From(JsonElement json) => new(WorkGraphJson.Required(json, "botId"), WorkGraphJson.Required(json, "name"), WorkGraphJson.Required(json, "color"),
-        WorkGraphJson.Optional(json, "avatarVersion"), WorkGraphJson.Required(json, "state"), WorkGraphJson.Optional(json, "activeSince"));
+        WorkGraphJson.Optional(json, "avatarVersion"), WorkGraphJson.Required(json, "state"), WorkGraphJson.Optional(json, "activeSince"),
+        json.TryGetProperty("activeCloneCount", out _) ? WorkGraphJson.RequiredInt(json, "activeCloneCount") : 0);
 }
 
 /// <summary><c>seat: {kind: "fork", forkId}</c>: a read-only inquiry answered by the receiver's fork. Null on an edge means the main seat.</summary>

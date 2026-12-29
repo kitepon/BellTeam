@@ -302,6 +302,36 @@ public sealed class WorkGraphCanvas : FrameworkElement
         // A linked member (it only receives requests) is drawn fainter.
         if (!node.Working) context.PushOpacity(0.55);
         var tile = R(avatar); var corner = tile.Width * 0.31;
+        // behavior-spec "Active clones": the same avatar once more behind, up and right, then a canvas outline so two flat tiles stay two.
+        if (node.ActiveCloneCount >= 1)
+        {
+            var back = Rect.Offset(tile, 0.14 * tile.Width, -0.14 * tile.Width);
+            context.PushOpacity(0.7); DrawTile(back); context.Pop();
+            context.DrawRoundedRectangle(null, new Pen(WorkGraphText.Canvas, 2), Rect.Inflate(tile, 1, 1), corner + 1, corner + 1);
+        }
+        DrawTile(tile);
+        if (!node.Working) context.Pop();
+        if (IsKeyboardFocused && FocusedMember == node.BotId)
+        {
+            var ring = new Rect(tile.X - 6, tile.Y - 6, tile.Width + 12, tile.Height + 12);
+            context.DrawRoundedRectangle(null, new Pen(SystemColors.HighlightBrush, 2), ring, corner + 6, corner + 6);
+        }
+        if (!Model.NameHidden(body, now)) DrawName(context, node, nameFrame);
+        // ×total from three seats on, centered on the front tile's bottom-right corner, over the name.
+        if (node.ActiveCloneCount >= 2)
+        {
+            if (!node.Working) context.PushOpacity(0.55);
+            var text = new FormattedText(CloneCount.Badge(node.ActiveCloneCount), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, WorkGraphText.Letter, 11, Brushes.White, Dpi);
+            var width = Math.Max(text.Width + 10, text.Height + 2); var height = text.Height + 2;
+            var capsule = new Rect(tile.Right - width / 2, tile.Bottom - height / 2, width, height);
+            context.DrawRoundedRectangle(Solid(Tint(BellColors.Accent("violet"))), new Pen(WorkGraphText.Canvas, 1.5), capsule, height / 2, height / 2);
+            context.DrawText(text, new Point(capsule.X + (width - text.Width) / 2, capsule.Y + 1));
+            if (!node.Working) context.Pop();
+        }
+        context.Pop();
+
+        void DrawTile(Rect tile)
+        {
         context.PushClip(new RectangleGeometry(tile, corner, corner));
         context.DrawRoundedRectangle(new LinearGradientBrush(WorkGraphColors.Alpha(accent, 0.73), accent, 45), null, tile, corner, corner);
         if (slot.Image is { } picture)
@@ -317,14 +347,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
         }
         context.Pop();
         context.DrawRoundedRectangle(null, new Pen(Solid(Colors.White, 0.7), 1), new Rect(tile.X + 0.5, tile.Y + 0.5, Math.Max(0, tile.Width - 1), Math.Max(0, tile.Height - 1)), corner, corner);
-        if (!node.Working) context.Pop();
-        if (IsKeyboardFocused && FocusedMember == node.BotId)
-        {
-            var ring = new Rect(tile.X - 6, tile.Y - 6, tile.Width + 12, tile.Height + 12);
-            context.DrawRoundedRectangle(null, new Pen(SystemColors.HighlightBrush, 2), ring, corner + 6, corner + 6);
         }
-        if (!Model.NameHidden(body, now)) DrawName(context, node, nameFrame);
-        context.Pop();
     }
 
     /// <summary>A name with a 3 pt halo in the canvas colour, so a line or chip below it cannot cut through the letters (behavior-spec.md "Clearance").</summary>
@@ -511,7 +534,8 @@ public sealed class WorkGraphCanvas : FrameworkElement
         {
             if (!Model.Bodies.TryGetValue(item.Id, out var body)) return null;
             var minutes = Math.Max(0, (int)((Model.Clock() - body.ActiveSince) / 60));
-            return body.Node.Working ? AppStrings.WorkGraphView_Describe_1(body.Node.Name, minutes) : AppStrings.WorkGraphView_Describe_2(body.Node.Name);
+            var said = body.Node.Working ? AppStrings.WorkGraphView_Describe_1(body.Node.Name, minutes) : AppStrings.WorkGraphView_Describe_2(body.Node.Name);
+            return CloneCount.Badge(body.Node.ActiveCloneCount) is { } total ? $"{said}、{total}" : said;
         }
         if (!Model.Lines.TryGetValue(item.Id, out var line)) return null;
         string Name(string id) => Model.Bodies.TryGetValue(id, out var body) ? body.Node.Name : id;
