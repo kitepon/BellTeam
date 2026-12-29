@@ -330,6 +330,10 @@ jobs:
           if docker volume inspect "$BELLTEAM_SERVER_STATE_VOLUME" >/dev/null 2>&1; then
             docker volume rm "$BELLTEAM_SERVER_STATE_VOLUME"
           fi
+          # The installed containers own files under runtime/ by their own uid; a kept (self-hosted) workspace cannot delete them.
+          if [ -d "$install_directory/runtime" ]; then
+            docker run --rm --network none --user 0 -v "$install_directory:/w" --entrypoint rm "$BELLTEAM_SERVER_IMAGE" -rf /w/runtime
+          fi
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -390,6 +394,9 @@ jobs:
           docker ps -aq --filter name=bundled-swap | xargs -r docker rm -f
           docker volume ls -q --filter name=bundled-swap | xargs -r docker volume rm -f
           docker network ls -q --filter name=bundled-swap | xargs -r docker network rm
+          if [ -d "$RUNNER_TEMP/bundled-swap/runtime" ]; then
+            docker run --rm --network none --user 0 -v "$RUNNER_TEMP/bundled-swap:/w" --entrypoint rm "$IMAGE:$IMAGE_TAG-amd64" -rf /w/runtime
+          fi
   candidate:
     permissions:
       contents: read
