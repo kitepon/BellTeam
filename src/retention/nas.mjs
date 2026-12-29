@@ -1,22 +1,13 @@
 // docs/architecture/modules/runtime/data-retention.md "Destinations": an SMB share through rclone, run as the server user.
 // The password goes to rclone on stdin to be obscured, then only into the 0600 config; it is never on a command line, returned or logged.
-import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename as renameFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { PassThrough } from 'node:stream'
 import { writeAtomic } from '../json-file.mjs'
+import { createRclone, fail } from './rclone.mjs'
 
 export const MARKER = 'bellteam-archive.json'
 const SETUP_DEADLINE_MS = 60_000
-const fail = code => Object.assign(new Error(code), { code })
-
-// rclone's messages for the states the screens have words for; anything else is "unreachable" when no connection was made.
-const reasonOf = stderr => /logon|password|authentication|LOGON_FAILURE|ACCOUNT_/iu.test(stderr) ? 'auth_failed'
-  : /share name cannot be found|network name|BAD_NETWORK_NAME/iu.test(stderr) ? 'share_not_found'
-    : /disk is full|not enough space|no space|DISK_FULL/iu.test(stderr) ? 'destination_full'
-      : /access(?: is)? denied|permission denied|ACCESS_DENIED|read.only/iu.test(stderr) ? 'write_refused'
-        : /dial |i\/o timeout|no such host|refused|unreachable|reset by peer|couldn't connect/iu.test(stderr) ? 'unreachable' : 'failed'
 
 const invalid = () => fail('RETENTION_DESTINATION_INVALID')
 const text = (value, pattern) => { if (typeof value !== 'string' || !pattern.test(value)) throw invalid(); return value }
@@ -34,28 +25,8 @@ export function createNasDestination({ root, command = ['rclone'], env = {}, dea
   const saved = async () => { try { return JSON.parse(await readFile(settingsPath, 'utf8')) } catch (error) { if (error.code === 'ENOENT') return null; throw error } }
   const target = (settings, path) => `nas:${[settings.share, settings.folder, path].filter(Boolean).join('/')}`
 
-  function start(config, args, signal) {
-    const [binary, ...first] = command
-    const child = spawn(binary, [...first, '--config', config, '--retries', '1', '--low-level-retries', '2', '--contimeout', '15s', '--timeout', '60s', '--ask-password=false', ...args],
-      { env: { PATH: process.env.PATH, HOME: directory, ...env }, stdio: ['pipe', 'pipe', 'pipe'], signal })
-    let stderr = ''
-    child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-4096) })
-    child.stdin.on('error', () => {}) // the exit code reports it
-    const done = new Promise((resolve, reject) => {
-      child.once('error', error => reject(fail(error.name === 'AbortError' ? 'unreachable' : 'failed')))
-      child.once('close', code => code === 0 ? resolve() : reject(fail(reasonOf(stderr))))
-    })
-    done.catch(() => {})
-    return { child, done }
-  }
-  async function output(config, args, { input, signal } = {}) {
-    const { child, done } = start(config, args, signal)
-    const chunks = []
-    child.stdout.on('data', chunk => chunks.push(chunk))
-    child.stdin.end(input)
-    await done
-    return Buffer.concat(chunks).toString()
-  }
+  const { output, put: send, read: fetchCopy } = createRclone({ directory, command, env })
+
   // The id in the marker tells this archive from any other share that answers at the same address.
   async function marker(config, settings, signal) {
     try {
@@ -75,23 +46,8 @@ export function createNasDestination({ root, command = ['rclone'], env = {}, dea
     catch (error) { return { ready: false, reason: error.code, ...shown } }
   }
 
-  async function put(path, readable) {
-    const { child, done } = start(configPath, ['rcat', target(await saved(), path)])
-    child.stdout.resume()
-    readable.once('error', () => child.kill('SIGTERM'))
-    readable.pipe(child.stdin)
-    try { await done } finally { readable.unpipe(child.stdin) }
-  }
-
-  async function read(path) {
-    const { child, done } = start(configPath, ['cat', target(await saved(), path)])
-    const out = new PassThrough()
-    child.stdout.pipe(out, { end: false })
-    child.stdin.end()
-    done.then(() => out.end(), error => out.destroy(error))
-    out.once('close', () => { if (child.exitCode === null) child.kill('SIGTERM') })
-    return out
-  }
+  const put = async (path, readable) => send(configPath, target(await saved(), path), readable)
+  const read = async path => fetchCopy(configPath, target(await saved(), path))
 
   async function rename(from, to) {
     const settings = await saved()

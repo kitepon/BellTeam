@@ -66,14 +66,20 @@ jobs:
           node scripts/package-server.mjs runtime/server-image
           printf 'BELLTEAM_SERVER_IMAGE=%s:%s-%s\n' "$IMAGE" "$IMAGE_TAG" "$IMAGE_ARCH" >> "$GITHUB_ENV"
       - name: 公式の現行版からイメージを作成
+        env:
+          DOCKER_BUILDKIT: '1'
+          BELLTEAM_DRIVE_CLIENT_SECRET: ${{ secrets.BELLTEAM_DRIVE_CLIENT_SECRET }}
         run: |
           # --provenance=false: the kept Fox runner's containerd store would attach an attestation manifest, which promotion refuses.
           docker build --pull --no-cache --provenance=false --platform "linux/$IMAGE_ARCH" \
             --build-arg "AITERM_MCP_VERSION=$AITERM_MCP_VERSION" \
+            --secret id=drive_client_secret,env=BELLTEAM_DRIVE_CLIENT_SECRET \
             --label "org.opencontainers.image.source=https://github.com/kitepon/BellTeam" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label 'org.opencontainers.image.description=自分のマシンで動かすBellTeamの一般配布版' \
             -t "$BELLTEAM_SERVER_IMAGE" runtime/server-image
+          # An official image without the Drive client secret would silently drop Google Drive from installs that use it.
+          docker run --rm --network none --read-only --entrypoint test "$BELLTEAM_SERVER_IMAGE" -s /usr/local/share/bellteam/google-drive-client-secret
           if [ "$AITERM_MCP_VERSION" != latest ]; then
             installed=$(docker run --rm --network none --read-only --entrypoint node "$BELLTEAM_SERVER_IMAGE" \
               -p 'require("/usr/local/lib/node_modules/aiterm-mcp/package.json").version')

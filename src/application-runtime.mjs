@@ -10,6 +10,7 @@ import { createRetention, REASONS as RETENTION_REASONS } from './retention/run.m
 import { createWorkFolders } from './retention/work-folders.mjs'
 import { createNasDestination } from './retention/nas.mjs'
 import { createChatRetention } from './chat-retention.mjs'
+import { createDriveDestination, readClientSecret } from './retention/drive.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
 import { createCliRegistration, createMcpInventory } from './mcp-inventory.mjs'
@@ -70,7 +71,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   // seat-clones SC3: the live clone registry; null when the module is absent.
   const cloneSeat = services.seatClones ? sessionName => services.seatClones.resolveSession({ sessionName }) : null
   // data-retention.md: data owners and destinations plug in here.
-  const retentionDestinations = { nas: createNasDestination({ root }) }
+  // A build without the Google client secret does not offer Drive.
+  const driveSecret = readClientSecret()
+  const retentionDestinations = { nas: createNasDestination({ root }), ...(driveSecret ? { drive: createDriveDestination({ root, clientSecret: driveSecret }) } : {}) }
   const workFolders = createWorkFolders({ root, bots: () => [...bots.values()].map(({ id, project }) => ({ id, project })),
     commands: async () => Object.fromEntries(await Promise.all([...bots.keys()].map(async id =>
       [id, (await bots.listSchedules(id)).filter(schedule => schedule.enabled && schedule.command).map(schedule => schedule.command)]))) })
@@ -300,7 +303,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => olrwAuthCaller?.close(),
         () => services.updateCenter.close(),
         () => webGatewayControl.close(),
-        () => retention.retention.close(),
+        () => retention.retention.close(), () => retentionDestinations.drive?.close(),
         () => scheduler.stop(), () => services.processWaits.stop(), () => services.runningExclusions?.stop(), () => services.seatClones?.close(), () => services.seatClonesModule?.close(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
         () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => services.userToolRelay?.closeAll(), () => mcpBridgeServer && closeServer(mcpBridgeServer), () => features.close(),
         // Before the providers they call (usage, diagnostics, native client) close.

@@ -145,6 +145,11 @@ RUN /usr/sbin/groupadd -g 1001 bellteam-server \
   && printf 'bellteam-server ALL=(root) NOPASSWD: /usr/local/libexec/bellteam-seat-exec -- *\n' > /etc/sudoers.d/bellteam-server \
   && chmod 0440 /etc/sudoers.d/bellteam-server \
   && chown -R root:root /app
+# Google Drive client secret for data retention (data-retention.md "Destinations"), given by the release build and kept out of git.
+# Only the server user reads it. A build without it leaves the file empty, and Drive is not offered.
+RUN --mount=type=secret,id=drive_client_secret \
+  mkdir -p /usr/local/share/bellteam && { cat /run/secrets/drive_client_secret 2>/dev/null || true; } > /usr/local/share/bellteam/google-drive-client-secret \
+  && chown 1001:1001 /usr/local/share/bellteam/google-drive-client-secret && chmod 0400 /usr/local/share/bellteam/google-drive-client-secret
 
 
 USER bellteam-server

@@ -14,7 +14,7 @@ export function createRetentionApi({ root, retention, destinations = {}, interna
     const offered = policy => policy && { ...policy, days: Object.fromEntries(retention.kinds.map(kind => [kind, policy.days[kind]])) }
     if (request.method !== (policyRoute ? 'PUT' : destinationRoute ? 'POST' : 'GET')) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
     if (destinationRoute) {
-      // The body holds a password: it is passed on and never logged or returned.
+      // The NAS body holds a password: it is passed on and never logged or returned.
       let input, destination
       try {
         input = await readJson(request, 4096)
@@ -28,11 +28,16 @@ export function createRetentionApi({ root, retention, destinations = {}, interna
       }
     }
     if (policyRoute) {
-      try { return json(response, 200, { policy: offered(await savePolicy(root, await readJson(request, 4096))) }) }
+      const usesDrive = policy => policy?.mode === 'move' && policy.destination === 'drive'
+      const before = await readPolicy(root).catch(() => null)
+      let saved
+      try { saved = await savePolicy(root, await readJson(request, 4096)) }
       catch (error) {
         if (error.code !== 'RETENTION_POLICY_INVALID') throw error
         return json(response, 400, { error: error.code, message: '保存期間の設定を確認してください。' })
       }
+      if (usesDrive(before) && !usesDrive(saved)) await destinations.drive?.disconnect()
+      return json(response, 200, { policy: offered(saved) })
     }
     const policy = await readPolicy(root).catch(() => null)
     const states = Object.fromEntries(await Promise.all(Object.entries(destinations).map(async ([name, destination]) =>
