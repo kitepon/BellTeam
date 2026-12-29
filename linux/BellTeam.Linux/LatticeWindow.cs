@@ -23,7 +23,7 @@ namespace BellTeam.Linux;
 /// The 工程表 window (screen-spec.md; Mac openWindow(id: "lattice")): its own window, one at a time, 一覧 then 工程表. Reads only while shown and not minimized;
 /// the list every 10 s, the open chart over its SSE. Reminder settings are saved by the server. Mica is Windows-only: this window keeps its own gradient.
 /// </summary>
-public sealed class LatticeWindow : Window
+public sealed class LatticeWindow : Window, IPageBack
 {
     public static LatticeWindow? Current { get; private set; }
     public static LatticeWindow Open(LinuxWorkspace workspace, Func<string, Task> openChat, Action<string>? openDecision = null) => Current ??= new LatticeWindow(workspace, openChat) { OpenDecision = openDecision };
@@ -253,6 +253,9 @@ public sealed class LatticeWindow : Window
         Sync();
     }
     /// <summary>A 接続 row of a task on another chart: that chart, and the card's 詳細 once its first snapshot is drawn.</summary>
+    // The phone's back key closes 詳細 first; the next press leaves 工程表.
+    public bool GoBack() => Chart?.CloseDetail() == true;
+
     internal void OpenCard(string projectId, string? cardId)
     {
         OpenChart(projectId);
@@ -308,7 +311,7 @@ internal sealed class LatticeChartPage : Grid
         Width = 36, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 10, 10), IsHitTestVisible = false,
         Fill = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative), GradientStops = [new GradientStop(Color.FromArgb(0, 0xF7, 0xF5, 0xFC), 0), new GradientStop(Color.FromArgb(0xF2, 0xF7, 0xF5, 0xFC), 1)] }
     };
-    private readonly ContentControl detailHost = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch, Margin = new Thickness(0, 12, 12, 12) };
+    private readonly ContentControl detailHost = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch };
     private string? said;
     private string? pendingDetail;
     internal void OpenWhenDrawn(string cardId) { pendingDetail = cardId; if (Feed.Snapshot is not null) Render(); }
@@ -356,6 +359,7 @@ internal sealed class LatticeChartPage : Grid
         SetColumn(waitColumn, 2); stage.Children.Add(waitColumn);
         overlay.Children.Add(stage); overlay.Children.Add(pills);
         board.Children.Add(detailHost);
+        board.SizeChanged += (_, e) => (detailHost.Content as LatticeDetailPanel)?.Fit(e.NewSize);
         SetRow(overlay, 2); Children.Add(overlay);
         Feed.Changed += Render;
         past.Changed += Render;
@@ -455,7 +459,7 @@ internal sealed class LatticeChartPage : Grid
         RenderRail(snapshot); RenderWaits(snapshot, now);
         var shown = past.With(snapshot);
         if (pendingDetail is { } pending) { pendingDetail = null; if (LatticeChart.Detail(shown, pending, now) is not null) OpenDetail(pending, morph: false); }
-        if (SelectedCard is { } selected) { if (LatticeChart.Detail(shown, selected, now) is null) CloseDetail(); else ShowDetail(selected, false); }
+        if (SelectedCard is { } selected) ShowDetail(selected, false);
         RenderPills();
     }
 
@@ -740,31 +744,20 @@ internal sealed class LatticeChartPage : Grid
     }
     private void ShowDetail(string cardId, bool morph)
     {
-        if (Feed.Snapshot is not { } snapshot || LatticeChart.Detail(past.With(snapshot), cardId, window.Now()) is not { } detail) return;
-        var accent = detail.Producer is { Known: true } ? Accent(detail.Producer.Color) : Violet;
-        var body = new StackPanel();
-        var head = new DockPanel();
-        var close = Action(""); close.Content = CloseIcon(14, Violet); close.Padding = new Thickness(8); close.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(close, Dock.Right); close.Click += (_, _) => CloseDetail();
-        AutomationProperties.SetName(close, LinuxStrings.LatticeWindow_ShowDetail_1); head.Children.Add(close);
-        head.Children.Add(Row(StateGlyph(detail.Card.State, 18, accent), Spaced(Text(detail.Info.Badge, 13, detail.Card.State == "blocked" ? Red : accent, FontWeight.SemiBold), 7)));
-        body.Children.Add(head);
-        var title = Text(LatticeChart.Title(detail.Card), 21, Ink, FontWeight.Bold, wrap: true); title.Margin = new Thickness(0, 10, 0, 10); body.Children.Add(title);
-        body.Children.Add(Row(new LatticeAvatar(detail.Producer, 26, window.Avatar), Spaced(Text(LatticeChart.NameOf(detail.Producer), 14, Ink, FontWeight.SemiBold), 8), Spaced(Text(detail.StateText, 13, detail.Card.State == "blocked" ? Red : Muted, wrap: true), 10)));
-        var started = Text(detail.StartedText, 12.5, Muted); started.Margin = new Thickness(0, 8, 0, 0); body.Children.Add(started);
-        Section(body, LinuxStrings.LatticeWindow_ShowDetail_2, detail.Card.DesignMemo);
-        Section(body, LinuxStrings.LatticeWindow_ShowDetail_3, detail.Card.DoneCondition);
-        // The id never shows; 決裁を開く opens the 決裁箱 screen with that decision selected.
-        if (decisions.GetValueOrDefault(cardId) is { } decision)
+        if (Feed.Snapshot is not { } snapshot) return;
+        var shown = past.With(snapshot);
+        if (LatticeChart.Detail(shown, cardId, window.Now()) is not { } detail) return;   // a card that left the snapshot keeps what was last shown
+        var panel = detailHost.Content as LatticeDetailPanel;
+        if (panel?.CardId != cardId)
         {
-            Section(body, LinuxStrings.LatticeWindow_ShowDetail_4, string.IsNullOrEmpty(decision.Title) ? LatticeChart.DecisionStates[decision.Status] : LinuxStrings.LatticeWindow_ShowDetail_5(decision.Title, LatticeChart.DecisionStates[decision.Status]));   // by-task loses the title at the /v1 close
-            if (window.OpenDecision is { } openDecision) { var open = Action(LinuxStrings.LatticeWindow_ShowDetail_6, ForwardGlyph); open.Margin = new Thickness(0, 8, 0, 0); var id = decision.DecisionId; open.Click += (_, _) => openDecision(id); body.Children.Add(open); }
+            panel = new LatticeDetailPanel(cardId, new(() => CloseDetail(), GoTo, card => window.OpenCard(card.ProjectId, card.CardId), id => _ = window.OpenChatAsync(id), window.OpenDecision, window.Avatar));
+            AutomationProperties.SetAutomationId(panel, "lattice-detail");
+            panel.Fit(board.Bounds.Size);
+            detailHost.Content = panel;
         }
-        Links(body, LinuxStrings.LatticeWindow_ShowDetail_7, detail.Previous);
-        Links(body, LinuxStrings.LatticeWindow_ShowDetail_8, detail.Next, detail.Waiting);
-        var panel = Glass(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, 22, new Thickness(20, 16, 18, 18), 0xFA);
-        panel.Width = 400; panel.VerticalAlignment = VerticalAlignment.Top; panel.MaxHeight = 4000;
-        AutomationProperties.SetAutomationId(panel, "lattice-detail"); AutomationProperties.SetName(panel, LatticeChart.CardLabel(detail.Card, detail.Producer));
-        detailHost.Content = panel;
+        var decision = decisions.GetValueOrDefault(cardId);
+        AutomationProperties.SetName(panel, LatticeChart.CardLabel(detail.Card, detail.Producer));
+        panel.Draw(detail, LatticeChart.Now(shown, detail, decision, window.Now()), decision);
         if (!morph || !Motion) return;
         // card -> 詳細: the sheet grows out of the card (FLIP: start at the card's place and size, settle on the spring curve).
         var source = CardElement(cardId);
@@ -782,42 +775,5 @@ internal sealed class LatticeChartPage : Grid
             }
         };
         _ = settle.RunAsync(panel);
-    }
-    private static void Section(StackPanel body, string heading, string? text)
-    {
-        if (text is not { Length: > 0 }) return;
-        var label = Text(heading, 12, Muted, FontWeight.SemiBold); label.Margin = new Thickness(0, 18, 0, 6); body.Children.Add(label);
-        // Markdown shown as plain text (screen-spec: designMemo as plain text).
-        body.Children.Add(new TextBox { Classes = { "bare" }, Text = text, FontSize = 14, Foreground = Brush(Ink), TextWrapping = TextWrapping.Wrap, IsReadOnly = true, AcceptsReturn = true });
-    }
-    private void Links(StackPanel body, string heading, IReadOnlyList<LatticeLink> links, IReadOnlyList<LatticeWaiter>? waiters = null)
-    {
-        var label = Text(heading, 12, Muted, FontWeight.SemiBold); label.Margin = new Thickness(0, 18, 0, 6); body.Children.Add(label);
-        if (links.Count == 0 && waiters is not { Count: > 0 }) { body.Children.Add(Text(LinuxStrings.LatticeWindow_Links_1, 13, Muted)); return; }
-        foreach (var link in links)
-        {
-            var row = new DockPanel();
-            var glyph = StateGlyph(link.State, 15, link.Producer is { Known: true } ? Accent(link.Producer.Color) : Violet); glyph.Margin = new Thickness(0, 0, 10, 0); DockPanel.SetDock(glyph, Dock.Left); row.Children.Add(glyph);
-            var arrow = RightIcon(11, Muted); DockPanel.SetDock(arrow, Dock.Right); row.Children.Add(arrow);
-            row.Children.Add(new StackPanel { Children = { Text(link.Title, 13.5, Ink, FontWeight.SemiBold), Text(LinuxStrings.LatticeWindow_Links_2(LatticeChart.NameOf(link.Producer), link.StateText), 11.5, Muted) } });
-            var frame = new Border { Child = row, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 6), Background = Brush(Colors.White, 0xB0), BorderBrush = Brush(LatticeLook.Line), BorderThickness = new Thickness(1) };
-            var button = Plain(frame, LinuxStrings.LatticeWindow_Links_3(link.Title, LatticeChart.StateInfo(link.State).Badge, LatticeChart.NameOf(link.Producer)));
-            var id = link.Id; button.Click += (_, _) => GoTo(id);
-            body.Children.Add(button);
-        }
-        // Tasks of other charts that wait on this card (screen-spec 詳細: 次の工程 and the waiters): the 次の工程 row style, after the successors; tap opens that chart at that card.
-        foreach (var waiter in waiters ?? [])
-        {
-            var row = new DockPanel();
-            var glyph = StateGlyph(waiter.State, 15, waiter.Producer is { Known: true } ? Accent(waiter.Producer.Color) : Violet); glyph.Margin = new Thickness(0, 0, 10, 0); DockPanel.SetDock(glyph, Dock.Left); row.Children.Add(glyph);
-            var arrow = RightIcon(11, Muted); DockPanel.SetDock(arrow, Dock.Right); row.Children.Add(arrow);
-            var text = new StackPanel { Children = { Text(waiter.Title, 13.5, Ink, FontWeight.SemiBold), Text(waiter.Chart, 11.5, Muted), Text(LinuxStrings.LatticeWindow_Links_2(LatticeChart.NameOf(waiter.Producer), waiter.StateText), 11.5, Muted) } };
-            if (waiter.Reason.Length > 0) text.Children.Add(Text(waiter.Reason, 11.5, Muted, wrap: true));
-            row.Children.Add(text);
-            var frame = new Border { Child = row, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 6), Background = Brush(Colors.White, 0xB0), BorderBrush = Brush(LatticeLook.Line), BorderThickness = new Thickness(1) };
-            var button = Plain(frame, waiter.Label); var target = waiter.External;
-            button.Click += (_, _) => window.OpenCard(target.ProjectId, target.CardId);
-            body.Children.Add(button);
-        }
     }
 }
