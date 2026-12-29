@@ -83,11 +83,12 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 
 ## Destinations
 
-[rclone](https://rclone.org/) (MIT), pinned and sha256-checked in the image; read-back check with [`check --download`](https://rclone.org/commands/rclone_check/) or an equivalent streamed read. Its config `state/retention/rclone.conf` (0600, server user) holds the token or password; never logged, returned by HTTP or put on a command line.
+[rclone](https://rclone.org/) (MIT), pinned and sha256-checked in the image; read-back check with [`check --download`](https://rclone.org/commands/rclone_check/) or an equivalent streamed read. Its configs `state/retention/rclone.conf` (NAS password) and `drive.conf` (Drive token), 0600 and owned by the server user, are separate so that setting up one never rewrites the other; they are never logged, returned by HTTP or put on a command line.
 
 - **NAS:** an SMB server, share, folder, user and password through rclone's [SMB backend](https://rclone.org/smb/); the password is obscured in the config (not encryption; the 0600 file protects it). The marker file `bellteam-archive.json` written at setup must be there, or the share is the wrong one. The copy there may be the only one, so each copy is read back before the source is removed.
   - The Owner's install (Vesti, 2026-12-30): `//192.168.1.3/bellteam-archive`, folder `body/`, account `bellteam-svc`; SMB3 encryption required. No snapshots and no off-site copy of that share. A mediated run (`n3b-sakura-nas-setup-run`) posts the password to the destination route. Share, account and the tcp/445 exception are live (`n1`, `n2`); an SMB login from the Body and rclone against required encryption are not tested yet.
-- **Google Drive:** the existing `bellteam-drive-cache` project (External, Production, `drive.file` only, branding set) plus a client of the type the [device flow](https://developers.google.com/identity/protocols/oauth2/limited-input-device) needs. The screen shows a code and a URL. BellTeam sees only files it created and never creates a share link. It never deletes a completed copy. Choosing delete or NAS instead revokes the token and removes it from the config; folders already moved there can be called back after signing in again. No encryption of BellTeam's own.
+- **Google Drive:** the existing `bellteam-drive-cache` project (External, Production, `drive.file` only, branding set) plus a client of the type the [device flow](https://developers.google.com/identity/protocols/oauth2/limited-input-device) needs. The screen shows a code and a URL. BellTeam sees only files it created and never creates a share link. It never deletes a completed copy. Choosing delete or NAS instead revokes the token and removes it from the config; folders already moved there can be called back after signing in again. No encryption of BellTeam's own. Copies go to the folder `BellTeam Archive`.
+  - Client secret: Google's device flow treats an installed app as unable to keep one. It is not in git: the release build passes the repository secret `BELLTEAM_DRIVE_CLIENT_SECRET` as a BuildKit secret, and the image (public) holds it at `/usr/local/share/bellteam/google-drive-client-secret` (server user, 0400). A build without it offers no Drive; the release workflow fails when the file is empty.
 
 ## Settings screen and HTTP (Owner only)
 
@@ -102,7 +103,7 @@ Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Goog
 
 - A kind left out of `days` keeps its saved value. `days` in a reply holds only the kinds that act on this server; an app shows and sends only those.
 - `policy: null`: the screen selects no choice, and saving needs one.
-- `waiting` is `'no_choice'` while the run is held because no choice was saved (until r3), else null. It is shown on the screen only; no chat notice. An app then shows it instead of saying that old data is deleted.
+- `waiting` is `'no_choice'` while the run is held because no choice was saved (until r3), else null. It is shown on the screen only; no chat notice. An app then shows the `no_choice` text below instead of saying that old data is deleted.
 - `lastRun` is null or `{lastRunAt, blocked, removed, moved, failed:[{kind, item?, error}]}`. Screens show `lastRunAt`, the `blocked` text, the two counts and the number of failed items.
 - A destination this server does not offer is absent from `destinations` (r1 has no `drive`).
 - The NAS password is required in every NAS request, so a saved one is never sent to a changed server. A NAS setup answers within 60 seconds (422 `unreachable` past that); apps wait 90 seconds.
@@ -137,6 +138,7 @@ Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Goog
 | chat | Older conversation history no longer appears on screen. | 古い会話の履歴は画面に表示されなくなります。 |
 | workdirs | Unused work folders are moved to your storage; a Bot brings one back when it needs it. | 使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。 |
 | unavailable | Nothing is being deleted: {reason} | 何も消していません。理由: {reason} |
+| no_choice | Nothing is deleted until you choose a method and save. | 方式を選んで保存するまで、何も消しません。 |
 
 ## Build order
 
@@ -146,7 +148,7 @@ Three releases, each published by Molly. Chart ids in `feat-data-retention-archi
 | --- | --- | --- |
 | `r1-molly-release-nas` | `s1` policy and run (built), `s2` work folders and restore, `s3` chat port (N102, built), `s5` NAS through rclone (rclone in the image) | only an install where a policy file was saved (an explicit choice, such as the Owner's NAS) |
 | `r2-molly-release-drive` | `s4` Google Drive and device-flow sign-in (client: `g1`) | same |
-| `r3-molly-default-on` | removes the hold | every install; only after the settings screens (`s6a` Apple, `s6b` Windows, `s6c` Linux and Android) are in the released apps and the changed terms are in effect (pages' go-live + 14 days; a shorter notice is the Owner's decision) |
+| `r3-molly-default-on` | removes the hold | every install; only after the settings screens (`s6a` Apple, `s6b` Windows, `s6c` Linux and Android) are in the released apps and the changed terms are live (effective 2026-12-30; the Owner lifted the 14-day wait on 2026-12-30, Approval Box K-XY44E3) |
 
 **Temporary condition (r1 until r3):** the daily run does nothing where no policy file exists, so no install loses data before it can choose. `r3-molly-default-on` removes it. It and the call that starts the daily run went in as one commit with slice `s2`, with a test that nothing is listed or removed without a policy file; r3 removes both the hold and that test.
 
