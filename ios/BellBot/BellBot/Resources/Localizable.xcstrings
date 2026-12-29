@@ -532237,6 +532237,774 @@
           }
         }
       }
+    },
+    "詳細とメモは保管先へ移しました" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বিবরণ ও নোট সংরক্ষণস্থলে সরানো হয়েছে"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Els detalls i les notes s'han mogut a l'emmagatzematge"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti a poznámky byly přesunuty do úložiště"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og noter er flyttet til lageret"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details und Notizen wurden in den Speicher verschoben"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι λεπτομέρειες και οι σημειώσεις μεταφέρθηκαν στον χώρο αποθήκευσης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details and notes were moved to storage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los detalles y las notas se han movido al almacenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los detalles y las notas se movieron al almacenamiento"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiedot ja muistiinpanot siirrettiin säilytyspaikkaan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes ont été déplacés vers le stockage"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes ont été déplacés vers le stockage"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "વિગતો અને નોંધો સંગ્રહમાં ખસેડવામાં આવી છે"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विवरण और नोट संग्रहण में भेज दिए गए हैं"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojedinosti i bilješke premještene su u pohranu"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A részletek és jegyzetek átkerültek a tárhelyre"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detail dan catatan telah dipindahkan ke penyimpanan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli e note sono stati spostati nell’archivio"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಸಂಗ್ರಹಣೆಗೆ ಸರಿಸಲಾಗಿದೆ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세부 정보와 메모를 보관 위치로 옮겼습니다"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വിശദാംശങ്ങളും കുറിപ്പുകളും സംഭരണത്തിലേക്ക് മാറ്റി"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तपशील आणि टिपा साठवणीत हलवल्या आहेत"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butiran dan nota telah dipindahkan ke storan"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og notater er flyttet til lagringsstedet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details en notities zijn naar de opslag verplaatst"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਸਟੋਰੇਜ ਵਿੱਚ ਭੇਜ ਦਿੱਤੇ ਗਏ ਹਨ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szczegóły i notatki przeniesiono do magazynu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas foram movidos para o armazenamento"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas foram movidos para o armazenamento"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaliile și notele au fost mutate în spațiul de stocare"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробности и заметки перемещены в хранилище"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti a poznámky boli presunuté do úložiska"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti in opombe so premaknjene v shrambo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer och anteckningar har flyttats till lagringen"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "விவரங்களும் குறிப்புகளும் சேமிப்பகத்திற்கு நகர்த்தப்பட்டன"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వివరాలు, గమనికలు నిల్వ స్థానానికి తరలించబడ్డాయి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ย้ายรายละเอียดและบันทึกไปยังที่จัดเก็บแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntılar ve notlar depolamaya taşındı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробиці та нотатки переміщено до сховища"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi tiết và ghi chú đã được chuyển vào nơi lưu trữ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详情和备注已移至存储位置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細資料與備註已移至儲存位置"
+          }
+        }
+      }
+    },
+    "詳細とメモは削除しました" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বিবরণ ও নোট মুছে ফেলা হয়েছে"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'han suprimit els detalls i les notes"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti a poznámky byly smazány"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og noter er slettet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details und Notizen wurden gelöscht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι λεπτομέρειες και οι σημειώσεις διαγράφηκαν"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details and notes were deleted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los detalles y las notas se han eliminado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminaron los detalles y las notas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiedot ja muistiinpanot poistettiin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes ont été supprimés"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes ont été supprimés"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "વિગતો અને નોંધો કાઢી નાખવામાં આવી છે"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विवरण और नोट हटा दिए गए हैं"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojedinosti i bilješke su izbrisane"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A részletek és jegyzetek törölve lettek"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detail dan catatan telah dihapus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli e note sono stati eliminati"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세부 정보와 메모를 삭제했습니다"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വിശദാംശങ്ങളും കുറിപ്പുകളും ഇല്ലാതാക്കി"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तपशील आणि टिपा हटवल्या आहेत"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butiran dan nota telah dipadamkan"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og notater er slettet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details en notities zijn verwijderd"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਮਿਟਾ ਦਿੱਤੇ ਗਏ ਹਨ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szczegóły i notatki usunięto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas foram apagados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas foram eliminados"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaliile și notele au fost șterse"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробности и заметки удалены"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti a poznámky boli vymazané"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti in opombe so izbrisane"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer och anteckningar har raderats"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "விவரங்களும் குறிப்புகளும் நீக்கப்பட்டன"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వివరాలు, గమనికలు తొలగించబడ్డాయి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลบรายละเอียดและบันทึกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntılar ve notlar silindi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробиці та нотатки видалено"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi tiết và ghi chú đã bị xóa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详情和备注已删除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細資料與備註已刪除"
+          }
+        }
+      }
+    },
+    "期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সময়সীমা পেরোনো সম্পন্ন কাজগুলোর বিবরণ ও নোট সরিয়ে ফেলা হয়। শিরোনাম ও তারিখ থেকে যায়। চার্টের Git ইতিহাসে থাকা অনুলিপি থেকে যায়।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als plans acabats més antics que el període se'ls treuen els detalls i les notes; els títols i les dates es conserven. La còpia de l'historial Git del diagrama es conserva."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U dokončených plánů starších než zvolené období se odstraní podrobnosti a poznámky; názvy a data zůstanou. Kopie v historii Git diagramu zůstane."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og noter fjernes fra færdige planer, der er ældre end perioden; titler og datoer bliver. En kopi i diagrammets Git-historik bliver."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei abgeschlossenen Plänen, die älter als der Zeitraum sind, werden Details und Notizen entfernt; Titel und Daten bleiben. Eine Kopie im Git-Verlauf eines Diagramms bleibt erhalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Από τα ολοκληρωμένα πλάνα που είναι παλαιότερα από την περίοδο αφαιρούνται οι λεπτομέρειες και οι σημειώσεις· οι τίτλοι και οι ημερομηνίες παραμένουν. Το αντίγραφο στο ιστορικό Git του διαγράμματος παραμένει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details and notes of finished plans older than the period are removed; titles and dates stay. A copy in a chart's Git history remains."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitan los detalles y las notas de los planes terminados anteriores al periodo; los títulos y las fechas se conservan. La copia en el historial Git del diagrama se conserva."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitan los detalles y las notas de los planes terminados anteriores al periodo; los títulos y las fechas se conservan. La copia en el historial de Git del diagrama se conserva."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aikarajaa vanhemmista valmiista suunnitelmista poistetaan tiedot ja muistiinpanot; otsikot ja päivämäärät säilyvät. Kaavion Git-historiassa oleva kopio säilyy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes des plans terminés plus anciens que la période sont retirés ; les titres et les dates restent. La copie dans l’historique Git d’un diagramme est conservée."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes des plans terminés plus anciens que la période sont retirés; les titres et les dates restent. La copie dans l’historique Git d’un diagramme est conservée."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સમયગાળા કરતાં જૂની પૂર્ણ યોજનાઓની વિગતો અને નોંધો દૂર કરવામાં આવે છે; શીર્ષકો અને તારીખો રહે છે. ચાર્ટના Git ઇતિહાસમાંની નકલ રહે છે."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अवधि से पुरानी पूरी हुई योजनाओं के विवरण और नोट हटा दिए जाते हैं; शीर्षक और तारीखें रहती हैं। चार्ट के Git इतिहास में मौजूद प्रति बनी रहती है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iz dovršenih planova starijih od razdoblja uklanjaju se pojedinosti i bilješke; naslovi i datumi ostaju. Kopija u Git povijesti dijagrama ostaje."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az időszaknál régebbi befejezett tervekből törlődnek a részletek és a jegyzetek; a címek és dátumok megmaradnak. A diagram Git-előzményeiben lévő másolat megmarad."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detail dan catatan rencana selesai yang lebih lama dari periode akan dihapus; judul dan tanggal tetap ada. Salinan di riwayat Git bagan tetap ada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dai piani completati più vecchi del periodo vengono rimossi dettagli e note; titoli e date restano. La copia nella cronologia Git di un diagramma rimane."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಅವಧಿಗಿಂತ ಹಳೆಯ ಪೂರ್ಣಗೊಂಡ ಯೋಜನೆಗಳ ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ; ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳು ಉಳಿಯುತ್ತವೆ. ಚಾರ್ಟ್‌ನ Git ಇತಿಹಾಸದಲ್ಲಿರುವ ಪ್ರತಿ ಉಳಿಯುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간이 지난 완료된 공정은 세부 정보와 메모를 제거합니다. 제목과 날짜는 남습니다. 공정표의 Git 기록에 있는 사본은 남습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "കാലാവധിയേക്കാൾ പഴയ പൂർത്തിയായ പ്ലാനുകളുടെ വിശദാംശങ്ങളും കുറിപ്പുകളും നീക്കംചെയ്യുന്നു; തലക്കെട്ടുകളും തീയതികളും നിലനിൽക്കും. ചാർട്ടിന്റെ Git ചരിത്രത്തിലെ പകർപ്പ് നിലനിൽക്കും."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कालावधीपेक्षा जुन्या पूर्ण झालेल्या योजनांचे तपशील आणि टिपा काढल्या जातात; शीर्षके आणि तारखा राहतात. तक्त्याच्या Git इतिहासातील प्रत राहते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butiran dan nota rancangan siap yang lebih lama daripada tempoh akan dibuang; tajuk dan tarikh kekal. Salinan dalam sejarah Git carta kekal."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og notater fjernes fra fullførte planer som er eldre enn perioden; titler og datoer blir stående. En kopi i skjemaets Git-historikk blir værende."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van voltooide plannen die ouder zijn dan de periode worden details en notities verwijderd; titels en datums blijven. Een kopie in de Git-geschiedenis van een schema blijft bestaan."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਮਿਆਦ ਤੋਂ ਪੁਰਾਣੀਆਂ ਮੁਕੰਮਲ ਯੋਜਨਾਵਾਂ ਦੇ ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਹਟਾ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ; ਸਿਰਲੇਖ ਅਤੇ ਤਾਰੀਖਾਂ ਰਹਿੰਦੀਆਂ ਹਨ। ਚਾਰਟ ਦੇ Git ਇਤਿਹਾਸ ਵਿਚਲੀ ਕਾਪੀ ਰਹਿੰਦੀ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z ukończonych planów starszych niż wybrany okres usuwane są szczegóły i notatki; tytuły i daty pozostają. Kopia w historii Git wykresu pozostaje."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas de planos concluídos mais antigos que o período são removidos; títulos e datas permanecem. A cópia no histórico Git do gráfico permanece."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas dos planos concluídos anteriores ao período são removidos; os títulos e as datas mantêm-se. A cópia no histórico Git do gráfico mantém-se."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din planurile finalizate mai vechi decât perioada se elimină detaliile și notele; titlurile și datele rămân. Copia din istoricul Git al diagramei rămâne."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У завершённых планов старше указанного срока удаляются подробности и заметки; названия и даты остаются. Копия в истории Git схемы сохраняется."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z dokončených plánov starších ako obdobie sa odstránia podrobnosti a poznámky; názvy a dátumy zostanú. Kópia v histórii Git diagramu zostane."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pri dokončanih načrtih, starejših od obdobja, se odstranijo podrobnosti in opombe; naslovi in datumi ostanejo. Kopija v zgodovini Git diagrama ostane."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer och anteckningar tas bort från slutförda planer som är äldre än perioden; titlar och datum finns kvar. En kopia i schemats Git-historik finns kvar."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "காலவரம்பைவிடப் பழைய முடிந்த திட்டங்களின் விவரங்களும் குறிப்புகளும் அகற்றப்படும்; தலைப்புகளும் தேதிகளும் இருக்கும். வரைபடத்தின் Git வரலாற்றில் உள்ள நகல் அப்படியே இருக்கும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వ్యవధి కంటే పాత పూర్తయిన ప్రణాళికల వివరాలు, గమనికలు తీసివేయబడతాయి; శీర్షికలు, తేదీలు ఉంటాయి. చార్ట్ Git చరిత్రలోని ప్రతి అలాగే ఉంటుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แผนที่เสร็จแล้วและเก่ากว่าระยะเวลาที่กำหนดจะถูกนำรายละเอียดและบันทึกออก โดยชื่อและวันที่ยังคงอยู่ สำเนาในประวัติ Git ของผังยังคงอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süreden eski tamamlanmış planların ayrıntıları ve notları kaldırılır; başlıklar ve tarihler kalır. Şemanın Git geçmişindeki kopya kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Із завершених планів, старших за вказаний строк, вилучаються подробиці та нотатки; назви й дати лишаються. Копія в історії Git схеми зберігається."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các kế hoạch đã hoàn tất cũ hơn thời hạn sẽ bị gỡ chi tiết và ghi chú; tiêu đề và ngày vẫn còn. Bản sao trong lịch sử Git của sơ đồ vẫn được giữ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超过保留期限的已完成工程会移除详情和备注，标题和日期保留。工程表 Git 历史中的副本仍会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超過保留期限的已完成工程會移除詳細資料與備註，標題與日期保留。工程表 Git 記錄中的副本仍會保留。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>상세 닫기</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>설계 메모</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>완료 조건</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>상세 내용과 메모를 보관 위치로 옮겼습니다</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>상세 내용과 메모를 삭제했습니다</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>결재</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0}({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>결재 열기</value></data>
@@ -1245,7 +1247,8 @@
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>작업 폴더</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI 실행 기록</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>라이브러리와 생성물</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>공정표</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>완료된 공정</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>기간이 지난 완료된 공정은 상세 내용과 메모를 삭제합니다. 제목과 날짜는 남습니다. 공정표의 Git 기록에 있는 사본은 남습니다.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0}일</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>하지 않음</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>서버</value></data>

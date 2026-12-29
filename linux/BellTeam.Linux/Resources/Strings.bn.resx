@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>বিস্তারিত বন্ধ করুন</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>নকশা নোট</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>সমাপ্তির শর্ত</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>বিবরণ ও নোট সংরক্ষণস্থানে সরানো হয়েছে</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>বিবরণ ও নোট মুছে ফেলা হয়েছে</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>অনুমোদন</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>অনুমোদন খুলুন</value></data>
@@ -1245,7 +1247,8 @@
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>কাজের ফোল্ডার</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI চালনার রেকর্ড</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>লাইব্রেরি ও তৈরি সামগ্রী</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>পরিকল্পনা চার্ট</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>সমাপ্ত পরিকল্পনা</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>মেয়াদের চেয়ে পুরোনো সমাপ্ত পরিকল্পনার বিবরণ ও নোট সরানো হয়; শিরোনাম ও তারিখ থাকে। চার্টের Git ইতিহাসে থাকা অনুলিপি থেকে যায়।</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} দিন</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>কখনও নয়</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>সার্ভার</value></data>

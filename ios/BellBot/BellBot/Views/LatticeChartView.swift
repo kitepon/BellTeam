@@ -1890,6 +1890,10 @@ struct LatticeDetailPanel: View {
         VStack(alignment: .leading, spacing: 14) {
             if small, let chatBot { chatButton(chatBot) }
             now
+            if let note = detail.card.storedNote {
+                Label(note, systemImage: "archivebox").font(.system(size: 13)).foregroundStyle(LatticePalette.muted)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("lattice-detail-stored")
+            }
             if let condition = detail.card.doneCondition, !condition.isEmpty {
                 section(String(localized: "終了条件")) { LatticeClampedText(text: condition) }
             }

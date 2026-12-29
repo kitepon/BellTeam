@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Закрити деталі</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Проєктні нотатки</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Умови завершення</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Подробиці та нотатки переміщено до сховища</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Подробиці та нотатки видалено</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Схвалення</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Відкрити схвалення</value></data>
@@ -1245,7 +1247,8 @@
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Робочі папки</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Журнали роботи ШІ</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Бібліотеки та створені файли</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Діаграма плану</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Завершені плани</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>У завершених планів, старших за цей термін, видаляються подробиці та нотатки; назви й дати залишаються. Копія в історії Git діаграми зберігається.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} дн.</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Не видаляти</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Сервер</value></data>

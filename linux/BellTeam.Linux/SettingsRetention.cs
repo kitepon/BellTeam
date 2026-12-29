@@ -184,6 +184,7 @@ internal sealed class RetentionView : StackPanel
                 var label = Text(KindName(kind), 14, Ink); label.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(label);
                 Children.Add(row);
                 if (kind == "chat") Children.Add(Note(LinuxStrings.Retention_ChatNote));
+                if (kind == "lattice") Children.Add(Note(LinuxStrings.Retention_LatticeNote));
                 if (kind == "workdirs" && choice is Retention.Nas or Retention.Drive) Children.Add(Note(LinuxStrings.Retention_WorkdirsNote));
             }
         }

@@ -109,6 +109,7 @@ struct DataRetentionPage: View {
                         .labelsHidden()
                         .accessibilityIdentifier("retention-days-\(kind)")
                     }
+                    if kind == "lattice" { note(String(localized: "期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。")) }
                     if kind == "chat" { note(String(localized: "古い会話の履歴は画面に表示されなくなります。")) }
                     if kind == "workdirs", choice != "delete" { note(String(localized: "使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。")) }
                 }

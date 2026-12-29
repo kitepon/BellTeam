@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>ವಿವರ ಮುಚ್ಚಿ</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>ವಿನ್ಯಾಸ ಟಿಪ್ಪಣಿ</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>ಮುಕ್ತಾಯ ಷರತ್ತುಗಳು</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಸಂಗ್ರಹಣೆಗೆ ಸರಿಸಲಾಗಿದೆ</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>ಅನುಮೋದನೆ</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>ಅನುಮೋದನೆ ತೆರೆಯಿರಿ</value></data>
@@ -1245,7 +1247,8 @@
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>ಕೆಲಸದ ಫೋಲ್ಡರ್‌ಗಳು</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI ಕಾರ್ಯಾಚರಣೆ ದಾಖಲೆಗಳು</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫಲಿತಾಂಶಗಳು</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>ಚಾರ್ಟ್</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>ಮುಗಿದ ಯೋಜನೆಗಳು</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>ಅವಧಿಗಿಂತ ಹಳೆಯ ಮುಗಿದ ಯೋಜನೆಗಳ ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ; ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳು ಉಳಿಯುತ್ತವೆ. ಚಾರ್ಟ್‌ನ Git ಇತಿಹಾಸದಲ್ಲಿರುವ ಪ್ರತಿ ಉಳಿಯುತ್ತದೆ.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} ದಿನ</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ಎಂದಿಗೂ ಬೇಡ</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>ಸರ್ವರ್</value></data>
