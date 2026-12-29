@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T17:34:23Z",
-  "expiresAt": "2027-01-05T17:34:23Z",
+  "publishedAt": "2026-12-29T17:44:36Z",
+  "expiresAt": "2027-01-05T17:44:36Z",
   "releases": [
     {
       "componentId": "usage",
@@ -761,8 +761,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "122e1e32e4537e51be0bb51832739df11766f030",
-      "versionId": "cac47c0208a649fb3e496a06fc13eb76629ba29b0537eaf9eb6da6448345270a",
+      "sourceCommit": "d94c32e2890f578948c33ce5ca2a31b32959fd5e",
+      "versionId": "1cb7b77c732a91478425c09d678b0ad40f8f5bc8bc29779c78ff4cf38925ea55",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -770,16 +770,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T173319Z/lattice-122e1e32e4537e51be0bb51832739df11766f030-linux-amd64.tar.gz",
-          "bytes": 15573528,
-          "sha256": "cac47c0208a649fb3e496a06fc13eb76629ba29b0537eaf9eb6da6448345270a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T174410Z/lattice-d94c32e2890f578948c33ce5ca2a31b32959fd5e-linux-amd64.tar.gz",
+          "bytes": 15579029,
+          "sha256": "1cb7b77c732a91478425c09d678b0ad40f8f5bc8bc29779c78ff4cf38925ea55"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T173319Z/lattice-122e1e32e4537e51be0bb51832739df11766f030-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10758,
-          "sha256": "f59c4823d073c7f8107e3788e2e965a7b0ddfff0aed7d993a1c62a61fcd47ec6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T174410Z/lattice-d94c32e2890f578948c33ce5ca2a31b32959fd5e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10664,
+          "sha256": "c69a940336d92346a25704b954c9b38df8015d8a006506fa4190a74d7e8392a6"
         },
-        "signerCommit": "122e1e32e4537e51be0bb51832739df11766f030"
+        "signerCommit": "d94c32e2890f578948c33ce5ca2a31b32959fd5e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -791,14 +791,13 @@
         }
       },
       "changes": [
-        "工程の着手が最初の1回で通るようになりました。確認の案内は返事に添えます。",
-        "分身が取り下げた工程は、30分のあいだ、ほかの分身が引き受けないようにしました。"
+        "工程表の部品（Lattice）を0.139.0にしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "122e1e32e4537e51be0bb51832739df11766f030",
-      "versionId": "a4eb62ff0360350857c8c48210481b3e05821a55d80e38aea65ad1da40408b79",
+      "sourceCommit": "d94c32e2890f578948c33ce5ca2a31b32959fd5e",
+      "versionId": "116829a6edf66b2a981774d396ebdc97e2f337570c275b21bf48e95933d616f6",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -806,16 +805,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T173319Z/lattice-122e1e32e4537e51be0bb51832739df11766f030-linux-arm64.tar.gz",
-          "bytes": 15573528,
-          "sha256": "a4eb62ff0360350857c8c48210481b3e05821a55d80e38aea65ad1da40408b79"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T174410Z/lattice-d94c32e2890f578948c33ce5ca2a31b32959fd5e-linux-arm64.tar.gz",
+          "bytes": 15579029,
+          "sha256": "116829a6edf66b2a981774d396ebdc97e2f337570c275b21bf48e95933d616f6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T173319Z/lattice-122e1e32e4537e51be0bb51832739df11766f030-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10695,
-          "sha256": "a71fb9c0844742c8080c1bfbd747276562b4379a454a0a936fec7f86c6f23cda"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T174410Z/lattice-d94c32e2890f578948c33ce5ca2a31b32959fd5e-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10664,
+          "sha256": "2c18a856bf7c9b334c43c11d5c211b340477399c2cbfc5d3edf5c2f5cf7916e0"
         },
-        "signerCommit": "122e1e32e4537e51be0bb51832739df11766f030"
+        "signerCommit": "d94c32e2890f578948c33ce5ca2a31b32959fd5e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -827,8 +826,7 @@
         }
       },
       "changes": [
-        "工程の着手が最初の1回で通るようになりました。確認の案内は返事に添えます。",
-        "分身が取り下げた工程は、30分のあいだ、ほかの分身が引き受けないようにしました。"
+        "工程表の部品（Lattice）を0.139.0にしました。"
       ]
     },
     {
