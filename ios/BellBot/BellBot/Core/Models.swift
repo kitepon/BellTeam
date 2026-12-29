@@ -75,9 +75,13 @@ struct Bot: Decodable, Identifiable, Equatable {
     /// Addressable clones. nil = none, or a body that predates them.
     var clones: [CloneRef]? = nil
 
+    /// Catalog display name of `model` (members/profiles.md "Model pill display label"). nil = unknown or an older body.
+    var modelLabel: String? = nil
+
     /// Composer model pill text: the fallback model and effort while in fallback, else the configured ones.
     var modelPillText: String {
-        let model = activeFallback?.model ?? self.model
+        let label = activeFallback.map(\.modelLabel) ?? modelLabel
+        let model = label.flatMap { $0.isEmpty ? nil : $0 } ?? activeFallback?.model ?? self.model
         let effort = activeFallback.map { $0.reasoningEffort ?? "" } ?? reasoningEffort
         return (model.isEmpty ? String(localized: "既定モデル") : model) + (effort.isEmpty ? "" : " · \(EffortText.label(effort))")
     }
@@ -87,6 +91,7 @@ struct ActiveFallback: Decodable, Equatable {
     let harness: String
     let model: String
     var reasoningEffort: String? = nil
+    var modelLabel: String? = nil
 }
 
 extension Array where Element == Bot {
@@ -163,7 +168,7 @@ extension Bot {
     private enum CodingKeys: String, CodingKey {
         case id, name, displayName, harness, model, reasoningEffort, fastMode, interactionMode, runtimeMode, configurationLocked, color, profileText, personality
         case speechStyle, position, assignment, jobTitleId, jobTitle, role, avatar, avatarVersion, avatarLargeVersion, deleting, online, recent, currentWork, account
-        case terminalId, projectRoot, seatLaunch, configurationApplication, harnessNotice, pinnedAt, activeFallback, clones
+        case terminalId, projectRoot, seatLaunch, configurationApplication, harnessNotice, pinnedAt, activeFallback, clones, modelLabel
     }
 
     init(from decoder: Decoder) throws {
@@ -203,6 +208,7 @@ extension Bot {
         pinnedAt = try? c.decodeIfPresent(String.self, forKey: .pinnedAt)
         activeFallback = try? c.decodeIfPresent(ActiveFallback.self, forKey: .activeFallback)
         clones = try? c.decodeIfPresent([CloneRef].self, forKey: .clones)
+        modelLabel = try? c.decodeIfPresent(String.self, forKey: .modelLabel)
     }
 }
 
