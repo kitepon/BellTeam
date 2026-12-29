@@ -329,7 +329,11 @@ function finalNotice(record, now, plain = false) {
   const head = `${plain ? '' : `[BellTeam process wait ${record.id}] `}「${record.name}」`
   const facts = `経過${elapsed(record, now)}秒、延長${record.leaseCount - 1}回`
   const connection = record.latticeDone ? '' : '（工程表の接続の更新は再試行中）'
-  if (record.terminalOutcome === 'completed') return `${head}が${plain ? '正常に' : '終了コード0で'}終わった（${facts}）。\n${record.tail}`
+  if (record.terminalOutcome === 'completed') {
+    const { connect } = record
+    const resume = connect ? `\n他の操作（マージ・編集・確認など）をする前に、まず Lattice で ${connect.project}/${connect.plan}/${connect.task} を todo start してから作業を再開すること。` : ''
+    return `${head}が${plain ? '正常に' : '終了コード0で'}終わった（${facts}）。\n${record.tail}${resume}`
+  }
   if (record.reason === 'body_restarted') return `${head}は本体の再起動で中断した。再実行はしていない（${facts}）。接続は外す${connection}。`
   if (record.reason === 'global_pause') return `${head}はAI全体停止で中断した。再実行はしていない（${facts}）。`
   if (record.reason === 'connect_unknown') return `${head}は工程表への接続が確認できず、${plain ? '処理を始めなかった' : 'コマンドを実行しなかった'}。`
