@@ -1223,4 +1223,50 @@ Quiero configurar esto</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Preparando la pantalla oficial de inicio de sesión…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>El servidor de BellTeam funciona en Mac, Windows y Linux (requiere una computadora). Si ya está en ejecución, ingresa la URL en la pantalla anterior.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>La guía de instalación del servidor, la configuración inicial con el asistente, la consulta y la exportación son gratuitas.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Eliminar (predeterminado)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Período de conservación</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Historial de chats</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Carpetas de trabajo</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Registros de ejecución de IA</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Bibliotecas descargadas y archivos generados</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tareas completadas</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} días</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Sin límite</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Se eliminarán los datos más antiguos que el período indicado. Esta acción no se puede deshacer.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Los datos más antiguos que el período indicado se copiarán al destino y, tras verificarlos, se eliminarán de este servidor. Las bibliotecas descargadas y los archivos generados se eliminarán sin copiarlos. Quienes tengan acceso al destino podrán leer su contenido. La copia en el destino podría ser el único respaldo.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>El historial de chats antiguos dejará de mostrarse.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Las carpetas de trabajo en desuso se moverán al destino. El Bot las restaurará cuando las necesite.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>No se eliminó nada. Motivo: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Configuración del NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Nombre del recurso compartido</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nombre de usuario</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Conectar y verificar</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Disponible</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Configuración de Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Iniciar sesión</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Ingresa este código en la pantalla de inicio de sesión: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Abrir inicio de sesión</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Última ejecución: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Eliminados: {0} · Movidos: {1} · Fallidos: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>La configuración de conservación de datos no está disponible en este servidor.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>No se pudo cargar la configuración: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>No se configuró el destino</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>No se puede conectar al destino</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>No se pudo iniciar sesión en el destino</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>No se encontró la carpeta compartida</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>El destino no coincide con el configurado</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Esperando que se complete el inicio de sesión</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Se rechazó el inicio de sesión</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Venció el plazo para iniciar sesión</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>No hay espacio libre en el destino</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>No se puede escribir en el destino</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>La copia no coincide con el original</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>No se puede leer la configuración del período de conservación</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Ocurrió un error en el destino</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>No se borrará nada hasta que elijas un método y guardes.</value></data>
 </root>

@@ -1223,4 +1223,50 @@ Jag vill sätta upp det här</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Förbereder den officiella inloggningssidan…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam-servern körs på Mac, Windows eller Linux (en mobil räcker inte). Om servern redan körs anger du dess URL på föregående skärm.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Serverinstallationsguiden, grundinställningar med guiden, visning och export är gratis</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Radera (standard)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Lagringstid</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Chatthistorik</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Arbetsmappar</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI-körloggar</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Hämtade bibliotek och genererade filer</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Slutförda uppgifter</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dagar</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Ingen tidsgräns</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Äldre data raderas. Det går inte att ångra.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Äldre data kopieras till lagringsplatsen och raderas från den här servern efter kontroll. Hämtade bibliotek och genererade filer raderas utan att kopieras. Alla med åtkomst till lagringsplatsen kan läsa innehållet. Kopian där kan bli den enda som finns kvar.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Äldre chatthistorik visas inte längre.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Oanvända arbetsmappar flyttas till lagringsplatsen. Bot hämtar tillbaka dem vid behov.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Inget har raderats. Orsak: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Spara</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-inställningar</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Resursnamn</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Mapp</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Användarnamn</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Lösenord</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Testa anslutningen</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Klar att använda</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Inställningar för Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Logga in</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Ange koden på inloggningssidan: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Öppna inloggningssidan</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Senaste körning: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Raderade: {0} · Flyttade: {1} · Misslyckade: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Inställningar för äldre data är inte tillgängliga på den här servern.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Läser in…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Kunde inte läsa in inställningarna: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Ingen lagringsplats har angetts</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Kan inte ansluta till lagringsplatsen</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Inloggningen på lagringsplatsen misslyckades</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Den delade mappen hittades inte</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Lagringsplatsen skiljer sig från den som angavs</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Väntar på att inloggningen ska slutföras</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Inloggningen nekades</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Tiden för inloggning har gått ut</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Lagringsplatsen är full</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Kan inte skriva till lagringsplatsen</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Kopian stämde inte vid kontrollen</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Kan inte läsa inställningarna för lagringstid</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Ett fel uppstod på lagringsplatsen</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Inget raderas förrän du väljer en metod och sparar.</value></data>
 </root>

@@ -1223,4 +1223,50 @@
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>公式ログイン画面を準備しています…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeamサーバーは Mac・Windows PC・Linux で動かします（スマホ単体では動きません）。稼働中なら前の画面でURLを入力してください。</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>サーバー導入ガイド・案内役との初期設定・閲覧・書き出しは無料です</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>削除（既定）</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>保存する期間</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>会話の履歴</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>作業フォルダ</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AIの実行記録</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>ダウンロードしたライブラリと生成物</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>完了した工程</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0}日</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>期限なし</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>期間より古いデータは消します。元に戻せません。</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>古い会話の履歴は画面に表示されなくなります。</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>何も消していません。理由: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NASの設定</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>サーバー</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>共有名</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>フォルダ</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>ユーザー名</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>パスワード</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>接続して確認</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>使えます</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Driveの設定</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>サインイン</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>サインイン画面でこのコードを入力してください: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>サインイン画面を開く</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>最後の実行: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>削除 {0}件・移動 {1}件・失敗 {2}件</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>このサーバーでは、古いデータの設定は使えません。</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>読み込み中…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>設定を読み込めませんでした: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>保存先が設定されていません</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>保存先につながりません</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>保存先のサインインに失敗しました</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>共有フォルダが見つかりません</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>設定した時の保存先と違います</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>サインインの完了を待っています</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>サインインが拒否されました</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>サインインの期限が切れました</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>保存先の空きがありません</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>保存先へ書き込めません</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>コピーの確認が合いませんでした</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>保存期間の設定を読めません</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>保存先でエラーが起きました</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>方式を選んで保存するまで、何も消しません。</value></data>
 </root>

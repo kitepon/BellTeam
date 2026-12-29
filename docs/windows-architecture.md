@@ -772,3 +772,37 @@ owns validation, revisions and persistence.
 - 共有先への登録（F13）：`register-windows-share-target.ps1` はWindows SDKの makeappx で署名付きの疎パッケージを作り、証明書を信頼するUACが一度要る。公開版の導入（`-FromRelease`）はどちらも持たないので登録せず、導入の終わりにその旨を出す。登録はソースの取得先からの導入だけ。
 
 - 性能（Jizの第2段監査 F4/F6/F13/F14/F15）：`Workspace.ListenAsync` は事件ごとに一覧を読み直さず、実行中の更新があれば次の一回にまとめる（`RequestRefresh`、同時に走るのは一つ。失敗は流れを閉じて再接続の道へ。まとめた次の一回は直前の読み取りの1秒後に始める、`RefreshSpacing`）。`BellApi.GetAsync` の読み取りは1回15秒（`ReadTimeout`、書き出しは30秒）で、切れた使い回しの接続で時間切れになったGETは新しい接続で一度だけ送り直す（Apple #4057、BugHub 52b5ec54。窓に戻した時は流れを張り直さない：`PauseListening`/`ResumeListeningAsync`を呼ぶ所はWindowsに無く、`Activated`は目標の帯だけ読み直す）。`RefreshAsync` の六つの読み取りは並べて走らせる。`Timeline.VisibleMachine` は折りたたみ行を一度だけ組む。メッセージの画像は表示幅の二倍で復号して `Workspace.ThumbnailAsync` に64件まで共有し、サインアウトと新しい接続で空にする（ギャラリーは原寸のまま）。席の画面（`OpenScreenAsync`）は機械席なら一度だけ読み、窓を最小化している間は読まない（`ScreenReading`）。F5（会話一覧の仮想化）は別の変更とする。
+
+## Old data settings (data retention)
+
+Contract: [data-retention.md](architecture/modules/runtime/data-retention.md) "Settings screen and HTTP". Owner-only. The server owns the policy, destinations, run state and every secret; the app keeps only an unsaved draft in memory.
+
+```mermaid
+flowchart LR
+  H["SettingsWindow.ReloadHomeAsync"] --> C["Core Retention client"]
+  V["RetentionView (SettingsPage.Retention)"] --> C
+  C -->|"GET /api/retention, PUT /policy, POST /destination"| S["server"]
+  H -->|"404 / 503: row hidden"| N["sidebar row"]
+```
+
+| Port | Contract |
+| --- | --- |
+| entry | Windows sidebar row before 詳細設定. Shown only after a read answers 200; hidden again on 404/503/403. Not in Core `SettingsPages.Sections` (Linux and Android add their own entry). |
+| read | `{policy, destinations, lastRun, waiting}`. Only the kinds in `policy.days` and the destinations in `destinations` are shown. |
+| save | `PUT policy` with the draft: delete → `destination:null`; Google Drive / NAS → `mode:move`. Followed by a read. Disabled while no choice is selected. No confirmation dialog. |
+| NAS setup | server, share, folder, user, password (`PasswordBox`, cleared after the request and on leaving the page, never stored or logged). 90 s. Does not select the destination. |
+| Drive sign-in | `POST destination {kind:drive}`; show the code and URL; read again every 5 s while `signIn` is present and the page is open. |
+| failure | A first read failure shows its text and a reload button. A later read failure keeps the screen and the draft and shows its text. A refused write shows the contract's reason text (422) or the editor failure text; the draft stays. |
+
+| State \ event | read ok | read 404/503/403 | read other error | edit | save / setup sent | reply ok | reply refused | leave page / restart |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Loading | Shown (draft = saved policy) | Hidden row, page says unavailable | Failed | - | - | - | - | gone |
+| Failed | (reload button) Loading | | | - | - | - | - | gone |
+| Shown | Shown (draft kept) | Hidden row, page says unavailable | Shown (draft and 5 s reads kept, error text) | Shown (draft changed) | Sending | - | - | draft and password dropped |
+| Sending | - | - | - | - | - | apply the 200 reply, then read → Shown (after save: draft = saved policy; after setup: draft kept); a failed read still ends in Shown with its text | Shown with reason | request cancelled; the server keeps what it accepted |
+
+The draft choice is `none` when `policy` is null or a `move` policy names a destination the server does not offer; nothing is selected and 保存 is disabled until a choice is made. With `policy:null` the draft has no days (no period rows) until a reply brings them.
+
+`Sign-in waiting` is Shown with `destinations.drive.signIn`: each 5 s read replaces the server facts and keeps the draft; it ends when `signIn` disappears (ready, denied, expired, or `not_configured` after a server restart) or the page is left.
+
+Screen text: title 古いデータ. Choices 削除（既定）/ Google Drive / NAS, then one period row per offered kind, the design table's delete or move text (plus chat, and in move mode workdirs), and 保存. While `waiting` is `no_choice` the delete/move text is replaced by the `no_choice` text. `lastRun` shows time, removed, moved, failed count and, when `blocked`, the `unavailable` text with its reason. A destination that is not ready shows its reason under its own setup form.

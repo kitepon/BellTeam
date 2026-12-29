@@ -1173,4 +1173,6 @@ AI 類型: {7}
   <data name="CloneChat_Name" xml:space="preserve"><value>{0}（分身{1}）</value></data>
   <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0}（分身）</value></data>
   <data name="CloneChat_SendTo" xml:space="preserve"><value>傳送至: {0}</value></data>
+  <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>舊資料</value></data>
+  <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>刪除與移動舊資料</value></data>
 </root>

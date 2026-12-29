@@ -1223,4 +1223,50 @@
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Подготовка официальной страницы входа…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Сервер BellTeam работает на Mac, ПК с Windows или Linux. Одного смартфона недостаточно. Если сервер уже запущен, введите URL на предыдущем экране.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Руководство по установке сервера, начальная настройка с помощником, просмотр и экспорт бесплатны</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Удалять (по умолчанию)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Срок хранения</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>История чатов</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Рабочие папки</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Журналы работы ИИ</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Загруженные библиотеки и артефакты</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Завершённые задачи</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} дн.</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Бессрочно</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Данные старше указанного срока будут удалены безвозвратно.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Данные старше указанного срока будут скопированы в хранилище и после проверки удалены с этого сервера. Загруженные библиотеки и артефакты будут удалены без копирования. Все, у кого есть доступ к хранилищу, смогут прочитать данные. Копия в хранилище может оказаться единственной.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Старая история чатов больше не будет отображаться.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Неиспользуемые рабочие папки будут перемещены в хранилище. При необходимости Bot вернёт их.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ничего не удалено. Причина: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Настройки NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Сервер</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Имя общего ресурса</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Папка</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Имя пользователя</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Пароль</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Проверить подключение</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Доступно</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Настройки Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Войти</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Введите этот код на странице входа: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Открыть страницу входа</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Последний запуск: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Удалено: {0} · Перемещено: {1} · Ошибок: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Настройки хранения старых данных недоступны на этом сервере.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Загрузка…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Не удалось загрузить настройки: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Хранилище не настроено</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Хранилище недоступно</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Не удалось войти в хранилище</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Общая папка не найдена</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Хранилище отличается от указанного при настройке</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Ожидание завершения входа</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Вход запрещён</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Время для входа истекло</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>В хранилище нет свободного места</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Запись в хранилище невозможна</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>При проверке копии обнаружены расхождения</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Не удалось прочитать настройки срока хранения</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Ошибка хранилища</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Ничего не удалим, пока вы не выберете и не сохраните способ.</value></data>
 </root>

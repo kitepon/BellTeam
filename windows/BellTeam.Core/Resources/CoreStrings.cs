@@ -1143,4 +1143,6 @@ internal static class CoreStrings
     public static string CloneChat_Name(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_Name"), a0, a1);
     public static string CloneChat_NameUnnumbered(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_NameUnnumbered"), a0);
     public static string CloneChat_SendTo(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_SendTo"), a0);
+    public static string SettingsStatus_Title_Retention => Get("SettingsStatus_Title_Retention");
+    public static string SettingsStatus_Detail_Retention => Get("SettingsStatus_Detail_Retention");
 }

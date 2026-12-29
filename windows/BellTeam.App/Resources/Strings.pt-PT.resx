@@ -1223,4 +1223,50 @@ Quero configurar isto</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>A preparar o ecrã oficial de início de sessão…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>O servidor BellTeam funciona em Mac, PC Windows ou Linux (um telemóvel por si só não é suficiente). Se já estiver em execução, introduza o URL no ecrã anterior.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>O guia de instalação do servidor, a configuração inicial com o guia, a consulta e a exportação são gratuitos</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Eliminar (predefinido)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Período de retenção</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Histórico de conversas</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Pastas de trabalho</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Registos de execução da IA</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Bibliotecas transferidas e ficheiros gerados</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tarefas concluídas</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dias</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Sem prazo</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Os dados anteriores ao período definido serão eliminados. Esta ação é irreversível.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Os dados anteriores ao período definido são copiados para o destino e, após verificação, eliminados deste servidor. As bibliotecas transferidas e os ficheiros gerados são eliminados sem cópia. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser a única existente.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>O histórico de conversas antigas deixará de aparecer no ecrã.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>As pastas de trabalho sem uso são movidas para o destino. O Bot repõe-nas quando necessário.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi eliminado. Motivo: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Definições do NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Nome da partilha</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Pasta</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nome de utilizador</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Palavra-passe</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Ligar e verificar</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Disponível</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Definições do Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Iniciar sessão</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Introduza este código no ecrã de início de sessão: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Abrir ecrã de início de sessão</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Última execução: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Eliminados: {0} · Movidos: {1} · Falhas: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>As definições de retenção de dados não estão disponíveis neste servidor.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>A carregar…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Não foi possível carregar as definições: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>O destino não está configurado</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Não é possível ligar ao destino</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Falha ao iniciar sessão no destino</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Pasta partilhada não encontrada</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>O destino difere do configurado inicialmente</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>A aguardar a conclusão do início de sessão</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Início de sessão recusado</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>O prazo para iniciar sessão expirou</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Não há espaço livre no destino</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Não é possível escrever no destino</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>A cópia não corresponde ao original</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Não é possível ler as definições de retenção</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Ocorreu um erro no destino</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nada será eliminado até escolher e guardar o método.</value></data>
 </root>

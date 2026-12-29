@@ -1223,4 +1223,50 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Priprema službenog zaslona za prijavu…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Poslužitelj BellTeam radi na računalima Mac, Windows i Linux (mobitel sam nije dovoljan). Ako već radi, unesite URL na prethodnom zaslonu.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Vodič za instalaciju poslužitelja, početno postavljanje s vodičem, pregled i izvoz besplatni su.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Izbriši (zadano)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Razdoblje čuvanja</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Povijest razgovora</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Radne mape</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Zapisi izvršavanja AI-ja</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Preuzete biblioteke i generirane datoteke</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Dovršeni zadaci</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dana</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Bez ograničenja</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Podaci stariji od zadanog razdoblja trajno će se izbrisati.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Podaci stariji od zadanog razdoblja kopirat će se na odredište i nakon provjere izbrisati s ovog poslužitelja. Preuzete biblioteke i generirane datoteke izbrisat će se bez kopiranja. Svatko tko ima pristup odredištu može čitati sadržaj. Kopija na odredištu može ostati jedina kopija.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Povijest starih razgovora više se neće prikazivati.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nekorištene radne mape premjestit će se na odredište. Bot će ih vratiti po potrebi.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ništa nije izbrisano. Razlog: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Spremi</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Postavke NAS-a</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Poslužitelj</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Naziv dijeljene mape</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Mapa</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Korisničko ime</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Lozinka</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Poveži i provjeri</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Spremno</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Postavke za Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Prijavi se</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Na zaslonu za prijavu unesite ovaj kod: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Otvori zaslon za prijavu</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Zadnje izvršavanje: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Izbrisano: {0} · Premješteno: {1} · Neuspjelo: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Postavke čuvanja podataka nisu dostupne na ovom poslužitelju.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Učitavanje…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Učitavanje postavki nije uspjelo: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Odredište nije postavljeno</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Povezivanje s odredištem nije moguće</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Prijava na odredište nije uspjela</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Dijeljena mapa nije pronađena</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Odredište se razlikuje od izvorno postavljenog</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Čeka se dovršetak prijave</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Prijava je odbijena</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Vrijeme za prijavu je isteklo</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Na odredištu nema slobodnog prostora</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Pisanje na odredište nije moguće</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Kopija se ne podudara s izvornikom</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nije moguće pročitati postavke razdoblja čuvanja</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Došlo je do pogreške na odredištu</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Ništa se neće izbrisati dok ne odaberete i spremite način.</value></data>
 </root>

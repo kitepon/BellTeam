@@ -1223,4 +1223,50 @@ Bunu kurmak istiyorum</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Resmî oturum açma ekranı hazırlanıyor…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam sunucusu Mac, Windows PC veya Linux'ta çalışır (tek başına telefon yeterli değildir). Sunucu zaten çalışıyorsa önceki ekrana URL'yi girin.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Sunucu kurulum kılavuzu, rehberle ilk kurulum, görüntüleme ve dışa aktarma ücretsizdir</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Sil (varsayılan)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Saklama süresi</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Sohbet geçmişi</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Çalışma klasörleri</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Yapay zekâ işlem kayıtları</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>İndirilen kitaplıklar ve çıktılar</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tamamlanan görevler</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Süresiz</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Belirtilen süreden eski veriler silinir. Bu işlem geri alınamaz.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Belirtilen süreden eski veriler hedefe kopyalanır ve doğrulandıktan sonra bu sunucudan silinir. İndirilen kitaplıklar ve çıktılar kopyalanmadan silinir. Hedefe erişebilen herkes içeriği okuyabilir. Hedefteki kopya tek yedeğiniz olabilir.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Eski sohbet geçmişi artık ekranda görünmez.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Kullanılmayan çalışma klasörleri hedefe taşınır. Gerektiğinde Bot bunları geri getirir.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Hiçbir şey silinmedi. Neden: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS ayarları</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Sunucu</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Paylaşım adı</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Klasör</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Kullanıcı adı</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Parola</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Bağlan ve doğrula</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Kullanıma hazır</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive ayarları</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Oturum aç</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Oturum açma ekranında bu kodu girin: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Oturum açma ekranını aç</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Son çalıştırma: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Silinen {0} · Taşınan {1} · Başarısız {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Veri saklama ayarları bu sunucuda kullanılamıyor.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Yükleniyor…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Ayarlar yüklenemedi: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Hedef belirlenmemiş</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Hedefe bağlanılamıyor</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Hedefte oturum açılamadı</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Paylaşılan klasör bulunamadı</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Hedef, ayarlanan hedeften farklı</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Oturumun açılması bekleniyor</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Oturum açma isteği reddedildi</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Oturum açma süresi doldu</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Hedefte boş alan yok</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Hedefe yazılamıyor</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Kopya, aslıyla eşleşmedi</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Saklama süresi ayarları okunamıyor</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Hedefte bir hata oluştu</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Bir yöntem seçip kaydedene kadar hiçbir şey silinmez.</value></data>
 </root>

@@ -1223,4 +1223,50 @@
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Προετοιμασία της επίσημης σελίδας σύνδεσης…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Ο διακομιστής BellTeam λειτουργεί σε Mac, υπολογιστή Windows ή Linux (απαιτείται υπολογιστής, το κινητό μόνο του δεν αρκεί). Αν λειτουργεί ήδη, εισαγάγετε το URL στην προηγούμενη οθόνη.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Ο οδηγός εγκατάστασης διακομιστή, η αρχική ρύθμιση με τον οδηγό, η προβολή και η εξαγωγή παρέχονται δωρεάν</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Διαγραφή (προεπιλογή)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Περίοδος διατήρησης</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Ιστορικό συνομιλιών</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Φάκελοι εργασίας</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Αρχεία καταγραφής εκτέλεσης AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Ληφθείσες βιβλιοθήκες και παραγόμενα αρχεία</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Ολοκληρωμένες εργασίες</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} ημέρες</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Χωρίς λήξη</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Τα δεδομένα που υπερβαίνουν την περίοδο διατήρησης διαγράφονται οριστικά.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Τα δεδομένα που υπερβαίνουν την περίοδο διατήρησης αντιγράφονται στον προορισμό και, μετά την επαλήθευση, διαγράφονται από αυτόν τον διακομιστή. Οι ληφθείσες βιβλιοθήκες και τα παραγόμενα αρχεία διαγράφονται χωρίς αντιγραφή. Όποιος έχει πρόσβαση στον προορισμό μπορεί να διαβάσει το περιεχόμενο. Το αντίγραφο στον προορισμό ενδέχεται να είναι το μοναδικό.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Το παλιό ιστορικό συνομιλιών δεν θα εμφανίζεται πλέον.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Οι φάκελοι εργασίας που δεν χρησιμοποιούνται μεταφέρονται στον προορισμό. Το Bot θα τους επαναφέρει όταν χρειαστούν.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Δεν διαγράφηκε τίποτα. Αιτία: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Ρυθμίσεις NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Διακομιστής</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Όνομα κοινόχρηστου πόρου</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Φάκελος</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Όνομα χρήστη</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Κωδικός πρόσβασης</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Σύνδεση και έλεγχος</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Έτοιμο για χρήση</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Ρυθμίσεις Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Εισαγάγετε αυτόν τον κωδικό στην οθόνη σύνδεσης: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Άνοιγμα οθόνης σύνδεσης</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Τελευταία εκτέλεση: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Διαγραφές {0} · Μετακινήσεις {1} · Αποτυχίες {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Οι ρυθμίσεις διατήρησης δεδομένων δεν είναι διαθέσιμες σε αυτόν τον διακομιστή.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Αποτυχία φόρτωσης ρυθμίσεων: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Δεν έχει οριστεί προορισμός</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Αδυναμία σύνδεσης στον προορισμό</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Αποτυχία ταυτοποίησης στον προορισμό</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Ο κοινόχρηστος φάκελος δεν βρέθηκε</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Ο προορισμός διαφέρει από τον αρχικά ορισμένο</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Αναμονή ολοκλήρωσης σύνδεσης</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Η σύνδεση απορρίφθηκε</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Η προθεσμία σύνδεσης έληξε</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Δεν υπάρχει ελεύθερος χώρος στον προορισμό</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Αδυναμία εγγραφής στον προορισμό</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Το αντίγραφο δεν συμφωνεί με το πρωτότυπο</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Αδυναμία ανάγνωσης των ρυθμίσεων διατήρησης</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Παρουσιάστηκε σφάλμα στον προορισμό</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Τίποτα δεν θα διαγραφεί μέχρι να επιλέξετε μέθοδο και να αποθηκεύσετε.</value></data>
 </root>

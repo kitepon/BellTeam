@@ -1223,4 +1223,50 @@ Saya mahu sediakan ini</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Menyediakan skrin log masuk rasmi…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Pelayan BellTeam memerlukan Mac, PC Windows atau Linux (telefon sahaja tidak mencukupi). Jika pelayan sudah berjalan, masukkan URL pada skrin sebelumnya.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Panduan pemasangan pelayan, persediaan awal bersama pembimbing, paparan dan eksport adalah percuma.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Padam (lalai)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Tempoh simpanan</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Sejarah perbualan</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Folder kerja</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Log pelaksanaan AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Pustaka dimuat turun dan artifak terjana</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tugas selesai</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} hari</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Tanpa had masa</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan dipadam. Tindakan ini tidak boleh dibuat asal.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan disalin ke destinasi dan dipadam daripada pelayan ini selepas salinan disahkan. Pustaka yang dimuat turun dan artifak yang dijana akan dipadam tanpa disalin. Sesiapa yang boleh mengakses destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya salinan yang tinggal.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Sejarah perbualan lama tidak akan dipaparkan lagi.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindahkan ke destinasi. Bot akan memulihkannya apabila diperlukan.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Tiada apa-apa dipadam. Sebab: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Tetapan NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Pelayan</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Nama perkongsian</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nama pengguna</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Kata laluan</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Sambung dan semak</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Sedia digunakan</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Tetapan Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Log masuk</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Masukkan kod ini pada skrin log masuk: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Buka skrin log masuk</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Pelaksanaan terakhir: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>{0} dipadam・{1} dipindahkan・{2} gagal</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Tetapan data lama tidak tersedia pada pelayan ini.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Memuatkan…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Gagal memuatkan tetapan: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Destinasi belum ditetapkan</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Tidak dapat menyambung ke destinasi</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Gagal log masuk ke destinasi</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Folder kongsi tidak ditemui</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Destinasi berbeza daripada yang ditetapkan</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Menunggu log masuk selesai</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Log masuk ditolak</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Tempoh log masuk telah tamat</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Tiada ruang kosong di destinasi</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Tidak dapat menulis ke destinasi</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Salinan tidak sepadan dengan data asal</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Tidak dapat membaca tetapan tempoh simpanan</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Ralat berlaku di destinasi</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Tiada apa-apa dipadam sehingga anda memilih kaedah dan menyimpannya.</value></data>
 </root>

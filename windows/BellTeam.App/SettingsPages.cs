@@ -500,7 +500,7 @@ public sealed partial class SettingsWindow
         await LoadAsync();
         await AppendFeatureSectionAsync(page, AppStrings.SettingsPages_Heading_Routing, token, "routing");
     }
-    private static Border Picker(string label, FormOption[] options, string selected, Action<string> changed)
+    internal static Border Picker(string label, FormOption[] options, string selected, Action<string> changed)
     {
         var grid = new Grid { VerticalAlignment = VerticalAlignment.Center };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) }); grid.ColumnDefinitions.Add(new ColumnDefinition());

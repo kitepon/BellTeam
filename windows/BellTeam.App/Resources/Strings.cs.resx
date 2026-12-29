@@ -1223,4 +1223,50 @@ Chci to nastavit</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Připravuje se oficiální přihlašovací stránka…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Server BellTeam běží na Macu nebo počítači se systémem Windows či Linux (samotný telefon nestačí). Pokud už běží, zadejte URL na předchozí obrazovce.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Průvodce instalací serveru, úvodní nastavení s průvodcem, prohlížení a export jsou zdarma</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Smazat (výchozí)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Doba uchování</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Historie konverzací</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Pracovní složky</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Záznamy běhu AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Stažené knihovny a vygenerované soubory</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Dokončené úkoly</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dní</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Bez omezení</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Data starší než zadaná doba se smažou. Tuto akci nelze vrátit zpět.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data starší než zadaná doba se zkopírují do cílového úložiště a po ověření se z tohoto serveru smažou. Stažené knihovny a vygenerované soubory se smažou bez kopírování. Obsah si může přečíst každý, kdo má k úložišti přístup. Kopie v úložišti může být jedinou zálohou.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Starší historie konverzací se už nebude zobrazovat.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nepoužívané pracovní složky se přesunou do cílového úložiště. V případě potřeby je Bot vrátí zpět.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nic se nesmazalo. Důvod: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Uložit</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Nastavení NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Název sdílené složky</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Složka</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Uživatelské jméno</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Heslo</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Připojit a ověřit</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Připraveno</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Nastavení Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Přihlásit se</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Na přihlašovací obrazovce zadejte tento kód: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Otevřít přihlášení</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Poslední spuštění: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Smazáno: {0} · Přesunuto: {1} · Chyby: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Nastavení uchování dat není na tomto serveru dostupné.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Načítání…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Nastavení se nepodařilo načíst: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Cílové úložiště není nastavené</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>K cílovému úložišti se nelze připojit</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Přihlášení k cílovému úložišti selhalo</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Sdílená složka nebyla nalezena</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Úložiště se liší od původně nastaveného</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Čeká se na dokončení přihlášení</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Přihlášení bylo zamítnuto</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Čas pro přihlášení vypršel</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>V cílovém úložišti není volné místo</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Do cílového úložiště nelze zapisovat</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Kopie při ověření neodpovídala originálu</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nastavení doby uchování nelze přečíst</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>V cílovém úložišti došlo k chybě</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Dokud nevyberete a neuložíte způsob, nic se nesmaže.</value></data>
 </root>

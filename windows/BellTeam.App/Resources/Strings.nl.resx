@@ -1223,4 +1223,50 @@ Dit wil ik instellen</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Officieel inlogscherm voorbereiden…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>De BellTeam-server draait op een Mac, Windows-pc of Linux-computer. Alleen een smartphone is niet voldoende. Draait de server al? Voer dan de URL in op het vorige scherm.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>De installatiegids voor de server, de eerste configuratie met de gids, bekijken en exporteren zijn gratis</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Verwijderen (standaard)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Bewaartermijn</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Chatgeschiedenis</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Werkmappen</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI-uitvoeringslogboeken</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Gedownloade bibliotheken en gegenereerde bestanden</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Voltooide taken</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dagen</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Onbeperkt</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Gegevens ouder dan de bewaartermijn worden definitief verwijderd.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Gegevens ouder dan de bewaartermijn worden naar de opslaglocatie gekopieerd en na controle van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden zonder kopie verwijderd. Iedereen met toegang tot de opslaglocatie kan de inhoud lezen. De kopie op de opslaglocatie kan de enige resterende kopie zijn.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Oude chatgeschiedenis wordt niet meer weergegeven.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ongebruikte werkmappen worden naar de opslaglocatie verplaatst. De Bot zet ze zo nodig terug.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Niets verwijderd. Reden: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Opslaan</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-instellingen</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Sharenaam</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Map</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Gebruikersnaam</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Wachtwoord</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Verbinding testen</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Beschikbaar</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive-instellingen</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Aanmelden</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Voer deze code in op het aanmeldscherm: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Aanmeldscherm openen</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Laatst uitgevoerd: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Verwijderd: {0} · Verplaatst: {1} · Mislukt: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Instellingen voor oude gegevens zijn niet beschikbaar op deze server.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Laden…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Instellingen laden mislukt: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Geen opslaglocatie ingesteld</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Opslaglocatie niet bereikbaar</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Aanmelden bij de opslaglocatie mislukt</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Gedeelde map niet gevonden</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Dit is niet de ingestelde opslaglocatie</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Wachten tot de aanmelding is voltooid</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Aanmelding geweigerd</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Aanmeldtermijn verstreken</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Geen ruimte meer op de opslaglocatie</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Kan niet naar de opslaglocatie schrijven</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>De kopie komt niet overeen met het origineel</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Kan de instellingen voor de bewaartermijn niet lezen</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Er is een fout opgetreden op de opslaglocatie</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Er wordt niets verwijderd totdat je een methode kiest en opslaat.</value></data>
 </root>
