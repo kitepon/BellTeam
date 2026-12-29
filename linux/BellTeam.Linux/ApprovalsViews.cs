@@ -64,8 +64,24 @@ internal sealed partial class ApprovalsWindow
         var waiting = join is { Phase: JoinPhase.Waiting, QrLink.Length: > 0 } ? join : null;
         if (waiting is not null && waiting == renderedWaitingRequest) return;
         renderedWaitingRequest = waiting;
+        var focused = texts.Values.FirstOrDefault(text => text.Block.IsFocused);
+        painted.Clear();
         // The list is the device's book; the device's own states (sign-in, approval, reconnect) are the note above it (DeviceStrip). No device on this machine: the plain state, no failure and no retry.
         body.Content = join is { Phase: not JoinPhase.Joined } ? JoinScreen(join) : Strip(linkOpen ? LinkPanel() : Device is null ? NotUsable() : Columns());
+        foreach (var key in texts.Keys.Where(key => !painted.Contains(key)).ToArray()) texts.Remove(key);
+        if (focused is not null && texts.ContainsValue(focused)) focused.Block.Focus();   // Ctrl+C keeps working across a redraw
+    }
+
+    // An unchanged text keeps its control, so its selection survives a redraw.
+    private readonly Dictionary<string, CopyText> texts = [];
+    private readonly HashSet<string> painted = [];
+    private CopyText Copyable(string key, TextBlock look)
+    {
+        painted.Add(key);
+        if (!texts.TryGetValue(key, out var text) || text.Block.Text != look.Text) texts[key] = text = new CopyText();
+        if (text.Parent is Panel panel) panel.Children.Remove(text); else if (text.Parent is Decorator decorator) decorator.Child = null; else if (text.Parent is ContentControl host) host.Content = null;
+        text.Show(look);
+        return text;
     }
     private Control NotUsable() => Gate(Globe, NotAvailable, [(LinuxStrings.ApprovalsViews_NotUsable_1, false, Close)]);
 
@@ -232,20 +248,20 @@ internal sealed partial class ApprovalsWindow
         foreach (var badge in row.Badges) { var pill = BadgePill(badge); pill.Margin = new Thickness(0, 0, 6, 4); badges.Children.Add(pill); }
         var age = Text(row.Age, 11.5, Muted); age.VerticalAlignment = VerticalAlignment.Top;
         var top = new DockPanel(); DockPanel.SetDock(age, Dock.Right); top.Children.Add(age); top.Children.Add(badges);
-        Control who = Row(Face(row.Origin, 22), Spaced(Text(row.Origin.Name, 12.5, Muted), 8));
+        Control who = Row(Face(row.Origin, 22), Spaced(Copyable("card-who:" + decision.Id, Text(row.Origin.Name, 12.5, Muted)), 8));
         // A BellTeam member's card jumps to that member's chat; a decision without a member in the roster shows none.
         if (row.Origin.Member?.BotId is { Length: > 0 } botId && workspace.Bots.Any(bot => bot.Id == botId))
         {
             var chat = Plain(new Border { Width = 36, Height = 28, Background = Brushes.Transparent, Child = Icon(Icons.Chat, 18, Violet) }, LinuxStrings.ApprovalsViews_Card_Chat(row.Origin.Name));
-            chat.Click += (_, e) => { e.Handled = true; openChat(botId); };
+            chat.Click += (_, e) => { e.Handled = true; openChat(botId, decision); };
             var line = new DockPanel(); DockPanel.SetDock(chat, Dock.Right); line.Children.Add(chat); line.Children.Add(who); who = line;
         }
         who.Margin = new Thickness(0, 6, 0, 0);
-        var stack = new StackPanel { Children = { top, new TextBlock { Text = row.Title, FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = Brush(Ink), TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis }, who } };
+        var stack = new StackPanel { Children = { top, Copyable("card-title:" + decision.Id, new TextBlock { Text = row.Title, FontSize = 15, FontWeight = FontWeight.SemiBold, Foreground = Brush(Ink), TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis }), who } };
         // by-decision carries ids and state, no task title: the line says the task without naming it.
         var shownNote = row.Note.Tone == "link" && string.IsNullOrEmpty(decision.Link?.Task?.Title) ? new ApprovalNote(LinuxStrings.ApprovalsViews_Card_1, "link") : row.Note;
         var noteColor = shownNote.Tone is "muted" ? Muted : shownNote.Tone == "link" ? Violet : Ink;
-        var noteRow = Row(shownNote.Tone == "link" ? Shape(LinkGeometry, 11, Violet) : shownNote.Tone == "muted" ? Shape(LinkGeometry, 11, Muted) : new Border(), Spaced(Text(shownNote.Text, 12.5, noteColor, wrap: true), 6)); noteRow.Margin = new Thickness(0, 6, 0, 0); stack.Children.Add(noteRow);
+        var noteRow = Row(shownNote.Tone == "link" ? Shape(LinkGeometry, 11, Violet) : shownNote.Tone == "muted" ? Shape(LinkGeometry, 11, Muted) : new Border(), Spaced(Copyable("card-note:" + decision.Id, Text(shownNote.Text, 12.5, noteColor, wrap: true)), 6)); noteRow.Margin = new Thickness(0, 6, 0, 0); stack.Children.Add(noteRow);
         if (row.Chips.Count > 0) { var chips = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) }; foreach (var chip in row.Chips) { var pill = Chip(chip, chip.StartsWith(LinuxStrings.ApprovalsViews_Card_2, StringComparison.Ordinal) ? Amber : Violet); pill.Margin = new Thickness(0, 0, 6, 0); chips.Children.Add(pill); } stack.Children.Add(chips); }
         var inner = new Border { Padding = new Thickness(row.Urgent ? 18 : 14, 12, 14, 12), Child = stack };
         var frame = new Border
@@ -268,10 +284,11 @@ internal sealed partial class ApprovalsWindow
     {
         var selected = SelectedId == row.Id;
         var title = new TextBlock { Text = row.Title, FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Brush(row.Cancelled ? Muted : Ink), TextWrapping = TextWrapping.Wrap, TextDecorations = row.Cancelled ? TextDecorations.Strikethrough : null };
-        var head = Row(Icon(row.Cancelled ? XMark : Seal, 15, row.Cancelled ? Muted : Done), Spaced(new Border { Child = title, MaxWidth = 330 }, 8));
+        var head = Row(Icon(row.Cancelled ? XMark : Seal, 15, row.Cancelled ? Muted : Done), Spaced(new Border { Child = Copyable("done-title:" + row.Id, title), MaxWidth = 330 }, 8));
         var tail = new WrapPanel(); if (row.Origin.External) { var external = Chip(LinuxStrings.ApprovalsViews_DoneRow_1, Muted, Globe); external.Margin = new Thickness(0, 0, 6, 0); tail.Children.Add(external); }
         if (row.Delivery is { } delivery) { var pill = BadgePill(delivery); pill.Margin = new Thickness(0, 0, 6, 0); tail.Children.Add(pill); }
-        var stack = new StackPanel { Children = { head, Text($"{row.Line}{(row.Time.Length > 0 ? LinuxStrings.ApprovalsDetail_DetailColumn_5(row.Time) : "")}", 12, Muted, wrap: true) } }; ((TextBlock)stack.Children[1]).Margin = new Thickness(23, 3, 0, 0);
+        var said = Text($"{row.Line}{(row.Time.Length > 0 ? LinuxStrings.ApprovalsDetail_DetailColumn_5(row.Time) : "")}", 12, Muted, wrap: true); said.Margin = new Thickness(23, 3, 0, 0);
+        var stack = new StackPanel { Children = { head, Copyable("done-line:" + row.Id, said) } };
         if (tail.Children.Count > 0) { tail.Margin = new Thickness(23, 6, 0, 0); stack.Children.Add(tail); }
         var frame = new Border { CornerRadius = new CornerRadius(14), Background = Brush(Colors.White, 0xB0), BorderBrush = Brush(selected ? Violet : LatticeLook.Line), BorderThickness = new Thickness(selected ? 2 : 1), Padding = new Thickness(12, 10), Child = stack };
         var button = Plain(frame, LinuxStrings.ApprovalsViews_DoneRow_6((row.Cancelled ? LinuxStrings.ApprovalsDetail_Answered_1 : LinuxStrings.ApprovalsViews_DoneRow_5), row.Title, row.Line)); var id = row.Id; button.Click += (_, _) => Pick(id); button.HorizontalContentAlignment = HorizontalAlignment.Stretch;

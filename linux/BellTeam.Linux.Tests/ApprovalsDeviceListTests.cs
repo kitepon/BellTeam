@@ -1,4 +1,8 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BellTeam.Core;
 using Kitepon.ApprovalBox.Client;
@@ -31,14 +35,14 @@ public sealed class ApprovalsDeviceListTests
         });
     }
 
-    private static async Task<(ApprovalsWindow Window, ApprovalsHub Hub, Device Device, ApprovalsFixture Server)> OpenAsync(Action<Device> setup, string scene = "main", bool withDevice = true, Action<string>? openChat = null)
+    private static async Task<(ApprovalsWindow Window, ApprovalsHub Hub, Device Device, ApprovalsFixture Server)> OpenAsync(Action<Device> setup, string scene = "main", bool withDevice = true, Action<string, ViewDecision>? openChat = null)
     {
         var server = new ApprovalsFixture(scene);
         var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
         await workspace.ConnectAsync("http://localhost", listen: false);
         var device = new Device(); setup(device);
         var hub = new ApprovalsHub(workspace, withDevice ? device : null); hub.ReadLinks();
-        var window = new ApprovalsWindow(hub, workspace, (_, _) => { }, openChat ?? (_ => { }));
+        var window = new ApprovalsWindow(hub, workspace, (_, _) => { }, openChat ?? ((_, _) => { }));
         window.Show();
         for (var wait = 0; wait < 100 && !window.Settled; wait++) await Task.Delay(20);
         return (window, hub, device, server);
@@ -117,7 +121,7 @@ public sealed class ApprovalsDeviceListTests
     public Task ABellTeamCardJumpsToTheMembersChatAndAnExternalOneHasNoButton() => Ui.Run(async () =>
     {
         string? opened = null;
-        var (window, hub, _, _) = await OpenAsync(d => { d.Add("D-1", "BellTeamの決裁"); d.Add("D-2", "外の決裁", null); }, openChat: id => opened = id);
+        var (window, hub, _, _) = await OpenAsync(d => { d.Add("D-1", "BellTeamの決裁"); d.Add("D-2", "外の決裁", null); }, openChat: (id, _) => opened = id);
         try
         {
             window.UpdateLayout();
@@ -126,6 +130,34 @@ public sealed class ApprovalsDeviceListTests
             only.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
             Assert.Equal("bot-molly", opened);
             Assert.Null(window.SelectedId);   // the jump does not also select the card
+        }
+        finally { window.Close(); hub.Dispose(); }
+    });
+
+    // screen-spec "Copy and quote": the text inside a card is selectable, and a click that selects nothing still opens the card.
+    [Fact]
+    public Task ADragOnACardTitleSelectsAndAClickOpensTheCard() => Ui.Run(async () =>
+    {
+        var (window, hub, device, _) = await OpenAsync(d => d.Add("D-9", "端末だけの決裁 ABCDEF"));
+        try
+        {
+            CopyBlock Title() { window.UpdateLayout(); return window.GetVisualDescendants().OfType<CopyBlock>().First(block => block.Text == "端末だけの決裁 ABCDEF"); }
+            var block = Title();
+            Point At(double x) => block.TranslatePoint(new Point(x, block.Bounds.Height / 2), window)!.Value;
+            var from = At(2); var to = At(90);
+            window.MouseDown(from, MouseButton.Left, RawInputModifiers.None); window.MouseMove(to, RawInputModifiers.LeftMouseButton); window.MouseUp(to, MouseButton.Left, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            var picked = block.SelectedText;
+            Assert.NotEmpty(picked); Assert.Null(window.SelectedId);
+
+            device.Raise(); await Task.Delay(300); Dispatcher.UIThread.RunJobs();
+            Assert.Same(block, Title()); Assert.Equal(picked, Title().SelectedText);   // a redraw keeps the unchanged block and its selection
+
+            var point = block.TranslatePoint(new Point(120, block.Bounds.Height / 2), window)!.Value;
+            await Task.Delay(600);   // not the second half of a double click
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.None); window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True("D-9" == window.SelectedId, $"sel {Title().SelectionStart}-{Title().SelectionEnd} at {point} hit {window.InputHitTest(point)} bounds {block.Bounds}");
         }
         finally { window.Close(); hub.Dispose(); }
     });

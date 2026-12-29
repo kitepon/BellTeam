@@ -634,7 +634,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     internal ApprovalsWindow? ShowApprovals(string? decisionId = null)
     {
         var window = ShowSeparate(() => ApprovalsWindow.Open(approvals, model, (project, card) => ShowLattice()?.OpenCard(project, card),
-            botId => _ = OpenConversationFromWindowAsync(botId, LinuxStrings.MainWindow_ShowApprovals_1)));
+            (botId, decision) => _ = OpenConversationFromWindowAsync(botId, LinuxStrings.MainWindow_ShowApprovals_1, decision)));
         if (window is not null && decisionId is not null) window.Select(decisionId);
         return window;
     }
@@ -672,11 +672,17 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         return window;
     }
     // A member's chat opens here, as from a notification; the separate window stays.
-    private async Task OpenConversationFromWindowAsync(string botId, string missing)
+    // A decision's chat button also writes the decision into that member's composer; nothing is sent.
+    private async Task OpenConversationFromWindowAsync(string botId, string missing, ViewDecision? quote = null)
     {
         var entry = model.Conversations.FirstOrDefault(item => item.Target == new ChatTarget(botId, false));
         if (entry is null) { model.ReportActionError(missing); return; }
-        ShowConversation(); Raise(); await model.SelectAsync(entry);
+        var shown = ShowConversation(); Raise();
+        if (quote is not null && !shown) return;
+        var opening = model.SelectAsync(entry);
+        // Written by the member's id once selected, not after the history: the person may be elsewhere by then.
+        if (quote is not null) { model.QuoteDecision(entry.Target, quote.Title ?? "", quote.Context); composer.Focus(); composer.CaretIndex = composer.Text?.Length ?? 0; }
+        await opening;
     }
 
     // ---- pages (placeholders in this stage) ----
@@ -701,10 +707,11 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         stack.Children.Add(BellTheme.Text(LinuxStrings.MainWindow_ShowPage_1(title), 16, BellTheme.Muted)); ((TextBlock)stack.Children[1]).TextAlignment = TextAlignment.Center;
         pageArea.Child = stack; pageArea.IsVisible = true; conversationArea.IsVisible = false; UpdateCorner();
     }
-    private void ShowConversation()
+    private bool ShowConversation()
     {
-        if (!LeavePage()) return;
+        if (!LeavePage()) return false;
         (pageArea.Child as IDisposable)?.Dispose(); pageArea.Child = null; pageArea.IsVisible = false; conversationArea.IsVisible = true; UpdateCorner();
+        return true;
     }
     // The settings page ends when another page or a conversation opens; a save still running keeps it open.
     private bool LeavePage()
@@ -722,7 +729,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         INotificationSwitch toggle = (INotificationSwitch?)notifications ?? new StoredNotificationSwitch(settingsStore);
         var editor = new SettingsWindow(model, OpenConnectionSettings, toggle, async () => { var end = HomeSessionEnd.Begin(model, tokens); ShowConversation(); if (await end.EndAsync()) { access?.SignOut(); model.SignOut(); } });
         model.ReturnToProfile();
-        settingsPage = editor; pageArea.Child = editor.AsPage(ShowConversation); pageArea.IsVisible = true; conversationArea.IsVisible = false; UpdateCorner();
+        settingsPage = editor; pageArea.Child = editor.AsPage(() => ShowConversation()); pageArea.IsVisible = true; conversationArea.IsVisible = false; UpdateCorner();
         PageReady = editor.InitializeAsync(page);
     }
 

@@ -358,19 +358,20 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private void CloseAllPages() { foreach (var window in pages.ToArray()) window.Close(); }
     // Opening another conversation closes the panel page without the user closing it: its open state stays, and returning to that conversation reopens it.
     private bool switchingConversation;
-    private async Task OpenConversationAsync(ConversationEntry entry)
+    // opened: runs once that conversation is selected and shown, before its history loads.
+    private async Task OpenConversationAsync(ConversationEntry entry, Action? opened = null)
     {
         // The open conversation: the pages close as the person's own close (the panel stays closed); its messages and scroll position stay.
-        if (model.Selected?.Target == entry.Target) { if (ClearPages()) ShowConversation(); return; }
+        if (model.Selected?.Target == entry.Target) { if (ClearPages()) { ShowConversation(); opened?.Invoke(); } return; }
         switchingConversation = true; var cleared = false; try { cleared = ClearPages(); } finally { switchingConversation = false; }
         if (!cleared) return;
-        ShowConversation(); await model.SelectAsync(entry); _ = WorkspacePanel.RestoreAsync(model);
+        ShowConversation(); var loading = model.SelectAsync(entry); opened?.Invoke(); await loading; _ = WorkspacePanel.RestoreAsync(model);
     }
 
     private void ShowApprovals(string? decisionId = null)
     {
         if (!model.Connected) return;
-        var window = ApprovalsWindow.Open(approvals, model, (project, card) => ShowLattice()?.OpenCard(project, card), botId => _ = OpenChatAsync(botId, AndroidStrings.PhoneShell_ShowApprovals_1));
+        var window = ApprovalsWindow.Open(approvals, model, (project, card) => ShowLattice()?.OpenCard(project, card), (botId, decision) => _ = OpenChatAsync(botId, AndroidStrings.PhoneShell_ShowApprovals_1, decision));
         window.Compact = true; window.Show(); if (decisionId is not null) window.Select(decisionId);
     }
     private LatticeWindow? ShowLattice()
@@ -448,11 +449,16 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         WorkGraphWindow.Open(model, botId => OpenChatAsync(botId, AndroidStrings.PhoneShell_ShowWorkGraph_1)).Show();
     }
     // A member's chat opens over the pages, as from a notification.
-    private async Task OpenChatAsync(string botId, string missing)
+    // A decision's chat button also writes the decision into that member's composer; nothing is sent.
+    private async Task OpenChatAsync(string botId, string missing, ViewDecision? quote = null)
     {
         var entry = model.Conversations.FirstOrDefault(item => item.Target == new ChatTarget(botId, false));
         if (entry is null) { model.ReportActionError(missing); return; }
-        await OpenConversationAsync(entry);
+        await OpenConversationAsync(entry, quote is null ? null : () =>
+        {
+            model.QuoteDecision(entry.Target, quote.Title ?? "", quote.Context);
+            composer.Focus(); composer.CaretIndex = composer.Text?.Length ?? 0;
+        });
     }
     private void UpdateApprovalsEntry()
     {
