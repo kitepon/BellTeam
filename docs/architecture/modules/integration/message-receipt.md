@@ -66,7 +66,7 @@ DFD: existing child appendQueue -> captured old-write barrier -> same child appe
 | --- | --- | --- |
 | Runtime → conversation error frame | Existing code/outcome/status plus only closed sanitized callback failure fields. Preserve the exact normalInputPending v1 proof only with BOT_SESSION_UNCONFIRMED/effect=not_started, closed field set, exact stage/reason and typed delivery/bot/session/launch IDs. | Invalid proof does not become not_started; raw messages/stack/arbitrary causes/credentials are not added to the wire. Both channel endpoints must support this source. |
 | Parent receipt → runtime | Before runtime invocation, existing local member/access preflight can prove not_started. After invocation, only a typed proof matching this receipt's deliveryId and target may leave it queued: normalInputPending v1, the stale-generation frame below, or `remoteSeatNotStarted` v1 ([remote seat not started requeue](../conversation/durable-receipt.md#remote-seat-not-started-requeue-2026-11-10-crust-f-seat-host)). `BOT_UPDATE_HOLD` ([update hold](../execution/update-hold.md) H2: refused by the facade or the deliver `check()` before any input is typed) is rethrown as `effect=not_started` without a tracking report, so the receipt stays queued and the hold release's `hold.watch → requestDrain` delivers it (BugHub 95f155b7, 709388db). | Code alone, wrong ID/target, unknown observation, or missing proof becomes unknown and is never replayed. |
-| Normal ready | Reuse the completed nonblocking requestDrain/mutex/AI-enabled/current-execution readiness path. One request cycle at a time waits for exchange idle and kicks off `receipts.drain()` without awaiting its lanes, so a lane waiting on one target's acceptance never delays the next request (another target drains at once); kicked lanes stay tracked and `close()` awaits the cycle, the lanes, in-flight completions and the writer queue. A queued proof waits for a new external ready request, without a self-retry loop. | Do not use this full-consumer source as the standalone421d profile; Epi's independent wake-only profile retains the old startup behavior. Source: `src/direct-receipt-assembly.mjs` (integration module). |
+| Normal ready | Reuse the completed nonblocking requestDrain/mutex/AI-enabled/current-execution readiness path. One request cycle at a time waits for exchange idle and kicks off `receipts.drain()` without awaiting its lanes, so a lane waiting on one target's acceptance never delays the next request (another target drains at once); kicked lanes stay tracked and `close()` awaits the cycle, the lanes and the writer queue, never a turn's completion ([close at Body shutdown](#close-at-body-shutdown)). A queued proof waits for a new external ready request, without a self-retry loop. | Do not use this full-consumer source as the standalone421d profile; Epi's independent wake-only profile retains the old startup behavior. Source: `src/direct-receipt-assembly.mjs` (integration module). |
 
 DFD: new saved ID → durable dispatching claim → runtime pre-registration observation → exact bound pending proof → error-frame closed validation → same parent receipt queued → later ordinary ready → same-ID claim once. Native/legacy unknown remains retained. Existing sanitized mcp_error flows through both error-frame hops and the existing callback writer instead of being dropped; historical missing fields are not reconstructed. This is source connection work, not a new diagnostic API or a prerequisite for Epi's standalone runtime adoption.
 
@@ -112,3 +112,28 @@ DFD: saved receipt (from, target, delivery_id) → actor/rootMethod mapping (no 
 ## One filing per delivery and stage (BugHub 3beb1932)
 
 `reportOnce` in the assembly's `dispatch` is per dispatch attempt. A refused launch is asked again by the receipt with a growing wait (conversation/durable-receipt.md "Not-started launch refusal"), so the assembly also keeps `filed`, a memory-only set of `deliveryId:stage:accepted` keys (at most 1000, oldest dropped): the same delivery files the same stage once, however many times it is asked. A different stage or an accepted-then-lost failure of that delivery still files its own diagnostic. A restart empties the set; one more filing per delivery may follow, then the same wait applies. No new port, state or stored record.
+
+## Close at Body shutdown
+
+Cause (e5, 2026-12-30): `close()` awaited every Owner turn's `job.completion`. UpdateHold leaves CLI turns running, so one mid-turn Owner DM or room post kept the Body until Docker's SIGKILL at 30 s. Closing after the transport does not help: `endTurnWaits()` parks the turn wait in a promise that never settles.
+
+`close()`: set `closed`, drop the timers and watches, await the drain cycle, the kicked lanes and the writer queue. No turn completion is awaited. No timeout, no `process.exit()`.
+
+| Seam (`src/direct-receipt-assembly.mjs`) | After `closed` |
+| --- | --- |
+| `onStatus`, `onUserComplete`, `onInterim`, `onTurnEnd` of a dispatch | do nothing, so a late turn never writes `delivered` without its reply row |
+| `reportOnce` (all stages) | files nothing |
+| `dispatch()`: on entry, and again directly before the `transport.turn` / `transport.notify` call (no await between) | throws `BOT_UPDATE_HOLD`, `effect: not_started`; the receipt stays `queued` and the next Body delivers it |
+
+The gate needs no `conversation` change: `runSaved` already keeps a `BOT_UPDATE_HOLD` / `not_started` receipt queued without backoff, and a lane tries each ID once, so it ends.
+
+| Receipt at SIGTERM | Next |
+| --- | --- |
+| `queued` | stays `queued`; next Body delivers |
+| `dispatching`, input not yet given to the transport | gate: `queued` |
+| input given, acceptance pending | unchanged: the lane is awaited and saves the outcome |
+| accepted, turn running or finishing later | row keeps its accepted status; the old Body writes nothing more |
+
+Cost, stated: an Owner turn that ends after `close()` began leaves no reply row from this delivery. Before, it was saved only when every waiting turn ended inside the 30 s grace. Whether the next Body's self-turn read shows that answer is not verified.
+
+Check (i5): with a turn whose completion never settles, `close()` resolves; a completion that resolves afterwards writes no row and no status; a dispatch after `close()` leaves the receipt `queued`.

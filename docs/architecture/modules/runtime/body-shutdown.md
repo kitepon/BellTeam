@@ -111,12 +111,15 @@ Not covered: the approval-box `ownerScan` still in flight delays `approvalsModul
 | stopping | a close step fails | stopping (next step) | `APPLICATION_CLOSE_FAILED` after all steps |
 | stopping | accepted lattice write still queued | facade waits, then closes the child | refused only for new writes |
 | turn wait running or about to start | execution engine disposed for shutdown | parked, its process killed | nothing saved; next boot resumes from `execution-activity.json` |
+| Owner or direct turn running | `directMessages.close()` | does not wait for the turn; late callbacks write nothing ([message receipt](../integration/message-receipt.md#close-at-body-shutdown)) | receipt keeps its saved status; no reply row from this delivery |
+| direct input not yet given to the transport | stopping | refused `BOT_UPDATE_HOLD` / `not_started` | stays `queued`; next boot delivers |
 | stopping | second SIGTERM | same `stop()` promise | - |
 | stopping | grace expires | killed by Docker | next boot: `reconcileBoot` for waits with a saved pgid |
 
 ## Not decided here
 
-- Why `directMessages.close` (11 s) and `transport.close` (15 s) were slow is not proven. After A1/A3/A2 the `BODY_STOP_SLOW` log shows whether they remain; a fix needs its own cause. Contact 10 s + direct messages 11 s + transport 15 s can still pass the 30 s grace, so "no SIGKILL" depends on these two.
+- `directMessages.close` was slow because it waited for running turns (e5); it no longer does ([contract](../integration/message-receipt.md#close-at-body-shutdown)).
+- Why `transport.close` (15 s) was slow is not proven; a fix needs its own cause. Contact 10 s + transport 15 s stays under the 30 s grace only as long as those two bounds hold.
 
 ## Acceptance
 
