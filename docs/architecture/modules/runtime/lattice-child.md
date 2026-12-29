@@ -143,6 +143,7 @@ Every 503 `LATTICE_UNAVAILABLE` the facade (or the seat tool) raises carries `ca
 | `NUDGE_CHARTS_FAILED` | Fallback for an older child only: the facade could not read the chart list to apply the reminder switches. |
 | `REMINDERS_NOT_CONFIGURED` / `REMINDERS_IO_FAILED` | The reminder switch store is absent, or could not be read or written. |
 | `FACADE_ABSENT` | The seat tool was called while the body has no lattice facade (the module is not installed in this body). |
+| `FACADE_CLOSING` | A write arrived after the Body close sealed the facade (body-shutdown.md C). |
 
 ## Failure handling
 

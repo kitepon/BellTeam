@@ -612,3 +612,46 @@ test('schedules.selfRemoved: the parent scheduler\'s ids reach the child; no get
   assert.deepEqual(await createLatticeEffects({ bots: {} })('schedules.selfRemoved', {}), { ids: [] })
   assert.throws(() => validateLatticeEffectResult('schedules.selfRemoved', { ids: [''] }), { code: 'LATTICE_IPC_INVALID' })
 })
+
+test('close stops the timers: no nudge, deliver or refresh starts afterwards', async () => {
+  const f = fixture()
+  f.facade.subscribe('alpha', () => {})
+  await tick()
+  const sent = f.calls.length
+  f.facade.stop()
+  assert.ok(f.nudges[0].cleared)
+  assert.equal(await f.facade.nudge(), null)
+  assert.equal(await f.facade.deliver(), null)
+  f.nudges[0].run(); await f.fire()
+  assert.equal(f.calls.length, sent)
+})
+
+test('close drops a deliver still queued behind a nudge', async () => {
+  const f = slowChild()
+  const nudge = f.facade.nudge()
+  await tick()
+  const deliver = f.facade.deliver()
+  await tick()
+  const link = f.facade.link({ projectId: 'alpha', plan: 'p', taskId: 't' })
+  link.catch(() => {})
+  // The sweep and what waits behind its lane do not hold close.
+  await f.facade.close()
+  assert.equal(await deliver, null)
+  assert.deepEqual(f.sent, ['nudge'])
+})
+
+test('close waits for the seat writes already accepted, queued ones too, and takes no new one', async () => {
+  const f = slowChild()
+  const writes = [writeOn(f, 'alpha', 'a1'), writeOn(f, 'alpha', 'a2')]
+  await tick()
+  let closed = false
+  const closing = f.facade.close().then(() => { closed = true })
+  await assert.rejects(writeOn(f, 'alpha', 'late'), { code: 'LATTICE_UNAVAILABLE', cause: 'FACADE_CLOSING' })
+  f.finish[0]()
+  await tick(); await tick()
+  assert.deepEqual(f.sent, ['a1', 'a2'])
+  assert.equal(closed, false)
+  f.finish[1]()
+  await closing
+  await Promise.all(writes)
+})

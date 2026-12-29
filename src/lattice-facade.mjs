@@ -53,11 +53,23 @@ export function lateAnswerText({ projectId, args, value, error, natural = false 
   return `Lattice: your write that was answered LATTICE_WRITE_PENDING has finished: ${what} -> ${outcome}. Do not resend and do not poll todo show.`.slice(0, 1500)
 }
 
-export function createLatticeFacade({ controller, reminders = null, harnessOf = null, onLate = null, onUnavailable = null, retryMs = 2000, nudgeMs = NUDGE_MS, waitMs = QUEUE_WAIT_MS, answerMs = SEAT_ANSWER_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout }) {
+// The most close() waits for seat writes; the child's own drain budget, so a hung child cannot hold the Body close here.
+export const CLOSE_WAIT_MS = 60_000
+
+export function createLatticeFacade({ controller, reminders = null, harnessOf = null, onLate = null, onUnavailable = null, retryMs = 2000, nudgeMs = NUDGE_MS, waitMs = QUEUE_WAIT_MS, answerMs = SEAT_ANSWER_MS, closeMs = CLOSE_WAIT_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout }) {
   const subscribers = new Map()
   const queues = { seat: [], background: [] }
   const busyLanes = new Set()
-  let session = 0, timer = null
+  let session = 0, timer = null, nudgeTimer = null
+  // Body close (body-shutdown.md C): stopped = no background work starts; sealed = no new write either.
+  let stopped = false, sealed = false, drained = null
+  const sent = new Set()
+  // close() waits for every write already accepted, except the sweep and what is queued behind its lane.
+  const settled = () => {
+    if (!drained) return
+    const sweeping = [...sent].find(job => job.method === 'nudge')?.lane
+    if ([...sent].every(job => job.method === 'nudge') && queues.seat.every(job => job.answered || job.lane === sweeping)) drained()
+  }
 
   // The seat was told PENDING: its real outcome goes to the body once, swallowed on failure (the seat's own todo show still tells the truth).
   // The caller's harness read at the moment of the answer; an unreadable lookup reads as the ordinary text.
@@ -81,8 +93,8 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
         if (busyLanes.has(job.lane)) { i++; continue }
         queue.splice(i, 1)
         if (!job.waitForCompletion && !job.pending && !NO_AGE_EXPIRY.has(job.method) && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
-        busyLanes.add(job.lane); job.sent = true
-        const finish = () => { busyLanes.delete(job.lane); pump() }
+        busyLanes.add(job.lane); job.sent = true; sent.add(job)
+        const finish = () => { busyLanes.delete(job.lane); sent.delete(job); pump(); settled() }
         // refused: an older child's LATTICE_INVALID goes there, and the lane stays held for it.
         const sendJob = (params, refused = null) => {
           let request
@@ -113,6 +125,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
 
   // A seat run that writes nothing (Flora's classifier, shared with the child) is a read too.
   const call = (method, params, waitForCompletion = false, signal) => READS.has(method) || method === 'run' && latticeRunReads(params) ? send(method, params, signal) : new Promise((resolve, reject) => {
+    if (sealed) return reject(refuse('FACADE_CLOSING', method))
     const queue = queues[BACKGROUND.has(method) ? 'background' : 'seat']
     const job = { method, params, waitForCompletion, lane: latticeWriteLane(method, params), queuedAt: now(), sent: false, answered: false, timer: null,
       resolve: value => { late(job, { value }); job.answered = true; clearTimer(job.timer); resolve(value) }, reject: error => { late(job, { error }); job.answered = true; clearTimer(job.timer); reject(error) } }
@@ -132,7 +145,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   }
 
   const arm = (mine, ms) => {
-    if (mine !== session || !subscribers.size) return
+    if (stopped || mine !== session || !subscribers.size) return
     clearTimer(timer)
     timer = setTimer(() => { timer = null; void refresh(mine) }, Math.max(0, ms))
   }
@@ -152,9 +165,30 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   }
 
   // A null interval disables the timer while leaving nudge() callable.
-  const nudge = () => call('nudge', { projectIds: [] }).catch(() => null)
-  const armNudge = () => { setTimer(() => { void nudge().then(armNudge) }, nudgeMs)?.unref?.() }
+  const nudge = () => stopped ? Promise.resolve(null) : call('nudge', { projectIds: [] }).catch(() => null)
+  const armNudge = () => {
+    if (stopped) return
+    nudgeTimer = setTimer(() => { void nudge().then(armNudge) }, nudgeMs)
+    nudgeTimer?.unref?.()
+  }
   if (nudgeMs !== null) armNudge()
+  // The new snapshot for a chart's subscribers after a write.
+  const pushChart = projectId => { if (!stopped && subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {}) }
+
+  const stop = () => {
+    stopped = true; session++
+    clearTimer(nudgeTimer); clearTimer(timer); timer = null
+    // Unsent background writes have no caller.
+    for (const job of queues.background.splice(0)) job.resolve(null)
+  }
+  let closing = null
+  const close = () => closing ??= new Promise(resolve => {
+    stop(); sealed = true
+    const bound = setTimer(() => drained(), closeMs)
+    bound?.unref?.()
+    drained = () => { drained = null; clearTimer(bound); resolve() }
+    settled()
+  })
 
   return {
     // The 催促 switch is the body's (README L25): the list carries it per chart so an app can badge the charts the sweep covers. An unreadable setting leaves the field out.
@@ -164,6 +198,8 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
       return store ? { ...value, charts: value.charts.map(chart => ({ ...chart, reminders: reminders.effective(store, chart.projectId) })) } : value
     },
     nudge,
+    stop,
+    close,
     async reminderSettings(projectId, enabled) {
       if (!reminders) throw refuse('REMINDERS_NOT_CONFIGURED', 'reminders')
       await call('chart', { projectId })
@@ -180,11 +216,11 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     blockers: () => call('blockers', {}),
     async unblock({ projectId, stopId }) {
       const value = await call('unblock', { projectId, stopId })
-      if (subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {})
+      pushChart(projectId)
       return value
     },
     // Once per child generation (onGeneration; held until the child is ready). An old child refuses the method: swallowed, like refresh errors.
-    deliver: () => call('deliver', {}).catch(() => null),
+    deliver: () => stopped ? Promise.resolve(null) : call('deliver', {}).catch(() => null),
     chart: projectId => call('chart', { projectId }),
     // SC1b: the tasks seat-clones leases.
     tasksState: ({ taskKeys }) => call('tasks.state', { taskKeys }),
@@ -193,7 +229,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     async run({ from, projectId, args, input = null, name, session }, { waitForCompletion = false, signal } = {}) {
       const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }), ...(session !== undefined && { session }) }, waitForCompletion, signal)
       // The run may have written the chart; its subscribers get the new snapshot now, not at the next tick.
-      if (subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {})
+      pushChart(projectId)
       return value
     },
     // a156 (Flora R3, Approval Box extension): Owner-task writes for the extension's module child only. Neither is on the HTTP API or the seat MCP
@@ -201,7 +237,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     // L20 (0.126.0 child): operationId and invocationId travel as a pair; one alone reaches the child validator and is refused LATTICE_INVALID.
     async ownerTask({ projectId, args, input = null, operationId, invocationId }) {
       const value = await call('ownerTask', { projectId, args, input, ...(operationId !== undefined && { operationId }), ...(invocationId !== undefined && { invocationId }) })
-      if (subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {})
+      pushChart(projectId)
       return value
     },
     link: ({ projectId, plan, taskId }) => call('link', { projectId, plan, taskId }),
@@ -214,7 +250,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
       const first = !subscribers.size
       if (!subscribers.has(projectId)) subscribers.set(projectId, new Set())
       subscribers.get(projectId).add(send)
-      if (first) void refresh(++session)
+      if (first && !stopped) void refresh(++session)
       return () => {
         const set = subscribers.get(projectId)
         if (!set?.delete(send) || set.size) return

@@ -613,6 +613,25 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     judge: value => judgeOwnerReport({ ...value, apiKey: settings.configuration('routing').apiKey }),
     streamRows: botId => machineStream.timeline({ botId }),
     appendInterimWords: (...args) => directMessages.receipts.appendInterimWords(...args) })
+  // 認証仲介 (runtime/auth-mediation-child.md): optional like work-graph; the sockets, the MCP tool and the admin route answer "not running" until the child serves. Starts without waiting, and above both conversation initialize paths so the caller sockets are back early (body-shutdown.md B).
+  if (authMediationFactory) {
+    providerIngress = createProviderIngress({ facade: () => authMediation })
+    authMediationModule = authMediationFactory({ root, exchangeMutex, prepareRelease: prepareAuthMediation, beforeExchange: () => providerIngress.closeAll(),
+      onEffect: createAuthMediationEffects({ bots, credentials: usageAssembly?.credentials ?? null, providerFrame: params => providerIngress.frame(params) }),
+      onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
+    authMediation = createAuthMediationFacade({ controller: authMediationModule, bots })
+    authMediationBrowserLogin = createAuthMediationBrowserLogin({ controller: authMediationModule }) // parent-only: handed to the browser service below, never to a seat path
+    void authMediationModule.start().catch(() => {})
+    // The sockets (container.sock, host.sock) are the relay's, run as the seat uid; this is the body's endpoint and its supervision. No seat runtime (dev, tests): no relay.
+    if (seatRuntime) {
+      // Callers whose folder the host gave to the body's uid are served by the body itself (a seat shares the relay's uid and cannot be kept out of the relay's sockets); the rest stay on the relay.
+      const callerSockets = createAuthMediationCallerSockets({ facade: authMediation, streamDir: join(root, 'state', 'auth-mediation-streams') })
+      authMediationCallerSockets = callerSockets
+      void callerSockets.start().catch(() => {})
+      authMediationRelay = createAuthMediationRelay({ root, facade: authMediation, hostedUnits: callerSockets.units, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit })
+      void authMediationRelay.start().catch(() => {})
+    }
+  }
   if (conversationAssembly) await conversationAssembly.initialize()
   if (conversationAssembly) {
     const reader = directMessages.receipts.store
@@ -649,25 +668,6 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   }
   const sweepForks = conversationAssembly ? createForkSweepTick(() => conversationAssembly.run({ kind: 'observer' }, () => conversationAssembly.facade.sweepForks())) : null
   const tick = () => { void pollConversation().catch(() => {}); void sweepForks() }
-  // 認証仲介 (runtime/auth-mediation-child.md): optional like work-graph; the sockets, the MCP tool and the admin route answer "not running" until the child serves. Starts without waiting, and above conversation.initialize() so the caller sockets are back early (body-shutdown.md B).
-  if (authMediationFactory) {
-    providerIngress = createProviderIngress({ facade: () => authMediation })
-    authMediationModule = authMediationFactory({ root, exchangeMutex, prepareRelease: prepareAuthMediation, beforeExchange: () => providerIngress.closeAll(),
-      onEffect: createAuthMediationEffects({ bots, credentials: usageAssembly?.credentials ?? null, providerFrame: params => providerIngress.frame(params) }),
-      onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
-    authMediation = createAuthMediationFacade({ controller: authMediationModule, bots })
-    authMediationBrowserLogin = createAuthMediationBrowserLogin({ controller: authMediationModule }) // parent-only: handed to the browser service below, never to a seat path
-    void authMediationModule.start().catch(() => {})
-    // The sockets (container.sock, host.sock) are the relay's, run as the seat uid; this is the body's endpoint and its supervision. No seat runtime (dev, tests): no relay.
-    if (seatRuntime) {
-      // Callers whose folder the host gave to the body's uid are served by the body itself (a seat shares the relay's uid and cannot be kept out of the relay's sockets); the rest stay on the relay.
-      const callerSockets = createAuthMediationCallerSockets({ facade: authMediation, streamDir: join(root, 'state', 'auth-mediation-streams') })
-      authMediationCallerSockets = callerSockets
-      void callerSockets.start().catch(() => {})
-      authMediationRelay = createAuthMediationRelay({ root, facade: authMediation, hostedUnits: callerSockets.units, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit })
-      void authMediationRelay.start().catch(() => {})
-    }
-  }
   const conversationServices = conversationAssembly ? { rooms: conversation.rooms, roomMessenger: conversation.roomMessenger,
     seatTurns: null, selfTurns: { start() { if (!pollTimer) { tick(); pollTimer = setInterval(tick, 5000) } },
       async stop() { clearInterval(pollTimer); pollTimer = null; await Promise.all([pollWork, sweepForks.inFlight()]) } } } : await conversation.initialize()

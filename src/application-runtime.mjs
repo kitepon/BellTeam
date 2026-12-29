@@ -274,6 +274,8 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         if (took >= 200) process.stderr.write(`BODY_STOP_SLOW ${took}ms ${label}\n`)
       }
       for (const stop of [
+        // No new chart sweep, deliver or refresh starts while the other steps run (body-shutdown.md C).
+        () => services.lattice?.stop(),
         // First: live wait and schedule commands keep the event loop alive until SIGKILL (body-shutdown.md A1).
         () => scheduler.shutdownCommands(),
         () => quiesceEndpoint?.close(),
@@ -290,7 +292,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
         () => bootstrap.seatRuntime?.memoryModule?.close(),
         // body-shutdown.md A2: approval-box-extension and lattice call each other, so they close in this order; work-graph is independent.
-        [[() => services.workGraphModule?.close()], [() => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.latticeModule?.close()]],
+        [[() => services.workGraphModule?.close()], [() => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.lattice?.close(), () => services.latticeModule?.close()]],
         () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(),
         // After transport, before the members and usage its calls need: its sockets answer as long as they did before.
         () => services.authMediationRelay?.close(), () => services.authMediationCallerSockets?.close(), () => services.authMediationModule?.close(),
