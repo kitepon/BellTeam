@@ -156,9 +156,12 @@ test('F9: a watched turn (no session_id on the row) waits by agent_wait with its
   const client = { readToolSchemas: async () => [{ name: 'agent_wait' }],
     call: async (name, input, options) => { seen.push([name, input.session_id, options?.signal]); return { structuredContent: { schema: 'aiterm.agent-wait-result.v1', outcome: 'done' } } } }
   const transport = new AitermTransport({ waitProcess: async () => { throw new Error('process path must not run') } })
-  const signal = new AbortController().signal
-  await transport.waitUntilDone({ wait_process: receiptOf(['--session', 'bot-a', '--cursor', '3']).wait_process }, signal, 'bot-a', null, client)
-  assert.deepEqual(seen, [['agent_wait', 'bot-a', signal]])
+  const controller = new AbortController()
+  await transport.waitUntilDone({ wait_process: receiptOf(['--session', 'bot-a', '--cursor', '3']).wait_process }, controller.signal, 'bot-a', null, client)
+  assert.deepEqual(seen.map(row => row.slice(0, 2)), [['agent_wait', 'bot-a']])
+  // The wait gets the watch's signal combined with the engine's leaving signal (body shutdown).
+  controller.abort()
+  assert.equal(seen[0][2].aborted, true)
 })
 
 test('F9: an abort ends the agent_wait wait at once', async () => {

@@ -57,7 +57,7 @@ Release in the dispatcher's `exit` and `disconnect()`, **not** in `quiesce` (an 
 
 `reportError` of a `discarding` / `retired` generation returns without recording and without throwing; other `alive()` checks are unchanged. A lost diagnostic of a retired generation is accepted; its successor observes the same seats.
 
-### E: execution ends its turn waits (Kilo, execution; design, not yet implemented)
+### E: execution ends its turn waits (Kilo, execution)
 
 In the `conversation, transport` step, engine dispose ends the engine's turn waits and starts no new one, before `transport.client.close()`. Nothing is settled or recorded; the next Body resumes as after a kill. Diagrams and records: [execution wait-contract](../execution/wait-contract.md) "Body shutdown ends turn waits".
 

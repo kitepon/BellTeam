@@ -262,15 +262,16 @@ flowchart TD
 | Report | `executionFailureReport` returns null for the same pair; any other outcome during the close (for example `error`) is still reported |
 | Self-exit | the restart relaunches the seat and later deliveries use the new session; the flag lives on the retired job only |
 
-## Body shutdown ends turn waits (bug-body-restart-45s-outage-20261228, e3; design, not yet implemented)
+## Body shutdown ends turn waits (bug-body-restart-45s-outage-20261228, e3; a3 audited)
 
 Cause (Enikk, e3; reproduced): `retire({shutdown:true})` leaves turn waits running. The parent then closes the Aiterm client, `waitStep` reads the broken `agent_wait` as an Aiterm fault and starts one `aiterm-wait` process per turn (up to 600 s). Those children, and process-path waits already running, keep the Body alive until SIGKILL.
 
-Rule: a shutting-down engine ends its own waits, starts no new one, and settles nothing. A wait ended this way stays pending forever, so no delivery status, notice, BugHub row or activity removal follows: what is on disk is what a kill at that moment would leave, and the next Body's existing resume applies.
+Rule: a shutting-down engine ends its own waits, starts no new one, and settles nothing. A wait ended this way stays pending forever, so no delivery status, notice or BugHub row follows from it, and a leaving engine never removes a resume record on a delivery's end: what is on disk is what a kill at that moment would leave, and the next Body's existing resume applies.
 
 ```mermaid
 flowchart TD
-  G["generation close (Body stop)"] --> O["disconnect({shutdown:true}) on engines still finishing their own turns"]
+  V["parent: conversationAssembly.close()"] --> G["transport.close(): generation close"]
+  G --> O["disconnect({shutdown:true}) on engines still finishing their own turns"]
   G --> D["dispose(current, shutdown): quiesce, then disconnect({shutdown:true})"]
   O --> R["retire: transport.endTurnWaits() first"]
   D --> R
@@ -278,16 +279,19 @@ flowchart TD
   L --> A["running waits: agent_wait aborted / seat wait process SIGTERM (existing runner abort)"]
   L --> B["later waitStep: no agent_wait, no process"]
   L --> F["interim followers: sleep woken, loop ends, no further read"]
-  R --> C["parent closes conversation / Aiterm client: no fallback, no reconnect"]
+  R --> C["parent: transport.client.close(): no fallback, no reconnect"]
   C --> X["event loop empties, Body exits"]
 ```
 
 | Wait state | Event | Next | Effect |
 | --- | --- | --- | --- |
 | queued behind the seat's wait (`#takeSeatWait`) | engine leaving | parked | the head never releases, so it never starts |
+| delivery accepted after leaving (`pty_send` returns late) | the rest of the delivery is refused (`EXECUTION_GENERATION_RETIRED`) | rejected in memory | activity entry kept: `finishActivity` does nothing while leaving |
+| answer being read at leaving (wait already done) | read fails or is refused | rejected in memory | activity entry kept, same reason |
+| tool-list read before `agent_wait` | engine leaving | parked | no call, no process |
 | not started (turn accepted late, `timeout`/`running` re-wait) | `waitStep` while leaving | parked | nothing spawned, no Aiterm call |
 | `agent_wait` in flight | engine leaving | parked | call aborted; `agentWaitSeen` unchanged; no process fallback |
-| process wait in flight (group A: remote seat, no pinned client, 10 min fallback) | engine leaving | parked | child gets SIGTERM through the signal it was started with |
+| process wait in flight (group A: remote seat, no pinned client, 10 min fallback) | engine leaving | parked | child gets SIGTERM: `waitStep` always passes the leaving signal, combined with the caller's if any (a fork has none) |
 | any wait | its outcome or error arrives after leaving | parked | discarded |
 | any wait | its own caller's stop/abort while not leaving | unchanged | existing paths |
 | parked | process exit | gone | next Body: resume below |
@@ -298,13 +302,19 @@ Records at shutdown (nothing below is written by ending a wait):
 
 | Record | Writer | State left | Next Body |
 | --- | --- | --- | --- |
-| `execution-activity.json` (restart activity) | execution | entry kept: `finishedActivity` runs only when the delivery completion settles | `takeRestartActivity` → `resumePreviouslyActive` (restart-resume.md) |
+| `execution-activity.json` (restart activity) | execution | entry kept: a parked wait settles nothing, and `finishActivity` does nothing once leaving. `workState.invalidate` (confirmed stop, session change) still removes it | `takeRestartActivity` → `resumePreviouslyActive` (restart-resume.md) |
 | delivery status (conversation row, direct receipt) | its holder, on `onStatus` | as last saved (accepted / running); no `failed`, no `delivery_tracking`, no sender notice | the holder's existing restart handling, same as after a kill; unchanged here |
 | update-hold interrupted markers | parent `UpdateHold` | as saved by quiesce / `onShutdownSignal` | unchanged |
 | seat-turn watch, fork, clone turn | memory | dropped | existing rediscovery, as after a kill |
 
 Ports: no new public port. `endTurnWaits()` is internal to the module; `disconnect({shutdown:true})` (host-factory.md) gains the meaning above. Callers of `waitStep` do not change. A hot module exchange does not call it: the old engine still finishes its own turns.
 
-Code to change: `aiterm-transport.mjs` (`endTurnWaits`, `waitStep`, `followInterim`), `execution-dispatcher.mjs` (`retire`), `execution-generation.mjs` (`close` reaches undisposed engines; a failed shutdown quiesce still calls `disconnect`).
+| Engine phase | `disconnect({shutdown:true})` | `disconnect()` |
+| --- | --- | --- |
+| created, failed, quiesced | waits ended → retired | retired (quiesced: only when idle or handed over) |
+| running, quiescing | waits ended → retired; a drain loop ends at once and never writes `quiesced` | `EXECUTION_BUSY` |
+| retired | `{closed:true}` | `{closed:true}` |
 
-Direct test (k2): with a stub `agent_wait` that never answers and a stub process runner, shutdown retire then client close: 0 processes started, the running one gets its abort, no `onStatus` call, the activity entry remains.
+Generation close reaches every engine not yet disconnected, including an old one still finishing its own turns; one failing engine does not skip the others. A failed shutdown quiesce still disconnects.
+
+Code: `aiterm-transport.mjs` (`endTurnWaits`, `waitStep`, `followInterim`, `finishActivity`), `execution-dispatcher.mjs` (`retire`, the drain loop), `execution-generation.mjs` (`close`, `dispose`). Tests: `test/execution-shutdown-waits.test.mjs`.
