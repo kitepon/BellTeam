@@ -216,6 +216,21 @@ public sealed class LatticeWindowTests
         Assert.NotNull(red);
         Assert.True(red!.Value.R > red.Value.G * 2 && red.Value.R > red.Value.B * 2);
         Assert.Null(WorkGraphColors.Representative(Solid(128, 128, 128)));
+
+        // Member accent: the picture's colour; the profile colour without a picture or for a grey one; text stays readable on white.
+        var rose = BellColors.Accent("rose");
+        Assert.True(await BellColors.ReadTonesAsync([("tone-red", "1"), ("tone-grey", "1")], source => Task.FromResult(Solid(220, 30, 30))));
+        Assert.Equal(red.Value, BellColors.Accent("tone-red", "rose"));
+        Assert.True(await BellColors.ReadTonesAsync([("tone-red", "2")], _ => Task.FromResult(Solid(128, 128, 128))));
+        Assert.Equal(rose, BellColors.Accent("tone-red", "rose"));
+        Assert.True(await BellColors.ReadTonesAsync([("tone-grey", null)], _ => throw new InvalidOperationException()));
+        Assert.Equal(rose, BellColors.Accent("tone-grey", "rose"));
+        foreach (var name in new[] { "violet", "rose", "indigo", "sky", "mint", "amber" })
+        {
+            var ink = BellColors.Readable(BellColors.Accent(name));
+            static double L(byte v) { var c = v / 255.0; return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
+            Assert.True(1.05 / (0.2126 * L(ink.R) + 0.7152 * L(ink.G) + 0.0722 * L(ink.B) + 0.05) >= 4.5, name);
+        }
         await Task.CompletedTask;
     });
 }

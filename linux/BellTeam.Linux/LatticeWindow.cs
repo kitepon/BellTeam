@@ -60,10 +60,13 @@ public sealed class LatticeWindow : Window, IPageBack
         ShowList();
         PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == WindowStateProperty) Sync(); };
         workspace.PropertyChanged += WorkspaceChanged;
+        workspace.AccentsChanged += Repaint;
         // Android sends one Back both as Escape and as BackRequested: the phone shell's GoBack alone handles it there.
         AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Escape && !OperatingSystem.IsAndroid() && GoBack()) e.Handled = true; }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        Closed += (_, _) => { workspace.PropertyChanged -= WorkspaceChanged; StopAll(); if (ReferenceEquals(Current, this)) Current = null; };
+        Closed += (_, _) => { workspace.PropertyChanged -= WorkspaceChanged; workspace.AccentsChanged -= Repaint; StopAll(); if (ReferenceEquals(Current, this)) Current = null; };
     }
+
+    private void Repaint() { if (Chart is { } chart) chart.Render(); else if (Stops is null && list is not null) RenderList(); }
 
     private void WorkspaceChanged(object? sender, PropertyChangedEventArgs args)
     {
@@ -632,7 +635,7 @@ internal sealed class LatticeChartPage : Grid
             var ring = new Border { CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(2.4), BorderBrush = HighlightedMember == item.BotId ? Brush(Violet) : Brushes.Transparent };
             face.Children.Add(ring);
             face.Children.Add(new LatticeAvatar(item.Member, 40, window.Avatar) { HorizontalAlignment = HorizontalAlignment.Center });
-            if (item.Working) face.Children.Add(Arc(50, Accent(item.Member.Color), 2.2));
+            if (item.Working) face.Children.Add(Arc(50, Accent(item.Member), 2.2));
             if (item.Blocked) face.Children.Add(new Ellipse { Width = 12, Height = 12, Fill = Brush(Red), Stroke = Brushes.White, StrokeThickness = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top });
             if (item.Connections > 0)
             {
