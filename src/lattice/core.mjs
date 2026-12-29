@@ -39,7 +39,7 @@ export const FIRST_NUDGE_MS = 180_000
 export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS, chartDeadlineMs = CHART_DEADLINE_MS,
   log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }) }) {
   let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
-  const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map(), endedSent = new Set(), picks = new Map(), unjudged = new Set()
+  const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map(), endedSent = new Set(), unjudged = new Set()
   // Seat runs on one chart run one at a time, so a code chart's fast-forward and sensor sync never overlap a write.
   const locked = (id, fn) => {
     const next = (locks.get(id) ?? Promise.resolve()).then(fn, fn)
@@ -399,7 +399,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         }))
       }
       const independence = (projectId, plan) => lattice(projectId, ['todo', 'independence', '--plan', plan, '--json'])
-      const out = await nudgeSweep(charts, { waits, laneOf, log, effect, warned, promptedAt, again, fresh, picks, unjudged, independence, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
+      const out = await nudgeSweep(charts, { waits, laneOf, log, effect, warned, promptedAt, again, fresh, unjudged, independence, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
       // Task end of a process wait (README L30, spec R6): the memo already says whether its task is done or retired; no todo show. Unknown (chart not read, card absent) is never ended.
       for (const id of endedSent) if (!pwRows.some(row => row.id === id)) endedSent.delete(id)
       const memoOf = new Map(charts.map(chart => [chart.projectId, chart]))

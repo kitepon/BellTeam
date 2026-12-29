@@ -40,15 +40,15 @@ test('nudge: in-progress and startable cards, ONE prompt per lane Bot that is no
   assert.deepEqual(x.reads, [['bot-a', 'bot-b', 'bot-c'], ['bot-a'], ['bot-c']], 'owner, deleting and non-roster lanes have no seat; a lane by name resolves; each Bot to be prompted is read again right before its send')
   assert.deepEqual(x.sent.map(item => [item.from, item.target]), [['scheduler', 'bot-a'], ['scheduler', 'bot-c']], 'a working Bot is not prompted')
   const text = x.sent[0].message
-  assert.ok(text.startsWith('Lattice: you are not running') && text.includes('Start at least one now.'))
+  assert.ok(text.startsWith('Lattice: you are not running') && text.includes('Work on at least one now: continue in-progress tasks first.'))
   assert.ok(text.includes('your chart setup is wrong') && text.includes('do not just reply "waiting"') && text.includes('`todo retract`'), 'the head names the chart fault and the retract fix')
   assert.ok(text.includes('common rules SECTION waiting') && !text.includes('lattice todo predecessor add'), 'the head points to the common rules instead of repeating the CLI how-to (Tronie 2026-11-28)')
-  assert.ok(text.split('\nChart ')[0].trimEnd().split('\n').length === 3, 'the head is two lines and the line naming the first task to start')
+  assert.ok(text.split('\nChart ')[0].trimEnd().split('\n').length === 2, 'the head is two lines and no task is named to start')
   assert.ok(!text.includes('such as apple') && !text.includes('done yourself'))
-  // Startable tasks across the charts in focus order (equal keys keep chart order), the in-progress ones after them.
-  assert.ok(text.endsWith('\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`'
-    + '\nChart beta (bellteam MCP tool lattice, project beta; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`'
-    + '\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t2 「T2」: in progress'))
+  // The in-progress tasks first, then the startable ones across the charts in focus order (equal keys keep chart order).
+  assert.match(text, /Run `todo start` before working on a task\.\n/)
+  assert.ok(text.endsWith('\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t2 「T2」: in progress\n- p1/t1 「T1」: can start'
+    + '\nChart beta (bellteam MCP tool lattice, project beta; never shell lattice):\n- p1/t1 「T1」: can start'), text)
   assert.ok(!text.includes('t5') && !text.includes('t6') && !text.includes('t7') && !text.includes('t8'), 'stopped, waiting on prerequisites and finished cards are not prompted')
   assert.deepEqual(out, { charts: 3, prompted: 2, skipped: 1, failed: 0 })
 })
@@ -184,7 +184,7 @@ test('nudge: a task list over 4000 chars is ONE send per Bot, bounded, the rest 
   assert.deepEqual([out.prompted, out.failed], [1, 0])
   const text = sends[0].message
   assert.ok(text.length <= 4000)
-  const shown = text.split('「').length - 2 // the line naming the first task to start shows one title too
+  const shown = text.split('「').length - 1
   assert.ok(shown > 0 && shown < 40)
   assert.ok(text.endsWith(`... and ${40 - shown} more of your tasks are in progress or can start: see \`lattice status\` on each chart.`))
   const mixed = nudgeMessage([...cards.map(card => ({ projectId: 'a', card })), { projectId: 'b', card: cards[0], reassign: true }])
@@ -282,7 +282,7 @@ test('real Lattice: a predecessor on another chart holds the prompt until it is 
   assert.deepEqual(real.focus, open.focus_tree_card_ids ? { planKey: 'p1', goalCardIds: open.focus_goal_card_ids, cardIds: open.focus_tree_card_ids } : null)
   if (open.focus_tree_card_ids) assert.deepEqual([open.focus_goal_card_ids, open.focus_tree_card_ids], [['p1/t1'], ['p1/t1']])
   validateLatticeResult('chart', real)
-  assert.match(sent[0].message, /Start this one first \(first tree in the shared order: severity, then oldest goal\): p1\/t1 「p1 one」 \(chart alpha\)/)
+  assert.match(sent[0].message, /- p1\/t1 「p1 one」: can start/)
   sent.length = 0
   await run('bot-a', 'alpha', ['todo', 'start', '--plan', 'p1', '--task', 't1'])
   const connect = await run('bot-b', 'beta', ['todo', 'dependency', 'connect', '--from-project', 'alpha', '--from-plan', 'p1', '--from-task', 't1', '--to-plan', 'p1', '--to-task', 't1', '--reason', 'waits on alpha'])
@@ -377,7 +377,8 @@ test('news: first sight is recorded silently; a state or content change is one l
   assert.equal(record.value['alpha/p1/t1/other/q/x'].content, 'c3')
   const ready = [{ id: 'p1/t1', plan: 'p1', taskId: 't1', title: 'T1', state: 'ready', lane: 'bot-a' }]
   await nudgeSweep([chart([item({ state: 'settled', reason: 'target_done', content: 'c3' })], ready)], { laneOf: laneResolver(members), log() {}, effect, news: io })
-  assert.ok(sent.at(-1).message.includes('the target is done -> it can start now: `lattice todo start --plan p1 --task t1`'), sent.at(-1).message)
+  assert.ok(sent.at(-1).message.includes('the target is done -> it can start now'), sent.at(-1).message)
+  assert.ok(!sent.at(-1).message.includes('lattice todo start'), 'no task is told to be started')
   assert.equal(sent.filter(message => message.message.startsWith('Lattice: you are not running')).length, 1, 'a ready card also gets its own sweep line, in the same one message')
 })
 
@@ -536,10 +537,10 @@ test('nudge: a gemini-web seat gets MCP-tool text without shell, request_decisio
   const sent = {}, effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? { cap: 5, claude: [], working: [], geminiWeb: ['bot-a'] }
     : method === 'turns.read' ? { turns: {} } : (sent[params.target] = params.message, { delivery: 'running' })
   await nudgeSweep([{ projectId: 'alpha', cards: [card('t1', 'ready', 'bot-a'), card('t2', 'ready', 'bot-b')] }], { laneOf: laneResolver(members), log() {}, effect })
-  assert.match(sent['bot-a'], /p1\/t1 「T1」: can start -> start it now/)
+  assert.match(sent['bot-a'], /p1\/t1 「T1」: can start/)
   assert.doesNotMatch(sent['bot-a'], /request_decision|Approval Box|schedule|shell|`lattice todo/)
   assert.match(sent['bot-b'], /request_decision/)
-  assert.match(sent['bot-b'], /`lattice todo start --plan p1 --task t2`/)
+  assert.match(sent['bot-b'], /p1\/t2 「T2」: can start/)
   validateLatticeEffectResult('claude.load', { cap: 5, claude: [], working: [], geminiWeb: ['bot-a'] })
   assert.throws(() => validateLatticeEffectResult('claude.load', { cap: 5, claude: [], working: [], geminiWeb: 'a' }), { code: 'LATTICE_IPC_INVALID' })
 })
@@ -563,7 +564,7 @@ test('news: a schedule its own Bot removed advances the record silently; another
   assert.equal(sent.length, 2, 'a failed list read is not self: told')
 })
 
-test('nudge oldest goal first (f1): startable tasks of every chart are sorted by (severity_rank, goal_created_at, plan, task) before the in-progress ones, and the first is named as the task to start', async () => {
+test('nudge oldest goal first (f1): startable tasks of every chart are sorted by (severity_rank, goal_created_at, plan, task) after the in-progress ones, and none is named as the task to start', async () => {
   const f = (rank, goal) => ({ rank, goal })
   const x = rig({
     charts: [
@@ -577,14 +578,12 @@ test('nudge oldest goal first (f1): startable tasks of every chart are sorted by
   await x.go()
   const text = x.sent[0].message
   const order = [...text.matchAll(/^- p1\/(t\d) 「[^」]*」: (in progress|can start)/gm)].map(match => match[1] + ':' + (match[2] === 'can start' ? 'ready' : 'working'))
-  // [FATAL]/[HIGH] bugs first (beta/t1), then the oldest goal (t2 and t5 share a date: task id), then newer, undated last; in-progress tasks follow.
-  assert.deepEqual(order, ['t1:ready', 't2:ready', 't5:ready', 't1:ready', 't4:ready', 't3:working'])
-  assert.ok(text.includes('Start this one first (severity first, then oldest goal): p1/t1 「T1」 (chart beta) -> `lattice todo start --plan p1 --task t1`'), text)
-  assert.ok(text.indexOf('Start this one first') < text.indexOf('Chart alpha'))
-  // A web seat gets plain words, never a command; a Bot with only in-progress tasks gets no "start" line; a read without order data ranks 2 and undated (plan, task).
-  assert.match(nudgeMessage([{ projectId: 'beta', card: card('t1', 'ready', 'bot-a'), focus: f(1, null) }], true), /Start this one first \(severity first, then oldest goal\): p1\/t1 「T1」 \(chart beta\) -> start it now/)
-  assert.equal(nudgeMessage([{ projectId: 'a', card: card('t2', 'in-progress', 'bot-a') }]).includes('Start this one first'), false)
-  assert.match(nudgeMessage([{ projectId: 'a', card: card('t9', 'ready', 'bot-a') }, { projectId: 'a', card: card('t2', 'ready', 'bot-a') }]), /first \(severity first, then oldest goal\): p1\/t2 /)
+  // [FATAL]/[HIGH] bugs first (beta/t1), then the oldest goal (t2 and t5 share a date: task id), then newer, undated last; in-progress tasks lead.
+  // Lines are grouped under their chart header, so a chart's lines follow in the order above.
+  assert.deepEqual(order, ['t3:working', 't1:ready', 't2:ready', 't5:ready', 't1:ready', 't4:ready'])
+  assert.doesNotMatch(text, /Start this one|todo start --plan/)
+  // A web seat gets plain words and no named task either.
+  assert.doesNotMatch(nudgeMessage([{ projectId: 'beta', card: card('t1', 'ready', 'bot-a'), focus: f(1, null) }], true), /Start this one|start it now/)
 })
 
 test('core.nudge f1: the order data of Lattice open read next_ready reaches the message; an older Lattice read without it still sends', async () => {
@@ -603,25 +602,22 @@ test('core.nudge f1: the order data of Lattice open read next_ready reaches the 
     return sent[0]?.message
   }
   const dated = await run([{ plan_key: 'pnew', task_id: 'a', severity_rank: 2, goal_created_at: '2026-12-18T00:00:00Z' }, { plan_key: 'pold', task_id: 'b', severity_rank: 2, goal_created_at: '2026-11-01T00:00:00Z' }])
-  assert.ok(dated.includes('first (severity first, then oldest goal): pold/b '), dated)
   assert.ok(dated.indexOf('pold/b 「B」: can start') < dated.indexOf('pnew/a 「A」: can start'), dated)
   const bug = await run([{ plan_key: 'pnew', task_id: 'a', severity_rank: 0, goal_created_at: '2026-12-18T00:00:00Z' }, { plan_key: 'pold', task_id: 'b', severity_rank: 2, goal_created_at: '2026-11-01T00:00:00Z' }])
-  assert.ok(bug.includes('first (severity first, then oldest goal): pnew/a '), bug)
+  assert.ok(bug.indexOf('pnew/a 「A」: can start') < bug.indexOf('pold/b 「B」: can start'), bug)
   const older = await run([{ plan_key: 'pnew', task_id: 'a' }, { plan_key: 'pold', task_id: 'b' }])
-  assert.ok(older.includes('first (severity first, then oldest goal): pnew/a ') && older.indexOf('pnew/a 「A」: can start') < older.indexOf('pold/b 「B」: can start'), older)
+  assert.ok(older.indexOf('pnew/a 「A」: can start') < older.indexOf('pold/b 「B」: can start'), older)
 })
 
-test('nudge tree order (i1): across charts (tree_severity_rank, tree_goal_created_at null last, tree_rank, projectId, plan, task) decides, so a [HIGH] tree of a side chart beats a rank-0 normal tree; the line names the shared order', () => {
+test('nudge tree order (i1): across charts (tree_severity_rank, tree_goal_created_at null last, tree_rank, projectId, plan, task) decides, so a [HIGH] tree of a side chart beats a rank-0 normal tree; no task is named', () => {
   const f = (severity, goal, rank) => ({ rank: 2, goal, tree: { severity, goal, rank } })
-  const names = entries => nudgeMessage(entries).match(/first tree in the shared order: severity, then oldest goal\): (\S+) /)?.[1]
+  const names = entries => nudgeMessage(entries).match(/^- (\S+) 「[^」]*」: can start/m)?.[1]
   const e = (projectId, id, focus) => ({ projectId, card: card(id, 'ready', 'bot-a'), focus })
   // alpha's orange tree is a new normal one (rank 0); beta's rank-1 tree holds a [HIGH] card and wins; undated trees go last; ties fall to tree_rank then chart.
   assert.equal(names([e('alpha', 't1', f(2, '2026-12-18T00:00:00Z', 0)), e('beta', 't2', f(1, '2026-12-19T00:00:00Z', 1))]), 'p1/t2')
   assert.equal(names([e('alpha', 't1', f(2, null, 0)), e('beta', 't2', f(2, '2026-12-19T00:00:00Z', 3))]), 'p1/t2')
   assert.equal(names([e('beta', 't1', f(2, '2026-12-01T00:00:00Z', 1)), e('alpha', 't2', f(2, '2026-12-01T00:00:00Z', 1))]), 'p1/t2')
   assert.equal(names([e('beta', 't1', f(2, '2026-12-01T00:00:00Z', 1)), e('alpha', 't2', f(2, '2026-12-01T00:00:00Z', 0))]), 'p1/t2')
-  // One entry without tree data (older Lattice) makes the whole message use the previous key and its own wording.
-  assert.match(nudgeMessage([e('alpha', 't1', f(2, null, 0)), e('beta', 't2', { rank: 2, goal: null, tree: null })]), /first \(severity first, then oldest goal\)/)
 })
 
 test('core.nudge i1: tree_rank / tree_severity_rank / tree_goal_created_at of the open read next_ready reach the message; an older read falls back', async () => {
@@ -642,7 +638,7 @@ test('core.nudge i1: tree_rank / tree_severity_rank / tree_goal_created_at of th
   // pnew holds a [HIGH] card (tree severity 1) and is newer than pold's normal tree: it is first although pold is the orange (rank 0) task in the old key.
   const tree = await run([{ plan_key: 'pold', task_id: 'b', severity_rank: 2, goal_created_at: '2026-11-01T00:00:00Z', tree_rank: 1, tree_severity_rank: 2, tree_goal_created_at: '2026-11-01T00:00:00Z' },
     { plan_key: 'pnew', task_id: 'a', severity_rank: 2, goal_created_at: '2026-12-18T00:00:00Z', tree_rank: 0, tree_severity_rank: 1, tree_goal_created_at: '2026-12-18T00:00:00Z' }])
-  assert.ok(tree.includes('first (first tree in the shared order: severity, then oldest goal): pnew/a '), tree)
+  assert.ok(tree.indexOf('pnew/a 「A」: can start') < tree.indexOf('pold/b 「B」: can start'), tree)
   const older = await run([{ plan_key: 'pnew', task_id: 'a', severity_rank: 2 }, { plan_key: 'pold', task_id: 'b', severity_rank: 2 }])
-  assert.ok(older.includes('first (severity first, then oldest goal): pnew/a '), older)
+  assert.ok(older.indexOf('pnew/a 「A」: can start') < older.indexOf('pold/b 「B」: can start'), older)
 })

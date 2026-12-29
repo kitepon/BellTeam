@@ -25,8 +25,8 @@ const wait = processWaitEntry({ id: 'pw-1', name: 'build', leaseCount: 2, ownerI
 test('nudge: every web text is plain words; the standard text keeps its commands', () => {
   const web = nudgeMessage([...entries, wait], true), standard = nudgeMessage([...entries, wait], false)
   assert.doesNotMatch(web, COMMAND)
-  assert.match(web, /can start -> start it now/u)
-  assert.match(standard, /`lattice todo start --plan p1 --task t1`/u)
+  assert.match(web, /: can start/u)
+  assert.match(standard, /Run `todo start` before working on a task/u)
   assert.match(standard, /`todo retract`/u)
 })
 
@@ -129,7 +129,7 @@ test('nudge: a failed claude.load sends plain words to every Bot, never a comman
   const sent = {}
   const effect = async (method, params) => { if (method === 'claude.load') throw new Error('down'); return method === 'turns.read' ? { turns: {} } : (sent[params.target] = params.message, { delivery: 'running' }) }
   await nudgeSweep([{ projectId: 'alpha', cards: [card('t1', 'ready')] }], { laneOf: laneResolver([{ id: 'bot-a', name: 'a' }]), log() {}, effect })
-  assert.match(sent['bot-a'], /start it now/u)
+  assert.match(sent['bot-a'], /: can start/u)
   assert.doesNotMatch(sent['bot-a'], COMMAND)
 })
 

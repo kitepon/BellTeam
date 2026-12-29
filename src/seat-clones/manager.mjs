@@ -83,7 +83,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const taskText = clone => [
     `# Clone ${clone.cloneId}`,
     clone.prompt,
-    'You are a clone seat. Start only ready tasks with todo start; each one you start is yours. Never start, retract, finish or edit a task you did not start.',
+    'From this point on, you are a clone seat. Do not start a task the main seat is already working on. Start only ready tasks with todo start; each one you start is yours. Never start, retract, finish or edit a task you did not start.',
     `You may take several related tasks one after another. Finish or retract each of your own before you stop. Work in ${clone.cloneDir}; put non-git deliverables in out/.`,
     'For repository work create a worktree with: bellteam-clone-worktree <repoPath> [baseRef]',
     'Declare your witness (todo independence witness declare) before todo start.',

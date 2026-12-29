@@ -7,10 +7,10 @@ const LIMIT = 4000
 // gemini-web seats (Owner 2026-12-16) reach Lattice only through the `lattice` MCP tool {project, args}: no shell, no schedule tool.
 // Owner 2026-12-17 14:20 JST: a gemini-web seat is never sent a command, flag or JSON arg array; it gets `plain` words (README "Gemini Web: natural language only").
 const act = (web, text, plain) => web ? plain : `\`lattice ${text}\``
-const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now with the lattice tool.\n'
+const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Work on at least one now with the lattice tool: continue in-progress tasks first. Mark a task as started before working on it.\n'
   + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply \"waiting\". '
   + 'Link the wait as a 前工程 or a cross-chart task 接続 to the member that settles it, or, if the task is in progress, undo its start so it returns to pending and this nudge stops.\n'
-const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now.\n'
+const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Work on at least one now: continue in-progress tasks first. Run `todo start` before working on a task.\n'
   // Owner-approved 2026-11-28 (Tronie): the CLI how-to lived here and repeated common rules SECTION waiting; two lines point there.
   // Owner-approved 2026-12-07 (Snow White f1): bots replied "waiting" to this nudge and left the chart wrong; name the cause and the `todo retract` fix.
   + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply "waiting". '
@@ -37,7 +37,7 @@ const STATE_TEXT = item => item.state === 'open' ? (item.kind === 'schedule' ? '
 const newsLine = ({ card, news: { item, stateChanged, contentChanged } }, web) => {
   const what = [stateChanged && STATE_TEXT(item), contentChanged && (stateChanged ? 'its content also changed' : "the target's content changed (title, done condition, lane or split)")].filter(Boolean).join('; ')
   return `- ${card.plan}/${card.taskId} 「${card.title}」 is connected to ${item.ref}${item.targetTitle ? ` 「${item.targetTitle}」` : ''}${item.chartName ? ` (${item.chartName})` : ''}: ${what}`
-    + (card.state === 'ready' ? ` -> it can start now: ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}` : '')
+    + (card.state === 'ready' ? ' -> it can start now' : '')
 }
 
 // Tree order (README L13, Lattice >= 0.136.0): (tree_severity_rank, tree_goal_created_at with null last, tree_rank, projectId, plan, task) ascending; tree_rank is chart-local, so across charts the first two decide.
@@ -48,12 +48,9 @@ const cmp = (a, b) => a === b ? 0 : a < b ? -1 : 1
 const byTree = (a, b) => { const x = a.focus.tree, y = b.focus.tree
   return x.severity - y.severity || cmp(time(x.goal), time(y.goal)) || x.rank - y.rank || cmp(a.projectId, b.projectId) || cmp(a.card.plan, b.card.plan) || cmp(a.card.taskId, b.card.taskId) }
 const byFocus = (a, b) => focusOf(a).rank - focusOf(b).rank || cmp(time(focusOf(a).goal), time(focusOf(b).goal)) || cmp(a.card.plan, b.card.plan) || cmp(a.card.taskId, b.card.taskId)
-const FIRST = 'Start this one first (first tree in the shared order: severity, then oldest goal): '
-const FIRST_OLD = 'Start this one first (severity first, then oldest goal): '
 
-const line = (card, web) => card.state === 'ready'
-  ? `- ${card.plan}/${card.taskId} 「${card.title}」: can start -> ${act(web, `todo start --plan ${card.plan} --task ${card.taskId}`, 'start it now')}`
-  : `- ${card.plan}/${card.taskId} 「${card.title}」: in progress`
+// Owner 2026-12-29: the message never tells a Bot which ready task to start; it lists them and the Bot (or clone) chooses.
+const line = card => `- ${card.plan}/${card.taskId} 「${card.title}」: ${card.state === 'ready' ? 'can start' : 'in progress'}`
 const auditLine = (phase, web) => {
   const target = `--plan ${phase.plan} --phase ${phase.phaseId}`
   const label = `${phase.plan}/${phase.phaseId}${phase.title ? ` 「${phase.title}」` : ''}`
@@ -63,7 +60,7 @@ const auditLine = (phase, web) => {
     ? `- ${label}: gate_ready (audit required) -> ${act(web, `todo phase review ${target} --reason <text>`, 'send the phase to review and say why')}`
     : `- ${label}: gate_ready -> ${act(web, `todo phase close-unaudited ${target} --reason <text>`, 'close the phase without an audit and say why')} (or ${act(web, `todo phase review ${target} --reason <text>`, 'send it to review and say why')})`
 }
-const lineOf = (card, reassign, entry, web) => entry?.news ? newsLine(entry, web) : entry?.auditPhase ? auditLine(entry.auditPhase, web) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card, web)
+const lineOf = (card, reassign, entry, web) => entry?.news ? newsLine(entry, web) : entry?.auditPhase ? auditLine(entry.auditPhase, web) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card)
 
 // ONE message per Bot per tick (Owner; Epinel gate): each part's head once, then a header per chart and its task lines, within LIMIT.
 // Lines that do not fit are left out and counted in the last line, so the Bot still gets exactly one prompt.
@@ -88,24 +85,21 @@ export function nudgeMessage(entries, web = false) {
   const rest = entries.filter(entry => !entry.wait)
   return rest.length ? text + '\n\n' + taskMessage(rest, web, LIMIT - text.length - 2) : text
 }
-// The startable tasks across every chart in the shared order; the first one is the task the message names (the main pick).
+// The startable tasks across every chart in the shared order.
 const readyOrder = entries => {
-  const ready = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase && entry.card?.state === 'ready'), treed = ready.every(entry => entry.focus?.tree)
-  return { startable: ready.sort(treed ? byTree : byFocus), treed }
+  const ready = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase && entry.card?.state === 'ready')
+  return ready.sort(ready.every(entry => entry.focus?.tree) ? byTree : byFocus)
 }
 const keyOf = entry => `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}`
 const isOwn = entry => entry.card && !entry.reassign && !entry.news
 function taskMessage(entries, web, limit) {
   const plain = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
-  // The startable tasks across every chart in focus order, then the in-progress ones; the first startable one is named as the task to start.
-  const { startable, treed } = readyOrder(plain)
-  const own = [...startable, ...plain.filter(entry => entry.card.state !== 'ready')]
-  const first = startable[0]
-  const firstLine = first ? `${treed ? FIRST : FIRST_OLD}${first.card.plan}/${first.card.taskId} 「${first.card.title}」 (chart ${first.projectId}) -> ${act(web, `todo start --plan ${first.card.plan} --task ${first.card.taskId}`, 'start it now')}\n` : ''
+  // In-progress tasks first (finish WIP), then the startable ones across every chart in the shared order.
+  const own = [...plain.filter(entry => entry.card.state !== 'ready'), ...readyOrder(plain)]
   const other = entries.filter(entry => entry.reassign)
   const audits = entries.filter(entry => entry.auditPhase)
   const told = entries.filter(entry => entry.news)
-  const sections = [[(web ? HEAD_WEB : HEAD) + firstLine, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
+  const sections = [[web ? HEAD_WEB : HEAD, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
   let room = limit - more(entries.length, web).length - sections.map(([head]) => head).join('\n\n').length
   let text = '', left = 0
   for (const [head, part] of sections) {
@@ -134,7 +128,7 @@ export const AGAIN_MIN = [1, 5, 15]
 // A Bot whose turn ended less than this ago is not swept: its async chart write or projection may not have landed yet (Trony 2026-12-20, NC-01..NC-04). Self-exits by elapsed time.
 export const POST_TURN_COOLDOWN_MS = 60_000
 export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
-  picks = new Map(), unjudged = new Set(), independence = async () => null }) {
+  unjudged = new Set(), independence = async () => null }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false, selfRemoved = null
@@ -195,7 +189,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     const own = entries.filter(isOwn)
     if (!own.length) continue
     const cloneTasks = own.filter(entry => entry.card.state === 'in-progress' && CLONE_SESSION.test(entry.session ?? ''))
-    const value = await effect('clones.held', { botId: bot, readyKeys: readyOrder(own).startable.map(keyOf),
+    const value = await effect('clones.held', { botId: bot, readyKeys: readyOrder(own).map(keyOf),
       inProgressCloneTasks: cloneTasks.map(entry => ({ taskKey: keyOf(entry), sessionName: entry.session })) }).catch(() => null)
     const held = new Set(value?.available ? value.heldTaskKeys : cloneTasks.map(keyOf))
     if (value?.available && value.openKeys.length) clones.set(bot, { own, open: value.openKeys, leased: new Set(value.leasedTaskKeys) })
@@ -243,8 +237,6 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
       out.prompted++
       promptedAt.set(bot, clock())
       again.set(bot, { sig, count: last?.sig === sig ? last.count + 1 : 1, at: clock() })
-      const named = readyOrder(open).startable[0]
-      if (named) picks.set(bot, { key: keyOf(named), at: clock() })
       if (claude.has(bot)) places--
       for (const entry of entries) { if (entry.key) warned.set(entry.key, bot); if (entry.newsKey) { record[entry.newsKey] = entry.next; recordDirty = true } }
       await flush()
@@ -261,13 +253,10 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   for (const [bot] of order) {
     const clone = clones.get(bot)
     if (!clone) continue
-    const pick = picks.get(bot)
-    if (pick) { const ended = (await endedAtOf([bot]))[bot]; if (typeof ended !== 'number' || ended > pick.at) picks.delete(bot) }
     const open = new Set(clone.open)
-    open.delete(picks.get(bot)?.key)
     if (!open.size || claude.has(bot) && places <= 0) continue
     if (await effect('turns.read', { botIds: [bot] }).then(value => value.turns[bot], () => 'unknown') !== 'working') continue
-    const demand = await demandOf(readyOrder(clone.own).startable.filter(entry => open.has(keyOf(entry))), clone.leased, charts, readConflicts)
+    const demand = await demandOf(readyOrder(clone.own).filter(entry => open.has(keyOf(entry))), clone.leased, charts, readConflicts)
     if (!demand.length) continue
     const web = readFailed || geminiWeb.has(bot)
     const value = await effect('clones.dispatch', { botId: bot, mainRunning: true, allowSpawn: true, nudgePrompt: nudgeMessage(demand.map(item => item.entry), web), inProgressCloneTasks: [],
