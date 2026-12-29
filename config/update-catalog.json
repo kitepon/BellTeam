@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T11:41:25Z",
-  "expiresAt": "2027-01-05T11:41:25Z",
+  "publishedAt": "2026-12-29T11:56:10Z",
+  "expiresAt": "2027-01-05T11:56:10Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "7d5751692ede7823acab01923897139b8e446a6a",
-      "versionId": "98377a32eeeb88accd3c718cc28bfa8f721b03ad1c8fe2e70fc30df8ded48154",
+      "sourceCommit": "f11884a33e0fc1311ed33f7a56da85dc66e285bf",
+      "versionId": "9d2951ef611df858ce5e85d0349a7b26b183d917a42f77f37191c2911945bca6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T062124Z/execution-7d5751692ede7823acab01923897139b8e446a6a-linux-amd64.tar.gz",
-          "bytes": 4149630,
-          "sha256": "98377a32eeeb88accd3c718cc28bfa8f721b03ad1c8fe2e70fc30df8ded48154"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T115553Z/execution-f11884a33e0fc1311ed33f7a56da85dc66e285bf-linux-amd64.tar.gz",
+          "bytes": 4150369,
+          "sha256": "9d2951ef611df858ce5e85d0349a7b26b183d917a42f77f37191c2911945bca6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T062124Z/execution-7d5751692ede7823acab01923897139b8e446a6a-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T115553Z/execution-f11884a33e0fc1311ed33f7a56da85dc66e285bf-linux-amd64.tar.gz.sigstore.json",
           "bytes": 10829,
-          "sha256": "d98bf46e3b5b7d2739fb515aca874636a655bac0c98a07f6f349fd6c07593e18"
+          "sha256": "d0c9ed53cb16922bf562e0c01d889845cb4d7f6dc9f8662933fa70bdb37c2cbe"
         },
-        "signerCommit": "7d5751692ede7823acab01923897139b8e446a6a"
+        "signerCommit": "f11884a33e0fc1311ed33f7a56da85dc66e285bf"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "会話のモデル名の表示を、分かりやすい名前にする準備が入りました。"
+        "本体を止める時に、待ちの処理が残って停止が長引く点を直しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "7d5751692ede7823acab01923897139b8e446a6a",
-      "versionId": "10a114cf1165e5715f440a3e1cec3335d77ab082395015fefe87a463e4a692e9",
+      "sourceCommit": "f11884a33e0fc1311ed33f7a56da85dc66e285bf",
+      "versionId": "616575692f26836cee7f37b3e0112a72e2b3ff9f076ac78db059b8f26fcd21f2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T062124Z/execution-7d5751692ede7823acab01923897139b8e446a6a-linux-arm64.tar.gz",
-          "bytes": 4149628,
-          "sha256": "10a114cf1165e5715f440a3e1cec3335d77ab082395015fefe87a463e4a692e9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T115553Z/execution-f11884a33e0fc1311ed33f7a56da85dc66e285bf-linux-arm64.tar.gz",
+          "bytes": 4150367,
+          "sha256": "616575692f26836cee7f37b3e0112a72e2b3ff9f076ac78db059b8f26fcd21f2"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T062124Z/execution-7d5751692ede7823acab01923897139b8e446a6a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10594,
-          "sha256": "80a1c80796a6de9638141e9b74c4c3b82c6b382b1037665c68438c142e50513c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T115553Z/execution-f11884a33e0fc1311ed33f7a56da85dc66e285bf-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10751,
+          "sha256": "e0d4449c28a99168343a6baed665c4da16a21ff59213ac38763abfff6dcdb94d"
         },
-        "signerCommit": "7d5751692ede7823acab01923897139b8e446a6a"
+        "signerCommit": "f11884a33e0fc1311ed33f7a56da85dc66e285bf"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +548,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "会話のモデル名の表示を、分かりやすい名前にする準備が入りました。"
+        "本体を止める時に、待ちの処理が残って停止が長引く点を直しました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
-      "versionId": "sha256:a6acec7bf3de2497a370df143cedd38d9f882cfdea3dee7d595f93b9394a246d",
+      "sourceCommit": "f11884a33e0fc1311ed33f7a56da85dc66e285bf",
+      "versionId": "sha256:36b71d844cfcd7a1d5e6c90b13199627eb0d111de35ec9bd27f968ed2e057ea2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a6acec7bf3de2497a370df143cedd38d9f882cfdea3dee7d595f93b9394a246d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:36b71d844cfcd7a1d5e6c90b13199627eb0d111de35ec9bd27f968ed2e057ea2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身の作業は、終わると自動で取り込んで片付けるようにしました。本体の席を起こしません。"
+        "本体を止める時に、待ちの処理が残って停止が長引く点を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
-      "versionId": "sha256:a6acec7bf3de2497a370df143cedd38d9f882cfdea3dee7d595f93b9394a246d",
+      "sourceCommit": "f11884a33e0fc1311ed33f7a56da85dc66e285bf",
+      "versionId": "sha256:36b71d844cfcd7a1d5e6c90b13199627eb0d111de35ec9bd27f968ed2e057ea2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a6acec7bf3de2497a370df143cedd38d9f882cfdea3dee7d595f93b9394a246d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:36b71d844cfcd7a1d5e6c90b13199627eb0d111de35ec9bd27f968ed2e057ea2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身の作業は、終わると自動で取り込んで片付けるようにしました。本体の席を起こしません。"
+        "本体を止める時に、待ちの処理が残って停止が長引く点を直しました。"
       ]
     },
     {
