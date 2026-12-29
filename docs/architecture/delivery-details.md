@@ -123,24 +123,27 @@ Inputs, all about the hibernated record of the Bot's current session:
 
 | Input | Source | Unknown when |
 |---|---|---|
-| `size`: tokens the conversation re-reads | `contextTokens` in that session's entry of `execution-runtime-launches.json`. `closeIdle` writes it just before its `pty_close {hibernate:true}`: the live seat's `get_context_usage` control request (the query `seatInspect` already makes), field `totalTokens`. A failed, late or non-numeric answer removes the field; the hibernate goes on either way. A new launch of the session rewrites the entry, so the field never crosses into a new conversation | Every harness other than `claude-machine` (terminal `claude-code` seats included), a record hibernated by anything but `closeIdle` and never sized before, an entry from an older engine |
+| `size`: tokens the conversation re-reads | `contextTokens` in that session's entry of `execution-runtime-launches.json`. `closeIdle` writes it just before its `pty_close {hibernate:true}`: the live seat's `get_context_usage` control request only (the query `seatInspect` also makes), field `totalTokens`, with one 2 s limit on the whole query because deliveries wait on the sweep meanwhile. A failed, late or non-numeric answer removes the field; the hibernate goes on either way. A new launch of the session rewrites the entry, so the field never crosses into a new conversation | Every harness other than `claude-machine` (terminal `claude-code` seats included), a record hibernated by anything but `closeIdle` and never sized before, an entry from an older engine |
 | `age`: time since the newest completed turn | Throughline `observer-read` of the seat's project (`completed_at`) | Throughline unreadable or no time |
 | `turns`: completed turns, counted up to 20 | the same read | Throughline unreadable |
 
 | `age` | `turns` | `size` | Verdict |
 |---|---|---|---|
-| over 60 min | 20 or more | any | fresh (age) |
-| over 60 min | under 20 | any | resume |
-| 60 min or less | any | over 200,000 | fresh (size) |
+| unknown (Throughline unreadable, or no completed turn) | any | any | resume |
+| known | any | over 200,000 | fresh (size) |
+| over 60 min | 20 or more | 200,000 or less, or unknown | fresh (age) |
+| over 60 min | under 20 | 200,000 or less, or unknown | resume |
 | 60 min or less | any | 200,000 or less, or unknown | resume |
-| unknown | any | over 200,000 | fresh (size) |
-| unknown | any | 200,000 or less, or unknown | resume |
+
+Size over 200,000 starts fresh whatever the turns, before and after 60 min (Trony 2026-12-30). An unknown `age` resumes because a fresh start would either have no Throughline memory or fail to read it.
 
 Scope: local `claude-code` / `claude-machine` main seats, the same seats as before, fallback steps included. Remote seats, other harnesses, clones ([clone-seats.md](modules/execution/clone-seats.md)) and a wake pinned to a given session never get a verdict. No setting and no screen.
 
 The verdict is taken at both places that resume a hibernated record, with one predicate:
 
-- `dispatch`, before the first `pty_send`, beside `hibernatedOtherHarness`: `pty_send` can resume a hibernated record inside the call, so `wakeNow` alone is not on every wake's path. "fresh" raises the same not-started refusal, which takes `wake_hibernated` into `wakeNow`.
+The order is: observe (only a hibernated record goes on), read `age`, `turns` and `size`, then, before a close, observe again as the last step. Anything but `hibernated` then means no close and the ordinary path, because `pty_close` has no "only if hibernated" condition. The close also checks the stop version, the members lease and the admission.
+
+- `dispatch`, before the first `pty_send`, beside `hibernatedOtherHarness`, with the exclusions of `wakeNow` (setup test, bound execution, fallback session without a live plan, remote): `pty_send` can resume a hibernated record inside the call, so `wakeNow` alone is not on every wake's path. "fresh" raises the same not-started refusal, which takes `wake_hibernated` into `wakeNow`.
 - `wakeNow`, before `agent_launch` (`discardStaleHibernated`): restart, configuration and recovery wakes.
 
 The restart resume of a turn that was running (`resumePreviouslyActive`) is not a wake of a resting seat and takes no verdict.
