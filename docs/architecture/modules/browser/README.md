@@ -54,9 +54,36 @@ Client messages added for hidden or slow viewers. A client that sends none of th
 - Slow peer: while the socket is congested only the newest `frame` or mirror is held, and it is written on drain (the splice is computed then). Other messages are never dropped.
 - Sidecar CDP connection: replies up to 64 MiB (the app-facing socket keeps 2 MiB).
 
-## DOM ミラー（Phase 1、既定の表示方式）
+## 表示方式（既定は video、DOM ミラーは切り替え）
 
-設計の正本は [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md)（トロニー）。`browser-live-ws` への追加メッセージだけで、既存の `state` / `frame` / `mouse` / `wheel` / `key` / `insertText` は変えない。
+設計の正本は [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md)（トロニー）。`browser-live-ws` への追加メッセージだけで、既存の `state` / `frame` / `mouse` / `wheel` / `key` / `insertText` は変えない。既定の表示方式はこの節が正本（オーナー指示 2026-12-29：DOM の品質が悪いので映像を既定にする。設計書の「DOM が既定」はこの節が置き換える）。
+
+新しいセッションは `pinned: video`・`renderMode: video`（理由 `default`。`domSnapshot` を持たないドライバーは `dom_unsupported`）で始まる。DOM の見張りも取り込みも、`setRenderMode` で `dom` か `auto` を受けるまで動かない。映像の実体は JPEG Screencast（WebRTC は下の節のとおり既定オフのまま）。`pinned` はセッションの寿命だけ持ち、保存しない（本体再起動でセッションごと消える）。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Video: session created (pinned video)
+  Video --> Video: navigate / canvas / login page / domFallback (no change)
+  Video --> DOM: setRenderMode dom (pinned dom, user)
+  Video --> AutoDOM: setRenderMode auto (pinned auto)
+  DOM --> Video: setRenderMode video
+  DOM --> AutoDOM: setRenderMode auto
+  DOM --> DOM: snapshot failure / canvas / login page (pinned, no fallback)
+  AutoDOM --> AutoVideo: signal / size / failure / login page / domFallback
+  AutoVideo --> AutoDOM: URL changed (not an auth host)
+  AutoDOM --> Video: setRenderMode video
+  AutoVideo --> Video: setRenderMode video
+  AutoDOM --> DOM: setRenderMode dom
+  AutoVideo --> DOM: setRenderMode dom
+  Video --> [*]: session closed
+  DOM --> [*]: session closed
+  AutoDOM --> [*]: session closed
+  AutoVideo --> [*]: session closed
+```
+
+購読者が0・全員が非表示の時の停止と再開は、どの状態でも同じ（状態は変えず、配信だけ止める）。`domSnapshot` を持たないドライバーは `dom` / `auto` を `BROWSER_DOM_UNSUPPORTED` で断り、`Video` のまま。パネルの切り替えは `DOM` と `映像` だけで、`auto` を送る自社クライアントは無い（公開契約としては残す）。
+
+クライアント側：iOS / macOS・Windows・Linux・Android は自前の表示を持たず、サーバーのパネル（`src/workspace/panel-client.mjs`）を使う。パネルは `renderMode` を受ける前は方式なし（canvas 表示、`frame` を描く）で、`dom` を仮定しない。**クライアントの変更は不要**。
 
 | 部品 | 内容 |
 | --- | --- |
@@ -68,9 +95,10 @@ Client messages added for hidden or slow viewers. A client that sends none of th
 
 | 起点 | 結果 |
 | --- | --- |
-| 接続（auto）かつドライバーが対応 | `renderMode: dom, default` を送り、`dom_snapshot` を送る。2台目以降は取り込み済みの絵を即送る |
+| 接続（新しいセッション） | `renderMode: video, default, pinned: video` を送り、Screencast を始める。直近の絵があれば即送る |
+| `dom` / `auto` で接続・切り替え、ドライバーが対応 | `renderMode: dom` を送り、`dom_snapshot` を送る。2台目以降は取り込み済みの絵を即送る |
 | 取り込みの合図（`large_canvas_or_webgl` 15%・`active_video` 10%・`large_cross_origin_iframe` 15%）／洗浄後 1.5MiB 超（`dom_size_limit`）／取り込み失敗（`dom_render_error`）／クライアントの `domFallback`（auto の時だけ） | `renderMode: video, <reason>`。DOM の見張りを止め、Screencast を始める |
-| `setRenderMode` `pinned: dom|video` | その方式に固定（理由 `user`）。固定中は自動で動かない。`auto` は DOM を試し直す |
+| `setRenderMode` `pinned: dom|video` | その方式に固定（理由 `user`）。固定中は自動で動かない（下の自動の行は `auto` の時だけ）。`auto` は DOM を試し直す |
 | auto で video に落ちた後に URL が変わる | もう一度 DOM を試す（ページごとの再判定） |
 | 購読者が0 | DOM の見張りも Screencast も止め、直近の絵も捨てる（再接続で再開） |
 
@@ -118,7 +146,7 @@ Client messages added for hidden or slow viewers. A client that sends none of th
 
 shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable` / `isConditionalMediationAvailable` を `false` にし、`navigator.credentials.get` / `create` は `publicKey` 付きなら即 `NotAllowedError` で断る（それ以外は素通し）。サイドカーの Chromium には認証器が無く、ネイティブのパスキー画面がページの操作を全部止めるため。これで Google などはパスキーを飛ばして、パスワード・電話の確認へ進む。
 
-自動 video: `auto` で認証ホスト（`appstoreconnect.apple.com/login` も含む。ここは `idmsa.apple.com` を別オリジンの iframe に埋めるので、DOM だと最初から空になる）、またはページに見えている `input[type=password]` がある時は、DOM を取らずに `renderMode: video`、理由 `login_page`（サーバー専用の理由。`dom_unsupported` と同じで、パネルの固定一覧 `DOM_FALLBACK_REASONS` には入れず、`FALLBACK_REASONS` も変えない）。パスワード欄をミラーに載せない。同じ認証ホストの中の遷移では戻らず、認証ホストを離れると DOM を試し直す。ユーザーが `dom` に固定した時は従わない。
+自動 video（`auto` を指定したセッションだけ。既定は最初から video）: `auto` で認証ホスト（`appstoreconnect.apple.com/login` も含む。ここは `idmsa.apple.com` を別オリジンの iframe に埋めるので、DOM だと最初から空になる）、またはページに見えている `input[type=password]` がある時は、DOM を取らずに `renderMode: video`、理由 `login_page`（サーバー専用の理由。`dom_unsupported` と同じで、パネルの固定一覧 `DOM_FALLBACK_REASONS` には入れず、`FALLBACK_REASONS` も変えない）。パスワード欄をミラーに載せない。同じ認証ホストの中の遷移では戻らず、認証ホストを離れると DOM を試し直す。ユーザーが `dom` に固定した時は従わない。
 
 ## Google 自動再ログイン（内部ポート `google-autologin`）
 
