@@ -88,6 +88,8 @@ public sealed record LatticeCard
     /// <summary>In the progress fractions: its tree is not fully finished (a96, server rule). Null (an older child) = not archived.</summary>
     public bool? Counted { get; init; }
     public bool IsCounted => Counted ?? !Archived;
+    /// <summary>"elsewhere" | "deleted" on a history card whose details and notes data retention removed (screen-spec L31); null otherwise.</summary>
+    public string? Stored { get; init; }
     /// <summary>Open 接続 (a161, Lattice 0.104.0; missing = none, an older server): a task of another chart, a schedule or a 優先接続. Never an edge; read through LatticeChart.OpenConnections.</summary>
     public LatticeConnectionEntry[] Connections { get; init; } = [];
     /// <summary>The tasks of OTHER charts whose open 接続 points at this card (2026-11-28, Lattice K11 (b); missing = none, an older server): listed under 次の工程 in 詳細, never an edge or a count. Read through LatticeChart.Detail.</summary>
