@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { lstat, mkdir, readFile, readdir, readlink, realpath, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readFile, readdir, readlink, realpath, rm, rmdir, symlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { writeAtomic } from '../json-file.mjs'
@@ -17,14 +17,22 @@ const lines = text => text.split('\n').filter(Boolean)
 const nul = text => text.split('\0').filter(Boolean)
 const cached = path => path.split('/').some(part => CACHES.includes(part))
 
+// <project>/work/clone-out/<cloneId>: where <cloneDir>/out really is, so a cited path is valid at todo done and outlives the fold.
+export const outDir = cloneDir => join(dirname(dirname(cloneDir)), 'clone-out', basename(cloneDir))
+const dropEmptyOut = cloneDir => rmdir(outDir(cloneDir)).catch(error => { if (!['ENOENT', 'ENOTEMPTY', 'ENOTDIR'].includes(error.code)) throw error })
+
 export async function createWorkspace(cloneDir, taskText) {
   await mkdir(join(cloneDir, META), { recursive: true })
-  await mkdir(join(cloneDir, 'out'), { recursive: true })
+  await mkdir(outDir(cloneDir), { recursive: true })
+  await symlink(relative(cloneDir, outDir(cloneDir)), join(cloneDir, 'out')).catch(error => { if (error.code !== 'EEXIST') throw error })
   await writeFile(join(cloneDir, META, 'CLONE_TASK.md'), taskText)
 }
 
 // Only for a clone folder whose launch certainly never started.
-export const remove = cloneDir => rm(cloneDir, { recursive: true, force: true })
+export async function remove(cloneDir) {
+  await rm(cloneDir, { recursive: true, force: true })
+  await dropEmptyOut(cloneDir)
+}
 
 export async function readWorktrees(cloneDir) {
   try { return JSON.parse(await readFile(join(cloneDir, META, 'worktrees.json'), 'utf8')) }
@@ -51,13 +59,27 @@ export async function addWorktree(cloneDir, repoPath, baseRef) {
   for (let n = 2; records.some(record => basename(record.worktreePath) === name); n++) name = `${basename(repo)}-${n}`
   const worktreePath = join(cloneDir, 'repos', name)
   const branch = `clone/${basename(cloneDir)}-${name}`
-  const baseSha = (await git(repo, 'rev-parse', '--verify', `${baseRef ?? await defaultBase(repo)}^{commit}`)).trim()
+  // The branch checked out where the clone pointed is what its work is merged into (absent when detached).
+  const target = await branchOf((...args) => git(repo, ...args))
+  const baseSha = (await git(repo, 'rev-parse', '--verify', `${baseRef ?? (target ? `refs/heads/${target}` : await defaultBase(repo))}^{commit}`)).trim()
   // The main repository, not `repo`: a linked worktree may be removed while the clone lives.
   const mainRepo = (await git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir')).trim()
   // Recorded before creation so that a crash in between never leaves an unknown worktree.
-  await writeAtomic(join(cloneDir, META, 'worktrees.json'), [...records, { repoPath: mainRepo, worktreePath, branch, baseSha }])
+  const record = { repoPath: mainRepo, worktreePath, branch, baseSha, ...(target && { target }) }
+  await writeAtomic(join(cloneDir, META, 'worktrees.json'), [...records, record])
   await git(repo, 'worktree', 'add', '-b', branch, worktreePath, baseSha)
-  return { repoPath: mainRepo, worktreePath, branch, baseSha }
+  return record
+}
+
+const branchOf = run => run('symbolic-ref', '-q', '--short', 'HEAD').then(text => text.trim(), error => { if (error.code !== 1) throw error; return null })
+
+// A captured commit no branch or remote-tracking ref reaches is pinned, so removing the worktree loses nothing.
+async function pin(cloneDir, record) {
+  let n = 0
+  for (const sha of record.commits) {
+    if ((await git(record.repoPath, 'for-each-ref', '--count=1', '--contains', sha, 'refs/heads', 'refs/remotes')).trim()) continue
+    await git(record.repoPath, 'update-ref', `refs/clone-kept/${basename(cloneDir)}/${basename(record.worktreePath)}-${n++}`, sha)
+  }
 }
 
 async function sha256(path) {
@@ -70,7 +92,7 @@ async function walk(root, visit, dir = root) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
     if (entry.name === '.git') { await visit(path, entry, true); continue }
-    if (dir === root && entry.name === META) continue
+    if (dir === root && (entry.name === META || entry.name === 'out' && entry.isSymbolicLink())) continue
     if (CACHES.includes(entry.name)) continue
     if (entry.isDirectory()) await walk(root, visit, path)
     else await visit(path, entry, false)
@@ -167,7 +189,9 @@ export async function capture(cloneDir) {
       continue
     }
     const run = (...args) => git(path, `--git-dir=${admin}`, `--work-tree=${path}`, ...args)
-    worktrees.push(await captureWorktree(run, record))
+    const captured = { ...await captureWorktree(run, record), inspected: true, on: await branchOf(run) }
+    await pin(cloneDir, captured)
+    worktrees.push(captured)
     if (await pointsTo(path, admin)) pointed.add(path)
     const changed = new Set(nul(await run('diff', '--name-only', '-z', 'HEAD')))
     for (const file of nul(await run('ls-files', '-z'))) {
@@ -191,14 +215,87 @@ export async function capture(cloneDir) {
 export const hasArtifacts = manifest => manifest.files.length > 0 || manifest.repositories.length > 0 || manifest.skipped?.length > 0
   || manifest.worktrees.some(record => record.commits.length > 0 || record.dirtyPreserved)
 
-// Only this clone's clone/<cloneId>-* branches are ever deleted; unmerged ones only when main asked for it.
-export async function cleanup(cloneDir, { deleteBranches = false } = {}) {
+// The one retain rule (README §6 Step 3): loose files outside inspected worktrees, unrecorded repositories, skipped records.
+export function retained(manifest) {
+  const inspected = manifest.worktrees.filter(record => record.inspected)
+  return manifest.repositories.length > 0 || manifest.skipped?.length > 0
+    || manifest.files.some(file => !inspected.some(record => file.relativePath.startsWith(`repos/${basename(record.worktreePath)}/`)))
+}
+
+const isAncestor = (repo, a, b) => git(repo, 'merge-base', '--is-ancestor', a, b).then(() => true, error => { if (error.code !== 1) throw error; return false })
+const resolveRef = (repo, ref) => git(repo, 'rev-parse', '-q', '--verify', `${ref}^{commit}`).then(text => text.trim(), error => { if (error.code !== 1) throw error; return null })
+const IDENTITY = ['-c', 'user.name=seat-clones', '-c', 'user.email=seat-clones@bellteam.invalid']
+
+// A rebase or bisect lists its worktree as detached while it still owns the branch.
+async function inOperation(repoPath, target) {
+  const admins = [repoPath, ...(await orAbsent(readdir(join(repoPath, 'worktrees')), [])).map(name => join(repoPath, 'worktrees', name))]
+  for (const admin of admins) {
+    for (const file of ['rebase-merge/head-name', 'rebase-apply/head-name', 'BISECT_START']) {
+      const name = (await orAbsent(readFile(join(admin, file), 'utf8'), '')).trim()
+      if (name === target || name === `refs/heads/${target}`) return true
+    }
+  }
+  return false
+}
+
+async function mergeOne(cloneDir, record) {
+  const { repoPath, branch, baseSha, target } = record
+  if (!record.inspected || record.dirtyPreserved || record.on !== branch || typeof target !== 'string'
+    || !String(branch).startsWith(`clone/${basename(cloneDir)}-`)) return 'left'
+  // Named protection: wrong target. Only a repository inside this Bot's project is ever written.
+  const project = await realpath(dirname(dirname(dirname(cloneDir))))
+  const repo = await orAbsent(realpath(repoPath), null)
+  if (!repo?.startsWith(`${project}/`)) return 'left'
+  // main goes through a pull request.
+  if ([(await defaultBase(repo)).replace(/^origin\//u, ''), 'main', 'master'].includes(target)) return 'left'
+  const tip = await resolveRef(repo, `refs/heads/${target}`)
+  const head = await resolveRef(repo, `refs/heads/${branch}`)
+  if (!tip || !head) return 'left'
+  if (await isAncestor(repo, head, tip)) return 'merged'
+  if (!await isAncestor(repo, baseSha, tip)) return 'left'
+  if (await inOperation(repo, target)) return 'refused'
+  // Judged without touching any tree: a conflicting merge is never started.
+  let tree
+  try { tree = (await git(repo, 'merge-tree', '--write-tree', tip, head)).split('\n')[0] }
+  catch (error) { if (error.code !== 1) throw error; return 'conflict' }
+  const message = `Merge ${branch} into ${target} (seat clone)`
+  const checkedOut = (await git(repo, 'worktree', 'list', '--porcelain', '-z')).split('\0\0')
+    .map(block => block.split('\0')).find(entry => entry.includes(`branch refs/heads/${target}`))
+  if (checkedOut) {
+    const path = checkedOut[0].slice('worktree '.length)
+    // git itself refuses to overwrite uncommitted files or to merge during another merge; that changes nothing.
+    try { await git(path, ...IDENTITY, 'merge', '--no-ff', '--no-verify', '-m', message, head) }
+    catch { return 'refused' }
+  } else {
+    const commit = (await git(repo, ...IDENTITY, 'commit-tree', tree, '-p', tip, '-p', head, '-m', message)).trim()
+    await git(repo, 'update-ref', `refs/heads/${target}`, commit, tip)
+  }
+  return 'merged'
+}
+
+// Idempotent. merge:false when the clone-level conditions of §6 Step 2 fail; every branch is then left where it is.
+export async function integrate(cloneDir, { manifest = null, merge = false } = {}) {
+  if (await orAbsent(lstat(cloneDir), null) === null) return { gone: true, worktrees: [], retained: false }
+  if (!manifest) return null
+  const worktrees = []
+  for (const record of manifest.worktrees) {
+    const { worktreePath, branch, target, head, on } = record
+    const outcome = !record.commits.length && !record.dirtyPreserved ? 'unchanged' : merge ? await mergeOne(cloneDir, record) : 'left'
+    worktrees.push({ worktreePath, branch, target, head, on, outcome })
+  }
+  return { worktrees, retained: retained(manifest) }
+}
+
+// Only this clone's merged clone/<cloneId>-* branches are ever deleted.
+export async function cleanup(cloneDir, { retain = false } = {}) {
+  await dropEmptyOut(cloneDir)
+  if (retain) return
   const prefix = `clone/${basename(cloneDir)}-`
   // An unreadable list or a repository that is gone leaves nothing for git to do; the folder still goes.
   const records = await readWorktrees(cloneDir).catch(() => [])
   for (const record of Array.isArray(records) ? records : []) {
     const { repoPath, worktreePath, branch } = record ?? {}
-    // Main has acknowledged: a git failure leaves at most an admin entry or a branch and never keeps the folder.
+    // A git failure leaves at most an admin entry or a branch and never keeps the folder.
     try {
       if (!await isOwnWorktree(cloneDir, worktreePath)) continue
       // Folder first, so prune sees the worktree as gone whatever happened to its .git.
@@ -206,7 +303,7 @@ export async function cleanup(cloneDir, { deleteBranches = false } = {}) {
       if (typeof repoPath !== 'string' || await orAbsent(lstat(repoPath), null) === null) continue
       await git(repoPath, 'worktree', 'prune')
       if (!String(branch).startsWith(prefix) || !(await git(repoPath, 'branch', '--list', branch)).trim()) continue
-      await git(repoPath, 'branch', deleteBranches ? '-D' : '-d', branch)
+      await git(repoPath, 'branch', '-d', branch)
     } catch (error) {
       // An unmerged branch surviving is the intended result of -d.
       if (!/not fully merged/u.test(error.stderr)) console.warn('seat-clones cleanup', worktreePath, error.message)

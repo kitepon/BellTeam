@@ -1,7 +1,7 @@
 import { open, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { BellTeamMessenger, forkSeatLabel } from './messenger.mjs'
-import { CLONE_ID, cloneName, isCloneNumber, splitCloneAddress } from './direct-log-record.mjs'
+import { CLONE_ID, isCloneNumber, splitCloneAddress } from './direct-log-record.mjs'
 import { ConversationStore } from './conversation-store.mjs'
 import { memberIdentity } from './member-identity.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
@@ -55,7 +55,6 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     this.cloneRouteDeadlineMs = cloneRouteDeadlineMs
     this.toMain = new Map() // deliveryId -> the definite main answer; the row then belongs to the main lane
     this.releases = new Map() // clone lane -> release count, so a release during an attempt is not lost
-    this.handoffs = new Map()
     this.cloneTurns = new Map()
   }
 
@@ -166,34 +165,6 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       session_id: sessionId, call_event: event, call_seq: seq, call_reply_required: replyRequired })
   }
 
-  // SC4b: accepted = the row is fsynced. The delivery ID carries handoffId, so the same handoff is never saved twice.
-  deliverFoldHandoff(botId, input = {}) {
-    const { handoffId, cloneId, cloneNumber, message } = input
-    if (!/^[A-Za-z0-9._-]{1,120}$/u.test(handoffId ?? '') || !CLONE_ID.test(cloneId ?? '') || (cloneNumber !== undefined && !isCloneNumber(cloneNumber)) || typeof message !== 'string' || !message) {
-      return Promise.reject(Object.assign(new Error('MESSAGE_INPUT_INVALID'), { code: 'MESSAGE_INPUT_INVALID', status: 400 }))
-    }
-    const deliveryId = `handoff-${handoffId}`
-    const save = async () => {
-      const existing = (await this.store.durableOf(deliveryId))[0]
-      if (existing) {
-        if (existing.target !== botId) fail('HANDOFF_TARGET_MISMATCH')
-        return { accepted: true, delivery_id: deliveryId }
-      }
-      await this.bots.refresh?.()
-      if (!this.bots.has(botId)) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
-      const record = this.record({ deliveryId, from: 'scheduler', target: botId, delivery: 'queued',
-        message: `${message}\n\n（この引き継ぎに返信は要りません。内容を取り込んだら clone_fold_ack({ cloneId: "${cloneId}" }) で閉じてください。）` })
-      await this.saveReceipt({ ...record, from_identity: { ...record.from_identity, name: cloneName(memberIdentity(this.bots, botId).name, cloneNumber) }, durable_receipt: true })
-      return { accepted: true, delivery_id: deliveryId }
-    }
-    // Concurrent calls for one ID run one after another; the later one finds the saved row (and checks its target).
-    const attempt = (this.handoffs.get(deliveryId) ?? Promise.resolve()).catch(() => {}).then(save)
-    this.handoffs.set(deliveryId, attempt)
-    const clear = () => { if (this.handoffs.get(deliveryId) === attempt) this.handoffs.delete(deliveryId) }
-    attempt.then(clear, clear)
-    return attempt
-  }
-
   // clone-chat.md port: one interim or final word of a clone's turn, drawn in the Bot's chat and delivered to nobody.
   // accepted = the row is fsynced; the same id is never saved twice.
   recordCloneTurn(botId, input = {}) {
@@ -269,6 +240,8 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     if (matches.length !== 1 || matches[0].durable_receipt !== true) fail('DURABLE_RECEIPT_NOT_FOUND')
     const record = matches[0]
     if (record.delivery !== 'queued') { this.backoff.delete(deliveryId); this.toMain.delete(deliveryId); return { delivery_id: deliveryId, delivery: record.delivery, dispatched: false } }
+    // A v4 clone fold handoff left unsent: its turn would ask for the removed clone_fold_ack; the fold now writes a task note.
+    if (deliveryId.startsWith('handoff-')) { await this.appendDeliveryStatus(deliveryId, 'stopped'); return { delivery_id: deliveryId, delivery: 'stopped', dispatched: false } }
     let route = null
     let cloneLane = null
     if (record.to_seat) {

@@ -17,7 +17,7 @@ export function createCloneWorkspacePort({ bots, runnerFor = null }) {
     if (!project || ![...bots.values()].some(bot => bot.project === project)) throw fail('CLONE_WORKSPACE_INVALID', 400)
     if (!runnerFor) {
       return op === 'createWorkspace' ? workspaces.createWorkspace(cloneDir, input.taskText)
-        : op === 'cleanup' ? workspaces.cleanup(cloneDir, input.options) : workspaces[op](cloneDir)
+        : workspaces[op](cloneDir, input.options)
     }
     const { stdout } = await runnerFor(project)(process.execPath, [WORKSPACE_CLI, op, cloneDir], { input: JSON.stringify(input) })
     const answer = JSON.parse(stdout)
@@ -70,15 +70,15 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
     'conversation.recordCloneTurn': ({ botId, input }) => need(conversation.recordCloneTurn && conversation).recordCloneTurn(botId, input),
     'member.cancelClone': input => need(processWaits()).cancelClone(input),
     'lattice.taskStates': input => need(lattice()).tasksState(input),
+    'lattice.taskNote': input => need(lattice()).tasksNote(input),
     'execution.runClone': async ({ input }) => transport.runClone(await current(input)),
     'execution.sendClone': ({ sessionName, message, options }) => transport.sendClone(sessionName, message, options),
     'execution.cloneStatus': async ({ target }) => transport.cloneStatus(await current(target)),
     'execution.stopClone': async ({ target, options }) => transport.stopClone(await current(target), options),
-    'execution.mainState': ({ botId }) => transport.mainState(botId),
     'conversation.releaseCloneDeliveries': ({ botId, cloneId }) => conversation.releaseCloneDeliveries(botId, cloneId),
-    'conversation.deliverFoldHandoff': ({ botId, handoff }) => conversation.deliverFoldHandoff(botId, handoff),
     'workspace.createWorkspace': ({ cloneDir, taskText }) => workspace('createWorkspace', cloneDir, { taskText }),
     'workspace.capture': ({ cloneDir }) => workspace('capture', cloneDir),
+    'workspace.integrate': ({ cloneDir, options }) => workspace('integrate', cloneDir, { options }),
     'workspace.cleanup': ({ cloneDir, options }) => workspace('cleanup', cloneDir, { options }),
     'workspace.remove': ({ cloneDir }) => workspace('remove', cloneDir),
   }
@@ -137,7 +137,6 @@ export function createSeatClonesFacade({ controller, transport, engine = () => '
     bind: input => call('bind', input),
     confirm: input => call('confirm', input),
     unbind: input => call('unbind', input),
-    foldAck: input => call('foldAck', input),
     resolveSession: input => call('resolveSession', input),
     resolveTarget: (botId, cloneId) => call('resolveTarget', { botId, cloneId }),
     listActive: botId => call('listActive', { botId }),

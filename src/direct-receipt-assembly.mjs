@@ -44,7 +44,7 @@ export function directFailureReport(error, context) {
   const thrown = context?.thrown_cause
   const thrownCause = /^[A-Z][A-Z0-9_]{2,63}$/u.test(thrown?.cause ?? '') ? thrown.cause : null
   return { code: stageCode(error, context), module: 'conversation', diagnostic_log: JSON.stringify({
-    delivery_id: /^(?:[a-f0-9-]{36}|handoff-[A-Za-z0-9._-]{1,120})$/u.test(context?.delivery_id ?? '') ? context.delivery_id : null,
+    delivery_id: /^[a-f0-9-]{36}$/u.test(context?.delivery_id ?? '') ? context.delivery_id : null,
     target: /^bot-[a-z0-9_-]{1,64}$/u.test(context?.target ?? '') ? context.target : null,
     stage: ['status', 'preflight', 'acceptance', 'completion'].includes(context?.stage) ? context.stage : null,
     code: safeCode(error?.code), cause_code: safeCode(failureCode(error?.cause)) ?? (failureCode(error) === 'MCP_REQUEST_TIMEOUT' ? 'MCP_REQUEST_TIMEOUT' : thrownCause ?? (thrown?.code !== error?.code ? safeCode(thrown?.code) : null)),
@@ -112,7 +112,12 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
     if (!cloneRoute) return ''
     try {
       const rows = await withinCloneDeadline(cloneRoute.listActive(botId))
-      return rows.length ? `進行中の分身（返信は sendmessage の target にその宛先を指定）:\n${rows.map(row => `- ${botId}#${row.cloneId}（${row.taskKeys.join('、') || 'タスクなし'}、${row.state}）`).join('\n')}` : ''
+      const tasks = row => row.taskKeys.join('、') || 'タスクなし'
+      // A kept clone is over: listed apart and without a reply address, which would only lead back to this seat.
+      const running = rows.filter(row => row.state !== 'kept').map(row => `- ${botId}#${row.cloneId}（${tasks(row)}、${row.state}）`)
+      const kept = rows.filter(row => row.state === 'kept').map(row => `- 分身${row.cloneNumber ?? ''} ${row.cloneId}（${[tasks(row), row.reason, row.branch && `ブランチ ${row.branch}`, row.target && `取り込み先 ${row.target}`].filter(Boolean).join('、')}）`)
+      return [running.length && `進行中の分身（返信は sendmessage の target にその宛先を指定）:\n${running.join('\n')}`,
+        kept.length && `作業場所が残っている分身（返信の宛先はありません）:\n${kept.join('\n')}`].filter(Boolean).join('\n\n')
     } catch { return '' }
   }
   const dispatch = async ({ record, route = null, images, files = [], queue, callbacks, executionSource }) => {
@@ -259,7 +264,6 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
   return { receipts, messenger, requestDrain,
     // seat-clones port clone-delivery.
     releaseCloneDeliveries: (botId, cloneId) => receipts.releaseCloneDeliveries(botId, cloneId),
-    deliverFoldHandoff: (botId, handoff) => receipts.deliverFoldHandoff(botId, handoff),
     recordCloneTurn: (botId, input) => receipts.recordCloneTurn(botId, input),
     start() { if (!started && !closed) { started = true; unwatchQueue = transport.watchQueue(queueChanged); requestDrain() } },
     async close() {

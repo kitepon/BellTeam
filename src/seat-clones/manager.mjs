@@ -1,18 +1,21 @@
 // Single owner of clone lifecycles and taskKey leases, 0..N per clone (seat-clones README §3, §5-§7).
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { writeAtomic } from '../json-file.mjs'
 import * as workspaces from './workspace.mjs'
 
 export const FOLD_SETTLE_MS = 60_000
-const REMIND_MS = [5, 15, 60].map(minutes => minutes * 60_000)
+const RETRY_MS = [5, 15, 60].map(minutes => minutes * 60_000)
 const RETENTION_MS = 24 * 60 * 60_000
 const SPAWN_GAP_MS = 55_000
 // AGAIN_MIN of the nudge: how long a clone that took nothing keeps the same tasks from counting again.
 const BACKOFF_MS = [1, 5, 15].map(minutes => minutes * 60_000)
 const UNCONFIRMED_MS = 10 * 60_000
-const LEASE_FREE = new Set(['folded', 'cleaned'])
+// A merge git keeps refusing without changing anything (uncommitted overlap, rebase in progress) is kept after this.
+const REFUSED_MS = 60 * 60_000
+const CLOSED = new Set(['folded', 'cleaned'])
+const LEASE_FREE = new Set([...CLOSED, 'kept'])
 const HELD = new Set(['spawning', 'running', 'resuming', 'folding_prepare'])
 const WAITING = new Set(['spawning', 'resuming'])
 const LAUNCHED = new Set(['spawning', 'running', 'resuming'])
@@ -39,19 +42,19 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   catch (error) { if (error.code !== 'ENOENT') throw error }
   // AiControl owns the pause: its value at child start replaces the saved one.
   if (paused !== undefined) data.stopped = paused
-  // A restart re-queues an unacknowledged handoff; the folder is intact (§7 adopting x restart).
+  // States saved by v4 waited on the main seat: stop again, capture again, and never merge them (§7).
   for (const clone of Object.values(data.clones)) {
-    if (clone.state === 'adopting') Object.assign(clone, { state: 'awaiting_main_adopt', awaitingAck: false, remindAt: 0 })
+    if (['awaiting_main_adopt', 'adopting', 'failed_preserved'].includes(clone.state)) Object.assign(clone, { state: 'folding_prepare', forced: true, foldAt: 0, complete: false })
   }
   // The display number 「（分身N）」: the lowest one no unfolded clone of the Bot holds; folded and cleaned release it.
   const freeNumber = botId => {
-    const taken = new Set(Object.values(data.clones).filter(clone => clone.botId === botId && !LEASE_FREE.has(clone.state)).map(clone => clone.number))
+    const taken = new Set(Object.values(data.clones).filter(clone => clone.botId === botId && !CLOSED.has(clone.state)).map(clone => clone.number))
     let number = 1
     while (taken.has(number)) number++
     return number
   }
   // Clones saved before numbers existed, oldest first; saved at once because resolveSession reads without the lock.
-  const unnumbered = Object.values(data.clones).filter(clone => !LEASE_FREE.has(clone.state) && !clone.number)
+  const unnumbered = Object.values(data.clones).filter(clone => !CLOSED.has(clone.state) && !clone.number)
     .sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0) || a.cloneId.localeCompare(b.cloneId))
   for (const clone of unnumbered) clone.number = freeNumber(clone.botId)
   if (unnumbered.length) await writeAtomic(stateFile, data)
@@ -153,8 +156,11 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     'From this point on, you are a clone seat. Do not start a task the main seat is already working on. Start only ready tasks with todo start; each one you start is yours. Never start, retract, finish or edit a task you did not start.',
     `You may take several related tasks one after another. Finish or retract each of your own before you stop. Work in ${clone.cloneDir}; put non-git deliverables in out/.`,
     'For repository work create a worktree with: bellteam-clone-worktree <repoPath> [baseRef]',
-    'Declare your witness (todo independence witness declare) before todo start.',
-    'Do not edit docs, memory or files outside your folder; the main seat adopts your work after the fold.',
+    'Declare your witness (todo independence witness declare) before todo start. Read a task\'s notes before starting it: earlier clone work may be on a branch.',
+    'Create each worktree from the working copy whose branch the task belongs to; that branch is where your finished work is merged. Commit your work yourself.',
+    `Close each task with todo done and evidence; for code, name the branch and commit SHA. Cite files in out/ as ${join(clone.bot.project, 'work', 'clone-out', clone.cloneId)}/...`,
+    'A change you may not make (Bot docs/, memory revision, settings) goes into out/ as a draft: note it on the task and todo retract. Never close it as done.',
+    'Do not edit docs, memory or files outside your folder. Never send the main seat (your own botId) a message or report.',
   ].filter(Boolean).join('\n\n')
 
   // Only for a launch that certainly never started.
@@ -162,20 +168,19 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     await workspace.remove(clone.cloneDir)
     move(clone, 'cleaned')
   }
-  const preserve = (clone, reason) => { clone.reason = reason; clone.remindAt = 0; move(clone, 'failed_preserved') }
   const fold = (clone, reason) => { clone.reason = reason; clone.foldAt = now(); move(clone, 'folding_prepare') }
-  // A clone that never got a start through holds its offered tasks back for a while, so it is not respawned every tick.
-  const backOff = clone => {
-    if (clone.everStarted) return
-    const { backoff } = data.spawns[clone.botId] ??= { backoff: {} }
-    for (const key of clone.offered) {
+  const holdBack = (botId, keys) => {
+    if (!keys.length) return
+    const { backoff } = data.spawns[botId] ??= { backoff: {} }
+    for (const key of keys) {
       const step = backoff[key]?.step ?? 0
       backoff[key] = { step: step + 1, until: now() + BACKOFF_MS[Math.min(step, BACKOFF_MS.length - 1)] }
     }
   }
+  // A clone that never got a start through holds its offered tasks back for a while, so it is not respawned every tick.
+  const backOff = clone => { if (!clone.everStarted) holdBack(clone.botId, clone.offered) }
   const giveUp = (clone, reason) => {
-    if (!holdsNothing(clone)) return preserve(clone, reason)
-    if (reason !== 'stopped') backOff(clone)
+    if (holdsNothing(clone) && reason !== 'stopped') backOff(clone)
     clone.forced = true
     fold(clone, reason)
   }
@@ -302,55 +307,77 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const stopped = await stopWriters(clone, force)
     if (!stopped.commands || !stopped.session) return
     clone.writersStopped = true
+    // A Bot being removed: nothing writes into a project that is being deleted.
+    if (barred.has(clone.botId)) return
     try { clone.manifest = await workspace.capture(clone.cloneDir) }
-    catch (error) { log('capture', error); preserve(clone, 'capture_failed'); return }
-    clone.remindAt = 0
+    catch (error) { log('capture', error); return keep(clone, 'capture_failed') }
     if (holdsNothing(clone) && !workspace.hasArtifacts(clone.manifest)) return move(clone, 'folded')
-    move(clone, 'awaiting_main_adopt')
+    move(clone, 'integrating')
+    await integrate(clone)
   }
 
-  const message = clone => {
-    const manifest = clone.manifest
-    const files = manifest?.files ?? []
-    return [
-      `Clone ${clone.cloneId} finished (${clone.state === 'failed_preserved' ? 'preserved after a failure: ' : ''}${clone.reason}).`,
-      `Tasks: ${keysOf(clone).join(', ') || 'none'}`,
-      clone.dropped.length ? `Taken over by another session: ${clone.dropped.join(', ')}` : '',
-      `Folder: ${clone.cloneDir}`,
-      ...(manifest?.worktrees ?? []).map(record => `Worktree ${record.worktreePath}: branch ${record.branch}, head ${record.head}, ${record.commits.length} new commit(s)${record.dirtyPreserved ? ', includes a safety commit' : ''}`),
-      ...(manifest?.repositories ?? []).map(path => `Unrecorded repository: ${path}`),
-      ...(manifest?.skipped ?? []).map(path => `Skipped worktree record (not inspected): ${path}`),
-      files.length ? `Files (${files.length}): ${files.slice(0, 50).map(file => file.relativePath).join(', ')}` : '',
-      clone.answer ? `Final answer:\n${clone.answer}` : '',
-      ...Object.entries(clone.keys).map(([key, value]) => value.evidence ? `Lattice evidence ${key}: ${value.evidence}` : ''),
-      `Throughline clone session: ${clone.sessionName}`,
-      Object.values(clone.keys).some(key => key.unjudged) ? 'CONFLICT_STATUS: unjudged - review carefully before adopting.' : '',
-      clone.handedBack?.length ? `Handed back: run todo start on ${clone.handedBack.join(', ')} before acknowledging.` : '',
-      `When adopted, call clone_fold_ack({ cloneId: "${clone.cloneId}" }).`,
-    ].filter(Boolean).join('\n')
-  }
+  const noteText = clone => [
+    `Clone ${clone.number} (${clone.cloneId}) folded: ${clone.reason}.`,
+    clone.state === 'kept' ? `KEPT, not merged: ${clone.keptReason}. Workspace intact at ${clone.cloneDir}.` : '',
+    ...(clone.result?.worktrees ?? clone.manifest?.worktrees ?? []).map(record => record.outcome === 'unchanged' ? ''
+      : record.outcome === 'merged' ? `Merged ${record.branch} ${record.head} into ${record.target}.`
+        : `Left on branch ${record.on ?? record.branch} ${record.head}${record.outcome === 'conflict' ? ` (conflicts with ${record.target})` : ''}.`),
+    clone.manifest ? `Deliverables: ${join(clone.bot.project, 'work', 'clone-out', clone.cloneId)} (if any).` : '',
+    clone.result?.retained ? `Folder retained, remove it after taking the files: ${clone.cloneDir}` : '',
+    `Record: throughline detail --clone ${clone.cloneId}`,
+  // tasks.note takes at most 8000 characters; a longer text would be refused on every retry.
+  ].filter(Boolean).join('\n').slice(0, 8000)
 
-  // Delivers the handoff while main is idle, with 5/15/60 minute reminders until it acknowledges.
-  const handoff = async clone => {
-    if (data.stopped) return
-    const main = await execution.mainState(clone.botId)
-    if (main === 'unknown' || main.running) return
-    if (clone.awaitingAck) {
-      if (!(main.lastTurnEndAt > clone.deliveredAt)) return
-      clone.awaitingAck = false
-      clone.remindAt = now() + REMIND_MS[Math.min(clone.reminders++, REMIND_MS.length - 1)]
-      if (clone.state === 'adopting') move(clone, 'awaiting_main_adopt')
-      return
+  // One note per task, remembered per key so a retry never repeats an accepted one. False = try again next tick.
+  const writeNotes = async clone => {
+    clone.noted ??= []
+    for (const taskKey of [...keysOf(clone), ...clone.dropped]) {
+      if (clone.noted.includes(taskKey)) continue
+      try { await lattice.taskNote({ botId: clone.botId, taskKey, text: noteText(clone) }) }
+      catch (error) {
+        log('tasks.note', clone.cloneId, error.code ?? error.message)
+        if (error.permanent !== true) return false
+      }
+      clone.noted.push(taskKey)
     }
-    if (now() < clone.remindAt) return
-    const fast = clone.state === 'awaiting_main_adopt' && clone.reason !== 'handed_back' && !workspace.hasArtifacts(clone.manifest)
-    try {
-      await conversation.deliverFoldHandoff(clone.botId, { handoffId: randomUUID(), cloneId: clone.cloneId, cloneNumber: clone.number, taskKeys: keysOf(clone), message: message(clone) })
-    } catch (error) { log('handoff', clone.cloneId, error.code ?? error.message); return }
-    clone.deliveredAt = now()
-    if (fast) return move(clone, 'folded')
-    clone.awaitingAck = true
-    if (clone.state === 'awaiting_main_adopt') move(clone, 'adopting')
+    return true
+  }
+  const keep = async (clone, reason) => {
+    clone.keptReason = reason
+    clone.retries = 0
+    clone.retryAt = now() + RETRY_MS[0]
+    move(clone, 'kept')
+    await writeNotes(clone)
+  }
+  // Merge only finished work whose independence Lattice itself verified (§6 Step 2).
+  const mergeable = clone => clone.complete === true && !clone.dropped.length && Object.values(clone.keys).every(key => key.verified)
+  const integration = clone => workspace.integrate(clone.cloneDir, { manifest: clone.manifest ?? null, merge: mergeable(clone) })
+  const failed = result => result.worktrees.find(record => record.outcome === 'conflict' || record.outcome === 'refused')?.outcome
+  const integrate = async clone => {
+    if (barred.has(clone.botId)) return
+    if (!clone.result) {
+      const result = await integration(clone)
+      const conflict = result.worktrees.some(record => record.outcome === 'conflict')
+      if (!conflict && failed(result)) {
+        clone.refusedAt ??= now()
+        if (now() - clone.refusedAt < REFUSED_MS) return
+      }
+      clone.result = result
+      if (failed(result)) return keep(clone, conflict ? 'conflict' : 'refused')
+    }
+    if (await writeNotes(clone)) move(clone, 'folded')
+  }
+  // A real failure, lease-free: leaves once the merge goes through or whoever resolved it removed the folder.
+  const retry = async clone => {
+    if (barred.has(clone.botId)) return
+    const noted = await writeNotes(clone)
+    const due = clone.keptReason !== 'capture_failed' && now() >= clone.retryAt
+    // Between retries only a removed folder is looked for: without a manifest nothing is merged.
+    const result = await workspace.integrate(clone.cloneDir, due ? { manifest: clone.manifest, merge: mergeable(clone) } : {})
+    if (due) clone.retryAt = now() + RETRY_MS[Math.min(++clone.retries, RETRY_MS.length - 1)]
+    if (!result || !noted || !result.gone && failed(result)) return
+    clone.result = result
+    move(clone, 'folded')
   }
 
   // The fold trigger and the nudge need every bound task known; unknown changes nothing.
@@ -373,8 +400,10 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const keys = Object.entries(clone.keys)
     if (!allKnown(clone, states) || (keys.length ? !keys.every(([taskKey, key]) => ended(key, states[taskKey])) : !clone.turns)) return false
     clone.handedBack = keys.filter(([taskKey, key]) => handedBack(key, states[taskKey])).map(([taskKey]) => taskKey)
+    clone.complete = keys.length > 0 && keys.every(([taskKey]) => states[taskKey].status === 'done')
     const unbound = !keys.length
     if (unbound) backOff(clone)
+    holdBack(clone.botId, clone.handedBack)
     fold(clone, clone.handedBack.length ? 'handed_back' : unbound ? 'unbound' : 'ended')
     await phaseOne(clone)
     return true
@@ -424,20 +453,14 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       return
     }
     if (clone.state === 'folding_prepare') return phaseOne(clone)
-    if (clone.state === 'awaiting_main_adopt' || clone.state === 'adopting') return handoff(clone)
-    if (clone.state === 'failed_preserved') {
-      if (!clone.writersStopped) {
-        const stopped = await stopWriters(clone, true)
-        clone.writersStopped = stopped.commands && stopped.session
-      }
-      if (clone.writersStopped) return handoff(clone)
-      return
-    }
+    if (clone.state === 'integrating') return integrate(clone)
+    if (clone.state === 'kept') return retry(clone)
     if (clone.state === 'folded') {
+      if (barred.has(clone.botId)) return
       const { state } = await execution.cloneStatus(target(clone))
       if (state === 'unknown') return
       if (state !== 'absent') return execution.stopClone(target(clone), { force: true })
-      await workspace.cleanup(clone.cloneDir, { deleteBranches: clone.deleteBranches })
+      await workspace.cleanup(clone.cloneDir, { retain: clone.result?.retained === true })
       return move(clone, 'cleaned')
     }
     if (clone.state === 'cleaned' && now() - clone.closedAt >= RETENTION_MS) delete data.clones[clone.cloneId]
@@ -481,11 +504,12 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     await save()
     return { bound: true }
   }
-  const confirm = async ({ sessionName, taskKey }) => {
+  const confirm = async ({ sessionName, taskKey, verified }) => {
     const clone = all().find(item => item.sessionName === sessionName && !LEASE_FREE.has(item.state))
     if (!clone || (leaseFor(taskKey) ?? clone) !== clone) throw cloneError('CLONE_NOT_RUNNING')
     const key = clone.keys[taskKey] ??= { boundAt: now() }
     key.confirmed = true
+    if (verified === true) key.verified = true
     touched.add(key)
     clone.everStarted = true
     delete data.spawns[clone.botId]?.backoff[taskKey]
@@ -520,41 +544,20 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     })
   }
 
-  const foldAck = ({ botId, cloneId, deleteBranches = false }) => locked(() => {
-    const clone = data.clones[cloneId]
-    if (!clone) throw cloneError('CLONE_NOT_FOUND')
-    if (clone.botId !== botId) throw cloneError('CLONE_NOT_OWNED')
-    // A repeated acknowledgement (lost response, late reminder) succeeds.
-    if (LEASE_FREE.has(clone.state)) return { state: 'folded' }
-    // A delivered handoff stays acknowledgeable while its reminder is pending.
-    const delivered = clone.state === 'awaiting_main_adopt' && clone.deliveredAt
-    if (!delivered && clone.state !== 'adopting' && !(clone.state === 'failed_preserved' && clone.writersStopped)) {
-      throw cloneError('CLONE_ACK_STATE_INVALID')
-    }
-    clone.deleteBranches = deleteBranches
-    move(clone, 'folded')
-    return { state: 'folded' }
-  })
-
   const stopClones = async clones => {
     const unconfirmed = new Set()
     let commandsConfirmed = true
     for (const clone of clones) {
-      if (LAUNCHED.has(clone.state) || clone.state === 'failed_preserved') {
+      if (LAUNCHED.has(clone.state)) {
         const stopped = await stopWriters(clone, true)
         if (!stopped.commands) commandsConfirmed = false
         if (!stopped.session) unconfirmed.add(clone.botId)
-        clone.writersStopped = stopped.commands && stopped.session
-        if (clone.state === 'failed_preserved') continue
         giveUp(clone, 'stopped')
-        if (clone.state === 'folding_prepare') await phaseOne(clone)
+        await phaseOne(clone)
       } else if (clone.state === 'folding_prepare') {
         clone.forced = true
         await phaseOne(clone)
         if (!clone.writersStopped) unconfirmed.add(clone.botId)
-      } else if (clone.state === 'adopting') {
-        clone.awaitingAck = false
-        move(clone, 'awaiting_main_adopt')
       }
     }
     return { unconfirmedBotIds: [...unconfirmed], commandsConfirmed }
@@ -571,7 +574,6 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     unbind,
     tick,
     onCloneTurn,
-    foldAck,
     stopAll() {
       data.stopped = true
       return locked(() => stopClones(all()))
@@ -604,9 +606,13 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       if (WAITING.has(clone.state)) return { route: 'wait' }
       return { route: 'main', cloneNumber: clone.number, taskKeys: keysOf(clone), state: clone.state }
     },
-    listActive: botId => all().filter(clone => clone.botId === botId && !LEASE_FREE.has(clone.state))
-      .map(clone => ({ cloneId: clone.cloneId, cloneNumber: clone.number, taskKeys: keysOf(clone), state: clone.state })),
-    listActiveClones: () => all().filter(clone => !LEASE_FREE.has(clone.state))
+    listActive: botId => all().filter(clone => clone.botId === botId && !CLOSED.has(clone.state))
+      .map(clone => {
+        const conflict = clone.result?.worktrees.find(record => record.outcome === 'conflict')
+        return { cloneId: clone.cloneId, cloneNumber: clone.number, taskKeys: keysOf(clone), state: clone.state,
+          ...(clone.state === 'kept' && { reason: clone.keptReason, ...(conflict && { branch: conflict.branch, target: conflict.target }) }) }
+      }),
+    listActiveClones: () => all().filter(clone => !CLOSED.has(clone.state))
       .map(clone => ({ cloneId: clone.cloneId, cloneNumber: clone.number, botId: clone.botId, taskKeys: keysOf(clone), state: clone.state, startedAt: clone.startedAt })),
     // Waits for launches in flight (child quiesce and tests).
     async settled() { await Promise.all(launches.values()); await queue; await Promise.all(lanes.values()); await saving },

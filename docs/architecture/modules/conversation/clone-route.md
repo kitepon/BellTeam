@@ -1,12 +1,11 @@
-# Clone reply routing and fold handoff (SC4)
+# Clone reply routing (SC4)
 
-Owner: N102 (`conversation`). Contract source: [seat-clones](../seat-clones/README.md) rows SC4a, SC4a release / SC4b, SC4 list. This file shows only the conversation side.
+Owner: N102 (`conversation`). Contract source: [seat-clones](../seat-clones/README.md) rows SC4a, SC4a release, SC4 list. This file shows only the conversation side. Folding a clone writes no conversation row and starts no turn on any seat (Owner 2026-12-29).
 
 ```mermaid
 flowchart LR
   MCP["MCP sendmessage / POST deliveries/direct<br/>target botId or botId#12hex<br/>askerSeat fork|clone (bound by seat MCP)"] --> Recv
   Usage["usage Owner answer<br/>enqueueUserTurn(target,message,cloneId?)"] --> Recv
-  Fold["seat-clones<br/>deliverFoldHandoff(botId,handoff)"] --> Recv
   Recv["DurableMessageReceipts<br/>target=botId + to_seat?"] --> Log[("direct JSONL (fsync)")]
   Log --> Lane["lane per target, or per target#cloneId"]
   Lane --> Resolve["cloneRoute.resolveTarget (only rows with to_seat)"]
@@ -21,16 +20,15 @@ flowchart LR
 
 | Port | Shape | Failure |
 | --- | --- | --- |
-| uses `cloneRoute` (injected into `createDirectReceiptAssembly`, wired by integration) | `resolveTarget(botId,cloneId) -> {route:'clone',sessionName} \| {route:'wait'} \| {route:'main',taskKeys,state}`; `listActive(botId) -> [{cloneId,taskKeys,state}]` (`taskKeys` is an array, may be empty) | port absent (module absent/disabled) = main. `resolveTarget` throwing = stays queued. `listActive` throwing = list omitted |
+| uses `cloneRoute` (injected into `createDirectReceiptAssembly`, wired by integration) | `resolveTarget(botId,cloneId) -> {route:'clone',sessionName} \| {route:'wait'} \| {route:'main',taskKeys,state}`; `listActive(botId) -> [{cloneId,cloneNumber,taskKeys,state,reason?,branch?,target?}]` (`taskKeys` is an array, may be empty) | port absent (module absent/disabled) = main. `resolveTarget` throwing = stays queued. `listActive` throwing = list omitted |
 | provides `releaseCloneDeliveries(botId,cloneId)` | clears the backoff of queued rows for that clone and drains; no record change | unknown clone = no-op |
-| provides `deliverFoldHandoff(botId,{handoffId,cloneId,taskKeys,message})` | `{accepted:true,delivery_id:'handoff-<handoffId>'}` once the row is fsynced | `BOT_NOT_FOUND` permanent; anything else retryable |
 
 ## Records
 
 - `to_seat:{kind:'clone',clone_id}`: only when the input named a clone. `target` stays the Bot id.
 - `from_seat`: `{kind:'fork',fork_id}` (existing) or `{kind:'clone',clone_id}`. `from` stays the Bot id.
 - Validator (`direct-log-record.mjs`) accepts both before any writer emits them; the Body ships it first. Rows without these fields are unchanged.
-- Handoff row: sent as the existing `scheduler` sender with `from_identity.name` = `<BotName>（分身N）` of the handed-off clone (`cloneNumber`; without it `（分身）`) (no new identity; a fixed system sender is never `BOT_NOT_FOUND`), no `to_seat` (always main), `delivery_id` derived from `handoffId`. The id is the idempotency key: an existing row of the same target (any delivery status) is returned without writing, a row of another target is refused (`HANDOFF_TARGET_MISMATCH`); concurrent calls share one in-flight promise. `handoffId` must match `[A-Za-z0-9._-]{1,120}`.
+- Rows a v4 fold left unsent (`delivery_id` `handoff-*`): the first drain after Body start marks them `stopped` without a turn; the v5 fold records the same facts on the task note. No new one is written.
 - `cloneId` must match `[a-f0-9]{12}`; anything else after `#` is `BOT_NOT_FOUND`. `ask_readonly` does not accept a clone address.
 
 ## Dispatch of one queued row with `to_seat`
@@ -59,9 +57,7 @@ The wait belongs to the lane `target#cloneId`, not to a row: the lane stops at i
 
 - Clone sender: heading marked 「（分身N）」 (`from_seat.number`, set from `askerSeat.cloneNumber`; the received peer row's `peerName` and a clone's row to the Owner carry the same name) plus one line telling the receiver to reply with `target` = `<botId>#<cloneId>`.
 - Main fallback: one banner line naming the clone id, its task keys (if any) and state, saying the clone has finished and the message came to the main seat.
-- Main-seat envelopes (every conversation-built one): one block listing `listActive` entries with their reply address; omitted when empty, absent or failing.
-- Handoff: `<BotName>（分身N）` heading, the message as given, and one line saying it needs no reply and is closed with `clone_fold_ack`.
-- A failed handoff keeps its `handoff-` delivery id in the failure report.
+- Main-seat envelopes (every conversation-built one): `listActive` entries with their reply address; `kept` entries (folding is over, the workspace remains) in a second block with task keys, `reason`, `branch`/`target` and no reply address. A block is omitted when empty; both when the port is absent or failing. It never causes a send.
 - No routing decision reads message text.
 
 ## Clone as asker of `ask_readonly`

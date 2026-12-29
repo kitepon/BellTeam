@@ -229,7 +229,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | ce-request | CookieExport.Idle | export-request present in the inbox (polled) | CookieExport.Exporting | none (marker consumed, requestId read, one fork) | ce-request |
 | ce-ok | CookieExport.Exporting | the five required cookies present and unexpired | CookieExport.Idle | none (cookie file, then last-export.json; fork closed) | ce-ok |
 | ce-login-required | CookieExport.Exporting | a required cookie missing, empty or expired | CookieExport.Idle | error: login_required, no cookie file, fork closed | ce-login-required |
-| ce-slot-unavailable | CookieExport.Exporting | acquireFork or Network.getCookies rejects | CookieExport.Idle | error: slot_unavailable or cdp_failed, fork closed; the consumer times out and asks again | ce-slot-unavailable |
+| ce-slot-unavailable | CookieExport.Exporting | acquireFork or Network.getCookies rejects | CookieExport.Idle | error: slot_unavailable (code and message logged) or cdp_failed, fork closed; the consumer times out and asks again | ce-slot-unavailable |
 | ce-write-failed | CookieExport.Exporting | inbox missing, symlinked or not writable | CookieExport.Idle | error: write_failed, temp removed, fork closed | ce-write-failed |
 | ce-busy | CookieExport.Exporting | second trigger during a flight | CookieExport.Exporting | none (joins the flight, one fork) | ce-busy |
 | ce-warm-login-required | CookieExport.Exporting | warm-up page stays on the accounts host or shows a sign-in link | CookieExport.Idle | error: login_required, finalHost recorded, no cookie file, fork closed | ce-warm-login-required |

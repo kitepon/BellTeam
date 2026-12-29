@@ -87,8 +87,9 @@ test('ce-login-required: a missing or expired required cookie writes no cookie f
 })
 
 test('ce-slot-unavailable: acquireFork and CDP failures are reasons, never thrown', async t => {
-  const a = await setup(t, { acquireError: Object.assign(new Error('x'), { code: 'BROWSER_CDP_TIMEOUT' }) })
+  const a = await setup(t, { acquireError: Object.assign(new Error('timeout at\nhttps://gemini.google.com/app?x=1'), { code: 'BROWSER_CDP_TIMEOUT' }) })
   assert.deepEqual(await a.ex.exportGoogleSession(), { ok: false, reason: 'slot_unavailable' })
+  assert.deepEqual(a.logs, ['cookie-export slot unavailable (BROWSER_CDP_TIMEOUT): timeout at [url]'])
   assert.equal(a.calls.close, 0)
   const b = await setup(t, { sendError: new Error('closed') })
   assert.deepEqual(await b.ex.exportGoogleSession(), { ok: false, reason: 'cdp_failed' })

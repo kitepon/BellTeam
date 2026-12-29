@@ -4,7 +4,7 @@ const STATUS = { CLONE_NOT_FOUND: 404, CLONE_NOT_OWNED: 403, CLONE_ACK_STATE_INV
 const CALLS = {
   held: (m, p) => m.held(p), dispatch: (m, p) => m.dispatch(p), leaseOf: (m, p) => m.leaseOf(p), bind: (m, p) => m.bind(p),
   confirm: (m, p) => m.confirm(p), unbind: (m, p) => m.unbind(p), tick: m => m.tick(), onCloneTurn: (m, p) => m.onCloneTurn(p), onCloneWords: (m, p) => m.onCloneWords(p),
-  foldAck: (m, p) => m.foldAck(p), stopAll: m => m.stopAll(), resumeAll: m => m.resumeAll(),
+  stopAll: m => m.stopAll(), resumeAll: m => m.resumeAll(),
   stopBot: (m, p) => m.stopBot(p.botId, { forRemoval: p.forRemoval === true }), releaseBot: (m, p) => m.releaseBot(p.botId),
   removeBot: (m, p) => m.removeBot(p.botId), resolveSession: (m, p) => m.resolveSession(p),
   resolveTarget: (m, p) => m.resolveTarget(p.botId, p.cloneId), listActive: (m, p) => m.listActive(p.botId),

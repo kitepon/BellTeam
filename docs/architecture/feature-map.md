@@ -156,7 +156,6 @@ flowchart LR
   m_runtime -->|"seat-name"| m_integration
   m_seat_clones -->|"lattice-clone-tasks"| m_lattice
   m_seat_clones -->|"clone-seats"| m_execution
-  m_seat_clones -->|"observation"| m_execution
   m_seat_clones -->|"clone-delivery"| m_conversation
   m_seat_clones -->|"registry"| m_members
   m_seat_clones -->|"process-waits"| m_members
