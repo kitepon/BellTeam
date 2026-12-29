@@ -381,6 +381,8 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Details sluiten</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Ontwerpnotities</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Voltooiingscriteria</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Details en notities zijn naar de opslag verplaatst</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Details en notities zijn verwijderd</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Besluit</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Besluit openen</value></data>
@@ -1245,7 +1247,8 @@ Ik wil dit instellen</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Werkmappen</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI-uitvoeringslogboeken</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Bibliotheken en gegenereerde bestanden</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Planning</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Voltooide plannen</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Van voltooide plannen die ouder zijn dan de periode worden details en notities verwijderd; titels en datums blijven. Een kopie in de Git-geschiedenis van een schema blijft bestaan.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dagen</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Nooit</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

@@ -381,6 +381,8 @@ Nepodarilo sa dokončiť ani ukončenie oznámení. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Zavrieť podrobnosti</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Poznámky k návrhu</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Podmienky dokončenia</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Podrobnosti a poznámky boli presunuté do úložiska</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Podrobnosti a poznámky boli odstránené</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Schválenie</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Otvoriť schválenie</value></data>
@@ -1245,7 +1247,8 @@ Chcem to nastaviť</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Pracovné priečinky</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Záznamy činnosti AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Knižnice a výstupy</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Graf plánu</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Dokončené plány</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Z dokončených plánov starších ako doba uchovávania sa odstránia podrobnosti a poznámky; názvy a dátumy zostanú. Kópia v histórii Git daného plánu zostane.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dní</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Nikdy</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

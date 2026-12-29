@@ -381,6 +381,8 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Ayrıntıları kapat</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Tasarım notu</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Bitiş koşulları</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Ayrıntılar ve notlar depolama alanına taşındı</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Ayrıntılar ve notlar silindi</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Onay</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Onayı aç</value></data>
@@ -1245,7 +1247,8 @@ Bunu kurmak istiyorum</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Çalışma klasörleri</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI işlem kayıtları</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Kitaplıklar ve çıktılar</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Plan Grafiği</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Tamamlanan planlar</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Süreden eski tamamlanmış planların ayrıntıları ve notları kaldırılır; başlıklar ve tarihler kalır. Bir grafiğin Git geçmişindeki kopya kalır.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} gün</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Asla</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Sunucu</value></data>

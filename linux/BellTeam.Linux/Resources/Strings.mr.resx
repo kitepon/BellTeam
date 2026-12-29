@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>तपशील बंद करा</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>डिझाइन नोंद</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>पूर्णता अटी</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>तपशील आणि नोंदी साठवणीत हलवल्या</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>तपशील आणि नोंदी हटवल्या</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>मंजुरी</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>मंजुरी उघडा</value></data>
@@ -1245,7 +1247,8 @@
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>कार्य फोल्डर</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI कार्य नोंदी</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>लायब्ररी व निर्मित सामग्री</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>योजना तक्ता</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>पूर्ण झालेल्या योजना</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>कालावधीपेक्षा जुन्या पूर्ण झालेल्या योजनांचे तपशील आणि नोंदी काढल्या जातात; शीर्षके आणि तारखा राहतात. चार्टच्या Git इतिहासातील प्रत राहते.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} दिवस</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>कधीही नाही</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>सर्व्हर</value></data>

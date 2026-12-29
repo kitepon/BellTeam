@@ -381,6 +381,8 @@ La fermeture des notifications a aussi échoué. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Fermer les détails</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Notes de conception</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Critères de fin</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Les détails et les notes ont été déplacés vers le stockage</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Les détails et les notes ont été supprimés</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Décision</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Ouvrir la décision</value></data>
@@ -1245,7 +1247,8 @@ Je veux configurer ceci</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Dossiers de travail</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Journal d’exécution de l’IA</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Bibliothèques et fichiers générés</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Plan</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Plans terminés</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Les détails et les notes des plans terminés plus anciens que la période sont retirés; les titres et les dates restent. La copie présente dans l’historique Git d’un diagramme est conservée.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} jours</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Jamais</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Serveur</value></data>

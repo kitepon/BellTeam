@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>ปิดรายละเอียด</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>บันทึกการออกแบบ</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>เงื่อนไขเสร็จสิ้น</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>ย้ายรายละเอียดและบันทึกไปยังที่จัดเก็บแล้ว</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>ลบรายละเอียดและบันทึกแล้ว</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>การอนุมัติ</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>เปิดการอนุมัติ</value></data>
@@ -1245,7 +1247,8 @@
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>โฟลเดอร์งาน</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>บันทึกการทำงานของ AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>ไลบรารีและผลงานที่สร้าง</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>แผนภูมิแผนงาน</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>แผนงานที่เสร็จแล้ว</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>แผนงานที่เสร็จแล้วและเก่ากว่าระยะเวลาจะถูกลบรายละเอียดและบันทึกออก โดยชื่อและวันที่ยังอยู่ สำเนาในประวัติ Git ของแผนภูมิยังคงอยู่</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} วัน</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ไม่ทำ</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>เซิร์ฟเวอร์</value></data>

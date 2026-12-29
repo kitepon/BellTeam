@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>விவரங்களை மூடு</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>வடிவமைப்புக் குறிப்பு</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>நிறைவு நிபந்தனைகள்</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>விவரங்களும் குறிப்புகளும் சேமிப்பகத்துக்கு நகர்த்தப்பட்டன</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>விவரங்களும் குறிப்புகளும் நீக்கப்பட்டன</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>ஒப்புதல்</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>ஒப்புதலைத் திற</value></data>
@@ -1245,7 +1247,8 @@
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>பணிக் கோப்புறைகள்</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI இயக்கப் பதிவுகள்</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>நூலகங்களும் உருவாக்கங்களும்</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>திட்ட வரைபடம்</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>முடிந்த திட்டங்கள்</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>காலத்தை விடப் பழைய முடிந்த திட்டங்களின் விவரங்களும் குறிப்புகளும் நீக்கப்படும்; தலைப்புகளும் தேதிகளும் இருக்கும். வரைபடத்தின் Git வரலாற்றில் உள்ள நகல் இருக்கும்.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} நாட்கள்</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>வேண்டாம்</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>சர்வர்</value></data>
