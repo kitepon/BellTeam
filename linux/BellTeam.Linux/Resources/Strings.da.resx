@@ -1237,10 +1237,10 @@ Jeg vil konfigurere dette</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Flyt til NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Flyt til Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Data ældre end perioden slettes. Det kan ikke fortrydes.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Data ældre end perioden kopieres til destinationen, kontrolleres og slettes derefter fra denne server. Downloadede biblioteker og genererede filer slettes uden at blive kopieret. Alle med adgang til destinationen kan læse indholdet. Kopien på destinationen kan være den eneste sikkerhedskopi.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Data ældre end perioden kopieres til destinationen, kontrolleres og slettes derefter fra denne server. Downloadede biblioteker og genererede filer slettes uden at blive kopieret. Alle med adgang til destinationen kan læse indholdet. Kopien på destinationen kan være den eneste sikkerhedskopi. Revisionsposterne for godkendelse (kaldere, elementnavne, mapper, API-stier; ingen hemmelige værdier) kopieres også dertil.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Gamle samtaler vises ikke længere på skærmen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrugte arbejdsmapper flyttes til destinationen. En Bot henter dem tilbage ved behov.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Intet er slettet. Årsag: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Intet er slettet. Årsag: {0}. Revisionsposter for godkendelse udløber dog stadig efter 90 dage.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Intet slettes, før du vælger en metode og gemmer.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Opbevaringsperiode</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Samtalehistorik</value></data>

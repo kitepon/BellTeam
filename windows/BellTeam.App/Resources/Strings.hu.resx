@@ -1235,11 +1235,11 @@ Szeretném ezt beállítani.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} nap</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Korlátlan</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>A megadott időnél régebbi adatok törlődnek. Ez nem vonható vissza.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>A megadott időnél régebbi adatokat a célhelyre másoljuk, majd ellenőrzés után töröljük erről a szerverről. A letöltött könyvtárakat és a létrehozott fájlokat másolás nélkül töröljük. Aki hozzáfér a célhelyhez, elolvashatja az adatokat. Előfordulhat, hogy csak a célhelyen marad másolat.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>A megadott időszaknál régebbi adatokat a célhelyre másoljuk, majd ellenőrzés után töröljük erről a szerverről. A letöltött programkönyvtárakat és a generált fájlokat másolás nélkül töröljük. Aki hozzáfér a célhelyhez, elolvashatja az adatokat. Előfordulhat, hogy a célhelyen lévő másolat az egyetlen biztonsági másolat. A hitelesítési naplóbejegyzéseket is a célhelyre másoljuk (hívó fél, elemnév, mappa, API-útvonal, titkos értékek nélkül).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>A régi beszélgetési előzmények többé nem jelennek meg.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>A nem használt munkamappákat a célhelyre helyezzük át. Szükség esetén a Bot visszahelyezi őket.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>A megőrzési idő lejártával eltávolítjuk a befejezett feladatok részleteit és jegyzeteit. A cím és a dátum megmarad. A másolatok a terv Git-előzményeiben is megmaradnak.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Semmit sem töröltünk. Ok: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Semmit sem töröltünk. Ok: {0}. A hitelesítési naplóbejegyzések azonban 90 nap után törlődnek.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Mentés</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-beállítások</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Szerver</value></data>

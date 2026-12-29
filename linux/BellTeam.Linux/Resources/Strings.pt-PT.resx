@@ -1237,10 +1237,10 @@ Quero configurar isto</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Mover para NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Mover para Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Os dados anteriores ao período serão apagados. Não será possível recuperá-los.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Os dados anteriores ao período serão copiados para o destino e, após verificação, apagados deste servidor. As bibliotecas descarregadas e os conteúdos gerados serão apagados sem serem copiados. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser a única cópia de segurança.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Os dados anteriores ao período serão copiados para o destino e, após verificação, apagados deste servidor. As bibliotecas descarregadas e os conteúdos gerados serão apagados sem serem copiados. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser a única cópia de segurança. Os registos de auditoria de autenticação (autores das chamadas, nomes de itens, pastas, caminhos de API; sem valores secretos) também são copiados para lá.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>O histórico de conversas antigas deixará de aparecer no ecrã.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>As pastas de trabalho não utilizadas serão movidas para o destino. O Bot irá repô-las quando forem necessárias.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi apagado. Motivo: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi apagado. Motivo: {0}. Os registos de auditoria de autenticação continuam a expirar ao fim de 90 dias.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nada é eliminado até escolher um método e guardar.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Período de retenção</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Histórico de conversas</value></data>

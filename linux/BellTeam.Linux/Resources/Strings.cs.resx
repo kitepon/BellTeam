@@ -1237,10 +1237,10 @@ Chci to nastavit</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Přesunout na NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Přesunout na Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Data starší než daná doba budou nevratně smazána.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Data starší než daná doba se zkopírují do úložiště, ověří a poté smažou z tohoto serveru. Stažené knihovny a výstupy se smažou bez kopírování. Každý s přístupem k úložišti může číst jejich obsah. Kopie v úložišti může být jedinou zálohou.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Data starší než daná doba se zkopírují do úložiště, ověří a poté smažou z tohoto serveru. Stažené knihovny a výstupy se smažou bez kopírování. Každý s přístupem k úložišti může číst jejich obsah. Kopie v úložišti může být jedinou zálohou. Kopírují se tam i auditní záznamy ověřování (volající, názvy položek, složky, cesty API; žádné tajné hodnoty).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Historie starých konverzací se už nebude zobrazovat.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nepoužívané pracovní složky se přesunou do úložiště. Bot je v případě potřeby vrátí.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nic nebylo smazáno. Důvod: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nic nebylo smazáno. Důvod: {0}. Auditní záznamy ověřování však i tak po 90 dnech zanikají.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Dokud nevyberete způsob a neuložíte ho, nic se nesmaže.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Doba uchování</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Historie konverzací</value></data>

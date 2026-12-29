@@ -1237,10 +1237,10 @@ Bunu kurmak istiyorum</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS'a taşı</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive'a taşı</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Saklama süresinden eski veriler silinir. Geri alınamaz.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Saklama süresinden eski veriler hedefe kopyalanır, doğrulandıktan sonra bu sunucudan silinir. İndirilen kitaplıklar ve oluşturulan çıktılar kopyalanmadan silinir. Hedefi açabilenler içeriği okuyabilir. Hedefteki kopya tek yedek olabilir.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Saklama süresinden eski veriler hedefe kopyalanır, doğrulandıktan sonra bu sunucudan silinir. İndirilen kitaplıklar ve oluşturulan çıktılar kopyalanmadan silinir. Hedefi açabilenler içeriği okuyabilir. Hedefteki kopya tek yedek olabilir. Kimlik doğrulama denetim kayıtları (çağıranlar, öğe adları, klasörler, API yolları; gizli değer yok) da oraya kopyalanır.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Eski konuşma geçmişi artık ekranda gösterilmez.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Kullanılmayan çalışma klasörleri hedefe taşınır. Gerektiğinde Bot geri getirir.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Hiçbir şey silinmedi. Neden: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Hiçbir şey silinmedi. Neden: {0}. Kimlik doğrulama denetim kayıtlarının süresi yine de 90 gün sonra dolar.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Bir yöntem seçip kaydedene kadar hiçbir şey silinmez.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Saklama süresi</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Konuşma geçmişi</value></data>

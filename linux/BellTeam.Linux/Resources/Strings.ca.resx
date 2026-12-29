@@ -1237,10 +1237,10 @@ Vull configurar-ho</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Mou al NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Mou a Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Les dades més antigues que el període se suprimiran. No es pot desfer.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Les dades més antigues que el període es copiaran a la destinació i, un cop verificades, se suprimiran d’aquest servidor. Les biblioteques descarregades i els elements generats se suprimiran sense copiar-se. Qui pugui obrir la destinació en podrà llegir el contingut. La còpia a la destinació pot ser l’única còpia de seguretat.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Les dades més antigues que el període es copiaran a la destinació i, un cop verificades, se suprimiran d’aquest servidor. Les biblioteques descarregades i els elements generats se suprimiran sense copiar-se. Qui pugui obrir la destinació en podrà llegir el contingut. La còpia a la destinació pot ser l’única còpia de seguretat. Els registres d’auditoria d’autenticació (sol·licitants, noms d’elements, carpetes, rutes d’API; cap valor secret) també s’hi copien.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>L’historial de converses antigues ja no es mostrarà.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les carpetes de treball que no s’utilitzen es mouran a la destinació. Si cal, el Bot les recuperarà.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>No s’ha suprimit res. Motiu: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>No s’ha suprimit res. Motiu: {0}. Els registres d’auditoria d’autenticació continuen caducant al cap de 90 dies.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>No s'eliminarà res fins que triïs un mètode i el desis.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Període de conservació</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Historial de converses</value></data>

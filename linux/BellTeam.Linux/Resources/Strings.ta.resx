@@ -1237,10 +1237,10 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS-க்கு மாற்று</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive-க்கு மாற்று</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>காலத்தைவிடப் பழைய தரவு நீக்கப்படும். மீட்டெடுக்க முடியாது.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>காலத்தைவிடப் பழைய தரவு சேமிப்பிடத்திற்கு நகலெடுக்கப்பட்டு, சரிபார்த்த பின் இந்தச் சர்வரிலிருந்து நீக்கப்படும். பதிவிறக்கிய நூலகங்களும் உருவாக்கங்களும் நகலெடுக்காமல் நீக்கப்படும். சேமிப்பிடத்தை அணுகுபவர்கள் அதன் உள்ளடக்கத்தைப் படிக்கலாம். சேமிப்பிட நகல் மட்டுமே ஒரே காப்பாக இருக்கக்கூடும்.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>காலத்தைவிடப் பழைய தரவு சேமிப்பிடத்திற்கு நகலெடுக்கப்பட்டு, சரிபார்த்த பின் இந்தச் சர்வரிலிருந்து நீக்கப்படும். பதிவிறக்கிய நூலகங்களும் உருவாக்கங்களும் நகலெடுக்காமல் நீக்கப்படும். சேமிப்பிடத்தை அணுகுபவர்கள் அதன் உள்ளடக்கத்தைப் படிக்கலாம். சேமிப்பிட நகல் மட்டுமே ஒரே காப்பாக இருக்கக்கூடும். அங்கீகரிப்புத் தணிக்கைப் பதிவுகளும் (அழைத்தவர்கள், உருப்படிப் பெயர்கள், கோப்புறைகள், API பாதைகள்; ரகசிய மதிப்புகள் இல்லை) அங்கு நகலெடுக்கப்படும்.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>பழைய உரையாடல் வரலாறு திரையில் காட்டப்படாது.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>பயன்பாட்டில் இல்லாத பணிக் கோப்புறைகள் சேமிப்பிடத்திற்கு மாற்றப்படும். தேவைப்பட்டால் Bot அவற்றை மீட்டெடுக்கும்.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>எதுவும் நீக்கப்படவில்லை. காரணம்: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>எதுவும் நீக்கப்படவில்லை. காரணம்: {0}. ஆனாலும் அங்கீகரிப்புத் தணிக்கைப் பதிவுகள் 90 நாட்களுக்குப் பிறகு காலாவதியாகும்.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>ஒரு முறையைத் தேர்ந்தெடுத்துச் சேமிக்கும் வரை எதுவும் நீக்கப்படாது.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>சேமிப்புக் காலம்</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>உரையாடல் வரலாறு</value></data>

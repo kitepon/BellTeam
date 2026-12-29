@@ -1235,11 +1235,11 @@
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} ਦਿਨ</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ਕੋਈ ਮਿਆਦ ਨਹੀਂ</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>ਤੈਅ ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਲਿਆਂਦਾ ਜਾ ਸਕਦਾ।</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>ਤੈਅ ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਚੁਣੀ ਥਾਂ 'ਤੇ ਕਾਪੀ ਕੀਤਾ ਜਾਵੇਗਾ ਅਤੇ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣੀਆਂ ਫ਼ਾਈਲਾਂ ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ। ਚੁਣੀ ਥਾਂ ਤੱਕ ਪਹੁੰਚ ਵਾਲਾ ਹਰ ਕੋਈ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਉੱਥੇ ਰੱਖੀ ਕਾਪੀ ਹੀ ਇੱਕੋ-ਇੱਕ ਬੈਕਅੱਪ ਹੋ ਸਕਦੀ ਹੈ।</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ਮਿੱਥੀ ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਸਟੋਰੇਜ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕਰਕੇ ਜਾਂਚਣ ਮਗਰੋਂ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਫ਼ਾਈਲਾਂ ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ। ਸਟੋਰੇਜ ਟਿਕਾਣਾ ਖੋਲ੍ਹ ਸਕਣ ਵਾਲਾ ਹਰ ਵਿਅਕਤੀ ਇਸ ਦੀ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਉੱਥੇ ਰੱਖੀ ਕਾਪੀ ਹੀ ਇਕਲੌਤੀ ਬੈਕਅੱਪ ਕਾਪੀ ਹੋ ਸਕਦੀ ਹੈ। ਪ੍ਰਮਾਣੀਕਰਨ ਦੇ ਆਡਿਟ ਰਿਕਾਰਡ (ਕਾਲ ਕਰਨ ਵਾਲਾ, ਆਈਟਮ ਦਾ ਨਾਂ, ਫੋਲਡਰ, API ਪਾਥ। ਗੁਪਤ ਮੁੱਲ ਸ਼ਾਮਲ ਨਹੀਂ ਹਨ) ਵੀ ਸਟੋਰੇਜ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕੀਤੇ ਜਾਣਗੇ।</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ਪੁਰਾਣੀ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਸਕ੍ਰੀਨ 'ਤੇ ਨਹੀਂ ਦਿਸੇਗਾ।</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ਵਰਤੋਂ ਵਿੱਚ ਨਾ ਆਉਣ ਵਾਲੇ ਕੰਮ ਦੇ ਫੋਲਡਰ ਚੁਣੀ ਥਾਂ 'ਤੇ ਭੇਜੇ ਜਾਣਗੇ। ਲੋੜ ਪੈਣ 'ਤੇ Bot ਉਨ੍ਹਾਂ ਨੂੰ ਵਾਪਸ ਲਿਆਵੇਗਾ।</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>ਮਿਆਦ ਲੰਘਣ ’ਤੇ ਪੂਰੇ ਹੋਏ ਕੰਮਾਂ ਦੇ ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਸਿਰਲੇਖ ਅਤੇ ਤਾਰੀਖਾਂ ਰਹਿਣਗੇ। ਚਾਰਟ ਦੇ Git ਇਤਿਹਾਸ ਵਿੱਚ ਕਾਪੀਆਂ ਵੀ ਰਹਿਣਗੀਆਂ।</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ ਗਿਆ। ਕਾਰਨ: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ ਗਿਆ। ਕਾਰਨ: {0}। ਹਾਲਾਂਕਿ, ਪ੍ਰਮਾਣੀਕਰਨ ਦੇ ਆਡਿਟ ਰਿਕਾਰਡ 90 ਦਿਨਾਂ ਬਾਅਦ ਮਿਟ ਜਾਂਦੇ ਹਨ।</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>ਸੇਵ ਕਰੋ</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS ਸੈਟਿੰਗਾਂ</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>ਸਰਵਰ</value></data>

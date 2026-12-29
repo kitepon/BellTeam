@@ -1237,10 +1237,10 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Siirrä NASiin</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Siirrä Google Driveen</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Säilytysaikaa vanhemmat tiedot poistetaan. Tätä ei voi kumota.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Säilytysaikaa vanhemmat tiedot kopioidaan säilytyskohteeseen ja poistetaan tältä palvelimelta tarkistuksen jälkeen. Ladatut kirjastot ja tuotokset poistetaan kopioimatta. Säilytyskohteen käyttäjät voivat lukea sisällön. Kohteen kopio voi jäädä ainoaksi varmuuskopioksi.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Säilytysaikaa vanhemmat tiedot kopioidaan säilytyskohteeseen ja poistetaan tältä palvelimelta tarkistuksen jälkeen. Ladatut kirjastot ja tuotokset poistetaan kopioimatta. Säilytyskohteen käyttäjät voivat lukea sisällön. Kohteen kopio voi jäädä ainoaksi varmuuskopioksi. Myös todennuksen tarkastustietueet (kutsujat, kohteiden nimet, kansiot, API-polut; ei salaisia arvoja) kopioidaan sinne.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Vanhojen keskustelujen historiaa ei enää näytetä.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Käyttämättömät työkansiot siirretään säilytyskohteeseen. Bot palauttaa ne tarvittaessa.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Mitään ei poistettu. Syy: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Mitään ei poistettu. Syy: {0}. Todennuksen tarkastustietueet vanhenevat silti 90 päivän kuluttua.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Mitään ei poisteta ennen kuin valitset tavan ja tallennat.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Säilytysaika</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Keskusteluhistoria</value></data>

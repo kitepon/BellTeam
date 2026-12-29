@@ -1237,10 +1237,10 @@ Please set this up for me</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Move to NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Move to Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Data older than the period is deleted. It cannot be brought back.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. The copy there may be the only one.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. The copy there may be the only one. The authentication audit records (callers, item names, folders, API paths; no secret values) are copied there too.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Older conversation history no longer appears on screen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Unused work folders are moved to your storage; a Bot brings one back when it needs it.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nothing is being deleted: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nothing is being deleted: {0} Authentication audit records still expire after 90 days.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nothing is deleted until you choose a method and save.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>How long to keep</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Conversation history</value></data>
