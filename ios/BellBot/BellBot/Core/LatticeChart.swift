@@ -740,7 +740,28 @@ struct LatticeDetail: Equatable {
     let next: [Link]
     /// Tasks of other charts that wait on this card, after `next` in 次の工程, oldest `since` first (screen-spec 詳細: 次の工程 and the waiters).
     let waiters: [Waiter]
-    let startedText: String
+    /// nil when the card was never started (記録 draws nothing for it).
+    let startedText: String?
+    /// "終わりました"'s time and 記録's 終了 line, for a done / retired card.
+    let finishedText: String?
+    /// いま block: same-chart predecessors still open, and this card's open 接続 rows (task / schedule, then priority).
+    let openPrevious: [Link]
+    let connections: [LatticeConnectionRow]
+    let priorities: [LatticeConnectionRow]
+
+    var isFinished: Bool { card.status == .done || card.status == .retired }
+
+    /// 次の一手, used only when nothing else in いま applies (the view also drops it for a 待ち / 保留 決裁).
+    var nextStep: String? {
+        guard !isFinished, card.status != .blocked, openPrevious.isEmpty, connections.isEmpty else { return nil }
+        switch card.status {
+        case .inProgress: return stateText
+        case .ready:
+            if card.producer == LatticePerson.ownerKey { return String(localized: "\(latticeName(producer))の対応を待っています") }
+            return producer == nil ? String(localized: "担当が決まれば着手できます") : String(localized: "着手できます")
+        default: return String(localized: "まだ始まっていません")
+        }
+    }
 
     struct Waiter: Equatable, Identifiable {
         let id: String
@@ -791,7 +812,13 @@ struct LatticeDetail: Equatable {
                           reason: waiter.reason ?? "", projectId: ext.projectId, cardId: ext.cardId)
         }
         let started = LatticeTime.jstText(card.startedAt)
-        startedText = started.isEmpty ? String(localized: "まだ着手されていません") : String(localized: "着手 \(started) JST")
+        startedText = started.isEmpty ? nil : String(localized: "着手 \(started) JST")
+        let finished = card.status == .done || card.status == .retired ? LatticeTime.jstText(card.doneAt) : ""
+        finishedText = finished.isEmpty ? nil : String(localized: "終了 \(finished) JST")
+        openPrevious = previous.filter { $0.status != .done && $0.status != .retired }
+        let rows = LatticeConnectionRow.rows(snapshot, now: now).filter { $0.card == cardId }
+        connections = rows.filter { $0.kind != .priority }
+        priorities = rows.filter { $0.kind == .priority }
     }
 }
 
