@@ -237,6 +237,22 @@ App header (only when `close=1` was appended; otherwise always shown). "The pane
 | Windows | Anis | `WorkspacePanelWindow.AsPage`: hide the top row when ready; cancel in `NavigationStarting` |
 | Linux desktop | none | The panel opens in the external browser: there is no app header, and no `close=1` |
 
+### Committing the address field (`↵` button, or Enter in the URL input)
+
+"Session" means `state.browserSessionId` is set. Without one, committing does what 「ブラウザを開く」 does, through the same `openBrowser('url')` path (same URL handling, login profile and failure toast).
+
+| State | Event | Next | Effect |
+| --- | --- | --- | --- |
+| No session | `↵` or Enter, box not empty | Opening | `POST /api/browser/sessions` with the typed URL |
+| No session | `↵` or Enter, box empty (or spaces) | No session | nothing |
+| Opening | the call succeeds | Session | the new session is connected |
+| Opening | the call fails | No session | `toast.browserStartFailed`; the box keeps the text |
+| Session | `↵` or Enter, box not empty | Session | `{type:'navigate', url}` on the live WS (dropped while reconnecting, as today) |
+| Session | `↵` or Enter, box empty | Session | nothing |
+| any | Enter during IME composition (`isComposing`, keyCode 229) or auto-repeat | unchanged | nothing |
+
+A second tap during Opening behaves like a second tap on 「ブラウザを開く」 (no extra lock).
+
 ## Live Browser: session list and closing
 
 A Bot's `browser_open` makes one new browser session; the panel's "pages" are those sessions (Ink's `src/browser/`). Data flow, panel side only:
