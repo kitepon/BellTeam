@@ -55,6 +55,24 @@ final class LatticeChartTests: XCTestCase {
         }
     }
 
+    /// Status words on their own 12% raw tint over the darkest light paper; raw amber and live read at about 2:1.
+    func testStatusWordsReadAt45OnTheirPill() {
+        let traits = UITraitCollection(userInterfaceStyle: .light)
+        func rgb(_ color: Color) -> (CGFloat, CGFloat, CGFloat) {
+            var (r, g, b, a) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            UIColor(color).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+            return (r, g, b)
+        }
+        for (name, raw, words) in [("red", LatticePalette.red, LatticePalette.redText), ("amber", LatticePalette.amber, LatticePalette.amberText),
+                                   ("live", LatticePalette.live, LatticePalette.liveText)] {
+            let (c, p) = (rgb(raw), rgb(LatticePalette.lane))
+            let pill = UIColor(red: p.0 + (c.0 - p.0) * 0.12, green: p.1 + (c.1 - p.1) * 0.12, blue: p.2 + (c.2 - p.2) * 0.12, alpha: 1)
+            let ratio = LatticePalette.contrast(UIColor(words).resolvedColor(with: traits), pill)
+            print("contrast \(name) \(ratio)")
+            XCTAssertGreaterThanOrEqual(ratio, 4.5, name)
+        }
+    }
+
     /// Conversation sender names sit on an 18% tint of the raw accent; green and yellow avatars read at 1.7:1 before.
     func testAccentNameReadsAt45OnItsOwnBubble() {
         let traits = UITraitCollection(userInterfaceStyle: .light)
