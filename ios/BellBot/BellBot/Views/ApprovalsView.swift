@@ -76,7 +76,7 @@ private struct ApprovalBadge: View {
     var body: some View {
         Label { Text(text).lineLimit(1) } icon: { Image(systemName: symbol) }
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(tone)
+            .foregroundStyle(LatticePalette.readable(tone, over: LatticePalette.lane))
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(tone.opacity(0.12), in: Capsule())
     }
@@ -438,7 +438,7 @@ private struct ApprovalsScreen: View {
             let hidden = origin == .bellteam ? count(tab == .held ? held : pending, .external) : 0
             if hidden > 0 {
                 HStack(spacing: 8) {
-                    Text(ApprovalText.filter(hidden: hidden)).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(LatticePalette.amber)
+                    Text(ApprovalText.filter(hidden: hidden)).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(LatticePalette.amberText)
                     Button("すべてを見る") { origin = .all }.font(.system(size: 12.5, weight: .semibold))
                 }
             }
