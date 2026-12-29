@@ -913,6 +913,8 @@ test('cli: allowlist and input conflict', async t => {
   assert.throws(() => checkSeatArgs(['todo', 'block']), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE' })
   checkSeatArgs(['todo', 'unblock'])
   checkSeatArgs(['todo', 'blockers'])
+  for (const verb of ['export', 'remove', 'restore']) assert.throws(() => checkSeatArgs(['todo', 'archive', verb, '--plan', 'p']), { code: 'LATTICE_COMMAND_NOT_SEAT_SURFACE' })
+  checkSeatArgs(['todo', 'archive']); checkSeatArgs(['todo', 'archive', 'list'])
   const ok = (args, input = null) => assert.doesNotThrow(() => checkSeatArgs(args, input))
   const refusedFile = (args, input = null) => assert.throws(() => checkSeatArgs(args, input), error => error.code === 'LATTICE_COMMAND_NOT_SEAT_SURFACE' && error.status === 400 && /file flag/u.test(error.detail))
   ok(['session-context']); ok(['todo', 'note', '--plan', 'p', '--task', 't', '--message', 'text']); ok(['plan', 'backchain', '--json'], { steps: [] })

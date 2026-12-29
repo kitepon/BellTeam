@@ -21,6 +21,9 @@ const FILE_FLAGS = new Set(['--input', '--evidence', '--test-result', '--realize
 export function checkSeatArgs(args, input = null) {
   if (args[0] === 'todo' && args[1] === 'block') throw latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE')
   if (!SEAT_COMMANDS.includes(args[0])) throw Object.assign(latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE'), { detail: `allowed: ${SEAT_COMMANDS.join(', ')}` })
+  // README K5: these three move files to or from a server path or delete them for good; retention calls them as the host.
+  if (args[0] === 'todo' && args[1] === 'archive' && ['export', 'remove', 'restore'].includes(args[2]))
+    throw Object.assign(latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE'), { detail: `todo archive ${args[2]} is not on the seat surface; data retention runs it` })
   if (input !== null && args.includes('--input')) throw latticeError('LATTICE_INPUT_CONFLICT')
   if (input === null && args.includes(INPUT_TOKEN)) throw latticeError('LATTICE_INPUT_CONFLICT')
   args.forEach((arg, i) => {
