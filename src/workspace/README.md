@@ -279,6 +279,20 @@ stateDiagram-v2
 
 A file that opened never toasts about its folder (a parent that cannot be listed is not the user's problem). Any other failure says 「開けませんでした: <message>」. The fallback tree is the Bot root, as before; it only stops being silent.
 
+## Live Browser: touch on the picture
+
+The canvas (JPEG) and the `<video>` share one input path (`bindLive`). Mouse and pen press and release as they happen. A finger is held back until it is known to be a tap or a swipe (one finger at a time; a second one is ignored).
+
+| State | Event (`pointerType: touch`) | Next | Sent |
+| --- | --- | --- | --- |
+| Idle | pointerdown | Held | nothing |
+| Held | pointermove under 10px | Held | nothing |
+| Held | pointermove 10px or more | Scrolling | `wheel` with the finger's travel in viewport pixels (finger up = positive `deltaY`) |
+| Scrolling | pointermove | Scrolling | `wheel` with the travel since the last one |
+| Held | pointerup | Idle | `mousePressed` + `mouseReleased` (a click) |
+| Scrolling | pointerup | Idle | nothing |
+| Held / Scrolling | pointercancel | Idle | nothing |
+
 ## Live Browser: hand back
 
 `#handoffDoneBtn` sends `POST /api/browser/sessions/:id/handoff-complete` (Ink's `src/browser/`). 2xx -> toast `toast.handoffDone`; any other status or a network failure -> toast `toast.handoffFailed {message}`, never the success text.
