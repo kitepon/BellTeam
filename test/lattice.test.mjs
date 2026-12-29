@@ -12,6 +12,7 @@ import { createLatticeApi } from '../src/lattice/http-api.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
 import { projectChart, projectHistory } from '../src/lattice/projection.mjs'
 import { validateLatticeResult } from '../src/lattice-protocol.mjs'
+import { createLatticeDispatcher } from '../src/lattice-dispatcher.mjs'
 
 const ref = (plan, task) => ({ plan_key: plan, task_id: task })
 const at = minute => `2026-11-11T10:${String(minute).padStart(2, '0')}:00.000Z`
@@ -912,7 +913,7 @@ test('cli: no spawn gate: three long writes and a read all start at once, and th
   await Promise.all(writes)
 })
 
-test('cli: probes of one turn share one process; a later turn opens its own', async t => {
+test('cli: probes of one turn share one process; a later turn shares a running probe of the same chart until a write (L4a)', async t => {
   const chartsRoot = await chartsWithAlpha(t)
   const open = []
   const spawn = fakeSpawn(child => { open.push(child) })
@@ -921,12 +922,35 @@ test('cli: probes of one turn share one process; a later turn opens its own', as
   const answer = (child, body) => { child.stdout.emit('data', Buffer.from(body)); child.emit('close', 0) }
   const [a, b] = [cli.sources(['alpha']), cli.sources(['beta', 'alpha'])]
   await settle()
-  const late = cli.sources(['alpha'])
+  const late = cli.sources(['alpha']) // shares the running probe
+  const mixed = cli.sources(['alpha', 'gamma']) // only gamma starts a process
   await settle()
-  assert.deepEqual(spawn.calls.map(call => call.args.slice(1)), [['charts', 'source', '--project', 'alpha', '--project', 'beta', '--json'], ['charts', 'source', '--project', 'alpha', '--json']])
+  const probe = (...ids) => ['charts', 'source', ...ids.flatMap(id => ['--project', id]), '--json']
+  const spawned = () => spawn.calls.map(call => call.args.slice(1))
+  assert.deepEqual(spawned(), [probe('alpha', 'beta'), probe('gamma')])
+  // A notice ack moves no token, so the running probe stays shared; any other write ends that.
+  const ack = cli.run({ id: 'alpha', args: ['todo', 'notice', 'ack', '--lane', 'x', '--notice', 'n'] })
+  await settle()
+  const afterAck = cli.sources(['alpha'])
+  await settle()
+  assert.deepEqual(spawned().slice(2), [['todo', 'notice', 'ack', '--lane', 'x', '--notice', 'n']])
+  const written = cli.run({ id: 'alpha', args: ['todo', 'note', '1'] })
+  await settle()
+  const during = cli.sources(['alpha'])
+  await settle()
+  answer(open[3], '{}')
+  await written
+  const afterWrite = cli.sources(['alpha'])
+  await settle()
+  assert.deepEqual(spawned().slice(3).map(args => args[1]), ['note', 'source', 'source'], 'mid-write probe is not reused after the write')
   answer(open[0], '{"charts":{"alpha":"s1","beta":null}}')
-  answer(open[1], '{"charts":{"alpha":"s2"}}')
-  assert.deepEqual([[...await a], [...await b], [...await late]], [[['alpha', 's1']], [['beta', null], ['alpha', 's1']], [['alpha', 's2']]])
+  answer(open[1], '{"charts":{"gamma":null}}')
+  answer(open[2], '{}')
+  answer(open[4], '{"charts":{"alpha":"s2"}}')
+  answer(open[5], '{"charts":{"alpha":"s3"}}')
+  await ack
+  assert.deepEqual([[...await a], [...await b], [...await late], [...await mixed], [...await afterAck], [...await during], [...await afterWrite]],
+    [[['alpha', 's1']], [['beta', null], ['alpha', 's1']], [['alpha', 's1']], [['alpha', 's1'], ['gamma', null]], [['alpha', 's1']], [['alpha', 's2']], [['alpha', 's3']]])
 })
 
 test('cli: list callers without a kept copy join the running K1 read while another call runs', async t => {
@@ -1526,4 +1550,19 @@ test('F55: plan list of a chart removed after the last list is 404, not 503', as
   await core.deliver({}, effect)
   world.charts = ['beta']
   await assert.rejects(core.run({ from: 'bot-a', projectId: 'alpha', args: ['plan', 'list'] }, effect), { code: 'LATTICE_CHART_NOT_FOUND' })
+})
+
+test('dispatcher: quiesce waits for the ack queues and exit refuses while one runs (L11a)', async () => {
+  let release, busy = true
+  const drained = new Promise(resolve => { release = () => { busy = false; resolve() } })
+  const dispatcher = createLatticeDispatcher({ core: { drainAcks: () => drained, acksPending: () => busy } })
+  await dispatcher.control('initialize', { generation: 'builtin:fixture', mode: 'restore' })
+  let done = false
+  const quiesce = dispatcher.control('quiesce', {}).then(value => { done = true; return value })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(done, false)
+  release()
+  assert.deepEqual(await quiesce, { quiesced: true })
+  busy = true
+  await assert.rejects(dispatcher.control('exit', {}), { code: 'LATTICE_NOT_QUIESCED' })
 })

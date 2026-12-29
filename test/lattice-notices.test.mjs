@@ -30,7 +30,11 @@ function rig({ listed = [], ackFails = false } = {}) {
     if (delivery === 'throw') throw Object.assign(new Error('LATTICE_INVALID'), { code: 'LATTICE_INVALID' })
     return { delivery, deliveryId: delivery === 'refused' ? null : 'd1' }
   }
-  return { delivery: createNoticeDelivery({ run, log: line => logs.push(line) }), calls, sent, logs, world, effect, reads }
+  const real = createNoticeDelivery({ run, log: line => logs.push(line) })
+  // Acks run behind the call (README L11a); these tests read them once the queue is empty.
+  const settled = name => async (...args) => { const value = await real[name](...args); await real.idle(); return value }
+  const delivery = { ...real, afterRun: settled('afterRun'), deliverAll: settled('deliverAll'), deliverUnvisited: settled('deliverUnvisited') }
+  return { delivery, calls, sent, logs, world, effect, reads }
 }
 
 test('notices: a plain notice (no waiter) is acked with no message; a waiting lane is sent from the releasing Bot', async () => {
@@ -222,4 +226,34 @@ test('facade: deliver is one root call; a refusing (old) child is swallowed', as
   refuse = true
   assert.equal(await facade.deliver(), null)
   assert.deepEqual(calls, [['deliver', {}], ['deliver', {}]])
+})
+
+test('notices: an ack runs behind the call, one per chart at a time; queued ids are not queued twice and an acked notice is not sent again (L11a)', async () => {
+  const calls = [], sent = [], held = []
+  const run = (id, args) => { calls.push(args.slice(3).join(' ')); return new Promise(resolve => held.push(resolve)) }
+  const effect = async (method, params) => {
+    if (method === 'reminders.read') return { default: true, charts: {} }
+    if (method === 'messages.send') { sent.push(params.target); return { delivery: 'running', deliveryId: 'd' } }
+    throw new Error('old body')
+  }
+  const delivery = createNoticeDelivery({ run, log: () => {} })
+  const context = { from: 'bot-a', roster: roster(['bot-a', 'bot-b']), effect }
+  const first = notice('n1', 'bot-b', waits('bot-b'))
+  await delivery.afterRun('alpha', { notices: [first] }, context) // returns while the ack is still running
+  await delivery.afterRun('alpha', { notices: [first, notice('n2', 'bot-b')] }, context)
+  await delivery.afterRun('alpha', { notices: [notice('n2', 'bot-b'), notice('n3', 'bot-b')] }, context)
+  assert.deepEqual(calls, ['--lane bot-b --notice n1'])
+  assert.equal(delivery.busy(), true)
+  held.shift()()
+  while (!held.length) await new Promise(resolve => setImmediate(resolve))
+  held.shift()()
+  await delivery.idle()
+  assert.deepEqual(calls, ['--lane bot-b --notice n1', '--lane bot-b --notice n2,n3'])
+  // A list read before the ack landed still shows the notice: it is acked again, never sent again.
+  const again = delivery.afterRun('alpha', { notices: [first] }, context)
+  await again
+  held.shift()()
+  await delivery.idle()
+  assert.deepEqual(sent, ['bot-b'])
+  assert.equal(delivery.busy(), false)
 })
