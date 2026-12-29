@@ -74,7 +74,15 @@ internal sealed class LatticeDetailPanel : Border
         Links(detail);
         Record(detail, decision);
         FitTitle();
-        if (focused is not null) this.GetLogicalDescendants().OfType<Control>().FirstOrDefault(control => control.Tag as string == focused)?.Focus();
+        if (focused is not null && this.GetLogicalDescendants().OfType<Control>().FirstOrDefault(control => control.Tag as string == focused) is { } again) Refocus(again);
+    }
+    // Focusing a control asks the scroll viewer to bring it into view; restoring the focus of a redraw must leave the reading place alone.
+    private void Refocus(Control again)
+    {
+        EventHandler<RequestBringIntoViewEventArgs> stay = (_, e) => e.Handled = true;
+        body.AddHandler(RequestBringIntoViewEvent, stay);
+        again.Focus();
+        body.RemoveHandler(RequestBringIntoViewEvent, stay);
     }
 
     private void Header(LatticeDetail detail)
