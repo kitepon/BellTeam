@@ -1,11 +1,11 @@
 // Private IPC of the seat-clones child (docs/architecture/modules/seat-clones/README.md §1 "Child hosting").
 export const SEAT_CLONES_PROTOCOL_VERSION = 1
 export const SEAT_CLONES_STATE_COMPATIBILITY = Object.freeze({ state: 'seat-clones-v1' })
-export const SEAT_CLONES_METHODS = Object.freeze(['held', 'dispatch', 'leaseOf', 'bind', 'confirm', 'unbind', 'tick', 'onCloneTurn', 'foldAck',
+export const SEAT_CLONES_METHODS = Object.freeze(['held', 'dispatch', 'leaseOf', 'bind', 'confirm', 'unbind', 'tick', 'onCloneTurn',
   'stopAll', 'resumeAll', 'stopBot', 'releaseBot', 'removeBot', 'resolveSession', 'resolveTarget', 'listActive', 'onCloneWords'])
-export const SEAT_CLONES_EFFECTS = Object.freeze(['member.bot', 'member.cancelClone', 'lattice.taskStates', 'execution.runClone', 'execution.sendClone',
-  'execution.cloneStatus', 'execution.stopClone', 'execution.mainState', 'conversation.releaseCloneDeliveries', 'conversation.deliverFoldHandoff',
-  'workspace.createWorkspace', 'workspace.capture', 'workspace.cleanup', 'workspace.remove', 'observe.activeCounts', 'conversation.recordCloneTurn'])
+export const SEAT_CLONES_EFFECTS = Object.freeze(['member.bot', 'member.cancelClone', 'lattice.taskStates', 'lattice.taskNote', 'execution.runClone', 'execution.sendClone',
+  'execution.cloneStatus', 'execution.stopClone', 'conversation.releaseCloneDeliveries',
+  'workspace.createWorkspace', 'workspace.capture', 'workspace.integrate', 'workspace.cleanup', 'workspace.remove', 'observe.activeCounts', 'conversation.recordCloneTurn'])
 export const seatClonesError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const seatClonesObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
   && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => required.includes(key) || optional.includes(key))

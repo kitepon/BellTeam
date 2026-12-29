@@ -40,7 +40,6 @@ test('the manager runs in the child and reaches every neighbor through Body effe
     runClone: async input => { launches.push(input); return { accepted: true } },
     cloneStatus: async () => ({ state: 'live', turn: 'working' }),
     stopClone: async () => ({ result: 'absent' }),
-    mainState: async () => ({ running: true, lastTurnEndAt: 0 }),
   }
   const ends = [new EventEmitter(), new EventEmitter()]
   ends.forEach((end, i) => Object.assign(end, { connected: true, disconnect() { this.connected = false },
@@ -71,7 +70,6 @@ test('the manager runs in the child and reaches every neighbor through Body effe
   await facade.bind({ sessionName, taskKey: 'p/x/1' })
   await facade.confirm({ sessionName, taskKey: 'p/x/1' })
   assert.equal((await facade.leaseOf({ taskKey: 'p/x/1' })).cloneId, spawnedCloneId)
-  await assert.rejects(facade.foldAck({ botId: 'bot-a', cloneId: 'ffffffffffff' }), { code: 'CLONE_NOT_FOUND' })
   await facade.sweep()
   assert.deepEqual(facade.activeCounts(), { 'bot-a': 1 })
   assert.deepEqual(changes, [['bot-a']])
