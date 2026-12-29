@@ -1138,8 +1138,8 @@ struct LatticeGlyph: View {
 
     var body: some View {
         Image(systemName: status.symbol)
-            .symbolEffect(.pulse, options: .repeating, isActive: status == .blocked && !reduceMotion)
             .symbolEffect(.bounce, value: reduceMotion ? nil : completedAt)
+            .breathing(status == .blocked && !reduceMotion, low: 0.35, duration: 0.9)
             .accessibilityHidden(true)
     }
 }
@@ -1457,7 +1457,7 @@ struct LatticeRail: View {
             .background {
                 if item.ready && !item.working {
                     Circle().stroke(accent.opacity(0.35), lineWidth: 4).blur(radius: 1.5).frame(width: 54, height: 54)
-                        .phaseAnimator(reduceMotion ? [1.0] : [0.35, 1.0]) { view, phase in view.opacity(phase) } animation: { _ in .easeInOut(duration: 1.6) }
+                        .breathing(!reduceMotion, low: 0.35, duration: 1.6)
                 }
             }
             .overlay {

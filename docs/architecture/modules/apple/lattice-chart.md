@@ -150,7 +150,7 @@ screen-specの表をそのまま描く。図がある間は消さない（帯と
 
 ## 動き
 
-`screen-spec.md`「Motion」の数値を使う。札の状態の変化・新しい札・一覧の更新は`spring(response: 0.45, dampingFraction: 0.82)`（`LatticeChartModel.apply`と盤の`.animation(value: snapshot)`）。`LatticeEdgesLayer`の辺は`Canvas`で内容が変わった時だけ描き、前工程の粒はCore Animationの層が動かす（作業グラフと同じ作り。ブロックの辺は半分の速さ、接続中でない時と動きを減らす設定では層を外す）。間隔・移動時間・回転の数値は変えない。作業中の弧`LatticeWorkingArc`の回転もCore Animation（直径ぶんの枠を持ち、切り抜かず、層のbounds・positionを中央に置く）。粒と弧のアニメーションは`isRemovedOnCompletion = false`で、粒は内容（解決後の色を含む）が変わった分だけ作り直すので、`TimelineView`の刻みやタップで位相は戻らない。止まりの脈は`symbolEffect(.pulse)`、完了は`symbolEffect(.bounce)`＋`LatticeBloom`、着手可のレールの輪は`phaseAnimator`。動きを減らす設定では粒・回転・脈・花を出さず、0.2秒の切り替えだけにする。
+`screen-spec.md`「Motion」の数値を使う。札の状態の変化・新しい札・一覧の更新は`spring(response: 0.45, dampingFraction: 0.82)`（`LatticeChartModel.apply`と盤の`.animation(value: snapshot)`）。`LatticeEdgesLayer`の辺は`Canvas`で内容が変わった時だけ描き、前工程の粒はCore Animationの層が動かす（作業グラフと同じ作り。ブロックの辺は半分の速さ、接続中でない時と動きを減らす設定では層を外す）。間隔・移動時間・回転の数値は変えない。作業中の弧`LatticeWorkingArc`の回転もCore Animation（直径ぶんの枠を持ち、切り抜かず、層のbounds・positionを中央に置く）。粒と弧のアニメーションは`isRemovedOnCompletion = false`で、粒は内容（解決後の色を含む）が変わった分だけ作り直すので、`TimelineView`の刻みやタップで位相は戻らない。止まりの脈・着手可のレールの輪・仕事中の点（`BotPresenceDot`）の明滅はCore Animationの透明度（`View.breathing`）で、アプリは何も描き直さない。画面が変わらない間の繰り返しに`phaseAnimator`や繰り返しの`symbolEffect`は使わない（毎フレームアプリが描き直し、CPUを使い続ける）。完了は`symbolEffect(.bounce)`＋`LatticeBloom`。動きを減らす設定では粒・回転・脈・花を出さず、0.2秒の切り替えだけにする。
 
 ## 色
 
