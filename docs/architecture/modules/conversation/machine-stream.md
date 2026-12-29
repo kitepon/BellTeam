@@ -65,7 +65,7 @@ flowchart LR
 ## Storage and cursor (atomic by structure)
 
 `state/machine-stream/<botId>.jsonl`, one record per line, appended with one write per envelope:
-`{ seq, at, session, launch_id, cursor_after, line }` — `seq` counts per Bot from 1; `line` is the line string as received except for what is [slimmed](#stored-lines-are-slimmed-chore-main-server-disk-s1-n102-machine-stream-target-not-yet-implemented); only the last record of an envelope has `cursor_after` (the others `null`). The stored cursor is the last record that has one. On load a trailing run of records without `cursor_after` (a torn write) is cut off, so the cursor and the events never disagree. Open requests are derived from the log, not stored twice.
+`{ seq, at, session, launch_id, cursor_after, line }` — `seq` counts per Bot from 1; `line` is the line string as received except for what is [slimmed](#stored-lines-are-slimmed-feat-machine-stream-slim-i1-n102-implement); only the last record of an envelope has `cursor_after` (the others `null`). The stored cursor is the last record that has one. On load a trailing run of records without `cursor_after` (a torn write) is cut off, so the cursor and the events never disagree. Open requests are derived from the log, not stored twice.
 
 ## Codex machine stream and answers
 
@@ -357,9 +357,9 @@ stateDiagram-v2
 
 Heap bound per Bot: about `2 × WINDOW_RECORDS` records of rows plus the closed requests below the window (cards only, never `auto`) plus the checkpoints (one per 512 records); it no longer grows with the file.
 
-## Stored lines are slimmed (chore-main-server-disk, s1-n102-machine-stream; target, not yet implemented)
+## Stored lines are slimmed (feat-machine-stream-slim, i1-n102-implement)
 
-Measured on production 2026-12-29 23:2x JST (read only, sizes by kind, no content printed): `state/machine-stream` 36.8 GB in 437 files, no rotation, growing about 0.9 GB a day since 2026-11-21 (heavier lately). In the 8 largest files (12.0 GB): top-level `tool_use_result` (the supplier's second copy of a tool output) 38.6 %, image blocks 15.1 % (tool output over 32000 characters is only 0.4 %, so long text is never cut), `thinking_tokens` / `hook_started` / `hook_response` 15.7 %. No page, card, quote or cursor reads any of these. Removing them leaves 30-35 % of the bytes. Audit: Eternity CONDITIONAL_PASS on fa728b71d (M1-M5 applied below).
+Measured on production 2026-12-29 23:2x JST (read only, sizes by kind, no content printed): `state/machine-stream` 36.8 GB in 437 files before this change, no rotation, growing about 0.9 GB a day since 2026-11-21 (heavier lately). In the 8 largest files (12.0 GB): top-level `tool_use_result` (the supplier's second copy of a tool output) 38.6 %, image blocks 15.1 % (tool output over 32000 characters is only 0.4 %, so long text is never cut), `thinking_tokens` / `hook_started` / `hook_response` 15.7 %. No page, card, quote or cursor reads any of these. Removing them leaves 30-35 % of the bytes. Audit: Eternity CONDITIONAL_PASS on fa728b71d (M1-M5 applied below).
 
 ```mermaid
 flowchart LR
@@ -406,7 +406,7 @@ Existing files: `scripts/compact-machine-stream.mjs <liveDir> [--apply] [--only 
 | 3. check, still locked | same record count, same `seq` sequence, same last cursor; otherwise keep the original and exit non-zero |
 | 4. | rename over the live file (the history index rebuilds on the new inode) |
 
-A record is never removed, joined or renumbered. A background record becomes a `cursor` record with the same `seq`, `at`, `session`, `launch_id`, `cursor_after` and `harness` when present (`apply` builds the stored cursor from `session` and `launch_id`; without them execution would read the whole launch again). Unreadable lines and repeated `seq` values (a torn batch dropped only in memory) are copied as they are. A rerun changes nothing. One file at a time, so the free space needed is about one slimmed file (under 1 GB). The removed bytes do not come back.
+A record is never removed, joined or renumbered. A background record becomes a `cursor` record with the same `seq`, `at`, `session`, `launch_id`, `cursor_after` and `harness` when present (`apply` builds the stored cursor from `session` and `launch_id`; without them execution would read the whole launch again). Unreadable lines and repeated `seq` values (a torn batch dropped only in memory) are copied as they are. A rerun changes nothing. One file at a time, so the free space needed is about one slimmed file (under 1 GB). Run it as the user that owns the files (or root): it keeps each file's owner and mode, and fails that file when it cannot. Focused test: `test/machine-stream-slim.test.mjs`. The removed bytes do not come back.
 
 The write lock is held only for the tail, so the Bot's ingest, card answers and expiry keep running while a 1-2 GB file is rewritten. A page read that straddles the rename can come back short or not-found once; the next read rebuilds the index.
 
