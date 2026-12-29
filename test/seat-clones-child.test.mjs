@@ -16,7 +16,7 @@ import { openSendGate } from '../src/conversation/send-gate.mjs'
 import { cloneRefusal } from '../src/mcp-tools.mjs'
 import { createSeatClonesDispatcher } from '../src/seat-clones-dispatcher.mjs'
 import { createSeatClonesChildChannel, createSeatClonesParentChannel } from '../src/seat-clones-ipc.mjs'
-import { createCloneWorkspacePort, createSeatClonesEffects, createSeatClonesFacade } from '../src/seat-clones-parent.mjs'
+import { createActiveCounts, createCloneWorkspacePort, createSeatClonesEffects, createSeatClonesFacade } from '../src/seat-clones-parent.mjs'
 import { createChildPorts } from '../src/seat-clones/child-ports.mjs'
 import { createCloneManager } from '../src/seat-clones/manager.mjs'
 import { SEAT_HEADER, createSeatMcp } from '../src/seat-mcp.mjs'
@@ -46,16 +46,19 @@ test('the manager runs in the child and reaches every neighbor through Body effe
   ends.forEach((end, i) => Object.assign(end, { connected: true, disconnect() { this.connected = false },
     send: (message, done) => { setImmediate(() => ends[1 - i].emit('message', structuredClone(message))); done?.(); return true } }))
   const generation = 'test:1'
+  const activeCounts = createActiveCounts()
+  const changes = []
+  activeCounts.watch(botIds => changes.push(botIds))
   const channel = createSeatClonesParentChannel(ends[0], { generation, onEffect: createSeatClonesEffects({ bots, transport,
     lattice: () => ({ tasksState: async ({ taskKeys }) => ({ states: Object.fromEntries(taskKeys.map(key => [key, { status: 'ready', openWait: 'none', holderSession: null }])) }) }),
-    processWaits: () => ({ cancelClone: async () => ({ stopConfirmed: true }) }), conversation: {}, workspace: createCloneWorkspacePort({ bots }) }) })
+    processWaits: () => ({ cancelClone: async () => ({ stopConfirmed: true }) }), conversation: {}, workspace: createCloneWorkspacePort({ bots }), activeCounts }) })
   createSeatClonesChildChannel({ event: ends[1], versionId: null, dispatcher: createSeatClonesDispatcher({ createManager: ({ paused, effect }) =>
     createCloneManager({ stateFile: join(dir, 'state.json'), paused, log: () => {}, ...createChildPorts(effect) }) }) })
   await channel.control('initialize', { generation, mode: 'bootstrap', paused: false })
   await channel.ready
   await channel.control('resume')
   t.after(() => channel.dispose())
-  const facade = createSeatClonesFacade({ controller: { request: channel.request }, transport })
+  const facade = createSeatClonesFacade({ controller: { request: channel.request }, transport, activeCounts })
 
   const { spawnedCloneId } = await facade.dispatch({ botId: 'bot-a', mainRunning: true, nudgePrompt: 'ready tasks', readyTasks: [{ taskKey: 'p/x/1', conflict: 'clear' }] })
   assert.match(spawnedCloneId, /^[0-9a-f]{12}$/u)
@@ -70,6 +73,9 @@ test('the manager runs in the child and reaches every neighbor through Body effe
   assert.equal((await facade.leaseOf({ taskKey: 'p/x/1' })).cloneId, spawnedCloneId)
   await assert.rejects(facade.foldAck({ botId: 'bot-a', cloneId: 'ffffffffffff' }), { code: 'CLONE_NOT_FOUND' })
   await facade.sweep()
+  assert.deepEqual(facade.activeCounts(), { 'bot-a': 1 })
+  assert.deepEqual(changes, [['bot-a']])
+  assert.deepEqual(facade.addressableClones(), { 'bot-a': [{ cloneId: spawnedCloneId, number: 1 }] })
   await channel.control('quiesce', {}, 30_000)
 })
 
