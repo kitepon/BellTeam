@@ -133,13 +133,15 @@ export const AGAIN_MIN = [1, 5, 15]
 export const POST_TURN_COOLDOWN_MS = 60_000
 // A main seat that began working less than this ago may not have run `todo start` yet: no seat clone for it (Owner 2026-12-29). Self-exits by elapsed time.
 export const CLONE_WORKING_GRACE_MS = 50_000
+// A task created less than this ago may still be waiting for its creator's `todo start`: no seat clone for it (Owner 2026-12-29). Self-exits by elapsed time.
+export const CLONE_TASK_ADDED_GRACE_MS = 50_000
 export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
   unjudged = new Set(), independence = async () => null }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
   let recordDirty = false, selfRemoved = null
   const flush = async () => { if (recordDirty) { recordDirty = false; await news.write(record).catch(error => log(`lattice-news-record ${error?.code ?? 'FAILED'}`)) } }
-  for (const { projectId, createdBy, cards, focus } of charts) for (const card of cards) {
+  for (const { projectId, createdBy, cards, focus, sessions, addedAt } of charts) for (const card of cards) {
     if (card.state !== 'in-progress' && card.state !== 'ready') continue
     const bot = laneOf(card.lane)
     if (bot === 'owner') continue
@@ -149,7 +151,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     const key = bot ? null : `${projectId}\0${card.plan}\0${card.taskId}\0${card.lane ?? ''}\0${card.state}`
     if (key) { current.add(key); if (warned.get(key) === target) continue }
     lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, reassign: !bot, key, focus: focus?.get(`${card.plan}/${card.taskId}`),
-      session: charts.find(chart => chart.projectId === projectId).sessions?.get(card.id) ?? null }])
+      session: sessions?.get(card.id) ?? null, addedAt: addedAt?.get(card.id) ?? null }])
   }
   for (const { projectId, createdBy, auditPending = [] } of charts) for (const phase of auditPending) {
     const target = laneOf(phase.owner) ?? laneOf(createdBy)
@@ -264,6 +266,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   // An old body lacks the effect, and null or a future time is unknown: no grace (fail open).
   const workingSinceOf = ids => effect('turns.workingSince', { botIds: ids }).then(value => value.workingSince ?? {}, () => ({}))
   const warmingUp = since => { const nowMs = clock(); return typeof since === 'number' && Number.isFinite(since) && since >= 0 && since <= nowMs && nowMs - since < CLONE_WORKING_GRACE_MS }
+  const freshlyAdded = (at, nowMs) => { const ms = typeof at === 'string' ? Date.parse(at) : at; return typeof ms === 'number' && ms >= 0 && ms <= nowMs && nowMs - ms < CLONE_TASK_ADDED_GRACE_MS }
   for (const [bot] of order) {
     const clone = clones.get(bot)
     if (!clone) continue
@@ -271,7 +274,12 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     if (!open.size || claude.has(bot) && places <= 0) continue
     if (await effect('turns.read', { botIds: [bot] }).then(value => value.turns[bot], () => 'unknown') !== 'working') continue
     if (warmingUp((await workingSinceOf([bot]))[bot])) continue
-    const demand = await demandOf(readyOrder(clone.own).filter(entry => open.has(keyOf(entry))), clone.leased, charts, readConflicts)
+    const nowMs = clock()
+    const candidates = readyOrder(clone.own).filter(entry => open.has(keyOf(entry)))
+    const warming = new Set(candidates.filter(entry => freshlyAdded(entry.addedAt, nowMs)).map(keyOf))
+    const ready = candidates.filter(entry => !warming.has(keyOf(entry)))
+    if (!ready.length) continue
+    const demand = await demandOf(ready, clone.leased, charts, readConflicts, warming)
     if (!demand.length) continue
     const web = readFailed || geminiWeb.has(bot)
     const value = await effect('clones.dispatch', { botId: bot, mainRunning: true, allowSpawn: true, nudgePrompt: nudgeMessage(demand.map(item => item.entry), web), inProgressCloneTasks: [],
@@ -286,7 +294,8 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
 }
 
 // The demand tasks of the first plan (in the shared order) that has one: no conflict with an in-progress or leased task, one of each conflicting ready pair.
-async function demandOf(startable, leased, charts, readConflicts) {
+// A conflict partner of a `warming` (just created) task is held back too: a clone on it would block that task's `todo start`.
+async function demandOf(startable, leased, charts, readConflicts, warming) {
   const plans = new Map()
   for (const entry of startable) { const id = `${entry.projectId}/${entry.card.plan}`; plans.set(id, [...plans.get(id) ?? [], entry]) }
   for (const [planId, entries] of plans) {
@@ -300,7 +309,7 @@ async function demandOf(startable, leased, charts, readConflicts) {
         ...(read?.frontier?.serialize_pairs ?? []).filter(pair => pair.task_ids.includes(id)).map(pair => pair.task_ids.find(other => other !== id)),
         ...(read?.frontier?.conflicts_with_active ?? []).filter(item => item.ready_task_id === id).map(item => item.active_task_id),
       ])].map(other => `${planId}/${other}`)
-      if (partners.some(key => running.has(key) || leased.has(key) || chosen.has(key))) continue
+      if (partners.some(key => running.has(key) || leased.has(key) || warming.has(key) || chosen.has(key))) continue
       const judged = read?.coverage === 'verified' && !read.uncovered_active_task_ids?.length && !read.frontier.unknown.some(item => item.task_id === id)
       chosen.add(keyOf(entry))
       demand.push({ entry, conflict: partners.length ? { conflictsWith: partners } : judged ? 'clear' : 'unjudged' })

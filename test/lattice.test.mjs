@@ -310,6 +310,33 @@ test('projection: waits are oldest first, unknown time last', () => {
   assert.deepEqual(projectChart({ read: readOf([plan]), members: [] }).waits.map(wait => [wait.forCard, wait.since]), [['p1/c', at(20)], ['p1/a', at(30)]])
 })
 
+test('projection: task creation time is off the wire card; plan genesis is the fallback, a raw read has none', () => {
+  const tasks = [{ task_id: 'a' }, { task_id: 'b' }], states = [['a', 'pending'], ['b', 'pending']]
+  const plan = planMember({ tasks, states, events: [ev('add', 'a', 'bot-a', 7)] })
+  const times = member => { const result = projectChart({ read: readOf([member]), members: [] }); assert.ok(result.cards.every(card => !('addedAt' in card))); return [...result.addedAt] }
+  assert.deepEqual(times(plan), [['p1/a', at(7)]])
+  assert.deepEqual(times({ ...plan, plan_created_at: at(3), created_by: { at: at(4) } }), [['p1/a', at(7)], ['p1/b', at(3)]])
+  assert.deepEqual(times({ ...plan, created_by: { at: at(4) } }), [['p1/a', at(7)], ['p1/b', at(4)]])
+  const raw = projectChart({ read: { ...readOf([{ plan: plan.plan, snapshot: { tasks: plan.tasks }, plan_created_at: at(3) }]), state: 'unverified' }, members: [] })
+  assert.deepEqual([raw.cards.length, raw.addedAt.size], [2, 0])
+})
+
+test('core.nudge: the task-added clone grace runs on the injected clock', async () => {
+  const x = rig({ firstNudgeMs: 0 })
+  x.cli.reads.alpha = readOf([planMember({ tasks: [{ task_id: 't1', lane: 'bot-a' }], states: [['t1', 'pending']], events: [ev('add', 't1', 'bot-a', 0)] })])
+  x.cli.ready.alpha = ['t1']
+  let dispatched = 0
+  const effect = async method => method === 'members.list' ? { members: x.world.members } : method === 'schedules.read' ? { schedules: [] }
+    : method === 'turns.read' ? { turns: { 'bot-a': 'working' } } : method === 'turns.workingSince' ? { workingSince: { 'bot-a': 0 } }
+      : method === 'clones.held' ? { available: true, heldTaskKeys: [], leasedTaskKeys: [], openKeys: ['alpha/p1/t1'] }
+        : method === 'clones.dispatch' ? (dispatched++, { spawnedCloneId: null }) : {}
+  await x.core.nudge({ projectIds: ['alpha'] }, effect)
+  assert.equal(dispatched, 0)
+  x.clock.now += 50_000
+  await x.core.nudge({ projectIds: ['alpha'] }, effect)
+  assert.equal(dispatched, 1)
+})
+
 function rig(extra = {}) {
   const clock = { now: Date.parse('2026-11-11T10:00:00.000Z') }
   const reply = value => ({ exitCode: 0, stdout: JSON.stringify(value), stderr: '' })
