@@ -18,6 +18,8 @@ struct WorkspacePanelView: View {
     @State private var phase: Phase = .loading
     @State private var panel: PanelWebCache.Panel?
     @State private var reloadedAfterCrash = false
+    /// The finished page draws its own ×.
+    @State private var panelHasClose = false
 
     enum Phase: Equatable { case loading, ready, failed(String) }
 
@@ -38,12 +40,25 @@ struct WorkspacePanelView: View {
                     .padding().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            // Without the header the sheet's rounded corners would clip the panel's ≡ and ×.
+            .padding(.top, headerHidden && onClose == nil ? 16 : 0)
+            .background(headerHidden ? Self.panelBackground.ignoresSafeArea() : nil)
             .navigationTitle("ワークスペース")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("閉じる") { onClose?() ?? dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("閉じる") { close() } } }
+            .toolbar(headerHidden ? .hidden : .visible, for: .navigationBar)
         }
         .task { await open() }
     }
+
+    private var headerHidden: Bool { phase == .ready && panelHasClose }
+
+    /// The panel's own `--bg` (workspace panel CSS), so the inset looks like part of its top bar.
+    private static let panelBackground = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x14 / 255, green: 0x16 / 255, blue: 0x1F / 255, alpha: 1)
+        : UIColor(red: 0xF8 / 255, green: 0xF8 / 255, blue: 0xFB / 255, alpha: 1) })
+
+    private func close() { onClose?() ?? dismiss() }
 
     private var cacheKey: String { PanelWebCache.key(botId: botId, roomId: roomId, rail: rail) }
 
@@ -77,6 +92,9 @@ struct WorkspacePanelView: View {
             if reloadedAfterCrash { phase = .failed(URLError(.networkConnectionLost).localizedDescription) }
             else { reloadedAfterCrash = true; Task { await open() } }
         }
+        next.onHeader = { panelHasClose = $0 }
+        next.onClose = { close() }
+        panelHasClose = next.hasClose
         panel = next
         phase = .ready
     }
@@ -125,6 +143,10 @@ final class PanelWebCache {
         var onFailure: (String) -> Void = { _ in }
         var onTerminate: () -> Void = {}
         var onLoaded: ((Panel) -> Void)?
+        var onHeader: (Bool) -> Void = { _ in }
+        var onClose: () -> Void = {}
+        /// Judged from the page on show, so a login page or a link elsewhere brings the app's header back.
+        var hasClose: Bool { !refused && WorkspacePanelFrame.isPanel(webView.url, server: url) }
         private var refused = false
 
         init(url: URL, key: String, requestID: UUID, webDataStore: WKWebsiteDataStore) {
@@ -155,10 +177,17 @@ final class PanelWebCache {
             onFailure = { _ in }
             onTerminate = {}
             onLoaded = nil
+            onHeader = { _ in }
+            onClose = {}
         }
 
+        // The panel's × is a link to the close address: the main frame closes the app's frame, a preview iframe gets nothing.
         // A link to another site opens in the system browser; the panel stays on the server's origin.
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+            if let target = action.request.url, WorkspacePanelFrame.hostsClose(url), WorkspacePanelFrame.isClose(target, server: url) {
+                if action.targetFrame?.isMainFrame == true { onClose() }
+                return .cancel
+            }
             guard action.navigationType == .linkActivated, let target = action.request.url,
                   target.host != webView.url?.host else { return .allow }
             await UIApplication.shared.open(target)
@@ -166,13 +195,14 @@ final class PanelWebCache {
         }
 
         func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
-            if response.isForMainFrame, let http = response.response as? HTTPURLResponse, http.statusCode >= 400 { refused = true }
+            if response.isForMainFrame, let http = response.response as? HTTPURLResponse { refused = http.statusCode >= 400 }
             return .allow
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             if !refused { onLoaded?(self) }
             onLoaded = nil
+            onHeader(hasClose)
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { onTerminate() }

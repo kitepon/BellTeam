@@ -257,6 +257,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   const api = {
     epoch,
     resumeListRefresh() { listPaused = false },
+    drainAcks: () => notices.idle(),
+    acksPending: () => notices.busy(),
     async stopListRefresh() {
       listPaused = true
       pendingList = undefined

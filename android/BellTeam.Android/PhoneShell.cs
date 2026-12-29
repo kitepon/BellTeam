@@ -28,7 +28,9 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private readonly Button sheetSave = new() { Classes = { "plain" }, Background = BellTheme.ProminentFill, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 12, 0), Padding = new Thickness(16, 6), IsVisible = false };
     private ISheetSave? sheetSaving;
     // The "windows" of the linked Linux screens (approvals, chart, graph) are pages of this stack: Window.Show pushes one, Window.Close pops it.
-    private readonly Grid pageLayer = new() { Background = BellTheme.Canvas, IsVisible = false, RowDefinitions = new RowDefinitions("52,*") };
+    private readonly Grid pageLayer = new() { Background = BellTheme.Canvas, IsVisible = false, RowDefinitions = new RowDefinitions("Auto,*") };
+    private Grid pageHeader = null!;
+    private void ShowPageHeader() => pageHeader.IsVisible = pages.Count == 0 || pages[^1].Content is not WorkspacePanelPage { HeaderHidden: true };
     private readonly TextBlock pageTitle = new() { FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = BellTheme.Ink, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly ContentControl pageBody = new();
     private readonly List<Window> pages = [];
@@ -107,7 +109,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         MarkdownView.LinkFailed = message => model.ReportActionError(message);
         MarkdownView.OpenPath = path => _ = WorkspacePanel.OpenAsync(model, path);
         WorkspacePanel.AutoOpenBrowser(model);
-        WorkspacePanel.Show = address => { var key = WorkspacePanel.ShownFor; var panel = new Window { Title = LinuxStrings.Workspace_Title, Content = new WorkspacePanelPage(address) }; panel.Closed += (_, _) => WorkspacePanel.Closed(key, !switchingConversation); panel.Show(); };
+        WorkspacePanel.HostsClose = true;
+        WorkspacePanel.Show = address => { var key = WorkspacePanel.ShownFor; var page = new WorkspacePanelPage(address); var panel = new Window { Title = LinuxStrings.Workspace_Title, Content = page }; panel.Closed += (_, _) => WorkspacePanel.Closed(key, !switchingConversation); page.CloseRequested += panel.Close; page.HeaderChanged += ShowPageHeader; panel.Show(); };
         // Links in messages and guides open in the system browser (there is no shell to execute an address on Android).
         ExternalLink.Opener = uri => MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(uri.AbsoluteUri)));
         back = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
@@ -205,7 +208,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var pageBack = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
         Avalonia.Automation.AutomationProperties.SetName(pageBack, AndroidStrings.PhoneShell_A11y_Back);
         pageBack.Click += (_, _) => GoBackPage();
-        var pageHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Background = BellTheme.BandFill, Children = { pageBack, pageTitle } }; Grid.SetColumn(pageTitle, 1);
+        pageHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Background = BellTheme.BandFill, Children = { pageBack, pageTitle } }; Grid.SetColumn(pageTitle, 1);
         pageLayer.Children.Add(pageHeader); Grid.SetRow(pageBody, 1); pageLayer.Children.Add(pageBody);
         root.Child = new Grid { Children = { column, pageLayer, startupHost, sheetLayer, galleryLayer, deletedLayer } };
         Content = root;
@@ -352,9 +355,9 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     {
         UpdateViewing();
         if (pages.Count == 0) { pageBody.Content = null; pageLayer.IsVisible = false; return; }
-        var top = pages[^1]; pageTitle.Text = top.Title ?? ""; pageBody.Content = top; pageLayer.IsVisible = true; Place();
+        var top = pages[^1]; pageTitle.Text = top.Title ?? ""; pageBody.Content = top; ShowPageHeader(); pageLayer.IsVisible = true; Place();
     }
-    private void GoBackPage() { if (pages.Count == 0) return; var top = pages[^1]; if (top is IPageBack back && back.GoBack()) return; top.Close(); }
+    private void GoBackPage() { if (pages.Count == 0) return; var top = pages[^1]; if (top is IPageBack back && back.GoBack() || top.Content is IPageBack inside && inside.GoBack()) return; top.Close(); }
     private void CloseAllPages() { foreach (var window in pages.ToArray()) window.Close(); }
     // Opening another conversation closes the panel page without the user closing it: its open state stays, and returning to that conversation reopens it.
     private bool switchingConversation;

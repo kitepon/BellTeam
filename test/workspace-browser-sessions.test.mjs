@@ -79,7 +79,8 @@ test('close failure is a toast, the list is untouched', async () => {
 })
 
 test('tab chips send closeTab only when the session has 2+ tabs, and never shadow the translator', () => {
-  assert.match(JS, /if \(msg\.tabs\.length > 1\) strip\.appendChild\(closeChipButton\(t\('browser\.closeTab'\), \(\) => sendBrowserWs\(\{ type: 'closeTab', targetId: tab\.targetId \}\)\)\)/)
+  assert.match(JS, /for \(const tab of \(msg\.tabs\?\.length > 1 \? msg\.tabs : \[\]\)\)/) // one page shows no chip
+  assert.match(JS, /strip\.appendChild\(closeChipButton\(t\('browser\.closeTab'\), \(\) => sendBrowserWs\(\{ type: 'closeTab', targetId: tab\.targetId \}\)\)\)/)
   assert.doesNotMatch(JS, /for \(const t of /)
 })
 
