@@ -73,6 +73,10 @@ export function createExecutionFacade({ getController, client, membersAdmission,
   result.transport.lastTurnEndedAt = botId => {
     try { const at = current().project({ method: 'transport.lastTurnEndedAt', args: [botId] }); return Number.isFinite(at) ? at : null } catch { return null }
   }
+  // current-work.md "Working since": epoch ms the seat entered working, or null (not working, older engine): the clone grace then fails open.
+  result.transport.workingSince = botId => {
+    try { const at = current().project({ method: 'transport.workingSince', args: [botId] }); return Number.isFinite(at) && at >= 0 ? at : null } catch { return null }
+  }
   // after_turn (current-work.md): every currentTurn change per listener, over the exchange-surviving queue stream.
   result.transport.watchCurrentTurn = listener => watchCurrentTurn(watchQueue,
     botId => current().project({ method: 'transport.currentTurn', args: [botId, { startedAt: true }] }), listener)
