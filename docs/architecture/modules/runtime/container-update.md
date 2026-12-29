@@ -197,3 +197,32 @@ flowchart LR
 ```
 
 Impact: `scripts/container-update-host.py` (`fetch_publication`, `_refresh_catalog`) and its test. The host copy is installed from the body image, so this takes effect with the next approved body swap; until then the running host keeps the single read and recovers on the next timer/check that reaches GitHub cleanly.
+
+## Catalog lookup cost (2026-12-29, design for audit)
+
+Root cause (Enikk, bug-web-gateway-swap-eagain-20261229): `Updater.catalog(requested)` reads `installation.json` of every directory in `catalog/releases` on every call, only to prove that no release newer than `state.json` is on disk. With 725 releases one call costs 104-233 ms; 13 parallel calls per `GET /api/updates` throttle the CPU and `update.sock` backs up (EAGAIN).
+
+Change: keep the guard and its place, remember what each directory already told us.
+
+```mermaid
+flowchart LR
+  L[catalog lookup] --> S[read state.json]
+  L --> D[list catalog/releases names]
+  D -->|name not in memo| R[read installation.json once] --> M[(memo: name -> publishedAt, process memory)]
+  D -->|name in memo| M
+  M --> G{publishedAt <= state.publishedAt}
+  G -->|no| E[HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE]
+  G -->|yes| C[read and hash the requested catalog, as today]
+```
+
+| Contract | |
+| --- | --- |
+| Owner of the memo | the `Updater` instance; empty at process start, so the first lookup validates every directory as today |
+| Why it cannot go stale | a directory name is the SHA-256 of its `catalog.json`; `publishedAt` is a function of those bytes, and the directory is published whole and read-only (0555 / files 0444) |
+| New or half-committed directory | its name is not in the memo, so it is read on the next lookup: the guard fires exactly as today and clears when a refresh writes `state.json` |
+| Failed read | nothing is remembered; the same error is raised again next time |
+| Removed directory | not listed, so never consulted |
+| Threads | entries are written once with equal values; no lock |
+| Cost | one directory listing per lookup (about 1 ms at 725 names) plus one read per new release |
+
+Not changed: the on-disk layout, `accept_catalog`, the checks on the requested catalog, error codes. Retention of old release directories is out of scope (ledger and pointers refer to older catalog ids). Test: one focused case in `test/container-update-host.test.py` (second lookup reads no other `installation.json`; a newer directory added afterwards still raises the guard). Ships with the Body / host updater release.
