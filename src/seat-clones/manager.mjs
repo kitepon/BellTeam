@@ -221,10 +221,9 @@ export async function createCloneManager({ stateFile, members, lattice, executio
 
   const outcome = async (clone, state, error) => {
     if (data.clones[clone.cloneId] !== clone) return
-    // Before the state check: a bind may have moved the clone to running already.
-    if (!error) stamp(clone.botId)
     if (clone.state !== state) return
     if (!error) {
+      stamp(clone.botId)
       if (state === 'resuming') clone.zeroTurnLaunches = clone.turnsSinceLaunch ? 0 : clone.zeroTurnLaunches + 1
       clone.turnsSinceLaunch = 0
       return move(clone, 'running')

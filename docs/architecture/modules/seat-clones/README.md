@@ -247,7 +247,7 @@ Code owners: child publish and facade cache `seat-clones`; `/api/bots` field `me
      | Event | `spawns[botId].at` |
      | --- | --- |
      | `dispatch` spawns a clone | now (also covers a launch still in flight) |
-     | a launch or resume succeeds (the seat began to work), also when a `bind` already moved the clone to `running` | now |
+     | a launch or resume succeeds (the seat began to work) | now |
      | a launch whose outcome stayed unknown is later found `live` by a tick (also after a restart while `spawning` / `resuming`) | now |
      | a standby clone is reused | now |
      | its send succeeds | now |
@@ -260,7 +260,7 @@ Code owners: child publish and facade cache `seat-clones`; `/api/bots` field `me
 
    `lattice` calls `held` once per Bot per tick with the ready keys of all its charts, and `dispatch` at most once per Bot per tick, with the demand tasks of one plan.
 
-   **(R1) Offered but never taken**: when a clone folds with no binding ever confirmed (a `bind` that was refused by the store and unbound does not count), the `ready` keys it was offered do not count as demand for 1, then 5, then 15 min (the Owner-approved repeat steps of the nudge, `AGAIN_MIN`). A key leaving `ready` resets it; a key not offered before counts at once. Persisted next to the last spawn time. Any finished turn, failed ones included, counts as a completed turn. A definite `CLONE_UNSUPPORTED` or `CLONE_LAUNCH_FAILED` while `spawning` backs off its offered keys the same way; `CLONE_LAUNCH_HELD_*`, `BOT_RATE_LIMIT_WAIT` and `AI_STOPPED` do not.
+   **(R1) Offered but never taken**: when a clone folds with no binding ever confirmed (a `bind` that was refused by the store and unbound does not count), the `ready` keys it was offered do not count as demand for 1, then 5, then 15 min (the Owner-approved repeat steps of the nudge, `AGAIN_MIN`). A key leaving `ready` resets it; a key not offered before counts at once. Persisted next to the latest clone start. Any finished turn, failed ones included, counts as a completed turn. A definite `CLONE_UNSUPPORTED` or `CLONE_LAUNCH_FAILED` while `spawning` backs off its offered keys the same way; `CLONE_LAUNCH_HELD_*`, `BOT_RATE_LIMIT_WAIT` and `AI_STOPPED` do not.
 2. **Binding by `todo start`**: a clone starts with `taskKeys: []`. `bind` (SC3 lease) leases each task it starts and `confirm` records that the start succeeded. The lease, checked inside the chart lock, arbitrates concurrent starts; nothing is pre-assigned. `held` also binds any `inProgressCloneTasks` entry whose `sessionName` is a running clone (repairs a lost call).
 3. **Unconfirmed bindings**: a binding is confirmed by `confirm`, or (repair for a lost call) once `SC1b` shows the clone as `holderSession`, or any status other than `ready`. An unconfirmed binding that still reads `ready` with no holder 10 minutes after `bind`, with the clone idle, is dropped (the write never landed).
 4. **When a bound task has ended**: `done`/`retired`; `openWait == "other_wait"`; `pending`/`blocked` without an own process wait; or confirmed and `ready` again with no holder (**handed back**). An own process wait and an unconfirmed `ready` are never ended.
