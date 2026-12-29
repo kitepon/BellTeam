@@ -357,6 +357,47 @@ stateDiagram-v2
 
 Heap bound per Bot: about `2 × WINDOW_RECORDS` records of rows plus the closed requests below the window (cards only, never `auto`) plus the checkpoints (one per 512 records); it no longer grows with the file.
 
+## Stored lines are slimmed (chore-main-server-disk, s1-n102-machine-stream; target, not yet implemented)
+
+Measured on production 2026-12-29 23:2x JST (read only, sizes by kind, no content printed): `state/machine-stream` 36.8 GB in 437 files, no rotation, growing about 0.9 GB a day since 2026-11-21 (heavier lately). In the 8 largest files (12.0 GB): top-level `tool_use_result` (the supplier's second copy of a tool output) 38.6 %, image blocks and tool output over 32000 characters 15.5 %, `thinking_tokens` / `hook_started` / `hook_response` 15.7 %. No page, card, quote or cursor reads any of these. Removing them leaves 30-35 % of the bytes.
+
+```mermaid
+flowchart LR
+  Env["ingest envelope (execution)"] --> Slim["slim(line, harness)"]
+  Slim -->|"kept line, smaller"| Seq["assign seq, last record carries cursor_after"]
+  Slim -->|"background line: no record"| Seq
+  Seq -->|"whole batch dropped: one cursor record"| File["state/machine-stream/<botId>.jsonl"]
+  Seq --> File
+  Old["existing file"] -->|"compact CLI: write lock, same seq, atomic rename"| File
+  File --> Readers["initialize / page / line / rowSource (unchanged)"]
+```
+
+`slim` acts only on Claude lines (`harness` absent or `claude-machine`; Codex and ACP outputs are 0.2 % and stay byte for byte):
+
+| Line | Stored as |
+| --- | --- |
+| `user` with `tool_use_result` | the same line without that field |
+| image block inside `tool_result.content` | `{"type":"text","text":"[image omitted: N KB]"}` |
+| a string inside `tool_result.content` over 32000 characters | cut to 32000 (above `ROW_TEXT_MAX` 20000, so the row and its `truncated` flag are the same) |
+| `system` with subtype `thinking_tokens`, `hook_started`, `hook_response` | not stored |
+| everything else (assistant, user text, control lines, result, not-JSON) | unchanged. A pending card's `input` is sent back to the seat, so it is never cut |
+
+Cursor contract: unchanged. `cursor_after` moves to the last stored record; a batch with nothing left writes the existing `cursor` record, so execution never gets a `resync` from slimming.
+
+Reader impact:
+
+| Reader | Effect |
+| --- | --- |
+| Bot page, room log, quote, forward, work status | same rows; an image result shows the placeholder instead of cut base64 |
+| `GET /machine-events/:seq` (the app's whole raw line) | the slimmed line: no `tool_use_result`, at most 32000 characters per tool output |
+| `omit` table | hooks and `thinking_tokens` can no longer be brought back by editing the table |
+| execution | none (it asks `seatStream.cursor` only) |
+| `restore-machine-stream.mjs` | refuses a compacted live file against an unslimmed archive (`differs between archive and live`), writing nothing |
+
+Existing files: `scripts/compact-machine-stream.mjs <liveDir> [--apply] [--only bot-a,bot-b]` applies the same `slim`. Report mode writes nothing. Apply holds `withMachineStreamWriteLock`, writes a sibling file and renames it over the live one (the history index already rebuilds on a new inode). A record keeps its `seq`, so row ids, cursors and paging are unchanged; a background record becomes a `cursor` record with the same `seq`, `at` and `cursor_after`. Load then drops a torn trailing batch by `cursor_after === null` for either record type. One file at a time, so the free space needed is about one slimmed file (under 1 GB). It removes bytes for good: it runs once, after the ingest change is live and the Owner side has accepted the loss above.
+
+Bound: a stored tool output is bounded and nothing unread is kept; the total still grows with chat activity (about 0.3 GB a day at the measured rate). A fixed total size needs a retention period that drops old rows from the Bot screen; that is an Owner decision and is not part of this design.
+
 ## Data ownership
 
 | Datum | Owner | Lifetime |
