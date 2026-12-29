@@ -24,11 +24,6 @@ const ROOM_DEFINITION_READERS = new Set(['get_room', 'create_room', 'update_room
 
 export const bellTeamTools = Object.freeze([
   {
-    name: 'clone_fold_ack',
-    description: '終了した分身の成果物を本体の席が取り込んだ後に閉じる。引き継ぎの本文にある cloneId を指定する。分身の作業フォルダはこの後に片付けられる。deleteBranches は未マージの clone/ ブランチも消す時だけ true。',
-    inputSchema: objectSchema({ cloneId: { type: 'string', pattern: '^[0-9a-f]{12}$' }, deleteBranches: { type: 'boolean' } }, ['cloneId']),
-  },
-  {
     name: 'list_models',
     description: 'BellTeam内蔵のCLIが今返すモデルとエフォートをAitermから取得する。harness省略時は5種すべて。取得に失敗したCLIはerrorに理由を返す。AIのターンは起こさない。',
     inputSchema: objectSchema({ harness: { type: 'string', enum: ['claude', 'codex', 'grok', 'cursor', 'antigravity'] } }),
@@ -137,7 +132,7 @@ export const bellTeamTools = Object.freeze([
 // These tools always do (AGENTS.md/CLAUDE.md rewrite, docs, previous-session.md, project create/remove);
 // the store writers only in scope personal. Everything else stays open to a fork.
 // use_secret runs a command in the Bot's project.
-const PROJECT_WRITERS = new Set(['clone_fold_ack', 'use_secret', 'write_member_doc', 'update_self', 'update_bot', 'set_avatar', 'set_fast_mode', 'restart_session', 'create_bot', 'delete_bot', 'browser_download'])
+const PROJECT_WRITERS = new Set(['use_secret', 'write_member_doc', 'update_self', 'update_bot', 'set_avatar', 'set_fast_mode', 'restart_session', 'create_bot', 'delete_bot', 'browser_download'])
 const PERSONAL_STORE_WRITERS = new Set(['remember', 'revise_memory', 'pin_memory', 'consolidate_growth', 'record_knowledge'])
 export const forkWritesProject = (name, args = {}) =>
   PROJECT_WRITERS.has(name) || (PERSONAL_STORE_WRITERS.has(name) && args?.scope !== 'shared')
@@ -212,12 +207,6 @@ async function runBellTeamTool(context) {
     return { ...result, bot: { ...result.bot, currentWork: readCurrentWork(context, bot), currentWorkBinding: readCurrentWorkBinding(context.currentWorkBinding, bot) } }
   }
   if (name === 'list_models') return getModels(args.harness)
-  if (name === 'clone_fold_ack') {
-    if (context.fork || clone) throw new Error('CLONE_MAIN_MUTATION_REFUSED: clone_fold_ack')
-    const seatClones = context.seatClones?.()
-    if (!seatClones) throw Object.assign(new Error('SEAT_CLONES_UNAVAILABLE'), { code: 'SEAT_CLONES_UNAVAILABLE', status: 503 })
-    return seatClones.foldAck({ botId: from, cloneId: args.cloneId, deleteBranches: args.deleteBranches === true })
-  }
   // 認証仲介: the seat Bot ID is the one the caller resolved (no Bot ID in the arguments); fork seats are refused (secret exposure and project writes from read-only inquiries); a module that is not serving answers outcome error.
   if (Object.hasOwn(authMediationToolHandlers, name)) {
     if (context.fork) throw Object.assign(new Error('AUTH_MEDIATION_NOT_ALLOWED'), { code: 'AUTH_MEDIATION_NOT_ALLOWED', status: 403 })

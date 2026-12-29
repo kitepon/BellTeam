@@ -655,3 +655,9 @@ test('close waits for the seat writes already accepted, queued ones too, and tak
   await closing
   await Promise.all(writes)
 })
+
+test('tasksNote writes through tasks.note and turns a refusal into a permanent error', async () => {
+  const f = fixture({ respond: (method, params) => method === 'tasks.note' ? (params.taskKey === 'p/x/1' ? { ok: true } : { refused: 'TASK_UNKNOWN' }) : null })
+  assert.deepEqual(await f.facade.tasksNote({ botId: 'bot-a', taskKey: 'p/x/1', text: 'folded' }), { ok: true })
+  await assert.rejects(f.facade.tasksNote({ botId: 'bot-a', taskKey: 'p/x/2', text: 'folded' }), { code: 'TASK_UNKNOWN', permanent: true })
+})

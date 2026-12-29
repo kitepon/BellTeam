@@ -154,7 +154,6 @@ test('seat MCP resolves a clone by the live registry, counts it apart and allows
   assert.equal(cloneRefusal('auth_exec', { cwd: `${clone.cloneDir}/out` }, clone), false)
   assert.equal(cloneRefusal('auth_exec', { cwd: `${clone.cloneDir}/../x` }, clone), true)
   assert.equal(cloneRefusal('auth_exec', {}, clone), true)
-  assert.equal(cloneRefusal('clone_fold_ack', {}, clone), true)
 })
 
 test('without a clone-capable engine nothing is offered, dispatched or watched, and a swapped engine is watched again', async () => {

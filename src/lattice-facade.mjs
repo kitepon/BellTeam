@@ -224,6 +224,13 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     chart: projectId => call('chart', { projectId }),
     // SC1b: the tasks seat-clones leases.
     tasksState: ({ taskKeys }) => call('tasks.state', { taskKeys }),
+    // SC1c: seat-clones writes a fold result on the task. A refusal is permanent; any other failure is retried by the child.
+    async tasksNote({ botId, taskKey, text }) {
+      const value = await call('tasks.note', { botId, taskKey, text })
+      if (value.refused) throw Object.assign(new Error(value.refused), { code: value.refused, permanent: true })
+      pushChart(taskKey.split('/')[0])
+      return value
+    },
     // One page of the closed trees' finished cards (README L24, a457); before = a previous page's `next` or null, limit 1-100.
     history: ({ projectId, before = null, limit = 50 }) => call('history', { projectId, before, limit }),
     async run({ from, projectId, args, input = null, name, session }, { waitForCompletion = false, signal } = {}) {
