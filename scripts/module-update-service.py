@@ -463,6 +463,9 @@ def serve(updater, socket_directory):
         # refresh.json records the failure, the accepted catalog (if any) keeps serving, and the loop below retries.
         try: host.refresh_catalog(updater); failed = False
         except Exception: failed = True
+        # Fill the release memo before any request can queue on the socket; a failure here is reported by the lookup itself.
+        try: updater.catalog(host.read_json(updater.prefix / 'catalog/state.json', updater.uid, host.CATALOG_LIMIT)['catalogSha256'])
+        except Exception: pass
         path = socket_directory / 'update.sock'
         if os.path.lexists(path):
             info = path.lstat()
