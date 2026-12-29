@@ -1235,11 +1235,11 @@ Please set this up for me</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} days</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>No expiration</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Data older than the retention period will be deleted. This cannot be undone.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data older than the retention period will be copied to the destination, verified, then deleted from this server. Downloaded libraries and build artifacts will be deleted without copying. Anyone with access to the destination can read the data. The destination copy may be the only copy left.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. The copy there may be the only one. The authentication audit records (callers, item names, folders, API paths; no secret values) are copied there too.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Older chat history will no longer appear on screen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Unused working folders will be moved to the destination. Bots will restore them when needed.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Details and notes of finished plans older than the period are removed; titles and dates stay. A copy in a chart's Git history remains.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nothing was deleted. Reason: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nothing is being deleted: {0}. Authentication audit records still expire after 90 days.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Save</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS settings</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

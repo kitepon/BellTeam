@@ -1235,11 +1235,11 @@ Das möchte ich einrichten</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} Tage</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Unbegrenzt</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Ältere Daten werden nach Ablauf der Frist unwiderruflich gelöscht.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Nach Ablauf der Frist werden die Daten an den Zielort kopiert und nach Prüfung der Kopie von diesem Server gelöscht. Heruntergeladene Bibliotheken und erzeugte Dateien werden ohne Kopie gelöscht. Wer auf den Zielort zugreifen kann, kann die Inhalte lesen. Die Kopie am Zielort ist möglicherweise die einzige verbleibende Kopie.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Ältere Daten werden nach Ablauf der Frist ans Speicherziel kopiert, geprüft und dann von diesem Server gelöscht. Heruntergeladene Bibliotheken und generierte Dateien werden ohne Kopie gelöscht. Wer Zugriff auf das Speicherziel hat, kann die Inhalte lesen. Die Kopie dort kann die einzige Sicherung sein. Auch die Prüfprotokolle zur Authentifizierung (Aufrufer, Eintragsname, Ordner, API-Pfad, keine geheimen Werte) werden dorthin kopiert.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Ältere Chatverläufe werden nicht mehr angezeigt.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ungenutzte Arbeitsordner werden an den Zielort verschoben. Der Bot holt sie bei Bedarf zurück.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Nach Ablauf der Frist werden Details und Notizen abgeschlossener Aufgaben entfernt. Titel und Datum bleiben erhalten, ebenso die Kopien im Git-Verlauf des Plans.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nichts gelöscht. Grund: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nichts gelöscht. Grund: {0}. Die Prüfprotokolle zur Authentifizierung werden jedoch nach 90 Tagen gelöscht.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Speichern</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-Einstellungen</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

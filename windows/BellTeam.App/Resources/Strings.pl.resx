@@ -1235,11 +1235,11 @@ Chcę to skonfigurować</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dni</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Bezterminowo</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Dane starsze niż wskazany okres zostaną usunięte. Tej operacji nie można cofnąć.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Dane starsze niż wskazany okres zostaną skopiowane do miejsca docelowego, a po weryfikacji usunięte z tego serwera. Pobrane biblioteki i wygenerowane pliki zostaną usunięte bez kopiowania. Każdy, kto ma dostęp do miejsca docelowego, może odczytać dane. Kopia w miejscu docelowym może być jedyną zachowaną kopią.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Dane starsze niż podany okres zostaną skopiowane do miejsca docelowego, a po sprawdzeniu usunięte z tego serwera. Pobrane biblioteki i wygenerowane pliki zostaną usunięte bez kopiowania. Każdy, kto ma dostęp do miejsca docelowego, może odczytać jego zawartość. Zapisana tam kopia może być jedyną kopią zapasową. Do miejsca docelowego trafią też dzienniki audytu uwierzytelniania (źródło wywołania, nazwa elementu, folder i ścieżka API, bez wartości poufnych).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Starsza historia rozmów nie będzie już widoczna na ekranie.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nieużywane foldery robocze zostaną przeniesione do miejsca docelowego. W razie potrzeby Bot je przywróci.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Po upływie tego okresu usuwane są szczegóły i notatki ukończonych zadań. Tytuły i daty pozostają. Kopie w historii Git wykresu są zachowywane.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nic nie usunięto. Powód: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Niczego nie usunięto. Powód: {0}. Dzienniki audytu uwierzytelniania są jednak usuwane po 90 dniach.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Zapisz</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Ustawienia NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Serwer</value></data>

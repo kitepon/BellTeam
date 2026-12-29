@@ -1235,11 +1235,11 @@
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} ദിവസം</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>കാലപരിധിയില്ല</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>നിശ്ചിത കാലയളവിനേക്കാൾ പഴയ ഡാറ്റ ഇല്ലാതാക്കും. ഇത് പഴയപടിയാക്കാനാകില്ല.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>നിശ്ചിത കാലയളവിനേക്കാൾ പഴയ ഡാറ്റ സംഭരണസ്ഥലത്തേക്ക് പകർത്തി പരിശോധിച്ച ശേഷം ഈ സെർവറിൽ നിന്ന് ഇല്ലാതാക്കും. ഡൗൺലോഡ് ചെയ്ത ലൈബ്രറികളും സൃഷ്ടിച്ച ഫയലുകളും പകർത്താതെ ഇല്ലാതാക്കും. സംഭരണസ്ഥലം തുറക്കാനാകുന്നവർക്ക് ഉള്ളടക്കം വായിക്കാം. അവിടെയുള്ള പകർപ്പ് മാത്രമായിരിക്കാം ശേഷിക്കുന്നത്.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>നിശ്ചിത കാലയളവിലും പഴയ ഡാറ്റ സംഭരണസ്ഥലത്തേക്ക് പകർത്തി പരിശോധിച്ച ശേഷം ഈ സെർവറിൽ നിന്ന് നീക്കും. ഡൗൺലോഡ് ചെയ്ത ലൈബ്രറികളും സൃഷ്ടിച്ച ഫയലുകളും പകർത്താതെ നീക്കും. സംഭരണസ്ഥലം തുറക്കാനാകുന്നവർക്ക് ഉള്ളടക്കം വായിക്കാം. അവിടെയുള്ള പകർപ്പ് മാത്രമാകാം ശേഷിക്കുന്നത്. പ്രാമാണീകരണ ഓഡിറ്റ് രേഖകളും (വിളിച്ച ഉറവിടം, ഇനത്തിന്റെ പേര്, ഫോൾഡർ, API പാത എന്നിവ. രഹസ്യ മൂല്യങ്ങൾ ഉൾപ്പെടില്ല) സംഭരണസ്ഥലത്തേക്ക് പകർത്തും.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>പഴയ ചാറ്റ് ചരിത്രം ഇനി സ്ക്രീനിൽ കാണില്ല.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ഉപയോഗിക്കാത്ത പ്രവർത്തന ഫോൾഡറുകൾ സംഭരണസ്ഥലത്തേക്ക് മാറ്റും. ആവശ്യം വരുമ്പോൾ Bot തിരികെ കൊണ്ടുവരും.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>കാലാവധി കഴിഞ്ഞാൽ പൂർത്തിയായ ടാസ്കുകളുടെ വിശദാംശങ്ങളും കുറിപ്പുകളും നീക്കം ചെയ്യും. ശീർഷകവും തീയതിയും നിലനിൽക്കും. ചാർട്ടിന്റെ Git ചരിത്രത്തിലെ പകർപ്പുകളും നിലനിൽക്കും.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>ഒന്നും ഇല്ലാതാക്കിയിട്ടില്ല. കാരണം: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ഒന്നും നീക്കിയിട്ടില്ല. കാരണം: {0}. എന്നാൽ പ്രാമാണീകരണ ഓഡിറ്റ് രേഖകൾ 90 ദിവസം കഴിഞ്ഞാൽ നീക്കും.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>സംരക്ഷിക്കുക</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS ക്രമീകരണങ്ങൾ</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>സെർവർ</value></data>

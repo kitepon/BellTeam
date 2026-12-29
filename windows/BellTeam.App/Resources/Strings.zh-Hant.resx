@@ -1235,11 +1235,11 @@
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} 天</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>無期限</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>超過保留期限的資料將會刪除，且無法復原。</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>超過保留期限的資料會複製到儲存位置，確認後再從此伺服器刪除。已下載的程式庫與產出檔案會直接刪除，不會複製。能存取儲存位置的人都能讀取內容。儲存位置中的副本可能是唯一的備份。</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>超過保留期限的資料會複製到儲存位置，確認後再從此伺服器刪除。已下載的程式庫和產生的檔案會直接刪除，不會複製。能開啟儲存位置的人都能讀取內容。儲存位置的副本可能是唯一的備份。驗證稽核記錄（呼叫來源、項目名稱、資料夾、API 路徑，不含機密值）也會複製到儲存位置。</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>舊對話記錄將不再顯示於畫面上。</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>未使用的工作資料夾會移至儲存位置。需要時 Bot 會將其移回。</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>已完成的任務超過保留期限後，將移除詳細資料與備註，保留標題與日期。工程圖的 Git 歷程記錄中仍會保留副本。</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>未刪除任何資料。原因：{0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>未刪除任何資料。原因: {0}。但驗證稽核記錄會在 90 天後刪除。</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>儲存</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS 設定</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>伺服器</value></data>

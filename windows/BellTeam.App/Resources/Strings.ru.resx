@@ -1235,11 +1235,11 @@
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} дн.</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Бессрочно</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Данные старше указанного срока будут удалены безвозвратно.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Данные старше указанного срока будут скопированы в хранилище и после проверки удалены с этого сервера. Загруженные библиотеки и артефакты будут удалены без копирования. Все, у кого есть доступ к хранилищу, смогут прочитать данные. Копия в хранилище может оказаться единственной.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Данные старше указанного срока будут скопированы в место хранения и после проверки удалены с этого сервера. Загруженные библиотеки и созданные файлы будут удалены без копирования. Содержимое доступно всем, у кого есть доступ к месту хранения. Копия там может оказаться единственной. Журнал аудита аутентификации (источник вызова, имя элемента, папка, путь API, без секретных значений) также будет скопирован в место хранения.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Старая история чатов больше не будет отображаться.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Неиспользуемые рабочие папки будут перемещены в хранилище. При необходимости Bot вернёт их.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>По истечении срока у завершённых задач удаляются детали и заметки. Названия и даты сохраняются. Копии остаются в истории Git графика задач.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Ничего не удалено. Причина: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ничего не удалено. Причина: {0}. Однако записи аудита аутентификации удаляются через 90 дней.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Сохранить</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Настройки NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Сервер</value></data>
