@@ -39,12 +39,21 @@ struct SendFailureReconcileObservation {
     }
 }
 
+/// While the workspace is open in the iPad/Mac right pane the navigation bar is hidden (it left an empty band above the
+/// workspace), and the conversation column draws these controls in its own header.
+struct PaneBar {
+    /// Non-nil only where the member list is collapsed (iPad wide workspace).
+    var showSidebar: (() -> Void)?
+    var closeWorkspace: () -> Void
+}
+
 struct ConversationView: View {
     let target: ChatTarget
     var onOpenWorkspace: ((String?) -> Void)? = nil
+    var paneBar: PaneBar? = nil
 
     var body: some View {
-        ConversationContent(target: target, onOpenWorkspace: onOpenWorkspace).id(target)
+        ConversationContent(target: target, onOpenWorkspace: onOpenWorkspace, paneBar: paneBar).id(target)
     }
 }
 
@@ -120,6 +129,7 @@ private struct ConversationContent: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// Set by the iPad/Mac host: the workspace opens in its right pane (DesktopInspector) instead of a sheet.
     var onOpenWorkspace: ((String?) -> Void)? = nil
+    var paneBar: PaneBar? = nil
     @State private var presentedGallery: ConversationGallery?
     @AppStorage(ConversationOpening.storageKey) private var opening = ConversationOpening.rise
 
@@ -249,6 +259,7 @@ private struct ConversationContent: View {
         // The header line: the nav bar is too narrow for the reason, so it sits right under it and may wrap.
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
+                if let paneBar { paneHeader(paneBar) }
                 if !target.isRoom, let line = bot?.seatLaunch?.line {
                     SeatLaunchLine(text: line, size: BellTheme.listDetailFontSize + 1, lines: 3)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -261,24 +272,10 @@ private struct ConversationContent: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+        .toolbar(paneBar == nil ? .visible : .hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                HStack(spacing: 10) {
-                    AvatarView(name: title, avatar: avatar, color: accent, size: 34, isRoom: target.isRoom)
-                    VStack(alignment: .leading, spacing: 1) {
-                        HStack(spacing: 6) {
-                            Text(title)
-                                .font(.system(size: BellTheme.listNameFontSize + 2, weight: .bold, design: .rounded))
-                                .foregroundStyle(BellTheme.ink)
-                                .lineLimit(1)
-                            if bot?.fastMode == true { BotFastModeBadge() }
-                        }
-                        Text(target.isRoom ? "\(room?.memberIds.count ?? 0)人のルーム" : (bot?.online == true ? "オンライン" : "オフライン"))
-                            .font(.system(size: BellTheme.listDetailFontSize))
-                            .foregroundStyle(BellTheme.muted)
-                    }
-                }
+                titleBadge
             }
             if !hosted {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -287,18 +284,9 @@ private struct ConversationContent: View {
                         .accessibilityIdentifier("conversation-workspace")
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await exportConversation() } } label: { Image(systemName: "square.and.arrow.up") }
-                    .accessibilityLabel("会話を書き出す")
-                    .accessibilityIdentifier("conversation-export")
-                    .disabled(exporting)
-            }
+            ToolbarItem(placement: .topBarTrailing) { exportButton }
             #if !targetEnvironment(macCatalyst)
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showingDetail = true } label: { Image(systemName: "ellipsis.circle") }
-                    .accessibilityLabel("詳細")
-                    .accessibilityIdentifier("conversation-detail")
-            }
+            ToolbarItem(placement: .topBarTrailing) { detailButton }
             #endif
         }
         #if !targetEnvironment(macCatalyst)
@@ -591,6 +579,62 @@ private struct ConversationContent: View {
             case .unconfirmed, .failed: true
             }
         }
+    }
+
+    private var titleBadge: some View {
+        HStack(spacing: 10) {
+            AvatarView(name: title, avatar: avatar, color: accent, size: 34, isRoom: target.isRoom)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 6) {
+                    Text(title)
+                        .font(.system(size: BellTheme.listNameFontSize + 2, weight: .bold, design: .rounded))
+                        .foregroundStyle(BellTheme.ink)
+                        .lineLimit(1)
+                    if bot?.fastMode == true { BotFastModeBadge() }
+                }
+                Text(target.isRoom ? "\(room?.memberIds.count ?? 0)人のルーム" : (bot?.online == true ? "オンライン" : "オフライン"))
+                    .font(.system(size: BellTheme.listDetailFontSize))
+                    .foregroundStyle(BellTheme.muted)
+            }
+        }
+    }
+
+    private var exportButton: some View {
+        Button { Task { await exportConversation() } } label: { Image(systemName: "square.and.arrow.up") }
+            .accessibilityLabel("会話を書き出す")
+            .accessibilityIdentifier("conversation-export")
+            .disabled(exporting)
+    }
+
+    #if !targetEnvironment(macCatalyst)
+    private var detailButton: some View {
+        Button { showingDetail = true } label: { Image(systemName: "ellipsis.circle") }
+            .accessibilityLabel("詳細")
+            .accessibilityIdentifier("conversation-detail")
+    }
+    #endif
+
+    private func paneHeader(_ bar: PaneBar) -> some View {
+        HStack(spacing: 14) {
+            if let showSidebar = bar.showSidebar {
+                Button(action: showSidebar) { Image(systemName: "sidebar.left") }
+                    .accessibilityLabel("メンバー一覧")
+                    .accessibilityIdentifier("conversation-sidebar")
+            }
+            titleBadge
+            Spacer(minLength: 0)
+            Button(action: bar.closeWorkspace) { Image(systemName: "macwindow") }
+                .accessibilityLabel("ワークスペース")
+                .accessibilityIdentifier("conversation-workspace")
+            exportButton
+            #if !targetEnvironment(macCatalyst)
+            detailButton
+            #endif
+        }
+        .buttonStyle(.borderless)
+        .font(.title3)
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .background(.regularMaterial)
     }
 
     private var composer: some View {

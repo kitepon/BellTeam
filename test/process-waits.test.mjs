@@ -225,7 +225,9 @@ test('NOTE_TASK_NOT_FOUND settles without touching the missing task; a notice re
 })
 
 // The real CLI decides what resolve/remove answer on an ended task; the wrapper maps it to the runLattice shape.
-const latticeBin = '/app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs'
+// The image's bundled bin, else the one `npm ci --prefix distribution/lattice` installs (a CI runner has no /app).
+const latticeBin = ['/app/src/lattice/node_modules/@quolu/lattice/bin/lattice.mjs',
+  new URL('../distribution/lattice/node_modules/@quolu/lattice/bin/lattice.mjs', import.meta.url).pathname].find(path => existsSync(path)) ?? ''
 test('real Lattice: resolve on a done or retired task exits 0, so the wait closes without a notice', { skip: !existsSync(latticeBin) }, async () => {
   const root = mkdtempSync(join(tmpdir(), 'pw-lattice-'))
   const cli = (args, input) => {

@@ -340,14 +340,22 @@ Refusals travel as values, not effect errors, so the IPC error list does not gro
 | --- | --- |
 | `idle` / `unknown` | Step 2 skipped |
 | `working`, `0 <= now - since < 50 s` | Step 2 skipped; the next tick (60 s later) is past the grace if it still works |
-| `working`, `now - since >= 50 s` | dispatch |
-| `working`, `since` null, unreadable or in the future | dispatch (fail open) |
+| `working`, `now - since >= 50 s` | go on to the task-added grace |
+| `working`, `since` null, unreadable or in the future | go on to the task-added grace (fail open) |
+
+**Task-added grace** (Owner 2026-12-29): a ready task created less than 50 s ago (`CLONE_TASK_ADDED_GRACE_MS`) may still be waiting for its creator's `todo start`, so it is not a demand task this tick, and neither is a direct `serialize_pairs` conflict partner of it. Older non-conflicting tasks are dispatched as usual; with every open task warming, no `todo independence` read and no dispatch. The creation time is the off-wire `projection.addedAt` (`activity.tasks[].added.at`, else `plan_created_at`, else `created_by.at`; none on an unverified read), passed by `core.nudge` with its clock. Stateless: the task is eligible on a later tick. Step 1 (main-seat nudge and `clones.held`) is unaffected.
+
+| Ready task's `addedAt` at a Step 2 tick | Next |
+| --- | --- |
+| `0 <= now - addedAt < 50 s` | held back, with its direct conflict partners; re-evaluated on the next tick |
+| `now - addedAt >= 50 s` | demand candidate |
+| absent, unparsable, negative or in the future | demand candidate (fail open) |
 
 1. Read `todo independence --plan P --json` plan by plan in the shared order (read-only: `latticeRunReads`), and stop at the first plan that gives a demand task.
 2. A demand task is an open ready key that conflicts with no in-progress or leased task; of a conflicting ready pair the first in the shared order counts. `conflict` is `clear`, `unjudged` or `{conflictsWith:[taskKey]}`. An unreadable or timed-out read, a missing, stale or superseded coverage, or a task listed `unknown` is `unjudged`.
 3. Build `nudgePrompt` (the standard nudge text over the demand tasks only) and `readyTasks` from the demand tasks, then `clones.dispatch` with `mainRunning:true, allowSpawn:true`. A spawn takes one Claude place; the parent adds working clones to `claude.load`.
 
-- No ready task is held back for the main seat (Owner 2026-12-29): every conflict-free one is a demand task.
+- No ready task is held back for the main seat beyond the two graces (Owner 2026-12-29): every other conflict-free one is a demand task.
 
 ### todo start
 

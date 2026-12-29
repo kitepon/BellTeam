@@ -441,7 +441,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const synced = await syncAll(ids, effect, rows, tokensOf(rows))
       const charts = ids.map((projectId, i) => ({ projectId, name: synced[i].content.name, createdBy: synced[i].content.createdBy, cards: synced[i].content.cards,
         auditPending: synced[i].projection?.auditPending ?? [], focus: synced[i].projection?.focus ?? new Map(),
-        news: synced[i].projection?.news ?? [], sessions: synced[i].projection?.sessions ?? new Map(), verified: synced[i].content.state === 'verified' && !synced[i].content.degraded?.length }))
+        news: synced[i].projection?.news ?? [], sessions: synced[i].projection?.sessions ?? new Map(), addedAt: synced[i].projection?.addedAt ?? new Map(), verified: synced[i].content.state === 'verified' && !synced[i].content.degraded?.length }))
       const laneOf = laneResolver(roster), live = roster.filter(member => !member.deleting)
       // Just before a send: the chart is read again (K2 token, a CLI read only if it moved). A card or audit_pending phase no longer open, or on a chart whose read failed (its memo is then the last good read), is not prompted.
       const fresh = async entries => {
@@ -468,7 +468,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         }))
       }
       const independence = (projectId, plan) => lattice(projectId, ['todo', 'independence', '--plan', plan, '--json'])
-      const out = await nudgeSweep(charts, { waits, laneOf, log, effect, warned, promptedAt, again, fresh, unjudged, independence, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
+      const out = await nudgeSweep(charts, { waits, laneOf, log, effect, warned, promptedAt, again, fresh, unjudged, independence, clock: now, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
       // Task end of a process wait (README L30, spec R6): the memo already says whether its task is done or retired; no todo show. Unknown (chart not read, card absent) is never ended.
       for (const id of endedSent) if (!pwRows.some(row => row.id === id)) endedSent.delete(id)
       const memoOf = new Map(charts.map(chart => [chart.projectId, chart]))
