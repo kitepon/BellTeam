@@ -41,7 +41,7 @@ public partial class MainWindow : Window, IInspectorHost
         this.model = model; settingsStore = settings ?? new SettingsStore(SettingsStore.UserDirectory);
         this.access = access;        this.notifications = notifications;
         SetResourceReference(StyleProperty, typeof(Window));
-        InitializeComponent(); ProfilePanel.Host = this;
+        InitializeComponent(); ProfilePanel.Host = this; LayoutUpdated += (_, _) => FitSidebar();
         DataContext = model;
         this.approvalBox = approvalBox;
         approvals = new ApprovalsHub(model, device: approvalBox?.Device) { Show = decisionId => ShowApprovals(decisionId), OpenChart = (project, card) => ShowLattice()?.OpenCard(project, card), OpenChat = (botId, decision) => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); _ = OpenFromDecisionAsync(botId, decision); } };
@@ -485,6 +485,14 @@ public partial class MainWindow : Window, IInspectorHost
         InspectorColumn.MinWidth = show ? 260 : 0; InspectorColumn.Width = show ? model.IsRoom ? new GridLength(280) : new GridLength(1, GridUnitType.Star) : new GridLength(0);
         UpdateCornerButtons();
     }
+    // A widened sidebar gives way before the other columns: WPF does not shrink a pixel column, it cuts off the right edge.
+    private void FitSidebar()
+    {
+        var width = System.Windows.Controls.Primitives.LayoutInformation.GetLayoutSlot(Root).Width; // ActualWidth grows with the overflow, the slot does not
+        if (width == 0) return;
+        var inspector = InspectorColumn.Width.IsAbsolute ? InspectorColumn.Width.Value : InspectorColumn.MinWidth;
+        SidebarColumn.MaxWidth = Math.Clamp(width - Root.ColumnDefinitions[1].MinWidth - inspector, SidebarColumn.MinWidth, 420);
+    }
     // Mac toolbar: the inspector toggle and the export belong to the conversation, so a page (settings, schedules, goals) or an empty window shows neither.
     private void UpdateCornerButtons() => CornerButtons.Visibility = ConversationArea.Visibility == Visibility.Visible && model.HasSelection ? Visibility.Visible : Visibility.Collapsed;
     // Mac ConversationContent: spinner while the first read runs, then the empty or failed state when there is nothing (not even a queue line) to show.
@@ -542,7 +550,7 @@ public partial class MainWindow : Window, IInspectorHost
     private void ReplyTarget_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button button) return;
-        static TextBlock Check(bool on) => new() { Text = on ? "\uE73E" : "\uE91F", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets") };
+        static TextBlock Check(bool on) => new() { Text = on ? "\uE73E" : "\uEA3A", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets") };
         var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
         foreach (var mode in new[] { RoomSendMode.Default, RoomSendMode.Auto, RoomSendMode.All })
         {

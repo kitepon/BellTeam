@@ -22,7 +22,7 @@ public static class UiChecks {
   private static async Task Run() {
     await DeleteAccountChecks();
     await StartupChecks();
-    await FillChecks(); await FillChecks(3); await JumpChecks(); await AnchorChecks(); await RefreshChecks(); await ReconnectChecks(); await NewestChecks();
+    await FillChecks(); await FillChecks(3); await JumpChecks(); await AnchorChecks(); await RefreshChecks(); await ReconnectChecks(); await NewestChecks(); await ColumnChecks();
     var newMessage = false;
     var time = DateTimeOffset.UtcNow;
     var messages = Enumerable.Range(0,30).Select(index => new TimelineMessage { Id = "m" + index, At = time.AddMinutes(index - 30), Direction = "incoming", Message = "本文" + index + " " + new string('あ',180) }).ToArray();
@@ -341,6 +341,26 @@ public static class UiChecks {
   }
   // a471-open-newest: the chat is anchored to its newest end. The first frame with rows is already at the newest (no older position first, no catch-up), an older page landing above and a new row
   // arriving while following move nothing, a sent bubble is on screen at once at the newest, and a reader of older rows is left where he is.
+  // The main window's three columns fit at its smallest width, even with the sidebar dragged to its widest (member and room inspector).
+  private static async Task ColumnChecks() {
+    using var workspace = new Workspace(origin => new BellApi(origin, new MockHandler(request => request.RequestUri!.AbsolutePath switch {
+      "/api/session" => "{\"authenticated\":true,\"authMode\":\"local\"}", "/api/owner" => "{\"owner\":{\"name\":\"利用者\"}}",
+      "/api/bots" => "{\"bots\":[{\"id\":\"one\",\"name\":\"ユキ\",\"displayName\":\"ユキ\",\"color\":\"indigo\"}]}",
+      "/api/rooms" => "{\"rooms\":[{\"id\":\"r1\",\"name\":\"部屋\",\"memberIds\":[\"one\"],\"purpose\":\"\"}]}",
+      "/api/queue" => "{\"items\":[]}", _ => "{\"items\":[],\"settings\":[],\"schedules\":[],\"has_more\":false}"
+    })));
+    await workspace.ConnectAsync("http://localhost", listen:false);
+    var window = new MainWindow(workspace, persistPlacement:false); var root = (Grid)window.Content;
+    var width = window.MinWidth - 16; // the frame takes this much of the window width
+    async Task Layout() { for (var pass = 0; pass < 2; pass++) { root.Measure(new Size(width,600)); root.Arrange(new Rect(0,0,width,600)); root.UpdateLayout(); await Dispatcher.Yield(DispatcherPriority.ApplicationIdle); } }
+    foreach (var entry in workspace.Entries.ToArray()) {
+      await workspace.SelectAsync(entry); await Layout();
+      root.ColumnDefinitions[0].Width = new GridLength(420); await Layout();
+      var used = root.ColumnDefinitions.Sum(column => column.ActualWidth);
+      Check(used <= width + 0.5, $"最小の幅で右側が切れます（{(entry.Target.IsRoom ? "ルーム" : "メンバー")}、列の合計 {used}、窓の中 {width}、{string.Join(" ", root.ColumnDefinitions.Select(c => $"{c.ActualWidth}/{c.Width}/{c.MinWidth}-{c.MaxWidth}"))}）。");
+    }
+    window.Close(); Console.WriteLine("最小の幅と一番広いサイドバーで、右側が切れない確認に成功しました。");
+  }
   private static async Task NewestChecks() {
     var time = DateTimeOffset.UtcNow; var server = Enumerable.Range(0, 100).Select(index => new TimelineMessage { Id = "s" + index.ToString("D3"), At = time.AddMinutes(index), Direction = "incoming", Message = "行 " + index }).ToList();
     var wire = new JsonSerializerOptions(BellApi.Json) { TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver { Modifiers = { info => { foreach (var property in info.Properties.Where(property => property.PropertyType == typeof(JsonElement))) property.ShouldSerialize = (_, value) => ((JsonElement)value!).ValueKind != JsonValueKind.Undefined; } } } };
