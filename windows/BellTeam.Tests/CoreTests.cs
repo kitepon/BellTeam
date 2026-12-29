@@ -54,6 +54,28 @@ public sealed class CoreTests
         finally { Directory.Delete(directory, true); }
     }
 
+    [Theory]
+    [InlineData(50, false)]
+    [InlineData(2000, true)]
+    public async Task SettingsSaveWaitsBrieflyForAHeldFile(int heldMilliseconds, bool refused)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "bellteam-settings-" + Guid.NewGuid());
+        try
+        {
+            var store = new SettingsStore(directory);
+            store.Save(new() { ServerUrl = "http://old/" });
+            var held = new FileStream(store.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var release = Task.Delay(heldMilliseconds).ContinueWith(_ => held.Dispose());
+            var error = Record.Exception(() => store.Save(new() { ServerUrl = "http://new/" }));
+            await release;
+            // Only Windows refuses to replace a file that is open.
+            if (refused && OperatingSystem.IsWindows()) Assert.IsType<UnauthorizedAccessException>(error);
+            else Assert.Null(error);
+            Assert.Equal(refused && OperatingSystem.IsWindows() ? "http://old/" : "http://new/", store.Load().ServerUrl);
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
     [Fact]
     public void FailedSendRetainsNewTypingAndNeverSendsTwice()
     {

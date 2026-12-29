@@ -829,3 +829,14 @@ The draft choice is `none` when `policy` is null or a `move` policy names a dest
 `Sign-in waiting` is Shown with `destinations.drive.signIn`: each 5 s read replaces the server facts and keeps the draft; it ends when `signIn` disappears (ready, denied, expired, or `not_configured` after a server restart) or the page is left.
 
 Screen text: title 古いデータ. Choices 削除（既定）/ Google Drive / NAS, then one period row per offered kind, the design table's delete or move text (plus chat, and in move mode workdirs), and 保存. While `waiting` is `no_choice` the delete/move text is replaced by the `no_choice` text. `lastRun` shows time, removed, moved, failed count and, when `blocked`, the `unavailable` text with its reason. A destination that is not ready shows its reason under its own setup form.
+
+## Settings save (SettingsStore.Save)
+
+`SettingsStore` (Core, shared by Windows, Linux and Android) owns `settings.json`. Entry: `Save(LocalSettings)`. Failure: the original exception reaches the caller; nothing is swallowed.
+
+| State \ event | ok | replace refused (`UnauthorizedAccessException`), under 500 ms since the first refusal | refused, 500 ms passed | any other error | process ends |
+| --- | --- | --- | --- | --- | --- |
+| Writing `settings.json.tmp` | Replacing | - | - | throw | old file kept |
+| Replacing (`File.Move` overwrite) | done | wait 10 ms, Replacing | throw | throw | old or new file, never a partial one |
+
+Why the replace waits: on Windows another process can hold the file for a moment and Windows signals no release (FOX probe: 61 refusals in 400,000 saves, all cleared within 28 ms). Only this step repeats.
