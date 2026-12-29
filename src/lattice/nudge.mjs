@@ -28,6 +28,10 @@ const REASSIGN_WEB = 'Lattice: on charts you created, these tasks are in progres
 
 // Connection news (README L26, Tronie 2026-11-28): what changed about the thing a task is connected to, from Lattice's own state and content digest; one line, information only.
 const NEWS = 'Lattice: something a task of yours is connected to has changed.\n'
+// Never told (README "L26 entries never told"): a closed card, and a finished process wait (its result already went to the seat that started it).
+const closedCard = card => card.state === 'done' || card.state === 'retired'
+const untold = (card, item) => closedCard(card) || item.kind === 'schedule' && item.ref.startsWith('pw-') && item.state === 'settled'
+
 // Audit-pending phases (Lattice ADR 0148/0159/0200): all tasks in the phase are done, so the phase waits to be closed explicitly.
 // Starts with "Lattice: you are not running" so BellTeam's sweep launch gate (SWEEP_PROMPT) applies identically when a Bot has only audit_pending phases.
 const AUDIT = 'Lattice: you are not running, and every task in these phases is finished, so the phase is waiting to be closed (audit_pending). Review/accept or close unaudited so the plan does not stay open forever.\n'
@@ -160,7 +164,7 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
       const stateChanged = !!was && was.state !== item.state, contentChanged = !!was?.content && !!item.content && was.content !== item.content
       if (!stateChanged && !contentChanged) { if (!was || was.content !== next.content) { record[key] = next; recordDirty = true } continue }
       const bot = laneOf(card.lane)
-      if (bot === 'owner') { record[key] = next; recordDirty = true; continue }
+      if (bot === 'owner' || untold(card, item)) { record[key] = next; recordDirty = true; continue }
       // Its own Bot removed this schedule (README L26, Owner 2026-12-16): nothing to tell it; the record advances. An unreadable list is not self.
       if (item.kind === 'schedule' && item.state === 'gone' && item.reason === 'schedule_removed') {
         selfRemoved ??= new Set(await effect('schedules.selfRemoved', {}).then(value => value.ids, () => []))
@@ -227,7 +231,12 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     // A turn can end during an earlier slow send of this tick: read its end time again right before the send.
     if (cooling((await endedAtOf([bot]))[bot] ?? endedAt[bot])) { skip(bot, 'post-turn-cooldown'); continue }
     // The batch read above is up to a whole tick old (sends run one by one): a card done since then is dropped, or its text renewed, just before the send (Hammering 2026-11-30 15:1x, three prompts for a done task).
-    const open = await fresh(entries)
+    const open = (await fresh(entries)).filter(entry => {
+      if (!entry.news || !closedCard(entry.card)) return true
+      record[entry.newsKey] = entry.next
+      recordDirty = true
+      return false
+    })
     if (!open.length) { skip(bot, 'no-open'); continue }
     const message = nudgeMessage(open, readFailed || geminiWeb.has(bot))
     const value = await effect('messages.send', { from: 'scheduler', target: bot, message })

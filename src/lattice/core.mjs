@@ -456,7 +456,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         const ids = [...new Set(entries.map(entry => entry.projectId))], reread = new Map((await syncAll(ids, effect)).map((memo, i) => [ids[i], memo]))
         return kept.concat(entries.flatMap(entry => {
           const memo = reread.get(entry.projectId), content = memo.content
-          if (entry.news) return [entry]
+          // A news line carries the card as it is now; one that left the verified chart is closed, so nudge.mjs drops the line (L26).
+          if (entry.news) return content.degraded?.length ? [entry] : [{ ...entry, card: content.cards.find(item => item.id === entry.card.id) ?? { ...entry.card, state: 'retired' } }]
           if (entry.auditPhase) {
             const current = content.degraded?.length ? null : (memo.projection?.auditPending ?? [])
               .find(item => item.plan === entry.auditPhase.plan && item.phaseId === entry.auditPhase.phaseId)

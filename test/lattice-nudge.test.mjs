@@ -643,3 +643,26 @@ test('core.nudge i1: tree_rank / tree_severity_rank / tree_goal_created_at of th
   const older = await run([{ plan_key: 'pnew', task_id: 'a', severity_rank: 2 }, { plan_key: 'pold', task_id: 'b', severity_rank: 2 }])
   assert.ok(older.indexOf('pnew/a 「A」: can start') < older.indexOf('pold/b 「B」: can start'), older)
 })
+
+// README "L26 entries never told" (#4860: a news line about a finished process wait after its own result notice).
+test('news: a settled process wait and a closed card advance the record with no line, also when the card closes before the send; a gone process wait is told once', async () => {
+  let record = {}
+  const io = { read: async () => record, write: async value => { record = JSON.parse(JSON.stringify(value)) } }, sent = []
+  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle' } } : (sent.push(params.message), { delivery: 'running' })
+  const item = (ref, state, kind = 'schedule') => ({ cardId: 'p/t1', ref, kind, state, reason: null, content: null, targetTitle: null, chartName: null })
+  const go = (state, items, fresh) => nudgeSweep([{ projectId: 'alpha', createdBy: 'bot-a', cards: [{ id: 'p/t1', plan: 'p', taskId: 't1', title: 'T1', state, lane: 'bot-a' }], news: items, verified: true }], { laneOf: laneResolver(members), log() {}, effect, news: io, ...(fresh && { fresh }) })
+  const told = () => sent.filter(message => message.includes('is connected to')).length
+  await go('pending', [item('pw-1', 'open')])
+  await go('ready', [item('pw-1', 'settled')])
+  assert.deepEqual([told(), record['alpha/p/t1/pw-1'].state], [0, 'settled'])
+  record = { 'alpha/p/t1/other/q/x': { state: 'open', content: null } }
+  await go('done', [item('other/q/x', 'settled', 'task')])
+  assert.deepEqual([told(), record['alpha/p/t1/other/q/x'].state], [0, 'settled'], 'no lane to prompt: still written')
+  record = { 'alpha/p/t1/other/q/x': { state: 'open', content: null } }
+  await go('pending', [item('other/q/x', 'settled', 'task')], async entries => entries.map(entry => ({ ...entry, card: { ...entry.card, state: 'done' } })))
+  assert.deepEqual([told(), record['alpha/p/t1/other/q/x'].state], [0, 'settled'])
+  await go('pending', [item('pw-2', 'open')])
+  await go('ready', [item('pw-2', 'gone')])
+  await go('ready', [item('pw-2', 'gone')])
+  assert.equal(told(), 1)
+})

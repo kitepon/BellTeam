@@ -220,6 +220,8 @@ flowchart LR
 | any other | `schedule` `pw-…`, now `gone` | told (L26): the host removes a failed wait's 接続, so a `gone` one is a wait nobody settled | after an accepted send |
 | any other | task target, or a schedule that is not a process wait | told (L26) | after an accepted send |
 
+The card is checked twice: at the tick's batch read, and again in the pre-send re-read (`core.mjs` `fresh()`), which gives a news line the card as it is now. A card that closed (or left a verified chart) in between drops its line and advances the record; a card that started meanwhile no longer says `it can start now`. A degraded re-read keeps the line as read.
+
 A silent advance holds nothing back: the ready / in-progress nudge and clone dispatch do not change. It needs no self-exit; each entry is judged again from the read and the record every tick.
 
 ### L20 mutation evidence
