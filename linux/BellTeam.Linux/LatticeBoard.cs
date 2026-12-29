@@ -165,7 +165,9 @@ internal sealed class LatticeBoard : Canvas
         {
             var title = Text(LatticeChart.Title(card), 12.5, card.State == "done" ? Color.FromRgb(0x4F, 0x5E, 0x59) : Muted);
             if (card.State == "retired") title.TextDecorations = TextDecorations.Strikethrough;
-            shell.Child = Row(StateGlyph(card.State, 18, accent), Spaced(new StackPanel { Children = { title, Text(info.Badge, 10.5, Muted) } }, 8));
+            // A DockPanel, not a row: the title gets the chip's width, so a long one ends with an ellipsis.
+            var glyph = StateGlyph(card.State, 18, accent); glyph.Margin = new Thickness(0, 0, 8, 0); DockPanel.SetDock(glyph, Dock.Left);
+            shell.Child = new DockPanel { VerticalAlignment = VerticalAlignment.Center, Children = { glyph, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { title, Text(info.Badge, 10.5, Muted) } } } };
             MarkOldest(grid, oldest, 25); return grid;
         }
         // Card body (screen-spec): badge row, title up to 2 lines, note line, stacked so the note never overlaps the title.

@@ -38,16 +38,17 @@ enum LatticePalette {
     nonisolated(unsafe) static var roster: [String: Bot] = [:]
 
     /// The accent darkened (light) or lightened (dark) until text reads at 4.5:1 on the surface with its 12% tint.
-    static func readable(_ accent: Color) -> Color {
+    /// `fill`: the accent's opacity under the text; nil means a 12% tint of the darkened text colour itself (chart chips).
+    static func readable(_ accent: Color, over background: Color = surface, fill: Double? = nil) -> Color {
         Color(uiColor: UIColor { traits in
             let dark = traits.userInterfaceStyle == .dark
             let base = UIColor(accent).resolvedColor(with: traits)
-            let paper = UIColor(surface).resolvedColor(with: traits)
+            let paper = UIColor(background).resolvedColor(with: traits)
             var color = base
             for step in 0...20 {
                 let t = Double(step) / 20
                 color = mix(base, dark ? .white : .black, t)
-                if contrast(color, mix(paper, color, 0.12)) >= 4.5 { break }
+                if contrast(color, mix(paper, fill == nil ? color : base, fill ?? 0.12)) >= 4.5 { break }
             }
             return color
         })
