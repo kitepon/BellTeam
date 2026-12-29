@@ -113,11 +113,11 @@ flowchart LR
 
 | Port | Shape and failure | Owner |
 | --- | --- | --- |
-| `labelOf(harness, modelId)` | Synchronous, never throws, never waits: `string` (the trimmed `display_name`) or `null`. A miss starts one background `forHarness(harness)` (single flight per harness). After a read ends (success or failure) a further miss of the same harness starts no new read for 10 minutes, so an unknown or removed model cannot cause a read per list request. A failed read keeps the labels already held. | execution (model catalog) |
+| `labelOf(harness, modelId)` | Synchronous, never throws, never waits: `string` (the trimmed `display_name`, stored only when it is a non-blank string, never `""`) or `null`. A miss starts one background `forHarness(harness)` (single flight per harness). After a read ends (success or failure) a further miss of the same harness starts no new read for 10 minutes, so an unknown or removed model cannot cause a read per list request. A failed read keeps the labels already held. `HARNESS_NOT_INSTALLED` (including the start-up `checking` state, which spawns nothing) does **not** start the quiet time, so the next miss asks again. The map is updated inside `forHarness`, so every successful read feeds it. This is the contracted port `model-catalog`: `execution` `provides` it, `members` `uses` it (both `module.json`s and the execution catalog doc change with the implementation). | execution (model catalog) |
 | `watchLabels(listener) -> stop` | Called with the harness whose label map changed. | execution |
-| `GET /api/bots` item and `GET /api/bots/:id` `bot` | `modelLabel` beside `model`, and `activeFallback.modelLabel` beside `activeFallback.model`. The key is absent when the model is empty, the label is unknown, or no catalog port is wired. `model` stays the only value saved or sent back; `modelLabel` is never an input. `createMemberProfileApi` takes an optional `models` port. | members |
-| wiring | Body passes the catalog to the Bot API; a label change sends `{all:false, topics:['bots'], botIds}` for the Bots on that harness (configured or fallback). | integration |
-| pill text | `modelLabel ?? model` (fallback: `activeFallback.modelLabel ?? activeFallback.model`); an empty model keeps today's default wording; effort and fast mark are appended as today. An older Body sends no key, so the raw ID shows. | each app |
+| `GET /api/bots` item; `bot` of `GET /api/bots/:id`, `POST /api/bots` and `PATCH /api/bots/:id` | `modelLabel` beside `model`, and `activeFallback.modelLabel` beside `activeFallback.model`. The key is absent when the model is empty, the label is unknown, or no catalog port is wired. `model` stays the only value saved or sent back; `modelLabel` is never an input. `createMemberProfileApi` takes an optional `models` port. | members |
+| wiring | Body passes the catalog to the Bot API; a label change sends `{all:false, topics:['bots'], botIds, roomIds:[]}` for the listed Bots whose harness or fallback harness (`readSeatFallback`) is that one, and nothing when there are none. Without `roomIds`, `http-events` widens the event to a full reload. | integration |
+| pill text | `nonEmpty(modelLabel) ?? model`; while `activeFallback` is present, `nonEmpty(activeFallback.modelLabel) ?? activeFallback.model` and never the configured `modelLabel`. Windows and Linux/Android share one `BellTeam.Core` helper. An empty model keeps today's default wording; effort and fast mark are appended as today. An older Body sends no key, so the raw ID shows. | each app |
 
 ### State (one harness's labels)
 
@@ -127,6 +127,7 @@ flowchart LR
 | reading | `labelOf` miss | reading (no second read) |
 | reading | read succeeds | held; watchers called if the map changed |
 | reading | read fails | previous map (or empty); quiet for 10 minutes |
+| reading | `HARNESS_NOT_INSTALLED` / still checking | previous map (or empty); not quiet |
 | held / empty, quiet over | `labelOf` miss | reading |
 | any | another successful catalog read | held with the newer map; watchers called if changed |
 | any | Body restart | empty |
