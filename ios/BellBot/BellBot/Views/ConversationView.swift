@@ -714,7 +714,7 @@ private struct ConversationContent: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(reply.senderName ?? "メンバー")への返信")
                     .font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(senderNameColor(accent))
                 Text(reply.quotedText)
                     .font(BellTheme.messageHelperFont)
                     .foregroundStyle(BellTheme.muted)
@@ -1570,7 +1570,7 @@ private struct MessageRow: View, Equatable {
                     avatar
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(.system(size: 16.5, weight: .bold)).foregroundStyle(color)
+                    Text(name).font(.system(size: 16.5, weight: .bold)).foregroundStyle(senderNameColor(color))
                         .lineLimit(1).truncationMode(.tail)
                     if let lead, !lead.first.isEmpty {
                         Spacer(minLength: 0)
@@ -1582,7 +1582,7 @@ private struct MessageRow: View, Equatable {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
         } else {
-            Text(name).font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold)).foregroundStyle(color)
+            Text(name).font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold)).foregroundStyle(senderNameColor(color))
                 .lineLimit(1).truncationMode(.tail)
         }
     }
@@ -1766,6 +1766,11 @@ private struct MessageRow: View, Equatable {
 }
 
 /// 吹き出しの中の引用。元が読めない時は固定の一行で、押せない。
+/// Accent-coloured names stay 4.5:1 on the 18% accent bubble; violetLight is the darkest paper behind it.
+private func senderNameColor(_ color: Color) -> Color {
+    color == BellTheme.muted ? color : LatticePalette.readable(color, over: BellTheme.violetLight, fill: 0.18)
+}
+
 private struct ReplyQuote: View {
     let reply: ReplyReference
     let accent: Color
@@ -1779,7 +1784,7 @@ private struct ReplyQuote: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(reply.senderID == "user" ? String(localized: "あなた") : (reply.senderName ?? String(localized: "メンバー")))
                             .font(.system(size: BellTheme.conversationLabelFontSize, weight: .bold))
-                            .foregroundStyle(accent)
+                            .foregroundStyle(senderNameColor(accent))
                         Text(reply.quotedText)
                             .font(BellTheme.messageHelperFont)
                             .foregroundStyle(BellTheme.muted)
