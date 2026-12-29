@@ -144,7 +144,7 @@ private struct ConversationContent: View {
     private var room: Room? { store.rooms.first { $0.id == target.id } }
     private var title: String { target.isRoom ? (room?.name ?? String(localized: "ルーム")) : (bot?.displayName ?? String(localized: "メンバー")) }
     private var avatar: String { target.isRoom ? (room?.displayAvatar(bots: store.bots) ?? "") : (bot?.avatar ?? "") }
-    private var accent: Color { target.isRoom ? BellTheme.violet : BellTheme.accent(bot?.color ?? "violet") }
+    private var accent: Color { target.isRoom ? BellTheme.violet : AvatarTone.accent(for: bot) }
     private var appIsActive: Bool { UIApplication.shared.applicationState == .active }
 
     private var openWorkspacePath: (String) -> Void {
@@ -1560,7 +1560,7 @@ private struct MessageRow: View, Equatable {
         if isRoomMemberCard {
             HStack(alignment: .top, spacing: 8) {
                 let avatar = AvatarView(name: name, avatar: senderBot?.avatar ?? "",
-                                        color: BellTheme.accent(senderBot?.color ?? "violet"), size: 44)
+                                        color: AvatarTone.accent(for: senderBot), size: 44)
                 if let senderBot {
                     Button { onOpenSender(senderBot.id) } label: { avatar }
                         .buttonStyle(.plain)

@@ -2,6 +2,8 @@
 
 [全体図](overview.md) / [同期](state-and-sync.md) / [プロフィール画像](settings-and-profile.md) / [関数索引](function-index.md)。固定sourceは全体図に記載。以下の実装名は`ios/BellBot/BellBot/`からの相対名。
 
+メンバーの色は`Design/AvatarTone.swift`の一か所で決める（一覧・会話・ルーム・作業グラフ・予定・決裁箱・プロフィール・工程表）。アバター画像の代表色を使い、画像が無いか色が取れなければ設定の色。
+
 ## 一覧の素材と検索語の所有
 
 ```mermaid

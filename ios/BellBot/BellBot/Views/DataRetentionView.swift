@@ -72,7 +72,7 @@ struct DataRetentionPage: View {
             if choice == "delete", status.waiting != "no_choice" {
                 note(String(localized: "期間より古いデータは消します。元に戻せません。"))
             } else if !choice.isEmpty, choice != "delete" {
-                note(String(localized: "期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。"))
+                note(String(localized: "期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）も保存先へコピーします。"))
             }
         }
     }
@@ -172,7 +172,7 @@ struct DataRetentionPage: View {
                 LabeledContent(String(localized: "日時"), value: at.formatted(date: .abbreviated, time: .shortened))
             }
             if let blocked = run.blocked {
-                SettingsBanner(message: String(localized: "何も消していません。理由: \(RetentionReason.text(blocked))"))
+                SettingsBanner(message: String(localized: "何も消していません。理由: \(RetentionReason.text(blocked))。ただし認証の監査記録は90日で消えます。"))
             }
             LabeledContent(String(localized: "消した件数"), value: "\(run.removed ?? 0)")
             LabeledContent(String(localized: "移した件数"), value: "\(run.moved ?? 0)")

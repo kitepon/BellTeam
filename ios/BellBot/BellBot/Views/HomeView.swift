@@ -282,7 +282,7 @@ struct BotRow: View {
     var body: some View {
         // Card size is set by the 57pt avatar; the summary gets 2 lines through text layout only (11.5pt, tight spacing, chevron moved to the name row).
         HomeRow(name: bot.displayName, at: bot.recent?.at, cloneTotal: CloneCount.total(bot.activeCloneCount)) {
-            AvatarView(name: bot.name, avatar: bot.avatar, color: BellTheme.accent(bot.color), size: Self.avatarSize)
+            AvatarView(name: bot.name, avatar: bot.avatar, color: AvatarTone.accent(for: bot), size: Self.avatarSize)
                 .overlay(alignment: .bottomTrailing) {
                     BotPresenceDot(online: bot.online, working: working, size: 13)
                         .offset(x: 2, y: 2)

@@ -210,7 +210,7 @@ struct BotProfileHero: View {
                             if let backgroundImage {
                                 Image(uiImage: backgroundImage).resizable().scaledToFill()
                             } else {
-                                LinearGradient(colors: [BellTheme.accent(bot.color).opacity(0.75), BellTheme.accent(bot.color)],
+                                LinearGradient(colors: [AvatarTone.accent(for: bot).opacity(0.75), AvatarTone.accent(for: bot)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)
                             }
                         }
@@ -224,7 +224,7 @@ struct BotProfileHero: View {
                     .disabled(images.savingImage)
                     Button { images.openImageActions(.small) } label: {
                         AvatarView(name: bot.name, avatar: bot.avatar,
-                                   color: BellTheme.accent(bot.color), size: smallSize)
+                                   color: AvatarTone.accent(for: bot), size: smallSize)
                         .overlay(RoundedRectangle(cornerRadius: smallSize * 0.31)
                             .strokeBorder(.white, lineWidth: 3))
                         .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
@@ -420,8 +420,8 @@ private struct BotProfileAvatarActions: View {
         let corner = variant == .small ? side * 0.31 : 20
         return ZStack {
             RoundedRectangle(cornerRadius: corner, style: .continuous)
-                .fill(LinearGradient(colors: [BellTheme.accent(bot.color).opacity(0.75),
-                                              BellTheme.accent(bot.color)],
+                .fill(LinearGradient(colors: [AvatarTone.accent(for: bot).opacity(0.75),
+                                              AvatarTone.accent(for: bot)],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
