@@ -29,7 +29,7 @@ stateDiagram-v2
   Home --> FileTab: tap a file chip / open a file
   Home --> Browser: tap the browser chip / card / +
   Home --> Diff: tap the Diff chip / card / dock row
-  note right of Home: Welcome + changed-files dock, no chip highlighted
+  note right of Home: Welcome + changed-files dock, no chip highlighted. The dock exists only on the Welcome (Home or no tab)
 ```
 
 Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run in the PR):
@@ -114,9 +114,10 @@ Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`)
 | Invariant | How it holds |
 | --- | --- |
 | Dock hidden when empty | `renderDock()` shows it only for a git repo with at least one changed file; 0 files, not a repo, or the member list hides it. |
-| Never over the Diff tab | The dock is hidden while `activeSpecial === 'diff'` and returns when another tab is active (`showActive()` calls `renderDock()`). |
-| Visible on Welcome and normal views | It is the last child of the canvas column, so it sits under the Welcome page and under file / browser tabs alike. |
+| Welcome only | `renderDock()` shows it only while the Welcome is on screen: `!curSpecial() && !curTab()` (Home, or no tab at all). Every view switch goes through `showActive()`, which calls `renderDock()`. |
+| Never under a sub-view | A file (editor or preview), the Live Browser and the Diff tab all hide it. It is the last child of the canvas column, so on the Welcome it sits under the Welcome page. |
 | Never blocks content | It grows with the rows, capped at 35% of the pane (`max-height`, the list scrolls); the header toggles a one-line collapsed bar (`dockCollapsed`). |
+| Hidden is not collapsed | Leaving the Welcome only hides the dock; `dockCollapsed` is untouched, so it comes back as the Owner left it. |
 | Row click | Sets `selectedDiffFile` to that file and opens/focuses the Diff tab, which keeps the selection when it exists in the response. |
 | Cap | Same as the Diff API: the first 100 changed files. |
 
@@ -149,9 +150,22 @@ flowchart LR
 
 CSV/TSV tables and diff hunks render the first rows at once and append the rest in later tasks, so all rows end up in the DOM (browser find and copy work; 2,000 x 100 cap unchanged). A newer render of the same box cancels the pending appends.
 
+### Dock visibility
+
+| State | Event | Next |
+| --- | --- | --- |
+| Shown (Welcome, git repo with changes) | open a file, a tab chip, Browser / Diff (card, `+`, dock row), browser 0 -> 1 focus, `?tab=browser` / `?path` at load | Hidden |
+| Hidden (sub-view) | Home button, or `x` on the last tab | Shown, if there are changes |
+| Shown | the list becomes empty, not a repo, or the member list | Hidden |
+| Hidden (no changes) | a new list with changes while on the Welcome | Shown |
+| any | a browser session is added without focus (the Welcome stays on screen) | unchanged |
+| any | panel reload | decided again from the boot view |
+
+The apps (Apple, Windows, Android, Linux) have no changed-files UI of their own; they show this panel, so the rule holds on all of them without an app change. `AutoOpenBrowser` lands here as `?tab=browser` or as the panel's own 0 -> 1 focus.
+
 ## Home button
 
-`#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows even if Diff was the remembered tab, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
+`#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows whatever tab is remembered, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
 
 ## Live Browser: session list and closing
 
