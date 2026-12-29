@@ -32,7 +32,7 @@ jobs:
       matrix:
         include:
           - arch: amd64
-            runner: ubuntu-24.04
+            runner: [self-hosted, factory, fox-linux]
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
@@ -56,6 +56,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: node
@@ -329,6 +330,10 @@ jobs:
           if docker volume inspect "$BELLTEAM_SERVER_STATE_VOLUME" >/dev/null 2>&1; then
             docker volume rm "$BELLTEAM_SERVER_STATE_VOLUME"
           fi
+          # The installed containers own files under runtime/ by their own uid; a kept (self-hosted) workspace cannot delete them.
+          if [ -d "$install_directory/runtime" ]; then
+            docker run --rm --network none --user 0 -v "$install_directory:/w" --entrypoint rm "$BELLTEAM_SERVER_IMAGE" -rf /w/runtime
+          fi
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -350,6 +355,15 @@ jobs:
         with:
           name: server-image-ca-${{ matrix.arch }}-${{ github.run_attempt }}
           path: runtime/image-ca/
+      # The self-hosted runner keeps its Docker daemon between jobs; the step below removes the projects, this one the install probe's spare container.
+      - name: 入れ替え用の予備containerとimageを消す
+        if: always()
+        run: |
+          docker ps -aq --filter name=server-install-replacement | xargs -r docker rm -f
+          # The kept image store would keep the committed child, and its parent then survives `docker image rm` untagged.
+          for ref in localhost:5000/bellteam-server:replacement localhost:5000/bellteam-server:latest "$BELLTEAM_SERVER_IMAGE"; do
+            docker image rm "$ref" || true
+          done
 
   bundled-swap:
     permissions:
@@ -357,10 +371,12 @@ jobs:
       packages: read
     # One real bundled swap (Trony 2026-11-10): current stable -> this image on real Docker, before any promotion.
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, factory, fox-linux]
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: node
@@ -376,6 +392,16 @@ jobs:
         run: |
           for c in $(docker ps -aq --filter label=com.docker.compose.project=bundled-swap); do docker logs --tail 60 "$c" 2>&1 || true; done
           head -c 20000 "$RUNNER_TEMP/bundled-swap/swap.json" 2>/dev/null || true
+      # The self-hosted runner keeps its Docker daemon between jobs: a leftover volume would be the next run's "existing install".
+      - name: Docker の後片付け
+        if: always()
+        run: |
+          docker ps -aq --filter name=bundled-swap | xargs -r docker rm -f
+          docker volume ls -q --filter name=bundled-swap | xargs -r docker volume rm -f
+          docker network ls -q --filter name=bundled-swap | xargs -r docker network rm
+          if [ -d "$RUNNER_TEMP/bundled-swap/runtime" ]; then
+            docker run --rm --network none --user 0 -v "$RUNNER_TEMP/bundled-swap:/w" --entrypoint rm "$IMAGE:$IMAGE_TAG-amd64" -rf /w/runtime
+          fi
   candidate:
     permissions:
       contents: read
