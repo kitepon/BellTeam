@@ -1,4 +1,4 @@
-<Window xmlns:i18n="clr-namespace:BellTeam.App" x:Class="BellTeam.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BellTeam.App" Title="BellTeam" Width="1280" Height="820" MinWidth="880" MinHeight="640" UseLayoutRounding="True" SnapsToDevicePixels="True">
+<Window xmlns:i18n="clr-namespace:BellTeam.App" x:Class="BellTeam.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BellTeam.App" Title="BellTeam" Width="1280" Height="820" MinWidth="920" MinHeight="640" UseLayoutRounding="True" SnapsToDevicePixels="True">
   <Window.Resources>
     <BooleanToVisibilityConverter x:Key="Visible"/>
     <local:FormatConverter x:Key="Format"/>
@@ -9,7 +9,7 @@
   </Window.Resources>
   <Grid x:Name="Root" Background="{StaticResource Canvas}">
     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <Grid.ColumnDefinitions><ColumnDefinition Width="300" MinWidth="280" MaxWidth="420"/><ColumnDefinition Width="*" MinWidth="330"/><ColumnDefinition x:Name="InspectorColumn" Width="*" MinWidth="260"/></Grid.ColumnDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition x:Name="SidebarColumn" Width="300" MinWidth="280" MaxWidth="420"/><ColumnDefinition Width="*" MinWidth="330"/><ColumnDefinition x:Name="InspectorColumn" Width="*" MinWidth="260"/></Grid.ColumnDefinitions>
     <Border Grid.Column="0" Background="#F1EDFC" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="18,20,18,10">
