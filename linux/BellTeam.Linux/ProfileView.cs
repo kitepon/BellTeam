@@ -157,7 +157,7 @@ public sealed class ProfileView : StackPanel
     private Control Hero(ConversationEntry entry, Bot bot)
     {
         var hero = new StackPanel();
-        var accent = BellColors.Accent(bot.Color);
+        var accent = BellColors.Accent(bot.Id, bot.Color);
         var area = new SquareGrid();
         var large = new Border { CornerRadius = new CornerRadius(20), Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = [new GradientStop(Color.FromArgb(190, accent.R, accent.G, accent.B), 0), new GradientStop(accent, 1)] } };
         largeImage = large;

@@ -20,7 +20,7 @@ internal static class LatticeLook
     public static readonly Color Ink = Color.FromRgb(0x21, 0x29, 0x3D), Muted = Color.FromRgb(0x5A, 0x60, 0x75), Line = Color.FromRgb(0xE5, 0xE3, 0xF0),
         Violet = Color.FromRgb(0x61, 0x47, 0xD4), Red = Color.FromRgb(0xC0, 0x43, 0x2E), Done = Color.FromRgb(0x4F, 0x7F, 0x6E), Amber = Color.FromRgb(0x9A, 0x5A, 0x00), Slate = Color.FromRgb(0x4A, 0x5B, 0x70);
     public static IBrush Brush(Color color, byte alpha = 255) => new ImmutableSolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
-    public static Color Accent(string? color) => BellColors.Accent(color);
+    public static Color Accent(LatticePerson person) => BellColors.Accent(person.BotId, person.Color);
     // Oldest goal (screen-spec "Card states"): thick orange frame on every focus.cardIds card, the text on a capsule at its top edge, never colour alone.
     public static readonly Color Orange = Color.FromRgb(0xF5, 0x82, 0x0A);
     public static string OldestText(string kind) => kind == "goal" ? LinuxStrings.Lattice_OldestGoal : LinuxStrings.Lattice_OldestTree;
@@ -156,7 +156,7 @@ internal sealed class LatticeAvatar : Grid
     public LatticeAvatar(LatticePerson? person, double size, Func<string, string, Task<Bitmap>>? load)
     {
         Width = Height = size; VerticalAlignment = VerticalAlignment.Center; IsHitTestVisible = false;
-        var accent = person is { Known: true } ? LatticeLook.Accent(person.Color) : Color.FromRgb(0xA4, 0xA7, 0xB6);
+        var accent = person is { Known: true } ? LatticeLook.Accent(person) : Color.FromRgb(0xA4, 0xA7, 0xB6);
         var initial = person is null ? "–" : !person.Known && !person.Authored ? "?" : person.Name.Length > 0 ? person.Name[..1] : "?";
         var letter = new TextBlock { Text = initial, FontSize = size * .42, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var face = new Border

@@ -29,5 +29,16 @@ public sealed class AvaloniaImageCodec : IImageCodec<Bitmap>
 
 // The shared Workspace (BellTeam.Core) with Avalonia images. The Background post runs after the layout and Loaded jobs
 // of the first page's cards, which read Opening when they load.
-public sealed class LinuxWorkspace(Func<Uri, BellApi>? apiFactory = null, Func<Uri, Task>? prepareConnection = null, Func<int, CancellationToken, Task>? retryDelay = null)
-    : Workspace<Bitmap>(AvaloniaImageCodec.Instance, action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background), apiFactory, prepareConnection, retryDelay);
+public sealed class LinuxWorkspace : Workspace<Bitmap>
+{
+    // A member's accent follows the picture, which arrives after the roster: whoever painted with it repaints.
+    public event Action? AccentsChanged;
+    public LinuxWorkspace(Func<Uri, BellApi>? apiFactory = null, Func<Uri, Task>? prepareConnection = null, Func<int, CancellationToken, Task>? retryDelay = null)
+        : base(AvaloniaImageCodec.Instance, action => Dispatcher.UIThread.Post(action, DispatcherPriority.Background), apiFactory, prepareConnection, retryDelay)
+        => RosterChanged += () => _ = ReadTonesAsync();
+    private async Task ReadTonesAsync()
+    {
+        var members = Conversations.Where(entry => entry.Bot is not null).Select(entry => (entry.Bot!.Id, entry.AvatarUrl));
+        if (await BellColors.ReadTonesAsync(members, AvatarAsync)) AccentsChanged?.Invoke();
+    }
+}

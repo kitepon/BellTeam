@@ -57,7 +57,7 @@ public sealed class MessageCard : ContentControl
     private MachineEntry? machineLine;
     private SelectableTextBlock? machineWords;
     private Border? bubble;
-    private string? accentName;
+    private Color? painted;
     private readonly TextBlock delivery = new() { FontSize = 14, Foreground = BellTheme.Muted, VerticalAlignment = VerticalAlignment.Center };
     // Mac MessageRow time line: HStack(spacing 6) { ForkSeatBadge, time and status }, padded 5 on both sides.
     private readonly Border forkBadge = ForkBadge();
@@ -110,14 +110,14 @@ public sealed class MessageCard : ContentControl
         base.OnAttachedToVisualTree(e);
         // a471-scroll-jump: the scroll view keeps the row being looked at in place when a row above it changes height (an image that loaded, a fold that opened).
         anchors = this.FindAncestorOfType<ScrollViewer>(); anchors?.RegisterAnchorCandidate(this);
-        item.PropertyChanged += ItemChanged; workspace.PropertyChanged += WorkspaceChanged;
+        item.PropertyChanged += ItemChanged; workspace.PropertyChanged += WorkspaceChanged; workspace.AccentsChanged += UpdateAccent;
         if (openMember is not null) workspace.RosterChanged += UpdateAvatar;
         Render(); UpdateAccent();
     }
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         anchors?.UnregisterAnchorCandidate(this); anchors = null;
-        item.PropertyChanged -= ItemChanged; workspace.PropertyChanged -= WorkspaceChanged;
+        item.PropertyChanged -= ItemChanged; workspace.PropertyChanged -= WorkspaceChanged; workspace.AccentsChanged -= UpdateAccent;
         workspace.RosterChanged -= UpdateAvatar;
         base.OnDetachedFromVisualTree(e);
     }
@@ -130,12 +130,14 @@ public sealed class MessageCard : ContentControl
     private void UpdateAccent()
     {
         if (bubble is null || Message is not { } message) return;
-        var name = (workspace.IsRoom ? workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id)?.Color : workspace.Selected?.Bot?.Color) ?? "violet";
-        if (accentName == name) return;
-        accentName = name; var accent = BellColors.Accent(name);
+        var member = workspace.IsRoom ? workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id) : workspace.Selected?.Bot;
+        var accent = BellColors.Accent(member?.Id, member?.Color);
+        if (painted == accent) return;
+        painted = accent;
         bubble.Background = new SolidColorBrush(message.IsOutgoing ? Colors.White : Color.FromArgb(46, accent.R, accent.G, accent.B));
         bubble.BorderBrush = new SolidColorBrush(message.IsOutgoing ? Color.FromRgb(229, 227, 240) : Color.FromArgb(90, accent.R, accent.G, accent.B));
-        heading!.Foreground = message.IsOutgoing ? BellTheme.Muted : new SolidColorBrush(accent); stackName!.Foreground = new SolidColorBrush(accent);
+        var text = new SolidColorBrush(BellColors.Readable(accent));
+        heading!.Foreground = message.IsOutgoing ? BellTheme.Muted : text; stackName!.Foreground = text;
     }
     private void Render()
     {
@@ -229,7 +231,7 @@ public sealed class MessageCard : ContentControl
         contentBorder = new Border { BorderBrush = BellTheme.Muted, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(12, 2, 0, 0), Child = contentBody };
         stack = new StackPanel { Children = { quoteButton, originMark, heading, images, imagePlaceholder, body, contentBorder } };
         bubble = new Border { Child = stack, Padding = new Thickness(13, 12, 13, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
-        accentName = null;
+        painted = null;
         timeLine.HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left;
         actionRow?.Children.Clear();
         // The time stays at the sender's side; the icons sit at the right end, under the bubble's bottom right.
