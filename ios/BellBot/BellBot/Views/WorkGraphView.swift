@@ -429,7 +429,10 @@ struct WorkGraphView: View {
         if !model.nameHidden(body, at: now) {
             // 名前の縁取り（3pt幅の線と同じ）：canvas色の同じ文字を8方向へ1.5pt動かして先に描く。線と札が文字を横切らない（behavior-spec.md「Clearance」）。
             let halo = layer.resolve(Text(body.node.name).font(.system(size: BellTheme.listNameFontSize, weight: .semibold)).foregroundColor(BellTheme.canvas))
-            let frame = model.frames(body, at: now).name
+            // draw(in:) sets text from the rect's left edge; the model places it centred in this slot.
+            var frame = model.frames(body, at: now).name
+            let text = name.measure(in: frame.size)
+            frame = CGRect(x: frame.midX - text.width / 2, y: frame.minY, width: text.width, height: frame.height)
             for k in 0..<8 {
                 let angle = Double(k) * .pi / 4
                 layer.draw(halo, in: frame.offsetBy(dx: 1.5 * cos(angle), dy: 1.5 * sin(angle)))

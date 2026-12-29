@@ -867,16 +867,21 @@ final class WorkGraphModel: ObservableObject {
 
     private func placement(of body: Body, avatar: CGRect, at now: Double) -> (frame: CGRect, hidden: Bool) {
         let others = bodies.values.filter { $0.node.botId != body.node.botId && $0.leavingAt == nil }.map { avatarFrame($0, at: now) }
-        return Self.placeName(avatar: avatar, name: body.node.name, width: side(for: max(1, liveCount)) * 2.2, height: BellTheme.listNameFontSize * 1.4, others: others)
+        // A leaving member flies off the canvas with its name.
+        return Self.placeName(avatar: avatar, name: body.node.name, width: side(for: max(1, liveCount)) * 2.2, height: BellTheme.listNameFontSize * 1.4,
+                              others: others, within: body.leavingAt == nil && size != .zero ? area : .infinite)
     }
 
     /// 名前の欄を下→上の順で決める。下の文字が他のアイコン（4pt広げる）に重なるなら顔の上へ、上も重なるなら下のまま（`hidden`）。
-    static func placeName(avatar: CGRect, name: String, width: CGFloat, height: CGFloat, others: [CGRect]) -> (frame: CGRect, hidden: Bool) {
+    static func placeName(avatar: CGRect, name: String, width: CGFloat, height: CGFloat, others: [CGRect], within canvas: CGRect = .infinite) -> (frame: CGRect, hidden: Bool) {
         func covered(_ box: CGRect) -> Bool {
             let text = textBox(box, name)
             return others.contains { $0.insetBy(dx: -4, dy: -4).intersects(text) }
         }
-        let below = CGRect(x: avatar.midX - width / 2, y: avatar.maxY + 6, width: width, height: height)
+        var below = CGRect(x: avatar.midX - width / 2, y: avatar.maxY + 6, width: width, height: height)
+        // Slide the name sideways so its text (4pt margin) stays inside the canvas.
+        let text = textBox(below, name)
+        below.origin.x += max(0, canvas.minX + 4 - text.minX) + min(0, canvas.maxX - 4 - text.maxX)
         if !covered(below) { return (below, false) }
         let above = below.offsetBy(dx: 0, dy: -(avatar.height + 12 + height))
         return covered(above) ? (below, true) : (above, false)

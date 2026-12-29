@@ -124,9 +124,12 @@ struct DataRetentionPage: View {
             field(String(localized: "共有名"), text: $share)
             field(String(localized: "フォルダ"), text: $folder)
             field(String(localized: "ユーザー名"), text: $user)
-            SecureField(String(localized: "パスワード"), text: $password)
-                .textFieldStyle(.roundedBorder).textContentType(.password)
-                .accessibilityIdentifier("retention-nas-password")
+            labelled(String(localized: "パスワード")) {
+                SecureField("", text: $password)
+                    .textFieldStyle(.roundedBorder).textContentType(.password)
+                    .accessibilityLabel(String(localized: "パスワード"))
+                    .accessibilityIdentifier("retention-nas-password")
+            }
             Button(busy ? String(localized: "接続しています…") : String(localized: "NASに接続")) {
                 let request = RetentionNASRequest(server: server, port: Int(port), share: share, folder: folder, user: user, password: password)
                 Task { await connect(request) }
@@ -200,8 +203,19 @@ struct DataRetentionPage: View {
     }
 
     private func field(_ title: String, text: Binding<String>) -> some View {
-        TextField(title, text: text)
-            .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
+        labelled(title) {
+            TextField("", text: text)
+                .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .accessibilityLabel(title)
+        }
+    }
+
+    /// A placeholder disappears once a saved value fills the field, so the name stays above it.
+    private func labelled(_ title: String, @ViewBuilder field: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(BellTheme.detailFont).foregroundStyle(BellTheme.muted).accessibilityHidden(true)
+            field()
+        }
     }
 
     /// Takes the saved values as the starting edit. The password field stays empty: the server never returns it.
