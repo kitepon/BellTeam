@@ -103,7 +103,7 @@ Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Goog
 
 - A kind left out of `days` keeps its saved value. `days` in a reply holds only the kinds that act on this server; an app shows and sends only those.
 - `policy: null`: the screen selects no choice, and saving needs one.
-- `waiting` is `'no_choice'` while the run is held because no choice was saved (until r3), else null. It is shown on the screen only; no chat notice. An app then shows it instead of saying that old data is deleted.
+- `waiting` is `'no_choice'` while the run is held because no choice was saved (until r3), else null. It is shown on the screen only; no chat notice. An app then shows the `no_choice` text below instead of saying that old data is deleted.
 - `lastRun` is null or `{lastRunAt, blocked, removed, moved, failed:[{kind, item?, error}]}`. Screens show `lastRunAt`, the `blocked` text, the two counts and the number of failed items.
 - A destination this server does not offer is absent from `destinations` (r1 has no `drive`).
 - The NAS password is required in every NAS request, so a saved one is never sent to a changed server. A NAS setup answers within 60 seconds (422 `unreachable` past that); apps wait 90 seconds.
@@ -138,6 +138,7 @@ Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Goog
 | chat | Older conversation history no longer appears on screen. | 古い会話の履歴は画面に表示されなくなります。 |
 | workdirs | Unused work folders are moved to your storage; a Bot brings one back when it needs it. | 使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。 |
 | unavailable | Nothing is being deleted: {reason} | 何も消していません。理由: {reason} |
+| no_choice | Nothing is deleted until you choose a method and save. | 方式を選んで保存するまで、何も消しません。 |
 
 ## Build order
 
