@@ -210,3 +210,27 @@ test('a gemini-web or unknown harness label miss never reads; an asked read stil
   assert.equal(catalog.labelOf('gemini-web', 'g'), 'Gemini')
   assert.equal(reads, 1)
 })
+
+test('effort-suffixed Antigravity IDs take their family label; a listed ID wins in either order', () => {
+  const family = { id: 'gemini-4-neon', display_name: 'Gemini Neon', efforts: ['medium', 'high'] }
+  const listed = { id: 'gemini-4-neon-high', display_name: 'Listed', efforts: [] }
+  const plain = { id: 'gemini-pro-orchestrator', display_name: 'Orchestrator (Carbon)', efforts: [] }
+  for (const models of [[family, listed, plain], [listed, family, plain]]) {
+    const catalog = new LiveModelCatalog({ client: () => { throw new Error('no read expected') } })
+    let changes = 0
+    catalog.watchLabels(() => changes++)
+    catalog.holdLabels('antigravity', models)
+    catalog.holdLabels('antigravity', models)
+    assert.equal(changes, 1)
+    assert.equal(catalog.labelOf('antigravity', 'gemini-4-neon'), 'Gemini Neon')
+    assert.equal(catalog.labelOf('antigravity', 'gemini-4-neon-medium'), 'Gemini Neon')
+    assert.equal(catalog.labelOf('antigravity', 'gemini-4-neon-high'), 'Listed')
+    assert.equal(catalog.labelOf('antigravity', 'gemini-pro-orchestrator'), 'Orchestrator (Carbon)')
+    catalog.labelQuietUntil.set('antigravity', Infinity) // an unknown ID stays unknown without a read here
+    assert.equal(catalog.labelOf('antigravity', 'gemini-4-neon-low'), null)
+  }
+  const other = new LiveModelCatalog()
+  other.holdLabels('codex', [family])
+  other.labelQuietUntil.set('codex', Infinity)
+  assert.equal(other.labelOf('codex', 'gemini-4-neon-medium'), null)
+})

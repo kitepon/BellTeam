@@ -136,3 +136,32 @@ flowchart LR
 | any | Body restart | empty |
 
 No persisted state and no guard: nothing is refused. Limits: the first list after a Body restart can show raw IDs until the background read ends and the `bots` event makes the app read again; a renamed model keeps its old label until some catalog read happens; a remote terminal seat is labelled from the Body's catalog and shows the raw ID when that catalog does not know it.
+
+### Effort-suffixed Antigravity IDs
+
+Cause (live, 2026-12-29 20:31 JST): the Antigravity catalog now lists model families with `efforts[]` (`claude-sonnet-5-5` with `low|medium|high`), while saved profiles and fallback entries still hold the older row IDs (`claude-sonnet-5-5-medium`). `labelOf` looks up the exact ID, so every such Bot had no `modelLabel`.
+
+Aiterm states that for Antigravity "id is a family; older effort-including IDs stay accepted" (`agent_models`); its rows are `<family>-<effort>`. `execution` reads that older form when it fills the label map:
+
+```mermaid
+flowchart LR
+  C["Aiterm agent_models antigravity-cli<br/>models[] {id, display_name, efforts[]}"] --> H["execution: holdLabels"]
+  H --> E["id -> display_name"]
+  H --> A["antigravity only: id-effort -> display_name<br/>for each effort of that model"]
+  E --> M["labels(antigravity)"]
+  A --> M
+  S["saved model (unchanged)"] --> L["labelOf: exact lookup (unchanged)"]
+  M --> L
+```
+
+| Input | Result |
+| --- | --- |
+| a listed `id` | its `display_name`; a listed ID always wins over a composed one |
+| `<id>-<effort>`, effort in that model's `efforts[]`, harness `antigravity` | that model's `display_name` (`claude-sonnet-5-5-medium` -> `Claude Sonnet 5.5`) |
+| a suffix the model does not list, a model with no efforts, a family no longer listed | `null`: the raw ID shows; a new read at most once per 10 minutes, as before |
+| any other harness | exact ID only |
+
+- Port `model-catalog` keeps its shape: `labelOf` / `watchLabels` and their callers do not change. No new state or event: the composed keys live in the same map and are compared by the existing change check.
+- `model` is not rewritten (saved, sent and launched as before). The label is the family name; the pill appends the saved effort field as today, so it does not read the effort out of the old ID.
+- Not taken: an alias field on `aiterm.agent-models.v1` would put the rule in its owner, but needs an Aiterm release for a mapping the current `efforts[]` already carries; rewriting saved profiles and fallback settings changes stored values and launch input in two other modules. If Aiterm changes the older form, the label falls back to the raw ID; nothing else depends on it.
+

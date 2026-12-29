@@ -54,11 +54,16 @@ export class LiveModelCatalog {
   }
 
   holdLabels(harness, models) {
-    const next = new Map()
+    const next = new Map(), older = []
     for (const model of models) {
       const label = typeof model.display_name === 'string' ? model.display_name.trim() : ''
-      if (label) next.set(model.id, label)
+      if (!label) continue
+      next.set(model.id, label)
+      // profiles.md "Effort-suffixed Antigravity IDs": saved profiles still hold the older <family>-<effort> IDs Aiterm accepts.
+      if (harness === 'antigravity') for (const effort of model.efforts ?? []) older.push([`${model.id}-${effort}`, label])
     }
+    // After every listed ID, so a listed one wins whatever the order.
+    for (const [id, label] of older) if (!next.has(id)) next.set(id, label)
     const held = this.labels.get(harness)
     this.labels.set(harness, next)
     if (next.size === (held?.size ?? 0) && [...next].every(([id, label]) => held?.get(id) === label)) return
