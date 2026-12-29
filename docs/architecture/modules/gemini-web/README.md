@@ -289,7 +289,7 @@ stateDiagram-v2
 
 ### 分身（clone mode、seat-clones SC2b）
 
-親の契約は [seat-clones](../seat-clones/README.md)（SC2 `runClone` / `stopClone`、SC2b）。gemini-web が持つのは「分身 1 体 = 記録 1 件 + 走っている turn が最大 1 つ」だけで、起動の台帳・順番待ち・休眠と消滅の判定は execution、分身の身分の解決と道具の許可一覧は seat-mcp が持つ。遷移は下の状態遷移表の `gw-clone-*` だけが定める。
+親の契約は [seat-clones](../seat-clones/README.md)（SC2 `runClone` / `stopClone`、SC2b）。gemini-web が持つのは「分身 1 体 = 記録 1 件 + 走っている turn が最大 1 つ」だけで、起動の台帳・順番待ち・休眠と消滅の判定は execution、分身の身分の解決と道具の可否（分身に断るのは `browser_*` だけ）は seat-mcp が持つ。遷移は下の状態遷移表の `gw-clone-*` だけが定める。
 
 ```mermaid
 flowchart LR
@@ -306,7 +306,7 @@ flowchart LR
 - 拒否（どれも 409 / 503・not_started・何も開かない）：`GEMINI_WEB_CLONE_BUSY`（execution が並べる）・`GEMINI_WEB_CLONE_GONE`（記録も `addendumPrompt` も無い。execution は `CLONE_GONE` にする）・`GEMINI_WEB_CLONE_RECORD_UNREADABLE`（無い以外の読み取り失敗）。
 - `stop({ sessionName, botId, cwd })`：走っている turn を止め、最後の保存まで待って、`<cwd>/.gemini-web` ごと消す。冪等。`30 秒`で終わらない（`GEMINI_WEB_CLONE_STOP_TIMEOUT`）・消せない時は拒否して記録を残す（execution は `unknown`）。文字列を渡す `stop(botId)` は今のまま。
 
-**main との違い**：停止・`callCount`・seatId の鍵は `sessionName`。タブは turn ごとに開いて閉じる。最初の一文に seatId の注意（文脈にある親の botId を写さない）を付ける。Throughline は読まず書かない。BellTeam の会話の要約も付けない。steer は受けない。凍結中の擬似 MCP の道具は `cwd` を作業場所にし、`X-Bellteam-Seat: sessionName`、`call-bridge` は付けない。
+**main との違い**：停止・`callCount`・seatId の鍵は `sessionName`。タブは turn ごとに開いて閉じる。最初の一文に seatId の注意（文脈にある親の botId を写さない）を付ける。Throughline は読まず書かない。BellTeam の会話の要約も付けない。steer は受けない。凍結中の擬似 MCP の道具は `cwd` を作業場所にし、`X-Bellteam-Seat: sessionName`。`call-bridge` も main と同じく付ける（`X-Call-Bridge-Caller-Id` は botId、`X-Bellteam-Seat` は sessionName）。
 
 **引き継ぎ（分身の記憶）**：記録は `task`（起動の `initialPrompt`。消さない）と `recent`（配達の文と返信。新しいものから合計 12,000 字まで）を持つ。分身の空のチャットはどれも 起動文脈 + `addendum` + `task` + `recent` で始める。
 

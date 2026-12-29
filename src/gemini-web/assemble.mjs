@@ -49,7 +49,7 @@ export function createGeminiWebSeat({ callCount = null, pseudoMcp = false, conne
     const run = clone ? (command, args = [], options) => runFor(botId)('sh', ['-c', 'cd -- "$0" && exec "$@"', cwd, command, ...args], options) : runFor(botId)
     const base = `http://127.0.0.1:${internalPort}`
     const mcps = [mcpBackend({ url: `${base}/mcp`, headers: { 'X-Bellteam-Seat': seat } }),
-      ...(callBridgeEnabled && !clone ? [mcpBackend({ url: `${base}/mcp/call-bridge`, headers: { 'X-Call-Bridge-Caller-Id': botId, 'X-Bellteam-Seat': botId } })] : [])]
+      ...(callBridgeEnabled ? [mcpBackend({ url: `${base}/mcp/call-bridge`, headers: { 'X-Call-Bridge-Caller-Id': botId, 'X-Bellteam-Seat': seat } })] : [])]
     await Promise.all(mcps.map(backend => backend.init()))
     // A user tool that cannot start is left out; the seat keeps every other tool.
     const users = (await Promise.all((await Promise.resolve().then(() => userTools({ run: runFor(botId), project: projectRoot(botId) })).catch(() => [])).map(backend => backend.init().then(() => backend, () => null)))).filter(Boolean)
