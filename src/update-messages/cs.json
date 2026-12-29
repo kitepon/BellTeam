@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Propojuje rozhodnutí v Approval Box s plánem a doručuje je na obrazovku rozhodnutí v aplikaci.",
   "component.auth-mediation.name": "Zprostředkování ověření",
   "component.auth-mediation.description": "Předá tajný údaj jen jednomu povolenému pevnému příkazu.",
+  "component.seat-clones.name": "Klony míst",
+  "component.seat-clones.description": "Spouští kopie místa, které si dělí úkoly a pracují souběžně.",
   "component.runtime.description": "Součásti spuštění, které používají relace AI. Použijí se od příštího spuštění; běžící relace zůstanou na současné verzi.",
   "component.browser-runtime.name": "Běhové prostředí prohlížeče",
   "component.browser-runtime.description": "Samostatný kontejner, který spouští automatizaci prohlížeče, například Gemini. Vyměňuje se podle verze jádra.",

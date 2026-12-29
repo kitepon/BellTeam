@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Approval Box ஒப்புதல்களைப் பணிப்பட்டியலுடன் இணைத்து, செயலியின் ஒப்புதல் திரைக்கு வழங்குகிறது.",
   "component.auth-mediation.name": "அங்கீகார இடைநிலை",
   "component.auth-mediation.description": "அனுமதிக்கப்பட்ட நிலையான ஒரு கட்டளைக்கு மட்டுமே ரகசியத்தை வழங்குகிறது.",
+  "component.seat-clones.name": "இருக்கை நகல்கள்",
+  "component.seat-clones.description": "பணிகளைப் பிரித்து ஒரே நேரத்தில் செய்யும் இருக்கையின் நகல்களை இயக்குகிறது.",
   "component.runtime.description": "AI அமர்வுகள் பயன்படுத்தும் செயலாக்கக் கூறு. அடுத்த தொடக்கத்திலிருந்து பொருந்தும். இயங்கும் அமர்வுகள் தற்போதைய பதிப்பிலேயே தொடரும்.",
   "component.browser-runtime.name": "உலாவி இயக்கச் சூழல்",
   "component.browser-runtime.description": "Gemini போன்ற உலாவி தானியக்கத்தை இயக்கும் தனி கண்டெய்னர். முதன்மைப் பகுதியின் பதிப்புக்கு ஏற்ப மாற்றப்படும்.",

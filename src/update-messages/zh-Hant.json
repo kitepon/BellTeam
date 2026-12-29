@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "將 Approval Box 的核決與工序表相連，並提供給應用程式的核決畫面。",
   "component.auth-mediation.name": "驗證仲介",
   "component.auth-mediation.description": "只向被許可的某一個固定指令交出機密。",
+  "component.seat-clones.name": "席位分身",
+  "component.seat-clones.description": "執行席位的分身，分擔任務並同時推進。",
   "component.runtime.description": "AI 席位使用的執行元件。下次啟動時生效。正在執行的席位繼續使用目前版本。",
   "component.browser-runtime.name": "瀏覽器執行環境",
   "component.browser-runtime.description": "執行 Gemini 等瀏覽器自動化的獨立容器，會依照本體版本進行替換。",

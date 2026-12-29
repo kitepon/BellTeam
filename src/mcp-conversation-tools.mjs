@@ -1,3 +1,4 @@
+import { splitCloneAddress } from './direct-log-record.mjs'
 import { objectSchema } from './mcp-schema.mjs'
 import { resolveBotImagePath } from './bot-image-path.mjs'
 import { requireRoom, requireRoomMember } from './room-access.mjs'
@@ -116,9 +117,15 @@ export async function callConversationTool({ name, args, from, registry, messeng
   if (name === 'sendmessage') {
     const { image, ...message } = args
     const many = Array.isArray(args.target)
-    const targets = [...new Set((many ? args.target : [args.target]).map(name => name === 'user' ? 'user' : resolveBotTarget(registry, name)))]
+    const resolve = name => {
+      if (name === 'user') return 'user'
+      const { botId, cloneId } = splitCloneAddress(name)
+      return cloneId ? `${resolveBotTarget(registry, botId)}#${cloneId}` : resolveBotTarget(registry, name)
+    }
+    const targets = [...new Set((many ? args.target : [args.target]).map(resolve))]
+    const botOf = target => splitCloneAddress(target).botId
     // send-gate.md: the first call to a Bot is not sent; the pair is settled only after the delivery is accepted. A2: one reply per inbound DM is exempt (rows of the caller's own timeline, no body read).
-    const bots = targets.filter(id => id !== 'user')
+    const bots = [...new Set(targets.filter(id => id !== 'user').map(botOf))]
     let owed = () => false
     if (bots.length) {
       const index = store?.timelineView ? await store.timelineView(from) : null
@@ -131,7 +138,7 @@ export async function callConversationTool({ name, args, from, registry, messeng
     const imageInput = image ? { path: await imagePath(registry.get(from), image) } : null
     const one = async target => {
       const receipt = await deliver({ from, ...message, target, image: imageInput })
-      const settle = settles.get(target)
+      const settle = settles.get(botOf(target))
       settle?.()
       return settle?.exempt ? { ...receipt, owner_check: REPLY_REMINDER(registry.get(from)) } : receipt
     }

@@ -76,7 +76,7 @@ def authenticate(archive, bundle, trusted, policy, expectation, *, component='we
     arch = {'x86_64': 'amd64', 'aarch64': 'arm64'}.get(platform.machine())
     require(platform.system() == 'Linux' and arch is not None, 'GATEWAY_PLATFORM_INVALID')
     state = None
-    if component in ('memory', 'usage', 'diagnostics', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'):
+    if component in ('memory', 'usage', 'diagnostics', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'):
         # Read trusted image code, never code from the supplied archive.
         module, exported = {
             'memory': ('memory/state-compatibility', 'MEMORY_STATE_COMPATIBILITY'),
@@ -86,6 +86,7 @@ def authenticate(archive, bundle, trusted, policy, expectation, *, component='we
             'lattice': ('lattice-protocol', 'LATTICE_STATE_COMPATIBILITY'),
             'approval-box-extension': ('approval-box-extension-protocol', 'APPROVAL_BOX_EXTENSION_STATE_COMPATIBILITY'),
             'auth-mediation': ('auth-mediation-protocol', 'AUTH_MEDIATION_STATE_COMPATIBILITY'),
+            'seat-clones': ('seat-clones-protocol', 'SEAT_CLONES_STATE_COMPATIBILITY'),
             'execution': ('execution-dispatcher', 'EXECUTION_STATE_COMPATIBILITY'),
         }[component]
         state = json.loads(subprocess.check_output(['/usr/local/bin/node', '--input-type=module', '-e',

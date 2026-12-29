@@ -176,6 +176,8 @@ flowchart LR
 | タブ表 Map<botId, targetId>、CDP 接続 | browser | メモリ（本体再起動で消える。孤児タブは既存のスロット掃除が閉じる） |
 | botId ごとの chat URL・使用量（文字数・通算の往復数 `turns`・今のチャットの往復数 `chatTurns`） | gemini-web `SessionStore` | 席の project 内 `<botProject>/.gemini-web/session.json`（席ごとに 1 ファイル）。読み書きは runtime `seat-process`（席ユーザー）で行い、本体プロセスは触らない |
 | fork の停止の鍵・タブ | gemini-web `driver`（`stops` は fork では `sessionName` 鍵）・`browser`（`acquireFork` のタブ） | メモリのみ。`SessionStore` には何も書かない。終われば `finally` で消える |
+| 分身の記録（chat URL・`addendum`・`task`・`recent`） | gemini-web `CloneStore` | `<cloneDir>/.gemini-web/session.json`。本体再起動で残り、`stop` で消える |
+| 走っている分身の turn（`sessionName` ごと。BUSY と停止を決める） | gemini-web `seat-port` | メモリのみ。最初の await の前に登録し、turn の終わりで消える |
 | Google ログイン状態 | Google（Chromium の cookie） | gemini-web は読むだけ。`ready` として公開 |
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
 | 前面 UI ロック（1 つ、全タブで共有） | gemini-web（`createForegroundLock`） | メモリ。前面で行う短い CDP 入力の区間（`Page.bringToFront` + マウス・キー入力）だけを 1 つずつにする。turn の数は制限しない |
@@ -183,13 +185,17 @@ flowchart LR
 ```mermaid
 stateDiagram-v2
   [*] --> Idle
-  Idle --> Acquiring: run(turn)（席ごとに専用タブで、同時に何本でも動く）
+  Idle --> Preparing: run(turn)（seat-port が起動文脈と画像を読む。driver にはまだ turn が無い）
+  Preparing --> Acquiring: driver.run（停止の信号が立っていない。席ごとに専用タブで、同時に何本でも動く）
+  Preparing --> Idle: stop（driver.run を呼ばずに ABORT_ERR。何も送らず保存しない）
   Acquiring --> AwaitingLogin: ログインページへ遷移を検知
   Acquiring --> Configuring: タブ確保・チャット URL 復元
   Configuring --> Sending: Task モード + モデル選択済み（model が無ければ Task だけ）
   Configuring --> Failed: 指定のモデルが上限中・項目に無い・選べない（何も貼らない）
   Failed --> Idle: 状態を残さない（次の turn がピッカーを読み直す）
   AwaitingLogin --> Acquiring: watch が ready を通知（オーナーがログイン）
+  AwaitingLogin --> Acquiring: 自動ログイン成功（停止の信号が立っていない）
+  AwaitingLogin --> Idle: stop（自動ログインの前なら始めずに ABORT_ERR。実行中なら終了を待って ABORT_ERR。開き直さず、オーナーのログイン画面も開かない）
   Sending --> Waiting: 入力・送信
   Waiting --> ToolRun: 応答に mcp_call
   ToolRun --> Sending: ツール結果を返信
@@ -216,6 +222,7 @@ stateDiagram-v2
   2. execution は N2 と同じく `BOT_AWAITING_USER`（reason `GEMINI_WEB_LOGIN`）で turn を永続レシートに残す。
   3. オーナーがログインすると、ドライバがタブの URL 変化を見て `watch` を `ready` で発火し、execution が既存の queue edge で turn を流し直す。待ち続ける期限は設けない。
 - **サイドカー・本体の再起動（ループ途中）**：タブ表は消えるが chat URL は `SessionStore` に残る。turn は execution の永続レシートが未完了のまま残るので、再起動後に流し直す。ドライバは `acquire` → chat URL を開き直し、同じ turn を再送する。`shortcut: 再起動前に実行済みのツール（sendmessage 等）は再実行され得る、実害が出たら tool call id の記録を足す`。
+- **driver の外で届いた停止（本体と fork）**：`driver.stop` が止められるのは登録済みの turn だけなので、`seat-port.run` は `signal` を正本にする。`driver.run` を呼ぶ直前（起動文脈と画像の読み込み後、自動ログイン後の呼び直しを含む）と、自動ログインを始める直前と、そこから戻った直後に `signal.aborted` を見て、立っていれば `ABORT_ERR` で終わる。確認と `driver.run` の登録の間に await は無いので、それ以後の停止は `signal` の listener から `driver.stop` に届く。分身は同じことを自分の記録（`seat-port` の entry）で行う。listener の `driver.stop` の失敗はその場で受ける（abort の listener が返した失敗は未捕捉例外になり、Body 全体が落ちる。実行役の停止は自分の `port.stop` で同じ失敗を受け取る）。
 - **停止ボタン（ループ途中、gw49）**：`stop` を受けたら、実行中の turn の停止の信号を立て（`open` / `configure` / `send` / `awaitReply` の待ちはすぐ `GEMINI_WEB_STOPPED` で終わり、`run` は `{ state: 'stopped' }` を返す）、Gemini の停止ボタンを押し、始めていないツール呼び出しを捨て、実行中の SeatFs のコマンド（bash など）は seat-process の中止の合図で止める。実行中の MCP ツール呼び出しは完了を待つ。結果は返信せず Idle へ。
 - **新しいスレッドの引き継ぎ（どの入り口でも同じ）**：新しいチャットを始める 6 つの入り口（初回、保存した URL が空の `/app` に落ちた、`SessionStore` の使用量が上限を超えた・Gemini が長さを理由に応答を拒んだ・今のチャットが 20 往復に達した Rollover〔保存した URL も捨てる〕、行頭の `/new`、`new_chat` ツール、再開したチャットの最初の送信が許可カード・固まった生成で止まった貼る前の入れ替え〔gw69〕）は、すべて同じ最初のプロンプト（起動文脈（members の `launchContext`。短期記憶は空で渡す）+ Compact 目録 + `summary(botId)`）で始める。`/new` だけ要約を省く、といった差は付けない。`summary(botId)` の中身は「Throughline との引き継ぎ」。上限値は実装時に実測して決める。
 - **明示のリセット（`reset(botId)`）**：ドライバと `seat-port` が持つ、親だけが呼ぶ入口（`listModels` と同じく `exactPort` には載せず、execution は呼ばない）。`stop(botId)` で走っている turn を止め、その turn が終わるのを待ってから、`session.json` の `chatUrl`・`chars`・`chatTurns` を消す（`turns` と `outbox` は残す）。次の turn は空のチャットを起動文脈 + `summary(botId)` で始める。`restart_session` の明示の再起動だけが使い、本体の再起動のあとの再開（保存した chat URL を開き直す）やモデルの変更には影響しない。
@@ -280,6 +287,33 @@ stateDiagram-v2
 - `NOT_STEERABLE` は `BOT_AWAITING_USER`（409・not_started・`SEAT_TURN_RUNNING`）にする。その時点で前の turn がもう終わっていれば、`refused` に足すだけにせず配り直しを起こす（足すと取り残される）。
 - 停止（Owner・更新）は、まだ貼っていない差し込みの job を `stopped` にしない（待ち行列に残す）。
 
+### 分身（clone mode、seat-clones SC2b）
+
+親の契約は [seat-clones](../seat-clones/README.md)（SC2 `runClone` / `stopClone`、SC2b）。gemini-web が持つのは「分身 1 体 = 記録 1 件 + 走っている turn が最大 1 つ」だけで、起動の台帳・順番待ち・休眠と消滅の判定は execution、分身の身分の解決と道具の許可一覧は seat-mcp が持つ。遷移は下の状態遷移表の `gw-clone-*` だけが定める。
+
+```mermaid
+flowchart LR
+  EXEC["execution (キロ)\nrunClone / sendClone / stopClone"] -->|"run({mode:'clone', botId, sessionName, cwd, text, images, addendumPrompt?})"| GW["gemini-web"]
+  EXEC -->|"stop({sessionName, botId, cwd})"| GW
+  GW -->|"席ユーザーで読み書き・削除"| REC["<cwd>/.gemini-web/session.json\n{chatUrl, chars, turns, chatTurns, addendum, task, recent}"]
+  GW -->|"acquireFork({botId, forkId: sessionName}) → 1 turn → close"| TAB["分身のタブ"]
+  TAB -->|"@Bellteam Mcp (seatId: sessionName)"| MCP["seat-mcp（生きた分身の台帳で解決）"]
+  GW -->|"ログイン切れで main の turn が無い時だけ"| MAIN["main のタブ（自動ログイン / Owner の画面）"]
+```
+
+**port**（`run` と `stop` の引数を足すだけ。port の鍵は増やさない）：
+- `run({ mode: 'clone', botId, sessionName, cwd, text, images, addendumPrompt?, signal, emit, model?, reasoningEffort? }) -> { text }`。起動（`runClone`）は `text = initialPrompt` と `addendumPrompt`、続きの配達は `addendumPrompt` なし。`resume` の旗は要らない（記録に chat URL があれば続き、無ければ空のチャット）。`envOverrides` は受け取らない。受理は今の `run` と同じ `sent` の emit。`cwd` は `<project>/work/.clones/<12hex>`（それ以外は `GEMINI_WEB_CLONE_CWD_INVALID`：記録の削除が本体の記録に届かないようにする）。
+- 拒否（どれも 409 / 503・not_started・何も開かない）：`GEMINI_WEB_CLONE_BUSY`（execution が並べる）・`GEMINI_WEB_CLONE_GONE`（記録も `addendumPrompt` も無い。execution は `CLONE_GONE` にする）・`GEMINI_WEB_CLONE_RECORD_UNREADABLE`（無い以外の読み取り失敗）。
+- `stop({ sessionName, botId, cwd })`：走っている turn を止め、最後の保存まで待って、`<cwd>/.gemini-web` ごと消す。冪等。`30 秒`で終わらない（`GEMINI_WEB_CLONE_STOP_TIMEOUT`）・消せない時は拒否して記録を残す（execution は `unknown`）。文字列を渡す `stop(botId)` は今のまま。
+
+**main との違い**：停止・`callCount`・seatId の鍵は `sessionName`。タブは turn ごとに開いて閉じる。最初の一文に seatId の注意（文脈にある親の botId を写さない）を付ける。Throughline は読まず書かない。BellTeam の会話の要約も付けない。steer は受けない。凍結中の擬似 MCP の道具は `cwd` を作業場所にし、`X-Bellteam-Seat: sessionName`、`call-bridge` は付けない。
+
+**引き継ぎ（分身の記憶）**：記録は `task`（起動の `initialPrompt`。消さない）と `recent`（配達の文と返信。新しいものから合計 12,000 字まで）を持つ。分身の空のチャットはどれも 起動文脈 + `addendum` + `task` + `recent` で始める。
+
+**他の行の適用**：`gw-send-*`・`gw-allow-*`・`gw-wait-*`・`gw-turn-rollover`・`gw-send-rollover`・`gw-stuck-exit`・上限の続き（`gw-wait-capped`）は分身にも適用する。`gw-steer-*`・`gw-mem-*`・`gw-reset` は適用しない。
+
+**seat-mcp に必要なこと**（持ち主はモリー）：分身の道具呼び出しは Bot ではなく `sessionName` で数え、分身が生きている間は数を捨てない（数えないと上限の続きが働かない）。
+
 ### 送信・待機・停止の状態遷移表（正本、gw46〜gw49）
 
 `send`（貼る前の待ちを含む）・`awaitReply`・停止を 1 つにまとめた表。上の文章は用語と根拠で、遷移はこの表だけが定める。状態：`Opening`（ページを開いて整える）、`Sending`（貼る前の待ち）、`AllowWait`（許可を押した後の待ち）、`Submitting`（貼って送った直後）、`Waiting`（`awaitReply`）。終端：`Idle` / `Done` / `Failed` / `Stopped` / `AwaitingLogin`。どの非終端の状態にも、停止・時間切れ・失敗の出口の行がある。各行の `Test ID` は `test/gemini-web*.test.mjs` の題名に書いてある（CI の機械検査）。`fixture-*` は `test/fixtures/gemini-web/` の構造だけの DOM（`consent-card-jp` / `consent-card-en` / `finished-reply-ghost-stop` / `composer-ready` / `mode-picker` / `signed-out-landing`）に本番の式（`CONSENT_OF` / `ALWAYS_BTN` / `BUSY_OF` / `FINISHED_OF` / `ITEMS_OF` / `SEGMENT_TASK` / `SIGNED_OUT` / `REPLY_NEW` / `SEL.*` と実物の `send()`）を当てて確かめる（`fixture-no-pii` が、実在のメール・チャット ID・トークン・クエリ付き URL が入っていないことを確かめる）。`module.json` の `stateful.terminals` が終端、`stateful.watch` が表の更新を求めるコードの範囲。
@@ -293,6 +327,8 @@ stateDiagram-v2
 | gw-fork-run | Idle | `port.run({ mode: 'fork', sessionName })`（`ask_readonly` の分身。`execution` が渡す。`sessionName` が無ければ `GEMINI_WEB_FORK_NAME_REQUIRED` で即失敗） | Opening | 親の turn・`SessionStore`（`load` / `save` しない）・親のタブには触れない。`geminiTab.acquireFork({ botId, forkId: sessionName })` の新しいタブで空の `/app` を開き、起動文脈 `launchContext(botId)` + `summary(botId)` を付けて 1 通だけ送る。送る文は `@Bellteam Mcp (seatId: <sessionName>) <fork 用の注意> …`（注意は、文脈にある親の botId を seatId に写さないよう自然な文で言う）。`callCount` と `seatCue` は `sessionName` で数える。終わり（成功・失敗・停止）はどれもフォークのタブを `finally` で閉じる | gw-fork-run |
 | gw-fork-login | Opening | fork のタブが未ログインの表示（`awaiting_login`） | Failed | `GEMINI_WEB_AUTH_REQUIRED` を即座に投げる。`triedAt`・`ensureGoogleLogin`・`requestLogin`・`waitLogin`・`ready` / `login_required` の通知には触れない（親のタブと親の席のログイン状態を乱さない） | gw-fork-login |
 | gw-fork-stop | Opening / Sending / Waiting | fork の停止（`port.run` の `signal` が立つ） | Stopped | `driver.stop(sessionName)`。停止の鍵（`stops`）は fork では `sessionName`、親では `botId` で、親の turn は止まらない。`port.run` は `ABORT_ERR` | gw-fork-stop, gw-fork-stop-key |
+| gw-stop-early | Opening | `port.run` の `signal` が `driver.run` の外で立つ（main と fork。起動文脈と画像の読み込み中、または `awaiting_login` のあとの自動ログインの前後） | Stopped | `ABORT_ERR`（`driver.run` を呼ばない・何も送らず保存しない。自動ログインは、まだなら始めず、実行中なら終了を待つ。オーナーのログイン画面は開かない） | gw-stop-early |
+| gw-stop-reject | Opening / Sending / Waiting | `signal` の listener が呼んだ `driver.stop` が失敗する（CDP が閉じた・時間切れ） | Stopped | 失敗は listener で受ける（未捕捉例外にせず Body を落とさない。実行役の停止は自分の `port.stop` で同じ失敗を受け取る） | gw-stop-reject |
 | gw-send-busy | Sending | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | Sending | なし（待つ。貼ると停止ボタンが送信ボタンの場所を取る） | gw48-send-busy-entry |
 | gw-send-ghost | Sending | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない） | Sending | なし（停止ボタンを押す・最大 2 回） | gw49-send-ghost-stop, fixture-ghost-stop |
 | gw-send-timeout | Sending | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（thread still busy・時間切れ） | gw48-send-timeout |
@@ -361,6 +397,12 @@ stateDiagram-v2
 | gw-steer-sent | Submitting | 差し込みの文で入力欄が空になった | Waiting | `steer` を `steered` で解決 | gw80-steer-sent |
 | gw-steer-send-fail | Submitting | `onReady` の後の送信の失敗 | Failed | turn と同じエラーで `steer` を拒む（`GEMINI_WEB_SELECTOR_BROKEN` ほか。送り直さない） | gw80-steer-send-fail |
 | gw-steer-unsent | Waiting | 未送の差し込みがある turn に停止の信号が立つ・失敗する | Stopped | `steer` は `GEMINI_WEB_NOT_STEERABLE`（何も送っていない） | gw80-steer-unsent |
+| gw-clone-run | Idle | `run({ mode: 'clone' })`。記録があるか `addendumPrompt` がある | Opening | 記録を保存してから分身のタブを開く。chat URL があれば続き、無ければ空のチャットに引き継ぎを付ける。chat URL はページに現れた時と続きの往復ごとに保存し、返信で `recent` を足してタブを閉じる。失敗・時間切れは main と同じコード | gw-clone-run, gw-clone-memory |
+| gw-clone-gone | Idle | 記録も `addendumPrompt` も無い／記録が読めない | Failed | `GEMINI_WEB_CLONE_GONE` / `GEMINI_WEB_CLONE_RECORD_UNREADABLE`（何も開かない） | gw-clone-gone |
+| gw-clone-busy | Opening / Sending / Waiting | 同じ `sessionName` の `run` | Waiting | 後から来た方を `GEMINI_WEB_CLONE_BUSY` で拒否（走っている turn はそのまま） | gw-clone-busy |
+| gw-clone-login | Opening | 分身のタブが未ログイン | Opening | main の turn が走っていれば `GEMINI_WEB_AUTH_REQUIRED` で終わる。無ければ main のタブを開いて自動ログイン → 駄目なら Owner の画面（Bot ごとに 1 つずつ）。通れば 1 回やり直す | gw-clone-login |
+| gw-clone-stop | Opening / Sending / Waiting | `signal` の停止、または `stop({ sessionName, botId, cwd })`（起動文脈の読み込み中を含む） | Stopped | `ABORT_ERR`。`signal` は記録を残し、`stop` は turn の終わりを待って記録を消す | gw-clone-stop, gw-clone-stop-early |
+| gw-clone-stop-timeout | Stopped | `stop` から 30 秒で turn が終わらない／記録が消せない | Failed | `stop` を拒否して記録を残す（execution は `unknown` にして後でもう一度呼ぶ） | gw-clone-stop-timeout |
 <!-- stateful-table:end -->
 
 ## 5. 席から使えるツールと出どころ（G4）

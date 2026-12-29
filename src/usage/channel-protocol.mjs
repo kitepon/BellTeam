@@ -111,7 +111,8 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
   if (method === 'subscription.setupTest') return exact(params, 'botId') && params.botId === rootParams.botId
   if (method === 'secret.created' || method === 'question.created') return exact(params, 'item') && params.item?.botId === context.actor.botId
     && usageProjectionRecordValid({ type: method === 'secret.created' ? 'secret' : 'question', value: params.item, revision: 0 })
-  return exact(params, 'botId,message') && text(params.botId) && text(params.message)
+  return named(params, ['botId', 'message'], ['cloneId']) && text(params.botId) && text(params.message)
+    && (!Object.hasOwn(params, 'cloneId') || text(params.cloneId))
 }
 export function usageEffectResultValid(method, value) {
   if (method === 'cli.probe') return exact(value, 'installed,version,source') && typeof value.installed === 'boolean'

@@ -24,6 +24,7 @@ export { createWorkGraphProcess } from './work-graph-process.mjs'
 export { createLatticeProcess } from './lattice-process.mjs'
 export { createApprovalBoxExtensionProcess } from './approval-box-parent-process.mjs'
 export { createAuthMediationProcess } from './auth-mediation-process.mjs'
+export { createSeatClonesProcess } from './seat-clones-process.mjs'
 export { createTerminalsCore } from './terminals/core.mjs'
 
 const appRoot = dirname(dirname(fileURLToPath(import.meta.url)))

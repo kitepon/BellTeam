@@ -1,9 +1,14 @@
 export const LATTICE_PROTOCOL_VERSION = 1
 export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState'])
+export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
-export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved'])
+export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind'])
+// A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
+export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
+// Lease states that keep the main seat off a task (SC3 lease).
+export const CLONE_HELD_STATES = new Set(['spawning', 'running', 'resuming', 'folding_prepare'])
+const BIND_REFUSALS = ['TASK_LEASED_TO_CLONE', 'CLONE_NOT_RUNNING', 'SEAT_CLONES_UNAVAILABLE']
 // An Approval Box decision id (README L18-L19).
 export const LATTICE_DECISION_ID = /^K-[A-Z0-9]{4,16}$/u
 export const LATTICE_PROJECT_ID = /^[a-z0-9][a-z0-9-]{0,62}$/u
@@ -19,6 +24,7 @@ const READ_TODO = new Set(['show', 'status', 'blockers', 'display'])
 export const latticeRunReads = ({ args, input = null, name } = {}) => name === undefined && input === null && Array.isArray(args) && (READ_VERBS.has(args[0])
   || args[1] === '--help' || args[2] === '--help' // only these positions: a later "--help" can be a --message text of a write
   || (args[0] === 'plan' && (args[1] === 'create' || args[1] === 'backchain') && args.includes('--template'))
+  || (args[0] === 'todo' && args[1] === 'independence' && (args.length === 2 || String(args[2]).startsWith('--'))) // independence without a subcommand only reads
   || isPlanList(args) || (args[0] === 'plan' && args[1] === 'show') || (args[0] === 'todo' && (READ_TODO.has(args[1]) || (['note', 'notice'].includes(args[1]) && args[2] === 'list'))))
 // Writes of one lane run one at a time, lanes beside each other (lattice-child.md: Call queue). `link` and the sweeps share the one Owner record file.
 // Read-only runs a caller may abort (README, Read-only cancel). `plan list` is a chart sync shared with other callers.
@@ -42,6 +48,26 @@ const plain = value => value !== null && typeof value === 'object' && !Array.isA
 // L20 identity (README L20 mutation evidence): an opaque UUID operation and a nonempty invocation, always as a pair.
 export const LATTICE_OPERATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu
 const validInvocation = value => str(value) && /^[\x21-\x7e]{1,128}$/u.test(value)
+const validTaskKey = value => str(value) && value.split('/').length === 3 && validId(value.split('/')[0]) && value.split('/').slice(1).every(validRef)
+const cloneTask = value => latticeObject(value, ['taskKey', 'sessionName']) && validTaskKey(value.taskKey) && str(value.sessionName) && CLONE_SESSION.test(value.sessionName)
+const conflictValue = value => value === 'clear' || value === 'unjudged' || latticeObject(value, ['conflictsWith']) && list(value.conflictsWith, validTaskKey)
+function cloneParams(method, params) {
+  if (method === 'clones.held') return latticeObject(params, ['botId', 'readyKeys', 'inProgressCloneTasks']) && sendText(params.botId, 128) && list(params.readyKeys, validTaskKey) && list(params.inProgressCloneTasks, cloneTask)
+  if (method === 'clones.dispatch') return latticeObject(params, ['botId', 'mainRunning', 'allowSpawn', 'nudgePrompt', 'readyTasks', 'inProgressCloneTasks']) && sendText(params.botId, 128)
+    && typeof params.mainRunning === 'boolean' && typeof params.allowSpawn === 'boolean' && sendText(params.nudgePrompt, 8000) && list(params.inProgressCloneTasks, cloneTask)
+    && list(params.readyTasks, task => latticeObject(task, ['taskKey', 'projectId', 'planKey', 'taskId', 'title', 'conflict']) && validTaskKey(task.taskKey) && str(task.title) && conflictValue(task.conflict))
+  if (method === 'clones.leaseOf') return latticeObject(params, ['taskKey']) && validTaskKey(params.taskKey)
+  return latticeObject(params, ['sessionName', 'taskKey'], method === 'clones.bind' ? ['unjudged'] : []) && str(params.sessionName) && CLONE_SESSION.test(params.sessionName)
+    && validTaskKey(params.taskKey) && (params.unjudged === undefined || typeof params.unjudged === 'boolean')
+}
+function cloneResult(method, value) {
+  if (method === 'clones.held') return latticeObject(value, ['available']) && value.available === false
+    || latticeObject(value, ['available', 'heldTaskKeys', 'leasedTaskKeys', 'openKeys']) && value.available === true && [value.heldTaskKeys, value.leasedTaskKeys, value.openKeys].every(keys => list(keys, str))
+  if (method === 'clones.dispatch') return latticeObject(value, ['spawnedCloneId']) && strOrNull(value.spawnedCloneId)
+  if (method === 'clones.leaseOf') return latticeObject(value, ['lease']) && (value.lease === null || latticeObject(value.lease, ['cloneId', 'sessionName', 'state']) && Object.values(value.lease).every(str))
+  if (method === 'clones.bind') return latticeObject(value, ['bound']) && value.bound === true || latticeObject(value, ['refused']) && BIND_REFUSALS.includes(value.refused)
+  return latticeObject(value, ['ok']) && value.ok === true
+}
 const invalid = () => { throw latticeError('LATTICE_IPC_INVALID', 503) }
 const need = condition => { if (!condition) invalid() }
 
@@ -66,6 +92,8 @@ export function validateLatticeRequest(method, params, context) {
     check(latticeObject(params, ['projectIds']) && Array.isArray(params.projectIds) && params.projectIds.length >= 1 && params.projectIds.length <= 50
       && new Set(params.projectIds).size === params.projectIds.length)
     params.projectIds.forEach(project)
+  } else if (method === 'tasks.state') {
+    check(latticeObject(params, ['taskKeys']) && list(params.taskKeys, validTaskKey) && params.taskKeys.length <= 200)
   } else if (method === 'link' || method === 'unlink') { check(latticeObject(params, ['projectId', 'plan', 'taskId']) && validRef(params.plan) && validRef(params.taskId)); project(params.projectId)
   } else if (method === 'ownerTaskReceipt') {
     check(latticeObject(params, ['projectId', 'operationId']) && str(params.operationId) && LATTICE_OPERATION_ID.test(params.operationId)); project(params.projectId)
@@ -76,7 +104,7 @@ export function validateLatticeRequest(method, params, context) {
     if (method === 'ownerTask') check(Object.hasOwn(params ?? {}, 'operationId') === Object.hasOwn(params ?? {}, 'invocationId') && (!Object.hasOwn(params ?? {}, 'operationId')
       || (str(params.operationId) && LATTICE_OPERATION_ID.test(params.operationId) && validInvocation(params.invocationId))))
     check(method === 'ownerTask' ? latticeObject(params, ['projectId', 'args', 'input'], ['operationId', 'invocationId'])
-      : latticeObject(params, ['from', 'projectId', 'args', 'input'], ['name']) && str(params.from) && params.from.length >= 1 && params.from.length <= 128)
+      : latticeObject(params, ['from', 'projectId', 'args', 'input'], ['name', 'session']) && (params.session === undefined || str(params.session) && CLONE_SESSION.test(params.session)) && str(params.from) && params.from.length >= 1 && params.from.length <= 128)
     if (Object.hasOwn(params, 'name') && !validLatticeName(params.name)) throw latticeError('LATTICE_NAME_INVALID')
     project(params.projectId)
     check(Array.isArray(params.args) && params.args.length <= 200 && params.args.every(arg => str(arg) && arg.length <= 8192)
@@ -88,10 +116,11 @@ const sendText = (value, max) => str(value) && value.length >= 1 && value.length
 const PROCESS_WAIT_ROW_KEYS = Object.freeze(['source', 'waitState', 'ownerId', 'leaseCount', 'startedAt', 'connect'])
 const processWaitRow = item => item.source === 'process_wait' && ['connecting', 'running', 'needs_decision', 'settling'].includes(item.waitState)
   && item.id.startsWith('pw-') && item.enabled === true && str(item.nextRunAt) && sendText(item.ownerId, 128) && Number.isInteger(item.leaseCount) && item.leaseCount >= 1
-  && str(item.startedAt) && latticeObject(item.connect, ['project', 'plan', 'task']) && ['project', 'plan', 'task'].every(key => sendText(item.connect[key], 128))
+  && str(item.startedAt) && (item.cloneId === undefined || sendText(item.cloneId, 128)) && latticeObject(item.connect, ['project', 'plan', 'task']) && ['project', 'plan', 'task'].every(key => sendText(item.connect[key], 128))
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
-  if (method === 'members.list' ? !latticeObject(params, [], ['jobTitle']) || params.jobTitle !== undefined && typeof params.jobTitle !== 'boolean'
+  if (method.startsWith('clones.') ? !cloneParams(method, params)
+    : method === 'members.list' ? !latticeObject(params, [], ['jobTitle']) || params.jobTitle !== undefined && typeof params.jobTitle !== 'boolean'
     : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' ? !latticeObject(params, [])
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
       || !sendText(params.context, 20000) || !sendText(params.requester, 60) || !sendText(params.session_label, 200)
@@ -111,7 +140,8 @@ export function validateLatticeEffect(method, params) {
 }
 
 export function validateLatticeEffectResult(method, value) {
-  if (method === 'members.list') need(latticeObject(value, ['members']) && list(value.members, member =>
+  if (method.startsWith('clones.')) need(LATTICE_EFFECTS.includes(method) && cloneResult(method, value))
+  else if (method === 'members.list') need(latticeObject(value, ['members']) && list(value.members, member =>
     latticeObject(member, ['id', 'name', 'color', 'avatarVersion', 'deleting'], ['jobTitleId']) && str(member.id) && str(member.name)
     && str(member.color) && str(member.avatarVersion) && typeof member.deleting === 'boolean' && (member.jobTitleId === undefined || str(member.jobTitleId))))
   // delivery = the messenger's word (running, queued, steered, delivered, failed, ...) or 'refused' for a permanent refusal.
@@ -126,10 +156,10 @@ export function validateLatticeEffectResult(method, value) {
   else if (method === 'reminders.read') need(latticeObject(value, ['default', 'charts']) && typeof value.default === 'boolean' && plain(value.charts)
     && Object.values(value.charts).every(on => typeof on === 'boolean'))
   // Every Bot's schedules (README L28, dead schedule 接続): id, display name, switch and next run; never the command.
-  // A process-wait row (L30) carries all six optional keys or none: a half row would be neither a schedule nor a wait.
-  else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'], PROCESS_WAIT_ROW_KEYS)
+  // A process-wait row (L30) carries all six optional keys or none: a half row would be neither a schedule nor a wait. A clone's wait also carries cloneId.
+  else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'], [...PROCESS_WAIT_ROW_KEYS, 'cloneId'])
     && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt)
-    && (PROCESS_WAIT_ROW_KEYS.every(key => item[key] === undefined) || processWaitRow(item))))
+    && (PROCESS_WAIT_ROW_KEYS.every(key => item[key] === undefined) && item.cloneId === undefined || processWaitRow(item))))
   // Connected schedules their own Bot removed (README L26): the child advances their schedule_removed news silently.
   else if (method === 'schedules.selfRemoved') need(latticeObject(value, ['ids']) && list(value.ids, id => sendText(id, 128)))
   else if (method === 'processWaits.taskEnded') need(latticeObject(value, ['accepted']) && list(value.accepted, id => sendText(id, 128) && id.startsWith('pw-')))
@@ -228,6 +258,9 @@ export function validateLatticeResult(method, value) {
   else if (method === 'chart') need(snapshot(value))
   else if (method === 'history') need(historyPage(value))
   else if (method === 'refresh') need(latticeObject(value, ['snapshots', 'nextRefreshMs']) && list(value.snapshots, snapshot) && count(value.nextRefreshMs))
+  else if (method === 'tasks.state') need(latticeObject(value, ['states']) && plain(value.states) && Object.values(value.states).every(state => state === 'unknown'
+    || latticeObject(state, ['status', 'openWait', 'holderSession', 'evidence']) && CARD_STATES.includes(state.status) && ['none', 'process_wait_own', 'other_wait'].includes(state.openWait)
+      && strOrNull(state.holderSession) && strOrNull(state.evidence)))
   else if (method === 'link') need(latticeObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-link.v1'
     && validId(value.projectId) && validRef(value.plan) && validRef(value.taskId) && value.linked === true)
   else if (method === 'unlink') need(latticeObject(value, ['schema', 'projectId', 'plan', 'taskId', 'linked']) && value.schema === 'bellteam.lattice-unlink.v1'

@@ -367,6 +367,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         cardKey = null
         if (state.login) return ''
         lastUrl = chatUrlOf(state.href) // send() moves the SPA to /app/<chatId>: remember it so the next turn reopens this chat
+        steer?.onUrl?.(lastUrl)
         // A running stop button is a new reply too, whatever the node count (live: stop appears right after a submit).
         if (!state.count && !seenBusy && !state.busy) {
           if (!warned && Date.now() - start >= warnAfterMs) { warned = true; console.warn('gemini-web: no new reply yet ' + trace()) }
@@ -377,7 +378,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         seenBusy ||= state.busy
         const text = String(state.text ?? '')
         // Stop only while the reply text is flowing: never during a tool or thinking phase (no text yet) or on a consent card (gw-steer-defer).
-        if (steer?.interrupt() && state.count && text.trim() && state.busy && !state.ghost) {
+        if (steer?.interrupt?.() && state.count && text.trim() && state.busy && !state.ghost) {
           await page.stop(); steer.onInterrupt()
           let after = state
           for (let i = 0; i < Math.ceil(3000 / pollMs) && after.busy; i++) { await sleep(pollMs); after = await read() }

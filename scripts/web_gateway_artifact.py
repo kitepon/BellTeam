@@ -235,6 +235,8 @@ BUSINESS_FILES = {
         'src/lattice/blockers.mjs',
         'src/lattice/cli.mjs',
         'src/lattice/code-chart.mjs',
+        'src/conversation/send-gate.mjs',
+        'src/lattice/add-gate.mjs',
         'src/lattice/core.mjs',
         'src/lattice/notices.mjs',
         'src/lattice/nudge.mjs',
@@ -303,6 +305,22 @@ BUSINESS_FILES = {
         'src/module-locks.mjs',
         'src/module-streams.mjs',
     )},
+    # src/seat-clones/workspace-cli.mjs (run as the seat uid) is body-side and stays out.
+    'seat-clones': {'payload/' + name for name in (
+        'package-lock.json',
+        'package.json',
+        'src/json-file.mjs',
+        'src/module-ipc.mjs',
+        'src/module-locks.mjs',
+        'src/module-streams.mjs',
+        'src/seat-clones-dispatcher.mjs',
+        'src/seat-clones-entry.mjs',
+        'src/seat-clones-ipc.mjs',
+        'src/seat-clones-protocol.mjs',
+        'src/seat-clones/child-ports.mjs',
+        'src/seat-clones/manager.mjs',
+        'src/seat-clones/workspace.mjs',
+    )},
 }
 
 EXECUTION_FILES = {'payload/' + name for name in (
@@ -323,6 +341,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/install-config.mjs',
     'src/bot-session-state.mjs',
     'src/capacity-continuation.mjs',
+    'src/clone-seats.mjs',
     'src/claude-limit-text.mjs',
     'src/configuration-intents.mjs',
     'src/configuration-lock.mjs',
@@ -430,6 +449,7 @@ BUSINESS_STATE = {
     'lattice': dict(state='none'),
     'approval-box-extension': dict(state='none'),
     'auth-mediation': dict(state='policy-v2'),
+    'seat-clones': dict(state='seat-clones-v1'),
 }
 
 def state_form(value):
@@ -455,7 +475,7 @@ def validate_memory_state(value):
 
 
 def contract(component):
-    require(component in ('web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'execution', 'conversation', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation'), 'MODULE_COMPONENT_INVALID')
+    require(component in ('web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'execution', 'conversation', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'), 'MODULE_COMPONENT_INVALID')
     entry = 'payload/src/execution-dispatcher.mjs' if component == 'execution' else 'payload/src/run-memory-runtime.mjs' if component == 'memory' else ENTRY if component == 'web-gateway' else f'payload/src/{component}-entry.mjs'
     runtime = dict(os='linux', nodeMajor=26, parentProtocol=1)
     # Install accepts the module's own signed file list; only the public entry contract is fixed here.

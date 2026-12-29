@@ -15,7 +15,7 @@ export async function readSchedules(bots, waits = null) {
     if (typeof wait?.waitState !== 'string') throw bad()
     if (LIVE.includes(wait.waitState)) out.push({ id: text(wait.id), name: text(wait.name), enabled: true, nextRunAt: text(wait.nextRunAt),
     source: 'process_wait', waitState: wait.waitState, ownerId: text(wait.ownerId), leaseCount: wait.leaseCount, startedAt: text(wait.startedAt),
-    connect: { project: text(wait.connect?.project), plan: text(wait.connect?.plan), task: text(wait.connect?.task) } })
+    connect: { project: text(wait.connect?.project), plan: text(wait.connect?.plan), task: text(wait.connect?.task) }, ...(wait.cloneId != null && { cloneId: text(wait.cloneId) }) })
   }
   return { schedules: out }
 }

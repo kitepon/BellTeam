@@ -137,7 +137,7 @@ test('every /api/updates* JSON answer follows Accept-Language: ja and absent are
   }
   assert.ok(japaneseSeen >= 5, String(japaneseSeen))
   const body = JSON.parse((await call(api, 'GET', '/api/updates?runtime=1', 'en')).text)
-  assert.equal(body.components.length, 17); assert.ok(body.components.every(row => row.name && row.description && row.status.line))
+  assert.equal(body.components.length, 18); assert.ok(body.components.every(row => row.name && row.description && row.status.line))
   assert.ok(body.components.some(row => row.id === 'runtime-codex') && !JAPANESE.test(JSON.stringify(body)))
   assert.ok(body.components.find(row => row.id === 'memory').status.line.includes(updateCatalogs.get('en')['cause.busy']))
   assert.equal(body.components.find(row => row.id === 'memory').name, updateCatalogs.get('en')['component.memory.name'])

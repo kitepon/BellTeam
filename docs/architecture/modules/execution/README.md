@@ -36,6 +36,7 @@
 - [AI CLI not installed: wait, notice, continue (a451)](cli-not-installed.md)
 - [Remote seats: lifecycle through terminals, pending while away, capture (C2/C7)](remote-seat.md)
 - [Fork port: forkInquiry / forkSeat (project-write-banned fork of the main seat)](fork.md)
+- [Clone seats: SC2 launch, delivery, stop and hibernation](clone-seats.md)
 - [Gemini Web seat harness (developer-only, Freesia)](../gemini-web/README.md)
 - [Gemini Web seat: execution routing, stop, wait and seatStream (gw05); its prompt text is pure natural language, no container paths](gemini-web-seat.md)
 

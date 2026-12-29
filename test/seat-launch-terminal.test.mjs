@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { AitermClient } from '../src/aiterm-client.mjs'
 
 // The launcher under the fixed seat identity, with Aiterm replaced by a fixture that reports what it was given.
 function launch(request) {
@@ -58,4 +59,29 @@ test('a532b2s2g: a launch on the remote route is a terminal launch: the other ma
   // The same refusals as a terminal launch: no private env, an env_vars of its own, a relative folder.
   for (const bad of [{ ...request, privateEnvNames: undefined }, { ...request, launch: { cwd: '/x', remote, env_vars: [] } }, { ...request, launch: { cwd: 'relative', remote } }])
     assert.equal(launch(bad).refused?.code, 'SEAT_LAUNCH_ARGUMENTS', JSON.stringify(bad))
+})
+
+test('seat-clones s2: a clone launch runs in the clone folder with the three names; neither part is accepted alone', () => {
+  const cloneEnv = { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: '0123456789ab', THROUGHLINE_PROJECT_PATH: '/srv/member' }
+  const cwd = '/srv/member/work/.clones/0123456789ab'
+  const result = launch({ launch: { cwd }, cloneEnv })
+  assert.equal(result.cwd, cwd)
+  assert.ok(Object.keys(cloneEnv).every(name => result.env_vars.includes(name) && result.set[result.env_vars.indexOf(name)] === 'set'))
+  for (const bad of [{ launch: { cwd } }, { launch: { cwd: '/srv/member' }, cloneEnv }, { launch: { cwd }, cloneEnv: { ...cloneEnv, PATH: '/x' } },
+    { launch: { cwd }, cloneEnv: { ...cloneEnv, THROUGHLINE_PROJECT_PATH: '/srv/other' } },
+    { launch: { cwd: '/srv/member/work/.clones/..' }, cloneEnv: { ...cloneEnv, THROUGHLINE_CLONE_ID: '..' } },
+    { launch: { cwd, terminal }, cloneEnv, privateEnvNames: ['BELLTEAM_MCP_TOKEN'], privateEnv: { BELLTEAM_MCP_TOKEN: 'v' } }])
+    assert.equal(launch(bad).refused?.code, 'SEAT_LAUNCH_ARGUMENTS', JSON.stringify(bad))
+})
+
+test('seat-clones s2: AitermClient accepts cloneEnv only for a local agent_launch into that clone folder', async () => {
+  const client = new AitermClient({ command: 'fixture-only', args: [], seatProject: '/srv/member' })
+  const cloneEnv = { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: '0123456789ab', THROUGHLINE_PROJECT_PATH: '/srv/member' }
+  const cwd = '/srv/member/work/.clones/0123456789ab', options = { launchProject: '/srv/member', cloneEnv }
+  for (const [name, args, extra] of [['pty_send', { cwd }, options], ['agent_launch', { cwd: cwd + '/x' }, options],
+    ['agent_launch', { cwd: '/srv/member' }, options], ['agent_launch', { cwd, remote: {} }, options],
+    ['agent_launch', { cwd }, { ...options, cloneEnv: { ...cloneEnv, EXTRA: '1' } }], ['agent_launch', { cwd }, { cloneEnv }]])
+    await assert.rejects(client.call(name, args, extra), { code: 'SEAT_LAUNCH_ARGUMENTS', effect: 'not_started' })
+  // Accepted: the guard passes and the call reaches the seat process, which cannot run here.
+  await assert.rejects(client.call('agent_launch', { cwd }, options), error => error.code !== 'SEAT_LAUNCH_ARGUMENTS')
 })

@@ -13,7 +13,8 @@ const TIMEOUT_MS = 10 * 60 * 1000
 export function createSecretUse({ secretRequests, systemContext = null, projectPath, runner = createSeatProcessRunner, terminals = null, memberTerminal = null }) {
   const read = id => systemContext ? secretRequests.read(id, systemContext('secrets.get')) : secretRequests.get(id)
   const resolveValue = id => secretRequests.resolveValue(id, systemContext?.('secrets.resolveRequest'))
-  return async (id, { botId, command, args = [] } = {}) => {
+  // cwd is a clone seat's own folder (seat-clones.md SC8b): env still comes from the Bot project, only the command's directory moves.
+  return async (id, { botId, command, args = [], cwd } = {}) => {
     if (typeof command !== 'string' || !command || command.includes('\0') || !Array.isArray(args) || args.length > 256
       || !args.every(value => typeof value === 'string' && !value.includes('\0'))) throw failure('SECRET_USE_COMMAND_INVALID', 400)
     const item = await read(id)
@@ -26,7 +27,7 @@ export function createSecretUse({ secretRequests, systemContext = null, projectP
     let value = await resolveValue(id)
     try {
       const result = run
-        ? await run(command, args, { input: value, acceptNonzero: true, maxBuffer: MAX_OUTPUT, signal: AbortSignal.timeout(TIMEOUT_MS) })
+        ? await run(...(cwd ? ['/bin/sh', ['-c', 'cd -- "$1" && shift && exec "$@"', 'sh', cwd, command, ...args]] : [command, args]), { input: value, acceptNonzero: true, maxBuffer: MAX_OUTPUT, signal: AbortSignal.timeout(TIMEOUT_MS) })
         : await terminals.runOnTerminalStdin({ botId, terminalId: own.terminalId, cwd: own.projectRoot, command, args, stdin: value, timeoutMs: TIMEOUT_MS })
       const secret = value.trim()
       const mask = text => secret ? text.split(secret).join('[secret]') : text

@@ -63,7 +63,7 @@ export class SecretRequests {
     return { ...item, inputOptions: { preferred: 'stored', onePasswordAvailable: false } }
   }
 
-  async create({ botId, roomId = null, toolId, label, message, oneTime = false }) {
+  async create({ botId, roomId = null, toolId, label, message, oneTime = false, cloneId }) {
     await this.bots.refresh?.()
     if (!this.bots.has(botId)) throw new Error('BOT_NOT_FOUND')
     if (typeof toolId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(toolId)
@@ -77,7 +77,7 @@ export class SecretRequests {
     }
     const item = {
       id: randomUUID(), botId, roomId, toolId, label, message,
-      at: new Date().toISOString(), status: 'pending', ...(oneTime ? { oneTime } : {}),
+      at: new Date().toISOString(), status: 'pending', ...(oneTime ? { oneTime } : {}), ...(cloneId ? { cloneId } : {}),
     }
     await this.save(item)
     this.onRequest(this.get(item.id))

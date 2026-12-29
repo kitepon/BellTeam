@@ -10,7 +10,7 @@ const loadImage = async image => (typeof image === 'string' ? { data: (await rea
 
 // driver = createDriver(...) with page events; instructions(botId) -> launchContext text; login(botId) -> { ok } opens the owner login (browser-gemini-tab requestOwnerLogin).
 // waitLogin(botId) resolves when the Owner has logged in (polls the tab); it rejects when the tab is gone, which clears the wait so the next run tries again.
-export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null, ensureGoogleLogin = null, retryAfterMs = 60_000, now = Date.now, listBudgetMs = 30_000 }) {
+export function createGeminiWebSeatPort({ driver, instructions, requestLogin = async () => ({ ok: true }), waitLogin = null, ensureGoogleLogin = null, retryAfterMs = 60_000, now = Date.now, listBudgetMs = 30_000, cloneStoreFor = null, openMainTab = async () => {}, stopBoundMs = 30_000 }) {
   // gw41/gw45/gw64: no hammering Google's login while a failed try is unresolved. Two marks (a models-tab try never blocks a seat's turn); each clears on a working login, on waitLogin settling, or after retryAfterMs, so nothing locks a seat out until restart.
   // gw67: one mark per botId (the models tab is its own key): every seat has its own browser profile, so another seat's try or success must never skip or clear this seat's login.
   const triedAt = new Map()
@@ -33,22 +33,85 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     if (needed) login.set(botId, true); else login.delete(botId)
     for (const listener of listeners) listener({ botId, state: needed ? 'login_required' : 'ready' })
   }
+  const ownerLogin = async botId => { set(botId, true); await requestLogin({ botId }); waitLogin?.(botId).then(() => { clearTried(botId); set(botId, false) }, () => { clearTried(botId); set(botId, false) }) }
+
+  // seat-clones SC2b: one entry per running clone turn (or stop), registered before the first await, so BUSY and stop see it at once.
+  const clones = new Map() // sessionName -> { abort, done, end }
+  const enter = sessionName => { const entry = { abort: new AbortController() }; entry.done = new Promise(resolve => { entry.end = resolve }); clones.set(sessionName, entry); return entry }
+  const leave = (sessionName, entry) => { if (clones.get(sessionName) === entry) clones.delete(sessionName); entry.ended = true; entry.end() }
+  // The record is deleted under cwd: anything but a clone folder could be a member's own session.
+  const cloneFolder = cwd => { if (!/\/work\/\.clones\/[0-9a-f]{12}$/u.test(cwd ?? '')) throw fail('GEMINI_WEB_CLONE_CWD_INVALID') }
+  // The clone's tab cannot log in: ensureGoogleLogin and the Owner's pane act on the main tab. A running main turn meets the same login by itself.
+  const logins = new Map()
+  const cloneLogin = botId => {
+    if (!logins.has(botId)) logins.set(botId, (async () => {
+      await openMainTab(botId)
+      if (await autoLogin(botId)) return true
+      await ownerLogin(botId)
+      return false
+    })().finally(() => logins.delete(botId)))
+    return logins.get(botId)
+  }
+  const runClone = async ({ botId, sessionName, cwd, text, images = [], addendumPrompt = null, model = null, reasoningEffort = null, runtimeMode = 'turbo', signal, emit = () => {} }) => {
+    if (signal?.aborted) throw fail('ABORT_ERR')
+    if (!sessionName) throw fail('GEMINI_WEB_CLONE_NAME_REQUIRED')
+    cloneFolder(cwd)
+    if (clones.has(sessionName)) throw Object.assign(fail('GEMINI_WEB_CLONE_BUSY'), { status: 409, effect: 'not_started' })
+    const entry = enter(sessionName), onAbort = () => entry.abort.abort()
+    signal?.addEventListener('abort', onAbort, { once: true })
+    try {
+      const launchContext = await instructions(botId)
+      const attached = await Promise.all(images.map(loadImage))
+      const go = () => {
+        if (entry.abort.signal.aborted) throw fail('ABORT_ERR')
+        return driver.run({ botId, sessionName, cwd, addendumPrompt, text, launchContext, images: attached, mode: 'clone', model, reasoningEffort, runtimeMode, emit, signal: entry.abort.signal, onSent: () => emit({ kind: 'sent' }) })
+      }
+      let result = await go()
+      if (result.state === 'awaiting_login' && !driver.busy(botId) && await cloneLogin(botId)) result = await go()
+      if (result.state === 'stopped') throw fail('ABORT_ERR')
+      if (result.state === 'awaiting_login') throw fail(GEMINI_WEB_AUTH_REQUIRED)
+      emit({ kind: 'text', text: result.text })
+      return { text: result.text }
+    } finally { signal?.removeEventListener('abort', onAbort); leave(sessionName, entry) }
+  }
+  // Stop the clone's turn, wait for its last save, delete its record. Bounded: a turn that does not end, or a failed delete, rejects and keeps the record (execution reports unknown and asks again).
+  const stopClone = async ({ sessionName, botId, cwd }) => {
+    cloneFolder(cwd)
+    // Every stop waits for the run entry itself: another stop's entry ending (e.g. by timeout) says nothing about the turn.
+    const prior = clones.get(sessionName), running = prior && 'running' in prior ? prior.running : prior, entry = enter(sessionName)
+    entry.running = running
+    try {
+      if (running && !running.ended) {
+        running.abort.abort()
+        let timer
+        const ended = await Promise.race([running.done.then(() => true), new Promise(resolve => { timer = setTimeout(resolve, stopBoundMs, false) })]).finally(() => clearTimeout(timer))
+        if (!ended) { if (clones.get(sessionName) === entry) clones.set(sessionName, running); throw fail('GEMINI_WEB_CLONE_STOP_TIMEOUT') }
+      }
+      await cloneStoreFor(botId, cwd).remove()
+    } finally { leave(sessionName, entry) }
+  }
+
   return {
     // gw61: login_required refuses a delivery before run, and auto-login runs only inside run: once the no-hammering mark has expired the seat reports ready so the next delivery reaches run and retries (self-exit). The mark stays: inside retryAfterMs nothing is retried.
     ready: botId => (login.get(botId) && !(ensureGoogleLogin && (!triedAt.has(botId) || now() - triedAt.get(botId) >= retryAfterMs)) ? { state: 'login_required', notice: NOTICE } : { state: 'ready', notice: null }),
     watch(listener) { listeners.add(listener); return () => listeners.delete(listener) },
     // The page adapter calls this when it sees the Owner has logged in (tab URL left accounts.google.com).
     loginDone: botId => { clearTried(botId); set(botId, false) },
-    async run({ botId, sessionName = null, text, images = [], files = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', signal, emit = () => {} }) {
+    async run(input) {
+      if (input.mode === 'clone') return runClone(input)
+      const { botId, sessionName = null, text, images = [], files = [], mode = 'main', model = null, reasoningEffort = null, runtimeMode = 'turbo', signal, emit = () => {} } = input
       if (signal?.aborted) throw fail('ABORT_ERR')
       const fork = mode === 'fork'
       if (fork && !sessionName) throw fail('GEMINI_WEB_FORK_NAME_REQUIRED')
-      const onAbort = () => driver.stop(fork ? sessionName : botId) // a fork's stop never reaches the parent's turn
+      // a fork's stop never reaches the parent's turn. catch: a rejected promise from an abort listener is an uncaught exception that ends the Body
+      const onAbort = () => { driver.stop(fork ? sessionName : botId).catch(() => {}) }
+      // driver.stop only knows a registered turn: the signal carries a stop that arrives outside driver.run
+      const aborted = () => { if (signal?.aborted) throw fail('ABORT_ERR') }
       signal?.addEventListener('abort', onAbort, { once: true })
       try {
         const launchContext = await instructions(botId)
         const attached = await Promise.all(images.map(loadImage))
-        const go = () => driver.run({ botId, sessionName, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) })
+        const go = () => { aborted(); return driver.run({ botId, sessionName, text, launchContext, images: attached, mode, files, model, reasoningEffort, runtimeMode, emit, onSent: () => emit({ kind: 'sent' }) }) }
         let result = await go()
         // A fork never touches the parent's login state: no auto-login, no Owner login pane, no wait, no ready/login_required change.
         if (fork) {
@@ -57,10 +120,16 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
           emit({ kind: 'text', text: result.text })
           return { text: result.text }
         }
-        if (result.state === 'awaiting_login' && await autoLogin(botId)) result = await go()
+        if (result.state === 'awaiting_login') {
+          aborted()
+          const loggedIn = await autoLogin(botId)
+          if (loggedIn) clearTried(botId)
+          aborted()
+          if (loggedIn) result = await go()
+        }
         if (result.state !== 'awaiting_login') clearTried(botId)
         if (result.state === 'stopped') throw fail('ABORT_ERR')
-        if (result.state === 'awaiting_login') { set(botId, true); await requestLogin({ botId }); waitLogin?.(botId).then(() => { clearTried(botId); set(botId, false) }, () => { clearTried(botId); set(botId, false) }); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
+        if (result.state === 'awaiting_login') { await ownerLogin(botId); throw fail(GEMINI_WEB_AUTH_REQUIRED) }
         set(botId, false)
         emit({ kind: 'text', text: result.text })
         return { text: result.text }
@@ -83,7 +152,8 @@ export function createGeminiWebSeatPort({ driver, instructions, requestLogin = a
     },
     // Mid-turn Steer into the running main turn (README "返信の途中の差し込み").
     async steer({ botId, text, images = [], onReady }) { return driver.steer(botId, { text, images: await Promise.all(images.map(loadImage)), onReady }) },
-    stop: botId => driver.stop(botId),
+    // A string stops the seat's turn; { sessionName, botId, cwd } stops a clone and deletes its record.
+    stop: input => (typeof input === 'string' ? driver.stop(input) : stopClone(input)),
     // Parent-only (not in execution's exactPort): an explicit restart_session forgets the chat; the next turn starts a fresh thread with summary(botId).
     reset: botId => driver.reset(botId),
   }

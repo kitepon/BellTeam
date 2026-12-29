@@ -1,0 +1,428 @@
+// execution/clone-seats.md: seats that work one Lattice task each in <bot.project>/work/.clones/<cloneId>.
+// A clone is never in the main seat's sessions, jobs, watches or stop maps; this module owns its rows, input lane and turn following.
+import { randomUUID } from 'node:crypto'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { loadBotEnvironment } from './bot-environment.mjs'
+import { quietSession, IDLE_CLOSE_MS } from './idle-sessions.mjs'
+
+const fail = (code, extra = {}) => Object.assign(new Error(code), { code, effect: 'not_started', permanent: false, ...extra })
+const unknown = cause => Object.assign(new Error('CLONE_LAUNCH_UNKNOWN', { cause }), { code: 'CLONE_LAUNCH_UNKNOWN', effect: 'unknown', permanent: false })
+const refused = error => error?.aitermResponseReturned === true || ['not_started', 'not_issued'].includes(error?.effect)
+const RESUME_GONE = /\b(AGENT_RESUME_CONFLICT|AGENT_RESUME_FAILED|AGENT_SESSION_REQUIRED|AGENT_SESSION_NOT_FOUND)\b/u
+const NO_SEAT = /\b(SESSION_NOT_FOUND|no such session|can't find (session|pane))\b/iu
+const text = error => `${error?.aitermErrorCode ?? ''} ${error?.code ?? ''} ${error?.message ?? ''}`
+// Holds that keep a queued receipt and a hibernated row.
+const HELD = ['BOT_RATE_LIMIT_WAIT', 'AI_STOPPED', 'BOT_UPDATE_HOLD', 'CLONE_LAUNCH_HELD_MEMORY', 'CLONE_LAUNCH_HELD_SEAT']
+
+export class CloneSeats {
+  constructor(transport, kit) {
+    this.t = transport
+    this.kit = kit
+    this.path = transport.runtimeLaunchesPath ? join(dirname(transport.runtimeLaunchesPath), 'clone-seats.json') : null
+    // Shared with a successor engine: rows, running turns and listeners.
+    this.state = transport.activity.clones ??= { rows: this.load(), live: new Map(), listeners: new Set() }
+  }
+
+  load() {
+    if (!this.path) return new Map()
+    try { return new Map(Object.entries(JSON.parse(readFileSync(this.path, 'utf8')))) } catch (error) {
+      // A lost registry never proves absence: status and stop still ask Aiterm by name.
+      if (error.code !== 'ENOENT') process.stderr.write(`BellTeam clone: registry unreadable: ${error.message}\n`)
+      return new Map()
+    }
+  }
+
+  // Synchronous, so two engines sharing the rows cannot interleave writes.
+  save() {
+    if (!this.path) return
+    mkdirSync(dirname(this.path), { recursive: true, mode: 0o700 })
+    writeFileSync(`${this.path}.tmp`, JSON.stringify(Object.fromEntries(this.state.rows)), { mode: 0o600 })
+    renameSync(`${this.path}.tmp`, this.path)
+  }
+
+  entry(name) {
+    let entry = this.state.live.get(name)
+    if (!entry) this.state.live.set(name, entry = { turn: null, lane: Promise.resolve(), pending: 0, abort: new AbortController(), run: null, idleSince: this.clock(), limitUntil: 0 })
+    return entry
+  }
+
+  clock() { return Date.parse(this.t.now()) }
+  put(row, entry) { this.state.rows.set(row.sessionName, row); this.state.live.set(row.sessionName, entry); this.save() }
+  drop(name) { this.state.rows.delete(name); this.state.live.delete(name); this.save() }
+  onTurn(listener) { this.state.listeners.add(listener); return () => this.state.listeners.delete(listener) }
+  emit(row, turnId, outcome, answer) {
+    for (const listener of this.state.listeners) Promise.resolve().then(() => listener({ sessionName: row.sessionName, cloneId: row.cloneId, turnId, outcome, answer, at: this.t.now() }))
+      .catch(error => process.stderr.write(`BellTeam clone: turn listener failed: ${error.message}\n`))
+  }
+
+  // One launch, input or stop of a clone at a time; a running turn does not hold the lane.
+  lane(name, operation) {
+    const entry = this.entry(name)
+    const result = entry.lane.then(() => operation(entry))
+    entry.lane = result.catch(() => {})
+    return result
+  }
+
+  cloneLoad() {
+    return [...this.state.rows.values()].map(row => ({ sessionName: row.sessionName, botId: row.botId, harness: row.harness, turn: this.state.live.get(row.sessionName)?.turn ?? 'unknown' }))
+  }
+
+  check(bot, version) {
+    this.t.assertWorkAllowed()
+    this.t.assertInputAllowed()
+    this.t.requireStopVersion(bot.id, version)
+  }
+
+  async observe(name) {
+    let seen
+    try { seen = (await this.t.client.call('pty_observe', { session_id: name })).structuredContent } catch { return { state: 'unknown' } }
+    if (seen?.schema !== 'aiterm.pty-observe-result.v1' || seen.session_id !== name || typeof seen.exists !== 'boolean') return { state: 'unknown' }
+    if (seen.state === 'hibernated') return { state: 'hibernated', turn: 'idle', seen }
+    if (['stopping', 'resuming'].includes(seen.state)) return { state: 'unknown', seen }
+    if (!seen.exists || seen.pane_alive === false || seen.harness_alive === false || seen.reason === 'agent_failed'
+      || ['missing', 'dead', 'vanished', 'failed'].includes(seen.state)) return { state: 'absent', seen }
+    return { state: 'live', turn: seen.state === 'idle' ? 'idle' : 'working', seen }
+  }
+
+  async status({ sessionName }, { inLane = false } = {}) {
+    const row = this.state.rows.get(sessionName), entry = this.state.live.get(sessionName)
+    if (!inLane && entry?.pending) return { state: 'unknown', turn: 'unknown' }
+    if (row?.resumable === false) return { state: 'absent', turn: 'idle' }
+    if (row?.gemini) return { state: entry?.run ? 'live' : 'hibernated', turn: entry?.run ? 'working' : 'idle' }
+    const { state, turn, seen } = await this.observe(sessionName)
+    if (state === 'unknown') return { state, turn: 'unknown' }
+    // The launch request has ended (nothing is pending, or the Body restarted): what Aiterm shows now is the truth.
+    if (row?.phase === 'launching' && (inLane || !this.state.live.get(sessionName)?.pending)) {
+      if (state === 'absent') this.drop(sessionName)
+      else { row.phase = 'open'; this.save() }
+    }
+    return { state, turn: state === 'live' ? (entry?.run ? 'working' : turn) : 'idle', seen }
+  }
+
+  async cloneStatus(input) {
+    const { state, turn } = await this.status(input)
+    return { state, turn }
+  }
+
+  validate({ bot, cloneId, sessionName, project, cwd }) {
+    if (bot.terminalId) throw fail('CLONE_UNSUPPORTED', { permanent: true })
+    if (!/^[0-9a-f]{12}$/u.test(cloneId ?? '') || !sessionName?.endsWith(`-clone-${cloneId}`) || sessionName.length > 64
+      || project !== bot.project || cwd !== join(bot.project, 'work', '.clones', cloneId)) throw fail('CLONE_LAUNCH_FAILED', { permanent: true })
+  }
+
+  async memoryGate(origin) {
+    if (origin !== 'sweep' || !await this.t.launchGate?.tight()) return
+    this.t.launchGate.record?.refusal()
+    throw fail('CLONE_LAUNCH_HELD_MEMORY')
+  }
+
+  // The launch choice of a first wake: home harness, or the usable fallback step while the home account is limited.
+  async choose(bot, row) {
+    let use = bot
+    if (row) use = { ...bot, harness: row.harness, model: row.model, reasoningEffort: row.reasoningEffort }
+    else {
+      const fallback = await this.t.accountFallback(bot)
+      if (fallback) use = this.kit.fallbackBot(bot, fallback)
+    }
+    const limit = this.t.claudeAccountBot(use) ? await this.t.accounts.knownLimit?.(use.model) : this.t.providerLimit(use)
+    if (limit) throw this.kit.rateLimitWait(undefined, limit.resetAt)
+    if (!this.kit.HARNESS.has(use.harness)) throw fail('CLONE_UNSUPPORTED', { permanent: true })
+    return use
+  }
+
+  async runClone(input) {
+    const { bot, cloneId, sessionName, cwd, resume, origin, addendumPrompt, initialPrompt } = input
+    this.validate(input)
+    const version = this.t.captureStopVersion(bot)
+    this.check(bot, version)
+    return this.lane(sessionName, async entry => {
+      const row = this.state.rows.get(sessionName)
+      if (resume) {
+        if (!row || row.resumable === false) throw fail('CLONE_RESUME_UNAVAILABLE')
+        if (row.gemini) await this.geminiTurn(bot, row, entry, { text: initialPrompt, addendumPrompt, version })
+        else if ((await this.status(row, { inLane: true })).state !== 'live') {
+          await this.wake(bot, row, entry, { origin, version, addendumPrompt })
+          await this.send(bot, row, entry, initialPrompt, [], version)
+        }
+        return { accepted: true, sessionName }
+      }
+      await this.memoryGate(origin)
+      const gemini = this.t.geminiWebSeats.owns(bot) && !await this.t.accountFallback(bot)
+      const use = gemini ? bot : await this.choose(bot, null)
+      const next = { botId: bot.id, cloneId, sessionName, cwd, harness: use.harness, model: use.model ?? null,
+        reasoningEffort: use.reasoningEffort ?? null, gemini, phase: 'launching', resumable: true }
+      if (gemini) {
+        await this.geminiTurn(bot, next, entry, { text: initialPrompt, addendumPrompt, version, first: true })
+        return { accepted: true, sessionName }
+      }
+      // A previous seat of this name (not resumable, or a lost row) is closed first.
+      if ((row || (await this.observe(sessionName)).state !== 'absent') && await this.close(sessionName) !== 'absent') throw unknown()
+      entry.pending++
+      try {
+        this.put(next, entry)
+        try { await this.launch(bot, next, entry, { version, addendumPrompt }) }
+        catch (error) {
+          if (!refused(error)) throw unknown(error)
+          this.drop(sessionName)
+          throw HELD.includes(error.code) || error.code?.startsWith('CLONE_') ? error : fail('CLONE_LAUNCH_FAILED', { cause: error })
+        }
+        try { await this.send(bot, next, entry, initialPrompt, [], version) }
+        catch (error) {
+          if (await this.close(sessionName) === 'absent') { this.drop(sessionName); throw fail('CLONE_LAUNCH_FAILED', { cause: error }) }
+          next.phase = 'open'; this.save()
+          throw unknown(error)
+        }
+      } finally { entry.pending-- }
+      next.phase = 'open'
+      this.save()
+      return { accepted: true, sessionName }
+    })
+  }
+
+  async launch(bot, row, entry, { version, addendumPrompt = null, resume = false }) {
+    const t = this.t, { HARNESS, OPTIONAL_ACP, claudeLaunch, launchWithMachine, isMachineHarness } = this.kit
+    const use = await this.choose(bot, row)
+    const harness = HARNESS.get(use.harness), antigravity = harness === 'antigravity-machine'
+    const machine = antigravity ? harness : OPTIONAL_ACP.get(harness) ?? (harness === 'codex-cli' ? 'codex-machine' : null)
+    if (entry.abort.signal.aborted) entry.abort = new AbortController()
+    t.requireCli(use)
+    const account = t.claudeAccountBot(use) ? await t.accounts.selection('claude', use.model) : null
+    const runtime = await t.captureLaunchRuntime()
+    const options = t.client.launchOptions ? await t.client.launchOptions(bot.project, runtime) : { env: await loadBotEnvironment(bot.project) }
+    const args = { harness, cwd: row.cwd, session_name: row.sessionName, trust_project: true,
+      ...(use.model ? { model: use.model } : {}), ...(use.reasoningEffort ? { reasoning_effort: use.reasoningEffort } : {}),
+      ...(!antigravity && machine !== 'grok-machine' ? { fast: use.fastMode === true } : {}),
+      ...claudeLaunch(harness), ...(machine ? { harness: machine } : {}), ...t.localSeatMcpArgs(use, machine),
+      ...(antigravity ? { auto_approve: use.runtimeMode !== 'supervised' } : {}),
+      ...(addendumPrompt ? { append_system_prompt: addendumPrompt } : {}),
+      ...(resume ? { require_existing_resume: true } : {}) }
+    this.check(bot, version)
+    const counted = t.launchGate?.launched() ?? null
+    let launched = args
+    const call = plain => {
+      this.check(bot, version)
+      launched = plain
+      return t.client.call('agent_launch', plain, { ...options, ...(account?.slot ? { claudeLogin: account.slot } : {}),
+        cloneEnv: { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: row.cloneId, THROUGHLINE_PROJECT_PATH: bot.project } })
+    }
+    try { await (antigravity ? call(args) : launchWithMachine(args, call)) }
+    catch (error) {
+      if (counted) t.launchGate.abandon?.(counted)
+      throw error
+    }
+    if (isMachineHarness(launched.harness)) await t.applySavedModes(use, row.sessionName, launched.harness)
+  }
+
+  // Resume of a hibernated row. A definitive refusal marks it not resumable; anything else leaves it hibernated.
+  async wake(bot, row, entry, { origin, version, addendumPrompt = null }) {
+    await this.memoryGate(origin)
+    entry.pending++
+    try { await this.launch(bot, row, entry, { version, addendumPrompt, resume: true }) }
+    catch (error) {
+      if (error.aitermResponseReturned === true && RESUME_GONE.test(text(error))) {
+        row.resumable = false; this.save()
+        throw fail('CLONE_RESUME_UNAVAILABLE', { cause: error })
+      }
+      if (HELD.includes(error.code)) throw error
+      throw refused(error) ? fail('CLONE_LAUNCH_FAILED', { cause: error }) : unknown(error)
+    } finally { entry.pending-- }
+  }
+
+  // Types one input. A new turn is followed in the background; a steer joins the running one.
+  async send(bot, row, entry, message, images, version) {
+    const t = this.t, native = this.kit.operationLease(t.client)
+    let followed = false
+    try {
+      this.check(bot, version)
+      if (entry.abort.signal.aborted) entry.abort = new AbortController()
+      const result = await t.sendToWokenSession(bot, row.sessionName, message, images, () => this.check(bot, version), native.client)
+      const receipt = result.structuredContent ?? {}
+      if ((receipt.mode === 'agent_steer' && entry.run) || !receipt.wait_process) return { steered: receipt.mode === 'agent_steer', done: entry.run ?? Promise.resolve() }
+      const turnId = receipt.input_id ?? randomUUID(), signal = entry.abort.signal
+      entry.turn = 'working'
+      const done = (async () => {
+        try {
+          const completion = await t.waitUntilDone(receipt, signal, row.sessionName, null, native.client)
+          const answer = await t.readTurnAnswer({ session: row.sessionName, receipt }, completion, native.client)
+          this.emit(row, turnId, 'completed', answer || null)
+        } catch (error) {
+          if (/AITERM_TURN_RATE_LIMITED/u.test(text(error))) entry.limitUntil = this.clock() + 60 * 60_000
+          this.emit(row, turnId, signal.aborted ? 'stopped' : 'failed', null)
+          throw error
+        } finally {
+          native.release()
+          if (entry.run === done) { entry.run = null; entry.turn = 'idle'; entry.idleSince = this.clock() }
+        }
+      })()
+      followed = true
+      entry.run = done
+      done.catch(error => process.stderr.write(`BellTeam clone: turn failed: ${row.sessionName}: ${error.message}\n`))
+      t.trackCompletion(done.catch(() => {}))
+      return { steered: false, done }
+    } finally {
+      if (!followed) native.release()
+    }
+  }
+
+  // SC2b: one port.run per turn; the port keeps the chat record under cwd.
+  async geminiTurn(bot, row, entry, { text: message, addendumPrompt = null, images = [], version, first = false }) {
+    const seats = this.t.geminiWebSeats
+    if (entry.run) throw fail('GEMINI_WEB_CLONE_BUSY', { status: 409 })
+    this.check(bot, version)
+    try {
+      seats.assertBrowserInput()
+      seats.gate(bot)
+    } catch (error) { throw first ? fail('CLONE_LAUNCH_HELD_SEAT', { cause: error }) : error }
+    const limited = seats.limits?.current(bot)
+    if (limited) throw this.kit.rateLimitWait(undefined, limited.resetAt)
+    const turnId = randomUUID(), abort = entry.abort = new AbortController()
+    let sent
+    const accepted = new Promise(resolve => { sent = resolve })
+    if (first) this.put(row, entry)
+    const settled = seats.port.run({ mode: 'clone', botId: bot.id, sessionName: row.sessionName, cwd: row.cwd, text: message, images,
+      ...(addendumPrompt ? { addendumPrompt } : {}), ...(row.model ? { model: row.model } : {}), ...(row.reasoningEffort ? { reasoningEffort: row.reasoningEffort } : {}),
+      signal: abort.signal, emit: event => { if (event?.kind === 'sent') sent() } }).then(result => ({ result }), error => ({ error }))
+    const done = settled.then(async ({ result, error }) => {
+      if (entry.run === done) { entry.run = null; entry.turn = 'idle' }
+      if (error?.code === 'GEMINI_WEB_RATE_LIMITED') await seats.limits?.record(bot, error)
+      this.emit(row, turnId, error ? (abort.signal.aborted ? 'stopped' : 'failed') : 'completed', result?.text || null)
+      if (error) throw error
+    })
+    entry.run = done
+    entry.turn = 'working'
+    done.catch(() => {})
+    this.t.trackCompletion(done.catch(() => {}))
+    const early = await Promise.race([accepted.then(() => null), settled])
+    if (early?.error) {
+      await done.catch(() => {})
+      if (first) this.drop(row.sessionName)
+      if (early.error.code === 'GEMINI_WEB_AUTH_REQUIRED') throw fail('CLONE_LAUNCH_HELD_SEAT', { cause: early.error })
+      if (early.error.code === 'GEMINI_WEB_RATE_LIMITED') throw this.kit.rateLimitWait(undefined, early.error.resetAt ?? null)
+      // The port has no chat record to continue (SC2b): absent, so seat-clones relaunches with its addendum.
+      if (early.error.code === 'GEMINI_WEB_CLONE_GONE') { row.resumable = false; this.save(); throw fail('CLONE_GONE', { cause: early.error }) }
+      throw first ? fail('CLONE_LAUNCH_FAILED', { cause: early.error }) : early.error
+    }
+    row.phase = 'open'
+    this.save()
+    return { steered: false, done }
+  }
+
+  // Wake if needed, then type. Used by sendClone and by conversation deliveries.
+  async input(bot, sessionName, message, { images = [], origin = 'delivery', version }) {
+    return this.lane(sessionName, async entry => {
+      const row = this.state.rows.get(sessionName)
+      if (!row) throw fail((await this.observe(sessionName)).state === 'absent' ? 'CLONE_GONE' : 'CLONE_STATUS_UNKNOWN')
+      if (entry.limitUntil > this.clock()) throw this.kit.rateLimitWait(undefined, new Date(entry.limitUntil).toISOString())
+      if (row.gemini) return this.geminiTurn(bot, row, entry, { text: message, images, version })
+      const { state } = await this.status(row, { inLane: true })
+      if (state === 'absent') throw fail('CLONE_GONE')
+      if (state === 'unknown') throw fail('CLONE_STATUS_UNKNOWN')
+      if (state === 'hibernated') {
+        try { await this.wake(bot, row, entry, { origin, version }) }
+        catch (error) { throw error.code === 'CLONE_RESUME_UNAVAILABLE' ? fail('CLONE_GONE', { cause: error }) : error }
+      }
+      entry.pending++
+      try { return await this.send(bot, row, entry, message, images, version) } finally { entry.pending-- }
+    })
+  }
+
+  async sendClone(sessionName, message, { origin = 'delivery' } = {}) {
+    const row = this.state.rows.get(sessionName)
+    const bot = row && this.t.resolveBot?.(row.botId)
+    if (!bot) throw fail('CLONE_GONE')
+    await this.input(bot, sessionName, message, { origin, version: this.t.captureStopVersion(bot) })
+    return { accepted: true }
+  }
+
+  async notify(bot, message, { clone, queue = {}, images = [], files = [], onStatus = null, conversationDelivery = null, admissionCheck = null, membersLease = null }) {
+    const admission = this.t.conversationAdmission
+    let finish = () => {}
+    if (conversationDelivery) {
+      if (!admission || onStatus) throw fail('CONVERSATION_NOT_ACCEPTED', { status: 503 })
+      admission.claimNative(conversationDelivery, { deliveryId: queue.groupId, target: bot.id, kind: 'notify' })
+      ;({ onStatus = null } = admission.callbacks(conversationDelivery))
+      finish = () => admission.finish(conversationDelivery)
+    }
+    let turn
+    const imageFiles = []
+    try {
+      const version = this.t.captureStopVersion(bot)
+      admissionCheck?.()
+      if (membersLease) this.t.membersAdmission.assertLease(membersLease)
+      this.check(bot, version)
+      imageFiles.push(...await this.t.imageFiles(images, files))
+      turn = await this.input(bot, clone.sessionName, message, { images: imageFiles, version })
+      await onStatus?.('running')
+    } catch (error) {
+      await this.t.removeTemporaryImages(imageFiles)
+      finish()
+      throw error
+    }
+    const background = (turn.steered ? Promise.resolve(onStatus?.('delivered', null, null, { steered: true }))
+      : turn.done.then(() => onStatus?.('delivered'), error => onStatus?.('failed', { code: 'BOT_DELIVERY_FAILED', delivery_error: { code: 'BOT_DELIVERY_FAILED' }, reason: error?.code })))
+      .catch(error => process.stderr.write(`BellTeam clone: status failed: ${error.message}\n`))
+      .finally(() => this.t.removeTemporaryImages(imageFiles))
+    this.t.trackCompletion(background)
+    if (conversationDelivery) { admission.trackCompletion(conversationDelivery, background); background.then(finish, finish) }
+    return { delivery: turn.steered ? 'steered' : 'running' }
+  }
+
+  // 'absent' or 'unknown'; "no such seat" counts as closed.
+  async close(sessionName) {
+    try { await this.t.client.call('pty_close', { session_id: sessionName }) } catch (error) {
+      if (!NO_SEAT.test(text(error))) return 'unknown'
+    }
+    return 'absent'
+  }
+
+  async stopClone({ sessionName }, { force = false } = {}) {
+    const entry = this.entry(sessionName)
+    if (!force && (entry.run || entry.pending)) return { result: 'busy' }
+    // Cancels an in-flight launch or followed turn before queueing behind it.
+    entry.abort.abort()
+    return this.lane(sessionName, async () => {
+      const row = this.state.rows.get(sessionName)
+      if (!force && row && !row.gemini && (await this.status(row, { inLane: true })).turn === 'working') return { result: 'busy' }
+      if (row?.gemini) {
+        try { await this.t.geminiWebSeats.port.stop({ sessionName, botId: row.botId, cwd: row.cwd }) } catch { return { result: 'unknown' } }
+      } else if (await this.close(sessionName) !== 'absent') return { result: 'unknown' }
+      this.drop(sessionName)
+      return { result: 'absent' }
+    })
+  }
+
+  rowsOf(bots) {
+    const ids = new Set(bots.map(bot => bot.id))
+    return [...this.state.rows.values()].filter(row => ids.has(row.botId))
+  }
+
+  // Bot stop, global stop and removal: close this registry's seats. Returns the Bot ids with an unanswered close.
+  async closeBots(bots) {
+    const failed = await Promise.all(this.rowsOf(bots).map(row => this.stopClone(row, { force: true })
+      .then(({ result }) => result === 'absent' ? null : row.botId, () => row.botId)))
+    return [...new Set(failed.filter(Boolean))]
+  }
+
+  // Body or browser update stop: browser clone runs are aborted and awaited; their chat records stay.
+  async stopForUpdate(bots, ms = 5_000) {
+    const runs = this.rowsOf(bots).filter(row => row.gemini).map(row => this.state.live.get(row.sessionName)).filter(entry => entry?.run)
+    for (const entry of runs) entry.abort.abort()
+    let timer
+    try { await Promise.race([Promise.allSettled(runs.map(entry => entry.run)), new Promise(resolve => { timer = setTimeout(resolve, ms) })]) } finally { clearTimeout(timer) }
+  }
+
+  // The idle sweep (idle-sessions.mjs): the main seats' quiet rule, and hibernate only (a clone has nothing to restore context from).
+  async closeIdle({ bots, idleMs = IDLE_CLOSE_MS, pendingDecisions = async () => 0 }) {
+    for (const row of [...this.state.rows.values()]) {
+      const entry = this.entry(row.sessionName)
+      if (row.gemini || row.phase !== 'open' || entry.run || entry.pending || this.clock() - entry.idleSince < idleMs) continue
+      await this.lane(row.sessionName, async () => {
+        const { state, seen } = await this.observe(row.sessionName)
+        const bot = bots.get(row.botId)
+        if (state !== 'live' || entry.run || !bot || !quietSession(seen) || await pendingDecisions(bot) !== 0) return
+        await this.t.client.call('pty_close', { session_id: row.sessionName, hibernate: true })
+      }).catch(error => process.stderr.write(`BellTeam clone: hibernate refused: ${row.sessionName}: ${error.message}\n`))
+    }
+  }
+}

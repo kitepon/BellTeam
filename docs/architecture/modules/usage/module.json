@@ -199,6 +199,7 @@
     "test/fixtures/usage-channel-child.mjs",
     "test/fixtures/usage-runtime-child.mjs",
     "test/harness-auth-slots-usage.test.mjs",
+    "test/seat-clones-usage.test.mjs",
     "test/harness-auth-slots.test.mjs",
     "test/harness-auth-terminal.test.mjs",
     "test/auth-unification.test.mjs",

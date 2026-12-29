@@ -25,6 +25,8 @@
   "component.approval-box-extension.description": "Nối các quyết định trong Approval Box với bảng tiến độ và chuyển đến màn hình quyết định của ứng dụng.",
   "component.auth-mediation.name": "Trung gian xác thực",
   "component.auth-mediation.description": "Chỉ chuyển thông tin bí mật cho một lệnh cố định được cho phép.",
+  "component.seat-clones.name": "Bản sao chỗ",
+  "component.seat-clones.description": "Chạy các bản sao của một chỗ, chia nhau công việc và làm cùng lúc.",
   "component.runtime.description": "Thành phần thực thi cho các phiên AI. Áp dụng từ lần khởi động sau; các phiên đang chạy tiếp tục dùng bản hiện tại.",
   "component.browser-runtime.name": "Môi trường chạy trình duyệt",
   "component.browser-runtime.description": "Một container riêng chạy tự động hóa trình duyệt như Gemini. Nó được thay thế để khớp với phiên bản của lõi.",
