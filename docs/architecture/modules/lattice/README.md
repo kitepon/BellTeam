@@ -313,41 +313,42 @@ Refusals travel as values, not effect errors, so the IPC error list does not gro
 2. A demand task is an open ready key that conflicts with no in-progress or leased task; of a conflicting ready pair the first in the shared order counts. `conflict` is `clear`, `unjudged` or `{conflictsWith:[taskKey]}`. An unreadable or timed-out read, a missing, stale or superseded coverage, or a task listed `unknown` is `unjudged`.
 3. Build `nudgePrompt` (the standard nudge text over the demand tasks only) and `readyTasks` from the demand tasks, then `clones.dispatch` with `mainRunning:true, allowSpawn:true`. A spawn takes one Claude place; the parent adds working clones to `claude.load`.
 
-- No ready task is held back for the main seat (Owner 2026-12-29): every conflict-free one is a demand task. One exception, for one sweep: a task whose process wait this sweep first sees `settled` (next section).
+- No ready task is held back for the main seat (Owner 2026-12-29): every conflict-free one is a demand task. Two exceptions, neither timed (next section): a Bot prompted in this tick gets no dispatch in this tick, and a task the Bot waited on with a process wait is never a demand task.
 
-### Process-wait wake-up: one wake, no racing clone
+### Process-wait wake-up: one wake, no clone on the resumed task
 
-The process-wait host resolves the 接続 (the task turns `ready`), **then** sends the result to the Bot that started the wait, retrying until it is accepted (members `process-waits.md`; no notice when that task is already `done` / `retired`). That notice is the wake-up. The sweep adds no second one and lets the woken seat start the task first.
+The process-wait host resolves the 接続 (the task turns `ready`), **then** sends the result to the seat that started the wait, retrying until it is accepted (members `process-waits.md`; no notice when that task is already `done` / `retired`). That notice is the wake-up, and the task is that seat's to continue. The resolved entry stays on the task in Lattice's read as `settled`, so ownership is read from the store: no timer, no memory, no new read.
 
 ```mermaid
 flowchart LR
-  Host["process-wait host&lt;br/&gt;(members)"] -->|"1 connect condition resolve"| Store["Lattice store"]
+  Host["process-wait host<br/>(members)"] -->|"1 connect condition resolve"| Store["Lattice store"]
   Host -->|"2 result notice (the one wake)"| Main["seat that started the wait"]
-  Store -->|"display read: entry pw-… settled"| News["nudge.mjs news pass"]
-  Rec["connection-news.json"] <-->|"state before / after"| News
-  News -->|"justSettled keys (this sweep only)"| Dispatch["nudge.mjs step 2"]
-  Dispatch -->|"clones.dispatch without them"| SC["seat-clones"]
+  Store -->|"display read: card ready, entry pw-… settled"| Sweep["nudge.mjs"]
+  Sweep -->|"news pass: no line"| Main
+  Sweep -->|"main nudge (idle Bot, unchanged)"| Main
+  Sweep -->|"step 2: clones.dispatch without resumed tasks"| SC["seat-clones"]
 ```
 
-Rules (`nudge.mjs`, no new state, no timer, no new read):
+Rules (`nudge.mjs`):
 
 1. **News.** For a card that is `done` or `retired`, and for a `pw-` schedule entry that reads `settled` (card in any state), no line is made and the record takes the new state at once. Every other change is told as L26 says: task targets, schedules that are not process waits, and a `pw-` entry that is `gone` (the host removes a failed wait's 接続, so a `gone` one is a wait nobody settled).
-2. **justSettled.** A card goes into this sweep's set when a `pw-` entry of it reads `settled` and the record did not say `settled` (no record counts: a wait shorter than one tick was never seen `open`). The record is written **before** step 2; if the write fails, the set is emptied.
-3. **Step 2.** A justSettled key is not a demand task, and counts like a leased key for its conflict partners. The main seat's message, `clones.held` and the `todo start` gate do not change, so an unattended ready task is still listed to the idle lane Bot.
+2. **Resumed task.** A card with any `pw-` entry reading `settled` is not a clone demand task. It does not count as leased for its conflict partners; Lattice's own check at `todo start` covers them.
+3. **Same tick.** A Bot whose main seat accepted a nudge in step 1 of this tick is skipped in step 2: the seat just handed the list gets the first pick.
+4. The main seat's message, `clones.held` and the `todo start` gate do not change, so a ready task is always listed to its idle lane Bot.
 
-| Record for (card, `pw-` ref) | Entry read by the sweep | Line | Clone dispatch of the card | Record after |
+| Card | `pw-` entries | Main nudge (idle lane Bot) | News line | Clone demand task |
 | --- | --- | --- | --- | --- |
-| none | `open` | none | not `ready` | `open` |
-| none or `open` | `settled`, write ok | none | held for this sweep | `settled` |
-| none or `open` | `settled`, write fails | none | not held | unchanged (same again next sweep, still not held) |
-| `settled` | `settled` | none | not held | `settled` |
-| any | `gone` | told (L26) | not held | after an accepted send |
-| any | record unreadable | no news at all | not held | unchanged |
+| `ready` | none | listed | - | yes (from the next tick if the Bot was prompted in this one) |
+| `pending` | one `open` | - | none | no (not ready) |
+| `ready` | one or more `settled` | listed | none | no |
+| `in-progress` | `settled` | listed as in progress | none | no (not ready) |
+| `done` / `retired` | any | - | none | no |
+| `ready` or `pending` | `gone` | as its card state | told (L26) | as its card state |
 
 - **Protects:** two seats doing one task, and one wake-up repeated.
-- **Self-exit:** the next sweep (`NUDGE_MS` = 60 s after this one ends) offers the task; a child restart reads the saved record.
-- shortcut: the woken seat has one sweep interval (at least 60 s) to run `todo start`. One that is still busy with other work after that may find the task taken by a clone, which is the normal rule for ready work. Lengthen only if a live duplicate shows it is too short.
-- A card whose lane is not the wait's starter is held the same single sweep (the wait record is already closed, so the starter is not known).
+- **Self-exit:** rule 2 ends when the card leaves `ready` (`todo start`, `done`, `retire`); until then the idle lane Bot keeps being prompted. Rule 3 ends with the tick. Both behave the same after a child restart (rule 2 is in the store, rule 3 holds nothing).
+- shortcut: a resumed task that its seat hands back to `ready` (`todo retract` with no new wait) stays with the main seat; clones do not take it. Upgrade if Lattice reports who started a task after a retract.
+- shortcut: rule 3 gives the first pick, not a claim. A main seat that still has not run `todo start` on an ordinary ready task by the next tick can lose it to a clone, as before.
 
 ### todo start
 
