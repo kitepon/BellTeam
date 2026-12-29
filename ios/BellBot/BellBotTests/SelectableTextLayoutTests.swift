@@ -40,6 +40,17 @@ final class SelectableTextLayoutTests: XCTestCase {
         }
     }
 
+    func testANewLineLimitMeasuresAgain() {
+        let view = SelectableText.makeTextView()
+        view.attributedText = SelectableText(String(repeating: "一行\n", count: 20)).text
+        view.limitLines(6)
+        let clamped = view.fittingSize(proposedWidth: 300).height
+        view.limitLines(0)
+        XCTAssertGreaterThan(view.fittingSize(proposedWidth: 300).height, clamped * 2)
+        view.limitLines(6)
+        XCTAssertEqual(view.fittingSize(proposedWidth: 300).height, clamped)
+    }
+
     func testResizingRetainsIntrinsicProposalsAndMeasuresEachNewWidthOnce() {
         let view = CountingTextView()
         view.textContainerInset = .zero

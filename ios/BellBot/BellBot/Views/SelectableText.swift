@@ -49,8 +49,7 @@ struct SelectableText: UIViewRepresentable {
     func updateUIView(_ view: MeasuredTextView, context: Context) {
         // 同じ本文での更新は、利用者の選択範囲を保つ。
         if view.attributedText != text { view.attributedText = text }
-        view.textContainer.maximumNumberOfLines = lineLimit
-        view.textContainer.lineBreakMode = lineLimit > 0 ? .byTruncatingTail : .byWordWrapping
+        view.limitLines(lineLimit)
         context.coordinator.onTap = onTap
         view.accessibilityIdentifier = accessibilityIdentifier
     }
@@ -100,6 +99,14 @@ class MeasuredTextView: UITextView {
         didSet {
             if oldValue.width != bounds.width { retainMeasurements(for: bounds.width) }
         }
+    }
+
+    /// The measured heights depend on the line limit (すべて表示 raises it), so a new limit measures again.
+    func limitLines(_ lines: Int) {
+        guard textContainer.maximumNumberOfLines != lines else { return }
+        textContainer.maximumNumberOfLines = lines
+        textContainer.lineBreakMode = lines > 0 ? .byTruncatingTail : .byWordWrapping
+        measurements.removeAll(keepingCapacity: true)
     }
 
     private func retainMeasurements(for width: CGFloat) {
