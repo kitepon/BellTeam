@@ -4,6 +4,7 @@
 //   kind                                       a key of policy.days
 //   moveOnly                                   true: delete mode never touches it
 //   noCopy                                     true: deleted without a copy in both modes; no export
+//   prepare(policy)                            optional; called by every run, before the destination is asked
 //   list({ before, mode })                     [{ item_id }] past the period and safe to remove
 //   export(item_id)                            { name, stream, proof }; proof is whatever remove() needs to see that the source is unchanged
 //   remove(item_id, { mode, proof, stored })   'removed' | 'gone' | 'changed'; 'changed' removes nothing
@@ -86,6 +87,11 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
     const result = { lastRunAt: new Date(startedAt).toISOString(), blocked: null, removed: 0, moved: 0, failed: [] }
     try {
       const policy = await readPolicy(root).catch(() => { throw new DestinationError('policy_unreadable') })
+      // Also when the destination is down or the kind is "never": an owner may have to keep its own tool from deleting.
+      for (const owner of owners) {
+        try { await owner.prepare?.(policy) }
+        catch (error) { result.failed.push({ kind: owner.kind, error: error.code ?? error.message }) }
+      }
       let destination = null
       if (policy.mode === 'move') {
         destination = destinations[policy.destination]
