@@ -235,6 +235,7 @@
     "test/approval-box-client.test.mjs",
     "test/automatic-configuration-application.test.mjs",
     "test/bot-administration.test.mjs",
+    "test/reconfigure-restart-path.test.mjs",
     "test/bot-configuration-lock-http.test.mjs",
     "test/bot-goals.test.mjs",
 "test/delivery-failure-report.test.mjs",

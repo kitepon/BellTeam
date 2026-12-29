@@ -47,6 +47,9 @@ const authNotReady = error => {
 // Aiterm >= 0.70.0: any other launch it refused before a seat existed (e.g. CWD_UNAVAILABLE, REMOTE_AITERM_TOO_OLD), with its
 // fixed plain action. Same exit as auth (common rule guards.give-up-is-a-guard): the member's next drain after the Owner's fix.
 const refused = error => { const value = launchRefusal(error?.launchRefusal); return value !== null && value.code === error.code ? value : null }
+// configuration-delivery.md "Restart path" (b5159a79 r6): a refused launch whose exit is the launch notice (the Owner's fix, then
+// the next launch). Deliberately not every not_started: a refused pty_close leaves the old seat running.
+export const designedLaunchWait = error => authNotReady(error) || Boolean(refused(error)) || error?.preLaunch === true
 // The Owner's plain next step for a terminal whose claude is not logged in (Trony's wording), named by terminals' target.os.
 export const SEAT_MCP_LAUNCH_HEADERS = Object.freeze({
   'X-Bellteam-Seat': '${AITERM_SESSION_ID}',

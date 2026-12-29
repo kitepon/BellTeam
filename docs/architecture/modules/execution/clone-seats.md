@@ -65,7 +65,7 @@ No Aiterm session and no new port key ([gemini-web](../gemini-web/README.md), cl
 | `stopClone` / Bot or global stop | `port.stop({sessionName, botId, cwd})` (one object; a plain string stays the main seat's `stop(botId)`): stops, waits, deletes the port's record, idempotent -> `absent`; a rejection (stop timeout, delete failure) is `unknown` and is called again. An abort through `signal` keeps the record |
 ## Registry and restart
 
-One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, reasoningEffort, slot, phase:'launching'|'open', resumable, receipt}`. Written before `agent_launch`, removed only on a confirmed stop or a first launch that was refused without creating a seat. `launching` is the first launch only; a wake of an existing row is an in-memory `waking` and never deletes the row. The file survives a Body restart; `activity.clones` shares it with a successor engine, and a followed turn is a tracked operation, so the old engine retires after it. After a restart no old turn is re-followed: `turn` comes from the next observation and that turn raises no `onCloneTurn`.
+One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, reasoningEffort, slot, launched, phase:'launching'|'open', resumable, receipt}`. Written before `agent_launch`, removed only on a confirmed stop or a first launch that was refused without creating a seat. `launching` is the first launch only; a wake of an existing row is an in-memory `waking` and never deletes the row. The file survives a Body restart; `activity.clones` shares it with a successor engine, and a followed turn is a tracked operation, so the old engine retires after it. After a restart no old turn is re-followed: `turn` comes from the next observation and that turn raises no `onCloneTurn`.
 
 ## State (per clone)
 
@@ -89,6 +89,7 @@ One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, 
 | hibernated | input / `sendClone` / `runClone(resume:true)` | waking: resume with the row's harness and model -> working |
 | waking | hold (memory, account limit, AI stopped, update) | hibernated; `not_started` |
 | waking | no answer | stays; `unknown` |
+| waking | a resume call | `harness`, `model`, `reasoning_effort`, `fast`, `auto_approve` are the row's `launched` values, not the Bot's current settings, with no machine-to-plain fallback (Aiterm compares them). `AGENT_RESUME_UNAVAILABLE` covers both a lost conversation and differing arguments: definitive only for a row with `launched`. `env_vars` names are still set by the seat launcher from the current Bot environment |
 | waking | answered, definitive resume refusal | row marked not resumable: `cloneStatus` `absent`, input `CLONE_GONE`, `runClone(resume:true)` `CLONE_RESUME_UNAVAILABLE`; `runClone(resume:false)` launches fresh |
 | waking | `stopClone` / Bot or global stop | closed -> none |
 | open or hibernated | `stopClone(force)` / Bot or global stop, close answered | none |

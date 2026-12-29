@@ -67,7 +67,8 @@ jobs:
           printf 'BELLTEAM_SERVER_IMAGE=%s:%s-%s\n' "$IMAGE" "$IMAGE_TAG" "$IMAGE_ARCH" >> "$GITHUB_ENV"
       - name: 公式の現行版からイメージを作成
         run: |
-          docker build --pull --no-cache --platform "linux/$IMAGE_ARCH" \
+          # --provenance=false: the kept Fox runner's containerd store would attach an attestation manifest, which promotion refuses.
+          docker build --pull --no-cache --provenance=false --platform "linux/$IMAGE_ARCH" \
             --build-arg "AITERM_MCP_VERSION=$AITERM_MCP_VERSION" \
             --label "org.opencontainers.image.source=https://github.com/kitepon/BellTeam" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
