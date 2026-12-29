@@ -261,3 +261,50 @@ flowchart TD
 | Typed end | a wait failure with outcome `closed` or none while `seatClosing` ends as `BOT_STOPPED` (status `stopped`, no resend, same as the confirmed-stop path) |
 | Report | `executionFailureReport` returns null for the same pair; any other outcome during the close (for example `error`) is still reported |
 | Self-exit | the restart relaunches the seat and later deliveries use the new session; the flag lives on the retired job only |
+
+## Body shutdown ends turn waits (bug-body-restart-45s-outage-20261228, e3; design, not yet implemented)
+
+Cause (Enikk, e3; reproduced): `retire({shutdown:true})` leaves turn waits running. The parent then closes the Aiterm client, `waitStep` reads the broken `agent_wait` as an Aiterm fault and starts one `aiterm-wait` process per turn (up to 600 s). Those children, and process-path waits already running, keep the Body alive until SIGKILL.
+
+Rule: a shutting-down engine ends its own waits, starts no new one, and settles nothing. A wait ended this way stays pending forever, so no delivery status, notice, BugHub row or activity removal follows: what is on disk is what a kill at that moment would leave, and the next Body's existing resume applies.
+
+```mermaid
+flowchart TD
+  G["generation close (Body stop)"] --> O["disconnect({shutdown:true}) on engines still finishing their own turns"]
+  G --> D["dispose(current, shutdown): quiesce, then disconnect({shutdown:true})"]
+  O --> R["retire: transport.endTurnWaits() first"]
+  D --> R
+  R --> L["transport leaving signal aborted"]
+  L --> A["running waits: agent_wait aborted / seat wait process SIGTERM (existing runner abort)"]
+  L --> B["later waitStep: no agent_wait, no process"]
+  L --> F["interim followers: sleep woken, loop ends, no further read"]
+  R --> C["parent closes conversation / Aiterm client: no fallback, no reconnect"]
+  C --> X["event loop empties, Body exits"]
+```
+
+| Wait state | Event | Next | Effect |
+| --- | --- | --- | --- |
+| queued behind the seat's wait (`#takeSeatWait`) | engine leaving | parked | the head never releases, so it never starts |
+| not started (turn accepted late, `timeout`/`running` re-wait) | `waitStep` while leaving | parked | nothing spawned, no Aiterm call |
+| `agent_wait` in flight | engine leaving | parked | call aborted; `agentWaitSeen` unchanged; no process fallback |
+| process wait in flight (group A: remote seat, no pinned client, 10 min fallback) | engine leaving | parked | child gets SIGTERM through the signal it was started with |
+| any wait | its outcome or error arrives after leaving | parked | discarded |
+| any wait | its own caller's stop/abort while not leaving | unchanged | existing paths |
+| parked | process exit | gone | next Body: resume below |
+
+"Parked" is a promise that never settles; it holds no handle. It is not a guard on a running Body: the only trigger is shutdown of this engine, and process exit is its end. Protection: a wait ended by shutdown must not be recorded as a failed or stopped delivery, nor drop the resume record.
+
+Records at shutdown (nothing below is written by ending a wait):
+
+| Record | Writer | State left | Next Body |
+| --- | --- | --- | --- |
+| `execution-activity.json` (restart activity) | execution | entry kept: `finishedActivity` runs only when the delivery completion settles | `takeRestartActivity` → `resumePreviouslyActive` (restart-resume.md) |
+| delivery status (conversation row, direct receipt) | its holder, on `onStatus` | as last saved (accepted / running); no `failed`, no `delivery_tracking`, no sender notice | the holder's existing restart handling, same as after a kill; unchanged here |
+| update-hold interrupted markers | parent `UpdateHold` | as saved by quiesce / `onShutdownSignal` | unchanged |
+| seat-turn watch, fork, clone turn | memory | dropped | existing rediscovery, as after a kill |
+
+Ports: no new public port. `endTurnWaits()` is internal to the module; `disconnect({shutdown:true})` (host-factory.md) gains the meaning above. Callers of `waitStep` do not change. A hot module exchange does not call it: the old engine still finishes its own turns.
+
+Code to change: `aiterm-transport.mjs` (`endTurnWaits`, `waitStep`, `followInterim`), `execution-dispatcher.mjs` (`retire`), `execution-generation.mjs` (`close` reaches undisposed engines; a failed shutdown quiesce still calls `disconnect`).
+
+Direct test (k2): with a stub `agent_wait` that never answers and a stub process runner, shutdown retire then client close: 0 processes started, the running one gets its abort, no `onStatus` call, the activity entry remains.
