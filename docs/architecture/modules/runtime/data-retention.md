@@ -25,7 +25,7 @@ flowchart LR
 
 ```json
 { "version": 1, "mode": "delete | move", "destination": null,
-  "days": { "chat": 90, "workdirs": 14, "transcripts": 30, "projects": 14, "lattice": 90 } }
+  "days": { "chat": 90, "workdirs": 14, "transcripts": 30, "projects": 14, "lattice": 30 } }
 ```
 
 - `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Until `r3-molly-default-on` the run is temporarily held where no policy file exists (see [Build order](#build-order)). Days: 7, 14, 30, 90, 180, 365 or never.
@@ -77,7 +77,7 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 | `transcripts` (30) | runtime | one session or Antigravity family. Kept: used by a running, hibernated or vanished seat (aiterm list; an unreadable record removes nothing), or not started by BellTeam (recorded working folder outside the BellTeam root, or none). Antigravity: `agy conversations clean --yes <id>`, then `brain/<id>/.system_generated`; generated media stays. Codex: `codex delete --force <UUID>` (test on a scratch `CODEX_HOME` first). Claude: the folder `<session>/` belongs to the item; when BellTeam must keep sessions longer than Claude does (move mode, or days over 30) it sets `cleanupPeriodDays` and puts the previous value back afterwards. |
 | `projects` (14) | runtime | deleted without a copy in both modes (rebuilt by tools): `node_modules`, `target`, `.venv`, `.next` beside their manifest, ignored and untracked, project unchanged, no process inside; `bots/<id>/.cache/{npm,pip,uv,go-build}` unchanged and no process inside. No other `.cache` folder. |
 | `audit` | auth-mediation (Rai) | copy closed request day files before the module's own 90-day expiry; nothing else changes |
-| `lattice` (90) | Lattice (module port), runtime (adapter) | finished archived plans; see [lattice](#lattice-archived-plans) |
+| `lattice` (30) | Lattice (module port), runtime (adapter) | finished archived plans; see [lattice](#lattice-archived-plans) |
 
 ### lattice (archived plans)
 
@@ -120,7 +120,7 @@ The run reads the policy again before each kind, so a `never` saved during a lon
 | lattice | Details and notes of finished plans older than the period are removed; titles and dates stay. A copy in a chart's Git history remains. | 期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。 |
 
 - No restore from BellTeam in this step: the files at the destination are readable, and the server user in the Body container can run `lattice todo archive restore` on them.
-- Release notes name the kind, 90 days, that deletion is final and where to change it. Poli is told before the release.
+- Release notes name the kind, 30 days, that deletion is final and where to change it. Poli is told before the release.
 - Release floor: before the release that lists the kind, the lattice module and the Body's built-in Lattice are 0.140.0 or later and Flora has confirmed that every seat runs it; after the first removal neither ever goes below 0.140.0.
 
 `throughline.db` is not in scope: it is the memory that remains.

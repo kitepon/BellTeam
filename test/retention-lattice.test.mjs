@@ -67,7 +67,7 @@ test('delete sends the period and exports nothing; a lost answer is asked once m
   assert.equal((await retention.run()).removed, 1)
   assert.equal(files.size, 0)
   assert.equal(calls.length, 2)
-  assert.ok(Date.parse(calls[0].before) < Date.now() - 89 * DAY_MS)
+  assert.equal(Math.round((Date.now() - Date.parse(calls[0].before)) / DAY_MS), 30)
 })
 
 test('too little free space exports and removes nothing', async t => {
