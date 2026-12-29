@@ -29,6 +29,10 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
   // Facts of a task connected on another chart: external_tasks, keyed `<project>:<plan>/<task>`.
   const outside = new Map(list(read?.external_tasks).filter(item => text(item?.project_id) && ref(item)).map(item => [`${item.project_id}:${ref(item)}`, item]))
   let first = null, updatedAt = null
+  // Archived plans are not in `members`; their last activity still moves the chart (Lattice 0.138.0).
+  updatedAt = stamp(read?.archive?.last_activity_at)
+  // The finished trees still in the working store: counted in `closed`, so they are not cards as well (Lattice 0.138.0 no longer filters them).
+  const closedIds = new Set(list(read?.closed && read.trees).filter(tree => Number(tree?.total) > 0 && Number(tree.finished) >= Number(tree.total)).flatMap(tree => list(tree.tasks).map(ref)))
   const sessions = new Map() // card id -> Lattice started.session (>= 0.137.0); absent = holder unknown
   for (const member of list(read?.store?.members)) {
     const plan = member?.plan, key = text(plan?.plan_key)
@@ -72,7 +76,7 @@ export function projectChart({ read, ready = null, focus = null, members = [], p
     for (const task of list(plan.tasks)) {
       const taskId = text(task?.task_id), entry = states.get(taskId)
       const status = entry === undefined ? 'pending' : String(entry?.status).replace('_', '-')
-      if (!taskId || !STATUS.includes(status)) continue
+      if (!taskId || !STATUS.includes(status) || closedIds.has(`${key}/${taskId}`)) continue
       const lane = task.lane === 'main' ? null : text(task.lane), start = starts.get(taskId), addedBy = added.get(taskId) // `main` is Lattice's default lane, not an owner
       cards.set(`${key}/${taskId}`, { id: `${key}/${taskId}`, plan: key, taskId, title: text(task.title) ?? taskId,
         doneCondition: text(task.done_condition), designMemo: text(task.design_memo), state: status, lane,

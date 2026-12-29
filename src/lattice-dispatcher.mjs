@@ -12,7 +12,7 @@ export function createLatticeDispatcher({ core }) {
   const drain = async () => { while (active.size) await Promise.allSettled([...active]) }
   const stopListRefresh = () => core.stopListRefresh?.()
   // Acks are queued by active calls as they end (README L11a), so their queues are awaited after the calls, never beside them.
-  const settle = async () => { await Promise.all([stopListRefresh(), drain()]); await core.drainAcks?.() }
+  const settle = async () => { await Promise.all([stopListRefresh(), drain()]); await core.drainAcks?.(); await core.drainArchives?.() }
   const validate = (method, params, context) => {
     validateLatticeRequest(method, params, context)
     if (exiting) throw latticeError('LATTICE_GENERATION_EXITING', 503)

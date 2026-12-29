@@ -326,8 +326,11 @@ function rig(extra = {}) {
     async setName(id, name, from) { cli.named.push([id, name, from]); cli.metas[id] = { ...cli.metas[id], name }; cli.tokens[id] = Number(cli.tokens[id] ?? 0) + 1 }, // K1: an identity change moves the token
     async migrateLegacy() { return { names: 0, record: false } },
     news: {}, async readNewsRecord() { return cli.news }, async writeNewsRecord(value) { cli.news = JSON.parse(JSON.stringify(value)) },
+    archived: [], archiveReply: { exitCode: 0, stdout: '{"archived":[]}', stderr: '' }, record: {},
+    async readArchiveRecord() { return structuredClone(cli.record) }, async writeArchiveRecord(value) { cli.record = structuredClone(value) },
     async run({ id, args, env, input }) {
       const key = args.join(' ')
+      if (key === 'todo archive --json') { cli.archived.push(id); return cli.archiveReply }
       cli.calls.push(key === READ ? `${key} ${id}` : key)
       if (key.startsWith('todo display history --json')) return cli.fail.has('history') ? { exitCode: cli.historyExit, stdout: '', stderr: 'boom' } : reply(cli.historyReply)
       if (key === 'todo status --json') return cli.fail.has('status') ? { exitCode: 1, stdout: '', stderr: 'boom' } : reply({ schema: 'lattice.todo_status_result.v13', ...cli.focus?.[id] ?? { focus_plan_key: null }, next_ready: (cli.ready[id] ?? []).map(task => ({ plan_key: 'p1', task_id: task })) })
@@ -702,6 +705,7 @@ test('core: a chart that was never readable is unavailable, empty and degraded',
   assert.deepEqual([snapshot.state, snapshot.cards, snapshot.members, snapshot.degraded, snapshot.coordinator], ['unavailable', [], [], ['lattice-read'], false])
   const timeout = rig()
   timeout.cli.run = async () => ({ exitCode: null, stdout: '', stderr: 'LATTICE_CLI_TIMEOUT' })
+  timeout.cli.record = { alpha: { at: at(1) } }
   await timeout.chart()
   assert.deepEqual(timeout.logs, ['lattice-read alpha LATTICE_CLI_TIMEOUT'])
 })
@@ -1322,6 +1326,36 @@ test('core: a late joiner of a slow read keeps the re-read gap of the whole read
   assert.equal(x.count(READ), reads)
 })
 
+test('core: a chart is archived once before its first display read, and never again once recorded', async () => {
+  const x = rig()
+  const run = x.cli.run, order = []
+  x.cli.run = async call => { if (call.args.join(' ') === READ) order.push(x.cli.archived.length); return run(call) }
+  await x.chart()
+  x.cli.tokens.alpha = 2
+  await x.chart()
+  await x.core.drainArchives()
+  assert.deepEqual([x.cli.archived, order, Object.keys(x.cli.record)], [['alpha'], [1, 1], ['alpha']])
+  const next = rig()
+  next.cli.record = { alpha: { at: at(1) } }
+  await next.chart()
+  assert.deepEqual(next.cli.archived, [])
+  const empty = rig()
+  empty.cli.archiveReply = { exitCode: 1, stdout: '', stderr: '{"code":"STORE_UNINITIALIZED"}' }
+  await empty.chart()
+  assert.deepEqual([Object.keys(empty.cli.record), empty.logs], [['alpha'], []])
+  const broken = rig()
+  broken.cli.archiveReply = { exitCode: null, stdout: '', stderr: 'LATTICE_CLI_TIMEOUT' }
+  assert.equal((await broken.chart()).state, 'verified')
+  assert.deepEqual([broken.cli.record, broken.logs], [{}, ['lattice-archive alpha LATTICE_CLI_TIMEOUT']])
+})
+
+test('projection: a finished tree still in the working store is counted in closed, not shown as cards; archived activity moves updatedAt', () => {
+  const member = planMember({ tasks: [{ task_id: 't1' }, { task_id: 't2' }], states: [['t1', 'done'], ['t2', 'pending']], events: [ev('plan', 't1', 'bot-a', 1)] })
+  const trees = [{ tree_id: 'p1/t1', tasks: [ref('p1', 't1')], total: 1, finished: 1 }, { tree_id: 'p1/t2', tasks: [ref('p1', 't2')], total: 1, finished: 0 }]
+  const out = projectChart({ read: readOf([member], { trees, closed: { trees: 1, tasks: 1 }, archive: { state: 'read', last_activity_at: at(50) } }) })
+  assert.deepEqual([out.cards.map(card => card.taskId), out.closedTasks, out.updatedAt], [['t2'], 1, at(50)])
+})
+
 test('core: a chart read answers at its deadline, degraded, and cancels its own display read (d0a42588)', async () => {
   const x = rig({ chartDeadlineMs: 20 })
   assert.equal((await x.chart()).degraded.length, 0)
@@ -1408,6 +1442,7 @@ test('core + cli: the receipt read runs beside background runs and answers unkno
 test('stopping list refresh cancels its active read and drops pending charts', async () => {
   const x = rig({ firstListWaitMs: 20 })
   x.cli.charts.push('beta')
+  x.cli.record = { alpha: { at: at(1) }, beta: { at: at(1) } }
   const reads = []
   x.cli.run = ({ id, signal }) => {
     reads.push(id)
