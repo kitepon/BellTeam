@@ -79,7 +79,7 @@ internal sealed class LatticeTreeView : Canvas
     }
     private FrameworkElement CardBox(LatticeTreeNode node, LatticePerson? owner, string? oldest)
     {
-        var card = node.Card!; var accent = owner is { Known: true } ? Accent(owner.Color) : Violet;
+        var card = node.Card!; var accent = owner is { Known: true } ? Accent(owner) : Violet;
         var dock = new DockPanel();
         var face = new LatticeAvatar(owner, 20, avatar); face.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(face, Dock.Right); dock.Children.Add(face);
         var glyph = StateGlyph(card.State, 13, accent); glyph.Margin = new Thickness(0, 0, 8, 0); DockPanel.SetDock(glyph, Dock.Left); dock.Children.Add(glyph);

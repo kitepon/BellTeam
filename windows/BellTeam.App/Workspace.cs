@@ -8,8 +8,12 @@ using BellTeam.Core;
 namespace BellTeam.App;
 
 // The shared Workspace (BellTeam.Core) with WPF images; ContextIdle runs after the first page's cards are laid out and loaded (MessageCard reads Opening then).
-public sealed class Workspace(Func<Uri, BellApi>? apiFactory = null, Func<Uri, Task>? prepareConnection = null, Func<int, CancellationToken, Task>? retryDelay = null)
-    : Workspace<BitmapSource>(WpfImageCodec.Instance, action => Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ContextIdle, action), apiFactory, prepareConnection, retryDelay);
+public sealed class Workspace : Workspace<BitmapSource>
+{
+    public Workspace(Func<Uri, BellApi>? apiFactory = null, Func<Uri, Task>? prepareConnection = null, Func<int, CancellationToken, Task>? retryDelay = null)
+        : base(WpfImageCodec.Instance, action => Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ContextIdle, action), apiFactory, prepareConnection, retryDelay)
+        => RosterChanged += () => MemberAccent.Refresh(Server, Bots.Select(bot => (bot.Id, MemberEntry(bot.Id)?.AvatarUrl)), AvatarAsync);
+}
 
 // Mac BotPresenceDot colours for ConversationEntry.PresenceTone.
 public sealed class PresenceBrushConverter : IValueConverter
