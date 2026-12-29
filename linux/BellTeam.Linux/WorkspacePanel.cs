@@ -8,6 +8,12 @@ namespace BellTeam.Linux;
 public static class WorkspacePanel
 {
     public static Action<Uri> Show { get; set; } = ExternalLink.Launch;
+    // Set with Show by a shell that embeds the panel: it asks the panel to draw the × (close=1) and drops its own header (workspace README "App frames").
+    public static bool HostsClose { get; set; }
+    public static bool HasClose(Uri address) => address.Query.TrimStart('?').Split('&').Contains("close=1");
+    private static bool OnPath(Uri target, Uri server, string path) => Uri.Compare(target, server, UriComponents.SchemeAndServer, UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) == 0 && target.AbsolutePath == path;
+    public static bool IsPanel(Uri page, Uri server) => OnPath(page, server, "/api/workspace/panel/") && HasClose(page);
+    public static bool IsClose(Uri target, Uri server) => OnPath(target, server, "/api/workspace/panel/close");
     // Set once the panel was shown. Android clears it when its window closes; Linux hands the address to the browser and cannot see it close, so Linux auto-opens once per run.
     // shortcut: no close signal from the external browser, upgrade when the panel reports its own close to the app.
     public static bool IsOpen { get; set; }
@@ -32,7 +38,7 @@ public static class WorkspacePanel
         var roomId = target is { IsRoom: true } ? target.Id : null;
         try
         {
-            var address = await workspace.WorkspacePanelAsync(botId, path, workspace.ConnectionToken, roomId);
+            var address = await workspace.WorkspacePanelAsync(botId, path, workspace.ConnectionToken, roomId, hostClose: HostsClose);
             // tab=browser rides the ticket redirect and focuses the Browser tab at load.
             ShownFor = target?.Id; if (ShownFor is not null) Remembered.Add(ShownFor);
             Show(browser ? new Uri(address.AbsoluteUri + (address.Query.Length == 0 ? "?" : "&") + "tab=browser") : address); IsOpen = true;

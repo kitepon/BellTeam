@@ -19,6 +19,29 @@ public sealed class WorkspaceFrameTests
         Assert.Equal("""{"botId":null,"roomId":"room-1","path":null}""", seen.Last().Body);
     }
 
+    // workspace README "App frames": close=1 only for an embedding caller and a server that draws the ×.
+    [Theory]
+    [InlineData("true", true, "http://localhost:18891/api/workspace/panel/open?ticket=t&close=1")]
+    [InlineData("true", false, "http://localhost:18891/api/workspace/panel/open?ticket=t")]
+    [InlineData("false", true, "http://localhost:18891/api/workspace/panel/open?ticket=t")]
+    public async Task CloseIsAskedOnlyWhenTheServerDrawsItAndTheCallerEmbedsThePanel(string server, bool embeds, string expected)
+    {
+        using var api = new BellApi(new("http://localhost:18891/"), new StubHandler((_, _) => Task.FromResult(StubHandler.Json($$"""{"openPath":"/api/workspace/panel/open?ticket=t","hostClose":{{server}}}"""))));
+        Assert.Equal(expected, (await api.WorkspacePanelAsync("bot-1", null, hostClose: embeds)).AbsoluteUri);
+    }
+
+    [Fact]
+    public void TheAppHeaderHidesOnlyOnThePanelItselfAndOnlyTheSameServerClosesIt()
+    {
+        var server = new Uri("https://bell.example/api/workspace/panel/open?ticket=t&close=1");
+        Assert.True(WorkspacePanelWindow.IsPanel(new("https://bell.example/api/workspace/panel/?rail=1&close=1"), server));
+        foreach (var other in new[] { "https://bell.example/api/workspace/panel/", "https://bell.example/cdn-cgi/access/login?close=1", "https://other.example/api/workspace/panel/?close=1" })
+            Assert.False(WorkspacePanelWindow.IsPanel(new(other), server));
+        Assert.True(WorkspacePanelWindow.IsClose("https://bell.example/api/workspace/panel/close", server));
+        Assert.False(WorkspacePanelWindow.IsClose("https://other.example/api/workspace/panel/close", server));
+        Assert.False(WorkspacePanelWindow.IsClose("about:blank", server));
+    }
+
     [Fact]
     public void RoomWithoutAvatarShowsItsDefaultMembersAndOwnAvatarWins()
     {
