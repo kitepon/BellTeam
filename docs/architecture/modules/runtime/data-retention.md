@@ -47,7 +47,7 @@ flowchart LR
 - On a NAS, the marker file is read again for each item after Checking, directly before Removing: a destination that changed in between is a destination error.
 - A waiting restore goes between two items; it does not wait for the run to end.
 - A stored name carries the content's digest, so a copy is never overwritten (one chat day can be archived in parts).
-- One item at a time. Folders are sent as a stream (`tar.zst` with the digest taken from the stream), so a full disk does not stop moving. Only a chat day uses a scratch file.
+- One item at a time. Folders are sent as a stream (`tar.zst` with the digest taken from the stream), so a full disk does not stop moving. Only a chat day and a Lattice export use scratch space.
 - The data's owner reads and removes its own files (bots' files as UID 1000); rclone and its config run as the server user (UID 1001), bytes through a pipe.
 
 ## Data owners
@@ -86,30 +86,42 @@ Lattice 0.140.0 or later, its [offload port](https://github.com/kitepon/Lattice/
 ```mermaid
 flowchart LR
   M["retention run"] --> A["runtime: src/retention/lattice.mjs (Molly)"]
-  A -->|"list / export / remove"| P["lattice module port lattice-retention (Flora)"]
+  A -->|"charts / list / export / remove"| P["lattice module port lattice-retention (Flora)"]
   P -->|"todo archive list / export / remove"| L["Lattice CLI, sole writer of the Store"]
   A -->|"export directory as one tar.zst stream"| D["NAS or Google Drive"]
 ```
 
-| Port `lattice-retention` (provider: lattice module) | Answer | Lattice call, per chart of `charts list` |
+| Port `lattice-retention` (provider: lattice module) | Answer | Lattice call |
 | --- | --- | --- |
-| `list({before})` | `{items: [{item_id}], failed: [{project_id, code}]}`; one unreadable chart does not hide the others | `todo archive list --before` |
-| `export({item_id, to})` | `{digest}`; `to` is a new empty directory the module child can write | `todo archive export --plan --to` |
-| `remove({item_id, digest})` (move) | `removed`, `gone` or `changed` | `todo archive remove --plan --digest` |
-| `remove({item_id, before})` (delete) | the same | `todo archive remove --plan --delete --before` |
+| `charts()` | `{project_ids}` | `charts list` |
+| `list({project_id, before})` | `{items: [{item_id, bytes, in_git}]}`; one chart per call | `todo archive list --before` |
+| `export({item_id, to})` | `{digest}`; `to` is a new empty directory, a fresh one for every attempt | `todo archive export --plan --to` |
+| `remove({item_id, digest, in_git})` (move) | `removed`, `gone` or `changed` | `todo archive remove --plan --digest` |
+| `remove({item_id, before, in_git})` (delete) | the same | `todo archive remove --plan --delete --before` |
 
-A Lattice refusal reaches the adapter as its code and is an item error; nothing is removed.
+- The port calls Lattice through the module's `host()`. Seats are refused `todo archive export / remove / restore` (bare `todo archive` and `list` stay), from the first module release that carries 0.140.0.
+- `remove` adds `--commit-store` when `in_git` is true, so a committed Store is not left dirty.
+- Time limits: a plan can be gigabytes and the module's 60 s call limit does not fit. `export` is a read with its own long limit; `remove` has its own limit and a lane apart from the project's writes. The adapter clears a directory only after the call has ended. After an unknown `remove` result it asks once more; `gone` with the same digest (delete mode: state deleted) counts as done.
+- A Lattice refusal reaches the adapter as its code and is an item error; nothing is removed. A chart that cannot be listed is added to `lastRun.failed` as `{kind, item: project_id, error}`.
 
 | Adapter (owner port) | Rule |
 | --- | --- |
-| `export` | exports into `state/retention/lattice-export/<random>/`, streams it as `<plan_key>.tar.zst` with the Lattice digest as `proof`, then removes the directory, also after a failure; leftovers are removed before the next export. Needs free space for one plan; without it the item fails and the source stays |
-| `remove`, move mode | only after the run's read-back check; `changed` removes nothing and the next daily run exports again |
+| `export` | checks first that free space is at least `bytes` plus 1 GiB, otherwise the item fails and nothing is exported. Exports into `state/retention/lattice-export/<random>/`, streams it as `<plan_key>.tar.zst` packed reproducibly (`--sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner`; a non-zero tar exit destroys the stream) with the Lattice digest as `proof`, then removes the directory, also after a failure. Leftovers are removed at the start of every run |
+| `remove`, move mode | only after the run's read-back check; the port's `digest` is the run's `proof`, not the archive hash. `changed` removes nothing and the next daily run exports again |
 | `remove`, delete mode | the run passes its own `before` (a small change in `run.mjs`), which Lattice checks again under its lock. No export; cannot be undone |
 | `gone` | not counted. Copies already sent stay; the one that restores is the one whose `export.json` digest equals the digest `gone` carries |
 
-- No restore from BellTeam in this step: as with chat, the files at the destination are readable and `export.json` makes them valid input for `lattice todo archive restore`. Titles, state, times and connections stay in the history; details and notes are away.
-- A plan committed to the chart's Git history (`in_git`) keeps a copy there and its space is not freed. No notice, screen or release note says such a plan is deleted everywhere.
-- Before the release that lists the kind: the lattice module and the Body's built-in Lattice are 0.140.0 or later, Flora has confirmed that every seat runs it (0.138 refuses a removed plan's record), and Poli has been told.
+The run reads the policy again before each kind, so a `never` saved during a long run counts.
+
+**What the Owner sees.** Titles, state, dates and connections stay in the history; details, notes, assignee, done condition and design memo go. A history card carries Lattice's `stored` mark as an optional key and apps show "moved to storage" or "deleted", not an empty memo. The seat answer to `todo show` says where the copy is instead of naming `todo archive restore`. The released Apple, Windows, Linux and Android apps show this row before the kind is listed (the Linux period label "Charts" becomes "Finished plans"):
+
+| Key | English | Japanese |
+| --- | --- | --- |
+| lattice | Details and notes of finished plans older than the period are removed; titles and dates stay. A copy in a chart's Git history remains. | 期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。 |
+
+- No restore from BellTeam in this step: the files at the destination are readable, and the server user in the Body container can run `lattice todo archive restore` on them.
+- Release notes name the kind, 90 days, that deletion is final and where to change it. Poli is told before the release.
+- Release floor: before the release that lists the kind, the lattice module and the Body's built-in Lattice are 0.140.0 or later and Flora has confirmed that every seat runs it; after the first removal neither ever goes below 0.140.0.
 
 `throughline.db` is not in scope: it is the memory that remains.
 
