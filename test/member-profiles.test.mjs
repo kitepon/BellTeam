@@ -156,6 +156,31 @@ test('?profile=omit drops only the four profile texts from the list; other reque
   assert.deepEqual(await read('?profile=full'), full)
 })
 
+test('Bot responses carry modelLabel for the configured and fallback model only when the catalog knows it', async () => {
+  const bot = { id: 'bot-a', name: 'Synthetic', harness: 'antigravity', model: 'gemini-pro-orchestrator' }
+  const bots = new Map([[bot.id, bot]])
+  bots.create = async () => bot
+  const names = { 'antigravity gemini-pro-orchestrator': 'Orchestrator (Carbon)', 'claude opus': 'Claude Opus' }
+  const models = { labelOf: (harness, model) => names[`${harness} ${model}`] ?? null }
+  let fallback = { harness: 'claude', model: 'opus' }
+  const transport = { runningBots: async () => new Set(), seatFallback: () => fallback }
+  const api = createMemberProfileApi({ bots, transport, administration: { update: async () => ({ bot, applying: true }) }, store: {}, sources: async () => [], models })
+  const call = async (method, path, payload) => {
+    let body
+    const request = payload ? Object.assign(Readable.from([Buffer.from(JSON.stringify(payload))]), { method, headers: {} }) : { method, headers: {} }
+    await api(request, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic' + path))
+    return JSON.parse(body)
+  }
+  for (const value of [(await call('GET', '/api/bots')).bots[0], (await call('GET', '/api/bots/bot-a')).bot]) {
+    assert.equal(value.modelLabel, 'Orchestrator (Carbon)')
+    assert.equal(value.activeFallback.modelLabel, 'Claude Opus')
+  }
+  assert.equal((await call('PATCH', '/api/bots/bot-a', {})).bot.modelLabel, 'Orchestrator (Carbon)')
+  assert.equal((await call('POST', '/api/bots', {})).bot.modelLabel, 'Orchestrator (Carbon)')
+  fallback = { harness: 'claude', model: 'unknown' }
+  assert.equal(Object.hasOwn((await call('GET', '/api/bots')).bots[0].activeFallback, 'modelLabel'), false)
+})
+
 test('GET /api/bots/:id?avatar=omit stays under 20 KB with production-sized avatars; the default is unchanged (F99)', async () => {
   const image = 'data:image/png;base64,' + 'A'.repeat(250_000)
   const bot = { id: 'bot-a', name: 'Synthetic', profileText: 'プ'.repeat(600), personality: 'せ'.repeat(600), speechStyle: 'く'.repeat(600), role: 'や'.repeat(600),
