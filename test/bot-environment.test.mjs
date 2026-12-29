@@ -36,6 +36,8 @@ test('Bot別のPATH・npm導入先・複雑な環境変数を子プロセスへ�
   assert.equal(envB.npm_config_prefix, join(b, '.local'))
   assert.equal(envA.npm_config_cache, join(a, '.cache/npm'))
   assert.equal(envB.PIP_CACHE_DIR, join(b, '.cache/pip'))
+  assert.equal(envB.SQLITE_TMPDIR, join(b, '.cache/sqlite'))
+  assert.ok((await lstat(envB.SQLITE_TMPDIR)).isDirectory())
   for (const env of [envA, envB]) {
     assert.equal(env.GH_CONFIG_DIR, '/srv/bellteam/shared/tools/github/gh')
     assert.equal(env.GIT_CONFIG_GLOBAL, '/srv/bellteam/shared/tools/github/gitconfig')

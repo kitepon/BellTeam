@@ -57,6 +57,8 @@ export function baseBotEnvironment(project, inherited = process.env) {
     npm_config_prefix: join(project, '.local'),
     npm_config_cache: join(project, '.cache/npm'),
     PIP_CACHE_DIR: join(project, '.cache/pip'),
+    // The container root is read-only, so SQLite cannot use /var/tmp and would spill sorts into the /tmp all seats share.
+    SQLITE_TMPDIR: join(project, '.cache/sqlite'),
     GH_CONFIG_DIR: join(github, 'gh'),
     GIT_CONFIG_GLOBAL: join(github, 'gitconfig'),
     ...identityEnvironment(readGitIdentity(root)),
@@ -211,6 +213,8 @@ const exitOf = (command, args, options) => new Promise((resolve, reject) => {
 
 export async function loadBotEnvironment(project, inherited = process.env, { run = exitOf } = {}) {
   const env = baseBotEnvironment(project, inherited)
+  // SQLite ignores a missing SQLITE_TMPDIR. A failed mkdir only means /tmp as before, so it must not stop the launch.
+  if (await exists(project)) await mkdir(env.SQLITE_TMPDIR, { recursive: true }).catch(() => {})
   const path = join(project, 'environment/env.sh')
   if (!await exists(path)) return env
   // Files, not pipes: an env.sh that leaves a background job (`( cd d && cmd & )` keeps a subshell holding stdout/stderr) kept execFile
