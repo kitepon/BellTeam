@@ -3,6 +3,8 @@
 Owner module: runtime (Molly). Charts: `feat-data-retention-archive-20261230`, earlier `chore-home-bell-retention-20261228`. Replaces `home-retention.md`.
 Status: everything except [Implemented today](#implemented-today) is a design awaiting Eternity's audit and the [Owner questions](#open-owner-questions).
 
+Ruled by Trony (2026-12-30): an existing install deletes nothing until the user chooses; the main NAS destination is an SMB server entered in Settings, a mounted folder is the second choice; `throughline.db` stays outside; whole idle work folders are a class in move mode only.
+
 ## Owner decision (2026-12-30 JST)
 
 1. Old BellTeam data is deleted automatically past a threshold. This is the default and needs no outside service.
@@ -18,9 +20,11 @@ flowchart LR
   S["Settings (Web, Apple, Windows, Linux, Android)"] -->|Owner-only HTTP| P["retention: policy"]
   P --> M["retention: mover (one run at a time)"]
   T["daily timer, Body start, policy saved, run now"] --> M
-  M <-->|list / export / remove / restore| O["data owner ports: chat, transcripts, projects, audit, lattice"]
+  M <-->|list / export / remove / restore| O["data owner ports: chat, transcripts, projects, workdirs, audit, lattice"]
+  A["seat: restore_work_folder"] -->|own folders only| M
   M <-->|copy, verify, fetch| R["rclone (child process)"]
-  R --> F["folder on a NAS"]
+  R --> N1["SMB share on a NAS (main)"]
+  R --> F["mounted folder (second choice)"]
   R --> G["Google Drive (drive.file)"]
   M --> I["state/retention: policy.json, index.jsonl, rclone.conf"]
   M --> N["Owner notification: destination unavailable, disk low"]
@@ -30,7 +34,7 @@ flowchart LR
 | --- | --- | --- |
 | Policy: mode, destination, days per class | retention | `state/retention/policy.json` (0600) |
 | Index of moved items (destination id, class, item id, digest, size) | retention | `state/retention/index.jsonl`; each item also has a manifest beside it at the destination |
-| Drive token | retention | `state/retention/rclone.conf` (0600, directory 0700) |
+| Drive token, SMB password | retention | `state/retention/rclone.conf` (0600, directory 0700); never returned by HTTP, never logged, never on a command line |
 | The data itself | its owner only | unchanged |
 
 ## Data classes
@@ -40,6 +44,7 @@ flowchart LR
 | `chat`: machine-stream records and their copies in the room logs | conversation (N102) | one Bot, one UTC day | yes | yes | 90 |
 | `transcripts`: Codex sessions, Antigravity families, Claude sessions | runtime | one session or family | Codex and Antigravity only; Claude keeps its own expiry | yes | 30 |
 | `projects`: regenerable files in Bot project folders | runtime | one directory | yes | deleted, never moved | 14 unused |
+| `workdirs`: one whole folder `bots/<id>/work/<name>` | runtime | one folder | no, never | yes | 14 unused |
 | `audit`: auth-mediation request day files | auth-mediation (Rai) | one closed day file | unchanged: the module expires them at 90 days | copied before expiry | fixed by the module |
 | `lattice`: finished, archived plans | Lattice Store (Ludmilla), commands (Alice) | one plan with its notes | yes | yes | 90 after finish |
 
@@ -54,16 +59,17 @@ A class whose owner has not shipped its port is not listed in Settings and nothi
 | Antigravity | 22G (12-29); 0 freeable at 30d, 1.1G at 7d | about 6.5G once today's files age; 8 to 11.6G never qualifies for deletion (move mode takes it) |
 | Claude sessions | 24G, none older than 30d (12-28) | none: Claude Code already expires at 30d |
 | projects (inside `bots/`, 265G) | node_modules 33.1G, .cache 24.2G, target 10.3G, .venv 2.2G, .next 1.9G (12-30, Trony) | at most about 72G; the unused share is not measured |
+| workdirs (`bots/*/work`, 2,120 folders, 123.1G) | untouched > 7d: 1,559 folders 39.3G; > 14d: 29.8G; > 30d: 12.8G (12-30, Trony; reads are not seen) | move mode, 14d: about 29.8G, overlapping the regenerable files counted in `projects`; delete mode: none |
 | lattice | copy of 12-29: 6.4G, 95% finished plans | not estimated: no saving is counted on compaction (the large 5.3G plan is already compacted; about 4.5G of it is sealed journal files, being measured in `lattice/archived-plan-compact-20261230`) |
 | audit | 12.7G before its retention shipped | already bounded |
 
-Not measured: `state/` is 59G, so about 22G is outside machine-stream (direct log, room logs, images, others). Slice S0 measures it by owner before anything is added to a class. Not in scope: `.git` (36.3G), `dist` (5.0G, can hold a deliverable), about 150G of unclassified project files (classified in S0, before the `projects` period is final), `throughline.db` (18G; it is the record that makes transcript deletion acceptable), Codex `thread_history`, Grok and Cursor stores.
+Not measured: `state/` is 59G, so about 22G is outside machine-stream (direct log, room logs, images, others). Slice S0 measures it by owner before anything is added to a class. Not in scope: `.git` (36.3G), `dist` (5.0G, can hold a deliverable), about 150G of unclassified project files (classified in S0, before the `projects` period is final), `throughline.db` (18G; decided to stay outside: it is the memory that makes deleting transcripts acceptable), Codex `thread_history`, Grok and Cursor stores.
 
 ## Policy
 
 ```json
 { "version": 1, "mode": "unchosen | delete | move", "destination": null,
-  "days": { "chat": 90, "transcripts": 30, "projects": 14, "lattice": 90 } }
+  "days": { "chat": 90, "transcripts": 30, "projects": 14, "workdirs": 14, "lattice": 90 } }
 ```
 
 A user can change the mode, the destination, and each class's days (7, 14, 30, 90, 180, 365 or never). Before saving a shorter period or `delete`, Settings shows how much the next run removes (preview from the owners' lists) and asks for confirmation.
@@ -125,6 +131,18 @@ Deleted without a copy, because a tool rebuilds them. A directory qualifies only
 
 Never removed: repositories, clones, `.git`, `dist`, unpushed or untracked work. A clean and pushed clone could be removed safely, but nothing records that a Bot has finished with one, so this design leaves clones. Finished seat clones are already removed by seat-clones. Loses: the next build or install takes longer and needs the network.
 
+### workdirs (runtime)
+
+Move mode only; delete mode and `unchosen` never touch a work folder. The item is the whole folder, including `.git`, unpushed and untracked files, so nothing is lost.
+
+- Qualifies when no file inside changed for the period, and none of these holds: a process has its working directory or an open file inside; it is a linked git worktree, or its repository has linked worktrees; its path appears in the Bot's `environment/env.sh`, `setup.sh` or an active command schedule (moving it would break them).
+- `export` writes one `<name>.tar.zst` (modes, symlinks and hard links kept; plain files on SMB would lose them) plus a manifest of path, size, mtime, mode and link target. It needs free space up to the folder's size; without it the item is skipped and the status says so.
+- `remove` renames the folder to `work/.retention-removing-<item>`, rechecks processes and the manifest against it, then deletes; any difference renames it back (`changed`). After a restart, a folder left with that name goes through the same recheck.
+- The seat learns it from `work/<name>.moved.md`, written beside the old place: when, where to, size, branches with unpushed commits, and how to call it back. `docs/bot-environment.md` says the same once.
+- The seat calls it back with the BellTeam MCP tool `restore_work_folder(name)`, limited to its own folders (identity from the seat header). `restore` answers `present` when the path exists again and never overwrites; after a successful restore the note is removed.
+
+Developer Cloud's archive engine is not reused (facts as Trony reported them from Marciana; its code was not read): it reaches an SMB NAS or a folder but not the Google Drive API, and its automatic restore needs FUSE, which the Body container does not have. The same mover and rclone do the work; `tar.zst`, verify, then delete is the same method.
+
 ### audit (Rai) and lattice (Ludmilla, Alice)
 
 - audit: `list` returns closed `request` day files; `remove` removes nothing (the module's own expiry is the only remover). `permanent` and `poll` lines do not leave. If the destination stays away past 90 days those days expire unarchived, and the status says which.
@@ -152,14 +170,16 @@ Nothing is removed in any class that moves. The Owner is told once when the dest
 
 ## Destinations
 
-The copy tool is [rclone](https://rclone.org/) (MIT), a pinned release checked by sha256 in the image: it already does both destinations, and verification (`check`). restic was not chosen: it is a snapshot repository with its own forget and prune, while this needs single items moved and fetched. Own code would have to reimplement resumable upload and verification.
+The copy tool is [rclone](https://rclone.org/) (MIT), a pinned release checked by sha256 in the image: it already does all three destinations, and verification (`check`; SMB offers no file hash here, so it runs with [`--download`](https://rclone.org/commands/rclone_check/), which reads the copy back). restic was not chosen: it is a snapshot repository with its own forget and prune, while this needs single items moved and fetched. Own code would have to reimplement resumable upload and verification.
 
-| | NAS folder | Google Drive |
-| --- | --- | --- |
-| Setting | a folder path the Body can reach | sign in with Google |
-| Reach | the container sees only mounts: `compose.yaml` gets `${BELLTEAM_ARCHIVE_DIR:-./runtime/archive}:/srv/bellteam-archive` with `rslave` propagation, and the user mounts the NAS at that host folder | OAuth device flow |
-| Check before every run | `bellteam-archive.json` in the folder carries the destination id written at setup. Missing or different (an unmounted share shows an empty local folder) = unavailable | token refresh and the same marker |
-| Stored as | readable files | readable files, the same as on NAS |
+| | SMB server (main NAS path) | Mounted folder (second choice) | Google Drive |
+| --- | --- | --- | --- |
+| Setting | server name or IP, share, folder, user, password | a folder path the Body can reach | sign in with Google |
+| Reach | rclone's [SMB backend](https://rclone.org/smb/) over the network; no host work | `compose.yaml` gets `${BELLTEAM_ARCHIVE_DIR:-./runtime/archive}:/srv/bellteam-archive` with `rslave` propagation; the user mounts the NAS there | OAuth device flow |
+| Check before every run | sign-in and `bellteam-archive.json` with the destination id written at setup; missing or different = unavailable | the same marker (an unmounted share shows an empty local folder) | token refresh and the same marker |
+| Stored as | readable files | readable files | readable files |
+
+SMB password: kept in `rclone.conf` in rclone's [obscured form](https://rclone.org/commands/rclone_obscure/), which is not encryption, so the 0600 file is the protection (the same as the Drive token). Setup passes it to `rclone obscure -` on stdin. Settings can replace it, never read it. A name that only mDNS or NetBIOS resolves may not resolve inside the container; Settings says to enter the IP address then. SMB protocol versions, transport encryption and old NAS models are not verified; S2 tests them on a real NAS.
 
 ### Google Drive (read from Google's documents 2026-12-30)
 
@@ -176,7 +196,7 @@ The copy tool is [rclone](https://rclone.org/) (MIT), a pinned release checked b
 
 | Destination state \ event | setup starts | approved / folder check passes | denied, expired, check fails | token revoked or marker missing | Body restart |
 | --- | --- | --- | --- | --- | --- |
-| None | Drive: CodeShown; folder: Checking | - | - | - | None |
+| None | Drive: CodeShown; SMB or folder: Checking | - | - | - | None |
 | CodeShown | new code | Ready | None | - | None |
 | Checking | Checking | Ready | None | - | None |
 | Ready | new setup; Ready stays until it succeeds | Ready | Ready | Unavailable | Ready |
@@ -206,6 +226,7 @@ A held item is not listed for removal for 30 days; then it follows the policy ag
 | move | Older data is copied to your storage, checked, then removed from this server. | 期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。 |
 | chat | Older conversation history no longer appears on screen. | 古い会話の履歴は画面に表示されなくなります。 |
 | transcripts | Old AI sessions cannot be resumed. Images and some background output are lost. | 古いAIの作業記録は再開できなくなります。画像と一部の裏の出力は失われます。 |
+| workdirs | Work folders not used for a while are moved to your storage. A Bot brings one back when it needs it. | しばらく使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。 |
 | projects | Downloaded libraries and build output in unused projects are removed. The next build takes longer. | 使っていないプロジェクトのライブラリと生成物を消します。次のビルドは時間がかかります。 |
 | lattice | Details and history of old finished plans are no longer available. | 古い完了済みの計画の詳細と履歴は見られなくなります。 |
 | unavailable | Your storage cannot be reached. Nothing is being deleted. Free space: {free}. | 保存先につながりません。何も消していません。空き容量: {free} |
@@ -217,7 +238,7 @@ A held item is not listed for removal for 30 days; then it follows the policy ag
 | `GET /api/retention` | policy, destination state, last run, bytes per class |
 | `POST /api/retention/preview` | what a given policy would remove |
 | `PUT /api/retention/policy` | save; needs `confirm` when it removes without a copy |
-| `POST /api/retention/destination` | start folder or Drive setup; sign in |
+| `POST /api/retention/destination` | set up SMB, folder or Drive; the password is write-only |
 | `POST /api/retention/run`, `POST /api/retention/restore` | run now; restore one item |
 
 ## Implementation slices
@@ -226,10 +247,11 @@ A held item is not listed for removal for 30 days; then it follows the policy ag
 | --- | --- | --- | --- |
 | S0 | runtime (Molly) | measure `state/`, `rooms/` by owner and classify the unclassified 150G under `bots/`, read only | - |
 | S1 | runtime (Molly) | policy, mover (delete mode), port, timer, preview, HTTP, notifications | audit |
-| S2 | runtime (Molly), with distribution | rclone in image, compose archive mount, NAS folder, verify, restore, move mode | S1 |
+| S2 | runtime (Molly), with distribution | rclone in image, SMB destination, mounted folder, verify, restore, move mode | S1 |
 | S3 | conversation (N102) | `chat` port, paging change, room log rows | S1 |
 | S4 | runtime (Molly); aiterm seat list (Elegg); `captured` 0.29.0 (Liveryn) | `transcripts` port; absorbs the unimplemented Antigravity and Codex design | S1 |
 | S5 | runtime (Molly) | `projects` | S1 |
+| S5b | runtime (Molly); `restore_work_folder` in integration (seat MCP) | `workdirs` port, moved note | S2 |
 | S6a | Google Cloud OAuth client and consent screen (Cielo, with Owner actions); privacy policy (Polly); page on kitepon.dev (2B) | brand verification | Owner answers |
 | S6 | runtime (Molly) | Drive: device flow, upload, verify | S2, S6a |
 | S7 | auth-mediation (Rai) | `audit` port | S2 |
@@ -243,8 +265,7 @@ Phase 1 (Eternity CONDITIONAL_PASS, 2026-12-28): `writeHarnessConfig` prunes reg
 
 ## Open Owner questions
 
-1. Existing installs after the update: delete nothing until the Owner chooses (designed), or start deleting after a 30-day notice?
-2. Default period for chat history: 90 days (designed), or another?
-3. NAS: folder path only, which means mounting the NAS on the host (designed), or also entering the SMB server and password in Settings (rclone can, no host work)?
-4. Drive needs Owner actions in Google Cloud: a project, the OAuth client, publishing and brand verification with a kitepon.dev page. Proceed?
-5. `throughline.db` (18G and growing) is outside this design. Add it as a class, which needs Throughline's own design?
+Trony is asking the Owner (2026-12-30):
+
+1. Days per class, with the defaults above as the recommendation.
+2. Drive needs Owner actions in Google Cloud: a project, the OAuth client, publishing and brand verification with a kitepon.dev page. Proceed?
