@@ -492,6 +492,7 @@ test('core.nudge fresh(): keeps an audit_pending phase still open and drops one 
       writeNewsRecord: async () => {},
       readOwnerRecord: async () => ({}),
       writeOwnerRecord: async () => {},
+      readArchiveRecord: async () => ({ alpha: { at: '2026-12-03T00:00:00Z' } }),
       runHost: async () => makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready'),
       displayRead: async () => makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready'),
       run: async () => ({ exitCode: 0, stdout: JSON.stringify(makeRead(closeBeforeFresh && ++readCalls > 1 ? 'closed_unaudited' : 'gate_ready')), stderr: '' }),

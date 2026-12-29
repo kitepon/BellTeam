@@ -152,10 +152,41 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     flights.set(key, flight)
     return flight
   }
+  // Lattice 0.138.0 reads every plan of the working store, finished ones too, until the chart is archived once (README L4c); later finishes archive themselves.
+  // The record is loaded once per child generation into one object, and its writes queue: 16 charts sync at once and share one temp file name.
+  const archiving = new Map(), archiveSettled = new Set()
+  let archiveRecord, recordWrite = Promise.resolve()
+  async function archiveOnce(id) {
+    const record = await (archiveRecord ??= cli.readArchiveRecord())
+    if (record[id]) return false
+    const result = await cli.run({ id, args: ['todo', 'archive', '--json'], env: { LATTICE_SEAT_ID: 'scheduler' }, input: null })
+    const answer = parse(result.stdout) ?? parse(result.stderr)
+    // A chart with no Store has nothing to move, now or later (a new one is written by 0.138.0 from the start).
+    if (result.exitCode !== 0 && answer?.code !== 'STORE_UNINITIALIZED') {
+      log(`lattice-archive ${id} ${answer?.code ?? latticeCliCode(result.exitCode, result.stderr)}`)
+      return true // a killed or failed move may have moved something
+    }
+    record[id] = { at: iso(now()) }
+    recordWrite = recordWrite.then(() => cli.writeArchiveRecord(record)).catch(error => log(`lattice-archive-record ${error?.code ?? 'FAILED'}`))
+    await recordWrite
+    return result.exitCode === 0 && answer?.archived?.length > 0
+  }
+  // One attempt per chart and child generation; true = the chart's token may have moved.
+  function archived(id) {
+    if (!archiving.has(id)) archiving.set(id, archiveOnce(id)
+      .catch(error => { log(`lattice-archive ${id} ${error?.code ?? 'FAILED'}`); return true })
+      .finally(() => archiveSettled.add(id)))
+    return archiving.get(id)
+  }
   async function syncOnce(id, members, row, byId, live = false, signal, limit) {
     let memo = memos.get(id)
     if (!memo) memos.set(id, memo = { token: null, version: 0, key: null, content: null, projection: null, read: null, ready: null, meta: null, view: null, dirty: true, logged: null, readAt: null, readMs: 0 })
-    const current = await token(id, memo, row ? row.source : undefined, byId)
+    const settled = archiveSettled.has(id), moved = await archived(id)
+    // The caller stopped waiting while the chart was being archived; the move itself goes on.
+    if (signal?.aborted || limit?.aborted) return memo
+    // Tokens taken before the move are stale: ask again.
+    const stale = moved && !settled
+    const current = await token(id, memo, row && !stale ? row.source : undefined, stale ? undefined : byId)
     const rosterBad = await members(), viewKey = viewOf(memo, rosterBad)
     const same = memo.content && !memo.dirty && current !== null && current === memo.token
     if (same && viewKey === memo.view) return memo
@@ -288,6 +319,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     epoch,
     resumeListRefresh() { listPaused = false },
     drainAcks: () => notices.idle(),
+    // A move outlives a chart deadline or a cancelled list refresh: the generation ends only after it.
+    drainArchives: async () => { await Promise.allSettled([...archiving.values()]); await recordWrite },
     acksPending: () => notices.busy(),
     async stopListRefresh() {
       listPaused = true
