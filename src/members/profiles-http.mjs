@@ -32,8 +32,13 @@ function profileInput(body) {
   return Object.hasOwn(rest, 'assignment') ? rest : { ...rest, assignment: position }
 }
 
-export function createMemberProfileApi({ bots, transport, administration, memory, characterSheets, sources, store, seatClones = null }) {
+export function createMemberProfileApi({ bots, transport, administration, memory, characterSheets, sources, store, seatClones = null, models = null }) {
   const readMember = id => bots.readMember ? bots.readMember(id) : bots.get(id)
+  // profiles.md "Model pill display label": labelOf is synchronous and never waits; no label means no key.
+  const labelled = (value, harness = value?.harness) => {
+    const modelLabel = value?.model ? models?.labelOf?.(harness, value.model) : null
+    return modelLabel ? { ...value, modelLabel } : value
+  }
   return async (request, response, url, measure = (_stage, run) => run()) => {
     if (request.method === 'GET' && url.pathname === '/api/bots') {
       const all = await measure('profiles.read', () => bots.listForClient ? bots.listForClient() : [...bots.values()])
@@ -108,8 +113,8 @@ export function createMemberProfileApi({ bots, transport, administration, memory
         const seatLaunch = readSeatLaunch(transport, item.id)
         if (seatLaunch !== undefined) item.seatLaunch = state === 'active' ? seatLaunch : null
         const activeFallback = readSeatFallback(transport, item.id)
-        if (activeFallback !== undefined) item.activeFallback = state === 'active' ? activeFallback : null
-        current.push(item)
+        if (activeFallback !== undefined) item.activeFallback = state === 'active' ? labelled(activeFallback) : null
+        current.push(labelled(item))
       }
       // a480: pinned Bots first by the time they were pinned, then the rest in the order above (Array sort is stable).
       current.sort((a, b) => Boolean(b.pinnedAt) - Boolean(a.pinnedAt)
@@ -121,7 +126,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       if (!input) return json(response, 400, { error: 'BOT_UPDATE_FIELD_INVALID' })
       const bot = await bots.create(input)
       await memory?.ensureScope(bot.id, 'personal')
-      return json(response, 201, { bot })
+      return json(response, 201, { bot: labelled(bot) })
     }
     const sheetListMatch = url.pathname.match(/^\/api\/bots\/([a-z0-9-]+)\/character-sheet$/u)
     if (request.method === 'GET' && sheetListMatch) {
@@ -175,7 +180,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       if (!bot) return json(response, 404, { error: 'BOT_NOT_FOUND' })
       if (request.method === 'GET') {
         const view = administration.view?.(bot) ?? bot, account = readSeatAccount(transport, botId), seatLaunch = readSeatLaunch(transport, botId), activeFallback = readSeatFallback(transport, botId)
-        const full = { ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback }) }
+        const full = labelled({ ...view, ...(account === undefined ? {} : { account }), ...(seatLaunch === undefined ? {} : { seatLaunch }), ...(activeFallback === undefined ? {} : { activeFallback: labelled(activeFallback) }) })
         if (!compact) return json(response, 200, { bot: full })
         // Stripped here too: an older members child and a plain registry answer the full profile.
         const { avatar, avatarLarge, avatarSource, avatarLargeSource, ...rest } = full
@@ -185,7 +190,7 @@ export function createMemberProfileApi({ bots, transport, administration, memory
         const input = profileInput(await readJson(request))
         if (!input) return json(response, 400, { error: 'BOT_UPDATE_FIELD_INVALID' })
         const updated = await administration.update(botId, input)
-        return json(response, 200, updated)
+        return json(response, 200, updated?.bot ? { ...updated, bot: labelled(updated.bot) } : updated)
       }
     }
 
