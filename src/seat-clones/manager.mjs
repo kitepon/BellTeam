@@ -325,7 +325,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     clone.manifest ? `Deliverables: ${join(clone.bot.project, 'work', 'clone-out', clone.cloneId)} (if any).` : '',
     clone.result?.retained ? `Folder retained, remove it after taking the files: ${clone.cloneDir}` : '',
     `Record: throughline detail --clone ${clone.cloneId}`,
-  ].filter(Boolean).join('\n')
+  // tasks.note takes at most 8000 characters; a longer text would be refused on every retry.
+  ].filter(Boolean).join('\n').slice(0, 8000)
 
   // One note per task, remembered per key so a retry never repeats an accepted one. False = try again next tick.
   const writeNotes = async clone => {
