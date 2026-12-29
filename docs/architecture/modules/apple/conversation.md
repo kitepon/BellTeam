@@ -429,6 +429,7 @@ stateDiagram-v2
 捨てる時は `stopLoading`、delegate解除、画面から外し、`about:blank` を読んで接続とメディアを止める（画面に出ている物は閉じずに保持だけをやめる）。画面外の画面はwindowから外す（`document.hidden` がtrueになりストリームが止まる。透明化では止まらない）。delegateは残した項目が強く持つ。ページのクロージャはページを弱く持ち、画面が外れる時（`dismantleUIView`→`PanelWebCache.release`）に画面を掴まないものへ替える。残していないページ（sheet、読込中に閉じた物）はその場で閉じる。
 
 アプリの再起動で持ち越さない。パネルのセッションCookieは会話に紐づかないので、複数の画面で共有できる。
+- App header (contract: [workspace](../workspace/README.md) "App frames"). `BellAPI.workspacePanelURL` appends `close=1` when the ticket says `hostClose`; `WorkspacePanelFrame` (Core/WorkspacePanel.swift) judges addresses against the opened page's origin, and `WorkspacePanelView` hides its navigation bar (title and 閉じる) only while `phase == .ready` and the page on show is the panel with `close=1` and status < 400. Loading, failure, a dead web process, any other page and servers without `hostClose` keep the header. A kept side-pane page is judged again when shown. In the sheet the hidden header leaves a 16 pt inset in the panel's background colour, so the rounded corners do not clip the panel's buttons. A main-frame navigation to `/api/workspace/panel/close` is cancelled and runs what 閉じる ran (`onClose` / `dismiss`); the same address from an iframe or a new window is cancelled and does nothing.
 - `WorkspacePathLinks.linkify`（`Core/WorkspacePanel.swift`）は `\.openWorkspacePath` が設定された `MessageText` だけで効く（会話の画面。それ以外の `MessageText` は従来どおり）。
 - 試験：`WorkspacePathLinksTests`。右ペインの見え方（Mac・iPad）と実サーバーでの表示は未確認。
 

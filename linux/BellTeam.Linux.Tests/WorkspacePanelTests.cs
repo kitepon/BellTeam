@@ -16,7 +16,7 @@ public sealed class WorkspacePanelTests
             if (request.RequestUri!.PathAndQuery == "/api/rooms?avatar=omit") return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"rooms":[{"id":"r1","name":"部屋","memberIds":["b1"]}]}""", Encoding.UTF8, "application/json") };
             if (request.RequestUri!.AbsolutePath != "/api/workspace/panel-ticket") return await inner.SendAsync(request, token);
             Body = await request.Content!.ReadAsStringAsync(token);
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"ticket":"t1","openPath":"/api/workspace/panel/open?ticket=t1"}""", Encoding.UTF8, "application/json") };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"ticket":"t1","openPath":"/api/workspace/panel/open?ticket=t1","hostClose":true}""", Encoding.UTF8, "application/json") };
         }
     }
 
@@ -30,6 +30,27 @@ public sealed class WorkspacePanelTests
         await WorkspacePanel.OpenAsync(workspace, "/srv/bellteam/shared/a.md");
         Assert.Equal("http://localhost:8788/api/workspace/panel/open?ticket=t1", shown!.AbsoluteUri);
         Assert.Contains("\"botId\":\"b1\"", server.Body); Assert.Contains("\"path\":\"/srv/bellteam/shared/a.md\"", server.Body);
+    }
+
+    // workspace README "App frames": only a shell that embeds the panel asks for its ×, and only the panel itself may drop the app's header.
+    [Fact]
+    public async Task AnEmbeddingShellAsksForTheCloseButtonAndJudgesThePanelAndItsCloseAddress()
+    {
+        var server = new Tickets(); Uri? shown = null; WorkspacePanel.Show = address => shown = address; WorkspacePanel.HostsClose = true;
+        try
+        {
+            using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+            await workspace.ConnectAsync("http://localhost:8788/", listen: false);
+            await workspace.SelectAsync(workspace.Entries.Single(item => !item.Target.IsRoom));
+            await WorkspacePanel.OpenAsync(workspace, null, browser: true);
+            Assert.Equal("http://localhost:8788/api/workspace/panel/open?ticket=t1&close=1&tab=browser", shown!.AbsoluteUri);
+        }
+        finally { WorkspacePanel.HostsClose = false; }
+        Assert.True(WorkspacePanel.IsPanel(new("http://localhost:8788/api/workspace/panel/?tab=browser&close=1"), shown));
+        foreach (var other in new[] { "http://localhost:8788/api/workspace/panel/", "http://localhost:8788/cdn-cgi/access/login?close=1", "http://other:8788/api/workspace/panel/?close=1" })
+            Assert.False(WorkspacePanel.IsPanel(new(other), shown));
+        Assert.True(WorkspacePanel.IsClose(new("http://localhost:8788/api/workspace/panel/close"), shown));
+        Assert.False(WorkspacePanel.IsClose(new("http://other:8788/api/workspace/panel/close"), shown));
     }
 
     [Fact]

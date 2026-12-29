@@ -36,3 +36,24 @@ final class WorkspacePathLinksTests: XCTestCase {
         XCTAssertNil(WorkspacePathLinks.path(from: URL(string: "https://example.com/a/b")!))
     }
 }
+
+final class WorkspacePanelFrameTests: XCTestCase {
+    private let server = URL(string: "http://bell.local:8790/api/workspace/panel/open?ticket=t&close=1")!
+    private func url(_ text: String) -> URL { URL(string: text)! }
+
+    func testOnlyThePanelWithCloseOnTheSameOriginHidesTheHeader() {
+        XCTAssertTrue(WorkspacePanelFrame.isPanel(url("http://bell.local:8790/api/workspace/panel/?botId=b&close=1"), server: server))
+        for page in ["http://bell.local:8790/api/workspace/panel/?botId=b", "http://bell.local:8790/api/workspace/panel/open?close=1",
+                     "http://other.local:8790/api/workspace/panel/?close=1", "http://bell.local:8791/api/workspace/panel/?close=1",
+                     "https://bell.local:8790/api/workspace/panel/?close=1"] {
+            XCTAssertFalse(WorkspacePanelFrame.isPanel(url(page), server: server), page)
+        }
+        XCTAssertFalse(WorkspacePanelFrame.isPanel(nil, server: server))
+    }
+
+    func testCloseAddressIsSameOriginOnly() {
+        XCTAssertTrue(WorkspacePanelFrame.isClose(url("http://bell.local:8790/api/workspace/panel/close"), server: server))
+        XCTAssertFalse(WorkspacePanelFrame.isClose(url("http://other.local/api/workspace/panel/close"), server: server))
+        XCTAssertFalse(WorkspacePanelFrame.isClose(url("http://bell.local:8790/api/workspace/panel/"), server: server))
+    }
+}
