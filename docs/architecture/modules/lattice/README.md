@@ -334,21 +334,21 @@ Refusals travel as values, not effect errors, so the IPC error list does not gro
 
 **Step 2, after the main nudges are sent**, per Bot that now reads `working`, has `openKeys`, and (Claude seat) a free place:
 
-0. **Working grace** (Owner 2026-12-29): a main seat `working` for less than 50 s (`CLONE_WORKING_GRACE_MS`) may not have run `todo start` yet, so no clone this tick. `turns.read` is unchanged for mixed versions.
+0. **Working grace** (Owner 2026-12-29, widened 2026-12-30): no new clone and no standby reuse while less than 50 s have passed since the **latest** start of the main seat or any clone of the Bot: whoever just started may not have run `todo start` yet. `now - max(starts) >= 50 s` holds exactly when every start is at least 50 s old, so each owner of a start time checks its own and no time crosses a module boundary: the main seat here (`CLONE_WORKING_GRACE_MS`, from `turns.workingSince`), the clones in seat-clones under its lock ([Spawn conditions](../seat-clones/README.md#5-spawn-pacing-task-binding--lease-lifetime-b2-b3-b4-h7)). `turns.read` is unchanged for mixed versions.
 
-| Main seat at a tick (open clone demand) | Next |
-| --- | --- |
-| `idle` / `unknown` | Step 2 skipped |
-| `working`, `0 <= now - since < 50 s` | Step 2 skipped; the next tick (60 s later) is past the grace if it still works |
-| `working`, `now - since >= 50 s` | go on to the task-added grace |
-| `working`, `since` null, unreadable or in the future | go on to the task-added grace (fail open) |
+| Main seat (lattice) | Latest clone start (seat-clones) | Next |
+| --- | --- | --- |
+| `idle` / `unknown` | any | Step 2 skipped |
+| `working`, `0 <= now - since < 50 s` | any | Step 2 skipped |
+| `working`, `since` >= 50 s old, null, unreadable or in the future | `0 <= now - at < 50 s` | `held` answers no `openKeys`; `dispatch` neither reuses nor spawns |
+| `working`, `since` >= 50 s old, null, unreadable or in the future | >= 50 s old, none, or in the future | go on to the task-added grace |
 
-**Task-added grace** (Owner 2026-12-29): a ready task created less than 50 s ago (`CLONE_TASK_ADDED_GRACE_MS`) may still be waiting for its creator's `todo start`, so it is not a demand task this tick, and neither is a direct `serialize_pairs` conflict partner of it. Older non-conflicting tasks are dispatched as usual; with every open task warming, no `todo independence` read and no dispatch. The creation time is the off-wire `projection.addedAt` (`activity.tasks[].added.at`, else `plan_created_at`, else `created_by.at`; none on an unverified read), passed by `core.nudge` with its clock. Stateless: the task is eligible on a later tick. Step 1 (main-seat nudge and `clones.held`) is unaffected.
+**Task-added grace** (Owner 2026-12-29): a ready task created less than 120 s ago (`CLONE_TASK_ADDED_GRACE_MS`, Owner 2026-12-30) may still be waiting for its creator's `todo start`, so it is not a demand task this tick, and neither is a direct `serialize_pairs` conflict partner of it. Older non-conflicting tasks are dispatched as usual; with every open task warming, no `todo independence` read and no dispatch. The creation time is the off-wire `projection.addedAt` (`activity.tasks[].added.at`, else `plan_created_at`, else `created_by.at`; none on an unverified read), passed by `core.nudge` with its clock. Stateless: the task is eligible on a later tick. Step 1 (main-seat nudge and `clones.held`) is unaffected.
 
 | Ready task's `addedAt` at a Step 2 tick | Next |
 | --- | --- |
-| `0 <= now - addedAt < 50 s` | held back, with its direct conflict partners; re-evaluated on the next tick |
-| `now - addedAt >= 50 s` | demand candidate |
+| `0 <= now - addedAt < 120 s` | held back, with its direct conflict partners; re-evaluated on the next tick |
+| `now - addedAt >= 120 s` | demand candidate |
 | absent, unparsable, negative or in the future | demand candidate (fail open) |
 
 1. Read `todo independence --plan P --json` plan by plan in the shared order (read-only: `latticeRunReads`), and stop at the first plan that gives a demand task.
