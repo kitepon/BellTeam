@@ -27,14 +27,56 @@ enum LatticePalette {
 
     static func accent(_ person: LatticePerson?) -> Color {
         guard let person else { return unknown }
+        if person.known, !person.isOwner, let bot = roster[person.botId], bot.avatar.hasPrefix("data:image/") {
+            // The avatar's representative colour, as in conversations; a grey picture keeps the profile colour.
+            return AvatarTone.accent(for: bot)
+        }
         return person.known || person.isOwner ? BellTheme.accent(person.color) : unknown
+    }
+
+    /// Members by botId, kept by AppStore so every chart part can read an avatar without passing the store down.
+    nonisolated(unsafe) static var roster: [String: Bot] = [:]
+
+    /// The accent darkened (light) or lightened (dark) until text reads at 4.5:1 on the surface with its 12% tint.
+    static func readable(_ accent: Color) -> Color {
+        Color(uiColor: UIColor { traits in
+            let dark = traits.userInterfaceStyle == .dark
+            let base = UIColor(accent).resolvedColor(with: traits)
+            let paper = UIColor(surface).resolvedColor(with: traits)
+            var color = base
+            for step in 0...20 {
+                let t = Double(step) / 20
+                color = mix(base, dark ? .white : .black, t)
+                if contrast(color, mix(paper, color, 0.12)) >= 4.5 { break }
+            }
+            return color
+        })
+    }
+
+    private static func mix(_ a: UIColor, _ b: UIColor, _ t: Double) -> UIColor {
+        var (r, g, bl, al) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        var (r2, g2, bl2, al2) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        a.getRed(&r, green: &g, blue: &bl, alpha: &al)
+        b.getRed(&r2, green: &g2, blue: &bl2, alpha: &al2)
+        return UIColor(red: r + (r2 - r) * t, green: g + (g2 - g) * t, blue: bl + (bl2 - bl) * t, alpha: 1)
+    }
+
+    static func contrast(_ a: UIColor, _ b: UIColor) -> Double {
+        func luminance(_ color: UIColor) -> Double {
+            var (r, g, bl, al) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            color.getRed(&r, green: &g, blue: &bl, alpha: &al)
+            let linear = [r, g, bl].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+        let (x, y) = (luminance(a), luminance(b))
+        return (max(x, y) + 0.05) / (min(x, y) + 0.05)
     }
 
     /// 状態の色の系統。色だけでは伝えない（記号と文字が必ず付く）。
     static func tone(_ status: LatticeTaskState, accent: Color) -> Color {
         switch status {
         case .blocked: red
-        case .inProgress, .ready: accent
+        case .inProgress, .ready: readable(accent)
         default: muted
         }
     }

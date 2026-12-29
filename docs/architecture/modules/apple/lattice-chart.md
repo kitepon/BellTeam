@@ -154,6 +154,8 @@ screen-specの表をそのまま描く。図がある間は消さない（帯と
 
 ## 色
 
+メンバーの色は`LatticePalette.accent(_ person:)`の一か所で決める。アバター画像の代表色（会話と同じ`AvatarTone`）を使い、画像が無いか灰色なら設定の色。指揮官と名簿にないメンバーは変えない。画像は`AppStore.bots`が`LatticePalette.roster`へ写したものを読む。作業中・着手可の文字は`readable`で、ライトは濃く・ダークは明るくして4.5:1を保つ。
+
 `LatticePalette`はライトとダークの両方を持つ。アプリ全体は`UIUserInterfaceStyle=Light`で固定（[iOS README](../../../../ios/BellBot/README.md)）なので、実機では今はライトで出る。DEBUGの`-bellbot-color-scheme dark`は写真用。
 
 ## 試験
