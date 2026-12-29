@@ -197,3 +197,34 @@ flowchart LR
 ```
 
 Impact: `scripts/container-update-host.py` (`fetch_publication`, `_refresh_catalog`) and its test. The host copy is installed from the body image, so this takes effect with the next approved body swap; until then the running host keeps the single read and recovers on the next timer/check that reaches GitHub cleanly.
+
+## Catalog lookup cost
+
+`HostUpdater.catalog(requested)` proves that no release newer than `state.json` is on disk. Reading every release for that on every call made `update.sock` back up (EAGAIN) once 725 releases had piled up.
+
+```mermaid
+flowchart LR
+  L[catalog lookup] --> S[read state.json]
+  L --> D["list catalog/releases, 64-hex names only"]
+  D -->|name not in memo| R[read installation.json once] --> V[parse publishedAt] --> M[(HostUpdater memo: name -> publishedAt)]
+  D -->|name in memo| M
+  M --> G{publishedAt <= state.publishedAt}
+  G -->|no| E[HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE]
+  G -->|yes| C[read and hash the requested catalog]
+  A[accept_catalog under catalog.lock] --> W[write state.json] --> P[prune superseded releases] --> X[(catalog/releases and catalog/runtime)]
+  B[installer start] --> L --> O[bind update.sock]
+```
+
+| Contract | |
+| --- | --- |
+| Owner of the memo | the `HostUpdater` instance; empty at process start; names that are no longer listed are dropped |
+| Why it cannot go stale | a directory name is the SHA-256 of its `catalog.json`; `publishedAt` is a function of those bytes, and the directory is published whole and read-only (0555 / files 0444) |
+| Threads | `catalog_dates_lock`: one caller reads the unknown names, concurrent requests wait for it |
+| Installer start | the memo is filled before `update.sock` is bound; a failure there is left for the lookup itself to report |
+| New or half-committed directory | not in the memo, so it is read on the next lookup: the guard fires and clears when a refresh writes `state.json` |
+| Failed read | nothing is remembered; the same error is raised again. A directory pruned by another process after the listing is skipped |
+| Pruning | keeps the accepted catalog, the previous one, every release newer than `state.json` and the newest `CATALOG_KEEP` (8). Others: remove `catalog/runtime/<sha>.json`, rename the release to `.catalog-<sha>`, delete |
+| Interrupted prune | the `.catalog-*` sweep at the next accept finishes it |
+| Effect on the healthcheck | `module-update-service.py --health` is a new process with an empty memo; pruning bounds what it reads |
+
+Ships with the Body / host updater release.
