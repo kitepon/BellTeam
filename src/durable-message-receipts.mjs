@@ -1,7 +1,7 @@
 import { open, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { BellTeamMessenger, forkSeatLabel } from './messenger.mjs'
-import { CLONE_ID, splitCloneAddress } from './direct-log-record.mjs'
+import { CLONE_ID, cloneName, isCloneNumber, splitCloneAddress } from './direct-log-record.mjs'
 import { ConversationStore } from './conversation-store.mjs'
 import { memberIdentity } from './member-identity.mjs'
 import { returnedExecutionError } from './execution-error.mjs'
@@ -155,8 +155,8 @@ export class DurableMessageReceipts extends BellTeamMessenger {
 
   // SC4b: accepted = the row is fsynced. The delivery ID carries handoffId, so the same handoff is never saved twice.
   deliverFoldHandoff(botId, input = {}) {
-    const { handoffId, cloneId, message } = input
-    if (!/^[A-Za-z0-9._-]{1,120}$/u.test(handoffId ?? '') || !CLONE_ID.test(cloneId ?? '') || typeof message !== 'string' || !message) {
+    const { handoffId, cloneId, cloneNumber, message } = input
+    if (!/^[A-Za-z0-9._-]{1,120}$/u.test(handoffId ?? '') || !CLONE_ID.test(cloneId ?? '') || (cloneNumber !== undefined && !isCloneNumber(cloneNumber)) || typeof message !== 'string' || !message) {
       return Promise.reject(Object.assign(new Error('MESSAGE_INPUT_INVALID'), { code: 'MESSAGE_INPUT_INVALID', status: 400 }))
     }
     const deliveryId = `handoff-${handoffId}`
@@ -170,7 +170,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       if (!this.bots.has(botId)) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
       const record = this.record({ deliveryId, from: 'scheduler', target: botId, delivery: 'queued',
         message: `${message}\n\n（この引き継ぎに返信は要りません。内容を取り込んだら clone_fold_ack({ cloneId: "${cloneId}" }) で閉じてください。）` })
-      await this.saveReceipt({ ...record, from_identity: { ...record.from_identity, name: '席分身' }, durable_receipt: true })
+      await this.saveReceipt({ ...record, from_identity: { ...record.from_identity, name: cloneName(memberIdentity(this.bots, botId).name, cloneNumber) }, durable_receipt: true })
       return { accepted: true, delivery_id: deliveryId }
     }
     // Concurrent calls for one ID run one after another; the later one finds the saved row (and checks its target).

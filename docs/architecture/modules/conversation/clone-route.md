@@ -30,7 +30,7 @@ flowchart LR
 - `to_seat:{kind:'clone',clone_id}`: only when the input named a clone. `target` stays the Bot id.
 - `from_seat`: `{kind:'fork',fork_id}` (existing) or `{kind:'clone',clone_id}`. `from` stays the Bot id.
 - Validator (`direct-log-record.mjs`) accepts both before any writer emits them; the Body ships it first. Rows without these fields are unchanged.
-- Handoff row: sent as the existing `scheduler` sender with `from_identity.name` = 「席分身」 (no new identity; a fixed system sender is never `BOT_NOT_FOUND`), no `to_seat` (always main), `delivery_id` derived from `handoffId`. The id is the idempotency key: an existing row of the same target (any delivery status) is returned without writing, a row of another target is refused (`HANDOFF_TARGET_MISMATCH`); concurrent calls share one in-flight promise. `handoffId` must match `[A-Za-z0-9._-]{1,120}`.
+- Handoff row: sent as the existing `scheduler` sender with `from_identity.name` = `<BotName>（分身N）` of the handed-off clone (`cloneNumber`; without it `（分身）`) (no new identity; a fixed system sender is never `BOT_NOT_FOUND`), no `to_seat` (always main), `delivery_id` derived from `handoffId`. The id is the idempotency key: an existing row of the same target (any delivery status) is returned without writing, a row of another target is refused (`HANDOFF_TARGET_MISMATCH`); concurrent calls share one in-flight promise. `handoffId` must match `[A-Za-z0-9._-]{1,120}`.
 - `cloneId` must match `[a-f0-9]{12}`; anything else after `#` is `BOT_NOT_FOUND`. `ask_readonly` does not accept a clone address.
 
 ## Dispatch of one queued row with `to_seat`
@@ -57,10 +57,10 @@ The wait belongs to the lane `target#cloneId`, not to a row: the lane stops at i
 
 ## Envelope
 
-- Clone sender: heading marked 「（分身）」 plus one line telling the receiver to reply with `target` = `<botId>#<cloneId>`.
+- Clone sender: heading marked 「（分身N）」 (`from_seat.number`, set from `askerSeat.cloneNumber`; the received peer row's `peerName` and a clone's row to the Owner carry the same name) plus one line telling the receiver to reply with `target` = `<botId>#<cloneId>`.
 - Main fallback: one banner line naming the clone id, its task keys (if any) and state, saying the clone has finished and the message came to the main seat.
 - Main-seat envelopes (every conversation-built one): one block listing `listActive` entries with their reply address; omitted when empty, absent or failing.
-- Handoff: 「席分身」 heading, the message as given, and one line saying it needs no reply and is closed with `clone_fold_ack`.
+- Handoff: `<BotName>（分身N）` heading, the message as given, and one line saying it needs no reply and is closed with `clone_fold_ack`.
 - A failed handoff keeps its `handoff-` delivery id in the failure report.
 - No routing decision reads message text.
 
@@ -74,6 +74,6 @@ Conversation stores no clone answer: `onCloneTurn` (SC4c) goes from `execution` 
 
 ## Other edges
 
-- `requests.mjs`: `direct.post` target accepts the clone address, `askerSeat` accepts `{kind:'clone',cloneId}`, `user.post` accepts `cloneId`. The facade forwards `cloneId`.
+- `requests.mjs`: `direct.post` target accepts the clone address, `askerSeat` accepts `{kind:'clone',cloneId,cloneNumber?}`, `user.post` accepts `cloneId`. The facade forwards `cloneId`.
 - MCP `sendmessage` resolves the Bot part for target resolution and the send gate, and passes the full address on.
 - History projections copy `to_seat` like `from_seat`.

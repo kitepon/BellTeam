@@ -590,6 +590,24 @@ touch "$BELLTEAM_INSTALL_DIR/applied"
         self.assertFalse(self.updater.capabilities()['supported'])
         self.install_catalog(candidate)
         self.assertTrue(self.updater.capabilities()['supported'])
+    def test_superseded_catalogs_are_pruned_and_each_release_is_read_once(self):
+        releases=self.prefix/'catalog/releases';first=self.digest
+        runtime=self.prefix/'catalog/runtime';runtime.mkdir()
+        (runtime/(first+'.json')).write_text('{}')
+        for seconds in range(-50,-40):self.install_catalog(self.make_catalog(seconds))
+        self.assertEqual(len(list(releases.iterdir())),module.CATALOG_KEEP)
+        self.assertFalse((releases/first).exists());self.assertFalse((runtime/(first+'.json')).exists())
+        self.updater.catalog(self.digest)
+        read=[];original=module.read_json
+        def spy(path,*args,**kwargs):
+            read.append(Path(path));return original(path,*args,**kwargs)
+        with patch.object(module,'read_json',side_effect=spy):self.updater.catalog(self.digest)
+        self.assertEqual([p.parent.name for p in read if p.name=='installation.json'],[self.digest])
+        with patch.object(module,'atomic',side_effect=OSError('simulated disk failure')):
+            with self.assertRaises(OSError):self.install_catalog(self.make_catalog(-20))
+        with self.assertRaises(module.Failure) as raised:self.updater.catalog(self.digest)
+        self.assertEqual(raised.exception.code,'HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE')
+
     def test_current_storage_model_must_match_actual_bind_volume_and_subpath(self):
         normal={'services':{'bellteam':{'volumes':[{'type':'bind','source':'/fixed/data','target':'/srv/bellteam'},
           {'type':'volume','source':'state','target':'/srv/bellteam/state','volume':{'nocopy':True,'subpath':'state'}}]}},'volumes':{'state':{'name':'fixed-state'}}}

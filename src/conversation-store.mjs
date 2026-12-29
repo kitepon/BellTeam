@@ -1,4 +1,5 @@
 import { deliveryError } from './conversation-writer.mjs'
+import { cloneName } from './direct-log-record.mjs'
 import { deliveryTracking } from './delivery-tracking.mjs'
 import { closeSync, fstatSync, openSync, readSync, watch } from 'node:fs'
 import { mkdir, stat } from 'node:fs/promises'
@@ -117,7 +118,7 @@ export class ConversationStore {
     const state = await this.snapshot()
     const rows = state.byDelivery.get(id), row = rows?.length === 1 ? load(state, rows[0]) : null
     if (row && ((row.from === 'user' && row.target === botId) || (row.from === botId && row.target === 'user')))
-      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: row.from_identity.name } : {}) }, at: row.at, text: row.message, image: row.image === true }
+      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: sourceName(row) } : {}) }, at: row.at, text: row.message, image: row.image === true }
     const ref = state.interims.get(interimKey(botId, id)), words = ref ? load(state, ref) : null
     return words ? { sender: { id: botId }, at: words.at, text: words.text, image: false } : null
   }
@@ -127,7 +128,7 @@ export class ConversationStore {
     const state = await this.snapshot()
     const rows = state.byDelivery.get(id), row = rows?.length === 1 ? load(state, rows[0]) : null
     if (row && (row.from === botId || row.target === botId))
-      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: row.from_identity.name } : {}) }, at: row.at,
+      return { sender: { id: row.from, ...(row.from_identity?.name ? { name: sourceName(row) } : {}) }, at: row.at,
         text: contentOf(row), imageAssets: row.image_assets ?? (row.image_asset ? [row.image_asset] : []), fileAssets: row.file_assets ?? [], origin: row.origin }
     const ref = state.interims.get(interimKey(botId, id)), words = ref ? load(state, ref) : null
     return words ? { sender: { id: botId }, at: words.at, text: words.text, imageAssets: [] } : null
@@ -287,6 +288,8 @@ export class ConversationStore {
   }
 }
 
+const sourceName = row => row.from_seat?.kind === 'clone' ? cloneName(row.from_identity.name, row.from_seat.number) : row.from_identity.name
+
 function messageItem(record, direction) {
   return {
     id: record.delivery_id,
@@ -299,6 +302,9 @@ function messageItem(record, direction) {
     imageAsset: record.image_asset ?? null,
     imageAssets: record.image_assets ?? [],
     ...(record.seat ? { seat: record.seat } : {}),
+    // A clone's row to the Owner names itself; a room draws its header from sender.
+    ...(direction === 'incoming' && record.from_seat?.kind === 'clone' && record.from_identity?.name
+      ? { sender: { id: record.from, name: cloneName(record.from_identity.name, record.from_seat.number) } } : {}),
     ...(record.from_seat ? { from_seat: record.from_seat } : {}),
     ...(record.to_seat ? { to_seat: record.to_seat } : {}),
     delivery: record.delivery ?? 'delivered',
@@ -331,13 +337,14 @@ function interimItem(record) {
 
 function peerItem(record, direction, peer, requestSummary) {
   const identity = direction === 'sent' ? record.target_identity : record.from_identity
+  const clone = direction === 'received' && record.from_seat?.kind === 'clone' && identity?.name
   return {
     id: record.delivery_id,
     kind: 'peer',
     direction,
     at: record.at,
     peer,
-    peerName: identity?.name ?? peer,
+    peerName: clone ? cloneName(identity.name, record.from_seat.number) : identity?.name ?? peer,
     peerPosition: identity?.position ?? '',
     peerRole: identity?.role ?? '',
     message: record.message,
