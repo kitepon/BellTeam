@@ -246,13 +246,14 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   transport.watchSeatTurns = (bots, options) => originalWatch(bots, { ...options, allowNew: () => phase === 'running' })
   const observer = new SeatTurns({ bots: ports.bots, transport,
     appendInterimWords: (...args) => { alive(); return track(ports.observer?.appendInterimWords?.(...args)) },
-    report: message => { alive(); ports.observer?.report?.(message) },
+    // A retired engine drops it, as reportError does (body-shutdown.md A4): a throw here rejects the unawaited poll and observer.stop().
+    report: message => { if (!retired()) ports.observer?.report?.(message) },
   })
   // bd03: the Approval Box capability is in the seat user's home; read it as the seat user (lab Z4: uid 1001 got EACCES).
   const idle = new IdleSessions({ bots: ports.bots, transport, pressure, soft: softThreshold, idleMs: idleCloseMs, record: memoryRecord, allowClose: () => phase === 'running',
     ...(typeof ports.seat?.waitProcess === 'function'
       ? { pendingDecisions: approvalBoxWakeDecisions({ run: approvalBoxVersionAsSeat(ports.seat.waitProcess, runtimeHome()) }) } : {}),
-    report: message => { alive(); ports.observer?.report?.(message) },
+    report: message => { if (!retired()) ports.observer?.report?.(message) },
   })
   const poll = observer.poll.bind(observer)
   observer.poll = () => { alive(); const observing = Promise.all([poll(), modelHandoff.poll()]); return track(observing) }

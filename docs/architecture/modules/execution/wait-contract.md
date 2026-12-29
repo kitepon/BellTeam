@@ -315,6 +315,6 @@ Ports: no new public port. `endTurnWaits()` is internal to the module; `disconne
 | running, quiescing | waits ended → retired; a drain loop ends at once and never writes `quiesced` | `EXECUTION_BUSY` |
 | retired | `{closed:true}` | `{closed:true}` |
 
-Generation close reaches every engine not yet disconnected, including an old one still finishing its own turns; one failing engine does not skip the others. A failed shutdown quiesce still disconnects.
+Generation close reaches every engine not yet disconnected, including an old one still finishing its own turns; one failing engine does not skip the others. A failed shutdown quiesce still disconnects. A retired engine drops its seat-turn and idle poll reports, as A4 does for `reportError`, so `observer.stop()` / `idle.stop()` in `retire` do not reject.
 
 Code: `aiterm-transport.mjs` (`endTurnWaits`, `waitStep`, `followInterim`, `finishActivity`), `execution-dispatcher.mjs` (`retire`, the drain loop), `execution-generation.mjs` (`close`, `dispose`). Tests: `test/execution-shutdown-waits.test.mjs`.
