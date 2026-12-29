@@ -1239,7 +1239,7 @@ Vorrei configurarlo</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>La cronologia delle vecchie conversazioni non sarà più visibile.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Le cartelle di lavoro inutilizzate saranno spostate nella destinazione. Il Bot le ripristinerà quando serviranno.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Nessun dato eliminato. Motivo: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Modalità di eliminazione non selezionata</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nulla viene eliminato finché non scegli un metodo e salvi.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Periodo di conservazione</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Cronologia conversazioni</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Cartelle di lavoro</value></data>

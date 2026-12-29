@@ -1239,7 +1239,7 @@ Saya mahu sediakan ini</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Sejarah perbualan lama tidak lagi dipaparkan pada skrin.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindahkan ke destinasi. Bot akan mengembalikannya apabila diperlukan.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Tiada apa dipadam. Sebab: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Cara pemadaman belum dipilih</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Tiada apa-apa dipadam sehingga anda memilih kaedah dan menyimpan.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Tempoh simpanan</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Sejarah perbualan</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Folder kerja</value></data>

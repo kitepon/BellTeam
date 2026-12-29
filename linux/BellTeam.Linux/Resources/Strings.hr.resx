@@ -1239,7 +1239,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Povijest starih razgovora više se neće prikazivati.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nekorištene radne mape premjestit će se na odredište. Bot će ih vratiti po potrebi.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Ništa nije izbrisano. Razlog: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Način brisanja još nije odabran</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Ništa se neće brisati dok ne odaberete način i spremite.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Razdoblje čuvanja</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Povijest razgovora</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Radne mape</value></data>

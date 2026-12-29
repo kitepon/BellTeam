@@ -1239,7 +1239,7 @@ Saya ingin menyiapkan ini</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Riwayat percakapan lama tidak akan ditampilkan lagi.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindah ke tujuan. Bot akan mengembalikannya saat diperlukan.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Tidak ada yang dihapus. Alasan: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Cara penghapusan belum dipilih</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Tidak ada yang dihapus sampai Anda memilih metode dan menyimpan.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Masa penyimpanan</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Riwayat percakapan</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Folder kerja</value></data>

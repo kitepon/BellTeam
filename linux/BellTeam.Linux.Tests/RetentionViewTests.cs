@@ -26,7 +26,7 @@ public sealed class RetentionViewTests
             await Task.WhenAny(load, Task.Delay(8000)); Layout();
             Assert.True(load.IsCompleted, string.Join(" | ", window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text)));
             // Held run: says nothing is deleted, not that old data is deleted; drive is absent from this server.
-            Assert.True(Contains(LinuxStrings.Retention_Unavailable(LinuxStrings.Retention_NoChoice)));
+            Assert.True(Contains(LinuxStrings.Retention_NoChoice));
             Assert.False(Contains(LinuxStrings.Retention_DeleteText));
             Assert.DoesNotContain(window.GetVisualDescendants().OfType<RadioButton>(), radio => Equals(radio.Content, LinuxStrings.Retention_DriveChoice));
 

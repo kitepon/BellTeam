@@ -1239,7 +1239,7 @@ Chcę to skonfigurować</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Historia starych rozmów nie będzie już wyświetlana.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nieużywane foldery robocze zostaną przeniesione do miejsca przechowywania. Bot przywróci je w razie potrzeby.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Niczego nie usunięto. Powód: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Nie wybrano jeszcze sposobu usuwania</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nic nie zostanie usunięte, dopóki nie wybierzesz metody i nie zachowasz.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Okres przechowywania</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Historia rozmów</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Foldery robocze</value></data>

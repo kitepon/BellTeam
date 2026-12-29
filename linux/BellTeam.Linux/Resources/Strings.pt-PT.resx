@@ -1239,7 +1239,7 @@ Quero configurar isto</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>O histórico de conversas antigas deixará de aparecer no ecrã.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>As pastas de trabalho não utilizadas serão movidas para o destino. O Bot irá repô-las quando forem necessárias.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi apagado. Motivo: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Ainda não foi escolhido como apagar</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nada é eliminado até escolher um método e guardar.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Período de retenção</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Histórico de conversas</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Pastas de trabalho</value></data>

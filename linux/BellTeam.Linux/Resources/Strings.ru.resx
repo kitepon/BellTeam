@@ -1239,7 +1239,7 @@
   <data name="Retention_ChatNote" xml:space="preserve"><value>История старых разговоров больше не будет отображаться.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Неиспользуемые рабочие папки будут перенесены в место хранения. При необходимости Bot вернёт их.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Ничего не удалено. Причина: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Способ очистки ещё не выбран</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Ничего не удаляется, пока вы не выберете способ и не сохраните.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Срок хранения</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>История разговоров</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Рабочие папки</value></data>

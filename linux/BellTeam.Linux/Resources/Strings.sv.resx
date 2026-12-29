@@ -1239,7 +1239,7 @@ Jag vill konfigurera det här</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Äldre samtalshistorik visas inte längre.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Oanvända arbetsmappar flyttas till destinationen. Bot återställer dem vid behov.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Inget har raderats. Orsak: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Ingen raderingsmetod har valts än</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Inget raderas förrän du har valt en metod och sparat.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Lagringstid</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Samtalshistorik</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Arbetsmappar</value></data>

@@ -1239,7 +1239,7 @@ Je veux configurer ceci</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>L’ancien historique des conversations ne sera plus affiché.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les dossiers de travail inutilisés seront déplacés vers la destination. Un Bot les restaurera au besoin.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Rien n’a été supprimé. Motif : {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Le mode de suppression n’est pas encore choisi</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Rien n’est supprimé tant que vous n’avez pas choisi une méthode et enregistré.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Durée de conservation</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Historique des conversations</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Dossiers de travail</value></data>

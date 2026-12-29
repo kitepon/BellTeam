@@ -1239,7 +1239,7 @@ Vreau să configurez asta</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Istoricul conversațiilor vechi nu va mai apărea pe ecran.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folderele de lucru nefolosite sunt mutate la destinație. Bot le readuce când sunt necesare.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Nu s-a șters nimic. Motiv: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Metoda de ștergere nu este selectată</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nu se șterge nimic până nu alegi o metodă și salvezi.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Perioada de păstrare</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Istoricul conversațiilor</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Foldere de lucru</value></data>

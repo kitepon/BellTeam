@@ -1239,7 +1239,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Eski konuşma geçmişi artık ekranda gösterilmez.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Kullanılmayan çalışma klasörleri hedefe taşınır. Gerektiğinde Bot geri getirir.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Hiçbir şey silinmedi. Neden: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Silme yöntemi henüz seçilmedi</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Bir yöntem seçip kaydedene kadar hiçbir şey silinmez.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Saklama süresi</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Konuşma geçmişi</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Çalışma klasörleri</value></data>

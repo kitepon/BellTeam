@@ -1239,7 +1239,7 @@ To želim nastaviti</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Zgodovina starih pogovorov ne bo več prikazana.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Neuporabljene delovne mape bodo premaknjene na mesto hrambe. Bot jih po potrebi vrne.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Nič ni bilo izbrisano. Razlog: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Način brisanja še ni izbran</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Dokler ne izberete načina in shranite, se nič ne izbriše.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Obdobje hrambe</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Zgodovina pogovorov</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Delovne mape</value></data>

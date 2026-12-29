@@ -1239,7 +1239,7 @@
   <data name="Retention_ChatNote" xml:space="preserve"><value>ประวัติการสนทนาเก่าจะไม่แสดงบนหน้าจออีก</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>โฟลเดอร์งานที่ไม่ได้ใช้จะถูกย้ายไปยังปลายทาง Bot จะนำกลับมาเมื่อจำเป็น</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>ไม่ได้ลบอะไร เหตุผล: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>ยังไม่ได้เลือกวิธีลบ</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>จะไม่มีการลบข้อมูลใดจนกว่าคุณจะเลือกวิธีและบันทึก</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>ระยะเวลาเก็บ</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>ประวัติการสนทนา</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>โฟลเดอร์งาน</value></data>

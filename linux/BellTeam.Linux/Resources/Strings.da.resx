@@ -1239,7 +1239,7 @@ Jeg vil konfigurere dette</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Gamle samtaler vises ikke længere på skærmen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrugte arbejdsmapper flyttes til destinationen. En Bot henter dem tilbage ved behov.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Intet er slettet. Årsag: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Slettemetode er ikke valgt endnu</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Intet slettes, før du vælger en metode og gemmer.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Opbevaringsperiode</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Samtalehistorik</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Arbejdsmapper</value></data>

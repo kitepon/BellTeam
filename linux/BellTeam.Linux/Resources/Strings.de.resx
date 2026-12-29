@@ -1239,7 +1239,7 @@ Bitte richte das ein</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Ältere Chatverläufe werden nicht mehr angezeigt.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ungenutzte Arbeitsordner werden zum Speicherziel verschoben. Bei Bedarf stellt der Bot sie wieder her.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Nichts gelöscht. Grund: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Löschmethode noch nicht gewählt</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nichts wird gelöscht, bis Sie eine Methode wählen und speichern.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Aufbewahrungsdauer</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Chatverlauf</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Arbeitsordner</value></data>

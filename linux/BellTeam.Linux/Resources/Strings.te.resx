@@ -1239,7 +1239,7 @@
   <data name="Retention_ChatNote" xml:space="preserve"><value>పాత సంభాషణ చరిత్ర ఇక తెరపై కనిపించదు.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>వాడని పని ఫోల్డర్లను నిల్వ గమ్యానికి తరలిస్తాం. అవసరమైనప్పుడు Bot తిరిగి తెస్తుంది.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>ఏదీ తొలగించలేదు. కారణం: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>తొలగింపు విధానం ఇంకా ఎంచుకోలేదు</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>మీరు విధానాన్ని ఎంచుకుని సేవ్ చేసే వరకు ఏదీ తొలగించబడదు.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>నిల్వ కాలం</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>సంభాషణ చరిత్ర</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>పని ఫోల్డర్లు</value></data>

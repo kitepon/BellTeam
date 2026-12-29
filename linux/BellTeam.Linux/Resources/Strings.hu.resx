@@ -1239,7 +1239,7 @@ Ezt szeretném beállítani</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>A régi beszélgetések előzményei többé nem jelennek meg.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>A nem használt munkamappákat áthelyezzük a célhelyre. Szükség esetén a Bot visszaállítja őket.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Semmit sem töröltünk. Ok: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Még nincs kiválasztva a törlés módja</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Amíg nem választ módszert és nem menti, semmi sem törlődik.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Megőrzési idő</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Beszélgetési előzmények</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Munkamappák</value></data>

@@ -1239,7 +1239,7 @@
   <data name="Retention_ChatNote" xml:space="preserve"><value>പഴയ സംഭാഷണ ചരിത്രം ഇനി സ്ക്രീനിൽ കാണിക്കില്ല.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ഉപയോഗിക്കാത്ത വർക്ക് ഫോൾഡറുകൾ ലക്ഷ്യസ്ഥാനത്തേക്ക് മാറ്റും. ആവശ്യമാകുമ്പോൾ Bot അവ തിരികെ കൊണ്ടുവരും.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>ഒന്നും ഇല്ലാതാക്കിയിട്ടില്ല. കാരണം: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>ഇല്ലാതാക്കുന്ന രീതി തിരഞ്ഞെടുത്തിട്ടില്ല</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>നിങ്ങൾ ഒരു രീതി തിരഞ്ഞെടുത്ത് സേവ് ചെയ്യുന്നതുവരെ ഒന്നും ഇല്ലാതാക്കില്ല.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>സൂക്ഷിക്കേണ്ട കാലം</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>സംഭാഷണ ചരിത്രം</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>വർക്ക് ഫോൾഡറുകൾ</value></data>

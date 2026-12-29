@@ -1239,7 +1239,7 @@
   <data name="Retention_ChatNote" xml:space="preserve"><value>பழைய உரையாடல் வரலாறு திரையில் காட்டப்படாது.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>பயன்பாட்டில் இல்லாத பணிக் கோப்புறைகள் சேமிப்பிடத்திற்கு மாற்றப்படும். தேவைப்பட்டால் Bot அவற்றை மீட்டெடுக்கும்.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>எதுவும் நீக்கப்படவில்லை. காரணம்: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>நீக்கும் முறை இன்னும் தேர்ந்தெடுக்கப்படவில்லை</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>ஒரு முறையைத் தேர்ந்தெடுத்துச் சேமிக்கும் வரை எதுவும் நீக்கப்படாது.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>சேமிப்புக் காலம்</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>உரையாடல் வரலாறு</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>பணிக் கோப்புறைகள்</value></data>

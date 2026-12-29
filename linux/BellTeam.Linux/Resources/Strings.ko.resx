@@ -1239,7 +1239,7 @@
   <data name="Retention_ChatNote" xml:space="preserve"><value>오래된 대화 기록은 화면에 표시되지 않습니다.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>사용하지 않는 작업 폴더는 저장소로 이동합니다. 필요하면 Bot이 복원합니다.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>아무것도 삭제하지 않았습니다. 이유: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>삭제 방법을 아직 선택하지 않았습니다</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>방식을 선택해 저장하기 전에는 아무것도 삭제하지 않습니다.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>보관 기간</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>대화 기록</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>작업 폴더</value></data>

@@ -1239,7 +1239,7 @@
   <data name="Retention_ChatNote" xml:space="preserve"><value>舊對話記錄將不再顯示於畫面。</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>未使用的工作資料夾會移至儲存位置。需要時 Bot 會將其移回。</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>未刪除任何資料。原因：{0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>尚未選擇處理方式</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>在選擇方式並儲存之前，不會刪除任何內容。</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>保留期間</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>對話記錄</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>工作資料夾</value></data>

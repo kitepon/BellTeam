@@ -1239,7 +1239,7 @@ Ik wil dit instellen</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Oude gespreksgeschiedenis wordt niet meer weergegeven.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ongebruikte werkmappen worden naar de bestemming verplaatst. Een Bot zet ze terug wanneer nodig.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Niets verwijderd. Reden: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Nog geen verwijdermethode gekozen</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Er wordt niets verwijderd totdat je een methode kiest en bewaart.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Bewaartermijn</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Gespreksgeschiedenis</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Werkmappen</value></data>

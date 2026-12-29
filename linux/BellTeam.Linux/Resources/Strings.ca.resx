@@ -1239,7 +1239,7 @@ Vull configurar-ho</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>L’historial de converses antigues ja no es mostrarà.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les carpetes de treball que no s’utilitzen es mouran a la destinació. Si cal, el Bot les recuperarà.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>No s’ha suprimit res. Motiu: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>Encara no s’ha triat com suprimir les dades</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>No s'eliminarà res fins que triïs un mètode i el desis.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Període de conservació</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Historial de converses</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Carpetes de treball</value></data>

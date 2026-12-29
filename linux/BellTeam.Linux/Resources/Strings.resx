@@ -1239,7 +1239,7 @@
   <data name="Retention_ChatNote" xml:space="preserve"><value>古い会話の履歴は画面に表示されなくなります。</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>何も消していません。理由: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>消し方がまだ選ばれていません</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>方式を選んで保存するまで、何も消しません。</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>保存する期間</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>会話の履歴</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>作業フォルダ</value></data>

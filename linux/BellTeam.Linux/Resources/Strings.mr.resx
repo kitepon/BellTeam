@@ -1239,7 +1239,7 @@
   <data name="Retention_ChatNote" xml:space="preserve"><value>जुन्या संभाषणांचा इतिहास स्क्रीनवर दिसणार नाही.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>वापरात नसलेले कार्य फोल्डर साठवण ठिकाणी हलवले जातील. गरज पडल्यास Bot ते परत आणेल.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>काहीही हटवले नाही. कारण: {0}</value></data>
-  <data name="Retention_NoChoice" xml:space="preserve"><value>हटवण्याची पद्धत अजून निवडलेली नाही</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>तुम्ही पद्धत निवडून जतन करेपर्यंत काहीही हटवले जाणार नाही.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>साठवण कालावधी</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>संभाषण इतिहास</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>कार्य फोल्डर</value></data>

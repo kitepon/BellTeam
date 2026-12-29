@@ -157,7 +157,7 @@ internal sealed class RetentionView : StackPanel
         Children.Clear();
         if (readError is not null) Children.Add(Banner(readError));
         if (state is null) { if (readError is null) Children.Add(Text(LinuxStrings.Retention_Loading, 13, Secondary)); return; }
-        if (state.Waiting == Retention.NoChoice) Children.Add(Banner(LinuxStrings.Retention_Unavailable(LinuxStrings.Retention_NoChoice)));
+        if (state.Waiting == Retention.NoChoice) Children.Add(Banner(LinuxStrings.Retention_NoChoice));
         else if (state.LastRun?.Blocked is { } blocked) Children.Add(Banner(LinuxStrings.Retention_Unavailable(ReasonText(blocked))));
         else if (state.Policy is null) Children.Add(Banner(LinuxStrings.Retention_policy_unreadable));
 
