@@ -158,6 +158,7 @@ public partial class MainWindow : Window, IInspectorHost
     }
     private bool touchDriven;
     private async void Send_Click(object sender, RoutedEventArgs e) => await model.SendAsync();
+    private async void SeatTab_Click(object sender, RoutedEventArgs e) { if (sender is FrameworkElement { DataContext: ChatSeatTab tab }) await model.SelectSeatAsync(tab.Seat); }
     // a471-scrollback (machine-stream.md "History pages of a long stream"): older pages are read from the scroll motion, before the Owner runs out of rows, never only when the list is empty.
     // Speed is how fast the view moves up (px/s, smoothed); only a user's move counts (a move that comes with an extent change is the anchor or a new row).
     private double scrollSpeed; private long lastScrollUp;

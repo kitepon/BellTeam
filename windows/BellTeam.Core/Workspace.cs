@@ -585,7 +585,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         selection?.Cancel(); selection?.Dispose();
         selection = connection is null ? new CancellationTokenSource() : CancellationTokenSource.CreateLinkedTokenSource(connection.Token);
         var token = selection.Token;
-        selected = entry; olderRead = null; seat = null;
+        selected = entry; olderRead = null; seat = null; loadedClone = false;
         Changed(nameof(ConversationSubtitle));
         stopResult = null; loadFailed = false; Changed(nameof(StopResult)); Changed(nameof(LoadFailed));
         ActivityChanged();
@@ -634,14 +634,15 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     // The composer's line while the tabs are shown.
     public string SendTargetLabel => CoreStrings.CloneChat_SendTo(SelectedClones.FirstOrDefault(clone => clone.CloneId == seat) is { } clone ? CloneChat.TabLabel(clone.Number) : CoreStrings.CloneChat_Main);
     // Every Bot row gets the room's speaker header while the Bot has clones, or a loaded row has a clone seat of its own.
-    public bool ShowSpeakers => selected is { Target.IsRoom: false, Bot: not null } && (HasCloneTabs || Messages.Any(item => CloneChat.HasOwnCloneSeat(item.Message)));
+    public bool ShowSpeakers => selected is { Target.IsRoom: false, Bot: not null } && (HasCloneTabs || loadedClone);
+    private bool loadedClone; // kept by ShowMessages: every drawn row asks ShowSpeakers
     public string? SpeakerName(TimelineMessage message) => ShowSpeakers ? CloneChat.Speaker(message, selected!.Bot!.Name) : null;
     private void SeatsChanged() { Changed(nameof(Seat)); Changed(nameof(HasCloneTabs)); Changed(nameof(SeatTabs)); Changed(nameof(SendTargetLabel)); Changed(nameof(ShowSpeakers)); }
 
     public async Task SelectSeatAsync(string? next)
     {
         if (selected is not { Target.IsRoom: false } entry || next == seat) return;
-        seat = next; olderRead = null;
+        seat = next; olderRead = null; loadedClone = false;
         selection?.Cancel(); selection?.Dispose();
         selection = connection is null ? new CancellationTokenSource() : CancellationTokenSource.CreateLinkedTokenSource(connection.Token);
         Messages.Clear(); HasMore = false; loadFailed = false; Changed(nameof(LoadFailed));
@@ -741,6 +742,9 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         if (pending.Count == 0) pendingSends.Remove(key); else pendingSends[key] = pending;
         var desired = Timeline.VisibleMachine(PendingSend.Visible(received, pending.Where(item => item.InSeat(seat))));
         var ids = desired.Select(message => message.Id).ToHashSet();
+        // Before the rows change, so a row drawn now already knows whether it has a header.
+        var cloneRows = desired.Any(CloneChat.HasOwnCloneSeat);
+        if (cloneRows != loadedClone) { loadedClone = cloneRows; Changed(nameof(ShowSpeakers)); }
         for (var index = Messages.Count - 1; index >= 0; index--) if (!ids.Contains(Messages[index].Message.Id)) Messages.RemoveAt(index);
         // F89: only a row the list already holds is searched for, so an older page costs its own rows, not rows × page.
         var held = Messages.Select(item => item.Message.Id).ToHashSet();
@@ -751,7 +755,6 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             if (existing.item is null) Messages.Insert(index, new(desired[index]));
             else { Messages.Move(existing.at, index); Messages[index].Update(desired[index]); }
         }
-        Changed(nameof(ShowSpeakers));
     }
     // before null adds after; after null removes before; both replaces.
     private void ChangePending((string, ChatTarget) key, PendingSend? before, PendingSend? after)
