@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-28T22:24:53Z",
-  "expiresAt": "2027-01-04T22:24:53Z",
+  "publishedAt": "2026-12-28T23:57:49Z",
+  "expiresAt": "2027-01-04T23:57:49Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2",
-      "versionId": "c282c420b38a6d6a364e7916f61fa40d8df5e7e61c5693ad3756af2e47632112",
+      "sourceCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b",
+      "versionId": "f81d31f0a848170fa5010bde2cb5b244d19162fd742fdfc22d9e6e17d031cf4c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T143339Z/execution-551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2-linux-amd64.tar.gz",
-          "bytes": 4138957,
-          "sha256": "c282c420b38a6d6a364e7916f61fa40d8df5e7e61c5693ad3756af2e47632112"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235708Z/execution-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-amd64.tar.gz",
+          "bytes": 4139642,
+          "sha256": "f81d31f0a848170fa5010bde2cb5b244d19162fd742fdfc22d9e6e17d031cf4c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T143339Z/execution-551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10896,
-          "sha256": "68de3727aea8d2af7bff52eca29fc7f8d1126e89abb94aa9ba50871c16fba3f1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235708Z/execution-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10379,
+          "sha256": "20fa74d353b0b1403caeab3f46f26a16d72b331c36597c71f0f3cc386ada8cac"
         },
-        "signerCommit": "551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2"
+        "signerCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの利用制限を、利用状況の一覧に表示して解除できるようにしました。"
+        "本体を再起動した後に、別の端末にいるAIの途中経過の表示が再開しないことがある不具合を直しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2",
-      "versionId": "1efbc5b2a1c021545d078f78ff9f38e0b94ea61395516e446c4a4054ced1a41d",
+      "sourceCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b",
+      "versionId": "f12b7282c54cb1c7637bf6886e85b9ec4cb84450113586308f1b27dcd814288b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T143339Z/execution-551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2-linux-arm64.tar.gz",
-          "bytes": 4138953,
-          "sha256": "1efbc5b2a1c021545d078f78ff9f38e0b94ea61395516e446c4a4054ced1a41d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235708Z/execution-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-arm64.tar.gz",
+          "bytes": 4139641,
+          "sha256": "f12b7282c54cb1c7637bf6886e85b9ec4cb84450113586308f1b27dcd814288b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T143339Z/execution-551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10845,
-          "sha256": "b043c524405abdcab5903fb991754f8b9bf5d83e50a1466ef9f51f331272bb53"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235708Z/execution-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10469,
+          "sha256": "8b7144106a3a88e6c5a2a1e82691c45642ff6c8d681c8024207026054aa0f4d7"
         },
-        "signerCommit": "551a3c0ac5fc16d0ae16ec8df6c19ae3c5e5baf2"
+        "signerCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,13 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "Gemini Webの利用制限を、利用状況の一覧に表示して解除できるようにしました。"
+        "本体を再起動した後に、別の端末にいるAIの途中経過の表示が再開しないことがある不具合を直しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
-      "versionId": "5a918385154543a97471fc3630a0264865d649f2c2642c390fde69fb80bbd546",
+      "sourceCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b",
+      "versionId": "ba1b8b2caacbb5233009225589c8606d67f78f78f672fa653858fbca3f6035be",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124700Z/members-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz",
-          "bytes": 5513231,
-          "sha256": "5a918385154543a97471fc3630a0264865d649f2c2642c390fde69fb80bbd546"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235734Z/members-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-amd64.tar.gz",
+          "bytes": 5576786,
+          "sha256": "ba1b8b2caacbb5233009225589c8606d67f78f78f672fa653858fbca3f6035be"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124700Z/members-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10805,
-          "sha256": "05d7e18ecacd8bfca1c8ffe45f07d2ba8cddb8f7c333afc2a7e342df7bebb5a6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235734Z/members-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10574,
+          "sha256": "81e4edd3bf631aab0f64fea651de86e342c17ee5b9cb851f809e8e32d8ffd3bb"
         },
-        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
+        "signerCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "前の端末にある資料のコピーに時間がかかっても、メンバーの起動や保存が待たされないようにしました。"
+        "本体を止める時に、動いている待ちや予定の処理が残って停止が遅れる不具合を直しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61",
-      "versionId": "4f70d86b75c0af47542c5f5b33413ebe5b4ff66c04da2e0c8a7fdb6c793d40ce",
+      "sourceCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b",
+      "versionId": "2fd3c50467cbd81695b836fe6fa9f0c5dcf4594aedc85b62eb16d367bc3f5925",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124700Z/members-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz",
-          "bytes": 5513231,
-          "sha256": "4f70d86b75c0af47542c5f5b33413ebe5b4ff66c04da2e0c8a7fdb6c793d40ce"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235734Z/members-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-arm64.tar.gz",
+          "bytes": 5576786,
+          "sha256": "2fd3c50467cbd81695b836fe6fa9f0c5dcf4594aedc85b62eb16d367bc3f5925"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261227T124700Z/members-4d724e53443e2e1855caf496a73ce5af3eb57c61-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "0032331184834a98e9d7d0b0a5c9ad5ee75023c3b84f2badb7c4da05a5006d80"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235734Z/members-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10523,
+          "sha256": "2941287db7b52da1327371e8c18c5c92685ef95177d664ae28625400c6962823"
         },
-        "signerCommit": "4d724e53443e2e1855caf496a73ce5af3eb57c61"
+        "signerCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "前の端末にある資料のコピーに時間がかかっても、メンバーの起動や保存が待たされないようにしました。"
+        "本体を止める時に、動いている待ちや予定の処理が残って停止が遅れる不具合を直しました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "0195e29b7094ccf99771e99f8e3c8700d9a16721",
-      "versionId": "sha256:9a32f362d24afc941171b9a7c85dc851c3b245216372c08cd8089e44e992030a",
+      "sourceCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b",
+      "versionId": "sha256:ba2db7e90461c3ac2a212e6283885c42862baa22ddf0544a3ed654bf5832334c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9a32f362d24afc941171b9a7c85dc851c3b245216372c08cd8089e44e992030a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ba2db7e90461c3ac2a212e6283885c42862baa22ddf0544a3ed654bf5832334c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -723,20 +723,22 @@
       },
       "changes": [
         "Claudeの作業の完了を、別の依頼の完了と取り違えることがある不具合を直しました。",
-        "端末の応答が遅い時に、AIの席へのメッセージ送信が失敗することがある不具合を直しました。"
+        "端末の応答が遅い時に、AIの席へのメッセージ送信が失敗することがある不具合を直しました。",
+        "本体を再起動した後に、別の端末にいるAIの途中経過の表示が再開しないことがある不具合を直しました。",
+        "本体の停止に時間がかかり、再起動中に認証の窓口が長く使えないことがある不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "0195e29b7094ccf99771e99f8e3c8700d9a16721",
-      "versionId": "sha256:9a32f362d24afc941171b9a7c85dc851c3b245216372c08cd8089e44e992030a",
+      "sourceCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b",
+      "versionId": "sha256:ba2db7e90461c3ac2a212e6283885c42862baa22ddf0544a3ed654bf5832334c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:9a32f362d24afc941171b9a7c85dc851c3b245216372c08cd8089e44e992030a"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ba2db7e90461c3ac2a212e6283885c42862baa22ddf0544a3ed654bf5832334c"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,7 +748,9 @@
       },
       "changes": [
         "Claudeの作業の完了を、別の依頼の完了と取り違えることがある不具合を直しました。",
-        "端末の応答が遅い時に、AIの席へのメッセージ送信が失敗することがある不具合を直しました。"
+        "端末の応答が遅い時に、AIの席へのメッセージ送信が失敗することがある不具合を直しました。",
+        "本体を再起動した後に、別の端末にいるAIの途中経過の表示が再開しないことがある不具合を直しました。",
+        "本体の停止に時間がかかり、再起動中に認証の窓口が長く使えないことがある不具合を直しました。"
       ]
     },
     {
@@ -821,8 +825,8 @@
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c",
-      "versionId": "8d89ba4cfa8bf80f4706a73513265745dba008a8340d2047ce72f2a3bc794ae1",
+      "sourceCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b",
+      "versionId": "95f17a706c2df7221b741d62d2d08e504a36e1cea8dda223cccccf14df9e3b79",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -830,16 +834,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232702Z/approval-box-extension-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-amd64.tar.gz",
-          "bytes": 3737084,
-          "sha256": "8d89ba4cfa8bf80f4706a73513265745dba008a8340d2047ce72f2a3bc794ae1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235721Z/approval-box-extension-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-amd64.tar.gz",
+          "bytes": 3737611,
+          "sha256": "95f17a706c2df7221b741d62d2d08e504a36e1cea8dda223cccccf14df9e3b79"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232702Z/approval-box-extension-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11093,
-          "sha256": "e26a31f72054a8be4cbd4c4c138cbe69d857ae410e76c8c2876518660941c661"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235721Z/approval-box-extension-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10807,
+          "sha256": "dee7f183f1678dcc2d0f0858d6cfd66dbcf894834bcb7f547e5162a3dd7dfb93"
         },
-        "signerCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c"
+        "signerCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -851,13 +855,13 @@
         }
       },
       "changes": [
-        "回答済みの申請を取り込み直す処理の量に上限を設け、使っている通信部品を更新しました。"
+        "本体を止める時に、決裁箱拡張の終了が遅れる不具合を直しました。"
       ]
     },
     {
       "componentId": "approval-box-extension",
-      "sourceCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c",
-      "versionId": "32d99b226da92405c1ff94b70637d82b61f96cd14387ba5a2201c8226d9b49a6",
+      "sourceCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b",
+      "versionId": "0dcb93c7834d7c16e313fe5db19ce95718bb9554e89fea4dafe4d467970396c4",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -865,16 +869,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232702Z/approval-box-extension-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-arm64.tar.gz",
-          "bytes": 3737081,
-          "sha256": "32d99b226da92405c1ff94b70637d82b61f96cd14387ba5a2201c8226d9b49a6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235721Z/approval-box-extension-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-arm64.tar.gz",
+          "bytes": 3737611,
+          "sha256": "0dcb93c7834d7c16e313fe5db19ce95718bb9554e89fea4dafe4d467970396c4"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261226T232702Z/approval-box-extension-e6fce46c5869db11e0b2eda5713bb51ee206df5c-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11042,
-          "sha256": "8448906387743b71f5021f720f31054607ceb54820529bcd777999d143aed273"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261228T235721Z/approval-box-extension-d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10760,
+          "sha256": "596ccc84d574f8afa3069eb6b0c84d245ac1624cc8152342c5cd539fc9ca4a4d"
         },
-        "signerCommit": "e6fce46c5869db11e0b2eda5713bb51ee206df5c"
+        "signerCommit": "d9537cf1cd21da1bb4877ead5ad0cba9e2728d8b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -886,7 +890,7 @@
         }
       },
       "changes": [
-        "回答済みの申請を取り込み直す処理の量に上限を設け、使っている通信部品を更新しました。"
+        "本体を止める時に、決裁箱拡張の終了が遅れる不具合を直しました。"
       ]
     },
     {

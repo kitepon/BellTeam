@@ -24,18 +24,24 @@ async function boot() {
   return { service, effect, frames, server, serverPublicKey: server }
 }
 const tick = () => new Promise(r => setTimeout(r, 30))
+// Frames are sent asynchronously: wait for the frame itself, not for a fixed delay (a loaded runner outlasts it).
+const frame = async queue => {
+  for (let i = 0; i < 1000 && !queue.length; i++) await new Promise(r => setTimeout(r, 10))
+  assert.ok(queue.length, 'no frame within 10 s')
+  return queue.shift()
+}
 
 test('provider ingress through the service: open stays pending, frames travel as effects, data frames go in, the seat gets one status', async () => {
   const t = await boot(), seat = t.service['direct-entry']({ device: 'mac-1', account: 'qa-main', field: 'password', botId: 'bot-a', via: 'mcp' }, t.effect)
   await tick()
   let closed = null; const open = t.service['provider-open']({ handle: 7 }, t.effect).then(v => { closed = v }); await tick()
-  assert.equal(t.frames.length, 1); assert.equal(closed, null) // the hello left; the call is still open
+  const hello = await frame(t.frames); assert.equal(t.frames.length, 0); assert.equal(closed, null) // the hello left; the call is still open
   const client = createProviderClient({ device: 'mac-1', deviceKey: device.privateKey, serverPublicKey: t.server, services: [{ type: 'url', identifier: 'https://example.test/' }] })
   const send = async bytes => (await t.service['provider-data']({ handle: 7, bytes: bytes.toString('base64') }, t.effect)).accepted
-  assert.equal(await send(client.hello(t.frames.shift())), true); await tick()
-  const listed = client.open(t.frames.shift()); assert.equal(listed.label, 'QA account')
+  assert.equal(await send(client.hello(hello)), true); await tick()
+  const listed = client.open(await frame(t.frames)); assert.equal(listed.label, 'QA account')
   assert.equal(await send(client.seal({ t: 'select', challenge: listed.challenge })), true); await tick()
-  assert.equal(client.open(t.frames.shift()).password, SECRET)
+  assert.equal(client.open(await frame(t.frames)).password, SECRET)
   assert.deepEqual(await seat, { status: 'indeterminate' })
   await open; assert.deepEqual(closed, { closed: true }) // F26 closed the session: provider-open ends
   assert.deepEqual(await t.service['provider-data']({ handle: 7, bytes: 'AAAA' }, t.effect), { accepted: false })
@@ -55,12 +61,12 @@ test('SEC-277: eight idle unauthenticated connections on the real ingress do not
   const real = socket(); ingress.accept(real); await tick()
   assert.equal(real.closed, false)
   const client = createProviderClient({ device: 'mac-1', deviceKey: device.privateKey, serverPublicKey: t.server, services: [{ type: 'url', identifier: 'https://example.test/' }] })
-  real.emit('message', client.hello(real.sent.shift())); await tick()
-  const listed = client.open(real.sent.shift())
+  real.emit('message', client.hello(await frame(real.sent))); await tick()
+  const listed = client.open(await frame(real.sent))
   for (let i = 0; i < 8; i++) { sockets.push(socket()); ingress.accept(sockets.at(-1)); await tick() }
   assert.equal(real.closed, false) // bound: never evicted
   real.emit('message', client.seal({ t: 'select', challenge: listed.challenge })); await tick()
-  assert.equal(client.open(real.sent.shift()).password, SECRET)
+  assert.equal(client.open(await frame(real.sent)).password, SECRET)
   assert.deepEqual(await seat, { status: 'indeterminate' })
   t.service.closeProviders()
 })

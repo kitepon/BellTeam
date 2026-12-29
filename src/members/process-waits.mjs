@@ -24,6 +24,7 @@ export class ProcessWaitHost {
     this.adding = new Map()
     this.busy = new Set()
     this.timer = null
+    this.stopping = false
     this.records = new Map(load(file).map(record => [record.id, record]))
   }
 
@@ -70,9 +71,13 @@ export class ProcessWaitHost {
 
   async connectAndSpawn(record, adding, add) {
     const added = await add()
+    if (added.ok && this.stopping) {
+      this.move(record, 'settling', { terminalOutcome: 'interrupted', reason: 'body_restarted', settleAction: 'remove', endedAt: this.now().toISOString() })
+      return { wait: view(record, this.now()) }
+    }
     if (added.ok && adding.stop) {
       this.move(record, 'settling', { ...adding.stop, settleAction: 'remove', endedAt: this.now().toISOString() })
-      await this.settle(record)
+      if (!adding.deferSettle) await this.settle(record)
       return { wait: view(record, this.now()) }
     }
     if (added.ok) {
@@ -110,32 +115,37 @@ export class ProcessWaitHost {
     if (job.terminal) this.move(record, 'settling', { ...patch, ...job.terminal, settleAction: 'remove' })
     else if (result.code === 0) this.move(record, 'settling', { ...patch, terminalOutcome: 'completed', settleAction: 'resolve', reason: 'exit_0' })
     else this.move(record, 'settling', { ...patch, terminalOutcome: 'failed', settleAction: 'remove', reason: result.spawnError ? 'spawn_error' : result.signal ? `signal_${result.signal}` : `exit_${result.code}` })
-    await this.settle(record)
+    if (!job.deferSettle) await this.settle(record)
     return result
   }
 
   // Kill the live group (if any) and settle; the job's exit path writes the settling state with this terminal.
-  async terminate(record, terminal) {
+  async terminate(record, terminal, { deferSettle = false } = {}) {
     const adding = this.adding.get(record.id)
     if (adding) {
       adding.stop = terminal
+      adding.deferSettle = deferSettle
+      // With deferSettle the add is not awaited: it is itself a Lattice write that an exchange may hold.
+      if (deferSettle) return true
       await adding.done
       return true
     }
     const job = this.jobs.get(record.id)
     if (!job) return null
     job.terminal = terminal
+    job.deferSettle = deferSettle
     job.controller.abort()
     const result = await job.completion
     return result?.stopConfirmed ?? true
   }
 
-  async cancelRecord(record, reason, told) {
+  // deferSettle leaves the Lattice write to the next tick().
+  async cancelRecord(record, reason, told, { deferSettle = false } = {}) {
     const terminal = { terminalOutcome: 'cancelled', reason, told }
-    const confirmed = await this.terminate(record, terminal)
+    const confirmed = await this.terminate(record, terminal, { deferSettle })
     if (confirmed === null && ACTIVE.includes(record.status)) {
       this.move(record, 'settling', { ...terminal, settleAction: 'remove', endedAt: this.now().toISOString() })
-      await this.settle(record)
+      if (!deferSettle) await this.settle(record)
       return true
     }
     return confirmed
@@ -182,13 +192,14 @@ export class ProcessWaitHost {
   }
 
   // Lattice told us these connected tasks ended (R6): cancel only waits still active.
+  // This runs inside a lattice root call, so it must not wait for a new Lattice write (a module exchange holds it).
   async taskEnded(ids) {
     const accepted = []
     for (const id of ids) {
       const record = this.records.get(id)
       if (!record || !ACTIVE.includes(record.status)) continue
       accepted.push(id)
-      await this.cancelRecord(record, 'task_ended', true)
+      await this.cancelRecord(record, 'task_ended', true, { deferSettle: true })
     }
     return { accepted }
   }
@@ -202,6 +213,17 @@ export class ProcessWaitHost {
       return confirmed !== false
     }))
     return confirms.every(Boolean)
+  }
+
+  // Body stop: kill every live group and only record it; the next boot's tick() settles and notifies.
+  async shutdown() {
+    this.stopping = true
+    await Promise.all([...this.jobs].map(async ([id, job]) => {
+      job.terminal ??= { terminalOutcome: 'interrupted', reason: 'body_restarted', told: false }
+      job.controller.abort()
+      const result = await job.completion
+      if (result?.stopConfirmed === false) this.log(`BellTeam process-wait stop unconfirmed: ${id}`)
+    }))
   }
 
   // Never re-run: a wait from an earlier boot kills its leftover group and settles as interrupted (A1).
@@ -218,7 +240,7 @@ export class ProcessWaitHost {
   }
 
   async tick() {
-    if (this.paused()) return
+    if (this.paused() || this.stopping) return
     const now = this.now()
     for (const record of [...this.records.values()]) {
       if (record.status === 'settling') await this.settle(record)
@@ -242,7 +264,7 @@ export class ProcessWaitHost {
       const { project, plan, task } = record.connect
       const shown = await this.runLattice(record.ownerId, project, ['todo', 'show', '--plan', plan, '--task', task])
       // An exit, cancel, pause or extend during the await wins over this stale expiry.
-      if (this.paused() || record.status !== 'running' || record.leaseCount !== leaseCount || !this.jobs.has(record.id)) return
+      if (this.paused() || this.stopping || record.status !== 'running' || record.leaseCount !== leaseCount || !this.jobs.has(record.id)) return
       if (['done', 'retired'].includes(shown.value?.result?.state?.status) || shown.reason === 'NOTE_TASK_NOT_FOUND') return void await this.cancelRecord(record, 'task_ended', true)
       // The process is never signalled; the connection stays open and ownerId decides (A2).
       this.move(record, 'needs_decision', { decisionRequestedAt: this.now().toISOString(), decisionNotified: false })
@@ -266,7 +288,7 @@ export class ProcessWaitHost {
 
   // Retried every tick until Lattice is settled AND the owner was told (R1).
   async settle(record) {
-    if (this.busy.has(record.id) || record.status !== 'settling' || this.paused()) return
+    if (this.busy.has(record.id) || record.status !== 'settling' || this.paused() || this.stopping) return
     this.busy.add(record.id)
     try {
       record.settleAttempts += 1

@@ -113,7 +113,10 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   // Turns and watches the previous engine still follows in a shared registry belong to that engine's drain.
   const inherited = new Set(handoff?.activity ? [...handoff.activity.jobs, ...handoff.activity.watches.values()] : [])
   const own = items => [...items].filter(item => !inherited.has(item))
-  const alive = () => { if (['discarding', 'retired'].includes(phase)) throw failure('EXECUTION_GENERATION_RETIRED') }
+  const retired = () => ['discarding', 'retired'].includes(phase)
+  const alive = () => { if (retired()) throw failure('EXECUTION_GENERATION_RETIRED') }
+  // body-shutdown.md A4: a retired generation drops its report; a throw here would surface in an unawaited promise and skip close().
+  const reporter = sink => report => retired() ? Promise.resolve() : track(sink(report))
   const enter = () => { if (phase !== 'running') throw failure('EXECUTION_NOT_ACCEPTING') }
   // Reads stay available while an exchange drains; the old state is a valid (possibly stale) view.
   const readable = request => request.type === 'project' || ['transport.runningBots', 'transport.seatCapabilities', 'transport.seatInspect'].includes(request.method)
@@ -213,16 +216,16 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     assertWorkAllowed: () => { alive(); ports.access.assertWorkAllowed() },
     assertInputAllowed: () => ports.access.assertInput?.(),
     assertBrowserInputAllowed: () => ports.access.assertBrowserInput?.(),
-    reportError: report => { alive(); return track(ports.diagnostics?.record?.(report)) },
+    reportError: reporter(report => ports.diagnostics?.record?.(report)),
   })
   const administration = new BotAdministration({ bots: ports.bots, rooms: ports.rooms, transport, moduleOperations: ports.moduleOperations,
-    reportError: report => { alive(); return track(ports.diagnostics?.record?.(report)) }, trackCompletion: trackAdministrative,
+    reportError: reporter(report => ports.diagnostics?.record?.(report)), trackCompletion: trackAdministrative,
     seatClones: ports.seatClones ?? null })
   const modelHandoff = new ModelHandoff({ transport, requests, readAnchor: ports.storage?.deliveryAnchor,
     trackCompletion: trackAdministrative, records: administration.automaticConfigurationOperations })
   administration.handoff = modelHandoff; transport.modelHandoff = modelHandoff
   const goals = new BotGoals({ transport, admitWork: ports.access.admitWork,
-    reportError: error => { alive(); return track(ports.diagnostics?.goalError?.(error)) } })
+    reportError: reporter(error => ports.diagnostics?.goalError?.(error)) })
   const continuation = ports.continuation ? new CapacityContinuation({ ...ports.continuation,
     bots: ports.bots, administration, accounts, transport,
     assertEnabled: () => { alive(); ports.access.assertWorkAllowed() },

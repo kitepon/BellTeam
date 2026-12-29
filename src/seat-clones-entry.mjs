@@ -9,8 +9,8 @@ try {
     || !process.env.SEAT_CLONES_STATE?.startsWith('/')) throw new Error('SEAT_CLONES_ENTRY_INVALID')
   verifyModuleLocks('seat-clones')
   const log = (...args) => process.stderr.write(`${JSON.stringify({ code: 'SEAT_CLONES', detail: args.map(value => value?.code ?? value?.message ?? String(value)) })}\n`)
-  const dispatcher = createSeatClonesDispatcher({ createManager: ({ paused, release, effect }) =>
-    createCloneManager({ stateFile: `${process.env.SEAT_CLONES_STATE}/state.json`, paused, release, log, ...createChildPorts(effect) }) })
+  const dispatcher = createSeatClonesDispatcher({ createManager: ({ paused, effect }) =>
+    createCloneManager({ stateFile: `${process.env.SEAT_CLONES_STATE}/state.json`, paused, log, ...createChildPorts(effect) }) })
   createSeatClonesChildChannel({ dispatcher })
 } catch {
   process.stderr.write('SEAT_CLONES_START_FAILED\n')

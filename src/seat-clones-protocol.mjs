@@ -29,8 +29,8 @@ export function assertSeatClonesStateCompatibility(value) {
 export function validateSeatClonesControl(method, params) {
   need(['initialize', 'resume', 'quiesce', 'exit'].includes(method), 'SEAT_CLONES_CONTROL_INVALID')
   need(method === 'initialize'
-    ? seatClonesObject(params, ['generation', 'mode', 'paused', 'release']) && validSeatClonesGeneration(params.generation)
-      && ['bootstrap', 'restore'].includes(params.mode) && typeof params.paused === 'boolean' && typeof params.release === 'string'
+    ? seatClonesObject(params, ['generation', 'mode', 'paused']) && validSeatClonesGeneration(params.generation)
+      && ['bootstrap', 'restore'].includes(params.mode) && typeof params.paused === 'boolean'
     : seatClonesObject(params, []), 'SEAT_CLONES_CONTROL_INVALID')
 }
 export function validateSeatClonesControlResult(method, value) {

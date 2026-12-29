@@ -1984,7 +1984,7 @@ const cloneRig = async ({ reply = () => 'ok', login = () => false, instructions 
   const log = { sent: [], closed: 0, tabs: 0, events: [], atReply: null }
   const newPage = () => ({ open: async url => url ?? 'https://gemini.google.com/app', url: () => 'https://gemini.google.com/app/c1', loginRequired: async () => login(), stop: async () => {},
     send: async (text, images, onReady) => { onReady?.(); log.sent.push(text) },
-    awaitReply: async opts => { opts?.onUrl?.('https://gemini.google.com/app/c1'); await new Promise(r => setTimeout(r, 20)); log.atReply = await cloneStoreFor().load(); await gate; return reply() } })
+    awaitReply: async opts => { opts?.onUrl?.('https://gemini.google.com/app/c1'); for (let i = 0; i < 500 && !(log.atReply = await cloneStoreFor().load())?.chatUrl; i++) await new Promise(r => setTimeout(r, 10)); await gate; return reply() } })
   const driver = createFrozenDriver({ cloneStoreFor, acquire: async () => newPage(), acquireFork: async () => { log.tabs++; return { page: newPage(), close: async () => { log.closed++ } } }, store: { load: async () => assert.fail('a clone never reads the member session'), save: async () => assert.fail('nor writes it') }, hubFor: async () => ({}), memory: { read: async () => assert.fail('no Throughline'), queue: () => assert.fail('no Throughline') }, summary: async () => assert.fail('no member summary') })
   const port = createGeminiWebSeatPort({ driver, instructions, cloneStoreFor, ensureGoogleLogin, openMainTab: async () => log.events.push('openMain'), requestLogin: async () => log.events.push('ownerLogin'), ...(stopBoundMs ? { stopBoundMs } : {}) })
   const run = (extra = {}) => port.run({ mode: 'clone', botId: 'b', sessionName: 'b-clone-0123456789ab', cwd, text: 'do the task', emit: e => log.events.push(e.kind), ...extra })
@@ -2039,7 +2039,7 @@ test('a turn that does not end within the bound rejects the stop and keeps the r
   let release; const gate = new Promise(r => { release = r })
   const c = await cloneRig({ gate, stopBoundMs: 20 })
   const run = c.run({ addendumPrompt: 'ADD' }).catch(() => {})
-  await new Promise(r => setTimeout(r, 60))
+  while (!c.log.atReply?.chatUrl) await new Promise(r => setTimeout(r, 10)) // the turn must be held at the gate before the stop
   await assert.rejects(c.stop(), { code: 'GEMINI_WEB_CLONE_STOP_TIMEOUT' }); assert.ok(await c.record())
   await assert.rejects(c.run(), { code: 'GEMINI_WEB_CLONE_BUSY' })
   const [one, two] = [c.stop(), c.stop()] // overlapping stops: neither reports success while the turn still runs

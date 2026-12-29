@@ -263,7 +263,19 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       // Both close paths: no further startup step or remote seat bind/retry once disposal begins.
       stopRequested = true; services.remoteSeatListener?.close(); cliRegistration?.close()
       const errors = []
+      const step = async stop => {
+        const began = performance.now()
+        const label = String(stop).replace(/^\(\) => /, '').slice(0, 60)
+        // A step is never cut (stores, ledgers and receipts close inside them): one that is still running after 3 s only names itself.
+        const timer = setTimeout(() => process.stderr.write(`BODY_STOP_PENDING ${label} ${describeHeld()}\n`), STOP_STEP_MS)
+        try { await stop() } catch (error) { errors.push(error) } finally { clearTimeout(timer) }
+        // The 30s docker stop grace once hid which step hangs; a slow step names itself in the log.
+        const took = Math.round(performance.now() - began)
+        if (took >= 200) process.stderr.write(`BODY_STOP_SLOW ${took}ms ${label}\n`)
+      }
       for (const stop of [
+        // First: live wait and schedule commands keep the event loop alive until SIGKILL (body-shutdown.md A1).
+        () => scheduler.shutdownCommands(),
         () => quiesceEndpoint?.close(),
         () => services.directMessages?.close(),
         () => services.backgroundSummary?.close(),
@@ -277,19 +289,19 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => services.cookieExport?.stop(), () => services.browser?.close(),
         () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
         () => bootstrap.seatRuntime?.memoryModule?.close(),
-        () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(), () => services.members?.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(), () => services.workGraphModule?.close(), () => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.authMediationRelay?.close(), () => services.authMediationCallerSockets?.close(), () => services.authMediationModule?.close(), () => services.latticeModule?.close(),
+        // body-shutdown.md A2: approval-box-extension and lattice call each other, so they close in this order; work-graph is independent.
+        [[() => services.workGraphModule?.close()], [() => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.latticeModule?.close()]],
+        () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(),
+        // After transport, before the members and usage its calls need: its sockets answer as long as they did before.
+        () => services.authMediationRelay?.close(), () => services.authMediationCallerSockets?.close(), () => services.authMediationModule?.close(),
+        () => services.members?.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(),
         // The public port (docker 18891 -> the gateway) answers until every other step is done: a swap's outage starts at the kill, not at SIGTERM.
         () => gateway?.close(),
         () => socketDirectory && rm(socketDirectory, { recursive: true, force: true }),
       ]) {
-        const began = performance.now()
-        const label = String(stop).replace(/^\(\) => /, '').slice(0, 60)
-        // A step is never cut (stores, ledgers and receipts close inside them): one that is still running after 3 s only names itself.
-        const timer = setTimeout(() => process.stderr.write(`BODY_STOP_PENDING ${label} ${describeHeld()}\n`), STOP_STEP_MS)
-        try { await stop() } catch (error) { errors.push(error) } finally { clearTimeout(timer) }
-        // The 30s docker stop grace once hid which step hangs; a slow step names itself in the log.
-        const took = Math.round(performance.now() - began)
-        if (took >= 200) process.stderr.write(`BODY_STOP_SLOW ${took}ms ${label}\n`)
+        // An array is chains that run side by side, each in its own order.
+        if (Array.isArray(stop)) await Promise.all(stop.map(async chain => { for (const item of chain) await step(item) }))
+        else await step(stop)
       }
       if (errors.length) throw new AggregateError(errors, 'APPLICATION_CLOSE_FAILED')
     })()

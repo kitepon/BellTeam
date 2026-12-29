@@ -277,12 +277,19 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const membersAdmission = new MembersAdmission()
   // seat-clones SC7: null facade = module absent. Neighbors hold these ports from the start; the child is built further down.
   let seatClones = null, seatClonesModule = null, reportCloneError = () => {}
+  // The selected execution engine that can run clones (its generation), or null. An older release rejects the clone methods.
+  const cloneEngine = () => {
+    if (!execution) return 'builtin'
+    const current = execution.controller.snapshot()
+    return current.available && executionCloneSupport.get(current.currentVersionId) === true ? current.generation : null
+  }
   const cloneRoute = seatClonesFactory ? { resolveTarget: async (botId, cloneId) => seatClones.resolveTarget(botId, cloneId),
     listActive: async botId => seatClones.listActive(botId) } : null
   const cloneLifecycle = seatClonesFactory ? { stopBot: async (botId, options) => seatClones.stopBot(botId, options),
     abortBotRemoval: async botId => seatClones.abortBotRemoval(botId), removeBot: async botId => seatClones.removeBot(botId) } : null
   const executionHandoffSupport = new Map()
   const executionBoundStreamSupport = new Map()
+  const executionCloneSupport = new Map()
   const modelHandoffGeneration = () => {
     const current = execution?.controller.snapshot()
     return current?.available && executionHandoffSupport.get(current.currentVersionId) === true ? current.generation : null
@@ -526,6 +533,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       const supported = factory.supportsModelHandoff === true
       executionHandoffSupport.set(factory.versionId, supported)
       executionBoundStreamSupport.set(factory.versionId, factory.supportsSeatStreamFencedSend === true)
+      executionCloneSupport.set(factory.versionId, factory.supportsSeatClones === true)
       // Older engines reject unknown port keys; remote-seat ports go only to engines that declare them.
       const cli = usageAssembly?.harnessCli
       const harnessPort = factory.supportsHarnessCli === true && cli && typeof cli.installed === 'function' && typeof cli.watch === 'function'
@@ -641,6 +649,25 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   }
   const sweepForks = conversationAssembly ? createForkSweepTick(() => conversationAssembly.run({ kind: 'observer' }, () => conversationAssembly.facade.sweepForks())) : null
   const tick = () => { void pollConversation().catch(() => {}); void sweepForks() }
+  // 認証仲介 (runtime/auth-mediation-child.md): optional like work-graph; the sockets, the MCP tool and the admin route answer "not running" until the child serves. Starts without waiting, and above conversation.initialize() so the caller sockets are back early (body-shutdown.md B).
+  if (authMediationFactory) {
+    providerIngress = createProviderIngress({ facade: () => authMediation })
+    authMediationModule = authMediationFactory({ root, exchangeMutex, prepareRelease: prepareAuthMediation, beforeExchange: () => providerIngress.closeAll(),
+      onEffect: createAuthMediationEffects({ bots, credentials: usageAssembly?.credentials ?? null, providerFrame: params => providerIngress.frame(params) }),
+      onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
+    authMediation = createAuthMediationFacade({ controller: authMediationModule, bots })
+    authMediationBrowserLogin = createAuthMediationBrowserLogin({ controller: authMediationModule }) // parent-only: handed to the browser service below, never to a seat path
+    void authMediationModule.start().catch(() => {})
+    // The sockets (container.sock, host.sock) are the relay's, run as the seat uid; this is the body's endpoint and its supervision. No seat runtime (dev, tests): no relay.
+    if (seatRuntime) {
+      // Callers whose folder the host gave to the body's uid are served by the body itself (a seat shares the relay's uid and cannot be kept out of the relay's sockets); the rest stay on the relay.
+      const callerSockets = createAuthMediationCallerSockets({ facade: authMediation, streamDir: join(root, 'state', 'auth-mediation-streams') })
+      authMediationCallerSockets = callerSockets
+      void callerSockets.start().catch(() => {})
+      authMediationRelay = createAuthMediationRelay({ root, facade: authMediation, hostedUnits: callerSockets.units, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit })
+      void authMediationRelay.start().catch(() => {})
+    }
+  }
   const conversationServices = conversationAssembly ? { rooms: conversation.rooms, roomMessenger: conversation.roomMessenger,
     seatTurns: null, selfTurns: { start() { if (!pollTimer) { tick(); pollTimer = setInterval(tick, 5000) } },
       async stop() { clearInterval(pollTimer); pollTimer = null; await Promise.all([pollWork, sweepForks.inFlight()]) } } } : await conversation.initialize()
@@ -721,7 +748,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       openCards: () => approvals?.openCards, // built after the Lattice one, like decisions
       processWaits: () => processWaits, // the members process-wait host (L30); null until it exists
       selfRemoved: () => scheduler?.selfRemovedIds() ?? [], // L26: connected schedules their own Bot removed
-      seatClones: () => seatClones, cloneLoad: () => transport.cloneLoad?.() ?? [],
+      seatClones: () => seatClones, cloneLoad: () => cloneEngine() ? transport.cloneLoad?.() ?? [] : [],
       runAs: (actor, send) => conversationAssembly ? conversationAssembly.run(actor, send) : send() })
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,
       onGeneration: () => { void lattice?.deliver() },
@@ -753,25 +780,6 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     approvals = createApprovalsFacade({ controller: approvalsModule, decisions: approvalBoxPort })
     void approvalsModule.start().catch(() => {})
     approvals.start()
-  }
-  // 認証仲介 (runtime/auth-mediation-child.md): optional like work-graph; the sockets, the MCP tool and the admin route answer "not running" until the child serves. Starts without waiting.
-  if (authMediationFactory) {
-    providerIngress = createProviderIngress({ facade: () => authMediation })
-    authMediationModule = authMediationFactory({ root, exchangeMutex, prepareRelease: prepareAuthMediation, beforeExchange: () => providerIngress.closeAll(),
-      onEffect: createAuthMediationEffects({ bots, credentials: usageAssembly?.credentials ?? null, providerFrame: params => providerIngress.frame(params) }),
-      onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
-    authMediation = createAuthMediationFacade({ controller: authMediationModule, bots })
-    authMediationBrowserLogin = createAuthMediationBrowserLogin({ controller: authMediationModule }) // parent-only: handed to the browser service below, never to a seat path
-    void authMediationModule.start().catch(() => {})
-    // The sockets (container.sock, host.sock) are the relay's, run as the seat uid; this is the body's endpoint and its supervision. No seat runtime (dev, tests): no relay.
-    if (seatRuntime) {
-      // Callers whose folder the host gave to the body's uid are served by the body itself (a seat shares the relay's uid and cannot be kept out of the relay's sockets); the rest stay on the relay.
-      const callerSockets = createAuthMediationCallerSockets({ facade: authMediation, streamDir: join(root, 'state', 'auth-mediation-streams') })
-      authMediationCallerSockets = callerSockets
-      void callerSockets.start().catch(() => {})
-      authMediationRelay = createAuthMediationRelay({ root, facade: authMediation, hostedUnits: callerSockets.units, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit })
-      void authMediationRelay.start().catch(() => {})
-    }
   }
   // Start after authMediationRelay is wired so the first `auth ssh` does not race container.sock creation on boot.
   void terminalKeyLoader?.start()
@@ -811,9 +819,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
         deliverFoldHandoff: (botId, handoff) => asScheduler(() => directMessages.deliverFoldHandoff(botId, handoff)) },
       workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null }) })
     seatClonesModule = seatClonesFactory({ root, exchangeMutex, prepareRelease: prepareSeatClones, onEffect: effects,
-      startValues: () => ({ paused: aiControl.paused, release: String(execution?.controller.snapshot().currentVersionId ?? builtinSourceCommit ?? '') }),
+      startValues: () => ({ paused: aiControl.paused }),
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
-    seatClones = createSeatClonesFacade({ controller: seatClonesModule, transport, paused: () => aiControl.paused, report: reportCloneError })
+    seatClones = createSeatClonesFacade({ controller: seatClonesModule, transport, engine: cloneEngine, paused: () => aiControl.paused, report: reportCloneError })
     aiControl.watch(control => { if (!control.paused) void seatClones.resumeAll().catch(reportCloneError) })
     void seatClonesModule.start().catch(() => {})
   }
