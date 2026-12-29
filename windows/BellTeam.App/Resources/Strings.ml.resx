@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>തീരുമാനം</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>തീരുമാനം തുറക്കുക</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>വിശദാംശങ്ങളും കുറിപ്പുകളും നീക്കം ചെയ്തു</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>വിശദാംശങ്ങളും കുറിപ്പുകളും സംഭരണസ്ഥാനത്തേക്ക് മാറ്റി</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ട്രീ</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>പഴയ രേഖകൾ {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>ഉപകരണം</value></data>
@@ -1236,6 +1238,7 @@
   <data name="Retention_MoveNote" xml:space="preserve"><value>നിശ്ചിത കാലയളവിനേക്കാൾ പഴയ ഡാറ്റ സംഭരണസ്ഥലത്തേക്ക് പകർത്തി പരിശോധിച്ച ശേഷം ഈ സെർവറിൽ നിന്ന് ഇല്ലാതാക്കും. ഡൗൺലോഡ് ചെയ്ത ലൈബ്രറികളും സൃഷ്ടിച്ച ഫയലുകളും പകർത്താതെ ഇല്ലാതാക്കും. സംഭരണസ്ഥലം തുറക്കാനാകുന്നവർക്ക് ഉള്ളടക്കം വായിക്കാം. അവിടെയുള്ള പകർപ്പ് മാത്രമായിരിക്കാം ശേഷിക്കുന്നത്.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>പഴയ ചാറ്റ് ചരിത്രം ഇനി സ്ക്രീനിൽ കാണില്ല.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ഉപയോഗിക്കാത്ത പ്രവർത്തന ഫോൾഡറുകൾ സംഭരണസ്ഥലത്തേക്ക് മാറ്റും. ആവശ്യം വരുമ്പോൾ Bot തിരികെ കൊണ്ടുവരും.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>കാലാവധി കഴിഞ്ഞാൽ പൂർത്തിയായ ടാസ്കുകളുടെ വിശദാംശങ്ങളും കുറിപ്പുകളും നീക്കം ചെയ്യും. ശീർഷകവും തീയതിയും നിലനിൽക്കും. ചാർട്ടിന്റെ Git ചരിത്രത്തിലെ പകർപ്പുകളും നിലനിൽക്കും.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>ഒന്നും ഇല്ലാതാക്കിയിട്ടില്ല. കാരണം: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>സംരക്ഷിക്കുക</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS ക്രമീകരണങ്ങൾ</value></data>

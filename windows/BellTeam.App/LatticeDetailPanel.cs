@@ -67,8 +67,17 @@ internal sealed class LatticeDetailPanel : Border
         header.Children.Clear(); body.Children.Clear();
         Header(detail);
         Now(detail, now, decision);
-        if (detail.Card.DoneCondition is { Length: > 0 } done) { Heading(body, AppStrings.LatticeWindow_ShowDetail_3); Clamped(body, "done", done, 14, Ink); }
-        if (detail.Card.DesignMemo is { Length: > 0 } memo) { Heading(body, AppStrings.LatticeWindow_ShowDetail_2); Clamped(body, "memo", memo, 14, Ink); }
+        // screen-spec L31: data retention removed them; one line instead of an empty memo.
+        if (detail.Card.Stored is { } stored)
+        {
+            var line = Text(stored == "deleted" ? AppStrings.LatticeWindow_Stored_Deleted : AppStrings.LatticeWindow_Stored_Elsewhere, 14, Muted, null, TextWrapping.Wrap);
+            line.Margin = new Thickness(0, 16, 0, 0); body.Children.Add(line);
+        }
+        else
+        {
+            if (detail.Card.DoneCondition is { Length: > 0 } done) { Heading(body, AppStrings.LatticeWindow_ShowDetail_3); Clamped(body, "done", done, 14, Ink); }
+            if (detail.Card.DesignMemo is { Length: > 0 } memo) { Heading(body, AppStrings.LatticeWindow_ShowDetail_2); Clamped(body, "memo", memo, 14, Ink); }
+        }
         Links(detail);
         Record(detail, decision);
         FitTitle();

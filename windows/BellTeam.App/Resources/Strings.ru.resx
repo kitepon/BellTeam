@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Решение</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Открыть решение</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Детали и заметки удалены</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Детали и заметки перенесены в хранилище</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Дерево</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>История {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Инструмент</value></data>
@@ -1236,6 +1238,7 @@
   <data name="Retention_MoveNote" xml:space="preserve"><value>Данные старше указанного срока будут скопированы в хранилище и после проверки удалены с этого сервера. Загруженные библиотеки и артефакты будут удалены без копирования. Все, у кого есть доступ к хранилищу, смогут прочитать данные. Копия в хранилище может оказаться единственной.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Старая история чатов больше не будет отображаться.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Неиспользуемые рабочие папки будут перемещены в хранилище. При необходимости Bot вернёт их.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>По истечении срока у завершённых задач удаляются детали и заметки. Названия и даты сохраняются. Копии остаются в истории Git графика задач.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Ничего не удалено. Причина: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Сохранить</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Настройки NAS</value></data>

@@ -356,6 +356,8 @@ internal static class AppStrings
     public static string LatticeWindow_ShowDetail_4 => Get("LatticeWindow_ShowDetail_4");
     public static string LatticeWindow_ShowDetail_5(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("LatticeWindow_ShowDetail_5"), a0, a1);
     public static string LatticeWindow_ShowDetail_6 => Get("LatticeWindow_ShowDetail_6");
+    public static string LatticeWindow_Stored_Deleted => Get("LatticeWindow_Stored_Deleted");
+    public static string LatticeWindow_Stored_Elsewhere => Get("LatticeWindow_Stored_Elsewhere");
     public static string LatticeWindow_ViewSwitch_3 => Get("LatticeWindow_ViewSwitch_3");
     public static string LatticeWindow_ViewSwitch_5(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("LatticeWindow_ViewSwitch_5"), a0);
     public static string MachineCards_DrawApproval_1 => Get("MachineCards_DrawApproval_1");
@@ -1231,6 +1233,7 @@ internal static class AppStrings
     public static string Retention_MoveNote => Get("Retention_MoveNote");
     public static string Retention_ChatNote => Get("Retention_ChatNote");
     public static string Retention_WorkdirsNote => Get("Retention_WorkdirsNote");
+    public static string Retention_LatticeNote => Get("Retention_LatticeNote");
     public static string Retention_Unavailable(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Retention_Unavailable"), a0);
     public static string Retention_NoChoice => Get("Retention_NoChoice");
     public static string Retention_Save => Get("Retention_Save");

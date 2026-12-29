@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>నిర్ణయం</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>నిర్ణయం తెరవండి</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>వివరాలు, గమనికలు తొలగించాం</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>వివరాలు, గమనికలు నిల్వ స్థానానికి తరలించాం</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ట్రీ</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>చరిత్ర {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>సాధనం</value></data>
@@ -1236,6 +1238,7 @@
   <data name="Retention_MoveNote" xml:space="preserve"><value>నిర్దేశిత వ్యవధి కంటే పాత డేటాను నిల్వ స్థానానికి కాపీ చేసి, ధృవీకరించిన తర్వాత ఈ సర్వర్ నుంచి తొలగిస్తాం. డౌన్‌లోడ్ చేసిన లైబ్రరీలను, రూపొందించిన ఫైళ్లను కాపీ చేయకుండానే తొలగిస్తాం. నిల్వ స్థానాన్ని తెరవగలవారు అందులోని సమాచారాన్ని చదవగలరు. అక్కడి కాపీ మాత్రమే మిగిలే అవకాశం ఉంది.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>పాత సంభాషణ చరిత్ర ఇకపై తెరపై కనిపించదు.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>వాడని పని ఫోల్డర్‌లను నిల్వ స్థానానికి తరలిస్తాం. అవసరమైనప్పుడు Bot వాటిని తిరిగి తెస్తుంది.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>నిర్ణీత కాలం దాటిన పూర్తయిన పనుల వివరాలు, గమనికలు తొలగిస్తాం. శీర్షిక, తేదీ అలాగే ఉంటాయి. చార్ట్ Git చరిత్రలోని ప్రతులు కూడా అలాగే ఉంటాయి.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>ఏదీ తొలగించలేదు. కారణం: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>సేవ్ చేయి</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS సెట్టింగ్‌లు</value></data>

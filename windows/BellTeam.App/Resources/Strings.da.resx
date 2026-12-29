@@ -355,6 +355,8 @@ Kunne heller ikke afslutte notifikationerne korrekt. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Afgørelse</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Åbn afgørelse</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Detaljer og noter er slettet</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Detaljer og noter er flyttet til arkivet</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Træ</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historik {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Værktøj</value></data>
@@ -1236,6 +1238,7 @@ Jeg vil gerne sætte det op</value></data>
   <data name="Retention_MoveNote" xml:space="preserve"><value>Data, der er ældre end perioden, kopieres til destinationen og slettes fra denne server, når kopien er kontrolleret. Downloadede biblioteker og genererede filer slettes uden at blive kopieret. Alle med adgang til destinationen kan læse indholdet. Kopien på destinationen kan være den eneste tilbageværende kopi.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Ældre samtalehistorik vises ikke længere på skærmen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrugte arbejdsmapper flyttes til destinationen. Botten henter dem tilbage efter behov.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Efter fristens udløb fjernes detaljer og noter fra afsluttede opgaver. Titler og datoer bevares. Kopier i planens Git-historik bevares.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Intet er slettet. Årsag: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Gem</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-indstillinger</value></data>

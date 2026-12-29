@@ -355,6 +355,8 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Quyết định</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Mở quyết định</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Đã xóa chi tiết và ghi chú</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Đã chuyển chi tiết và ghi chú vào kho lưu trữ</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Cây</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Lịch sử {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Công cụ</value></data>
@@ -1236,6 +1238,7 @@ Muốn cài cái này</value></data>
   <data name="Retention_MoveNote" xml:space="preserve"><value>Dữ liệu quá thời hạn lưu sẽ được sao chép đến nơi lưu, kiểm tra rồi xóa khỏi máy chủ này. Thư viện đã tải và tệp tạo ra sẽ bị xóa mà không sao chép. Người có quyền truy cập nơi lưu có thể đọc nội dung. Bản sao ở nơi lưu có thể là bản duy nhất còn lại.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Lịch sử trò chuyện cũ sẽ không còn hiển thị.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Thư mục làm việc không dùng sẽ được chuyển đến nơi lưu. Bot sẽ chuyển về khi cần.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Khi hết hạn lưu trữ, các tác vụ đã hoàn thành sẽ được gỡ bỏ chi tiết và ghi chú. Tiêu đề và ngày tháng vẫn được giữ lại. Bản sao trong lịch sử Git của biểu đồ vẫn được giữ lại.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Chưa xóa gì. Lý do: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Lưu</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Cài đặt NAS</value></data>

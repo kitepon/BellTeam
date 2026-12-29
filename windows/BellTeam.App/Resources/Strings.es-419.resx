@@ -355,6 +355,8 @@ Tampoco se pudieron detener las notificaciones. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decisión</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Abrir decisión</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Se eliminaron los detalles y las notas</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Se movieron los detalles y las notas al archivo</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Árbol</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historial {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Herramienta</value></data>
@@ -1236,6 +1238,7 @@ Quiero configurar esto</value></data>
   <data name="Retention_MoveNote" xml:space="preserve"><value>Los datos más antiguos que el período indicado se copiarán al destino y, tras verificarlos, se eliminarán de este servidor. Las bibliotecas descargadas y los archivos generados se eliminarán sin copiarlos. Quienes tengan acceso al destino podrán leer su contenido. La copia en el destino podría ser el único respaldo.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>El historial de chats antiguos dejará de mostrarse.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Las carpetas de trabajo en desuso se moverán al destino. El Bot las restaurará cuando las necesite.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Al vencer el plazo, se eliminan los detalles y las notas de las tareas completadas. Se conservan los títulos, las fechas y las copias del historial de Git del plan.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>No se eliminó nada. Motivo: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Configuración del NAS</value></data>

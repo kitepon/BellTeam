@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>決裁</value><comment> | sites: LatticeWindow.cs:790 ShowDetail: Section() | ja chars: 2</comment></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0}（{1}）</value><comment>{0} = decision.Title; {1} = LatticeChart.DecisionStates[decision.Status];  | sites: LatticeWindow.cs:790 ShowDetail: Section() ; MemberFolderView.cs:131 RefreshPicker: new FormOption() | ja chars: 8</comment></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>決裁を開く</value><comment> | sites: LatticeWindow.cs:793 ShowDetail: Action() | ja chars: 5</comment></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>詳細とメモは削除しました</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>詳細とメモは保管先へ移しました</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ツリー</value><comment> | sites: LatticeWindow.cs:522 ViewSwitch: Segment() | ja chars: 3</comment></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>過去ログ {0}</value><comment>{0} = finished;  | sites: LatticeWindow.cs:522 ViewSwitch: Segment() | ja chars: 8</comment></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>道具</value><comment> | sites: MachineCards.cs:143 DrawApproval: statement | ja chars: 2</comment></data>
@@ -1236,6 +1238,7 @@
   <data name="Retention_MoveNote" xml:space="preserve"><value>期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>古い会話の履歴は画面に表示されなくなります。</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>何も消していません。理由: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>保存</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NASの設定</value></data>

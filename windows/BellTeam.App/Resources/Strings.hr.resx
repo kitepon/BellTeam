@@ -355,6 +355,8 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Odluka</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Otvori odluku</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Pojedinosti i bilješke su izbrisane</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Pojedinosti i bilješke premještene su u pohranu</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Stablo</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Povijest {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Alat</value></data>
@@ -1236,6 +1238,7 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="Retention_MoveNote" xml:space="preserve"><value>Podaci stariji od zadanog razdoblja kopirat će se na odredište i nakon provjere izbrisati s ovog poslužitelja. Preuzete biblioteke i generirane datoteke izbrisat će se bez kopiranja. Svatko tko ima pristup odredištu može čitati sadržaj. Kopija na odredištu može ostati jedina kopija.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Povijest starih razgovora više se neće prikazivati.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nekorištene radne mape premjestit će se na odredište. Bot će ih vratiti po potrebi.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Nakon isteka roka uklanjaju se pojedinosti i bilješke dovršenih zadataka. Naslov i datumi ostaju. Kopije ostaju u Git povijesti plana.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Ništa nije izbrisano. Razlog: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Spremi</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Postavke NAS-a</value></data>

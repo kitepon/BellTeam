@@ -355,6 +355,8 @@ Tampoc s’ha pogut acabar d’aturar les notificacions.{0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decisió</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Obre la decisió</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>S’han suprimit els detalls i les notes</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>S’han traslladat els detalls i les notes a l’arxiu</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Arbre</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historial {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Eina</value></data>
@@ -1236,6 +1238,7 @@ Vull configurar-ho</value></data>
   <data name="Retention_MoveNote" xml:space="preserve"><value>Les dades que superin aquest període es copiaran a la destinació i, un cop verificades, se suprimiran d'aquest servidor. Les biblioteques baixades i els fitxers generats se suprimiran sense copiar-los. Qui tingui accés a la destinació podrà llegir-ne el contingut. La còpia de la destinació pot ser l'única que quedi.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>L'historial de converses antigues deixarà de mostrar-se.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les carpetes de treball en desús es mouran a la destinació. El Bot les restaurarà quan calgui.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Un cop passat el termini, es retiren els detalls i les notes de les tasques completades. Es conserven el títol i la data, així com les còpies de l’historial de Git del diagrama.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>No s'ha suprimit res. Motiu: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Desa</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Configuració del NAS</value></data>

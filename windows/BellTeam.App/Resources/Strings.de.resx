@@ -355,6 +355,8 @@ Auch das Beenden der Benachrichtigungen schlug fehl. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Entscheidung</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Entscheidung öffnen</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Details und Notizen gelöscht</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Details und Notizen ins Archiv verschoben</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Baum</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Verlauf {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Tool</value></data>
@@ -1236,6 +1238,7 @@ Das möchte ich einrichten</value></data>
   <data name="Retention_MoveNote" xml:space="preserve"><value>Nach Ablauf der Frist werden die Daten an den Zielort kopiert und nach Prüfung der Kopie von diesem Server gelöscht. Heruntergeladene Bibliotheken und erzeugte Dateien werden ohne Kopie gelöscht. Wer auf den Zielort zugreifen kann, kann die Inhalte lesen. Die Kopie am Zielort ist möglicherweise die einzige verbleibende Kopie.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Ältere Chatverläufe werden nicht mehr angezeigt.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ungenutzte Arbeitsordner werden an den Zielort verschoben. Der Bot holt sie bei Bedarf zurück.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Nach Ablauf der Frist werden Details und Notizen abgeschlossener Aufgaben entfernt. Titel und Datum bleiben erhalten, ebenso die Kopien im Git-Verlauf des Plans.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Nichts gelöscht. Grund: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Speichern</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-Einstellungen</value></data>
