@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T15:39:10Z",
-  "expiresAt": "2027-01-05T15:39:10Z",
+  "publishedAt": "2026-12-29T15:58:57Z",
+  "expiresAt": "2027-01-05T15:58:57Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
-      "versionId": "8088074fa7b01bff1fd9310fa102c6b78d32c069cb31537f498bfe262945cab1",
+      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
+      "versionId": "3859a3665d2a1d56f71b3142d8bc9bd77dec31f10a14a041b8bc2622ea2c1e53",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114045Z/conversation-386cebac31f5f57c915039d226db50af85eb6c6a-linux-amd64.tar.gz",
-          "bytes": 3827099,
-          "sha256": "8088074fa7b01bff1fd9310fa102c6b78d32c069cb31537f498bfe262945cab1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155816Z/conversation-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz",
+          "bytes": 3827301,
+          "sha256": "3859a3665d2a1d56f71b3142d8bc9bd77dec31f10a14a041b8bc2622ea2c1e53"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114045Z/conversation-386cebac31f5f57c915039d226db50af85eb6c6a-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10948,
-          "sha256": "8ea473e241958c04e24762dc5d52269eed9b4e3030ec3b6f4ab2ed38162259ac"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155816Z/conversation-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11089,
+          "sha256": "15cfa8d483ef82b6576f017ef31fccab91e440ac5ca7869b55205ea4b4011152"
         },
-        "signerCommit": "386cebac31f5f57c915039d226db50af85eb6c6a"
+        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "分身が終わった時に、本体の席へ引き継ぎのメッセージを送らないようにしました。"
+        "止めたコマンドが終わった扱いにならず、待ち続ける不具合を直しました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
-      "versionId": "ae1064231c253e1b2d6ec685cb7519d176708dce24ea4477bb94950b9db0d372",
+      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
+      "versionId": "a86221b7fad7619a0ff5d1a00b82287112f57ece3a7ef44f56b86c5d9434e155",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114045Z/conversation-386cebac31f5f57c915039d226db50af85eb6c6a-linux-arm64.tar.gz",
-          "bytes": 3827099,
-          "sha256": "ae1064231c253e1b2d6ec685cb7519d176708dce24ea4477bb94950b9db0d372"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155816Z/conversation-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz",
+          "bytes": 3827301,
+          "sha256": "a86221b7fad7619a0ff5d1a00b82287112f57ece3a7ef44f56b86c5d9434e155"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114045Z/conversation-386cebac31f5f57c915039d226db50af85eb6c6a-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11077,
-          "sha256": "23f4cb95de1f4de09325ff8b5f16364ede69db67b3fb2baa8bde34f738aab370"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155816Z/conversation-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11042,
+          "sha256": "541b895aa9468f0fa58b7786eef135fe66da1ffc239dcb6adbc64d208bd0938a"
         },
-        "signerCommit": "386cebac31f5f57c915039d226db50af85eb6c6a"
+        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "分身が終わった時に、本体の席へ引き継ぎのメッセージを送らないようにしました。"
+        "止めたコマンドが終わった扱いにならず、待ち続ける不具合を直しました。"
       ]
     },
     {
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
-      "versionId": "fcf680e021fa732dd02c3d24e1cad9f8d23c6a3b8ab703e5647090c0b1e41dea",
+      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
+      "versionId": "e19e3ede101170820743188b8e36810ee5698dabecb0d6b905c1fc74de1f9e11",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050738Z/web-gateway-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-amd64.tar.gz",
-          "bytes": 5625970,
-          "sha256": "fcf680e021fa732dd02c3d24e1cad9f8d23c6a3b8ab703e5647090c0b1e41dea"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155840Z/web-gateway-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz",
+          "bytes": 5646445,
+          "sha256": "e19e3ede101170820743188b8e36810ee5698dabecb0d6b905c1fc74de1f9e11"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050738Z/web-gateway-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10924,
-          "sha256": "4bfc4c631fe1eafdd04f5145f7dd937e9a71df50e0f6292fb53066a423f2db43"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155840Z/web-gateway-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11014,
+          "sha256": "6136af823b571de9c7ba2494b86ff451c2abc13b52e675f3b0b02bf1f5f4d27d"
         },
-        "signerCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36"
+        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,14 @@
         "containerUpdate": null
       },
       "changes": [
-        "分身の席との直接のチャットと、分身の番号の表示に対応しました。"
+        "作業画面のブラウザで、タップや入力の順番が崩れる不具合、画面の動画が消える不具合を直しました。",
+        "アドレス欄はEnterで開くようにし、iPhoneで入力時に画面が拡大しないようにしました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
-      "versionId": "6b0f10960512f89249e7faf11410139e5fc349ab288a3daa71e8c72b1796edef",
+      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
+      "versionId": "dabb430ce9fd2d423c72a323339adf77a92bc4afcb5735c3881db53b3c13ad02",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +465,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050738Z/web-gateway-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-arm64.tar.gz",
-          "bytes": 5625971,
-          "sha256": "6b0f10960512f89249e7faf11410139e5fc349ab288a3daa71e8c72b1796edef"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155840Z/web-gateway-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz",
+          "bytes": 5646445,
+          "sha256": "dabb430ce9fd2d423c72a323339adf77a92bc4afcb5735c3881db53b3c13ad02"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050738Z/web-gateway-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10826,
-          "sha256": "dc1db2982592d52c039fbf0581b1293b28a08290b045787ef88d4e3e2f448a1f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155840Z/web-gateway-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10912,
+          "sha256": "fcb63f7dd9ec298ede951093a7cce410f106df43ebc193535d14630f7cd2ae4c"
         },
-        "signerCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36"
+        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,7 +483,8 @@
         "containerUpdate": null
       },
       "changes": [
-        "分身の席との直接のチャットと、分身の番号の表示に対応しました。"
+        "作業画面のブラウザで、タップや入力の順番が崩れる不具合、画面の動画が消える不具合を直しました。",
+        "アドレス欄はEnterで開くようにし、iPhoneで入力時に画面が拡大しないようにしました。"
       ]
     },
     {
@@ -557,8 +559,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "54cc199c36f67c17ce5ee81ee32f98011317a2ae",
-      "versionId": "b5e1893a416a8b98ce95cab89997433d4742a19708cac73e984288e7e5af6686",
+      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
+      "versionId": "86d4dab789c21eaa336cbb043c4618e1c8e3ebf763f25850ce25db5c19f26cc3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -566,16 +568,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T123519Z/members-54cc199c36f67c17ce5ee81ee32f98011317a2ae-linux-amd64.tar.gz",
-          "bytes": 5641698,
-          "sha256": "b5e1893a416a8b98ce95cab89997433d4742a19708cac73e984288e7e5af6686"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155751Z/members-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz",
+          "bytes": 5652817,
+          "sha256": "86d4dab789c21eaa336cbb043c4618e1c8e3ebf763f25850ce25db5c19f26cc3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T123519Z/members-54cc199c36f67c17ce5ee81ee32f98011317a2ae-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10903,
-          "sha256": "30f7948f6ebf2c0831503d558cef623007d2fac4c938daba82e0397629e83fa6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155751Z/members-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10817,
+          "sha256": "698265f5f1ddbc74e7105bb6e62e3d994376f9beecd8d04afcd1f7c5395b8b05"
         },
-        "signerCommit": "54cc199c36f67c17ce5ee81ee32f98011317a2ae"
+        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -593,13 +595,13 @@
         }
       },
       "changes": [
-        "待ちの処理が終わった知らせに、先に工程を着手するという指示を添えるようにしました。"
+        "分身が、処理の待ち・予定・プロフィールや規範の変更を、本体の席と同じように行えるようにしました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "54cc199c36f67c17ce5ee81ee32f98011317a2ae",
-      "versionId": "569f4487969019694fe833017b579a130ddd9acc710610d9075018385c0d0d0b",
+      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
+      "versionId": "11bab6804fce4ebc6a7511fcaa1ac84a6a2973a5325adf1741cf51d9634c33bc",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -607,16 +609,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T123519Z/members-54cc199c36f67c17ce5ee81ee32f98011317a2ae-linux-arm64.tar.gz",
-          "bytes": 5641698,
-          "sha256": "569f4487969019694fe833017b579a130ddd9acc710610d9075018385c0d0d0b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155751Z/members-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz",
+          "bytes": 5652817,
+          "sha256": "11bab6804fce4ebc6a7511fcaa1ac84a6a2973a5325adf1741cf51d9634c33bc"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T123519Z/members-54cc199c36f67c17ce5ee81ee32f98011317a2ae-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10809,
-          "sha256": "2b81586ae7056397e50bb1a442d8d4a311408e684e581ab357a953b0b7edc018"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155751Z/members-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10993,
+          "sha256": "19a34bcfa6ebe3e9a38ebfd1d8910ac5565b0ee5ff8e639ca7dd4dbde1017188"
         },
-        "signerCommit": "54cc199c36f67c17ce5ee81ee32f98011317a2ae"
+        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -634,7 +636,7 @@
         }
       },
       "changes": [
-        "待ちの処理が終わった知らせに、先に工程を着手するという指示を添えるようにしました。"
+        "分身が、処理の待ち・予定・プロフィールや規範の変更を、本体の席と同じように行えるようにしました。"
       ]
     },
     {
@@ -709,15 +711,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d46fae3f6cb6e75a92a04dbbcc213f710d0e6da9",
-      "versionId": "sha256:087096842158ef1a4a59a8a55342639067215855174af3e1ce96a81aa98f94d0",
+      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
+      "versionId": "sha256:37cb186f94319298047ee26e3fd19917e07dba5891cbfc8c582383adc481f476",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:087096842158ef1a4a59a8a55342639067215855174af3e1ce96a81aa98f94d0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:37cb186f94319298047ee26e3fd19917e07dba5891cbfc8c582383adc481f476"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,21 +728,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身は作業が終わったあとも90秒は待機し、その間に次の仕事があれば起動し直さずに引き受けるようにしました。",
-        "更新後に古い本体イメージの片付けが失敗することがある不具合を直しました。"
+        "分身が、ブラウザの操作を除いて、本体の席と同じ道具を使えるようにしました。",
+        "止めたコマンドの後始末が残って、本体の終了が遅れる不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d46fae3f6cb6e75a92a04dbbcc213f710d0e6da9",
-      "versionId": "sha256:087096842158ef1a4a59a8a55342639067215855174af3e1ce96a81aa98f94d0",
+      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
+      "versionId": "sha256:37cb186f94319298047ee26e3fd19917e07dba5891cbfc8c582383adc481f476",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:087096842158ef1a4a59a8a55342639067215855174af3e1ce96a81aa98f94d0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:37cb186f94319298047ee26e3fd19917e07dba5891cbfc8c582383adc481f476"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -749,8 +751,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身は作業が終わったあとも90秒は待機し、その間に次の仕事があれば起動し直さずに引き受けるようにしました。",
-        "更新後に古い本体イメージの片付けが失敗することがある不具合を直しました。"
+        "分身が、ブラウザの操作を除いて、本体の席と同じ道具を使えるようにしました。",
+        "止めたコマンドの後始末が残って、本体の終了が遅れる不具合を直しました。"
       ]
     },
     {
