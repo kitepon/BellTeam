@@ -25,9 +25,14 @@ export function createConversationObserverParentEffects({ snapshot, current, che
     const captures = polls.get(context)
     if (!captures) invalid()
     // Members projection returns a fresh clone per read, so bind by id + project value, never object identity.
+    // A Bot deleted or moved mid-poll is an ordinary race, not a source mismatch (BugHub 9d0288c9): name it so SelfTurns only logs it.
+    const raced = code => { throw Object.assign(new Error(code), { code }) }
     const match = (bot, id, scope) => {
       const entry = captures.get(id)
-      if (!entry || entry.scope !== scope || !bot || bot.id !== id || bot.project !== entry.project) invalid()
+      if (!entry || entry.scope !== scope) invalid()
+      if (!bot) raced('BOT_NOT_FOUND')
+      if (bot.id !== id) invalid()
+      if (bot.project !== entry.project) raced('OBSERVER_PROJECT_CHANGED')
       return entry
     }
     const bound = async (id, scope) => match(captures.get(id)?.scope === scope ? await current(id, context) : null, id, scope)
