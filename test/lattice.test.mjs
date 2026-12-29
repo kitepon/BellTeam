@@ -706,6 +706,14 @@ test('core: a chart that was never readable is unavailable, empty and degraded',
   assert.deepEqual(timeout.logs, ['lattice-read alpha LATTICE_CLI_TIMEOUT'])
 })
 
+test('core: a seat write killed without an exit code fails as unknown, never as a refusal; a read keeps its answer', async () => {
+  const x = rig()
+  x.cli.run = async () => ({ exitCode: null, stdout: '', stderr: 'LATTICE_CLI_TIMEOUT' })
+  const run = args => x.core.run({ from: 'bot-a', projectId: 'alpha', args, input: null }, x.effect)
+  await assert.rejects(run(['todo', 'note', '--plan', 'p1', '--task', 't1', '--message', 'm']), { code: 'LATTICE_CLI_TIMEOUT' })
+  assert.equal((await run(['status'])).exitCode, null)
+})
+
 test('core: a failed roster read keeps the last roster and reports members', async () => {
   const x = rig()
   assert.equal((await x.chart()).members.length, 1)

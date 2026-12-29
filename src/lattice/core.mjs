@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { SEAT_COMMANDS, checkSeatArgs } from './cli.mjs'
-import { CLONE_HELD_STATES, isPlanList, latticeError, latticeRunReads } from '../lattice-protocol.mjs'
+import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeRunReads } from '../lattice-protocol.mjs'
 import { todoStartTarget } from './add-gate.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
@@ -620,6 +620,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (gate.refusal) return gate.refusal
     const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...session && { LATTICE_TODO_ACTOR_SESSION: session }, ...ids }, input, ...(signal && { signal }) })
     await gate.settle?.(result.exitCode)
+    // A seat write with no exit code (killed at the CLI limit) may have been saved: fail it as unknown, so no late answer calls it "refused".
+    // Extension writes (ownerTask, from 'owner') keep the raw answer.
+    if (!read && from !== 'owner' && result.exitCode === null) throw latticeError(latticeCliCode(null, result.stderr), 503)
     // The name is set once the chart exists, so a refused command never leaves a named empty chart (K4).
     if (naming && !existed && result.exitCode === 0 && await cli.exists(projectId)) { await cli.setName(projectId, name, from); catalogueRows.delete(projectId) }
     // Lattice prints refusals (lattice.cli_error.v2: code, detail.pointer, detail.next_action) on stderr; they reach the seat as result.

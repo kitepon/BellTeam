@@ -326,7 +326,9 @@ test('B1: a gemini-web caller, a dry-run call and other commands get no dry run;
   assert.equal(dry.length, 0)
   await assert.rejects(call('bot-a', ['plan', 'revise', '--json']), { code: ADD_CHECK_CODE })
   assert.equal(dry.length, 0)
-  await assert.rejects(call('bot-a', ['plan', 'create', '--json']), error => error.code === ADD_CHECK_CODE && !/dry-run/u.test(error.message))
+  await assert.rejects(call('bot-a', ['plan', 'create', '--json']), { code: ADD_CHECK_CODE })
+  assert.equal(dry.length, 0, 'plan create has no --dry-run')
+  await assert.rejects(call('bot-b', publish), error => error.code === ADD_CHECK_CODE && !/dry-run/u.test(error.message))
   assert.equal(dry.length, 1)
 })
 
@@ -364,6 +366,14 @@ test('C6: todo done reads the task once; a task or a recorded cause never reads 
   charts.length = 0
   await assert.rejects(done('down', 'fixed it'), { code: DONE_ROOT_CAUSE_CODE })
   assert.equal(charts.length, 1)
+})
+
+test('todo done on a task, plan or chart that is not there gets Lattice\'s own refusal, not LATTICE_UNAVAILABLE', async () => {
+  for (const code of ['NOTE_TASK_NOT_FOUND', 'PLAN_NOT_FOUND', 'CHART_NOT_FOUND']) {
+    const lattice = { chart: async () => { throw new Error('not read') }, run: async params => ({ exitCode: 1, result: { code: params.args[1] === 'show' ? code : 'TASK_NOT_FOUND' } }) }
+    const out = await latticeToolHandlers.lattice({ lattice, from: 'bot-a', registry, addGate: createAddGate(), args: { project: 'p', args: ['todo', 'done', '--plan', 'p1', '--task', 'nope'] } })
+    assert.equal(out.result.code, 'TASK_NOT_FOUND')
+  }
 })
 
 test('C5: the tool description states the process-wait / schedule rule once and keeps every form', () => {
