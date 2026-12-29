@@ -323,7 +323,20 @@ flowchart LR
   C["application-runtime"] -- "sharedToolsRoot = root/shared/tools" --> T --> M
 ```
 
-The gates are `context.sendGate` / `context.addGate`, else the module singletons. `get_self` and the Owner seat arm nothing. State lives in the two gates (their READMEs); integration holds none. `shared/tools` itself is mode 0755 (server-state ownership) so the Body user can list it.
+The gates are `context.sendGate` / `context.addGate`, else the module singletons. A seat clone's read arms them as a main-seat read does. `get_self` and the Owner seat arm nothing. State lives in the two gates (their READMEs); integration holds none. `shared/tools` itself is mode 0755 (server-state ownership) so the Body user can list it.
+
+## Seat-clone calls at the entrance (Owner ruling 2026-12-30)
+
+A clone has its main seat's authority. The contract and the per-tool effects are in the [seat-clones README](../seat-clones/README.md) §3; the entrance does only this:
+
+```mermaid
+flowchart LR
+  C["clone seat: tools/call"] -- "browser_*" --> X["CLONE_MAIN_MUTATION_REFUSED"]
+  C -- "any other tool, clone = resolved seat" --> T["mcp-tools callBellTeamTool"]
+  C -- "update_self / update_bot: plain configure, no handoff" --> T
+  T -- "clone.cloneDir: relative image paths" --> H["members / conversation handlers"]
+  B["clone seat: /mcp/call-bridge"] -- "caller id = Bot id" --> R["relayCallBridge"]
+```
 
 ## 席のMCPのセッションと道具一覧の更新（C5）
 
