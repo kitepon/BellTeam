@@ -14,6 +14,7 @@ const READS = new Set(LATTICE_READ_METHODS)
 const passed = new Map([['LATTICE_DECISIONS_REFUSED', 409], ['LATTICE_DECISIONS_GONE', 404], ['LATTICE_DECISIONS_UNAVAILABLE', 503]])
 const acknowledged = value => latticeObject(value, ['acknowledged']) && value.acknowledged === true
 
+const LONG_CALLS = Object.freeze({ run: 70000, 'retention.list': 70000, 'retention.export': 31 * 60_000, 'retention.remove': 11 * 60_000 })
 export function createLatticeParentChannel(child, { generation, onEffect }) {
   check(validLatticeGeneration(generation) && typeof onEffect === 'function')
   const ready = deferred()
@@ -54,7 +55,8 @@ export function createLatticeParentChannel(child, { generation, onEffect }) {
       try {
         validateLatticeRequest(method, params, { generation })
         // run may spend a 60 s CLI budget plus setup, so it outlives the default root timeout.
-        const timeout = method === 'run' ? 70000 : 60000
+        // README L31: each outlives the child's CLI limit for it.
+        const timeout = LONG_CALLS[method] ?? 60000
         if (!signal || method !== 'run' || !latticeRunCancels(params)) return channel.call('root', method, params, { generation }, { timeout })
         if (signal.aborted) {
           const done = Promise.resolve(latticeCancelled())

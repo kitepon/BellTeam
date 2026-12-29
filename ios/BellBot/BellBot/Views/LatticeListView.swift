@@ -37,6 +37,15 @@ enum LatticePalette {
     /// Members by botId, kept by AppStore so every chart part can read an avatar without passing the store down.
     nonisolated(unsafe) static var roster: [String: Bot] = [:]
 
+    /// red / amber / live for words; icons, dots, lines and fills keep the raw colours. Read against lane, the darkest light paper.
+    static let redText = readable(red, over: lane)
+    static let amberText = readable(amber, over: lane)
+    static let liveText = readable(live, over: lane)
+
+    static func textTone(_ status: LatticeTaskState, accent: Color) -> Color {
+        status == .blocked ? redText : tone(status, accent: accent)
+    }
+
     /// The accent darkened (light) or lightened (dark) until text reads at 4.5:1 on the surface with its 12% tint.
     /// `fill`: the accent's opacity under the text; nil means a 12% tint of the darkened text colour itself (chart chips).
     static func readable(_ accent: Color, over background: Color = surface, fill: Double? = nil) -> Color {
@@ -164,7 +173,7 @@ struct LatticeStatePill: View {
         let tone = LatticePalette.tone(status, accent: accent)
         Label { Text(text).lineLimit(1) } icon: { Image(systemName: status.symbol) }
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(tone)
+            .foregroundStyle(LatticePalette.textTone(status, accent: accent))
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(tone.opacity(0.12), in: Capsule())
     }
@@ -536,7 +545,7 @@ struct LatticeChartCard: View {
                         }
                         Label("接続 \(chart.connections)", systemImage: "link")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(chart.connections > 0 ? LatticePalette.amber : LatticePalette.muted)
+                            .foregroundStyle(chart.connections > 0 ? LatticePalette.amberText : LatticePalette.muted)
                             .padding(.horizontal, 9).padding(.vertical, 4)
                             .background((chart.connections > 0 ? LatticePalette.amber : LatticePalette.muted).opacity(0.12), in: Capsule())
                     }
@@ -627,7 +636,7 @@ struct LatticeStopsView: View {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if model.phase == .ready && model.unread {
                     Label(LatticeText.stopsUnread, systemImage: "exclamationmark.triangle")
-                        .font(.system(size: 12.5, weight: .medium)).foregroundStyle(LatticePalette.amber)
+                        .font(.system(size: 12.5, weight: .medium)).foregroundStyle(LatticePalette.amberText)
                 }
                 if model.phase == .ready && list.isEmpty {
                     Text(LatticeText.stopsEmpty)
@@ -719,7 +728,7 @@ struct LatticeStopRowView: View {
             // screen-spec: the confirm step moves focus to its 外す; やめる returns it to the row's 外す.
             .onChange(of: asking) { _, now in if now { focus = .confirm } }
             if let note = model.notes[row.stopId] {
-                Text(note).font(.system(size: 12.5)).foregroundStyle(LatticePalette.red).fixedSize(horizontal: false, vertical: true)
+                Text(note).font(.system(size: 12.5)).foregroundStyle(LatticePalette.redText).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(16)

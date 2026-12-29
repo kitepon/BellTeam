@@ -1,6 +1,7 @@
 import Foundation
 import Darwin
 import MetricKit
+import Network
 import OSLog
 import UIKit
 
@@ -24,6 +25,100 @@ struct BellRequestAttempt {
     let returnedResponse: Bool
     let errorCode: Int?
     let metrics: URLSessionTaskMetrics?
+}
+
+/// What the path observer knows at one moment. nil interface: no update yet.
+struct BellPathSnapshot: Equatable, Sendable {
+    var interface: String? = nil
+    var changedTick: UInt64? = nil
+}
+
+/// A change is any update that differs from the previous one, so a switch inside one interface type counts.
+struct BellPathState<Path: Equatable> {
+    private var path: Path?
+    private(set) var snapshot = BellPathSnapshot()
+
+    mutating func update(_ new: Path, interface: String, tick: UInt64) {
+        if let path, path != new { snapshot.changedTick = tick }
+        path = new
+        snapshot.interface = interface
+    }
+}
+
+/// Network values of one attempt of a failed request (diagnostic-routes.md). Never an address or an interface name.
+/// Kept apart from BellRequestAttempt, which decides whether a suspended request is reported at all.
+struct BellNetworkAttempt {
+    let metrics: URLSessionTaskMetrics?
+    let error: Error?
+    let pathAtStart: BellPathSnapshot
+    let pathAtEnd: BellPathSnapshot
+    let endedTick: UInt64
+
+    static func addressFamily(_ address: String?) -> String {
+        guard let address else { return "unknown" }
+        return address.contains(":") ? "ipv6" : "ipv4"
+    }
+
+    static func matching(_ value: String?, _ pattern: String) -> String {
+        guard let value, value.range(of: pattern, options: .regularExpression) != nil else { return "unknown" }
+        return value
+    }
+
+    func log(prefix: String) -> String {
+        var result = ""
+        func line(_ name: String, _ value: String?) { result += "\n\(prefix)\(name)=\(value ?? "unknown")" }
+        func time(_ date: Date?) -> String? { date.map { String(Int64($0.timeIntervalSince1970 * 1000)) } }
+        let transaction = metrics?.transactionMetrics.last
+        let response = transaction?.response as? HTTPURLResponse
+        let userInfo = (error as NSError?)?.userInfo
+        let underlying = userInfo?[NSUnderlyingErrorKey] as? NSError
+        let connected = transaction?.remoteAddress == nil ? nil : transaction
+
+        line("network_protocol", Self.matching(transaction?.networkProtocolName, "^(h3|h2|http/1\\.1)$"))
+        line("underlying_error_domain", Self.matching(underlying?.domain, "^[A-Za-z0-9._]{1,100}$"))
+        line("underlying_error_code", underlying.map { String($0.code) })
+        // Undocumented keys; absent is normal.
+        line("cfstream_error_domain", (userInfo?["_kCFStreamErrorDomainKey"] as? Int).map(String.init))
+        line("cfstream_error_code", (userInfo?["_kCFStreamErrorCodeKey"] as? Int).map(String.init))
+        line("response_body_bytes_received", transaction.map { String($0.countOfResponseBodyBytesReceived) })
+        // The header is the encoded length, the same unit as the received bytes.
+        line("response_body_bytes_expected", Self.matching(response?.value(forHTTPHeaderField: "Content-Length"), "^[0-9]{1,18}$"))
+        line("cellular", connected.map { String($0.isCellular) })
+        line("expensive", connected.map { String($0.isExpensive) })
+        line("constrained", connected.map { String($0.isConstrained) })
+        line("multipath", connected.map { String($0.isMultipath) })
+        line("proxy", connected.map { String($0.isProxyConnection) })
+        line("address_family", Self.addressFamily(transaction?.remoteAddress))
+        line("metrics_dns_start_ms", time(transaction?.domainLookupStartDate))
+        line("metrics_dns_end_ms", time(transaction?.domainLookupEndDate))
+        line("metrics_tls_start_ms", time(transaction?.secureConnectionStartDate))
+        line("metrics_tls_end_ms", time(transaction?.secureConnectionEndDate))
+        line("cf_ray", Self.matching(response?.value(forHTTPHeaderField: "cf-ray"), "^[0-9a-f]{16}-[A-Z]{3}$"))
+        line("path_interface_at_start", pathAtStart.interface)
+        line("path_interface_at_end", pathAtEnd.interface)
+        line("path_changed_ms_before_end", pathAtEnd.interface == nil ? nil
+            : pathAtEnd.changedTick.map { String((endedTick > $0 ? endedTick - $0 : 0) / 1_000_000) } ?? "no_change_observed")
+        return result
+    }
+
+    static let osVersion: String = {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        return "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
+    }()
+
+    static let deviceModel: String = {
+        #if targetEnvironment(macCatalyst)
+        var size = 0
+        guard sysctlbyname("hw.model", nil, &size, nil, 0) == 0, size > 0 else { return "unknown" }
+        var buffer = [CChar](repeating: 0, count: size)
+        guard sysctlbyname("hw.model", &buffer, &size, nil, 0) == 0 else { return "unknown" }
+        return String(cString: buffer)
+        #else
+        var system = utsname()
+        guard uname(&system) == 0 else { return "unknown" }
+        return withUnsafeBytes(of: &system.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        #endif
+    }()
 }
 
 /// 失敗した要求だけに添える計測値。URL、query、本文、識別子は記録しない。
@@ -88,6 +183,7 @@ struct BellRequestTrace {
     let attempts: Int
     let metrics: URLSessionTaskMetrics?
     var attemptDetails: [BellRequestAttempt] = []
+    var networkAttempts: [BellNetworkAttempt] = []
     var requestTimeoutMs: Int? = nil
     var sessionTimeoutMs: Int? = nil
     var callerContext: String? = nil
@@ -165,6 +261,7 @@ struct BellRequestTrace {
         var result = "\nrequest_route=\(route)\nrequest_method=\(method)"
         result += "\nrequest_started_at_ms=\(milliseconds(startedAt))\nrequest_failed_at_ms=\(milliseconds(failedAt))"
         result += "\napp_state_at_request_start=\(appStateAtStart)\nrequest_attempts=\(attempts)"
+        result += "\nos_version=\(BellNetworkAttempt.osVersion)\ndevice_model=\(BellNetworkAttempt.deviceModel)"
         if let serverDiagnostic { result += "\n\(serverDiagnostic)" }
         if let requestTimeoutMs { result += "\nrequest_timeout_interval_ms=\(requestTimeoutMs)" }
         if let sessionTimeoutMs { result += "\nsession_timeout_interval_for_request_ms=\(sessionTimeoutMs)" }
@@ -189,6 +286,7 @@ struct BellRequestTrace {
             if let code = attempt.errorCode { result += "\n\(prefix)error_code=\(code)" }
             result += Self.metricsLog(attempt.metrics, prefix: prefix)
         }
+        for (index, attempt) in networkAttempts.enumerated() { result += attempt.log(prefix: "attempt_\(index + 1)_") }
         if let callerContext { result += "\n\(callerContext)" }
         return result
     }
@@ -284,6 +382,8 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
     private var appStateRevision: UInt64 = 0
     private var backgroundEntries: UInt64 = 0
     private let onReport: ((String, String, String, String) -> Void)?
+    private var pathMonitor: NWPathMonitor?
+    private var pathState = BellPathState<NWPath>()
     var layoutWatch = LayoutWatch.shared
     private var layoutReported = false
 
@@ -299,8 +399,38 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
         return probe || observed ? url : nil
     }
 
+    deinit { pathMonitor?.cancel() }
+
+    /// Started once and never cancelled while the instance lives: a cancelled NWPathMonitor cannot restart.
+    private func startPathObserver() {
+        lock.lock(); defer { lock.unlock() }
+        guard pathMonitor == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            guard let self else { return }
+            let interface: String = switch path.status == .satisfied ? path.availableInterfaces.first?.type : nil {
+            case .wifi: "wifi"
+            case .cellular: "cellular"
+            case .wiredEthernet: "wired"
+            case .loopback: "loopback"
+            case .other: "other"
+            default: path.status == .satisfied ? "other" : "none"
+            }
+            self.lock.lock(); defer { self.lock.unlock() }
+            self.pathState.update(path, interface: interface, tick: clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW))
+        }
+        monitor.start(queue: DispatchQueue.global(qos: .utility))
+        pathMonitor = monitor
+    }
+
+    func pathSnapshot() -> BellPathSnapshot {
+        lock.lock(); defer { lock.unlock() }
+        return pathState.snapshot
+    }
+
     @MainActor
     func configure(serverURL: URL?) {
+        startPathObserver()
         #if DEBUG || targetEnvironment(simulator)
         // Development runs never reach production: a local simulator crash was filed as a shipped fatal (05541b84).
         let reportingURL = Self.developmentReportingURL(serverURL, arguments: ProcessInfo.processInfo.arguments,

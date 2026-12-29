@@ -190,7 +190,22 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     settled()
   })
 
+  // README L31, port `lattice-retention`: straight to the child, outside the project write lanes (a removal holds its chart for seconds; an export runs for minutes).
+  const retention = async (method, params) => {
+    if (sealed && method === 'retention.remove') throw refuse('FACADE_CLOSING', method)
+    const value = await send(method, params)
+    if (value.refused) throw Object.assign(new Error(value.refused), { code: value.refused })
+    if (method === 'retention.remove') pushChart(params.item_id.split('#')[0])
+    return value
+  }
+
   return {
+    retention: {
+      charts: () => retention('retention.charts', {}),
+      list: ({ project_id, before }) => retention('retention.list', { project_id, before }),
+      export: ({ item_id, to }) => retention('retention.export', { item_id, to }),
+      remove: ({ item_id, digest, before, in_git }) => retention('retention.remove', { item_id, in_git, ...digest !== undefined && { digest }, ...before !== undefined && { before } }),
+    },
     // The 催促 switch is the body's (README L25): the list carries it per chart so an app can badge the charts the sweep covers. An unreadable setting leaves the field out.
     charts: async () => {
       const value = await call('charts', {})

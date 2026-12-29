@@ -252,7 +252,7 @@ struct LatticeChartScreen: View {
             Circle().fill(live ? LatticePalette.live : LatticePalette.muted).frame(width: 7, height: 7)
             Text(live ? "ライブ" : "再接続中").font(.system(size: 12, weight: .semibold))
         }
-        .foregroundStyle(live ? LatticePalette.live : LatticePalette.muted)
+        .foregroundStyle(live ? LatticePalette.liveText : LatticePalette.muted)
         .padding(.horizontal, 10).padding(.vertical, 5)
         .background((live ? LatticePalette.live : LatticePalette.muted).opacity(0.12), in: Capsule())
     }
@@ -996,6 +996,7 @@ struct LatticeCardView: View {
                     .font(.system(size: 11, weight: .semibold))
                 Text(status == .inProgress ? "\(status.badge) · \(LatticeTime.since(card.startedAt, now: now))" : status.badge)
                     .font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                    .foregroundStyle(LatticePalette.textTone(status, accent: accent))
                 Spacer(minLength: 2)
                 LatticeWorkingFace(person: producer, size: 22, working: status == .inProgress, reduceMotion: reduceMotion)
             }
@@ -1005,7 +1006,7 @@ struct LatticeCardView: View {
             Spacer(minLength: 0)
             Text(LatticeText.cardNote(card, owner: producer)).font(.system(size: 11)).lineLimit(1)
                 .layoutPriority(1)
-                .foregroundStyle(status == .blocked ? LatticePalette.red : LatticePalette.muted)
+                .foregroundStyle(status == .blocked ? LatticePalette.redText : LatticePalette.muted)
         }
         .padding(11)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1080,7 +1081,7 @@ struct LatticeRailRow: View {
                         .foregroundStyle(status.finished ? LatticePalette.muted : LatticePalette.ink)
                         .strikethrough(status == .retired)
                     if let line = detailLine {
-                        Text(line).font(.system(size: 11.5)).foregroundStyle(status == .blocked ? LatticePalette.red : LatticePalette.muted).lineLimit(2)
+                        Text(line).font(.system(size: 11.5)).foregroundStyle(status == .blocked ? LatticePalette.redText : LatticePalette.muted).lineLimit(2)
                     }
                 }
                 Spacer(minLength: 4)
@@ -1390,7 +1391,7 @@ struct LatticeEdgeChip: View {
             LatticeAvatar(person: person, size: 16)
             Text(text).font(.system(size: 11.5, weight: .semibold)).lineLimit(1).fixedSize()
         }
-        .foregroundStyle(blocked ? LatticePalette.red : LatticePalette.ink)
+        .foregroundStyle(blocked ? LatticePalette.redText : LatticePalette.ink)
         .padding(.horizontal, 8)
         .frame(maxHeight: .infinity)
         .background(.regularMaterial, in: Capsule())
@@ -1515,7 +1516,7 @@ struct LatticeCounters: View {
     private func cell(_ value: Int, _ title: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("\(value)").font(.system(size: 22, weight: .bold, design: .rounded)).monospacedDigit()
-                .foregroundStyle(title == String(localized: "ブロック") && value > 0 ? LatticePalette.red : LatticePalette.ink)
+                .foregroundStyle(title == String(localized: "ブロック") && value > 0 ? LatticePalette.redText : LatticePalette.ink)
                 .contentTransition(.numericText())
             HStack(spacing: 4) {
                 Circle().fill(color).frame(width: 6, height: 6)
@@ -1583,7 +1584,8 @@ struct LatticeBannerView: View {
             Text(banner.text).font(.system(size: 13)).foregroundStyle(LatticePalette.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
             if let talk {
-                Button("統括と話す", action: talk).buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small).tint(tone)
+                Button("統括と話す", action: talk).buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small)
+                    .tint(banner.tone == .amber ? LatticePalette.amberText : tone)
             }
         }
         .padding(12)
@@ -1651,7 +1653,7 @@ struct LatticeConnectionHandle: View {
                 Image(systemName: "chevron.left.2").font(.system(size: 12, weight: .semibold)).foregroundStyle(LatticePalette.muted)
                 Image(systemName: "link").font(.system(size: 16, weight: .semibold)).foregroundStyle(LatticePalette.ink)
                 Text("\(count)").font(.system(size: 13, weight: .bold)).monospacedDigit()
-                    .foregroundStyle(emphasized ? LatticePalette.red : BellTheme.violet)
+                    .foregroundStyle(emphasized ? LatticePalette.redText : BellTheme.violet)
                     .padding(.horizontal, 7).padding(.vertical, 2)
                     .background((emphasized ? LatticePalette.red : BellTheme.violet).opacity(0.12), in: Capsule())
                 Spacer()
@@ -1685,7 +1687,7 @@ struct LatticeConnectionRowView: View {
                     Text(row.title).font(.system(size: compact ? 16 : 14, weight: .bold)).foregroundStyle(LatticePalette.ink).lineLimit(2)
                     Spacer(minLength: 4)
                     Text("接続 \(row.length)").font(.system(size: 12, weight: .semibold)).monospacedDigit()
-                        .foregroundStyle(row.emphasized ? LatticePalette.red : LatticePalette.muted)
+                        .foregroundStyle(row.emphasized ? LatticePalette.redText : LatticePalette.muted)
                 }
                 Text(row.ownerLine).font(.system(size: 12)).foregroundStyle(LatticePalette.muted).lineLimit(1).padding(.leading, 27)
                 if !row.reason.isEmpty {
@@ -2031,7 +2033,7 @@ struct LatticeDetailPanel: View {
                 Spacer(minLength: 4)
                 Label(link.status == .inProgress ? link.stateText : link.status.badge, systemImage: link.status.symbol)
                     .font(.system(size: 11, weight: .semibold)).lineLimit(1)
-                    .foregroundStyle(LatticePalette.tone(link.status, accent: LatticePalette.accent(link.producer)))
+                    .foregroundStyle(LatticePalette.textTone(link.status, accent: LatticePalette.accent(link.producer)))
             }
             .padding(.horizontal, 10).padding(.vertical, 8)
             .background(LatticePalette.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -2049,7 +2051,7 @@ struct LatticeDetailPanel: View {
                     Text(waiter.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(LatticePalette.ink).lineLimit(1)
                     Spacer(minLength: 4)
                     Text(waiter.stateText).font(.system(size: 11, weight: .semibold)).lineLimit(1)
-                        .foregroundStyle(waiter.status.map { LatticePalette.tone($0, accent: LatticePalette.accent(waiter.producer)) } ?? LatticePalette.muted)
+                        .foregroundStyle(waiter.status.map { LatticePalette.textTone($0, accent: LatticePalette.accent(waiter.producer)) } ?? LatticePalette.muted)
                 }
                 Text(waiter.chart).font(.system(size: 11.5)).foregroundStyle(LatticePalette.muted).lineLimit(1)
                 if !waiter.reason.isEmpty {

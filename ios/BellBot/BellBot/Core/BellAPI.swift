@@ -373,6 +373,7 @@ final class BellAPI {
         let startedAt = Date()
         let startedState = diagnostics.requestStartAppState()
         let metrics = BellTaskMetricsCollector()
+        let startedPath = diagnostics.pathSnapshot()
         do {
             var request = try request(path: "/api/events", method: "GET")
             request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
@@ -391,7 +392,9 @@ final class BellAPI {
             // 表示・再接続・停止を扱うAppStoreが、影響を確認して報告する。
             throw traced(error, with: BellRequestTrace(route: "/api/events", method: "GET",
                 startedAt: startedAt, failedAt: Date(), appStateAtStart: startedState,
-                attempts: 1, metrics: metrics.snapshot()))
+                attempts: 1, metrics: metrics.snapshot(), networkAttempts: [BellNetworkAttempt(metrics: metrics.snapshot(),
+                    error: error, pathAtStart: startedPath, pathAtEnd: diagnostics.pathSnapshot(),
+                    endedTick: clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW))]))
         }
     }
 
@@ -442,17 +445,20 @@ final class BellAPI {
         var attempts = 1
         var metrics = BellTaskMetricsCollector()
         var attemptDetails: [BellRequestAttempt] = []
+        var networkAttempts: [BellNetworkAttempt] = []
         let requestTimeoutMs = Int(request.timeoutInterval * 1_000)
         let sessionTimeoutMs = Int(session.configuration.timeoutIntervalForRequest * 1_000)
         func recordedAttempt(startedAt: Date, startedTick: UInt64, startedContinuousTick: UInt64,
                              startedState: BellAppStateSnapshot, returnedResponse: Bool,
-                             errorCode: Int?, metrics: URLSessionTaskMetrics?) -> BellRequestAttempt {
-            BellRequestAttempt(startedAt: startedAt, startedContinuousTick: startedContinuousTick,
+                             path: BellPathSnapshot, error: Error?, metrics: URLSessionTaskMetrics?) -> BellRequestAttempt {
+            networkAttempts.append(BellNetworkAttempt(metrics: metrics, error: error, pathAtStart: path,
+                pathAtEnd: diagnostics.pathSnapshot(), endedTick: clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)))
+            return BellRequestAttempt(startedAt: startedAt, startedContinuousTick: startedContinuousTick,
                 finishedAt: Date(),
                 elapsedMonotonicMs: Int((DispatchTime.now().uptimeNanoseconds - startedTick) / 1_000_000),
                 elapsedContinuousMs: Int((clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) - startedContinuousTick) / 1_000_000),
                 appStateAtStart: startedState, appStateAtEnd: diagnostics.requestAppStateSnapshot(),
-                returnedResponse: returnedResponse, errorCode: errorCode, metrics: metrics)
+                returnedResponse: returnedResponse, errorCode: (error as? URLError)?.errorCode, metrics: metrics)
         }
         // A write is never resent, so it must not ride a pooled connection that may be dead: a session of its own has an empty pool (eb39292e).
         let writeSession = method != "GET"
@@ -465,11 +471,12 @@ final class BellAPI {
             // 連続時計の開始tickを採ってから診断状態を読む。両方は原子的な同時観測ではない。
             let firstStartedContinuousTick = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
             let firstState = diagnostics.requestAppStateSnapshot()
+            let firstPath = diagnostics.pathSnapshot()
             do {
                 (data, response) = try await (writeSession ?? session).data(for: request, delegate: metrics)
                 attemptDetails.append(recordedAttempt(startedAt: firstStartedAt, startedTick: firstStartedTick,
                     startedContinuousTick: firstStartedContinuousTick, startedState: firstState,
-                    returnedResponse: true, errorCode: nil, metrics: metrics.snapshot()))
+                    returnedResponse: true, path: firstPath, error: nil, metrics: metrics.snapshot()))
             }
             catch let error as URLError where method == "GET" && Self.isDeadConnection(error.code,
                 reused: metrics.snapshot()?.transactionMetrics.last?.isReusedConnection == true,
@@ -477,7 +484,7 @@ final class BellAPI {
                     < min(request.timeoutInterval, session.configuration.timeoutIntervalForRequest)) {
                 attemptDetails.append(recordedAttempt(startedAt: firstStartedAt, startedTick: firstStartedTick,
                     startedContinuousTick: firstStartedContinuousTick, startedState: firstState,
-                    returnedResponse: false, errorCode: error.errorCode, metrics: metrics.snapshot()))
+                    returnedResponse: false, path: firstPath, error: error, metrics: metrics.snapshot()))
                 try Task.checkCancellation()
                 #if DEBUG
                 Logger(subsystem: "app.bellteam.bellbot", category: "network").debug("GETの接続切断から1回だけ取り直す")
@@ -488,6 +495,7 @@ final class BellAPI {
                 let retryStartedTick = DispatchTime.now().uptimeNanoseconds
                 let retryStartedContinuousTick = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
                 let retryState = diagnostics.requestAppStateSnapshot()
+                let retryPath = diagnostics.pathSnapshot()
                 // A swapped-out server leaves several dead idle connections in the shared pool (52b5ec54: the retry was a reused connection too); a session of its own has an empty pool.
                 let retrySession = URLSession(configuration: session.configuration, delegate: session.delegate, delegateQueue: nil)
                 defer { retrySession.finishTasksAndInvalidate() }
@@ -495,23 +503,23 @@ final class BellAPI {
                     (data, response) = try await retrySession.data(for: request, delegate: metrics)
                     attemptDetails.append(recordedAttempt(startedAt: retryStartedAt, startedTick: retryStartedTick,
                         startedContinuousTick: retryStartedContinuousTick, startedState: retryState,
-                        returnedResponse: true, errorCode: nil, metrics: metrics.snapshot()))
+                        returnedResponse: true, path: retryPath, error: nil, metrics: metrics.snapshot()))
                 } catch {
                     attemptDetails.append(recordedAttempt(startedAt: retryStartedAt, startedTick: retryStartedTick,
                         startedContinuousTick: retryStartedContinuousTick, startedState: retryState,
-                        returnedResponse: false, errorCode: (error as? URLError)?.errorCode, metrics: metrics.snapshot()))
+                        returnedResponse: false, path: retryPath, error: error, metrics: metrics.snapshot()))
                     throw error
                 }
             } catch {
                 attemptDetails.append(recordedAttempt(startedAt: firstStartedAt, startedTick: firstStartedTick,
                     startedContinuousTick: firstStartedContinuousTick, startedState: firstState,
-                    returnedResponse: false, errorCode: (error as? URLError)?.errorCode, metrics: metrics.snapshot()))
+                    returnedResponse: false, path: firstPath, error: error, metrics: metrics.snapshot()))
                 throw error
             }
             return (data, response, BellRequestTrace(route: route, method: method,
                 startedAt: startedAt, failedAt: Date(), appStateAtStart: startedState,
                 attempts: attempts, metrics: metrics.snapshot(), attemptDetails: attemptDetails,
-                requestTimeoutMs: requestTimeoutMs, sessionTimeoutMs: sessionTimeoutMs,
+                networkAttempts: networkAttempts, requestTimeoutMs: requestTimeoutMs, sessionTimeoutMs: sessionTimeoutMs,
                 callerContext: callerContext,
                 serverDiagnostic: BellRequestTrace.serverDiagnostic(from: response)))
         } catch {
@@ -519,7 +527,7 @@ final class BellAPI {
             let trace = BellRequestTrace(route: route, method: method, startedAt: startedAt,
                 failedAt: Date(), appStateAtStart: startedState, attempts: attempts,
                 metrics: metrics.snapshot(), attemptDetails: attemptDetails,
-                requestTimeoutMs: requestTimeoutMs, sessionTimeoutMs: sessionTimeoutMs,
+                networkAttempts: networkAttempts, requestTimeoutMs: requestTimeoutMs, sessionTimeoutMs: sessionTimeoutMs,
                 callerContext: callerContext)
             throw traced(error, with: trace)
         }

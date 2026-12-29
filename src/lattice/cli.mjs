@@ -21,6 +21,9 @@ const FILE_FLAGS = new Set(['--input', '--evidence', '--test-result', '--realize
 export function checkSeatArgs(args, input = null) {
   if (args[0] === 'todo' && args[1] === 'block') throw latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE')
   if (!SEAT_COMMANDS.includes(args[0])) throw Object.assign(latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE'), { detail: `allowed: ${SEAT_COMMANDS.join(', ')}` })
+  // README K5: these three move files to or from a server path or delete them for good; retention calls them as the host.
+  if (args[0] === 'todo' && args[1] === 'archive' && ['export', 'remove', 'restore'].includes(args[2]))
+    throw Object.assign(latticeError('LATTICE_COMMAND_NOT_SEAT_SURFACE'), { detail: `todo archive ${args[2]} is not on the seat surface; data retention runs it` })
   if (input !== null && args.includes('--input')) throw latticeError('LATTICE_INPUT_CONFLICT')
   if (input === null && args.includes(INPUT_TOKEN)) throw latticeError('LATTICE_INPUT_CONFLICT')
   args.forEach((arg, i) => {
@@ -292,6 +295,12 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
         await rename(old, recordFile); moved.record = true
       }
       return moved
+    },
+    // README L31: the offload port over one chart's archived plans. A removal is a write of the chart.
+    async offload(id, args, { limitMs, write = false } = {}) {
+      await mkdir(home, { recursive: true, mode: 0o700 })
+      const run = () => spawnOne(['todo', 'archive', ...args], home, envOf(id, { LATTICE_SEAT_ID: 'scheduler' }), limitMs)
+      return write ? writing(id, run) : run()
     },
     async run({ id, args, env = {}, input = null, signal }) {
       checkSeatArgs(args, input)
