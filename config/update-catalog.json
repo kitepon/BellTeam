@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T14:47:37Z",
-  "expiresAt": "2027-01-05T14:47:37Z",
+  "publishedAt": "2026-12-29T14:49:31Z",
+  "expiresAt": "2027-01-05T14:49:31Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "09e8ed4370a41295024f969f5823f42e42db97f2",
-      "versionId": "552d0f1bbdcd343db3ab21f68866c3ce449a2240cd4a93e9994445619e037f61",
+      "sourceCommit": "d53f2be63120be17ea8e4579541dcf366d9ccce7",
+      "versionId": "b32baa3c7b80c425e7999f48668e9002d560b4c3f8e23ed0d60f1428aac9f8f6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T132451Z/execution-09e8ed4370a41295024f969f5823f42e42db97f2-linux-amd64.tar.gz",
-          "bytes": 4151215,
-          "sha256": "552d0f1bbdcd343db3ab21f68866c3ce449a2240cd4a93e9994445619e037f61"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T144242Z/execution-d53f2be63120be17ea8e4579541dcf366d9ccce7-linux-amd64.tar.gz",
+          "bytes": 4151627,
+          "sha256": "b32baa3c7b80c425e7999f48668e9002d560b4c3f8e23ed0d60f1428aac9f8f6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T132451Z/execution-09e8ed4370a41295024f969f5823f42e42db97f2-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10751,
-          "sha256": "6d9ed0fd1cb5c257a3dc047ca14dee1f129686064c0483c9075bcd8fab8451a0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T144242Z/execution-d53f2be63120be17ea8e4579541dcf366d9ccce7-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10939,
+          "sha256": "93e40b0fdd038723f9d2a92b022ac464636ff0f7279de9682993cbf4653ec2d3"
         },
-        "signerCommit": "09e8ed4370a41295024f969f5823f42e42db97f2"
+        "signerCommit": "d53f2be63120be17ea8e4579541dcf366d9ccce7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,14 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席が働き始めてから50秒たつまでは、分身を起動しないようにしました。"
+        "設定を変えて席を起動し直す時に、そのマシンでAIへのログインが必要なら、設定の反映失敗ではなくログインのお願いとして表示するようにしました。",
+        "利用上限で代わりのモデルを使っている席は、戻り先がまだ上限中なら閉じずに残すようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "09e8ed4370a41295024f969f5823f42e42db97f2",
-      "versionId": "7e83602aa8ab3d5c850958c53179b2f2a76ea777da06061c23fe8df7ead0c82f",
+      "sourceCommit": "d53f2be63120be17ea8e4579541dcf366d9ccce7",
+      "versionId": "b7656a2d73d2b1d7e2d78d5e2662ccbad5c38d91b2d8eb8e3cfe9ef3149304f5",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +530,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T132451Z/execution-09e8ed4370a41295024f969f5823f42e42db97f2-linux-arm64.tar.gz",
-          "bytes": 4151212,
-          "sha256": "7e83602aa8ab3d5c850958c53179b2f2a76ea777da06061c23fe8df7ead0c82f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T144242Z/execution-d53f2be63120be17ea8e4579541dcf366d9ccce7-linux-arm64.tar.gz",
+          "bytes": 4151625,
+          "sha256": "b7656a2d73d2b1d7e2d78d5e2662ccbad5c38d91b2d8eb8e3cfe9ef3149304f5"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T132451Z/execution-09e8ed4370a41295024f969f5823f42e42db97f2-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10739,
-          "sha256": "0caca1d94965acaf65571e54e37e318b2f389cf5d1211aaccacdbf39b5aba198"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T144242Z/execution-d53f2be63120be17ea8e4579541dcf366d9ccce7-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10876,
+          "sha256": "61c024ebf66523486ca3e8b919f106105c74017134ee43829e772178328bc73f"
         },
-        "signerCommit": "09e8ed4370a41295024f969f5823f42e42db97f2"
+        "signerCommit": "d53f2be63120be17ea8e4579541dcf366d9ccce7"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,7 +549,8 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "席が働き始めてから50秒たつまでは、分身を起動しないようにしました。"
+        "設定を変えて席を起動し直す時に、そのマシンでAIへのログインが必要なら、設定の反映失敗ではなくログインのお願いとして表示するようにしました。",
+        "利用上限で代わりのモデルを使っている席は、戻り先がまだ上限中なら閉じずに残すようにしました。"
       ]
     },
     {
