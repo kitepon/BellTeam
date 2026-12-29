@@ -100,8 +100,12 @@ Guard（guards.self-exit）：占有はturnが動いている可能性のある�
 flowchart TD
   Read["一覧 / 個別取得"] --> Route{"保存CLIと席の場所"}
   Route -->|"ゴール非対応（antigravity・cursorほか）"| Unsupported
-  Route -->|"ゴール対応の端末の席（terminalId あり）"| Unavailable
-  Route -->|"ゴール対応の本体の席"| Targets["既存のsessionとlaunchを読む"]
+  Route -->|"端末の席で動いていないと分かっている（CurrentWork live=false）"| Idle
+  Route -->|"端末の席・remote入力で起こした席（routes.of あり）<br/>agent_goalを呼ばない"| Unavailable
+  Route -->|"端末結び付きの席（routes.of なし）・本体の席"| Targets["既存のsessionとlaunchを読む"]
+  Targets -->|"端末の席（本体pty_listに行が無い）"| Observe["個別にpty_observe<br/>（Aitermが端末へ転送）"]
+  Observe -->|"動いている"| Call
+  Observe -->|"動いていない"| Idle
   Targets -->|"動いている席なし<br/>（行なし・休止行・paneなし）"| Idle["unavailable + reason=seat_idle<br/>休止中の文言。診断なし"]
   Unsupported["unsupported<br/>reason null・capabilitiesすべてfalse<br/>Aitermを呼ばない"]
   Change["Ownerの変更操作"] --> Gate["操作権限と必要なAI受付を確認"]
@@ -118,8 +122,8 @@ flowchart TD
 
 | 関数 | 正本と保持条件 |
 | --- | --- |
-| `list/goalTargets` | 保存CLIがゴール非対応のBotはunsupported、ゴール対応の端末の席（`isRemoteBot`、remote-seat.md）はunavailable＋`reason=read_failed`を、一覧・個別ともAitermを呼ばず診断も出さず返す（`agent_goal`に`remote`引数が無く端末の席では必ず失敗するため。BugHub 5f3567ae4b16 / 4ef34c72db58。Aitermが`remote`を受けるようになったら戻す）。残りの本体の席は、一覧だけpty_listで既存対象をまとめて読む。launch_idなしの旧返却だけ個別generationへ。存在しない席を起こさない。行なしと、`current_command`がAitermの休止状態名（stopping/hibernated/resuming/failed/unknown/vanished）の行は動いている席ではないので対象にせず、agent_goalを呼ばない |
-| 対話的な読み取りの待ち時間 | 画面の操作を待たせる読み取り（Goalの`pty_list`/`pty_observe`/`agent_goal inspect`、seat-capabilities、seat-inspection、screenの`pty_observe`/`pty_read`/`pty_list`/`stream_read`/`stream_send`照会）は`AitermClient.call`の`timeoutMs`=15秒で打ち切る。MCP SDKがその時点で`notifications/cancelled`を送り、Aiterm側の実行を取り消せる。打ち切りは各読み取りの既存の失敗扱い（unavailable / offline / 欠けた欄）になる。配送・起動・停止・Goalの変更操作は従来の時間のまま |
+| `list/goalTargets` | 保存CLIがゴール非対応のBotは、Aitermを呼ばずunsupported。端末の席（`isRemoteBot`、remote-seat.md）はまず`goalSeat`（`CurrentWork.live`と`RemoteRoutes.of`、native呼び出しなし）で分ける。`live=false`はAitermを呼ばず`seat_idle`。`remote`入力で起こした席（`routes.of`あり、remote-route.md）は`agent_goal`に`remote`が無いので呼ばない：`live=true`はunavailable＋`read_failed`、不明なら15秒上限の`pty_observe`で休止・不在は`seat_idle`、それ以外は`read_failed`。診断は出さない（経路名が取れない`REMOTE_ROUTE_UNAVAILABLE`も同じ）。変更操作は`GOAL_UNAVAILABLE`（503）で断る（BugHub 5f3567ae4b16 / 4ef34c72db58。Aitermが`remote`を受けたら戻す）。端末結び付きの席（`routes.of`なし）は従来どおり、本体pty_listに行が無いのでlaunch_idなしの対象にして個別generation（pty_observe、端末へ転送）とagent_goalで読む。本体の席は一覧だけpty_listでまとめて読む。存在しない席を起こさない。行なしと、`current_command`がAitermの休止状態名（stopping/hibernated/resuming/failed/unknown/vanished）の行は対象にせず、agent_goalを呼ばない |
+| 対話的な読み取りの待ち時間 | 画面の操作を待たせる読み取り（Goalの`pty_list`/`pty_observe`/`agent_goal inspect`、seat-capabilities、seat-inspection、screen の`pty_observe`/`pty_read`/`pty_list`/`stream_read`）は`AitermClient.call`の`timeoutMs`=15秒で打ち切る。MCP SDKがその時点で`notifications/cancelled`を送り、Aiterm側の実行を取り消せる。打ち切りは各読み取りの既存の失敗扱い（unavailable / offline / 欠けた欄）になる。`stream_send`などの書き込み、配送・起動・停止・Goalの変更操作は従来の時間のまま |
 | `generation/inspect` | pty_observeのsession/exists/launchを検証。`exists=false`・`pane_alive=false`・休止行（reason `agent_*`）は席が動いていない状態としてseat_idle。指定対象を読む前後でsessionが変わればunavailable（read_failed）。保存CLI（bot.harness）がclaude/codex/grok以外（antigravity・cursor）なら、席が動いていなくてもseat_idleにせずunsupportedを最初から返す（2026-12-02 Owner報告 Apple 220: 動いている時だけ非表示になる不整合）。公開snapshotの形・availability値集合は変えない（既存の`unsupported`と同じ） |
 | 公開snapshotの`reason`（2026-11-12追加） | 加算fieldだけで`availability`の値集合は変えない（Apple 1.0.6とWindows 0.4.7はavailabilityを閉じた列挙でdecodeする）。`seat_idle`＝席が今動いていない通常状態。messageは「休止中です。メッセージを送ると再開します。」で、診断を記録しない。`read_failed`＝本当の取得失敗で、従来のmessageと診断のまま。available/unsupportedは`null`。clientは`reason=seat_idle`だけを休止中表示にし、それ以外のunavailableは失敗表示を保つ |
 | `mutate` | origin=userのみ。create/edit/resumeはadmitWork、pause/clearは停止中も操作可能。expected session/launch/threadをnativeへ渡す |

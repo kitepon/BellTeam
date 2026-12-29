@@ -12,7 +12,7 @@ test('組立てたGoalは読取と変更の失敗を記録し、元の未確認�
   const services = await createApplicationServices({ createNotificationsProcess: createSyntheticNotificationsProcess, root, bots: Object.assign(new Map(), { readRemovalStates: async () => ({ removals: [] }) }), environment: {}, models: { forHarness: async () => { throw new Error('UNEXPECTED_MODEL_EFFECT') } }, 
     client: { async close() {} }, settings: {}, refreshGlobalInstructions: async () => {} })
   t.after(() => services.notifications.close())
-  const launch = 'a'.repeat(32), bot = { id: 'synthetic-bot', session: 'synthetic-seat' }
+  const launch = 'a'.repeat(32), bot = { id: 'synthetic-bot', session: 'synthetic-seat', harness: 'codex' }
   const calls = []
   services.transport.session = () => bot.session
   services.transport.observe = async () => ({ schema: 'aiterm.pty-observe-result.v1', session_id: bot.session, exists: true, launch_id: launch })
