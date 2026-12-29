@@ -138,18 +138,34 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     else patchRow(id, { source })
   }
 
-  // K2: change tokens of the given charts in one process; null = no chart. Every answer also brings kept rows up to date.
+  // README L4a: chart id -> the running K2 probe that covers it, and the chart's write sequence when it started.
+  const probing = new Map()
+  // K2: change tokens of the given charts; null = no chart. Every answer also brings kept rows up to date.
   async function sources(list) {
     const wanted = list.filter(id => LATTICE_PROJECT_ID.test(id))
     if (!wanted.length) return new Map()
-    const value = await joinQueued('source', wanted, async ids => {
-      const asked = new Map(ids.map(id => [id, lastWrite.get(id)]))
-      const answer = await host(null, ['charts', 'source', ...ids.flatMap(id => ['--project', id]), '--json'], {})
-      // An answer asked before a later write of the chart never replaces its row.
-      for (const id of ids) if (!activeWrites.has(id) && lastWrite.get(id) === asked.get(id)) learn(id, answer.charts?.[id] ?? null)
-      return answer
-    })
-    return new Map(wanted.map(id => [id, value.charts?.[id] ?? null]))
+    const shared = new Map(), missing = []
+    for (const id of wanted) {
+      const probe = probing.get(id)
+      if (probe && probe.seq === lastWrite.get(id)) shared.set(id, probe.answer)
+      else missing.push(id)
+    }
+    if (missing.length) {
+      const answer = joinQueued('source', missing, ids => {
+        const asked = new Map(ids.map(id => [id, lastWrite.get(id)]))
+        const run = host(null, ['charts', 'source', ...ids.flatMap(id => ['--project', id]), '--json'], {}).then(value => {
+          // An answer asked before a later write of the chart never replaces its row.
+          for (const id of ids) if (!activeWrites.has(id) && lastWrite.get(id) === asked.get(id)) learn(id, value.charts?.[id] ?? null)
+          return value
+        })
+        const clear = () => { for (const id of ids) if (probing.get(id)?.answer === run) probing.delete(id) }
+        for (const id of ids) probing.set(id, { seq: asked.get(id), answer: run })
+        run.then(clear, clear)
+        return run
+      })
+      for (const id of missing) shared.set(id, answer)
+    }
+    return new Map(await Promise.all(wanted.map(async id => [id, (await shared.get(id)).charts?.[id] ?? null])))
   }
   const reread = id => { if (!activeWrites.has(id)) sources([id]).catch(drop) }
 
@@ -266,7 +282,8 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       if (!LATTICE_PROJECT_ID.test(id)) throw latticeError('LATTICE_PROJECT_INVALID')
       await mkdir(home, { recursive: true, mode: 0o700 })
       // The receipt lookup (L20) reads and is polled: it must not drop the kept catalogue.
-      const read = latticeRunReads({ args, input }) || args.slice(0, 3).join(' ') === 'todo operation show'
+      // A notice ack is host-local and moves no chart token (L11a): it bumps no write sequence and re-reads no row.
+      const read = latticeRunReads({ args, input }) || ['todo operation show', 'todo notice ack'].includes(args.slice(0, 3).join(' '))
       // Lattice undoes what a refused command made; no exit code (timeout) may have written.
       const counted = fn => read ? fn() : writing(id, fn, result => result.exitCode === 0 || result.exitCode === null)
       if (input === null) return counted(() => spawnOne(args, home, envOf(id, env), undefined, signal))
