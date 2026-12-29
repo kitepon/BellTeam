@@ -1235,11 +1235,11 @@ Vorrei configurarlo</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} giorni</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Senza scadenza</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>I dati più vecchi del periodo indicato verranno eliminati. L’operazione è irreversibile.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>I dati più vecchi del periodo indicato verranno copiati nella destinazione, verificati e poi eliminati da questo server. Le librerie scaricate e i file generati verranno eliminati senza copiarli. Chi ha accesso alla destinazione può leggerne il contenuto. La copia nella destinazione potrebbe essere l’unica disponibile.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>I dati più vecchi del periodo indicato vengono copiati nella destinazione, verificati e poi eliminati da questo server. Le librerie scaricate e i file generati vengono eliminati senza copiarli. Chi ha accesso alla destinazione può leggerne il contenuto. La copia nella destinazione potrebbe essere l’unica rimasta. Vengono copiati anche i registri di controllo dell’autenticazione (chiamante, nome della voce, cartella e percorso API, senza valori segreti).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Le conversazioni meno recenti non saranno più visibili.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Le cartelle di lavoro inutilizzate verranno spostate nella destinazione. Il Bot le ripristinerà quando necessario.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Scaduto il periodo, vengono rimossi i dettagli e le note delle attività completate. Restano il titolo, le date e le copie nella cronologia Git del diagramma.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nessun dato eliminato. Motivo: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nessun dato eliminato. Motivo: {0}. I registri di controllo dell’autenticazione vengono comunque eliminati dopo 90 giorni.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Salva</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Impostazioni NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

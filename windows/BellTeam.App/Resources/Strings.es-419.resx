@@ -1235,11 +1235,11 @@ Quiero configurar esto</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} días</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Sin límite</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Se eliminarán los datos más antiguos que el período indicado. Esta acción no se puede deshacer.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Los datos más antiguos que el período indicado se copiarán al destino y, tras verificarlos, se eliminarán de este servidor. Las bibliotecas descargadas y los archivos generados se eliminarán sin copiarlos. Quienes tengan acceso al destino podrán leer su contenido. La copia en el destino podría ser el único respaldo.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Los datos que superen el plazo se copiarán al destino y, tras verificar la copia, se eliminarán de este servidor. Las bibliotecas descargadas y los archivos generados se eliminarán sin copiarlos. Quien tenga acceso al destino podrá leer su contenido. La copia en el destino podría ser el único respaldo. También se copiarán los registros de auditoría de autenticación (origen de la solicitud, nombre del elemento, carpeta y ruta de la API, sin valores secretos).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>El historial de chats antiguos dejará de mostrarse.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Las carpetas de trabajo en desuso se moverán al destino. El Bot las restaurará cuando las necesite.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Al vencer el plazo, se eliminan los detalles y las notas de las tareas completadas. Se conservan los títulos, las fechas y las copias del historial de Git del plan.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>No se eliminó nada. Motivo: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>No se eliminó nada. Motivo: {0}. Sin embargo, los registros de auditoría de autenticación se eliminan a los 90 días.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Configuración del NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>

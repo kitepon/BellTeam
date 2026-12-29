@@ -1235,11 +1235,11 @@ Vull configurar-ho</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dies</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Sense límit</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Se suprimiran les dades que superin aquest període. Aquesta acció és irreversible.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Les dades que superin aquest període es copiaran a la destinació i, un cop verificades, se suprimiran d'aquest servidor. Les biblioteques baixades i els fitxers generats se suprimiran sense copiar-los. Qui tingui accés a la destinació podrà llegir-ne el contingut. La còpia de la destinació pot ser l'única que quedi.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Les dades més antigues que el període establert es copien a la destinació i, un cop verificades, s’eliminen d’aquest servidor. Les biblioteques baixades i els fitxers generats s’eliminen sense copiar-los. Qui tingui accés a la destinació en podrà llegir el contingut. La còpia de destinació pot ser l’única còpia de seguretat. També s’hi copien els registres d’auditoria de l’autenticació (origen de la crida, nom de l’element, carpeta i ruta de l’API, sense valors secrets).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>L'historial de converses antigues deixarà de mostrar-se.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les carpetes de treball en desús es mouran a la destinació. El Bot les restaurarà quan calgui.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Un cop passat el termini, es retiren els detalls i les notes de les tasques completades. Es conserven el títol i la data, així com les còpies de l’historial de Git del diagrama.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>No s'ha suprimit res. Motiu: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>No s’ha eliminat res. Motiu: {0}. Tanmateix, els registres d’auditoria de l’autenticació s’eliminen al cap de 90 dies.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Desa</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Configuració del NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>

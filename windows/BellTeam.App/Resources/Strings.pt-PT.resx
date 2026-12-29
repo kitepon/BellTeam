@@ -1235,11 +1235,11 @@ Quero configurar isto</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dias</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Sem prazo</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Os dados anteriores ao período definido serão eliminados. Esta ação é irreversível.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Os dados anteriores ao período definido são copiados para o destino e, após verificação, eliminados deste servidor. As bibliotecas transferidas e os ficheiros gerados são eliminados sem cópia. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser a única existente.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Os dados anteriores ao período definido são copiados para o destino e, após verificação, eliminados deste servidor. As bibliotecas descarregadas e os ficheiros gerados são eliminados sem serem copiados. Quem tiver acesso ao destino pode ler o conteúdo. A cópia no destino pode ser a única existente. Os registos de auditoria da autenticação (origem do pedido, nome do item, pasta e caminho da API, sem valores secretos) também são copiados para o destino.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>O histórico de conversas antigas deixará de aparecer no ecrã.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>As pastas de trabalho sem uso são movidas para o destino. O Bot repõe-nas quando necessário.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Após o prazo, os detalhes e as notas das tarefas concluídas são removidos. O título e as datas são mantidos, assim como as cópias no histórico Git do gráfico.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi eliminado. Motivo: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi eliminado. Motivo: {0}. No entanto, os registos de auditoria da autenticação são eliminados ao fim de 90 dias.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Definições do NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>

@@ -1235,11 +1235,11 @@ Jeg vil gerne sætte det op</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dage</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Uden tidsgrænse</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Data, der er ældre end perioden, slettes. Det kan ikke fortrydes.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data, der er ældre end perioden, kopieres til destinationen og slettes fra denne server, når kopien er kontrolleret. Downloadede biblioteker og genererede filer slettes uden at blive kopieret. Alle med adgang til destinationen kan læse indholdet. Kopien på destinationen kan være den eneste tilbageværende kopi.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data, der er ældre end den valgte periode, kopieres til destinationen og slettes fra denne server, når kopien er kontrolleret. Downloadede biblioteker og genererede filer slettes uden at blive kopieret. Alle med adgang til destinationen kan læse indholdet. Kopien på destinationen kan være den eneste, der er tilbage. Revisionslogge for godkendelse (kalder, feltnavn, mappe og API-sti, uden hemmelige værdier) kopieres også til destinationen.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Ældre samtalehistorik vises ikke længere på skærmen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrugte arbejdsmapper flyttes til destinationen. Botten henter dem tilbage efter behov.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Efter fristens udløb fjernes detaljer og noter fra afsluttede opgaver. Titler og datoer bevares. Kopier i planens Git-historik bevares.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Intet er slettet. Årsag: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Intet er slettet. Årsag: {0}. Revisionslogge for godkendelse slettes dog efter 90 dage.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Gem</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-indstillinger</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
