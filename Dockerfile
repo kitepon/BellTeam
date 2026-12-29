@@ -13,7 +13,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl git procps tmux \
      sudo python3 python3-pip python3-venv python3-dev build-essential pkg-config \
-     cmake rsync ripgrep jq zip unzip \
+     cmake rsync ripgrep jq zip unzip zstd \
   && mkdir -p -m 755 /etc/apt/keyrings \
   && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
   && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
@@ -55,6 +55,20 @@ RUN set -eu; arch=${TARGETARCH:-$(dpkg --print-architecture)}; \
   tar -xzf "$work/rtk.tar.gz" -C "$work" rtk; \
   install -m 0755 "$work/rtk" "$RTK_INSTALL_DIR/rtk"; rm -rf "$work"; \
   rtk --version | grep -F "${RTK_VERSION#v}"
+# rclone (MIT) for the data retention destinations (docs/architecture/modules/runtime/data-retention.md). The official release zip,
+# checked against the sha256 recorded here; change the version and both sums together.
+ARG RCLONE_VERSION=v1.76.1
+ARG RCLONE_SHA256_AMD64=76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31
+ARG RCLONE_SHA256_ARM64=3eef4b7ed3f71f9d8c37ab63939caafb35f61441819bb91c53b4ce5c1181c698
+ARG TARGETARCH
+RUN set -eu; arch=${TARGETARCH:-$(dpkg --print-architecture)}; \
+  case "$arch" in amd64) sha=$RCLONE_SHA256_AMD64;; arm64) sha=$RCLONE_SHA256_ARM64;; *) echo "rclone: unsupported architecture $arch" >&2; exit 1;; esac; \
+  work=$(mktemp -d); name=rclone-${RCLONE_VERSION}-linux-$arch; \
+  curl -fsSL -o "$work/rclone.zip" "https://downloads.rclone.org/${RCLONE_VERSION}/$name.zip"; \
+  echo "$sha  $work/rclone.zip" | sha256sum -c -; \
+  unzip -q "$work/rclone.zip" "$name/rclone" -d "$work"; \
+  install -m 0755 "$work/$name/rclone" /usr/local/bin/rclone; rm -rf "$work"; \
+  rclone version | grep -F "rclone ${RCLONE_VERSION}"
 # 1Password CLI for the usage module (UID1001, fixed PATH /usr/local/bin). Latest from 1Password's update feed (no GitHub API);
 # the binary runs only after its signature matches 1Password's signing key (fingerprint per developer.1password.com/docs/cli/get-started).
 ARG TARGETARCH

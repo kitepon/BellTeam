@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T16:13:09Z",
-  "expiresAt": "2027-01-05T16:13:09Z",
+  "publishedAt": "2026-12-29T16:42:38Z",
+  "expiresAt": "2027-01-05T16:42:38Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "da759acaaff330defce65f48a9ad3e8e8046ae8d",
-      "versionId": "sha256:f285ef366240ddd19217b9fc2b00367ddbe56ac6554f962b48e59607036853a4",
+      "sourceCommit": "4f3822f303990e53042f6d758400402b95c7bce0",
+      "versionId": "sha256:3dfbfa360b4c69a4661698d4e275be1a125ac0aef6a74c1eae1a2b1082e6d5f2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f285ef366240ddd19217b9fc2b00367ddbe56ac6554f962b48e59607036853a4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3dfbfa360b4c69a4661698d4e275be1a125ac0aef6a74c1eae1a2b1082e6d5f2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,20 +726,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "大きな検索や集計で、全員が共有する一時領域がいっぱいになる不具合を直しました。"
+        "分身は、直前の分身が動き始めてから50秒の間は、起動も使い回しもしないようにしました。",
+        "工程を足してから分身が着手できるようになるまでの時間を、50秒から120秒に延ばしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "da759acaaff330defce65f48a9ad3e8e8046ae8d",
-      "versionId": "sha256:f285ef366240ddd19217b9fc2b00367ddbe56ac6554f962b48e59607036853a4",
+      "sourceCommit": "4f3822f303990e53042f6d758400402b95c7bce0",
+      "versionId": "sha256:3dfbfa360b4c69a4661698d4e275be1a125ac0aef6a74c1eae1a2b1082e6d5f2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f285ef366240ddd19217b9fc2b00367ddbe56ac6554f962b48e59607036853a4"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3dfbfa360b4c69a4661698d4e275be1a125ac0aef6a74c1eae1a2b1082e6d5f2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,13 +749,14 @@
         "containerUpdate": 1
       },
       "changes": [
-        "大きな検索や集計で、全員が共有する一時領域がいっぱいになる不具合を直しました。"
+        "分身は、直前の分身が動き始めてから50秒の間は、起動も使い回しもしないようにしました。",
+        "工程を足してから分身が着手できるようになるまでの時間を、50秒から120秒に延ばしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "b6d081d56560f226a99b885ba466bcdbc1a68122",
-      "versionId": "a29a127220addc67d73d3cab7e9e0675ea9f0c0a0b8dc49ed5af40b273ccc8ef",
+      "sourceCommit": "4f3822f303990e53042f6d758400402b95c7bce0",
+      "versionId": "edad237ea1d736fde422bca78147d19100f40ded15255e22a55fd51144e8a562",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -762,16 +764,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T135555Z/lattice-b6d081d56560f226a99b885ba466bcdbc1a68122-linux-amd64.tar.gz",
-          "bytes": 15572883,
-          "sha256": "a29a127220addc67d73d3cab7e9e0675ea9f0c0a0b8dc49ed5af40b273ccc8ef"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T164210Z/lattice-4f3822f303990e53042f6d758400402b95c7bce0-linux-amd64.tar.gz",
+          "bytes": 15572895,
+          "sha256": "edad237ea1d736fde422bca78147d19100f40ded15255e22a55fd51144e8a562"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T135555Z/lattice-b6d081d56560f226a99b885ba466bcdbc1a68122-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10758,
-          "sha256": "656bfcb7f8e8796dfe85eb64e1cd35758d0d7b515f6dbac4f61d81359246afb4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T164210Z/lattice-4f3822f303990e53042f6d758400402b95c7bce0-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "d96d3f26bb8fb38bf46fc500f72c07654eb9b36ab7a881f53bdfe3a327cb2b6c"
         },
-        "signerCommit": "b6d081d56560f226a99b885ba466bcdbc1a68122"
+        "signerCommit": "4f3822f303990e53042f6d758400402b95c7bce0"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -783,13 +785,13 @@
         }
       },
       "changes": [
-        "作業中の席に足したばかりの工程では、50秒たつまで分身を起動しないようにしました。"
+        "工程を足してから分身が着手できるようになるまでの時間を、50秒から120秒に延ばしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "b6d081d56560f226a99b885ba466bcdbc1a68122",
-      "versionId": "ee591eea8235393c32dc3a4d9d6b989cc9f1070c79858d7395a677c90f9252f5",
+      "sourceCommit": "4f3822f303990e53042f6d758400402b95c7bce0",
+      "versionId": "7518ae5a422742d551b49bdbac134a566778f028cabb833f82678c6f1cd6569d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -797,16 +799,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T135555Z/lattice-b6d081d56560f226a99b885ba466bcdbc1a68122-linux-arm64.tar.gz",
-          "bytes": 15572883,
-          "sha256": "ee591eea8235393c32dc3a4d9d6b989cc9f1070c79858d7395a677c90f9252f5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T164210Z/lattice-4f3822f303990e53042f6d758400402b95c7bce0-linux-arm64.tar.gz",
+          "bytes": 15572895,
+          "sha256": "7518ae5a422742d551b49bdbac134a566778f028cabb833f82678c6f1cd6569d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T135555Z/lattice-b6d081d56560f226a99b885ba466bcdbc1a68122-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10766,
-          "sha256": "cd947f4b17a42cdc54bad22e7e4fe28c921dd6ad3c923e7815169bd4d32f36d5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T164210Z/lattice-4f3822f303990e53042f6d758400402b95c7bce0-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10668,
+          "sha256": "0c44fa116dfcee22b88ac504280ba57cd67888f1a9c90d1e809dbf8ded77deda"
         },
-        "signerCommit": "b6d081d56560f226a99b885ba466bcdbc1a68122"
+        "signerCommit": "4f3822f303990e53042f6d758400402b95c7bce0"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -818,7 +820,7 @@
         }
       },
       "changes": [
-        "作業中の席に足したばかりの工程では、50秒たつまで分身を起動しないようにしました。"
+        "工程を足してから分身が着手できるようになるまでの時間を、50秒から120秒に延ばしました。"
       ]
     },
     {

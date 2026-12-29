@@ -122,6 +122,11 @@ export const bellTeamTools = Object.freeze([
   ...terminalTools,
   ...latticeTools,
   ...runningExclusionTools,
+  {
+    name: 'restore_work_folder',
+    description: '保存先へ移された自分の作業フォルダ work/<name> を戻す。移された跡には work/<name>.moved.md がある。同じ名前のフォルダがある時は上書きせず断る。',
+    inputSchema: objectSchema({ name: { type: 'string', minLength: 1, description: 'work/ 直下のフォルダ名' } }, ['name']),
+  },
   ...authMediationTools(objectSchema),
   ...browserTools,
   ...showImageTools,
@@ -205,6 +210,11 @@ async function runBellTeamTool(context) {
     const facade = context.authMediation?.()
     if (!facade) return { outcome: 'error', error: 'the authentication module is not running' }
     return authMediationToolHandlers[name]({ args, from, authExec: input => facade.exec(input), authDirectEntry: input => facade.directEntry(input) })
+  }
+  if (name === 'restore_work_folder') {
+    // A fork is a read-only inquiry; the name is checked again where it becomes a path.
+    if (context.fork) throw Object.assign(new Error('RETENTION_RESTORE_NOT_ALLOWED'), { code: 'RETENTION_RESTORE_NOT_ALLOWED', status: 403 })
+    return context.retention.restoreWorkFolder(from, args.name)
   }
   if (runningExclusionTools.some(tool => tool.name === name)) return callRunningExclusionTool({ name, args, from, registry, runningExclusions: context.runningExclusions?.() })
   // The tray sends with the main seat's turn; a clone's images go back to the clone at once.
