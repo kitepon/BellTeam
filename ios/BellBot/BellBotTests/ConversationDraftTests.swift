@@ -139,3 +139,42 @@ extension ConversationDraftTests {
         XCTAssertEqual((sent["files"] as? [[String: String]])?.first?["name"], file.name)
     }
 }
+
+final class CloneChatTests: XCTestCase {
+    private let clones = [CloneRef(cloneId: "0123456789ab", number: 1)]
+
+    func testTabDrivesQueryAndSendTarget() {
+        XCTAssertEqual(CloneChat.query(nil), "")
+        XCTAssertEqual(CloneChat.query("main"), "&seat=main")
+        XCTAssertNil(CloneChat.sendCloneId(nil, clones: clones))
+        XCTAssertNil(CloneChat.sendCloneId("main", clones: clones))
+        XCTAssertEqual(CloneChat.sendCloneId("0123456789ab", clones: clones), "0123456789ab")
+        XCTAssertNil(CloneChat.sendCloneId("0123456789ab", clones: []))
+        XCTAssertNil(CloneChat.tab("0123456789ab", clones: []))
+        XCTAssertEqual(CloneChat.tab("main", clones: []), "main")
+    }
+
+    func testBotReadsItsClones() throws {
+        let json = #"{"id":"b","name":"n","displayName":"n","harness":"claude","model":"","reasoningEffort":"","fastMode":false,"color":"rose","profileText":"","personality":"","speechStyle":"","position":"","role":"","online":true,"clones":[{"cloneId":"0123456789ab","number":1}]}"#
+        XCTAssertEqual(try JSONDecoder().decode(Bot.self, from: Data(json.utf8)).clones, clones)
+    }
+
+    func testRoomTargetsDropGoneClonesOnly() {
+        let live = CloneChat.address("b", "0123456789ab"), gone = CloneChat.address("b", "ffffffffffff")
+        XCTAssertEqual(CloneChat.targets(["a", live, gone], clones: ["b": clones]), ["a", live])
+    }
+
+    func testRowsFromTheWire() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let rows = try decoder.decode([TimelineMessage].self, from: Data(#"""
+        [{"id":"1","kind":"message","direction":"incoming","at":"2026-12-29T00:00:00Z","from_seat":{"kind":"clone","clone_id":"0123456789ab","number":1}},
+         {"id":"2","kind":"message","direction":"outgoing","at":"2026-12-29T00:00:00Z","to_seat":{"kind":"clone","clone_id":"0123456789ab","number":2}},
+         {"id":"3","kind":"peer","direction":"received","at":"2026-12-29T00:00:00Z","from_seat":{"kind":"clone","clone_id":"0123456789ab"}}]
+        """#.utf8))
+        XCTAssertEqual(rows.map(\.hasOwnClone), [true, true, false])
+        XCTAssertEqual(rows[1].cloneRecipient, CloneRef(cloneId: "x", number: 2).label)
+        let body = String(data: try JSONEncoder().encode(SendMessageBody(message: "m", images: [], targets: nil, cloneId: "0123456789ab")), encoding: .utf8)!
+        XCTAssertTrue(body.contains(#""clone_id":"0123456789ab""#), body)
+    }
+}

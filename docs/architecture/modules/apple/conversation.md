@@ -433,6 +433,30 @@ stateDiagram-v2
 - `WorkspacePathLinks.linkify`（`Core/WorkspacePanel.swift`）は `\.openWorkspacePath` が設定された `MessageText` だけで効く（会話の画面。それ以外の `MessageText` は従来どおり）。
 - 試験：`WorkspacePathLinksTests`。右ペインの見え方（Mac・iPad）と実サーバーでの表示は未確認。
 
+## Owner ↔ clone chat (center pane)
+
+Contract: [clone-chat](../conversation/clone-chat.md). Only `ConversationView` changes; the right pane is untouched.
+
+```mermaid
+flowchart LR
+  Bots["GET /api/bots clones[] (Bot.clones)"] --> Tabs["tabs すべて / 本体 / 分身N (1:1, clones non-empty)"]
+  Bots --> Picker["room target picker: member + its clones (botId#cloneId)"]
+  Tabs -->|"history reads add &seat=main|cloneId"| Log["timeline"]
+  Tabs -->|"clone tab only: clone_id"| Post["POST /api/bots/:id/messages"]
+  Picker -->|"targets"| Room["POST /api/rooms/:id/messages"]
+  Log --> Rows["speaker header: main = Bot name, clone = sender.name; → 分身N on rows sent to a clone"]
+```
+
+| State | Event | Next |
+| --- | --- | --- |
+| すべて (start, and every time the view is made) | tap a tab | that tab; timeline emptied and read again; the old tab's reads are cancelled; the reply target is cleared |
+| any tab | send in flight | tabs disabled until the answer |
+| 分身N | that clone leaves `clones` | すべて |
+| 本体 | `clones` becomes empty | stays 本体, tabs hidden (same log and target as main) |
+| room target includes a clone | the clone leaves `clones` | dropped; none left = default |
+
+Speaker headers show in a 1:1 while `clones` is non-empty, a clone tab is selected, or a loaded row has a clone seat on this Bot's own side (`hasOwnClone`; another Bot's clone in a peer row does not count). Only the all tab is kept in `store.conversationPages`. A failed history read keeps the usual retry; an old server sends no `clones`, so nothing changes.
+
 ## 整理候補
 
 - **A-C1**：`ios/BellBot/BellBot/Views/ConversationView.swift:71,75,236,237,240`。添付はdraftとvisibleAttachments、宛先はdraftとselectedTargetsで保持し、表示開始と変更時に相互受渡ししている。
