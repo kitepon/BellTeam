@@ -149,7 +149,7 @@ struct DesktopWorkspaceView: View {
                     if inspectorVisible && (!selection.isRoom || workspaceRequest != nil) {
                         GeometryReader { area in
                             HStack(spacing: 0) {
-                                ConversationView(target: selection, onOpenWorkspace: openWorkspace)
+                                ConversationView(target: selection, onOpenWorkspace: openWorkspace, paneBar: paneBar)
                                     .frame(width: (area.size.width - 1) / 2)
                                 Divider()
                                 DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: workspaceBinding)
@@ -159,7 +159,7 @@ struct DesktopWorkspaceView: View {
                         }
                     } else {
                         HStack(spacing: 0) {
-                            ConversationView(target: selection, onOpenWorkspace: openWorkspace)
+                            ConversationView(target: selection, onOpenWorkspace: openWorkspace, paneBar: paneBar)
                                 .frame(minWidth: 410, maxWidth: .infinity)
                             if inspectorVisible {
                                 Divider()
@@ -171,7 +171,7 @@ struct DesktopWorkspaceView: View {
                     }
                     #else
                     // No GeometryReader around this: it rebuilt the whole conversation on every width tick (build 240 watchdog hang).
-                    ConversationView(target: selection, onOpenWorkspace: openWorkspace)
+                    ConversationView(target: selection, onOpenWorkspace: openWorkspace, paneBar: paneBar)
                         .inspector(isPresented: $inspectorVisible) {
                             DesktopInspector(target: selection, showingScreen: $inspectorScreenVisible, workspace: workspaceBinding)
                                 .id(selection)
@@ -182,15 +182,8 @@ struct DesktopWorkspaceView: View {
                 } else { welcome }
             }
         }
+        .toolbar(paneBar == nil ? .automatic : .hidden, for: .navigationBar)
         .toolbar {
-            if wideWorkspace {
-                // S2 collapses the member list and the system toggle is absent from the detail bar: S2 -> S0.
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { sidebarBeforeWorkspace = nil; workspaceRequest = nil; columnVisibility = .all } label: { Image(systemName: "sidebar.left") }
-                        .accessibilityLabel("メンバー一覧")
-                        .accessibilityIdentifier("conversation-sidebar")
-                }
-            }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if store.selectedTab == 0 {
                     if selection != nil {
@@ -206,6 +199,13 @@ struct DesktopWorkspaceView: View {
                 }
             }
         }
+    }
+
+    private var paneBar: PaneBar? {
+        guard horizontalSizeClass == .regular, store.selectedTab == 0, selection != nil, inspectorVisible, workspaceRequest != nil else { return nil }
+        // S2 -> S0: the member list is collapsed and the hidden bar has no system toggle.
+        let showSidebar: () -> Void = { sidebarBeforeWorkspace = nil; workspaceRequest = nil; columnVisibility = .all }
+        return PaneBar(showSidebar: wideWorkspace ? showSidebar : nil, closeWorkspace: closeWorkspace)
     }
 
     /// The user closed the workspace: forget it for this conversation too.
