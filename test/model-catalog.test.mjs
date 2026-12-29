@@ -166,3 +166,33 @@ test('F47: listCached reads Aiterm once inside the ttl (5 connections, not 5 per
   assert.equal(opened, 15, 'list is never cached')
   await assert.rejects(catalog.listCached('nope', options), { code: 'MODEL_HARNESS_INVALID' })
 })
+
+test('labelOf answers from memory: one background read per miss, quiet for 10 minutes, none while the CLI is not ready', async () => {
+  let clock = 0, reads = 0, state = 'checking', name = ' Orchestrator (Carbon) ', fail = false
+  const catalog = new LiveModelCatalog({ now: () => clock, log: () => {}, harnessCli: () => ({ installed: () => ({ claude: { state } }) }), client: () => ({
+    call: async () => {
+      reads++
+      if (fail) throw new Error('down')
+      return { structuredContent: { ...response('claude-code', 'a').structuredContent, models: [{ id: 'a', display_name: name, efforts: [] }, { id: 'blank', display_name: '  ', efforts: [] }] } }
+    }, close: async () => {} }) })
+  const changed = [], settle = () => new Promise(resolve => setImmediate(resolve))
+  catalog.watchLabels(harness => changed.push(harness))
+  assert.equal(catalog.labelOf('claude', ''), null)
+  assert.equal(catalog.labelOf('claude', 'a'), null); await settle()
+  assert.equal(reads, 0)
+  state = 'installed'
+  assert.equal(catalog.labelOf('claude', 'a'), null, 'not quiet after checking'); catalog.labelOf('claude', 'a'); await settle(); await settle()
+  assert.equal(reads, 1)
+  assert.equal(catalog.labelOf('claude', 'a'), 'Orchestrator (Carbon)')
+  assert.equal(catalog.labelOf('claude', 'blank'), null); await settle()
+  assert.equal(reads, 1, 'quiet')
+  clock = 600_000; fail = true
+  catalog.labelOf('claude', 'gone'); await settle(); await settle()
+  assert.equal(reads, 2)
+  assert.equal(catalog.labelOf('claude', 'a'), 'Orchestrator (Carbon)', 'a failed read keeps the labels')
+  fail = false; name = 'Renamed'
+  await catalog.forHarness('claude')
+  assert.equal(catalog.labelOf('claude', 'a'), 'Renamed')
+  assert.deepEqual(changed, ['claude', 'claude'])
+  assert.equal(catalog.labelOf('nope', 'a'), null)
+})
