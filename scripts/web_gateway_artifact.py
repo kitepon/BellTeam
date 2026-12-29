@@ -341,6 +341,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/install-config.mjs',
     'src/bot-session-state.mjs',
     'src/capacity-continuation.mjs',
+    'src/clone-seats.mjs',
     'src/claude-limit-text.mjs',
     'src/configuration-intents.mjs',
     'src/configuration-lock.mjs',
