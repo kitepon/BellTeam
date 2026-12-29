@@ -3,6 +3,7 @@
 // Owner port (only the owner touches its files):
 //   kind                                       a key of policy.days
 //   moveOnly                                   true: delete mode never touches it
+//   noCopy                                     true: deleted without a copy in both modes; no export
 //   list({ before, mode })                     [{ item_id }] past the period and safe to remove
 //   export(item_id)                            { name, stream, proof }; proof is whatever remove() needs to see that the source is unchanged
 //   remove(item_id, { mode, proof, stored })   'removed' | 'gone' | 'changed'; 'changed' removes nothing
@@ -101,9 +102,9 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
         for (const { item_id: itemId } of items) {
           try {
             if (!SEGMENT.test(itemId)) throw new Error('RETENTION_ITEM_INVALID')
-            const copy = destination ? { ...await copyAndCheck(owner, destination, itemId), destination: policy.destination } : {}
+            const copy = destination && !owner.noCopy ? { ...await copyAndCheck(owner, destination, itemId), destination: policy.destination } : {}
             const outcome = await owner.remove(itemId, { mode: policy.mode, ...copy })
-            if (outcome === 'removed') result[destination ? 'moved' : 'removed'] += 1
+            if (outcome === 'removed') result[copy.stored ? 'moved' : 'removed'] += 1
           } catch (error) {
             if (error instanceof DestinationError) throw error
             result.failed.push({ kind: owner.kind, item: itemId, error: error.code ?? error.message })
