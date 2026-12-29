@@ -260,6 +260,24 @@ test('handoff carries lastTurnEndedAt; a predecessor that exports none starts th
   assert.equal(o.engine.project(request('transport.lastTurnEndedAt', bot.id)), null)
 })
 
+test('workingSince is a project port and its Map survives a handover; a predecessor that exports none starts empty', async t => {
+  const f = await fixture(t)
+  const facade = createExecutionFacade({ getController: () => ({ ...f.engine, close: f.engine.disconnect }), client: {}, membersAdmission: {}, requestStop() {}, watchQueue: () => () => {} })
+  await f.engine.control('quiesce')
+  const state = f.engine.exportState()
+  assert.equal(f.engine.project(request('transport.workingSince', bot.id)), null)
+  assert.equal(facade.transport.workingSince(bot.id), null)
+  state.metadata.workingSince.set(bot.id, 1_800_000_000_000)
+  const n = await fixture(t, null, { generation: 'second', handoff: state })
+  const nextFacade = createExecutionFacade({ getController: () => ({ ...n.engine, close: n.engine.disconnect }), client: {}, membersAdmission: {}, requestStop() {}, watchQueue: () => () => {} })
+  // The successor adopted this very Map: its read of a seat that is not working drops the entry.
+  assert.equal(nextFacade.transport.workingSince(bot.id), null)
+  assert.equal(state.metadata.workingSince.has(bot.id), false)
+  const older = f.engine.exportState(); delete older.metadata.workingSince
+  const o = await fixture(t, null, { generation: 'third', handoff: older })
+  assert.equal(o.engine.project(request('transport.workingSince', bot.id)), null)
+})
+
 test('an engine handover warms the recorded remote seats again (routes are not exported)', async t => {
   const f = await fixture(t)
   await f.engine.control('quiesce')

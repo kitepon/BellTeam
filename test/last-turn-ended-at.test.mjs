@@ -62,6 +62,24 @@ test('a job that sent nothing never stamps; a delivered main turn does; a read-o
   sent.lastEndedAt.set('bot-x', 1); await sent.stop({ id: 'bot-x', harness: 'gemini-web' }, undefined, { allSessions: true }); assert.equal(sent.lastTurnEndedAt('bot-x'), null)
 })
 
+test('a delivered job counts from its admission (not its creation) and clears when released', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'bellteam-working-since-')), b = { id: 'bot-a', session: 'grok-old', harness: 'grok', project: dir }
+  let ms = T, finish, issued
+  const waiting = new Promise(resolve => { issued = resolve })
+  const transport = new AitermTransport({ handoffContext: async () => '', now: () => new Date(ms).toISOString(),
+    waitProcess: () => new Promise(resolve => { finish = resolve; issued() }),
+    client: { async call(name) {
+      if (name === 'pty_list') return { content: [{ type: 'text', text: '(セッション無し)' }] }
+      if (name === 'pty_send') return { structuredContent: { mode: 'agent_dispatch', event_cursor: 2, wait_process: { executable: '/node', args: ['wait'] } } }
+      return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: 'ok' } } } } })
+  t.after(() => transport.close())
+  const turn = transport.turn(b, 'hi'); await waiting
+  ms += 5_000; await transport.seatTurns([b])
+  assert.equal(transport.workingSince(b.id), T)
+  finish({ outcome: 'done' }); await turn
+  assert.equal(transport.workingStartedAt.has(b.id), false)
+})
+
 test('a gemini-web turn unwinding stamps through onWork only once running is cleared', t => {
   const { transport } = fixture(t, { client: { async call() { return response() } } }), seats = transport.geminiWebSeats
   seats.running.add('gw'); seats.onWork('gw'); assert.equal(transport.lastTurnEndedAt('gw'), null)

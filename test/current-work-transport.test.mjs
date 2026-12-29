@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
+import { SeatTurnWatch } from '../src/seat-activity.mjs'
 
 const bot = { id: 'bot-test', session: 'bot-test', harness: 'codex' }, launchId = 'a'.repeat(32)
 const source = { sourceSession: bot.id, source: { launch: { session_id: bot.id, launch_id: launchId }, boundary: null } }
@@ -77,4 +78,31 @@ test('one judgment: currentWork working/idle is runningState; a turn BellTeam ru
   transport.isIdle = () => false
   const work = transport.currentWork(bot), { validateCurrentWork } = await import('../src/current-work-contract.mjs')
   assert.ok(Number.isFinite(Date.parse(work.observedAt))); assert.equal(validateCurrentWork(work).valid, true)
+})
+
+// current-work.md "Working since": epoch ms the current working span began, null otherwise.
+const T = Date.parse('2026-12-29T12:00:00.000Z'), iso = ms => new Date(ms).toISOString()
+
+test('workingSince keeps the first working time across reads and clears on reset', async t => {
+  let ms = T
+  const { transport } = fixture(t, { now: () => iso(ms) })
+  assert.equal(transport.workingSince(bot.id), null)
+  await transport.seatTurns([bot])
+  ms += 10_000
+  assert.equal(transport.workingSince(bot.id), T)
+  transport.sessionState.invalidate(bot.id)
+  assert.equal(transport.workingSince(bot.id), null)
+})
+
+test('workingSince of a followed turn is its own start once a read covers it, and ends with the watch', async t => {
+  let ms = T
+  const { transport } = fixture(t, { now: () => iso(ms), client: { async call() { return { _meta: { 'aiterm/seat_turns': { schema: 'aiterm.seat-turns.v1', seats: [], unread: [bot.id] } } } } } })
+  const watch = new SeatTurnWatch({ id: 'w', bot, session: bot.id, turn: { turn_id: 'x', started_at: iso(T - 20_000) }, groupId: 'g', now: iso(T) })
+  transport.activity.beginWatch(watch)
+  assert.equal(transport.workingSince(bot.id), null)
+  await transport.seatTurns([bot])
+  ms += 5_000
+  assert.equal(transport.workingSince(bot.id), T - 20_000)
+  transport.activity.endWatch(watch)
+  assert.equal(transport.workingSince(bot.id), null)
 })
