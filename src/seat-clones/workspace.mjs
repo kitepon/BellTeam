@@ -55,15 +55,19 @@ async function defaultBase(repoPath) {
 export async function addWorktree(cloneDir, repoPath, baseRef) {
   const repo = await realpath(repoPath)
   const records = await readWorktrees(cloneDir)
+  // The main repository, not `repo`: a linked worktree may be removed while the clone lives.
+  const mainRepo = (await git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir')).trim()
+  // A reused clone must never take the name of a branch it left unmerged, or of a commit pinned for it.
+  const refs = lines(await git(mainRepo, 'for-each-ref', '--format=%(refname)', `refs/heads/clone/${basename(cloneDir)}-*`, `refs/clone-kept/${basename(cloneDir)}`))
+  const taken = name => records.some(record => basename(record.worktreePath) === name) || refs.includes(`refs/heads/clone/${basename(cloneDir)}-${name}`)
+    || refs.some(ref => ref.startsWith(`refs/clone-kept/${basename(cloneDir)}/${name}-`) && /^\d+$/u.test(ref.slice(ref.lastIndexOf('/') + name.length + 2)))
   let name = basename(repo)
-  for (let n = 2; records.some(record => basename(record.worktreePath) === name); n++) name = `${basename(repo)}-${n}`
+  for (let n = 2; taken(name); n++) name = `${basename(repo)}-${n}`
   const worktreePath = join(cloneDir, 'repos', name)
   const branch = `clone/${basename(cloneDir)}-${name}`
   // The branch checked out where the clone pointed is what its work is merged into (absent when detached).
   const target = await branchOf((...args) => git(repo, ...args))
   const baseSha = (await git(repo, 'rev-parse', '--verify', `${baseRef ?? (target ? `refs/heads/${target}` : await defaultBase(repo))}^{commit}`)).trim()
-  // The main repository, not `repo`: a linked worktree may be removed while the clone lives.
-  const mainRepo = (await git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir')).trim()
   // Recorded before creation so that a crash in between never leaves an unknown worktree.
   const record = { repoPath: mainRepo, worktreePath, branch, baseSha, ...(target && { target }) }
   await writeAtomic(join(cloneDir, META, 'worktrees.json'), [...records, record])
@@ -136,10 +140,13 @@ async function newCommits(run, baseSha) {
 const isDirty = async run => nul(await run('status', '--porcelain', '--ignored', '-z'))
   .some(entry => entry.startsWith('!! ') ? false : !cached(entry.slice(3)))
 
-async function captureWorktree(run, record) {
+const worktreeGit = (path, admin, options = []) => (...args) => git(path, `--git-dir=${admin}`, `--work-tree=${path}`, ...options, ...args)
+
+async function captureWorktree(run, record, commitDirty) {
   let dirtyPreserved = false
+  const dirty = await isDirty(run)
   // Ignored files stay outside the commit; the file walk lists them.
-  if (await isDirty(run)) {
+  if (dirty && commitDirty) {
     await run('add', '-A', '--', '.', ...EXCLUDES)
     if (lines(await run('diff', '--cached', '--name-only')).length) {
       await run('-c', 'user.name=seat-clones', '-c', 'user.email=seat-clones@bellteam.invalid',
@@ -149,6 +156,7 @@ async function captureWorktree(run, record) {
   }
   return {
     ...record,
+    ...(dirty && !commitDirty && { dirty: true }),
     head: (await run('rev-parse', 'HEAD')).trim(),
     commits: await newCommits(run, record.baseSha),
     dirtyPreserved,
@@ -175,7 +183,8 @@ async function isOwnWorktree(cloneDir, path) {
   return dirname(real) === join(await realpath(cloneDir), 'repos')
 }
 
-export async function capture(cloneDir) {
+// commitDirty:false reads only: a live seat may still be writing, so nothing is staged or committed (README §6.1).
+export async function capture(cloneDir, { commitDirty = true } = {}) {
   const worktrees = [], skipped = []
   const tracked = new Set(), pointed = new Set()
   for (const record of await readWorktrees(cloneDir)) {
@@ -188,8 +197,8 @@ export async function capture(cloneDir) {
       else skipped.push(path)
       continue
     }
-    const run = (...args) => git(path, `--git-dir=${admin}`, `--work-tree=${path}`, ...args)
-    const captured = { ...await captureWorktree(run, record), inspected: true, on: await branchOf(run) }
+    const run = worktreeGit(path, admin, commitDirty ? [] : ['--no-optional-locks'])
+    const captured = { ...await captureWorktree(run, record, commitDirty), inspected: true, on: await branchOf(run) }
     await pin(cloneDir, captured)
     worktrees.push(captured)
     if (await pointsTo(path, admin)) pointed.add(path)
@@ -211,6 +220,8 @@ export async function capture(cloneDir) {
   })
   return { worktrees, repositories, files, skipped }
 }
+
+export const inspect = cloneDir => capture(cloneDir, { commitDirty: false })
 
 export const hasArtifacts = manifest => manifest.files.length > 0 || manifest.repositories.length > 0 || manifest.skipped?.length > 0
   || manifest.worktrees.some(record => record.commits.length > 0 || record.dirtyPreserved)
@@ -286,28 +297,57 @@ export async function integrate(cloneDir, { manifest = null, merge = false } = {
   return { worktrees, retained: retained(manifest) }
 }
 
-// Only this clone's merged clone/<cloneId>-* branches are ever deleted.
+// The folder of one recorded worktree, then its branch if merged. Only this clone's clone/<cloneId>-* branches are ever deleted.
+async function dropWorktree(cloneDir, { repoPath, worktreePath, branch }) {
+  // Folder first, so prune sees the worktree as gone whatever happened to its .git.
+  await rm(worktreePath, { recursive: true, force: true })
+  // A git failure leaves at most an admin entry or a branch and never keeps the folder.
+  try {
+    if (typeof repoPath !== 'string' || await orAbsent(lstat(repoPath), null) === null) return
+    await git(repoPath, 'worktree', 'prune')
+    if (!String(branch).startsWith(`clone/${basename(cloneDir)}-`) || !(await git(repoPath, 'branch', '--list', branch)).trim()) return
+    await git(repoPath, 'branch', '-d', branch)
+  } catch (error) {
+    // An unmerged branch surviving is the intended result of -d.
+    if (!/not fully merged/u.test(error.stderr)) console.warn('seat-clones cleanup', worktreePath, error.message)
+  }
+}
+
 export async function cleanup(cloneDir, { retain = false } = {}) {
   await dropEmptyOut(cloneDir)
   if (retain) return
-  const prefix = `clone/${basename(cloneDir)}-`
   // An unreadable list or a repository that is gone leaves nothing for git to do; the folder still goes.
   const records = await readWorktrees(cloneDir).catch(() => [])
   for (const record of Array.isArray(records) ? records : []) {
-    const { repoPath, worktreePath, branch } = record ?? {}
-    // A git failure leaves at most an admin entry or a branch and never keeps the folder.
     try {
-      if (!await isOwnWorktree(cloneDir, worktreePath)) continue
-      // Folder first, so prune sees the worktree as gone whatever happened to its .git.
-      await rm(worktreePath, { recursive: true, force: true })
-      if (typeof repoPath !== 'string' || await orAbsent(lstat(repoPath), null) === null) continue
-      await git(repoPath, 'worktree', 'prune')
-      if (!String(branch).startsWith(prefix) || !(await git(repoPath, 'branch', '--list', branch)).trim()) continue
-      await git(repoPath, 'branch', '-d', branch)
-    } catch (error) {
-      // An unmerged branch surviving is the intended result of -d.
-      if (!/not fully merged/u.test(error.stderr)) console.warn('seat-clones cleanup', worktreePath, error.message)
-    }
+      if (await isOwnWorktree(cloneDir, record?.worktreePath)) await dropWorktree(cloneDir, record)
+    } catch (error) { console.warn('seat-clones cleanup', record?.worktreePath, error.message) }
   }
   await rm(cloneDir, { recursive: true, force: true })
+}
+
+// Removes the integrated worktrees of a clone that lives on (README §6.1). Every worktree is validated before any is removed.
+export async function recycle(cloneDir, { manifest }) {
+  const records = await readWorktrees(cloneDir)
+  for (const record of records) {
+    const path = record?.worktreePath
+    const unsafe = () => Object.assign(new Error(`worktree changed since it was captured: ${path}`), { code: 'CLONE_RECYCLE_UNSAFE' })
+    if (!await isOwnWorktree(cloneDir, path)) throw unsafe()
+    if (await orAbsent(lstat(path), null) === null) continue
+    const captured = manifest.worktrees.find(item => item.worktreePath === path)
+    const admin = captured?.inspected ? await adminDir(record.repoPath, path) : null
+    if (!admin) throw unsafe()
+    const run = worktreeGit(path, admin, ['--no-optional-locks'])
+    if (await isDirty(run) || (await run('rev-parse', 'HEAD')).trim() !== captured.head) throw unsafe()
+  }
+  const list = join(cloneDir, META, 'worktrees.json')
+  for (const [index, record] of records.entries()) {
+    try { await dropWorktree(cloneDir, record) }
+    catch (error) {
+      // What is already gone leaves the list, so the fold that follows does not report it as lost.
+      await writeAtomic(list, records.slice(index))
+      throw error
+    }
+  }
+  if (records.length) await writeAtomic(list, [])
 }

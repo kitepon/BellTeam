@@ -5,8 +5,8 @@ import { existsSync } from 'node:fs'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { cloneSessionName, createCloneManager, FOLD_SETTLE_MS } from '../src/seat-clones/manager.mjs'
-import { addWorktree, capture, cleanup, createWorkspace, hasArtifacts, integrate, outDir } from '../src/seat-clones/workspace.mjs'
+import { cloneSessionName, createCloneManager, FOLD_SETTLE_MS, IDLE_STANDBY_MS } from '../src/seat-clones/manager.mjs'
+import { addWorktree, capture, cleanup, createWorkspace, hasArtifacts, inspect, integrate, outDir, recycle, retained } from '../src/seat-clones/workspace.mjs'
 
 const sh = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8' })
 const temp = async t => {
@@ -268,7 +268,7 @@ async function harness(t) {
     },
   }
   // The real workspace, with the integration outcome chosen by the test (merge behaviour is tested above).
-  ports.workspace = { META: '.bellteam-clone', createWorkspace, capture, hasArtifacts, cleanup, remove: path => rm(path, { recursive: true, force: true }),
+  ports.workspace = { META: '.bellteam-clone', createWorkspace, capture, hasArtifacts, cleanup, inspect, retained, recycle, remove: path => rm(path, { recursive: true, force: true }),
     integrate: async (cloneDir, { manifest, merge } = {}) => {
       if (!existsSync(cloneDir)) return { gone: true, worktrees: [], retained: false }
       if (!manifest) return null
@@ -383,8 +383,9 @@ test('a clone folds only when idle with every task ended, merges and records its
   assert.deepEqual(world.notes.map(note => note.taskKey), ['p/x/1', 'p/x/2'])
   assert.match(world.notes[0].text, /Merged clone\/x abc into feature\./u)
   assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
-  assert.deepEqual(manager.listActive('bot-a'), [])
+  assert.equal(manager.listActive('bot-a')[0].state, 'standby')
   world.status = { state: 'absent', turn: 'unknown' }
+  await sweep()
   await sweep()
   assert.equal(manager.listActiveClones().length, 0)
 })
@@ -516,7 +517,9 @@ test('the latest global stop or resume wins and the value given at child start r
 })
 
 test('a turn that starts during the fold returns the clone to running; an unconfirmed stop is forced later', async t => {
-  const { world, manager, offer, sweep } = await harness(t)
+  const { world, manager, offer, sweep, ports } = await harness(t)
+  // Settling cannot read the workspace, so the normal fold runs.
+  ports.workspace.inspect = async () => { throw new Error('unreadable') }
   await offer('p/x/1')
   world.tasks['p/x/1'] = done
   world.status = idle
@@ -719,13 +722,140 @@ test('end to end with the real workspace: a finished clone is merged, noted and 
   world.tasks['p/x/1'] = done
   world.status = idle
   await sweep()
+  // Integrated at once; the seat and its folder stay, the worktree and merged branch are gone.
+  assert.equal(await readFile(join(repo, 'new.txt'), 'utf8'), 'n\n')
+  assert.equal(existsSync(made.worktreePath), false)
+  assert.equal(sh(repo, 'branch', '--list', made.branch), '')
+  assert.equal(existsSync(join(cloneDir, '.bellteam-clone', 'CLONE_TASK.md')), true)
   world.status = { state: 'absent', turn: 'unknown' }
+  await sweep()
   await sweep()
   assert.equal(await readFile(join(repo, 'new.txt'), 'utf8'), 'n\n')
   assert.equal(await readFile(join(dir, 'work', 'clone-out', id, 'report.md'), 'utf8'), 'r')
   assert.equal(existsSync(cloneDir), false)
   assert.match(world.notes[0].text, /Merged clone\/.+ into feature\./u)
   assert.deepEqual(manager.listActiveClones(), [])
+})
+
+// The manager's standby timer, fired by the test instead of by time.
+function timers(ports) {
+  const armed = new Map()
+  let ids = 0
+  ports.setTimer = (run, delay) => { armed.set(++ids, { run, delay }); return ids }
+  ports.clearTimer = id => armed.delete(id)
+  return armed
+}
+async function finishedClone(t, prepare = () => {}) {
+  const made = await harness(t)
+  const armed = timers(made.ports)
+  prepare(made)
+  const manager = await createCloneManager(made.ports)
+  made.world.clock += 60_000
+  await manager.dispatch({ botId: 'bot-a', mainRunning: true, readyTasks: [{ taskKey: 'p/x/1', conflict: 'clear' }] })
+  await manager.settled()
+  await manager.bind({ sessionName: own, taskKey: 'p/x/1' })
+  await manager.confirm({ sessionName: own, taskKey: 'p/x/1', verified: true })
+  made.world.tasks['p/x/1'] = done
+  made.world.status = idle
+  const state = () => manager.listActive('bot-a')[0]?.state
+  const finish = async (turnId = 't1') => { await manager.onCloneTurn({ sessionName: own, turnId, outcome: 'completed', answer: '' }); await manager.settled() }
+  const offer = async key => {
+    const result = await manager.dispatch({ botId: 'bot-a', mainRunning: true, nudgePrompt: 'NUDGE', readyTasks: [{ taskKey: key, conflict: 'clear' }] })
+    await manager.settled()
+    return result
+  }
+  return { ...made, manager, armed, state, finish, offer }
+}
+
+test('the turn end integrates at once; the standby clone is reused without pacing and torn down after 90 s', async t => {
+  const { world, manager, armed, state, finish, offer } = await finishedClone(t)
+  await finish()
+  assert.equal(state(), 'standby')
+  assert.equal(world.notes.length, 1)
+  assert.match(world.notes[0].text, /integrated: ended/u)
+  assert.deepEqual(manager.resolveTarget('bot-a', first), { route: 'clone', sessionName: own })
+  assert.deepEqual([...armed.values()].map(timer => timer.delay), [IDLE_STANDBY_MS])
+  assert.deepEqual((await manager.held({ botId: 'bot-a', readyKeys: ['p/x/2'] })).openKeys, ['p/x/2'])
+  assert.equal((await offer('p/x/2')).spawnedCloneId, first)
+  assert.equal(state(), 'running')
+  assert.equal(armed.size, 0)
+  assert.equal(world.launches.length, 1)
+  assert.deepEqual(world.sent, [own])
+  await manager.bind({ sessionName: own, taskKey: 'p/x/2' })
+  world.tasks['p/x/2'] = done
+  await finish('t2')
+  assert.equal(state(), 'standby')
+  // An Owner message answered in standby restarts the clock.
+  world.clock += 50_000
+  await finish('t3')
+  const fire = async () => { for (const [id, timer] of armed) { armed.delete(id); timer.run() } await manager.settled() }
+  world.clock += 60_000
+  await fire()
+  assert.equal(state(), 'standby')
+  await finish('t4')
+  world.clock += IDLE_STANDBY_MS
+  await fire()
+  assert.equal(state(), undefined)
+})
+
+test('settling never commits on a live seat: dirty, raced or refused work goes back or folds', async t => {
+  let inspected
+  const raced = await finishedClone(t, ({ ports }) => {
+    ports.workspace.inspect = async () => { inspected?.(); return { worktrees: [], repositories: [], files: [], skipped: [] } }
+  })
+  // A turn that starts and ends during the read is seen although settling holds the lock.
+  inspected = () => { inspected = null; void raced.manager.onCloneTurn({ sessionName: own, turnId: 'raced', outcome: 'completed', answer: '' }) }
+  raced.world.tasks['p/x/1'] = done
+  await raced.manager.tick()
+  await raced.manager.settled()
+  // Back to running, then settled again by the raced turn itself.
+  assert.equal(raced.state(), 'standby')
+  assert.equal(raced.world.notes.length, 1)
+
+  const dirty = await finishedClone(t, ({ ports }) => {
+    ports.workspace.inspect = async () => ({ worktrees: [{ dirty: true, commits: [] }], repositories: [], files: [], skipped: [] })
+  })
+  await dirty.finish()
+  assert.notEqual(dirty.state(), 'standby')
+
+  const unrecyclable = await finishedClone(t, ({ ports }) => { ports.workspace.recycle = async () => { throw new Error('old body') } })
+  await unrecyclable.finish()
+  assert.equal(unrecyclable.state(), undefined)
+  assert.match(unrecyclable.world.notes.at(-1).text, /folded/u)
+})
+
+test('a stop tears a standby clone down and a refused reuse send returns it to standby', async t => {
+  const refused = await finishedClone(t, ({ ports }) => {
+    ports.execution.sendClone = async () => { throw Object.assign(new Error('wait'), { code: 'BOT_RATE_LIMIT_WAIT' }) }
+  })
+  await refused.finish()
+  assert.equal((await refused.offer('p/x/2')).spawnedCloneId, first)
+  assert.equal(refused.state(), 'standby')
+  await refused.manager.stopAll()
+  assert.equal(refused.state(), undefined)
+})
+
+test('recycle removes nothing when any worktree changed, and a reused clone takes a new branch name', async t => {
+  const dir = await temp(t)
+  const repo = await repository(dir)
+  const cloneDir = join(dir, 'work', '.clones', 'c9')
+  await createWorkspace(cloneDir, 'task')
+  const clean = await addWorktree(cloneDir, repo, 'main')
+  const changed = await addWorktree(cloneDir, repo, 'main')
+  await change(clean.worktreePath, 'work\n', 'work')
+  await writeFile(join(changed.worktreePath, 'a.txt'), 'dirty\n')
+  const manifest = await inspect(cloneDir)
+  assert.deepEqual(manifest.worktrees.map(record => record.dirty ?? false), [false, true])
+  assert.equal(sh(repo, 'log', '--oneline', changed.branch).trim().split('\n').length, 1)
+  await assert.rejects(recycle(cloneDir, { manifest }), { code: 'CLONE_RECYCLE_UNSAFE' })
+  assert.equal(existsSync(clean.worktreePath), true)
+  sh(changed.worktreePath, 'checkout', '-q', 'a.txt')
+  await recycle(cloneDir, { manifest: await inspect(cloneDir) })
+  assert.equal(existsSync(clean.worktreePath), false)
+  assert.equal(existsSync(cloneDir), true)
+  // The unmerged branch survives and its name is not taken again.
+  assert.match(sh(repo, 'branch', '--list', clean.branch), /clone\/c9-repo/u)
+  assert.equal((await addWorktree(cloneDir, repo, 'main')).branch, 'clone/c9-repo-2')
 })
 
 test('session names stay inside the Aiterm limit', () => {

@@ -1,6 +1,6 @@
 // The neighbors of createCloneManager, as effects of the Body (seat-clones README §3). The child is the server uid and cannot
 // write a Bot project, so the workspace runs in the Body as the seat user.
-import { hasArtifacts, META } from './workspace.mjs'
+import { hasArtifacts, META, retained } from './workspace.mjs'
 
 export function createChildPorts(effect) {
   return {
@@ -18,11 +18,13 @@ export function createChildPorts(effect) {
       releaseCloneDeliveries: (botId, cloneId) => effect('conversation.releaseCloneDeliveries', { botId, cloneId }),
     },
     workspace: {
-      META, hasArtifacts,
+      META, hasArtifacts, retained,
       createWorkspace: (cloneDir, taskText) => effect('workspace.createWorkspace', { cloneDir, taskText }),
       capture: cloneDir => effect('workspace.capture', { cloneDir }),
       integrate: (cloneDir, options) => effect('workspace.integrate', { cloneDir, options }),
       cleanup: (cloneDir, options) => effect('workspace.cleanup', { cloneDir, options }),
+      inspect: cloneDir => effect('workspace.inspect', { cloneDir }),
+      recycle: (cloneDir, options) => effect('workspace.recycle', { cloneDir, options }),
       remove: cloneDir => effect('workspace.remove', { cloneDir }),
     },
   }
