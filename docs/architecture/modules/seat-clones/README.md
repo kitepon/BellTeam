@@ -170,7 +170,7 @@ flowchart LR
   Cache -->|"activeCounts()"| WG["work-graph effects (W7)"]
   Cache -->|"activeCounts()"| Bots["GET /api/bots<br/>activeCloneCount"]
   Cache -->|"watchActiveCounts(changedBotIds)"| WGF["work-graph facade (W1 wake-up)"]
-  Cache -->|"watchActiveCounts(changedBotIds)"| Ev["/api/events<br/>{topics:['queue'], botIds}"]
+  Cache -->|"watchActiveCounts(changedBotIds)"| Ev["/api/events<br/>{topics:['bots'], botIds}"]
 ```
 
 | Port | Contract |

@@ -204,7 +204,7 @@ Owner spec 2026-12-29 10:28 JST. One rule for all four OS (Apple iOS/Mac, Window
 
 ### 相関図 node
 
-- `total >= 2`: draw the same avatar twice. The back copy is offset **up and to the right** by `0.14 × S` on each axis; the front avatar stays exactly where it is. The front avatar has a 2 pt outline in the canvas color (same rounded shape, drawn above the back copy), so identical flat or initial-letter avatars stay two layers; it stays inside the blink ring at `S/2 + 5`. Never more than these 2 layers.
+- `total >= 2`: draw the same avatar twice. The back copy is offset **up and to the right** by `0.14 × S` on each axis and is drawn at `0.7` opacity; the front avatar stays exactly where it is. The front avatar has a 2 pt outline in the canvas color (same rounded shape, drawn above the back copy), so identical flat or initial-letter avatars stay two layers; it stays inside the blink ring at `S/2 + 5`. Never more than these 2 layers.
 - `total >= 3`: in addition, a `×<total>` badge centered on the bottom-right corner of the front avatar, drawn above the avatar and the name. `total = 2` has no badge.
 - Both layers and the badge move, fade, scale, dim (`linked` 0.55) and desaturate (stream drop) with the node.
 - Layout, `S`, collision, bounds, chip obstacles, hit area, ring and clock are unchanged. The back copy may reach into the 24 pt padding of `D`.
