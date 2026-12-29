@@ -727,6 +727,9 @@ test('end to end with the real workspace: a finished clone is merged, noted and 
   assert.equal(existsSync(made.worktreePath), false)
   assert.equal(sh(repo, 'branch', '--list', made.branch), '')
   assert.equal(existsSync(join(cloneDir, '.bellteam-clone', 'CLONE_TASK.md')), true)
+  const task = await readFile(join(cloneDir, '.bellteam-clone', 'CLONE_TASK.md'), 'utf8')
+  assert.match(task, /docs\/, memory and settings directly/u)
+  assert.doesNotMatch(task, /may not make|Do not edit docs/u)
   world.status = { state: 'absent', turn: 'unknown' }
   await sweep()
   await sweep()

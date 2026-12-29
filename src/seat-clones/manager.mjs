@@ -188,8 +188,9 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     'Declare your witness (todo independence witness declare) before todo start. Read a task\'s notes before starting it: earlier clone work may be on a branch.',
     'Create each worktree from the working copy whose branch the task belongs to; that branch is where your finished work is merged. Commit your work yourself.',
     `Close each task with todo done and evidence; for code, name the branch and commit SHA. Cite files in out/ as ${join(clone.bot.project, 'work', 'clone-out', clone.cloneId)}/...`,
-    'A change you may not make (Bot docs/, memory revision, settings) goes into out/ as a draft: note it on the task and todo retract. Never close it as done.',
-    'Do not edit docs, memory or files outside your folder. Never send the main seat (your own botId) a message or report.',
+    'Change the Bot\'s docs/, memory and settings directly, as the main seat would; change an existing doc with edits, not full content. Repository work stays in your worktrees, so it is merged.',
+    'update_self, restart_session and set_fast_mode act on the main seat, never on this clone. browser_* is not available to you: note a task that needs it and todo retract it.',
+    'Never send the main seat (your own botId) a message or report.',
   ].filter(Boolean).join('\n\n')
 
   // Only for a launch that certainly never started.
