@@ -21,30 +21,6 @@ export async function withMachineStreamWriteLock(path, work) {
   }
 }
 
-// conversation/machine-stream.md "Stored lines are slimmed": what a Claude line is stored as (null = not stored). Ingest and
-// scripts/compact-machine-stream.mjs share it; slimming a slimmed line gives the same string.
-const BACKGROUND = new Set(['thinking_tokens', 'hook_started', 'hook_response'])
-const SLIMMABLE = /tool_use_result|"image"|thinking_tokens|hook_started|hook_response/u
-export function slimLine(line, harness) {
-  if ((harness !== undefined && harness !== 'claude-machine') || !SLIMMABLE.test(line)) return line
-  let value
-  try { value = JSON.parse(line) } catch { return line }
-  if (value?.type === 'system' && BACKGROUND.has(value.subtype)) return null
-  if (value?.type !== 'user') return line
-  let changed = Object.hasOwn(value, 'tool_use_result')
-  delete value.tool_use_result
-  const content = value.message?.content
-  if (Array.isArray(content)) for (const block of content) {
-    if (block?.type !== 'tool_result' || !Array.isArray(block.content)) continue
-    block.content = block.content.map(part => {
-      if (part?.type !== 'image') return part
-      changed = true
-      return { type: 'text', text: `[image omitted: ${Math.ceil(JSON.stringify(part).length / 1024)} KB]` }
-    })
-  }
-  return changed ? JSON.stringify(value) : line
-}
-
 // Line reads of one state/machine-stream/<botId>.jsonl (conversation/machine-stream.md, "The body holds a window").
 // The file is append-only: every function reads a byte range and keeps nothing.
 const BLOCK = 1 << 20

@@ -3,11 +3,11 @@ import { appendFile, mkdir, readdir, stat } from 'node:fs/promises'
 import { EventEmitter } from 'node:events'
 import { join } from 'node:path'
 import { TimelineIndex, cardWindow, pageLimit } from './timeline-index.mjs'
-import { backward, forward, head, parseRecord, slimLine, withMachineStreamWriteLock } from './machine-stream-file.mjs'
+import { backward, forward, head, parseRecord, withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import displayRules from './machine-display-rules.json' with { type: 'json' }
 
 // A machine seat's stream-json as the chat log (conversation/machine-stream.md, a471).
-// Every line a page can draw is stored (slimmed: machine-stream-file.mjs); the view and the show/fold display are derived at read time.
+// Every line is stored unchanged; the view and the show/fold display are derived at read time.
 const fail = code => Object.assign(new Error(code), { code })
 const NO_REQUESTS = new Map()
 const ROW_TEXT_MAX = 20000 // the whole text of a result for the try; the raw line stays available by seq
@@ -341,7 +341,7 @@ export class MachineStream {
       // Only the newest records are read (the file is never read whole); a torn last line is dropped by parseRecord.
       const { records, toolRun, floor, anchor } = await this.back(path, (await stat(path)).size, () => 1, this.window)
       // A trailing batch without its cursor was torn: cut it so the cursor and the events never disagree.
-      while (records.length && records.at(-1).cursor_after === null) records.pop()
+      while (records.length && records.at(-1).type === 'line' && records.at(-1).cursor_after === null) records.pop()
       const bot = this.bot(botId)
       bot.floor = bot.initFloor = floor; bot.seq = floor; bot.toolRun = toolRun
       if (ACP_HARNESSES.has(anchor?.harness)) bot.acp = advanceAcp(null, anchor)
@@ -523,9 +523,8 @@ export class MachineStream {
     if (!next) return { status: 'resync', cursor: stored?.cursor ?? null }
     const at = this.now(), records = []
     let seq = bot.seq
-    const kept = lines.map(line => slimLine(line, harness)).filter(line => line !== null)
-    kept.forEach((line, i) => records.push({ seq: ++seq, type: 'line', at, session, launch_id, cursor_after: i === kept.length - 1 ? cursor_after : null, line, ...(harness === undefined ? {} : { harness }) }))
-    if (!kept.length && stored?.cursor !== cursor_after) records.push({ seq: ++seq, type: 'cursor', at, session, launch_id, cursor_after, ...(harness === undefined ? {} : { harness }) })
+    lines.forEach((line, i) => records.push({ seq: ++seq, type: 'line', at, session, launch_id, cursor_after: i === lines.length - 1 ? cursor_after : null, line, ...(harness === undefined ? {} : { harness }) }))
+    if (!lines.length && stored?.cursor !== cursor_after) records.push({ seq: ++seq, type: 'cursor', at, session, launch_id, cursor_after })
     if (ACP_HARNESSES.has(harness)) {
       let staged = bot.acp ? { ...bot.acp } : null
       for (const record of records) if (record.type === 'line') staged = advanceAcp(staged, record, true)
