@@ -1704,6 +1704,24 @@ test('GF-02: the port aborts a fork by sessionName, not botId (gw-fork-stop-key)
   assert.deepEqual(stops, ['f1'])
 })
 
+test('an abort whose driver.stop rejects (CDP gone) is not an uncaught exception (gw-stop-reject)', async () => {
+  const ac = new AbortController()
+  const driver = { run: async () => { ac.abort(); await new Promise(resolve => setTimeout(resolve, 10)); return { state: 'stopped' } }, stop: async () => { throw new Error('BROWSER_CDP_CLOSED') } }
+  const port = createGeminiWebSeatPort({ driver, instructions: async () => '' })
+  await assert.rejects(port.run({ botId: 'b', sessionName: 'f1', mode: 'fork', text: 'q', signal: ac.signal }), { code: 'ABORT_ERR' })
+})
+
+test('a stop outside driver.run is not lost: context read and auto-login, main and fork (gw-stop-early)', async () => {
+  for (const [mode, at] of [['main', 'context'], ['fork', 'context'], ['main', 'returned'], ['main', 'login-ok'], ['main', 'login-failed']]) {
+    const ac = new AbortController(), calls = []
+    const driver = { run: async () => { calls.push('run'); if (at === 'returned') ac.abort(); return { state: 'awaiting_login' } }, stop: async () => {} }
+    const port = createGeminiWebSeatPort({ driver, instructions: async () => { if (at === 'context') ac.abort(); return '' }, requestLogin: async () => { calls.push('pane') },
+      ensureGoogleLogin: async () => { calls.push('login'); ac.abort(); return { ok: at === 'login-ok' } } })
+    await assert.rejects(port.run({ botId: 'b', sessionName: 's', mode, text: 'q', signal: ac.signal }), { code: 'ABORT_ERR' })
+    assert.deepEqual(calls, { context: [], returned: ['run'], 'login-ok': ['run', 'login'], 'login-failed': ['run', 'login'] }[at], mode + ' ' + at)
+  }
+})
+
 test('gw70-ja-model-names: localized Japanese Task model names map to the English ids; unknown names stay as shown', () => {
   assert.deepEqual(['説明文\nヘリウム', '説明文\n4 カーボン', '説明文\nネオン\n新機能', 'コード向け\n4 | ハイドロジェン'].map(text => modelOf({ text }).id), ['helium', '4-carbon', 'neon', '4-hydrogen'])
   assert.equal(modelOf({ text: '説明文\nXenon' }).id, 'xenon')
