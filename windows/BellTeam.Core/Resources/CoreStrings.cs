@@ -1136,4 +1136,11 @@ internal static class CoreStrings
     public static string SettingsStatus_Detail_Memory => Get("SettingsStatus_Detail_Memory");
     public static string SettingsStatus_Title_JobTitles => Get("SettingsStatus_Title_JobTitles");
     public static string SettingsStatus_Detail_JobTitles => Get("SettingsStatus_Detail_JobTitles");
+    public static string CloneChat_All => Get("CloneChat_All");
+    public static string CloneChat_Main => Get("CloneChat_Main");
+    public static string CloneChat_Tab(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_Tab"), a0);
+    public static string CloneChat_TabUnnumbered => Get("CloneChat_TabUnnumbered");
+    public static string CloneChat_Name(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_Name"), a0, a1);
+    public static string CloneChat_NameUnnumbered(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_NameUnnumbered"), a0);
+    public static string CloneChat_SendTo(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("CloneChat_SendTo"), a0);
 }

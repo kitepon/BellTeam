@@ -2,8 +2,10 @@ namespace BellTeam.Core;
 
 // Mac ConversationTimelineState.PendingSend: the owner's own message shown from the moment the send starts.
 // The server history stays the source of truth: the echo is only an overlay and is dropped once the accepted id shows up in it.
-public sealed record PendingSend(string Id, string Body, int ImageCount, DateTimeOffset At, string? AcceptedId = null, ReplyReference? ReplyTo = null)
+public sealed record PendingSend(string Id, string Body, int ImageCount, DateTimeOffset At, string? AcceptedId = null, ReplyReference? ReplyTo = null, MessageSeat? ToSeat = null)
 {
+    // The tab an echo belongs to: All shows every one, 本体 those to the main seat, a clone tab its own.
+    public bool InSeat(string? seat) => seat is null || (seat == CloneChat.Main ? ToSeat is null : ToSeat?.CloneId == seat);
     public const string IdPrefix = "local-pending-";
     public static string NewId() => IdPrefix + Guid.NewGuid().ToString("D").ToUpperInvariant();
     public static bool IsLocal(string id) => id.StartsWith(IdPrefix, StringComparison.Ordinal);
@@ -13,7 +15,7 @@ public sealed record PendingSend(string Id, string Body, int ImageCount, DateTim
     {
         Id = Id, At = At, Kind = "message", Direction = "outgoing", Message = Body,
         Image = ImageCount > 0 ? true : null, ImageCount = ImageCount > 0 ? ImageCount : null,
-        Delivery = AcceptedId is null ? "submitting" : "accepted", ReplyTo = ReplyTo
+        Delivery = AcceptedId is null ? "submitting" : "accepted", ReplyTo = ReplyTo, ToSeat = ToSeat
     };
 
     // Mac visibleMessages: the received history, then every echo whose accepted id the history does not have yet.

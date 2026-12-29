@@ -1166,4 +1166,11 @@ AIの種類: {7}
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>役職</value><comment> | sites: job-titles (c08) | ja chars: 2</comment></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>役職ごとの決まりと、変更の申請</value><comment> | sites: job-titles (c08) | ja chars: 15</comment></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCPの一覧と個人用の追加</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>すべて</value><comment> | sites: CloneChat (1-on-1 clone tabs and speaker headers; 分身 = clone of the AI member)</comment></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>本体</value><comment> | sites: CloneChat (1-on-1 clone tabs and speaker headers; 分身 = clone of the AI member)</comment></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>分身{0}</value><comment> | sites: CloneChat (1-on-1 clone tabs and speaker headers; 分身 = clone of the AI member)</comment></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>分身</value><comment> | sites: CloneChat (1-on-1 clone tabs and speaker headers; 分身 = clone of the AI member)</comment></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0}（分身{1}）</value><comment> | sites: CloneChat (1-on-1 clone tabs and speaker headers; 分身 = clone of the AI member)</comment></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0}（分身）</value><comment> | sites: CloneChat (1-on-1 clone tabs and speaker headers; 分身 = clone of the AI member)</comment></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>送信先: {0}</value><comment> | sites: CloneChat (1-on-1 clone tabs and speaker headers; 分身 = clone of the AI member)</comment></data>
 </root>
