@@ -6,7 +6,7 @@
 flowchart TD
   Http["HTTP認証"] --> Owner["members.owner-http<br/>Owner profile / user-rules"]
   Read["通常MCPの2読取"] --> Member["members.profiles-mcp"]
-  BotWrite["通常MCP update_user_rules<br/>text"] --> BotSave["profiles-mcp: before=現在値, after=正規化text<br/>→ members rules.botUpdate actor=bot, before固定<br/>（instructionは呼出Botの直接会話の最新Owner発言、有れば）"]
+  BotWrite["通常MCP update_user_rules<br/>text"] --> BotSave["profiles-mcp: before=現在値, after=正規化text<br/>→ members rules.botUpdate actor=bot, before固定<br/>（instructionは呼出席宛て（本体はto_seatなし、分身はto_seatがその分身）の直接会話の最新Owner発言、有れば）"]
   BotSave -->|"現在値≠before"| Changed["USER_RULES_CHANGED 409<br/>読み直して出し直す"]
   Dedicated["登録された専用owner MCP"] --> Rules["mcp-owner-tools<br/>全文update_user_rules"]
   Owner --> Save["OwnerProfile/UserRulesへ保存<br/>rules.update actor=owner"]

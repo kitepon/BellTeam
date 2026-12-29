@@ -14,7 +14,6 @@ const NEVER_ADDED = /NOT_FOUND|NOT_ADDED|NOT_CONNECTED/i
 // Lattice answers a missing connection as code CONNECTION_INVALID with the cause only in message/detail.reason, so all three are read.
 const refusalText = out => [out.reason, out.value?.result?.message, out.value?.result?.detail?.reason].filter(Boolean).join(' ')
 const fail = (code, status) => Object.assign(new Error(code), { code, status })
-const cloneRefused = () => fail('CLONE_MAIN_MUTATION_REFUSED', 403)
 const tailOf = (stdout = '', stderr = '') => (stdout.trim() || stderr.trim()).split('\n').slice(-20).join('\n').slice(-4096)
 
 export class ProcessWaitHost {
@@ -53,11 +52,12 @@ export class ProcessWaitHost {
     if (typeof command !== 'string' || !command.length || command.length > 8000) throw fail('PROCESS_WAIT_INVALID', 400)
     if (!Number.isInteger(checkAfterMinutes) || checkAfterMinutes < 1) throw fail('PROCESS_WAIT_INVALID', 400)
     if (!validConnect(connect)) throw fail('PROCESS_WAIT_CONNECT_REQUIRED', 400)
-    if (clone && !clone.taskKeys.includes(`${connect.project}/${connect.plan}/${connect.task}`)) throw cloneRefused()
+    // Only a wait on the clone's own task belongs to it (cancelClone, clone_stopped, Lattice process_wait_own); any other is saved as the main seat's and outlives the clone.
+    const own = clone?.taskKeys.includes(`${connect.project}/${connect.plan}/${connect.task}`)
     const bot = this.registry.get(ownerId)
     if (!bot) throw fail('BOT_NOT_FOUND', 404)
     const now = this.now()
-    const record = { id: `pw-${randomUUID()}`, name, ownerId, bootId: this.bootId, startedAt: now.toISOString(), checkAfter: addMinutes(now, checkAfterMinutes), leaseCount: 1, revision: 0, connect: { ...connect }, command, pgid: null, status: 'connecting', told: false, settleAttempts: 0, lastLatticeOutcome: null, tail: '', project: bot.project, ...(clone && { cloneId: clone.cloneId, cwd: clone.cloneDir }) }
+    const record = { id: `pw-${randomUUID()}`, name, ownerId, bootId: this.bootId, startedAt: now.toISOString(), checkAfter: addMinutes(now, checkAfterMinutes), leaseCount: 1, revision: 0, connect: { ...connect }, command, pgid: null, status: 'connecting', told: false, settleAttempts: 0, lastLatticeOutcome: null, tail: '', project: bot.project, ...(own && { cloneId: clone.cloneId, cwd: clone.cloneDir }) }
     this.records.set(record.id, record)
     this.save()
     // A stop that arrives while the add is in flight is applied here, instead of spawning.
@@ -151,30 +151,29 @@ export class ProcessWaitHost {
     return confirmed
   }
 
-  owned(ownerId, id, clone) {
+  owned(ownerId, id) {
     const record = this.records.get(id)
     if (!record || record.ownerId !== ownerId) throw fail('PROCESS_WAIT_NOT_FOUND', 404)
-    if (clone && record.cloneId !== clone.cloneId) throw cloneRefused()
     return record
   }
 
-  list({ ownerId, clone, includeClosed = false }) {
+  list({ ownerId, includeClosed = false }) {
     const now = this.now()
-    return { waits: [...this.records.values()].filter(r => r.ownerId === ownerId && (!clone || r.cloneId === clone.cloneId) && (includeClosed || r.status !== 'closed')).map(r => view(r, now, this.jobs.has(r.id))) }
+    return { waits: [...this.records.values()].filter(r => r.ownerId === ownerId && (includeClosed || r.status !== 'closed')).map(r => view(r, now, this.jobs.has(r.id))) }
   }
 
-  async extend({ ownerId, fork, clone, id, checkAfterMinutes }) {
+  async extend({ ownerId, fork, id, checkAfterMinutes }) {
     if (fork) throw fail('PROCESS_WAIT_FORK_FORBIDDEN', 403)
     if (!Number.isInteger(checkAfterMinutes) || checkAfterMinutes < 1) throw fail('PROCESS_WAIT_INVALID', 400)
-    const record = this.owned(ownerId, id, clone)
+    const record = this.owned(ownerId, id)
     if (!['running', 'needs_decision'].includes(record.status) || !this.jobs.has(id)) throw fail('PROCESS_WAIT_NOT_EXTENDABLE', 409)
     this.move(record, 'running', { checkAfter: addMinutes(this.now(), checkAfterMinutes), leaseCount: record.leaseCount + 1, decisionRequestedAt: null, decisionNotified: false })
     return { wait: view(record, this.now(), true) }
   }
 
-  async cancel({ ownerId, fork, clone, id, reason }) {
+  async cancel({ ownerId, fork, id, reason }) {
     if (fork) throw fail('PROCESS_WAIT_FORK_FORBIDDEN', 403)
-    const record = this.owned(ownerId, id, clone)
+    const record = this.owned(ownerId, id)
     if (!ACTIVE.includes(record.status)) throw fail('PROCESS_WAIT_NOT_ACTIVE', 409)
     const stopConfirmed = await this.cancelRecord(record, reason || 'cancelled by owner', true)
     return { id, status: record.status, stopConfirmed }
