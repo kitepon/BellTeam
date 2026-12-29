@@ -291,6 +291,34 @@ public sealed class WorkGraphCanvas : Control
         var tile = R(avatar); var corner = tile.Width * 0.31;
         using (context.PushOpacity(node.Working ? 1 : 0.55))
         {
+            // behavior-spec "Active clones": the same avatar once more behind, up and right, then a canvas outline so two flat tiles stay two.
+            if (node.ActiveCloneCount >= 1)
+            {
+                using (context.PushOpacity(0.7)) DrawTile(tile.Translate(new Vector(0.14 * tile.Width, -0.14 * tile.Width)));
+                context.DrawRectangle(null, new Pen(WorkGraphText.Canvas, 2), tile.Inflate(1), corner + 1, corner + 1);
+                context.DrawRectangle(WorkGraphText.Canvas, null, tile, corner, corner); // the front tile looks as it does alone, without the back copy showing through
+            }
+            DrawTile(tile);
+        }
+        if (IsFocused && FocusedMember == node.BotId)
+        {
+            var focus = new Rect(tile.X - 6, tile.Y - 6, tile.Width + 12, tile.Height + 12);
+            context.DrawRectangle(null, new Pen(BellTheme.Violet, 2), focus, corner + 6, corner + 6);
+        }
+        if (!Model.NameHidden(body, now)) DrawName(context, node, nameFrame);
+        // ×total from three seats on, centered on the front tile's bottom-right corner, over the name.
+        if (node.ActiveCloneCount >= 2)
+        {
+            using var dim = context.PushOpacity(node.Working ? 1 : 0.55);
+            var text = new FormattedText(CloneCount.Badge(node.ActiveCloneCount)!, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, WorkGraphText.Letter, 11, Brushes.White);
+            var width = Math.Max(text.Width + 10, text.Height + 2); var height = text.Height + 2;
+            var capsule = new Rect(tile.Right - width / 2, tile.Bottom - height / 2, width, height);
+            context.DrawRectangle(Solid(Tint(BellColors.Accent("violet"))), new Pen(WorkGraphText.Canvas, 1.5), capsule, height / 2, height / 2);
+            context.DrawText(text, new Point(capsule.X + (width - text.Width) / 2, capsule.Y + 1));
+        }
+
+        void DrawTile(Rect tile)
+        {
             using (context.PushClip(new RoundedRect(tile, corner)))
             {
                 var gradient = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = [new GradientStop(WorkGraphColors.Alpha(accent, 0.73), 0), new GradientStop(accent, 1)] };
@@ -306,17 +334,10 @@ public sealed class WorkGraphCanvas : Control
                 else
                 {
                     var letter = new FormattedText(slot.Failed ? "!" : StringInfo.GetNextTextElement(node.Name), CultureInfo.GetCultureInfo("ja-JP"), FlowDirection.LeftToRight, WorkGraphText.Letter, tile.Width * 0.42, Brushes.White);
-                    context.DrawText(letter, new Point(tile.X + (tile.Width - letter.Width) / 2, tile.Y + (tile.Height - letter.Height) / 2));
-                }
+                    context.DrawText(letter, new Point(tile.X + (tile.Width - letter.Width) / 2, tile.Y + (tile.Height - letter.Height) / 2));                }
             }
             context.DrawRectangle(null, new Pen(Solid(Colors.White, 0.7), 1), new Rect(tile.X + 0.5, tile.Y + 0.5, Math.Max(0, tile.Width - 1), Math.Max(0, tile.Height - 1)), corner, corner);
         }
-        if (IsFocused && FocusedMember == node.BotId)
-        {
-            var focus = new Rect(tile.X - 6, tile.Y - 6, tile.Width + 12, tile.Height + 12);
-            context.DrawRectangle(null, new Pen(BellTheme.Violet, 2), focus, corner + 6, corner + 6);
-        }
-        if (!Model.NameHidden(body, now)) DrawName(context, node, nameFrame);
     }
 
     /// <summary>A name with a 3 pt halo in the canvas colour, so a line or chip below it cannot cut through the letters (behavior-spec.md "Clearance").</summary>
@@ -503,7 +524,8 @@ public sealed class WorkGraphCanvas : Control
         {
             if (!Model.Bodies.TryGetValue(item.Id, out var body)) return null;
             var minutes = Math.Max(0, (int)((Model.Clock() - body.ActiveSince) / 60));
-            return body.Node.Working ? LinuxStrings.WorkGraphView_Describe_1(body.Node.Name, minutes) : LinuxStrings.WorkGraphView_Describe_2(body.Node.Name);
+            var said = body.Node.Working ? LinuxStrings.WorkGraphView_Describe_1(body.Node.Name, minutes) : LinuxStrings.WorkGraphView_Describe_2(body.Node.Name);
+            return CloneCount.Badge(body.Node.ActiveCloneCount) is { } total ? $"{said}、{total}" : said;
         }
         if (!Model.Lines.TryGetValue(item.Id, out var line)) return null;
         string Name(string id) => Model.Bodies.TryGetValue(id, out var body) ? body.Node.Name : id;
