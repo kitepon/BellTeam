@@ -89,7 +89,7 @@ flowchart LR
 
 **Rules for every change of `detail`.** Leaving `settings` always ends it (`EndSettings`), so a hidden approve panel cannot take a join link. Every change updates `PushRouter.Viewing`, so notifications are suppressed only for the conversation on screen.
 
-**Native WebView.** The workspace panel draws above Avalonia content. While a sheet, gallery, startup view, alert or menu overlaps it, the native view is hidden and not destroyed.
+**Native WebView.** The workspace panel draws above Avalonia content. While a sheet, gallery, startup view, alert or menu overlaps it, the native view is hidden and not destroyed. The page header above the panel is dropped while the finished main frame is the panel with its own × (workspace README "App frames"; `WorkspacePanelPage.HeaderHidden`); the × closes the page, and Back walks the panel's page history before closing it.
 
 **Compact.** Approvals, chart and detailed settings keep `Compact = true` at both widths, so a resize never needs a rebuild.
 
