@@ -93,12 +93,15 @@ export function createMemberProfileApi({ bots, transport, administration, memory
       const current = []
       // SC6 (seat-clones README): display only; a Bot without active clones has no key.
       const cloneCounts = seatClones?.activeCounts?.() ?? {}
+      const addressable = seatClones?.addressableClones?.() ?? {}
       for (const item of list) {
         const state = listingState(item.id)
         if (state === 'absent') continue
         if (state === 'pending') { item.deleting = true; item.online = false }
         item.currentWork = readCurrentWork(transport, state === 'active' ? bots.get(item.id) : null)
         if (!item.deleting && cloneCounts[item.id] >= 1) item.activeCloneCount = cloneCounts[item.id]
+        // clone-chat.md: only the two public keys; sessionName never leaves the Body.
+        if (!item.deleting && addressable[item.id]?.length) item.clones = addressable[item.id].map(({ cloneId, number }) => ({ cloneId, ...(number ? { number } : {}) }))
         // Bot DTO 'account' (harness-accounts.md): absent when the body or the engine has no accounts.
         const account = readSeatAccount(transport, item.id)
         if (account !== undefined) item.account = state === 'active' ? account : null
