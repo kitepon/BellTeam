@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { SEAT_COMMANDS, checkSeatArgs } from './cli.mjs'
-import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeRunReads, NOTE_REFUSALS } from '../lattice-protocol.mjs'
+import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeItem, latticeRunReads, NOTE_REFUSALS } from '../lattice-protocol.mjs'
 import { todoStartTarget, todoRetractTarget } from './add-gate.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
@@ -330,6 +330,13 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     listRefresh = { controller, completion }
   }
 
+  async function offload(id, args, options) {
+    const result = await cli.offload(id, args, options)
+    const answer = parse(result.stdout) ?? parse(result.stderr)
+    if (result.exitCode === 0 && answer) return { answer }
+    return { refused: typeof answer?.code === 'string' ? answer.code : latticeCliCode(result.exitCode, result.stderr) }
+  }
+
   const api = {
     epoch,
     resumeListRefresh() { listPaused = false },
@@ -392,6 +399,29 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       try { return await Promise.race([readChart(projectId, effect, limit.signal), late]) } finally { clearTimeout(timer) }
     },
     // One page of the closed trees' finished cards, read from Lattice only now (README L24, a457); nothing is kept, so a closed card never sits in the memo.
+    // L31, port `lattice-retention`: a Lattice refusal is returned as its code.
+    async 'retention.charts'() {
+      return { project_ids: (await cli.list()).map(row => row.id) }
+    },
+    async 'retention.list'({ project_id: id, before }) {
+      const { answer, refused } = await offload(id, ['list', '--before', before, '--json'])
+      if (refused === 'STORE_UNINITIALIZED') return { items: [] }
+      return refused ? { refused } : { items: answer.plans.map(plan => ({ item_id: `${id}#${plan.plan_key}`, bytes: plan.bytes, in_git: plan.in_git })) }
+    },
+    async 'retention.export'({ item_id: item, to }) {
+      const { projectId, plan } = latticeItem(item)
+      const { answer, refused } = await offload(projectId, ['export', '--plan', plan, '--to', to, '--json'], { limitMs: 30 * 60_000 })
+      return refused ? { refused } : { digest: answer.digest }
+    },
+    async 'retention.remove'({ item_id: item, digest, before, in_git: inGit }) {
+      const { projectId, plan } = latticeItem(item)
+      // `--commit-store` must be the last argument (Lattice reads it there).
+      const args = ['remove', '--plan', plan, ...digest !== undefined ? ['--digest', digest] : ['--delete', '--before', before], '--json', ...inGit ? ['--commit-store'] : []]
+      const { answer, refused } = await offload(projectId, args, { limitMs: 10 * 60_000, write: true })
+      const memo = memos.get(projectId)
+      if (memo) memo.dirty = true
+      return refused ? { refused } : { outcome: answer.outcome, ...answer.state && { state: answer.state }, ...answer.removed && { digest: answer.removed.digest } }
+    },
     async history({ projectId, before, limit }, effect) {
       await mustExist(projectId)
       await rosterReader(effect)()
@@ -732,6 +762,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const out = parse(result.stdout)
     const value = out !== undefined ? out : result.stdout.trim() === '' ? parse(result.stderr) : undefined
     if (read && value?.code === 'CHART_NOT_FOUND') forget(projectId)
+    // L31: Lattice names `todo archive restore`, which a seat is refused (K5); say where the copy is instead.
+    if (value?.code === 'PLAN_STORED_ELSEWHERE') value.detail = { ...value.detail, next_action: `Data retention moved this plan's details to the Owner's retention destination (export digest ${value.detail?.removed?.digest}). A seat cannot restore it; titles, state and dates stay in todo display history.` }
     // Delivery never changes the seat's result; its failures stay unacked in Lattice and are re-listed later.
     // A seat's own `todo notice list|ack` is not a release write: its notices are that seat's reading, never sent or acked here.
     if (effect && !read && result.exitCode === 0 && !(args[0] === 'todo' && args[1] === 'notice')) {

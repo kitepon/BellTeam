@@ -1,8 +1,8 @@
 export const LATTICE_PROTOCOL_VERSION = 1
 export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note'])
+export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
-export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state'])
+export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export'])
 export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'turns.workingSince', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind'])
 // A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
 export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
@@ -53,6 +53,28 @@ const validInvocation = value => str(value) && /^[\x21-\x7e]{1,128}$/u.test(valu
 const validTaskKey = value => str(value) && value.split('/').length === 3 && validId(value.split('/')[0]) && value.split('/').slice(1).every(validRef)
 const cloneTask = value => latticeObject(value, ['taskKey', 'sessionName']) && validTaskKey(value.taskKey) && str(value.sessionName) && CLONE_SESSION.test(value.sessionName)
 const conflictValue = value => value === 'clear' || value === 'unjudged' || latticeObject(value, ['conflictsWith']) && list(value.conflictsWith, validTaskKey)
+// L31: an item is one archived plan, `<project_id>#<plan_key>`.
+export const latticeItem = value => {
+  const parts = str(value) ? value.split('#') : []
+  return parts.length === 2 && validId(parts[0]) && validRef(parts[1]) ? { projectId: parts[0], plan: parts[1] } : null
+}
+const absolute = value => str(value) && value.startsWith('/') && value.length <= 4096 && !value.includes('\0')
+function retentionParams(method, params) {
+  if (method === 'retention.charts') return latticeObject(params, [])
+  if (method === 'retention.list') return latticeObject(params, ['project_id', 'before']) && validId(params.project_id) && str(params.before)
+  if (method === 'retention.export') return latticeObject(params, ['item_id', 'to']) && latticeItem(params.item_id) !== null && absolute(params.to)
+  return latticeObject(params, ['item_id', 'in_git'], ['digest', 'before']) && latticeItem(params.item_id) !== null && typeof params.in_git === 'boolean'
+    && Object.hasOwn(params, 'digest') !== Object.hasOwn(params, 'before') && str(params.digest ?? params.before)
+}
+function retentionResult(method, value) {
+  if (latticeObject(value, ['refused'])) return str(value.refused) && TOKEN_CODE.test(value.refused)
+  if (method === 'retention.charts') return latticeObject(value, ['project_ids']) && list(value.project_ids, validId)
+  if (method === 'retention.list') return latticeObject(value, ['items']) && list(value.items, item => latticeObject(item, ['item_id', 'bytes', 'in_git']) && latticeItem(item.item_id) !== null && count(item.bytes) && typeof item.in_git === 'boolean')
+  if (method === 'retention.export') return latticeObject(value, ['digest']) && str(value.digest)
+  return latticeObject(value, ['outcome'], ['state', 'digest']) && ['removed', 'gone', 'changed'].includes(value.outcome)
+    && (value.state === undefined || ['offloaded', 'deleted'].includes(value.state)) && (value.digest === undefined || strOrNull(value.digest))
+}
+const TOKEN_CODE = /^[A-Z][A-Z0-9_]{0,63}$/u
 function cloneParams(method, params) {
   if (method === 'clones.held') return latticeObject(params, ['botId', 'readyKeys', 'inProgressCloneTasks']) && sendText(params.botId, 128) && list(params.readyKeys, validTaskKey) && list(params.inProgressCloneTasks, cloneTask)
   if (method === 'clones.dispatch') return latticeObject(params, ['botId', 'mainRunning', 'allowSpawn', 'nudgePrompt', 'readyTasks', 'inProgressCloneTasks']) && sendText(params.botId, 128)
@@ -80,6 +102,7 @@ export function validateLatticeRequest(method, params, context) {
   check(latticeObject(context, ['generation']) && validLatticeGeneration(context.generation))
   check(LATTICE_METHODS.includes(method))
   if (['charts', 'deliver', 'blockers'].includes(method)) check(latticeObject(params, []))
+  else if (method.startsWith('retention.')) check(retentionParams(method, params))
   else if (method === 'nudge') {
     // {} = the child applies the reminder switches itself (README L13).
     check(latticeObject(params, [], ['projectIds']) && (!('projectIds' in params) || list(params.projectIds, validId) && new Set(params.projectIds).size === params.projectIds.length))
@@ -222,7 +245,7 @@ const connection = value => latticeObject(value, ['kind', 'state', 'reason', 'si
 // A card the others wait on (README L27): `ref` names an externals[] entry.
 const waiter = value => latticeObject(value, ['ref', 'reason', 'since']) && str(value.ref) && strOrNull(value.reason) && strOrNull(value.since)
 const card = value => latticeObject(value, ['id', 'plan', 'taskId', 'title', 'doneCondition', 'designMemo', 'state', 'lane', 'producer',
-  'startedAt', 'changedAt', 'blockedReason', 'depth'], ['phase', 'parent', 'doneAt', 'archived', 'counted', 'connections', 'waiters', 'addedBy', 'kind']) && (value.connections === undefined || list(value.connections, connection))
+  'startedAt', 'changedAt', 'blockedReason', 'depth'], ['phase', 'parent', 'doneAt', 'archived', 'counted', 'connections', 'waiters', 'addedBy', 'kind', 'stored']) && (value.stored === undefined || ['elsewhere', 'deleted'].includes(value.stored)) && (value.connections === undefined || list(value.connections, connection))
   && (value.waiters === undefined || list(value.waiters, waiter)) && (value.addedBy === undefined || str(value.addedBy))
   && (value.kind === undefined || ['task', 'bug'].includes(value.kind)) && ['id', 'plan', 'taskId', 'title'].every(key => str(value[key]))
   && [value.phase, value.parent, value.doneAt].every(item => item === undefined || strOrNull(item))
@@ -265,6 +288,7 @@ export function validateLatticeResult(method, value) {
     && str(value.at) && list(value.charts, summary))
   else if (method === 'chart') need(snapshot(value))
   else if (method === 'history') need(historyPage(value))
+  else if (method.startsWith('retention.')) need(retentionResult(method, value))
   else if (method === 'refresh') need(latticeObject(value, ['snapshots', 'nextRefreshMs']) && list(value.snapshots, snapshot) && count(value.nextRefreshMs))
   else if (method === 'tasks.state') need(latticeObject(value, ['states']) && plain(value.states) && Object.values(value.states).every(state => state === 'unknown'
     || latticeObject(state, ['status', 'openWait', 'holderSession', 'evidence']) && CARD_STATES.includes(state.status) && ['none', 'process_wait_own', 'other_wait'].includes(state.openWait)

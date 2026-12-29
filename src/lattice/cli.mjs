@@ -296,6 +296,12 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       }
       return moved
     },
+    // README L31: the offload port over one chart's archived plans. A removal is a write of the chart.
+    async offload(id, args, { limitMs, write = false } = {}) {
+      await mkdir(home, { recursive: true, mode: 0o700 })
+      const run = () => spawnOne(['todo', 'archive', ...args], home, envOf(id, { LATTICE_SEAT_ID: 'scheduler' }), limitMs)
+      return write ? writing(id, run) : run()
+    },
     async run({ id, args, env = {}, input = null, signal }) {
       checkSeatArgs(args, input)
       if (!LATTICE_PROJECT_ID.test(id)) throw latticeError('LATTICE_PROJECT_INVALID')

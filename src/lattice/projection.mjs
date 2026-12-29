@@ -206,7 +206,8 @@ export function projectHistory({ result, members = [] }) {
     // A finished card with a lane shows the lane's member, else the Bot that started it (the same rule as projectChart).
     cards.push({ id: `${plan}/${taskId}`, plan, taskId, title: text(task.title) ?? taskId, doneCondition: text(task.done_condition), designMemo: text(task.design_memo),
       state: status, lane, producer: lane ? assigned(lane) : text(started?.agent), startedAt: stamp(started?.at), changedAt: stamp(task.activity?.changed_at), blockedReason: null, depth: 0,
-      phase: null, parent: null, doneAt: stamp(task.finished_at) ?? stamp(task.done_at), archived: true, counted: false, connections: [], ...task.kind === 'bug' && { kind: 'bug' } })
+      phase: null, parent: null, doneAt: stamp(task.finished_at) ?? stamp(task.done_at), archived: true, counted: false, connections: [], ...task.kind === 'bug' && { kind: 'bug' },
+      ...['elsewhere', 'deleted'].includes(task.stored) && { stored: task.stored } })
   }
   return { state, closed: Number.isInteger(result?.closed?.tasks) && result.closed.tasks >= 0 ? result.closed.tasks : 0, cards,
     memberIds: [...new Set(cards.map(card => card.producer).filter(id => id && id !== 'owner'))].sort(), next: has ? text(result.next_cursor) : null }

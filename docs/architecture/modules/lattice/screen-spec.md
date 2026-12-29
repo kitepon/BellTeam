@@ -260,6 +260,8 @@ The header takes at most half of the panel, also with larger system text. When i
 | 4 | 前後の工程 | One disclosure row 「前の工程 N ・ 次の工程 N」 (次 counts the waiters). Inside: the 前の工程 list, then the 次の工程 list with the waiters | **folded** when the panel opens |
 | 5 | 記録 | 着手 time; 終了 time (`doneAt`) for a finished card; muted text. On a `done` or `retired` Owner-lane card, also the 決裁 row (title, state, 決裁を開く) | shown |
 
+**Stored cards (L31).** A history card with `stored` has no memo, assignee or done condition any more. 詳細 shows one line in place of 設計メモ and 終了条件: `elsewhere` -> 「詳細とメモは保管先へ移しました」 / "Details and notes were moved to storage"; `deleted` -> 「詳細とメモは削除しました」 / "Details and notes were deleted". The 過去ログ row, title, state and dates stay. No new state or action.
+
 A section with nothing to show is not drawn (no 「なし」 rows). "すべて表示" appears only when the text is actually longer than the clamp.
 
 ### いま block
@@ -366,3 +368,4 @@ Order of work (a161): this spec -> Web (Flora: `projection.mjs` connections, `la
 ## Accessibility
 
 Each card is one accessibility element: 「<title>、<state>、つくっている <producer>」, plus 「接続 N」 when it has open entries. 接続 panel rows read as in the section 接続 and ブロック. Edge chips say 「前工程：<producer>」 (「前工程：担当なし」 when the finishing card has no owner). Colour never carries state alone: glyph + badge text always present.
+
