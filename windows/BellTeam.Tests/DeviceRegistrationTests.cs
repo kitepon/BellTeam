@@ -9,6 +9,8 @@ using BellTeam.App;
 namespace BellTeam.Tests;
 
 // F9: a parent's 「ほかの端末をサインアウト」 answers this PC's key with 401 not_signed_in; the PC forgets its pass.
+// These classes write the static account state (DeviceRegistration.RejectedAdd, AccountStore.Local) that AccountView reads and clears: never in parallel.
+[Collection("AccountState")]
 public class DeviceRegistrationTests
 {
     // F5: a refused add (e.g. older than 10 minutes) must not be resent forever nor hide the revocation check.
