@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { checkSeatArgs } from './cli.mjs'
+import { SEAT_COMMANDS, checkSeatArgs } from './cli.mjs'
 import { CLONE_HELD_STATES, isPlanList, latticeError, latticeRunReads } from '../lattice-protocol.mjs'
 import { todoStartTarget } from './add-gate.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
@@ -345,7 +345,10 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // `name` alone (args []) only names the chart; with args it names it and then runs the command.
     // A read-only seat run on an existing chart runs beside writes: no per-chart lock, no maintenance (README L3).
     // A chart of the last list is known without a probe (L3); Lattice itself answers for one removed since.
-    run: async (params, effect, signal) => latticeRunReads(params) && (catalogueRows.has(params.projectId) || await cli.exists(params.projectId))
+    // A command word sent as `name` (with no command in args) is a mistyped call, not a chart name: {name:'session-context', args:[]} overwrote one (2026-12-07).
+    run: async (params, effect, signal) => SEAT_COMMANDS.includes(params.name) && !SEAT_COMMANDS.includes(params.args[0])
+      ? { exitCode: 1, result: { schema: 'bellteam.lattice-name-refusal.v1', code: 'LATTICE_NAME_IS_COMMAND', next_action: `Nothing changed: "${params.name}" is a command, not a chart name. Put it first in args and leave name out.` }, stdout: null, stderr: '' }
+      : latticeRunReads(params) && (catalogueRows.has(params.projectId) || await cli.exists(params.projectId))
       ? runOnce(params, effect, true, signal) : locked(params.projectId, () => runOnce(params, effect, false, signal)),
     // Each new child generation (parent onGeneration): unacked notices of every chart, at most NOTICE_SLICE sends.
     async deliver(params, effect) {

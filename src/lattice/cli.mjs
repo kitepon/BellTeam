@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { parseWaitAlerts } from './wait-alerts.mjs'
 import { LATTICE_PROJECT_ID, latticeCliCode, latticeError, latticeRunReads, validLatticeName } from '../lattice-protocol.mjs'
 
-const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help', '--help', '--version']
+export const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help', '--help', '--version']
 // stderr keeps 64 KiB: Lattice's JSON refusals (lattice.cli_error.v2) list every problem and run past 4 KiB on a 20-task plan.
 // 64 MiB = Lattice's own DISPLAY_CHECKPOINT_MAX_BYTES; bellteam's display read was 17.5 MB on 2026-11-19 (a453, it passed the old 16 MiB cap). A larger output reads as LATTICE_CLI_BAD_JSON (README).
 const STDOUT_LIMIT = 64 * 1024 * 1024, STDERR_LIMIT = 64 * 1024

@@ -423,6 +423,16 @@ test('core: a name on a command of an existing chart is ignored; the command tha
   assert.equal(x.cli.metas.alpha.name, '付け直し', 'the rename form still renames')
 })
 
+test('core: a command word sent as name is refused with nothing written (bug 2026-12-07)', async () => {
+  const x = rig()
+  x.cli.metas.alpha = { name: '元の名前' }
+  for (const [name, args] of [['session-context', []], ['todo', ['show', '--plan', 'p1']]]) {
+    const refused = await x.core.run({ from: 'bot-a', projectId: 'alpha', args, input: null, name })
+    assert.deepEqual([refused.exitCode, refused.result.code], [1, 'LATTICE_NAME_IS_COMMAND'])
+  }
+  assert.deepEqual([x.cli.metas.alpha.name, x.cli.named, x.cli.runs], ['元の名前', [], []])
+})
+
 test('core: the creator is recorded once and never follows a later plan (Trony finding 2026-11-12)', async () => {
   const x = rig()
   x.cli.charts = []
