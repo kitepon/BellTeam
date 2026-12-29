@@ -142,7 +142,7 @@ flowchart LR
 | **SC4 list** `clone-route` | `conversation` -> `seat-clones` | `listActive(botId) -> [{cloneId,taskKeys,state}]` (`taskKeys` may be empty) appended to envelopes sent to main; omitted on failure. |
 | **SC4c** | `execution` -> listener | `onCloneTurn` (SC2). `seat-clones` persists answers deduplicated on `(sessionName,turnId)` and counts completed turns for `consecutiveZeroTurnLaunches`. The fold handoff works with no answer. |
 | **SC5** `clone session isolation` | `seat-clones` -> `Throughline` | New in Throughline: `THROUGHLINE_SESSION_KIND=clone`, `THROUGHLINE_CLONE_ID`, `THROUGHLINE_PROJECT_PATH=<bot.project>`; excluded from main `SelfTurns`; fail closed without clone ID or absolute project path. Codex clone rollouts under `<cloneDir>` must not leak into main observer feeds (isolated `CODEX_HOME` preferred, else Throughline excludes the clone path). `detail --clone <id> [time-spec]`: bad value exit 1, unknown id empty notice exit 0. **Limit**: gemini-web clone turns are not recorded until `turn-ingest` carries `cloneId`. |
-| **SC6** | `work-graph` -> `seat-clones` | `listActiveClones()` read-only; optional phase 2. |
+| **SC6** `seat-clones` (read) | `work-graph`, `members` (`/api/bots`), `integration` (events) -> `seat-clones` | `activeCounts()` and `watchActiveCounts(listener)`, read-only; see [SC6](#sc6-active-clone-count). |
 | **SC7** | `AiControl`/`BotAdministration` -> `seat-clones` | `stopAll() -> {unconfirmedBotIds,commandsConfirmed}` with a synchronous barrier; `stopBot(botId,{forRemoval})` (for removal it sets a per-Bot barrier: dispatch claims nothing; `releaseBot(botId)` lifts it if removal fails). AiControl owns the pause: at every child start, before the first dispatch/tick, the parent gives the child AiControl's current paused value and it replaces the saved one; `stopAll`/`resumeAll()` are updates between starts, both set the pause flag synchronously in call order (the latest call wins), and a failed `resumeAll` is retried by the parent while AiControl is enabled. **Only the global stop pauses `SC4b` delivery and reminders**; after `stopBot` they continue when main is next idle. The removal barrier is in memory and ends by `releaseBot`, `removeBot` or child restart; the parent calls `releaseBot` on every path that leaves the Bot registered (halt on an unconfirmed clone session, or a failed `bots.remove`); it is idempotent and a no-op for an unknown Bot. Removal order: see Members below. Execution stops clone sessions from its own registry, so global stop never depends on the child; SC7 only records state, idempotently, and reconciles at child start. |
 | **SC8** | `approval-box` / `usage` | **SC8a**: clone calls `request_decision` etc. on the separate `approval-box` MCP (`session_label` dedup); it retracts, the answer goes to main, and the clone folds once all its tasks have ended. Official-connector limit below. **SC8b**: `ask_owner`/`request_secret` store the `cloneId` from the resolved seat and deliver through SC4a `enqueueUserTurn`. `seat-clones` has no `uses` edge to `usage`. Usage parent and child ship before clones are enabled. |
 
@@ -157,6 +157,40 @@ All refusals for clone callers are `CLONE_MAIN_MUTATION_REFUSED`.
 **Clone tool allowlist (default deny, checked at call time)**: permitted tools are exactly `lattice`, `sendmessage`, `ask_readonly`, `list_bots`, `get_bot`, `get_self`, `get_user_rules`, `get_owner_profile`, `get_avatar`, `list_job_titles`, `list_messages`, `list_queued_messages`, `list_rooms`, `get_room`, `list_room_messages`, `list_schedules`, `list_terminals`, `list_shared_tools`, `read_shared_tool`, `list_member_work`, `read_member_work`, `grep_member_work`, `diff_member_work`, `list_evidence`, `read_evidence_text`, `read_evidence_image`, `recall_memory`, `remember`, `search_knowledge`, `record_knowledge`, `read_member_doc`, `list_member_docs`, `use_secret`, `auth_exec`, `show_image`, `start_process_wait`, `extend_process_wait`, `cancel_process_wait`, `list_process_waits`, `set_schedule`, `remove_schedule`, `ask_owner`, `request_secret`, `cancel_secret_request`, `get_secret_request`. Conditions: `remember` append only; `set_schedule`/`remove_schedule` only for the clone's own `taskKeys`; `use_secret`/`auth_exec` only with working directory = `cloneDir` (env still from the Bot project). Refused with `CLONE_MAIN_MUTATION_REFUSED`: main-mutating tools (`update_self`, `restart_session`, `set_fast_mode`, `set_avatar`, bot create/update/delete, `revise_memory`, `pin_memory`, `consolidate_growth`, `write_member_doc`, settings/rules, terminals, unlinked schedules), `/mcp/call-bridge` (relayed outside the allowlist) and `browser_*` in v1 (browser state is per Bot; a clone would close main's). Main seat only: `clone_fold_ack` -> `foldAck({botId,cloneId,deleteBranches?}) -> {state:"folded"}`; errors `CLONE_NOT_FOUND`, `CLONE_NOT_OWNED`, `CLONE_ACK_STATE_INVALID`, `SEAT_CLONES_UNAVAILABLE`; clone, fork and Owner seats refused.
 
 **Known limit**: on the official Gemini connector the seat id is text the model copies; if it copies the parent `botId`, the call has main identity, so the allowlist and lease refusal are not guaranteed there.
+
+---
+
+### SC6 active clone count
+
+A clone is **active** while its state is `spawning`, `running` (hibernated included), `resuming` or `folding_prepare` (the `HELD` set). `awaiting_main_adopt`, `adopting`, `failed_preserved`, `folded` and `cleaned` are not. This is display data only: nothing is refused or scheduled from it.
+
+```mermaid
+flowchart LR
+  Mgr["CloneManager (child)<br/>single writer"] -->|"after each state save, when the map changed:<br/>effect observe.activeCounts {counts}"| Cache["seat-clones facade (Body)<br/>last counts, memory only"]
+  Cache -->|"activeCounts()"| WG["work-graph effects (W7)"]
+  Cache -->|"activeCounts()"| Bots["GET /api/bots<br/>activeCloneCount"]
+  Cache -->|"watchActiveCounts(changedBotIds)"| WGF["work-graph facade (W1 wake-up)"]
+  Cache -->|"watchActiveCounts(changedBotIds)"| Ev["/api/events<br/>{topics:['queue'], botIds}"]
+```
+
+| Port | Contract |
+| --- | --- |
+| effect `observe.activeCounts` (child -> Body) | `{counts:{[botId]: integer >= 1}}`, the whole map (replace, never merge). Not awaited by the state write. The child remembers the last map the Body accepted and resends at the next save while it differs (the 60 s `tick` saves). The first save after load publishes. |
+| `activeCounts()` (facade) | Synchronous `{[botId]: n}`; a Bot without active clones has no key; `{}` when the module is not configured or nothing was published yet. Never throws. |
+| `watchActiveCounts(listener) -> stop` | Called with the Bot ids whose count changed. |
+| `GET /api/bots` item | `activeCloneCount: n` only when `n >= 1`; absent otherwise and while the Bot is being deleted. |
+| `/api/events` | A count change sends the existing `{all:false, topics:['queue'], botIds, roomIds:[]}`, so current apps re-read `/api/bots` with no new event kind. |
+
+| Cache state | Event | Next |
+| --- | --- | --- |
+| empty (Body start) | `observe.activeCounts` | holds the map; watchers get the added ids |
+| holds a map | `observe.activeCounts` | holds the new map; watchers get the differing ids (none = no call) |
+| holds a map | child crash, exchange or restart | keeps the map (display only) until the new child's first save replaces it |
+| any | Body restart | empty, then the child's first save |
+
+Ship order: any. A new child with an old Body has the effect rejected (the channel stays); an old child never sends it, so the new Body shows no badge.
+
+Code owners: child publish and facade cache `seat-clones`; `/api/bots` field `members`; events and facade wiring `integration`; W7 `work-graph`.
 
 ---
 
