@@ -40,7 +40,10 @@ export function createWorkGraphCore({ now = () => Date.now(), leaveGraceMs = 400
         }
       } catch { bad.add('responders') }
     }))
-    c.state = projectGraph({ members: good.members, turns, queue: good.queue, previous: c.state, now: now(), leaveGraceMs,
+    // A body without this effect rejects it: no counts, and nothing is degraded.
+    let clones = {}
+    try { clones = (await effect('clones.read', {})).counts } catch {}
+    c.state = projectGraph({ members: good.members, turns, queue: good.queue, clones, previous: c.state, now: now(), leaveGraceMs,
       responders: Object.fromEntries([...c.resp].map(([id, entry]) => [id, entry.responders])) })
     return [...bad].sort()
   }

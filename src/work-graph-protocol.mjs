@@ -1,13 +1,14 @@
 export const WORK_GRAPH_PROTOCOL_VERSION = 1
 export const WORK_GRAPH_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
 export const WORK_GRAPH_METHODS = Object.freeze(['refresh', 'snapshot'])
-export const WORK_GRAPH_EFFECTS = Object.freeze(['members.list', 'turns.read', 'queue.read', 'room.messages'])
+export const WORK_GRAPH_EFFECTS = Object.freeze(['members.list', 'turns.read', 'queue.read', 'room.messages', 'clones.read'])
 export const workGraphError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const workGraphObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
   && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => required.includes(key) || optional.includes(key))
 export const validWorkGraphGeneration = value => typeof value === 'string' && value.length > 0 && value.length <= 128 && !/[\s\0]/u.test(value)
 
 const str = value => typeof value === 'string'
+const seats = value => Number.isInteger(value) && value >= 1
 const strOrNull = value => value === null || str(value)
 const list = (value, each) => Array.isArray(value) && value.every(each)
 const invalid = () => { throw workGraphError('WORK_GRAPH_IPC_INVALID', 503) }
@@ -46,6 +47,8 @@ export function validateWorkGraphEffectResult(method, value) {
     && str(member.color) && str(member.avatarVersion) && typeof member.deleting === 'boolean'))
   else if (method === 'turns.read') need(workGraphObject(value, ['unsupported']) ? value.unsupported === true
     : workGraphObject(value, ['turns']) && value.turns && typeof value.turns === 'object' && !Array.isArray(value.turns) && Object.values(value.turns).every(turn))
+  else if (method === 'clones.read') need(workGraphObject(value, ['counts']) && value.counts && typeof value.counts === 'object'
+    && !Array.isArray(value.counts) && Object.values(value.counts).every(seats))
   else if (method === 'queue.read') need(workGraphObject(value, ['items']) && list(value.items, queueItem))
   else if (method === 'room.messages') need(workGraphObject(value, ['items']) && list(value.items, message =>
     workGraphObject(message, ['id', 'routing']) && str(message.id) && (message.routing === null
@@ -82,7 +85,8 @@ export function validateWorkGraphReady(value) {
   assertWorkGraphStateCompatibility(value.stateCompatibility)
 }
 
-const node = value => workGraphObject(value, ['botId', 'name', 'color', 'avatarVersion', 'state', 'activeSince'])
+const node = value => workGraphObject(value, ['botId', 'name', 'color', 'avatarVersion', 'state', 'activeSince'], ['activeCloneCount'])
+  && (value.activeCloneCount === undefined || seats(value.activeCloneCount))
   && str(value.botId) && str(value.name) && str(value.color) && str(value.avatarVersion) && ['working', 'linked'].includes(value.state) && str(value.activeSince)
 const edge = value => workGraphObject(value, ['id', 'requestId', 'from', 'to', 'context', 'roomId', 'label', 'state', 'startedAt'], ['seat'])
   && (value.seat === undefined || workGraphObject(value.seat, ['kind', 'forkId']) && value.seat.kind === 'fork' && strOrNull(value.seat.forkId))

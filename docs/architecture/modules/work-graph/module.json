@@ -34,6 +34,7 @@
     "src/work-graph-dispatcher.mjs",
     "src/work-graph-entry.mjs",
     "scripts/probe-work-graph-runtime.mjs",
+    "test/work-graph-clones.test.mjs",
     "config/work-graph-verification.json",
     "test/fixtures/work-graph-child.mjs",
     "test/work-graph-ipc.test.mjs",

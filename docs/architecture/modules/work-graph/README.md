@@ -166,4 +166,4 @@ No guard refuses a request. Reads never block on another module beyond the provi
 
 ## Tests (own range)
 
-`test/work-graph.test.mjs`: projection rules, diff order and versioning, leave grace, degraded sources, SSE framing and handler routes. `test/work-graph-ipc.test.mjs`: protocol validators, effect binding to a pending root call, control sequence, and a real child over a fork IPC pipe.
+`test/work-graph.test.mjs`: projection rules, diff order and versioning, leave grace, degraded sources, SSE framing and handler routes. `test/work-graph-clones.test.mjs`: active clone counts (W7). `test/work-graph-ipc.test.mjs`: protocol validators, effect binding to a pending root call, control sequence, and a real child over a fork IPC pipe.
