@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T13:56:24Z",
-  "expiresAt": "2027-01-05T13:56:24Z",
+  "publishedAt": "2026-12-29T14:47:37Z",
+  "expiresAt": "2027-01-05T14:47:37Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "09e8ed4370a41295024f969f5823f42e42db97f2",
-      "versionId": "sha256:36b70e58de0f0520ab2a45a61bf2222ff1d718f8d8ff9db87544b67a4aca447d",
+      "sourceCommit": "d46fae3f6cb6e75a92a04dbbcc213f710d0e6da9",
+      "versionId": "sha256:087096842158ef1a4a59a8a55342639067215855174af3e1ce96a81aa98f94d0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:36b70e58de0f0520ab2a45a61bf2222ff1d718f8d8ff9db87544b67a4aca447d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:087096842158ef1a4a59a8a55342639067215855174af3e1ce96a81aa98f94d0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,21 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席が働き始めてから50秒たつまでは、分身を起動しないようにしました。"
+        "分身は作業が終わったあとも90秒は待機し、その間に次の仕事があれば起動し直さずに引き受けるようにしました。",
+        "更新後に古い本体イメージの片付けが失敗することがある不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "09e8ed4370a41295024f969f5823f42e42db97f2",
-      "versionId": "sha256:36b70e58de0f0520ab2a45a61bf2222ff1d718f8d8ff9db87544b67a4aca447d",
+      "sourceCommit": "d46fae3f6cb6e75a92a04dbbcc213f710d0e6da9",
+      "versionId": "sha256:087096842158ef1a4a59a8a55342639067215855174af3e1ce96a81aa98f94d0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:36b70e58de0f0520ab2a45a61bf2222ff1d718f8d8ff9db87544b67a4aca447d"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:087096842158ef1a4a59a8a55342639067215855174af3e1ce96a81aa98f94d0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +745,8 @@
         "containerUpdate": 1
       },
       "changes": [
-        "席が働き始めてから50秒たつまでは、分身を起動しないようにしました。"
+        "分身は作業が終わったあとも90秒は待機し、その間に次の仕事があれば起動し直さずに引き受けるようにしました。",
+        "更新後に古い本体イメージの片付けが失敗することがある不具合を直しました。"
       ]
     },
     {
