@@ -226,3 +226,5 @@ flowchart LR
 | Cost | one directory listing per lookup (about 1 ms at 725 names) plus one read per new release |
 
 Not changed: the on-disk layout, `accept_catalog`, the checks on the requested catalog, error codes. Retention of old release directories is out of scope (ledger and pointers refer to older catalog ids). Test: one focused case in `test/container-update-host.test.py` (second lookup reads no other `installation.json`; a newer directory added afterwards still raises the guard). Ships with the Body / host updater release.
+
+Known limit for a1 to judge: the module installer's healthcheck (every 10 s, `module-update-service.py --health`) is a new process that calls `catalog()`, so it still reads every release once (0.1-0.2 s of CPU per 10 s at 725; read from code, not measured). Alternative that also covers it: prune superseded catalogs on accept, designed on branch `molly/catalog-lookup-o1-design-20261229` @ c7e68ecaa (no cache, but deletes files).
