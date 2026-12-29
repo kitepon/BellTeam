@@ -249,9 +249,17 @@ export class ConversationStore {
       return this.preview.state
     }
   }
-  async timelineView(botId) {
+  // seat: 'main' or a cloneId (clone-chat.md "Log filter"); paging counts only the matching rows.
+  async timelineView(botId, seat) {
     const state = await this.snapshot()
-    return botView(state, botId).index
+    if (!seat) return botView(state, botId).index
+    // shortcut: built per request over the Bot's whole list; cache it beside botView if a seat page gets slow.
+    const shown = (state.byBot.get(botId) ?? []).filter(ref => listed(ref) && inSeat(ref, botId, seat))
+    return new TimelineIndex(shown, shown, ref => display(load(state, ref), botId, state.statuses, state.summaries))
+  }
+  // Whether this Bot already has the interim row id (recordCloneTurn saves one row per id).
+  async hasInterim(botId, id) {
+    return (await this.snapshot()).interims.has(interimKey(botId, id))
   }
   async timeline(botId) {
     const state = await this.snapshot(), view = botView(state, botId)
@@ -330,6 +338,8 @@ function interimItem(record) {
     imageAsset: null,
     delivery: 'delivered',
     ...(record.seat ? { seat: record.seat } : {}),
+    ...(record.from_seat?.kind === 'clone' && record.from_identity?.name
+      ? { sender: { id: record.bot, name: cloneName(record.from_identity.name, record.from_seat.number) } } : {}),
     ...(record.from_seat ? { from_seat: record.from_seat } : {}),
     ...(record.to_seat ? { to_seat: record.to_seat } : {}),
   }
@@ -379,6 +389,8 @@ class Ref {
     this.durable = direct && record.durable_receipt === true
     this.delivery = word(record.delivery)
     this.interest = fork || (direct && typeof record.in_reply_to === 'string')
+    this.fromClone = word(record.from_seat?.kind === 'clone' ? record.from_seat.clone_id : undefined)
+    this.toClone = word(record.to_seat?.kind === 'clone' ? record.to_seat.clone_id : undefined)
     this.off = off; this.len = len
   }
 }
@@ -391,6 +403,7 @@ function restoreRef(ref, row, strings) {
   ref.delivery = at(row[6])
   ref.interest = (flags & 4) !== 0
   ref.off = row[8]; ref.len = row[9]
+  ref.fromClone = at(row[10]); ref.toClone = at(row[11])
 }
 // The file is read through one descriptor per file generation; a replaced file's descriptor closes a minute after its state is dropped.
 class Reader {
@@ -422,6 +435,12 @@ const record = (state, ref) => {
   return ref.schema === DIRECT && state.statuses.has(ref.id) ? resolveStatus(value, state.statuses) : value
 }
 const interimKey = (bot, id) => `${bot}\0${id}`
+// Directional per viewed Bot: one peer row is listed for both Bots, and the other Bot's clone is this Bot's main.
+function inSeat(ref, bot, seat) {
+  const clones = (ref.schema === INTERIM ? [ref.bot === bot && ref.fromClone]
+    : [ref.from === bot && ref.fromClone, ref.target === bot && ref.toClone]).filter(Boolean)
+  return seat === 'main' ? !clones.length : clones.includes(seat)
+}
 function participants(record) {
   return record.schema === 'bellteam.interim-word.v1' ? [record.bot]
     : [...new Set([record.from, record.target].filter(id => id !== 'user'))]

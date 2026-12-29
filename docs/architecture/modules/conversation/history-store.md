@@ -10,7 +10,7 @@ Production 2026-11-26 10:47 JST (heap snapshot of the conversation module, Z202)
 
 | Kept (per record, one `Ref`) | Read from the file when asked |
 | --- | --- |
-| `schema`, `id` (delivery id, or the words id), `at`, `from`, `target`, `bot`, `stream`, `durable`, first `delivery`, `interest` (fork inquiry or relay), byte `off` and `len`. Repeated strings (ids, schema, state) are one string each. | the body of a record: `message`, `text`, identities, image / file assets, tracking, `origin`, ... |
+| `schema`, `id` (delivery id, or the words id), `at`, `from`, `target`, `bot`, `stream`, `durable`, first `delivery`, `interest` (fork inquiry or relay), `fromClone` / `toClone` (the clone id of `from_seat` / `to_seat`, for the `seat` filter of [clone-chat.md](clone-chat.md#log-filter-seat)), byte `off` and `len`. Repeated strings (ids, schema, state) are one string each. | the body of a record: `message`, `text`, identities, image / file assets, tracking, `origin`, ... |
 | the latest status per delivery: `delivery`, `delivery_error`, `delivery_tracking`, `steered` (a status record is not kept as a row) | |
 | the maps `byDelivery` (id → Refs), `byBot` (Bot → Refs), `interims` (Bot + words id → Ref) | |
 | per Bot a `TimelineIndex` of Refs: key, `at`, `id` only | the row drawn from a Ref (`display`): the page, a cursor row, the newest row. The last 256 rows drawn per Bot stay; a status change drops the row's drawn copy (`touch`) |
@@ -65,7 +65,7 @@ The production log is half that size, so the module's 405 MB heap should fall to
 
 Production 2026-12-06: 603,003 records, 385 MB (129,059 direct, 331,855 status, 139,531 interim words, 2,558 summaries); a start read all of it (about 1.7 s on the 603k-record synthetic log below, more with production's longer bodies) in both the conversation module and the body.
 
-`direct-messages.index.json` (next to the log; `conversation-index-checkpoint.mjs`) is a cache of the index: the Ref fields of every record before `offset`, the latest status and first summary per delivery, the bad lines found, `lines`, the log's inode and the sha-256 of the 64 KiB just before `offset`. It carries no message body and is never the truth.
+`direct-messages.index.json` (next to the log; `conversation-index-checkpoint.mjs`) is a cache of the index (schema `bellteam.direct-index.v2`; any other schema is ignored and the log is read in full): the Ref fields of every record before `offset`, the latest status and first summary per delivery, the bad lines found, `lines`, the log's inode and the sha-256 of the 64 KiB just before `offset`. It carries no message body and is never the truth.
 
 ```mermaid
 flowchart LR

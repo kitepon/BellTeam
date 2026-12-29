@@ -2,6 +2,8 @@ import { TimelineIndex, timelinePage, fullTimeline, cardWindow, pageLimit } from
 import { plainQuoteText } from './reply-reference.mjs'
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 
+const isCloneSeat = seat => Boolean(seat) && seat !== 'main'
+
 export function createMessageViews({ rooms, store, secretRequests, ownerQuestions, machineStream = null, ownerSecretGuide = null }) {
   // withMachine: the machine rows of the window; messagePage asks machineStream.page instead, which also reaches below the window.
   const extras = (kind, id, recent = false, withMachine = true) => {
@@ -10,29 +12,31 @@ export function createMessageViews({ rooms, store, secretRequests, ownerQuestion
     return [extra(secretRequests), ...(kind === 'bots' ? [extra(ownerQuestions), ...(withMachine && machineStream?.timelineView({ botId: id }, { recent }).length ? [machineStream.timelineView({ botId: id }, { recent })] : [])] : [])]
   }
   // recent: the Bot list preview reads only the machine rows the chat draws open (display show), not folded ones.
-  const sources = async (kind, id, prepared = null, recent = false) => {
+  const sources = async (kind, id, prepared = null, recent = false, seat = undefined) => {
     const base = prepared ?? (kind === 'rooms'
       ? rooms.messageView ? await rooms.messageView(id) : new TimelineIndex(await rooms.messages(id))
-      : store.timelineView ? await store.timelineView(id) : new TimelineIndex(await store.timeline(id)))
-    return [base, ...extras(kind, id, recent)]
+      : store.timelineView ? await store.timelineView(id, seat) : new TimelineIndex(await store.timeline(id)))
+    return [base, ...(isCloneSeat(seat) ? [] : extras(kind, id, recent))]
   }
   const timeline = async (kind, id) => fullTimeline(await sources(kind, id))
   const messagePage = async (kind, id, url) => {
     let page
+    // clone-chat.md "Log filter": the route validated it. A clone's page holds no cards or machine rows (they are the main seat's).
+    const seat = (kind === 'bots' && url.searchParams.get('seat')) || undefined
     if (store?.messagePage) {
-      const query = Object.fromEntries(['limit', 'before', 'after'].map(key => [key, url.searchParams.get(key)]))
+      const query = { ...Object.fromEntries(['limit', 'before', 'after'].map(key => [key, url.searchParams.get(key)])), ...(seat ? { seat } : {}) }
       // a471-page-request-bound: the child gets only the cards that can fall in the page, and how many older ones were left out.
       const hint = query.before ? url.searchParams.get('before_at') : url.searchParams.get('after_at')
       // heap-oom-n102-machine-stream-window: the machine rows come from the window or, below it, from the file (read before the snapshot of the others).
-      const paged = kind === 'bots' && typeof machineStream?.page === 'function'
+      const paged = kind === 'bots' && !isCloneSeat(seat) && typeof machineStream?.page === 'function'
       const machine = paged ? await machineStream.page(id, { ...query, hint }) : null
       // 子へ渡した位置と本文を同じsnapshotに束縛し、待機中のカード更新を混ぜない。
-      const cards = extras(kind, id, false, !paged).map(source => source.snapshot())
+      const cards = isCloneSeat(seat) ? [] : extras(kind, id, false, !paged).map(source => source.snapshot())
       const windows = cards.map(rows => cardWindow(rows, { ...query, hint }))
       if (machine && (machine.rows.length || machine.skipped)) windows.push(machine)
       const result = await store.messagePage({ kind, id, query, cards: windows.map(({ rows }) => rows.map(({ id, at }) => ({ id, at }))), skipped: windows.map(({ skipped }) => skipped) })
       page = { ...result, items: result.items.map(entry => entry.source === 0 ? entry.item : windows[entry.source - 1].rows[entry.index]) }
-    } else page = timelinePage(await sources(kind, id), url)
+    } else page = timelinePage(await sources(kind, id, null, false, seat), url)
     const items = await Promise.all(page.items.map(async entry => {
       const item = webMessage(entry)
       if (!ownerSecretGuide || item.kind !== 'secret_request' || !item.secret_request) return item

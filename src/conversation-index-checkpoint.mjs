@@ -5,7 +5,7 @@ import { basename, dirname, join } from 'node:path'
 // A checkpoint of the direct-message index (history-store.md "Checkpoint"): the Ref fields of every record up to `offset`, so a process that starts
 // does not parse the whole log again. It is a cache of the log, never the truth: any doubt (other inode, shorter file, other bytes before
 // the offset, unreadable or unknown shape) means "no checkpoint" and the log is read in full, as before.
-export const CHECKPOINT_SCHEMA = 'bellteam.direct-index.v1'
+export const CHECKPOINT_SCHEMA = 'bellteam.direct-index.v2'
 export const ROOM_CHECKPOINT_SCHEMA = 'bellteam.room-index.v1'
 export const CHECKPOINT_MIN_BYTES = 32 << 20 // a smaller log is read in full: the cache would save nothing
 export const CHECKPOINT_STEP_BYTES = 64 << 20 // a new checkpoint after this much new log
@@ -64,7 +64,7 @@ export function saveCheckpoint(path, snapshot, { stillCurrent = () => true } = {
   const head = { schema: CHECKPOINT_SCHEMA, ino: snapshot.ino, offset: snapshot.offset, lines: snapshot.lines, tailHash: snapshot.tailHash,
     corrupt: snapshot.corrupt, statuses: snapshot.statuses, summaries: snapshot.summaries }
   return writeRows(path, head, snapshot.refs, (ref, index) => [index(ref.schema), ref.id, ref.at, index(ref.from), index(ref.target), index(ref.bot), index(ref.delivery),
-    (ref.stream ? 1 : 0) | (ref.durable ? 2 : 0) | (ref.interest ? 4 : 0), ref.off, ref.len], stillCurrent)
+    (ref.stream ? 1 : 0) | (ref.durable ? 2 : 0) | (ref.interest ? 4 : 0), ref.off, ref.len, index(ref.fromClone), index(ref.toClone)], stillCurrent)
 }
 
 // -> { offset, lines, corrupt, statuses, summaries, refs: row-decoded fields[] } or null for anything but a well-formed checkpoint.
