@@ -145,24 +145,26 @@ flowchart TD
 
 ## Per-attempt network fields (bug-01bfcafc95a9)
 
-Design; not implemented yet. The cause of the repeating timeout is not proven. These lines record what the next occurrence needs. Nothing else changes: no retry change, no `user_impact` change, no new request id, no extra report, no server change (`/api/diagnostics` stores `diagnostic_log` as an opaque string).
+The cause of the repeating timeout is not proven. These lines record what the next occurrence needs. Nothing else changes: no retry change, no `user_impact` change, no new request id, no extra report, no server change (`/api/diagnostics` stores `diagnostic_log` as an opaque string).
 
 ```mermaid
 flowchart TD
-  Load["BellAPI.load&lt;br/&gt;attempt 1 and the one GET retry"] --> Att["BellRequestAttempt"]
-  Ev["BellAPI.events&lt;br/&gt;one attempt (none recorded today)"] --> Att
-  TM["URLSessionTaskMetrics.transactionMetrics.last&lt;br/&gt;(and its response)"] --> Att
+  Load["BellAPI.load<br/>attempt 1 and the one GET retry"] --> Att["BellNetworkAttempt<br/>BellRequestTrace.networkAttempts"]
+  Ev["BellAPI.events<br/>one attempt"] --> Att
+  TM["URLSessionTaskMetrics.transactionMetrics.last<br/>(and its response)"] --> Att
   Err["thrown NSError.userInfo"] --> Att
-  Mon["NWPathMonitor"] --> Diag["BellDiagnostics&lt;br/&gt;owner of the latest path snapshot"]
+  Mon["NWPathMonitor"] --> Diag["BellDiagnostics<br/>owner of the latest path snapshot"]
   Diag -->|"snapshot at attempt start and end"| Att
-  Att --> Log["BellRequestTrace.log&lt;br/&gt;attempt_N_* lines"]
+  Att --> Log["BellRequestTrace.log<br/>attempt_N_* lines"]
   Dev["OS version, hardware model"] --> Log
   Log --> Rep["BellDiagnostics.report -> POST /api/diagnostics"]
 ```
 
 ### Fields
 
-Every line is prefixed `attempt_N_` and is **always written**; a missing source gives `unknown`, never a guess. `T` = `metrics.transactionMetrics.last`. With no metrics (`task_metrics_available=false`) every `T` field is `unknown`. The waiting check matches the substring `network_protocol=`, so that name must stay.
+`BellNetworkAttempt` is a type of its own. `BellRequestAttempt` decides in `isSuspendedTimeout` whether a suspended request is reported, and `events()` adds none, so a stream failure is reported as before.
+
+These are `attempt_N_` lines only, not in the whole-request metrics. Every line is prefixed `attempt_N_` and is **always written**; a missing source gives `unknown`, never a guess. `T` = `metrics.transactionMetrics.last`. With no metrics (`task_metrics_available=false`) every `T` field is `unknown`. The waiting check matches the substring `network_protocol=`, so that name must stay.
 
 | Line | Source API | Value when unknown / notes |
 | --- | --- | --- |
@@ -170,7 +172,7 @@ Every line is prefixed `attempt_N_` and is **always written**; a missing source 
 | `underlying_error_domain`, `underlying_error_code` | `userInfo[NSUnderlyingErrorKey]` as `NSError`: `domain`, `code` | `unknown`; domain kept only if it matches `[A-Za-z0-9._]{1,100}`. No description, userInfo or URL |
 | `cfstream_error_domain`, `cfstream_error_code` | `userInfo["_kCFStreamErrorDomainKey"]`, `userInfo["_kCFStreamErrorCodeKey"]` of the thrown error | `unknown`. These keys are undocumented by Apple and may be absent |
 | `response_body_bytes_received` | `T.countOfResponseBodyBytesReceived` (bytes on the wire, before decompression) | `unknown` without `T` |
-| `response_body_bytes_expected` | `T.response.expectedContentLength` | `unknown` without a response or when negative (no `Content-Length`, e.g. chunked) |
+| `response_body_bytes_expected` | `T.response` header `Content-Length` (encoded length, same unit as received) | `unknown` without a response or unless digits only (e.g. chunked) |
 | `cellular`, `expensive`, `constrained`, `multipath`, `proxy` | `T.isCellular`, `isExpensive`, `isConstrained`, `isMultipath`, `isProxyConnection` | `true`/`false`; `unknown` when `T.remoteAddress` is nil (no connection, so `false` would mislead) |
 | `address_family` | `T.remoteAddress`, reduced at once: contains `:` = `ipv6`, else `ipv4` | `unknown` when nil. The address is never stored or logged. Behind a proxy it is the proxy's family |
 | `metrics_dns_start_ms`, `metrics_dns_end_ms` | `T.domainLookupStartDate`, `domainLookupEndDate` | `unknown`: not performed (see `metrics_reused_connection`) or not completed (end only) |
@@ -186,20 +188,22 @@ Once per report, not per attempt (constant for the process):
 | `os_version` | `ProcessInfo.processInfo.operatingSystemVersion` | always available |
 | `device_model` | iPhone/iPad: `uname().machine`; Mac Catalyst: `sysctlbyname("hw.model")` | `unknown` if the call fails |
 
-Not covered: the protected secret session (`makeProtectedSession`) collects no metrics and keeps its current trace. Errors with no request trace (decoding) get no attempt lines.
+Not covered: `BellAPI.eventStream(path:)` (work graph and Lattice chart streams) has no trace; the protected secret session (`makeProtectedSession`) collects no metrics and keeps its current trace. Errors with no request trace (decoding) get no attempt lines.
 
 ### Path observer
 
-Owner: `BellDiagnostics` (same lock as the app state). Starts once, at the first `configure`, in every build. It is never cancelled: it lives until the process ends, because a cancelled `NWPathMonitor` cannot restart. It sends nothing and persists nothing.
+Owner: each `BellDiagnostics` instance (same lock as the app state), with its own started flag, at its first `configure`, in every build. It is cancelled only by `deinit` (a cancelled `NWPathMonitor` cannot restart); `.shared` lives until the process ends, tests and previews make other instances. The handler holds the instance weakly. It sends nothing and persists nothing.
 
-A "change" is a different pair (`status`, preferred interface type) from the previous update.
+A "change" is any update whose `NWPath` differs from the previous one (`Equatable`), so Wi-Fi to Wi-Fi or a new gateway counts. The previous path is kept in memory only. A change delivered after an attempt ended is not in that attempt: after attempt 1 it shows in attempt 2, after the last attempt it is lost. The report does not wait for it.
 
 | State | Event | Next state |
 | --- | --- | --- |
 | not started | first `configure` | waiting; snapshot `unknown` |
 | not started / waiting | attempt start or end | same; `unknown` (the request proceeds, never waits) |
 | waiting | first path update | observed(pair), no change tick |
-| observed | update with a different pair | observed(new pair), change tick = now |
-| observed | update with the same pair | unchanged |
+| observed | update with a different path | observed(new path), change tick = now |
+| observed | update with an equal path | unchanged |
+| observed | attempt start or end | unchanged; current values copied |
+| any | `configure` again (server switched or nil) | unchanged |
 | observed | app suspended / resumed | unchanged until the OS delivers an update |
 | any | process ends | gone; the next launch starts at not started |
