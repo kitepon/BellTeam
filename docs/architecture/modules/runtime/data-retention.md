@@ -21,7 +21,7 @@ flowchart LR
   M <-->|list / export / remove / restore| O["data owner ports: chat, transcripts, projects, audit, lattice"]
   M <-->|copy, verify, fetch| R["rclone (child process)"]
   R --> F["folder on a NAS"]
-  R -->|crypt| G["Google Drive (drive.file)"]
+  R --> G["Google Drive (drive.file)"]
   M --> I["state/retention: policy.json, index.jsonl, rclone.conf"]
   M --> N["Owner notification: destination unavailable, disk low"]
 ```
@@ -30,7 +30,7 @@ flowchart LR
 | --- | --- | --- |
 | Policy: mode, destination, days per class | retention | `state/retention/policy.json` (0600) |
 | Index of moved items (destination id, class, item id, digest, size) | retention | `state/retention/index.jsonl`; each item also has a manifest beside it at the destination |
-| Drive token, archive key | retention | `state/retention/rclone.conf` (0600, directory 0700) |
+| Drive token | retention | `state/retention/rclone.conf` (0600, directory 0700) |
 | The data itself | its owner only | unchanged |
 
 ## Data classes
@@ -54,10 +54,10 @@ A class whose owner has not shipped its port is not listed in Settings and nothi
 | Antigravity | 22G (12-29); 0 freeable at 30d, 1.1G at 7d | about 6.5G once today's files age; 8 to 11.6G never qualifies for deletion (move mode takes it) |
 | Claude sessions | 24G, none older than 30d (12-28) | none: Claude Code already expires at 30d |
 | projects (inside `bots/`, 265G) | node_modules 33.1G, .cache 24.2G, target 10.3G, .venv 2.2G, .next 1.9G (12-30, Trony) | at most about 72G; the unused share is not measured |
-| lattice | copy of 12-29: 6.4G, 95% finished plans, 5.1G of it old versions of one plan | compaction (lossless) first; its saving is not measured |
+| lattice | copy of 12-29: 6.4G, 95% finished plans | not estimated: no saving is counted on compaction (the large 5.3G plan is already compacted; about 4.5G of it is sealed journal files, being measured in `lattice/archived-plan-compact-20261230`) |
 | audit | 12.7G before its retention shipped | already bounded |
 
-Not measured: `state/` is 59G, so about 22G is outside machine-stream (direct log, room logs, images, others). Slice S0 measures it by owner before anything is added to a class. Not in scope: `.git` (36.3G), `dist` (5.0G, can hold a deliverable), about 150G of unclassified project files, `throughline.db` (18G; it is the record that makes transcript deletion acceptable), Codex `thread_history`, Grok and Cursor stores.
+Not measured: `state/` is 59G, so about 22G is outside machine-stream (direct log, room logs, images, others). Slice S0 measures it by owner before anything is added to a class. Not in scope: `.git` (36.3G), `dist` (5.0G, can hold a deliverable), about 150G of unclassified project files (classified in S0, before the `projects` period is final), `throughline.db` (18G; it is the record that makes transcript deletion acceptable), Codex `thread_history`, Grok and Cursor stores.
 
 ## Policy
 
@@ -123,7 +123,7 @@ Deleted without a copy, because a tool rebuilds them. A directory qualifies only
 | `.next` | sibling `package.json` |
 | `bots/<id>/.cache/<tool>` | - |
 
-Never removed: repositories, clones, `.git`, `dist`, unpushed or untracked work. Finished seat clones are already removed by seat-clones. Loses: the next build or install takes longer and needs the network.
+Never removed: repositories, clones, `.git`, `dist`, unpushed or untracked work. A clean and pushed clone could be removed safely, but nothing records that a Bot has finished with one, so this design leaves clones. Finished seat clones are already removed by seat-clones. Loses: the next build or install takes longer and needs the network.
 
 ### audit (Rai) and lattice (Ludmilla, Alice)
 
@@ -152,14 +152,14 @@ Nothing is removed in any class that moves. The Owner is told once when the dest
 
 ## Destinations
 
-The copy tool is [rclone](https://rclone.org/) (MIT), a pinned release checked by sha256 in the image: it already does both destinations, encryption ([crypt](https://rclone.org/crypt/)) and verification (`check`, `cryptcheck`). restic was not chosen: it is a snapshot repository with its own forget and prune, while this needs single items moved and fetched. Own code would have to reimplement resumable upload and streaming encryption.
+The copy tool is [rclone](https://rclone.org/) (MIT), a pinned release checked by sha256 in the image: it already does both destinations, and verification (`check`). restic was not chosen: it is a snapshot repository with its own forget and prune, while this needs single items moved and fetched. Own code would have to reimplement resumable upload and verification.
 
 | | NAS folder | Google Drive |
 | --- | --- | --- |
 | Setting | a folder path the Body can reach | sign in with Google |
 | Reach | the container sees only mounts: `compose.yaml` gets `${BELLTEAM_ARCHIVE_DIR:-./runtime/archive}:/srv/bellteam-archive` with `rslave` propagation, and the user mounts the NAS at that host folder | OAuth device flow |
 | Check before every run | `bellteam-archive.json` in the folder carries the destination id written at setup. Missing or different (an unmounted share shows an empty local folder) = unavailable | token refresh and the same marker |
-| Encryption | none: the user's own device, files stay readable | always, before upload |
+| Stored as | readable files | readable files, the same as on NAS |
 
 ### Google Drive (read from Google's documents 2026-12-30)
 
@@ -169,21 +169,20 @@ The copy tool is [rclone](https://rclone.org/) (MIT), a pinned release checked b
 - [Brand verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification): verified domain, public home page, privacy policy on the same domain.
 - The Body runs the device flow itself and hands rclone the token. With `drive.file`, a different client id cannot see files already uploaded: the client id must not change.
 - No token or content passes through our servers.
+- Files stay private to the user's account: BellTeam never creates a share link or a permission.
+- BellTeam adds no encryption of its own (Owner, 2026-12-30): Drive encrypts in transit and at rest behind the user's account, and a key of ours would add a way to lose the archive.
 
-### Archive key
+### Destination state
 
-A random key is made on the Body at Drive setup and shown once as a recovery code. Upload starts only after the Owner confirms it is saved. BellTeam and the publisher cannot recover it: losing both the Body and the code makes the archive unreadable. Changing the key means uploading again.
+| Destination state \ event | setup starts | approved / folder check passes | denied, expired, check fails | token revoked or marker missing | Body restart |
+| --- | --- | --- | --- | --- | --- |
+| None | Drive: CodeShown; folder: Checking | - | - | - | None |
+| CodeShown | new code | Ready | None | - | None |
+| Checking | Checking | Ready | None | - | None |
+| Ready | new setup; Ready stays until it succeeds | Ready | Ready | Unavailable | Ready |
+| Unavailable | new setup | Ready | Unavailable | Unavailable | Unavailable |
 
-| Destination state \ event | setup starts | approved / folder check passes | denied, expired, check fails | key confirmed | token revoked or marker missing | Body restart |
-| --- | --- | --- | --- | --- | --- | --- |
-| None | Drive: CodeShown; folder: Checking | - | - | - | - | None |
-| CodeShown | new code | KeyShown | None | - | - | None |
-| Checking | Checking | Ready | None | - | - | None |
-| KeyShown | CodeShown | - | - | Ready | None | None (nothing uploaded yet) |
-| Ready | new setup; Ready stays until it succeeds | Ready | Ready | - | Unavailable | Ready |
-| Unavailable | new setup | Ready | Unavailable | - | Unavailable | Unavailable |
-
-A new destination leaves earlier items where they are; the index names each item's destination. "Use an existing archive" (after a reinstall) reads the manifests at the destination and, for Drive, asks for the recovery code.
+A new destination leaves earlier items where they are; the index names each item's destination. "Use an existing archive" (after a reinstall) reads the manifests at the destination.
 
 ## Restoring
 
@@ -209,7 +208,6 @@ A held item is not listed for removal for 30 days; then it follows the policy ag
 | transcripts | Old AI sessions cannot be resumed. Images and some background output are lost. | 古いAIの作業記録は再開できなくなります。画像と一部の裏の出力は失われます。 |
 | projects | Downloaded libraries and build output in unused projects are removed. The next build takes longer. | 使っていないプロジェクトのライブラリと生成物を消します。次のビルドは時間がかかります。 |
 | lattice | Details and history of old finished plans are no longer available. | 古い完了済みの計画の詳細と履歴は見られなくなります。 |
-| key | Save this recovery code. Without it and this server, your archive cannot be opened. We cannot recover it. | この復元コードを保存してください。コードとこのサーバーの両方を失うと、退避したデータは開けません。こちらでも復元できません。 |
 | unavailable | Your storage cannot be reached. Nothing is being deleted. Free space: {free}. | 保存先につながりません。何も消していません。空き容量: {free} |
 
 ## HTTP (Owner only)
@@ -219,21 +217,21 @@ A held item is not listed for removal for 30 days; then it follows the policy ag
 | `GET /api/retention` | policy, destination state, last run, bytes per class |
 | `POST /api/retention/preview` | what a given policy would remove |
 | `PUT /api/retention/policy` | save; needs `confirm` when it removes without a copy |
-| `POST /api/retention/destination` | start folder or Drive setup; confirm the key |
+| `POST /api/retention/destination` | start folder or Drive setup; sign in |
 | `POST /api/retention/run`, `POST /api/retention/restore` | run now; restore one item |
 
 ## Implementation slices
 
 | Slice | Owner | Contents | After |
 | --- | --- | --- | --- |
-| S0 | runtime (Molly) | measure `state/`, `rooms/` by owner, read only | - |
+| S0 | runtime (Molly) | measure `state/`, `rooms/` by owner and classify the unclassified 150G under `bots/`, read only | - |
 | S1 | runtime (Molly) | policy, mover (delete mode), port, timer, preview, HTTP, notifications | audit |
 | S2 | runtime (Molly), with distribution | rclone in image, compose archive mount, NAS folder, verify, restore, move mode | S1 |
 | S3 | conversation (N102) | `chat` port, paging change, room log rows | S1 |
 | S4 | runtime (Molly); aiterm seat list (Elegg); `captured` 0.29.0 (Liveryn) | `transcripts` port; absorbs the unimplemented Antigravity and Codex design | S1 |
 | S5 | runtime (Molly) | `projects` | S1 |
 | S6a | Google Cloud OAuth client and consent screen (Cielo, with Owner actions); privacy policy (Polly); page on kitepon.dev (2B) | brand verification | Owner answers |
-| S6 | runtime (Molly) | Drive: device flow, crypt, recovery code | S2, S6a |
+| S6 | runtime (Molly) | Drive: device flow, upload, verify | S2, S6a |
 | S7 | auth-mediation (Rai) | `audit` port | S2 |
 | S8 | Lattice (Ludmilla, Alice) | compaction of archived plans, then the port | S1 for the port |
 | S9 | Web (Mika), gateway route (Admi), Apple (Rapi), Windows (Anis), Linux and Android (Neon) | Settings screen and restore list | S1; destination parts after S2, S6 |
@@ -248,6 +246,5 @@ Phase 1 (Eternity CONDITIONAL_PASS, 2026-12-28): `writeHarnessConfig` prunes reg
 1. Existing installs after the update: delete nothing until the Owner chooses (designed), or start deleting after a 30-day notice?
 2. Default period for chat history: 90 days (designed), or another?
 3. NAS: folder path only, which means mounting the NAS on the host (designed), or also entering the SMB server and password in Settings (rclone can, no host work)?
-4. Drive encryption: always on with a recovery code the user must keep (designed), or optional?
-5. Drive needs Owner actions in Google Cloud: a project, the OAuth client, publishing and brand verification with a kitepon.dev page. Proceed?
-6. `throughline.db` (18G and growing) is outside this design. Add it as a class, which needs Throughline's own design?
+4. Drive needs Owner actions in Google Cloud: a project, the OAuth client, publishing and brand verification with a kitepon.dev page. Proceed?
+5. `throughline.db` (18G and growing) is outside this design. Add it as a class, which needs Throughline's own design?
