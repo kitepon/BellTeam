@@ -270,11 +270,11 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
 
     private void BuildConversation()
     {
-        conversationArea.Background = BellTheme.ConversationBackground; conversationArea.RowDefinitions = new RowDefinitions("52,*,Auto");
+        conversationArea.Background = BellTheme.ConversationBackground; conversationArea.RowDefinitions = new RowDefinitions("Auto,*,Auto");
         // Mac shows no avatar+name row here: the window title says BellTeam and the toolbar band only carries the corner button.
         // The seat's launch notice and its tool approvals share the strip under the toolbar band; it is added last so the approval buttons are above the messages.
         seatApprovalBar.Attach(model); seatLaunchBar.Attach(model, () => this);
-        var topNotices = new StackPanel { Margin = new Thickness(0, 52, 0, 0), VerticalAlignment = VerticalAlignment.Top, Children = { seatLaunchBar, seatApprovalBar } }; Grid.SetRowSpan(topNotices, 2);
+        var topNotices = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Children = { seatLaunchBar, seatApprovalBar } }; Grid.SetRow(topNotices, 1);
 
         shown = new MessageWindow(model.Messages); messageColumn.Rows = shown;
         // A trim on the way back waits for the layout pass that reported it.
@@ -335,9 +335,9 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         Grid.SetColumn(composer, 1); Grid.SetColumn(stopCurrent, 2); Grid.SetColumn(send, 3); stopCurrent.Margin = new Thickness(0, 0, 12, 1);
         input.Children.Add(attach); input.Children.Add(composer); input.Children.Add(stopCurrent); input.Children.Add(send);
         var pill = new Border { Background = BellTheme.Canvas, BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(24), Padding = new Thickness(8, 5), Child = input };
-        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(15, 11, 15, 8), Children = { stopNoticeBox, sendError, attachmentScroll, replyTarget, quoteBar, workingLine, pill, goalPill, seatControlBar } } };
+        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(15, 11, 15, 8), Children = { stopNoticeBox, sendError, attachmentScroll, replyTarget, new SeatTargetLine(model), quoteBar, workingLine, pill, goalPill, seatControlBar } } };
         Grid.SetRow(band, 2);
-        Grid.SetRow(conversationTitle, 0); conversationArea.Children.Add(conversationTitle);
+        conversationArea.Children.Add(new StackPanel { Children = { new Panel { Height = 52, Children = { conversationTitle } }, new SeatTabBar(model) } });
         conversationArea.Children.Add(messageScroll); conversationArea.Children.Add(welcome); conversationArea.Children.Add(loadingSpinner); conversationArea.Children.Add(emptyConversation); conversationArea.Children.Add(failedConversation); conversationArea.Children.Add(latest); conversationArea.Children.Add(band); conversationArea.Children.Add(topNotices);
     }
 

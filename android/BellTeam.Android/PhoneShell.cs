@@ -48,7 +48,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     // The Mac window-wide band: one strip under whichever page is showing (list, conversation, settings).
     private readonly Border statusStrip = new() { Background = BellTheme.BandFill, Padding = new Thickness(12, 6), IsVisible = false };
     private readonly Grid listPage = new() { RowDefinitions = new RowDefinitions("Auto,*"), Background = BellTheme.SidebarFill };
-    private readonly Grid conversationPage = new() { RowDefinitions = new RowDefinitions("52,*,Auto"), Background = BellTheme.ConversationBackground, IsVisible = false };
+    private readonly Grid conversationPage = new() { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Background = BellTheme.ConversationBackground, IsVisible = false };
     private readonly Grid settingsPage = new() { RowDefinitions = new RowDefinitions("52,*"), Background = BellTheme.ConversationBackground, IsVisible = false };
     private PhoneSettingsPage? settingsBody;
     private CancellationTokenSource? settingsLife;
@@ -178,12 +178,12 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         Avalonia.Automation.AutomationProperties.SetName(cancelQuote, AndroidStrings.PhoneShell_A11y_CancelQuote);
         cancelQuote.Click += (_, _) => model.CancelQuote(); Grid.SetColumn(cancelQuote, 1);
         quoteBar.Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { quoteName, quoteText } }, cancelQuote } };
-        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, replyTarget, quoteBar, workingLine, pill, goalPill, seatControlBar } } };
+        var band = new Border { Background = BellTheme.BandFill, Child = new StackPanel { Margin = new Thickness(12, 8), Children = { sendError, stopNotice, attachmentScroll, replyTarget, new SeatTargetLine(model), quoteBar, workingLine, pill, goalPill, seatControlBar } } };
         Grid.SetRow(band, 2);
         // seat-approval-clients: the Bot's tool approvals over the top of its messages (the same SeatApprovalBar as Linux).
         seatApprovalBar.Attach(model); seatLaunchBar.Attach(model, () => OwnerWindow.Of(this));
         var topNotices = new StackPanel { Children = { seatLaunchBar, seatApprovalBar }, VerticalAlignment = VerticalAlignment.Top }; Grid.SetRow(topNotices, 1);
-        conversationPage.Children.Add(header); conversationPage.Children.Add(messageScroll); conversationPage.Children.Add(latest); conversationPage.Children.Add(band); conversationPage.Children.Add(topNotices);
+        header.Height = 52; conversationPage.Children.Add(new StackPanel { Background = BellTheme.BandFill, Children = { header, new SeatTabBar(model) } }); conversationPage.Children.Add(messageScroll); conversationPage.Children.Add(latest); conversationPage.Children.Add(band); conversationPage.Children.Add(topNotices);
 
         settingsBack = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
         Avalonia.Automation.AutomationProperties.SetName(settingsBack, AndroidStrings.PhoneShell_A11y_Back);
