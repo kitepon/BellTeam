@@ -40,7 +40,7 @@ test('nudge: in-progress and startable cards, ONE prompt per lane Bot that is no
   assert.deepEqual(x.reads, [['bot-a', 'bot-b', 'bot-c'], ['bot-a'], ['bot-c']], 'owner, deleting and non-roster lanes have no seat; a lane by name resolves; each Bot to be prompted is read again right before its send')
   assert.deepEqual(x.sent.map(item => [item.from, item.target]), [['scheduler', 'bot-a'], ['scheduler', 'bot-c']], 'a working Bot is not prompted')
   const text = x.sent[0].message
-  assert.ok(text.startsWith('Lattice: you are not running') && text.includes('Start at least one now. Continue in-progress tasks first.'))
+  assert.ok(text.startsWith('Lattice: you are not running') && text.includes('Work on at least one now: continue in-progress tasks first.'))
   assert.ok(text.includes('your chart setup is wrong') && text.includes('do not just reply "waiting"') && text.includes('`todo retract`'), 'the head names the chart fault and the retract fix')
   assert.ok(text.includes('common rules SECTION waiting') && !text.includes('lattice todo predecessor add'), 'the head points to the common rules instead of repeating the CLI how-to (Tronie 2026-11-28)')
   assert.ok(text.split('\nChart ')[0].trimEnd().split('\n').length === 2, 'the head is two lines and no task is named to start')

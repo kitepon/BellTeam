@@ -7,10 +7,10 @@ const LIMIT = 4000
 // gemini-web seats (Owner 2026-12-16) reach Lattice only through the `lattice` MCP tool {project, args}: no shell, no schedule tool.
 // Owner 2026-12-17 14:20 JST: a gemini-web seat is never sent a command, flag or JSON arg array; it gets `plain` words (README "Gemini Web: natural language only").
 const act = (web, text, plain) => web ? plain : `\`lattice ${text}\``
-const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now with the lattice tool. Continue in-progress tasks first. Mark a task as started before working on it.\n'
+const HEAD_WEB = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Work on at least one now with the lattice tool: continue in-progress tasks first. Mark a task as started before working on it.\n'
   + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply \"waiting\". '
   + 'Link the wait as a 前工程 or a cross-chart task 接続 to the member that settles it, or, if the task is in progress, undo its start so it returns to pending and this nudge stops.\n'
-const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Start at least one now. Continue in-progress tasks first. Run `todo start` before working on a task.\n'
+const HEAD = 'Lattice: you are not running, and you have tasks in progress or tasks that can start (every prerequisite is done). Work on at least one now: continue in-progress tasks first. Run `todo start` before working on a task.\n'
   // Owner-approved 2026-11-28 (Tronie): the CLI how-to lived here and repeated common rules SECTION waiting; two lines point there.
   // Owner-approved 2026-12-07 (Snow White f1): bots replied "waiting" to this nudge and left the chart wrong; name the cause and the `todo retract` fix.
   + 'If you have nothing you can move right now, your chart setup is wrong (the wait is not linked, or the task is still in-progress): do not just reply "waiting". '
@@ -252,11 +252,14 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
   // Seat clones, step 2: after the main sends, so a slow conflict read never delays a nudge. Only while the main seat runs.
   const conflicts = new Map()
   const readConflicts = (projectId, plan) => { const id = `${projectId}/${plan}`; if (!conflicts.has(id)) conflicts.set(id, independence(projectId, plan).catch(() => null)); return conflicts.get(id) }
-  for (const [bot] of order) {
+  for (const [bot, entries] of order) {
     const clone = clones.get(bot)
     if (!clone) continue
     const pick = picks.get(bot)
     if (pick) { const ended = (await endedAtOf([bot]))[bot]; if (typeof ended !== 'number' || ended > pick.at) picks.delete(bot) }
+    // A task is held back for the main seat only while it has no in-progress task of its own (clone-held ones are already out of `entries`):
+    // with one, main continues it, and holding the first ready task would keep the most urgent one from everybody.
+    if (entries.some(entry => isOwn(entry) && entry.card.state === 'in-progress')) picks.delete(bot)
     const open = new Set(clone.open)
     open.delete(picks.get(bot)?.key)
     if (!open.size || claude.has(bot) && places <= 0) continue
