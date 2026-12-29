@@ -24,6 +24,11 @@ enum CloneChat {
     }
 }
 
+/// Active clones (work-graph behavior-spec.md): the main seat plus its clones; nil when nothing clone-related is drawn.
+enum CloneCount {
+    static func total(_ activeCloneCount: Int?) -> Int? { activeCloneCount.flatMap { $0 > 0 ? $0 + 1 : nil } }
+}
+
 struct Bot: Decodable, Identifiable, Equatable {
     let id: String
     let name: String
@@ -74,6 +79,8 @@ struct Bot: Decodable, Identifiable, Equatable {
     var activeFallback: ActiveFallback? = nil
     /// Addressable clones. nil = none, or a body that predates them.
     var clones: [CloneRef]? = nil
+    /// seat-clones SC6. nil = no clones, or a body that predates them.
+    var activeCloneCount: Int? = nil
 
     /// Composer model pill text: the fallback model and effort while in fallback, else the configured ones.
     var modelPillText: String {
@@ -163,7 +170,7 @@ extension Bot {
     private enum CodingKeys: String, CodingKey {
         case id, name, displayName, harness, model, reasoningEffort, fastMode, interactionMode, runtimeMode, configurationLocked, color, profileText, personality
         case speechStyle, position, assignment, jobTitleId, jobTitle, role, avatar, avatarVersion, avatarLargeVersion, deleting, online, recent, currentWork, account
-        case terminalId, projectRoot, seatLaunch, configurationApplication, harnessNotice, pinnedAt, activeFallback, clones
+        case terminalId, projectRoot, seatLaunch, configurationApplication, harnessNotice, pinnedAt, activeFallback, clones, activeCloneCount
     }
 
     init(from decoder: Decoder) throws {
@@ -203,6 +210,7 @@ extension Bot {
         pinnedAt = try? c.decodeIfPresent(String.self, forKey: .pinnedAt)
         activeFallback = try? c.decodeIfPresent(ActiveFallback.self, forKey: .activeFallback)
         clones = try? c.decodeIfPresent([CloneRef].self, forKey: .clones)
+        activeCloneCount = try? c.decodeIfPresent(Int.self, forKey: .activeCloneCount)
     }
 }
 

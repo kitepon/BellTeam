@@ -10,6 +10,7 @@ struct WorkGraphNode: Decodable, Equatable {
     let avatarVersion: String?
     let state: String
     let activeSince: String?
+    var activeCloneCount: Int? = nil
     var working: Bool { state == "working" }
 }
 

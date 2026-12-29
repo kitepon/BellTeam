@@ -281,7 +281,7 @@ struct BotRow: View {
 
     var body: some View {
         // Card size is set by the 57pt avatar; the summary gets 2 lines through text layout only (11.5pt, tight spacing, chevron moved to the name row).
-        HomeRow(name: bot.displayName, at: bot.recent?.at) {
+        HomeRow(name: bot.displayName, at: bot.recent?.at, cloneTotal: CloneCount.total(bot.activeCloneCount)) {
             AvatarView(name: bot.name, avatar: bot.avatar, color: BellTheme.accent(bot.color), size: Self.avatarSize)
                 .overlay(alignment: .bottomTrailing) {
                     BotPresenceDot(online: bot.online, working: working, size: 13)
@@ -323,6 +323,7 @@ struct RoomRow: View {
 private struct HomeRow<Avatar: View, Marks: View, Detail: View>: View {
     let name: String
     let at: String?
+    var cloneTotal: Int? = nil
     @ViewBuilder let avatar: Avatar
     @ViewBuilder let marks: Marks
     @ViewBuilder let detail: Detail
@@ -332,6 +333,7 @@ private struct HomeRow<Avatar: View, Marks: View, Detail: View>: View {
             avatar
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
+                    if let cloneTotal { CloneCountBadge(total: cloneTotal) }
                     Text(name)
                         .font(.system(size: 17, weight: .semibold, design: .rounded))
                         .foregroundStyle(BellTheme.ink)
