@@ -256,7 +256,7 @@ flowchart LR
   K --> N
 ```
 
-Nothing in this path calls `conversation.recordCloneTurn` or starts a turn on any seat.
+Nothing in the fold path writes a chat row or starts a turn on any seat; its only `conversation` call is `releaseCloneDeliveries`.
 
 ### 6.1 Immediate integration and idle standby (v6)
 
