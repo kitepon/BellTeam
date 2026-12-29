@@ -27,7 +27,7 @@ flowchart LR
 
 | Port | Shape | Owner / failure |
 | --- | --- | --- |
-| provides `recordCloneTurn(botId, input)` | `{cloneId, number, turnId, kind:'interim'\|'answer', seq, text, at}` -> `{accepted:true, id}` once fsynced. `id` = `clone-<cloneId>-<turnId>-<kind>-<seq>`; an existing id is returned without writing. `number` is an integer >= 1 | conversation (N102). Bad input `MESSAGE_INPUT_INVALID`, unknown Bot `BOT_NOT_FOUND` (both permanent); anything else is retried |
+| provides `recordCloneTurn(botId, input)` | `{cloneId, number, turnId, kind:'interim'\|'answer', seq, text, at}` -> `{accepted:true, id}` once fsynced. `id` = `clone-<cloneId>-<turnId>-<kind>-<seq>`; an existing id is returned without writing. `number` is an optional positive safe integer everywhere (without it the label is `（分身）`) | conversation (N102). Bad input `MESSAGE_INPUT_INVALID`, unknown Bot `BOT_NOT_FOUND` (both permanent); anything else is retried |
 | caller of it | `seat-clones` keeps unrecorded answers in its saved state and retries on `tick`; interim words are sent once | Blue |
 | clone words | `CloneSeats` follows the words of a clone turn and reports them beside `onCloneTurn`. A harness that yields none shows answers only | Kiro. To confirm: what `followInterim` yields for machine harnesses in a clone session |
 | `number` | stable display number per Bot, from `feat-clone-sender-display-name-20261229` b1 | Blue |
