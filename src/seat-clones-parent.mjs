@@ -35,7 +35,25 @@ export function createCloneWorkspacePort({ bots, runnerFor = null }) {
   }
 }
 
-export function createSeatClonesEffects({ bots, transport, lattice, processWaits, conversation, workspace }) {
+// SC6: the last counts the child published, display only. A child restart keeps them until the new child publishes.
+export function createActiveCounts({ report = () => {} } = {}) {
+  let counts = {}
+  const listeners = new Set()
+  return {
+    replace(next) {
+      const changed = [...new Set([...Object.keys(counts), ...Object.keys(next)])].filter(botId => counts[botId] !== next[botId])
+      counts = { ...next }
+      if (!changed.length) return
+      for (const listener of listeners) {
+        try { listener(changed) } catch (error) { report(error) }
+      }
+    },
+    read: () => ({ ...counts }),
+    watch(listener) { listeners.add(listener); return () => { listeners.delete(listener) } },
+  }
+}
+
+export function createSeatClonesEffects({ bots, transport, lattice, processWaits, conversation, workspace, activeCounts = null }) {
   const botOf = async id => {
     await (bots.readCached ?? bots.refresh)?.call(bots)
     return bots.get(id) ?? null
@@ -45,6 +63,7 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
   const need = port => { if (!port) throw fail('SEAT_CLONES_NEIGHBOR_UNAVAILABLE'); return port }
   const effects = {
     'member.bot': ({ botId }) => botOf(botId),
+    'observe.activeCounts': ({ counts }) => need(activeCounts).replace(counts),
     'member.cancelClone': input => need(processWaits()).cancelClone(input),
     'lattice.taskStates': input => need(lattice()).tasksState(input),
     'execution.runClone': async ({ input }) => transport.runClone(await current(input)),
@@ -63,7 +82,7 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
 }
 
 // The port every neighbor uses. A child that is starting or restarting rejects; it never reads as absent.
-export function createSeatClonesFacade({ controller, transport, engine = () => 'builtin', paused = () => false, report = () => {}, setTimer = setInterval, clearTimer = clearInterval }) {
+export function createSeatClonesFacade({ controller, transport, engine = () => 'builtin', paused = () => false, report = () => {}, setTimer = setInterval, clearTimer = clearInterval, activeCounts = createActiveCounts({ report }) }) {
   const call = async (method, params = {}) => {
     try { return await controller.request(method, params) }
     catch (error) {
@@ -118,6 +137,8 @@ export function createSeatClonesFacade({ controller, transport, engine = () => '
     abortBotRemoval: botId => call('releaseBot', { botId }),
     removeBot: botId => call('removeBot', { botId }),
     sweep,
+    activeCounts: () => activeCounts.read(),
+    watchActiveCounts: listener => activeCounts.watch(listener),
     start() {
       if (timer) return
       void watchTurns().catch(report)

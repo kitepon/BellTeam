@@ -419,6 +419,30 @@ test('own process wait keeps the clone, a task taken by main is dropped, and sta
   assert.equal(restarted.leaseOf({ taskKey: 'p/x/1' }).state, 'running')
 })
 
+test('active counts are published on start, one call at a time, and a rejection is retried at the next save', async t => {
+  const { ports, manager, offer } = await harness(t)
+  await offer('p/x/1')
+  const calls = []
+  const restarted = await createCloneManager({ ...ports, observe: { activeCounts: counts => new Promise((resolve, reject) => calls.push({ counts, resolve, reject })) } })
+  const turn = () => new Promise(resolve => setImmediate(resolve))
+  assert.equal(calls.length, 0)
+  restarted.startObserving()
+  await turn()
+  assert.deepEqual(calls.map(call => call.counts), [{ 'bot-a': 1 }])
+  await restarted.removeBot('bot-a')
+  await turn()
+  assert.equal(calls.length, 1)
+  calls[0].resolve()
+  await turn()
+  assert.deepEqual(calls[1].counts, {})
+  calls[1].reject(new Error('old body'))
+  await turn()
+  assert.equal(calls.length, 2)
+  await restarted.removeBot('bot-a')
+  await turn()
+  assert.deepEqual(calls[2].counts, {})
+})
+
 test('launch refusals release the clone or leave it spawning as the table says', async t => {
   const { world, manager, dispatch } = await harness(t)
   world.launchError = Object.assign(new Error('held'), { code: 'CLONE_LAUNCH_HELD_MEMORY', effect: 'not_started' })

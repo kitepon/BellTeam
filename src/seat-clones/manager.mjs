@@ -33,7 +33,7 @@ const ended = (key, task) => ['done', 'retired'].includes(task.status)
   || (task.openWait !== 'process_wait_own' && (['blocked', 'pending'].includes(task.status) || task.openWait === 'other_wait' || handedBack(key, task)))
 
 export async function createCloneManager({ stateFile, members, lattice, execution, conversation, paused,
-  workspace = workspaces, now = Date.now, newId = () => randomBytes(6).toString('hex'), log = () => {} }) {
+  observe = null, workspace = workspaces, now = Date.now, newId = () => randomBytes(6).toString('hex'), log = () => {} }) {
   let data = { clones: {}, spawns: {}, stopped: false }
   try { data = JSON.parse(await readFile(stateFile, 'utf8')) }
   catch (error) { if (error.code !== 'ENOENT') throw error }
@@ -54,7 +54,21 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const save = () => {
     const result = saving.then(() => writeAtomic(stateFile, data))
     saving = result.catch(() => {})
+    void result.then(publishCounts, () => {})
     return result
+  }
+  // SC6: the Body's display cache gets the whole map. One call in flight; null = this generation has published nothing.
+  let accepted = null, publishing = false, observing = false
+  const publishCounts = () => {
+    if (!observing || publishing) return
+    const counts = {}
+    for (const clone of Object.values(data.clones)) if (HELD.has(clone.state)) counts[clone.botId] = (counts[clone.botId] ?? 0) + 1
+    const key = JSON.stringify(Object.entries(counts).sort())
+    if (key === accepted) return
+    publishing = true
+    Promise.resolve().then(() => observe.activeCounts(counts)).then(
+      () => { accepted = key; publishing = false; publishCounts() },
+      error => { publishing = false; log('observe.activeCounts', error) })
   }
   // Bindings changed since the sweep read the chart; that read says nothing about them.
   const touched = new Set()
@@ -482,6 +496,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
 
   return {
+    // Called once the child is resumed: restored clones show without waiting for a save.
+    startObserving() { observing = Boolean(observe); publishCounts() },
     held,
     dispatch,
     bind,

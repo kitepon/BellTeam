@@ -5,6 +5,7 @@ import { hasArtifacts, META } from './workspace.mjs'
 export function createChildPorts(effect) {
   return {
     members: { bot: botId => effect('member.bot', { botId }), cancelClone: input => effect('member.cancelClone', input) },
+    observe: { activeCounts: counts => effect('observe.activeCounts', { counts }) },
     lattice: { taskStates: input => effect('lattice.taskStates', input) },
     execution: {
       runClone: input => effect('execution.runClone', { input }),

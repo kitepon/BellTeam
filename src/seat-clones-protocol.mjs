@@ -5,7 +5,7 @@ export const SEAT_CLONES_METHODS = Object.freeze(['held', 'dispatch', 'leaseOf',
   'stopAll', 'resumeAll', 'stopBot', 'releaseBot', 'removeBot', 'resolveSession', 'resolveTarget', 'listActive'])
 export const SEAT_CLONES_EFFECTS = Object.freeze(['member.bot', 'member.cancelClone', 'lattice.taskStates', 'execution.runClone', 'execution.sendClone',
   'execution.cloneStatus', 'execution.stopClone', 'execution.mainState', 'conversation.releaseCloneDeliveries', 'conversation.deliverFoldHandoff',
-  'workspace.createWorkspace', 'workspace.capture', 'workspace.cleanup', 'workspace.remove'])
+  'workspace.createWorkspace', 'workspace.capture', 'workspace.cleanup', 'workspace.remove', 'observe.activeCounts'])
 export const seatClonesError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const seatClonesObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
   && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => required.includes(key) || optional.includes(key))

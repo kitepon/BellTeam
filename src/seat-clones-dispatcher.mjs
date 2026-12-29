@@ -41,7 +41,7 @@ export function createSeatClonesDispatcher({ createManager }) {
       return { stateCompatibility: SEAT_CLONES_STATE_COMPATIBILITY }
     }
     if (!manager) throw seatClonesError('SEAT_CLONES_CONTROL_INVALID')
-    if (method === 'resume') { quiesced = false; return { resumed: true } }
+    if (method === 'resume') { quiesced = false; manager.startObserving(); return { resumed: true } }
     if (method === 'quiesce') { await drain(); quiesced = true; return { quiesced: true } }
     if (!quiesced || active.size) throw seatClonesError('SEAT_CLONES_NOT_QUIESCED', 503)
     exiting = true
