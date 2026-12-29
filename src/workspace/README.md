@@ -187,7 +187,7 @@ flowchart TB
 | Top bar | 44px high (was 52); buttons 36 x 40, chips 36 high. The right rail stays 52px wide; there `×` is the first item. |
 | Address field | One bordered box that takes all width left by `←` `→` `…`; the input flexes inside it, `↻` (`#navReloadBtn`) and `↵` (`#browserGoBtn`) sit at its right end (32 x 44). The input's Enter key is unchanged. At 360px wide the input keeps about 160px. |
 | `…` menu | Gains the DOM / 映像 pill (`#renderPill`) and the session select (`#browserSessionSelect`), plus the 文字送信 row; keeps login profile, open browser, Google login, close session. Element ids and handlers are unchanged. |
-| Reload keeps the address | `↻` does not take focus from the input (`pointerdown` is prevented), so a mistaken tap does not let the next state message overwrite the typed address. |
+| Reload keeps the address | `↻` does not take focus from the input (`mousedown` is prevented), so a mistaken tap does not let the next state message overwrite the typed address. |
 | Touch size | Bar buttons 36 x 40 and in-field buttons 32 wide with the full 44px bar height replace the 44 x 44 coarse-pointer minimum on this bar only (above WCAG 2.5.8's 24px). |
 | Hand back | `#handoffDoneBtn` is an action the Bot is waiting for, so it gets its own row and is never in the menu. |
 | Strips | The session strip is hidden when it has no chip; the page strip shows only with 2 or more pages (one page is already named by the address field, and it closes through `…`). |
@@ -215,7 +215,7 @@ The apps drop their own header (title ワークスペース + 閉じる) and the
 | `POST /api/workspace/panel-ticket` | The response adds `hostClose: true`. An app that embeds the web view and sees it appends `close=1` to `openPath`. A server without it keeps the app's header as today. |
 | Main frame only | The app acts on the close address only for a main-frame navigation. The same address requested by an iframe (previewed HTML runs scripts) is cancelled and does nothing. |
 | `GET /api/workspace/panel/close` | The server answers `204`, so a request that does reach it (link preview, middle click, `close=1` in a normal browser) leaves the page as it is. `×` turns the long-press link callout off. |
-| `/panel/open?…&close=1` | Carried through the redirect to `/panel/`, like `rail`. Only `close=1` renders `<a id="hostCloseBtn" href="/api/workspace/panel/close">×</a>` (label `topbar.close`). An older app never sends it, so it never shows two close buttons. |
+| `/panel/open?…&close=1` | Carried through the redirect to `/panel/`, like `rail`. Only `close=1` renders `<a id="hostCloseBtn" href="/api/workspace/panel/close">×</a>` (label `search.close`). An older app never sends it, so it never shows two close buttons. |
 | Navigation to `/api/workspace/panel/close`, same origin | The app cancels it and runs exactly what its removed 閉じる button ran (including "the user closed it" bookkeeping). The app does not send it to the server. |
 
 App header (only when `close=1` was appended; otherwise always shown). "The panel" means the main frame's finished page has the server's origin, path `/api/workspace/panel/`, `close=1` in its final address and status < 400. Judge again on every main-frame load: the web view shares the Access login's cookies, so a load can end on a login page with status 200, and a same-origin link can replace the panel.

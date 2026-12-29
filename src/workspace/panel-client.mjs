@@ -14,6 +14,7 @@ const state = {
   tabs: [], // { path, content, savedContent, etag, isBinary, imageDataUrl, mime }
   activeTabPath: '',
   dockCollapsed: false,
+  textBar: false, // the browser's text-send row
   special: [], // open non-file tabs: 'browser' | 'diff'
   rail: boot.rail || '',
   dismissedSessions: new Set(), // browser sessions whose tab the user closed: do not surface them again
@@ -739,7 +740,7 @@ function roomBrowserSessions(sessions, memberIds) {
 // Only the selected tab holds a live WS, so only it streams screencast frames.
 function renderBrowserSessionStrip(sessions) {
   const strip = $('browserSessionStrip')
-  strip.style.display = state.roomId || sessions.length > 1 ? 'flex' : 'none'
+  strip.style.display = state.roomId || sessions.length > 1 ? 'flex' : 'none' // an empty strip is hidden by CSS
   strip.innerHTML = ''
   for (const s of sessions) {
     const owner = state.bots.find(b => b.id === s.ownerBotId)?.name ?? t('browser.owner')
@@ -905,6 +906,22 @@ function onWebrtcClose(msg) {
   if (navigated && rtc.restarts < 3) { rtc.restarts++; syncRtc() } else rtc.failed = true
 }
 
+// The text-send row is hidden until asked for. In video mode a touch device has no other way to type (the picture raises no keyboard), so a one-tap button offers it.
+function syncTextBar() {
+  const connected = Boolean(state.browserSessionId)
+  if (!connected) state.textBar = false
+  $('textBar').style.display = state.textBar ? '' : 'none'
+  $('textBarToggle').disabled = !connected
+  $('textBarBtn').style.display = connected && !state.textBar && dom.mode === 'video' && globalThis.matchMedia?.('(pointer: coarse)').matches ? '' : 'none'
+}
+
+function showTextBar(show) {
+  state.textBar = show
+  syncTextBar()
+  document.querySelectorAll('details.more').forEach(d => { d.open = false })
+  if (state.textBar) $('browserInsertText').focus()
+}
+
 function setRenderUi(msg) {
   if (msg.mode !== dom.mode) { rtc.failed = false; rtc.restarts = 0 } // a mode change is a fresh chance for WebRTC
   if ('webrtcAvailable' in msg) { rtc.available = msg.webrtcAvailable === true; rtc.iceServers = Array.isArray(msg.iceServers) ? msg.iceServers : [] }
@@ -916,6 +933,7 @@ function setRenderUi(msg) {
   rtc.autoLabel = auto ? dom.reason : ''
   syncRtc()
   updateVideoLabel()
+  syncTextBar()
   document.querySelectorAll('[data-rm]').forEach(b => {
     b.classList.toggle('active', b.dataset.rm === msg.mode)
     if (b.dataset.rm === 'dom') { b.disabled = unsupported; b.title = unsupported ? t('browser.domUnsupported') : '' }
@@ -1114,6 +1132,7 @@ function connectBrowserSession(sessionId, attempt = 0) {
   if (state.browserWs) { stopRtc(); state.browserWs.close(); state.browserWs = null } // webrtc_close first, so the server stops encoding
   state.browserSessionId = sessionId
   $('browserSessionSelect').value = sessionId
+  syncTextBar()
   if (!sessionId) return
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
   state.browserVisible = browserVisible()
@@ -1158,14 +1177,14 @@ function connectBrowserSession(sessionId, attempt = 0) {
       }
       const strip = $('browserTabStrip')
       strip.innerHTML = ''
-      for (const tab of (msg.tabs || [])) { // not "t": that is the translator
+      // One page is already named by the address field (it closes through the … menu), so chips show from two pages up.
+      for (const tab of (msg.tabs?.length > 1 ? msg.tabs : [])) { // not "t": that is the translator
         const chip = document.createElement('button')
         chip.textContent = (tab.isPopup ? '🔐 ' : '') + (tab.title || tab.url || 'Tab').slice(0, 28)
         if (tab.targetId === msg.activeTargetId) chip.className = 'primary'
         chip.onclick = () => sendBrowserWs({ type: 'activateTab', targetId: tab.targetId })
         strip.appendChild(chip)
-        // the last tab is the session itself: that one closes through the session chip / … menu
-        if (msg.tabs.length > 1) strip.appendChild(closeChipButton(t('browser.closeTab'), () => sendBrowserWs({ type: 'closeTab', targetId: tab.targetId })))
+        strip.appendChild(closeChipButton(t('browser.closeTab'), () => sendBrowserWs({ type: 'closeTab', targetId: tab.targetId })))
       }
     } else if (msg.type === 'renderMode') {
       setRenderUi(msg)
@@ -1431,6 +1450,10 @@ function wireEvents() {
     $('browserInsertText').value = ''
   }
   $('browserEnterKeyBtn').onclick = () => sendBrowserWs({ type: 'key', key: 'Enter' })
+  $('textBarToggle').onclick = () => showTextBar(!state.textBar)
+  $('textBarBtn').onclick = () => showTextBar(true)
+  $('textBarClose').onclick = () => showTextBar(false)
+  $('navReloadBtn').onmousedown = ev => ev.preventDefault() // keep the address field's focus, so a mistaken reload does not lose what is being typed
 
   const canvas = $('browserCanvas')
   // Pointer, wheel and keys work the same on the JPEG canvas and on the WebRTC <video>: positions are scaled to the server viewport.
