@@ -349,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Pågår</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blockerad</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Ej startad</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Slutförd</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Återkallad</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Blockerad</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Väntar på beslut</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Väntar på att föregående uppgift ska bli klar</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>{0} till</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Väntar på anslutning</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Väntar på åtgärd från {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Kan påbörjas</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Kan påbörjas när en ansvarig har utsetts</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Inte påbörjad än</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Föregångare {0} ・ Efterföljare {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Logg</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Avslutad {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Visa alla</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Stäng</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Nu</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Namnlös uppgift</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Ej tilldelad</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Visas automatiskt när posterna är klara.</value></data>

@@ -49,7 +49,9 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
             Card("t05", "席へのCLI配布", "in-progress", "bot-kiro", 1, "全席でCLIが使える", started: 4),
             Card("t06", "Web画面の組込口", "blocked", "bot-admi", 1, "Webから工程表を開ける", reason: "組込の登録点が未定"),
             Card("t07", "公開契約の裁定", "ready", "bot-trony", 1, "公開契約が確定する", authored: "root"),
-            Card("t08", "部品の実装", "pending", "bot-flora", 2, "契約どおりに動き、席から工程表を読める", "Lattice部品の本体をつくる。公開の入口は裁定済みの契約だけに限り、保存はモリーの配置先を使う。", authored: "kiro"),
+            scene == "detail-long"   // screen-spec 詳細 "Check on each platform": a long title and a 200-line memo
+                ? Card("t08", string.Concat(Enumerable.Repeat("とても長い題名の工程です。", 8)), "pending", "bot-flora", 2, "契約どおりに動き、席から工程表を読める", string.Join("\n", Enumerable.Range(1, 200).Select(line => $"設計メモ {line} 行目")), authored: "kiro")
+                : Card("t08", "部品の実装", "pending", "bot-flora", 2, "契約どおりに動き、席から工程表を読める", "Lattice部品の本体をつくる。公開の入口は裁定済みの契約だけに限り、保存はモリーの配置先を使う。", authored: "kiro"),
             Card("t09", scene == "authored" ? "iPhone/Mac画面の工程表と、接続パネルの横めくり" : "iPhone/Mac画面", "pending", scene == "unknown" ? "bot-ghost" : "bot-rapi", 3, "実画面で承認される", authored: "anis"),
             Card("t10", "Web画面", "pending", "bot-flora", 3, "Webで工程表が開く", authored: "kiro"),
             Card("t11", "受け取り確認", "pending", scene is "owner" or "owner-lanes" ? "owner" : null, 4, "3画面を実画面で承認"),

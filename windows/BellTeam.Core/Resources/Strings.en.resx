@@ -349,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>In Progress</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blocked</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Not Started</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Completed</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Awaiting decision</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Waiting for predecessors</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>{0} more</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Waiting for connection</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Waiting for {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Ready to start</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Ready once assigned</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Predecessors {0} · Successors {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>History</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Finished {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Close</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Now</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Untitled task</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Unassigned</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>It will appear automatically when records are ready.</value></data>

@@ -41,7 +41,10 @@ function cards() {
   const authored = id => state.mode.lanes && LANES[id]
   const owned = id => state.mode.owner && id === 't07'
   const card = (id, title, cardState, producer, depth, extra = {}) => ({ id: `p1/${id}`, plan: 'p1', taskId: id, title, state: state.done.has(`p1/${id}`) ? 'done' : cardState, lane: owned(id) ? 'owner' : authored(id) || producer, producer: owned(id) ? 'owner' : authored(id) ? null : producer, depth, doneAt: null, archived: false, phase: PLACE[id] ? `p1/${PLACE[id][0]}` : null, parent: PLACE[id]?.[1] ? `p1/${PLACE[id][1]}` : null, doneCondition: '', designMemo: '', startedAt: null, changedAt: ago(60), blockedReason: null, ...extra })
+  // long=1: 詳細 overflow (screen-spec 「詳細: layout and order」, Check on each platform): t08 has a long title and memo and 20 more predecessors.
+  const long = state.mode.long
   return [
+    ...(long ? Array.from({ length: 20 }, (_, index) => card(`q${String(index + 1).padStart(2, '0')}`, `先に済ませる工程 ${index + 1}`, 'pending', 'bot-kiro', 1)) : []),
     card('t01', '決定済み仕様の確認', 'done', 'bot-flora', 0, { doneCondition: '仕様の要点を一覧にする', doneAt: ago(60 * 30), archived: true }),
     card('t02', 'Latticeの読取口の確認', 'done', 'bot-flora', 0, { doneCondition: '読取の2つの入口を確かめる', doneAt: ago(90), archived: true }),
     card('t03', '旧・組込案の比較', 'retired', 'bot-admi', 0, { doneAt: ago(60 * 5) }),
@@ -49,7 +52,7 @@ function cards() {
     card('t05', '席へのCLI配布', 'in-progress', 'bot-kiro', 1, { doneCondition: '全席でCLIが使える', startedAt: ago(4) }),
     card('t06', 'Web画面の組込口', 'blocked', 'bot-admi', 1, { doneCondition: 'Webから工程表を開ける', blockedReason: '組込の登録点が未定' }),
     card('t07', '公開契約の裁定', 'ready', 'bot-trony', 1, { doneCondition: '公開契約が確定する' }),
-    card('t08', '部品の実装', 'pending', 'bot-flora', 2, { doneCondition: '契約どおりに動き、席から工程表を読める', designMemo: 'Lattice部品の本体をつくる。公開の入口は裁定済みの契約だけに限り、保存はモリーの配置先を使う。' }),
+    card('t08', long ? '部品の実装。公開の入口は裁定済みの契約だけに限り、保存はモリーの配置先を使い、席からの読み取りと Web の表示を同じ契約で確かめて、夜間の控えにも入る形にする' : '部品の実装', 'pending', 'bot-flora', 2, { doneCondition: '契約どおりに動き、席から工程表を読める', designMemo: long ? Array.from({ length: 200 }, (_, index) => `設計メモの${index + 1}行目`).join('\n') : 'Lattice部品の本体をつくる。公開の入口は裁定済みの契約だけに限り、保存はモリーの配置先を使う。' }),
     card('t09', 'iPhone/Mac画面', 'pending', state.mode.unknown ? 'bot-ghost' : 'bot-rapi', 3, { doneCondition: '実画面で承認される' }),
     card('t10', 'Web画面', 'pending', 'bot-flora', 3, { doneCondition: 'Webで工程表が開く' }),
     card('t11', '受け取り確認', 'pending', null, 4, { doneCondition: '3画面を実画面で承認' }),
@@ -62,7 +65,7 @@ const SINCE = { t06: 52, t04: 41, t07: 36, t05: 24, t08: 18, t09: 6, t10: 3 }
 function snapshot(projectId) {
   const list = cards(), byId = new Map(list.map(card => [card.taskId, card]))
   const finished = card => card.state === 'done' || card.state === 'retired'
-  const edges = EDGES.map(([from, to]) => ({ from: `p1/${from}`, to: `p1/${to}`, waiting: !finished(byId.get(from)) && !finished(byId.get(to)) }))
+  const edges = [...EDGES, ...(state.mode.long ? Array.from({ length: 20 }, (_, index) => [`q${String(index + 1).padStart(2, '0')}`, 't08']) : [])].map(([from, to]) => ({ from: `p1/${from}`, to: `p1/${to}`, waiting: !finished(byId.get(from)) && !finished(byId.get(to)) }))
   // 接続 (a161): never edges. t08 waits on another chart's task (its producer is blocked) and asked Trony to be told at once, t09 waits on a
   // BellTeam schedule, t11 on a task of another chart that the externals[] do not describe (読めていません).
   const connections = {
@@ -134,6 +137,7 @@ const server = createServer((request, response) => {
     if (url.searchParams.has('many')) state.mode.many = url.searchParams.get('many') === '1'
     if (url.searchParams.has('zero')) state.mode.zero = url.searchParams.get('zero') === '1'
     if (url.searchParams.has('history')) state.mode.history = url.searchParams.get('history') === '1'
+    if (url.searchParams.has('long')) state.mode.long = url.searchParams.get('long') === '1'
     if (url.searchParams.has('paged')) state.mode.paged = url.searchParams.get('paged') === '1'
     if (url.searchParams.has('degraded')) state.mode.degraded = url.searchParams.get('degraded').split(',').filter(Boolean)
     if (state.mode.stream === 'drop') { for (const [subscriber] of subscribers) subscriber.end(); subscribers.clear() } else push()

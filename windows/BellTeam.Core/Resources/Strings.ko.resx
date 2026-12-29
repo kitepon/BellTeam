@@ -349,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>작업 중</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>차단됨</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>시작 전</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>완료되었습니다</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>철회되었습니다</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>차단된 상태입니다</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>결재를 기다리고 있습니다</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>선행 작업 완료를 기다리고 있습니다</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>외 {0}건</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>연결을 기다리고 있습니다</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>{0}의 조치를 기다리고 있습니다</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>시작할 수 있습니다</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>담당자가 정해지면 시작할 수 있습니다</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>아직 시작되지 않았습니다</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>선행 작업 {0} ・ 후속 작업 {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>기록</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>종료 {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>모두 보기</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>닫기</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>현재</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>이름 없는 작업</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>담당 없음</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>기록이 준비되면 자동으로 표시됩니다.</value></data>

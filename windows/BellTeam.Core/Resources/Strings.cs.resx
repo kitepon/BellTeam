@@ -349,6 +349,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Probíhá</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blokováno</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Nezahájeno</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Dokončeno</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Staženo</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Blokováno</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Čeká na rozhodnutí</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Čeká na dokončení předchozího úkolu</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>Další: {0}</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Čeká na připojení</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Čeká na reakci od {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Lze začít</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Po přiřazení lze začít</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Zatím nezahájeno</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Předchůdci {0} · Následníci {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Záznam</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Ukončeno {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Zobrazit vše</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Zavřít</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Nyní</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Úkol bez názvu</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Bez řešitele</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Až budou záznamy připravené, plán se zobrazí automaticky.</value></data>

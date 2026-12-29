@@ -49,7 +49,7 @@ internal sealed partial class ApprovalsWindow : Window, IPageBack
         root.RowDefinitions = new RowDefinitions("Auto,*"); root.Children.Add(toolbarHost); Grid.SetRow(body, 1); root.Children.Add(body); Content = root;
         hub.Changed += OnHub; hub.DeviceChanged += OnDevice;
         Activated += (_, _) => hub.ReadLinks();
-        AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Escape && Back()) e.Handled = true; }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Escape && !OperatingSystem.IsAndroid() && Back()) e.Handled = true; }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Closed += (_, _) => { hub.Changed -= OnHub; hub.DeviceChanged -= OnDevice; life.Cancel(); connectLoop?.Cancel(); if (ReferenceEquals(Current, this)) Current = null; };
         hub.ReadLinks();
         Render();
