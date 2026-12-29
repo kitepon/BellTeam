@@ -294,10 +294,11 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
         if (forkCalls.size > FORK_CALL_KEYS) forkCalls.delete(forkCalls.keys().next().value)
       }
       if (fork && forkWritesProject(call.params.name, call.params.arguments)) throw new Error(`FORK_PROJECT_WRITE_REFUSED: ${call.params.name}`)
-      if (clone && cloneRefusal(call.params.name, call.params.arguments, clone)) throw new Error(`CLONE_MAIN_MUTATION_REFUSED: ${call.params.name}`)
+      if (clone && cloneRefusal(call.params.name)) throw new Error(`CLONE_MAIN_MUTATION_REFUSED: ${call.params.name}`)
       let handoffMetadata = null
       const scopedTools = scoped(fullExtra.signal)
-      const configure = scopedTools.configureFromMcp ? async (botId, changes) => {
+      // The handoff captures the calling turn, and a clone's turn is not the main seat's: a clone takes the plain configure path.
+      const configure = scopedTools.configureFromMcp && !clone ? async (botId, changes) => {
         const result = await scopedTools.configureFromMcp(botId, changes, {
           schema: 'bellteam.mcp-configuration-ingress.v1', actor: { kind: 'bot', botId: from },
           toolName: call.params.name, originalMcpRequestId: fullExtra.requestId,
@@ -356,8 +357,6 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     const seatName = request.headers[SEAT_HEADER.toLowerCase()]
     if (typeof seatName === 'string') seen.set(seatName, now())
     if (url.pathname === CALL_BRIDGE_MCP_PATH) {
-      // Relayed outside the tool allowlist, so a clone never gets it (403 would be cached by Claude Code as needs-auth).
-      if (clone) return reply(response, 400, { error: 'CLONE_MAIN_MUTATION_REFUSED' })
       let check
       try { check = admitWork(); check() }
       catch (error) { return reply(response, error.status ?? 502, { error: error.code ?? 'CALL_BRIDGE_UNAVAILABLE' }) }
