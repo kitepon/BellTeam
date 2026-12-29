@@ -125,7 +125,9 @@ final class AppStore: ObservableObject {
     var openLoginAutomatically = false
     var routingEnabled: Bool { featureSettings.first { $0.id == "routing" }?.status == "enabled" }
     var notificationsEnabled: Bool { featureSettings.first { $0.id == "notifications" }?.status == "enabled" }
-    @Published var bots: [Bot] = []
+    @Published var bots: [Bot] = [] {
+        didSet { LatticePalette.roster = Dictionary(bots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }) }
+    }
     /// a480: why the last pin/unpin failed; the lists show it in an alert.
     @Published var pinError: String?
     @Published private(set) var pendingBotDeletionIDs: Set<String> = []
