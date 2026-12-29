@@ -137,7 +137,7 @@ flowchart LR
 
 No persisted state and no guard: nothing is refused. Limits: the first list after a Body restart can show raw IDs until the background read ends and the `bots` event makes the app read again; a renamed model keeps its old label until some catalog read happens; a remote terminal seat is labelled from the Body's catalog and shows the raw ID when that catalog does not know it.
 
-### Effort-suffixed Antigravity IDs (design, not yet implemented)
+### Effort-suffixed Antigravity IDs
 
 Cause (live, 2026-12-29 20:31 JST): the Antigravity catalog now lists model families with `efforts[]` (`claude-sonnet-5-5` with `low|medium|high`), while saved profiles and fallback entries still hold the older row IDs (`claude-sonnet-5-5-medium`). `labelOf` looks up the exact ID, so every such Bot had no `modelLabel`.
 
