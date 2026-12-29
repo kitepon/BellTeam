@@ -9,7 +9,7 @@ import { quietSession, IDLE_CLOSE_MS } from './idle-sessions.mjs'
 const fail = (code, extra = {}) => Object.assign(new Error(code), { code, effect: 'not_started', permanent: false, ...extra })
 const unknown = cause => Object.assign(new Error('CLONE_LAUNCH_UNKNOWN', { cause }), { code: 'CLONE_LAUNCH_UNKNOWN', effect: 'unknown', permanent: false })
 const refused = error => error?.aitermResponseReturned === true || ['not_started', 'not_issued'].includes(error?.effect)
-const RESUME_GONE = /\b(AGENT_RESUME_CONFLICT|AGENT_RESUME_FAILED|AGENT_SESSION_REQUIRED|AGENT_SESSION_NOT_FOUND)\b/u
+const RESUME_GONE = /\b(AGENT_RESUME_CONFLICT|AGENT_RESUME_FAILED|AGENT_RESUME_UNAVAILABLE|AGENT_SESSION_REQUIRED|AGENT_SESSION_NOT_FOUND)\b/u
 const NO_SEAT = /\b(SESSION_NOT_FOUND|no such session|can't find (session|pane))\b/iu
 const text = error => `${error?.aitermErrorCode ?? ''} ${error?.code ?? ''} ${error?.message ?? ''}`
 // Holds that keep a queued receipt and a hibernated row.

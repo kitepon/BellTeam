@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
+import { AitermClient } from '../src/aiterm-client.mjs'
 
 const CLONE = '0123456789ab'
 const NAME = `bot-aaaa1111-clone-${CLONE}`
@@ -102,6 +103,21 @@ test('a hibernated clone wakes with its conversation; a definitive resume refusa
   await assert.rejects(f.transport.sendClone(NAME, 'again'), { code: 'CLONE_GONE', effect: 'not_started' })
   assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'absent', turn: 'idle' })
   await assert.rejects(f.transport.runClone(f.input({ resume: true })), { code: 'CLONE_RESUME_UNAVAILABLE' })
+})
+
+test('a resume Aiterm answers as unavailable is a gone conversation, and the clone then launches fresh', async t => {
+  const aiterm = new AitermClient()
+  aiterm.client = { request: async () => ({ tools: [{ name: 'agent_launch', inputSchema: { properties: { require_existing_resume: { type: 'boolean' } } } }] }),
+    callTool: async () => ({ isError: true, content: [], _meta: { 'aiterm/resume_unavailable': { schema: 'aiterm.agent-resume-unavailable.v1',
+      code: 'AGENT_RESUME_UNAVAILABLE', session_id: NAME, outcome: 'unavailable', effect: 'not_started', input: 'not_sent' } } }) }
+  const f = await fixture(t, { launch: args => args.require_existing_resume ? aiterm.call('agent_launch', args) : undefined })
+  await f.transport.runClone(f.input())
+  f.finish()
+  await Promise.all(f.tracked)
+  f.seats.set(NAME, 'hibernated')
+  await assert.rejects(f.transport.runClone(f.input({ resume: true })), { code: 'CLONE_RESUME_UNAVAILABLE', effect: 'not_started' })
+  assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'absent', turn: 'idle' })
+  assert.deepEqual(await f.transport.runClone(f.input()), { accepted: true, sessionName: NAME })
 })
 
 test('notify with clone reports only its status, and an unknown clone is gone', async t => {
