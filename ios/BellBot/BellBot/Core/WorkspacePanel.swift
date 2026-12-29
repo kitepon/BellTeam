@@ -3,13 +3,36 @@ import SwiftUI
 
 /// workspace-panel client (workspace README): one 30 s ticket, exchanged by the server for the panel session.
 private struct PanelTicketRequest: Encodable { let botId: String?; let roomId: String?; let path: String? }
-private struct PanelTicket: Decodable { let openPath: String }
+private struct PanelTicket: Decodable { let openPath: String; let hostClose: Bool? }
+
+/// The app's frame around the panel (workspace README "App frames"): `server` is the address the page was opened with.
+enum WorkspacePanelFrame {
+    static func hostsClose(_ url: URL) -> Bool {
+        URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains { $0.name == "close" && $0.value == "1" } == true
+    }
+
+    /// The panel itself, drawing its own ×, so the app's header can go.
+    static func isPanel(_ page: URL?, server: URL) -> Bool {
+        guard let page else { return false }
+        return path(of: page, server: server) == "/api/workspace/panel/" && hostsClose(page)
+    }
+
+    static func isClose(_ target: URL, server: URL) -> Bool { path(of: target, server: server) == "/api/workspace/panel/close" }
+
+    private static func path(of url: URL, server: URL) -> String? {
+        guard url.scheme == server.scheme, url.host == server.host, url.port == server.port else { return nil }
+        return URLComponents(url: url, resolvingAgainstBaseURL: false)?.path
+    }
+}
 
 extension BellAPI {
     /// The page address that opens the workspace panel. A room sends roomId (no botId): the server shows the members' tabs together (older servers ignore it).
     func workspacePanelURL(origin: URL, botId: String?, roomId: String? = nil, path: String?) async throws -> URL {
         let ticket: PanelTicket = try await post("/api/workspace/panel-ticket", body: PanelTicketRequest(botId: botId, roomId: roomId, path: path))
-        guard let url = URL(string: ticket.openPath, relativeTo: origin)?.absoluteURL else { throw URLError(.badURL) }
+        guard var parts = URL(string: ticket.openPath, relativeTo: origin).flatMap({ URLComponents(url: $0, resolvingAgainstBaseURL: true) }) else { throw URLError(.badURL) }
+        // A server that draws the × says so; this app can intercept it.
+        if ticket.hostClose == true { parts.queryItems = (parts.queryItems ?? []) + [URLQueryItem(name: "close", value: "1")] }
+        guard let url = parts.url else { throw URLError(.badURL) }
         return url
     }
 }

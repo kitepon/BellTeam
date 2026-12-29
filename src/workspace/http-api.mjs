@@ -101,8 +101,16 @@ export function createWorkspacePublicRoutes({ workspace, internal = false }) {
       if (exchanged.roomId) params.set('roomId', exchanged.roomId)
       if (url.searchParams.get('rail') === 'right') params.set('rail', 'right')
       if (url.searchParams.get('tab') === 'browser') params.set('tab', 'browser')
+      if (url.searchParams.get('close') === '1') params.set('close', '1')
       const location = '/api/workspace/panel/' + (params.toString() ? `?${params.toString()}` : '')
       response.writeHead(303, { 'set-cookie': exchanged.cookie, location, 'cache-control': 'no-store' })
+      response.end()
+      return true
+    }
+
+    // The panel's × (close=1). Apps cancel this navigation and close their frame; a request that does arrive leaves the page as it is.
+    if (url.pathname === '/api/workspace/panel/close') {
+      response.writeHead(204, { 'cache-control': 'no-store' })
       response.end()
       return true
     }
@@ -166,7 +174,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
         }
         const target = parseWorkspacePathInput(raw, root)
         const issued = workspace.sessions.issueTicket({ botId, path: target.path, line: target.line, roomId })
-        return json(response, 200, { ...issued, openPath: `/api/workspace/panel/open?ticket=${encodeURIComponent(issued.ticket)}` })
+        return json(response, 200, { ...issued, hostClose: true, openPath: `/api/workspace/panel/open?ticket=${encodeURIComponent(issued.ticket)}` })
       }
 
       if (url.pathname === '/api/workspace/panel' || url.pathname === '/api/workspace/panel/') {
@@ -178,6 +186,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
           initialRoomId: url.searchParams.get('roomId') ?? '',
           rail: url.searchParams.get('rail') === 'right' ? 'right' : '',
           tab: url.searchParams.get('tab') === 'browser' ? 'browser' : '',
+          hostClose: url.searchParams.get('close') === '1',
           acceptLanguage: request.headers['accept-language'],
         })
         return sendStatic(response, 200, 'text/html; charset=utf-8', html, { 'content-security-policy': PANEL_CSP })

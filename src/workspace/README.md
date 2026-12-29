@@ -167,6 +167,75 @@ The apps (Apple, Windows, Android, Linux) have no changed-files UI of their own;
 
 `#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows whatever tab is remembered, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
 
+## Compact chrome (panel + app frames)
+
+One layout for every width (Owner 2026-12-29, phone screenshot: the app header plus oversized buttons left the URL input about 12px wide and clipped `…`). Panel side is this module; each app changes only its own frame around the web view.
+
+```mermaid
+flowchart TB
+  top["top bar 44px: ≡ · ⌂ · tab chips (scroll) · + · × (only with close=1)"]
+  bar["browser bar 44px: ← · → · address field [ URL input · ↻ · ↵ ] · …"]
+  hand["hand-back row (only while the session has handoffReason)"]
+  strips["session strip (room or 2+ sessions) · page strip (2+ pages)"]
+  stage["browser stage (all remaining height)"]
+  text["text-send row (only after … > 文字送信)"]
+  top --> bar --> hand --> strips --> stage --> text
+```
+
+| Part | Rule |
+| --- | --- |
+| Top bar | 44px high (was 52); buttons 36 x 40, chips 36 high. The right rail stays 52px wide; there `×` is the first item. |
+| Address field | One bordered box that takes all width left by `←` `→` `…`; the input flexes inside it, `↻` (`#navReloadBtn`) and `↵` (`#browserGoBtn`) sit at its right end (32 x 44). The input's Enter key is unchanged. At 360px wide the input keeps about 160px. |
+| `…` menu | Gains the DOM / 映像 pill (`#renderPill`) and the session select (`#browserSessionSelect`), plus the 文字送信 row; keeps login profile, open browser, Google login, close session. Element ids and handlers are unchanged. |
+| Reload keeps the address | `↻` does not take focus from the input (`mousedown` is prevented), so a mistaken tap does not let the next state message overwrite the typed address. |
+| Touch size | Bar buttons 36 x 40 and in-field buttons 32 wide with the full 44px bar height replace the 44 x 44 coarse-pointer minimum on this bar only (above WCAG 2.5.8's 24px). |
+| Hand back | `#handoffDoneBtn` is an action the Bot is waiting for, so it gets its own row and is never in the menu. |
+| Strips | The session strip is hidden when it has no chip; the page strip shows only with 2 or more pages (one page is already named by the address field, and it closes through `…`). |
+
+Text-send row (`textBar`, this panel view only, not persisted):
+
+| State | Event | Next |
+| --- | --- | --- |
+| Hidden (start, and after reload) | `…` > 文字送信, or the stage's 文字 button, with a connected session | Shown, input focused |
+| Shown | `…` > 文字送信, or the row's `×` | Hidden (typed text stays in the input) |
+| Shown | session closed and none left | Hidden |
+| Shown | session switch, other tab and back | Shown |
+| Hidden | no connected session, `…` > 文字送信 | Hidden (the menu row is disabled) |
+
+In 映像 mode the picture raises no on-screen keyboard, so this row is the only way to type on a touch device. While the row is hidden, a session is connected, the mode is `video` and the pointer is coarse (`pointer: coarse`), a small 文字 button (`#textBarBtn`, label `browser.sendText`) sits at the stage's bottom right corner and opens the row in one tap. Otherwise the button is not shown.
+
+The stage changes height when a row appears or leaves; the existing viewport report (see "Viewport follows the pane") sends the new size.
+
+### App frames: the panel draws the close button
+
+The apps drop their own header (title ワークスペース + 閉じる) and the panel's top bar carries `×`. No script bridge: `×` is a plain link that the app intercepts, so it works before and without panel JavaScript and after the panel session expires.
+
+| Port | Contract |
+| --- | --- |
+| `POST /api/workspace/panel-ticket` | The response adds `hostClose: true`. An app that embeds the web view and sees it appends `close=1` to `openPath`. A server without it keeps the app's header as today. |
+| Main frame only | The app acts on the close address only for a main-frame navigation. The same address requested by an iframe (previewed HTML runs scripts) is cancelled and does nothing. |
+| `GET /api/workspace/panel/close` | The server answers `204`, so a request that does reach it (link preview, middle click, `close=1` in a normal browser) leaves the page as it is. `×` turns the long-press link callout off. |
+| `/panel/open?…&close=1` | Carried through the redirect to `/panel/`, like `rail`. Only `close=1` renders `<a id="hostCloseBtn" href="/api/workspace/panel/close">×</a>` (label `search.close`). An older app never sends it, so it never shows two close buttons. |
+| Navigation to `/api/workspace/panel/close`, same origin | The app cancels it and runs exactly what its removed 閉じる button ran (including "the user closed it" bookkeeping). The app does not send it to the server. |
+
+App header (only when `close=1` was appended; otherwise always shown). "The panel" means the main frame's finished page has the server's origin, path `/api/workspace/panel/`, `close=1` in its final address and status < 400. Judge again on every main-frame load: the web view shares the Access login's cookies, so a load can end on a login page with status 200, and a same-origin link can replace the panel.
+
+| State | Event | Next |
+| --- | --- | --- |
+| Header shown (also while opening) | main frame finishes on the panel | Header hidden |
+| Header shown | main frame finishes on any other page, or fails | Header shown |
+| Header hidden | main frame finishes on any other page, or fails | Header shown |
+| Header hidden | tap `×` | frame closed |
+| Header hidden | web process died | Header shown until the reload finishes on the panel |
+| any | a kept page is shown again (Apple side pane) | judged from that page's address |
+
+| App | Owner | Change |
+| --- | --- | --- |
+| Apple (iOS, iPadOS, macOS) | Rapi | `WorkspacePanelView`: hide the navigation bar when ready; intercept in `decidePolicyFor` |
+| Android | Neon | `WorkspacePanelPage` / `PhoneShell`: hide the page header when ready; intercept in `ShouldOverrideUrlLoading`. The system back gesture is unchanged |
+| Windows | Anis | `WorkspacePanelWindow.AsPage`: hide the top row when ready; cancel in `NavigationStarting` |
+| Linux desktop | none | The panel opens in the external browser: there is no app header, and no `close=1` |
+
 ## Live Browser: session list and closing
 
 A Bot's `browser_open` makes one new browser session; the panel's "pages" are those sessions (Ink's `src/browser/`). Data flow, panel side only:

@@ -585,6 +585,35 @@ test('映像ビューの指: 動けばwheel、動かなければクリック、�
   assert.deepEqual(take(), [['mousePressed', 20, 40], ['mouseReleased', 180, 180]])
 })
 
+test('アプリ枠の×: hostClose → close=1 の時だけ出て、閉じる先は204', async (t) => {
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const issue = async () => (await fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: authHeaders, body: '{}' })).json()
+  assert.equal((await issue()).hostClose, true)
+  for (const [extra, shown] of [['&close=1', true], ['', false]]) {
+    const open = await fetch(ownerBase + (await issue()).openPath + extra, { redirect: 'manual' })
+    const location = open.headers.get('location')
+    assert.equal(new URL(location, ownerBase).searchParams.get('close'), shown ? '1' : null)
+    const page = await (await fetch(ownerBase + location, { headers: { cookie: open.headers.get('set-cookie').split(';')[0] } })).text()
+    assert.equal(page.includes('<a id="hostCloseBtn" href="/api/workspace/panel/close"'), shown)
+  }
+  assert.equal((await fetch(ownerBase + '/api/workspace/panel/close')).status, 204)
+})
+
+test('文字送信の行: 頼むまで隠し、指の端末の映像では「文字」ボタンを出す', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = js.match(/function syncTextBar\(\) \{[\s\S]*?\n\}\n/)[0]
+  const run = ({ session = 's1', textBar = false, mode = 'video', coarse = true } = {}) => {
+    const els = {}, state = { browserSessionId: session, textBar }
+    new Function('state', '$', 'dom', 'globalThis', src + 'syncTextBar()')(state, id => els[id] ??= { style: {} }, { mode }, { matchMedia: () => ({ matches: coarse }) })
+    return [els.textBar.style.display === '', els.textBarBtn.style.display === '', els.textBarToggle.disabled, state.textBar]
+  }
+  assert.deepEqual(run(), [false, true, false, false])
+  assert.deepEqual(run({ textBar: true }), [true, false, false, true])
+  assert.deepEqual(run({ coarse: false }), [false, false, false, false])
+  assert.deepEqual(run({ mode: 'dom' }), [false, false, false, false])
+  assert.deepEqual(run({ session: '', textBar: true }), [false, false, true, false])
+})
+
 test('初期HTMLでツリーは閉じ（ちらつき防止）、ビューポートはペインに追従して送る', async () => {
   const { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
@@ -651,11 +680,11 @@ test('ブラウザのログイン方式UI: PATCH+revision、開く時に選択�
   for (const p of ['/api/settings', '/api/settings/browser/x', '/api/settings/cloudflare', '/api/bots/b1/browser', '/api/updates', '/api/session']) assert.ok(!isPanelCookieAllowedPath(p), p)
 })
 
-test('GUARD: panel a11y — pinch-zoom allowed, 44px toolbar targets, labelled icon buttons, URL/code inputs without autocorrect', async () => {
+test('GUARD: panel a11y — pinch-zoom allowed, 36x40 toolbar targets, labelled icon buttons, URL/code inputs without autocorrect', async () => {
   const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
   const html = renderWorkspacePanelHtml({})
   assert.doesNotMatch(html, /maximum-scale|user-scalable=no/)
-  assert.match(WORKSPACE_PANEL_CSS, /\.topbar > button \{[^}]*min-width: 44px; height: 44px/)
+  assert.match(WORKSPACE_PANEL_CSS, /\.topbar > button \{[^}]*min-width: 36px; height: 40px/)
   assert.doesNotMatch(WORKSPACE_PANEL_CSS, /font-size: (9|10|11)px; line-height: 1\.2/)
   const tag = (id) => html.match(new RegExp('<[a-z]+ id="' + id + '"[^>]*>'))?.[0] ?? ''
   for (const id of ['toggleSidebarBtn', 'addTabBtn', 'reloadPreviewBtn', 'navBackBtn', 'navForwardBtn', 'navReloadBtn', 'browserGoBtn', 'browserUrlInput', 'browserInsertText']) {

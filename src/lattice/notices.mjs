@@ -40,14 +40,39 @@ export function createNoticeDelivery({ run, log }) {
   const pending = new Set()
   // Charts a deliver call stopped before reaching (out of time): listed by the next nudge tick(s), never lost.
   const unvisited = new Set()
-  // Recipients already covered per unacked (chart, notice_id, waiting_digest), so a retry wakes nobody twice; dropped on ack.
+  // Recipients already covered per unacked (chart, notice_id, waiting_digest), so a retry wakes nobody twice.
+  // shortcut: an entry is kept after its ack (a list read before the ack landed must not send again), so the map grows by one per notice until the child generation ends; prune if memory ever shows it.
   const covered = new Map()
+  // README L11a: chart -> {lanes: lane -> Map(covered key -> notice id), done}. One `todo notice ack` per chart at a time, outside the root call.
+  const acking = new Map(), queued = new Set()
+
+  function queueAck(chart, lane, id, key) {
+    if (queued.has(key)) return
+    queued.add(key)
+    let queue = acking.get(chart)
+    if (!queue) acking.set(chart, queue = { lanes: new Map() })
+    const entries = queue.lanes.get(lane) ?? new Map()
+    queue.lanes.set(lane, entries.set(key, id))
+  }
+
+  async function ackChart(chart, queue) {
+    // A lane queued again while its ack runs is visited again by this same iteration.
+    for (const [lane, entries] of queue.lanes) {
+      queue.lanes.delete(lane)
+      try { await run(chart, ['todo', 'notice', 'ack', '--lane', lane, '--notice', [...entries.values()].join(',')]) } catch (error) {
+        pending.add(chart)
+        log(`lattice-notice-ack ${chart} ${error.code ?? 'LATTICE_CLI_FAILED'}`)
+      }
+      for (const key of entries.keys()) queued.delete(key)
+    }
+    acking.delete(chart)
+  }
 
   // Sends each notice to its roster waiters, then acks per lane once all are covered.
   // sender = the Bot whose write released them; null = recovery.
   async function send(projectId, notices, { sender, roster, effect, budget }) {
     const bots = new Set(roster.filter(member => !member.deleting).map(member => member.id))
-    const acks = new Map(), out = { delivered: 0, failed: 0 }
+    const out = { delivered: 0, failed: 0 }
     // R3 (Owner 2026-12-05): a lane is told at the moment only when the reminder of the chart of its task is OFF; ON -> acked with nothing sent, the 1-minute sweep prompts.
     // One read per call; an unreadable setting counts as OFF (a notice too many, never one lost).
     let switches, seats
@@ -56,7 +81,6 @@ export function createNoticeDelivery({ run, log }) {
       const value = await switches
       return value ? (value.charts[chart] ?? value.default) : false
     }
-    const ack = (chart, lane, id, key) => { const at = `${chart}\0${lane}`; acks.set(at, [...acks.get(at) ?? [], [id, key]]) }
     for (const notice of notices) {
       if (notice.acked) continue
       // A connection notice is derived in the waiting chart (project_id) and also rides the result of the chart that changed.
@@ -87,19 +111,11 @@ export function createNoticeDelivery({ run, log }) {
         out.delivered++
       }
       // shortcut: a notice with no lane cannot be acked; only `covered` stops re-sends, so a new child generation sends it again. Upgrade if lane-less waited tasks appear.
-      if (complete && typeof notice.lane === 'string') ack(chart, notice.lane, notice.notice_id, key)
+      if (complete && typeof notice.lane === 'string') queueAck(chart, notice.lane, notice.notice_id, key)
       if (budget.left <= 0 && !complete) break
     }
-    for (const [at, entries] of acks) {
-      const [chart, lane] = at.split('\0')
-      try {
-        await run(chart, ['todo', 'notice', 'ack', '--lane', lane, '--notice', entries.map(([id]) => id).join(',')])
-        for (const [, key] of entries) covered.delete(key)
-      } catch (error) {
-        pending.add(chart)
-        log(`lattice-notice-ack ${chart} ${error.code ?? 'LATTICE_CLI_FAILED'}`)
-      }
-    }
+    // Queued above, started here, so every lane of this call is in the queue before its first ack runs.
+    for (const [chart, queue] of acking) queue.done ??= ackChart(chart, queue)
     return out
   }
 
@@ -115,6 +131,9 @@ export function createNoticeDelivery({ run, log }) {
   }
 
   return {
+    // README L11a: resolves once every queued ack has run.
+    async idle() { while (acking.size) await Promise.all([...acking.values()].map(queue => queue.done)) },
+    busy: () => acking.size > 0,
     // After a seat run: the result's notices first; a chart with notices:null or earlier failures is re-listed.
     async afterRun(projectId, result, { from, roster, effect }) {
       // No roster yet (first members.list failed): nothing can be matched to a Bot, so the chart waits for the next run or deliver.
