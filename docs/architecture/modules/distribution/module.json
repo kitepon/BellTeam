@@ -166,7 +166,6 @@
     "test/sce-headers-installer.py",
     "test/sce-headers-installer.test.mjs",
     "test/server-aiterm-checkpoint-compose.test.mjs",
-    "test/server-image-paths.test.mjs",
     "test/update-catalog.test.py",
     "test/workflow-action-pins.test.mjs"
   ]
