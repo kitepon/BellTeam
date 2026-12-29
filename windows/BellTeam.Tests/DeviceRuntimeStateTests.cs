@@ -42,7 +42,7 @@ public class DeviceRuntimeStateTests
     {
         for (var round = 0; round < 10; round++)
         {
-            var port = new Random().Next(20000, 40000); using var listener = new HttpListener(); listener.Prefixes.Add($"http://localhost:{port}/"); listener.Start();
+            var port = FreePort.Next(); using var listener = new HttpListener(); listener.Prefixes.Add($"http://localhost:{port}/"); listener.Start();
             var accepts = 0;
             _ = Task.Run(async () =>
             {

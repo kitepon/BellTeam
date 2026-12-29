@@ -10,7 +10,7 @@ public class PeerChannelSignalTests
 {
     private static HttpListener Listen(out Uri url)
     {
-        var port = new Random().Next(20000, 40000); var l = new HttpListener(); l.Prefixes.Add($"http://localhost:{port}/"); l.Start();
+        var port = FreePort.Next(); var l = new HttpListener(); l.Prefixes.Add($"http://localhost:{port}/"); l.Start();
         url = new Uri($"http://localhost:{port}"); return l;
     }
 
