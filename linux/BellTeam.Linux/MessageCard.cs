@@ -63,7 +63,7 @@ public sealed class MessageCard : ContentControl
     private readonly Border forkBadge = ForkBadge();
     private readonly StackPanel timeLine = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(5, 0, 5, 0) };
     private Grid? actionRow;
-    private bool entered;
+    private bool entered, speaking;
     private static Button ActionButton(string icon, string name)
     {
         var button = new Button { Classes = { "plain" }, Content = Icons.Draw(icon, 16, BellTheme.Muted, thickness: 1.8), Width = 28, Height = 24, Background = Brushes.Transparent, Padding = default, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
@@ -122,7 +122,11 @@ public sealed class MessageCard : ContentControl
         base.OnDetachedFromVisualTree(e);
     }
     private void ItemChanged(object? sender, PropertyChangedEventArgs args) => Render();
-    private void WorkspaceChanged(object? sender, PropertyChangedEventArgs args) { if (args.PropertyName == nameof(LinuxWorkspace.Selected)) UpdateAccent(); }
+    private void WorkspaceChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(LinuxWorkspace.Selected)) UpdateAccent();
+        else if (args.PropertyName == nameof(LinuxWorkspace.ShowSpeakers) && (workspace.SpeakerName(Message) is not null) != speaking) { Render(); UpdateAccent(); }
+    }
     private void UpdateAccent()
     {
         if (bubble is null || Message is not { } message) return;
@@ -138,9 +142,10 @@ public sealed class MessageCard : ContentControl
         var message = Message;
         // a471-tune-answer: the words row of a seat's turn is a bubble only when the body marked it (bubble), else one plain written line; the mark arrives later on the same id.
         var plain = message.MachineEvent is { View: "words", Bubble: false } && !MachineEntry.IsEntry(message.MachineEvent) && !MachineRequestCard.IsCard(message.MachineEvent);
-        if (messageId != message.Id || plain != (machineWords is not null))
+        var spoken = workspace.SpeakerName(message) is not null; // clone-chat.md: a 1-on-1 row gets the room's speaker header while clones are shown
+        if (messageId != message.Id || plain != (machineWords is not null) || spoken != speaking)
         {
-            messageId = message.Id; layout = null; machineWords = null;
+            speaking = spoken; messageId = message.Id; layout = null; machineWords = null;
             if (message.Kind == "peer") BuildPeer(message);
             else if (message.MachineEvent is { } card && MachineRequestCard.IsCard(card)) BuildMachineCard();
             else if (message.MachineEvent is { } line && MachineEntry.IsEntry(line)) { machineLine = new MachineEntry(workspace); Content = machineLine; }
@@ -230,7 +235,7 @@ public sealed class MessageCard : ContentControl
         // The time stays at the sender's side; the icons sit at the right end, under the bubble's bottom right.
         actionRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { timeLine, actions } }; Grid.SetColumn(actions, 1);
         // A room's incoming row carries its sender avatar at the top left of the bubble (below); the free opposite side is kept short.
-        avatar = workspace.IsRoom && !outgoing ? new AvatarTile { Width = 44, Height = 44, CornerFactor = .25, Workspace = workspace } : null;
+        avatar = (workspace.IsRoom || speaking) && !outgoing ? new AvatarTile { Width = 44, Height = 44, CornerFactor = .25, Workspace = workspace } : null;
         headRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 5), HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left };
         if (avatar is null) headRow.Children.Add(stackName);
         else
@@ -284,18 +289,21 @@ public sealed class MessageCard : ContentControl
     {
         if (layout is null || avatar is null || avatarButton is null) return;
         var sender = Message.HeaderMember;
-        var member = sender is null ? null : workspace.MemberEntry(sender.Id);
+        var member = sender is null ? (workspace.IsRoom ? null : workspace.Selected) : workspace.MemberEntry(sender.Id);
         var entry = member ?? (sender is null ? null : new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null));
         if (avatar.Entry?.Target != entry?.Target || avatar.Entry?.AvatarUrl != entry?.AvatarUrl || avatar.Entry?.Name != entry?.Name || avatar.Entry?.Bot?.Avatar != entry?.Bot?.Avatar)
             avatar.Entry = entry;
-        avatarButton.IsEnabled = openMember is not null && member is not null && workspace.IsRoom && !Message.IsOutgoing;
+        avatarButton.IsEnabled = !workspace.IsRoom || openMember is not null && member is not null && !Message.IsOutgoing;
+        avatarButton.IsHitTestVisible = avatarButton.Focusable = workspace.IsRoom; // a 1-on-1 header avatar is not a button, and must not look disabled
         AutomationProperties.SetName(avatarButton, entry?.Name ?? "");
     }
 
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : workspace.MemberEntry(who.Id)?.Bot?.RoomHeader ?? who.Title : null;
+        var senderName = message.Kind == "peer" ? message.PeerName : !isRoom ? workspace.SpeakerName(message) : message.HeaderMember is not { } who ? null
+            : outgoing ? ReplyTarget.RoomRowTo(message.ToSeat is { IsClone: true } to ? CloneChat.Name(workspace.MemberEntry(who.Id)?.Bot?.Name ?? who.Title, to.Number) : who.Title)
+            : message.FromSeat?.IsClone == true ? who.Title : workspace.MemberEntry(who.Id)?.Bot?.RoomHeader ?? who.Title; // a clone's row already names the clone
         var hasStack = urls.Length > 1;
         // A forwarded or shared row: the Owner's comment in the bubble's own text, the content as a quoted block (forward.md "History").
         var origin = message.Origin is { Kind.Length: > 0 } known ? known : null;

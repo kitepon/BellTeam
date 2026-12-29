@@ -1166,4 +1166,11 @@ AI തരം: {7}
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>പദവികൾ</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>പദവി ചട്ടങ്ങളും മാറ്റത്തിനുള്ള അപേക്ഷയും</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP പട്ടികയും വ്യക്തിഗത MCP ചേർക്കലും</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>എല്ലാം</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>പ്രധാനം</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>ക്ലോൺ {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>ക്ലോൺ</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (ക്ലോൺ {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (ക്ലോൺ)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>സ്വീകർത്താവ്: {0}</value></data>
 </root>

@@ -444,6 +444,70 @@ test('clones get the lowest free number per Bot, reused after the fold and backf
   assert.equal(Object.values(JSON.parse(await readFile(ports.stateFile, 'utf8')).clones).filter(clone => clone.number).length, 2)
 })
 
+test('active counts are published on start, one call at a time, and a rejection is retried at the next save', async t => {
+  const { ports, manager, offer } = await harness(t)
+  await offer('p/x/1')
+  const calls = []
+  const restarted = await createCloneManager({ ...ports, observe: { activeCounts: counts => new Promise((resolve, reject) => calls.push({ counts, resolve, reject })) } })
+  const turn = () => new Promise(resolve => setImmediate(resolve))
+  assert.equal(calls.length, 0)
+  restarted.startObserving()
+  await turn()
+  assert.deepEqual(calls.map(call => call.counts.counts), [{ 'bot-a': 1 }])
+  assert.deepEqual(Object.values(calls[0].counts.addressable['bot-a'][0]).length, 2)
+  await restarted.removeBot('bot-a')
+  await turn()
+  assert.equal(calls.length, 1)
+  calls[0].resolve()
+  await turn()
+  assert.deepEqual(calls[1].counts, { counts: {}, addressable: {} })
+  calls[1].reject(new Error('old body'))
+  await turn()
+  assert.equal(calls.length, 2)
+  await restarted.removeBot('bot-a')
+  await turn()
+  assert.deepEqual(calls[2].counts, { counts: {}, addressable: {} })
+})
+
+test('clone words and answers are recorded in order, a failed answer is retried, a permanent refusal is dropped', async t => {
+  const { world, manager, offer, sweep, ports } = await harness(t)
+  const rows = []
+  let failure = null
+  ports.conversation.recordCloneTurn = async (botId, input) => {
+    if (failure) throw Object.assign(new Error(failure), { code: failure })
+    rows.push([input.turnId, input.kind, input.text, input.number])
+  }
+  const id = await offer('p/x/1')
+  const sessionName = `bot-a-clone-${id}`
+  const say = (turnId, text, seq = 1) => manager.onCloneWords({ sessionName, cloneId: id, turnId, seq, text, at: 'now' })
+  const done = (turnId, answer) => manager.onCloneTurn({ sessionName, turnId, outcome: 'completed', answer, at: 'now' })
+  say('t1', 'looking')
+  const first = done('t1', 'found')
+  say('t1', 'late', 2)
+  await first
+  await manager.settled()
+  // The answer that repeats the last words is already the final bubble.
+  say('t2', 'same')
+  await done('t2', 'same')
+  await manager.settled()
+  assert.deepEqual(rows.splice(0), [['t1', 'interim', 'looking', 1], ['t1', 'answer', 'found', 1], ['t2', 'interim', 'same', 1]])
+
+  failure = 'CONVERSATION_UNAVAILABLE'
+  await done('t3', 'kept')
+  await manager.settled()
+  failure = null
+  await sweep()
+  assert.deepEqual(rows.splice(0), [['t3', 'answer', 'kept', 1]])
+
+  failure = 'MESSAGE_INPUT_INVALID'
+  await done('t4', 'refused')
+  await manager.settled()
+  failure = null
+  await sweep()
+  assert.deepEqual(rows, [])
+  assert.equal(world.sent.length, 0)
+})
+
 test('launch refusals release the clone or leave it spawning as the table says', async t => {
   const { world, manager, dispatch } = await harness(t)
   world.launchError = Object.assign(new Error('held'), { code: 'CLONE_LAUNCH_HELD_MEMORY', effect: 'not_started' })

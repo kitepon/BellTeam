@@ -67,6 +67,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const cloneSeat = services.seatClones ? sessionName => services.seatClones.resolveSession({ sessionName }) : null
   const serverOptions = {
     cloneSeat,
+    seatClones: services.seatClones,
     webGatewayControl,
     notificationsReleaseControl: notifications.controller,
     updateCenter: services.updateCenter,

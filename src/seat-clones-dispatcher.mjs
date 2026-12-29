@@ -3,7 +3,7 @@ import { SEAT_CLONES_STATE_COMPATIBILITY, seatClonesError } from './seat-clones-
 const STATUS = { CLONE_NOT_FOUND: 404, CLONE_NOT_OWNED: 403, CLONE_ACK_STATE_INVALID: 409, TASK_LEASED_TO_CLONE: 409, CLONE_NOT_RUNNING: 409 }
 const CALLS = {
   held: (m, p) => m.held(p), dispatch: (m, p) => m.dispatch(p), leaseOf: (m, p) => m.leaseOf(p), bind: (m, p) => m.bind(p),
-  confirm: (m, p) => m.confirm(p), unbind: (m, p) => m.unbind(p), tick: m => m.tick(), onCloneTurn: (m, p) => m.onCloneTurn(p),
+  confirm: (m, p) => m.confirm(p), unbind: (m, p) => m.unbind(p), tick: m => m.tick(), onCloneTurn: (m, p) => m.onCloneTurn(p), onCloneWords: (m, p) => m.onCloneWords(p),
   foldAck: (m, p) => m.foldAck(p), stopAll: m => m.stopAll(), resumeAll: m => m.resumeAll(),
   stopBot: (m, p) => m.stopBot(p.botId, { forRemoval: p.forRemoval === true }), releaseBot: (m, p) => m.releaseBot(p.botId),
   removeBot: (m, p) => m.removeBot(p.botId), resolveSession: (m, p) => m.resolveSession(p),
@@ -41,7 +41,7 @@ export function createSeatClonesDispatcher({ createManager }) {
       return { stateCompatibility: SEAT_CLONES_STATE_COMPATIBILITY }
     }
     if (!manager) throw seatClonesError('SEAT_CLONES_CONTROL_INVALID')
-    if (method === 'resume') { quiesced = false; return { resumed: true } }
+    if (method === 'resume') { quiesced = false; manager.startObserving(); return { resumed: true } }
     if (method === 'quiesce') { await drain(); quiesced = true; return { quiesced: true } }
     if (!quiesced || active.size) throw seatClonesError('SEAT_CLONES_NOT_QUIESCED', 503)
     exiting = true

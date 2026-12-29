@@ -56,6 +56,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     this.toMain = new Map() // deliveryId -> the definite main answer; the row then belongs to the main lane
     this.releases = new Map() // clone lane -> release count, so a release during an attempt is not lost
     this.handoffs = new Map()
+    this.cloneTurns = new Map()
   }
 
   async appendFromChild(record) {
@@ -105,12 +106,27 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     if (copied) images = [...images, ...copied.images]
     // askerSeat is bound by the seat MCP (SK08); the saved from_seat makes the dispatch envelope read 「（分身）」.
     const fromSeat = forkSeatLabel(input.askerSeat)
-    const label = { ...(fromSeat ? { from_seat: fromSeat } : {}), ...(cloneId ? { to_seat: { kind: 'clone', clone_id: cloneId } } : {}) }
+    // clone-chat.md: the display number is stamped once, here, so 「→ 分身N」 survives fold and restart.
+    const number = cloneId ? await this.cloneNumberOf(target, cloneId) : undefined
+    const label = { ...(fromSeat ? { from_seat: fromSeat } : {}), ...(cloneId ? { to_seat: { kind: 'clone', clone_id: cloneId, ...(isCloneNumber(number) ? { number } : {}) } } : {}) }
     const record = { ...this.record({ deliveryId, from, target, message, images, imageAssets: [...imageAssets, ...(copied?.assets ?? [])], fileAssets,
       delivery: target === 'user' ? 'delivered' : 'queued', label, replyTo: reply, origin: origin?.origin }), durable_receipt: true }
     if (input.executionSource) this.executionSources.set(deliveryId, input.executionSource)
     try { return await this.saveReceipt(record) }
     catch (error) { this.executionSources.delete(deliveryId); throw error }
+  }
+
+  // A label only: an unavailable clone list leaves the row unnumbered and never refuses the send.
+  async cloneNumberOf(botId, cloneId) {
+    try { return (await withinCloneDeadline(this.cloneRoute.listActive(botId), this.cloneRouteDeadlineMs)).find(row => row.cloneId === cloneId)?.cloneNumber }
+    catch { return undefined }
+  }
+
+  // Appends and fsyncs the directory, which also commits a newly created log name.
+  async appendDurable(record) {
+    await this.append(record)
+    const directory = await open(dirname(this.logPath), 'r')
+    try { await directory.sync() } finally { await directory.close() }
   }
 
   async saveReceipt(record) {
@@ -120,10 +136,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       const directory = await open(this.assets.directory(asset.owner), 'r')
       try { await directory.sync() } finally { await directory.close() }
     }
-    await this.append(record)
-    // fsync of the containing directory also commits a newly created log name.
-    const directory = await open(dirname(this.logPath), 'r')
-    try { await directory.sync() } finally { await directory.close() }
+    await this.appendDurable(record)
     if (record.target !== 'user') this.report(() => this.onPending(record.delivery_id))
     return { delivery: record.delivery, delivery_id: record.delivery_id, from: record.from, target: record.target }
   }
@@ -177,6 +190,34 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const attempt = (this.handoffs.get(deliveryId) ?? Promise.resolve()).catch(() => {}).then(save)
     this.handoffs.set(deliveryId, attempt)
     const clear = () => { if (this.handoffs.get(deliveryId) === attempt) this.handoffs.delete(deliveryId) }
+    attempt.then(clear, clear)
+    return attempt
+  }
+
+  // clone-chat.md port: one interim or final word of a clone's turn, drawn in the Bot's chat and delivered to nobody.
+  // accepted = the row is fsynced; the same id is never saved twice.
+  recordCloneTurn(botId, input = {}) {
+    const { cloneId, number, turnId, kind, seq, text, at } = input
+    const time = typeof at === 'string' ? Date.parse(at) : NaN
+    if (typeof botId !== 'string' || !botId || !CLONE_ID.test(cloneId ?? '') || (number !== undefined && !isCloneNumber(number))
+      || typeof turnId !== 'string' || !/^[^\s\0]{1,200}$/u.test(turnId) || !['interim', 'answer'].includes(kind)
+      || !Number.isSafeInteger(seq) || seq < 0 || typeof text !== 'string' || !text || Number.isNaN(time)) {
+      return Promise.reject(Object.assign(new Error('MESSAGE_INPUT_INVALID'), { code: 'MESSAGE_INPUT_INVALID', status: 400 }))
+    }
+    const id = `clone-${cloneId}-${turnId}-${kind}-${seq}`
+    const save = async () => {
+      if (await this.store.hasInterim(botId, id)) return { accepted: true, id }
+      await this.bots.refresh?.()
+      if (!this.bots.has(botId)) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
+      await this.appendDurable({ schema: 'bellteam.interim-word.v1', id, at: new Date(time).toISOString(), bot: botId, group_id: turnId, text,
+        ...(kind === 'answer' ? { kind } : {}), from_seat: { kind: 'clone', clone_id: cloneId, ...(number === undefined ? {} : { number }) },
+        from_identity: memberIdentity(this.bots, botId) })
+      return { accepted: true, id }
+    }
+    const key = `${botId}\0${id}`
+    const attempt = (this.cloneTurns.get(key) ?? Promise.resolve()).catch(() => {}).then(save)
+    this.cloneTurns.set(key, attempt)
+    const clear = () => { if (this.cloneTurns.get(key) === attempt) this.cloneTurns.delete(key) }
     attempt.then(clear, clear)
     return attempt
   }

@@ -49,6 +49,13 @@ public sealed record ConfigurationApplication(string? State, string? Message)
 }
 public sealed class ConfigurationApplicationReader : LenientObjectReader<ConfigurationApplication> { protected override ConfigurationApplication From(JsonElement element) => new(Text(element, "state"), Text(element, "message")); }
 
-// History row `seat` (conversation fork-inquiry.md "Records and display"): only `kind` is read.
-public sealed record MessageSeat(string? Kind);
-public sealed class MessageSeatReader : LenientObjectReader<MessageSeat> { protected override MessageSeat From(JsonElement element) => new(Text(element, "kind")); }
+// History row `seat` / `from_seat` / `to_seat`: the kind (fork-inquiry.md), and of a clone its id and display number (clone-chat.md).
+public sealed record MessageSeat(string? Kind, string? CloneId = null, int? Number = null)
+{
+    public bool IsClone => Kind == "clone";
+}
+public sealed class MessageSeatReader : LenientObjectReader<MessageSeat>
+{
+    protected override MessageSeat From(JsonElement element) => new(Text(element, "kind"), Text(element, "clone_id"),
+        element.TryGetProperty("number", out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number) && number > 0 ? number : null);
+}

@@ -5,6 +5,7 @@ import { hasArtifacts, META } from './workspace.mjs'
 export function createChildPorts(effect) {
   return {
     members: { bot: botId => effect('member.bot', { botId }), cancelClone: input => effect('member.cancelClone', input) },
+    observe: { activeCounts: published => effect('observe.activeCounts', published) },
     lattice: { taskStates: input => effect('lattice.taskStates', input) },
     execution: {
       runClone: input => effect('execution.runClone', { input }),
@@ -14,6 +15,7 @@ export function createChildPorts(effect) {
       mainState: botId => effect('execution.mainState', { botId }),
     },
     conversation: {
+      recordCloneTurn: (botId, input) => effect('conversation.recordCloneTurn', { botId, input }),
       releaseCloneDeliveries: (botId, cloneId) => effect('conversation.releaseCloneDeliveries', { botId, cloneId }),
       deliverFoldHandoff: (botId, handoff) => effect('conversation.deliverFoldHandoff', { botId, handoff }),
     },

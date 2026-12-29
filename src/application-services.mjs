@@ -40,7 +40,7 @@ import { AiControl, stopRegisteredWork } from './ai-control.mjs'
 import { prepareModuleRelease } from './module-release.mjs'
 import { createDiagnosticsFacade } from './diagnostics-facade.mjs'
 import { createWorkGraphFacade, createWorkGraphEffects } from './work-graph-facade.mjs'
-import { createCloneWorkspacePort, createSeatClonesEffects, createSeatClonesFacade } from './seat-clones-parent.mjs'
+import { createActiveCounts, createCloneWorkspacePort, createSeatClonesEffects, createSeatClonesFacade } from './seat-clones-parent.mjs'
 import { createLatticeFacade, createLatticeEffects, lateAnswerText } from './lattice-facade.mjs'
 import { createLatticeReminders } from './lattice/reminders.mjs'
 import { recordBugLock } from './lattice/bug-lock.mjs'
@@ -814,14 +814,19 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     reportCloneError = error => { void Promise.resolve(diagnostics.record({ code: 'SEAT_CLONES_FAILED', module: 'integration',
       diagnostic_log: String(error?.code ?? error?.message ?? 'UNKNOWN').slice(0, 200) })).catch(() => {}) }
     const asScheduler = send => conversationAssembly ? conversationAssembly.run({ kind: 'scheduler' }, send) : send()
-    const effects = createSeatClonesEffects({ bots, transport, lattice: () => lattice, processWaits: () => processWaits,
-      conversation: { releaseCloneDeliveries: (botId, cloneId) => directMessages.releaseCloneDeliveries(botId, cloneId),
+    // One object: the effect writes what the child publishes, the facade reads and watches it.
+    const activeCounts = createActiveCounts({ report: reportCloneError })
+    const effects = createSeatClonesEffects({ bots, transport, lattice: () => lattice, processWaits: () => processWaits, activeCounts,
+      conversation: { recordCloneTurn: (botId, input) => asScheduler(() => directMessages.recordCloneTurn(botId, input)),
+        releaseCloneDeliveries: (botId, cloneId) => directMessages.releaseCloneDeliveries(botId, cloneId),
         deliverFoldHandoff: (botId, handoff) => asScheduler(() => directMessages.deliverFoldHandoff(botId, handoff)) },
       workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null }) })
     seatClonesModule = seatClonesFactory({ root, exchangeMutex, prepareRelease: prepareSeatClones, onEffect: effects,
       startValues: () => ({ paused: aiControl.paused }),
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
-    seatClones = createSeatClonesFacade({ controller: seatClonesModule, transport, engine: cloneEngine, paused: () => aiControl.paused, report: reportCloneError })
+    seatClones = createSeatClonesFacade({ controller: seatClonesModule, transport, engine: cloneEngine, paused: () => aiControl.paused, report: reportCloneError, activeCounts })
+    // The Bot list carries the addressable clones, so a change of them redraws those Bots.
+    seatClones.watchActiveCounts(botIds => notify?.({ all: false, topics: ['bots'], botIds, roomIds: [] }))
     aiControl.watch(control => { if (!control.paused) void seatClones.resumeAll().catch(reportCloneError) })
     void seatClonesModule.start().catch(() => {})
   }

@@ -256,7 +256,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
         if (params.kind === 'rooms') { authorizeRoom(params.id); base = rooms.messageView(params.id) }
         else {
           if (!bots.has(params.id)) throw new Error(`BOT_NOT_FOUND: ${params.id}`)
-          base = store.timelineView(params.id)
+          base = store.timelineView(params.id, params.query.seat ?? undefined)
         }
         return base.then(index => history([conversationHistoryPage(index, params)]))
       }

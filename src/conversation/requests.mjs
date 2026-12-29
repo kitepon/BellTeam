@@ -97,16 +97,19 @@ export function validateConversationInput(method, params, actor) {
         return true
       }
       fields(params, { kind: oneOf('bots', 'rooms'), id,
-        query: value => fields(value, { limit: nullable(text), before: nullable(text), after: nullable(text) }),
+        query: value => fields(value, { limit: nullable(text), before: nullable(text), after: nullable(text) },
+          params.kind === 'bots' ? { seat: nullable(v => v === 'main' || cloneId(v)) } : {}),
         cards: array(array(value => fields(value, { id: text, at: text }))),
       }, { skipped: array(integer) })
       if (params.skipped && params.skipped.length !== params.cards.length) invalid()
-      if (!(params.kind === 'bots' ? [2, 3] : [1]).includes(params.cards.length) || (params.kind === 'rooms' && !roomId(params.id))) invalid()
+      // A clone's page takes no card sources: they are the main seat's.
+      const counts = params.kind !== 'bots' ? [1] : cloneId(params.query.seat) ? [0] : [2, 3]
+      if (!counts.includes(params.cards.length) || (params.kind === 'rooms' && !roomId(params.id))) invalid()
       return true
     case 'direct.post': return fields(params, { from: id, target: address, ...post }, { askerSeat })
     case 'fork.ask': return fields(params, { from: id, target: id, message: text }, { askerSeat })
     case 'user.post': case 'user.turn':
-      fields(params, { target: id, ...post }, { recordUser: bool, replyTo: validReplyTo, replyQuote: validReplyQuote, forward: validForward, share: validShare, files: validFilesShape, ...(method === 'user.post' ? { cloneId } : {}) })
+      fields(params, { target: address, ...post }, { recordUser: bool, replyTo: validReplyTo, replyQuote: validReplyQuote, forward: validForward, share: validShare, files: validFilesShape, ...(method === 'user.post' ? { cloneId } : {}) })
       if (params.recordUser === false && actor.kind !== 'onboarding') invalid()
       return true
     case 'display.words':
@@ -114,11 +117,11 @@ export function validateConversationInput(method, params, actor) {
       validateConversationCallback('delivery.words', { words: params.words })
       return true
     case 'room.post': return fields(params, { from: id, room: roomId, ...post }, {
-      mode: oneOf('default', 'member', 'all', 'auto'), targetBotId: id, targets: nullable(array(id)),
+      mode: oneOf('default', 'member', 'all', 'auto'), targetBotId: address, targets: nullable(array(address)),
       replyTo: validReplyTo, replyQuote: validReplyQuote, forward: validForward, share: validShare, files: validFilesShape,
     })
     // Owner only: recipients, no attachments (the parent saves them in the durable receipt).
-    case 'room.route': return fields(params, { from: id, room: roomId, message: text }, { mode: oneOf('default', 'member', 'all', 'auto'), targetBotId: id, targets: nullable(array(id)) })
+    case 'room.route': return fields(params, { from: id, room: roomId, message: text }, { mode: oneOf('default', 'member', 'all', 'auto'), targetBotId: address, targets: nullable(array(address)) })
     case 'assets.save': return fields(params, { owner: id, id, image })
     case 'assets.saveAll': return fields(params, { owner: id, id, images: array(image) })
     case 'delivery.resume': case 'delivery.closeLaunch': return fields(params, { deliveryId: nonempty, target: launch })

@@ -33,7 +33,7 @@ const ended = (key, task) => ['done', 'retired'].includes(task.status)
   || (task.openWait !== 'process_wait_own' && (['blocked', 'pending'].includes(task.status) || task.openWait === 'other_wait' || handedBack(key, task)))
 
 export async function createCloneManager({ stateFile, members, lattice, execution, conversation, paused,
-  workspace = workspaces, now = Date.now, newId = () => randomBytes(6).toString('hex'), log = () => {} }) {
+  observe = null, workspace = workspaces, now = Date.now, newId = () => randomBytes(6).toString('hex'), log = () => {} }) {
   let data = { clones: {}, spawns: {}, stopped: false }
   try { data = JSON.parse(await readFile(stateFile, 'utf8')) }
   catch (error) { if (error.code !== 'ENOENT') throw error }
@@ -55,7 +55,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     .sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0) || a.cloneId.localeCompare(b.cloneId))
   for (const clone of unnumbered) clone.number = freeNumber(clone.botId)
   if (unnumbered.length) await writeAtomic(stateFile, data)
-  const barred = new Set(), launches = new Map(), releases = []
+  data.answers ??= []
+  const barred = new Set(), launches = new Map(), releases = [], lanes = new Map(), talk = new Map()
   let queue = Promise.resolve()
 
   const all = () => Object.values(data.clones)
@@ -66,7 +67,61 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const save = () => {
     const result = saving.then(() => writeAtomic(stateFile, data))
     saving = result.catch(() => {})
+    void result.then(publishCounts, () => {})
     return result
+  }
+  // Clone chat: one record call at a time per clone, in order (conversation/clone-chat.md).
+  const inLane = (cloneId, task) => {
+    const next = (lanes.get(cloneId) ?? Promise.resolve()).then(task).catch(error => log('recordCloneTurn', cloneId, error))
+    lanes.set(cloneId, next)
+    void next.then(() => { if (lanes.get(cloneId) === next) lanes.delete(cloneId) })
+  }
+  const record = (clone, turn) => conversation.recordCloneTurn(clone.botId,
+    { cloneId: clone.cloneId, ...(clone.number ? { number: clone.number } : {}), ...turn })
+  // Answers wait in state.json, apart from the clone record, until conversation has them.
+  const flush = cloneId => inLane(cloneId, async () => {
+    let item
+    while ((item = data.answers.find(answer => answer.clone.cloneId === cloneId))) {
+      // Words that reached the log and equal the answer are already the turn's final bubble.
+      const said = talk.get(item.sessionName)
+      if (said?.recorded?.turnId !== item.turn.turnId || said.recorded.text !== item.turn.text) {
+        try { await record(item.clone, item.turn) }
+        catch (error) {
+          if (!['MESSAGE_INPUT_INVALID', 'BOT_NOT_FOUND'].includes(error.code)) throw error
+          log('recordCloneTurn dropped', cloneId, error)
+        }
+      }
+      data.answers = data.answers.filter(answer => answer !== item)
+      await save()
+    }
+  })
+  // Interim words are sent once and never saved. No lock: a sweep must not delay them.
+  const onCloneWords = ({ sessionName, turnId, seq, text, at }) => {
+    const clone = all().find(item => item.sessionName === sessionName)
+    const said = talk.get(sessionName) ?? {}
+    if (!clone || clone.turnIds.includes(turnId) || said.ended === turnId) return
+    talk.set(sessionName, said)
+    inLane(clone.cloneId, async () => {
+      await record(clone, { turnId, kind: 'interim', seq, text, at })
+      said.recorded = { turnId, text }
+    })
+  }
+  // SC6: the Body's display cache gets the whole map. One call in flight; null = this generation has published nothing.
+  let accepted = null, publishing = false, observing = false
+  const publishCounts = () => {
+    if (!observing || publishing) return
+    // addressable = a message to the clone reaches it (SC4 route clone or wait); counts also include a fold in progress.
+    const counts = {}, addressable = {}
+    for (const clone of Object.values(data.clones)) {
+      if (HELD.has(clone.state)) counts[clone.botId] = (counts[clone.botId] ?? 0) + 1
+      if (LAUNCHED.has(clone.state)) (addressable[clone.botId] ??= []).push({ cloneId: clone.cloneId, number: clone.number })
+    }
+    const key = JSON.stringify([Object.entries(counts).sort(), Object.entries(addressable).sort()])
+    if (key === accepted) return
+    publishing = true
+    Promise.resolve().then(() => observe.activeCounts({ counts, addressable })).then(
+      () => { accepted = key; publishing = false; publishCounts() },
+      error => { publishing = false; log('observe.activeCounts', error) })
   }
   // Bindings changed since the sweep read the chart; that read says nothing about them.
   const touched = new Set()
@@ -389,6 +444,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
 
   const forget = botId => {
+    data.answers = data.answers.filter(answer => answer.clone.botId !== botId)
     for (const clone of all()) if (clone.botId === botId) delete data.clones[clone.cloneId]
     delete data.spawns[botId]
     barred.delete(botId)
@@ -404,6 +460,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     touched.clear()
     try { states = await taskStates([...new Set(all().filter(clone => LAUNCHED.has(clone.state)).flatMap(keysOf))]) }
     catch (error) { log('tasks.state', error) }
+    for (const cloneId of new Set(data.answers.map(answer => answer.clone.cloneId))) flush(cloneId)
     // One clone's failure must not stop the sweep for the others; it is retried next time.
     for (const clone of all()) {
       try { await step(clone, states) }
@@ -441,7 +498,12 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     await save()
   }
 
-  const onCloneTurn = ({ sessionName, turnId, outcome: result, answer }) => locked(() => {
+  const onCloneTurn = ({ sessionName, turnId, outcome: result, answer, at }) => {
+    // Marked on arrival: words that come after the answer are dropped, even while the answer waits for the lock.
+    const said = talk.get(sessionName) ?? {}
+    said.ended = turnId
+    talk.set(sessionName, said)
+    return locked(() => {
     const clone = all().find(item => item.sessionName === sessionName)
     if (!clone || clone.turnIds.includes(turnId)) return
     clone.turnIds = [...clone.turnIds, turnId].slice(-50)
@@ -450,8 +512,13 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (result !== 'completed') return
     clone.turnsSinceLaunch++
     clone.zeroTurnLaunches = 0
-    if (answer) clone.answer = answer
-  })
+    if (!answer) return
+    clone.answer = answer
+    data.answers.push({ sessionName, clone: { botId: clone.botId, cloneId: clone.cloneId, number: clone.number },
+      turn: { turnId, kind: 'answer', seq: 1, text: answer, at } })
+    flush(clone.cloneId)
+    })
+  }
 
   const foldAck = ({ botId, cloneId, deleteBranches = false }) => locked(() => {
     const clone = data.clones[cloneId]
@@ -494,6 +561,9 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
 
   return {
+    // Called once the child is resumed: restored clones show without waiting for a save.
+    startObserving() { observing = Boolean(observe); accepted = null; publishCounts() },
+    onCloneWords,
     held,
     dispatch,
     bind,
@@ -539,6 +609,6 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     listActiveClones: () => all().filter(clone => !LEASE_FREE.has(clone.state))
       .map(clone => ({ cloneId: clone.cloneId, cloneNumber: clone.number, botId: clone.botId, taskKeys: keysOf(clone), state: clone.state, startedAt: clone.startedAt })),
     // Waits for launches in flight (child quiesce and tests).
-    async settled() { await Promise.all(launches.values()); await queue; await saving },
+    async settled() { await Promise.all(launches.values()); await queue; await Promise.all(lanes.values()); await saving },
   }
 }

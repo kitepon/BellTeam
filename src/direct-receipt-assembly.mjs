@@ -260,6 +260,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
     // seat-clones port clone-delivery.
     releaseCloneDeliveries: (botId, cloneId) => receipts.releaseCloneDeliveries(botId, cloneId),
     deliverFoldHandoff: (botId, handoff) => receipts.deliverFoldHandoff(botId, handoff),
+    recordCloneTurn: (botId, input) => receipts.recordCloneTurn(botId, input),
     start() { if (!started && !closed) { started = true; unwatchQueue = transport.watchQueue(queueChanged); requestDrain() } },
     async close() {
       closed = true

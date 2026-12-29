@@ -1,4 +1,5 @@
 import { assertConversationStateCompatibility } from './state-compatibility.mjs'
+import { splitCloneAddress } from '../direct-log-record.mjs'
 
 const invalid = () => { throw Object.assign(new Error('CONVERSATION_RESULT_INVALID'), { code: 'CONVERSATION_RESULT_INVALID' }) }
 const plain = value => value !== null && typeof value === 'object'
@@ -22,7 +23,9 @@ const schedule = value => plain(value) && nonempty(value.id) && ['once', 'cron',
 const asset = value => fields(value, { owner: id, file: value => text(value) && /^[a-z0-9][a-z0-9-]{0,127}\.(png|jpg|webp|gif)$/u.test(value),
   mime: oneOf('image/png', 'image/jpeg', 'image/webp', 'image/gif') })
 const delivery = oneOf('running', 'steered', 'delivered')
-const failedTargets = array(value => fields(value, { target: id, code: text }))
+// A room recipient may be one clone, `<botId>#<cloneId>` (clone-chat.md "Room address").
+const address = value => id(splitCloneAddress(value).botId)
+const failedTargets = array(value => fields(value, { target: address, code: text }))
 
 export function validateConversationResult(method, value) {
   switch (method) {
@@ -66,10 +69,10 @@ export function validateConversationResult(method, value) {
     case 'user.turn': return fields(value, { delivery: oneOf('delivered', 'steered'), delivery_id: nonempty,
       from: nonempty, target: id }, { reply_id: nonempty, reply: nullable(text) })
     case 'delivery.closeLaunch': return fields(value, { closureId: nonempty, delivery_id: nonempty, from: nonempty, target: id })
-    case 'room.post': return fields(value, { ok: v => v === true, room: id, mode: oneOf('default', 'member', 'all', 'auto'), recipients: array(id),
+    case 'room.post': return fields(value, { ok: v => v === true, room: id, mode: oneOf('default', 'member', 'all', 'auto'), recipients: array(address),
       routedBy: oneOf('default', 'member', 'jev', 'jev-fallback', 'all'),
-      deliveries: array(item => fields(item, { target: id, delivery: text, delivery_id: text })) }, { failed: failedTargets, id: nonempty })
-    case 'room.route': return fields(value, { room: id, mode: oneOf('default', 'member', 'all', 'auto'), recipients: array(id), routedBy: oneOf('default', 'member', 'jev', 'jev-fallback', 'all') })
+      deliveries: array(item => fields(item, { target: address, delivery: text, delivery_id: text })) }, { failed: failedTargets, id: nonempty })
+    case 'room.route': return fields(value, { room: id, mode: oneOf('default', 'member', 'all', 'auto'), recipients: array(address), routedBy: oneOf('default', 'member', 'jev', 'jev-fallback', 'all') })
     case 'assets.save': if (!asset(value)) invalid(); return true
     case 'assets.saveAll': if (!array(asset)(value)) invalid(); return true
     case 'call.receive': return fields(value, { delivery: oneOf('queued', 'running', 'steered', 'delivered'), delivery_id: nonempty, target: id })

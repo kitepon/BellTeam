@@ -156,6 +156,36 @@ test('?profile=omit drops only the four profile texts from the list; other reque
   assert.deepEqual(await read('?profile=full'), full)
 })
 
+test('list carries activeCloneCount only for Bots with active clones and never while deleting (SC6)', async () => {
+  const bots = new Map(['bot-a', 'bot-b', 'bot-c'].map(id => [id, { id }]))
+  bots.get('bot-c').deleting = true
+  let counts = { 'bot-a': 2, 'bot-c': 1 }
+  const list = async seatClones => {
+    let body
+    const api = createMemberProfileApi({ bots, transport: { runningBots: async () => new Set() }, administration: {}, store: {}, sources: async () => [], seatClones })
+    await api({ method: 'GET', headers: {} }, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic/api/bots'))
+    return Object.fromEntries(JSON.parse(body).bots.map(bot => [bot.id, bot.activeCloneCount]))
+  }
+  const facade = { activeCounts: () => counts }
+  assert.deepEqual(await list(facade), { 'bot-a': 2, 'bot-b': undefined, 'bot-c': undefined })
+  counts = {}
+  assert.deepEqual(await list(facade), { 'bot-a': undefined, 'bot-b': undefined, 'bot-c': undefined })
+  assert.deepEqual(await list(null), await list(facade))
+})
+
+test('list carries the addressable clones with only their public keys (clone chat)', async () => {
+  const bots = new Map(['bot-a', 'bot-b', 'bot-c'].map(id => [id, { id }]))
+  bots.get('bot-c').deleting = true
+  const clone = { cloneId: 'aaaaaaaaaaaa', sessionName: 'private' }
+  const seatClones = { addressableClones: () => ({ 'bot-a': [{ ...clone, number: 2 }, clone], 'bot-b': [], 'bot-c': [clone] }) }
+  let body
+  const api = createMemberProfileApi({ bots, transport: { runningBots: async () => new Set() }, administration: {}, store: {}, sources: async () => [], seatClones })
+  await api({ method: 'GET', headers: {} }, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic/api/bots'))
+  assert.deepEqual(Object.fromEntries(JSON.parse(body).bots.map(bot => [bot.id, bot.clones])), {
+    'bot-a': [{ cloneId: clone.cloneId, number: 2 }, { cloneId: clone.cloneId }], 'bot-b': undefined, 'bot-c': undefined,
+  })
+})
+
 test('GET /api/bots/:id?avatar=omit stays under 20 KB with production-sized avatars; the default is unchanged (F99)', async () => {
   const image = 'data:image/png;base64,' + 'A'.repeat(250_000)
   const bot = { id: 'bot-a', name: 'Synthetic', profileText: 'プ'.repeat(600), personality: 'せ'.repeat(600), speechStyle: 'く'.repeat(600), role: 'や'.repeat(600),

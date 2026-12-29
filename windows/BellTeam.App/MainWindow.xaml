@@ -61,6 +61,25 @@
       </Border>
         <!-- seat-approval-clients: the tool approvals the selected Bot's seats wait on, answered here (Kiro's contract seat-approvals.md). -->
         <local:SeatApprovalBar x:Name="SeatApprovals" Workspace="{Binding}"/>
+        <!-- conversation clone-chat.md: one tab per addressable clone; a tab filters the log and sets the send target. -->
+        <ScrollViewer x:Name="CloneTabsBar" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Padding="12,0,12,6" HorizontalAlignment="Center" Visibility="{Binding HasCloneTabs, Converter={StaticResource Visible}}">
+          <ItemsControl ItemsSource="{Binding SeatTabs}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <RadioButton GroupName="clone-seat" Content="{Binding Label}" IsChecked="{Binding Selected, Mode=OneTime}" Click="SeatTab_Click" Margin="3,0" Cursor="Hand" AutomationProperties.AutomationId="clone-tab">
+                <RadioButton.Template><ControlTemplate TargetType="RadioButton">
+                  <Border x:Name="Pill" CornerRadius="99" Padding="14,6" Background="#CCFFFFFF" BorderThickness="1" BorderBrush="{StaticResource Line}">
+                    <TextBlock x:Name="Words" Text="{TemplateBinding Content}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsChecked" Value="True"><Setter TargetName="Pill" Property="Background" Value="{StaticResource Violet}"/><Setter TargetName="Pill" Property="BorderBrush" Value="{StaticResource Violet}"/><Setter TargetName="Words" Property="Foreground" Value="White"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="Black"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate></RadioButton.Template>
+              </RadioButton>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
       </StackPanel>
       <ScrollViewer x:Name="MessageScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,20,18,18" CanContentScroll="True" AutomationProperties.Name="{x:Static i18n:AppStrings.MainWindow_AutomationProperties_Name_1_8}" AllowDrop="True" PreviewDragOver="Images_DragOver" Drop="Images_Drop">
         <local:BottomAnchoredScroller x:Name="MessageHost"><StackPanel>
@@ -99,6 +118,7 @@
             <Button Tag="{Binding Data}" Click="RemoveImage_Click" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0" Padding="0" Width="18" Height="18" ToolTip="{Binding RemoveLabel}" AutomationProperties.Name="{Binding RemoveLabel}"><Button.Template><ControlTemplate TargetType="Button"><Grid><Ellipse Fill="White" Margin="2"/><Ellipse Fill="#BF21293D" Margin="1.5"/><TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="8" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></ControlTemplate></Button.Template></Button></Grid>
         </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
         <Button x:Name="ReplyTargetButton" Click="ReplyTarget_Click" HorizontalAlignment="Center" Margin="0,0,0,8" Padding="0" Visibility="{Binding IsRoom, Converter={StaticResource Visible}}" AutomationProperties.Name="{x:Static i18n:AppStrings.MainWindow_AutomationProperties_Name_1_13}"><Button.Template><ControlTemplate TargetType="Button"><Border Background="#BFE8E0FF" CornerRadius="99" Padding="11,7"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE724;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Violet}" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="{Binding ReplyTargetLabel}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Violet}" VerticalAlignment="Center"/><TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" FontWeight="Bold" Foreground="{StaticResource Violet}" VerticalAlignment="Center" Margin="6,0,0,0"/></StackPanel></Border></ControlTemplate></Button.Template></Button>
+        <TextBlock x:Name="SendTargetLine" Text="{Binding SendTargetLabel}" HorizontalAlignment="Center" Margin="0,0,0,8" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Violet}" Visibility="{Binding HasCloneTabs, Converter={StaticResource Visible}}"/>
         <!-- Reply (conversation reply.md): the message picked for the next send; × drops it. -->
         <Border x:Name="QuoteBar" Background="#A6E8E0FF" CornerRadius="16" Padding="14,6,6,6" Margin="0,0,0,8" Visibility="Collapsed" AutomationProperties.Name="{x:Static i18n:AppStrings.MainWindow_AutomationProperties_Name_1_13}">
           <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

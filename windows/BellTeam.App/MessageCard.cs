@@ -101,8 +101,11 @@ public sealed class MessageCard : ContentControl
         }
         card.Render();
     }
+    // Whether this card was built with a 1-on-1 speaker header (clone-chat.md).
+    private bool speakers;
     private void WorkspaceUpdated(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(BellTeam.App.Workspace.ShowSpeakers)) { if (speakers != Workspace.ShowSpeakers) Render(); return; }
         if (args.PropertyName != nameof(BellTeam.App.Workspace.Selected)) return;
         UpdateAccent();
         if (layout is not null) UpdateAvatar();
@@ -127,7 +130,8 @@ public sealed class MessageCard : ContentControl
         var thinking = Timeline.IsThinkingBubble(original);
         var asBubble = thinking || original.MachineEvent is { View: "words", Bubble: true };
         var message = asBubble ? original with { Message = original.MachineEvent!.Text, MachineEvent = null } : original;
-        var shape = asBubble ? message.Id + (thinking ? "#thinking" : "#bubble") : message.Id; // the mark reaches the same row id later, so the card is built again
+        speakers = Workspace.ShowSpeakers;
+        var shape = (asBubble ? message.Id + (thinking ? "#thinking" : "#bubble") : message.Id) + (speakers ? "#speaker" : ""); // the mark reaches the same row id later, so the card is built again
         if (messageId != shape)
         {
             messageId = shape; secret = null; question = null; machine = null;
@@ -208,7 +212,7 @@ public sealed class MessageCard : ContentControl
         originMark = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Frozen(Color.FromRgb(0x61, 0x47, 0xD4)) };
         contentBody = new MarkdownView { FontSize = 18, Margin = new Thickness(-5, 0, -5, 0), ContextMenu = menu };
         contentBorder = new Border { BorderBrush = Muted, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(10, 2, 0, 2), Child = contentBody };
-        if (Workspace.IsRoom && !outgoing)
+        if ((Workspace.IsRoom || speakers) && !outgoing)
         {
             // Owner 2026-12-07 (card A'): a 44 avatar at the left; beside it the name on top and the first paragraph on the avatar's bottom edge; the rest of the text runs the full card width under this row.
             avatar = new AvatarTile { Width = 44, Height = 44, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top, Workspace = Workspace };
@@ -281,7 +285,7 @@ public sealed class MessageCard : ContentControl
     {
         if (avatar is null || avatarChat is null) return;
         var conversation = AvatarConversation();
-        var entry = conversation ?? (Message?.HeaderMember is { } sender
+        var entry = conversation ?? (speakers ? Workspace.Selected : Message?.HeaderMember is { } sender
             ? new ConversationEntry(new(sender.Id, false), sender.Title, "", DateTimeOffset.MinValue, null, null)
             : null);
         if (avatar.Entry?.Target != entry?.Target || avatar.Entry?.AvatarUrl != entry?.AvatarUrl ||
@@ -293,9 +297,11 @@ public sealed class MessageCard : ContentControl
     private void UpdateRow(TimelineMessage message)
     {
         var outgoing = message.IsOutgoing; var urls = message.DisplayedImageUrls; var isRoom = Workspace.IsRoom;
-        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : null;
+        var senderName = message.Kind == "peer" ? message.PeerName : isRoom && message.HeaderMember is { } who ? outgoing ? ReplyTarget.RoomRowTo(who.Title) : who.Title : Workspace.SpeakerName(message);
+        // An Owner row to a clone names the clone; a clone's own row keeps the server's sender name.
+        if (isRoom && outgoing && message.ToSeat is { IsClone: true } to && Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id) is { } target) senderName = ReplyTarget.RoomRowTo(CloneChat.Name(target.Name, to.Number));
         // A room bubble from a member also names their 担当; a peer row's member is its sender, not the room row's owner.
-        if (isRoom && !outgoing && Workspace.Bots.FirstOrDefault(bot => bot.Id == (message.Kind == "peer" ? message.Sender?.Id : message.HeaderMember?.Id)) is { } member) senderName = member.RoomHeader;
+        if (isRoom && !outgoing && message.FromSeat?.IsClone != true && Workspace.Bots.FirstOrDefault(bot => bot.Id == (message.Kind == "peer" ? message.Sender?.Id : message.HeaderMember?.Id)) is { } member) senderName = member.RoomHeader;
         var hasStack = urls.Length > 1;
         var text = message.Message ?? "";
         var quote = message.ReplyTo;
