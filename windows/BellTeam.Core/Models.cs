@@ -36,6 +36,8 @@ public sealed record CloneRef(string CloneId, int? Number = null);
 public sealed record Bot
 {
     public CloneRef[]? Clones { get; init; }
+    // GET /api/bots `activeCloneCount`: absent (0) when the member has no active clone.
+    public int ActiveCloneCount { get; init; }
     public required string Id { get; init; }
     public required string Name { get; init; }
     public required string DisplayName { get; init; }
