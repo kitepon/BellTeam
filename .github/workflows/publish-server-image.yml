@@ -356,9 +356,14 @@ jobs:
           name: server-image-ca-${{ matrix.arch }}-${{ github.run_attempt }}
           path: runtime/image-ca/
       # The self-hosted runner keeps its Docker daemon between jobs; the step below removes the projects, this one the install probe's spare container.
-      - name: 入れ替え用の予備containerを消す
+      - name: 入れ替え用の予備containerとimageを消す
         if: always()
-        run: docker ps -aq --filter name=server-install-replacement | xargs -r docker rm -f
+        run: |
+          docker ps -aq --filter name=server-install-replacement | xargs -r docker rm -f
+          # The kept image store would keep the committed child, and its parent then survives `docker image rm` untagged.
+          for ref in localhost:5000/bellteam-server:replacement localhost:5000/bellteam-server:latest "$BELLTEAM_SERVER_IMAGE"; do
+            docker image rm "$ref" || true
+          done
 
   bundled-swap:
     permissions:
