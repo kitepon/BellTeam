@@ -1,9 +1,11 @@
 # Data retention and archive (design; phase 1 cache pruning implemented)
 
 Owner module: runtime (Molly). Charts: `feat-data-retention-archive-20261230`, earlier `chore-home-bell-retention-20261228`. Replaces `home-retention.md`.
-Status: everything except [Implemented today](#implemented-today) is a design awaiting Eternity's audit and the [Owner questions](#open-owner-questions).
+Status: everything except [Implemented today](#implemented-today) is a design awaiting Eternity's audit.
 
-Ruled by Trony (2026-12-30): an existing install deletes nothing until the user chooses; the main NAS destination is an SMB server entered in Settings, a mounted folder is the second choice; `throughline.db` stays outside; whole idle work folders are a class in move mode only.
+Ruled (2026-12-30): the default is delete on every install, new or existing, and the release notes say so; days are chat 90, transcripts 30, projects 14 unused, lattice 90 (Owner); Google Drive is built, including the Google Cloud work (Owner); the main NAS destination is an SMB server entered in Settings, a mounted folder is the second choice; `throughline.db` stays outside; whole idle work folders are a class in move mode only.
+
+**Rule for every condition (Trony):** one exists only if it names one of: losing data the user chose to keep, deleting data in use, deleting data that is not BellTeam's, writing to the wrong place. The audit uses the same list.
 
 ## Owner decision (2026-12-30 JST)
 
@@ -42,7 +44,7 @@ flowchart LR
 | Class | Owner (writer) | Item | Delete mode | Move mode | Default days |
 | --- | --- | --- | --- | --- | --- |
 | `chat`: machine-stream records and their copies in the room logs | conversation (N102) | one Bot, one UTC day | yes | yes | 90 |
-| `transcripts`: Codex sessions, Antigravity families, Claude sessions | runtime | one session or family | Codex and Antigravity only; Claude keeps its own expiry | yes | 30 |
+| `transcripts`: Codex sessions, Antigravity families, Claude sessions | runtime | one session or family | yes (Claude by its own expiry) | yes | 30 |
 | `projects`: regenerable files in Bot project folders | runtime | one directory | yes | deleted, never moved | 14 unused |
 | `workdirs`: one whole folder `bots/<id>/work/<name>` | runtime | one folder | no, never | yes | 14 unused |
 | `audit`: auth-mediation request day files | auth-mediation (Rai) | one closed day file | unchanged: the module expires them at 90 days | copied before expiry | fixed by the module |
@@ -55,35 +57,35 @@ A class whose owner has not shipped its port is not listed in Settings and nothi
 | Data | Measured | Effect of the default |
 | --- | --- | --- |
 | machine-stream | 36.8G, 437 files, about +0.9G a day, oldest 2026-11-21 (12-29) | Nothing yet at 90 days. Estimate (days x daily growth): steady state about 80G at this install's rate, about 27G at 30 days |
-| Codex sessions | 12G, 11.1G older than 30d (12-28) | at most 11.1G, less what fails the conditions |
-| Antigravity | 22G (12-29); 0 freeable at 30d, 1.1G at 7d | about 6.5G once today's files age; 8 to 11.6G never qualifies for deletion (move mode takes it) |
+| Codex sessions | 12G, 11.1G older than 30d (12-28) | at most 11.1G, less sessions in use or not started by BellTeam |
+| Antigravity | 22G (12-29); 0 freeable at 30d, 1.1G at 7d | everything older than 30d that is not in use; generated media in `brain/` stays |
 | Claude sessions | 24G, none older than 30d (12-28) | none: Claude Code already expires at 30d |
 | projects (inside `bots/`, 265G) | node_modules 33.1G, .cache 24.2G, target 10.3G, .venv 2.2G, .next 1.9G (12-30, Trony) | at most about 72G; the unused share is not measured |
 | workdirs (`bots/*/work`, 2,120 folders, 123.1G) | untouched > 7d: 1,559 folders 39.3G; > 14d: 29.8G; > 30d: 12.8G (12-30, Trony; reads are not seen) | move mode, 14d: about 29.8G, overlapping the regenerable files counted in `projects`; delete mode: none |
 | lattice | copy of 12-29: 6.4G, 95% finished plans | not estimated: no saving is counted on compaction (the large 5.3G plan is already compacted; about 4.5G of it is sealed journal files, being measured in `lattice/archived-plan-compact-20261230`) |
 | audit | 12.7G before its retention shipped | already bounded |
 
-Not measured: `state/` is 59G, so about 22G is outside machine-stream (direct log, room logs, images, others). Slice S0 measures it by owner before anything is added to a class. Not in scope: `.git` (36.3G), `dist` (5.0G, can hold a deliverable), about 150G of unclassified project files (classified in S0, before the `projects` period is final), `throughline.db` (18G; decided to stay outside: it is the memory that makes deleting transcripts acceptable), Codex `thread_history`, Grok and Cursor stores.
+Not measured: `state/` is 59G, so about 22G is outside machine-stream (direct log, room logs, images, others). Slice S0 measures it by owner before anything is added to a class. Not in scope: `.git` (36.3G), `dist` (5.0G, can hold a deliverable), about 150G of unclassified project files (classified in S0, before the `projects` period is final), `throughline.db` (18G; decided to stay outside: it is the memory that remains after transcripts are deleted), Codex `thread_history`, Grok and Cursor stores.
 
 ## Policy
 
 ```json
-{ "version": 1, "mode": "unchosen | delete | move", "destination": null,
+{ "version": 1, "mode": "delete | move", "destination": null,
   "days": { "chat": 90, "transcripts": 30, "projects": 14, "workdirs": 14, "lattice": 90 } }
 ```
 
-A user can change the mode, the destination, and each class's days (7, 14, 30, 90, 180, 365 or never). Before saving a shorter period or `delete`, Settings shows how much the next run removes (preview from the owners' lists) and asks for confirmation.
+A user can change the mode, the destination, and each class's days (7, 14, 30, 90, 180, 365 or never). Saving applies at once; the words in Settings say what is lost. No file means these defaults with mode `delete`.
 
-| Mode \ event | feature starts, no policy file | Owner confirms delete | Owner saves a ready destination | Owner removes destination | policy file unreadable |
-| --- | --- | --- | --- | --- | --- |
-| (none) | stored chat exists: `unchosen`; otherwise `delete` | - | - | - | - |
-| `unchosen` | - | `delete` | `move` | `unchosen` | `unchosen` |
-| `delete` | - | `delete` | `move` | `delete` | `unchosen` |
-| `move` | - | `delete` | `move` | `unchosen` | `unchosen` |
+| Policy \ event | Owner chooses delete | Owner saves a ready destination | Owner removes the destination | file cannot be read |
+| --- | --- | --- | --- | --- |
+| no file (= `delete`) | `delete` | `move` | - | - |
+| `delete` | `delete` | `move` | - | unreadable |
+| `move` | `delete` | `move` | `move`, no destination: nothing removed | unreadable |
+| unreadable | `delete` | `move` | - | unreadable |
 
-- The first choice is written at once and never recomputed. So an existing install deletes nothing after the update until the Owner chooses; a new install deletes by default and onboarding says so.
-- `unchosen` removes nothing. What expires today (Claude 30d, auth-mediation audit, phase 1 caches) keeps expiring in every mode.
-- `unchosen` is left by saving Settings. An unreadable policy is replaced by the next save.
+An unreadable file is not replaced by defaults (the choice may have been `move`): the run is skipped and reported, and the next save replaces the file.
+
+**Owner's own install:** before the first Body with the mover is swapped in, its policy is written as `move` with no destination, so nothing runs until the NAS is set. The first release of the mover carries both delete and the NAS destinations (S1 and S2).
 
 ## Owner port
 
@@ -100,21 +102,25 @@ Every data owner implements these; only the owner touches its files.
 
 ### chat (N102)
 
-- Expired: records with `at` older than the limit, except the newest 2000 records of each Bot (`WINDOW_RECORDS`: the chat is never empty and the cursor stays) and records of a request that is still pending.
+- Expired: records with `at` older than the limit, except records of a request that is still pending and each Bot's last record (the next `seq` continues from it).
 - `remove` rewrites the file without those records under `withMachineStreamWriteLock` and renames atomically. `seq` is not renumbered. The matching rows leave the room logs in the same call.
 - Required change: paging must treat the first record in the file as the start even when its `seq` is above 1.
-- Stored lines are moved as they are. Lossy slimming is not part of this design (the revert of PR #4888 is on `clone/e7137b96640a-revert-4888`, not in `main` at design time).
+- Stored lines are moved as they are. Machine-stream slimming is withdrawn.
 - Loses in delete mode: chat older than the limit leaves the Bot and room screens. Saved quotes stay.
 
 ### transcripts (runtime)
 
-Common: aged by file mtime; not a `vendor_session_id` of any seat (running, hibernated or vanished), read from an aiterm list that reports what it could not read: any unreadable record removes nothing; rechecked immediately before each removal.
+Past the period (file mtime) a session is removed unless one of two holds, in both modes:
 
-- Delete mode also needs Throughline `captured` = `yes`, or `not_applicable` with `own_summary_run` or `empty` (0.29.0 or later; `partial`, `no`, `unknown` keep). Move mode does not need it: nothing is lost.
-- Antigravity: the unit is the family listed by `agy conversations clean --dry-run <id>` (subagents cascade; every member must pass; unparsable output keeps). Remove with `agy conversations clean --yes <id>` (flags first; one id per call; 30s timeout, then killed and awaited), then `brain/<id>/.system_generated` of each member. A `brain/<id>` left without its conversation is its own family.
-- Antigravity delete mode loses: resume, images, subagent logs, output of background tasks that wrote no file, thinking and image rows.
-- Codex: `codex delete --force <UUID>` per account slot; no direct SQLite edits. Sessions not started by BellTeam are kept in delete mode. Unverified: effect on `thread_history_1.sqlite`, forks and account slots; test on a scratch `CODEX_HOME` before implementation is accepted.
-- Claude: in move mode only, BellTeam writes `cleanupPeriodDays` = 36500 in every account slot so that it is the only remover, and removes a session file after its verified copy. In the other modes the setting is left alone ([Claude Code's](https://code.claude.com/docs/en/claude-directory) default is 30).
+- **A seat still uses it:** it is a `vendor_session_id` of a running, hibernated or vanished seat, read from an aiterm list that reports what it could not read (any unreadable record removes nothing), checked again immediately before removal.
+- **BellTeam did not start it** (someone else's data): the working folder the CLI recorded for it is not inside the BellTeam root. No recorded folder counts as not BellTeam's. A session started by hand inside a BellTeam folder cannot be told apart and counts as BellTeam's.
+
+No Throughline condition.
+
+- Antigravity: the unit is the family listed by `agy conversations clean --dry-run <id>` (subagents cascade; a member in use keeps the family). Remove with `agy conversations clean --yes <id>` (flags first; one id per call), then `brain/<id>/.system_generated` of each member. Other files in `brain/<id>` (generated images and video) stay. A `brain/<id>` left without its conversation is its own family.
+- Antigravity delete mode loses: resume, images in the conversation, subagent logs, output of background tasks that wrote no file, thinking rows.
+- Codex: `codex delete --force <UUID>` per account slot; no direct SQLite edits. Unverified: effect on `thread_history_1.sqlite`, forks and account slots; test on a scratch `CODEX_HOME` before implementation is accepted.
+- Claude: Claude Code removes its own sessions. BellTeam writes `cleanupPeriodDays` in every account slot: the user's `transcripts` days in delete mode; 36500 for `never` and in move mode, where BellTeam removes a session file after its verified copy ([Claude Code](https://code.claude.com/docs/en/claude-directory) default is 30).
 - `restore` puts the files back. A cleaned Antigravity or deleted Codex session may not be listed as resumable again; Settings says "restored as files".
 
 ### projects (runtime)
@@ -133,9 +139,9 @@ Never removed: repositories, clones, `.git`, `dist`, unpushed or untracked work.
 
 ### workdirs (runtime)
 
-Move mode only; delete mode and `unchosen` never touch a work folder. The item is the whole folder, including `.git`, unpushed and untracked files, so nothing is lost.
+Move mode only; delete mode never touches a work folder. The item is the whole folder, including `.git`, unpushed and untracked files, so nothing is lost.
 
-- Qualifies when no file inside changed for the period, and none of these holds: a process has its working directory or an open file inside; it is a linked git worktree, or its repository has linked worktrees; its path appears in the Bot's `environment/env.sh`, `setup.sh` or an active command schedule (moving it would break them).
+- Qualifies when no file inside changed for the period and it is not in use: a process has its working directory or an open file inside; it is a linked git worktree, or its repository has linked worktrees; its path appears in the Bot's `environment/env.sh`, `setup.sh` or an active command schedule .
 - `export` writes one `<name>.tar.zst` (modes, symlinks and hard links kept; plain files on SMB would lose them) plus a manifest of path, size, mtime, mode and link target. It needs free space up to the folder's size; without it the item is skipped and the status says so.
 - `remove` renames the folder to `work/.retention-removing-<item>`, rechecks processes and the manifest against it, then deletes; any difference renames it back (`changed`). After a restart, a folder left with that name goes through the same recheck.
 - The seat learns it from `work/<name>.moved.md`, written beside the old place: when, where to, size, branches with unpushed commits, and how to call it back. `docs/bot-environment.md` says the same once.
@@ -154,7 +160,7 @@ Per item, in move mode: export, copy, verify, record, remove. Delete mode: list,
 
 | State \ event | trigger (timer, start, save, run now) | step succeeds | step fails | destination check fails | policy saved | Body restart |
 | --- | --- | --- | --- | --- | --- | --- |
-| Idle | mode `unchosen`: Idle; else Listing | - | - | - | Listing or Idle by mode | Idle |
+| Idle | policy unreadable, or `move` without a reachable destination: Idle and reported; else Listing | - | - | - | Listing or Idle by mode | Idle |
 | Listing | unchanged | move: Exporting; delete: Removing; no item: Idle | class skipped, next class | Idle (unavailable) | Idle, then new run | Idle |
 | Exporting | unchanged | Copying | item skipped, Listing next | Idle (unavailable) | Idle, then new run | Idle; scratch removed |
 | Copying | unchanged | Verifying | item skipped, source kept | Idle (unavailable) | rclone stopped and awaited; Idle, then new run | Idle; partial copy overwritten next run |
@@ -162,11 +168,11 @@ Per item, in move mode: export, copy, verify, record, remove. Delete mode: list,
 | Recording | unchanged | Removing | item skipped, source kept | (not checked) | finish record, Idle, then new run | Idle; next run repeats from export |
 | Removing | unchanged | next item | `changed` or error: item kept, next item; exported again next run | (not checked) | finish this item, Idle, then new run | Idle; `remove` is idempotent |
 
-A digest recorded and verified for an unchanged source is not copied again. The timer runs once a day. A missing destination stops only the classes that move; `projects` runs without one.
+A digest recorded and verified for an unchanged source is not copied again. The timer runs once a day.
 
 ### Destination unavailable and a full disk
 
-Nothing is removed in any class that moves. The Owner is told once when the destination becomes unavailable, and again when free space falls below 10%. Settings shows the last successful run, bytes waiting and free space. The next timer run retries. BellTeam never switches to delete by itself: if the disk fills, saving data fails, and the choices are to reconnect, pick another destination, or confirm delete.
+In move mode, while the destination is away, nothing is deleted in any class, `projects` included. The Owner is told once when the destination becomes unavailable, and again when free space falls below 10%. Settings shows the last successful run, bytes waiting and free space. The next timer run retries. BellTeam never switches to delete by itself: if the disk fills, saving data fails, and the choices are to reconnect, pick another destination, or confirm delete.
 
 ## Destinations
 
@@ -221,7 +227,7 @@ A held item is not listed for removal for 30 days; then it follows the policy ag
 
 | Key | English | Japanese |
 | --- | --- | --- |
-| unchosen | Nothing is being deleted. Choose what happens to old data. | まだ何も消していません。古いデータの扱いを選んでください。 |
+| unreadable | The retention settings cannot be read. Nothing was deleted. Save them again. | 保存期間の設定が読めません。何も消していません。もう一度保存してください。 |
 | delete | Data older than the period you set is deleted. It cannot be brought back. | 設定した期間より古いデータは消します。元に戻せません。 |
 | move | Older data is copied to your storage, checked, then removed from this server. | 期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。 |
 | chat | Older conversation history no longer appears on screen. | 古い会話の履歴は画面に表示されなくなります。 |
@@ -236,8 +242,7 @@ A held item is not listed for removal for 30 days; then it follows the policy ag
 | Route | Does |
 | --- | --- |
 | `GET /api/retention` | policy, destination state, last run, bytes per class |
-| `POST /api/retention/preview` | what a given policy would remove |
-| `PUT /api/retention/policy` | save; needs `confirm` when it removes without a copy |
+| `PUT /api/retention/policy` | save |
 | `POST /api/retention/destination` | set up SMB, folder or Drive; the password is write-only |
 | `POST /api/retention/run`, `POST /api/retention/restore` | run now; restore one item |
 
@@ -246,13 +251,13 @@ A held item is not listed for removal for 30 days; then it follows the policy ag
 | Slice | Owner | Contents | After |
 | --- | --- | --- | --- |
 | S0 | runtime (Molly) | measure `state/`, `rooms/` by owner and classify the unclassified 150G under `bots/`, read only | - |
-| S1 | runtime (Molly) | policy, mover (delete mode), port, timer, preview, HTTP, notifications | audit |
+| S1 | runtime (Molly) | policy, mover (delete mode), port, timer, HTTP, notifications; released together with S2 | audit |
 | S2 | runtime (Molly), with distribution | rclone in image, SMB destination, mounted folder, verify, restore, move mode | S1 |
 | S3 | conversation (N102) | `chat` port, paging change, room log rows | S1 |
-| S4 | runtime (Molly); aiterm seat list (Elegg); `captured` 0.29.0 (Liveryn) | `transcripts` port; absorbs the unimplemented Antigravity and Codex design | S1 |
+| S4 | runtime (Molly); aiterm seat list (Elegg) | `transcripts` port; absorbs the unimplemented Antigravity and Codex design | S1 |
 | S5 | runtime (Molly) | `projects` | S1 |
 | S5b | runtime (Molly); `restore_work_folder` in integration (seat MCP) | `workdirs` port, moved note | S2 |
-| S6a | Google Cloud OAuth client and consent screen (Cielo, with Owner actions); privacy policy (Polly); page on kitepon.dev (2B) | brand verification | Owner answers |
+| S6a | Google Cloud OAuth client and consent screen (Cielo, with Owner actions); privacy policy (Polly); page on kitepon.dev (2B) | brand verification | - (Owner approved) |
 | S6 | runtime (Molly) | Drive: device flow, upload, verify | S2, S6a |
 | S7 | auth-mediation (Rai) | `audit` port | S2 |
 | S8 | Lattice (Ludmilla, Alice) | compaction of archived plans, then the port | S1 for the port |
@@ -262,10 +267,3 @@ A held item is not listed for removal for 30 days; then it follows the policy ag
 ## Implemented today
 
 Phase 1 (Eternity CONDITIONAL_PASS, 2026-12-28): `writeHarnessConfig` prunes regular files older than 30 days (mtime) under the seat user's `.cache/gh` and `.cache/claude-cli-nodejs`. No state; symlinks never followed or removed; the caller waits at most 60s; a failure never fails startup. Excluded: `npm cache clean`, `uv cache prune`, `pnpm store prune`, installed browsers. It stays as it is and is not governed by the policy. The Claude auto-memory purge (`purgeBotsClaudeAutoMemory`) is unrelated.
-
-## Open Owner questions
-
-Trony is asking the Owner (2026-12-30):
-
-1. Days per class, with the defaults above as the recommendation.
-2. Drive needs Owner actions in Google Cloud: a project, the OAuth client, publishing and brand verification with a kitepon.dev page. Proceed?
