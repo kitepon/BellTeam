@@ -1148,4 +1148,11 @@ AI
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Посади</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Правила посад і заявки на зміни</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>Список MCP і додавання власних</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>Усі</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>Оригінал</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>Клон {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>Клон</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (клон {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (клон)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>Кому: {0}</value></data>
 </root>

@@ -1148,4 +1148,11 @@ AI-এর ধরন: {7}
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>পদ</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>পদভেদে নিয়ম ও পদ বদলের আবেদন</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP তালিকা ও ব্যক্তিগত MCP যোগ</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>সব</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>মূল</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>ক্লোন {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>ক্লোন</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (ক্লোন {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (ক্লোন)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>প্রাপক: {0}</value></data>
 </root>

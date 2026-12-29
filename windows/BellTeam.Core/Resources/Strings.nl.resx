@@ -1148,4 +1148,11 @@ Deelnemende leden
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Functies</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Regels per functie en wijzigingsaanvragen</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>MCP-lijst en persoonlijke toevoegingen</value></data>
+  <data name="CloneChat_All" xml:space="preserve"><value>Alle</value></data>
+  <data name="CloneChat_Main" xml:space="preserve"><value>Origineel</value></data>
+  <data name="CloneChat_Tab" xml:space="preserve"><value>Kloon {0}</value></data>
+  <data name="CloneChat_TabUnnumbered" xml:space="preserve"><value>Kloon</value></data>
+  <data name="CloneChat_Name" xml:space="preserve"><value>{0} (kloon {1})</value></data>
+  <data name="CloneChat_NameUnnumbered" xml:space="preserve"><value>{0} (kloon)</value></data>
+  <data name="CloneChat_SendTo" xml:space="preserve"><value>Aan: {0}</value></data>
 </root>

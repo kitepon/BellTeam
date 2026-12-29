@@ -31,8 +31,11 @@ public sealed record RecentMessage
     public string Preview => Kind == "peer" ? CoreStrings.Models_Preview_1 : string.IsNullOrWhiteSpace(Message) ? CoreStrings.Models_Preview_2 : Message.Replace('\n', ' ');
 }
 public sealed record ActiveFallback(string Harness = "", string Model = "", string? ReasoningEffort = null);
+// Bot item `clones`: the clones the Owner can address now (clone-chat.md "Ports"); absent when none.
+public sealed record CloneRef(string CloneId, int? Number = null);
 public sealed record Bot
 {
+    public CloneRef[]? Clones { get; init; }
     public required string Id { get; init; }
     public required string Name { get; init; }
     public required string DisplayName { get; init; }
@@ -126,6 +129,9 @@ public sealed record TimelineMessage
     // A row of the read-only fork inquiry: `seat.kind == "fork"`. A seat of another type or kind is a normal row.
     [JsonConverter(typeof(MessageSeatReader))] public MessageSeat? Seat { get; init; }
     public bool IsFork => Seat?.Kind == "fork";
+    // A clone's own row carries from_seat, a row sent to a clone to_seat (clone-route.md).
+    [JsonPropertyName("from_seat"), JsonConverter(typeof(MessageSeatReader))] public MessageSeat? FromSeat { get; init; }
+    [JsonPropertyName("to_seat"), JsonConverter(typeof(MessageSeatReader))] public MessageSeat? ToSeat { get; init; }
     // A message that came from elsewhere (conversation forward.md): a forward of another message or content shared in from another app. Absent = a normal message.
     [JsonConverter(typeof(MessageOriginReader))] public MessageOrigin? Origin { get; init; }
     // Reply to one earlier message (conversation reply.md): the snapshot saved when the reply was accepted. Absent = not a reply.
