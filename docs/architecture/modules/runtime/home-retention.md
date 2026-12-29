@@ -1,4 +1,4 @@
-# /home/bell retention (phase 1 implemented; phase 2 not approved)
+# /home/bell retention (phase 1 implemented; transcript retention designed, not approved)
 
 Owner module: runtime (Molly). Chart: `chore-home-bell-retention-20261228`. Scope: the Body's seat-user home on the BellTeam host. Remote terminals are out of scope.
 
@@ -60,10 +60,46 @@ Send to Eternity again once both ports are defined.
 | Captured by Throughline to the end of the rollout | unknown = keep |
 | Method | official `codex delete --force <UUID>`; no direct file or SQLite edits |
 
+## Antigravity transcripts (designed, not approved)
+
+Chart `chore-home-bell-retention-p2-20261230`. Measured 2026-12-29 on main-server with agy 1.6.5: `.gemini/antigravity-cli` 22G (conversations 11G in 10539 files, brain 10G); older than 30d: 31 conversations + 6 subagents, 35MB (dry run); older than 14d: 2.4G. So a 30-day rule frees little today and bounds growth; a shorter age is the Owner's choice.
+
+### Official delete, and what it leaves
+
+`agy conversations clean <id...> --yes` deletes a conversation. Probe on a scratch HOME (fabricated files): `conversations/<id>.db` and `annotations/<id>.pbtxt` were removed, **`brain/<id>/` was left**. The product has no command for `brain`, so runtime removes `brain/<id>/` itself, only for an id whose conversation the same run deleted (or that has no `conversations/<id>.db` and is past the age). No symlink is followed.
+
+```mermaid
+flowchart LR
+  T[configuration write: Body start and settings changes] --> R[runtime: retention, seat-user home]
+  A[aiterm pty_list: vendor_session_id of every listed and hibernated seat] --> R
+  L[throughline: session captured to the end - new port] --> R
+  R -->|agy conversations clean ids| C[conversations/id.db + annotations]
+  R -->|after the delete succeeded| B[brain/id]
+```
+
+| Condition to delete (all; unknown = keep) | Source |
+| --- | --- |
+| Owner decision recorded (Antigravity keeps conversations without limit today, so the same rule as Codex) | Approval Box |
+| `conversations/<id>.db` not modified for the approved age | runtime, mtime |
+| id is not a `vendor_session_id` of any `pty_list` row (running or hibernated); read again immediately before the delete; a failed or partial list deletes nothing | aiterm public `pty_list` (exists; no new port) |
+| Captured by Throughline to the end of the conversation | throughline (new public read) |
+
+| State | Event | Next |
+| --- | --- | --- |
+| Idle | configuration write | Selecting |
+| Selecting | no decision, list failed, or no candidate | Idle |
+| Selecting | candidates | Deleting (ids passed explicitly; never `--older-than` alone) |
+| Deleting | `clean` fails | Idle (logged; `brain` untouched) |
+| Deleting | `clean` succeeds | Removing brain -> Idle |
+| any | deadline or Body restart | Idle; nothing persisted, an orphaned `brain/<id>` is picked up by age on a later run |
+
+To verify before implementation is accepted: resuming a deleted conversation ends in `AGENT_RESUME_*` (the Body then starts a fresh seat) or in a fresh conversation, never a stuck seat; whether deleting a main conversation also deletes younger subagents.
+
 ## Needed from other owners before phase 2
 
 - throughline (Liveryn): a public read that answers, per Codex session, "captured to the end of the current rollout". The Body must not read the Throughline database.
-- aiterm (Liveryn): whether a public read already lists the harness session ids held by hibernated records.
+- aiterm: nothing new. `pty_list` already lists hibernated records with `vendor_session_id` (0.70.196 `listSessionsResult`); the Codex rule uses the same read.
+- The throughline read covers both harnesses (input: harness and session id).
 
 ## Unverified
 
