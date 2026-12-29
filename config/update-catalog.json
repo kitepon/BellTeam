@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T10:14:07Z",
-  "expiresAt": "2027-01-05T10:14:07Z",
+  "publishedAt": "2026-12-29T11:41:25Z",
+  "expiresAt": "2027-01-05T11:41:25Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "c42d004f61b29c2d3cf71110fb6013bbab6589e1",
-      "versionId": "5828b222c98d0fe322e4e17d52129ae8eb180cb6071949da851b87d430d07dea",
+      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
+      "versionId": "8088074fa7b01bff1fd9310fa102c6b78d32c069cb31537f498bfe262945cab1",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T062109Z/conversation-c42d004f61b29c2d3cf71110fb6013bbab6589e1-linux-amd64.tar.gz",
-          "bytes": 3827097,
-          "sha256": "5828b222c98d0fe322e4e17d52129ae8eb180cb6071949da851b87d430d07dea"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114045Z/conversation-386cebac31f5f57c915039d226db50af85eb6c6a-linux-amd64.tar.gz",
+          "bytes": 3827099,
+          "sha256": "8088074fa7b01bff1fd9310fa102c6b78d32c069cb31537f498bfe262945cab1"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T062109Z/conversation-c42d004f61b29c2d3cf71110fb6013bbab6589e1-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10701,
-          "sha256": "7106d39637b7a637ddbb1f4d0544f9c5923502d40e9cdf5c2d0504eccd5ab516"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114045Z/conversation-386cebac31f5f57c915039d226db50af85eb6c6a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10948,
+          "sha256": "8ea473e241958c04e24762dc5d52269eed9b4e3030ec3b6f4ab2ed38162259ac"
         },
-        "signerCommit": "c42d004f61b29c2d3cf71110fb6013bbab6589e1"
+        "signerCommit": "386cebac31f5f57c915039d226db50af85eb6c6a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "Botを削除した直後に、不要な不具合が記録されることがある点を直しました。"
+        "分身が終わった時に、本体の席へ引き継ぎのメッセージを送らないようにしました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "c42d004f61b29c2d3cf71110fb6013bbab6589e1",
-      "versionId": "e99468d22d30c0859c51ba329c64b3d5463cf9cd6f643876f61d9e3c5078a072",
+      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
+      "versionId": "ae1064231c253e1b2d6ec685cb7519d176708dce24ea4477bb94950b9db0d372",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T062109Z/conversation-c42d004f61b29c2d3cf71110fb6013bbab6589e1-linux-arm64.tar.gz",
-          "bytes": 3827097,
-          "sha256": "e99468d22d30c0859c51ba329c64b3d5463cf9cd6f643876f61d9e3c5078a072"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114045Z/conversation-386cebac31f5f57c915039d226db50af85eb6c6a-linux-arm64.tar.gz",
+          "bytes": 3827099,
+          "sha256": "ae1064231c253e1b2d6ec685cb7519d176708dce24ea4477bb94950b9db0d372"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T062109Z/conversation-c42d004f61b29c2d3cf71110fb6013bbab6589e1-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10713,
-          "sha256": "9651b82ba20e38f96192d83487e7075e1b8625b2c37d9fc8ff3e19cab3a538ea"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114045Z/conversation-386cebac31f5f57c915039d226db50af85eb6c6a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11077,
+          "sha256": "23f4cb95de1f4de09325ff8b5f16364ede69db67b3fb2baa8bde34f738aab370"
         },
-        "signerCommit": "c42d004f61b29c2d3cf71110fb6013bbab6589e1"
+        "signerCommit": "386cebac31f5f57c915039d226db50af85eb6c6a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "Botを削除した直後に、不要な不具合が記録されることがある点を直しました。"
+        "分身が終わった時に、本体の席へ引き継ぎのメッセージを送らないようにしました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "d69da03afccdc8b8483a11174680dcf8faa4fe15",
-      "versionId": "sha256:4135854a63c3109e55edc79bf60d6c402df3e1ae8c82a8750f9e059380d4c741",
+      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
+      "versionId": "sha256:a6acec7bf3de2497a370df143cedd38d9f882cfdea3dee7d595f93b9394a246d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4135854a63c3109e55edc79bf60d6c402df3e1ae8c82a8750f9e059380d4c741"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a6acec7bf3de2497a370df143cedd38d9f882cfdea3dee7d595f93b9394a246d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravityのモデル選びで、同じ考える深さが二重に表示される点を直し、モデルと深さを別々に選べるようにしました。"
+        "分身の作業は、終わると自動で取り込んで片付けるようにしました。本体の席を起こしません。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "d69da03afccdc8b8483a11174680dcf8faa4fe15",
-      "versionId": "sha256:4135854a63c3109e55edc79bf60d6c402df3e1ae8c82a8750f9e059380d4c741",
+      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
+      "versionId": "sha256:a6acec7bf3de2497a370df143cedd38d9f882cfdea3dee7d595f93b9394a246d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:4135854a63c3109e55edc79bf60d6c402df3e1ae8c82a8750f9e059380d4c741"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a6acec7bf3de2497a370df143cedd38d9f882cfdea3dee7d595f93b9394a246d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,13 +744,13 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravityのモデル選びで、同じ考える深さが二重に表示される点を直し、モデルと深さを別々に選べるようにしました。"
+        "分身の作業は、終わると自動で取り込んで片付けるようにしました。本体の席を起こしません。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20",
-      "versionId": "147faf39fd4b61bbfcf4423f196d369c8253bf0d180eb93e24e58d9a985f61c6",
+      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
+      "versionId": "52df2807877e5bd6b476db3851bb9a14eba42dc1f1e20ab85b266ae81f481d19",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -758,16 +758,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T100149Z/lattice-df6a598a5d97e442fe7d115ca6b71b006a30aa20-linux-amd64.tar.gz",
-          "bytes": 15571425,
-          "sha256": "147faf39fd4b61bbfcf4423f196d369c8253bf0d180eb93e24e58d9a985f61c6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114108Z/lattice-386cebac31f5f57c915039d226db50af85eb6c6a-linux-amd64.tar.gz",
+          "bytes": 15571964,
+          "sha256": "52df2807877e5bd6b476db3851bb9a14eba42dc1f1e20ab85b266ae81f481d19"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T100149Z/lattice-df6a598a5d97e442fe7d115ca6b71b006a30aa20-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10664,
-          "sha256": "5b8d7f78a58c20c28231a5beeb05de3314bc55cb0d1cf2491f89e2030cc8385c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114108Z/lattice-386cebac31f5f57c915039d226db50af85eb6c6a-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10856,
+          "sha256": "5c7d59cb5f557c95c03dee480e6451e0b7a774c9da71e8a94b5aa3da3d4abc64"
         },
-        "signerCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20"
+        "signerCommit": "386cebac31f5f57c915039d226db50af85eb6c6a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -779,13 +779,13 @@
         }
       },
       "changes": [
-        "終わった工程のまとまりを一度だけ保管へ移し、工程表を軽くします。"
+        "分身の作業結果を、工程のメモに残せるようにしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20",
-      "versionId": "a4dbc8bfc698a9c2a6830c7fcbbb92f0a9628e892f2a890a8e7060b2464c4030",
+      "sourceCommit": "386cebac31f5f57c915039d226db50af85eb6c6a",
+      "versionId": "2ad2b2da91d44c07ac575e2c45af5b30d84a1ae2075029674d62da32420f5923",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -793,16 +793,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T100149Z/lattice-df6a598a5d97e442fe7d115ca6b71b006a30aa20-linux-arm64.tar.gz",
-          "bytes": 15571426,
-          "sha256": "a4dbc8bfc698a9c2a6830c7fcbbb92f0a9628e892f2a890a8e7060b2464c4030"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114108Z/lattice-386cebac31f5f57c915039d226db50af85eb6c6a-linux-arm64.tar.gz",
+          "bytes": 15571964,
+          "sha256": "2ad2b2da91d44c07ac575e2c45af5b30d84a1ae2075029674d62da32420f5923"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T100149Z/lattice-df6a598a5d97e442fe7d115ca6b71b006a30aa20-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10758,
-          "sha256": "85d2318c4329ecf7f8453f54f15a5a99dcd2fd29efd75a00e6d04ce4289ce935"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T114108Z/lattice-386cebac31f5f57c915039d226db50af85eb6c6a-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10805,
+          "sha256": "88381ad12101db07f03b2277d4cccb80da33ca467b2add99981eb706d42a8b8e"
         },
-        "signerCommit": "df6a598a5d97e442fe7d115ca6b71b006a30aa20"
+        "signerCommit": "386cebac31f5f57c915039d226db50af85eb6c6a"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -814,7 +814,7 @@
         }
       },
       "changes": [
-        "終わった工程のまとまりを一度だけ保管へ移し、工程表を軽くします。"
+        "分身の作業結果を、工程のメモに残せるようにしました。"
       ]
     },
     {
