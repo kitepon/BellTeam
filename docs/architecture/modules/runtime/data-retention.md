@@ -44,6 +44,8 @@ flowchart LR
 | Removing | unchanged | next item | - | item kept, next item | Idle; repeating it is safe |
 
 - Checking reads the copy back at the destination (size and sha256) in the same run, directly before Removing. A copy from an earlier run is never taken as proof.
+- On a NAS, the marker file is read again for each item after Checking, directly before Removing: a destination that changed in between is a destination error.
+- A waiting restore goes between two items; it does not wait for the run to end.
 - A stored name carries the content's digest, so a copy is never overwritten (one chat day can be archived in parts).
 - One item at a time. Folders are sent as a stream (`tar.zst` with the digest taken from the stream), so a full disk does not stop moving. Only a chat day uses a scratch file.
 - The data's owner reads and removes its own files (bots' files as UID 1000); rclone and its config run as the server user (UID 1001), bytes through a pipe.
@@ -84,7 +86,7 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 [rclone](https://rclone.org/) (MIT), pinned and sha256-checked in the image; read-back check with [`check --download`](https://rclone.org/commands/rclone_check/) or an equivalent streamed read. Its config `state/retention/rclone.conf` (0600, server user) holds the token or password; never logged, returned by HTTP or put on a command line.
 
 - **Google Drive (first):** the existing `bellteam-drive-cache` project (External, Production, `drive.file` only, branding set) plus a client of the type the [device flow](https://developers.google.com/identity/protocols/oauth2/limited-input-device) needs. The screen shows a code and a URL. BellTeam sees only files it created and never creates a share link. No encryption of BellTeam's own.
-- **NAS (next):** an SMB server, share, folder, user and password through rclone's [SMB backend](https://rclone.org/smb/); the password is obscured in the config (not encryption; the 0600 file protects it). The marker file `bellteam-archive.json` written at setup must be there, or the share is the wrong one.
+- **NAS:** an SMB server, share, folder, user and password through rclone's [SMB backend](https://rclone.org/smb/); the password is obscured in the config (not encryption; the 0600 file protects it). The marker file `bellteam-archive.json` written at setup must be there, or the share is the wrong one.
 
 ## Settings screen and HTTP (Owner only)
 
@@ -106,8 +108,19 @@ Choice: delete (default) / Google Drive / NAS; days per kind; sign-in; the last 
 
 ## Build order
 
-1. One working path: chat history (N102) and work folders (runtime) to Google Drive, with the policy, the daily run, restore, the client in the existing Google project (Cielo, with Owner actions) and the Settings screen (web first).
-2. Then, each when ready: NAS, transcripts, projects, audit, lattice, and the Settings screen on the other apps.
+**The run is switched on in the release where Settings on Web can choose delete, NAS or Google Drive, never earlier.** Google Drive is the first path to be built and tried.
+
+| Slice | Owner | Contents | After |
+| --- | --- | --- | --- |
+| S1 | runtime (Molly) | policy, daily run, Drive through rclone (with distribution: rclone in the image), check, remove, HTTP, the one notification | - |
+| S2 | runtime (Molly), `restore_work_folder` in the BellTeam MCP entrance (integration) | `workdirs`, moved note, restore | S1 |
+| S3 | conversation (N102) | `chat` list, export, remove, paging change, room log rows | S1 (port) |
+| S4 | Cielo, with Owner actions | device-flow client in the existing `bellteam-drive-cache` project; privacy text by Polly only if Google asks for it | - |
+| S5 | runtime (Molly) | NAS (SMB) destination and marker | S1 |
+| S6 | Web (Mika), gateway route (Admi) | Settings screen: choice, days, sign-in, last run | S1 |
+| R | runtime (Molly) | the release that switches the run on | S1-S6 |
+
+Later, each when ready and each on its own: `transcripts` (runtime; Elegg for the seat list), `projects` (runtime), `audit` (Rai), `lattice` (Ludmilla, Alice), Settings on the other apps (Rapi, Anis, Neon).
 
 ## Implemented today
 
