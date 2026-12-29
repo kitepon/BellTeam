@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T05:08:10Z",
-  "expiresAt": "2027-01-05T05:08:10Z",
+  "publishedAt": "2026-12-29T05:10:12Z",
+  "expiresAt": "2027-01-05T05:10:12Z",
   "releases": [
     {
       "componentId": "usage",
@@ -181,8 +181,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "14571c4f76e6e49212c0dec3e878ba0a323c664792e28ecc9c5d9faa54747ce5",
+      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
+      "versionId": "625c64fac4c9e9a2eb7fb094c070171bd7eee65e702cf0e5f676eae4a890c296",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -190,16 +190,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004221Z/conversation-cb01a53177564694563a67aaa2c609b95593ccf1-linux-amd64.tar.gz",
-          "bytes": 3826059,
-          "sha256": "14571c4f76e6e49212c0dec3e878ba0a323c664792e28ecc9c5d9faa54747ce5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050647Z/conversation-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-amd64.tar.gz",
+          "bytes": 3827096,
+          "sha256": "625c64fac4c9e9a2eb7fb094c070171bd7eee65e702cf0e5f676eae4a890c296"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004221Z/conversation-cb01a53177564694563a67aaa2c609b95593ccf1-linux-amd64.tar.gz.sigstore.json",
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050647Z/conversation-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-amd64.tar.gz.sigstore.json",
           "bytes": 10889,
-          "sha256": "d7855de89be3e665067f1c1ca1897fde701ac0500bfccc3b21dd63ce45c813db"
+          "sha256": "a00f8579b50502698c8940b3c849b6418499a7fba827a323711dce2630ab65cf"
         },
-        "signerCommit": "cb01a53177564694563a67aaa2c609b95593ccf1"
+        "signerCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -229,13 +229,13 @@
         }
       },
       "changes": [
-        "分身の席への返信の受け渡しに対応しました。"
+        "分身の席と直接やりとりできるようになりました。分身からの連絡には分身の番号が付きます。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "eeafff72d778cda64483def5e1e24a0de1e45a0d4e4ff41007acee6a91b0fda3",
+      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
+      "versionId": "7313ba2ef0d6a570bfa195724a997557ebf4a357c1fb3038f006b1a05101427c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -243,16 +243,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004221Z/conversation-cb01a53177564694563a67aaa2c609b95593ccf1-linux-arm64.tar.gz",
-          "bytes": 3826059,
-          "sha256": "eeafff72d778cda64483def5e1e24a0de1e45a0d4e4ff41007acee6a91b0fda3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050647Z/conversation-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-arm64.tar.gz",
+          "bytes": 3827096,
+          "sha256": "7313ba2ef0d6a570bfa195724a997557ebf4a357c1fb3038f006b1a05101427c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004221Z/conversation-cb01a53177564694563a67aaa2c609b95593ccf1-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10854,
-          "sha256": "5c8bc8c1483f718691cf0d2785c48dd5eb72916c5deee97bdec929ab6fecab32"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050647Z/conversation-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10811,
+          "sha256": "4c107b5e8fe8893d6c27d200a3069c324ecb3ea01961978db206d5a622b601f4"
         },
-        "signerCommit": "cb01a53177564694563a67aaa2c609b95593ccf1"
+        "signerCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -282,7 +282,7 @@
         }
       },
       "changes": [
-        "分身の席への返信の受け渡しに対応しました。"
+        "分身の席と直接やりとりできるようになりました。分身からの連絡には分身の番号が付きます。"
       ]
     },
     {
@@ -423,8 +423,8 @@
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "05efadbac0b1c05fd7b888e4046c858285019095e68bd67b520d56aa7f76c3ad",
+      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
+      "versionId": "fcf680e021fa732dd02c3d24e1cad9f8d23c6a3b8ab703e5647090c0b1e41dea",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -432,16 +432,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004404Z/web-gateway-cb01a53177564694563a67aaa2c609b95593ccf1-linux-amd64.tar.gz",
-          "bytes": 5614595,
-          "sha256": "05efadbac0b1c05fd7b888e4046c858285019095e68bd67b520d56aa7f76c3ad"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050738Z/web-gateway-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-amd64.tar.gz",
+          "bytes": 5625970,
+          "sha256": "fcf680e021fa732dd02c3d24e1cad9f8d23c6a3b8ab703e5647090c0b1e41dea"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004404Z/web-gateway-cb01a53177564694563a67aaa2c609b95593ccf1-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10720,
-          "sha256": "1adcd8cb61f9d99fb649f990a265d518f817b1aa1170b01dd3377945aa1440c1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050738Z/web-gateway-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10924,
+          "sha256": "4bfc4c631fe1eafdd04f5145f7dd937e9a71df50e0f6292fb53066a423f2db43"
         },
-        "signerCommit": "cb01a53177564694563a67aaa2c609b95593ccf1"
+        "signerCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -450,13 +450,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "分身の席の部品を更新画面から入れられるようになりました。"
+        "分身の席との直接のチャットと、分身の番号の表示に対応しました。"
       ]
     },
     {
       "componentId": "web-gateway",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "d70cfe656b41e0e832fb5f427264bcd406d833bea9378c8c0ecd117050f71d28",
+      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
+      "versionId": "6b0f10960512f89249e7faf11410139e5fc349ab288a3daa71e8c72b1796edef",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -464,16 +464,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004404Z/web-gateway-cb01a53177564694563a67aaa2c609b95593ccf1-linux-arm64.tar.gz",
-          "bytes": 5614595,
-          "sha256": "d70cfe656b41e0e832fb5f427264bcd406d833bea9378c8c0ecd117050f71d28"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050738Z/web-gateway-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-arm64.tar.gz",
+          "bytes": 5625971,
+          "sha256": "6b0f10960512f89249e7faf11410139e5fc349ab288a3daa71e8c72b1796edef"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004404Z/web-gateway-cb01a53177564694563a67aaa2c609b95593ccf1-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10767,
-          "sha256": "f6e77d0a1fcb3d93073e84cfaaf2d3c9ce10ef40dc12906f61c3cb91a36786d4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050738Z/web-gateway-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10826,
+          "sha256": "dc1db2982592d52c039fbf0581b1293b28a08290b045787ef88d4e3e2f448a1f"
         },
-        "signerCommit": "cb01a53177564694563a67aaa2c609b95593ccf1"
+        "signerCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -482,13 +482,13 @@
         "containerUpdate": null
       },
       "changes": [
-        "分身の席の部品を更新画面から入れられるようになりました。"
+        "分身の席との直接のチャットと、分身の番号の表示に対応しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "632ccb27cc4b207792947f9d1b36be6cc2dfa797",
-      "versionId": "2721931d661b11ead84af73ffb27d561deb00aac58477c9f3a368f2ce19ee539",
+      "sourceCommit": "d88c337a613a0da4565dae18e53e66d6c83886e4",
+      "versionId": "2dc3a4a8c8e358e446a168f171167e0924c8aef072505bb73ab42e33e68395cf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004202Z/execution-632ccb27cc4b207792947f9d1b36be6cc2dfa797-linux-amd64.tar.gz",
-          "bytes": 4147786,
-          "sha256": "2721931d661b11ead84af73ffb27d561deb00aac58477c9f3a368f2ce19ee539"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050702Z/execution-d88c337a613a0da4565dae18e53e66d6c83886e4-linux-amd64.tar.gz",
+          "bytes": 4148939,
+          "sha256": "2dc3a4a8c8e358e446a168f171167e0924c8aef072505bb73ab42e33e68395cf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004202Z/execution-632ccb27cc4b207792947f9d1b36be6cc2dfa797-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10829,
-          "sha256": "d58eaee78665383c2f50e239fd5f2a60319d4287c89c5ce3f698b7d938ae600c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050702Z/execution-d88c337a613a0da4565dae18e53e66d6c83886e4-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10880,
+          "sha256": "7ef663100103937f805207be6d18c8cec3807a9cd69c2e38ad456063ddf570d0"
         },
-        "signerCommit": "632ccb27cc4b207792947f9d1b36be6cc2dfa797"
+        "signerCommit": "d88c337a613a0da4565dae18e53e66d6c83886e4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,13 +515,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "1体のBotが、独立した複数の仕事を分身の席で同時に進められるようになりました。"
+        "分身の席が作業中に書いた言葉を、会話に表示できるようになりました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "632ccb27cc4b207792947f9d1b36be6cc2dfa797",
-      "versionId": "85e78fbdf18835fb0515967196f0f6121ae5888c6f245b5cd8a47006215a18ed",
+      "sourceCommit": "d88c337a613a0da4565dae18e53e66d6c83886e4",
+      "versionId": "d94eb4bb0f0db1520867c7186d987ab3a632856fe82d2715fb3d76b780b568bd",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -529,16 +529,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004202Z/execution-632ccb27cc4b207792947f9d1b36be6cc2dfa797-linux-arm64.tar.gz",
-          "bytes": 4147786,
-          "sha256": "85e78fbdf18835fb0515967196f0f6121ae5888c6f245b5cd8a47006215a18ed"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050702Z/execution-d88c337a613a0da4565dae18e53e66d6c83886e4-linux-arm64.tar.gz",
+          "bytes": 4148934,
+          "sha256": "d94eb4bb0f0db1520867c7186d987ab3a632856fe82d2715fb3d76b780b568bd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004202Z/execution-632ccb27cc4b207792947f9d1b36be6cc2dfa797-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10943,
-          "sha256": "8dd44cd8bd14959abb406b0edbe6b9f24386f272536c38c26934dae3eff31c1d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050702Z/execution-d88c337a613a0da4565dae18e53e66d6c83886e4-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10939,
+          "sha256": "fb1c0a1c1c59fd79a766b3afd217826b8b60ace0ec5a68514072c3ab61204247"
         },
-        "signerCommit": "632ccb27cc4b207792947f9d1b36be6cc2dfa797"
+        "signerCommit": "d88c337a613a0da4565dae18e53e66d6c83886e4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -548,13 +548,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "1体のBotが、独立した複数の仕事を分身の席で同時に進められるようになりました。"
+        "分身の席が作業中に書いた言葉を、会話に表示できるようになりました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "addd120a7dc3f99b9e435359cc07ae2007860663911385dcfc9c813e32337fde",
+      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
+      "versionId": "85200d3b3b6d1336f6be5e58c90b6d316aae896611b172d392a9919e9176a9fc",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004241Z/members-cb01a53177564694563a67aaa2c609b95593ccf1-linux-amd64.tar.gz",
-          "bytes": 5621784,
-          "sha256": "addd120a7dc3f99b9e435359cc07ae2007860663911385dcfc9c813e32337fde"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050716Z/members-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-amd64.tar.gz",
+          "bytes": 5633401,
+          "sha256": "85200d3b3b6d1336f6be5e58c90b6d316aae896611b172d392a9919e9176a9fc"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004241Z/members-cb01a53177564694563a67aaa2c609b95593ccf1-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10711,
-          "sha256": "ac90996804c439041667b8613c8efc79b8aaf4fa2ea54fa824033d2b0c70fdf4"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050716Z/members-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10852,
+          "sha256": "00a54b84d4771e42f09bf0aa7203af6aac5bf3b8c0f404cbcb2287f435dace44"
         },
-        "signerCommit": "cb01a53177564694563a67aaa2c609b95593ccf1"
+        "signerCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "分身の席が起動した待ちや予定を、分身ごとに扱えるようになりました。"
+        "Botの一覧から、やりとりできる分身の席が分かるようになりました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "e56aa8ec7262d22f82a80a8ec04fded3a17f689d431940e7125d52813ea29b63",
+      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
+      "versionId": "5666506864acbb17e722619f84bec93b02ec8ac3b788560532cf6a5ecdd18774",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004241Z/members-cb01a53177564694563a67aaa2c609b95593ccf1-linux-arm64.tar.gz",
-          "bytes": 5621784,
-          "sha256": "e56aa8ec7262d22f82a80a8ec04fded3a17f689d431940e7125d52813ea29b63"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050716Z/members-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-arm64.tar.gz",
+          "bytes": 5633402,
+          "sha256": "5666506864acbb17e722619f84bec93b02ec8ac3b788560532cf6a5ecdd18774"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004241Z/members-cb01a53177564694563a67aaa2c609b95593ccf1-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10711,
-          "sha256": "d4f9f0aba5ce5f4d2749c8bfabd7283849c5149e102692dd4699fcb51f3115f2"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050716Z/members-c5941d82dcc4d431d487742d57f1601dc2746e36-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10993,
+          "sha256": "1fb254b62a33d7a4a38f9ee2a17f8531d3c7f81d250fc7227f29bab03d94de9b"
         },
-        "signerCommit": "cb01a53177564694563a67aaa2c609b95593ccf1"
+        "signerCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "分身の席が起動した待ちや予定を、分身ごとに扱えるようになりました。"
+        "Botの一覧から、やりとりできる分身の席が分かるようになりました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e91a21cf1af2804adf00bdefd98b496b8816c8e4",
-      "versionId": "sha256:fa542a8af0fb0cde3123d8cd0f8f41a6d22f3049f024d9cab5ee455cb6499a0f",
+      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
+      "versionId": "sha256:2e779ad15c620b9fc56aae0bff7d1603c6f8ed8e2dd5a38fe6d919916e1144ff",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fa542a8af0fb0cde3123d8cd0f8f41a6d22f3049f024d9cab5ee455cb6499a0f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2e779ad15c620b9fc56aae0bff7d1603c6f8ed8e2dd5a38fe6d919916e1144ff"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +722,24 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの返信で、停止の操作が効かないことがある不具合を直しました。",
-        "ブラウザー画面は、最初から映像で表示するようになりました。指でなぞってページを送れるようになり、変更ファイルの一覧はようこそ画面だけに出ます。",
-        "分身の席への案内文を、本体の席と仕事が重ならないように直しました。"
+        "オーナーが分身の席と1対1でチャットできるようになりました。分身には番号が付きます。",
+        "本体を入れ替える時の終了が固まる不具合と、認証の接続が長く途切れる不具合を直しました。",
+        "更新の画面が失敗することがある不具合を直しました。",
+        "配達の失敗が二重に記録される不具合を直し、目標の読み取りで画面が長く待たされないようにしました。",
+        "工程表の工程の詳細が読みやすくなり、ブラウザー画面の上部が小さくなりました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e91a21cf1af2804adf00bdefd98b496b8816c8e4",
-      "versionId": "sha256:fa542a8af0fb0cde3123d8cd0f8f41a6d22f3049f024d9cab5ee455cb6499a0f",
+      "sourceCommit": "c5941d82dcc4d431d487742d57f1601dc2746e36",
+      "versionId": "sha256:2e779ad15c620b9fc56aae0bff7d1603c6f8ed8e2dd5a38fe6d919916e1144ff",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fa542a8af0fb0cde3123d8cd0f8f41a6d22f3049f024d9cab5ee455cb6499a0f"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2e779ad15c620b9fc56aae0bff7d1603c6f8ed8e2dd5a38fe6d919916e1144ff"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,15 +748,17 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Gemini Webの返信で、停止の操作が効かないことがある不具合を直しました。",
-        "ブラウザー画面は、最初から映像で表示するようになりました。指でなぞってページを送れるようになり、変更ファイルの一覧はようこそ画面だけに出ます。",
-        "分身の席への案内文を、本体の席と仕事が重ならないように直しました。"
+        "オーナーが分身の席と1対1でチャットできるようになりました。分身には番号が付きます。",
+        "本体を入れ替える時の終了が固まる不具合と、認証の接続が長く途切れる不具合を直しました。",
+        "更新の画面が失敗することがある不具合を直しました。",
+        "配達の失敗が二重に記録される不具合を直し、目標の読み取りで画面が長く待たされないようにしました。",
+        "工程表の工程の詳細が読みやすくなり、ブラウザー画面の上部が小さくなりました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "538628a437b8ee4c02e97f81c6b334bece1f7e50",
-      "versionId": "8c135fd9fe92122a14384ccca1255916fb6e54c87b8d3a751928f249fe5b7176",
+      "sourceCommit": "7895a1536da7c4570d87f092e91d3bb22627c87d",
+      "versionId": "eea7553ef3757288a623e1d4690fc7de7198a0d361a9af1b4a1e5bd7eb25afb0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -762,16 +766,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050741Z/lattice-538628a437b8ee4c02e97f81c6b334bece1f7e50-linux-amd64.tar.gz",
-          "bytes": 15562666,
-          "sha256": "8c135fd9fe92122a14384ccca1255916fb6e54c87b8d3a751928f249fe5b7176"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T023143Z/lattice-7895a1536da7c4570d87f092e91d3bb22627c87d-linux-amd64.tar.gz",
+          "bytes": 15564485,
+          "sha256": "eea7553ef3757288a623e1d4690fc7de7198a0d361a9af1b4a1e5bd7eb25afb0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050741Z/lattice-538628a437b8ee4c02e97f81c6b334bece1f7e50-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "cbd8fe9307a9d715a0ce906db84b5cadabbfb76d1b339f22af143fc1fccd9f48"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T023143Z/lattice-7895a1536da7c4570d87f092e91d3bb22627c87d-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10758,
+          "sha256": "e56e6f4e91ae5211d1288c4d82ffb2c46feb69cfa66793ca4d4c4a54f2016f75"
         },
-        "signerCommit": "538628a437b8ee4c02e97f81c6b334bece1f7e50"
+        "signerCommit": "7895a1536da7c4570d87f092e91d3bb22627c87d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -783,13 +787,13 @@
         }
       },
       "changes": [
-        "工程表の書き込みと読み込みが大幅に速くなり、途中で打ち切られる不具合を直しました。"
+        "工程表の操作が長く待たされ、途中で打ち切られることがある不具合を軽くしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "538628a437b8ee4c02e97f81c6b334bece1f7e50",
-      "versionId": "8331e1ef7378758db54f8a74028eb939df794893dd62ef959e1cd39d405184cf",
+      "sourceCommit": "7895a1536da7c4570d87f092e91d3bb22627c87d",
+      "versionId": "3a75e52008e1cbd1405b1ac027c6d5ada2222b1b7a4ea05030e7ffb462a72434",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -797,16 +801,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050741Z/lattice-538628a437b8ee4c02e97f81c6b334bece1f7e50-linux-arm64.tar.gz",
-          "bytes": 15562666,
-          "sha256": "8331e1ef7378758db54f8a74028eb939df794893dd62ef959e1cd39d405184cf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T023143Z/lattice-7895a1536da7c4570d87f092e91d3bb22627c87d-linux-arm64.tar.gz",
+          "bytes": 15564485,
+          "sha256": "3a75e52008e1cbd1405b1ac027c6d5ada2222b1b7a4ea05030e7ffb462a72434"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050741Z/lattice-538628a437b8ee4c02e97f81c6b334bece1f7e50-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "0351a817cc34f48dba662d50b883baa8a4a1f4060d5850ed45e35d4c971c5c1a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T023143Z/lattice-7895a1536da7c4570d87f092e91d3bb22627c87d-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10617,
+          "sha256": "87e2c434d5db463fa9b1d81baf2779c679e8fa9d5007f4eaf65e0b3564337031"
         },
-        "signerCommit": "538628a437b8ee4c02e97f81c6b334bece1f7e50"
+        "signerCommit": "7895a1536da7c4570d87f092e91d3bb22627c87d"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -818,7 +822,7 @@
         }
       },
       "changes": [
-        "工程表の書き込みと読み込みが大幅に速くなり、途中で打ち切られる不具合を直しました。"
+        "工程表の操作が長く待たされ、途中で打ち切られることがある不具合を軽くしました。"
       ]
     },
     {
