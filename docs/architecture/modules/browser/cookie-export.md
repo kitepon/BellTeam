@@ -17,7 +17,7 @@ Owner decision: a consumer tool takes its Google login automatically from the si
 | Allowlist | Keep a cookie only if its `domain` is `.google.com` or `google.com`: the five required cookies are domain cookies there and reach every google.com subdomain; host-only cookies of other hosts (including `accounts.google.com`) are dropped. No consumer hostname appears in the code (NLM-R3) |
 | Signed-in test | `SID`, `HSID`, `SSID`, `APISID`, `SAPISID` each present with a non-empty value and unexpired: `cookie.session === true`, or `expires <= 0`, or `expires * 1000 > now()`. Else `login_required` |
 | `expiresAt` | Smallest `expires` (epoch seconds) among the five that are not session cookies; `null` if none |
-| Failures (reasons) | `disabled`, `login_required`, `slot_unavailable` (`acquireFork` rejects), `cdp_failed`, `write_failed`. Never thrown, no retry inside a call |
+| Failures (reasons) | `disabled`, `login_required`, `slot_unavailable` (`acquireFork` rejects), `cdp_failed`, `write_failed`. Never thrown, no retry inside a call. A rejected `acquireFork` writes one Body log line with its code and message (URLs removed) |
 | Never | A cookie value, or a URL path or query, in a result, `last-export.json`, log or `status()`. Cookie names and domains and the final hostname are allowed in `last-export.json` only. The cookie bytes travel only on the runner child's stdin, never argv or env |
 
 ## 2. Inbox files (fixed names in `inboxDir`)

@@ -30,7 +30,7 @@ const PUT_SCRIPT = `set -eu; umask 077; d=$1
 tmp=$(mktemp -- "$d/.cookie-export.XXXXXX"); trap 'rm -f -- "$tmp"' EXIT
 cat > "$tmp"; mv -fT -- "$tmp" "$d/$2"; trap - EXIT`
 
-export function createCookieExport({ geminiTab, sourceBotId, developerAccessAllowed, seatRun, inboxDir = DEFAULT_COOKIE_INBOX, pollMs = 30_000, warmPollMs = 250, warmLimitMs = 15_000, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now(), log = () => {} }) {
+export function createCookieExport({ geminiTab, sourceBotId, developerAccessAllowed, seatRun, inboxDir = DEFAULT_COOKIE_INBOX, pollMs = 30_000, warmPollMs = 250, warmLimitMs = 15_000, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now(), log = line => console.warn(line) }) {
   const enabled = developerAccessAllowed === true && Boolean(geminiTab && sourceBotId && seatRun)
   const status = { state: enabled ? 'Idle' : 'Disabled', lastOkAt: null, lastReason: null, count: 0 }
   let timer = null, flight = null, stopped = false
@@ -79,7 +79,10 @@ export function createCookieExport({ geminiTab, sourceBotId, developerAccessAllo
   async function run(requestId, host) {
     let fork
     try {
-      try { fork = await geminiTab.acquireFork({ botId: sourceBotId, forkId: 'cookie-export' }) } catch { return await record(requestId, { ok: false, reason: 'slot_unavailable' }) }
+      try { fork = await geminiTab.acquireFork({ botId: sourceBotId, forkId: 'cookie-export' }) } catch (error) {
+        log(`cookie-export slot unavailable (${error?.code ?? 'UNKNOWN'}): ${String(error?.message).replace(/https?:\/\/\S+/g, '[url]').replace(/\s+/g, ' ').slice(0, 200)}`)
+        return await record(requestId, { ok: false, reason: 'slot_unavailable' })
+      }
       let finalHost = null
       if (validHost(host)) {
         let w
