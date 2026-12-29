@@ -34,6 +34,16 @@ public sealed class LatticeDetailTests
             for (var turn = 0; turn < 150; turn++) window.MouseWheel(over, new Vector(0, -1), RawInputModifiers.None);
             window.UpdateLayout();
             Assert.True(body.Offset.Y >= body.Extent.Height - body.Viewport.Height - 1, $"offset {body.Offset.Y} of {body.Extent.Height - body.Viewport.Height}");
+            // A phone rotating: narrow and tall, then low, and back. The panel moves between grids and stays inside the window.
+            window.MinWidth = window.MinHeight = 0;
+            foreach (var (width, height) in new[] { (400d, 800d), (850d, 320d), (400d, 800d), (900d, 600d) })
+            {
+                window.Width = width; window.Height = height;
+                for (var pass = 0; pass < 3; pass++) { window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); }
+                var at = panel.TranslatePoint(new Point(), window)!.Value;
+                Assert.True(at.X >= 0 && at.Y >= 0 && at.X + panel.Bounds.Width <= width + .5 && at.Y + panel.Bounds.Height <= height + .5, $"{width}x{height}: {at} {panel.Bounds.Size}");
+                Assert.True(panel.Bounds.Height >= Math.Min(height, LatticeDetailPanel.Tall) / 2, $"{width}x{height}: {panel.Bounds.Size}");
+            }
         }
         finally { window.Close(); }
     });

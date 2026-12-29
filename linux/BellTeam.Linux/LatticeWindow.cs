@@ -60,7 +60,8 @@ public sealed class LatticeWindow : Window, IPageBack
         ShowList();
         PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty || e.Property == WindowStateProperty) Sync(); };
         workspace.PropertyChanged += WorkspaceChanged;
-        AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Escape && (Chart?.CloseReminderSettings() == true || Chart?.CloseDetail() == true || (Chart is null && ReturnToChart()))) e.Handled = true; }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        // Android sends one Back both as Escape and as BackRequested: the phone shell's GoBack alone handles it there.
+        AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Escape && !OperatingSystem.IsAndroid() && GoBack()) e.Handled = true; }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Closed += (_, _) => { workspace.PropertyChanged -= WorkspaceChanged; StopAll(); if (ReferenceEquals(Current, this)) Current = null; };
     }
 
@@ -254,7 +255,7 @@ public sealed class LatticeWindow : Window, IPageBack
     }
     /// <summary>A 接続 row of a task on another chart: that chart, and the card's 詳細 once its first snapshot is drawn.</summary>
     // The phone's back key closes 詳細 first; the next press leaves 工程表.
-    public bool GoBack() => Chart?.CloseDetail() == true;
+    public bool GoBack() => Chart?.CloseReminderSettings() == true || Chart?.CloseDetail() == true || (Chart is null && ReturnToChart());
 
     internal void OpenCard(string projectId, string? cardId)
     {
@@ -311,8 +312,21 @@ internal sealed class LatticeChartPage : Grid
         Width = 36, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 10, 10), IsHitTestVisible = false,
         Fill = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative), GradientStops = [new GradientStop(Color.FromArgb(0, 0xF7, 0xF5, 0xFC), 0), new GradientStop(Color.FromArgb(0xF2, 0xF7, 0xF5, 0xFC), 1)] }
     };
-    private readonly ContentControl detailHost = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch };
+    private readonly ContentControl detailHost = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch, ZIndex = 1 };
     private string? said;
+    // The panel sits over the board. A board too narrow for it (a phone) is covered together with the rail and 接続;
+    // one too short for its header and body (a phone in landscape) gives it the whole page, toolbar included.
+    private void PlaceDetail()
+    {
+        var low = stage.Bounds.Height > 0 && stage.Bounds.Height < LatticeDetailPanel.Tall;
+        var covers = low || board.Bounds.Width < LatticeDetailPanel.Wide + 24;
+        Grid host = covers ? this : stage;   // over the stage from outside it: a dimmed (reconnecting) stage would show through the panel
+        if (detailHost.Parent != host) { (detailHost.Parent as Panel)?.Children.Remove(detailHost); host.Children.Add(detailHost); }
+        SetRow(detailHost, covers && !low ? 2 : 0); SetRowSpan(detailHost, low ? 3 : 1);
+        SetColumn(detailHost, covers ? 0 : 1); SetColumnSpan(detailHost, covers ? 3 : 1);
+        detailHost.Margin = covers ? default : board.Margin;
+        (detailHost.Content as LatticeDetailPanel)?.Fit(low ? Bounds.Size : covers ? stage.Bounds.Size : board.Bounds.Size);
+    }
     private string? pendingDetail;
     internal void OpenWhenDrawn(string cardId) { pendingDetail = cardId; if (Feed.Snapshot is not null) Render(); }
     internal string? SelectedCard { get; private set; }
@@ -358,8 +372,9 @@ internal sealed class LatticeChartPage : Grid
         waitPanel = Glass(waitBody, 22, new Thickness(14, 16, 14, 12), 0xC7); waitPanel.Margin = new Thickness(6, 4, 16, 16); waitPanel.Width = 338;
         SetColumn(waitColumn, 2); stage.Children.Add(waitColumn);
         overlay.Children.Add(stage); overlay.Children.Add(pills);
-        board.Children.Add(detailHost);
-        board.SizeChanged += (_, e) => (detailHost.Content as LatticeDetailPanel)?.Fit(e.NewSize);
+        PlaceDetail();
+        // Posted: placing moves the host between grids, which must not happen inside their arrange, and the outer Bounds are set by then.
+        board.SizeChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(PlaceDetail);
         SetRow(overlay, 2); Children.Add(overlay);
         Feed.Changed += Render;
         past.Changed += Render;
@@ -442,7 +457,7 @@ internal sealed class LatticeChartPage : Grid
         if (snapshot!.Cards.Length == 0) { board.Children.Clear(); board.Children.Add(LatticeWindow.Notice(LatticeChart.NoCards, null, null)); }
         else
         {
-            if (!board.Children.Contains(scroller)) { board.Children.Clear(); board.Children.Add(scroller); board.Children.Add(fade); board.Children.Add(detailHost); }
+            if (!board.Children.Contains(scroller)) { board.Children.Clear(); board.Children.Add(scroller); board.Children.Add(fade); }
             // The lanes are laid out in both views: the rail reads its members from them.
             Board.Show(snapshot, Feed.LastDiff, now); Board.Highlight(HighlightedMember); Board.Select(SelectedCard);
             if (View == "tree") { Tree.Show(snapshot, ChartName); Tree.Highlight(HighlightedMember); Tree.Select(SelectedCard); }
@@ -752,8 +767,8 @@ internal sealed class LatticeChartPage : Grid
         {
             panel = new LatticeDetailPanel(cardId, new(() => CloseDetail(), GoTo, card => window.OpenCard(card.ProjectId, card.CardId), id => _ = window.OpenChatAsync(id), window.OpenDecision, window.Avatar));
             AutomationProperties.SetAutomationId(panel, "lattice-detail");
-            panel.Fit(board.Bounds.Size);
             detailHost.Content = panel;
+            PlaceDetail();
         }
         var decision = decisions.GetValueOrDefault(cardId);
         AutomationProperties.SetName(panel, LatticeChart.CardLabel(detail.Card, detail.Producer));

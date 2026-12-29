@@ -22,7 +22,8 @@ internal sealed record LatticeDetailActions(Action Close, Action<string> GoTo, A
 /// </summary>
 internal sealed class LatticeDetailPanel : Border
 {
-    private const double Wide = 400, TitleLine = 28;
+    internal const double Wide = 400, Tall = 340;
+    private const double TitleLine = 28;
     private readonly LatticeDetailActions actions;
     private readonly StackPanel header = new() { Margin = new Thickness(20, 16, 18, 8) }, body = new() { Margin = new Thickness(20, 0, 18, 16) };
     private readonly HashSet<string> open = [];
@@ -93,7 +94,9 @@ internal sealed class LatticeDetailPanel : Border
         {
             var chat = Action(LinuxStrings.LatticeWindow_RenderWaits_5, ChatGlyph); chat.Tag = "chat"; chat.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(chat, Dock.Right); chat.Click += (_, _) => actions.Chat(person.BotId); owner.Children.Add(chat);
         }
-        owner.Children.Add(Row(new LatticeAvatar(detail.Producer, 26, actions.Avatar), Spaced(Text(LatticeChart.NameOf(detail.Producer), 14, Ink, FontWeight.SemiBold), 8)));
+        var face = new LatticeAvatar(detail.Producer, 26, actions.Avatar); DockPanel.SetDock(face, Dock.Left); owner.Children.Add(face);
+        var name = Spaced(Text(LatticeChart.NameOf(detail.Producer), 14, Ink, FontWeight.SemiBold), 8); name.TextTrimming = TextTrimming.CharacterEllipsis; name.VerticalAlignment = VerticalAlignment.Center;
+        owner.Children.Add(name);
         header.Children.Add(owner);
     }
 
