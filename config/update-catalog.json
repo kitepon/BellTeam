@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T15:14:18Z",
-  "expiresAt": "2027-01-05T15:14:18Z",
+  "publishedAt": "2026-12-29T15:39:10Z",
+  "expiresAt": "2027-01-05T15:39:10Z",
   "releases": [
     {
       "componentId": "usage",
@@ -487,8 +487,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d53f2be63120be17ea8e4579541dcf366d9ccce7",
-      "versionId": "b32baa3c7b80c425e7999f48668e9002d560b4c3f8e23ed0d60f1428aac9f8f6",
+      "sourceCommit": "e7eb073ce3a553213b725abcd83663fa62722a49",
+      "versionId": "bc969d7ed0f43683136cfe6f59502ad858c4085aae181e54c8a1cc99b8a9ce63",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -496,16 +496,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T144242Z/execution-d53f2be63120be17ea8e4579541dcf366d9ccce7-linux-amd64.tar.gz",
-          "bytes": 4151627,
-          "sha256": "b32baa3c7b80c425e7999f48668e9002d560b4c3f8e23ed0d60f1428aac9f8f6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T153849Z/execution-e7eb073ce3a553213b725abcd83663fa62722a49-linux-amd64.tar.gz",
+          "bytes": 4153033,
+          "sha256": "bc969d7ed0f43683136cfe6f59502ad858c4085aae181e54c8a1cc99b8a9ce63"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T144242Z/execution-d53f2be63120be17ea8e4579541dcf366d9ccce7-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10939,
-          "sha256": "93e40b0fdd038723f9d2a92b022ac464636ff0f7279de9682993cbf4653ec2d3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T153849Z/execution-e7eb073ce3a553213b725abcd83663fa62722a49-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10923,
+          "sha256": "52c9d4492b9ce6403fba0cef9737526319808a17d8f9598697ca48bade5e18fb"
         },
-        "signerCommit": "d53f2be63120be17ea8e4579541dcf366d9ccce7"
+        "signerCommit": "e7eb073ce3a553213b725abcd83663fa62722a49"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -515,14 +515,15 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "設定を変えて席を起動し直す時に、そのマシンでAIへのログインが必要なら、設定の反映失敗ではなくログインのお願いとして表示するようにしました。",
-        "利用上限で代わりのモデルを使っている席は、戻り先がまだ上限中なら閉じずに残すようにしました。"
+        "Claude Codeの席を休止から起こす時に会話が20万トークンを超えていたら、続きから再開せず新しい会話で始めて、利用量の消費を抑えるようにしました。",
+        "分身の席の会話を再開できない時は、失敗したままにせず新しい会話で起動し直すようにしました。",
+        "中止した処理が終わらずに残ることがないようにしました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "d53f2be63120be17ea8e4579541dcf366d9ccce7",
-      "versionId": "b7656a2d73d2b1d7e2d78d5e2662ccbad5c38d91b2d8eb8e3cfe9ef3149304f5",
+      "sourceCommit": "e7eb073ce3a553213b725abcd83663fa62722a49",
+      "versionId": "2bd8740f93782f7c2d2933d9719e411be1629464df8c9866e2614fb26579d614",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -530,16 +531,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T144242Z/execution-d53f2be63120be17ea8e4579541dcf366d9ccce7-linux-arm64.tar.gz",
-          "bytes": 4151625,
-          "sha256": "b7656a2d73d2b1d7e2d78d5e2662ccbad5c38d91b2d8eb8e3cfe9ef3149304f5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T153849Z/execution-e7eb073ce3a553213b725abcd83663fa62722a49-linux-arm64.tar.gz",
+          "bytes": 4153030,
+          "sha256": "2bd8740f93782f7c2d2933d9719e411be1629464df8c9866e2614fb26579d614"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T144242Z/execution-d53f2be63120be17ea8e4579541dcf366d9ccce7-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10876,
-          "sha256": "61c024ebf66523486ca3e8b919f106105c74017134ee43829e772178328bc73f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T153849Z/execution-e7eb073ce3a553213b725abcd83663fa62722a49-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10704,
+          "sha256": "d9f20bd67f40b84132797249330bdd73bb461267a43da85be585c64a2ecb2465"
         },
-        "signerCommit": "d53f2be63120be17ea8e4579541dcf366d9ccce7"
+        "signerCommit": "e7eb073ce3a553213b725abcd83663fa62722a49"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -549,8 +550,9 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "設定を変えて席を起動し直す時に、そのマシンでAIへのログインが必要なら、設定の反映失敗ではなくログインのお願いとして表示するようにしました。",
-        "利用上限で代わりのモデルを使っている席は、戻り先がまだ上限中なら閉じずに残すようにしました。"
+        "Claude Codeの席を休止から起こす時に会話が20万トークンを超えていたら、続きから再開せず新しい会話で始めて、利用量の消費を抑えるようにしました。",
+        "分身の席の会話を再開できない時は、失敗したままにせず新しい会話で起動し直すようにしました。",
+        "中止した処理が終わらずに残ることがないようにしました。"
       ]
     },
     {
