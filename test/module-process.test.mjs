@@ -33,7 +33,7 @@ async function fixture(t, options = {}) {
     child.emit('exit', 0, null); child.emit('close', 0, null)
   }
   const process = createModuleProcess({ component, root, investigationsFile: component === 'diagnostics' ? '/fixture/notes.json' : null,
-    exchangeMutex: options.exchangeMutex, admission: options.admission, requestWaitMs: options.requestWaitMs, readOnly: options.readOnly,
+    exchangeMutex: options.exchangeMutex, admission: options.admission, requestWaitMs: options.requestWaitMs, readOnly: options.readOnly, abandonOnClose: options.abandonOnClose,
     probeCandidate: channel => behavior.probe ? behavior.probe(channel) : Promise.resolve(),
     exportHandoff: () => behavior.export?.() ?? Promise.resolve(undefined),
     prepareRelease: async (versionId, expected) => {
@@ -542,4 +542,29 @@ test('reads stay on the old child while writes drain, and a read cut off by the 
   await replacing
   assert.equal(await reading, 'slow:new')
   assert.ok(!fx.controls.some(c => c.method === 'quiesce' || c.method === 'exit'), 'the old child is retired without waiting for its read')
+})
+
+test('close waits for writes, not for reads or an abandonable call, and ends the child that still runs them', async t => {
+  const write = deferred(), never = deferred()
+  const fx = await fixture(t, { component: 'lattice', readOnly: method => method === 'read', abandonOnClose: method => method === 'nudge',
+    request: method => method === 'write' ? write.promise : never.promise })
+  await fx.process.start()
+  for (const method of ['read', 'nudge']) fx.process.request(method, {}).catch(() => {})
+  const writing = fx.process.request('write', {})
+  let closed = false
+  const closing = fx.process.close().then(() => { closed = true })
+  for (let i = 0; i < 20; i++) await turn()
+  assert.equal(closed, false, 'the write is still draining')
+  write.resolve('written')
+  assert.equal(await writing, 'written')
+  await closing
+  assert.ok(!fx.controls.some(c => c.method === 'quiesce' || c.method === 'exit'))
+  assert.equal(fx.children[0].exitCode, 0)
+})
+
+test('close without reads or abandonable calls still quiesces and exits the child', async t => {
+  const fx = await fixture(t, { component: 'lattice', readOnly: method => method === 'read' })
+  await fx.process.start()
+  await fx.process.close()
+  assert.deepEqual(fx.controls.map(c => c.method).filter(method => method === 'quiesce' || method === 'exit'), ['quiesce', 'exit'])
 })
