@@ -17,6 +17,7 @@
 - [host内の実engine factoryと交換](host-factory.md)
 
 - [待機outcomeと設定適用の契約](wait-contract.md)
+- [配送失敗の診断を誰がどの符号で起票するか](delivery-failure-report.md)
 - [会話交換のcallback・実終端参照](conversation-lifetimes.md)
 - [capacityと利用上限からの新しい継続](capacity-continuation.md)
 - [全体バックグラウンド要約と実行状態の投影](current-work.md)

@@ -28,7 +28,7 @@ for (const [label, error, filed, options] of [
   const transport = new AitermTransport({ client, handoffContext: async () => '', reportError: async value => { reports.push(value) } })
   const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
   await assert.rejects(transport.turn(bot, '再現用の本文', options))
-  assert.equal(reports.filter(value => value.code === 'SERVER_TURN_TRACKING_FAILED').length, filed)
+  assert.equal(reports.filter(value => value.code === 'SERVER_DELIVERY_LAUNCH_FAILED').length, filed)
 })
 
 // BugHub 7681ba25 (11,997): a durable receipt re-asks a not-started launch about every second; the same delivery files once, not per attempt.
@@ -46,5 +46,5 @@ test('同じ配送が起動に何度失敗しても、配送失敗は一度だ�
   const transport = new AitermTransport({ client, handoffContext: async () => '', reportError: async value => { reports.push(value) } })
   const bot = { id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }
   for (let attempt = 0; attempt < 3; attempt++) await assert.rejects(transport.turn(bot, '再現用の本文', { queue: { groupId: 'same-delivery' } }))
-  assert.equal(reports.filter(value => value.code === 'SERVER_TURN_TRACKING_FAILED').length, 1)
+  assert.equal(reports.filter(value => value.code === 'SERVER_DELIVERY_LAUNCH_FAILED').length, 1)
 })

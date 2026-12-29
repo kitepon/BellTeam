@@ -236,6 +236,8 @@
     "test/bot-administration.test.mjs",
     "test/bot-configuration-lock-http.test.mjs",
     "test/bot-goals.test.mjs",
+"test/delivery-failure-report.test.mjs",
+"test/goal-read-short-circuit.test.mjs",
     "test/bot-session-state.test.mjs",
     "test/capacity-continuation.test.mjs",
     "test/command-wait-running.test.mjs",

@@ -15,6 +15,7 @@ const idleMessage = '休止中です。メッセージを送ると再開しま�
 const unsupportedMessage = 'このメンバーではゴール機能をまだ利用できません。'
 // Saved harnesses whose CLI has a goal; any other (antigravity, cursor) is unsupported whether or not its seat runs.
 const goalHarnesses = new Set(['claude', 'codex', 'grok'])
+const inspectRead = Object.freeze({ timeoutMs: 15_000 })
 const validLaunch = id => typeof id === 'string' && /^[0-9a-f]{32}$/u.test(id)
 const validGoal = (goal, thread) => goal === null || goal && goal.threadId === thread
   && typeof goal.objective === 'string' && goal.objective.trim() && statuses.has(goal.status)
@@ -108,9 +109,12 @@ export class BotGoals {
   async list(bots) {
     if (!bots.length) return []
     let targets
-    try { targets = await this.transport.goalTargets(bots) }
-    catch (error) { await this.reportError(error); return bots.map(bot => this.unavailable(bot)) }
-    return Promise.all(bots.map(bot => {
+    const read = bots.filter(bot => goalHarnesses.has(bot.harness))
+    try { targets = read.length ? await this.transport.goalTargets(read) : new Map() }
+    catch (error) { await this.reportError(error); return bots.map(bot => goalHarnesses.has(bot.harness) ? this.unavailable(bot) : this.idle(bot)) }
+    return Promise.all(bots.map(async bot => {
+      const known = await this.withoutRead(bot)
+      if (known) return known
       const target = targets.get(bot.id)
       if (!target) return this.idle(bot)
       if (!Object.hasOwn(target, 'launch_id')) return this.inspect(bot)
@@ -118,10 +122,28 @@ export class BotGoals {
     }))
   }
 
-  async generation(bot) {
+  // Answers that need no goal read (control-details.md Goal); null = read the seat.
+  async withoutRead(bot) {
+    if (!goalHarnesses.has(bot.harness)) return this.idle(bot)
+    let seat
+    // A remote-route seat whose route cannot be named: the reachability notice already tells the Owner.
+    try { seat = await this.transport.goalSeat?.(bot) }
+    catch (error) {
+      if (error.code !== 'REMOTE_ROUTE_UNAVAILABLE') await this.reportError(error)
+      return this.unavailable(bot)
+    }
+    if (seat?.live === false) return this.idle(bot)
+    if (!seat?.remoteRoute) return null
+    if (seat.live === true) return this.unavailable(bot)
+    try { await this.generation(bot, inspectRead) }
+    catch (error) { if (error.seatIdle) return this.idle(bot) }
+    return this.unavailable(bot)
+  }
+
+  async generation(bot, options) {
     const session = this.transport.session(bot)
     // Normal pty_observe reads an existing launch. It does not wake a Bot.
-    const observation = await this.transport.observe(bot)
+    const observation = await this.transport.observe(bot, undefined, options)
     const valid = observation?.schema === 'aiterm.pty-observe-result.v1' && observation.session_id === session
     // shortcut: a dormant seat is read from Aiterm's reason "agent_<state>"; upgrade when pty_observe names dormancy itself.
     const idle = valid && (observation.exists === false || observation.pane_alive === false || /^agent_/u.test(observation.reason ?? ''))
@@ -132,7 +154,8 @@ export class BotGoals {
   async call(args, ownerAction = false) {
     let result
     try {
-      const response = await this.transport.client.call('agent_goal', args, ownerAction ? { meta: { 'aiterm/goal': { origin: 'user' } } } : {})
+      const response = await this.transport.client.call('agent_goal', args, ownerAction ? { meta: { 'aiterm/goal': { origin: 'user' } } }
+        : args.action === 'inspect' ? inspectRead : {})
       result = response?.structuredContent
     } catch (error) {
       if (!error.agentGoalResult) throw error
@@ -189,9 +212,11 @@ export class BotGoals {
         ? unsupportedMessage : failedMessage }
   }
   async inspect(bot, target = null) {
+    // list() has already asked withoutRead for the targets it passes in.
+    if (!target) { const known = await this.withoutRead(bot); if (known) return known }
     try {
       if (target && this.transport.session(bot) !== target.session_id) return this.unavailable(bot)
-      const result = await this.call({ ...(target ?? await this.generation(bot)), action: 'inspect' })
+      const result = await this.call({ ...(target ?? await this.generation(bot, inspectRead)), action: 'inspect' })
       return target && this.transport.session(bot) !== target.session_id ? this.unavailable(bot) : this.snapshot(bot, result)
     }
     catch (error) {
@@ -203,6 +228,8 @@ export class BotGoals {
   async mutate(bot, input, { origin } = {}) {
     if (origin !== 'user') throw failure('GOAL_OWNER_ACTION_REQUIRED', 403, 'オーナーの操作が必要です。')
     const stillAllowed = ['create', 'edit', 'resume'].includes(input.action) ? this.admitWork() : () => {}
+    // agent_goal has no `remote` input, so a remote-route seat cannot be changed (not a diagnostic).
+    if ((await this.transport.goalSeat?.(bot))?.remoteRoute) throw failure('GOAL_UNAVAILABLE', 503, 'このメンバーのゴールを現在操作できません。')
     const target = await this.generation(bot)
     const expected = input.binding
     if (expected?.sessionId !== target.session_id || expected.launchId !== target.launch_id || typeof expected.threadId !== 'string' || !expected.threadId)
