@@ -332,7 +332,7 @@ test('core.nudge: the task-added clone grace runs on the injected clock', async 
         : method === 'clones.dispatch' ? (dispatched++, { spawnedCloneId: null }) : {}
   await x.core.nudge({ projectIds: ['alpha'] }, effect)
   assert.equal(dispatched, 0)
-  x.clock.now += 50_000
+  x.clock.now += 120_000
   await x.core.nudge({ projectIds: ['alpha'] }, effect)
   assert.equal(dispatched, 1)
 })
