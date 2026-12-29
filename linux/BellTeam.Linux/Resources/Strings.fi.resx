@@ -1227,4 +1227,54 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam-palvelin toimii Mac-, Windows PC- ja Linux-tietokoneilla (ei pelkällä puhelimella). Jos se on jo käynnissä, syötä URL edellisessä näkymässä.</value></data>
   <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Anna tämä PC:tä käyttävälle AI:lle (Claude Code, Codex, Cursor jne.) käynnistettäväksi ja syötä näytetty URL edellisessä näkymässä.</value></data>
   <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Palvelimen asennusopas, alkuasetukset oppaan kanssa, katselu ja vienti ovat maksuttomia.</value></data>
+  <data name="Retention_Title" xml:space="preserve"><value>Vanhat tiedot</value></data>
+  <data name="Retention_Detail" xml:space="preserve"><value>Säilytysaika ja siirtokohde</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Ladataan…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Lataus epäonnistui. {0}</value></data>
+  <data name="Retention_DeleteChoice" xml:space="preserve"><value>Poista</value></data>
+  <data name="Retention_NasChoice" xml:space="preserve"><value>Siirrä NASiin</value></data>
+  <data name="Retention_DriveChoice" xml:space="preserve"><value>Siirrä Google Driveen</value></data>
+  <data name="Retention_DeleteText" xml:space="preserve"><value>Säilytysaikaa vanhemmat tiedot poistetaan. Tätä ei voi kumota.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Säilytysaikaa vanhemmat tiedot kopioidaan säilytyskohteeseen ja poistetaan tältä palvelimelta tarkistuksen jälkeen. Ladatut kirjastot ja tuotokset poistetaan kopioimatta. Säilytyskohteen käyttäjät voivat lukea sisällön. Kohteen kopio voi jäädä ainoaksi varmuuskopioksi.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Vanhojen keskustelujen historiaa ei enää näytetä.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Käyttämättömät työkansiot siirretään säilytyskohteeseen. Bot palauttaa ne tarvittaessa.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Mitään ei poistettu. Syy: {0}</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Mitään ei poisteta ennen kuin valitset tavan ja tallennat.</value></data>
+  <data name="Retention_Periods" xml:space="preserve"><value>Säilytysaika</value></data>
+  <data name="Retention_KindChat" xml:space="preserve"><value>Keskusteluhistoria</value></data>
+  <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Työkansiot</value></data>
+  <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI:n suorituslokit</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>Kirjastot ja tuotokset</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Kaavio</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>{0} päivää</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Ei koskaan</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Palvelin</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Jaettu kansio</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Kansio</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Käyttäjänimi</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Salasana</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Yhdistä ja määritä</value></data>
+  <data name="Retention_Connecting" xml:space="preserve"><value>Tarkistetaan yhteyttä…</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Säilytyskohde on käytettävissä</value></data>
+  <data name="Retention_Invalid" xml:space="preserve"><value>Tarkista syötetyt tiedot</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Kirjaudu Google-tilillä</value></data>
+  <data name="Retention_SignInStep" xml:space="preserve"><value>Avaa seuraava sivu ja anna koodi.</value></data>
+  <data name="Retention_OpenPage" xml:space="preserve"><value>Avaa sivu</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Tallenna</value></data>
+  <data name="Retention_Saved" xml:space="preserve"><value>Tallennettu</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Edellinen suoritus</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Poistettu {0} · siirretty {1} · epäonnistui {2}</value></data>
+  <data name="Retention_not_configured" xml:space="preserve"><value>Säilytyskohdetta ei ole määritetty</value></data>
+  <data name="Retention_unreachable" xml:space="preserve"><value>Säilytyskohteeseen ei saada yhteyttä</value></data>
+  <data name="Retention_auth_failed" xml:space="preserve"><value>Kirjautuminen säilytyskohteeseen epäonnistui</value></data>
+  <data name="Retention_share_not_found" xml:space="preserve"><value>Jaettua kansiota ei löytynyt</value></data>
+  <data name="Retention_marker_missing" xml:space="preserve"><value>Säilytyskohde ei vastaa määritettyä</value></data>
+  <data name="Retention_sign_in_pending" xml:space="preserve"><value>Odotetaan kirjautumisen valmistumista</value></data>
+  <data name="Retention_sign_in_denied" xml:space="preserve"><value>Kirjautuminen evättiin</value></data>
+  <data name="Retention_sign_in_expired" xml:space="preserve"><value>Kirjautuminen vanhentui</value></data>
+  <data name="Retention_destination_full" xml:space="preserve"><value>Säilytyskohteessa ei ole tilaa</value></data>
+  <data name="Retention_write_refused" xml:space="preserve"><value>Säilytyskohteeseen ei voi kirjoittaa</value></data>
+  <data name="Retention_copy_mismatch" xml:space="preserve"><value>Kopion tarkistus ei täsmännyt</value></data>
+  <data name="Retention_policy_unreadable" xml:space="preserve"><value>Säilytysasetusta ei voitu lukea</value></data>
+  <data name="Retention_failed" xml:space="preserve"><value>Säilytyskohteessa tapahtui virhe</value></data>
 </root>

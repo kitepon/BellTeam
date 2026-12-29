@@ -8,7 +8,7 @@ using Avalonia.Media;
 
 namespace BellTeam.Linux;
 
-public enum SettingsPage { Profile, Rules, RatchetRules, JobTitles, Ai, Summary, Terminals, Features, Integrations, Mcp, Advanced, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback, Memory, Exclusions }
+public enum SettingsPage { Profile, Rules, RatchetRules, JobTitles, Ai, Summary, Terminals, Features, Integrations, Mcp, Advanced, Notifications, Connection, Display, Billing, Update, About, Stop, Fallback, Memory, Exclusions, Retention }
 
 public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
 
@@ -21,7 +21,7 @@ public static class SettingsPageInfo
         new(LinuxStrings.Settings_Section_2, [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals]),
         new(LinuxStrings.Settings_Section_3, [SettingsPage.Notifications, SettingsPage.Display]),
         new(LinuxStrings.Settings_Section_4, [SettingsPage.Connection, SettingsPage.Integrations, SettingsPage.Mcp]),
-        new(LinuxStrings.Settings_Section_5, [SettingsPage.Update, SettingsPage.Advanced]),
+        new(LinuxStrings.Settings_Section_5, [SettingsPage.Retention, SettingsPage.Update, SettingsPage.Advanced]),
         new(LinuxStrings.Settings_Section_6, [SettingsPage.Billing, SettingsPage.About]),
         new(null, [SettingsPage.Stop])
     ];
@@ -31,7 +31,7 @@ public static class SettingsPageInfo
         [SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals],
         [SettingsPage.Notifications, SettingsPage.Display],
         [SettingsPage.Connection, SettingsPage.Integrations, SettingsPage.Mcp],
-        [SettingsPage.Update, SettingsPage.Advanced],
+        [SettingsPage.Retention, SettingsPage.Update, SettingsPage.Advanced],
         [SettingsPage.Billing, SettingsPage.About],
         [SettingsPage.Stop]
     ];
@@ -50,6 +50,7 @@ public static class SettingsPageInfo
         SettingsPage.Features => LinuxStrings.SettingsPages_FeaturesPageAsync_1,
         SettingsPage.Integrations => LinuxStrings.Settings_Title_Integrations,
         SettingsPage.Mcp => "MCP",
+        SettingsPage.Retention => LinuxStrings.Retention_Title,
         SettingsPage.Advanced => LinuxStrings.Settings_Title_Advanced,
         SettingsPage.Notifications => LinuxStrings.SettingsUi_Title_5,
         SettingsPage.Connection => LinuxStrings.LatticeWindow_LatticeChartPage_3,
@@ -74,6 +75,7 @@ public static class SettingsPageInfo
         SettingsPage.Features => LinuxStrings.SettingsUi_Detail_4,
         SettingsPage.Integrations => LinuxStrings.Settings_Detail_Integrations,
         SettingsPage.Mcp => LinuxStrings.Settings_Detail_Mcp,
+        SettingsPage.Retention => LinuxStrings.Retention_Detail,
         SettingsPage.Advanced => LinuxStrings.Settings_Detail_Advanced,
         SettingsPage.Notifications => LinuxStrings.SettingsUi_Detail_5,
         SettingsPage.Connection => LinuxStrings.SettingsUi_Detail_6,
@@ -94,7 +96,7 @@ public static class SettingsPageInfo
         SettingsPage.Ai => Icons.Sparkle,
         SettingsPage.Summary => SettingsIcons.Bolt,
         SettingsPage.Terminals => SettingsIcons.Laptop,
-        SettingsPage.Features or SettingsPage.Integrations or SettingsPage.Advanced or SettingsPage.Mcp => SettingsIcons.Sliders,
+        SettingsPage.Features or SettingsPage.Integrations or SettingsPage.Advanced or SettingsPage.Mcp or SettingsPage.Retention => SettingsIcons.Sliders,
         SettingsPage.Notifications => SettingsIcons.Bell,
         SettingsPage.Connection => SettingsIcons.Globe,
         SettingsPage.Display => SettingsIcons.Display,
@@ -116,6 +118,7 @@ public static class SettingsPageInfo
         SettingsPage.Terminals => Color.FromRgb(0x32, 0xAD, 0xE6),
         SettingsPage.Features or SettingsPage.Integrations => Color.FromRgb(0xFF, 0x95, 0x00),
         SettingsPage.Mcp => Color.FromRgb(0x5E, 0x5C, 0xE6),
+        SettingsPage.Retention => Color.FromRgb(0x8E, 0x6E, 0x53),
         SettingsPage.Advanced => Color.FromRgb(0x00, 0xC7, 0xBE),
         SettingsPage.Notifications => Color.FromRgb(0xFF, 0x3B, 0x30),
         SettingsPage.Connection => Color.FromRgb(0x00, 0x7A, 0xFF),

@@ -1227,4 +1227,54 @@ Vreau să configurez asta</value></data>
   <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>Serverul BellTeam rulează pe Mac, Windows PC sau Linux (nu poate rula doar pe telefon). Dacă rulează deja, introdu URL-ul pe ecranul anterior.</value></data>
   <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Trimite-l unui AI care poate controla PC-ul (Claude Code, Codex, Cursor etc.) pentru a-l porni, apoi introdu URL-ul afișat pe ecranul anterior.</value></data>
   <data name="AccountGate_FreeCaption" xml:space="preserve"><value>Ghidul de instalare a serverului, configurarea inițială cu ghidul, vizualizarea și exportul sunt gratuite</value></data>
+  <data name="Retention_Title" xml:space="preserve"><value>Date vechi</value></data>
+  <data name="Retention_Detail" xml:space="preserve"><value>Perioadă și destinație</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Se încarcă…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Încărcarea a eșuat. {0}</value></data>
+  <data name="Retention_DeleteChoice" xml:space="preserve"><value>Șterge</value></data>
+  <data name="Retention_NasChoice" xml:space="preserve"><value>Mută pe NAS</value></data>
+  <data name="Retention_DriveChoice" xml:space="preserve"><value>Mută în Google Drive</value></data>
+  <data name="Retention_DeleteText" xml:space="preserve"><value>Datele mai vechi decât perioada setată vor fi șterse. Nu pot fi recuperate.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Datele mai vechi decât perioada setată sunt copiate la destinație și, după verificare, șterse de pe acest server. Bibliotecile descărcate și rezultatele generate sunt șterse fără copiere. Oricine poate deschide destinația le poate citi. Copia de la destinație poate fi singura copie de rezervă.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Istoricul conversațiilor vechi nu va mai apărea pe ecran.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folderele de lucru nefolosite sunt mutate la destinație. Bot le readuce când sunt necesare.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nu s-a șters nimic. Motiv: {0}</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Nu se șterge nimic până nu alegi o metodă și salvezi.</value></data>
+  <data name="Retention_Periods" xml:space="preserve"><value>Perioada de păstrare</value></data>
+  <data name="Retention_KindChat" xml:space="preserve"><value>Istoricul conversațiilor</value></data>
+  <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Foldere de lucru</value></data>
+  <data name="Retention_KindTranscripts" xml:space="preserve"><value>Jurnale de execuție AI</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>Biblioteci și rezultate generate</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Plan</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>{0} zile</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Niciodată</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Folder partajat</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nume de utilizator</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Parolă</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Conectează și configurează</value></data>
+  <data name="Retention_Connecting" xml:space="preserve"><value>Se verifică conexiunea…</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Destinația este disponibilă</value></data>
+  <data name="Retention_Invalid" xml:space="preserve"><value>Verificați datele introduse</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Conectare cu Google</value></data>
+  <data name="Retention_SignInStep" xml:space="preserve"><value>Deschideți pagina următoare și introduceți codul.</value></data>
+  <data name="Retention_OpenPage" xml:space="preserve"><value>Deschide pagina</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Salvează</value></data>
+  <data name="Retention_Saved" xml:space="preserve"><value>Salvat</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Ultima executare</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Șterse: {0} · mutate: {1} · eșuate: {2}</value></data>
+  <data name="Retention_not_configured" xml:space="preserve"><value>Destinația nu este configurată</value></data>
+  <data name="Retention_unreachable" xml:space="preserve"><value>Destinația nu poate fi accesată</value></data>
+  <data name="Retention_auth_failed" xml:space="preserve"><value>Conectarea la destinație a eșuat</value></data>
+  <data name="Retention_share_not_found" xml:space="preserve"><value>Folderul partajat nu a fost găsit</value></data>
+  <data name="Retention_marker_missing" xml:space="preserve"><value>Destinația diferă de cea configurată</value></data>
+  <data name="Retention_sign_in_pending" xml:space="preserve"><value>Se așteaptă finalizarea conectării</value></data>
+  <data name="Retention_sign_in_denied" xml:space="preserve"><value>Conectarea a fost refuzată</value></data>
+  <data name="Retention_sign_in_expired" xml:space="preserve"><value>Conectarea a expirat</value></data>
+  <data name="Retention_destination_full" xml:space="preserve"><value>Destinația nu mai are spațiu liber</value></data>
+  <data name="Retention_write_refused" xml:space="preserve"><value>Nu se poate scrie la destinație</value></data>
+  <data name="Retention_copy_mismatch" xml:space="preserve"><value>Copia nu a trecut verificarea</value></data>
+  <data name="Retention_policy_unreadable" xml:space="preserve"><value>Setările perioadei de păstrare nu pot fi citite</value></data>
+  <data name="Retention_failed" xml:space="preserve"><value>A apărut o eroare la destinație</value></data>
 </root>
