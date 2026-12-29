@@ -135,7 +135,10 @@ export const POST_TURN_COOLDOWN_MS = 60_000
 export const CLONE_WORKING_GRACE_MS = 50_000
 // A task created less than this ago may still be waiting for its creator's `todo start`: no seat clone for it (Owner 2026-12-29; 120 s since 2026-12-30). Self-exits by elapsed time.
 export const CLONE_TASK_ADDED_GRACE_MS = 120_000
-export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
+export const RETRACT_HOLD_MS = 30 * 60_000
+// A retract-holds.json row that still holds (README "Retract hold"); corrupt or future rows hold nothing. Self-exits by elapsed time.
+export const liveHold = (row, nowMs) => (row?.session === null || typeof row?.session === 'string') && Number.isFinite(row.retractedAt) && nowMs - row.retractedAt >= 0 && nowMs - row.retractedAt < RETRACT_HOLD_MS
+export async function nudgeSweep(charts, { retractHeld = () => false, waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
   unjudged = new Set(), independence = async () => null }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
   const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
@@ -201,7 +204,9 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
       inProgressCloneTasks: cloneTasks.map(entry => ({ taskKey: keyOf(entry), sessionName: entry.session })) }).catch(() => null)
     const held = new Set(value?.available ? value.heldTaskKeys : cloneTasks.map(keyOf))
     if (value?.available && value.openKeys.length) clones.set(bot, { own, open: value.openKeys, leased: new Set(value.leasedTaskKeys) })
-    if (held.size) lanes.set(bot, entries.filter(entry => !isOwn(entry) || !held.has(keyOf(entry))))
+    // A clone's lease outlives its retract: it never hides a retracted ready task, or one the main seat now runs, from main.
+    const mains = ({ card, session, ...entry }) => card.state === 'ready' ? Boolean(card.startedAt || retractHeld(keyOf({ card, ...entry }))) : card.state === 'in-progress' && Boolean(session) && !CLONE_SESSION.test(session)
+    if (held.size) lanes.set(bot, entries.filter(entry => !isOwn(entry) || !held.has(keyOf(entry)) || mains(entry)))
   }
   // Only 'working' proves the Bot is running (script/CI waits included, bellteam-running); unknown or a failed read is prompted.
   const turns = await effect('turns.read', { botIds: [...lanes.keys()] }).then(value => value.turns, () => ({}))
@@ -277,7 +282,8 @@ export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warn
     const nowMs = clock()
     const candidates = readyOrder(clone.own).filter(entry => open.has(keyOf(entry)))
     const warming = new Set(candidates.filter(entry => freshlyAdded(entry.addedAt, nowMs)).map(keyOf))
-    const ready = candidates.filter(entry => !warming.has(keyOf(entry)))
+    // A retract hold skips the task alone: unlike a warming one it holds no conflict partner back (README "Retract hold").
+    const ready = candidates.filter(entry => !warming.has(keyOf(entry)) && !retractHeld(keyOf(entry)))
     if (!ready.length) continue
     const demand = await demandOf(ready, clone.leased, charts, readConflicts, warming)
     if (!demand.length) continue

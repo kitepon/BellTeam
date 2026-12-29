@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CLONE_TASK_ADDED_GRACE_MS, CLONE_WORKING_GRACE_MS, nudgeSweep } from '../src/lattice/nudge.mjs'
+import { CLONE_TASK_ADDED_GRACE_MS, CLONE_WORKING_GRACE_MS, liveHold, nudgeSweep, RETRACT_HOLD_MS } from '../src/lattice/nudge.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeEffects } from '../src/lattice-facade.mjs'
 import { latticeRunReads, latticeWriteLane, validateLatticeEffect, validateLatticeEffectResult, validateLatticeRequest, validateLatticeResult } from '../src/lattice-protocol.mjs'
@@ -9,7 +9,7 @@ import { laneResolver } from '../src/lattice/projection.mjs'
 // README "Seat clones (SC1, SC1b, SC3 lease)".
 const session = 'bot-a-clone-0123456789ab'
 const card = (taskId, state) => ({ id: `p/${taskId}`, plan: 'p', taskId, title: taskId, state, lane: 'bot-a' })
-const sweep = async ({ held, independence, turn = 'idle', cards, ended = null, since = null, addedAt }) => {
+const sweep = async ({ held, independence, turn = 'idle', cards, ended = null, since = null, addedAt, retractHeld }) => {
   const calls = [], sent = []
   const effect = async (method, params) => {
     calls.push([method, params])
@@ -22,7 +22,7 @@ const sweep = async ({ held, independence, turn = 'idle', cards, ended = null, s
     sent.push(params.message); return { delivery: 'running' }
   }
   const charts = [{ projectId: 'alpha', createdBy: 'bot-a', cards: cards ?? [card('t1', 'ready'), card('t2', 'ready'), card('t3', 'ready'), card('t4', 'in-progress')], sessions: new Map([['p/t4', session]]), addedAt }]
-  await nudgeSweep(charts, { laneOf: laneResolver([{ id: 'bot-a' }]), log: () => {}, effect, independence, clock: () => 1_000_000 })
+  await nudgeSweep(charts, { laneOf: laneResolver([{ id: 'bot-a' }]), log: () => {}, effect, independence, retractHeld, clock: () => 1_000_000 })
   return { calls, sent, dispatch: calls.find(([name]) => name === 'clones.dispatch')?.[1] }
 }
 
@@ -87,9 +87,9 @@ test('sweep: no ready task is held back from clones, with or without in-progress
   }
 })
 
-const gate = async ({ clone, show = { state: { status: 'pending' } }, bind = { bound: true }, lease = null, exit = 0 }) => {
+const gate = async ({ clone, show = { state: { status: 'pending' } }, bind = { bound: true }, lease = null, exit = 0, holds = {} }) => {
   const effects = [], runs = []
-  const core = createLatticeCore({ log: () => {}, codeCharts: { maintain: async () => {} }, cli: { exists: async () => true,
+  const core = createLatticeCore({ log: () => {}, codeCharts: { maintain: async () => {} }, cli: { exists: async () => true, readRetractHoldRecord: async () => holds, writeRetractHoldRecord: async () => {},
     run: async ({ args, env }) => { runs.push({ args, env }); return { exitCode: args[1] === 'show' ? 0 : exit, stdout: JSON.stringify(args[1] === 'show' ? show : {}), stderr: '' } } } })
   const effect = async (method, params) => {
     if (method === 'members.list') return { members: [] }
@@ -103,9 +103,11 @@ const gate = async ({ clone, show = { state: { status: 'pending' } }, bind = { b
 }
 
 test('todo start: main is refused a leased task; a clone binds before the start and confirms or unbinds after it', async () => {
-  const main = await gate({ lease: { cloneId: 'c', sessionName: session, state: 'running' } })
+  const main = await gate({ lease: { cloneId: 'c', sessionName: session, state: 'running' }, show: { state: { status: 'in-progress' }, started_session: session } })
   assert.equal(main.value.result.code, 'TASK_LEASED_TO_CLONE'); assert.equal(main.started, undefined)
   assert.ok((await gate({ lease: { cloneId: 'c', sessionName: session, state: 'folded' } })).started)
+  // A retracted (pending) task, or one main already took over, is not held by the clone's lease.
+  for (const show of [{ state: { status: 'pending' } }, { state: { status: 'in-progress' }, started_session: 'session' }]) assert.ok((await gate({ lease: { cloneId: 'c', sessionName: session, state: 'running' }, show })).started)
   const ok = await gate({ clone: true })
   assert.deepEqual(ok.effects, ['clones.bind', 'clones.confirm']); assert.equal(ok.started.env.LATTICE_TODO_ACTOR_SESSION, session)
   assert.deepEqual((await gate({ clone: true, exit: 1 })).effects, ['clones.bind', 'clones.unbind'])
@@ -181,4 +183,52 @@ test('todo start: a clone confirm says verified only when the start answer itsel
   assert.equal(await confirmed(clean), true)
   for (const advisory of [undefined, { ...clean, coverage: 'missing' }, { ...clean, conflicts_with_active: ['t2'] }, { ...clean, uncovered_active_task_ids: ['t2'] }])
     assert.equal(await confirmed(advisory), undefined)
+})
+
+test('retract hold: other clones are refused and dispatch skips it for 30 min; main and the retracting clone start; a start clears it; the record survives a new child', async () => {
+  let now = 1_000_000, file = {}
+  const other = 'bot-a-clone-ba9876543210'
+  const cli = { exists: async () => true, readRetractHoldRecord: async () => structuredClone(file), writeRetractHoldRecord: async value => { file = structuredClone(value) },
+    run: async ({ args }) => ({ exitCode: 0, stdout: JSON.stringify(args[1] === 'show' ? { state: { status: 'pending' } } : {}), stderr: '' }) }
+  const effect = async method => method === 'members.list' ? { members: [] } : method === 'clones.leaseOf' ? { lease: null } : method === 'clones.bind' ? { bound: true } : { ok: true }
+  const child = () => createLatticeCore({ log: () => {}, now: () => now, codeCharts: { maintain: async () => {} }, cli })
+  const run = (core, verb, by) => core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', verb, '--plan', 'p', '--task', 't1'], input: null, ...(by && { session: by }) }, effect)
+  const code = async (core, by) => (await run(core, 'start', by)).result?.code ?? 'started'
+  let core = child()
+  await run(core, 'retract', session)
+  assert.deepEqual(file, { 'alpha/p/t1': { retractedAt: now, session } })
+  core = child()
+  assert.equal(await code(core, other), 'TASK_HELD_AFTER_RETRACT')
+  assert.equal(await code(core, session), 'started')
+  assert.deepEqual(file, {}, 'an accepted start clears the hold')
+  await run(core, 'retract')
+  assert.equal(await code(core, session), 'TASK_HELD_AFTER_RETRACT', 'a main retract holds every clone')
+  assert.equal(await code(core), 'started')
+  await run(core, 'retract')
+  now += RETRACT_HOLD_MS - 1
+  assert.equal(await code(core, other), 'TASK_HELD_AFTER_RETRACT')
+  now += 1
+  assert.equal(await code(core, other), 'started')
+  for (const row of [{ retractedAt: now + 1, session: null }, { retractedAt: 'x', session: null }, { retractedAt: now }]) assert.ok(!liveHold(row, now))
+})
+
+test('retract hold: writes from two charts at once are queued, and both rows are kept', async () => {
+  let file = {}, writing = 0
+  const cli = { exists: async () => true, readRetractHoldRecord: async () => ({}), writeRetractHoldRecord: async value => { assert.equal(++writing, 1); await new Promise(resolve => setTimeout(resolve, 5)); file = value; writing-- },
+    run: async () => ({ exitCode: 0, stdout: '{}', stderr: '' }) }
+  const core = createLatticeCore({ log: () => {}, codeCharts: { maintain: async () => {} }, cli })
+  await Promise.all(['alpha', 'beta'].map(projectId => core.run({ from: 'bot-a', projectId, args: ['todo', 'retract', '--plan', 'p', '--task', 't1', '--reason', 'x'], input: null })))
+  assert.deepEqual(Object.keys(file).sort(), ['alpha/p/t1', 'beta/p/t1'])
+})
+
+test('sweep: a retract-held task is not dispatched but holds no conflict partner; main keeps a retracted ready card a clone still leases', async () => {
+  const held = { available: true, heldTaskKeys: ['alpha/p/t1'], leasedTaskKeys: [], openKeys: ['alpha/p/t1', 'alpha/p/t2'] }
+  const cards = [card('t1', 'ready'), card('t2', 'ready')]
+  const independence = async () => ({ coverage: 'verified', uncovered_active_task_ids: [], frontier: { serialize_pairs: [{ task_ids: ['t1', 't2'] }], conflicts_with_active: [], unknown: [] } })
+  const x = await sweep({ turn: 'working', held, cards, independence, retractHeld: key => key === 'alpha/p/t1' })
+  assert.deepEqual(x.dispatch.readyTasks.map(task => task.taskKey), ['alpha/p/t2'])
+  const idle = await sweep({ held, cards, independence, retractHeld: key => key === 'alpha/p/t1' })
+  assert.ok(idle.sent[0].includes('p/t1'))
+  const unretracted = await sweep({ held, cards, independence })
+  assert.ok(!unretracted.sent[0].includes('p/t1'), 'a lease on a never-retracted ready card still hides it')
 })
