@@ -32,6 +32,9 @@ public sealed class ConversationRow : Button
     private readonly TextBlock summary = new() { Foreground = BellTheme.Muted, FontSize = 12, LineHeight = 15, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock seatLaunch = new() { Foreground = BellTheme.Red, FontSize = 12, LineHeight = 15, MaxLines = 2, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock seatApproval = new() { Foreground = new SolidColorBrush(Color.FromRgb(184, 106, 0)), FontSize = 12, FontWeight = FontWeight.SemiBold, LineHeight = 15, Margin = new Thickness(0, 3, 0, 0) };
+    // work-graph behavior-spec "Active clones": ×total before the name; the badge never truncates, the name gives up the width.
+    private readonly TextBlock cloneText = new() { Foreground = Brushes.White, FontSize = 11, FontWeight = FontWeight.Bold };
+    private readonly Border cloneBadge = new() { Background = BellTheme.Violet, CornerRadius = new CornerRadius(99), Padding = new Thickness(6, 0), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
     private CancellationTokenSource? pulse;
     public ConversationEntry Entry { get; private set; }
 
@@ -42,7 +45,8 @@ public sealed class ConversationRow : Button
         var texts = new StackPanel { Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         var title = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, };
         title.Inlines!.Add(name); title.Inlines.Add(position); title.Inlines.Add(badge); title.Inlines.Add(pinMark);
-        texts.Children.Add(title); texts.Children.Add(summary); texts.Children.Add(seatLaunch); texts.Children.Add(seatApproval);
+        cloneBadge.Child = cloneText; DockPanel.SetDock(cloneBadge, Dock.Left);
+        texts.Children.Add(new DockPanel { Children = { cloneBadge, title } }); texts.Children.Add(summary); texts.Children.Add(seatLaunch); texts.Children.Add(seatApproval);
         var tile = new Grid { Width = 57.6, Height = 57.6, VerticalAlignment = VerticalAlignment.Center, Children = { avatar, presence } };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("57.6,*"), Children = { tile, texts } };
         Grid.SetColumn(texts, 1); Content = grid;
@@ -64,6 +68,7 @@ public sealed class ConversationRow : Button
         if (avatar.Entry?.AvatarUrl != entry.AvatarUrl || avatar.Entry?.Name != entry.Name || avatar.Entry?.Bot?.Color != entry.Bot?.Color || avatar.Entry?.Bot?.Avatar != entry.Bot?.Avatar) avatar.Entry = entry;
         name.Text = entry.OwnName(); position.Text = entry.Bot?.Position is { Length: > 0 } held ? "  " + held : ""; badge.Text = entry.FastModeBadge; pinMark.Text = entry.Pinned ? "  📌" : "";
         pin.Header = entry.Pinned ? LinuxStrings.ConversationRow_Update_1 : LinuxStrings.ConversationRow_Update_2; ContextMenu = entry.IsMember ? menu : null;
+        cloneText.Text = entry.CloneBadge ?? ""; cloneBadge.IsVisible = entry.CloneBadge is not null;
         summary.Text = entry.PreviewText; summary.MaxLines = entry.IsMember ? 2 : 1;
         seatLaunch.Text = entry.SeatLaunchLine; seatLaunch.IsVisible = entry.SeatLaunchLine is not null;
         seatApproval.Text = entry.SeatApprovalBadge ?? ""; seatApproval.IsVisible = entry.SeatApprovalBadge is not null;

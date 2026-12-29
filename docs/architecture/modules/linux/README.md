@@ -35,5 +35,6 @@
 - **チームの決まりの表示（2026-12-20）：** 設定の「チームの決まり」は、Coreの `UserRulesDocument`（アニス所有、Windowsと同じ契約）で `SECTION <topic>` の見出し、`RULE <id>` を札の題、全項目をバッジ付きで出し、下に全文の編集欄を置く。`NEVER` は赤、`EXCEPT` は橙、`FACT`/`WHY`/`PURPOSE` は紫、ほかは灰。
 - **MCP設定（t3d、2026-12-20）：** 設定の「接続と外部連携」の「MCP」（`SettingsPage.Mcp`）は、Coreの `McpInventory`（アニス所有、契約 `docs/mcp-inventory-contract.md` Rev 2 §2.1）で `GET/POST /api/mcp-servers`・`DELETE …/:id`・`POST …/sync` を呼ぶ。商用標準（変更不可）と個人用を分けて並べ、個人用は追加フォームと削除（2押し）、`host_file` は「ホスト配置」、`cli_config` は「CLI直接登録」の札で読み取り専用、`sync.state` が `apply_failed` の時だけエラー行と「再同期」を出す。Androidは同じ`SettingsWindow`の頁を共用する。
 - **決裁箱のコピーと引用（2026-12-29）：** 契約は[screen-spec「Copy and quote」](../approval-box-extension/screen-spec.md)。文字は `ApprovalsCopyText.cs` の `CopyText` で描く。何も選ばないクリック・タップはカードのボタンへ渡し、タッチで選んだ時は「コピー」を出し、長押しは単語を選ぶ。キーと文字が同じ部品は描き直しでも使い回し、選択を保つ。チャットを開くボタンは、相手の会話が選ばれた時に Core の `Workspace.QuoteDecision` でその相手の下書きへ書き、送らない。Androidは同じ画面部品を使う。
+- **分身の数の表示（2026-12-29）：** 契約は[相関図の「Active clones」](../work-graph/behavior-spec.md)。文字 `×<total>` はCoreの `CloneCount` が作り、メンバー一覧は`ConversationRow`が名前の前の札、相関図は`WorkGraphView`が重ねアバターと3人以上の札を描く。Androidは同じ部品を共用する。
 
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
