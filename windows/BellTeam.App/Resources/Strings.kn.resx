@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>ತೀರ್ಮಾನ</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>ತೀರ್ಮಾನ ತೆರೆಯಿರಿ</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಸಂಗ್ರಹಸ್ಥಳಕ್ಕೆ ಸರಿಸಲಾಗಿದೆ</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ವೃಕ್ಷ</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>ಹಿಂದಿನ ದಾಖಲೆಗಳು {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>ಸಾಧನ</value></data>
@@ -1236,6 +1238,7 @@
   <data name="Retention_MoveNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ನಕಲಿಸಿ, ಪರಿಶೀಲಿಸಿದ ಬಳಿಕ ಈ ಸರ್ವರ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫೈಲ್‌ಗಳನ್ನು ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಸಂಗ್ರಹ ಸ್ಥಳವನ್ನು ತೆರೆಯಬಲ್ಲವರು ಅದರಲ್ಲಿನ ಡೇಟಾವನ್ನು ಓದಬಹುದು. ಅಲ್ಲಿನ ಪ್ರತಿಯೇ ಉಳಿದಿರುವ ಏಕೈಕ ಪ್ರತಿಯಾಗಿರಬಹುದು.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ಹಳೆಯ ಸಂಭಾಷಣೆ ಇತಿಹಾಸ ಇನ್ನು ಪರದೆಯಲ್ಲಿ ಕಾಣಿಸುವುದಿಲ್ಲ.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ಬಳಕೆಯಲ್ಲಿಲ್ಲದ ಕೆಲಸದ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಸರಿಸಲಾಗುತ್ತದೆ. ಅಗತ್ಯವಿದ್ದಾಗ Bot ಅವನ್ನು ಮರಳಿ ತರುತ್ತದೆ.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿ ಕಳೆದ ಪೂರ್ಣಗೊಂಡ ಕಾರ್ಯಗಳ ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಶೀರ್ಷಿಕೆ ಮತ್ತು ದಿನಾಂಕ ಉಳಿಯುತ್ತವೆ. ಕಾರ್ಯಪಟ್ಟಿಯ Git ಇತಿಹಾಸದಲ್ಲಿರುವ ಪ್ರತಿಗಳೂ ಉಳಿಯುತ್ತವೆ.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>ಏನನ್ನೂ ಅಳಿಸಿಲ್ಲ. ಕಾರಣ: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>ಉಳಿಸಿ</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>

@@ -828,7 +828,9 @@ The draft choice is `none` when `policy` is null or a `move` policy names a dest
 
 `Sign-in waiting` is Shown with `destinations.drive.signIn`: each 5 s read replaces the server facts and keeps the draft; it ends when `signIn` disappears (ready, denied, expired, or `not_configured` after a server restart) or the page is left.
 
-Screen text: title 古いデータ. Choices 削除（既定）/ Google Drive / NAS, then one period row per offered kind, the design table's delete or move text (plus chat, and in move mode workdirs), and 保存. While `waiting` is `no_choice` the delete/move text is replaced by the `no_choice` text. `lastRun` shows time, removed, moved, failed count and, when `blocked`, the `unavailable` text with its reason. A destination that is not ready shows its reason under its own setup form.
+Screen text: title 古いデータ. Choices 削除（既定）/ Google Drive / NAS, then one period row per offered kind, the design table's delete or move text (plus chat, and in move mode workdirs), and 保存. While `waiting` is `no_choice` the delete/move text is replaced by the `no_choice` text. `lastRun` shows time, removed, moved, failed count and, when `blocked`, the `unavailable` text with its reason. A destination that is not ready shows its reason under its own setup form. When the `lattice` kind is offered, its note (data-retention.md "lattice (archived plans)") stands under the period rows.
+
+工程表の詳細: a history card with `stored` (screen-spec L31, set by the server) shows one line in place of 設計メモ and 終了条件. No new state or action.
 
 ## Settings save (SettingsStore.Save)
 

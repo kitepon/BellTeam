@@ -355,6 +355,8 @@ Bildirimleri kapatma işlemi de tamamlanamadı. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Karar</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Kararı aç</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Ayrıntılar ve notlar silindi</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Ayrıntılar ve notlar arşive taşındı</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Ağaç</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Geçmiş {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Araç</value></data>
@@ -1236,6 +1238,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="Retention_MoveNote" xml:space="preserve"><value>Belirtilen süreden eski veriler hedefe kopyalanır ve doğrulandıktan sonra bu sunucudan silinir. İndirilen kitaplıklar ve çıktılar kopyalanmadan silinir. Hedefe erişebilen herkes içeriği okuyabilir. Hedefteki kopya tek yedeğiniz olabilir.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Eski sohbet geçmişi artık ekranda görünmez.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Kullanılmayan çalışma klasörleri hedefe taşınır. Gerektiğinde Bot bunları geri getirir.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Saklama süresi dolan tamamlanmış görevlerin ayrıntıları ve notları kaldırılır. Başlık ve tarihler korunur. Çizelgenin Git geçmişindeki kopyalar da korunur.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Hiçbir şey silinmedi. Neden: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Kaydet</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS ayarları</value></data>

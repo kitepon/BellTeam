@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>ਫ਼ੈਸਲਾ</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>ਫ਼ੈਸਲਾ ਖੋਲ੍ਹੋ</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਮਿਟਾ ਦਿੱਤੇ ਹਨ</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਸਟੋਰੇਜ ਵਿੱਚ ਭੇਜ ਦਿੱਤੇ ਹਨ</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ਟ੍ਰੀ</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>ਪੁਰਾਣੇ ਲੌਗ {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>ਟੂਲ</value></data>
@@ -1236,6 +1238,7 @@
   <data name="Retention_MoveNote" xml:space="preserve"><value>ਤੈਅ ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਚੁਣੀ ਥਾਂ 'ਤੇ ਕਾਪੀ ਕੀਤਾ ਜਾਵੇਗਾ ਅਤੇ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣੀਆਂ ਫ਼ਾਈਲਾਂ ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ। ਚੁਣੀ ਥਾਂ ਤੱਕ ਪਹੁੰਚ ਵਾਲਾ ਹਰ ਕੋਈ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਉੱਥੇ ਰੱਖੀ ਕਾਪੀ ਹੀ ਇੱਕੋ-ਇੱਕ ਬੈਕਅੱਪ ਹੋ ਸਕਦੀ ਹੈ।</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ਪੁਰਾਣੀ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਸਕ੍ਰੀਨ 'ਤੇ ਨਹੀਂ ਦਿਸੇਗਾ।</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ਵਰਤੋਂ ਵਿੱਚ ਨਾ ਆਉਣ ਵਾਲੇ ਕੰਮ ਦੇ ਫੋਲਡਰ ਚੁਣੀ ਥਾਂ 'ਤੇ ਭੇਜੇ ਜਾਣਗੇ। ਲੋੜ ਪੈਣ 'ਤੇ Bot ਉਨ੍ਹਾਂ ਨੂੰ ਵਾਪਸ ਲਿਆਵੇਗਾ।</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>ਮਿਆਦ ਲੰਘਣ ’ਤੇ ਪੂਰੇ ਹੋਏ ਕੰਮਾਂ ਦੇ ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਸਿਰਲੇਖ ਅਤੇ ਤਾਰੀਖਾਂ ਰਹਿਣਗੇ। ਚਾਰਟ ਦੇ Git ਇਤਿਹਾਸ ਵਿੱਚ ਕਾਪੀਆਂ ਵੀ ਰਹਿਣਗੀਆਂ।</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ ਗਿਆ। ਕਾਰਨ: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>ਸੇਵ ਕਰੋ</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS ਸੈਟਿੰਗਾਂ</value></data>

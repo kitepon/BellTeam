@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>முடிவு</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>முடிவைத் திற</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>விவரங்களும் குறிப்புகளும் நீக்கப்பட்டன</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>விவரங்களும் குறிப்புகளும் காப்பகத்துக்கு நகர்த்தப்பட்டன</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>மரம்</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>வரலாறு {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>கருவி</value></data>
@@ -1236,6 +1238,7 @@
   <data name="Retention_MoveNote" xml:space="preserve"><value>காலவரம்பைக் கடந்த தரவு சேமிப்பிடத்திற்கு நகலெடுக்கப்பட்டு, சரிபார்த்த பின் இந்தச் சேவையகத்திலிருந்து நீக்கப்படும். பதிவிறக்கிய நூலகங்களும் உருவாக்கிய கோப்புகளும் நகலெடுக்காமல் நீக்கப்படும். சேமிப்பிடத்தை அணுகக்கூடியவர்கள் உள்ளடக்கத்தைப் படிக்கலாம். சேமிப்பிடத்தில் உள்ள நகல் மட்டுமே எஞ்சியிருக்கலாம்.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>பழைய உரையாடல் வரலாறு இனி திரையில் தெரியாது.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>பயன்பாட்டில் இல்லாத பணிக் கோப்புறைகள் சேமிப்பிடத்திற்கு நகர்த்தப்படும். தேவைப்படும்போது Bot அவற்றை மீட்டெடுக்கும்.</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>காலம் கடந்த முடிந்த பணிகளின் விவரங்களும் குறிப்புகளும் அகற்றப்படும். தலைப்பும் தேதியும் இருக்கும். பணிவரைபடத்தின் Git வரலாற்றில் உள்ள நகல்களும் இருக்கும்.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>எதுவும் நீக்கப்படவில்லை. காரணம்: {0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>சேமி</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS அமைப்புகள்</value></data>

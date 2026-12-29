@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>审批</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0}（{1}）</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>打开审批</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>已删除详情和备注</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>已将详情和备注移至存储位置</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>树状图</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>历史记录 {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>工具</value></data>
@@ -1236,6 +1238,7 @@
   <data name="Retention_MoveNote" xml:space="preserve"><value>超过保留期限的数据将复制到存储位置，验证后再从此服务器删除。已下载的库和生成文件将直接删除，不会复制。能访问存储位置的人都可以读取内容。存储位置中的副本可能是唯一的备份。</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>旧对话记录将不再显示在屏幕上。</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>闲置的工作文件夹将移至存储位置。需要时，Bot 会将其移回。</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>超过保留期限的已完成任务将移除详情和备注，保留标题和日期。工程图的 Git 历史记录中仍保留副本。</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>未删除任何数据。原因：{0}</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>保存</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS 设置</value></data>
