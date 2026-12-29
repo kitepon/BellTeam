@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T05:12:21Z",
-  "expiresAt": "2027-01-05T05:12:21Z",
+  "publishedAt": "2026-12-29T05:45:14Z",
+  "expiresAt": "2027-01-05T05:45:14Z",
   "releases": [
     {
       "componentId": "usage",
@@ -757,8 +757,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "538628a437b8ee4c02e97f81c6b334bece1f7e50",
-      "versionId": "8c135fd9fe92122a14384ccca1255916fb6e54c87b8d3a751928f249fe5b7176",
+      "sourceCommit": "525d9e03a768ae304184ee4c5286141ea5179229",
+      "versionId": "bc38e406b9a488835becf1f1ccebba8383de6570f92d9ffc696fc9a09f47ba1a",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -766,16 +766,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050741Z/lattice-538628a437b8ee4c02e97f81c6b334bece1f7e50-linux-amd64.tar.gz",
-          "bytes": 15562666,
-          "sha256": "8c135fd9fe92122a14384ccca1255916fb6e54c87b8d3a751928f249fe5b7176"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T054500Z/lattice-525d9e03a768ae304184ee4c5286141ea5179229-linux-amd64.tar.gz",
+          "bytes": 15563632,
+          "sha256": "bc38e406b9a488835becf1f1ccebba8383de6570f92d9ffc696fc9a09f47ba1a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050741Z/lattice-538628a437b8ee4c02e97f81c6b334bece1f7e50-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "cbd8fe9307a9d715a0ce906db84b5cadabbfb76d1b339f22af143fc1fccd9f48"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T054500Z/lattice-525d9e03a768ae304184ee4c5286141ea5179229-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10852,
+          "sha256": "03a3d6789a673f58b8d1eeb886f23508c461ce48371e298aed0416582b61c4a7"
         },
-        "signerCommit": "538628a437b8ee4c02e97f81c6b334bece1f7e50"
+        "signerCommit": "525d9e03a768ae304184ee4c5286141ea5179229"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -787,13 +787,13 @@
         }
       },
       "changes": [
-        "工程表の書き込みと読み込みが大幅に速くなり、途中で打ち切られる不具合を直しました。"
+        "工程表の操作が、実際の結果と違うエラーを返すことがある不具合を直し、同時の読み込みをまとめました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "538628a437b8ee4c02e97f81c6b334bece1f7e50",
-      "versionId": "8331e1ef7378758db54f8a74028eb939df794893dd62ef959e1cd39d405184cf",
+      "sourceCommit": "525d9e03a768ae304184ee4c5286141ea5179229",
+      "versionId": "5b422837808572d6b9eab44aab4cb46f5a7a8ca973c875f0a4781746d78b3a7b",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -801,16 +801,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050741Z/lattice-538628a437b8ee4c02e97f81c6b334bece1f7e50-linux-arm64.tar.gz",
-          "bytes": 15562666,
-          "sha256": "8331e1ef7378758db54f8a74028eb939df794893dd62ef959e1cd39d405184cf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T054500Z/lattice-525d9e03a768ae304184ee4c5286141ea5179229-linux-arm64.tar.gz",
+          "bytes": 15563632,
+          "sha256": "5b422837808572d6b9eab44aab4cb46f5a7a8ca973c875f0a4781746d78b3a7b"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T050741Z/lattice-538628a437b8ee4c02e97f81c6b334bece1f7e50-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10899,
-          "sha256": "0351a817cc34f48dba662d50b883baa8a4a1f4060d5850ed45e35d4c971c5c1a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T054500Z/lattice-525d9e03a768ae304184ee4c5286141ea5179229-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10809,
+          "sha256": "4d417b254c04d7320f109cb4bd96bbe6142b994b2578f6681ec04ad809c3e92a"
         },
-        "signerCommit": "538628a437b8ee4c02e97f81c6b334bece1f7e50"
+        "signerCommit": "525d9e03a768ae304184ee4c5286141ea5179229"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -822,7 +822,7 @@
         }
       },
       "changes": [
-        "工程表の書き込みと読み込みが大幅に速くなり、途中で打ち切られる不具合を直しました。"
+        "工程表の操作が、実際の結果と違うエラーを返すことがある不具合を直し、同時の読み込みをまとめました。"
       ]
     },
     {
