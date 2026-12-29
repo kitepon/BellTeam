@@ -6,6 +6,7 @@ import { createHttpGatewayProcess } from './http-gateway-process.mjs'
 import { prepareGatewayRelease } from './web-gateway-release.mjs'
 import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
+import { createRetention } from './retention/run.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
 import { createCliRegistration, createMcpInventory } from './mcp-inventory.mjs'
@@ -65,7 +66,12 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const webGatewayControl = createWebGatewayControl({ gateway: () => gateway, notify: () => services.updateCenter.notify() })
   // seat-clones SC3: the live clone registry; null when the module is absent.
   const cloneSeat = services.seatClones ? sessionName => services.seatClones.resolveSession({ sessionName }) : null
+  // data-retention.md: data owners and destinations plug in here; the daily run is started by the release that lets Web choose the destination.
+  const retentionDestinations = {}
+  const retention = { root, destinations: retentionDestinations, retention: createRetention({ root, destinations: retentionDestinations,
+    notify: reason => services.messenger.sendmessage({ from: 'scheduler', target: 'user', message: `古いデータの整理が止まっています。何も消していません。理由: ${reason}` }) }) }
   const serverOptions = {
+    retention,
     cloneSeat,
     seatClones: services.seatClones,
     webGatewayControl,
