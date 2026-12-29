@@ -81,6 +81,7 @@
     "test/fixtures/browser/cdp-harness.mjs",
     "test/browser-close-tab-order.test.mjs",
     "test/browser-dom-mirror.test.mjs",
+    "test/browser-opt-in-auto.mjs",
     "test/browser-gemini-tab.test.mjs",
     "test/browser-cookie-export.test.mjs",
     "test/browser-gemini-tab-leak.test.mjs",

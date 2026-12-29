@@ -1442,8 +1442,28 @@ function wireEvents() {
         y: Math.round((ev.clientY - rect.top) * (canvas.height / Math.max(1, rect.height))),
       }
     }
-    el.addEventListener('pointerdown', ev => { el.focus(); sendBrowserWs({ type: 'mouse', action: 'mousePressed', ...coords(ev), button: 'left', clickCount: 1 }) })
-    el.addEventListener('pointerup', ev => sendBrowserWs({ type: 'mouse', action: 'mouseReleased', ...coords(ev), button: 'left', clickCount: 1 }))
+    const mouse = (action, ev) => sendBrowserWs({ type: 'mouse', action, ...coords(ev), button: 'left', clickCount: 1 })
+    // A finger is a click only if it stays put; a moving one scrolls (wheel), so nothing is pressed until it lifts.
+    let touch = null
+    el.addEventListener('pointerdown', ev => {
+      if (ev.pointerType === 'touch') { touch ??= { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false }; return }
+      el.focus(); mouse('mousePressed', ev)
+    })
+    el.addEventListener('pointermove', ev => {
+      if (touch?.id !== ev.pointerId) return
+      const dx = touch.x - ev.clientX, dy = touch.y - ev.clientY
+      if (!touch.moved && Math.hypot(dx, dy) < 10) return
+      Object.assign(touch, { x: ev.clientX, y: ev.clientY, moved: true })
+      const scale = canvas.width / Math.max(1, el.getBoundingClientRect().width)
+      sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: Math.round(dx * scale), deltaY: Math.round(dy * scale) })
+    })
+    el.addEventListener('pointerup', ev => {
+      if (ev.pointerType !== 'touch') return mouse('mouseReleased', ev)
+      if (touch?.id !== ev.pointerId) return
+      if (!touch.moved) { el.focus(); mouse('mousePressed', ev); mouse('mouseReleased', ev) }
+      touch = null
+    })
+    el.addEventListener('pointercancel', ev => { if (touch?.id === ev.pointerId) touch = null })
     el.addEventListener('wheel', ev => { ev.preventDefault(); sendBrowserWs({ type: 'wheel', ...coords(ev), deltaX: ev.deltaX, deltaY: ev.deltaY }) }, { passive: false })
     el.addEventListener('keydown', ev => {
       ev.preventDefault()

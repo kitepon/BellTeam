@@ -562,6 +562,29 @@ test('WebRTC受信: メッセージ名・3秒監視・フォールバック理�
   assert.ok(isPeerId(new Function('globalThis', 'return (' + src.replace('function newPeerId', 'function') + ')')({})()))
 })
 
+test('映像ビューの指: 動けばwheel、動かなければクリック、マウスは今まで通り', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = js.match(/const bindLive = el => \{[\s\S]*?\n  \}\n  bindLive\(canvas\)/)[0].replace(/\n  bindLive\(canvas\)$/, '')
+  const sent = [], on = {}
+  const el = { addEventListener: (type, fn) => { on[type] = fn }, focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) }
+  new Function('canvas', 'sendBrowserWs', src + '\nreturn bindLive')({ width: 800, height: 600 }, msg => sent.push(msg))(el)
+  const fire = (type, x, y, pointerType = 'touch', pointerId = 1) => on[type]?.({ clientX: x, clientY: y, pointerType, pointerId })
+  const take = () => sent.splice(0).map(m => m.type === 'wheel' ? ['wheel', m.deltaX, m.deltaY] : [m.action, m.x, m.y])
+
+  fire('pointerdown', 100, 200); fire('pointermove', 100, 195)
+  assert.deepEqual(take(), [])
+  fire('pointermove', 100, 150); fire('pointermove', 100, 140)
+  assert.deepEqual(take(), [['wheel', 0, 100], ['wheel', 0, 20]]) // finger up = page scrolls down, in viewport pixels
+  fire('pointerup', 100, 140)
+  assert.deepEqual(take(), [])
+  fire('pointerdown', 10, 20); fire('pointerdown', 50, 50, 'touch', 2); fire('pointerup', 50, 50, 'touch', 2); fire('pointerup', 12, 21)
+  assert.deepEqual(take(), [['mousePressed', 24, 42], ['mouseReleased', 24, 42]])
+  fire('pointerdown', 10, 20); fire('pointercancel', 10, 20); fire('pointerup', 10, 20)
+  assert.deepEqual(take(), [])
+  fire('pointerdown', 10, 20, 'mouse'); fire('pointermove', 90, 90, 'mouse'); fire('pointerup', 90, 90, 'mouse')
+  assert.deepEqual(take(), [['mousePressed', 20, 40], ['mouseReleased', 180, 180]])
+})
+
 test('初期HTMLでツリーは閉じ（ちらつき防止）、ビューポートはペインに追従して送る', async () => {
   const { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
