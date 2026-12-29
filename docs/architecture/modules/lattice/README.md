@@ -281,17 +281,17 @@ Refusals travel as values, not effect errors, so the IPC error list does not gro
 
 **Step 1, before the working / cooldown / cap skips** (every Bot with ready or in-progress cards on a chart whose reminder switch is ON; no CLI call): `clones.held`.
 
-- `readyKeys`: all ready keys, the main pick included. `inProgressCloneTasks`: in-progress cards whose `started.session` is a clone session (also repairs a lost `bind`).
+- `readyKeys`: all ready keys. `inProgressCloneTasks`: in-progress cards whose `started.session` is a clone session (also repairs a lost `bind`).
 - `heldTaskKeys` are removed from the main seat's message. A message left empty is not sent.
 - `leasedTaskKeys`: every key leased before `folded`. `openKeys`: ready keys a clone could be spawned for now.
 
-**Step 2, after the main nudges are sent**, per Bot that now reads `working`, has `openKeys` left after the main pick, and (Claude seat) a free place:
+**Step 2, after the main nudges are sent**, per Bot that now reads `working`, has `openKeys`, and (Claude seat) a free place:
 
 1. Read `todo independence --plan P --json` plan by plan in the shared order (read-only: `latticeRunReads`), and stop at the first plan that gives a demand task.
 2. A demand task is an open ready key that conflicts with no in-progress or leased task; of a conflicting ready pair the first in the shared order counts. `conflict` is `clear`, `unjudged` or `{conflictsWith:[taskKey]}`. An unreadable or timed-out read, a missing, stale or superseded coverage, or a task listed `unknown` is `unjudged`.
 3. Build `nudgePrompt` (the standard nudge text over the demand tasks only) and `readyTasks` from the demand tasks, then `clones.dispatch` with `mainRunning:true, allowSpawn:true`. A spawn takes one Claude place; the parent adds working clones to `claude.load`.
 
-- *Main pick*: the first ready task in the shared order at the last accepted nudge to the Bot, kept in child memory with its send time (never told to the Bot: it only leaves the main seat one task no clone is offered). It is held back only while the main seat has no in-progress task of its own (one not held by a clone); with one, the pick is dropped and every ready task is offered. Otherwise it is left out of step 2 until `turns.lastEndedAt` is later than that time, or cannot be read. A child restart forgets it.
+- No ready task is held back for the main seat (Owner 2026-12-29): every conflict-free one is a demand task.
 
 ### todo start
 
