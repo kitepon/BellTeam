@@ -277,7 +277,7 @@ final class SettingsHomeState: ObservableObject {
         case .ratchet, .mcp: return SettingsStatus(line: page.detail)
         case .retention:
             guard let blocked = retention?.lastRun?.blocked else { return SettingsStatus(line: page.detail) }
-            return SettingsStatus(line: String(localized: "何も消していません。理由: \(RetentionReason.text(blocked))"),
+            return SettingsStatus(line: String(localized: "何も消していません。理由: \(RetentionReason.text(blocked))。ただし認証の監査記録は90日で消えます。"),
                                   badge: String(localized: "確認できません"), tone: .orange, needsAttention: true)
         case .jobTitles:
             guard let count = jobTitleRequestCount, count > 0 else { return SettingsStatus(line: page.detail) }
