@@ -289,17 +289,15 @@ public sealed class WorkGraphCanvas : Control
         }
         // A linked member (it only receives requests) is drawn fainter.
         var tile = R(avatar); var corner = tile.Width * 0.31;
-        using (context.PushOpacity(node.Working ? 1 : 0.55))
+        var dimming = node.Working ? 1 : 0.55;
+        // behavior-spec "Active clones": the same avatar once more behind, up and right, then a canvas outline so two flat tiles stay two.
+        if (node.ActiveCloneCount >= 1)
         {
-            // behavior-spec "Active clones": the same avatar once more behind, up and right, then a canvas outline so two flat tiles stay two.
-            if (node.ActiveCloneCount >= 1)
-            {
-                using (context.PushOpacity(0.7)) DrawTile(tile.Translate(new Vector(0.14 * tile.Width, -0.14 * tile.Width)));
-                context.DrawRectangle(null, new Pen(WorkGraphText.Canvas, 2), tile.Inflate(1), corner + 1, corner + 1);
-                context.DrawRectangle(WorkGraphText.Canvas, null, tile, corner, corner); // the front tile looks as it does alone, without the back copy showing through
-            }
-            DrawTile(tile);
+            using (context.PushOpacity(dimming * 0.7)) DrawTile(tile.Translate(new Vector(0.14 * tile.Width, -0.14 * tile.Width)));
+            // Outside the dimming: an opaque underlay, so the back copy cannot show through a see-through front tile and the front looks as it does alone.
+            context.DrawRectangle(WorkGraphText.Canvas, new Pen(WorkGraphText.Canvas, 2), tile.Inflate(1), corner + 1, corner + 1);
         }
+        using (context.PushOpacity(dimming)) DrawTile(tile);
         if (IsFocused && FocusedMember == node.BotId)
         {
             var focus = new Rect(tile.X - 6, tile.Y - 6, tile.Width + 12, tile.Height + 12);
