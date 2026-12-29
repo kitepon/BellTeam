@@ -1,4 +1,5 @@
 import { memberIdentity } from './member-identity.mjs'
+import { splitCloneAddress } from './direct-log-record.mjs'
 import { chooseRoomMember } from './room-routing.mjs'
 
 const MODES = ['default', 'member', 'all', 'auto']
@@ -34,7 +35,8 @@ export class RoomMessenger {
     const chosen = targetBotId ? [targetBotId] : targets?.length ? [...new Set(targets)] : null
     const kind = mode ?? (chosen ? 'member' : 'default')
     if (!MODES.includes(kind) || (kind === 'member' && !chosen)) throw refusal('ROOM_MODE_INVALID')
-    if (chosen?.some(id => !room.memberIds.includes(id))) throw refusal('ROOM_TARGET_INVALID')
+    // A recipient may be one clone (`<botId>#<cloneId>`); membership is the Bot's.
+    if (chosen?.some(id => !room.memberIds.includes(splitCloneAddress(id).botId))) throw refusal('ROOM_TARGET_INVALID')
     if (!room.memberIds.length) throw refusal('ROOM_NO_RECIPIENT', 409)
     if (access) await this.requireAccess()
     let recipients, routedBy
@@ -58,6 +60,6 @@ export function postResult({ room, mode, recipients, routedBy }, results) {
   const deliveries = results.flatMap((result, index) => result.status === 'fulfilled' ? [{ target: recipients[index], delivery: result.value?.delivery ?? 'queued', delivery_id: result.value?.delivery_id ?? '' }] : [])
   // The room log row of the first delivery (rows are "<botId>:<delivery_id>", room-timeline.mjs): the id existing clients match in the room history.
   const first = deliveries.find(item => item.delivery_id)
-  return { ok: true, room, ...(first ? { id: `${first.target}:${first.delivery_id}` } : {}), mode, recipients, routedBy, deliveries,
+  return { ok: true, room, ...(first ? { id: `${splitCloneAddress(first.target).botId}:${first.delivery_id}` } : {}), mode, recipients, routedBy, deliveries,
     ...(failed.length ? { failed } : {}) }
 }

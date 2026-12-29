@@ -10,6 +10,8 @@ import { DurableMessageReceipts } from '../src/durable-message-receipts.mjs'
 import { createDirectReceiptAssembly } from '../src/direct-receipt-assembly.mjs'
 import { validateDirectLogRecord } from '../src/direct-log-record.mjs'
 import { validateConversationInput } from '../src/conversation/requests.mjs'
+import { validateConversationResult } from '../src/conversation/results.mjs'
+import { postResult } from '../src/room-messenger.mjs'
 
 const CLONE = '0123456789ab'
 const members = () => new Map([['bot-a', { id: 'bot-a', name: 'A' }], ['bot-b', { id: 'bot-b', name: 'B' }]])
@@ -131,4 +133,44 @@ test('the receiver\'s row and the clone\'s row to the Owner carry the numbered n
   assert.match(peer.peerName, /（分身2）$/u)
   assert.match(own.sender.name, /（分身2）$/u)
   for (const line of (await readFile(f.service.logPath, 'utf8')).trim().split('\n')) validateDirectLogRecord(JSON.parse(line))
+})
+
+test('a clone turn row is saved once per id, named for the clone, and the seat filter follows the viewed Bot', async t => {
+  const f = await fixture(t, { cloneRoute: { resolveTarget: async () => ({ route: 'wait' }), listActive: async () => [{ cloneId: CLONE, cloneNumber: 2 }] } })
+  const turn = { cloneId: CLONE, number: 2, turnId: 'turn-1', kind: 'answer', seq: 1, text: 'done', at: '2026-01-01T00:00:00.000Z' }
+  const id = `clone-${CLONE}-turn-1-answer-1`
+  assert.deepEqual(await Promise.all([f.service.recordCloneTurn('bot-b', turn), f.service.recordCloneTurn('bot-b', turn)]), [{ accepted: true, id }, { accepted: true, id }])
+  await assert.rejects(f.service.recordCloneTurn('bot-b', { ...turn, seq: -1 }), { code: 'MESSAGE_INPUT_INVALID' })
+  await assert.rejects(f.service.recordCloneTurn('bot-x', turn), { code: 'BOT_NOT_FOUND' })
+  await f.service.receive(to('to clone'))
+  await f.service.receive(to('to main', 'bot-b'))
+  const rows = (await readFile(f.service.logPath, 'utf8')).trim().split('\n').map(JSON.parse)
+  assert.equal(rows.length, 3); rows.forEach(validateDirectLogRecord)
+  assert.deepEqual(rows[1].to_seat, { kind: 'clone', clone_id: CLONE, number: 2 })
+  const view = async (bot, seat) => { const index = await f.service.store.timelineView(bot, seat); return Array.from({ length: index.length }, (_, n) => index.at(n)) }
+  const clone = await view('bot-b', CLONE)
+  assert.deepEqual(clone.map(item => item.message), ['done', 'to clone'])
+  assert.deepEqual(clone[0].sender, { id: 'bot-b', name: 'B（分身2）' }); assert.equal(clone[0].kind, 'message')
+  assert.deepEqual((await view('bot-b', 'main')).map(item => item.message), ['to main'])
+  // The sender of the same row has no clone of its own in it.
+  assert.deepEqual((await view('bot-a', 'main')).map(item => item.message), ['to clone', 'to main'])
+  assert.deepEqual(await view('bot-b', 'ffffffffffff'), [])
+  // A checkpoint keeps the clone of each row.
+  const options = { logPath: f.service.logPath, checkpointMinBytes: 1, checkpointStepBytes: 1 }
+  await new ConversationStore(options).snapshot(); await new Promise(resolve => setTimeout(resolve, 300))
+  const restored = await new ConversationStore(options).timelineView('bot-b', CLONE)
+  assert.deepEqual([restored.at(0).message, restored.at(1).message, restored.length], ['done', 'to clone', 2])
+})
+
+test('requests take a seat page without cards and a clone address for Owner and room posts', () => {
+  const page = seat => ({ kind: 'bots', id: 'bot-b', query: { limit: null, before: null, after: null, seat }, cards: seat === 'main' ? [[], []] : [] })
+  const owner = { kind: 'owner' }, address = `bot-b#${CLONE}`
+  validateConversationInput('history.page', page(CLONE), owner)
+  validateConversationInput('history.page', page('main'), owner)
+  assert.throws(() => validateConversationInput('history.page', page('x'), owner), { code: 'CONVERSATION_REQUEST_INVALID' })
+  validateConversationInput('user.post', { target: address, message: 'm', images: [] }, owner)
+  validateConversationInput('room.post', { from: 'user', room: 'room-1', message: 'm', images: [], mode: 'member', targetBotId: address }, owner)
+  validateConversationResult('room.route', { room: 'room-1', mode: 'member', recipients: [address], routedBy: 'member' })
+  const route = { room: 'room-1', mode: 'member', recipients: [address], routedBy: 'member' }
+  assert.equal(postResult(route, [{ status: 'fulfilled', value: { delivery_id: 'd' } }]).id, 'bot-b:d')
 })

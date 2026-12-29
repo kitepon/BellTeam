@@ -1,4 +1,4 @@
-# Owner ↔ clone chat (feat-owner-clone-chat-interface-20261229, design; Eternity CONDITIONAL_PASS at 2e127f5c, conditions folded in)
+# Owner ↔ clone chat (feat-owner-clone-chat-interface-20261229; conversation slice implemented; Eternity CONDITIONAL_PASS at 2e127f5c, conditions folded in)
 
 Owner, 2026-12-29 10:36 JST: show clone turns inline in the Bot's 1-on-1 chat and in rooms with the group-room speaker header, labelled `<BotName>（分身<N>）`.
 
@@ -33,7 +33,7 @@ flowchart LR
 
 | Port | Shape | Owner / failure |
 | --- | --- | --- |
-| provides `recordCloneTurn(botId, input)` | `{cloneId, number, turnId, kind:'interim'\|'answer', seq, text, at}` -> `{accepted:true, id}` once fsynced. `id` = `clone-<cloneId>-<turnId>-<kind>-<seq>`; an existing id is returned without writing. `number` is an optional positive safe integer everywhere (without it the label is `（分身）`) | conversation (N102). Bad input `MESSAGE_INPUT_INVALID`, unknown Bot `BOT_NOT_FOUND` (both permanent); anything else is retried |
+| provides `recordCloneTurn(botId, input)` | `{cloneId, number, turnId, kind:'interim'\|'answer', seq, text, at}` -> `{accepted:true, id}` once fsynced. `id` = `clone-<cloneId>-<turnId>-<kind>-<seq>`; an existing id is returned without writing. `number` is an optional positive safe integer everywhere (without it the label is `（分身）`) | conversation (N102), `DurableMessageReceipts.recordCloneTurn`. `turnId`: no whitespace, at most 200 characters; `seq`: a safe integer of 0 or more; `at`: a parsable time. Bad input `MESSAGE_INPUT_INVALID`, unknown Bot `BOT_NOT_FOUND` (both permanent); anything else is retried |
 | caller of it | `seat-clones` keeps unrecorded answers of completed turns in `state.json`, apart from the clone record (they outlive fold and prune; `removeBot` drops them), retries on `tick`, and drops one on `MESSAGE_INPUT_INVALID` / `BOT_NOT_FOUND`; interim words are sent once | Blue |
 | clone words, `execution` -> `seat-clones` | `onCloneWords(listener)`: `{sessionName, cloneId, turnId, seq, text, at}`, `seq` from 1 within a turn, at most once, not kept across restarts. `seat-clones` forwards each once as `kind:'interim'` and saves none. A harness that yields none shows answers only | Kiro (port), Blue (listener). To confirm: what `followInterim` yields for machine harnesses in a clone session |
 | `number` | stable display number per Bot, from `feat-clone-sender-display-name-20261229` b1 | Blue |
@@ -45,7 +45,7 @@ flowchart LR
 
 ## Rows
 
-- A clone turn row is the existing interim record (`bellteam.interim-word.v1`, `kind:'answer'` for the answer) with `from_seat:{kind:'clone', clone_id, number?}` and `group_id` = `turnId`. No new record schema. The validator accepts `number` before any writer emits it.
+- A clone turn row is the existing interim record (`bellteam.interim-word.v1`, `kind:'answer'` for the answer) with `from_seat:{kind:'clone', clone_id, number?}`, `from_identity` (the Bot's identity at write time, for the label), `group_id` = `turnId`, and `at` = the caller's `at` (a retried record keeps its place). No new record schema. The validator accepts `number` before any writer emits it.
 - `display()` sets on drawn clone `interimItem` / `messageItem` rows (so the 1-on-1 page and `RoomFanIn` -> `withSender` both keep it) `sender:{id:<botId>, name:'<BotName>（分身<N>）'}`. `id` stays the Bot so avatars resolve. Without `number` (older rows): `<BotName>（分身）`.
 - An Owner row to a clone keeps `to_seat`. `number` is stamped onto `to_seat` once, at receipt write time (`DurableMessageReceipts.receive`, from the Body's active-clone cache; absent if unknown), so "→ 分身N" survives fold and restart with no read-time call.
 - One final bubble per turn: `onCloneWords` carries only text before the answer. `seat-clones` calls `recordCloneTurn` one at a time per clone, in order; it drops words that arrive after the turn's answer, and skips the answer when it is identical to the turn's last words (those are then the final bubble).
