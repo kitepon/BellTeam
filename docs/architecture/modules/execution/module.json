@@ -6,6 +6,7 @@
   "external": false,
   "provides": [
     "clone-seats",
+    "model-catalog",
     "turn",
     "configuration",
     "stop",
