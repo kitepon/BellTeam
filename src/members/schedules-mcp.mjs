@@ -57,19 +57,9 @@ function assertScheduleCaller({ registry, from, args, fork }) {
     throw Object.assign(new Error('SCHEDULE_COMMAND_FORK_FORBIDDEN'), { code: 'SCHEDULE_COMMAND_FORK_FORBIDDEN', status: 403 })
 }
 
-// A seat clone touches only the schedules of the tasks it holds (seat-clones README §3): the given and the stored connect both.
-async function assertCloneSchedule({ registry, from, args, clone }, given) {
-  if (!clone) return
-  const own = connect => Boolean(connect) && clone.taskKeys.includes(`${connect.project}/${connect.plan}/${connect.task}`)
-  const stored = args.id ? (await registry.listSchedules(from)).find(schedule => schedule.id === args.id) : null
-  if ((args.botId ?? from) !== from || (given ? !own(args.connect) || stored && !own(stored.connect) : !own(stored?.connect)))
-    throw Object.assign(new Error('CLONE_MAIN_MUTATION_REFUSED'), { code: 'CLONE_MAIN_MUTATION_REFUSED', status: 403 })
-}
-
 export const scheduleToolHandlers = {
-  async set_schedule({ registry, from, args, fork, clone }) {
+  async set_schedule({ registry, from, args, fork }) {
     assertScheduleCaller({ registry, from, args, fork })
-    await assertCloneSchedule({ registry, from, args, clone }, true)
     const { botId = from, ...schedule } = args
     if (schedule.template) {
       if (schedule.command !== undefined) throw new Error('SCHEDULE_ACTION_INVALID')
@@ -82,9 +72,8 @@ export const scheduleToolHandlers = {
   async list_schedules({ registry, from, args }) {
     return { schedules: await registry.listSchedules(args.botId ?? from) }
   },
-  async remove_schedule({ registry, from, args, fork, clone }) {
+  async remove_schedule({ registry, from, args, fork }) {
     assertScheduleCaller({ registry, from, args, fork })
-    await assertCloneSchedule({ registry, from, args, clone }, false)
     await registry.removeSchedule(args.botId ?? from, args.id, { removedBy: from })
     return { removed: args.id }
   },

@@ -13,7 +13,6 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 
 import { createBellTeamServer } from '../src/http-server.mjs'
 import { openSendGate } from '../src/conversation/send-gate.mjs'
-import { cloneRefusal } from '../src/mcp-tools.mjs'
 import { createSeatClonesDispatcher } from '../src/seat-clones-dispatcher.mjs'
 import { createSeatClonesChildChannel, createSeatClonesParentChannel } from '../src/seat-clones-ipc.mjs'
 import { createActiveCounts, createCloneWorkspacePort, createSeatClonesEffects, createSeatClonesFacade } from '../src/seat-clones-parent.mjs'
@@ -117,16 +116,22 @@ test('a starting child rejects as unavailable instead of looking absent', async 
   await assert.rejects(facade.held({ botId: 'bot-a' }), { code: 'SEAT_CLONES_UNAVAILABLE', status: 503 })
 })
 
-test('seat MCP resolves a clone by the live registry, counts it apart and allows only the clone tools', async t => {
+test('seat MCP resolves a clone by the live registry, counts it apart and refuses it only the browser', async t => {
   const session = 'bot-a-clone-0123456789ab'
-  const bots = Object.assign(new Map([['bot-a', { id: 'bot-a', name: 'A' }]]), { async refresh() {} })
+  const bots = Object.assign(new Map([['bot-a', { id: 'bot-a', name: 'A', project: '/p' }]]), {
+    async refresh() {}, async update(id, changes) { return { ...this.get(id), ...changes } },
+  })
   let down = false
   const cloneSeat = async name => {
     if (down) throw new Error('restarting')
     return name === session ? { botId: 'bot-a', cloneId: '0123456789ab', cloneNumber: 2, taskKeys: [], cloneDir: '/p/work/.clones/0123456789ab' } : null
   }
-  const sent = []
-  const seatMcp = createSeatMcp({ bots, cloneSeat, tools: { registry: bots, sendGate: openSendGate, deliverMessage: async value => { sent.push(value); return { delivery: 'running' } } } })
+  const sent = [], configured = [], relayedAs = []
+  const callBridge = () => ({ url: 'http://bridge.invalid/mcp', open: async ({ headers }) => { relayedAs.push(Object.values(headers)); throw new Error('not reached') } })
+  const seatMcp = createSeatMcp({ bots, cloneSeat, callBridge, tools: { registry: bots, sendGate: openSendGate,
+    deliverMessage: async value => { sent.push(value); return { delivery: 'running' } },
+    configure: async (botId, changes) => { configured.push([botId, changes]); return { bot: { id: botId } } },
+    configureFromMcp: async () => assert.fail('a clone has no main turn to hand off') } })
   const server = createBellTeamServer({ bots, authorize: async () => true, messenger: {}, transport: {}, store: {}, internal: true, seatMcp, cloneSeat })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
@@ -136,7 +141,16 @@ test('seat MCP resolves a clone by the live registry, counts it apart and allows
   await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { [SEAT_HEADER]: session } } }))
   t.after(() => client.close())
   const call = (name, args) => client.callTool({ name, arguments: args }).catch(error => ({ isError: true, content: [{ text: error.message }] }))
-  assert.match((await call('update_self', {})).content[0].text, /CLONE_MAIN_MUTATION_REFUSED/u)
+  const ok = async (name, args) => { const result = await call(name, args); assert.equal(result.isError ?? false, false, result.content[0].text) }
+  await ok('update_self', { model: 'm' })
+  await ok('update_bot', { botId: 'bot-a', name: 'B' })
+  assert.deepEqual(configured, [['bot-a', { model: 'm' }]])
+  await ok('sendmessage', { target: 'user', message: 'x', image: 'out/a.png' })
+  assert.equal(sent[0].image.path, '/p/work/.clones/0123456789ab/out/a.png')
+  assert.match((await call('browser_snapshot', {})).content[0].text, /CLONE_MAIN_MUTATION_REFUSED/u)
+  const bridged = await fetch(`${url}/call-bridge`, { method: 'POST', headers: { 'content-type': 'application/json', [SEAT_HEADER]: session }, body: '{}' })
+  assert.equal((await bridged.json()).error, 'CALL_BRIDGE_UNREACHABLE')
+  assert.ok(relayedAs[0].includes('bot-a'))
   assert.equal((await call('get_self', {})).isError ?? false, false)
   assert.equal(seatMcp.callCount('bot-a'), 0)
   assert.ok(seatMcp.callCount(session) > 0)
@@ -149,11 +163,6 @@ test('seat MCP resolves a clone by the live registry, counts it apart and allows
   assert.deepEqual(JSON.parse(Buffer.concat(chunks)).askerSeat, { kind: 'clone', cloneId: '0123456789ab', cloneNumber: 2 })
   down = true
   assert.equal((await post(session)).status, 503)
-
-  const clone = { cloneDir: '/p/work/.clones/0123456789ab' }
-  assert.equal(cloneRefusal('auth_exec', { cwd: `${clone.cloneDir}/out` }, clone), false)
-  assert.equal(cloneRefusal('auth_exec', { cwd: `${clone.cloneDir}/../x` }, clone), true)
-  assert.equal(cloneRefusal('auth_exec', {}, clone), true)
 })
 
 test('without a clone-capable engine nothing is offered, dispatched or watched, and a swapped engine is watched again', async () => {

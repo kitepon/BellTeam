@@ -91,18 +91,19 @@ Contract: [seat-clones §3 Members](../seat-clones/README.md). Handlers get the 
 
 ```mermaid
 flowchart LR
-  Clone["clone seat + trusted clone"] -->|"start: connect in own taskKeys"| Svc["ProcessWaitHost"]
-  Svc -->|"record cloneId, cwd = cloneDir, project = bot.project"| Store["process-waits.json"]
+  Clone["clone seat + trusted clone"] -->|"start: any connect"| Svc["ProcessWaitHost"]
+  Svc -->|"own task: cloneId, cwd = cloneDir; else saved as a main-seat wait; project = bot.project"| Store["process-waits.json"]
   Svc -->|"runCommand {command, cwd, project}"| Run["runtime command runner"]
-  Svc -->|"both notices: botId#cloneId"| Msg["conversation"]
+  Svc -->|"both notices: botId#cloneId (own-task waits), else botId"| Msg["conversation"]
   SC["seat-clones"] -->|"cancelClone {ownerId, cloneId} -> {stopConfirmed}"| Svc
   Svc -->|"readSchedules row: cloneId (clone waits only)"| Read["lattice SC1b openWait"]
 ```
 
 | Caller / event | Rule |
 | --- | --- |
-| clone start on a task outside its `taskKeys`, or extend/cancel of a wait that is not its own | 403 `CLONE_MAIN_MUTATION_REFUSED`, nothing changes |
-| clone list | only its own waits; the main seat lists every wait of the Bot |
+| clone start with `connect` in its `taskKeys` | the clone's wait: `cloneId`, `cwd=cloneDir` |
+| clone start on any other task | saved exactly as a main-seat wait (no `cloneId`, `cwd=bot.project`, notices to the main seat); survives the clone. A command that needs the clone's files is connected to the clone's own task |
+| clone list / extend / cancel | every wait of the Bot, as the main seat |
 | notice while the conversation registry is unavailable | send throws; the existing settle / decision retry sends it later |
 | `cancelClone` | kills every live wait of that clone, settles `remove`, reason `clone_stopped`, no notice |
 | stop while the 接続 add is still in flight (`cancelClone`, `cancelOwner`, `taskEnded`, pause) | waits for the add, then stops; the command never runs after the stop returned |
