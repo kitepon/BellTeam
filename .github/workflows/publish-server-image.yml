@@ -32,7 +32,7 @@ jobs:
       matrix:
         include:
           - arch: amd64
-            runner: ubuntu-24.04
+            runner: [self-hosted, factory, fox-linux]
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
@@ -56,6 +56,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: node
@@ -350,6 +351,13 @@ jobs:
         with:
           name: server-image-ca-${{ matrix.arch }}-${{ github.run_attempt }}
           path: runtime/image-ca/
+      # The self-hosted runner keeps its Docker daemon between jobs: the next run must start from an empty persistent area.
+      - name: Docker の後片付け
+        if: always()
+        run: |
+          docker ps -aq --filter name=server-smoke --filter name=server-install-replacement | xargs -r docker rm -f
+          docker volume ls -q --filter name=server-smoke | xargs -r docker volume rm -f
+          docker network ls -q --filter name=server-smoke | xargs -r docker network rm
 
   bundled-swap:
     permissions:
@@ -357,10 +365,12 @@ jobs:
       packages: read
     # One real bundled swap (Trony 2026-11-10): current stable -> this image on real Docker, before any promotion.
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, factory, fox-linux]
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: node
@@ -376,6 +386,13 @@ jobs:
         run: |
           for c in $(docker ps -aq --filter label=com.docker.compose.project=bundled-swap); do docker logs --tail 60 "$c" 2>&1 || true; done
           head -c 20000 "$RUNNER_TEMP/bundled-swap/swap.json" 2>/dev/null || true
+      # The self-hosted runner keeps its Docker daemon between jobs: a leftover volume would be the next run's "existing install".
+      - name: Docker の後片付け
+        if: always()
+        run: |
+          docker ps -aq --filter name=bundled-swap | xargs -r docker rm -f
+          docker volume ls -q --filter name=bundled-swap | xargs -r docker volume rm -f
+          docker network ls -q --filter name=bundled-swap | xargs -r docker network rm
   candidate:
     permissions:
       contents: read
