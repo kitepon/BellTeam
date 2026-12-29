@@ -166,7 +166,7 @@ A clone is **active** while its state is `spawning`, `running` (hibernated inclu
 
 ```mermaid
 flowchart LR
-  Mgr["CloneManager (child)<br/>single writer"] -->|"after each state save, when the map changed:<br/>effect observe.activeCounts {counts}"| Cache["seat-clones facade (Body)<br/>last counts, memory only"]
+  Mgr["CloneManager (child)<br/>single writer"] -->|"on child start and when the map changes:<br/>effect observe.activeCounts {counts}"| Cache["seat-clones facade (Body)<br/>last counts, memory only"]
   Cache -->|"activeCounts()"| WG["work-graph effects (W7)"]
   Cache -->|"activeCounts()"| Bots["GET /api/bots<br/>activeCloneCount"]
   Cache -->|"watchActiveCounts(changedBotIds)"| WGF["work-graph facade (W1 wake-up)"]
@@ -175,18 +175,18 @@ flowchart LR
 
 | Port | Contract |
 | --- | --- |
-| effect `observe.activeCounts` (child -> Body) | `{counts:{[botId]: integer >= 1}}`, the whole map (replace, never merge). Not awaited by the state write. The child remembers the last map the Body accepted and resends at the next save while it differs (the 60 s `tick` saves). The first save after load publishes. |
+| effect `observe.activeCounts` (child -> Body) | `{counts:{[botId]: integer >= 1}}`, the whole map (replace, never merge). Not awaited by the state write. Each child generation starts with `lastAccepted = null` (never `{}`) and publishes as soon as it is resumed after `initialize`, without waiting for a mutation save, so restored clones show at once and `{counts:{}}` clears a previous generation's map. Publishing is single-flight and coalescing: at most one call in flight; when it settles, if the current `HELD` counts differ from `lastAccepted`, the latest map is sent at once. A rejection is caught, leaves `lastAccepted` unchanged and is retried at the next save (the 60 s `tick` saves). Every save triggers the check, including those of `held`, `bind`, `confirm` and `unbind`. |
 | `activeCounts()` (facade) | Synchronous `{[botId]: n}`; a Bot without active clones has no key; `{}` when the module is not configured or nothing was published yet. Never throws. |
 | `watchActiveCounts(listener) -> stop` | Called with the Bot ids whose count changed. |
 | `GET /api/bots` item | `activeCloneCount: n` only when `n >= 1`; absent otherwise and while the Bot is being deleted. |
-| `/api/events` | A count change sends the existing `{all:false, topics:['queue'], botIds, roomIds:[]}`, so current apps re-read `/api/bots` with no new event kind. |
+| `/api/events` | A count change sends the existing `{all:false, topics:['bots'], botIds, roomIds:[]}` (`botIds` = the changed Bots, never empty), so current apps re-read `/api/bots` only. |
 
 | Cache state | Event | Next |
 | --- | --- | --- |
 | empty (Body start) | `observe.activeCounts` | holds the map; watchers get the added ids |
 | holds a map | `observe.activeCounts` | holds the new map; watchers get the differing ids (none = no call) |
 | holds a map | child crash, exchange or restart | keeps the map (display only) until the new child's first save replaces it |
-| any | Body restart | empty, then the child's first save |
+| any | Body restart | empty, then the child's start-up publish |
 
 Ship order: any. A new child with an old Body has the effect rejected (the channel stays); an old child never sends it, so the new Body shows no badge.
 
