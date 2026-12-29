@@ -93,9 +93,9 @@ flowchart LR
 | Owner decision recorded, with the age | Approval Box |
 | conversation file not modified for that age | runtime, mtime |
 | not a `vendor_session_id` of any seat (running, hibernated, or vanished with the container), from a complete list: any unreadable record deletes nothing | aiterm (new read, below) |
-| `captured` = `yes`, or `not_applicable` with `own_summary_run`, `empty` or `subagent`; `no` and `unknown` keep | throughline `captured` |
+| `captured` = `yes`, or `not_applicable` with `own_summary_run`, `empty` or `subagent`. `partial` (finished turns stored, something else not, e.g. input and tool calls of a turn another message joined) keeps unless the Owner's decision includes it on its own line. `no` and `unknown` keep | throughline `captured` (`partial` asked by Eternity from Liveryn; not yet in the 0.29.0 design read) |
 
-What this loses, which the Owner decision must say: the deletion cannot be undone; the conversation cannot be resumed; input of cancelled or failed turns is not in Throughline (`turns.unfinished`); thinking and image rows may be absent there; subagent logs are not recorded at all; a conversation started by hand in this home is treated like any other (BellTeam cannot tell them apart).
+What this loses, which the Owner decision must say: the deletion cannot be undone; the conversation cannot be resumed; for `partial`, the input and tool calls of unfinished turns (5844 such turns in recorded conversations, Eternity 2026-12-30) are not in Throughline; thinking and image rows may be absent there; subagent logs are not recorded at all; a conversation started by hand in this home is treated like any other (BellTeam cannot tell them apart).
 
 | State | Event | Next |
 | --- | --- | --- |
