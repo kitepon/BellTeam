@@ -8,6 +8,7 @@ import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
 import { createRetention, REASONS as RETENTION_REASONS } from './retention/run.mjs'
 import { createWorkFolders } from './retention/work-folders.mjs'
+import { createNasDestination } from './retention/nas.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
 import { createCliRegistration, createMcpInventory } from './mcp-inventory.mjs'
@@ -68,7 +69,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   // seat-clones SC3: the live clone registry; null when the module is absent.
   const cloneSeat = services.seatClones ? sessionName => services.seatClones.resolveSession({ sessionName }) : null
   // data-retention.md: data owners and destinations plug in here.
-  const retentionDestinations = {}
+  const retentionDestinations = { nas: createNasDestination({ root }) }
   const workFolders = createWorkFolders({ root, bots: () => [...bots.values()].map(({ id, project }) => ({ id, project })),
     commands: async () => Object.fromEntries(await Promise.all([...bots.keys()].map(async id =>
       [id, (await bots.listSchedules(id)).filter(schedule => schedule.enabled && schedule.command).map(schedule => schedule.command)]))) })

@@ -1,16 +1,32 @@
 import { json, readJson } from './http-response.mjs'
 import { readPolicy, savePolicy } from './retention/policy.mjs'
+import { REASONS } from './retention/run.mjs'
 
 // docs/architecture/modules/runtime/data-retention.md "Settings screen and HTTP": Owner only.
 export function createRetentionApi({ root, retention, destinations = {}, internal = false }) {
   return async (request, response, url) => {
     const policyRoute = url.pathname === '/api/retention/policy'
-    if (url.pathname !== '/api/retention' && !policyRoute) return false
+    const destinationRoute = url.pathname === '/api/retention/destination'
+    if (url.pathname !== '/api/retention' && !policyRoute && !destinationRoute) return false
     if (internal) return json(response, 403, { error: 'RETENTION_OWNER_ONLY' })
     if (!retention) return json(response, 503, { error: 'RETENTION_UNAVAILABLE' })
     // Only the kinds that act on this server are offered; the others keep their saved period.
     const offered = policy => policy && { ...policy, days: Object.fromEntries(retention.kinds.map(kind => [kind, policy.days[kind]])) }
-    if (request.method !== (policyRoute ? 'PUT' : 'GET')) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+    if (request.method !== (policyRoute ? 'PUT' : destinationRoute ? 'POST' : 'GET')) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+    if (destinationRoute) {
+      // The body holds a password: it is passed on and never logged or returned.
+      let input, destination
+      try {
+        input = await readJson(request, 4096)
+        destination = Object.hasOwn(destinations, input?.kind) ? destinations[input.kind] : null
+        if (!destination) return json(response, 400, { error: 'RETENTION_DESTINATION_INVALID' })
+        return json(response, 200, { destination: await destination.configure(input) })
+      } catch (error) {
+        if (error.message === 'INVALID_JSON' || error.code === 'RETENTION_DESTINATION_INVALID') return json(response, 400, { error: 'RETENTION_DESTINATION_INVALID' })
+        if (Object.hasOwn(REASONS, error.code)) return json(response, 422, { error: 'RETENTION_DESTINATION_UNREACHABLE', reason: error.code })
+        throw error
+      }
+    }
     if (policyRoute) {
       try { return json(response, 200, { policy: offered(await savePolicy(root, await readJson(request, 4096))) }) }
       catch (error) {

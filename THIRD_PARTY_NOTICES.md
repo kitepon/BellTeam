@@ -12,6 +12,9 @@ https://kitepon.dev/en/apps/bellteam/terms/
 Any other commercial use requires a separate license: contact@kitepon.dev
 The structure sensor inside Lattice (sensor/) is third-party work under the MIT License; see sensor/LICENSE and sensor/NOTICE in the package.
 
+## rclone
+The BellTeam server image installs rclone (MIT License, Copyright (C) 2012 by Nick Craig-Wood) to copy old data to the storage the owner chooses — https://github.com/rclone/rclone
+
 ## Browser and desktop tools
 The BellTeam server image also installs the following. Each package keeps its own license text in its installed folder under the global node_modules.
 
