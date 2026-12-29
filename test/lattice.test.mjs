@@ -706,6 +706,14 @@ test('core: a chart that was never readable is unavailable, empty and degraded',
   assert.deepEqual(timeout.logs, ['lattice-read alpha LATTICE_CLI_TIMEOUT'])
 })
 
+test('core: a seat write killed without an exit code fails as unknown, never as a refusal; a read keeps its answer', async () => {
+  const x = rig()
+  x.cli.run = async () => ({ exitCode: null, stdout: '', stderr: 'LATTICE_CLI_TIMEOUT' })
+  const run = args => x.core.run({ from: 'bot-a', projectId: 'alpha', args, input: null }, x.effect)
+  await assert.rejects(run(['todo', 'note', '--plan', 'p1', '--task', 't1', '--message', 'm']), { code: 'LATTICE_CLI_TIMEOUT' })
+  assert.equal((await run(['status'])).exitCode, null)
+})
+
 test('core: a failed roster read keeps the last roster and reports members', async () => {
   const x = rig()
   assert.equal((await x.chart()).members.length, 1)
@@ -1250,6 +1258,68 @@ test('a stale summary omits its stamp and a fresh detail never joins its backgro
   const [current] = (await x.core.charts({}, x.effect)).charts
   assert.deepEqual([current.counts.working, current.updatedAt, current.epoch, current.version],
     [1, at(21), latest.epoch, latest.version], 'an older background result cannot overwrite the fresh detail')
+})
+
+test('core: callers of one chart at one token share one display read, and one cancel keeps it for the others', async () => {
+  const x = rig()
+  await x.chart()
+  x.cli.tokens.alpha = 2
+  const run = x.cli.run
+  let release, started = 0, killed = 0
+  const gate = new Promise(resolve => { release = resolve })
+  x.cli.run = async call => {
+    if (call.args.join(' ') !== READ) return run(call)
+    started++
+    call.signal?.addEventListener('abort', () => killed++, { once: true })
+    await gate
+    return run(call)
+  }
+  await x.core.charts({}, x.effect) // the cancellable list refresh
+  await new Promise(resolve => setImmediate(resolve))
+  await new Promise(resolve => setImmediate(resolve))
+  const chart = x.chart(), state = x.core['tasks.state']({ taskKeys: ['alpha/p1/t1'] }, x.effect) // with and without a catalogue row
+  await new Promise(resolve => setImmediate(resolve))
+  x.cli.tokens.alpha = 3 // a write lands while the read runs
+  await x.core.refresh({ projectIds: ['alpha'] }, x.effect) // a live round does not start a second read
+  await x.core.stopListRefresh()
+  release()
+  await Promise.all([chart, state])
+  assert.deepEqual([started, killed], [1, 0])
+})
+
+test('core: a chart deadline that passes before the display read starts no child (Eternity D1)', async () => {
+  const x = rig({ chartDeadlineMs: 20 })
+  await x.chart()
+  const sources = x.cli.sources
+  x.cli.sources = async ids => { await new Promise(resolve => setTimeout(resolve, 60)); return sources.call(x.cli, ids) }
+  x.cli.tokens.alpha = 2
+  const before = x.count(READ)
+  assert.deepEqual((await x.chart()).degraded, ['lattice-read'])
+  await new Promise(resolve => setTimeout(resolve, 80)) // an unhandled rejection here would fail the run
+  assert.equal(x.count(READ), before)
+})
+
+test('core: a late joiner of a slow read keeps the re-read gap of the whole read (Eternity D2)', async () => {
+  const x = rig()
+  await x.chart()
+  const run = x.cli.run
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  x.cli.run = async call => { if (call.args.join(' ') === READ) await gate; return run(call) }
+  const tick = () => new Promise(resolve => setImmediate(resolve))
+  x.cli.tokens.alpha = 2
+  const first = x.chart()
+  await tick(); await tick()
+  x.clock.now += 30_000
+  const late = x.core['tasks.state']({ taskKeys: ['alpha/p1/t1'] }, x.effect)
+  await tick(); await tick()
+  release()
+  await Promise.all([first, late])
+  const reads = x.count(READ)
+  x.cli.tokens.alpha = 3
+  x.clock.now += 20_000
+  await x.core.refresh({ projectIds: ['alpha'] }, x.effect)
+  assert.equal(x.count(READ), reads)
 })
 
 test('core: a chart read answers at its deadline, degraded, and cancels its own display read (d0a42588)', async () => {

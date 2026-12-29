@@ -45,10 +45,10 @@ function inputObject(input, web) {
   throw refusal
 }
 
-// B1: the same publish with --dry-run (no write, no name, no bug lock); a failed dry run adds nothing.
+// B1: the same publish with --dry-run (no write, no name, no bug lock); a failed dry run adds nothing. `plan create` has no --dry-run.
 async function dryRunFindings({ lattice, from, args }) {
   const list = args.args
-  if (list?.[0] !== 'plan' || !['create', 'backchain'].includes(list[1]) || list.some(arg => ['--dry-run', '--template', '--help', '-h'].includes(arg))) return ''
+  if (list?.[0] !== 'plan' || list[1] !== 'backchain' || list.some(arg => ['--dry-run', '--template', '--help', '-h'].includes(arg))) return ''
   try {
     const dry = await lattice.run({ from, projectId: args.project, args: [...list, '--dry-run'], input: args.input ?? null })
     return dry?.result ? `\n\n同じ入力を --dry-run で検証した結果（何も書き込んでいません）: ${JSON.stringify(dry.result).slice(0, 3500)}` : ''
@@ -96,7 +96,9 @@ export const latticeToolHandlers = {
       // C6: one todo show says the kind and whether a cause is recorded (Lattice 0.130.0); the chart memo is read only when that is not enough. A failed show falls to the chart read, which fails closed.
       const shown = await lattice.run({ from, projectId: args.project, args: ['todo', 'show', '--plan', done.plan, '--task', done.task, '--json'], input: null }).catch(() => null)
       const info = shown?.exitCode === 0 ? shown.result : null
-      if (info?.task_kind !== 'task' && info?.has_cause !== true) {
+      // A task, plan or chart that is not there has nothing to gate: the done runs and Lattice names what is wrong.
+      const absent = ['NOTE_TASK_NOT_FOUND', 'PLAN_NOT_FOUND', 'CHART_NOT_FOUND'].includes(shown?.result?.code)
+      if (!absent && info?.task_kind !== 'task' && info?.has_cause !== true) {
         const own = info?.task_kind === 'bug' ? async () => [{ plan: done.plan, taskId: done.task, kind: 'bug' }] : chartCards
         try { await addGate.admitDone(done, own, web) } catch (error) {
           // The first-aid form names a follow-up task, which only the chart memo knows.

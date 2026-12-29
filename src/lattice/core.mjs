@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { SEAT_COMMANDS, checkSeatArgs } from './cli.mjs'
-import { CLONE_HELD_STATES, isPlanList, latticeError, latticeRunReads } from '../lattice-protocol.mjs'
+import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeRunReads } from '../lattice-protocol.mjs'
 import { todoStartTarget } from './add-gate.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
@@ -115,8 +115,34 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   }
 
   // Callers reading one chart at once (several clients' lists after a boot, a refresh) share one read: each used to spawn its own, and the 3-process gate (a466f) queued them past 60 s.
-  // A foreground read must never join a cancellable list refresh. Other callers match the live policy and source token.
+  // Callers match the live policy and source token here; the display read itself is shared below, whatever the policy.
   const flights = new Map()
+  // One display read per chart and token, whoever asks: refresh and chart calls (with a row), nudge / deliver / link / tasks.state (without one)
+  // and the list refresh (cancellable) each started their own (live 2026-12-29: up to 4 at once, up to 13.9 CPU-s each).
+  // A caller's signal ends only its own wait; the CLI child is killed when every holder has cancelled.
+  const reads = new Map() // chart id -> Map(token -> flight)
+  function displayRead(id, token, signal, began) {
+    // Before any child: a flight left with no holder and no handler would take the whole process down on its rejection.
+    if (signal?.aborted) return Promise.reject(signal.reason)
+    const args = ['todo', 'display', 'read', '--json', '--open']
+    if (token === null) return lattice(id, args, signal)
+    const of = reads.get(id) ?? reads.set(id, new Map()).get(id)
+    const drop = flight => { if (of.get(token) !== flight) return; of.delete(token); if (!of.size && reads.get(id) === of) reads.delete(id) }
+    let flight = of.get(token)
+    if (!flight) {
+      const controller = new AbortController(), made = flight = { controller, holders: 0, began: now() }
+      flight.answer = lattice(id, args, controller.signal).finally(() => drop(made))
+      of.set(token, flight)
+    }
+    flight.holders++
+    began(flight.began) // every holder measures the whole read, so a late joiner never shortens the re-read gap
+    if (!signal) return flight.answer
+    return new Promise((resolve, reject) => {
+      const stop = () => { if (--flight.holders === 0) { drop(flight); flight.controller.abort(signal.reason) } reject(signal.reason) }
+      signal.addEventListener('abort', stop, { once: true })
+      flight.answer.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop))
+    })
+  }
   // `limit` (a chart call's deadline) cancels the display reads this read starts, as a failed read; callers that join the flight share its answer.
   function sync(id, members, row, byId, live = false, signal, limit) {
     if (signal || row?.source === undefined || row.source === null) return syncOnce(id, members, row, byId, live, signal, limit)
@@ -135,12 +161,16 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (same && viewKey === memo.view) return memo
     // A roster change or another chart's new memo version only re-projects the kept read; no CLI.
     if (same) return project(id, memo, memo.read, memo.meta, rosterBad, viewKey)
-    if (live && memo.content && now() - memo.readAt < Math.max(READ_GAP_MS, READ_GAP_FACTOR * memo.readMs)) return memo
+    // A live caller never starts a second read while one runs: `readAt` moves only when a read ends.
+    if (live && memo.content && (reads.has(id) || now() - memo.readAt < Math.max(READ_GAP_MS, READ_GAP_FACTOR * memo.readMs))) return memo
     let read, meta, ready, focus = null
-    const began = now(), previousRead = memo.read
+    const previousRead = memo.read
+    let began = now()
     try {
-      ;[read, meta] = await Promise.all([lattice(id, ['todo', 'display', 'read', '--json', '--open'], signal ?? limit), metaOf(id, row)])
+      ;[read, meta] = await Promise.all([displayRead(id, current, signal ?? limit, at => { began = at }), metaOf(id, row)])
       if (signal?.aborted) return memo
+      // Another holder of the same read has already applied it: nothing to project again.
+      if (memo.read === read && memo.token === current && !memo.dirty && memo.view === viewKey) return memo
       // Open read v2 (Lattice 0.114.0) carries next_ready; a verified read without it is an older Lattice: ask `todo status` as before.
       const answer = read?.state === 'verified' && !Array.isArray(read.next_ready) ? await lattice(id, ['todo', 'status', '--json'], signal ?? limit).catch(error => error) : read
       ready = readyOf(read, answer)
@@ -620,6 +650,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (gate.refusal) return gate.refusal
     const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...session && { LATTICE_TODO_ACTOR_SESSION: session }, ...ids }, input, ...(signal && { signal }) })
     await gate.settle?.(result.exitCode)
+    // A seat write with no exit code (killed at the CLI limit) may have been saved: fail it as unknown, so no late answer calls it "refused".
+    // Extension writes (ownerTask, from 'owner') keep the raw answer.
+    if (!read && from !== 'owner' && result.exitCode === null) throw latticeError(latticeCliCode(null, result.stderr), 503)
     // The name is set once the chart exists, so a refused command never leaves a named empty chart (K4).
     if (naming && !existed && result.exitCode === 0 && await cli.exists(projectId)) { await cli.setName(projectId, name, from); catalogueRows.delete(projectId) }
     // Lattice prints refusals (lattice.cli_error.v2: code, detail.pointer, detail.next_action) on stderr; they reach the seat as result.

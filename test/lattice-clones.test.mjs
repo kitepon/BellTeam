@@ -62,7 +62,7 @@ const gate = async ({ clone, show = { state: { status: 'pending' } }, bind = { b
     if (method === 'clones.bind') { if (!bind) throw new Error('timeout'); return bind }
     return { ok: true }
   }
-  const value = await core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'start', '--plan', 'p', '--task', 't1'], input: null, ...(clone && { session }) }, effect)
+  const value = await core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'start', '--plan', 'p', '--task', 't1'], input: null, ...(clone && { session }) }, effect).catch(error => error)
   return { value, effects, started: runs.find(run => run.args[1] === 'start') }
 }
 
@@ -73,7 +73,8 @@ test('todo start: main is refused a leased task; a clone binds before the start 
   const ok = await gate({ clone: true })
   assert.deepEqual(ok.effects, ['clones.bind', 'clones.confirm']); assert.equal(ok.started.env.LATTICE_TODO_ACTOR_SESSION, session)
   assert.deepEqual((await gate({ clone: true, exit: 1 })).effects, ['clones.bind', 'clones.unbind'])
-  assert.deepEqual((await gate({ clone: true, exit: null })).effects, ['clones.bind'])
+  const killed = await gate({ clone: true, exit: null })
+  assert.deepEqual([killed.value.code, killed.effects], ['LATTICE_CLI_FAILED', ['clones.bind']])
   const lost = await gate({ clone: true, bind: null })
   assert.equal(lost.value.result.code, 'SEAT_CLONES_UNAVAILABLE'); assert.deepEqual(lost.effects, ['clones.bind', 'clones.unbind'])
   const other = await gate({ clone: true, show: { state: { status: 'in_progress' }, started_session: null } })

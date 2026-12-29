@@ -309,27 +309,19 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   assert.equal(stderr, '')
 })
 
-test('actual IPC: quiesce cancels list hydration before draining an independent SSE refresh', { timeout: 5000 }, async t => {
+test('actual IPC: quiesce cancels list hydration while an SSE refresh keeps the read it shares', { timeout: 5000 }, async t => {
   const dir = await mkdtemp(join(tmpdir(), 'lattice-quiesce-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const script = join(dir, 'child.mjs')
   await writeFile(script, CHILD(new URL('..', import.meta.url).pathname.replace(/\/$/u, ''), `
 const run = cli.run
-let backgroundAborted
-const cancellation = new Promise(resolve => { backgroundAborted = resolve })
 cli.run = async call => {
   if (call.args.join(' ') !== 'todo display read --json --open') return run(call)
-  if (call.signal) {
-    return new Promise((resolve, reject) => {
-      call.signal.addEventListener('abort', () => {
-        backgroundAborted()
-        reject(call.signal.reason)
-      }, { once: true })
-      console.error('background started')
-    })
-  }
-  console.error('foreground started')
-  await cancellation
+  console.error('read started')
+  await new Promise((resolve, reject) => {
+    setTimeout(resolve, 200)
+    call.signal?.addEventListener('abort', () => reject(call.signal.reason), { once: true })
+  })
   return run(call)
 }
 `))
@@ -353,10 +345,11 @@ cli.run = async call => {
   await channel.ready
   await channel.control('resume')
   const listing = channel.request('charts', {}).then(() => null, error => error)
-  await waitFor('background started')
+  await waitFor('read started')
   const refresh = channel.request('refresh', { projectIds: ['alpha'] })
-  await waitFor('foreground started')
+  await new Promise(resolve => setTimeout(resolve, 50))
   const [quiesced, result] = await Promise.all([channel.control('quiesce', {}, 1000), refresh])
+  assert.equal(stderr.split('read started').length - 1, 1, 'one display read for the list refresh and the SSE refresh')
   assert.deepEqual(quiesced, { quiesced: true })
   await listing // a list still waiting for the first read ends with quiesce, answered or refused
 

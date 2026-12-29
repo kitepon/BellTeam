@@ -201,15 +201,24 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     for (const id of moved) reread(id)
     return answer
   }
+  // K1 single-flight (L4a's rule): a running full read is joined while no write has started or ended since it was asked.
+  let listing
+  const listFresh = () => {
+    if (listing && listing.seq === writeSeq && listing.era === drops) return listing.read
+    const made = listing = { seq: writeSeq, era: drops, read: readCatalogue() }
+    const clear = () => { if (listing === made) listing = undefined }
+    made.read.then(clear, clear)
+    return made.read
+  }
   const readShared = () => {
     if (catalogue) return catalogue
-    const read = readCatalogue().finally(() => { if (catalogue === read) catalogue = undefined })
+    const read = listFresh().finally(() => { if (catalogue === read) catalogue = undefined })
     return catalogue = read
   }
   return {
     // K1: every chart under the root in one process: [{id, name, createdBy, source}] (README K1).
     list({ forSummary = false } = {}) {
-      if (!forSummary) return joinQueued('list', [], readCatalogue)
+      if (!forSummary) return joinQueued('list', [], listFresh)
       if (!kept) return readShared()
       // Stale-while-revalidate (L6a): answer now; a failed read behind drops the copy, so the next list reports it.
       const { rows, readAt } = kept
