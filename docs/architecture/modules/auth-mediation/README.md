@@ -512,6 +512,48 @@ stateDiagram-v2
 
 Expected size at the sampled rates: poll files at most about 3 GB (7 days), request files well under 1 GB (90 days, gzip about 9:1 on the sample).
 
+## Retention archive port (data-retention.md "Later kinds": `audit`; target contract)
+
+A user who chose an archive keeps closed request day files past the 90-day expiry. This module only offers the files and remembers which were copied; runtime's retention run owns the copy and its check. Expiry, classes and the `audit` verb are unchanged, and nothing is removed by this port.
+
+```mermaid
+flowchart LR
+  Run["runtime: retention run, move mode only"] -->|"list / export / remove"| Parent["parent: audit data owner (runtime)"]
+  Parent <-->|"IPC roots retention.list, retention.read, retention.archived"| Log["audit-log: the only owner of audit/"]
+  Log --> R["request-DAY[.import-STAMP].jsonl[.gz]"]
+  Log --> M["ITEM.archived (empty marker)"]
+  Run --> D["NAS or Google Drive"]
+```
+
+Item: one `request` file older than 7 days (the day in its name, UTC) and not older than 90, with no `import-STAMP.source` of its stamp pending. Waiting past day 7 means the gzipped file is what gets copied; the condition is the age, so a file that keeps failing to compress is still offered. `item_id` is the file name without `.jsonl[.gz]` (`^request-YYYY-MM-DD(.import-N)?$`, never a path), so compressing a file does not make it a new item. `poll` and `permanent` files are not items.
+
+| Root method | Input | Output and failure |
+| --- | --- | --- |
+| `retention.list` | `{}` | `{items: [{item_id}]}`: items without a marker, after the appends already asked for. |
+| `retention.read` | `{item_id, offset, name?}`; `name` (from the first chunk) is required when `offset` > 0 | `{name, bytes, data, eof}`: at most 256 KiB of the file's stored bytes (base64) from `offset`; `name` and `bytes` are the file name and size on disk (the `.gz` when both exist). No such item, or a `name` that is no longer the file's, is the root call's error, so two encodings are never mixed in one copy; the next run tries again. |
+| `retention.archived` | `{item_id, name, bytes}`, sent only after the run has checked the copy | `{outcome}`: `archived` (marker written), `changed` (another name or size now: no marker, copied again next run), `gone` (no longer an item). |
+
+The three roots write no audit line. Only the Body reaches them, over the child IPC: no relay socket op, no `admin` verb, and not on the facade the seat paths receive.
+
+Contract of the parent's data owner (runtime implements it):
+
+- `kind: 'audit'`, `moveOnly: true`. Delete mode must never reach it: there `remove` would mark a file that was not copied.
+- `list` ignores `before` (`policy.days` has no `audit`, so it is an invalid date): the port decides which files are due.
+- `export` reads from offset 0 to `eof`, passing the first `name` on; `proof` is `{name, bytes}`; an error ends the stream with that error.
+- `remove` calls `retention.archived` and returns its outcome. `archived` is not counted as moved: the source stays.
+- Limit of "keeps": the 90-day expiry never waits. If copying keeps failing until then, the file is removed without a copy, even while the retention screen says nothing was deleted.
+- The archived files hold callers, item names, working folders and API paths (no secret values); the user-facing move text and the published terms have to say so before release.
+
+| Item state \ event | list | copy checked, `archived` | gzip | age > 90 days | Body or child restart |
+| --- | --- | --- | --- | --- | --- |
+| Young (7 days or less) | not offered; Due on day 8 | `gone` | stays Young | - | Young |
+| Import source pending | not offered; Due or Young once the split ends | `gone` | - | split drops expired lines | pending; the split restarts |
+| Due | offered | Archived (`changed`: stays Due) | Due (new `name`) | file unlinked | Due |
+| Archived | not offered | Archived | Archived | file and marker unlinked (the marker by the day in its own name) | Archived |
+
+- The marker is why one file is copied once and not on each remaining day. A lost marker only means one more copy under the same stored name. After the destination is changed, files already marked stay on the old one, as moved data of other kinds does.
+- A copy that fails leaves no marker; the file is offered again until it expires.
+
 ## Child protocol (protocol v1, `src/auth-mediation-protocol.mjs`)
 
 Root requests (up to 8 run side by side per channel and up to 256 are accepted in all, so a burst waits in order and is not answered "not running" (each audit line of a call carries `wait_ms`, the milliseconds it waited for a free slot); a long MCP run must not hold up the socket callers; admin verbs are serialized inside the child because they rewrite `policy.json`): `resolve {command[], cwd, via, args?, botId?, unit?, timeoutSec?}` (`mcp` requires `botId`) -> `{outcome, error?, env?, cache?, exit_code?, stdout?, stderr?, truncated?}` (`env` only for the two socket transports; the MCP path returns redacted run output); `admin {botId|cwd, verb, args?, program?}` (verbs grant, revoke, stop, resume, show, flush, import, audit, entry.set, token.set, token.clear; `program {path, sha256, sealed}` is the peer program the relay read) -> `{outcome, error?, count?, policy?}`; `status {}` -> `{state: 'ready'|'no-token'}`; `keyuse {action: wrap|unwrap|sign|sign-digest|ssh-identity|ssh-sign, name, data?, aad?, flags?, via?, cwd?, unit?}` (the caller is named by the transport: a caller socket's unit, the host socket's folder, or the container socket's peer folder) -> `{outcome, error?, data?}` (`data` is the only value that leaves: the wrapped blob or the unwrapped bytes, base64); `http {name, method, path, headers?, body?, timeoutSec?, via, cwd?, unit?, botId?}` -> `{outcome, error?, status?, headers?, body?, truncated?}`. `browserLogin.acquire {item, origin}` (internal caller only, F27) -> `{ok: true, username, password, totpCode}` or `{ok: false, outcome}`.

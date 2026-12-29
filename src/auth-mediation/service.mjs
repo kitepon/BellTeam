@@ -113,6 +113,10 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
       return { accepted: taken }
     },
     'provider-close': async ({ handle }) => { providers.get(handle)?.session.close(); return { closed: true } },
+    // Retention archive port (parent only; no audit line).
+    'retention.list': () => auditLog.retentionList(),
+    'retention.read': params => auditLog.retentionRead(params),
+    'retention.archived': params => auditLog.retentionArchived(params),
     maintainAudit: () => auditLog.maintain(),
     stopAudit: () => auditLog.stop(),
     closeProviders: () => { for (const entry of [...providers.values()]) entry.session.close() },
