@@ -1223,4 +1223,50 @@ Das möchte ich einrichten</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Offizielle Anmeldeseite wird vorbereitet…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Der BellTeam-Server läuft auf Mac, Windows-PC oder Linux. Ein Smartphone allein reicht nicht aus. Läuft der Server bereits, geben Sie die URL im vorherigen Bildschirm ein.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Die Serveranleitung, die Ersteinrichtung mit dem Assistenten, das Anzeigen und der Export sind kostenlos.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Löschen (Standard)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Aufbewahrungsdauer</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Chatverlauf</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Arbeitsordner</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>KI-Ausführungsprotokolle</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Heruntergeladene Bibliotheken und erzeugte Dateien</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Abgeschlossene Aufgaben</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} Tage</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Unbegrenzt</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Ältere Daten werden nach Ablauf der Frist unwiderruflich gelöscht.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Nach Ablauf der Frist werden die Daten an den Zielort kopiert und nach Prüfung der Kopie von diesem Server gelöscht. Heruntergeladene Bibliotheken und erzeugte Dateien werden ohne Kopie gelöscht. Wer auf den Zielort zugreifen kann, kann die Inhalte lesen. Die Kopie am Zielort ist möglicherweise die einzige verbleibende Kopie.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Ältere Chatverläufe werden nicht mehr angezeigt.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ungenutzte Arbeitsordner werden an den Zielort verschoben. Der Bot holt sie bei Bedarf zurück.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nichts gelöscht. Grund: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-Einstellungen</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Freigabename</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Benutzername</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Passwort</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Verbindung testen</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Einsatzbereit</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive-Einstellungen</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Anmelden</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Geben Sie auf der Anmeldeseite diesen Code ein: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Anmeldeseite öffnen</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Letzte Ausführung: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Gelöscht: {0} · Verschoben: {1} · Fehlgeschlagen: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Auf diesem Server sind die Einstellungen zur Datenaufbewahrung nicht verfügbar.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Wird geladen…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Einstellungen konnten nicht geladen werden: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Kein Zielort festgelegt</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Zielort nicht erreichbar</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Anmeldung am Zielort fehlgeschlagen</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Freigegebener Ordner nicht gefunden</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Der Zielort weicht vom ursprünglich festgelegten Zielort ab</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Warten auf Abschluss der Anmeldung</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Anmeldung abgelehnt</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Anmeldefrist abgelaufen</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Kein freier Speicherplatz am Zielort</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Schreiben am Zielort nicht möglich</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Die Kopie stimmt nicht mit dem Original überein</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Einstellungen zur Aufbewahrungsdauer nicht lesbar</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Fehler am Zielort</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Erst wenn Sie eine Methode wählen und speichern, wird etwas gelöscht.</value></data>
 </root>

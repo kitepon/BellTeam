@@ -1223,4 +1223,50 @@
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>అధికారిక లాగిన్ స్క్రీన్‌ను సిద్ధం చేస్తోంది…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam సర్వర్ Mac, Windows PC లేదా Linuxలో నడుస్తుంది (ఫోన్‌లో మాత్రమే నడవదు). ఇప్పటికే నడుస్తుంటే మునుపటి స్క్రీన్‌లో URLను నమోదు చేయండి.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>సర్వర్ ఇన్‌స్టాలేషన్ గైడ్, మార్గదర్శితో తొలి సెటప్, వీక్షణ, ఎగుమతి ఉచితం</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>తొలగించు (డిఫాల్ట్)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>నిల్వ వ్యవధి</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>సంభాషణ చరిత్ర</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>పని ఫోల్డర్‌లు</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI అమలు రికార్డులు</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>డౌన్‌లోడ్ చేసిన లైబ్రరీలు, రూపొందించిన ఫైళ్లు</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>పూర్తయిన పనులు</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} రోజులు</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>గడువు లేదు</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>నిర్దేశిత వ్యవధి కంటే పాత డేటా తొలగించబడుతుంది. తిరిగి పొందలేరు.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>నిర్దేశిత వ్యవధి కంటే పాత డేటాను నిల్వ స్థానానికి కాపీ చేసి, ధృవీకరించిన తర్వాత ఈ సర్వర్ నుంచి తొలగిస్తాం. డౌన్‌లోడ్ చేసిన లైబ్రరీలను, రూపొందించిన ఫైళ్లను కాపీ చేయకుండానే తొలగిస్తాం. నిల్వ స్థానాన్ని తెరవగలవారు అందులోని సమాచారాన్ని చదవగలరు. అక్కడి కాపీ మాత్రమే మిగిలే అవకాశం ఉంది.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>పాత సంభాషణ చరిత్ర ఇకపై తెరపై కనిపించదు.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>వాడని పని ఫోల్డర్‌లను నిల్వ స్థానానికి తరలిస్తాం. అవసరమైనప్పుడు Bot వాటిని తిరిగి తెస్తుంది.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ఏదీ తొలగించలేదు. కారణం: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>సేవ్ చేయి</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS సెట్టింగ్‌లు</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>సర్వర్</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>షేర్ పేరు</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>ఫోల్డర్</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>వినియోగదారు పేరు</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>పాస్‌వర్డ్</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>కనెక్ట్ చేసి తనిఖీ చేయి</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>సిద్ధంగా ఉంది</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive సెట్టింగ్‌లు</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>సైన్ ఇన్ చేయి</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>సైన్ ఇన్ తెరపై ఈ కోడ్‌ను నమోదు చేయండి: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>సైన్ ఇన్ తెరను తెరువు</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>చివరి అమలు: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>తొలగించినవి {0}・తరలించినవి {1}・విఫలమైనవి {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>ఈ సర్వర్‌లో పాత డేటా సెట్టింగ్‌లు అందుబాటులో లేవు.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>లోడ్ అవుతోంది…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>సెట్టింగ్‌లను లోడ్ చేయలేకపోయాం: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>నిల్వ స్థానాన్ని సెట్ చేయలేదు</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>నిల్వ స్థానానికి కనెక్ట్ కాలేదు</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>నిల్వ స్థానానికి సైన్ ఇన్ విఫలమైంది</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>షేర్ చేసిన ఫోల్డర్ కనిపించలేదు</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>ఇది మొదట సెట్ చేసిన నిల్వ స్థానం కాదు</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>సైన్ ఇన్ పూర్తయ్యే వరకు వేచి చూస్తోంది</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>సైన్ ఇన్ తిరస్కరించబడింది</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>సైన్ ఇన్ గడువు ముగిసింది</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>నిల్వ స్థానంలో ఖాళీ లేదు</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>నిల్వ స్థానంలో రాయడం సాధ్యం కాలేదు</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>తనిఖీలో కాపీ సరిపోలలేదు</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>నిల్వ వ్యవధి సెట్టింగ్‌లను చదవలేకపోయాం</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>నిల్వ స్థానంలో లోపం సంభవించింది</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>విధానాన్ని ఎంచుకుని సేవ్ చేసే వరకు ఏదీ తొలగించబడదు.</value></data>
 </root>

@@ -1223,4 +1223,50 @@ Muốn cài cái này</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Đang chuẩn bị màn hình đăng nhập chính thức…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Máy chủ BellTeam chạy trên Mac, PC Windows hoặc Linux (không thể chạy chỉ bằng điện thoại). Nếu máy chủ đang chạy, hãy nhập URL ở màn hình trước.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Hướng dẫn cài máy chủ, thiết lập ban đầu với trợ lý, xem và xuất dữ liệu đều miễn phí</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Xóa (mặc định)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Thời gian lưu</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Lịch sử trò chuyện</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Thư mục làm việc</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Nhật ký chạy AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Thư viện đã tải và tệp tạo ra</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tác vụ đã hoàn tất</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} ngày</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Vô thời hạn</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Dữ liệu quá thời hạn lưu sẽ bị xóa. Không thể hoàn tác.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Dữ liệu quá thời hạn lưu sẽ được sao chép đến nơi lưu, kiểm tra rồi xóa khỏi máy chủ này. Thư viện đã tải và tệp tạo ra sẽ bị xóa mà không sao chép. Người có quyền truy cập nơi lưu có thể đọc nội dung. Bản sao ở nơi lưu có thể là bản duy nhất còn lại.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Lịch sử trò chuyện cũ sẽ không còn hiển thị.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Thư mục làm việc không dùng sẽ được chuyển đến nơi lưu. Bot sẽ chuyển về khi cần.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Chưa xóa gì. Lý do: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Cài đặt NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Máy chủ</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Tên chia sẻ</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Thư mục</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Tên người dùng</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Mật khẩu</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Kết nối và kiểm tra</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Cài đặt Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Đăng nhập</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Nhập mã này trên màn hình đăng nhập: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Mở màn hình đăng nhập</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Lần chạy cuối: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Đã xóa {0} · Đã chuyển {1} · Thất bại {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Máy chủ này không hỗ trợ cài đặt xử lý dữ liệu cũ.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Không thể tải cài đặt: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Chưa thiết lập nơi lưu</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Không thể kết nối đến nơi lưu</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Đăng nhập vào nơi lưu thất bại</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Không tìm thấy thư mục chia sẻ</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Nơi lưu khác với nơi đã thiết lập</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Đang chờ đăng nhập xong</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Yêu cầu đăng nhập bị từ chối</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Yêu cầu đăng nhập đã hết hạn</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Nơi lưu đã hết dung lượng</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Không thể ghi vào nơi lưu</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Bản sao không khớp với bản gốc</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Không thể đọc cài đặt thời gian lưu</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Đã xảy ra lỗi tại nơi lưu</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Chưa xóa gì cho đến khi bạn chọn cách và lưu.</value></data>
 </root>

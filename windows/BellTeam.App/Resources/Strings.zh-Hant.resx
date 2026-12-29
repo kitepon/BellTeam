@@ -1223,4 +1223,50 @@
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>正在準備官方登入畫面…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam 伺服器需在 Mac、Windows PC 或 Linux 上執行（無法僅靠手機執行）。若已啟動，請在上一個畫面輸入 URL。</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>伺服器安裝指南、由引導員協助的初始設定、瀏覽及匯出均免費</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>刪除（預設）</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>保留期限</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>對話記錄</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>工作資料夾</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI 執行記錄</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>已下載的程式庫與產出檔案</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>已完成的任務</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} 天</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>無期限</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>超過保留期限的資料將會刪除，且無法復原。</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>超過保留期限的資料會複製到儲存位置，確認後再從此伺服器刪除。已下載的程式庫與產出檔案會直接刪除，不會複製。能存取儲存位置的人都能讀取內容。儲存位置中的副本可能是唯一的備份。</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>舊對話記錄將不再顯示於畫面上。</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>未使用的工作資料夾會移至儲存位置。需要時 Bot 會將其移回。</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>未刪除任何資料。原因：{0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>儲存</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS 設定</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>伺服器</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>共用名稱</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>資料夾</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>使用者名稱</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>密碼</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>連線並確認</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>可使用</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive 設定</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>登入</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>請在登入畫面輸入此代碼：{0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>開啟登入畫面</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>上次執行：{0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>刪除 {0} 項・移動 {1} 項・失敗 {2} 項</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>此伺服器不支援舊資料保留設定。</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>載入中…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>無法載入設定：{0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>尚未設定儲存位置</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>無法連線至儲存位置</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>無法登入儲存位置</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>找不到共用資料夾</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>儲存位置與設定時不同</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>正在等候登入完成</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>登入遭拒</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>登入已逾時</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>儲存位置已無可用空間</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>無法寫入儲存位置</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>副本與原始資料不符</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>無法讀取保留期限設定</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>儲存位置發生錯誤</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>選擇方式並儲存前，不會刪除任何內容。</value></data>
 </root>

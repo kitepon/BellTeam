@@ -1223,4 +1223,50 @@ Jeg vil sette opp dette</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Klargjør den offisielle innloggingssiden…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam-serveren kjører på Mac, Windows-PC eller Linux (en mobil alene er ikke nok). Hvis serveren allerede kjører, skriver du inn URL-en på forrige skjerm.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Installasjonsveiledning for serveren, førstegangsoppsett med veilederen, visning og eksport er gratis</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Slett (standard)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Lagringstid</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Samtalelogg</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Arbeidsmapper</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>KI-kjøringslogger</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Nedlastede biblioteker og genererte filer</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Fullførte oppgaver</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} dager</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Uten tidsgrense</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Data som er eldre enn lagringstiden, slettes. Dette kan ikke angres.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data som er eldre enn lagringstiden, kopieres til lagringsstedet. Når kopien er kontrollert, slettes dataene fra denne serveren. Nedlastede biblioteker og genererte filer slettes uten å kopieres. Alle med tilgang til lagringsstedet kan lese innholdet. Kopien der kan bli den eneste gjenværende kopien.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Gamle samtaler vises ikke lenger på skjermen.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrukte arbeidsmapper flyttes til lagringsstedet. Boten henter dem tilbake ved behov.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ingenting er slettet. Årsak: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Lagre</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-innstillinger</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Delingsnavn</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Mappe</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Brukernavn</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Passord</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Koble til og test</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Klar til bruk</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive-innstillinger</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Logg på</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Skriv inn denne koden på påloggingssiden: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Åpne påloggingssiden</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Sist kjørt: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Slettet: {0} · Flyttet: {1} · Mislyktes: {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Innstillinger for gamle data er ikke tilgjengelige på denne serveren.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Laster inn…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Kunne ikke laste inn innstillingene: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Lagringssted er ikke angitt</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Kan ikke koble til lagringsstedet</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Pålogging på lagringsstedet mislyktes</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Fant ikke den delte mappen</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Lagringsstedet er forskjellig fra det som ble angitt</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Venter på at påloggingen skal fullføres</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Påloggingen ble avvist</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Tidsfristen for pålogging er utløpt</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Ingen ledig plass på lagringsstedet</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Kan ikke skrive til lagringsstedet</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Kopien samsvarte ikke med originalen</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Kan ikke lese innstillingene for lagringstid</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Det oppsto en feil på lagringsstedet</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Ingenting slettes før du har valgt en metode og lagret.</value></data>
 </root>

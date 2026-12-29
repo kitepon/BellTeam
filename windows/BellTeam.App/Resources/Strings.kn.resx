@@ -1223,4 +1223,50 @@
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>ಅಧಿಕೃತ ಲಾಗಿನ್ ಪರದೆಯನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>BellTeam ಸರ್ವರ್ Mac, Windows PC ಅಥವಾ Linuxನಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ (ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಸಾಧ್ಯವಿಲ್ಲ). ಈಗಾಗಲೇ ಚಾಲನೆಯಲ್ಲಿದ್ದರೆ ಹಿಂದಿನ ಪರದೆಯಲ್ಲಿ URL ನಮೂದಿಸಿ.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>ಸರ್ವರ್ ಸ್ಥಾಪನಾ ಮಾರ್ಗದರ್ಶಿ, ಮಾರ್ಗದರ್ಶಿಯೊಂದಿಗೆ ಆರಂಭಿಕ ಸೆಟಪ್, ವೀಕ್ಷಣೆ ಮತ್ತು ರಫ್ತು ಉಚಿತ.</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>ಅಳಿಸಿ (ಡೀಫಾಲ್ಟ್)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>ಉಳಿಸುವ ಅವಧಿ</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>ಸಂಭಾಷಣೆ ಇತಿಹಾಸ</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>ಕೆಲಸದ ಫೋಲ್ಡರ್‌ಗಳು</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI ಕಾರ್ಯಾಚರಣೆ ದಾಖಲೆಗಳು</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫೈಲ್‌ಗಳು</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>ಪೂರ್ಣಗೊಂಡ ಕಾರ್ಯಗಳು</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} ದಿನ</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>ಅವಧಿ ಮಿತಿ ಇಲ್ಲ</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗದು.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ನಕಲಿಸಿ, ಪರಿಶೀಲಿಸಿದ ಬಳಿಕ ಈ ಸರ್ವರ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫೈಲ್‌ಗಳನ್ನು ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಸಂಗ್ರಹ ಸ್ಥಳವನ್ನು ತೆರೆಯಬಲ್ಲವರು ಅದರಲ್ಲಿನ ಡೇಟಾವನ್ನು ಓದಬಹುದು. ಅಲ್ಲಿನ ಪ್ರತಿಯೇ ಉಳಿದಿರುವ ಏಕೈಕ ಪ್ರತಿಯಾಗಿರಬಹುದು.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>ಹಳೆಯ ಸಂಭಾಷಣೆ ಇತಿಹಾಸ ಇನ್ನು ಪರದೆಯಲ್ಲಿ ಕಾಣಿಸುವುದಿಲ್ಲ.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ಬಳಕೆಯಲ್ಲಿಲ್ಲದ ಕೆಲಸದ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಸರಿಸಲಾಗುತ್ತದೆ. ಅಗತ್ಯವಿದ್ದಾಗ Bot ಅವನ್ನು ಮರಳಿ ತರುತ್ತದೆ.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ಏನನ್ನೂ ಅಳಿಸಿಲ್ಲ. ಕಾರಣ: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>ಉಳಿಸಿ</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>NAS ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>ಸರ್ವರ್</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>ಹಂಚಿಕೆಯ ಹೆಸರು</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>ಫೋಲ್ಡರ್</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>ಬಳಕೆದಾರರ ಹೆಸರು</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>ಪಾಸ್‌ವರ್ಡ್</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>ಸಂಪರ್ಕಿಸಿ ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>ಬಳಕೆಗೆ ಸಿದ್ಧ</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Google Drive ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>ಸೈನ್ ಇನ್</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಪರದೆಯಲ್ಲಿ ಈ ಕೋಡ್ ನಮೂದಿಸಿ: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಪರದೆ ತೆರೆಯಿರಿ</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>ಕೊನೆಯ ಕಾರ್ಯಾಚರಣೆ: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>ಅಳಿಸಿದ್ದು {0} · ಸರಿಸಿದ್ದು {1} · ವಿಫಲ {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಹಳೆಯ ಡೇಟಾದ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳವನ್ನು ಹೊಂದಿಸಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಸೈನ್ ಇನ್ ವಿಫಲವಾಗಿದೆ</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>ಹಂಚಿದ ಫೋಲ್ಡರ್ ಕಂಡುಬಂದಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>ಈ ಸಂಗ್ರಹ ಸ್ಥಳವು ಮೊದಲು ಹೊಂದಿಸಿದ್ದಕ್ಕಿಂತ ಭಿನ್ನವಾಗಿದೆ</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಪೂರ್ಣಗೊಳ್ಳಲು ಕಾಯಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ನಿರಾಕರಿಸಲಾಗಿದೆ</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>ಸೈನ್ ಇನ್ ಅವಧಿ ಮುಗಿದಿದೆ</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳದಲ್ಲಿ ಖಾಲಿ ಜಾಗವಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಬರೆಯಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಿದಾಗ ಪ್ರತಿ ಮೂಲಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗಲಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>ಉಳಿಸುವ ಅವಧಿಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳದಲ್ಲಿ ದೋಷ ಸಂಭವಿಸಿದೆ</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>ವಿಧಾನವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ಉಳಿಸುವವರೆಗೆ ಏನನ್ನೂ ಅಳಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
 </root>

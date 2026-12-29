@@ -7,7 +7,7 @@ namespace BellTeam.Core;
 
 public enum SettingsTone { Gray, Green, Violet, Orange, Red }
 
-public enum SettingsPage { Profile, Ai, Summary, Terminals, Exclusions, OnePassword, Notifications, Rules, RatchetRules, JobTitles, Features, Integrations, Mcp, Advanced, Memory, Connection, Display, Billing, Update, About, Stop }
+public enum SettingsPage { Profile, Ai, Summary, Terminals, Exclusions, OnePassword, Notifications, Rules, RatchetRules, JobTitles, Features, Integrations, Mcp, Advanced, Memory, Connection, Display, Billing, Update, About, Stop, Retention }
 
 public sealed record SettingsSection(string? Heading, SettingsPage[] Pages);
 
@@ -42,7 +42,7 @@ public static class SettingsPages
         SettingsPage.OnePassword => "1Password", SettingsPage.Notifications => CoreStrings.SettingsStatus_Title_6, SettingsPage.Rules => CoreStrings.SettingsStatus_Title_7, SettingsPage.RatchetRules => CoreStrings.SettingsStatus_Title_15, SettingsPage.JobTitles => CoreStrings.SettingsStatus_Title_JobTitles, SettingsPage.Features => CoreStrings.SettingsStatus_Title_8,
         SettingsPage.Integrations => CoreStrings.SettingsStatus_Title_16, SettingsPage.Mcp => "MCP", SettingsPage.Advanced => CoreStrings.SettingsStatus_Title_17, SettingsPage.Memory => CoreStrings.SettingsStatus_Title_Memory,
         SettingsPage.Connection => CoreStrings.SettingsStatus_Title_9, SettingsPage.Display => CoreStrings.SettingsStatus_Title_10, SettingsPage.Billing => CoreStrings.SettingsStatus_Title_11, SettingsPage.Update => CoreStrings.SettingsStatus_Title_12,
-        SettingsPage.About => CoreStrings.SettingsStatus_Title_13, _ => CoreStrings.SettingsStatus_Title_14
+        SettingsPage.About => CoreStrings.SettingsStatus_Title_13, SettingsPage.Retention => CoreStrings.SettingsStatus_Title_Retention, _ => CoreStrings.SettingsStatus_Title_14
     };
     // The calm line: shown while the live state is not known yet, or when an older server does not return the item's data.
     public static string Detail(this SettingsPage page) => page switch
@@ -67,6 +67,7 @@ public static class SettingsPages
         SettingsPage.Billing => CoreStrings.SettingsStatus_Detail_12,
         SettingsPage.Update => CoreStrings.SettingsStatus_Detail_13,
         SettingsPage.About => CoreStrings.SettingsStatus_Detail_14,
+        SettingsPage.Retention => CoreStrings.SettingsStatus_Detail_Retention,
         _ => CoreStrings.SettingsStatus_Detail_15
     };
 }

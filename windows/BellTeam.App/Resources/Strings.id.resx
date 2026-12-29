@@ -1223,4 +1223,50 @@ Mau siapkan ini</value></data>
   <data name="Onboarding_PreparingLogin" xml:space="preserve"><value>Menyiapkan halaman masuk resmi…</value></data>
   <data name="ServerGuide_Prerequisite" xml:space="preserve"><value>Server BellTeam berjalan di Mac, PC Windows, atau Linux (tidak bisa di ponsel saja). Jika sudah berjalan, masukkan URL di layar sebelumnya.</value></data>
   <data name="FirstScreen_FreeScope" xml:space="preserve"><value>Panduan instalasi server, penyiapan awal bersama pemandu, akses baca, dan ekspor tersedia gratis</value></data>
+  <data name="Retention_Delete" xml:space="preserve"><value>Hapus (default)</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>Masa simpan</value></data>
+  <data name="Retention_Kind_chat" xml:space="preserve"><value>Riwayat percakapan</value></data>
+  <data name="Retention_Kind_workdirs" xml:space="preserve"><value>Folder kerja</value></data>
+  <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Log eksekusi AI</value></data>
+  <data name="Retention_Kind_projects" xml:space="preserve"><value>Pustaka unduhan dan berkas hasil</value></data>
+  <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tugas selesai</value></data>
+  <data name="Retention_DayCount" xml:space="preserve"><value>{0} hari</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Tanpa batas</value></data>
+  <data name="Retention_DeleteNote" xml:space="preserve"><value>Data yang melewati masa simpan akan dihapus. Tindakan ini tidak dapat dibatalkan.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melewati masa simpan akan disalin ke lokasi tujuan, lalu dihapus dari server ini setelah salinan diverifikasi. Pustaka unduhan dan berkas hasil akan dihapus tanpa disalin. Siapa pun yang dapat mengakses lokasi tujuan bisa membaca isinya. Salinan di lokasi tujuan mungkin menjadi satu-satunya cadangan.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>Riwayat percakapan lama tidak akan ditampilkan lagi.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindahkan ke lokasi tujuan. Bot akan mengembalikannya saat diperlukan.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Tidak ada yang dihapus. Alasan: {0}</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="Retention_NasHeader" xml:space="preserve"><value>Pengaturan NAS</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Nama folder bersama</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nama pengguna</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Kata sandi</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Hubungkan dan periksa</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>Siap digunakan</value></data>
+  <data name="Retention_DriveHeader" xml:space="preserve"><value>Pengaturan Google Drive</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Masuk</value></data>
+  <data name="Retention_SignInCode" xml:space="preserve"><value>Masukkan kode ini di layar masuk: {0}</value></data>
+  <data name="Retention_OpenSignIn" xml:space="preserve"><value>Buka layar masuk</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Eksekusi terakhir: {0}</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Dihapus {0} · Dipindahkan {1} · Gagal {2}</value></data>
+  <data name="Retention_NotFound" xml:space="preserve"><value>Pengaturan data lama tidak tersedia di server ini.</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>Memuat…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>Gagal memuat pengaturan: {0}</value></data>
+  <data name="Retention_Reason_not_configured" xml:space="preserve"><value>Lokasi tujuan belum diatur</value></data>
+  <data name="Retention_Reason_unreachable" xml:space="preserve"><value>Tidak dapat terhubung ke lokasi tujuan</value></data>
+  <data name="Retention_Reason_auth_failed" xml:space="preserve"><value>Gagal masuk ke lokasi tujuan</value></data>
+  <data name="Retention_Reason_share_not_found" xml:space="preserve"><value>Folder bersama tidak ditemukan</value></data>
+  <data name="Retention_Reason_marker_missing" xml:space="preserve"><value>Lokasi tujuan berbeda dari yang diatur sebelumnya</value></data>
+  <data name="Retention_Reason_sign_in_pending" xml:space="preserve"><value>Menunggu proses masuk selesai</value></data>
+  <data name="Retention_Reason_sign_in_denied" xml:space="preserve"><value>Permintaan masuk ditolak</value></data>
+  <data name="Retention_Reason_sign_in_expired" xml:space="preserve"><value>Waktu untuk masuk telah habis</value></data>
+  <data name="Retention_Reason_destination_full" xml:space="preserve"><value>Lokasi tujuan penuh</value></data>
+  <data name="Retention_Reason_write_refused" xml:space="preserve"><value>Tidak dapat menulis ke lokasi tujuan</value></data>
+  <data name="Retention_Reason_copy_mismatch" xml:space="preserve"><value>Salinan tidak cocok dengan data asli</value></data>
+  <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Pengaturan masa simpan tidak dapat dibaca</value></data>
+  <data name="Retention_Reason_failed" xml:space="preserve"><value>Terjadi kesalahan di lokasi tujuan</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Tidak ada yang dihapus hingga Anda memilih metode dan menyimpannya.</value></data>
 </root>

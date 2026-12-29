@@ -242,7 +242,7 @@ public sealed class SettingsStatusTests
     [Fact]
     public void PagesKeepTheMacOrderAndWording()
     {
-        Assert.Equal(21, Enum.GetValues<SettingsPage>().Length);
+        Assert.Equal(22, Enum.GetValues<SettingsPage>().Length);
         Assert.Equal("メモリ制御", SettingsPage.Memory.Title()); // a sub-page of 詳細設定, not a row of the list
         Assert.DoesNotContain(SettingsPage.Memory, SettingsPages.Groups.SelectMany(group => group));
         Assert.Equal(["チームの決まり", "禁止ルール", "役職"], SettingsPages.Groups[0].Select(SettingsPages.Title));

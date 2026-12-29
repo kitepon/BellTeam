@@ -1227,4 +1227,54 @@
   <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam சர்வர் Mac・Windows PC・Linux-இல் இயங்கும் (மொபைலில் மட்டும் இயங்காது). ஏற்கெனவே இயங்கினால் முந்தைய திரையில் URL-ஐ உள்ளிடுங்கள்.</value></data>
   <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>PC-ஐ இயக்கக்கூடிய AI-க்கு (Claude Code・Codex・Cursor போன்றவை) கொடுத்து தொடங்குங்கள்; காட்டப்படும் URL-ஐ முந்தைய திரையில் உள்ளிடுங்கள்.</value></data>
   <data name="AccountGate_FreeCaption" xml:space="preserve"><value>சர்வர் நிறுவல் வழிகாட்டி, வழிகாட்டியுடன் தொடக்க அமைப்பு, பார்வை மற்றும் ஏற்றுமதி இலவசம்</value></data>
+  <data name="Retention_Title" xml:space="preserve"><value>பழைய தரவு</value></data>
+  <data name="Retention_Detail" xml:space="preserve"><value>சேமிப்புக் காலமும் இலக்கும்</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>ஏற்றுகிறது…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>படிக்க முடியவில்லை. {0}</value></data>
+  <data name="Retention_DeleteChoice" xml:space="preserve"><value>நீக்கு</value></data>
+  <data name="Retention_NasChoice" xml:space="preserve"><value>NAS-க்கு மாற்று</value></data>
+  <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive-க்கு மாற்று</value></data>
+  <data name="Retention_DeleteText" xml:space="preserve"><value>காலத்தைவிடப் பழைய தரவு நீக்கப்படும். மீட்டெடுக்க முடியாது.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>காலத்தைவிடப் பழைய தரவு சேமிப்பிடத்திற்கு நகலெடுக்கப்பட்டு, சரிபார்த்த பின் இந்தச் சர்வரிலிருந்து நீக்கப்படும். பதிவிறக்கிய நூலகங்களும் உருவாக்கங்களும் நகலெடுக்காமல் நீக்கப்படும். சேமிப்பிடத்தை அணுகுபவர்கள் அதன் உள்ளடக்கத்தைப் படிக்கலாம். சேமிப்பிட நகல் மட்டுமே ஒரே காப்பாக இருக்கக்கூடும்.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>பழைய உரையாடல் வரலாறு திரையில் காட்டப்படாது.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>பயன்பாட்டில் இல்லாத பணிக் கோப்புறைகள் சேமிப்பிடத்திற்கு மாற்றப்படும். தேவைப்பட்டால் Bot அவற்றை மீட்டெடுக்கும்.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>எதுவும் நீக்கப்படவில்லை. காரணம்: {0}</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>ஒரு முறையைத் தேர்ந்தெடுத்துச் சேமிக்கும் வரை எதுவும் நீக்கப்படாது.</value></data>
+  <data name="Retention_Periods" xml:space="preserve"><value>சேமிப்புக் காலம்</value></data>
+  <data name="Retention_KindChat" xml:space="preserve"><value>உரையாடல் வரலாறு</value></data>
+  <data name="Retention_KindWorkdirs" xml:space="preserve"><value>பணிக் கோப்புறைகள்</value></data>
+  <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI இயக்கப் பதிவுகள்</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>நூலகங்களும் உருவாக்கங்களும்</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>திட்ட வரைபடம்</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>{0} நாட்கள்</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>வேண்டாம்</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>சர்வர்</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>பகிர்ந்த கோப்புறை</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>கோப்புறை</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>பயனர்பெயர்</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>கடவுச்சொல்</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>இணைத்து அமை</value></data>
+  <data name="Retention_Connecting" xml:space="preserve"><value>இணைப்பைச் சரிபார்க்கிறது…</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>சேமிப்பிடத்தைப் பயன்படுத்தலாம்</value></data>
+  <data name="Retention_Invalid" xml:space="preserve"><value>உள்ளிட்டதைச் சரிபார்க்கவும்</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Google மூலம் உள்நுழை</value></data>
+  <data name="Retention_SignInStep" xml:space="preserve"><value>அடுத்த பக்கத்தைத் திறந்து, குறியீட்டை உள்ளிடவும்.</value></data>
+  <data name="Retention_OpenPage" xml:space="preserve"><value>பக்கத்தைத் திற</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>சேமி</value></data>
+  <data name="Retention_Saved" xml:space="preserve"><value>சேமிக்கப்பட்டது</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>கடைசி இயக்கம்</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>நீக்கியவை {0} · மாற்றியவை {1} · தோல்வி {2}</value></data>
+  <data name="Retention_not_configured" xml:space="preserve"><value>சேமிப்பிடம் அமைக்கப்படவில்லை</value></data>
+  <data name="Retention_unreachable" xml:space="preserve"><value>சேமிப்பிடத்தை இணைக்க முடியவில்லை</value></data>
+  <data name="Retention_auth_failed" xml:space="preserve"><value>சேமிப்பிட உள்நுழைவு தோல்வியடைந்தது</value></data>
+  <data name="Retention_share_not_found" xml:space="preserve"><value>பகிர்ந்த கோப்புறை கிடைக்கவில்லை</value></data>
+  <data name="Retention_marker_missing" xml:space="preserve"><value>அமைத்த சேமிப்பிடம் இதுவல்ல</value></data>
+  <data name="Retention_sign_in_pending" xml:space="preserve"><value>உள்நுழைவு முடியக் காத்திருக்கிறது</value></data>
+  <data name="Retention_sign_in_denied" xml:space="preserve"><value>உள்நுழைவு மறுக்கப்பட்டது</value></data>
+  <data name="Retention_sign_in_expired" xml:space="preserve"><value>உள்நுழைவு காலாவதியானது</value></data>
+  <data name="Retention_destination_full" xml:space="preserve"><value>சேமிப்பிடத்தில் இடமில்லை</value></data>
+  <data name="Retention_write_refused" xml:space="preserve"><value>சேமிப்பிடத்தில் எழுத முடியவில்லை</value></data>
+  <data name="Retention_copy_mismatch" xml:space="preserve"><value>நகல் சரிபார்ப்பு பொருந்தவில்லை</value></data>
+  <data name="Retention_policy_unreadable" xml:space="preserve"><value>சேமிப்புக் கால அமைப்பைப் படிக்க முடியவில்லை</value></data>
+  <data name="Retention_failed" xml:space="preserve"><value>சேமிப்பிடத்தில் பிழை ஏற்பட்டது</value></data>
 </root>
