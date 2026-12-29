@@ -1287,6 +1287,41 @@ test('core: callers of one chart at one token share one display read, and one ca
   assert.deepEqual([started, killed], [1, 0])
 })
 
+test('core: a chart deadline that passes before the display read starts no child (Eternity D1)', async () => {
+  const x = rig({ chartDeadlineMs: 20 })
+  await x.chart()
+  const sources = x.cli.sources
+  x.cli.sources = async ids => { await new Promise(resolve => setTimeout(resolve, 60)); return sources.call(x.cli, ids) }
+  x.cli.tokens.alpha = 2
+  const before = x.count(READ)
+  assert.deepEqual((await x.chart()).degraded, ['lattice-read'])
+  await new Promise(resolve => setTimeout(resolve, 80)) // an unhandled rejection here would fail the run
+  assert.equal(x.count(READ), before)
+})
+
+test('core: a late joiner of a slow read keeps the re-read gap of the whole read (Eternity D2)', async () => {
+  const x = rig()
+  await x.chart()
+  const run = x.cli.run
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  x.cli.run = async call => { if (call.args.join(' ') === READ) await gate; return run(call) }
+  const tick = () => new Promise(resolve => setImmediate(resolve))
+  x.cli.tokens.alpha = 2
+  const first = x.chart()
+  await tick(); await tick()
+  x.clock.now += 30_000
+  const late = x.core['tasks.state']({ taskKeys: ['alpha/p1/t1'] }, x.effect)
+  await tick(); await tick()
+  release()
+  await Promise.all([first, late])
+  const reads = x.count(READ)
+  x.cli.tokens.alpha = 3
+  x.clock.now += 20_000
+  await x.core.refresh({ projectIds: ['alpha'] }, x.effect)
+  assert.equal(x.count(READ), reads)
+})
+
 test('core: a chart read answers at its deadline, degraded, and cancels its own display read (d0a42588)', async () => {
   const x = rig({ chartDeadlineMs: 20 })
   assert.equal((await x.chart()).degraded.length, 0)
