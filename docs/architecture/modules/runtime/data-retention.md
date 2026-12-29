@@ -172,7 +172,7 @@ A digest recorded and verified for an unchanged source is not copied again. The 
 
 ### Destination unavailable and a full disk
 
-In move mode, while the destination is away, nothing is deleted in any class, `projects` included. The Owner is told once when the destination becomes unavailable, and again when free space falls below 10%. Settings shows the last successful run, bytes waiting and free space. The next timer run retries. BellTeam never switches to delete by itself: if the disk fills, saving data fails, and the choices are to reconnect, pick another destination, or confirm delete.
+In move mode, while the destination is away, nothing is deleted in any class, `projects` included. The Owner is told once when the destination becomes unavailable, and again when free space falls below 10%. Settings shows the last successful run, bytes waiting and free space. The next timer run retries. BellTeam never switches to delete by itself: if the disk fills, saving data fails, and the choices are to reconnect, pick another destination, or choose delete.
 
 ## Destinations
 
