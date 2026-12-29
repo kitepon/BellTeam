@@ -64,7 +64,8 @@ const server = createServer(async (request, response) => {
     }
     initial(); return json({ ok: true })
   }
-  if (path === '/test/proof') return json({ writes, setupWrites, setupReads, heldSetupReads: heldSetup.length,
+  // instance: which fixture process answered, because another server can hold the same port on the other address.
+  if (path === '/test/proof') return json({ instance: process.pid, writes, setupWrites, setupReads, heldSetupReads: heldSetup.length,
     harnessReads, heldHarnessReads: heldHarness.length })
   if (path === '/test/setup/hold') { holdNextSetup = true; return json({ ok: true }) }
   if (path === '/test/setup/set-complete') { setupStatus = 'authenticated'; return json({ ok: true }) }
