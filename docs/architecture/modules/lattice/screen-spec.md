@@ -16,7 +16,7 @@ Units: `pt` = SwiftUI points = CSS px = WinUI effective pixels. Times in ms. Use
 | **過去ログ** (Owner 2026-11-12) | Third view of the ツリー / 担当 / 過去ログ switch. Every finished card (`done` / `retired`, archived or not), newest `doneAt` first, under JST day headings (今日 / 昨日 / M月D日): state glyph, title, owner face + name (owner rule), finish time HH:MM. Tap opens 詳細. Empty: まだ終わった工程はありません。 The switch shows the count (過去ログ N).  **Closed trees (a457, Owner 2026-11-19 via Tronie: 「既に閉じてるツリーを読むのもやめたらいい」; contract: README `history` route and snapshot `history`)**: the snapshot holds only open trees, so the list is the finished cards of the snapshot plus the finished cards of closed trees, which the app reads from `GET /api/lattice/charts/:id/history` ONLY when 過去ログ is opened (first page on opening, the next page when the list scrolls to its end while `next` is not null; rows merge newest `doneAt` first, a card already in the snapshot is not shown twice; while a page loads the rows already known stay and a small spinner row ends the list; a failed page shows one plain row 「続きを読めませんでした。」 with 読み直す, the rest of the list stays; a 404 from an older server shows only the snapshot's rows). The switch count = finished cards of the snapshot + `history.closed` (missing = 0), so it needs no request. 詳細 of a history row opens the card as the page sent it (no 前の工程 links: a closed tree's edges are not read). The ツリー and 担当 views, counts, 段 and edges are unchanged.|
 | **ブロック一覧** (stops) | Every stop on every chart with 外す (Owner only). Reached from 一覧. Detail in the section ブロック一覧 below |
 | **接続** (formerly 待ちの流れ; a161) | The panel of 他条件に接続 and 優先接続, rows oldest first; rows, empty text and wording are in the section [接続 and ブロック](#接続-and-ブロック-a161). iPhone: these rows come first, as a horizontal card pager above the chart. |
-| **詳細** (card detail) | Sheet over the chart: title, state badge + producer, 設計メモ (`designMemo`, Markdown as plain text), 終了条件, 前の工程 / 次の工程 with their states (tappable; 次の工程 also lists the tasks of other charts that wait on this card, [below](#詳細-次の工程-and-the-waiters-2026-11-28)), 着手 time. A predecessor on another chart (task a60) is listed in 前の工程 with its chart name (「<chart name>の工程表」); tapping it opens that chart at that card. It is never drawn on the canvas or in ツリー (no line leaves the chart). No notes in v1. |
+| **詳細** (card detail) | Sheet over the chart, never taller than the screen: a fixed header and a scrolling body, ordered いま / 終了条件 / 設計メモ / 前後の工程 / 記録 ([layout](#詳細-layout-and-order-2026-12-29)). 前の工程 / 次の工程 show their states and are tappable; 次の工程 also lists the tasks of other charts that wait on this card ([below](#詳細-次の工程-and-the-waiters-2026-11-28)). A predecessor on another chart (task a60) is listed in 前の工程 with its chart name (「<chart name>の工程表」); tapping it opens that chart at that card. It is never drawn on the canvas or in ツリー (no line leaves the chart). No notes in v1. |
 
 ### Structure layout (ツリー, task a98)
 
@@ -119,7 +119,7 @@ Every button leads to exactly one next view; every failure view says what happen
 | 工程表 | tap a member in the rail | highlight that member's cards and waits, dim the rest; tap again or tap empty canvas -> clear |
 | 接続 row | 会話を開く | the producer's chat (existing chat screen); back returns to this 工程表 |
 | 接続 row | 工程へ移動 | canvas scrolls/zooms to the awaited card and opens its 詳細; an awaited card on another chart opens that chart at it |
-| 詳細 of an Owner-lane card (`producer` is `owner`) | (shown by itself, no tap) | The app asks the Approval Box extension `GET /api/approvals/by-task?project=<chartId>&plan=<plan>&task=<taskId>` once when the 詳細 opens (not on every snapshot). 200 `{decisionId, status: pending\|held\|answered\|cancelled, title}` -> a 決裁 block under 終了条件: the decision's own `title` (as Approval Box has it) and its state in words 待ち / 保留 / 回答済み / 取り下げ, and the button 決裁を開く. 404, 401, 503, network, bad JSON, or no extension -> no block and nothing else changes (no message, no retry: the next 詳細 asks again). The id never shows |
+| 詳細 of an Owner-lane card (`producer` is `owner`) | (shown by itself, no tap) | The app asks the Approval Box extension `GET /api/approvals/by-task?project=<chartId>&plan=<plan>&task=<taskId>` once when the 詳細 opens (not on every snapshot). 200 `{decisionId, status: pending\|held\|answered\|cancelled, title}` -> a 決裁 row (in [いま, or in 記録 for a finished card](#詳細-layout-and-order-2026-12-29)): the decision's own `title` (as Approval Box has it; it can be empty, then only the state shows) and its state in words 待ち / 保留 / 回答済み / 取り下げ, and the button 決裁を開く. 404, 401, 503, network, bad JSON, or no extension -> no block and nothing else changes (no message, no retry: the next 詳細 asks again). The id never shows |
 | 詳細 | 決裁を開く | The extension's 決裁箱 screen with that decision's 詳細 selected (Apple route `approvals/<decisionId>`; Web: the 工程表 dialog closes and the hash becomes `#approvals/<decisionId>`; Windows/Linux: the extension's window). Delta owns that screen and its way back (工程表で見る) |
 | 詳細 | tap 前の工程 / 次の工程 item | 詳細 of that card, canvas follows; an item on another chart (a predecessor of another chart, or a waiter) opens that chart and its 詳細 (back to the first chart: the chart switcher) |
 | 詳細 | close / swipe down / Esc | 工程表, same scroll position |
@@ -227,6 +227,88 @@ Re-reads: on open, 読み直す / pull-to-refresh, after every 外す answer (an
 
 Accessibility: each row is one element 「ブロック、<title>、<chart name>、担当 <lane>、理由 <reason>、<ブロックした人>が<時刻>にブロックしました」 with the action 外す; the confirm step moves focus to its 外す, やめる returns focus to the row's 外す.
 
+## 詳細: layout and order (2026-12-29)
+
+Owner 2026-12-29: a large task must not run off the screen, and 詳細 must read in the order a person needs it, not as a flat list of fields. Windows, Linux, Android and Apple build the same rules; the apps use only what the snapshot already carries (no contract change, no new request).
+
+### Box
+
+| Surface | Size and place |
+| --- | --- |
+| Windows, Linux (wide) | Right side of the chart area, 12 from its top and bottom edges. Width 400, or the area's width less 24 if smaller. Height follows the content and stops at the area's height |
+| Mac, iPad (wide) | Same rule, width 350, 16 from the edges |
+| Android, and any chart area under 424 wide | Covers the chart area (full width and height, 8 from the edges); no card-to-sheet growth is required |
+| iPhone flow (Apple) | The native sheet with its three heights (160 / medium / large) |
+
+The panel is two parts. The **header** never scrolls. The **body** is the only scrolling area: vertical only, never sideways, its last item always reachable, and scrolling inside it never moves the chart behind. Follow window resize, rotation, the on-screen keyboard and safe areas.
+
+### Header (fixed)
+
+1. State glyph + badge; close button (not on the iPhone sheet, which is swiped down).
+2. Title, at most 3 lines, then an ellipsis; tapping the title shows all of it, and an opened title longer than half the panel scrolls inside the header.
+3. Owner face + name; 会話を開く when that owner can be chatted with.
+
+The header takes at most half of the panel, also with larger system text. When it would take more, the title is clamped to fewer lines, down to 1; at the iPhone 160 height the badge and owner share one row, the title is 1 line, and 会話を開く moves to the top of the body.
+
+### Body, in this order
+
+| # | Section | Content | Folding |
+| --- | --- | --- | --- |
+| 1 | **いま** | Why it is where it is and what happens next ([below](#いま-block)). A tinted card, always first | never folded; a reason text over 6 lines is clamped with すべて表示 |
+| 2 | 終了条件 | `doneCondition`, selectable | clamped at 6 lines, すべて表示 / 閉じる |
+| 3 | 設計メモ | `designMemo`, Markdown as plain text, selectable | clamped at 6 lines, すべて表示 / 閉じる |
+| 4 | 前後の工程 | One disclosure row 「前の工程 N ・ 次の工程 N」 (次 counts the waiters). Inside: the 前の工程 list, then the 次の工程 list with the waiters | **folded** when the panel opens |
+| 5 | 記録 | 着手 time; 終了 time (`doneAt`) for a finished card; muted text. On a `done` or `retired` Owner-lane card, also the 決裁 row (title, state, 決裁を開く) | shown |
+
+A section with nothing to show is not drawn (no 「なし」 rows). "すべて表示" appears only when the text is actually longer than the clamp.
+
+### いま block
+
+A `done` card shows 「終わりました」 with the `doneAt` time and a `retired` card 「取り下げられました」; nothing else in this block (its 決裁 row is in 記録). Otherwise show every part that applies, in this order. The **headline** is that of the first part that has one.
+
+| Part | Applies when | Headline and content |
+| --- | --- | --- |
+| ブロック | state `blocked` | 「ブロックされています」 and `blockedReason` in full (clamp above), selectable |
+| 決裁 | the decision block of an Owner-lane card exists (User path) | headline 「決裁を待っています」 only for 待ち / 保留. The decision's title, its state, 決裁を開く |
+| 前工程 | a same-chart predecessor is neither `done` nor `retired` | 「前の工程が終わるのを待っています」 and those cards as tappable rows: the first 3, then 「ほか N 件」 which unfolds the rest |
+| 接続 | open `task` or `schedule` entries in `connections` | 「接続を待っています」; one row per entry, oldest first (the first 3, then 「ほか N 件」 which unfolds the rest), with the words of the [接続 panel](#接続-and-ブロック-a161), the entry's reason (2 lines), and for a task entry a tap that opens that chart at that card |
+| 優先接続 | open `priority` entries | one muted line each, the panel's words; never a headline |
+| 次の一手 | none of ブロック / 決裁 (待ち, 保留) / 前工程 / 接続 applies | `in-progress`: the state text (「作業中」 and since when). `ready` (only Lattice says a task can start; the apps never work it out): Owner lane 「<owner name>の対応を待っています」, another owner 「着手できます」, no owner 「担当が決まれば着手できます」. `pending`: 「まだ始まっていません」 (the owner is in the header; no claim that it can start) |
+
+### Data flow
+
+```mermaid
+flowchart LR
+  SSE["snapshot (SSE)\ncards, edges, externals, members"] --> Model["app Detail(snapshot, cardId) - pure"]
+  Hist["history page (closed trees)"] --> Model
+  Decision["GET /api/approvals/by-task\nOwner-lane card only, once per open"] --> Panel
+  Model --> Panel["詳細 panel: header + body"]
+  UI["UI state: scroll offset, opened sections"] <--> Panel
+```
+
+The panel owns only its UI state (scroll offset, what is unfolded, and the last drawn card). Nothing is saved.
+
+### Panel states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Closed
+  Closed --> Open: tap a card (top, all folded)
+  Open --> Open: unfold / fold (scroll kept)
+  Open --> Open: new snapshot or decision arrives for the same card (scroll, unfolded sections, text selection and keyboard focus kept)
+  Open --> Open: tap a linked card (that card, top, all folded)
+  Open --> Open: the card is no longer in the snapshot or the loaded history (keep what was last shown)
+  Open --> Closed: close / swipe down / Esc / Android Back
+```
+
+The card is looked up in the snapshot plus the loaded history pages; one that disappears (for example, the last task of a tree finishes) stays as last shown until the reader closes it. On Android, Back closes 詳細 first and leaves 工程表 only on the next press. A new snapshot must not rebuild the panel in a way that jumps back to the top, folds what the reader opened, or drops their selection or focus. A read failure keeps the panel on the last good snapshot (the chart's banner says so).
+
+### Check on each platform
+
+Reproduce the overflow on the platform before changing it: the Mac/iPad panel has no scroll view, while the Windows and Linux bodies already have one, so their cause must be seen on a running app.
+
+With a card that has a 3-line-plus title, a memo of 200 lines, a long blocked reason and 20 predecessors, at the smallest window the app allows (phones: portrait and landscape): the header stays, the panel stays inside the screen, the last row is reachable, and the reading place survives a snapshot update. Screen readers reach close first, and each disclosure says whether it is open.
+
 ## 詳細: 次の工程 and the waiters (2026-11-28)
 
 Tronie ruling (Owner agreed 2026-11-28): the task a 他条件に接続 points at shows who waits on it, the same way a task shows its successors. Same on every platform (Apple, Web, Windows, Linux): the apps draw only what the card carries and recompute nothing.
@@ -234,7 +316,7 @@ Tronie ruling (Owner agreed 2026-11-28): the task a 他条件に接続 points at
 | Part | Rule |
 | --- | --- |
 | Data | The card's `waiters[]` ([README](README.md#projection-rules-projectionmjs), L27; Lattice's K11 (b)): `{ref, reason, since}`, `ref` = an `externals[]` entry (title, chart name, producer, state, finished). Missing or empty = none; a client without the field shows 次の工程 as today |
-| Where | In 詳細, under 次の工程, AFTER the same-chart successors (edges), oldest `since` first. The heading and the row style are the 次の工程 ones. No new panel, no canvas line, no 接続 chip or counter (those count the card's own open entries), nothing in ツリー / 担当 / 過去ログ |
+| Where | In 詳細, in the 次の工程 list of 前後の工程, AFTER the same-chart successors (edges), oldest `since` first. The heading and the row style are the 次の工程 ones. No new panel, no canvas line, no 接続 chip or counter (those count the card's own open entries), nothing in ツリー / 担当 / 過去ログ |
 | Row | The waiter's title (else 「ほかの工程表の工程」), under it 「<chart name>の工程表」 (else ほかの工程表), its producer's face and name, its state; the `reason` as one muted line (as written). A `done` waiter reads as done; a `retired` one is not sent, so never shown. State unknown (`null`): 読めていません |
 | Tap | Opens that chart at that card with its 詳細 (the existing external-item route; back: the chart switcher) |
 | Live | A new, settled or reopened waiter, and a waiter's title or state, reach the open 詳細 with the next snapshot (SSE); no refresh button, no timer |
