@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T11:56:10Z",
-  "expiresAt": "2027-01-05T11:56:10Z",
+  "publishedAt": "2026-12-29T12:02:54Z",
+  "expiresAt": "2027-01-05T12:02:54Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "f11884a33e0fc1311ed33f7a56da85dc66e285bf",
-      "versionId": "sha256:36b71d844cfcd7a1d5e6c90b13199627eb0d111de35ec9bd27f968ed2e057ea2",
+      "sourceCommit": "9541c5986efdba78fdc8496dd3f672c40f080eed",
+      "versionId": "sha256:17121da569d6e15dd1174306ada1415bab39c539c43bd2154ab6fa2fce620418",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:36b71d844cfcd7a1d5e6c90b13199627eb0d111de35ec9bd27f968ed2e057ea2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:17121da569d6e15dd1174306ada1415bab39c539c43bd2154ab6fa2fce620418"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体を止める時に、待ちの処理が残って停止が長引く点を直しました。"
+        "内蔵ブラウザをスマホで操作する時の、タップや文字入力、画面が消える点を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "f11884a33e0fc1311ed33f7a56da85dc66e285bf",
-      "versionId": "sha256:36b71d844cfcd7a1d5e6c90b13199627eb0d111de35ec9bd27f968ed2e057ea2",
+      "sourceCommit": "9541c5986efdba78fdc8496dd3f672c40f080eed",
+      "versionId": "sha256:17121da569d6e15dd1174306ada1415bab39c539c43bd2154ab6fa2fce620418",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:36b71d844cfcd7a1d5e6c90b13199627eb0d111de35ec9bd27f968ed2e057ea2"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:17121da569d6e15dd1174306ada1415bab39c539c43bd2154ab6fa2fce620418"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体を止める時に、待ちの処理が残って停止が長引く点を直しました。"
+        "内蔵ブラウザをスマホで操作する時の、タップや文字入力、画面が消える点を直しました。"
       ]
     },
     {
