@@ -61,6 +61,23 @@ internal sealed class SelectionLayer : TextBox
         if (LinkAt(point) is { } link) { link.DoClick(); return; }
         if (Owner() is { } button) Dispatcher.BeginInvoke(() => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
     }
+    // WPF selects nothing on a touch press-and-hold (screen-spec "Selectable text"): take the word under the finger, so the menu that follows can copy it.
+    protected override void OnStylusSystemGesture(StylusSystemGestureEventArgs e)
+    {
+        base.OnStylusSystemGesture(e);
+        if (e.SystemGesture is SystemGesture.HoldEnter or SystemGesture.RightTap && SelectionLength == 0) SelectWord(GetCharacterIndexFromPoint(e.GetPosition(this), true));
+    }
+    // shortcut: a word is a run of one script (Japanese has no spaces), not a dictionary word; use a word breaker if the Owner wants finer words.
+    internal void SelectWord(int at)
+    {
+        if (at < 0 || at >= Text.Length) return;
+        int kind = KindOf(Text[at]), start = at, end = at + 1;
+        while (start > 0 && KindOf(Text[start - 1]) == kind) start--;
+        while (end < Text.Length && KindOf(Text[end]) == kind) end++;
+        Select(start, end - start);
+    }
+    // space, punctuation, hiragana, katakana, kanji, everything else
+    private static int KindOf(char c) => char.IsWhiteSpace(c) ? 0 : (int)c is >= 0x3041 and <= 0x309F ? 2 : (int)c is >= 0x30A0 and <= 0x30FF ? 3 : (int)c is >= 0x4E00 and <= 0x9FFF ? 4 : char.IsLetterOrDigit(c) ? 5 : 1;
     protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); Cursor = LinkAt(e.GetPosition(this)) is not null ? Cursors.Hand : Cursors.IBeam; }
     // The box would keep the wheel although it has nothing to scroll; the column behind it scrolls.
     protected override void OnPreviewMouseWheel(MouseWheelEventArgs e)
