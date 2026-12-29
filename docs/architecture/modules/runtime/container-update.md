@@ -197,3 +197,51 @@ flowchart LR
 ```
 
 Impact: `scripts/container-update-host.py` (`fetch_publication`, `_refresh_catalog`) and its test. The host copy is installed from the body image, so this takes effect with the next approved body swap; until then the running host keeps the single read and recovers on the next timer/check that reaches GitHub cleanly.
+
+## Catalog lookup is O(1): superseded catalogs are removed on accept (2026-12-29 JST)
+
+Cause (Enikk, `bug-web-gateway-swap-eagain-20261229/e1`): `HostUpdater.catalog()` reads `installation.json` of every retained catalog on every call (the half-finished commit guard), and `accept_catalog` never removes any. The production module-installer held 725: 104-233 ms per call, 13 parallel calls per `GET /api/updates` on 1 CPU / 16 handlers, then `UNREADABLE_*_SOCKET_EAGAIN`. The `--health` process (every 10 s) pays the same scan.
+
+Fix at the source: bound what is retained. No superseded catalog is ever served (`catalog(requested)` requires `requested == state.catalogSha256`), so nothing reads one except the guard. `catalog()` keeps the same guard over a set of bounded size. No cache, new persisted state, lock or RPC change.
+
+```mermaid
+flowchart TD
+  Accept["accept_catalog / catalog.lock held"] --> Checks["verify, rollback and revocation checks (unchanged)"]
+  Checks --> Prune["for each releases/SHA except state.catalogSha256, publishedAt <= state.publishedAt: rename to releases/.catalog-SHA"]
+  Prune --> Sweep["existing sweep removes every releases/.catalog-*"]
+  Sweep --> Publish["publish new releases/SHA (NOREPLACE + fsync)"]
+  Publish --> State["atomic state.json"]
+  Lookup["catalog(requested) / lock-free"] --> Pointer["read state.json"]
+  Pointer --> Guard["guard over releases/SHA: a vanished entry is skipped"]
+  Guard --> Read["read and verify releases/requested"]
+```
+
+| Contract | Value |
+| --- | --- |
+| Entry | `accept_catalog` only (Host refresh/install and module-installer share it) |
+| Owner of the files | `accept_catalog`, under `catalog.lock` |
+| Retained after an accept | the previously committed catalog, the newly committed one, and any uncommitted newer one (at most 3 in normal operation) |
+| Prune input | the state committed **before** this accept; no prune on the first accept |
+| Ordering | prune, sweep, publish, commit. A failure never leaves a committed state with a failed accept |
+| Removal | rename to the dot name first (atomic: a reader sees the whole directory or none; readers ignore dot names), then the existing sweep. A crash in between is finished by the next accept |
+| Reader | `FileNotFoundError` on a **non-requested** entry means it was pruned: skip it. Every other error still raises. A missing requested directory still raises |
+| Not pruned | `catalog/runtime/<SHA>.json` (read by direct path only, never scanned) |
+
+Why the previous catalog stays: a reader that read `state.json` just before a commit still opens that catalog. It can disappear only at the accept after that, which needs another fetch and verification.
+
+The half-finished commit guard is unchanged: an entry newer than `state.publishedAt` is never pruned (its `publishedAt` is above the prune line), so `HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE` still blocks until an accept commits.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Current: state.json = A
+  Current --> Uncommitted: B published, state write failed or process died
+  Uncommitted --> Uncommitted: lookup = COMMIT_INCOMPLETE (B is kept)
+  Uncommitted --> Committed: next refresh accepts B (or newer)
+  Current --> Committed: accept B
+  Committed --> Current: next accept prunes what is older than the committed one
+  Current --> Current: accept fails in prune or sweep (state unchanged, A still served, retried by the refresh loop)
+```
+
+Rollout: takes effect with the server image that carries the new `container-update-host.py`. The first successful `refresh_catalog` at service start (before the module-installer publishes its socket) removes the backlog. If GitHub is unreachable then, lookups stay slow and correct until the 60 s retry succeeds. Older code reads a pruned store without change.
+
+Local tests (`test/container-update-host.test.py`): three successive accepts leave only the previous and current catalog; the existing state-write-failure case still blocks and recovers, and its uncommitted directory survives the next prune; a lookup skips an entry removed between listing and reading; a leftover `.catalog-*` from an interrupted prune is removed.
