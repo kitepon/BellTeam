@@ -69,6 +69,22 @@ public sealed record ApprovalEntryView(int Pending, bool Urgent, string Sub, str
 /// <summary>Port of web/approvals-model.js (Admi): the words and decisions of the 決裁箱 screen with no drawing in them.</summary>
 public static class Approvals
 {
+    // screen-spec "Quote when opening the requester's chat" (contract/fixtures/quote-cases.json). header is the app's localized format with {title}.
+    public static string QuoteIntoDraft(string draft, string header, string title, string? context)
+    {
+        var lines = new List<string> { header.Replace("{title}", string.Join(' ', title.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))) };
+        var body = (context ?? "").Replace("\r\n", "\n").Trim();
+        if (body.Length > 0)
+        {
+            var points = body.EnumerateRunes().Take(301).ToArray();
+            if (points.Length > 300) body = string.Concat(points.Take(300).Select(point => point.ToString())) + "…";
+            lines.AddRange(body.Split('\n'));
+        }
+        var quote = string.Join('\n', lines.Select(line => line.Length == 0 ? ">" : "> " + line));
+        // Held: at the start of a line, and not the start of a longer quote.
+        var held = System.Text.RegularExpressions.Regex.IsMatch(draft, @"(?<![^\n])" + System.Text.RegularExpressions.Regex.Escape(quote) + @"(?![^\n])(?!\n>)");
+        return held ? draft : quote + "\n\n" + (string.IsNullOrWhiteSpace(draft) ? "" : draft);
+    }
     public const string SummarySchema = "bellteam.approvals-summary.v1";
     public static string NotAvailable  => CoreStrings.Approvals_NotAvailable_1;
     public static string Loading  => CoreStrings.Approvals_Loading_1;

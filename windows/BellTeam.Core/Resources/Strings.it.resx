@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Contesto</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Urgenza</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Consiglio</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box «{title}»</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Tu</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Altra attività registrata</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>Richiesta inviata da {0}</value></data>

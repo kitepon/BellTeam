@@ -118,3 +118,61 @@ final class ApprovalsUITests: XCTestCase {
 
     private func call(_ path: String) async throws -> [String: Any] { try await fixtureCall(server: server, path: path) }
 }
+
+/// Copy and quote (screen-spec): a tap on card text opens the card, a long press selects; チャットを開く quotes once. Needs no fixture server.
+@MainActor
+final class ApprovalsCopyUITests: XCTestCase {
+    /// Copy and quote (screen-spec): a tap on card text opens the card, a long press selects; チャットを開く quotes once.
+    func testCopyAndQuote() async throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "iPhoneの画面を確かめる試験です。")
+        let app = XCUIApplication()
+        app.launchArguments = ["-bellbot-preview", "-bellbot-preview-approvals-live", "-bellbot-open-approvals"]
+        app.launch()
+        let card = app.descendants(matching: .any).matching(identifier: "approval-card").element(boundBy: 0)
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        settle()
+        let title = card.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 60, dy: 80))
+        let copy = app.menuItems["コピー"]
+        title.press(forDuration: 1.2)
+        XCTAssertTrue(copy.waitForExistence(timeout: 5), "長押しは選択")
+        XCTAssertFalse(element(app, "approval-detail").exists, "長押しではカードを開かない")
+        settle(); shot(app, "copy-01-card-selection")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)).tap()
+        settle()
+        title.tap()
+        XCTAssertTrue(element(app, "approval-detail").waitForExistence(timeout: 5), "文字の上の普通のタップはカードを開く")
+        settle(); shot(app, "copy-02-detail")
+        let option = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "はい")).firstMatch
+        option.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["コピー"].waitForExistence(timeout: 5))
+        XCTAssertFalse(element(app, "approval-confirm").exists, "長押しで選択肢を選ばない")
+        settle(); shot(app, "copy-03-option-menu")
+        app.buttons["コピー"].tap()
+        app.buttons["閉じる"].firstMatch.tap()
+
+        let chat = element(app, "approval-card-chat")
+        XCTAssertTrue(chat.waitForExistence(timeout: 5))
+        chat.tap()
+        let input = element(app, "message-input")
+        XCTAssertTrue(input.waitForExistence(timeout: 8))
+        settle(); shot(app, "copy-04-quoted")
+        let first = input.value as? String ?? ""
+        XCTAssertTrue(first.hasPrefix("> 決裁箱「"), first)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        element(app, "open-approvals").tap()
+        element(app, "approval-card-chat").tap()
+        XCTAssertTrue(input.waitForExistence(timeout: 8))
+        settle()
+        XCTAssertEqual(input.value as? String, first, "引用は1回だけ")
+    }
+
+    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+    private func settle() { Thread.sleep(forTimeInterval: 1.2) }
+
+    private func shot(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "iphone-approvals-\(name)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

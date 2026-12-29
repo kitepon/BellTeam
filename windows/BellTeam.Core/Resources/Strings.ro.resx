@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>Context</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>Urgență</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>Recomandare</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box „{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>Dumneavoastră</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>Au existat alte activități</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>Solicitare trimisă de {0}</value></data>

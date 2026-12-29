@@ -28,7 +28,7 @@ public sealed class ApprovalsSecretTests
         var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
         await workspace.ConnectAsync("http://localhost", listen: false);
         var device = new Device(); var hub = new ApprovalsHub(workspace, device); hub.ReadLinks();
-        var window = new ApprovalsWindow(hub, workspace, (_, _) => { }, _ => { }); window.Show();
+        var window = new ApprovalsWindow(hub, workspace, (_, _) => { }, (_, _) => { }); window.Show();
         for (var wait = 0; wait < 100 && !window.Settled; wait++) await Task.Delay(20);
         try { window.Pick("S-1"); await body(window, device); } finally { window.Close(); hub.Dispose(); }
     }

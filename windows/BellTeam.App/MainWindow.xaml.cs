@@ -44,7 +44,7 @@ public partial class MainWindow : Window, IInspectorHost
         InitializeComponent(); ProfilePanel.Host = this;
         DataContext = model;
         this.approvalBox = approvalBox;
-        approvals = new ApprovalsHub(model, device: approvalBox?.Device) { Show = decisionId => ShowApprovals(decisionId), OpenChart = (project, card) => ShowLattice()?.OpenCard(project, card), OpenChat = botId => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); _ = OpenFromLatticeAsync(botId); } };
+        approvals = new ApprovalsHub(model, device: approvalBox?.Device) { Show = decisionId => ShowApprovals(decisionId), OpenChart = (project, card) => ShowLattice()?.OpenCard(project, card), OpenChat = (botId, decision) => { if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); _ = OpenFromDecisionAsync(botId, decision); } };
         ApprovalsHub.Current = approvals; ApprovalsEntry.Attach(approvals); approvalBox?.Attach(approvals);
         if (notifications is not null) { System.ComponentModel.PropertyChangedEventHandler onNotifications = (_, args) => { if (args.PropertyName == nameof(DesktopNotifications.Error) && notifications.Error is { } error) Dispatcher.Invoke(() => model.ReportActionError(error)); }; notifications.PropertyChanged += onNotifications; unhook.Add(() => notifications.PropertyChanged -= onNotifications); }
         Action<MessageNotification> onArrived = async message =>
@@ -429,6 +429,17 @@ public partial class MainWindow : Window, IInspectorHost
     {
         if (page?.CanNavigateAway == false) { model.ReportActionError(AppStrings.MainWindow_xaml_OpenFromLatticeAsync_1); return; }
         await OpenConversationAsync(new ChatTarget(botId, false), AppStrings.MainWindow_xaml_OpenFromLatticeAsync_2);
+    }
+    // approval-box-extension "Quote when opening the requester's chat": written to that member's draft by id as soon as the conversation is selected, before its history loads.
+    public async Task OpenFromDecisionAsync(string botId, ViewDecision decision)
+    {
+        var opening = OpenFromLatticeAsync(botId); var target = new ChatTarget(botId, false);
+        if (page?.CanNavigateAway != false && model.Selected?.Target == target)
+        {
+            model.QuoteDecision(target, decision.Title ?? "", decision.Context);
+            _ = Dispatcher.BeginInvoke(() => { Composer.Focus(); Composer.CaretIndex = Composer.Text.Length; }, System.Windows.Threading.DispatcherPriority.Input);
+        }
+        await opening;
     }
     public void ShowGoals() { if (!model.Connected) return; var editor = new GoalsWindow(model, this); if (ShowPage(editor)) PageReady = editor.InitializeAsync(); }
     private void UpdateGoalBar()

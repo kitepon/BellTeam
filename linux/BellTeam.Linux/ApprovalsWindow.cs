@@ -19,7 +19,7 @@ namespace BellTeam.Linux;
 internal sealed partial class ApprovalsWindow : Window, IPageBack
 {
     public static ApprovalsWindow? Current { get; private set; }
-    public static ApprovalsWindow Open(ApprovalsHub hub, LinuxWorkspace workspace, Action<string, string> openCard, Action<string> openChat)
+    public static ApprovalsWindow Open(ApprovalsHub hub, LinuxWorkspace workspace, Action<string, string> openCard, Action<string, ViewDecision> openChat)
         => Current ??= new ApprovalsWindow(hub, workspace, openCard, openChat);
 
     private enum Step { None, Choose, Writing, Confirm, Sending }
@@ -42,7 +42,7 @@ internal sealed partial class ApprovalsWindow : Window, IPageBack
     private bool copied;
     private TextBox? secretBox; private string? secretFor;   // the one field of an open secret card (ApprovalsDetail.SecretBlock)
 
-    internal ApprovalsWindow(ApprovalsHub hub, LinuxWorkspace workspace, Action<string, string> openCard, Action<string> openChat)
+    internal ApprovalsWindow(ApprovalsHub hub, LinuxWorkspace workspace, Action<string, string> openCard, Action<string, ViewDecision> openChat)
     {
         this.hub = hub; this.workspace = workspace; this.openCard = openCard; this.openChat = openChat;
         Title = LinuxStrings.ApprovalsViews_Toolbar_1; Width = 1360; Height = 860; MinWidth = 900; MinHeight = 640; UseLayoutRounding = true; Background = BellTheme.ConversationBackground;
@@ -54,7 +54,7 @@ internal sealed partial class ApprovalsWindow : Window, IPageBack
         hub.ReadLinks();
         Render();
     }
-    private readonly Action<string> openChat;
+    private readonly Action<string, ViewDecision> openChat;
 
     private ApprovalSummary? Summary => hub.Summary;
     private IApprovalSource? Device => hub.Source;
