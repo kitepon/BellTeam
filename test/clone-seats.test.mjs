@@ -152,3 +152,16 @@ test('a gemini-web clone without its chat record is gone and reads absent', asyn
   assert.deepEqual(await f.transport.cloneStatus(f.input()), { state: 'absent', turn: 'idle' })
   assert.equal(f.calls.length, 0, 'no Aiterm call')
 })
+
+test('clone words before the answer reach the listener in order, ahead of the turn report', async t => {
+  const f = await fixture(t), seen = []
+  f.transport.readInterim = async () => ({ event_cursor: 1, words: [
+    { seq: 1, text: 'looking', kind: 'interim', at: 'T1' }, { seq: 2, text: 'limit', kind: 'error' }, { seq: 3, text: 'testing', kind: 'interim', at: 'T2' }, { seq: 4, text: 'the answer', kind: 'answer' }] })
+  f.transport.onCloneWords(word => seen.push([word.cloneId, word.seq, word.text, word.at]))
+  f.transport.onCloneTurn(turn => seen.push(turn.outcome))
+  await f.transport.runClone(f.input())
+  f.finish()
+  await Promise.all(f.tracked)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(seen, [[CLONE, 1, 'looking', 'T1'], [CLONE, 2, 'testing', 'T2'], 'completed'])
+})

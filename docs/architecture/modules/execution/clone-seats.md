@@ -17,7 +17,7 @@ flowchart LR
   CS -->|home or usable fallback step| AC[accounts / fallback, read only]
   CS -->|"agent_launch(cwd=cloneDir, cloneEnv), pty_send, pty_close, pty_observe"| A[Aiterm]
   CS -->|gemini-web Bot| GW[gemini-web clone mode]
-  CS -->|onCloneTurn| SC
+  CS -->|"onCloneTurn; onCloneWords"| SC
   CS -->|cloneLoad| L[lattice claude.load]
 ```
 
@@ -34,12 +34,13 @@ Separation: a clone is never in `sessions`, `jobs`, `active`, `watches`, the run
 | `cloneStatus({bot, cloneId, sessionName})` | `{state, turn}` from the row and one `pty_observe` of the name, also when there is no row (a lost registry never proves absence). Process alive: `live`. Resumable record (hibernated): `hibernated`. Missing, dead, `agent_failed` or vanished without a resumable record, or a row marked not resumable: `absent`. Stopping, resuming, unreadable, or a launch request that has not ended: `unknown` |
 | `stopClone({bot, cloneId, sessionName}, {force})` | Cancels an in-flight launch, then `pty_close` of the name without hibernate, also with no row; "no such seat" counts as closed. `absent` (row removed) / `busy` (working and not `force`) / `unknown` (close not answered; record kept) |
 | `onCloneTurn(listener)` | `{sessionName, cloneId, turnId, outcome, answer, at}` once per finished turn; `turnId` is the identity of the input that opened it, also when inputs were steered in |
+| `onCloneWords(listener)` | `{sessionName, cloneId, turnId, seq, text, at}`: what the clone says before its answer ([clone-chat](../conversation/clone-chat.md)). The same `followInterim` read as a main turn, so `kind` `answer` and `error` words are left out. `seq` from 1 within a turn; the last read ends before `onCloneTurn` of that turn; at most once, not kept across restarts. Read only while a listener is registered. A gemini-web clone and a harness without interim words yield none |
 | `cloneLoad()` | `[{sessionName, botId, harness, turn}]` from the registry, no I/O |
 | `mainState(botId)` | `{running: runningState === 'working', lastTurnEndAt: lastTurnEndedAt}`; `'unknown'` when `runningState` is `'unknown'`. Not `isIdle`, which only says there is no BellTeam job |
 
 A terminal-bound Bot answers `CLONE_UNSUPPORTED` (the clone folder is on the server). A harness or Aiterm that cannot launch in the clone folder answers the same.
 
-The facade lists `runClone`, `sendClone`, `stopClone`, `cloneStatus` and `onCloneTurn` as dispatch methods, `cloneLoad` and `mainState` as projections. `transport.runClone` and `transport.sendClone` join `INPUT_METHODS` (update hold); stop and status stay open.
+The facade lists `runClone`, `sendClone`, `stopClone`, `cloneStatus`, `onCloneTurn` and `onCloneWords` as dispatch methods, `cloneLoad` and `mainState` as projections. `transport.runClone` and `transport.sendClone` join `INPUT_METHODS` (update hold); stop and status stay open.
 
 Registry writes are synchronous on the rows shared through the activity object, since two engines can write during an exchange.
 
@@ -80,7 +81,8 @@ One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, 
 | launching | the launch request has ended (launcher exited, or Body restart) | seat observed alive -> open; observed missing -> row removed, `absent` |
 | launching | input accepted | open, working; followed in the background |
 | launching | `stopClone` / Bot or global stop | launch cancelled, seat closed -> none |
-| open, working | turn ends | open, idle; `onCloneTurn` |
+| open, working | the clone says something | open, working; `onCloneWords` |
+| open, working | turn ends | open, idle; last words, then `onCloneTurn` |
 | open, working | input | steered into the turn |
 | open, idle | input | working |
 | open, idle | idle sweep, quiet by the main seats' full rule (`quietSession`: idle time, no background process, child delivery or task, no pending decision) | `pty_close {hibernate:true}` -> hibernated. Refused -> stays open and idle; no plain close, since a clone has nothing to restore context from |
