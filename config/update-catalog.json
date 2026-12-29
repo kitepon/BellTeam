@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T18:07:19Z",
-  "expiresAt": "2027-01-05T18:07:19Z",
+  "publishedAt": "2026-12-29T19:04:27Z",
+  "expiresAt": "2027-01-05T19:04:27Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "ab1e214ebfeffd0622194441c7db5a37ef00ac8d",
-      "versionId": "sha256:49ff361df672d8c91d608bc392fb23ec8e7c87335862cada65f6bb717a657ca0",
+      "sourceCommit": "1f5cc31af612ce1f6e166c78aaea81eb798a8951",
+      "versionId": "sha256:46772768894368ffd3b594dae7affe4f7f4e2ece9269745650d26079b5a09ada",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:49ff361df672d8c91d608bc392fb23ec8e7c87335862cada65f6bb717a657ca0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:46772768894368ffd3b594dae7affe4f7f4e2ece9269745650d26079b5a09ada"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,21 +726,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体を止める時にBotの返事を待たないようにして、再起動で30秒固まる原因を直しました。",
-        "本体に同梱している工程表の部品（Lattice）も0.139.0にしました。"
+        "Antigravityを使うと空の会話が残っていく不具合を直しました（aiterm-mcp 0.70.197）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "ab1e214ebfeffd0622194441c7db5a37ef00ac8d",
-      "versionId": "sha256:49ff361df672d8c91d608bc392fb23ec8e7c87335862cada65f6bb717a657ca0",
+      "sourceCommit": "1f5cc31af612ce1f6e166c78aaea81eb798a8951",
+      "versionId": "sha256:46772768894368ffd3b594dae7affe4f7f4e2ece9269745650d26079b5a09ada",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:49ff361df672d8c91d608bc392fb23ec8e7c87335862cada65f6bb717a657ca0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:46772768894368ffd3b594dae7affe4f7f4e2ece9269745650d26079b5a09ada"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -749,8 +748,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "本体を止める時にBotの返事を待たないようにして、再起動で30秒固まる原因を直しました。",
-        "本体に同梱している工程表の部品（Lattice）も0.139.0にしました。"
+        "Antigravityを使うと空の会話が残っていく不具合を直しました（aiterm-mcp 0.70.197）。"
       ]
     },
     {
