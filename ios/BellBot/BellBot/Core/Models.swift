@@ -1,5 +1,29 @@
 import Foundation
 
+/// conversation clone-chat.md: an addressable clone of a Bot (`GET /api/bots` `clones[]`).
+struct CloneRef: Decodable, Equatable, Identifiable {
+    let cloneId: String
+    var number: Int? = nil
+    var id: String { cloneId }
+    var label: String { number.map { String(localized: "分身\($0)") } ?? String(localized: "分身") }
+}
+
+/// Owner ↔ clone chat: the tab is nil (all), `main`, or a clone id.
+enum CloneChat {
+    static func address(_ botId: String, _ cloneId: String) -> String { "\(botId)#\(cloneId)" }
+    static func botId(of address: String) -> String { String(address.prefix { $0 != "#" }) }
+    /// Appended to a direct history read.
+    static func query(_ tab: String?) -> String { tab.map { "&seat=\($0)" } ?? "" }
+    /// Only a clone tab addresses a clone; all and 本体 send to main.
+    static func sendCloneId(_ tab: String?, clones: [CloneRef]) -> String? { clones.first { $0.cloneId == tab }?.cloneId }
+    /// A tab whose clone is gone returns to all.
+    static func tab(_ tab: String?, clones: [CloneRef]) -> String? { tab == "main" || clones.contains { $0.cloneId == tab } ? tab : nil }
+    /// Room targets without clones that are gone.
+    static func targets(_ targets: Set<String>, clones: [String: [CloneRef]]) -> Set<String> {
+        targets.filter { target in !target.contains("#") || clones[botId(of: target)]?.contains { address(botId(of: target), $0.cloneId) == target } == true }
+    }
+}
+
 struct Bot: Decodable, Identifiable, Equatable {
     let id: String
     let name: String
@@ -48,6 +72,8 @@ struct Bot: Decodable, Identifiable, Equatable {
     var isPinned: Bool { pinnedAt != nil }
     /// Set only while the member runs on a rate-limit fallback step. nil = not in fallback, an older body, or a malformed value.
     var activeFallback: ActiveFallback? = nil
+    /// Addressable clones. nil = none, or a body that predates them.
+    var clones: [CloneRef]? = nil
 
     /// Composer model pill text: the fallback model and effort while in fallback, else the configured ones.
     var modelPillText: String {
@@ -137,7 +163,7 @@ extension Bot {
     private enum CodingKeys: String, CodingKey {
         case id, name, displayName, harness, model, reasoningEffort, fastMode, interactionMode, runtimeMode, configurationLocked, color, profileText, personality
         case speechStyle, position, assignment, jobTitleId, jobTitle, role, avatar, avatarVersion, avatarLargeVersion, deleting, online, recent, currentWork, account
-        case terminalId, projectRoot, seatLaunch, configurationApplication, harnessNotice, pinnedAt, activeFallback
+        case terminalId, projectRoot, seatLaunch, configurationApplication, harnessNotice, pinnedAt, activeFallback, clones
     }
 
     init(from decoder: Decoder) throws {
@@ -176,6 +202,7 @@ extension Bot {
         harnessNotice = try? c.decodeIfPresent(String.self, forKey: .harnessNotice)
         pinnedAt = try? c.decodeIfPresent(String.self, forKey: .pinnedAt)
         activeFallback = try? c.decodeIfPresent(ActiveFallback.self, forKey: .activeFallback)
+        clones = try? c.decodeIfPresent([CloneRef].self, forKey: .clones)
     }
 }
 
@@ -337,6 +364,9 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     let ownerQuestion: OwnerQuestion?
     /// conversation fork-inquiry.md "Records and display". Absent on the main seat and on old bodies.
     var seat: MessageSeat? = nil
+    /// clone-chat.md: set on a clone's row (`fromSeat`) and on an Owner row addressed to a clone (`toSeat`).
+    var fromSeat: MessageSeat? = nil
+    var toSeat: MessageSeat? = nil
     /// Direct rows only. A room row never reads a top-level value; its evidence is `deliveries[i].deliveryTracking`.
     var deliveryTracking: DeliveryTracking? = nil
     /// conversation reply.md. Absent when the row is not a reply and on old bodies.
@@ -363,6 +393,15 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
 
     var isOutgoing: Bool { direction == "outgoing" || sender?.id == "user" }
     var isFork: Bool { seat?.kind == "fork" }
+    /// A bubble spoken by the log's own clone. A peer row from another Bot's clone does not count.
+    var isCloneSpeech: Bool { !isOutgoing && !isPeer && fromSeat?.kind == "clone" }
+    /// "→ 分身N" on a row addressed to a clone.
+    var cloneRecipient: String? {
+        guard isOutgoing, toSeat?.kind == "clone" else { return nil }
+        return CloneRef(cloneId: toSeat?.cloneId ?? "", number: toSeat?.number).label
+    }
+    /// The row belongs to a clone on this log's own side, so the Bot's rows need speaker headers.
+    var hasOwnClone: Bool { isCloneSpeech || cloneRecipient != nil }
     /// conversation forward.md "What can be forwarded": message / interim / peer rows and room messages. Not cards, not a row the server has not saved.
     var isForwardable: Bool {
         guard secretRequest == nil, ownerQuestion == nil, !id.hasPrefix("local-pending-") else { return false }
@@ -497,11 +536,16 @@ struct ReplyReference: Decodable, Equatable {
 /// `kind` nil (or unknown) so the row stays a main-seat row and never breaks the timeline.
 struct MessageSeat: Decodable, Equatable {
     let kind: String?
+    var cloneId: String? = nil
+    var number: Int? = nil
 
-    private enum CodingKeys: String, CodingKey { case kind }
+    private enum CodingKeys: String, CodingKey { case kind, cloneId, number }
 
     init(from decoder: Decoder) {
-        kind = try? decoder.container(keyedBy: CodingKeys.self).decodeIfPresent(String.self, forKey: .kind)
+        let container = try? decoder.container(keyedBy: CodingKeys.self)
+        kind = try? container?.decodeIfPresent(String.self, forKey: .kind)
+        cloneId = try? container?.decodeIfPresent(String.self, forKey: .cloneId)
+        number = try? container?.decodeIfPresent(Int.self, forKey: .number)
     }
 }
 
@@ -1162,6 +1206,8 @@ struct SendMessageBody: Encodable {
     var mode: String? = nil
     /// conversation reply.md: the id of the picked item of this conversation. Omitted when the send is not a reply.
     var replyTo: String? = nil
+    /// conversation clone-chat.md: a direct post to a clone. Omitted for main.
+    var cloneId: String? = nil
     /// conversation reply.md "Quoting a selected part": the selected text as shown. The offset hint is omitted because the text is rendered Markdown.
     var replyQuote: ReplyQuoteBody? = nil
     /// conversation forward.md: which existing message to copy. The server builds the text; the client sends only where it is.
@@ -1169,7 +1215,7 @@ struct SendMessageBody: Encodable {
 
     private enum CodingKeys: String, CodingKey {
         case message, images, files, targets, mode, forward
-        case replyTo = "reply_to", replyQuote = "reply_quote"
+        case replyTo = "reply_to", replyQuote = "reply_quote", cloneId = "clone_id"
     }
 }
 
