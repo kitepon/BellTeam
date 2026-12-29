@@ -119,7 +119,7 @@ export async function purgeBotsClaudeAutoMemory(projects, options = {}) {
   return purged
 }
 
-// docs/architecture/modules/runtime/home-retention.md phase 1: only these two caches, only by age, never through a symlink.
+// docs/architecture/modules/runtime/data-retention.md phase 1: only these two caches, only by age, never through a symlink.
 export async function pruneHomeCaches(home, { now = Date.now(), maxAgeMs = 30 * 24 * 60 * 60 * 1000 } = {}) {
   let removed = 0
   const sweep = async dir => {
