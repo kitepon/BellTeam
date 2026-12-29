@@ -348,6 +348,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Folyamatban</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blokkolt</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Nem indult</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Befejezve</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Visszavonva</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Blokkolva</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Döntésre vár</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Az előző feladat befejezésére vár</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>További {0}</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Kapcsolatra vár</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>{0} intézkedésére vár</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Kezdhető</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Felelős kijelölése után kezdhető</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Még nem kezdődött el</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Előző {0} ・ Következő {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Napló</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Befejezve: {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Összes megjelenítése</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Bezárás</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Most</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Névtelen feladat</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Nincs felelős</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Az adatok elkészültekor automatikusan megjelenik.</value></data>

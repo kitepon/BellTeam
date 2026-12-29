@@ -348,6 +348,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>जारी</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>ब्लॉक्ड</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>शुरू नहीं</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>पूरा हो गया</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>वापस लिया गया</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>अवरुद्ध है</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>निर्णय की प्रतीक्षा है</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>पिछला कार्य पूरा होने की प्रतीक्षा है</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>{0} और</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>कनेक्शन की प्रतीक्षा है</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>{0} की कार्रवाई की प्रतीक्षा है</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>शुरू कर सकते हैं</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>कार्य सौंपते ही शुरू कर सकते हैं</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>अभी शुरू नहीं हुआ</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>पिछले कार्य {0} ・ अगले कार्य {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>रिकॉर्ड</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>समाप्ति {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>सभी दिखाएँ</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>बंद करें</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>अभी</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>बेनाम कार्य</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>प्रभारी नहीं</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>रिकॉर्ड तैयार होने पर अपने आप दिखेगा।</value></data>

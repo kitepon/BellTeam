@@ -348,6 +348,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>У роботі</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Заблоковано</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Не розпочато</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Завершено</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Відкликано</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Заблоковано</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Очікується рішення</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Очікується завершення попередніх завдань</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>Ще {0}</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Очікується з’єднання</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Очікуються дії від {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Можна починати</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Можна почати після призначення виконавця</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Ще не розпочато</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Попередні {0} ・ Наступні {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Журнал</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Завершено {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Показати все</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Закрити</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Зараз</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Завдання без назви</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Без виконавця</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>З’явиться автоматично, коли записи будуть готові.</value></data>

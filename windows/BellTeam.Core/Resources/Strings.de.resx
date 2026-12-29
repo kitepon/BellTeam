@@ -348,6 +348,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>In Arbeit</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blockiert</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Offen</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Abgeschlossen</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Zurückgezogen</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Blockiert</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Wartet auf Entscheidung</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Wartet auf Abschluss der Vorgänger</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>{0} weitere</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Wartet auf Verbindung</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Wartet auf Aktion von {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Startbereit</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Nach Zuweisung startbereit</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Noch nicht begonnen</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Vorgänger {0} · Nachfolger {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Protokoll</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Ende {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Schließen</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Jetzt</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Unbenannte Aufgabe</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Nicht zugewiesen</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Die Anzeige erscheint automatisch, sobald die Daten bereit sind.</value></data>

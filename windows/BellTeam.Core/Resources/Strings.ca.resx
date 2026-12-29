@@ -348,6 +348,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>En curs</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Bloquejada</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>No iniciada</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Finalitzada</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Retirada</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Bloquejada</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Pendent de decisió</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Esperant que acabin les tasques anteriors</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>{0} més</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Esperant la connexió</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Esperant que actuï {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Es pot començar</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Es pot començar quan s’assigni</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Encara no ha començat</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Anteriors {0} · Següents {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Registre</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Fi {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Mostra-ho tot</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Tanca</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Ara</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Tasca sense nom</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Sense responsable</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Es mostrarà automàticament quan els registres estiguin a punt.</value></data>

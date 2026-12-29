@@ -348,6 +348,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>Đang làm</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Bị chặn</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Chưa làm</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Đã hoàn tất</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Đã rút lại</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Đang bị chặn</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Đang chờ phê duyệt</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Đang chờ việc trước hoàn tất</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>Thêm {0} mục</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Đang chờ kết nối</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Đang chờ {0} xử lý</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Có thể bắt đầu</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Có thể bắt đầu khi được phân công</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Chưa bắt đầu</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Việc trước {0} ・ Việc sau {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Nhật ký</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Kết thúc {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Xem tất cả</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Đóng</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Hiện tại</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Tác vụ chưa đặt tên</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Chưa phân công</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Sẽ tự động hiển thị khi bản ghi sẵn sàng.</value></data>

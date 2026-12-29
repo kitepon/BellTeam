@@ -348,6 +348,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>作業中</value><comment> | sites: LatticeChart.cs:151 StateInfo: - | ja chars: 3</comment></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>ブロック</value><comment> | sites: LatticeChart.cs:151 StateInfo: - | ja chars: 4</comment></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>未着手</value><comment> | sites: LatticeChart.cs:152 StateInfo: - | ja chars: 3</comment></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>終わりました</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>取り下げられました</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>ブロックされています</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>決裁を待っています</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>前の工程が終わるのを待っています</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>ほか {0} 件</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>接続を待っています</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>{0}の対応を待っています</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>着手できます</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>担当が決まれば着手できます</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>まだ始まっていません</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>前の工程 {0} ・ 次の工程 {1}</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>記録</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>終了 {0} JST</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>すべて表示</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>閉じる</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>いま</value><comment> | sites: LatticeChart.cs Now / LatticeWindow.cs ShowDetail: 工程表の詳細 (screen-spec "詳細: layout and order")</comment></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>名前のない工程</value><comment> | sites: LatticeChart.cs:371 Title: - | ja chars: 7</comment></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>担当なし</value><comment> | sites: LatticeChart.cs:129 Unassigned: - | ja chars: 4</comment></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>記録が整うと自動で表示します。</value><comment> | sites: LatticeChart.cs:139 UnavailableNext: - | ja chars: 15</comment></data>

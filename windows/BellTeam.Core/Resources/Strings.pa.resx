@@ -348,6 +348,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>ਜਾਰੀ</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>ਬਲੌਕ</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>ਸ਼ੁਰੂ ਨਹੀਂ</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>ਪੂਰਾ ਹੋ ਗਿਆ</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>ਵਾਪਸ ਲਿਆ ਗਿਆ</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>ਰੁਕਿਆ ਹੋਇਆ ਹੈ</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>ਫ਼ੈਸਲੇ ਦੀ ਉਡੀਕ ਹੈ</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>ਪਿਛਲਾ ਕੰਮ ਪੂਰਾ ਹੋਣ ਦੀ ਉਡੀਕ ਹੈ</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>{0} ਹੋਰ</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>ਕਨੈਕਸ਼ਨ ਦੀ ਉਡੀਕ ਹੈ</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>{0} ਦੀ ਕਾਰਵਾਈ ਦੀ ਉਡੀਕ ਹੈ</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>ਸ਼ੁਰੂ ਕਰ ਸਕਦੇ ਹੋ</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>ਜ਼ਿੰਮੇਵਾਰੀ ਸੌਂਪਣ ਮਗਰੋਂ ਸ਼ੁਰੂ ਕਰ ਸਕਦੇ ਹੋ</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>ਹਾਲੇ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>ਪਿਛਲੇ ਕੰਮ {0} ・ ਅਗਲੇ ਕੰਮ {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>ਰਿਕਾਰਡ</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>ਸਮਾਪਤੀ {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>ਸਭ ਦਿਖਾਓ</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>ਬੰਦ ਕਰੋ</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>ਹੁਣ</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>ਬੇਨਾਮ ਟਾਸਕ</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>ਅਣਸੌਂਪਿਆ</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>ਰਿਕਾਰਡ ਤਿਆਰ ਹੋਣ ’ਤੇ ਆਪਣੇ ਆਪ ਦਿਸੇਗਾ।</value></data>

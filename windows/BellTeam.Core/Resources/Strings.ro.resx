@@ -348,6 +348,24 @@
   <data name="LatticeChart_StateInfo_2" xml:space="preserve"><value>În lucru</value></data>
   <data name="LatticeChart_StateInfo_3" xml:space="preserve"><value>Blocată</value></data>
   <data name="LatticeChart_StateInfo_6" xml:space="preserve"><value>Neîncepută</value></data>
+  <data name="LatticeDetail_Done" xml:space="preserve"><value>Finalizată</value></data>
+  <data name="LatticeDetail_Retired" xml:space="preserve"><value>Retrasă</value></data>
+  <data name="LatticeDetail_Blocked" xml:space="preserve"><value>Blocată</value></data>
+  <data name="LatticeDetail_WaitDecision" xml:space="preserve"><value>Așteaptă aprobarea</value></data>
+  <data name="LatticeDetail_WaitPrevious" xml:space="preserve"><value>Așteaptă finalizarea sarcinii anterioare</value></data>
+  <data name="LatticeDetail_More" xml:space="preserve"><value>Încă {0}</value></data>
+  <data name="LatticeDetail_WaitConnection" xml:space="preserve"><value>Așteaptă conexiunea</value></data>
+  <data name="LatticeDetail_WaitOwner" xml:space="preserve"><value>Așteaptă intervenția lui {0}</value></data>
+  <data name="LatticeDetail_Ready" xml:space="preserve"><value>Poate începe</value></data>
+  <data name="LatticeDetail_ReadyUnassigned" xml:space="preserve"><value>Poate începe după atribuire</value></data>
+  <data name="LatticeDetail_NotStarted" xml:space="preserve"><value>Nu a început încă</value></data>
+  <data name="LatticeDetail_Links" xml:space="preserve"><value>Predecesori {0} ・ Succesori {1}</value></data>
+  <data name="LatticeDetail_Record" xml:space="preserve"><value>Istoric</value></data>
+  <data name="LatticeDetail_Finished" xml:space="preserve"><value>Sfârșit {0} JST</value></data>
+  <data name="LatticeDetail_Time" xml:space="preserve"><value>{0} JST</value></data>
+  <data name="LatticeDetail_ShowAll" xml:space="preserve"><value>Arată tot</value></data>
+  <data name="LatticeDetail_Fold" xml:space="preserve"><value>Închide</value></data>
+  <data name="LatticeDetail_Now" xml:space="preserve"><value>Acum</value></data>
   <data name="LatticeChart_Title_1" xml:space="preserve"><value>Sarcină fără nume</value></data>
   <data name="LatticeChart_Unassigned_1" xml:space="preserve"><value>Nealocată</value></data>
   <data name="LatticeChart_UnavailableNext_1" xml:space="preserve"><value>Va apărea automat când datele sunt gata.</value></data>
