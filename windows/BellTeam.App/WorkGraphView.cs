@@ -307,7 +307,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
         {
             var back = Rect.Offset(tile, 0.14 * tile.Width, -0.14 * tile.Width);
             context.PushOpacity(0.7); DrawTile(back); context.Pop();
-            context.DrawRoundedRectangle(null, new Pen(WorkGraphText.Canvas, 2), Rect.Inflate(tile, 1, 1), corner + 1, corner + 1);
+            context.DrawRoundedRectangle(WorkGraphText.Canvas, new Pen(WorkGraphText.Canvas, 2), Rect.Inflate(tile, 1, 1), corner + 1, corner + 1); // filled: the front tile is see-through
         }
         DrawTile(tile);
         if (!node.Working) context.Pop();
