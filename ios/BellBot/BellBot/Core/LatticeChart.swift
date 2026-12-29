@@ -20,6 +20,15 @@ struct LatticeCard: Decodable, Equatable, Identifiable {
     var taskId: String?
     var doneCondition: String?
     var designMemo: String?
+    /// History cards only: data retention took the details and notes away ("elsewhere" / "deleted").
+    var stored: String?
+    var storedNote: String? {
+        switch stored {
+        case "elsewhere": String(localized: "詳細とメモは保管先へ移しました")
+        case "deleted": String(localized: "詳細とメモは削除しました")
+        default: nil
+        }
+    }
     var state: String
     var producer: String?
     /// The plan author's assignment as written (Owner on screen: used when there is no producer).

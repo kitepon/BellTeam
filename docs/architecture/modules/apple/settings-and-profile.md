@@ -58,6 +58,8 @@ flowchart LR
 | Busy, answered 200 | Shown after GET | Hidden | - | - | - |
 | Shown with `signIn` | Shown | Hidden | - | - | GET every 5 s while the page is open |
 
+When the server lists the `lattice` kind, its period row carries one line: finished plans older than the period lose details and notes, titles and dates stay, a Git-history copy remains.
+
 A failed GET other than 404/503 shows the entry and the page says it could not be read, with a reload button. `waiting: no_choice` replaces the delete sentence. `policy: null` selects nothing and save stays off. No confirmation dialogs.
 
 ## Shared rate-limit fallback
