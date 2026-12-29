@@ -1,7 +1,7 @@
 # Data retention and archive (design; phase 1 cache pruning implemented)
 
 Owner module: runtime (Molly). Chart: `feat-data-retention-archive-20261230`. Replaces `home-retention.md`.
-Status: audited (a1); the destination request format and the build order await a2. Built: policy, daily run, ports and `GET` / `PUT policy` (S1, not switched on). The browser UI was retired on 2026-11-22, so the settings screens are in the native apps.
+Status: audited (a1); the destination request format and the build order passed a2 with E1-E8, which are adopted here. Built: policy, daily run, ports and `GET` / `PUT policy` (S1, not switched on). The browser UI was retired on 2026-11-22, so the settings screens are in the native apps.
 
 **The feature, and no more:** once a day, take what is past its period; delete it, or copy it to the chosen place, check the copy, delete it. Settings: delete / NAS / Google Drive, and the days.
 
@@ -95,13 +95,37 @@ Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Goog
 
 | Route | Request | Reply |
 | --- | --- | --- |
-| `GET /api/retention` | - | `{policy, destinations:{nas, drive}, lastRun}`; `policy` is null when the file cannot be read |
-| `PUT /api/retention/policy` | `{version:1, mode, destination:'nas'\|'drive'\|null, days}` | `{policy}`; 400 `RETENTION_POLICY_INVALID` |
+| `GET /api/retention` | - | `{policy, destinations:{nas, drive}, lastRun, waiting}`; `policy` is null when the file cannot be read |
+| `PUT /api/retention/policy` | `{version:1, mode, destination:'nas'\|'drive'\|null, days}` | `{policy}`; 400 `RETENTION_POLICY_INVALID` (unknown kinds included) |
 | `POST /api/retention/destination` (NAS) | `{kind:'nas', server, port?, share, folder, user, password}` | 200 `{destination}` after sign-in, marker write and read back; 400 `RETENTION_DESTINATION_INVALID`; 422 `{error:'RETENTION_DESTINATION_UNREACHABLE', reason}`, and the previous setting stays |
 | `POST /api/retention/destination` (Drive) | `{kind:'drive'}` | 200 `{destination}` with `signIn`; a second call replaces the code; 422 as above when Google cannot be reached |
 
+- A kind left out of `days` keeps its saved value. `days` in a reply holds only the kinds that act on this server; an app shows and sends only those.
+- `policy: null`: the screen selects no choice, and saving needs one.
+- `waiting` is `'no_choice'` while the run is held because no choice was saved (until r3), else null. It is shown on the screen only; no chat notice. An app then shows it instead of saying that old data is deleted.
+- `lastRun` is null or `{lastRunAt, blocked, removed, moved, failed:[{kind, item?, error}]}`. Screens show `lastRunAt`, the `blocked` text, the two counts and the number of failed items.
+- A destination this server does not offer is absent from `destinations` (r1 has no `drive`).
+- The NAS password is required in every NAS request, so a saved one is never sent to a changed server. A NAS setup answers within 60 seconds (422 `unreachable` past that); apps wait 90 seconds.
+- The mediated run (`n3b`) calls `http://127.0.0.1:4180`, where a caller from the Body's own container is the Owner (`authMode` local, SEC-049). The route keeps the same Owner check as the other Owner routes. Under enforced login it needs a console-issued session instead.
+- Drive: the token is revoked only when a saved policy changes from `drive` to something else. Starting sign-in again while signed in keeps the working token until the new sign-in succeeds.
 - A `destinations` entry is `{ready, reason?}` plus, for NAS, `server, port, share, folder, user` (never the password), and, while a Drive sign-in waits, `signIn:{userCode, verificationUrl, expiresAt}`.
-- `reason`: `not_configured`, `unreachable`, `auth_failed`, `share_not_found`, `marker_missing`, `sign_in_pending`, `sign_in_denied`, `sign_in_expired`.
+- `reason` (destinations and `lastRun.blocked`, also the chat notice) is one of the closed list below; anything else is `failed`.
+
+| reason | English | Japanese |
+| --- | --- | --- |
+| not_configured | No storage is set up. | 保存先が設定されていません |
+| unreachable | The storage cannot be reached. | 保存先につながりません |
+| auth_failed | Sign-in to the storage failed. | 保存先のサインインに失敗しました |
+| share_not_found | The shared folder was not found. | 共有フォルダが見つかりません |
+| marker_missing | This is not the storage that was set up. | 設定した時の保存先と違います |
+| sign_in_pending | Waiting for you to finish signing in. | サインインの完了を待っています |
+| sign_in_denied | Sign-in was refused. | サインインが拒否されました |
+| sign_in_expired | The sign-in code expired. | サインインの期限が切れました |
+| destination_full | The storage is full. | 保存先の空きがありません |
+| write_refused | The storage refused to save. | 保存先へ書き込めません |
+| copy_mismatch | The copy did not match the original. | コピーの確認が合いませんでした |
+| policy_unreadable | The retention settings cannot be read. | 保存期間の設定を読めません |
+| failed | The storage reported an error. | 保存先でエラーが起きました |
 - Drive progress is read with `GET /api/retention`. A Body restart drops a waiting code (`not_configured`); starting again gets a new one.
 - Setting a destination does not select it: `PUT policy` chooses `mode` and `destination`.
 - The request body with the password is never logged.
@@ -124,7 +148,7 @@ Three releases, each published by Molly. Chart ids in `feat-data-retention-archi
 | `r2-molly-release-drive` | `s4` Google Drive and device-flow sign-in (client: `g1`) | same |
 | `r3-molly-default-on` | removes the hold | every install; only after the settings screens (`s6a` Apple, `s6b` Windows, `s6c` Linux and Android) are in the released apps and the changed terms are in effect (pages' go-live + 14 days; a shorter notice is the Owner's decision) |
 
-**Temporary condition (r1 until r3):** the daily run does nothing where no policy file exists, so no install loses data before it can choose. `r3-molly-default-on` removes it. The code for it goes in before r1.
+**Temporary condition (r1 until r3):** the daily run does nothing where no policy file exists, so no install loses data before it can choose. `r3-molly-default-on` removes it. It and the call that starts the daily run went in as one commit with slice `s2`, with a test that nothing is listed or removed without a policy file; r3 removes both the hold and that test.
 
 The notes of the release that turns deletion by default on state the 90-day chat default, that deleted data cannot be restored and where to change it. Poli is told before any release deletes or moves another kind or changes a default or the choice of days.
 
