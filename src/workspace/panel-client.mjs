@@ -1132,6 +1132,15 @@ function clearBrowserPicture() {
   canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
 }
 
+// ↵ / Enter in the address field: navigate the connected session, or open one at the typed URL.
+function commitAddress() {
+  const input = $('browserUrlInput'), url = input.value.trim()
+  if (!url) return
+  input.blur() // the box follows the page again (state messages skip a focused box) and the phone keyboard closes
+  if (state.browserSessionId) sendBrowserWs({ type: 'navigate', url })
+  else void openBrowser('url')
+}
+
 function connectBrowserSession(sessionId, attempt = 0) {
   clearBrowserWsTimers()
   setBrowserConn('')
@@ -1192,6 +1201,8 @@ function connectBrowserSession(sessionId, attempt = 0) {
         strip.appendChild(chip)
         strip.appendChild(closeChipButton(t('browser.closeTab'), () => sendBrowserWs({ type: 'closeTab', targetId: tab.targetId })))
       }
+    } else if (msg.type === 'error' && ['BROWSER_URL_INVALID', 'BROWSER_URL_SCHEME_FORBIDDEN', 'BROWSER_SSRF_BLOCKED'].includes(msg.code)) {
+      toast(t('err.openFailed', { message: msg.message })) // a refused address; other live errors stay quiet
     } else if (msg.type === 'renderMode') {
       setRenderUi(msg)
     } else if (msg.type === 'webrtc_answer' || msg.type === 'webrtc_ice') {
@@ -1440,7 +1451,12 @@ function wireEvents() {
   renderProfile()
   $('browserSessionSelect').onchange = e => connectBrowserSession(e.target.value)
   $('closeBrowserSessionBtn').onclick = () => void closeBrowserSession(state.browserSessionId)
-  $('browserGoBtn').onclick = () => sendBrowserWs({ type: 'navigate', url: $('browserUrlInput').value.trim() })
+  $('browserGoBtn').onclick = commitAddress
+  $('browserUrlInput').onkeydown = ev => {
+    if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229 || ev.repeat) return
+    ev.preventDefault()
+    commitAddress()
+  }
   $('navBackBtn').onclick = () => sendBrowserWs({ type: 'history', delta: -1 })
   $('navForwardBtn').onclick = () => sendBrowserWs({ type: 'history', delta: 1 })
   $('navReloadBtn').onclick = () => sendBrowserWs({ type: 'reload' })

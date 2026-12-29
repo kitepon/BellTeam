@@ -185,7 +185,7 @@ flowchart TB
 | Part | Rule |
 | --- | --- |
 | Top bar | 44px high (was 52); buttons 36 x 40, chips 36 high. The right rail stays 52px wide; there `×` is the first item. |
-| Address field | One bordered box that takes all width left by `←` `→` `…`; the input flexes inside it, `↻` (`#navReloadBtn`) and `↵` (`#browserGoBtn`) sit at its right end (32 x 44). The input's Enter key is unchanged. At 360px wide the input keeps about 160px. |
+| Address field | One bordered box that takes all width left by `←` `→` `…`; the input flexes inside it, `↻` (`#navReloadBtn`) and `↵` (`#browserGoBtn`) sit at its right end (32 x 44). For `↵` and the input's Enter key see "Committing the address field". At 360px wide the input keeps about 160px. |
 | `…` menu | Gains the DOM / 映像 pill (`#renderPill`) and the session select (`#browserSessionSelect`), plus the 文字送信 row; keeps login profile, open browser, Google login, close session. Element ids and handlers are unchanged. |
 | Reload keeps the address | `↻` does not take focus from the input (`mousedown` is prevented), so a mistaken tap does not let the next state message overwrite the typed address. |
 | No zoom on focus | On a coarse pointer every `input` and `select` is 16px: below that iOS zooms the page on focus and cuts off the edge buttons. |
@@ -243,11 +243,12 @@ App header (only when `close=1` was appended; otherwise always shown). "The pane
 
 | State | Event | Next | Effect |
 | --- | --- | --- | --- |
-| No session | `↵` or Enter, box not empty | Opening | `POST /api/browser/sessions` with the typed URL |
+| No session | `↵` or Enter, box not empty | Opening | `POST /api/browser/sessions` with the typed URL; the input loses focus |
 | No session | `↵` or Enter, box empty (or spaces) | No session | nothing |
 | Opening | the call succeeds | Session | the new session is connected |
 | Opening | the call fails | No session | `toast.browserStartFailed`; the box keeps the text |
-| Session | `↵` or Enter, box not empty | Session | `{type:'navigate', url}` on the live WS (dropped while reconnecting, as today) |
+| Session | `↵` or Enter, box not empty | Session | `{type:'navigate', url}` on the live WS (dropped while reconnecting, as today); the input loses focus, so the address follows the page again and the keyboard closes |
+| Session | the server refuses the URL (`{type:'error'}` with `BROWSER_URL_INVALID`, `BROWSER_URL_SCHEME_FORBIDDEN` or `BROWSER_SSRF_BLOCKED`; on this socket only navigate raises them) | Session | toast with the reason; the box keeps the text |
 | Session | `↵` or Enter, box empty | Session | nothing |
 | any | Enter during IME composition (`isComposing`, keyCode 229) or auto-repeat | unchanged | nothing |
 
@@ -401,7 +402,7 @@ The canvas (JPEG) and the `<video>` share one input path (`bindLive`). Mouse and
 
 The Live Browser's `…` menu and its empty view (no session open) carry the same selector, 「ログイン方式」: 共有（全Bot共通）= `shared`, オーナー専用 = `owner`, Botごと = `per_bot`, with a one-line note of what is active. `loadProfile()` reads `GET /api/settings/browser` (`{ browser: { revision, settings.profileMode } }`); a change is `PATCH /api/settings/browser` with `expectedRevision` (one reload-and-retry on a 409 revision conflict) and a toast. This is the same setting Bots get as their default, so changing it changes theirs too. Settings that cannot be read disable the selector and say so; opening a browser then forces nothing (the server's default applies).
 
-`openBrowser(kind)` replaces the hardcoded owner profile: 「ブラウザを開く」 (`data-open="url"`, the URL box or the server default) and 「Googleにログイン」 (`data-open="google"`, https://accounts.google.com/) both `POST /api/browser/sessions` with `profileMode` = the selection, plus `botId` = the panel's Bot when it is `per_bot`. The server already lets that call override the Bot/global setting for this one session.
+`openBrowser(kind)` (also called by committing the address field with no session) replaces the hardcoded owner profile: 「ブラウザを開く」 (`data-open="url"`, the URL box or the server default) and 「Googleにログイン」 (`data-open="google"`, https://accounts.google.com/) both `POST /api/browser/sessions` with `profileMode` = the selection, plus `botId` = the panel's Bot when it is `per_bot`. The server already lets that call override the Bot/global setting for this one session.
 
 **Scope note.** The panel session cookie (`isPanelCookieAllowedPath`) now also reaches `/api/settings/browser` (exact path), because the panel authenticates with that cookie, not the owner token. That endpoint also holds engine, externalTerminalId and limits; the panel only sends `profileMode`, but the cookie could send more. Same trust level as the browser sessions it already reaches (an owner-profile session is a logged-in Google account).
 
