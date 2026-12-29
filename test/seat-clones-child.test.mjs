@@ -19,7 +19,7 @@ import { createSeatClonesChildChannel, createSeatClonesParentChannel } from '../
 import { createCloneWorkspacePort, createSeatClonesEffects, createSeatClonesFacade } from '../src/seat-clones-parent.mjs'
 import { createChildPorts } from '../src/seat-clones/child-ports.mjs'
 import { createCloneManager } from '../src/seat-clones/manager.mjs'
-import { SEAT_HEADER, createSeatMcp } from '../src/seat-mcp.mjs'
+import { SEAT_HEADER, bindAskerSeat, createSeatMcp, resolveCloneSeat } from '../src/seat-mcp.mjs'
 
 const temp = async t => {
   const dir = await mkdtemp(join(tmpdir(), 'seat-clones-child-'))
@@ -119,7 +119,7 @@ test('seat MCP resolves a clone by the live registry, counts it apart and allows
   let down = false
   const cloneSeat = async name => {
     if (down) throw new Error('restarting')
-    return name === session ? { botId: 'bot-a', cloneId: '0123456789ab', taskKeys: [], cloneDir: '/p/work/.clones/0123456789ab' } : null
+    return name === session ? { botId: 'bot-a', cloneId: '0123456789ab', cloneNumber: 2, taskKeys: [], cloneDir: '/p/work/.clones/0123456789ab' } : null
   }
   const sent = []
   const seatMcp = createSeatMcp({ bots, cloneSeat, tools: { registry: bots, sendGate: openSendGate, deliverMessage: async value => { sent.push(value); return { delivery: 'running' } } } })
@@ -138,6 +138,11 @@ test('seat MCP resolves a clone by the live registry, counts it apart and allows
   assert.ok(seatMcp.callCount(session) > 0)
   const post = name => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', [SEAT_HEADER]: name }, body: '{}' })
   assert.equal((await (await post('bot-a-clone-ffffffffffff')).json()).error, 'BELLTEAM_SEAT_UNRESOLVED')
+  const bound = { [Symbol.asyncIterator]: async function* () { yield Buffer.from('{}') }, headers: {} }
+  await bindAskerSeat(bound, null, (await resolveCloneSeat(session, bots, cloneSeat)).clone)
+  const chunks = []
+  for await (const chunk of bound) chunks.push(chunk)
+  assert.deepEqual(JSON.parse(Buffer.concat(chunks)).askerSeat, { kind: 'clone', cloneId: '0123456789ab', cloneNumber: 2 })
   down = true
   assert.equal((await post(session)).status, 503)
 

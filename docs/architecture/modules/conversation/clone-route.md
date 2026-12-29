@@ -74,6 +74,6 @@ Conversation stores no clone answer: `onCloneTurn` (SC4c) goes from `execution` 
 
 ## Other edges
 
-- `requests.mjs`: `direct.post` target accepts the clone address, `askerSeat` accepts `{kind:'clone',cloneId}`, `user.post` accepts `cloneId`. The facade forwards `cloneId`.
+- `requests.mjs`: `direct.post` target accepts the clone address, `askerSeat` accepts `{kind:'clone',cloneId,cloneNumber?}`, `user.post` accepts `cloneId`. The facade forwards `cloneId`.
 - MCP `sendmessage` resolves the Bot part for target resolution and the send gate, and passes the full address on.
 - History projections copy `to_seat` like `from_seat`.
