@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T19:04:27Z",
-  "expiresAt": "2027-01-05T19:04:27Z",
+  "publishedAt": "2026-12-29T20:02:26Z",
+  "expiresAt": "2027-01-05T20:02:26Z",
   "releases": [
     {
       "componentId": "usage",
@@ -753,8 +753,8 @@
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "d94c32e2890f578948c33ce5ca2a31b32959fd5e",
-      "versionId": "1cb7b77c732a91478425c09d678b0ad40f8f5bc8bc29779c78ff4cf38925ea55",
+      "sourceCommit": "d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9",
+      "versionId": "34a0bd332c09d98b9c6a58062b47eeb3bd7c5a99a057f99d71634dd254ce24de",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -762,16 +762,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T174410Z/lattice-d94c32e2890f578948c33ce5ca2a31b32959fd5e-linux-amd64.tar.gz",
-          "bytes": 15579029,
-          "sha256": "1cb7b77c732a91478425c09d678b0ad40f8f5bc8bc29779c78ff4cf38925ea55"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T200209Z/lattice-d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9-linux-amd64.tar.gz",
+          "bytes": 15597016,
+          "sha256": "34a0bd332c09d98b9c6a58062b47eeb3bd7c5a99a057f99d71634dd254ce24de"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T174410Z/lattice-d94c32e2890f578948c33ce5ca2a31b32959fd5e-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10664,
-          "sha256": "c69a940336d92346a25704b954c9b38df8015d8a006506fa4190a74d7e8392a6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T200209Z/lattice-d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10946,
+          "sha256": "3282b3a61ebae1d1b1e8280af31fb9ce8b752554d51ee3368b8faa080f60bf90"
         },
-        "signerCommit": "d94c32e2890f578948c33ce5ca2a31b32959fd5e"
+        "signerCommit": "d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -783,13 +783,13 @@
         }
       },
       "changes": [
-        "工程表の部品（Lattice）を0.139.0にしました。"
+        "工程表の部品（Lattice）を0.140.0にしました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "d94c32e2890f578948c33ce5ca2a31b32959fd5e",
-      "versionId": "116829a6edf66b2a981774d396ebdc97e2f337570c275b21bf48e95933d616f6",
+      "sourceCommit": "d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9",
+      "versionId": "916c06d25d9a7f02c73306e4d4a758d9f3e534350fd66f89d5c12aa1b510a9bf",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -797,16 +797,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T174410Z/lattice-d94c32e2890f578948c33ce5ca2a31b32959fd5e-linux-arm64.tar.gz",
-          "bytes": 15579029,
-          "sha256": "116829a6edf66b2a981774d396ebdc97e2f337570c275b21bf48e95933d616f6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T200209Z/lattice-d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9-linux-arm64.tar.gz",
+          "bytes": 15597016,
+          "sha256": "916c06d25d9a7f02c73306e4d4a758d9f3e534350fd66f89d5c12aa1b510a9bf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T174410Z/lattice-d94c32e2890f578948c33ce5ca2a31b32959fd5e-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10664,
-          "sha256": "2c18a856bf7c9b334c43c11d5c211b340477399c2cbfc5d3edf5c2f5cf7916e0"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T200209Z/lattice-d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10946,
+          "sha256": "abd7aafc9fa3b6c0132f53f474376264d57bdb739483ffee27b7cbd0298254c1"
         },
-        "signerCommit": "d94c32e2890f578948c33ce5ca2a31b32959fd5e"
+        "signerCommit": "d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -818,7 +818,7 @@
         }
       },
       "changes": [
-        "工程表の部品（Lattice）を0.139.0にしました。"
+        "工程表の部品（Lattice）を0.140.0にしました。"
       ]
     },
     {
