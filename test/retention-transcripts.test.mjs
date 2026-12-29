@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { access, chmod, mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -16,6 +16,9 @@ const seat = { call: async (_home, request) => JSON.parse(JSON.stringify(await h
 const old = new Date('2027-01-01T00:00:00Z'), recent = new Date('2027-02-28T00:00:00Z')
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const now = () => Date.parse('2027-03-01T00:00:00Z')
+// Without a zstd binary (the CI runner), tar runs uncompressed, as in retention-work-folders.test.mjs.
+const hasZstd = spawnSync('zstd', ['--version']).status === 0
+const plain = args => hasZstd ? args : args.filter(arg => arg !== '--zstd')
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'retention-transcripts-'))
@@ -129,7 +132,7 @@ test('a moved record is copied with its folder and removed only while unchanged'
   const stored = new Map()
   const nas = { state: async () => ({ ready: true }), read: async path => Readable.from([stored.get(path)]), rename: async (from, to) => { stored.set(to, stored.get(from)); stored.delete(from) },
     put: async (path, stream) => { const chunks = []; for await (const chunk of stream) chunks.push(chunk); stored.set(path, Buffer.concat(chunks)) } }
-  const tar = { ...seat, spawn: (_home, command, args) => spawn(command, args) }
+  const tar = { ...seat, spawn: (_home, command, args) => spawn(command, plain(args)) }
   const retention = createRetention({ root, now, destinations: { nas }, owners: [createTranscriptsRetention({ root, home, aiterm, seat: tar })] })
   await savePolicy(root, { version: 1, mode: 'move', destination: 'nas', days: {} })
   const result = await retention.run()
@@ -137,5 +140,5 @@ test('a moved record is copied with its folder and removed only while unchanged'
   assert.equal(await here(join(home, record)), false)
   const [[name, archive]] = stored
   assert.match(name, new RegExp(`^transcripts/claude#${id(1)}/[0-9a-f]{16}-${id(1)}[.]tar[.]zst$`, 'u'))
-  assert.match(execFileSync('tar', ['--zstd', '-tf', '-'], { input: archive }).toString(), new RegExp(`${id(1)}[.]jsonl`, 'u'))
+  assert.match(execFileSync('tar', plain(['--zstd', '-tf', '-']), { input: archive }).toString(), new RegExp(`${id(1)}[.]jsonl`, 'u'))
 })
