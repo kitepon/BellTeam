@@ -344,7 +344,7 @@ flowchart LR
     Items["resolve item: cache (1 h) or op item get"]
     Env["build env: VAR, credential"]
     Deliver["deliver: env return or run + redact"]
-    Audit["audit.jsonl"]
+    Audit["audit/ day files by retention class (F28)"]
     Policy["policy.json (grants, admins, entry)"]
     Gate["gate: grant / revoke / import only from the registered entry program"]
     KeyUse["key use: wrap / unwrap inside the module; the key is never returned"]
@@ -432,7 +432,7 @@ flowchart LR
 | A3 | child -> usage | `secrets.withResolved` for scope `{terminalId:'auth-mediation', purpose:'auth-mediation.op-read'}` | System-only. The value is used inside the callback and never stored by the child. |
 | A4 | child -> 1Password | `op item get <item> --vault <id> --format json`, token in the `op` process environment only | Fixed executable, argument array, no shell. Stderr is matched inside the child for one thing only (1Password's "isn't an item") and never forwarded, stored or logged. |
 | A5 | child -> parent effect | `seat.run {botId, cwd, argv, env}` (MCP path) | Env travels over the IPC channel only. Open item O2: the runner must take env without argv or files. |
-| A6 | child -> state | `policy.json` (child writes, atomic), `audit.jsonl` (append) | `state/auth-mediation/`, 0600. No other module reads these files. |
+| A6 | child -> state | `policy.json` (child writes, atomic), audit files (append; F28) | `state/auth-mediation/`, 0600. No other module reads these files. |
 | A7 | child -> diagnostics | State transitions only (token missing/replaced, child restart); no values | Through `integration.diagnostics`. A failed item read is recorded in the audit (`op_class`), not here. |
 | A9 | relay -> body -> child (admin only) | `peer.program {path, sha256, sealed}`: the relay reads `/proc/PID/cmdline` (`python3 /abs/script`: the script is the peer's program), hashes the file and checks that nothing seats own is on its path | Not part of the client's line; the relay's client cannot set it. Null when the peer is not `interpreter /abs/script` |
 | A10 | entry program -> child | `admin grant|revoke {…, decision {id, role, record, need, reason}}` | No secret values. The audit keeps `decision` (known keys only, 500 characters each), `target`, `expires`, `grant_cwd` with the verb |
@@ -446,6 +446,69 @@ flowchart LR
 | A8 | members -> child | Registered Bot roots (for the container socket's peer-cwd match) | `members.registry` read; nothing written. |
 
 Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
+
+## Audit retention (F28, target contract; decided by Sakura 2026-12-29, not implemented)
+
+Problem: one append-only `audit.jsonl` reached 12.7 GB (about 150-430 MB a day, mostly call-bridge forwarder polls).
+
+Classes, first match wins:
+
+| Class | Lines | Kept |
+| --- | --- | --- |
+| `permanent` | `via` = `admin` or `direct-entry`; `outcome` = `rotated` or `rotation-failed` | forever |
+| `poll` | `caller` starts `unit:/home/kite/.grokbot-bridge/forwarder-`, `item` starts `http call-bridge-mcp-`, `method` GET, `path` matches `^/v0/sessions/[^/?]+/poll$`, and (`outcome` `granted` with `status` 200, or `stream-ended`). The `stream-ended` line carries the same method and path as its request. | 7 days |
+| `request` | everything else, including refusals, errors and lines that do not parse | 90 days, gzipped after 7 |
+
+Files, in `state/auth-mediation/audit/` (0700; files 0600):
+
+- `permanent.jsonl`, `request-YYYY-MM-DD.jsonl[.gz]`, `poll-YYYY-MM-DD.jsonl`.
+- The day in a name is the UTC day the line was **written**. A line's `time` is its request's start, so it is never later than that day: expiry by file name never removes a line before its period, and a long stream's end line never lands in a closed file.
+- Expiry is unlinking a whole file. No live file is renamed or rewritten.
+
+```mermaid
+flowchart LR
+  Core["core: one line per request / admin verb"] --> Class["audit-log: classify"]
+  Class --> P["permanent.jsonl"]
+  Class --> R["request-DAY.jsonl"]
+  Class --> F["poll-DAY.jsonl"]
+  Tick["child start, and first append of a new UTC day"] --> Prune["prune: gzip request > 7 d; unlink request > 90 d, poll > 7 d"]
+  Prune --> R
+  Prune --> F
+  Verb["admin verb audit (last, since, match)"] --> Read["audit-log: read newest day first"]
+  Read --> P
+  Read --> R
+  Read --> F
+```
+
+Port (`src/auth-mediation/audit-log.mjs`, the only owner of the files):
+
+| Call | Input | Output and failure |
+| --- | --- | --- |
+| `append(line)` | the line object | Appends to its class file. A failure is today's audit failure: the request is not refused. |
+| `read({last, since, match})` | as the `audit` verb today | The last `last` matching lines, ordered by `time`, from all classes, gzipped days included. Permanent lines are always searched; day files older than `since` are skipped; reading stops at the first older day once `last` lines at or after the current day's start are held. A file that cannot be read fails the verb (it never answers a silently partial history). |
+| `prune()` | today | Gzip writes `.gz.tmp`, renames, then removes the plain file; with both present the `.gz` is read and the plain one removed. A failure leaves the files and is written to the child's stderr; the next day or start retries. |
+
+Existing `audit.jsonl` (runs once in the child, in the background, when the file is present at start):
+
+```mermaid
+stateDiagram-v2
+  [*] --> Absent: no audit.jsonl and no import source
+  [*] --> Pending: audit.jsonl present
+  Pending --> Splitting: rename to audit/import-STAMP.source
+  Splitting --> Splitting: restart, redo from the source (overwrites only its own outputs)
+  Splitting --> Kept: write error or disk full, source kept
+  Kept --> Splitting: next child start
+  Splitting --> Verified: read back, lines per class (kept + expired) add up to the source count
+  Splitting --> Kept: counts differ
+  Verified --> Absent: remove the source
+```
+
+- Split is streamed, never whole in memory. Outputs are written as `.tmp` and renamed to `<class>-DAY.import-STAMP.jsonl` (`permanent.import-STAMP.jsonl`), with DAY from each line's `time` (a line without a readable time takes the source's modification day). Lines already past their period are counted and not written.
+- While a source exists, `read` reads it and ignores that stamp's import files, so history stays complete and is never doubled.
+- A rollback to an older body writes a new `audit.jsonl`; the next upgrade imports it under a new stamp. The older body cannot read `audit/`; the lines stay on disk.
+- New live lines go to the day files during the split; the two never write the same file.
+
+Expected size at the sampled rates: poll files at most about 3 GB (7 days), request files well under 1 GB (90 days, gzip about 9:1 on the sample).
 
 ## Child protocol (protocol v1, `src/auth-mediation-protocol.mjs`)
 
@@ -495,7 +558,7 @@ A request that carries a command has a deadline that follows what the caller ask
 | State | Location | Writer | Notes |
 | --- | --- | --- | --- |
 | Policy | `state/auth-mediation/policy.json` (0600) | child (admin verbs only) | v2: `{version:2, vault, cache_seconds, admins:[botId], bots:{<botId>:{grants:[{command,cwd?,expires?}]}}, units:{<folder>:{grants:[...]}}, stopped:[command]}` |
-| Audit | `state/auth-mediation/audit.jsonl` (0600) | child | Append only. Rotation is not changed by this module (today's behavior). |
+| Audit | `state/auth-mediation/audit.jsonl` (0600) | child | Today: append only, unbounded. Target: `audit/` with per-class retention ([Audit retention](#audit-retention-f28-target-contract-decided-by-sakura-2026-12-29-not-implemented)). |
 | Item cache | child memory | child | `cache_seconds` (default 3600), judged at lookup; dropped on stop, revoke, flush and child restart. |
 | Read token | usage secrets, module-written value (`secret-module-values/<handle>`, 0600) | usage | Replaces the two token files (container and `/home/kite/.config/bellteam-auth/op-token`). The account is limited to **reading** `開発工場・認証仲介`; the migration account stays with Sakura and is not touched by the module. |
 | Vault | 1Password `開発工場・認証仲介` (`3xxfco2wefpneyykctlkxk5q5q`), 41 items today | Sakura (store) | Read-only for the module. |
