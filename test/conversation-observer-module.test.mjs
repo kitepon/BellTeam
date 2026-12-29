@@ -48,6 +48,31 @@ test('parent public observer binds a poll to the actual Bot/project and rejects 
   assert.equal(requests.length, 3)
 })
 
+test('a Bot deleted or moved during an observer check is one log line, and the next poll works (9d0288c9)', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'observer-race-')); t.after(() => rm(root, { recursive: true, force: true }))
+  const context = { generation: 'generation-a', operationId: 'op-a', actor: { kind: 'observer' }, continuation: false, rootMethod: 'observation.poll' }
+  for (const [mutate, action, code] of [[bots => bots.delete('bot-b'), 'bot-gone', 'BOT_NOT_FOUND'],
+    [bots => bots.set('bot-b', { id: 'bot-b', project: '/p/moved' }), 'project-changed', 'OBSERVER_PROJECT_CHANGED']]) {
+    const bots = new Map(['bot-a', 'bot-b'].map(id => [id, { id, project: '/p/' + id }]))
+    let race = true
+    const parent = createConversationObserverParentEffects({ snapshot: () => [...bots.values()], current: id => bots.get(id),
+      check: async request => { if (race) { race = false; mutate(bots) } return { schema: 'throughline.observer_check_result.v1', status: 'complete', results: request.projects.map(p => ({ id: p.id, status: 'unchanged', token: 'tloc1.new' })) } },
+      read: async () => ({ schema: 'throughline.observer_read.v2', status: 'snapshot', throughCursor: 'c', turns: [] }) })
+    let poll
+    const errors = [], reported = [], logged = []
+    const self = new SelfTurns({ bots, statePath: join(root, action + '.json'), report: (...args) => reported.push(args), log: info => logged.push(info), shown: async () => null,
+      observer: { snapshot: async () => (await parent('runtime.observer.snapshot', {}, poll = { ...context })).projects.map(p => ({ id: p.botId, project: p.scope, projectBytes: p.projectBytes })),
+        check: request => parent('runtime.observer.check', request, poll).catch(error => { errors.push(error.code); throw error }),
+        read: ({ botId, scope, ...cursor }) => parent('runtime.observer.read', { botId, scope, ...cursor }, poll) } })
+    self.state = Object.fromEntries([...bots].map(([id, b]) => [id, { project: observerProjectScope(b.project), cursor: 'c', checkToken: 'tloc1.old', seen: [], lastCompletedAt: 1 }]))
+    await self.poll()
+    assert.deepEqual([errors, reported, logged.map(info => info.action)], [[code], [], [action]])
+    await self.poll()
+    // A removed Bot stays in `pending` (never listed again, so never read); every listed Bot is caught up.
+    assert.deepEqual([reported, [...self.pending]], [[], action === 'bot-gone' ? ['bot-b'] : []])
+  }
+})
+
 test('module observer preserves legacy cursor/token, commits earlier bot, and excludes pending bot from the next check', async t => {
   const root = await mkdtemp(join(tmpdir(), 'observer-module-')); t.after(() => rm(root, { recursive: true, force: true }))
   const statePath = join(root, 'self-turns.json'), bots = new Map(['bot-a', 'bot-b'].map(id => [id, { id }]))
