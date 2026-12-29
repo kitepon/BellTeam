@@ -1187,8 +1187,9 @@ function connectBrowserSession(sessionId, attempt = 0) {
       if (msg.currentUrl && document.activeElement !== $('browserUrlInput')) $('browserUrlInput').value = msg.currentUrl
       if (msg.viewport?.width && msg.viewport?.height) {
         state.browserViewport = msg.viewport
-        canvas.width = msg.viewport.width
-        canvas.height = msg.viewport.height
+        // assigning a canvas size clears it even when unchanged, and a static page sends no new frame
+        if (canvas.width !== msg.viewport.width) canvas.width = msg.viewport.width
+        if (canvas.height !== msg.viewport.height) canvas.height = msg.viewport.height
       }
       const strip = $('browserTabStrip')
       strip.innerHTML = ''
