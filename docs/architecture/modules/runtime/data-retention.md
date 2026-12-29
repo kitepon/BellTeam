@@ -16,7 +16,7 @@ flowchart LR
   P --> M
   M <-->|list / export / remove| O["data owners"]
   M -->|delete mode| X["removed"]
-  M -->|move mode: copy, check| D["Google Drive or NAS, through rclone"]
+  M -->|move mode: copy, check| D["NAS or Google Drive, through rclone"]
   A["seat: restore_work_folder(name)"] --> R["restore"]
   D --> R --> W["bots/<id>/work/<name>"]
 ```
@@ -31,7 +31,7 @@ flowchart LR
 - `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Days: 7, 14, 30, 90, 180, 365 or never.
 - A file that cannot be read: the run is skipped and reported; saving replaces it. The choice may have been `move`.
 - `move` with a destination that is not usable (never signed in, unreachable, full, refused): nothing is deleted, the Owner is told once with the reason, the next day retries.
-- The Owner's install is written as `move`, Google Drive, before the first release with the run is swapped in; nothing is deleted there until Drive is signed in.
+- The Owner's install is written as `move`, NAS, before the first release with the run is swapped in; nothing is deleted there until the NAS answers.
 
 ## The run
 
@@ -85,8 +85,8 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 
 [rclone](https://rclone.org/) (MIT), pinned and sha256-checked in the image; read-back check with [`check --download`](https://rclone.org/commands/rclone_check/) or an equivalent streamed read. Its config `state/retention/rclone.conf` (0600, server user) holds the token or password; never logged, returned by HTTP or put on a command line.
 
-- **Google Drive (first):** the existing `bellteam-drive-cache` project (External, Production, `drive.file` only, branding set) plus a client of the type the [device flow](https://developers.google.com/identity/protocols/oauth2/limited-input-device) needs. The screen shows a code and a URL. BellTeam sees only files it created and never creates a share link. No encryption of BellTeam's own.
 - **NAS:** an SMB server, share, folder, user and password through rclone's [SMB backend](https://rclone.org/smb/); the password is obscured in the config (not encryption; the 0600 file protects it). The marker file `bellteam-archive.json` written at setup must be there, or the share is the wrong one.
+- **Google Drive:** the existing `bellteam-drive-cache` project (External, Production, `drive.file` only, branding set) plus a client of the type the [device flow](https://developers.google.com/identity/protocols/oauth2/limited-input-device) needs. The screen shows a code and a URL. BellTeam sees only files it created and never creates a share link. No encryption of BellTeam's own.
 
 ## Settings screen and HTTP (Owner only)
 
@@ -108,15 +108,15 @@ Choice: delete (default) / Google Drive / NAS; days per kind; sign-in; the last 
 
 ## Build order
 
-**The run is switched on in the release where Settings on Web can choose delete, NAS or Google Drive, never earlier.** Google Drive is the first path to be built and tried.
+**The run is switched on in the release where Settings on Web can choose delete, NAS or Google Drive, never earlier.** Chat history and idle work folders to the NAS are the first path to be built and tried; Google Drive is built for users who choose it.
 
 | Slice | Owner | Contents | After |
 | --- | --- | --- | --- |
-| S1 | runtime (Molly) | policy, daily run, Drive through rclone (with distribution: rclone in the image), check, remove, HTTP, the one notification | - |
+| S1 | runtime (Molly) | policy, daily run, NAS (SMB) and marker through rclone (with distribution: rclone in the image), check, remove, HTTP, the one notification | - |
 | S2 | runtime (Molly), `restore_work_folder` in the BellTeam MCP entrance (integration) | `workdirs`, moved note, restore | S1 |
 | S3 | conversation (N102) | `chat` list, export, remove, paging change, room log rows | S1 (port) |
 | S4 | Cielo, with Owner actions | device-flow client in the existing `bellteam-drive-cache` project; privacy text by Polly only if Google asks for it | - |
-| S5 | runtime (Molly) | NAS (SMB) destination and marker | S1 |
+| S5 | runtime (Molly) | Google Drive destination and device-flow sign-in | S1, S4 |
 | S6 | Web (Mika), gateway route (Admi) | Settings screen: choice, days, sign-in, last run | S1 |
 | R | runtime (Molly) | the release that switches the run on | S1-S6 |
 
