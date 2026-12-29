@@ -1,3 +1,6 @@
+import { directEnvelope, forkSeatLabel } from '../src/messenger.mjs'
+import { cloneName } from '../src/direct-log-record.mjs'
+import { ConversationStore } from '../src/conversation-store.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
@@ -72,18 +75,18 @@ test('a hung resolveTarget keeps the row queued; an absent port means main', asy
 
 test('a fold handoff is saved once per handoffId and only for its Bot', async t => {
   const f = await fixture(t)
-  const handoff = { handoffId: 'h1', cloneId: CLONE, taskKeys: ['p/t'], message: 'folded work' }
+  const handoff = { handoffId: 'h1', cloneId: CLONE, cloneNumber: 2, taskKeys: ['p/t'], message: 'folded work' }
   const [a, b] = await Promise.all([f.service.deliverFoldHandoff('bot-b', handoff), f.service.deliverFoldHandoff('bot-b', handoff)])
   assert.deepEqual(a, { accepted: true, delivery_id: 'handoff-h1' }); assert.deepEqual(b, a)
   const rows = await f.service.pending()
-  assert.equal(rows.length, 1); assert.equal(rows[0].from_identity.name, '席分身'); validateDirectLogRecord(rows[0])
+  assert.equal(rows.length, 1); assert.match(rows[0].from_identity.name, /（分身2）$/u); validateDirectLogRecord(rows[0])
   await assert.rejects(f.service.deliverFoldHandoff('bot-a', handoff), /HANDOFF_TARGET_MISMATCH/)
   await assert.rejects(f.service.deliverFoldHandoff('bot-z', { ...handoff, handoffId: 'h2' }), /BOT_NOT_FOUND/)
 })
 
 test('requests accept a clone address, a clone asker and the Owner answer cloneId', () => {
   const bot = { kind: 'bot', botId: 'bot-a' }
-  validateConversationInput('direct.post', { from: 'bot-a', target: `bot-b#${CLONE}`, message: 'm', images: [], askerSeat: { kind: 'clone', cloneId: CLONE } }, bot)
+  validateConversationInput('direct.post', { from: 'bot-a', target: `bot-b#${CLONE}`, message: 'm', images: [], askerSeat: { kind: 'clone', cloneId: CLONE, cloneNumber: 2 } }, bot)
   validateConversationInput('user.post', { target: 'bot-b', message: 'm', images: [], cloneId: CLONE }, { kind: 'owner' })
   assert.throws(() => validateConversationInput('direct.post', { from: 'bot-a', target: 'bot-b#x', message: 'm', images: [] }, bot))
 })
@@ -108,4 +111,24 @@ test('clone rows go to the clone seat; main envelopes carry the reply address, t
   await settled(() => sent.length === 2)
   assert.equal(sent[1].clone, undefined)
   assert.match(sent[1].envelope, /タスク p\/t、p\/u）は終了しているため/); assert.match(sent[1].envelope, /（タスクなし、running）/); assert.match(sent[1].envelope, new RegExp(`target に bot-a#${CLONE}`)); assert.match(sent[1].envelope, /進行中の分身/)
+})
+
+test('a clone is named 「<BotName>（分身N）」 in its saved seat, envelope and rows; without a number 「（分身）」', () => {
+  const seat = forkSeatLabel({ kind: 'clone', cloneId: CLONE, cloneNumber: 1 })
+  assert.deepEqual(seat, { kind: 'clone', clone_id: CLONE, number: 1 })
+  assert.match(directEnvelope({ id: 'user-x', name: 'トロニー' }, 'm', { fork: true, cloneNumber: 1 }), /^「トロニー（分身1）」/u)
+  assert.match(directEnvelope({ id: 'user-x', name: 'トロニー' }, 'm', { fork: true }), /^「トロニー（分身）」/u)
+  assert.equal(cloneName('トロニー', 3), 'トロニー（分身3）')
+  for (const bad of [0, -1, 1.5, '1']) assert.equal('number' in forkSeatLabel({ kind: 'clone', cloneId: CLONE, cloneNumber: bad }), false)
+})
+
+test('the receiver\'s row and the clone\'s row to the Owner carry the numbered name', async t => {
+  const f = await fixture(t), askerSeat = { kind: 'clone', cloneId: CLONE, cloneNumber: 2 }
+  await f.service.receive({ from: 'bot-a', target: 'bot-b', message: 'to a Bot', askerSeat })
+  await f.service.receive({ from: 'bot-a', target: 'user', message: 'to the Owner', askerSeat })
+  const store = new ConversationStore({ logPath: f.service.logPath })
+  const [peer] = (await store.timeline('bot-b')), own = (await store.timeline('bot-a')).find(row => row.kind === 'message')
+  assert.match(peer.peerName, /（分身2）$/u)
+  assert.match(own.sender.name, /（分身2）$/u)
+  for (const line of (await readFile(f.service.logPath, 'utf8')).trim().split('\n')) validateDirectLogRecord(JSON.parse(line))
 })
