@@ -30,7 +30,8 @@ struct WorkspacePanelView: View {
                 case .loading:
                     ProgressView("ワークスペースを開いています").frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .ready:
-                    if let panel { PanelWebView(panel: panel, cache: store.panelCache).id(ObjectIdentifier(panel)) }
+                    // The page runs to the bottom edge; the keyboard safe area still pushes it up.
+                    if let panel { PanelWebView(panel: panel, cache: store.panelCache).id(ObjectIdentifier(panel)).ignoresSafeArea(.container, edges: .bottom) }
                 case .failed(let reason):
                     VStack(spacing: 12) {
                         Text("ワークスペースを開けませんでした").font(.headline)
@@ -48,6 +49,8 @@ struct WorkspacePanelView: View {
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("閉じる") { close() } } }
             .toolbar(headerHidden ? .hidden : .visible, for: .navigationBar)
         }
+        // A downward swipe belongs to the page (the live browser scrolls with it); the sheet closes with its button.
+        .interactiveDismissDisabled()
         .task { await open() }
     }
 
@@ -156,6 +159,8 @@ final class PanelWebCache {
             let configuration = WKWebViewConfiguration()
             configuration.websiteDataStore = webDataStore
             webView = WKWebView(frame: .zero, configuration: configuration)
+            // The served page has no viewport-fit=cover, so the automatic inset would leave a blank band under it.
+            webView.scrollView.contentInsetAdjustmentBehavior = .never
             super.init()
             webView.navigationDelegate = self
             webView.load(URLRequest(url: url))
