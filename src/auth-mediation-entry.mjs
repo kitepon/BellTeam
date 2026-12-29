@@ -21,6 +21,8 @@ try {
     // The shared wrapper where this host has one, else the image's own CLI (a public install has only that).
     opExe: AUTH_MEDIATION_OP ?? (existsSync(SHARED_OP) ? SHARED_OP : '/usr/local/bin/op') })
   createAuthMediationChildChannel({ dispatcher: createAuthMediationDispatcher({ core: service }) })
+  process.on('disconnect', () => service.stopAudit()) // the parent kills a child that lingers: the split and prune stop at once and redo later
+  void service.maintainAudit()
 } catch {
   process.stderr.write('AUTH_MEDIATION_START_FAILED\n')
   process.exitCode = 1

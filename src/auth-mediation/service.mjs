@@ -1,14 +1,14 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { createReadStream, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createPrivateKey, generateKeyPairSync } from 'node:crypto'
 import { queueStore } from './queue-store.mjs'
-import { appendFile, readFile } from 'node:fs/promises'
-import { createInterface } from 'node:readline'
+import { readFile } from 'node:fs/promises'
 import { createAuthCore } from './core.mjs'
 import { createRunHostClient } from './runhost-client.mjs'
 import { createTokenState, forgetTokens } from './http.mjs'
 import { createItemCache, itemNotFound, itemUnreadable, opRunner } from './items.mjs'
 import { botForCwd } from './identity.mjs'
+import { createAuditLog } from './audit-log.mjs'
 import { createPolicyStore } from './policy.mjs'
 import { redact } from './redact.mjs'
 
@@ -18,7 +18,7 @@ const MAX_MCP_RUNS = 4
 const clip = text => text.length > CAP ? { text: text.slice(0, CAP), cut: true } : { text, cut: false }
 
 // Requests run side by side; each call's effect travels with it (AsyncLocalStorage), so a long run never blocks or mixes up another request.
-export function createAuthMediationService({ policyPath, auditPath, opExe, lab, ownerPath, ownerUid, appendLine = (path, line) => appendFile(path, line, { mode: 0o600 }), runOp = null, realpath = undefined, runHost = createRunHostClient() }) {
+export function createAuthMediationService({ policyPath, auditPath, opExe, lab, ownerPath, ownerUid, runOp = null, realpath = undefined, runHost = createRunHostClient() }) {
   const calls = new AsyncLocalStorage(), current = (method, params) => calls.getStore()(method, params)
   let adminTail = Promise.resolve(), mcpRuns = 0
   const providers = new Map() // the parent's handle -> {session, ended, tail}; frames of one handle run in order
@@ -37,8 +37,9 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
   const keyPath = policyPath.replace(/[^/]*$/u, 'direct-entry-server.pem')
   if (!existsSync(keyPath)) writeFileSync(keyPath, generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' })
   const store = createPolicyStore(policyPath, { lab, ownerPath, ownerUid })
+  const auditLog = createAuditLog({ legacyPath: auditPath })
   const core = createAuthCore({ directEntry: { serverKey: createPrivateKey(readFileSync(keyPath)), serial: work => serial(work), within: (effect, work) => calls.run(effect, work) }, realpath, runHost, store, items, tokenState: createTokenState(policyPath.replace(/[^/]*$/u, 'http-tokens.json')), roots: async () => (await current('members.roots', {})).roots,
-    audit: line => appendLine(auditPath, JSON.stringify({ ...line, ...queueStore.getStore() }) + '\n') })
+    audit: line => auditLog.append({ ...line, ...queueStore.getStore() }) })
   const within = (effect, work) => calls.run(effect, work)
   // Admin verbs read, change and rewrite policy.json, so they run one after another.
   const serial = work => { const next = adminTail.then(work, work); adminTail = next.catch(() => {}); return next }
@@ -58,34 +59,31 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
         return { outcome: 'granted', exit_code: run.exitCode, stdout: out.text, stderr: err.text, truncated: run.truncated || out.cut || err.cut || run.timedOut, cache: result.cache }
       } finally { if (params.via === 'mcp') mcpRuns-- }
     }),
-    admin: (input, effect) => within(effect, () => serial(async () => {
+    admin: (input, effect) => within(effect, async () => {
       // The container socket sends the peer cwd; the Bot is the registered root that contains it (same rule as a script caller).
       const params = { ...input, botId: input.botId ?? botForCwd((await effect('members.roots', {})).roots, input.cwd) }
       if (!params.botId) return { outcome: 'denied', error: 'The caller is not registered.' }
+      // Reading the log writes no policy, so it stays out of the admin queue: a long read never holds up a stop or a revoke.
+      if (params.verb === 'audit') {
+        // The audit files are readable only by the body, so operators read them through this verb (admins only, last N lines, no values are in them).
+        if ((await core.admin(params.botId, 'show')).outcome !== 'ok') return { outcome: 'denied', error: 'Not an administrator.' }
+        const last = Math.min(Math.max(Number.isInteger(params.args?.last) ? params.args.last : 50, 1), 500)
+        // Optional filters, applied before the last-N cut so an old event is reachable: since = ISO time (lines at or after it), match = text the line must contain (a caller, an item, an outcome).
+        const { lines, unreadable } = await auditLog.read({ last, since: params.args?.since, match: params.args?.match })
+        return { outcome: 'ok', lines, ...(unreadable.length ? { error: `Unreadable audit files: ${unreadable.join(', ')}` } : {}) }
+      }
+      return serial(async () => {
       if (params.verb === 'token.set' || params.verb === 'token.clear') {
         if (!(await core.admin(params.botId, 'show')).policy) return { outcome: 'denied', error: 'Not an administrator.' }
         const value = params.args?.value
         if (params.verb === 'token.set') await effect('secret.put', { value })
         else await effect('secret.erase', {})
         items.flush(); forgetTokens()
-        return { outcome: 'ok' }
-      }
-      if (params.verb === 'audit') {
-        // The audit file is readable only by the body, so operators read it through this verb (admins only, last N lines, no values are in it).
-        if ((await core.admin(params.botId, 'show')).outcome !== 'ok') return { outcome: 'denied', error: 'Not an administrator.' }
-        const last = Math.min(Math.max(Number.isInteger(params.args?.last) ? params.args.last : 50, 1), 500)
-        // Optional filters, applied before the last-N cut so an old event is reachable: since = ISO time (lines at or after it), match = text the line must contain (a caller, an item, an outcome).
-        // The file is read line by line and only the last N kept: the audit grows with every request and is never read whole into memory.
-        const { since, match } = params.args ?? {}
-        const keep = line => (typeof match !== 'string' || !match || line.includes(match)) && (typeof since !== 'string' || !since || (() => { try { return JSON.parse(line).time >= since } catch { return false } })())
-        const lines = []
-        try {
-          for await (const line of createInterface({ input: createReadStream(auditPath, { encoding: 'utf8' }), crlfDelay: Infinity })) if (line && keep(line)) { lines.push(line); if (lines.length > last) lines.shift() }
-        } catch (error) { if (error.code !== 'ENOENT') throw error }
-        return { outcome: 'ok', lines }
+        return core.admin(params.botId, params.verb) // the audit line of the change; the value never goes further
       }
       return core.admin(params.botId, params.verb, params.args ?? {}, input.program)
-    })),
+      })
+    }),
     keyuse: (params, effect) => within(effect, () => core.keyuse(params)),
     'browserLogin.acquire': (params, effect) => within(effect, () => core.browserLogin(params)),
     http: (params, effect) => within(effect, () => core.http(params)),
@@ -115,6 +113,8 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
       return { accepted: taken }
     },
     'provider-close': async ({ handle }) => { providers.get(handle)?.session.close(); return { closed: true } },
+    maintainAudit: () => auditLog.maintain(),
+    stopAudit: () => auditLog.stop(),
     closeProviders: () => { for (const entry of [...providers.values()]) entry.session.close() },
     status: (params, effect) => within(effect, async () => ({ state: (await effect('secret.get', {})).unavailable ? 'no-token' : 'ready' })),
   }
