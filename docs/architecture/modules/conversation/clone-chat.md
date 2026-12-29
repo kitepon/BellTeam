@@ -1,4 +1,4 @@
-# Owner ↔ clone chat (feat-owner-clone-chat-interface-20261229, design; Eternity audit pending)
+# Owner ↔ clone chat (feat-owner-clone-chat-interface-20261229, design; Eternity CONDITIONAL_PASS at 2e127f5c, conditions folded in)
 
 Owner, 2026-12-29 10:36 JST: show clone turns inline in the Bot's 1-on-1 chat and in rooms with the group-room speaker header, labelled `<BotName>（分身<N>）`.
 
@@ -37,7 +37,7 @@ flowchart LR
 | caller of it | `seat-clones` keeps unrecorded answers of completed turns in `state.json`, apart from the clone record (they outlive fold and prune; `removeBot` drops them), retries on `tick`, and drops one on `MESSAGE_INPUT_INVALID` / `BOT_NOT_FOUND`; interim words are sent once | Blue |
 | clone words, `execution` -> `seat-clones` | `onCloneWords(listener)`: `{sessionName, cloneId, turnId, seq, text, at}`, `seq` from 1 within a turn, at most once, not kept across restarts. `seat-clones` forwards each once as `kind:'interim'` and saves none. A harness that yields none shows answers only | Kiro (port), Blue (listener). To confirm: what `followInterim` yields for machine harnesses in a clone session |
 | `number` | stable display number per Bot, from `feat-clone-sender-display-name-20261229` b1 | Blue |
-| `GET /api/bots` item | `clones: [{cloneId, number?}]`, only **addressable** clones (`spawning`/`running`/`resuming`: SC4 route clone or wait), absent when none. A clone that would route to main has no tab, so the Owner's words never go to main from a clone tab. One SC6 publish and cache (`work-graph/clone-ui-design` 83907e77f) carries per Bot `[{cloneId, number?, sessionName}]`; its counts stay as that design defines them. No turn ("working") state in v1. A change uses the existing `queue` topic | Blue (publish, cache), members (field), integration (event) |
+| `GET /api/bots` item | `clones: [{cloneId, number?}]`, only **addressable** clones (`spawning`/`running`/`resuming`: SC4 route clone or wait), absent when none. A clone that would route to main (also `folding_prepare`) has no tab. One SC6 publish and cache with `work-graph/clone-ui-design` 83907e77f / `feat-clone-ui-badges-and-graph-20261229`, whose counts also include `folding_prepare`, so the payload carries the two apart (`{counts, addressable}`); `sessionName` never leaves the Body. Published at child start and `resume` with nothing marked accepted, single flight. A change emits `/api/events` topics `['bots']` (not `queue`, which reloads an open chat in the Apple app). `seat-clones` `forget(botId)` drops unrecorded answers, as `removeBot` does | Blue (publish, cache), members (field), integration (event) |
 | history page | `seat` (above) | conversation |
 | direct post | body gains optional `clone_id` -> `enqueueUserTurn({cloneId})`; only the Owner route | conversation |
 | room post | `mode:'member'`, `targetBotId` may be `<botId>#<cloneId>`; membership is checked on `botId`; the response `id` is built from `botId` (room rows are `<botId>:<delivery_id>`). `default`/`all`/`auto` choose main seats as today | conversation |
@@ -45,9 +45,10 @@ flowchart LR
 
 ## Rows
 
-- A clone turn row is the existing interim record (`bellteam.interim-word.v1`, `kind:'answer'` for the answer) with `from_seat:{kind:'clone', clone_id, number}` and `group_id` = `turnId`. No new record schema. The validator accepts `number` before any writer emits it.
-- When a row is drawn, `from_seat.kind === 'clone'` gives `sender:{id:<botId>, name:'<BotName>（分身<N>）'}`. `id` stays the Bot so avatars resolve. Without `number` (older rows): `<BotName>（分身）`.
-- An Owner row to a clone keeps `to_seat`; `number` is added from `listActive` when it answers. Apps label it "→ 分身N".
+- A clone turn row is the existing interim record (`bellteam.interim-word.v1`, `kind:'answer'` for the answer) with `from_seat:{kind:'clone', clone_id, number?}` and `group_id` = `turnId`. No new record schema. The validator accepts `number` before any writer emits it.
+- `display()` sets on drawn clone `interimItem` / `messageItem` rows (so the 1-on-1 page and `RoomFanIn` -> `withSender` both keep it) `sender:{id:<botId>, name:'<BotName>（分身<N>）'}`. `id` stays the Bot so avatars resolve. Without `number` (older rows): `<BotName>（分身）`.
+- An Owner row to a clone keeps `to_seat`. `number` is stamped onto `to_seat` once, at receipt write time (`DurableMessageReceipts.receive`, from the Body's active-clone cache; absent if unknown), so "→ 分身N" survives fold and restart with no read-time call.
+- One final bubble per turn: `onCloneWords` carries only text before the answer. `seat-clones` calls `recordCloneTurn` one at a time per clone, in order; it drops words that arrive after the turn's answer, and skips the answer when it is identical to the turn's last words (those are then the final bubble).
 - Rooms get the rows through `RoomFanIn` like any row of the member. No room schema change.
 - No push notification and no turn report for clone turn rows.
 
@@ -55,7 +56,7 @@ flowchart LR
 
 Scope: the center chat pane only. The right pane (Workspace / Bot pane) stays exactly as it is.
 
-1. 1-on-1 chat: while the Bot has clones, or a loaded row has a clone seat, every Bot row is drawn with the room's speaker header (`<BotName>` for main, `sender` for a clone row).
+1. 1-on-1 chat: while the Bot has `clones`, or a loaded row has a clone seat **on this Bot's own side** (a received `peer` row from another Bot's clone does not count), every Bot row is drawn with the room's speaker header (`<BotName>` for main, `sender` for a clone row).
 2. Tab bar above the log, shown while `clones` is non-empty:
 
 | Tab | Log (history query) | Send target |
@@ -71,9 +72,29 @@ Old apps: ignore the new fields, show clone rows under the Bot's name.
 
 ## Log filter (`seat`)
 
-`GET /api/bots/:id/messages` gains optional `seat`: `main` or a 12-hex `cloneId`. The filter runs on the server so paging (`limit`/`before`, `has_more`) counts only matching rows. A row belongs to clone X when `from_seat` or `to_seat` is clone X; every other row (Owner, peers, fork and main words, cards) belongs to main. Without `seat` the page is as today. An unknown `cloneId` gives an empty page; a malformed value is 400.
+`GET /api/bots/:id/messages` gains optional `seat`: `main` or a 12-hex `cloneId`. The filter runs on the server so paging (`limit`/`before`, `has_more`) counts only matching rows. Without `seat` the page is as today. An unknown `cloneId` gives an empty page; a malformed value is 400. An old app never sends `seat`.
 
-The index keeps this on the row's Ref (`clone`), so a page reads no bodies it does not return. That changes the direct-log checkpoint shape: its schema becomes `bellteam.direct-index.v2`, and an old file is ignored (one full read after deploy, as designed in [history-store.md](history-store.md#checkpoint-f31-jiz-phase-2)). An old app never sends `seat`.
+Clone matching is per viewed Bot and directional, because one peer row is listed for both Bots. The index keeps `fromClone` and `toClone` separately on the Ref. Seen from `botId`, a row belongs to its clone `C` iff
+
+- an interim row with `bot === botId` and `fromClone === C`, or
+- `from === botId` and `fromClone === C`, or
+- `target === botId` and `toClone === C`.
+
+Everything else in `botId`'s list belongs to its main (Owner, peers including another Bot's clone, fork and main words, cards). That changes the direct-log checkpoint shape: its schema becomes `bellteam.direct-index.v2`, and an old file is ignored (one full read after deploy, as designed in [history-store.md](history-store.md#checkpoint-f31-jiz-phase-2)).
+
+Edge changes for `seat`:
+
+- `src/http-messages.mjs`: validate `seat` (400 unless `main` or `^[a-f0-9]{12}$`), pass `query.seat` to `history.page`, and for a `cloneId` omit main's `machineStream.page` and the `extras` cards (their bubbles and `has_more` must not leak into a clone tab).
+- `src/conversation/requests.mjs` `history.page`: accept `query.seat` (nullable, `main` or a clone id), and `cards: []` when it is a clone id (`kind: 'bots'` otherwise still needs 2 or 3).
+
+## Room address `<botId>#<cloneId>`
+
+| Place | Change |
+| --- | --- |
+| `src/conversation/requests.mjs` `room.post` / `room.route` | `targetBotId`, and `targets` when `mode === 'member'`, accept an address (today's `id` rejects `#`) |
+| `src/conversation/results.mjs` | `recipients`, `deliveries[].target`, `failed[].target` widen to an address |
+| `src/room-messenger.mjs` `route` | membership is checked on `splitCloneAddress(t).botId`; `recipients` keep the address (`owner-room-post.mjs` passes each to `enqueueUserTurn`, which reads the clone id from it) |
+| `src/room-messenger.mjs` `postResult` | `id` is built from `splitCloneAddress(first.target).botId` |
 
 ## State (Owner message to a picked clone)
 
