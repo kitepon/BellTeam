@@ -10,4 +10,4 @@ description: Decide who must do a piece of work before sending a request and on 
    `node <this folder>/who-owns.mjs --repo <clone of the product> --file <path>` (also `--port <name>`, `--module <id>`, `--all`).
    The owner is the module that holds the file or provides the interface.
 3. Otherwise compare the work with each member's role (`list_bots`).
-4. Sending: send only to that owner. Receiving: if the work is not yours, reply once to the sender with the right owner. If nobody or more than one owns it, ask your coordinator; never settle it between members.
+4. Sending: send only to that owner. Receiving: if the work is yours and has a Lattice chart task, run `todo start` on it before doing the work (`todo retract` if you then find a blocker or a missing diagram); if the work is not yours, reply once to the sender with the right owner. If nobody or more than one owns it, ask your coordinator; never settle it between members.
