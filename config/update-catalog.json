@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T06:22:00Z",
-  "expiresAt": "2027-01-05T06:22:00Z",
+  "publishedAt": "2026-12-29T07:38:28Z",
+  "expiresAt": "2027-01-05T07:38:28Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "c42d004f61b29c2d3cf71110fb6013bbab6589e1",
-      "versionId": "sha256:3a1a183f0c10a0b2115d514a349a5acfc94f8f09b8f52a3a83392f4f4bb26ab0",
+      "sourceCommit": "26380c1ddc846fbfba937358c5064658f88e548c",
+      "versionId": "sha256:b82a4f7b8d725f2bb9ae783ce1b62e183fa9c519653ebe4b7dbce666cae7b95d",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3a1a183f0c10a0b2115d514a349a5acfc94f8f09b8f52a3a83392f4f4bb26ab0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b82a4f7b8d725f2bb9ae783ce1b62e183fa9c519653ebe4b7dbce666cae7b95d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,22 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身が動いているBotは、メンバー一覧と工程グラフに人数が出るようになりました。",
-        "モデル名が分かりやすい表示名で出るようになりました。",
-        "Botを削除した直後に、不要な不具合が記録されることがある点を直しました。"
+        "Macで確認の処理が固まり、AIの席へ送った結果が分からなくなることがある点を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "c42d004f61b29c2d3cf71110fb6013bbab6589e1",
-      "versionId": "sha256:3a1a183f0c10a0b2115d514a349a5acfc94f8f09b8f52a3a83392f4f4bb26ab0",
+      "sourceCommit": "26380c1ddc846fbfba937358c5064658f88e548c",
+      "versionId": "sha256:b82a4f7b8d725f2bb9ae783ce1b62e183fa9c519653ebe4b7dbce666cae7b95d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:3a1a183f0c10a0b2115d514a349a5acfc94f8f09b8f52a3a83392f4f4bb26ab0"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:b82a4f7b8d725f2bb9ae783ce1b62e183fa9c519653ebe4b7dbce666cae7b95d"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -746,9 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "分身が動いているBotは、メンバー一覧と工程グラフに人数が出るようになりました。",
-        "モデル名が分かりやすい表示名で出るようになりました。",
-        "Botを削除した直後に、不要な不具合が記録されることがある点を直しました。"
+        "Macで確認の処理が固まり、AIの席へ送った結果が分からなくなることがある点を直しました。"
       ]
     },
     {
