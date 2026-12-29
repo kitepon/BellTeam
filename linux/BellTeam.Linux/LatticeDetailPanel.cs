@@ -69,6 +69,8 @@ internal sealed class LatticeDetailPanel : Border
         header.Children.Clear(); body.Children.Clear();
         Header(detail);
         Now(detail, now, decision);
+        // screen-spec "Stored cards (L31)": retention removed the memo and done condition, one line says where they went.
+        if (detail.Card.Stored is { } stored) body.Children.Add(Text(stored == "deleted" ? LinuxStrings.LatticeWindow_StoredDeleted : LinuxStrings.LatticeWindow_StoredElsewhere, 13, Muted, wrap: true));
         if (detail.Card.DoneCondition is { Length: > 0 } done) { Heading(body, LinuxStrings.LatticeWindow_ShowDetail_3); Clamped(body, "done", done); }
         if (detail.Card.DesignMemo is { Length: > 0 } memo) { Heading(body, LinuxStrings.LatticeWindow_ShowDetail_2); Clamped(body, "memo", memo); }
         Links(detail);

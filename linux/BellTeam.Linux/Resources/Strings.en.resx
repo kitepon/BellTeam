@@ -381,6 +381,8 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Close Details</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Design Notes</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Completion Criteria</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Details and notes were moved to storage</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Details and notes were deleted</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Approval</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Open Approval</value></data>
@@ -1245,7 +1247,8 @@ Please set this up for me</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Work folders</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI session records</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Libraries and build output</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Charts</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Finished plans</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Details and notes of finished plans older than the period are removed; titles and dates stay. A copy in a chart's Git history remains.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} days</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Never</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

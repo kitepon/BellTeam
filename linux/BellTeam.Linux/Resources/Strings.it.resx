@@ -381,6 +381,8 @@ Impossibile completare anche l'arresto delle notifiche. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Chiudi dettagli</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Note di progetto</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Criteri di completamento</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Dettagli e note spostati nell’archivio di destinazione</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Dettagli e note eliminati</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decisioni</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Apri decisione</value></data>
@@ -1245,7 +1247,8 @@ Vorrei configurarlo</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Cartelle di lavoro</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Registri di esecuzione AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Librerie e output</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Piano</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Piani completati</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Dai piani completati più vecchi del periodo vengono rimossi dettagli e note; titoli e date restano. La copia presente nella cronologia Git di un diagramma rimane.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} giorni</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Mai</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

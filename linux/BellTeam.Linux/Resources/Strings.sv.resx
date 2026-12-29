@@ -381,6 +381,8 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Stäng detaljer</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Designanteckningar</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Klarkriterier</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Detaljer och anteckningar har flyttats till lagringsplatsen</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Detaljer och anteckningar har raderats</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Beslut</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Öppna beslut</value></data>
@@ -1245,7 +1247,8 @@ Jag vill konfigurera det här</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Arbetsmappar</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI-körloggar</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Bibliotek och genererade filer</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Plan</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Slutförda planer</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Detaljer och anteckningar tas bort från slutförda planer som är äldre än perioden; titlar och datum finns kvar. En kopia i ett diagrams Git-historik bevaras.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dagar</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Aldrig</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

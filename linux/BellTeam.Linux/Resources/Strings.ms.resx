@@ -381,6 +381,8 @@ Proses menutup pemberitahuan juga gagal. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Tutup butiran</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Nota reka bentuk</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Kriteria siap</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Butiran dan nota telah dipindahkan ke storan</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Butiran dan nota telah dipadamkan</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Kelulusan</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Buka kelulusan</value></data>
@@ -1245,7 +1247,8 @@ Saya mahu sediakan ini</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Folder kerja</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Rekod pelaksanaan AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Pustaka dan hasil jana</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Carta pelan</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Pelan selesai</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Butiran dan nota pelan selesai yang lebih lama daripada tempoh akan dibuang; tajuk dan tarikh kekal. Salinan dalam sejarah Git carta tetap ada.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} hari</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Jangan</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Pelayan</value></data>

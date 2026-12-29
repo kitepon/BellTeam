@@ -49,6 +49,26 @@ public sealed class LatticeDetailTests
         finally { window.Close(); }
     });
 
+    [Fact]
+    public Task AStoredCardSaysWhereItsDetailsWent() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new LatticeFixture("detail")));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Width = 900, Height = 600 };
+        try
+        {
+            window.Show(); window.OpenChart("lattice");
+            var chart = window.Chart!;
+            for (var wait = 0; wait < 100 && chart.Feed.Snapshot is null; wait++) await Task.Delay(20);
+            window.UpdateLayout();
+            chart.OpenDetail("p1/t03", morph: false);
+            window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); window.UpdateLayout();
+            var panel = window.GetVisualDescendants().OfType<LatticeDetailPanel>().Single();
+            Assert.Contains(panel.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == LinuxStrings.LatticeWindow_StoredElsewhere);
+        }
+        finally { window.Close(); }
+    });
+
     // A redraw restores the focus; the focus must not scroll the body to the focused control.
     [Fact]
     public Task ARedrawWithFocusInTheDetailKeepsTheReadingPlace() => Ui.Run(async () =>

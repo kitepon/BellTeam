@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>關閉詳細資料</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>設計備註</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>完成條件</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>詳細內容與備註已移至儲存位置</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>詳細內容與備註已刪除</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>核准</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0}（{1}）</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>開啟核准</value></data>
@@ -1245,7 +1247,8 @@
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>工作資料夾</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI 執行記錄</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>函式庫與產出</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>工程圖</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>已完成的計畫</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>超過保留期限的已完成計畫會移除詳細內容與備註；標題與日期保留。工程圖 Git 歷程中的副本仍會保留。</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} 天</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>不處理</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>伺服器</value></data>

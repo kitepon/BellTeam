@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>विवरण बंद करें</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>डिज़ाइन नोट्स</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>पूर्णता शर्तें</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>विवरण और नोट स्टोरेज में ले जाए गए</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>विवरण और नोट हटा दिए गए</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>अनुमोदन</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>अनुमोदन खोलें</value></data>
@@ -1245,7 +1247,8 @@
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>कार्य फ़ोल्डर</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI निष्पादन लॉग</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>लाइब्रेरी और आउटपुट</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>चार्ट</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>पूर्ण योजनाएँ</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>अवधि से पुरानी पूर्ण योजनाओं के विवरण और नोट हटा दिए जाते हैं; शीर्षक और तारीखें बनी रहती हैं। चार्ट के Git इतिहास में मौजूद प्रति बनी रहती है।</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} दिन</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>कभी नहीं</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>सर्वर</value></data>
