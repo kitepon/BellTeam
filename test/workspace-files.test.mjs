@@ -486,7 +486,20 @@ test('下部の変更ファイルドック: Diffタブ・0件・非git・折り�
   assert.match(body, /<div class="change-dock" id="changeDock" style="display:none">/) // hidden until there is something to show
   assert.ok(body.indexOf('id="changeDock"') > body.indexOf('id="pane-browser"') && body.indexOf('id="changeDock"') < body.indexOf('</section>')) // last child of the canvas column
   assert.match(WORKSPACE_PANEL_CSS, /\.change-dock \{[^}]*max-height: 35%/)
-  assert.match(js, /const show = files\.length > 0 && curSpecial\(\) !== 'diff'/)
+  // renderDock runs against stubs: shown on the Welcome (Home with a remembered tab too), hidden under every sub-view
+  const renderDock = js.match(/function renderDock\(\) \{[\s\S]*?\n\}\n/)[0]
+  const shown = state => {
+    const el = () => ({ style: {}, classList: { toggle() {} }, appendChild() {} })
+    const els = {}
+    new Function('state', '$', 't', 'curSpecial', 'curTab', renderDock.replace(/for \(const f of files\) \{[\s\S]*\n  \}\n/, '') + 'renderDock()')(
+      { diffData: { isGitRepo: true, files: [{ added: 1, deleted: 0 }] }, ...state }, id => els[id] ??= el(), () => '',
+      () => state.home ? '' : state.activeSpecial, () => state.home ? null : state.tab)
+    return els.changeDock.style.display === 'flex'
+  }
+  assert.equal(shown({ activeSpecial: '', tab: null }), true)
+  assert.equal(shown({ home: true, activeSpecial: '', tab: {} }), true)
+  assert.equal(shown({ home: true, activeSpecial: 'browser', tab: null }), true)
+  for (const view of [{ activeSpecial: '', tab: {} }, { activeSpecial: 'browser', tab: null }, { activeSpecial: 'diff', tab: null }]) assert.equal(shown(view), false)
   assert.match(js, /state\.diffData\?\.isGitRepo \? state\.diffData\.files : \[\]/)
   assert.match(js, /row\.onclick = \(\) => \{ state\.selectedDiffFile = f\.relPath; addSpecial\('diff'\) \}/)
   for (const trigger of ['void refreshChanges()\n  const tree', "toast(t('toast.saved'))\n    void refreshChanges()"]) assert.ok(js.includes(trigger), trigger)
