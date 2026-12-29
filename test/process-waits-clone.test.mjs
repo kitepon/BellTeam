@@ -1,16 +1,16 @@
 // seat-clones C3: clone identity on process waits, the clone schedule check and the removal order (modules/members/process-waits.md "Seat-clone waits").
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { startMemberRemoval } from '../src/members/deletion.mjs'
 import { ProcessWaitHost } from '../src/members/process-waits.mjs'
 import { scheduleToolHandlers } from '../src/members/schedules-mcp.mjs'
+import { callMemberTool } from '../src/members/profiles-mcp.mjs'
 
 const connect = { project: 'bellteam', plan: 'p', task: 't' }
 const clone = { cloneId: 'aaaaaaaaaaaa', sessionName: 'bot-a-clone-aaaaaaaaaaaa', taskKeys: ['bellteam/p/first', 'bellteam/p/t'], cloneDir: '/proj/work/.clones/aaaaaaaaaaaa' }
-const refused = { code: 'CLONE_MAIN_MUTATION_REFUSED', status: 403 }
 const tick = () => new Promise(resolve => setImmediate(resolve))
 
 function setup({ add = Promise.resolve({ ok: true, value: {} }) } = {}) {
@@ -30,19 +30,28 @@ function setup({ add = Promise.resolve({ ok: true, value: {} }) } = {}) {
   return { host, runs, sent, start }
 }
 
-test('a clone wait runs in cloneDir with the Bot project env, notifies the clone, and is its own', async () => {
+test('a clone wait on its own task runs in cloneDir with the Bot project env and notifies the clone', async () => {
   const s = setup()
-  await assert.rejects(s.start({ clone, connect: { ...connect, task: 'other' } }), refused)
   const main = (await s.start()).wait, mine = (await s.start({ clone })).wait
   await tick()
   assert.deepEqual([s.runs[1].cwd, s.runs[1].project, s.runs[0].cwd], [clone.cloneDir, '/proj', '/proj'])
-  assert.deepEqual(s.host.list({ ownerId: 'bot-a', clone }).waits.map(wait => wait.id), [mine.id])
-  assert.equal(s.host.list({ ownerId: 'bot-a' }).waits.length, 2)
+  assert.deepEqual(s.host.list({ ownerId: 'bot-a', clone }).waits.map(wait => wait.id), [main.id, mine.id])
   assert.deepEqual(s.host.readSchedules().map(row => row.cloneId), [undefined, clone.cloneId])
-  await assert.rejects(s.host.cancel({ ownerId: 'bot-a', clone, id: main.id }), refused)
-  await assert.rejects(s.host.extend({ ownerId: 'bot-a', clone, id: main.id, checkAfterMinutes: 1 }), refused)
+  await s.host.extend({ ownerId: 'bot-a', clone, id: main.id, checkAfterMinutes: 1 })
+  await s.host.cancel({ ownerId: 'bot-a', clone, id: main.id })
   s.runs[1].finish(); await tick(); await tick()
-  assert.equal(s.sent[0].target, 'bot-a#' + clone.cloneId)
+  assert.equal(s.sent.at(-1).target, 'bot-a#' + clone.cloneId)
+})
+
+test('a clone wait on a task it does not hold is saved as the main seat\'s and survives the clone', async () => {
+  const s = setup()
+  await s.start({ clone, connect: { ...connect, task: 'other' } })
+  await tick()
+  assert.equal(s.runs[0].cwd, '/proj')
+  assert.equal('cloneId' in s.host.readSchedules()[0], false)
+  assert.deepEqual(await s.host.cancelClone({ ownerId: 'bot-a', cloneId: clone.cloneId }), { stopConfirmed: true })
+  s.runs[0].finish(); await tick(); await tick()
+  assert.equal(s.sent[0].target, 'bot-a')
 })
 
 test('cancelClone stops only that clone, even while the connection add is in flight', async () => {
@@ -59,19 +68,40 @@ test('cancelClone stops only that clone, even while the connection add is in fli
   assert.deepEqual(s.sent, [])
 })
 
-test('a clone sets and removes only schedules connected to its own task', async () => {
-  const stored = [{ id: 'mine', connect }, { id: 'other', connect: { ...connect, task: 'other' } }, { id: 'bare' }], writes = []
-  const registry = { get: () => ({}), listSchedules: async () => stored,
-    setSchedule: async (botId, input) => (writes.push(input), input), removeSchedule: async (botId, id) => { writes.push(id) } }
-  const call = (name, args, caller) => scheduleToolHandlers[name]({ registry, from: 'bot-a', args, clone: caller })
-  for (const args of [{ command: 'x' }, { connect: { ...connect, task: 'other' } }, { id: 'other', connect }, { id: 'bare', connect }, { botId: 'bot-b', connect }])
-    await assert.rejects(call('set_schedule', args, clone), refused)
-  for (const id of ['other', 'bare', 'missing']) await assert.rejects(call('remove_schedule', { id }, clone), refused)
-  assert.deepEqual(writes, [])
-  await call('set_schedule', { id: 'mine', connect, command: 'x' }, clone)
-  await call('remove_schedule', { id: 'mine' }, clone)
+test('a clone sets and removes schedules under the main seat\'s rules', async () => {
+  const writes = []
+  const registry = { get: () => ({}), setSchedule: async (botId, input) => (writes.push(botId), input), removeSchedule: async botId => { writes.push(botId) } }
+  const call = (name, args) => scheduleToolHandlers[name]({ registry, from: 'bot-a', args, clone })
+  await call('set_schedule', { command: 'x' })
+  await call('set_schedule', { botId: 'bot-b', connect: { ...connect, task: 'other' } })
   await call('remove_schedule', { id: 'bare' })
-  assert.equal(writes.length, 3)
+  assert.deepEqual(writes, ['bot-a', 'bot-b', 'bot-a'])
+})
+
+test('update_user_rules cites only what the Owner told the calling seat', async () => {
+  const rows = [
+    { id: 'to-main', kind: 'message', direction: 'outgoing', message: 'main order', at: 1 },
+    { id: 'to-clone', kind: 'message', direction: 'outgoing', message: 'clone order', at: 2, to_seat: { kind: 'clone', clone_id: clone.cloneId } },
+  ]
+  const cited = async seat => {
+    let instruction
+    await callMemberTool({ name: 'update_user_rules', args: { text: 'new' }, from: 'bot-a', clone: seat,
+      registry: { get: () => ({ id: 'bot-a' }) }, store: { timeline: async () => rows }, deliverMessage: async () => {},
+      userRules: { get: async () => 'old', botUpdate: async (text, meta) => (instruction = meta.instruction, { text }) } })
+    return instruction?.messageId
+  }
+  assert.equal(await cited(undefined), 'to-main')
+  assert.equal(await cited(clone), 'to-clone')
+  assert.equal(await cited({ ...clone, cloneId: 'bbbbbbbbbbbb' }), undefined)
+})
+
+test('set_avatar resolves a clone relative path from its own folder', async () => {
+  const cloneDir = mkdtempSync(join(tmpdir(), 'clone-'))
+  writeFileSync(join(cloneDir, 'a.png'), 'png')
+  const registry = { get: () => ({ id: 'bot-a', project: '/nowhere' }), update: async (id, changes) => (saved = changes, { id }) }
+  let saved
+  await callMemberTool({ name: 'set_avatar', args: { path: 'a.png' }, from: 'bot-a', registry, clone: { ...clone, cloneDir } })
+  assert.equal(saved.avatar, 'data:image/png;base64,' + Buffer.from('png').toString('base64'))
 })
 
 async function remove(seatClones, { failRemove = false } = {}) {

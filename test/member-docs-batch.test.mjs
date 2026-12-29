@@ -33,6 +33,15 @@ test('write_member_doc edits replace exactly one match, else save nothing; conte
   assert.equal(f.writes.at(-1)[1], 'whole')
 })
 
+test('two seats editing one doc at once keep both edits', async () => {
+  const f = fixture({ 'docs/a.md': 'one two' })
+  await Promise.all([
+    call(f, 'write_member_doc', { path: 'docs/a.md', edits: [{ old: 'one', new: '1' }] }),
+    call(f, 'write_member_doc', { path: 'docs/a.md', edits: [{ old: 'two', new: '2' }] }),
+  ])
+  assert.equal(f.writes.at(-1)[1], '1 2')
+})
+
 test('list/read take an optional peer botId (own by default); write refuses botId', async () => {
   const seen = []
   const known = new Set(['bot-a', 'bot-b'])
