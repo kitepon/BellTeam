@@ -23,6 +23,7 @@ import { createRatchetRulesPort } from './ratchet-rules-port.mjs'
 import { createWorkspaceApi, createWorkspacePublicRoutes } from './workspace/http-api.mjs'
 import { createBrowserApi, handleBrowserWebSocketUpgrade } from './browser/http-api.mjs'
 import { acceptWebSocketUpgrade } from './browser/ws-protocol.mjs'
+import { createRetentionApi } from './http-retention-api.mjs'
 import { PROVIDER_PATH, PROVIDER_MAX_RECORD } from './auth-mediation-provider-ingress.mjs'
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
@@ -45,7 +46,7 @@ export { EVENT_KEEPALIVE_MS, MESSAGE_EVENT_WINDOW_MS }
 // 手前の中継（cloudflaredの既定90秒）より長く保つ。
 export const KEEP_ALIVE_TIMEOUT_MS = 125000
 
-export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, beforeRestart = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, seatClones = null, cloneSeat = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), mcpInventory = null, seatApprovals = null, workspace = null, browser = null, providerIngress = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
+export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, beforeRestart = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, conversationAssembly = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, seatClones = null, cloneSeat = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), mcpInventory = null, seatApprovals = null, workspace = null, browser = null, retention = null, providerIngress = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
 
   if (typeof authorize !== 'function') throw new Error('BELLTEAM_AUTHORIZER_REQUIRED')
   // SK07: execution's live fork registry; engines without it have no forks.
@@ -91,6 +92,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createRatchetRulesApi({ ratchetRules, internal }),
     createMcpServersApi({ inventory: mcpInventory, internal }),
     createWorkspaceApi({ workspace: workspace ? { ...workspace, bots } : null, internal }),
+    createRetentionApi({ ...retention, internal }),
     browserApi,
   ]
   const workspacePublicRoutes = createWorkspacePublicRoutes({ workspace: workspace ? { ...workspace, bots } : null, internal })
