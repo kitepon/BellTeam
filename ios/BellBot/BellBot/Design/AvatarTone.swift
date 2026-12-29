@@ -3,9 +3,11 @@ import SwiftUI
 enum AvatarTone {
     private static let cache = NSCache<NSString, UIColor>()
 
-    static func accent(for bot: Bot?) -> Color {
-        let fallback = BellTheme.accent(bot?.color ?? "violet")
-        guard let avatar = bot?.avatar, avatar.hasPrefix("data:image/") else { return fallback }
+    static func accent(for bot: Bot?) -> Color { accent(avatar: bot?.avatar, color: bot?.color) }
+
+    static func accent(avatar: String?, color: String?) -> Color {
+        let fallback = BellTheme.accent(color ?? "violet")
+        guard let avatar, avatar.hasPrefix("data:image/") else { return fallback }
         let key = avatar as NSString
         if let cached = cache.object(forKey: key) { return Color(uiColor: cached) }
         guard let image = AvatarPortraitCache.image(for: avatar)?.cgImage,
