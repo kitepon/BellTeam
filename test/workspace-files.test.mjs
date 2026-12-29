@@ -614,6 +614,18 @@ test('文字送信の行: 頼むまで隠し、指の端末の映像では「文
   assert.deepEqual(run({ session: '', textBar: true }), [false, false, true, false])
 })
 
+test('state の受信で、大きさが同じ映像キャンバスは消さない', async () => {
+  const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
+  const src = js.match(/if \(canvas\.width !== msg\.viewport\.width\).*\n.*canvas\.height = msg\.viewport\.height/)[0]
+  const writes = []
+  const canvas = { get width() { return 390 }, set width(v) { writes.push(v) }, get height() { return 600 }, set height(v) { writes.push(v) } }
+  const apply = new Function('canvas', 'msg', src)
+  apply(canvas, { viewport: { width: 390, height: 600 } })
+  assert.deepEqual(writes, [])
+  apply(canvas, { viewport: { width: 800, height: 700 } })
+  assert.deepEqual(writes, [800, 700])
+})
+
 test('初期HTMLでツリーは閉じ（ちらつき防止）、ビューポートはペインに追従して送る', async () => {
   const { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } = await import('../src/workspace/panel-html.mjs')
   const { WORKSPACE_PANEL_JS: js } = await import('../src/workspace/panel-client.mjs')
