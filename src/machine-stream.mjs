@@ -780,6 +780,18 @@ export class MachineStream {
     bot.floor = floor
   }
 
+  // chat-retention.md: these records left the file; their rows leave memory too.
+  forget(botId, seqs, roomIds = []) {
+    const bot = this.state.get(botId)
+    if (!bot) return Promise.resolve()
+    return this.chained(bot, () => {
+      for (const rows of [bot.rows, bot.shown, bot.quiet, bot.shownQuiet]) rows.retain(item => !seqs.has(item.machine_event.seq))
+      for (const id of bot.folds.keys()) if (seqs.has(seqOfId(id))) bot.folds.delete(id)
+      for (const [id, request] of bot.requests) if (seqs.has(request.seq) && request.status !== 'pending') { bot.requests.delete(id); bot.sources.delete(id) }
+      this.events.emit('change', { all: false, topics: ['timeline'], botIds: [botId], roomIds })
+    })
+  }
+
   find(requestId) {
     for (const [botId, bot] of this.state) if (bot.requests.has(requestId)) return { botId, bot, request: bot.requests.get(requestId) }
     throw fail('SEAT_REQUEST_NOT_FOUND')

@@ -6,6 +6,7 @@ import { createHttpGatewayProcess } from './http-gateway-process.mjs'
 import { prepareGatewayRelease } from './web-gateway-release.mjs'
 import { createWebGatewayControl } from './web-gateway-control.mjs'
 import { createApplicationServices } from './application-services.mjs'
+import { createChatRetention } from './chat-retention.mjs'
 import { createRetention } from './retention/run.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
@@ -68,7 +69,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const cloneSeat = services.seatClones ? sessionName => services.seatClones.resolveSession({ sessionName }) : null
   // data-retention.md: data owners and destinations plug in here; the daily run is started by the release that lets Web choose the destination.
   const retentionDestinations = {}
-  const retention = { root, destinations: retentionDestinations, retention: createRetention({ root, destinations: retentionDestinations,
+  const retention = { root, destinations: retentionDestinations, retention: createRetention({ root, destinations: retentionDestinations, owners: [createChatRetention({ root, machineStream })],
     notify: reason => services.messenger.sendmessage({ from: 'scheduler', target: 'user', message: `古いデータの整理が止まっています。何も消していません。理由: ${reason}` }) }) }
   const serverOptions = {
     retention,

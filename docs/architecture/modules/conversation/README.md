@@ -19,6 +19,7 @@
 - [自主回答と報告](observation.md)
 - [通話の本体受付](calls.md)
 - [機械席のstream-jsonをチャットの記録にする machine-stream](machine-stream.md)（契約と図。a471。AskUserQuestionのカードと答えを含む）
+- [保存期間を過ぎた会話の一覧・書き出し・削除 chat-retention](chat-retention.md)（保存期間の実行は[runtime](../runtime/data-retention.md)）
 - [sendmessageの二段構えと受け手への一行](send-gate.md)（Owner 2026-11-28。トロニー裁定済み・実装済み。Gemini Web席は2026-12-17から自然文のみ）
 - [読み取り専用の分身への問い合わせ ask_readonly](fork-inquiry.md)
 - [席分身への返信の道筋 clone-route](clone-route.md)
