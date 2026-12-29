@@ -73,9 +73,9 @@ flowchart TD
 
 ### Stopped seat runs: child exit ends the wait
 
-Owner: Molly. Design for `bug-body-restart-45s-outage-20261228` (e4); not implemented yet.
+Owner: Molly. From `bug-body-restart-45s-outage-20261228` (e4).
 
-A process that left the command's process group (Aiterm's ssh ControlMaster) keeps a copy of the run's stderr, so `close` never fires although the privileged entry has exited. A *stopped* run (abort or `SEAT_BUFFER_EXCEEDED`) discards its output anyway, so once the entry has exited `createSeatProcessRunner` destroys the child's stdin/stdout/stderr and lets `close` follow. A run that was not stopped still reads to the end. The entry exits only after the command's group is gone (`run-seat-command`), so cancellation is still not reported while the command runs. Error codes are unchanged; no timeout is added and nothing calls `process.exit()`.
+A process that left the command's process group (Aiterm's ssh ControlMaster) keeps a copy of the run's stderr, so `close` never fires although the privileged entry has exited. A *stopped* run (abort or `SEAT_BUFFER_EXCEEDED`) discards its output anyway, so once the entry has exited `createSeatProcessRunner` destroys the child's stdin/stdout/stderr and lets `close` follow. A run that was not stopped still reads to the end. On a forwarded signal the entry exits only after the command's group is gone (`run-seat-command`). If the entry had already exited before the abort, it left without checking the group, so a same-group background job may still run when `ABORT_ERR` is reported; this is accepted (no wait or guard). Error codes are unchanged; no timeout is added and nothing calls `process.exit()`.
 
 | State | Event | Next |
 |---|---|---|

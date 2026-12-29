@@ -287,7 +287,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => services.updateCenter.close(),
         () => webGatewayControl.close(),
         () => scheduler.stop(), () => services.processWaits.stop(), () => services.runningExclusions?.stop(), () => services.seatClones?.close(), () => services.seatClonesModule?.close(), () => services.seatApprovals?.stop(), () => services.seatEntries?.close(), () => idleSessions?.stop(), () => selfTurns.stop(), () => seatTurns?.stop(),
-        () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => mcpBridgeServer && closeServer(mcpBridgeServer), () => features.close(),
+        () => closeServer(server), () => closeServer(internalServer), () => closeServer(remoteSeatServer), () => services.userToolRelay?.closeAll(), () => mcpBridgeServer && closeServer(mcpBridgeServer), () => features.close(),
         // Before the providers they call (usage, diagnostics, native client) close.
         () => services.cookieExport?.stop(), () => services.browser?.close(),
         () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),

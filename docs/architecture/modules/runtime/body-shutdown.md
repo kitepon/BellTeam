@@ -25,7 +25,8 @@ flowchart TD
   N --> K[stopping flag, then kill live wait / schedule commands - members port]
   K --> C1[stop intake: quiesce endpoint, timers, direct messages]
   C1 --> L[close listeners]
-  L --> P[in parallel: work-graph, and the chain approval-box-extension, lattice facade writes, lattice child]
+  L --> U[userToolRelay.closeAll: after the remote seat listener]
+  U --> P[in parallel: work-graph, and the chain approval-box-extension, lattice facade writes, lattice child]
   P --> Q[conversation, transport]
   Q --> A[auth-mediation relay, caller sockets, child]
   A --> M[members, usage, diagnostics, in the current order]
@@ -36,10 +37,10 @@ The kill starts before `directMessages.close()`, so commands end even if the gra
 
 ## Contracts
 
-### D: stopped runs and user-tool hosts (Molly; designed, not implemented)
+### D: stopped runs and user-tool hosts (Molly)
 
 - Seat runs: [execution.md "Stopped seat runs"](execution.md#stopped-seat-runs-child-exit-ends-the-wait).
-- New `userToolRelay.closeAll()`: a close step directly after the `remoteSeatServer` listener closes. It stops every host (stdin end + SIGTERM, as DELETE does) and refuses to start another. It does not wait; each host's handle ends with its exit. A stopped host (any reason) has its stdio destroyed on exit, the same rule as seat runs. Pending calls get `USER_TOOL_EXITED`; the next Body adopts the client's session as after any restart.
+- New `userToolRelay.closeAll()`: a close step directly after the `remoteSeatServer` listener closes. It stops every host (stdin end + SIGTERM, as DELETE does) and refuses to start another. It does not wait; each host's handle ends with its exit. Every host exit, stopped or not, destroys that host's stdio (a self-exited host has left the map, so `closeAll()` cannot reach it later). Inside the relay pending calls get `USER_TOOL_EXITED` (the client only sees its connection dropped, as the listener is already closed); the next Body adopts the client's session as after any restart.
 
 | Relay | Event | Next |
 |---|---|---|
