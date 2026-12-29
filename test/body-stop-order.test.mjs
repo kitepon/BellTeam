@@ -73,11 +73,12 @@ test('body stop kills commands first, closes work-graph beside the approval-box 
   const { services } = runtime
   const shutdown = services.scheduler.shutdownCommands.bind(services.scheduler)
   services.scheduler.shutdownCommands = async () => { order.push('commands'); await shutdown() }
-  services.directMessages = fake('direct')
+  services.directMessages = { stop: async () => { order.push('direct:stop') }, ...fake('direct') }
   Object.assign(services, { workGraphModule: fake('workGraph', 50), approvalsModule: fake('approvals', 10), latticeModule: fake('lattice'), authMediationModule: fake('auth'), members: fake('members') })
   await runtime.stop()
   const at = name => { const index = order.indexOf(name); assert.ok(index >= 0, `${name} in ${order}`); return index }
-  assert.ok(at('commands') < at('direct:start'))
+  assert.ok(at('commands') < at('direct:stop'))
+  assert.ok(at('direct:stop') < at('direct:start'), 'writers close after the stop steps')
   assert.ok(at('lattice:start') < at('workGraph:end'), 'the pair does not wait for work-graph')
   assert.ok(at('approvals:end') < at('lattice:start'))
   assert.ok(at('workGraph:end') < at('auth:start'))

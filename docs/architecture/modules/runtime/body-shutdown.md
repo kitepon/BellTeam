@@ -23,17 +23,17 @@ flowchart TD
   S[SIGTERM] --> I[no new startup step or dispatch; execution contact persists markers, bound 10 s]
   I --> N[lattice facade stop: no new nudge, deliver or refresh]
   N --> K[stopping flag, then kill live wait / schedule commands - members port]
-  K --> C1[stop intake: quiesce endpoint, timers, direct messages]
+  K --> C1[stop intake: quiesce endpoint, timers, directMessages.stop]
   C1 --> L[close listeners]
   L --> U[userToolRelay.closeAll: after the remote seat listener]
   U --> P[in parallel: work-graph, and the chain approval-box-extension, lattice facade writes, lattice child]
-  P --> Q[conversation, transport]
+  P --> Q[directMessages.close, conversation, transport]
   Q --> A[auth-mediation relay, caller sockets, child]
   A --> M[members, usage, diagnostics, in the current order]
   M --> G[gateway last, then exit when the event loop is empty]
 ```
 
-The kill starts before `directMessages.close()`, so commands end even if the grace runs out. When the `seat-clones` child is present, its close (`seatClonesModule`) keeps its current place, before lattice and the providers its effects call.
+The kill starts before `directMessages.stop()`, so commands end even if the grace runs out. When the `seat-clones` child is present, its close (`seatClonesModule`) keeps its current place, before lattice and the providers its effects call.
 
 ## Contracts
 
@@ -111,12 +111,16 @@ Not covered: the approval-box `ownerScan` still in flight delays `approvalsModul
 | stopping | a close step fails | stopping (next step) | `APPLICATION_CLOSE_FAILED` after all steps |
 | stopping | accepted lattice write still queued | facade waits, then closes the child | refused only for new writes |
 | turn wait running or about to start | execution engine disposed for shutdown | parked, its process killed | nothing saved; next boot resumes from `execution-activity.json` |
+| Owner or direct turn running | `directMessages.stop()` | does not wait for the turn ([message receipt](../integration/message-receipt.md#close-at-body-shutdown)) | a turn that ends before `directMessages.close()` saves its reply |
+| Owner or direct turn running | `directMessages.close()` | late callbacks write nothing | receipt keeps its saved status; no reply row from this delivery |
+| direct input not yet given to the transport | stopping | refused `BOT_UPDATE_HOLD` / `not_started` | stays `queued`; next boot delivers |
 | stopping | second SIGTERM | same `stop()` promise | - |
 | stopping | grace expires | killed by Docker | next boot: `reconcileBoot` for waits with a saved pgid |
 
 ## Not decided here
 
-- Why `directMessages.close` (11 s) and `transport.close` (15 s) were slow is not proven. After A1/A3/A2 the `BODY_STOP_SLOW` log shows whether they remain; a fix needs its own cause. Contact 10 s + direct messages 11 s + transport 15 s can still pass the 30 s grace, so "no SIGKILL" depends on these two.
+- The former single `directMessages` close was slow because it waited for running turns (e5); it no longer does ([contract](../integration/message-receipt.md#close-at-body-shutdown)).
+- Why `transport.close` (15 s) was slow is not proven; a fix needs its own cause. Contact 10 s + transport 15 s stays under the 30 s grace only as long as those two bounds hold.
 
 ## Acceptance
 

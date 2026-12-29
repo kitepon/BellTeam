@@ -66,7 +66,7 @@ DFD: existing child appendQueue -> captured old-write barrier -> same child appe
 | --- | --- | --- |
 | Runtime → conversation error frame | Existing code/outcome/status plus only closed sanitized callback failure fields. Preserve the exact normalInputPending v1 proof only with BOT_SESSION_UNCONFIRMED/effect=not_started, closed field set, exact stage/reason and typed delivery/bot/session/launch IDs. | Invalid proof does not become not_started; raw messages/stack/arbitrary causes/credentials are not added to the wire. Both channel endpoints must support this source. |
 | Parent receipt → runtime | Before runtime invocation, existing local member/access preflight can prove not_started. After invocation, only a typed proof matching this receipt's deliveryId and target may leave it queued: normalInputPending v1, the stale-generation frame below, or `remoteSeatNotStarted` v1 ([remote seat not started requeue](../conversation/durable-receipt.md#remote-seat-not-started-requeue-2026-11-10-crust-f-seat-host)). `BOT_UPDATE_HOLD` ([update hold](../execution/update-hold.md) H2: refused by the facade or the deliver `check()` before any input is typed) is rethrown as `effect=not_started` without a tracking report, so the receipt stays queued and the hold release's `hold.watch → requestDrain` delivers it (BugHub 95f155b7, 709388db). | Code alone, wrong ID/target, unknown observation, or missing proof becomes unknown and is never replayed. |
-| Normal ready | Reuse the completed nonblocking requestDrain/mutex/AI-enabled/current-execution readiness path. One request cycle at a time waits for exchange idle and kicks off `receipts.drain()` without awaiting its lanes, so a lane waiting on one target's acceptance never delays the next request (another target drains at once); kicked lanes stay tracked and `close()` awaits the cycle, the lanes, in-flight completions and the writer queue. A queued proof waits for a new external ready request, without a self-retry loop. | Do not use this full-consumer source as the standalone421d profile; Epi's independent wake-only profile retains the old startup behavior. Source: `src/direct-receipt-assembly.mjs` (integration module). |
+| Normal ready | Reuse the completed nonblocking requestDrain/mutex/AI-enabled/current-execution readiness path. One request cycle at a time waits for exchange idle and kicks off `receipts.drain()` without awaiting its lanes, so a lane waiting on one target's acceptance never delays the next request (another target drains at once); kicked lanes stay tracked and `stop()` / `close()` await the cycle, the lanes and the writer queue, never a turn's completion ([close at Body shutdown](#close-at-body-shutdown)). A queued proof waits for a new external ready request, without a self-retry loop. | Do not use this full-consumer source as the standalone421d profile; Epi's independent wake-only profile retains the old startup behavior. Source: `src/direct-receipt-assembly.mjs` (integration module). |
 
 DFD: new saved ID → durable dispatching claim → runtime pre-registration observation → exact bound pending proof → error-frame closed validation → same parent receipt queued → later ordinary ready → same-ID claim once. Native/legacy unknown remains retained. Existing sanitized mcp_error flows through both error-frame hops and the existing callback writer instead of being dropped; historical missing fields are not reconstructed. This is source connection work, not a new diagnostic API or a prerequisite for Epi's standalone runtime adoption.
 
@@ -112,3 +112,36 @@ DFD: saved receipt (from, target, delivery_id) → actor/rootMethod mapping (no 
 ## One filing per delivery and stage (BugHub 3beb1932)
 
 `reportOnce` in the assembly's `dispatch` is per dispatch attempt. A refused launch is asked again by the receipt with a growing wait (conversation/durable-receipt.md "Not-started launch refusal"), so the assembly also keeps `filed`, a memory-only set of `deliveryId:stage:accepted` keys (at most 1000, oldest dropped): the same delivery files the same stage once, however many times it is asked. A different stage or an accepted-then-lost failure of that delivery still files its own diagnostic. A restart empties the set; one more filing per delivery may follow, then the same wait applies. No new port, state or stored record.
+
+## Close at Body shutdown
+
+Cause (e5, 2026-12-30): `close()` awaited every Owner turn's `job.completion`. UpdateHold leaves CLI turns running, so one mid-turn Owner DM or room post kept the Body until Docker's SIGKILL at 30 s. Closing after the transport does not help: `endTurnWaits()` parks the turn wait in a promise that never settles. Neither method awaits a turn completion; no timeout, no `process.exit()`.
+
+Two methods (`src/direct-receipt-assembly.mjs`):
+
+- `stop()`, at the early close step: set `stopping`, drop timers and watches, wake a pending `environmentReady` wait, await the drain cycle and the kicked lanes. Writers stay open, so a turn that ends during the later close steps still saves its reply and status.
+- `close()`, directly before `conversationAssembly.close()`: `stop()`, set `closed`, await the saves already started and the writer queue.
+
+| Seam | After `stopping` | After `closed` |
+| --- | --- | --- |
+| `dispatch()`: on entry, during the `environmentReady` wait, before the clone list, and directly before `transport.turn` / `transport.notify` (no await between) | throws `BOT_UPDATE_HOLD`, `effect: not_started`; the receipt stays `queued` | same |
+| main-lane `deferred` port of `DurableMessageReceipts` | every target deferred, so held receipts are not rewritten | same |
+| `onTurnEnd` (turn reports) | does nothing: no Jev or notify call during shutdown | same |
+| `reportOnce` (all stages) | files nothing | same |
+| `onStatus`, `onUserComplete`, `onInterim`, `onAnswer`, `onSummary`, `onStreamReply` | unchanged: saved | do nothing, so a late turn never writes `delivered` without its reply row |
+
+SECTION guards: the dispatch gate protects a saved input from being handed to a Body that is leaving, and the `closed` guard protects the conversation log from a status without its reply row; both end with the process, and the next Body delivers every `queued` receipt.
+
+The gate needs no `conversation` or `execution` change: `runSaved` already keeps a `BOT_UPDATE_HOLD` / `not_started` receipt queued without backoff.
+
+| Receipt at SIGTERM | Next |
+| --- | --- |
+| `queued` | stays `queued`; next Body delivers |
+| `dispatching`, input not yet given to the transport | gate: `queued` |
+| input given, acceptance pending | the lane is awaited and saves the outcome |
+| accepted, turn ends before `close()` | reply and status saved |
+| accepted, turn ends after `close()` or later | row keeps its accepted status; the old Body writes nothing more |
+
+Cost, stated: an Owner turn that ends after `close()` has no reply row from this delivery. SelfTurns does not pick it up (`startedOutsideDelivery` is false for an Owner envelope); stream seats are covered by MachineStream, and seats kept in `execution-activity.json` by restart-resume.
+
+Check (i5): with a turn whose completion never settles, `close()` resolves; a completion between `stop()` and `close()` is saved; one after `close()` writes nothing; a dispatch after `stop()`, including one waiting on `environmentReady`, leaves the receipt `queued`.

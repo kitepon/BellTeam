@@ -15,7 +15,8 @@ const FOLDER = 'BellTeam Archive'
 
 export function readClientSecret(path = CLIENT_SECRET_PATH) {
   try { return readFileSync(path, 'utf8').trim() || null }
-  catch (error) { if (error.code === 'ENOENT') return null; throw error }
+  // EACCES: not the server user (a seat running the tests); Drive is not offered there.
+  catch (error) { if (error.code === 'ENOENT' || error.code === 'EACCES') return null; throw error }
 }
 
 export function createDriveDestination({ root, clientSecret, command, env, fetch = globalThis.fetch, secondMs = 1000, report = message => process.stderr.write(`${message}\n`) }) {
