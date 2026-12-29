@@ -414,6 +414,32 @@ public sealed class LatticeChartTests
         chart.Stop(); window.Close();
     });
 
+    // A redraw restores the focus; the focus must not scroll the body to the focused control.
+    [Fact]
+    public void ARedrawWithFocusInTheDetailKeepsTheReadingPlace() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        window.Show(); window.Activate();
+        try
+        {
+        chart.OpenDetail("p1/t08", morph: false); Pump();
+        var panel = LogicalTree.Find<LatticeDetailPanel>(window.Content).Single();
+        Button All() => LogicalTree.Find<Button>(panel).First(button => button.Tag as string == "all:memo");
+        All().RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Pump();
+        var scroll = LogicalTree.Find<ScrollViewer>(panel).Single(view => view.Content is StackPanel);
+        All().Focus(); Pump(); Assert.True(All().IsKeyboardFocused);
+        scroll.ScrollToVerticalOffset(200); Pump(); Assert.Equal(200, scroll.VerticalOffset);
+        chart.OpenDetail("p1/t08", morph: false); Pump();
+        Assert.True(All().IsKeyboardFocused); Assert.Equal(200, scroll.VerticalOffset);
+        }
+        finally { chart.Stop(); window.Close(); }
+    });
+
     [Fact]
     public void ADecisionNeedsAnIdAndAKnownStatusAndTheTitleIsOptional()
     {
