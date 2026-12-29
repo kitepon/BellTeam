@@ -192,7 +192,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
           if (!completion?.accepted) throw Object.assign(new Error('DISPATCH_ACCEPTANCE_UNAVAILABLE'), { code: 'DISPATCH_ACCEPTANCE_UNAVAILABLE' })
           return await completion.accepted
         }
-        let envelope = record.from === 'user' ? ownerEnvelope() : directEnvelope(record.from_identity ?? record.from, record.message, { to: bot, fork: Boolean(record.from_seat), answer: typeof record.in_reply_to === 'string',
+        let envelope = record.from === 'user' ? ownerEnvelope() : directEnvelope(record.from_identity ?? record.from, record.message, { to: bot, fork: Boolean(record.from_seat), cloneNumber: record.from_seat?.number, answer: typeof record.in_reply_to === 'string',
           replyAddress: record.from_seat?.kind === 'clone' ? `${record.from}#${record.from_seat.clone_id}` : null })
         if (record.session_id) {
           const identity = record.from_identity, party = record.call_event === 'session.reply' ? 'local' : 'member'
