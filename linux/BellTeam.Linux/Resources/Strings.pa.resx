@@ -1227,4 +1227,54 @@
   <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>BellTeam ਸਰਵਰ Mac, Windows PC ਜਾਂ Linux ’ਤੇ ਚੱਲਦਾ ਹੈ (ਸਿਰਫ਼ ਫ਼ੋਨ ’ਤੇ ਨਹੀਂ)। ਜੇ ਚੱਲ ਰਿਹਾ ਹੈ ਤਾਂ ਪਿਛਲੀ ਸਕ੍ਰੀਨ ’ਤੇ URL ਦਰਜ ਕਰੋ।</value></data>
   <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>ਇਸਨੂੰ PC ਚਲਾ ਸਕਣ ਵਾਲੇ AI (Claude Code, Codex, Cursor ਆਦਿ) ਨੂੰ ਦੇ ਕੇ ਸ਼ੁਰੂ ਕਰਵਾਓ, ਫਿਰ ਦਿਖਾਇਆ URL ਪਿਛਲੀ ਸਕ੍ਰੀਨ ’ਤੇ ਦਰਜ ਕਰੋ।</value></data>
   <data name="AccountGate_FreeCaption" xml:space="preserve"><value>ਸਰਵਰ ਸਥਾਪਨਾ ਗਾਈਡ, ਮਾਰਗਦਰਸ਼ਕ ਨਾਲ ਸ਼ੁਰੂਆਤੀ ਸੈੱਟਅੱਪ, ਵੇਖਣਾ ਅਤੇ ਐਕਸਪੋਰਟ ਕਰਨਾ ਮੁਫ਼ਤ ਹੈ</value></data>
+  <data name="Retention_Title" xml:space="preserve"><value>ਪੁਰਾਣਾ ਡਾਟਾ</value></data>
+  <data name="Retention_Detail" xml:space="preserve"><value>ਸੰਭਾਲ ਮਿਆਦ ਤੇ ਟਿਕਾਣਾ</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।{0}</value></data>
+  <data name="Retention_DeleteChoice" xml:space="preserve"><value>ਮਿਟਾਓ</value></data>
+  <data name="Retention_NasChoice" xml:space="preserve"><value>NAS ’ਤੇ ਭੇਜੋ</value></data>
+  <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive ’ਤੇ ਭੇਜੋ</value></data>
+  <data name="Retention_DeleteText" xml:space="preserve"><value>ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ।</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕਰਕੇ ਜਾਂਚ ਮਗਰੋਂ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਚੀਜ਼ਾਂ ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ। ਟਿਕਾਣਾ ਖੋਲ੍ਹ ਸਕਣ ਵਾਲੇ ਲੋਕ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦੇ ਹਨ। ਉੱਥੋਂ ਦੀ ਕਾਪੀ ਹੀ ਇਕੱਲਾ ਬੈਕਅੱਪ ਹੋ ਸਕਦੀ ਹੈ।</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>ਪੁਰਾਣੀ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਹੁਣ ਸਕ੍ਰੀਨ ’ਤੇ ਨਹੀਂ ਦਿਖੇਗਾ।</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ਨਾ ਵਰਤੇ ਕੰਮ ਫੋਲਡਰ ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਭੇਜੇ ਜਾਣਗੇ। ਲੋੜ ਪੈਣ ’ਤੇ Bot ਉਨ੍ਹਾਂ ਨੂੰ ਵਾਪਸ ਲਿਆਵੇਗਾ।</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ। ਕਾਰਨ: {0}</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>ਮਿਟਾਉਣ ਦਾ ਤਰੀਕਾ ਹਾਲੇ ਨਹੀਂ ਚੁਣਿਆ</value></data>
+  <data name="Retention_Periods" xml:space="preserve"><value>ਸੰਭਾਲ ਮਿਆਦ</value></data>
+  <data name="Retention_KindChat" xml:space="preserve"><value>ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ</value></data>
+  <data name="Retention_KindWorkdirs" xml:space="preserve"><value>ਕੰਮ ਫੋਲਡਰ</value></data>
+  <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI ਦੇ ਚੱਲਣ ਦੇ ਰਿਕਾਰਡ</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਚੀਜ਼ਾਂ</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>ਚਾਰਟ</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>{0} ਦਿਨ</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>ਕਦੇ ਨਹੀਂ</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>ਸਰਵਰ</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>ਸਾਂਝਾ ਫੋਲਡਰ</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>ਫੋਲਡਰ</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>ਵਰਤੋਂਕਾਰ ਨਾਮ</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>ਪਾਸਵਰਡ</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>ਜੁੜ ਕੇ ਸੈੱਟ ਕਰੋ</value></data>
+  <data name="Retention_Connecting" xml:space="preserve"><value>ਕਨੈਕਸ਼ਨ ਜਾਂਚਿਆ ਜਾ ਰਿਹਾ ਹੈ…</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>ਸੰਭਾਲ ਟਿਕਾਣਾ ਵਰਤ ਸਕਦੇ ਹੋ</value></data>
+  <data name="Retention_Invalid" xml:space="preserve"><value>ਦਰਜ ਜਾਣਕਾਰੀ ਜਾਂਚੋ</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ</value></data>
+  <data name="Retention_SignInStep" xml:space="preserve"><value>ਅਗਲਾ ਪੰਨਾ ਖੋਲ੍ਹ ਕੇ ਕੋਡ ਦਰਜ ਕਰੋ।</value></data>
+  <data name="Retention_OpenPage" xml:space="preserve"><value>ਪੰਨਾ ਖੋਲ੍ਹੋ</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>ਸੇਵ ਕਰੋ</value></data>
+  <data name="Retention_Saved" xml:space="preserve"><value>ਸੇਵ ਹੋ ਗਿਆ</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>ਪਿਛਲੀ ਵਾਰ ਚਲਾਇਆ</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>ਮਿਟਾਏ {0}・ਭੇਜੇ {1}・ਅਸਫਲ {2}</value></data>
+  <data name="Retention_not_configured" xml:space="preserve"><value>ਸੰਭਾਲ ਟਿਕਾਣਾ ਸੈੱਟ ਨਹੀਂ ਹੈ</value></data>
+  <data name="Retention_unreachable" xml:space="preserve"><value>ਸੰਭਾਲ ਟਿਕਾਣੇ ਨਾਲ ਕਨੈਕਟ ਨਹੀਂ ਹੋ ਸਕਿਆ</value></data>
+  <data name="Retention_auth_failed" xml:space="preserve"><value>ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਸਾਈਨ ਇਨ ਅਸਫਲ ਰਿਹਾ</value></data>
+  <data name="Retention_share_not_found" xml:space="preserve"><value>ਸਾਂਝਾ ਫੋਲਡਰ ਨਹੀਂ ਮਿਲਿਆ</value></data>
+  <data name="Retention_marker_missing" xml:space="preserve"><value>ਇਹ ਸੈੱਟ ਕੀਤੇ ਸੰਭਾਲ ਟਿਕਾਣੇ ਤੋਂ ਵੱਖਰਾ ਹੈ</value></data>
+  <data name="Retention_sign_in_pending" xml:space="preserve"><value>ਸਾਈਨ ਇਨ ਪੂਰਾ ਹੋਣ ਦੀ ਉਡੀਕ ਹੈ</value></data>
+  <data name="Retention_sign_in_denied" xml:space="preserve"><value>ਸਾਈਨ ਇਨ ਰੱਦ ਕੀਤਾ ਗਿਆ</value></data>
+  <data name="Retention_sign_in_expired" xml:space="preserve"><value>ਸਾਈਨ ਇਨ ਦੀ ਮਿਆਦ ਮੁੱਕ ਗਈ</value></data>
+  <data name="Retention_destination_full" xml:space="preserve"><value>ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਖਾਲੀ ਥਾਂ ਨਹੀਂ ਹੈ</value></data>
+  <data name="Retention_write_refused" xml:space="preserve"><value>ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਲਿਖ ਨਹੀਂ ਸਕਦੇ</value></data>
+  <data name="Retention_copy_mismatch" xml:space="preserve"><value>ਕਾਪੀ ਦੀ ਜਾਂਚ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ</value></data>
+  <data name="Retention_policy_unreadable" xml:space="preserve"><value>ਸੰਭਾਲ ਮਿਆਦ ਦੀ ਸੈਟਿੰਗ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ</value></data>
+  <data name="Retention_failed" xml:space="preserve"><value>ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਗਲਤੀ ਆਈ</value></data>
 </root>

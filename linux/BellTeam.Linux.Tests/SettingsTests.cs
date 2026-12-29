@@ -214,7 +214,7 @@ public sealed class SettingsTests
         Assert.Equal([SettingsPage.Ai, SettingsPage.Summary, SettingsPage.Terminals], sections[1].Pages);
         Assert.Equal([SettingsPage.Notifications, SettingsPage.Display], sections[2].Pages);
         Assert.Equal([SettingsPage.Connection, SettingsPage.Integrations, SettingsPage.Mcp], sections[3].Pages);
-        Assert.Equal([SettingsPage.Update, SettingsPage.Advanced], sections[4].Pages);
+        Assert.Equal([SettingsPage.Retention, SettingsPage.Update, SettingsPage.Advanced], sections[4].Pages);
         Assert.Equal([SettingsPage.Billing, SettingsPage.About], sections[5].Pages);
         Assert.Equal([SettingsPage.Stop], sections[6].Pages);
     }

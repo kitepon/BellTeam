@@ -1227,4 +1227,54 @@ Vull configurar-ho</value></data>
   <data name="StartupViews_GuidePrerequisite" xml:space="preserve"><value>El servidor BellTeam funciona en Mac, Windows PC i Linux (no només en un mòbil). Si ja està actiu, introdueix l’URL a la pantalla anterior.</value></data>
   <data name="StartupViews_GuidePathAbout" xml:space="preserve"><value>Passa-ho a una AI que pugui controlar el PC (Claude Code, Codex, Cursor, etc.), inicia-ho i introdueix l’URL mostrada a la pantalla anterior.</value></data>
   <data name="AccountGate_FreeCaption" xml:space="preserve"><value>La guia del servidor, la configuració inicial amb el guia, la consulta i l’exportació són gratuïtes</value></data>
+  <data name="Retention_Title" xml:space="preserve"><value>Dades antigues</value></data>
+  <data name="Retention_Detail" xml:space="preserve"><value>Període de conservació i destinació</value></data>
+  <data name="Retention_Loading" xml:space="preserve"><value>S’està carregant…</value></data>
+  <data name="Retention_ReadFailed" xml:space="preserve"><value>No s’ha pogut carregar. {0}</value></data>
+  <data name="Retention_DeleteChoice" xml:space="preserve"><value>Suprimeix</value></data>
+  <data name="Retention_NasChoice" xml:space="preserve"><value>Mou al NAS</value></data>
+  <data name="Retention_DriveChoice" xml:space="preserve"><value>Mou a Google Drive</value></data>
+  <data name="Retention_DeleteText" xml:space="preserve"><value>Les dades més antigues que el període se suprimiran. No es pot desfer.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Les dades més antigues que el període es copiaran a la destinació i, un cop verificades, se suprimiran d’aquest servidor. Les biblioteques descarregades i els elements generats se suprimiran sense copiar-se. Qui pugui obrir la destinació en podrà llegir el contingut. La còpia a la destinació pot ser l’única còpia de seguretat.</value></data>
+  <data name="Retention_ChatNote" xml:space="preserve"><value>L’historial de converses antigues ja no es mostrarà.</value></data>
+  <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les carpetes de treball que no s’utilitzen es mouran a la destinació. Si cal, el Bot les recuperarà.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>No s’ha suprimit res. Motiu: {0}</value></data>
+  <data name="Retention_NoChoice" xml:space="preserve"><value>Encara no s’ha triat com suprimir les dades</value></data>
+  <data name="Retention_Periods" xml:space="preserve"><value>Període de conservació</value></data>
+  <data name="Retention_KindChat" xml:space="preserve"><value>Historial de converses</value></data>
+  <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Carpetes de treball</value></data>
+  <data name="Retention_KindTranscripts" xml:space="preserve"><value>Registres d’execució de l’IA</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>Biblioteques i elements generats</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Diagrama</value></data>
+  <data name="Retention_Days" xml:space="preserve"><value>{0} dies</value></data>
+  <data name="Retention_Never" xml:space="preserve"><value>Mai</value></data>
+  <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>
+  <data name="Retention_Share" xml:space="preserve"><value>Carpeta compartida</value></data>
+  <data name="Retention_Folder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Retention_User" xml:space="preserve"><value>Nom d’usuari</value></data>
+  <data name="Retention_Password" xml:space="preserve"><value>Contrasenya</value></data>
+  <data name="Retention_Connect" xml:space="preserve"><value>Connecta i configura</value></data>
+  <data name="Retention_Connecting" xml:space="preserve"><value>Comprovant la connexió…</value></data>
+  <data name="Retention_Ready" xml:space="preserve"><value>La destinació està disponible</value></data>
+  <data name="Retention_Invalid" xml:space="preserve"><value>Comprova les dades introduïdes</value></data>
+  <data name="Retention_SignIn" xml:space="preserve"><value>Inicia sessió amb Google</value></data>
+  <data name="Retention_SignInStep" xml:space="preserve"><value>Obre la pàgina següent i introdueix el codi.</value></data>
+  <data name="Retention_OpenPage" xml:space="preserve"><value>Obre la pàgina</value></data>
+  <data name="Retention_Save" xml:space="preserve"><value>Desa</value></data>
+  <data name="Retention_Saved" xml:space="preserve"><value>S’ha desat</value></data>
+  <data name="Retention_LastRun" xml:space="preserve"><value>Última execució</value></data>
+  <data name="Retention_Counts" xml:space="preserve"><value>Suprimits: {0} · Moguts: {1} · Errors: {2}</value></data>
+  <data name="Retention_not_configured" xml:space="preserve"><value>La destinació no està configurada</value></data>
+  <data name="Retention_unreachable" xml:space="preserve"><value>No es pot connectar amb la destinació</value></data>
+  <data name="Retention_auth_failed" xml:space="preserve"><value>No s’ha pogut iniciar sessió a la destinació</value></data>
+  <data name="Retention_share_not_found" xml:space="preserve"><value>No s’ha trobat la carpeta compartida</value></data>
+  <data name="Retention_marker_missing" xml:space="preserve"><value>La destinació no és la que es va configurar</value></data>
+  <data name="Retention_sign_in_pending" xml:space="preserve"><value>Esperant que es completi l’inici de sessió</value></data>
+  <data name="Retention_sign_in_denied" xml:space="preserve"><value>S’ha rebutjat l’inici de sessió</value></data>
+  <data name="Retention_sign_in_expired" xml:space="preserve"><value>L’inici de sessió ha caducat</value></data>
+  <data name="Retention_destination_full" xml:space="preserve"><value>No hi ha espai lliure a la destinació</value></data>
+  <data name="Retention_write_refused" xml:space="preserve"><value>No es pot escriure a la destinació</value></data>
+  <data name="Retention_copy_mismatch" xml:space="preserve"><value>La còpia no ha superat la verificació</value></data>
+  <data name="Retention_policy_unreadable" xml:space="preserve"><value>No es pot llegir la configuració del període de conservació</value></data>
+  <data name="Retention_failed" xml:space="preserve"><value>S’ha produït un error a la destinació</value></data>
 </root>
