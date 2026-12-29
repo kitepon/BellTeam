@@ -46,6 +46,7 @@ test('nudge: in-progress and startable cards, ONE prompt per lane Bot that is no
   assert.ok(text.split('\nChart ')[0].trimEnd().split('\n').length === 3, 'the head is two lines and the line naming the first task to start')
   assert.ok(!text.includes('such as apple') && !text.includes('done yourself'))
   // Startable tasks across the charts in focus order (equal keys keep chart order), the in-progress ones after them.
+  assert.match(text, /Run `todo start` before working on a task\.\n/)
   assert.ok(text.endsWith('\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`'
     + '\nChart beta (bellteam MCP tool lattice, project beta; never shell lattice):\n- p1/t1 「T1」: can start -> `lattice todo start --plan p1 --task t1`'
     + '\nChart alpha (bellteam MCP tool lattice, project alpha; never shell lattice):\n- p1/t2 「T2」: in progress'))
