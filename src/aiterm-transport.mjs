@@ -1374,6 +1374,14 @@ export class AitermTransport {
     return configurationNeedsRestart(current, next, reapply) || this.seatHarness(current) !== HARNESS.get(next.harness)
   }
 
+  // configuration-delivery.md "Restart path": a fallback seat is not closed for a home dispatch would not call; the next delivery routes it.
+  async limitedFallbackSeat(current, next) {
+    if (!fallbackSession(next.id, this.session(current))) return false
+    const claude = this.claudeAccountBot(next)
+    const limit = claude ? await this.accounts.knownLimit?.(next.model) : this.homeAccountBot(next) ? this.providerLimit(next) : null
+    return Boolean(limit) && this.ownerAccountDomain(next, next.harness)
+  }
+
   reconfigure(current, next, options = {}) {
     if (this.needsRestart(current, next, options.reapply))
       return this.activity.configurationChanges.track(current.id, this.reconfigureNow(current, next, options))
@@ -1432,6 +1440,7 @@ export class AitermTransport {
       if (this.geminiWebSeats.owns(current) && this.geminiWebSeats.owns(next) && (this.onGeminiWeb(current) || current.model === next.model)) return { botId: next.id, session: this.session(next), mode: 'configure' }
       const requiresRestart = this.needsRestart(current, next, reapply)
       if (requiresRestart) {
+        if (await this.limitedFallbackSeat(current, next)) return { botId: next.id, session: this.session(next), mode: 'deferred', reason: 'rate_limited' }
         const session = await this.restartNow(next, version, undefined, membersLease, admissionCheck)
         return { botId: next.id, session, mode: 'restart' }
       }

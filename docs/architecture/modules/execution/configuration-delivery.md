@@ -40,18 +40,20 @@ flowchart LR
 
 ## Restart path of a settings change: login required and known limit (BugHub b5159a79 r6, 2026-12-29)
 
-Design for implementation (chart bellteam `bug-b96926576e08-r6`). Incident: three terminal seats on a claude-machine rate-limit fallback got a saved change to Antigravity. `needsRestart` was true, the live seat was closed, and the fresh `antigravity-machine` launch was refused `AGENT_AUTH_REQUIRED` (`not_started`, no session; that terminal had no Antigravity login). BotAdministration filed it as `SERVER_MODEL_CONFIGURATION_FAILED`.
+Chart bellteam `bug-b96926576e08-r6`. Incident: three terminal seats on a claude-machine rate-limit fallback got a saved change to Antigravity. `needsRestart` was true, the live seat was closed, and the fresh `antigravity-machine` launch was refused `AGENT_AUTH_REQUIRED` (`not_started`, no session; that terminal had no Antigravity login). BotAdministration filed it as `SERVER_MODEL_CONFIGURATION_FAILED`.
 
-### Login required at launch is a wait, not a server failure
+### A refused launch the member already shows is a wait, not a server failure
 
 `RemoteSeats.launchFailed` already records the launch notice for a launch refusal with a valid `aiterm/launch_error` or a Claude auth preflight ([remote-seat](remote-seat.md) "Launch notice"). The missing part is BotAdministration's application result.
 
 | Condition (all) | Result of the application |
 | --- | --- |
-| `error.effect` is `not_started` or `not_issued`; `error.code` is `AGENT_AUTH_REQUIRED` or `CLAUDE_AUTH_NOT_AUTHENTICATED`; `transport.seatLaunch(botId)?.code === error.code` (the notice the Owner sees exists) | Same as `deferred`: the application is dropped; no `reportExecutionFailure`, no `SERVER_MODEL_CONFIGURATION_FAILED`, no fastMode revert. The stderr `reconfigure error` line stays. Saved settings are used at the next launch; the notice says what to do and `launched()` clears it. |
-| Anything else, including a local seat with no notice | Today's failed application and report |
+| `error.effect` is `not_started` or `not_issued`; `designedLaunchWait(error)` (exported by `remote-seats.mjs`, the owner of the classification: valid Claude auth preflight, or valid `aiterm/launch_error` refusal such as `AGENT_AUTH_REQUIRED` / `CWD_UNAVAILABLE`, or a `preLaunch` terminal refusal); `transport.seatLaunch(botId)?.code === error.code` (the notice the Owner sees exists) | Same as `deferred`: the application is dropped; no `reportExecutionFailure`, no `SERVER_MODEL_CONFIGURATION_FAILED`, no fastMode revert. The stderr `reconfigure error` line stays. Saved settings are used at the next launch; the notice says what to do and `launched()` clears it. |
+| Anything else: a local seat with no notice, a reachability code, a refused `pty_close` (the old seat is still alive, and an older notice may match) | Today's failed application and report |
 
-Exit: the Owner logs in on that terminal; the next delivery launches the saved settings (`wakeNow`). A queued delivery keeps its ID under the existing remote not-started proof.
+Consumer: `CapacityContinuation` (`capacity-continuation.mjs`) awaits this application and stops only on a non-accepted one. A dropped application passes its check, so its continue message is sent and waits queued under the launch notice.
+
+Exit: the Owner fixes the named cause (logs in on that terminal); the next delivery launches the saved settings (`wakeNow`). A queued delivery keeps its ID under the existing remote not-started proof.
 
 No fallback is kept or chosen for a missing login. The configured fallback is a rate-limit route only: `accountFallback` returns null here, and `dispatch` also moves such a seat to its saved home. Running a member on a model other than the saved one because login is missing would be a new product rule (Owner decision), not part of this repair.
 
@@ -61,10 +63,10 @@ No fallback is kept or chosen for a missing login. The configured fallback is a 
 
 | State at the restart path of `reconfigureNow` | Action |
 | --- | --- |
-| Live session is a fallback session, `next` is a Claude or home-account harness, `ownerAccountDomain(next)`, and its home is known-limited (`accounts.knownLimit(model)` for Claude, `providerLimit(next)` otherwise) | No `pty_close`, no launch: return `deferred` (reason `rate_limited`). The next delivery's `dispatch` is the one router: usable step → `switchAccount`; no step → `BOT_RATE_LIMIT_WAIT` without a call; limit ended → saved home |
+| Live session is a fallback session, `next` is a Claude or home-account harness, `ownerAccountDomain(next)`, and its home is known-limited (`accounts.knownLimit(model)` for Claude, `providerLimit(next)` otherwise) | No `pty_close`, no launch: return `deferred` (reason `rate_limited`). The seat stays only until the next delivery at an idle boundary (a busy seat takes it as a steer): usable step → `switchAccount` to a NEW fallback session, even for the same step, because the plan's home no longer matches (the old seat is left to `closeOldSeats`; it is reused only if the settings are reverted); no step → `BOT_RATE_LIMIT_WAIT` without a call; limit ended → saved home. The router is `dispatch`, or `routeGeminiWeb` for a gemini-web home |
 | Otherwise (not a fallback session, or home not known-limited) | Today's `restartNow` |
 
-Limited to fallback sessions because `dispatch` always re-routes those. A home seat of another harness would take the next message on the old harness, so it still restarts. An explicit Owner restart is unchanged.
+Limited to fallback sessions because the next idle delivery always re-routes those. A home seat of another harness would take the next message on the old harness, so it still restarts. An explicit Owner restart is unchanged.
 
 ```mermaid
 stateDiagram-v2
@@ -72,10 +74,11 @@ stateDiagram-v2
   Saved --> Deferred: fallback session and next home known-limited (seat kept)
   Saved --> Restarting: otherwise (pty_close, wake)
   Restarting --> Applied: launch ready
-  Restarting --> LoginWait: launch not_started, login required, notice recorded (application dropped, no report)
+  Restarting --> LaunchWait: launch refused as a designed wait, notice recorded (application dropped, no report)
   Restarting --> Failed: any other error (failed application, report)
-  Deferred --> Routed: next delivery, dispatch account routing
-  LoginWait --> Restarting: next delivery or launch
+  Deferred --> Routed: next idle delivery, account routing
+  Deferred --> Restarting: explicit restart, or a save whose home is not limited
+  LaunchWait --> Restarting: next delivery or launch
   Routed --> [*]
   Applied --> [*]
   Failed --> [*]: next save or delivery
@@ -85,7 +88,7 @@ The state is not persisted by this path: saved settings live in the member recor
 
 DFD: member save → BotAdministration → `reconfigure` → (limit check: accounts) → `restartNow` → `wakeNow` → `agent_launch` refusal → `launchFailed` notice → BotAdministration reads `seatLaunch` → application dropped.
 
-Focused tests for the implementation: (1) not-started `AGENT_AUTH_REQUIRED` with a notice → no report, no failed view; without a notice → today's report; (2) fallback session + known-limited next home → no `pty_close`, `deferred`; not limited → restart.
+Focused tests for the implementation: (1) designed wait with a notice → no report, no failed view; without a notice, reachability code or refused close → today's report; continuation still sent; (2) fallback session + known-limited next home → no `pty_close`, `deferred`; not limited → restart.
 
 ## Guard and wait inventory
 
