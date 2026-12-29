@@ -35,7 +35,8 @@ struct ConversationInput<AttachmentButton: View>: View {
             attachmentButton()
             ZStack(alignment: .topLeading) {
                 MessageInput(text: Binding(get: { draft.text }, set: { draft.setTextFromInput($0) }), onSend: onSend,
-                             onPasteImages: onPasteImages, onPasteFailure: onPasteFailure)
+                             onPasteImages: onPasteImages, onPasteFailure: onPasteFailure,
+                             takeFocus: { defer { draft.focusPending = false }; return draft.focusPending })
                 if draft.isEmpty {
                     Text(placeholder)
                         .font(.system(size: BellTheme.inputFontSize))
@@ -83,6 +84,7 @@ private struct MessageInput: UIViewRepresentable {
     let onSend: () -> Void
     let onPasteImages: ([PendingImage]) -> Void
     let onPasteFailure: (String) -> Void
+    let takeFocus: () -> Bool
 
     func makeUIView(context: Context) -> MessageTextView {
         let view = MessageTextView()
@@ -121,6 +123,7 @@ private struct MessageInput: UIViewRepresentable {
         view.onSend = onSend
         view.onPasteImages = onPasteImages
         view.onPasteFailure = onPasteFailure
+        if takeFocus() { view.focusAtEnd() }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MessageTextView, context: Context) -> CGSize? {
@@ -159,6 +162,26 @@ final class MessageTextView: UITextView {
         let changeCount: Int
         let fileURLs: [URL]
         let hasImages: Bool
+    }
+
+    private var focusWanted = false
+
+    func focusAtEnd() {
+        focusWanted = true
+        // After the current view update; a view not yet on screen takes it in didMoveToWindow.
+        DispatchQueue.main.async { [weak self] in self?.applyFocus() }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if focusWanted { DispatchQueue.main.async { [weak self] in self?.applyFocus() } }
+    }
+
+    private func applyFocus() {
+        guard focusWanted, window != nil else { return }
+        focusWanted = false
+        becomeFirstResponder()
+        selectedRange = NSRange(location: (text as NSString).length, length: 0)
     }
 
     func invalidateSizeMeasurement() {

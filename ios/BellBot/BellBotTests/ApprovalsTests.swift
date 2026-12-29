@@ -12,6 +12,20 @@ final class ApprovalsTests: XCTestCase {
         try JSONDecoder().decode(ApprovalDecision.self, from: fixture("view-decision.\(name)"))
     }
 
+    func testQuoteCases() throws {
+        struct Cases: Decodable { struct Case: Decodable { let name, header, title, context, draft, expected: String }; let cases: [Case] }
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("docs/architecture/modules/approval-box-extension/contract/fixtures/quote-cases.json"))
+        for c in try JSONDecoder().decode(Cases.self, from: data).cases {
+            XCTAssertEqual(ApprovalQuote.quoteIntoDraft(c.draft, header: c.header, title: c.title, context: c.context), c.expected, c.name)
+        }
+    }
+
+    /// An unchanged redraw must compare equal, or the text view drops the Owner's selection.
+    @MainActor func testSelectableTextIsStableAcrossRedraws() {
+        XCTAssertEqual(SelectableText("背景", color: LatticePalette.ink).text, SelectableText("背景", color: LatticePalette.ink).text)
+    }
+
     func testFixturesDecode() throws {
         let list = try JSONDecoder().decode(ApprovalsList.self, from: fixture("list.pending"))
         XCTAssertFalse(list.items.isEmpty)
