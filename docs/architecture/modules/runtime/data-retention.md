@@ -147,7 +147,7 @@ Three releases, each published by Molly. Chart ids in `feat-data-retention-archi
 | --- | --- | --- |
 | `r1-molly-release-nas` | `s1` policy and run (built), `s2` work folders and restore, `s3` chat port (N102, built), `s5` NAS through rclone (rclone in the image) | only an install where a policy file was saved (an explicit choice, such as the Owner's NAS) |
 | `r2-molly-release-drive` | `s4` Google Drive and device-flow sign-in (client: `g1`) | same |
-| `r3-molly-default-on` | removes the hold | every install; only after the settings screens (`s6a` Apple, `s6b` Windows, `s6c` Linux and Android) are in the released apps and the changed terms are in effect (pages' go-live + 14 days; a shorter notice is the Owner's decision) |
+| `r3-molly-default-on` | removes the hold | every install; only after the settings screens (`s6a` Apple, `s6b` Windows, `s6c` Linux and Android) are in the released apps and the changed terms are live (effective 2026-12-30; the Owner lifted the 14-day wait on 2026-12-30, Approval Box K-XY44E3) |
 
 **Temporary condition (r1 until r3):** the daily run does nothing where no policy file exists, so no install loses data before it can choose. `r3-molly-default-on` removes it. It and the call that starts the daily run went in as one commit with slice `s2`, with a test that nothing is listed or removed without a policy file; r3 removes both the hold and that test.
 
