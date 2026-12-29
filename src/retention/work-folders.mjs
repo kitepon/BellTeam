@@ -107,8 +107,9 @@ export function createWorkFolders({ root, bots, commands = async () => ({}), sea
       const done = exit(child), hash = createHash('sha256')
       const counted = new Transform({ transform(chunk, _encoding, next) { hash.update(chunk); next(null, chunk) } })
       const [, code] = await Promise.all([pipeline(await destination.read(entry.stored), counted, child.stdin), done])
-      if (code !== 0) throw failure('RETENTION_UNPACK_FAILED')
+      // Digest first: a damaged copy also fails tar, and the cause is the copy.
       if (hash.digest('hex') !== entry.digest) throw failure('RETENTION_COPY_MISMATCH')
+      if (code !== 0) throw failure('RETENTION_UNPACK_FAILED')
       const result = await seat.call(bot.project, { op: 'restoreCommit', bot, name, temporary })
       if (result.exists) throw failure('RETENTION_RESTORE_EXISTS')
       committed = true
