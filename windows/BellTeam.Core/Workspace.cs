@@ -287,6 +287,14 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private ConversationDraft? Draft => selected is null ? null : drafts.GetValueOrDefault((Server, selected.Target));
     public string DraftText { get => Draft?.Text ?? ""; set { if (Draft is { } draft) draft.Text = value; Changed(); Changed(nameof(CanSend)); } }
     public string? SendError => Draft?.Error;
+    // 決裁箱 チャットを開く: ordinary editable text in that member's draft, never sent.
+    public void QuoteDecision(ChatTarget target, string title, string? context)
+    {
+        var key = (Server, target);
+        if (!drafts.TryGetValue(key, out var draft)) drafts[key] = draft = new ConversationDraft();
+        draft.Text = Approvals.QuoteIntoDraft(draft.Text, CoreStrings.Approvals_QuoteHeader, title, context);
+        if (selected?.Target == target) { Changed(nameof(DraftText)); Changed(nameof(CanSend)); }
+    }
     public string SendLabel => Draft?.Attaching == true ? CoreStrings.Workspace_SendLabel_1 : Draft?.Sending == true ? CoreStrings.Workspace_SendLabel_2 : CoreStrings.Workspace_SendLabel_3;
     public bool CanSend => api is not null && selected is not null && !Loading && Draft is { Sending: false, Attaching: false, HasContent: true };
     public ObservableCollection<MemberChoice> ReplyMembers { get; } = [];

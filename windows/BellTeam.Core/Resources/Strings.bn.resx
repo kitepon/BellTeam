@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>প্রেক্ষাপট</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>জরুরিতা</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>সুপারিশ</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>অনুমোদন বাক্স “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>আপনি</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>অন্য কার্যকলাপ হয়েছে</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} আবেদন করেছে</value></data>

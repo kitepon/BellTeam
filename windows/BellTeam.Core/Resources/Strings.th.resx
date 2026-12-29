@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>บริบท</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>ความเร่งด่วน</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>คำแนะนำ</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>กล่องอนุมัติ “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>คุณ</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>มีกิจกรรมอื่น</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} ส่งคำขอแล้ว</value></data>

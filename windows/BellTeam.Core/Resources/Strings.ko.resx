@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>배경</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>긴급도</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>추천</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>결재함 “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>나</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>기타 활동이 있었습니다</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} 님이 신청했습니다</value></data>

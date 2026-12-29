@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>பின்னணி</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>அவசரம்</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>பரிந்துரை</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>நீங்கள்</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>வேறு செயல்பாடு நடந்தது</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>கோரிக்கை அனுப்பியவர்: {0}</value></data>

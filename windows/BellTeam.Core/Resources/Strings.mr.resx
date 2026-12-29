@@ -101,6 +101,7 @@
   <data name="Approvals_Field_3" xml:space="preserve"><value>पार्श्वभूमी</value></data>
   <data name="Approvals_Field_5" xml:space="preserve"><value>तातडी</value></data>
   <data name="Approvals_Field_6" xml:space="preserve"><value>शिफारस</value></data>
+  <data name="Approvals_QuoteHeader" xml:space="preserve"><value>Approval Box “{title}”</value></data>
   <data name="Approvals_HistoryRows_1" xml:space="preserve"><value>तुम्ही</value></data>
   <data name="Approvals_HistoryRows_10" xml:space="preserve"><value>इतर हालचाल झाली</value></data>
   <data name="Approvals_HistoryRows_2" xml:space="preserve"><value>{0} यांनी विनंती केली</value></data>
