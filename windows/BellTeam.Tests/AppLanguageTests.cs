@@ -106,7 +106,9 @@ public sealed class AppLanguageTests
     private static async Task<string?> Header(string id)
     {
         AppLanguage.Save(id);
-        using var listener = new HttpListener(); var port = Random.Shared.Next(20000, 40000); listener.Prefixes.Add($"http://127.0.0.1:{port}/"); listener.Start();
+        // A port the OS says is free: a random one may be taken, and Start() then throws.
+        var probe = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0); probe.Start(); var port = ((IPEndPoint)probe.LocalEndpoint).Port; probe.Stop();
+        using var listener = new HttpListener(); listener.Prefixes.Add($"http://127.0.0.1:{port}/"); listener.Start();
         var served = Task.Run(async () => { var context = await listener.GetContextAsync(); var value = context.Request.Headers["Accept-Language"]; context.Response.ContentType = "application/json"; await context.Response.OutputStream.WriteAsync("{}"u8.ToArray()); context.Response.Close(); return value; });
         using var api = AppLanguage.Api(new Uri($"http://127.0.0.1:{port}/"));
         await api.GetAsync<JsonElement>("/x");
