@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { createChatRetention } from '../src/chat-retention.mjs'
 import { MachineStream } from '../src/machine-stream.mjs'
+import { DEFAULT_POLICY, savePolicy } from '../src/retention/policy.mjs'
 import { createRetention } from '../src/retention/run.mjs'
 import { RoomTimeline, roomEntry } from '../src/room-timeline.mjs'
 import { TimelineIndex, timelinePage } from '../src/timeline-index.mjs'
@@ -90,6 +91,7 @@ test('an idle Bot keeps its last record and cursor; a source that changed is not
 
 test('the daily run deletes past days through the port', async t => {
   const { root, ms, chat } = await setup(t)
+  await savePolicy(root, DEFAULT_POLICY) // the run is held until a policy is saved (data-retention.md)
   const result = await createRetention({ root, owners: [chat], now: () => Date.UTC(2026, 3, 2, 12) }).run() // 90 days before is 2026-01-02 12:00
   assert.deepEqual([result.removed, result.failed, result.blocked], [1, [], null])
   assert.equal((await walk(ms)).includes('day 1 turn 0'), false)
