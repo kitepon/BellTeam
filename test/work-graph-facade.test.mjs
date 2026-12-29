@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createWorkGraphFacade, createWorkGraphEffects } from '../src/work-graph-facade.mjs'
 import { validateWorkGraphEffectResult } from '../src/work-graph-protocol.mjs'
+import { createActiveCounts } from '../src/seat-clones-parent.mjs'
 
 const tick = () => new Promise(resolve => setImmediate(resolve))
 
@@ -111,4 +112,23 @@ test('effects return only the agreed fields from the public ports', async () => 
   assert.equal((await owning('turns.read', { botIds: ['w'] })).turns.w.state, 'idle')
   assert.equal(owning.ownWork(), false)
   await assert.rejects(invalid('other', {}), { code: 'WORK_GRAPH_EFFECT_INVALID' })
+})
+
+test('clones.read and the count watch use the seat-clones facade (W7, SC6)', async () => {
+  let port = null
+  const effect = createWorkGraphEffects({ bots: {}, transport: {}, seatClones: () => port })
+  assert.deepEqual(await effect('clones.read', {}), { counts: {} })
+  const counts = createActiveCounts()
+  port = { activeCounts: () => counts.read(), watchActiveCounts: listener => counts.watch(listener) }
+  const timers = [], calls = []
+  const facade = createWorkGraphFacade({ controller: { request: async method => { calls.push(method); return {} } },
+    bots: {}, rooms: {}, transport: {}, clones: port, setTimer: run => timers.push(run), clearTimer: () => {} })
+  const unsubscribe = facade.subscribe(() => {})
+  await tick()
+  counts.replace({ counts: { a: 2 }, addressable: {} })
+  assert.equal(timers.length, 1)
+  const value = await effect('clones.read', {})
+  assert.deepEqual(value, { counts: { a: 2 } })
+  validateWorkGraphEffectResult('clones.read', value)
+  unsubscribe()
 })

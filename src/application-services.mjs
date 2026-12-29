@@ -728,10 +728,12 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   if (workGraphFactory) {
     // Optional module: the body never waits for it; the route answers 503 until the child is available.
     const { messagePage } = createMessageViews({ rooms, store, secretRequests, ownerQuestions, machineStream })
-    const workGraphEffects = createWorkGraphEffects({ bots, transport, messagePage })
+    const workGraphEffects = createWorkGraphEffects({ bots, transport, messagePage, seatClones: () => seatClones })
     workGraphModule = workGraphFactory({ root, exchangeMutex, prepareRelease: prepareWorkGraph, onEffect: workGraphEffects,
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
-    workGraph = createWorkGraphFacade({ controller: workGraphModule, bots, rooms, transport, ownWork: workGraphEffects.ownWork })
+    workGraph = createWorkGraphFacade({ controller: workGraphModule, bots, rooms, transport, ownWork: workGraphEffects.ownWork,
+      // seat-clones is composed below; the facade subscribes only with its first app, after composition.
+      clones: { watchActiveCounts: listener => seatClones?.watchActiveCounts(listener) } })
     void workGraphModule.start().catch(() => {})
   }
   // The seats' Approval Box binary is the seat user's (the body is uid 1001, ~/.approval-box is 0700): run it as the seat user (seat-process.mjs). No seat runtime (dev, tests): no runner.
