@@ -30,7 +30,7 @@ public sealed record RecentMessage
     public Member? Sender { get; init; }
     public string Preview => Kind == "peer" ? CoreStrings.Models_Preview_1 : string.IsNullOrWhiteSpace(Message) ? CoreStrings.Models_Preview_2 : Message.Replace('\n', ' ');
 }
-public sealed record ActiveFallback(string Harness = "", string Model = "", string? ReasoningEffort = null);
+public sealed record ActiveFallback(string Harness = "", string Model = "", string? ReasoningEffort = null, string? ModelLabel = null);
 // Bot item `clones`: the clones the Owner can address now (clone-chat.md "Ports"); absent when none.
 public sealed record CloneRef(string CloneId, int? Number = null);
 public sealed record Bot
@@ -44,6 +44,8 @@ public sealed record Bot
     public string Harness { get; init; } = "";
     public string Model { get; init; } = "";
     public string ReasoningEffort { get; init; } = "";
+    // Server field modelLabel: the catalog's display name of Model; absent while unknown. Shown only, never sent back.
+    public string? ModelLabel { get; init; }
     // Server field activeFallback: the model the seat runs on while it has fallen back; null/absent (an older server) is not in fallback.
     public ActiveFallback? ActiveFallback { get; init; }
     // F71: the list read with profile=omit leaves these four keys out; absent means "not read yet" (ProfileLoaded), never blank.

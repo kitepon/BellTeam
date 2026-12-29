@@ -39,6 +39,8 @@
 - **分身の数の表示（2026-12-29）：** [modules/linux](../linux/README.md)と同じ。
 - **決裁箱の秘密入力（t03c、2026-12-16）：** Linuxの決裁箱画面と同じ（Kitepon.ApprovalBox.Client 0.10.0。`input_mode: "secret"` の決裁に伏せ字の欄と「答える」「入力を断る」）。詳細は[Linuxアーキテクチャ](../../../linux-architecture.md)。
 
+**Soft keyboard inset.** The page bottom meets the keyboard top once. `MainActivity` uses `AdjustResize`: up to Android 14 the OS shrinks the window by the keyboard, so `PhoneShell` adds nothing. On Android 15+ (targetSdk 36, edge-to-edge) the window keeps its full height, so `PhoneShell` sets the bottom margin of its root to the input pane height. On every version the focused field is then scrolled into view.
+
 ## Android tablet two-pane layout
 
 A presentation rule inside `PhoneShell`. It adds no screen, port, stored value or model state: the same controls are placed in one or two columns. The iPad reference is `ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift` (`NavigationSplitView`: list sidebar 320–420, ideal 340; conversation, settings, schedules, goals, chart, graph and approvals in the detail column).

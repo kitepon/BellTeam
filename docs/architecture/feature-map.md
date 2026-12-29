@@ -129,6 +129,7 @@ flowchart LR
   m_lattice -->|"approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md)"| m_approval_box_extension
   m_members -->|"seat-clones"| m_seat_clones
   m_members -->|"stop"| m_execution
+  m_members -->|"model-catalog"| m_execution
   m_members -->|"project-files"| m_runtime
   m_members -->|"cli-registration"| m_runtime
   m_members -->|"membership-cleanup"| m_conversation
@@ -291,7 +292,7 @@ flowchart LR
 | [会話・履歴](modules/conversation/README.md) | N102 | clone-delivery / messages / history / membership-cleanup / room-access / durable-messages / fork-inquiry / conversation-read-arm / reply-reference / seatStream (cursor, ingest) / call-bridge delivery (/v0/directory, /v0/deliver) |
 | [診断](modules/diagnostics/README.md) | シグナル | diagnostics |
 | [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact / distribution-profile |
-| [AI実行制御](modules/execution/README.md) | キロ | clone-seats / turn / configuration / stop / observation / members-admission / accounts / fork |
+| [AI実行制御](modules/execution/README.md) | キロ | clone-seats / model-catalog / turn / configuration / stop / observation / members-admission / accounts / fork |
 | [Gemini Web席ハーネス](modules/gemini-web/README.md) | フリージア | gemini-web-seat (developerAccessAllowed only) |
 | [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / seat-name / HTTP/SSE / diagnostics / remote-seat-port / lattice-effect: schedules.read (extended, process_wait entries) / lattice-effect: schedules.selfRemoved |
 | [KiteTab](modules/kitetab/README.md) | イサベル | relay CLI |

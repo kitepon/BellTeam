@@ -24,6 +24,14 @@ final class ActiveFallbackTests: XCTestCase {
         XCTAssertEqual(b.modelPillText, "gpt-5 · \(EffortText.label("low"))")
     }
 
+    func testPillPrefersTheDisplayLabel() throws {
+        XCTAssertEqual(try bot(#","modelLabel":"Opus 5.6""#).modelPillText, "Opus 5.6 · \(EffortText.label("high"))")
+        XCTAssertEqual(try bot(#","modelLabel":"""#).modelPillText, "opus · \(EffortText.label("high"))")
+        XCTAssertEqual(try bot(#","modelLabel":"Opus 5.6","activeFallback":{"harness":"codex","model":"gpt-5","modelLabel":"GPT-5"}"#).modelPillText, "GPT-5")
+        // In fallback the configured label never shows.
+        XCTAssertEqual(try bot(#","modelLabel":"Opus 5.6","activeFallback":{"harness":"codex","model":"gpt-5"}"#).modelPillText, "gpt-5")
+    }
+
     func testFallbackWithoutEffortShowsNoEffortAndNullIsAbsent() throws {
         XCTAssertEqual(try bot(#","activeFallback":{"harness":"codex","model":"gpt-5"}"#).modelPillText, "gpt-5")
         XCTAssertNil(try bot(#","activeFallback":null"#).activeFallback)
