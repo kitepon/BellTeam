@@ -395,7 +395,7 @@ test('every words entry of the seat is a bubble from the moment it is stored: in
   assert.deepEqual(bubbles(again), [false, true, false, true])
 })
 
-test('the default table leaves background rows and the replayed input out of every page; errors, rejections, cards and tool lines stay; hook lines are not stored, other stored lines and tool-run groups are unchanged (a481-hide-background-input)', async t => {
+test('the default table leaves background rows and the replayed input out of every page; errors, rejections, cards and tool lines stay; stored lines and tool-run groups are unchanged (a481-hide-background-input)', async t => {
   const { ms, root } = await service(t)
   const call = (id, name) => J({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name, input: { command: 'ls' } }] } })
   const back = id => J({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content: 'ok' }] } })
@@ -412,7 +412,7 @@ test('the default table leaves background rows and the replayed input out of eve
   assert.deepEqual(ms.timelineView({ botId: 'bot-d' }, { recent: true }).snapshot().map(r => r.machine_event.view), ['rate_limit', 'system', 'words', 'result', 'question']) // the preview follows the shown rows
   assert.equal((await ms.line('bot-d', 1)).line, lines[0]) // the omitted line is still stored and readable by seq
   const all = new MachineStream({ root, bots, streamSend: async () => ({}), rules: keepAll }); await all.initialize({ readOnly: true })
-  assert.equal(all.timeline({ botId: 'bot-d' }).length, lines.length - 2) // a table that omits nothing brings back every stored line; the 2 hook lines are not stored
+  assert.equal(all.timeline({ botId: 'bot-d' }).length, lines.length) // the same stored lines, a table that omits nothing brings every row back
 })
 
 test('thinking follows the Owner setting: hidden by default in the page and the preview, shown when on, stored lines unchanged, a failed read is hidden (a479-thinking-setting)', async t => {
@@ -444,7 +444,7 @@ test('tool runs: a folded tool_use and defaults folded after it to the next show
   const { ms } = await service(t, undefined, keepAll)
   const use = (id, name) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name, input: { a: 1 } }] } })
   const res = id => ({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content: 'ok' }] } })
-  const hook = () => ({ type: 'system', subtype: 'api_retry' }) // a stored background line (hook lines are not stored)
+  const hook = subtype => ({ type: 'system', subtype, hook_name: 'PreToolUse:X' })
   const lines = [hook('hook_started'), // before any tool: background
     use('t1', 'ToolSearch'), hook('hook_started'), hook('hook_response'), res('t1'), { type: 'rate_limit_event', rate_limit_info: { status: 'allowed' } },
     use('t2', 'x_home_timeline'), hook('hook_started'), res('t2'),
@@ -472,6 +472,8 @@ test("Tronie's default table: what is shown open and what is folded to one line"
     [{ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't', content: 'x' }] } }, 'fold'],
     [{ type: 'user', message: { content: [{ type: 'text', text: 'replayed bubble' }] } }, 'fold'],
     [{ type: 'system', subtype: 'init', model: 'claude-x', tools: ['a', 'b', 'c'] }, 'fold', 'start: claude-x, 3 tools'],
+    [{ type: 'system', subtype: 'hook_started', hook_name: 'Stop' }, 'fold'],
+    [{ type: 'system', subtype: 'hook_response' }, 'fold'],
     [{ type: 'system', subtype: 'api_retry' }, 'fold'],
     [{ type: 'system', subtype: 'api_error', error: 'overloaded' }, 'show'],
     [{ type: 'system', subtype: 'command_lifecycle' }, 'fold'],
@@ -669,15 +671,15 @@ test('an answer in flight is not closed by the envelope the seat sends once it t
   assert.deepEqual([ms.get('r1').status, ms.get('r2').status], ['answered', 'expired'])
 })
 
-test('background system rows, the rate_limit / system / control lines between them and the end-of-turn result / unknown lines share one fold group; tool_result keeps its own', async t => {
+test('hook rows, the rate_limit / system / control lines between them and the end-of-turn result / unknown lines share one fold group; tool_result keeps its own', async t => {
   const { ms } = await service(t, undefined, keepAll)
-  const lines = [{ type: 'system', subtype: 'api_retry' }, { type: 'rate_limit_event', rate_limit_info: { status: 'allowed' } },
-    { type: 'system', subtype: 'api_retry' }, { type: 'system', subtype: 'init', model: 'm', tools: [] }, { type: 'control_response', response: { request_id: 'c' } },
-    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't', content: 'x' }] } }, { type: 'result', subtype: 'success' }, { type: 'command_lifecycle', phase: 'x' }, { type: 'system', subtype: 'api_retry' }, { type: 'rate_limit_event', rate_limit_info: { status: 'rejected' } }]
+  const lines = [{ type: 'system', subtype: 'hook_started', hook_name: 'PreToolUse:AskUserQuestion' }, { type: 'rate_limit_event', rate_limit_info: { status: 'allowed' } },
+    { type: 'system', subtype: 'hook_response', hook_name: 'PreToolUse:AskUserQuestion' }, { type: 'system', subtype: 'init', model: 'm', tools: [] }, { type: 'control_response', response: { request_id: 'c' } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't', content: 'x' }] } }, { type: 'result', subtype: 'success' }, { type: 'command_lifecycle', phase: 'x' }, { type: 'system', subtype: 'hook_response', hook_name: 'Stop' }, { type: 'rate_limit_event', rate_limit_info: { status: 'rejected' } }]
   await ms.ingest(env(lines.map(J), null, 'L1:1'))
   const rows = ms.timeline({ botId: 'bot-d' }).map(r => r.machine_event)
   assert.deepEqual(rows.map(e => e.fold_group), ['background', 'background', 'background', 'background', 'background', 'tools', 'background', 'background', 'background', undefined]) // an orphan tool_result has the table's group; a shown rejected limit has no group and breaks the run
-  assert.equal(new MachineStream({ root: '/x', bots, streamSend: async () => ({}), rules: { hook: 'fold' } }).row(ms.bot('bot-d'), 'bot-d', { seq: 1, at: 'a', launch_id: 'L' }, 0, project(J({ type: 'system', subtype: 'hook_started' }))[0]).machine_event.fold_group, 'hook') // no fold_group in the table: the view itself
+  assert.equal(new MachineStream({ root: '/x', bots, streamSend: async () => ({}), rules: { hook: 'fold' } }).row(ms.bot('bot-d'), 'bot-d', { seq: 1, at: 'a', launch_id: 'L' }, 0, project(J(lines[0]))[0]).machine_event.fold_group, 'hook') // no fold_group in the table: the view itself
 })
 
 // a471-raw-lifecycle-row: the one-line label of an unknown kind is a plain word, never the raw JSON (the raw line stays in text).
