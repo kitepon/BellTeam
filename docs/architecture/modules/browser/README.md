@@ -56,7 +56,7 @@ Client messages added for hidden or slow viewers. A client that sends none of th
 
 ## 表示方式（既定は video、DOM ミラーは切り替え）
 
-設計の正本は [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md)（トロニー）。`browser-live-ws` への追加メッセージだけで、既存の `state` / `frame` / `mouse` / `wheel` / `key` / `insertText` は変えない。既定の表示方式はこの節が正本（オーナー指示 2026-12-29：DOM の品質が悪いので映像を既定にする。設計書の「DOM が既定」はこの節が置き換える）。
+この節と次の WebRTC の節が正本。`browser-live-ws` への追加メッセージだけで、既存の `state` / `frame` / `mouse` / `wheel` / `key` / `insertText` は変えない。既定の表示方式はこの節が正本（オーナー指示 2026-12-29：DOM の品質が悪いので映像を既定にする）。ページの文字の選択とコピーは DOM でしかできない（映像は文字を持たず、ポインタの移動も送らない）ので、`DOM` ボタンは残す。
 
 新しいセッションは `pinned: video`・`renderMode: video`（理由 `default`。`domSnapshot` を持たないドライバーは `dom_unsupported`）で始まる。DOM の見張りも取り込みも、`setRenderMode` で `dom` か `auto` を受けるまで動かない。映像の実体は JPEG Screencast（WebRTC は下の節のとおり既定オフのまま）。`pinned` はセッションの寿命だけ持ち、保存しない（本体再起動でセッションごと消える）。
 
@@ -70,7 +70,7 @@ stateDiagram-v2
   DOM --> AutoDOM: setRenderMode auto
   DOM --> DOM: snapshot failure / canvas / login page (pinned, no fallback)
   AutoDOM --> AutoVideo: signal / size / failure / login page / domFallback
-  AutoVideo --> AutoDOM: URL changed (not an auth host)
+  AutoVideo --> AutoDOM: URL changed (not an auth host) / setRenderMode auto
   AutoDOM --> Video: setRenderMode video
   AutoVideo --> Video: setRenderMode video
   AutoDOM --> DOM: setRenderMode dom
@@ -83,7 +83,9 @@ stateDiagram-v2
 
 購読者が0・全員が非表示の時の停止と再開は、どの状態でも同じ（状態は変えず、配信だけ止める）。`domSnapshot` を持たないドライバーは `dom` / `auto` を `BROWSER_DOM_UNSUPPORTED` で断り、`Video` のまま。パネルの切り替えは `DOM` と `映像` だけで、`auto` を送る自社クライアントは無い（公開契約としては残す）。
 
-クライアント側：iOS / macOS・Windows・Linux・Android は自前の表示を持たず、サーバーのパネル（`src/workspace/panel-client.mjs`）を使う。パネルは `renderMode` を受ける前は方式なし（canvas 表示、`frame` を描く）で、`dom` を仮定しない。**クライアントの変更は不要**。
+クライアント側：iOS / macOS・Windows・Linux・Android は自前の表示を持たず、サーバーのパネル（`src/workspace/panel-client.mjs`）を使う。パネルは `renderMode` を受ける前は方式なし（canvas 表示、`frame` を描く）で、`dom` を仮定しない。ネイティブアプリとサーバー API の変更は不要。
+
+パネル側は変更が要る（担当 workspace、同じ PR に入れる）：映像では指のスワイプでスクロールできないので、動いた touch ポインタは既存の `wheel` メッセージを移動量で送り、動かなかった touch だけをクリックにする（焦点を当てた試験を付け、本番確認で実機のスクロールを見る）。
 
 | 部品 | 内容 |
 | --- | --- |
@@ -102,11 +104,11 @@ stateDiagram-v2
 | auto で video に落ちた後に URL が変わる | もう一度 DOM を試す（ページごとの再判定） |
 | 購読者が0 | DOM の見張りも Screencast も止め、直近の絵も捨てる（再接続で再開） |
 
-メッセージ（追加分）: サーバー→クライアント `renderMode` / `dom_snapshot`（`seq` は増える一方、変化は約150msまとめて再取得）/ `dom_scroll`（ページのスクロール。Bot の `browser_interact` の結果も含む）。クライアント→サーバー `setRenderMode` / `domFallback` / `domInput`（`click`・`input`・`key`・`scroll`。`btId` の要素を本物のページで先に探し、無ければ `x,y`）。形は設計書 §5 のとおり。`dom_unsupported` は設計書の理由一覧への追加（外部ドライバー向け）。
+メッセージ（追加分）: サーバー→クライアント `renderMode` / `dom_snapshot`（`seq` は増える一方、変化は約150msまとめて再取得）/ `dom_scroll`（ページのスクロール。Bot の `browser_interact` の結果も含む）。クライアント→サーバー `setRenderMode` / `domFallback` / `domInput`（`click`・`input`・`key`・`scroll`。`btId` の要素を本物のページで先に探し、無ければ `x,y`）。`dom_unsupported` は外部ドライバー向けの理由。
 
 ## WebRTC 映像（Phase 2、既定オフ）
 
-`video` 表示のうち JPEG Screencast を WebRTC に置き換える追加経路。設計書 §8 の追加メッセージだけで、既存の `frame` 経路は残る（クライアントが3秒で諦めたら戻る先）。
+`video` 表示のうち JPEG Screencast を WebRTC に置き換える追加経路。追加メッセージだけで、既存の `frame` 経路は残る（クライアントが3秒で諦めたら戻る先）。
 
 | 部品 | 内容 |
 | --- | --- |
@@ -333,6 +335,8 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | pc-slot-kept | Slot.Held | last `browser-mcp` session closes while a connection is open | Slot.Held | none | pc-slot-kept |
 | pc-keeper-close | Slot.Held | last connection ends while a session or opening exists | Running | stop: blank page closed, Chromium stays | pc-keeper-close |
 | pc-slot-release | Slot.Held | last connection ends and no session or opening exists | Stopped | stop: blank page and Chromium released, profile dir stays | pc-slot-release |
+| rm-default | Idle | a session is created | Render.Video | none (pinned video; no DOM watch or snapshot until setRenderMode dom or auto) | rm-default |
+| rm-close | Render.Video | the session closes, or the CDP socket fails | Stopped | stop: every stream and DOM watch of the session stops | rm-close |
 <!-- stateful-table:end -->
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
@@ -352,7 +356,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 守り（名前付きの保護：秘密の漏えい、誤った相手への入力）:
 - 打つ直前に毎回、トップフレームの `location.origin === 'https://accounts.google.com'` を、フォーカスと同じ `Runtime.evaluate` の中で確かめる（iframe・http・別オリジンは打たずに `failed`）。
 - 秘密は CDP `Input.insertText` だけで入れる。`Runtime.evaluate` の式には入れない。エラー・戻り値・ログに入力値を載せない（失敗は理由コードだけ）。
-- 入力中はそのタブを `secretTargets` に入れ、DOM ミラーの撮影・最初の1枚（`sendFirstFrame`）・Screencast の `frame` イベントの配信・`browser_snapshot`・`browser_screenshot`（`BROWSER_TARGET_SECRET_ENTRY` 409）を止める。認証ホストは既存の `login_page` 規則で video 固定（Screencast ではパスワードは点で映る）。
+- 入力中はそのタブを `secretTargets` に入れ、DOM ミラーの撮影・最初の1枚（`sendFirstFrame`）・Screencast の `frame` イベントの配信・`browser_snapshot`・`browser_screenshot`（`BROWSER_TARGET_SECRET_ENTRY` 409）を止める。認証ホストは、既定では最初から video、`auto` では `login_page` 規則で video（Screencast ではパスワードは点で映る）。
 - サイドカー Chromium は `--password-store=basic` に加え `--disable-save-password-bubble` で保存の提案を出さない。
 
 ## UX 監査（`browser_ux_audit`、Wave 2）

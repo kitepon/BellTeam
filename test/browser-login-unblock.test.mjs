@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { createBrowserService } from '../src/browser/engine.mjs'
+import { optInAuto } from './browser-opt-in-auto.mjs'
 import { FALLBACK_REASONS } from '../src/browser/dom-mirror.mjs'
 import { isAuthUrl, LOGIN_PAGE_REASON, PASSKEY_SHIM_SOURCE } from '../src/browser/login.mjs'
 
@@ -55,6 +56,7 @@ async function open(t, url, signals) {
   await browser.initialize()
   t.after(() => browser.close())
   const session = await browser.openSession({ actorKind: 'owner', url })
+  optInAuto(browser, session.sessionId, env.calls)
   const s = env.sub(); browser.attachLiveSubscriber(session.sessionId, s)
   return { ...env, s, session, send: msg => s.handlers.message(JSON.stringify(msg)) }
 }

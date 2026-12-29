@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
+import { optInAuto } from './browser-opt-in-auto.mjs'
 
 function setup({ dom = true, resizable = true } = {}) {
   const calls = { viewports: [], screencasts: [], stops: 0, snapshots: 0 }
@@ -34,6 +35,7 @@ async function open(t, options) {
   await browser.initialize()
   t.after(() => browser.close())
   const session = await browser.openSession({ actorKind: 'owner', url: 'https://example.org/' })
+  if (options?.dom !== false) optInAuto(browser, session.sessionId, env.calls)
   const s = env.sub()
   browser.attachLiveSubscriber(session.sessionId, s)
   return { ...env, s, env, browser, sessionId: session.sessionId, send: msg => s.handlers.message(JSON.stringify(msg)) }

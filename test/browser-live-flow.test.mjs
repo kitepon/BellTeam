@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createBrowserService } from '../src/browser/engine.mjs'
+import { optInAuto } from './browser-opt-in-auto.mjs'
 import { domSplice } from '../src/browser/dom-mirror.mjs'
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -33,6 +34,7 @@ async function open(t, first) {
   await browser.initialize()
   t.after(() => browser.close())
   const { sessionId } = await browser.openSession({ actorKind: 'owner', url: 'https://example.org/' })
+  optInAuto(browser, sessionId, calls)
   const attach = options => {
     const handlers = {}
     const sub = { got: [], handlers, congested: false, closed: false, send(m) { this.got.push(m) }, on(ev, fn) { handlers[ev] = fn }, close() { this.closed = true; handlers.close?.() } }
