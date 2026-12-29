@@ -297,7 +297,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         // First: live wait and schedule commands keep the event loop alive until SIGKILL (body-shutdown.md A1).
         () => scheduler.shutdownCommands(),
         () => quiesceEndpoint?.close(),
-        () => services.directMessages?.close(),
+        () => services.directMessages?.stop(),
         () => services.backgroundSummary?.close(),
         () => services.moduleChildExitReporter.close(),
         () => olrwAuthCaller?.close(),
@@ -312,7 +312,8 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => bootstrap.seatRuntime?.memoryModule?.close(),
         // body-shutdown.md A2: approval-box-extension and lattice call each other, so they close in this order; work-graph is independent.
         [[() => services.workGraphModule?.close()], [() => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.lattice?.close(), () => services.latticeModule?.close()]],
-        () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(),
+        // Writers stay open until here, so a turn that ended meanwhile is saved (message-receipt.md).
+        () => services.directMessages?.close(), () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(),
         // After transport, before the members and usage its calls need: its sockets answer as long as they did before.
         () => services.authMediationRelay?.close(), () => services.authMediationCallerSockets?.close(), () => services.authMediationModule?.close(),
         () => services.members?.close(), () => notifications.close(), () => services.homeFront?.stop(), () => services.usageAssembly?.close(), () => services.diagnosticsModule?.close(),

@@ -669,3 +669,40 @@ test('a failure that carries the cleaned Aiterm error names it in the diagnostic
   assert.deepEqual(log.mcp_error, mcp_error)
   assert.equal(JSON.parse(directFailureReport({ code: 'BOT_SEND_FAILED', mcp_error: { tool: 'agent_launch', message: 'secret', truncated: false } }, { stage: 'status' }).diagnostic_log).mcp_error, null)
 })
+
+// message-receipt.md "Close at Body shutdown" (bug-body-restart-45s-outage-20261228 e5): no turn completion is awaited.
+const turnTransport = turns => ({ membersAdmission }) => ({ membersAdmission, watchQueue: () => () => {}, async close() {},
+  turn(_bot, _text, options) { const turn = Promise.withResolvers(); turn.promise.accepted = Promise.resolve({ delivery: 'running' }); turns.push({ ...turn, options }); return turn.promise } })
+
+test('close() does not wait for a running Owner turn; a reply between stop() and close() is saved, one after close() writes nothing', async t => {
+  const turns = []
+  const f = await fixture(t, { createTransport: turnTransport(turns) })
+  f.aiControl.enable()
+  const post = message => f.conversation.run({ kind: 'owner' }, () => f.direct.messenger.enqueueUserTurn({ target: 'bot-quincy', message }))
+  await post('first'); f.direct.start(); await settled(() => turns.length === 1)
+  await post('second'); f.direct.requestDrain(); await settled(() => turns.length === 2)
+  const answers = async () => (await f.direct.receipts.store.records()).map(row => row.message).filter(text => text?.startsWith('answer'))
+  await f.direct.stop()
+  turns[0].resolve('answer one')
+  await settled(async () => (await answers()).length === 1)
+  await f.direct.close()
+  const before = (await f.direct.receipts.store.records()).length
+  turns[1].resolve('answer two'); await turns[1].options.onStatus('delivered'); await tick(); await tick()
+  assert.deepEqual(await answers(), ['answer one'])
+  assert.equal((await f.direct.receipts.store.records()).length, before)
+  assert.equal(f.errors.length, 0)
+})
+
+test('stop() during the seat setup wait leaves the receipt queued without a transport call', async t => {
+  const turns = []
+  let waiting = false
+  const f = await fixture(t, { createTransport: turnTransport(turns), environmentReady: () => { waiting = true; return new Promise(() => {}) } })
+  f.bots.get('bot-quincy').project = f.root
+  f.aiControl.enable()
+  const owner = await f.conversation.run({ kind: 'owner' }, () => f.direct.messenger.enqueueUserTurn({ target: 'bot-quincy', message: 'held' }))
+  f.direct.start(); await settled(() => waiting)
+  await f.direct.close()
+  assert.equal(turns.length, 0)
+  assert.deepEqual((await f.direct.receipts.pending()).map(row => row.delivery_id), [owner.delivery_id])
+  assert.equal(f.errors.length, 0)
+})
