@@ -10,6 +10,8 @@ const fail = (code, extra = {}) => Object.assign(new Error(code), { code, effect
 const unknown = cause => Object.assign(new Error('CLONE_LAUNCH_UNKNOWN', { cause }), { code: 'CLONE_LAUNCH_UNKNOWN', effect: 'unknown', permanent: false })
 const refused = error => error?.aitermResponseReturned === true || ['not_started', 'not_issued'].includes(error?.effect)
 const RESUME_GONE = /\b(AGENT_RESUME_CONFLICT|AGENT_RESUME_FAILED|AGENT_RESUME_UNAVAILABLE|AGENT_SESSION_REQUIRED|AGENT_SESSION_NOT_FOUND)\b/u
+// The launch arguments Aiterm compares with the saved seat on a resume; the row keeps what the first launch sent.
+const RECIPE = ['harness', 'model', 'reasoning_effort', 'fast', 'auto_approve']
 const NO_SEAT = /\b(SESSION_NOT_FOUND|no such session|can't find (session|pane))\b/iu
 const text = error => `${error?.aitermErrorCode ?? ''} ${error?.code ?? ''} ${error?.message ?? ''}`
 // Holds that keep a queued receipt and a hibernated row.
@@ -214,6 +216,8 @@ export class CloneSeats {
       ...(antigravity ? { auto_approve: use.runtimeMode !== 'supervised' } : {}),
       ...(addendumPrompt ? { append_system_prompt: addendumPrompt } : {}),
       ...(resume ? { require_existing_resume: true } : {}) }
+    const saved = resume ? row.launched : null
+    if (saved) { for (const key of RECIPE) delete args[key]; Object.assign(args, saved) }
     this.check(bot, version)
     const counted = t.launchGate?.launched() ?? null
     let launched = args
@@ -223,11 +227,13 @@ export class CloneSeats {
       return t.client.call('agent_launch', plain, { ...options, ...(account?.slot ? { claudeLogin: account.slot } : {}),
         cloneEnv: { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: row.cloneId, THROUGHLINE_PROJECT_PATH: bot.project } })
     }
-    try { await (antigravity ? call(args) : launchWithMachine(args, call)) }
+    // A resume never falls back from the saved machine harness: another harness is another seat to Aiterm.
+    try { await (antigravity || saved && isMachineHarness(args.harness) ? call(args) : launchWithMachine(args, call)) }
     catch (error) {
       if (counted) t.launchGate.abandon?.(counted)
       throw error
     }
+    if (!resume) row.launched = Object.fromEntries(RECIPE.filter(key => Object.hasOwn(launched, key)).map(key => [key, launched[key]]))
     if (isMachineHarness(launched.harness)) await t.applySavedModes(use, row.sessionName, launched.harness)
   }
 
@@ -237,7 +243,8 @@ export class CloneSeats {
     entry.pending++
     try { await this.launch(bot, row, entry, { version, addendumPrompt, resume: true }) }
     catch (error) {
-      if (error.aitermResponseReturned === true && RESUME_GONE.test(text(error))) {
+      // UNAVAILABLE also means "arguments differ": for a row from before `launched`, that cannot be told apart, so it is kept.
+      if (error.aitermResponseReturned === true && RESUME_GONE.test(text(error)) && (row.launched || error.code !== 'AGENT_RESUME_UNAVAILABLE')) {
         row.resumable = false; this.save()
         throw fail('CLONE_RESUME_UNAVAILABLE', { cause: error })
       }
