@@ -52,7 +52,7 @@ for deb in "$S"/cache/archives/*.deb; do dpkg -x "$deb" "$R"; done
 
 ## 環境変数とコマンド
 
-`BELLTEAM_PROJECT` は自分のプロジェクトの絶対パスになる。既定のPATHは自分の `.local/bin`、`node_modules/.bin`、コンテナのPATHの順。npmのグローバル導入先も自分の `.local` に設定される。npmとpipのキャッシュはそれぞれ自分の `.cache/npm`、`.cache/pip` に置く。共有のHOMEとCLI認証・MCP登録先は従来のまま。
+`BELLTEAM_PROJECT` は自分のプロジェクトの絶対パスになる。既定のPATHは自分の `.local/bin`、`node_modules/.bin`、コンテナのPATHの順。npmのグローバル導入先も自分の `.local` に設定される。npmとpipのキャッシュはそれぞれ自分の `.cache/npm`、`.cache/pip` に置く。SQLiteの一時ファイル（大きな並べ替えや集計）は `SQLITE_TMPDIR` で自分の `.cache/sqlite` に出し、全席が共有する `/tmp` を使わない。共有のHOMEとCLI認証・MCP登録先は従来のまま。
 
 BellTeam本体だけが使う合鍵（`BELLTEAM_BUGHUB_KEY`）は、席の環境に入らない。env.shで同じ名前を入れても、会話用CLIとコマンド予定には渡らない。
 

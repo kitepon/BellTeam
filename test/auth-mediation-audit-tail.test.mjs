@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createAuthMediationService } from '../src/auth-mediation/service.mjs'
 
-test('admin audit: last N, since and match come from a streamed read; a missing file is empty; a large file does not matter', async () => {
+test('admin audit: last N, since and match come from a streamed read; a missing file is empty; a large file does not matter', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'audit-tail-')), auditPath = join(dir, 'audit.jsonl')
+  t.after(() => rm(dir, { recursive: true, force: true }))
   const service = createAuthMediationService({ policyPath: join(dir, 'policy'), auditPath, lab: { botId: 'bot-aaaaaaaa' } })
   const effect = async method => method === 'members.roots' ? { roots: { 'bot-aaaaaaaa': '/seat' } } : assert.fail(method)
   const audit = args => service.admin({ cwd: '/seat', verb: 'audit', args }, effect)
