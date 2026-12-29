@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T00:44:39Z",
-  "expiresAt": "2027-01-05T00:44:39Z",
+  "publishedAt": "2026-12-29T02:15:50Z",
+  "expiresAt": "2027-01-05T02:15:50Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "sha256:e029e3b6aff82c2ef954a2d9a5f099d1d8f750edacf10becc87a72d65aa99a41",
+      "sourceCommit": "e91a21cf1af2804adf00bdefd98b496b8816c8e4",
+      "versionId": "sha256:fa542a8af0fb0cde3123d8cd0f8f41a6d22f3049f024d9cab5ee455cb6499a0f",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e029e3b6aff82c2ef954a2d9a5f099d1d8f750edacf10becc87a72d65aa99a41"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fa542a8af0fb0cde3123d8cd0f8f41a6d22f3049f024d9cab5ee455cb6499a0f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "1体のBotが、独立した複数の仕事を分身の席で同時に進められるようになりました。",
-        "部品の入れ替え中に、工程表の画面の読み込みが長く止まることがある不具合を直しました。"
+        "Gemini Webの返信で、停止の操作が効かないことがある不具合を直しました。",
+        "ブラウザー画面は、最初から映像で表示するようになりました。指でなぞってページを送れるようになり、変更ファイルの一覧はようこそ画面だけに出ます。",
+        "分身の席への案内文を、本体の席と仕事が重ならないように直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "sha256:e029e3b6aff82c2ef954a2d9a5f099d1d8f750edacf10becc87a72d65aa99a41",
+      "sourceCommit": "e91a21cf1af2804adf00bdefd98b496b8816c8e4",
+      "versionId": "sha256:fa542a8af0fb0cde3123d8cd0f8f41a6d22f3049f024d9cab5ee455cb6499a0f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e029e3b6aff82c2ef954a2d9a5f099d1d8f750edacf10becc87a72d65aa99a41"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:fa542a8af0fb0cde3123d8cd0f8f41a6d22f3049f024d9cab5ee455cb6499a0f"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,14 +746,15 @@
         "containerUpdate": 1
       },
       "changes": [
-        "1体のBotが、独立した複数の仕事を分身の席で同時に進められるようになりました。",
-        "部品の入れ替え中に、工程表の画面の読み込みが長く止まることがある不具合を直しました。"
+        "Gemini Webの返信で、停止の操作が効かないことがある不具合を直しました。",
+        "ブラウザー画面は、最初から映像で表示するようになりました。指でなぞってページを送れるようになり、変更ファイルの一覧はようこそ画面だけに出ます。",
+        "分身の席への案内文を、本体の席と仕事が重ならないように直しました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "ff3be3e714d2af2e807ea6943ca7d2e1930e20d5c9da3a0b1067fe6aaa7f3415",
+      "sourceCommit": "e91a21cf1af2804adf00bdefd98b496b8816c8e4",
+      "versionId": "6f3757c8ea04b1ba6ced954daf5f1ee973293bc4d848c859109f789214eba4db",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -760,16 +762,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004305Z/lattice-cb01a53177564694563a67aaa2c609b95593ccf1-linux-amd64.tar.gz",
-          "bytes": 15563818,
-          "sha256": "ff3be3e714d2af2e807ea6943ca7d2e1930e20d5c9da3a0b1067fe6aaa7f3415"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T021535Z/lattice-e91a21cf1af2804adf00bdefd98b496b8816c8e4-linux-amd64.tar.gz",
+          "bytes": 15563643,
+          "sha256": "6f3757c8ea04b1ba6ced954daf5f1ee973293bc4d848c859109f789214eba4db"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004305Z/lattice-cb01a53177564694563a67aaa2c609b95593ccf1-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10570,
-          "sha256": "55e736b69b489a731b0c581ee07b38f993f7a89ae70ab8736c9465490fb90cba"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T021535Z/lattice-e91a21cf1af2804adf00bdefd98b496b8816c8e4-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10758,
+          "sha256": "29af06a1650c453797c2d5bbde864911938201c07ddd93850203c5e229bd9761"
         },
-        "signerCommit": "cb01a53177564694563a67aaa2c609b95593ccf1"
+        "signerCommit": "e91a21cf1af2804adf00bdefd98b496b8816c8e4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -781,13 +783,13 @@
         }
       },
       "changes": [
-        "分身の席で進める工程に対応しました。"
+        "手が空いたBotへの催促で、着手する工程を指定せず、作業中の工程を先に並べて知らせるようになりました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "cb01a53177564694563a67aaa2c609b95593ccf1",
-      "versionId": "11c13250de756aa07b8c53bfbcab915dd029ac4485dc80e8235c72412f802d30",
+      "sourceCommit": "e91a21cf1af2804adf00bdefd98b496b8816c8e4",
+      "versionId": "a41669f69e19b60f2dc841487cbb14599a9e748e458cb848e253c8f973981d2f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -795,16 +797,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004305Z/lattice-cb01a53177564694563a67aaa2c609b95593ccf1-linux-arm64.tar.gz",
-          "bytes": 15563818,
-          "sha256": "11c13250de756aa07b8c53bfbcab915dd029ac4485dc80e8235c72412f802d30"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T021535Z/lattice-e91a21cf1af2804adf00bdefd98b496b8816c8e4-linux-arm64.tar.gz",
+          "bytes": 15563643,
+          "sha256": "a41669f69e19b60f2dc841487cbb14599a9e748e458cb848e253c8f973981d2f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T004305Z/lattice-cb01a53177564694563a67aaa2c609b95593ccf1-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10668,
-          "sha256": "e6204e8fd1702797350ca71e69b9fcd32e19672e38eb9815b72163c5b2316b98"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T021535Z/lattice-e91a21cf1af2804adf00bdefd98b496b8816c8e4-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10617,
+          "sha256": "a5e2645741a481a34f942fa4d65eeae771762f42c71baa23b628a5916b27dc7f"
         },
-        "signerCommit": "cb01a53177564694563a67aaa2c609b95593ccf1"
+        "signerCommit": "e91a21cf1af2804adf00bdefd98b496b8816c8e4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -816,7 +818,7 @@
         }
       },
       "changes": [
-        "分身の席で進める工程に対応しました。"
+        "手が空いたBotへの催促で、着手する工程を指定せず、作業中の工程を先に並べて知らせるようになりました。"
       ]
     },
     {
