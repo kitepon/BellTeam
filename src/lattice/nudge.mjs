@@ -133,8 +133,8 @@ export const AGAIN_MIN = [1, 5, 15]
 export const POST_TURN_COOLDOWN_MS = 60_000
 // A main seat that began working less than this ago may not have run `todo start` yet: no seat clone for it (Owner 2026-12-29). Self-exits by elapsed time.
 export const CLONE_WORKING_GRACE_MS = 50_000
-// A task created less than this ago may still be waiting for its creator's `todo start`: no seat clone for it (Owner 2026-12-29). Self-exits by elapsed time.
-export const CLONE_TASK_ADDED_GRACE_MS = 50_000
+// A task created less than this ago may still be waiting for its creator's `todo start`: no seat clone for it (Owner 2026-12-29; 120 s since 2026-12-30). Self-exits by elapsed time.
+export const CLONE_TASK_ADDED_GRACE_MS = 120_000
 export async function nudgeSweep(charts, { waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
   unjudged = new Set(), independence = async () => null }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
