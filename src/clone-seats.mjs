@@ -22,6 +22,7 @@ export class CloneSeats {
     this.path = transport.runtimeLaunchesPath ? join(dirname(transport.runtimeLaunchesPath), 'clone-seats.json') : null
     // Shared with a successor engine: rows, running turns and listeners.
     this.state = transport.activity.clones ??= { rows: this.load(), live: new Map(), listeners: new Set() }
+    this.state.words ??= new Set() // rows shared by an older engine have none
   }
 
   load() {
@@ -51,6 +52,22 @@ export class CloneSeats {
   put(row, entry) { this.state.rows.set(row.sessionName, row); this.state.live.set(row.sessionName, entry); this.save() }
   drop(name) { this.state.rows.delete(name); this.state.live.delete(name); this.save() }
   onTurn(listener) { this.state.listeners.add(listener); return () => this.state.listeners.delete(listener) }
+  onWords(listener) { this.state.words.add(listener); return () => this.state.words.delete(listener) }
+
+  // conversation clone-chat.md: the text a clone says before its answer. Best effort: at most once, never kept.
+  followWords(row, receipt, turnId, client) {
+    if (!this.state.words.size) return null
+    let seq = 0
+    return this.t.followInterim(row.sessionName, receipt, words => {
+      for (const word of words) {
+        if (word.kind === 'answer' || word.kind === 'error' || !word.text) continue
+        const event = { sessionName: row.sessionName, cloneId: row.cloneId, turnId, seq: ++seq, text: word.text, at: word.at ?? this.t.now() }
+        for (const listener of this.state.words) Promise.resolve().then(() => listener(event))
+          .catch(error => process.stderr.write(`BellTeam clone: words listener failed: ${error.message}\n`))
+      }
+    }, { client })
+  }
+
   emit(row, turnId, outcome, answer) {
     for (const listener of this.state.listeners) Promise.resolve().then(() => listener({ sessionName: row.sessionName, cloneId: row.cloneId, turnId, outcome, answer, at: this.t.now() }))
       .catch(error => process.stderr.write(`BellTeam clone: turn listener failed: ${error.message}\n`))
@@ -241,9 +258,11 @@ export class CloneSeats {
       if ((receipt.mode === 'agent_steer' && entry.run) || !receipt.wait_process) return { steered: receipt.mode === 'agent_steer', done: entry.run ?? Promise.resolve() }
       const turnId = receipt.input_id ?? randomUUID(), signal = entry.abort.signal
       entry.turn = 'working'
+      const words = this.followWords(row, receipt, turnId, native.client)
       const done = (async () => {
         try {
-          const completion = await t.waitUntilDone(receipt, signal, row.sessionName, null, native.client)
+          // The last read of the words ends before the turn is reported: words after the answer are dropped by seat-clones.
+          const completion = await t.waitUntilDone(receipt, signal, row.sessionName, null, native.client).finally(() => words?.stop())
           const answer = await t.readTurnAnswer({ session: row.sessionName, receipt }, completion, native.client)
           this.emit(row, turnId, 'completed', answer || null)
         } catch (error) {

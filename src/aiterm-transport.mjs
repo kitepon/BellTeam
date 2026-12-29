@@ -1912,6 +1912,7 @@ export class AitermTransport {
   stopClone(target, options) { return this.cloneSeats.stopClone(target, options) }
   cloneStatus(target) { return this.cloneSeats.cloneStatus(target) }
   onCloneTurn(listener) { return this.cloneSeats.onTurn(listener) }
+  onCloneWords(listener) { return this.cloneSeats.onWords(listener) }
   cloneLoad() { return this.cloneSeats.cloneLoad() }
   closeIdleClones(options) { return this.cloneSeats.closeIdle(options) }
   mainState(botId) {
