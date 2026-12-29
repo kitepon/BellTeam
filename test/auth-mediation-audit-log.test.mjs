@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import test from 'node:test'
+import test, { after } from 'node:test'
 import { gzipSync } from 'node:zlib'
 import { auditClass, createAuditLog } from '../src/auth-mediation/audit-log.mjs'
 
@@ -10,8 +10,11 @@ const NOW = new Date('2026-12-30T12:00:00.000Z')
 const at = daysAgo => new Date(NOW.getTime() - daysAgo * 86400000).toISOString()
 const poll = (time, extra = {}) => ({ time, request_id: 'p', caller: 'unit:/home/kite/.grokbot-bridge/forwarder-mac', item: 'http call-bridge-mcp-mac', method: 'GET', path: '/v0/sessions/abc/poll', outcome: 'granted', status: 200, ...extra })
 const req = (time, request_id, extra = {}) => ({ time, request_id, caller: 'bot:bot-a', item: 'x', outcome: 'granted', ...extra })
+const dirs = []
+after(() => Promise.all(dirs.map(dir => rm(dir, { recursive: true, force: true }))))
 const setup = async () => {
   const dir = await mkdtemp(join(tmpdir(), 'audit-log-')), legacyPath = join(dir, 'audit.jsonl'), reports = []
+  dirs.push(dir)
   return { dir, legacyPath, reports, store: join(dir, 'audit'), log: createAuditLog({ legacyPath, now: () => NOW, report: line => reports.push(line) }) }
 }
 const ids = out => out.lines.map(l => JSON.parse(l).request_id)
