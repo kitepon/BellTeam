@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { SEAT_COMMANDS, checkSeatArgs } from './cli.mjs'
 import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeRunReads, NOTE_REFUSALS } from '../lattice-protocol.mjs'
-import { todoStartTarget } from './add-gate.mjs'
+import { todoStartTarget, todoRetractTarget } from './add-gate.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
 import { createNoticeDelivery } from './notices.mjs'
-import { nudgeSweep, processWaitEntry } from './nudge.mjs'
+import { liveHold, nudgeSweep, processWaitEntry, RETRACT_HOLD_MS } from './nudge.mjs'
 import { deadScheduleWaits, orphanCandidates, orphanCards, waitAlertSweep } from './wait-alerts.mjs'
 import { ownerDecisions } from './owner-decisions.mjs'
 import { webSeats } from './web-seats.mjs'
@@ -45,6 +45,21 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const next = (locks.get(id) ?? Promise.resolve()).then(fn, fn)
     locks.set(id, next.then(() => {}, () => {}))
     return next
+  }
+  // README "Retract hold": one object per child generation and queued writes (as archiveOnce: projects run at once and share one temp file name).
+  let holdRecord, holdWrite = Promise.resolve()
+  const holdFailed = error => log(`lattice-retract-hold ${error?.code ?? 'FAILED'}`)
+  const retractHolds = () => holdRecord ??= Promise.resolve().then(() => cli.readRetractHoldRecord()).catch(error => { holdRecord = undefined; holdFailed(error); return {} })
+  async function recordRetractHold(projectId, args, session) {
+    const back = todoRetractTarget(projectId, args), taken = todoStartTarget(projectId, args), target = back ?? taken
+    if (!target) return
+    const holds = await retractHolds(), key = `${target.projectId}/${target.plan}/${target.task}`
+    if (taken && !holds[key]) return
+    if (back) holds[key] = { retractedAt: now(), session: session ?? null }
+    else delete holds[key]
+    for (const [id, row] of Object.entries(holds)) if (!liveHold(row, now())) delete holds[id]
+    holdWrite = holdWrite.then(() => cli.writeRetractHoldRecord({ ...holds })).catch(holdFailed)
+    await holdWrite
   }
   let roster = [], coordinator = { state: 'absent' }, coordinatorLogged = null
   // README "Coordinator setting": the operator's file wins; without one, the built-in 統括 job title.
@@ -468,7 +483,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         }))
       }
       const independence = (projectId, plan) => lattice(projectId, ['todo', 'independence', '--plan', plan, '--json'])
-      const out = await nudgeSweep(charts, { waits, laneOf, log, effect, warned, promptedAt, again, fresh, unjudged, independence, clock: now, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
+      const holds = await retractHolds()
+      const out = await nudgeSweep(charts, { retractHeld: key => liveHold(holds[key], now()), waits, laneOf, log, effect, warned, promptedAt, again, fresh, unjudged, independence, clock: now, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
       // Task end of a process wait (README L30, spec R6): the memo already says whether its task is done or retired; no todo show. Unknown (chart not read, card absent) is never ended.
       for (const id of endedSent) if (!pwRows.some(row => row.id === id)) endedSent.delete(id)
       const memoOf = new Map(charts.map(chart => [chart.projectId, chart]))
@@ -642,12 +658,18 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const refuse = (code, next_action) => ({ refusal: { exitCode: 1, result: { schema: 'bellteam.lattice-clone-refusal.v1', code, next_action }, stdout: null, stderr: '' } })
     if (!session) {
       const lease = await effect('clones.leaseOf', { taskKey }).then(value => value.lease, () => null)
-      return lease && CLONE_HELD_STATES.has(lease.state)
-        ? refuse('TASK_LEASED_TO_CLONE', 'Your own clone is working on this task. Take another one; the clone records its result on the task when it finishes.') : {}
+      if (!lease || !CLONE_HELD_STATES.has(lease.state)) return {}
+      // A clone that retracted keeps its lease while it runs: main may start unless that clone still runs the task (unreadable = keep refusing).
+      const state = await lattice(projectId, ['todo', 'show', '--plan', plan, '--task', task, '--json']).catch(() => null)
+      return state?.state && !(state.state.status === 'in-progress' && state.started_session === lease.sessionName)
+        ? {} : refuse('TASK_LEASED_TO_CLONE', 'Your own clone is working on this task. Take another one; the clone records its result on the task when it finishes.')
     }
     const shown = await lattice(projectId, ['todo', 'show', '--plan', plan, '--task', task, '--json']).catch(() => null)
     if (!shown?.state) return refuse('TASK_STATE_UNREADABLE', 'The task could not be read. Run the same todo start again.')
     if (shown.state.status === 'in-progress' && shown.started_session !== session) return refuse('TASK_IN_PROGRESS_ELSEWHERE', 'Another session is working on this task. Start a ready one.')
+    const hold = (await retractHolds())[taskKey]
+    if (liveHold(hold, now()) && hold.session !== session)
+      return refuse('TASK_HELD_AFTER_RETRACT', `Another seat handed this task back. Take another ready one; it is free again at ${new Date(hold.retractedAt + RETRACT_HOLD_MS + 9 * 3_600_000).toISOString().slice(11, 16)} JST.`)
     const lease = { sessionName: session, taskKey }
     const settle = (method, extra) => effect(method, { ...lease, ...extra }).catch(error => log(`lattice-${method} ${error?.code ?? 'FAILED'}`))
     const answer = await effect('clones.bind', { ...lease, unjudged: unjudged.has(taskKey) }).catch(() => null)
@@ -699,6 +721,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (gate.refusal) return gate.refusal
     const result = await cli.run({ id: projectId, args, env: { LATTICE_SEAT_ID: from, ...session && { LATTICE_TODO_ACTOR_SESSION: session }, ...ids }, input, ...(signal && { signal }) })
     await gate.settle?.(result)
+    if (result.exitCode === 0) await recordRetractHold(projectId, args, session)
     // A seat write with no exit code (killed at the CLI limit) may have been saved: fail it as unknown, so no late answer calls it "refused".
     // Extension writes (ownerTask, from 'owner') keep the raw answer.
     if (!read && from !== 'owner' && result.exitCode === null) throw latticeError(latticeCliCode(null, result.stderr), 503)

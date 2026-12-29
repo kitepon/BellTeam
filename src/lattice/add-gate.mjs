@@ -1,14 +1,13 @@
 // lattice/README.md (Two-step owner gates and bug-fix root-cause done gate): in the BellTeam MCP seat wrapper only (standalone Lattice CLI unchanged),
 // (1) the first publishing `plan create` / `plan revise` / `plan backchain` naming a Bot lane for a (caller Bot, lane Bot) pair is refused, the next one runs;
-// (2) the first `todo start` for a (caller Bot, project, plan, task) tuple is refused so the receiver checks `assign-owner`, `SECTION diagrams`, and `RULE completion.root-cause`, the next one runs;
+// (2) `todo start` always runs; its accepted answer carries a reminder to check `assign-owner`, `SECTION diagrams`, and `RULE completion.root-cause` (Owner 2026-12-30);
 // (3) `kind: 'bug'` `todo done` is checked statelessly so symptom-only band-aids cannot close a bug without a proven `原因:` (`cause:`) or an emergency `止血:` (`mitigation:`) linked to an open `kind: 'bug'` root-cause task.
-// Read-to-Arm: a seat read that shows what the refusal would tell (armRead / armStart) passes the first write; such a pass lasts READ_ARM_TTL_MS.
-// shortcut: armed start/plan keys live in memory only, so a body restart arms every key again; two parallel first calls to one key let the second pass (same limit as send-gate.mjs).
+// Read-to-Arm: a seat read that shows what the refusal would tell (armRead) passes the first write; such a pass lasts READ_ARM_TTL_MS.
+// shortcut: armed plan keys live in memory only, so a body restart arms every key again; two parallel first calls to one key let the second pass (same limit as send-gate.mjs).
 import { latticeError } from '../lattice-protocol.mjs'
 import { OWNER_SKILL, ownerSkillPath } from '../conversation/send-gate.mjs'
 
 export const ADD_CHECK_CODE = 'TODO_ADD_OWNER_CHECK_REQUIRED'
-export const START_CHECK_CODE = 'TODO_START_OWNER_CHECK_REQUIRED'
 export const DONE_ROOT_CAUSE_CODE = 'TODO_DONE_ROOT_CAUSE_REQUIRED'
 export const TASK_KIND_CODE = 'TASK_KIND_REQUIRED'
 // Owner 2026-12-17 14:20 JST: a gemini-web seat is sent no command, flag, JSON arg array or local file path, only plain words (README "Gemini Web: natural language only").
@@ -45,11 +44,10 @@ export function addCheckRefusal(bots, sender = null) {
   return error
 }
 
-export function startCheckRefusal({ projectId, plan, task }, sender = null) {
+// sender: the seat that reads it, as for addCheckRefusal. Text only, never a refusal (README "Task-start reminder").
+export function startReminder({ projectId, plan, task }, sender = null) {
   const web = isGeminiWeb(sender)
-  const error = new Error(`${START_CHECK_CODE}: まだ着手していません（${projectId}/${plan}/${task}）。取りかかる前に、${web ? 'この工程が自分の担当範囲か、担当の役割と照らして確かめ' : `スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs でこの工程が自分の担当範囲か判定し`}、対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。バグ・障害修正はコードを触る前に上流の発生原因を一次根拠で特定してください（原因不明の絆創膏修正は禁止、完了時に原因または緊急止血＋未完の根治工程の指定が必要です：RULE completion.root-cause）。自分の担当範囲で設計図も揃っていれば、${web ? '同じ工程でもう一度着手を頼むと着手されます。' : '同じ引数でもう一度 todo start を呼ぶと着手されます。'}自分の担当外、または設計図の未整備・更新漏れがある場合は、着手せずに統括または起票者へ差し戻してください。`)
-  error.code = START_CHECK_CODE
-  return error
+  return `着手しました（${projectId}/${plan}/${task}）。作業の前に、${web ? 'この工程が自分の担当範囲か、担当の役割と照らして確かめ' : `スキル ${OWNER_SKILL}（${ownerSkillPath(sender)}）の who-owns.mjs でこの工程が自分の担当範囲か判定し`}、対象範囲の設計図（機能図・データフロー図・状態遷移図）が存在し前工程の変更まで反映されているか確認してください（共通規範 SECTION diagrams）。バグ・障害修正はコードを触る前に上流の発生原因を一次根拠で特定してください（RULE completion.root-cause）。担当外、または設計図の未整備・更新漏れがある場合は、${web ? 'この工程の着手を取り下げて' : '`todo retract` で着手を取り下げて'}、統括または起票者へ差し戻してください。`
 }
 
 export function doneRootCauseRefusal({ projectId, plan, task }, detail = null, web = false) {
@@ -118,7 +116,7 @@ function todoTarget(verb, projectId, args) {
   return { projectId, plan: String(plan), task: String(task) }
 }
 export const todoStartTarget = (projectId, args) => todoTarget('start', projectId, args)
-export const todoShowTarget = (projectId, args) => todoTarget('show', projectId, args)
+export const todoRetractTarget = (projectId, args) => todoTarget('retract', projectId, args)
 
 // The target `{projectId, plan, task, message}` of a `todo done` call (not --help, not --dry-run); null when another command or incomplete --plan/--task.
 export function todoDoneTarget(projectId, args) {
@@ -186,7 +184,7 @@ export async function assertBugFixDone(target, readCards, web = false) {
     throw refuse('原因欄にはどの入力・順序・状態遷移で前提が壊れたかを具体的に記載してください')
 }
 
-// admit(from, bots, sender) gates plan writes by (caller, laneBot); admitStart(from, target, sender) gates todo start by (caller, projectId, plan, task); admitDone(target, readCards) statelessly checks `kind: 'bug'` todo done.
+// admit(from, bots, sender) gates plan writes by (caller, laneBot); admitDone(target, readCards) statelessly checks `kind: 'bug'` todo done.
 export const READ_ARM_TTL_MS = 30 * 60_000
 export function createAddGate({ clock = Date.now } = {}) {
   const armed = new Map() // key -> expiresAt; Infinity for a pass armed by a refusal
@@ -196,24 +194,17 @@ export function createAddGate({ clock = Date.now } = {}) {
     for (const [key, at] of armed) if (now >= at) armed.delete(key)
     for (const key of keys) armed.set(key, Math.max(armed.get(key) ?? 0, now + READ_ARM_TTL_MS))
   }
-  const startKey = (from, target) => `start|${from}|${target.projectId}|${target.plan}|${target.task}`
   return {
     admit(from, bots, sender = null) {
       const keys = bots.map(bot => `plan|${from}|${bot.id}`), fresh = bots.filter((_, i) => !live(keys[i]))
       if (fresh.length) { keys.forEach(key => armed.set(key, Infinity)); throw addCheckRefusal(fresh, sender) }
       return () => keys.forEach(key => armed.delete(key))
     },
-    admitStart(from, target, sender = null) {
-      const key = startKey(from, target)
-      if (!live(key)) { armed.set(key, Infinity); throw startCheckRefusal(target, sender) }
-      return () => armed.delete(key)
-    },
-    // lattice-read-arm port (caller: integration for lane reads, mcp.mjs for todo show); synchronous, never throws.
+    // lattice-read-arm port (caller: integration for lane reads); synchronous, never throws.
     armRead(from, botIds) { if (Array.isArray(botIds)) read(botIds.map(id => `plan|${from}|${id}`)) },
-    armStart(from, target) { if (target) read([startKey(from, target)]) },
     admitDone: assertBugFixDone,
   }
 }
 
 export const addGate = createAddGate()
-export const openAddGate = Object.freeze({ admit: () => () => {}, admitStart: () => () => {}, admitDone: () => {} })
+export const openAddGate = Object.freeze({ admit: () => () => {}, admitDone: () => {} })

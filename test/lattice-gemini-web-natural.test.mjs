@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nudgeMessage, processWaitEntry } from '../src/lattice/nudge.mjs'
 import { brokenWaitMessage, orphanCardMessage, scheduleWaitMessage, waitAlertMessage, waitAlertSweep } from '../src/lattice/wait-alerts.mjs'
-import { addCheckRefusal, startCheckRefusal, doneRootCauseRefusal, taskKindRefusal, assertBugFixDone, createAddGate, isGeminiWeb } from '../src/lattice/add-gate.mjs'
+import { addCheckRefusal, startReminder, doneRootCauseRefusal, taskKindRefusal, assertBugFixDone, createAddGate, isGeminiWeb } from '../src/lattice/add-gate.mjs'
 import { noticeMessage, auditMessage, connectionMessage, createNoticeDelivery } from '../src/lattice/notices.mjs'
 import { ownerDecisions } from '../src/lattice/owner-decisions.mjs'
 import { nudgeSweep } from '../src/lattice/nudge.mjs'
@@ -66,7 +66,7 @@ test('add-gate: refusals to a gemini-web seat name no skill path, script or comm
   const web = { id: 'bot-w', name: 'W', harness: 'gemini-web' }, target = { projectId: 'p', plan: 'p1', task: 't1' }
   assert.equal(isGeminiWeb(web), true)
   assert.equal(isGeminiWeb({ id: 'x' }), false)
-  const texts = [addCheckRefusal([web], web).message, startCheckRefusal(target, web).message, doneRootCauseRefusal(target, 'x', true).message, taskKindRefusal(['tasks[0]'], true).message]
+  const texts = [addCheckRefusal([web], web).message, startReminder(target, web), doneRootCauseRefusal(target, 'x', true).message, taskKindRefusal(['tasks[0]'], true).message]
   const cards = [{ plan: 'p1', taskId: 't1', kind: 'bug', state: 'in-progress' }]
   for (const message of ['', '原因: unknown', '止血: 暫定措置です']) {
     texts.push(await assertBugFixDone({ ...target, message }, async () => cards, true).then(() => '', error => error.message))
@@ -74,15 +74,17 @@ test('add-gate: refusals to a gemini-web seat name no skill path, script or comm
   assert.ok(texts.every(text => text.length > 0))
   for (const text of texts) assert.doesNotMatch(text, COMMAND)
   assert.match(addCheckRefusal([web], { id: 'bot-s' }).message, /SKILL\.md/u)
-  assert.match(startCheckRefusal(target, null).message, /who-owns\.mjs/u)
+  assert.match(startReminder(target, null), /who-owns\.mjs/u)
 })
 
-test('mcp: a gemini-web caller gets the plain first refusal of todo start and of todo block; others keep the old text', async () => {
+test('mcp: a gemini-web caller gets the plain start reminder and todo block refusal; others keep the old text', async () => {
   const registry = new Map([['bot-w', { id: 'bot-w', name: 'W', harness: 'gemini-web' }], ['bot-s', { id: 'bot-s', name: 'S' }]])
   const call = (from, args) => latticeToolHandlers.lattice({ lattice: { run: async () => ({ exitCode: 0, result: {} }) }, from, args: { project: 'p', args }, registry, addGate: createAddGate() })
   const start = ['todo', 'start', '--plan', 'p1', '--task', 't1']
-  await assert.rejects(call('bot-w', start), error => { assert.doesNotMatch(error.message, COMMAND); return /TODO_START_OWNER_CHECK_REQUIRED/u.test(error.message) })
-  await assert.rejects(call('bot-s', start), /who-owns\.mjs/u)
+  const plain = (await call('bot-w', start)).advisory
+  assert.ok(plain.includes('取り下げ'))
+  assert.doesNotMatch(plain, COMMAND)
+  assert.match((await call('bot-s', start)).advisory, /who-owns\.mjs/u)
   await assert.rejects(call('bot-w', ['todo', 'block']), error => { assert.doesNotMatch(error.message, COMMAND); return true })
   await assert.rejects(call('bot-s', ['todo', 'block']), /todo block is retired/u)
 })
