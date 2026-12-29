@@ -47,7 +47,7 @@ public sealed class MessageCard : ContentControl
     private QuestionCard? question;
     private MachineEntry? machine;
     private Border? bubble;
-    private string? accentName;
+    private Color? accentShown;
     private readonly TextBlock delivery = new() { FontSize = 14, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center };
     // Mac MessageRow time line: HStack(spacing 6) { ForkSeatBadge, time and status }, padded 5 on both sides.
     private readonly Border forkBadge = ForkBadge();
@@ -69,6 +69,7 @@ public sealed class MessageCard : ContentControl
         replyButton.Click += (_, _) => Workspace.StartQuote(Message);
         forwardButton.Click += (_, _) => (Window.GetWindow(this) as MainWindow)?.ShowForwardSheet(Message);
         copyButton.Click += (_, _) => CopyText();
+        MemberAccent.Watch(this, UpdateAccent);
         Loaded += (_, _) =>
         {
             if (entered || Workspace is null || DataContext is not MessageItem item) return;
@@ -113,13 +114,13 @@ public sealed class MessageCard : ContentControl
     private void UpdateAccent()
     {
         if (bubble is null || Message is not { } message || Workspace is null) return;
-        var name = (Workspace.IsRoom ? Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id)?.Color : Workspace.Selected?.Bot?.Color) ?? "violet";
-        if (accentName == name) return;
-        accentName = name; var accent = BellColors.Accent(name);
+        var member = Workspace.IsRoom ? Workspace.Bots.FirstOrDefault(bot => bot.Id == message.HeaderMember?.Id) : Workspace.Selected?.Bot;
+        var accent = MemberAccent.Of(member?.Id, member?.Color);
+        if (accentShown == accent) return;
+        accentShown = accent; var ink = new SolidColorBrush(MemberAccent.Ink(accent));
         bubble.Background = new SolidColorBrush(message.IsOutgoing ? Colors.White : Color.FromArgb(46, accent.R, accent.G, accent.B));
         bubble.BorderBrush = new SolidColorBrush(message.IsOutgoing ? Color.FromRgb(229, 227, 240) : Color.FromArgb(90, accent.R, accent.G, accent.B));
-        var label = new SolidColorBrush(message.IsOutgoing ? Color.FromRgb(95, 100, 121) : accent);
-        heading!.Foreground = label; stackName!.Foreground = new SolidColorBrush(accent);
+        heading!.Foreground = message.IsOutgoing ? new SolidColorBrush(Color.FromRgb(95, 100, 121)) : ink; stackName!.Foreground = ink;
     }
     private static TextBlock Glyph(string text, double size, Brush brush) => new() { Text = text, FontFamily = Icons, FontSize = size, Foreground = brush, VerticalAlignment = VerticalAlignment.Center };
     private void Render()
@@ -237,7 +238,7 @@ public sealed class MessageCard : ContentControl
         else { avatar = null; avatarChat = null; leadBody = null; headRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { heading } }; }
         stack = new StackPanel { Children = { quoteButton, originMark, headRow, images, imagePlaceholder, body, contentBorder } };
         bubble = new Border { Child = stack, Padding = new Thickness(14, 12, 14, 12), CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1) };
-        accentName = null;
+        accentShown = null;
         // The time line sits at the sender's side of the bubble, the action icons at its bottom right.
         timeLine.HorizontalAlignment = outgoing ? HorizontalAlignment.Right : HorizontalAlignment.Left; timeLine.VerticalAlignment = VerticalAlignment.Center;
         if (timeLine.Parent is Panel previousParent) previousParent.Children.Remove(timeLine);

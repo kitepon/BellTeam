@@ -44,6 +44,17 @@ final class LatticeChartTests: XCTestCase {
         return try JSONDecoder().decode(LatticeChartSnapshot.self, from: Data(json.utf8))
     }
 
+    func testAccentTextReadsAt45OnLightAndDarkSurfaces() {
+        for name in ["violet", "rose", "indigo", "sky", "mint", "amber"] {
+            for style in [UIUserInterfaceStyle.light, .dark] {
+                let traits = UITraitCollection(userInterfaceStyle: style)
+                let text = UIColor(LatticePalette.readable(BellTheme.accent(name))).resolvedColor(with: traits)
+                let surface = UIColor(LatticePalette.surface).resolvedColor(with: traits)
+                XCTAssertGreaterThanOrEqual(LatticePalette.contrast(text, surface), 4.5, "\(name) \(style.rawValue)")
+            }
+        }
+    }
+
     func testCountsAndUnknownStateIsPending() throws {
         let chart = try snapshot()
         let counts = LatticeCounts(chart)

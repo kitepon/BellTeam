@@ -87,7 +87,7 @@ public sealed class ProfileView : StackPanel
     private StackPanel? status;
     private AvatarImageSession? session;
     private (string Id, string Small, string? Large)? versions;
-    public ProfileView() { Margin = new Thickness(23); }
+    public ProfileView() { Margin = new Thickness(23); MemberAccent.Watch(this, Render); }
     private static void Changed(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
         var view = (ProfileView)target;
@@ -100,8 +100,8 @@ public sealed class ProfileView : StackPanel
     private static string Key(Workspace workspace, ConversationEntry entry)
     {
         var parts = new List<string?> { entry.Target.ToString(), entry.Origin };
-        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.ProfileLoaded.ToString(), bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
-        if (entry.Room is { } room) { parts.AddRange([room.Name, room.Purpose, room.AvatarVersion]); foreach (var id in room.MemberIds) { var member = workspace.MemberEntry(id); parts.AddRange([id, member?.Name, member?.Bot?.AvatarVersion, member?.Bot?.Color]); } }
+        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, MemberAccent.Of(bot.Id, bot.Color).ToString(), bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.ProfileLoaded.ToString(), bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
+        if (entry.Room is { } room) { parts.AddRange([room.Name, room.Purpose, room.AvatarVersion]); foreach (var id in room.MemberIds) { var member = workspace.MemberEntry(id); parts.AddRange([id, member?.Name, member?.Bot?.AvatarVersion, member?.Bot?.Color, MemberAccent.Of(id, member?.Bot?.Color).ToString()]); } }
         return string.Join('\u0001', parts);
     }
 
@@ -171,7 +171,7 @@ public sealed class ProfileView : StackPanel
     private UIElement Hero(Workspace workspace, ConversationEntry entry, Bot bot)
     {
         var hero = new StackPanel();
-        var accent = BellColors.Accent(bot.Color);
+        var accent = MemberAccent.Of(bot.Id, bot.Color);
         var area = new SquareGrid();
         var large = new Border { CornerRadius = new CornerRadius(20), Background = new LinearGradientBrush(Color.FromArgb(190, accent.R, accent.G, accent.B), accent, 45) };
         largeImage = large;

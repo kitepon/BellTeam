@@ -195,7 +195,7 @@ public sealed class WorkGraphCanvas : Control
 
     /// <summary>The requester's colour: the avatar picture's representative colour, else the node's colour (Mac AvatarTone).</summary>
     private Color Tone(string botId) =>
-        Model.Bodies.TryGetValue(botId, out var body) ? Slot(body.Node).Tone ?? BellColors.Accent(body.Node.Color) : BellColors.Accent("violet");
+        Model.Bodies.TryGetValue(botId, out var body) ? Slot(body.Node).Tone ?? BellColors.Accent(botId, body.Node.Color) : BellColors.Accent("violet");
 
     // MARK: Drawing
 
@@ -275,7 +275,7 @@ public sealed class WorkGraphCanvas : Control
         var (avatar, nameFrame) = Model.Frames(body, now);
         var node = body.Node; var slot = Slot(node);
         Color Tint(Color color) => live ? color : WorkGraphColors.Dim(color);
-        var accent = Tint(BellColors.Accent(node.Color));
+        var accent = Tint(Tone(node.BotId));
         var ringTone = Tint(Tone(node.BotId)); // the ring follows the avatar's representative colour like the request lines (Mac AvatarTone), else node.Color
         using var all = context.PushOpacity(look.Opacity);
         if (node.Working)

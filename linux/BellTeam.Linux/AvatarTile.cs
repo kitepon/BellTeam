@@ -34,7 +34,7 @@ public sealed class AvatarTile : Border
         image.Source = null; ToolTip.SetTip(this, null);
         var entry = Entry; var workspace = Workspace;
         label.Text = entry?.Target.IsRoom == true ? "" : entry?.Initial ?? ""; roomSymbol.IsVisible = entry?.Target.IsRoom == true;
-        var accent = BellColors.Accent(entry?.Bot?.Color);
+        var accent = BellColors.Accent(entry?.Bot?.Id, entry?.Bot?.Color);
         Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = [new GradientStop(Color.FromArgb(190, accent.R, accent.G, accent.B), 0), new GradientStop(accent, 1)] };
         if (entry?.AvatarUrl is not { } url || workspace is null)
         {

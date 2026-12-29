@@ -37,7 +37,7 @@ Card states (glyph, badge text): 未着手 `pending` (dashed outline, dashed cir
 
 Card body (open states): a vertical stack of badge row, title (up to 2 lines, then ellipsis) and one note line (担当 ◯◯ / 理由 / ◯◯がつくっています). The card is tall enough for all three; the note line never overlaps the title (Trony defect 2026-11-12, Web 1440x900).
 
-Colors: BellTheme (Apple `BellTheme`, Web `:root` tokens, Windows theme): member accent by `color` (violet, rose, indigo, sky, mint, amber; unknown -> violet), ink, muted, line, canvas. Dark mode follows the platform.
+Colors: BellTheme (Apple `BellTheme`, Web `:root` tokens, Windows theme): ink, muted, line, canvas. Dark mode follows the platform. **Member accent** (Owner 2026-12-30, everywhere in the app, not only the chart): the representative colour of the member's avatar, by the rule conversations and the work graph already use (Apple `AvatarTone`, Windows / Linux `WorkGraphColors.Representative`; no second algorithm). The profile `color` (violet, rose, indigo, sky, mint, amber; unknown -> violet) is used only when there is no avatar or no colour can be taken from it (not loaded yet, grey, black and white); it stays editable in the profile and no data changes. Each app applies this in its one shared accent function, with no direct use of `color` for a member who has an avatar. On the chart it colours card fill, frame, badge text, working arc, edges, particles, rail, list and tree. Badge text keeps 4.5:1 contrast in light and dark: darken or lighten the same tone for text. Unchanged: blocked red, oldest-goal orange, done / retired grey, Owner and unknown-member handling.
 
 ## User path (state transitions)
 

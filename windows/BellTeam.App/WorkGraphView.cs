@@ -201,7 +201,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
 
     /// <summary>The requester's colour: the avatar picture's representative colour, else the node's colour (Mac AvatarTone).</summary>
     private Color Tone(string botId) =>
-        Model.Bodies.TryGetValue(botId, out var body) ? Slot(body.Node).Tone ?? BellColors.Accent(body.Node.Color) : BellColors.Accent("violet");
+        Model.Bodies.TryGetValue(botId, out var body) ? Slot(body.Node).Tone ?? MemberAccent.Of(botId, body.Node.Color) : BellColors.Accent("violet");
 
     // MARK: Drawing
 
@@ -286,7 +286,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
         var (avatar, nameFrame) = Model.Frames(body, now);
         var node = body.Node; var slot = Slot(node);
         Color Tint(Color color) => live ? color : WorkGraphColors.Dim(color);
-        var accent = Tint(BellColors.Accent(node.Color));
+        var accent = Tint(slot.Tone ?? MemberAccent.Of(node.BotId, node.Color));
         context.PushOpacity(look.Opacity);
         if (node.Working)
         {
@@ -294,7 +294,7 @@ public sealed class WorkGraphCanvas : FrameworkElement
             var ring = new Rect(look.Point.X - radius, look.Point.Y - radius, radius * 2, radius * 2);
             var strength = Model.ReduceMotion || !live ? 0.8 : Blink(now, body.ActiveSince);
             // Owner ruling 2026-12-04 (K-W93RW2): the ring is the avatar's representative colour (like the lines), else the node's colour.
-            var ringColor = Tint(slot.Tone ?? BellColors.Accent(node.Color));
+            var ringColor = accent;
             // The glow is a wide faint stroke under the ring.
             context.DrawRoundedRectangle(null, Stroke(ringColor, strength * 0.22, 9, [], false), ring, radius * 0.62, radius * 0.62);
             context.DrawRoundedRectangle(null, Stroke(ringColor, strength, 3, [], false), ring, radius * 0.62, radius * 0.62);
