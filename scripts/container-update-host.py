@@ -25,6 +25,7 @@ import uuid
 PREFIX = Path('/srv/bellteam/shared/tools/bellteam-container-update-host')
 LIMIT = 64 * 1024
 CATALOG_LIMIT = 1024 * 1024
+CATALOG_KEEP = 8  # newest accepted releases kept on disk besides the current and the previous one
 VERIFY_ATTEMPTS, VERIFY_RETRY_SECONDS = 3, 10  # shortcut: fixed retry count, tune if a host stalls longer than ~2 min
 TERMINAL = {'completed', 'failed'}
 JOB_STATES = ['queued', 'downloading', 'verifying', 'swapping', 'ready', 'failed']
@@ -200,6 +201,8 @@ class HostUpdater:
         self.inspect = inspect or self.inspect_current
         self.launcher = launcher or self.launch_service
         self.launches = {}  # requestId -> launcher thread; read and written under ledger.lock
+        # Release directory name -> publishedAt. A name is the SHA-256 of its content, so an entry never goes stale.
+        self.catalog_dates, self.catalog_dates_lock = {}, threading.Lock()
         self.execute = execute or self.install
         self.env = {'PATH': '/usr/local/bin:/usr/bin:/bin', 'HOME': '/root', 'LANG': 'C.UTF-8',
                     'DOCKER_HOST': 'unix:///var/run/docker.sock', 'DOCKER_CONFIG': str(self.state / 'docker-config')}
@@ -414,10 +417,18 @@ class HostUpdater:
         check(time.time() + 300 >= parse_time(pointer['lastObservedAt']), 'HOST_UPDATE_CLOCK_UNCERTAIN')
         check(digest(pointer['catalogSha256']) == requested, 'HOST_UPDATE_CATALOG_CHANGED', 409)
         releases = self.prefix / 'catalog/releases'
-        for other in releases.iterdir():
-            if other.name != requested and re.fullmatch('[a-f0-9]{64}', other.name):
-                metadata = read_json(other / 'installation.json', self.uid)
-                check(parse_time(metadata['publishedAt']) <= parse_time(pointer['publishedAt']), 'HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE')
+        # One reader fills the memo; concurrent requests wait for it instead of all reading the same files.
+        with self.catalog_dates_lock:
+            names = {entry.name for entry in releases.iterdir() if re.fullmatch('[a-f0-9]{64}', entry.name)}
+            for name in self.catalog_dates.keys() - names: del self.catalog_dates[name]
+            for name in names - {requested}:
+                if name not in self.catalog_dates:
+                    try: published = parse_time(read_json(releases / name / 'installation.json', self.uid)['publishedAt'])
+                    except (OSError, Failure):
+                        if os.path.lexists(releases / name): raise
+                        continue  # pruned by an accept in another process after the listing
+                    self.catalog_dates[name] = published
+                check(self.catalog_dates[name] <= parse_time(pointer['publishedAt']), 'HOST_UPDATE_CATALOG_COMMIT_INCOMPLETE')
         directory = releases / requested
         receipt = read_json(directory / 'installation.json', self.uid)
         check(receipt.get('schema') == 'bellteam.update-catalog.installation.v1'
@@ -1813,6 +1824,26 @@ def valid_catalog_verification(value):
         and re.fullmatch('[a-f0-9]{40}', value['sourceCommit']) and re.fullmatch('[a-f0-9]{40}', value['signerCommit'])
         and value['signerWorkflow'] == 'kitepon/BellTeam/.github/workflows/publish-update-catalog.yml')
 
+def sweep_catalog_stages(releases, uid):
+    for stale in releases.glob('.catalog-*'):
+        trusted(stale, uid, directory=True)
+        check({path.name for path in stale.iterdir()} <= {'catalog.json','installation.json'}, 'HOST_UPDATE_CATALOG_STAGE_INVALID')
+        stale.chmod(0o700)
+        for path in stale.iterdir(): trusted(path, uid); path.unlink()
+        stale.rmdir()
+
+def prune_catalogs(updater, keep, published):
+    # Caller holds catalog.lock. Newer than state = not committed yet, so the lookup guard still needs it.
+    store = updater.prefix / 'catalog'; releases = store / 'releases'
+    dated = sorted(((parse_time(read_json(entry / 'installation.json', updater.uid)['publishedAt']), entry.name)
+                    for entry in releases.iterdir() if re.fullmatch('[a-f0-9]{64}', entry.name)), reverse=True)
+    for index, (date, name) in enumerate(dated):
+        if index < CATALOG_KEEP or name in keep or date > published: continue
+        (store / 'runtime' / (name + '.json')).unlink(missing_ok=True)
+        # The rename removes the release in one step; an interrupted delete is finished by the next sweep.
+        os.rename(releases / name, releases / ('.catalog-' + name))
+    sweep_catalog_stages(releases, updater.uid)
+
 def accept_catalog(updater, raw, receipt):
     check(len(raw) <= CATALOG_LIMIT, 'HOST_UPDATE_CATALOG_LIMIT')
     identifier = hashlib.sha256(raw).hexdigest()
@@ -1840,12 +1871,7 @@ def accept_catalog(updater, raw, receipt):
             revoked.update(previous['revokedCatalogs'])
         check(identifier not in revoked, 'HOST_UPDATE_CATALOG_REVOKED')
         releases = store / 'releases'; releases.mkdir(mode=0o755, exist_ok=True)
-        for stale in releases.glob('.catalog-*'):
-            trusted(stale, updater.uid, directory=True)
-            check({path.name for path in stale.iterdir()} <= {'catalog.json','installation.json'}, 'HOST_UPDATE_CATALOG_STAGE_INVALID')
-            stale.chmod(0o700)
-            for path in stale.iterdir(): trusted(path, updater.uid); path.unlink()
-            stale.rmdir()
+        sweep_catalog_stages(releases, updater.uid)
         target = releases / identifier
         if not target.exists():
             stage = Path(tempfile.mkdtemp(prefix='.catalog-', dir=releases))
@@ -1876,6 +1902,7 @@ def accept_catalog(updater, raw, receipt):
         state = {'schema': 'bellteam.update-catalog.state.v1', 'catalogSha256': identifier, 'publishedAt': catalog['publishedAt'],
                  'expiresAt': catalog['expiresAt'], 'revokedCatalogs': sorted(revoked), 'lastObservedAt': stamp()}
         atomic(state_path, state, CATALOG_LIMIT)
+        prune_catalogs(updater, {identifier, previous and previous['catalogSha256']}, published)
         return identifier
 
 def verify_and_install_catalog(updater, catalog_path, bundle_path, expectation=None, *, runtime_for=None):
