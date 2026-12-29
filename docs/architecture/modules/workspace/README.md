@@ -4,7 +4,9 @@
 
 上部の構成（URL欄の中に ↻ ↵、副次操作は `…`）と、アプリ枠の閉じるボタンの契約（`panel-ticket` の `hostClose`、`close=1`、`/api/workspace/panel/close` への遷移をアプリが受けて閉じる）は共通パネル README の "Compact chrome" が正本。
 
-パネルの状態遷移（タブ・空状態・右端レール）は [src/workspace/README.md](../../../../src/workspace/README.md) が正本。全体計画とデータフローは [workspace-files-and-html-preview-plan.md](../../workspace-files-and-html-preview-plan.md) を参照。接続情報は [module.json](module.json) から [全体機能図](../../feature-map.md) へ合成する。
+「変更ファイル」欄はワークスペースのトップ（ウェルカム画面）だけに出し、ファイル・内蔵ブラウザ・Diff を開くと自動で隠す（共通パネル内の規則で、4OSのアプリ側に変更はない）。
+
+パネルの状態遷移（タブ・空状態・右端レール・変更ファイル欄）は [src/workspace/README.md](../../../../src/workspace/README.md) が正本。全体計画とデータフローは [workspace-files-and-html-preview-plan.md](../../workspace-files-and-html-preview-plan.md) を参照。接続情報は [module.json](module.json) から [全体機能図](../../feature-map.md) へ合成する。
 
 ## 公開窓口（`provides`）
 

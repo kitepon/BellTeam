@@ -29,7 +29,7 @@ stateDiagram-v2
   Home --> FileTab: tap a file chip / open a file
   Home --> Browser: tap the browser chip / card / +
   Home --> Diff: tap the Diff chip / card / dock row
-  note right of Home: Welcome + changed-files dock, no chip highlighted
+  note right of Home: Welcome + changed-files dock, no chip highlighted. The dock exists only on the Welcome (Home or no tab)
 ```
 
 Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run in the PR):
@@ -114,9 +114,10 @@ Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`)
 | Invariant | How it holds |
 | --- | --- |
 | Dock hidden when empty | `renderDock()` shows it only for a git repo with at least one changed file; 0 files, not a repo, or the member list hides it. |
-| Never over the Diff tab | The dock is hidden while `activeSpecial === 'diff'` and returns when another tab is active (`showActive()` calls `renderDock()`). |
-| Visible on Welcome and normal views | It is the last child of the canvas column, so it sits under the Welcome page and under file / browser tabs alike. |
+| Welcome only | `renderDock()` shows it only while the Welcome is on screen: `!curSpecial() && !curTab()` (Home, or no tab at all). Every view switch goes through `showActive()`, which calls `renderDock()`. |
+| Never under a sub-view | A file (editor or preview), the Live Browser and the Diff tab all hide it. It is the last child of the canvas column, so on the Welcome it sits under the Welcome page. |
 | Never blocks content | It grows with the rows, capped at 35% of the pane (`max-height`, the list scrolls); the header toggles a one-line collapsed bar (`dockCollapsed`). |
+| Hidden is not collapsed | Leaving the Welcome only hides the dock; `dockCollapsed` is untouched, so it comes back as the Owner left it. |
 | Row click | Sets `selectedDiffFile` to that file and opens/focuses the Diff tab, which keeps the selection when it exists in the response. |
 | Cap | Same as the Diff API: the first 100 changed files. |
 
@@ -149,9 +150,22 @@ flowchart LR
 
 CSV/TSV tables and diff hunks render the first rows at once and append the rest in later tasks, so all rows end up in the DOM (browser find and copy work; 2,000 x 100 cap unchanged). A newer render of the same box cancels the pending appends.
 
+### Dock visibility
+
+| State | Event | Next |
+| --- | --- | --- |
+| Shown (Welcome, git repo with changes) | open a file, a tab chip, Browser / Diff (card, `+`, dock row), browser 0 -> 1 focus, `?tab=browser` / `?path` at load | Hidden |
+| Hidden (sub-view) | Home button, or `x` on the last tab | Shown, if there are changes |
+| Shown | the list becomes empty, not a repo, or the member list | Hidden |
+| Hidden (no changes) | a new list with changes while on the Welcome | Shown |
+| any | a browser session is added without focus (the Welcome stays on screen) | unchanged |
+| any | panel reload | decided again from the boot view |
+
+The apps (Apple, Windows, Android, Linux) have no changed-files UI of their own; they show this panel, so the rule holds on all of them without an app change. `AutoOpenBrowser` lands here as `?tab=browser` or as the panel's own 0 -> 1 focus.
+
 ## Home button
 
-`#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows even if Diff was the remembered tab, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
+`#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows whatever tab is remembered, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
 
 ## Compact chrome (panel + app frames)
 
@@ -171,9 +185,10 @@ flowchart TB
 | Part | Rule |
 | --- | --- |
 | Top bar | 44px high (was 52); buttons 36 x 40, chips 36 high. The right rail stays 52px wide; there `×` is the first item. |
-| Address field | One bordered box that takes all width left by `←` `→` `…`; the input flexes inside it, `↻` (`#navReloadBtn`) and `↵` (`#browserGoBtn`) sit at its right end (32 x 36). The input's Enter key is unchanged. At 360px wide the input keeps about 160px. |
+| Address field | One bordered box that takes all width left by `←` `→` `…`; the input flexes inside it, `↻` (`#navReloadBtn`) and `↵` (`#browserGoBtn`) sit at its right end (32 x 44). The input's Enter key is unchanged. At 360px wide the input keeps about 160px. |
 | `…` menu | Gains the DOM / 映像 pill (`#renderPill`) and the session select (`#browserSessionSelect`), plus the 文字送信 row; keeps login profile, open browser, Google login, close session. Element ids and handlers are unchanged. |
-| Touch size | Bar buttons 36 x 40 and in-field buttons 32 x 36 replace the 44 x 44 coarse-pointer minimum on this bar only (above WCAG 2.5.8's 24px). |
+| Reload keeps the address | `↻` does not take focus from the input (`pointerdown` is prevented), so a mistaken tap does not let the next state message overwrite the typed address. |
+| Touch size | Bar buttons 36 x 40 and in-field buttons 32 wide with the full 44px bar height replace the 44 x 44 coarse-pointer minimum on this bar only (above WCAG 2.5.8's 24px). |
 | Hand back | `#handoffDoneBtn` is an action the Bot is waiting for, so it gets its own row and is never in the menu. |
 | Strips | The session strip is hidden when it has no chip; the page strip shows only with 2 or more pages (one page is already named by the address field, and it closes through `…`). |
 
@@ -181,11 +196,13 @@ Text-send row (`textBar`, this panel view only, not persisted):
 
 | State | Event | Next |
 | --- | --- | --- |
-| Hidden (start, and after reload) | `…` > 文字送信, with a connected session | Shown, input focused |
+| Hidden (start, and after reload) | `…` > 文字送信, or the stage's 文字 button, with a connected session | Shown, input focused |
 | Shown | `…` > 文字送信, or the row's `×` | Hidden (typed text stays in the input) |
 | Shown | session closed and none left | Hidden |
 | Shown | session switch, other tab and back | Shown |
 | Hidden | no connected session, `…` > 文字送信 | Hidden (the menu row is disabled) |
+
+In 映像 mode the picture raises no on-screen keyboard, so this row is the only way to type on a touch device. While the row is hidden, a session is connected, the mode is `video` and the pointer is coarse (`pointer: coarse`), a small 文字 button (`#textBarBtn`, label `browser.sendText`) sits at the stage's bottom right corner and opens the row in one tap. Otherwise the button is not shown.
 
 The stage changes height when a row appears or leaves; the existing viewport report (see "Viewport follows the pane") sends the new size.
 
@@ -196,18 +213,21 @@ The apps drop their own header (title ワークスペース + 閉じる) and the
 | Port | Contract |
 | --- | --- |
 | `POST /api/workspace/panel-ticket` | The response adds `hostClose: true`. An app that embeds the web view and sees it appends `close=1` to `openPath`. A server without it keeps the app's header as today. |
+| Main frame only | The app acts on the close address only for a main-frame navigation. The same address requested by an iframe (previewed HTML runs scripts) is cancelled and does nothing. |
+| `GET /api/workspace/panel/close` | The server answers `204`, so a request that does reach it (link preview, middle click, `close=1` in a normal browser) leaves the page as it is. `×` turns the long-press link callout off. |
 | `/panel/open?…&close=1` | Carried through the redirect to `/panel/`, like `rail`. Only `close=1` renders `<a id="hostCloseBtn" href="/api/workspace/panel/close">×</a>` (label `topbar.close`). An older app never sends it, so it never shows two close buttons. |
-| Navigation to `/api/workspace/panel/close`, same origin | The app cancels it and runs exactly what its removed 閉じる button ran (including "the user closed it" bookkeeping). It is never sent to the server. |
+| Navigation to `/api/workspace/panel/close`, same origin | The app cancels it and runs exactly what its removed 閉じる button ran (including "the user closed it" bookkeeping). The app does not send it to the server. |
 
-App header (only when `close=1` was appended; otherwise always shown):
+App header (only when `close=1` was appended; otherwise always shown). "The panel" means the main frame's finished page has the server's origin, path `/api/workspace/panel/`, `close=1` in its final address and status < 400. Judge again on every main-frame load: the web view shares the Access login's cookies, so a load can end on a login page with status 200, and a same-origin link can replace the panel.
 
 | State | Event | Next |
 | --- | --- | --- |
-| Header shown (opening) | main page finished with status < 400 | Header hidden |
-| Header shown (opening) | load failure, status >= 400 | Header shown (error text and close stay reachable) |
+| Header shown (also while opening) | main frame finishes on the panel | Header hidden |
+| Header shown | main frame finishes on any other page, or fails | Header shown |
+| Header hidden | main frame finishes on any other page, or fails | Header shown |
 | Header hidden | tap `×` | frame closed |
-| Header hidden | web process died, main page reloads | Header shown, then as opening |
-| Header hidden | a kept page is shown again (Apple side pane) | Header hidden |
+| Header hidden | web process died | Header shown until the reload finishes on the panel |
+| any | a kept page is shown again (Apple side pane) | judged from that page's address |
 
 | App | Owner | Change |
 | --- | --- | --- |
