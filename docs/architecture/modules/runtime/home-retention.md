@@ -74,7 +74,7 @@ What the rule frees (Eternity's re-audit, every condition applied to every conve
 
 Of 226 recorded conversations older than 7d only 1 answers `yes` (120 `tool_rows_behind`, 105 `conversation_behind`; Throughline records Antigravity tool I/O only since 0.25.0, 12-22). When today's files reach the age, about 6.5G can go (summary runs 2.4G, recorded 2.6G, empty 1.5G). About 8 to 11.6G never qualifies: recorded but incomplete 8.6G (329; some recent ones may be repaired by their next Stop under 0.29.0), unrecorded 1.4G (597), and their subagents 1.5G. Growth becomes bounded, but up to half of the 22G stays.
 
-For the part that never qualifies, the Owner card asks which: (a) keep it; (b) Throughline fills the gaps once from the logs that still exist, then the rule applies without loss (Liveryn agreed, planned for 0.29.0, not yet coded or audited: `throughline antigravity-capture --session <id> --json`, run once over the 768 recorded conversations; the 597 unrecorded ones and subagents stay; unanswered input at the end of a log stays `partial`; storing tool output adds about 1.5G back to `throughline.db`); (c) delete it although incomplete, losing what is missing.
+For the part that never qualifies, the Owner card asks which: (a) keep it; (b) Throughline fills the gaps once from the logs that still exist, then the rule applies without loss (Liveryn agreed, planned for 0.29.0, not yet coded or audited: `throughline antigravity-capture --session <id> --json`, run once over the 768 recorded conversations; the 597 unrecorded ones and subagents stay; unanswered input at the end of a log stays `partial`; storing tool output adds about 1.9G to `throughline.db`); (c) delete it although incomplete, losing what is missing.
 
 ### What may be removed
 
