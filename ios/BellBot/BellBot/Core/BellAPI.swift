@@ -562,8 +562,9 @@ final class BellAPI {
     }
 
     /// ログインの呼び出し：403（コードが違う等）も本文で分かれるため、状態・本文・Retry-Afterをそのまま返す。
-    func loginResponse(path: String, method: String, body: Data? = nil) async throws -> (Data, Int, TimeInterval?) {
+    func loginResponse(path: String, method: String, body: Data? = nil, timeout: TimeInterval? = nil) async throws -> (Data, Int, TimeInterval?) {
         var request = try request(path: path, method: method)
+        if let timeout { request.timeoutInterval = timeout }
         if let body {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

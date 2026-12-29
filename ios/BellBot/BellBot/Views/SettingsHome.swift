@@ -17,6 +17,10 @@ final class SettingsHomeState: ObservableObject {
     /// 稼働中に数えない処理 (a64): nil until the first answer. No SSE carries it; read on open, foreground, page open and after a removal.
     @Published private(set) var exclusions: RunningExclusionsRead?
     private var exclusionsReads = 0
+    /// 古いデータ: nil until read, and after a failed read.
+    @Published private(set) var retention: RetentionStatus?
+    /// The entry exists unless the server said 404 or 503 (an older server); unknown until it answers.
+    @Published private(set) var retentionOffered = false
     /// Model names for the 仕事の要約を書くAI line; empty until read (the line then shows the saved id).
     @Published private(set) var modelCatalog: [String: HarnessModels] = [:]
     private weak var store: AppStore?
@@ -62,7 +66,8 @@ final class SettingsHomeState: ObservableObject {
             async let jobTitles: Void = loadJobTitleRequests()
             async let models: Void = loadModels()
             async let authorization: Void = BellNotifications.shared.refreshAuthorization()
-            _ = await (settings, updates, control, rules, exclusions, models, authorization, jobTitles)
+            async let oldData: Void = loadRetention()
+            _ = await (settings, updates, control, rules, exclusions, models, authorization, jobTitles, oldData)
         }
         _ = await (ai, terminals)
     }
@@ -92,6 +97,23 @@ final class SettingsHomeState: ObservableObject {
         catch is CancellationError { }
         catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch { jobTitleRequestCount = nil }  // an older server has no job titles: the row keeps its calm line
+    }
+
+    func loadRetention() async {
+        guard let store else { return }
+        do {
+            retention = try await store.api.get("/api/retention")
+            retentionOffered = true
+        } catch is CancellationError { }
+        catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
+        catch BellAPIError.httpStatus(let status, _, _) where status == 404 || status == 503 {
+            retention = nil
+            retentionOffered = false
+        } catch {
+            retention = nil
+            retentionOffered = true
+            store.api.diagnostics.report(error, path: "/api/retention", method: "GET", observation: .read(error, retainedData: false))
+        }
     }
 
     func loadRules() async {
@@ -253,6 +275,10 @@ final class SettingsHomeState: ObservableObject {
             return nil
         case .rules: return SettingsSummary.rules(rulesText, unreadable: rulesUnreadable)
         case .ratchet, .mcp: return SettingsStatus(line: page.detail)
+        case .retention:
+            guard let blocked = retention?.lastRun?.blocked else { return SettingsStatus(line: page.detail) }
+            return SettingsStatus(line: String(localized: "何も消していません。理由: \(RetentionReason.text(blocked))"),
+                                  badge: String(localized: "確認できません"), tone: .orange, needsAttention: true)
         case .jobTitles:
             guard let count = jobTitleRequestCount, count > 0 else { return SettingsStatus(line: page.detail) }
             return SettingsStatus(line: String(localized: "\(count)件"), badge: String(localized: "承認待ち"), tone: .orange, needsAttention: true, attentionRoute: .page(.jobTitles))
@@ -268,6 +294,8 @@ final class SettingsHomeState: ObservableObject {
         case .stop: return SettingsSummary.stop(store.aiControl, unreadable: store.aiControlError != nil)
         }
     }
+
+    func offers(_ page: SettingsPage) -> Bool { page != .retention || retentionOffered }
 
     struct Attention: Identifiable {
         let page: SettingsPage
