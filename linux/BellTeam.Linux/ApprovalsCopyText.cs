@@ -30,6 +30,7 @@ internal sealed class CopyBlock : SelectableTextBlock
     {
         var pressed = armed; armed = false;   // the base releases the capture, which reports it lost
         base.OnPointerReleased(e);
+        if (held) SelectWord(down);   // the release moves the selection end to the finger
         if (!pressed) return;
         var moved = e.GetPosition(this) - down;
         var tap = !held && SelectionStart == SelectionEnd && Math.Abs(moved.X) < 8 && Math.Abs(moved.Y) < 8 && (!Touch || Environment.TickCount64 - pressedAt < 500);

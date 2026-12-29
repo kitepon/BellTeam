@@ -179,7 +179,9 @@ internal sealed partial class ApprovalsWindow
     }
 
     // A phone shows one column at a time: the list, and after a pick the detail with the chain under it and a way back to the list.
-    internal bool Compact { get; set; }
+    // Set after the constructor has already drawn once, so it redraws itself.
+    private bool compact;
+    internal bool Compact { get => compact; set { compact = value; Render(); } }
     private Control CompactColumns()
     {
         if (Selected is not { } decision) return new Border { Margin = new Thickness(10, 6, 10, 10), Child = ListColumn() };

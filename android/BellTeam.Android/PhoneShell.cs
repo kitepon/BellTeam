@@ -457,7 +457,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         await OpenConversationAsync(entry, quote is null ? null : () =>
         {
             model.QuoteDecision(entry.Target, quote.Title ?? "", quote.Context);
-            composer.Focus(); composer.CaretIndex = composer.Text?.Length ?? 0;
+            // Posted: the composer takes the draft on a posted model change, and the cursor goes after it.
+            Dispatcher.UIThread.Post(() => { composer.Focus(); composer.CaretIndex = composer.Text?.Length ?? 0; });
         });
     }
     private void UpdateApprovalsEntry()
