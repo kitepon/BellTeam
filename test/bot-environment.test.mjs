@@ -58,6 +58,7 @@ test('席ではClaude Codeを自動更新させず、ハーネス独自の自動
   const env = await loadBotEnvironment(a)
   assert.equal(env.DISABLE_AUTOUPDATER, '1')
   assert.equal(env.CLAUDE_CODE_DISABLE_AUTO_MEMORY, '1')
+  assert.equal(env.CLAUDE_CODE_BASH_EDIT_DIFF, '0')
   const result = await runShellCommand({ cwd: a, command: 'printf "%s:%s" "$DISABLE_AUTOUPDATER" "$CLAUDE_CODE_DISABLE_AUTO_MEMORY"' })
   assert.equal(result.stdout, '1:1')
 })
