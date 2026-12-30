@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T02:13:51Z",
-  "expiresAt": "2027-01-06T02:13:51Z",
+  "publishedAt": "2026-12-30T03:25:54Z",
+  "expiresAt": "2027-01-06T03:25:54Z",
   "releases": [
     {
       "componentId": "usage",
@@ -557,8 +557,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
-      "versionId": "86d4dab789c21eaa336cbb043c4618e1c8e3ebf763f25850ce25db5c19f26cc3",
+      "sourceCommit": "2a411e6b93938a333d0155ca29091c7c59f12736",
+      "versionId": "16c70a302ffa6239fdaae896dd51f6f9b89cd31cf26a70943a6c918829f0cd32",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -566,16 +566,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155751Z/members-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz",
-          "bytes": 5652817,
-          "sha256": "86d4dab789c21eaa336cbb043c4618e1c8e3ebf763f25850ce25db5c19f26cc3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T032538Z/members-2a411e6b93938a333d0155ca29091c7c59f12736-linux-amd64.tar.gz",
+          "bytes": 5680618,
+          "sha256": "16c70a302ffa6239fdaae896dd51f6f9b89cd31cf26a70943a6c918829f0cd32"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155751Z/members-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10817,
-          "sha256": "698265f5f1ddbc74e7105bb6e62e3d994376f9beecd8d04afcd1f7c5395b8b05"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T032538Z/members-2a411e6b93938a333d0155ca29091c7c59f12736-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10762,
+          "sha256": "8543a684d9d4d72cf4f9044e7c2f35368be1c203a6d34d9280b71e095b0b5c03"
         },
-        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
+        "signerCommit": "2a411e6b93938a333d0155ca29091c7c59f12736"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -593,13 +593,13 @@
         }
       },
       "changes": [
-        "分身が、処理の待ち・予定・プロフィールや規範の変更を、本体の席と同じように行えるようにしました。"
+        "Botの共通ルールに、使い終えたツール・ブラウザ・シミュレーター・開発サーバーをすぐ終了することを加えました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11",
-      "versionId": "11bab6804fce4ebc6a7511fcaa1ac84a6a2973a5325adf1741cf51d9634c33bc",
+      "sourceCommit": "2a411e6b93938a333d0155ca29091c7c59f12736",
+      "versionId": "b4e7cbec98113a8a30482913405b17ff545145f61c2da2e9785ab6ca56e1b52f",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -607,16 +607,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155751Z/members-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz",
-          "bytes": 5652817,
-          "sha256": "11bab6804fce4ebc6a7511fcaa1ac84a6a2973a5325adf1741cf51d9634c33bc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T032538Z/members-2a411e6b93938a333d0155ca29091c7c59f12736-linux-arm64.tar.gz",
+          "bytes": 5680619,
+          "sha256": "b4e7cbec98113a8a30482913405b17ff545145f61c2da2e9785ab6ca56e1b52f"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T155751Z/members-aac332ce5a88ece643f7d6b8145d44b53f1a0b11-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10993,
-          "sha256": "19a34bcfa6ebe3e9a38ebfd1d8910ac5565b0ee5ff8e639ca7dd4dbde1017188"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T032538Z/members-2a411e6b93938a333d0155ca29091c7c59f12736-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10805,
+          "sha256": "73029930f7dbc19612c9917c5ccd290cca2949820309569ab7f7b4cdbb56fb1c"
         },
-        "signerCommit": "aac332ce5a88ece643f7d6b8145d44b53f1a0b11"
+        "signerCommit": "2a411e6b93938a333d0155ca29091c7c59f12736"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -634,7 +634,7 @@
         }
       },
       "changes": [
-        "分身が、処理の待ち・予定・プロフィールや規範の変更を、本体の席と同じように行えるようにしました。"
+        "Botの共通ルールに、使い終えたツール・ブラウザ・シミュレーター・開発サーバーをすぐ終了することを加えました。"
       ]
     },
     {
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "e7f6929aaf3f63dfa4401ab97c4bddd996b90cd6",
-      "versionId": "sha256:f4ec1ad17ebc6d33355a65b28f07be963e1aebb7394af059203baec9dc3ae9ab",
+      "sourceCommit": "2a411e6b93938a333d0155ca29091c7c59f12736",
+      "versionId": "sha256:621803acfabc167c38af35157ae2bd0df8862b91a32152bd8e08b042c5b40a15",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f4ec1ad17ebc6d33355a65b28f07be963e1aebb7394af059203baec9dc3ae9ab"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:621803acfabc167c38af35157ae2bd0df8862b91a32152bd8e08b042c5b40a15"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,24 +726,22 @@
         "containerUpdate": 1
       },
       "changes": [
-        "古いデータは、設定を保存していない場合でも削除するのが初期設定になりました。削除したデータは元に戻せません。期間は、会話90日、使っていない作業フォルダ14日、AIの実行記録30日、作り直せるライブラリと生成物14日、完了した工程表30日です。",
-        "削除するか、NASやGoogle ドライブへ移すか、何日残すか（削除しない設定もできます）は、アプリの設定の「古いデータ」で変えられます。iPhone・iPad・Macのアプリは1.0.16からこの設定があります。ライブラリと生成物は、移す設定でもコピーを残さずに消します。",
-        "完了した工程表の詳しい内容も、古いデータの整理の対象になりました（初期設定は30日）。工程表の一覧は残ります。工程表の履歴に控えが残る場合があります。",
-        "保存先へ移す設定では、認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）を、90日で消える前に保存先へコピーします。",
-        "本体のnpmに同梱の部品を、安全な版に差し替えました（CVE-2026-144684）。"
+        "本体のnpmに同梱の部品 minimatch を、安全な版に差し替えました（CVE-2026-162207）。",
+        "工程表で、取り除いた前の工程の条件が残る不具合を直しました。",
+        "Botの共通ルールに、使い終えたツール・ブラウザ・シミュレーター・開発サーバーをすぐ終了することを加えました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "e7f6929aaf3f63dfa4401ab97c4bddd996b90cd6",
-      "versionId": "sha256:f4ec1ad17ebc6d33355a65b28f07be963e1aebb7394af059203baec9dc3ae9ab",
+      "sourceCommit": "2a411e6b93938a333d0155ca29091c7c59f12736",
+      "versionId": "sha256:621803acfabc167c38af35157ae2bd0df8862b91a32152bd8e08b042c5b40a15",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f4ec1ad17ebc6d33355a65b28f07be963e1aebb7394af059203baec9dc3ae9ab"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:621803acfabc167c38af35157ae2bd0df8862b91a32152bd8e08b042c5b40a15"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -752,17 +750,15 @@
         "containerUpdate": 1
       },
       "changes": [
-        "古いデータは、設定を保存していない場合でも削除するのが初期設定になりました。削除したデータは元に戻せません。期間は、会話90日、使っていない作業フォルダ14日、AIの実行記録30日、作り直せるライブラリと生成物14日、完了した工程表30日です。",
-        "削除するか、NASやGoogle ドライブへ移すか、何日残すか（削除しない設定もできます）は、アプリの設定の「古いデータ」で変えられます。iPhone・iPad・Macのアプリは1.0.16からこの設定があります。ライブラリと生成物は、移す設定でもコピーを残さずに消します。",
-        "完了した工程表の詳しい内容も、古いデータの整理の対象になりました（初期設定は30日）。工程表の一覧は残ります。工程表の履歴に控えが残る場合があります。",
-        "保存先へ移す設定では、認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）を、90日で消える前に保存先へコピーします。",
-        "本体のnpmに同梱の部品を、安全な版に差し替えました（CVE-2026-144684）。"
+        "本体のnpmに同梱の部品 minimatch を、安全な版に差し替えました（CVE-2026-162207）。",
+        "工程表で、取り除いた前の工程の条件が残る不具合を直しました。",
+        "Botの共通ルールに、使い終えたツール・ブラウザ・シミュレーター・開発サーバーをすぐ終了することを加えました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
-      "versionId": "71775437f19a1aa7e59273d93bab834222c90a56e29822333b6c3280c05c3fa9",
+      "sourceCommit": "2a411e6b93938a333d0155ca29091c7c59f12736",
+      "versionId": "9cf3d2a8f2578197295e8b080107e537b9ec0b8c9728b121b3dcef9161b6dcbd",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -770,16 +766,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235420Z/lattice-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-amd64.tar.gz",
-          "bytes": 15598431,
-          "sha256": "71775437f19a1aa7e59273d93bab834222c90a56e29822333b6c3280c05c3fa9"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T032507Z/lattice-2a411e6b93938a333d0155ca29091c7c59f12736-linux-amd64.tar.gz",
+          "bytes": 15598241,
+          "sha256": "9cf3d2a8f2578197295e8b080107e537b9ec0b8c9728b121b3dcef9161b6dcbd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235420Z/lattice-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10711,
-          "sha256": "ccc0221d48cf85a0f84c07b81cf7fa301dbeacfe74d895f133f948ed601232fb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T032507Z/lattice-2a411e6b93938a333d0155ca29091c7c59f12736-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10805,
+          "sha256": "bc0d4898221666059b3cd5e03d792a1aa6ecb7bdaba0d76e6117b63bd6a7903b"
         },
-        "signerCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b"
+        "signerCommit": "2a411e6b93938a333d0155ca29091c7c59f12736"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -791,13 +787,13 @@
         }
       },
       "changes": [
-        "動作の変更はありません。本体の版にそろえて作り直しました。"
+        "工程表で、取り除いた前の工程の条件が残る不具合を直しました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
-      "versionId": "db788b14f2faddb90713a3a6256e7e01d87cd398d004a6fa7b13d9a67d335e23",
+      "sourceCommit": "2a411e6b93938a333d0155ca29091c7c59f12736",
+      "versionId": "9d625e0e0b8bb89ef8cbcc06348d5725e84ac6e4e8b7c224856272467287c21d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -805,16 +801,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235420Z/lattice-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-arm64.tar.gz",
-          "bytes": 15598431,
-          "sha256": "db788b14f2faddb90713a3a6256e7e01d87cd398d004a6fa7b13d9a67d335e23"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T032507Z/lattice-2a411e6b93938a333d0155ca29091c7c59f12736-linux-arm64.tar.gz",
+          "bytes": 15598241,
+          "sha256": "9d625e0e0b8bb89ef8cbcc06348d5725e84ac6e4e8b7c224856272467287c21d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235420Z/lattice-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10711,
-          "sha256": "9363af03fbf680ad320c880d5554390c51535b5cbafd9754ff54e9ee5f39a36f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T032507Z/lattice-2a411e6b93938a333d0155ca29091c7c59f12736-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10758,
+          "sha256": "2acb8fd997456e960860efa723d86d33a4e0809160572928b399d86ef9068202"
         },
-        "signerCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b"
+        "signerCommit": "2a411e6b93938a333d0155ca29091c7c59f12736"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -826,7 +822,7 @@
         }
       },
       "changes": [
-        "動作の変更はありません。本体の版にそろえて作り直しました。"
+        "工程表で、取り除いた前の工程の条件が残る不具合を直しました。"
       ]
     },
     {
