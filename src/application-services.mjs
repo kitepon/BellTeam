@@ -363,6 +363,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // a451 (cli-not-installed.md): usage's harnessCli window, read lazily; absent (older usage module) reads every CLI as installed.
   const harnessCli = () => usageAssembly?.harnessCli ?? null
   backgroundSummary = createTeamBackgroundSummary({ project: summaryProject, settings, models, harnessCli,
+    claudeSlot: model => execution?.accounts?.effectiveSlot('claude', model),
     conversation: () => conversationAssembly, enabled: () => !aiControl.paused,
     // a room row's subtitle is its members' newest summary (http-room-api roomSummary), so rooms refresh with the member list.
     notify: () => notify?.({ type: 'bots', topics: ['bots', 'rooms'] }) })

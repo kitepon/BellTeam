@@ -308,6 +308,8 @@ Inside the Owner's background-agent setting only (subscription CLI, no pay-as-yo
 
 ```mermaid
 flowchart LR
+  Slot["claudeSlot(model): accounts.effectiveSlot, else 1st"] -->|slot name, part of the pool key| Run
+  Run -->|Claude| Login["run-summary-claude.mjs (seat UID): accountLoginEnvironment(slot) into the CLI env only"]
   Delivery[accepted delivery] --> Accept[TeamBackgroundSummary.accept]
   Timer["refresh timer, 30 s while records exist"] --> Queue
   Accept --> Queue[card lane]
