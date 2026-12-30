@@ -194,6 +194,65 @@ flowchart TD
 - **合格記録**: `testgate verify-tree --tree <tree.oid>`（席の `~/.local/state/testgate/log.jsonl`）。合格の基準は PR 作成ゲートと同じ。手元の作業木ではなく head commit のツリーと照合するので、別の commit の合格では通らない。
 - **限界**: 見えるのはマージするマシンの記録だけで、記録の末尾2000行まで。複数 OS で通したかは判定しない（どの OS で通すかは、その製品の担当の責任）。GitHub が料金以外の理由で起動しなかった場合も同じ扱い。
 
+## Diagram gate (`[diagram-gate]`)
+
+Contract: `no code without the diagrams of its goal` (sections 5, 7, 9 P4/P6). Ratchet only reads; the lattice module writes the two files, the BellTeam host writes the list. Code: `diagramGate` in `bin/bellteam-ratchet-remote.mjs` (shared by the wrapper and `evaluateRemote`, so the execution artifact needs no new file). It runs in both profiles; with no list it is silent.
+
+```mermaid
+flowchart LR
+  H[harness PreToolUse] --> W[wrapper bellteam-ratchet.mjs]
+  T[remote terminal hook node -e] -->|hook stdin + header X-Bellteam-Ratchet-Git| I[seat-mcp ratchet route]
+  I -->|evaluateRemote: seat botId, sessionName + header| G[diagramGate]
+  W --> G
+  C[(state/diagram-gate/config.json)] -->|read| G
+  S[(state/diagram-gate/sessions/sessionName.json)] -->|read| G
+  G -->|locked sessions only: .git origin, local git diff| R[(seat clone)]
+  M[(docs/architecture/modules module.json)] -->|owner of the file| G
+  G -->|deny, or warnOnly warning| H
+```
+
+State directory: `<BELLTEAM_ROOT, else two above BELLTEAM_PROJECT>/state/diagram-gate`. Seat: `sessionName` = `AITERM_SESSION_ID`, `botId` = last part of `BELLTEAM_PROJECT` (remote: the credential binding). No session name (the user's own CLI) = silent.
+
+### Data flow of one call
+
+1. Read `config.json`. Missing or empty, or `listedRepos` empty: nothing.
+2. Read the session entry. Any task with `recorded: true`: open, nothing more runs (no git process for open sessions).
+3. Find what the call writes, then keep it only if it is a code file (not `*.md`) of a listed repository:
+
+| Place | Writes | Repository |
+| --- | --- | --- |
+| edit tools, `apply_patch` | the edited paths | walk up from the path to `.git` (file -> `gitdir`, `commondir`), `remote.origin.url` as `owner/repo` on github.com |
+| shell redirect, `tee`, `sed -i`, `perl -pi` | the targets, following `cd`; quoted `>` and heredoc bodies are text | same, per target |
+| `git commit` | staged files; with `-a` also modified ones; named paths; paths of an earlier `git add` in the same command | the `cd`/`-C` directory |
+| `patch_files`, `push_files`, `create_or_update_file`, `delete_file` | `path`, `files[].path`; none readable = code | arguments `owner`/`repo` |
+| `gh pr create`, MCP `create_pull_request` (drafts too) | `git diff --name-only origin/<base>...<head>` | `-R`/arguments, else the directory |
+
+4. Refuse (or warn with `warnOnly: true`). One text: the file, the module that owns it (`module.json`), whether a held task is branched, and one command: no task held -> `todo start`; a held task branched, or another Bot owns the module -> `todo diagrams need`; else `todo diagrams set`. The refusal joins the other refusals (`denyAll`).
+
+Warning form (the model must see it): Claude and Codex `hookSpecificOutput.additionalContext` plus `systemMessage`; Cursor `permission: allow` + `user_message`/`agent_message`; Antigravity `decision: allow` + `reason`.
+
+MCP matchers for the four write tools are added to the Claude and Codex entries (Cursor and Antigravity MCP names are unverified, as for the PR gate).
+
+### Remote terminals
+
+The Body cannot see the terminal's repository. The terminal hook adds the header `X-Bellteam-Ratchet-Git`: `{origin, root, stagedCode, branchCode}`, from the directory of the first edited file, else the `cd`/`-C` directory, else `cwd` (`stagedCode` on `git commit`, `branchCode` on `gh pr create`). The route calls `evaluateRemote({harness, body, seat: {botId, sessionName}, gitHeader})`. The gate is judged before the "no custom rules" early answer. The mirrored wrapper on a terminal finds no state directory there and stays silent.
+
+### State x event
+
+| Session state | Event | Result -> next |
+| --- | --- | --- |
+| list missing or empty | any write | silent |
+| list or entry exists but is unreadable, not JSON, or of another schema or seat | code write | passes with a warning (stderr log too) -> re-read at the next call |
+| locked (no entry, no task, or no recorded set) | code write in a listed repository | refused (`warnOnly`: passes with the warning) -> `todo start` / `diagrams set` / `diagrams need` |
+| locked | Markdown, read, other folder, unlisted repository | silent |
+| open | any write | silent |
+| any | git, origin or diff cannot be read | that call is not judged, passes |
+| any | seat or Body restart | nothing kept in Ratchet; next call re-reads the files |
+
+Protects: the Owner's order (no code without the diagrams of its goal). Self-exit: the three commands above, none needs the Owner; taking the repository off the list ends it.
+
+Known limits: a commit made inside a script the hook cannot see; a remote body over 4 MiB with no custom rules is not judged by the gate (the commit still is); a remote shell write is judged against the one repository in the header. An aiterm helper session with its own name has no entry and is locked until the lattice module can record one for it.
+
 ## ルール（助言は警告、`ci-wait-in-seat`・`pr-create-test-evidence`・`pr-merge-green-ci` は拒否、`no-abx-receive-in-seat`・`no-ci-watch-in-seat` とラッパーの `shell-syntax-or-backtick`・`diagram-first` だけ拒否）
 
 no-direct-push-main（ラッパーの止める判定。守る対象: 共有ブランチ `main`/`master` の履歴と、ブランチ保護が使えない Private リポでの直 push。手順8(a)。回復: 作業ブランチ → `gh pr create`）、release-pr-sweep（ラッパーの止める判定。守る対象: 出荷時に緑の PR を置き去りにすること。手順8(b)。回復: `gh pr list --state open` を実行して再試行）。
