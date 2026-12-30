@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T10:36:22Z",
-  "expiresAt": "2027-01-06T10:36:22Z",
+  "publishedAt": "2026-12-30T10:50:53Z",
+  "expiresAt": "2027-01-06T10:50:53Z",
   "releases": [
     {
       "componentId": "usage",
@@ -183,8 +183,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
-      "versionId": "96a565247cdbdd813c868e0653672fad2675ac9dd40cf1cd053e2150f9c07235",
+      "sourceCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b",
+      "versionId": "287f19c42dfdf28e8e0f4de1492b919e5caff2cb412d093f326a7c6b13d6a7eb",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -192,16 +192,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103521Z/conversation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz",
-          "bytes": 3829045,
-          "sha256": "96a565247cdbdd813c868e0653672fad2675ac9dd40cf1cd053e2150f9c07235"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T105040Z/conversation-1dc2bb521317b91174a55b4ae2e6837991e5c22b-linux-amd64.tar.gz",
+          "bytes": 3830252,
+          "sha256": "287f19c42dfdf28e8e0f4de1492b919e5caff2cb412d093f326a7c6b13d6a7eb"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103521Z/conversation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11136,
-          "sha256": "8335933dafed3383ec8ff0f463122b54558a98d01f86d42239b30907a3555001"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T105040Z/conversation-1dc2bb521317b91174a55b4ae2e6837991e5c22b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11077,
+          "sha256": "f6cbfdd03b989e7c2dbb22653f29840fc13ec84d6fd1c9f7a37cf77e70f03dcc"
         },
-        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
+        "signerCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -231,14 +231,13 @@
         }
       },
       "changes": [
-        "分身の発言を引用や転送した時にも、分身の発言だと分かる印が付くようにしました。",
-        "会話の処理が止まった時の記録で、部品が終了することがある不具合を直しました。"
+        "会話の記録に壊れた行があると、ルームが開けなくなることがある不具合を直しました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
-      "versionId": "f28dd0664f953020e25a0a7ffc93ccfaf43a58f4304abe79c630eafabad6df48",
+      "sourceCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b",
+      "versionId": "e9313fe27a9153cd83d0e97588ccd841acef525cf96da3a026cbcd495b39c8f5",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -246,16 +245,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103521Z/conversation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz",
-          "bytes": 3829045,
-          "sha256": "f28dd0664f953020e25a0a7ffc93ccfaf43a58f4304abe79c630eafabad6df48"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T105040Z/conversation-1dc2bb521317b91174a55b4ae2e6837991e5c22b-linux-arm64.tar.gz",
+          "bytes": 3830252,
+          "sha256": "e9313fe27a9153cd83d0e97588ccd841acef525cf96da3a026cbcd495b39c8f5"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103521Z/conversation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11136,
-          "sha256": "93358374ba5b21d08548c6b7d9580978b63706389e18da64cefa6544a106a0a1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T105040Z/conversation-1dc2bb521317b91174a55b4ae2e6837991e5c22b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10983,
+          "sha256": "55fad4ff9ea3fa4428e16f13c515a095da0503e16bd9ccf06b6d7c7477f62eee"
         },
-        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
+        "signerCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -285,8 +284,7 @@
         }
       },
       "changes": [
-        "分身の発言を引用や転送した時にも、分身の発言だと分かる印が付くようにしました。",
-        "会話の処理が止まった時の記録で、部品が終了することがある不具合を直しました。"
+        "会話の記録に壊れた行があると、ルームが開けなくなることがある不具合を直しました。"
       ]
     },
     {
@@ -711,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
-      "versionId": "sha256:ae80372c695d6681fee991ddf88da02a760a47ae9d031c925280502ee23939e3",
+      "sourceCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b",
+      "versionId": "sha256:7ca6dafa4866d03628c79fa9ab4b77db48e45f9734412d3bddbf04e9abb97ce8",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ae80372c695d6681fee991ddf88da02a760a47ae9d031c925280502ee23939e3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ca6dafa4866d03628c79fa9ab4b77db48e45f9734412d3bddbf04e9abb97ce8"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -729,22 +727,20 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "ファイルの画面を、開いたアプリの言語で表示するようにしました。",
-        "分身の発言を引用や転送した時にも、分身の発言だと分かる印が付くようにしました。",
-        "本体の処理が止まった時にも、記録を残すようにしました。"
+        "会話の記録に壊れた行があると、ルームが開けなくなることがある不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
-      "versionId": "sha256:ae80372c695d6681fee991ddf88da02a760a47ae9d031c925280502ee23939e3",
+      "sourceCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b",
+      "versionId": "sha256:7ca6dafa4866d03628c79fa9ab4b77db48e45f9734412d3bddbf04e9abb97ce8",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ae80372c695d6681fee991ddf88da02a760a47ae9d031c925280502ee23939e3"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ca6dafa4866d03628c79fa9ab4b77db48e45f9734412d3bddbf04e9abb97ce8"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -754,9 +750,7 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "ファイルの画面を、開いたアプリの言語で表示するようにしました。",
-        "分身の発言を引用や転送した時にも、分身の発言だと分かる印が付くようにしました。",
-        "本体の処理が止まった時にも、記録を残すようにしました。"
+        "会話の記録に壊れた行があると、ルームが開けなくなることがある不具合を直しました。"
       ]
     },
     {
