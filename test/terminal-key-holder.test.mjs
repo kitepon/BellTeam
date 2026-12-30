@@ -3,6 +3,7 @@ import test from 'node:test'
 import { createTerminalKeyHolder, TERMINAL_AGENT_PATH, AUTH_CLIENT } from '../src/terminal-key-holder.mjs'
 
 const KEYS = { 'fox-windows': 'fox', macbook: 'macbook', 'rabbit-linux': 'rabbit' }
+const isHolder = args => args[0] === 'BELLTEAM_OOM_BIAS=0'
 const LIST = '256 SHA256:aaa fox (ED25519)\n256 SHA256:bbb macbook (ED25519)\n'
 function rig({ list = LIST, holderResults = [], report } = {}) {
   const calls = []
@@ -10,8 +11,9 @@ function rig({ list = LIST, holderResults = [], report } = {}) {
   const holderRuns = []
   const run = async (command, args, options) => {
     calls.push([command, args])
-    if (command === AUTH_CLIENT) {
-      holderRuns.push(args)
+    if (isHolder(args)) {
+      assert.deepEqual([command, args[1]], ['/usr/bin/env', AUTH_CLIENT])
+      holderRuns.push(args.slice(2))
       const next = holderResults.shift()
       if (next === 'hang') return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(Object.assign(new Error('abort'), { code: 'ABORT_ERR' }))))
       if (next instanceof Error) throw next
@@ -53,7 +55,7 @@ test('available = the agent lists that terminal\'s key; the holder starts once, 
   assert.equal(holderRuns.length, 1)
   assert.deepEqual(holderRuns[0].slice(0, 3), ['ssh', 'fox,macbook,rabbit', '--'])
   assert.equal(holderRuns[0].at(-1), TERMINAL_AGENT_PATH)
-  const listings = () => calls.filter(([command]) => command === '/usr/bin/env')
+  const listings = () => calls.filter(([command, args]) => command === '/usr/bin/env' && !isHolder(args))
   assert.equal(listings().length, 1, 'three callers, one ssh-add')
   assert.deepEqual(listings()[0][1], [`SSH_AUTH_SOCK=${TERMINAL_AGENT_PATH}`, 'ssh-add', '-l'])
   await holder.available('fox-windows'); assert.equal(listings().length, 1, 'cached')
@@ -77,7 +79,7 @@ test('a holder that exits is started again, with a backoff that grows while it k
   const waits = []
   let clock = 0, runs = 0
   const run = async (command, args, options) => {
-    if (command !== AUTH_CLIENT) return { stdout: '' }
+    if (!isHolder(args)) return { stdout: '' }
     runs++
     if (runs < 4) throw Object.assign(new Error('runner aborted'), { code: 'ABORT_ERR' })
     return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(new Error('abort'))))
@@ -104,7 +106,7 @@ test('stopping the holder finishes its first run without an unexpected-exit repo
 test('a rejecting report callback does not trigger an unhandled rejection or stop retries', async () => {
   let runs = 0
   const run = async (command, args, options) => {
-    if (command !== AUTH_CLIENT) return { stdout: '' }
+    if (!isHolder(args)) return { stdout: '' }
     runs++
     if (runs < 3) throw new Error('socket missing')
     return new Promise((_, reject) => options.signal.addEventListener('abort', () => reject(new Error('abort'))))
@@ -123,7 +125,7 @@ test('a rejecting report callback does not trigger an unhandled rejection or sto
 test('the holder command discards its output instead of counting it against a buffer limit', async () => {
   let seen
   const run = async (command, _args, options) => {
-    if (command === AUTH_CLIENT) { seen = options; return new Promise(() => {}) }
+    if (isHolder(_args)) { seen = options; return new Promise(() => {}) }
     return { stdout: '', code: 0 }
   }
   const holder = createTerminalKeyHolder({ keys: KEYS, run, now: () => 0, sleep: async () => {} })
