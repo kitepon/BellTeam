@@ -262,6 +262,33 @@ flowchart LR
 | Protected | folder removed, body restart | Legacy if the name is still in `CALLERS`, else no socket |
 | Legacy | name removed from `CALLERS`, relay start | Retired (stale `.sock` unlinked) |
 
+## Stream admission (run is capped, http-stream is not)
+
+Fault (2026-12-30, Liter): `MAX_STREAMS` = 8 was shared by `run` and `http-stream`. Long-lived `auth run` clients kept about half the slots, so short polls through `auth serve` got "busy" (502); `auth serve` refused past 16 requests (503) and listened with a backlog of 5.
+
+```mermaid
+flowchart LR
+  C["client (MCP)"] --> S["auth serve: loopback, no count cap, listen backlog 128"]
+  S --> A["listener: relay.py or body caller socket"]
+  R["auth run"] --> A
+  A -->|"run: needs one of 8 slots"| B["body, module child"]
+  A -->|"http-stream: always admitted"| B
+  B --> Q["child root slots: 8, more wait in order, 256 accepted"]
+  Q --> U["upstream; the slot is free once status and headers are answered, the body is piped without it"]
+```
+
+| Stream | Event | Next |
+| --- | --- | --- |
+| new `run` | a slot is free | Open (holds the slot) |
+| new `run` | 8 open | refused "busy" |
+| new `http-stream` | any | Open; it waits for a child root slot, not refused below 256 accepted calls |
+| Open | upstream end, caller hang-up, `http_stream_max_seconds`, child exit | Closed (a `run` releases its slot) |
+| listener or forwarder restart | - | every stream drops; the client asks again (nothing persisted) |
+
+- An http stream starts no process, agent or file, so the run cap protects nothing there; `http` (F14) has no count cap either. A cost per open stream remains: two relay threads and sockets.
+- Both listeners (`relay.py`, `auth-mediation-caller-sockets.mjs`) follow the same rule.
+- Not changed here: long-lived `run` clients still count in the 8.
+
 ## Caller sockets (key use for container products)
 
 A container product of the Owner (MMOBank's server) cannot use host.sock: that socket names the caller by a folder the client claims, so any container that could open it could claim another unit's keys. Instead the relay creates one socket per container caller, `callers/<name>/<name>.sock` under the shared auth-mediation folder (host: `/home/kite/BellTeam/runtime/data/shared/tools/auth-mediation/callers/<name>/<name>.sock`, mode 0666 so a container uid can open it, the folder 0755 so the socket survives a relay restart when only the folder is mounted). The relay names the caller by the socket (unit id = the socket's path in the BellTeam container) and forwards `{via:'caller-socket', unit, request}`; the body endpoint accepts only the key-use operations (`wrap`, `unwrap`, `sign`, `sign-digest`, `ssh-*`), `http` and `mail-send` on it, never exec or admin. The relay serves only the legacy callers in `relay.py` (`CALLERS = ("mmobank", "auctionbot", "reminderbot-public", "yuihome", "forklore-web", "forklore-mcp", "ip-mcp", "call-bridge", "x-article-mcp", "bingo", "bellteam-push", "bughub", "approval-box", "books", "bellteam-body", "moomoo-live", "moomoo-japan", "moomoo-manual", "repopeek-mcp", "repopatch-mcp", "bellteam-mcp", "odelic-bridge")`), a list that only shrinks; at start it unlinks the socket a removed name left behind. New callers are protected folders (see "Body-hosted caller sockets"); the relay reads a line in linear time (parts joined once at the newline) with one in-memory ceiling, `HTTP_LINE_CEILING` (deadlines and the per-caller byte budget: see "Caller request-line admission"), and holds at most 8 open run streams at one moment; 8 run streams at once is the intended limit; permanent services hold theirs for as long as they are attached (cloudflared, mabimoba-bot, reminderbot-public-discord on 2026-12-27), and short runs and `http-stream` share the rest; `bellteam-push` and `bellteam-body` (the BellTeam body itself, uid/gid 1001, forwarding seat MCP traffic to the call bridge with the bridge bearer through `http-stream`) are restricted: its socket is 0660 and the relay never re-chmods its folder, so the host prepares the folder once (group = the service group, setgid, 0750) and the socket inherits that group; unprepared, only the relay's uid can open it). When the list is empty the relay's caller sockets are deleted. Line protocol for key use: `{"op":"wrap"|"unwrap","name":"<key name>","data":"<base64, wrap 1..1024 bytes>","aad":"<optional, 256 chars>"}` -> `{"outcome":"granted","data":"<base64>"}` or `{"outcome":"denied"|"unknown-caller"|"not-registered"|"error","error":"..."}`.
