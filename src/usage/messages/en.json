@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Check the format of the settings change.",
   "backgroundAgent.harnessInvalid": "Choose an available harness.",
   "backgroundAgent.modelInvalid": "Choose a model available for this harness.",
+  "backgroundAgent.modelUnavailable": "Your account's plan does not include this model. The previous choice is kept.",
+  "backgroundAgent.modelRefused": "Your account's plan does not include the saved model, so no summaries are written. Choose another model.",
   "backgroundAgent.effortInvalid": "Choose an effort level available for this model.",
   "backgroundAgent.revisionConflict": "The settings have changed. Reload and review them.",
   "backgroundAgent.modelsUnavailable": "The model list cannot be checked. Nothing was saved.",

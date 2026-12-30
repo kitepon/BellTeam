@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "请检查设置变更的格式。",
   "backgroundAgent.harnessInvalid": "请选择可用的harness。",
   "backgroundAgent.modelInvalid": "请选择此harness可用的模型。",
+  "backgroundAgent.modelUnavailable": "您账户的套餐不包含此模型。已保留之前的选择。",
+  "backgroundAgent.modelRefused": "您账户的套餐不包含已保存的模型，因此不会生成摘要。请选择其他模型。",
   "backgroundAgent.effortInvalid": "请选择此模型可用的effort。",
   "backgroundAgent.revisionConflict": "设置已被更改。请重新读取并确认。",
   "backgroundAgent.modelsUnavailable": "无法确认模型列表。未保存。",

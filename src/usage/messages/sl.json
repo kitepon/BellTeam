@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Preverite obliko spremembe nastavitev.",
   "backgroundAgent.harnessInvalid": "Izberite razpoložljiv harness.",
   "backgroundAgent.modelInvalid": "Izberite model, ki je na voljo za ta harness.",
+  "backgroundAgent.modelUnavailable": "Paket vašega računa ne vključuje tega modela. Ostane prejšnja izbira.",
+  "backgroundAgent.modelRefused": "Paket vašega računa ne vključuje shranjenega modela, zato se povzetki ne pišejo. Izberite drug model.",
   "backgroundAgent.effortInvalid": "Izberite effort, ki je na voljo za ta model.",
   "backgroundAgent.revisionConflict": "Nastavitve so se spremenile. Znova jih naložite in preverite.",
   "backgroundAgent.modelsUnavailable": "Seznama modelov ni mogoče preveriti. Nič ni bilo shranjeno.",

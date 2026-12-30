@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "ਸੈਟਿੰਗ ਬਦਲਾਅ ਦੇ ਫਾਰਮੈਟ ਦੀ ਜਾਂਚ ਕਰੋ।",
   "backgroundAgent.harnessInvalid": "ਉਪਲਬਧ harness ਚੁਣੋ।",
   "backgroundAgent.modelInvalid": "ਇਸ harness ਨਾਲ ਵਰਤਿਆ ਜਾ ਸਕਣ ਵਾਲਾ ਮਾਡਲ ਚੁਣੋ।",
+  "backgroundAgent.modelUnavailable": "ਤੁਹਾਡੇ ਖਾਤੇ ਦੇ ਪਲਾਨ ਵਿੱਚ ਇਹ ਮਾਡਲ ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ। ਪਿਛਲੀ ਚੋਣ ਕਾਇਮ ਹੈ।",
+  "backgroundAgent.modelRefused": "ਤੁਹਾਡੇ ਖਾਤੇ ਦੇ ਪਲਾਨ ਵਿੱਚ ਸੰਭਾਲਿਆ ਮਾਡਲ ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸਾਰ ਨਹੀਂ ਲਿਖੇ ਜਾ ਰਹੇ। ਕੋਈ ਹੋਰ ਮਾਡਲ ਚੁਣੋ।",
   "backgroundAgent.effortInvalid": "ਇਸ ਮਾਡਲ ਨਾਲ ਵਰਤਿਆ ਜਾ ਸਕਣ ਵਾਲਾ effort ਚੁਣੋ।",
   "backgroundAgent.revisionConflict": "ਸੈਟਿੰਗਾਂ ਬਦਲ ਗਈਆਂ ਹਨ। ਦੁਬਾਰਾ ਲੋਡ ਕਰਕੇ ਜਾਂਚ ਕਰੋ।",
   "backgroundAgent.modelsUnavailable": "ਮਾਡਲ ਸੂਚੀ ਦੀ ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕਦੀ। ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਿਆ।",

@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Semak format perubahan tetapan.",
   "backgroundAgent.harnessInvalid": "Pilih harness yang tersedia.",
   "backgroundAgent.modelInvalid": "Pilih model yang tersedia untuk harness ini.",
+  "backgroundAgent.modelUnavailable": "Pelan akaun anda tidak termasuk model ini. Pilihan sebelumnya dikekalkan.",
+  "backgroundAgent.modelRefused": "Pelan akaun anda tidak termasuk model yang disimpan, jadi ringkasan tidak ditulis. Pilih model lain.",
   "backgroundAgent.effortInvalid": "Pilih tahap usaha yang tersedia untuk model ini.",
   "backgroundAgent.revisionConflict": "Tetapan telah berubah. Muat semula dan semak.",
   "backgroundAgent.modelsUnavailable": "Senarai model tidak dapat disemak. Tidak disimpan.",

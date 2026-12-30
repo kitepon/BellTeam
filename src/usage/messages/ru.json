@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Проверьте формат изменения настроек.",
   "backgroundAgent.harnessInvalid": "Выберите доступный harness.",
   "backgroundAgent.modelInvalid": "Выберите модель, доступную для этого harness.",
+  "backgroundAgent.modelUnavailable": "Тариф вашей учётной записи не включает эту модель. Сохранён прежний выбор.",
+  "backgroundAgent.modelRefused": "Тариф вашей учётной записи не включает сохранённую модель, поэтому сводки не составляются. Выберите другую модель.",
   "backgroundAgent.effortInvalid": "Выберите уровень усилий, доступный для этой модели.",
   "backgroundAgent.revisionConflict": "Настройки были изменены. Перезагрузите их и проверьте.",
   "backgroundAgent.modelsUnavailable": "Не удаётся проверить список моделей. Ничего не сохранено.",

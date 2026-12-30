@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Перевірте формат зміни налаштувань.",
   "backgroundAgent.harnessInvalid": "Виберіть доступний harness.",
   "backgroundAgent.modelInvalid": "Виберіть модель, доступну для цього harness.",
+  "backgroundAgent.modelUnavailable": "Тариф вашого облікового запису не містить цієї моделі. Збережено попередній вибір.",
+  "backgroundAgent.modelRefused": "Тариф вашого облікового запису не містить збереженої моделі, тому підсумки не пишуться. Виберіть іншу модель.",
   "backgroundAgent.effortInvalid": "Виберіть рівень зусиль, доступний для цієї моделі.",
   "backgroundAgent.revisionConflict": "Налаштування змінилися. Перечитайте їх і перевірте.",
   "backgroundAgent.modelsUnavailable": "Не вдалося перевірити список моделей. Нічого не збережено.",

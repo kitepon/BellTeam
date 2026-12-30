@@ -39,7 +39,7 @@ const ownerLocale = request => {
   return locale === 'ja' ? undefined : locale
 }
 
-export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, developerAccessAllowed = distributionDeveloperAccess }) {
+export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, backgroundSummary, developerAccessAllowed = distributionDeveloperAccess }) {
   // a374: the setup record crosses the usage IPC with its six fields; the notice for a retired AI is added here.
   // a451: an install takes minutes and is one long usage operation. Answer when it has visibly started (the parent copy shows busy) or has ended.
   const started = pending => {
@@ -171,6 +171,9 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       return json(response, 200, {
         settings: settings?.list() ?? [],
         ...(backgroundAgent ? { backgroundAgent } : {}),
+        // A real run of the saved choice was refused by the account's plan (memory only, execution's read-only answer).
+        ...(backgroundAgent?.revision && backgroundSummary?.refusedRevision?.() === backgroundAgent.revision
+          ? { backgroundAgentNotice: message('backgroundAgent.modelRefused', {}, request.headers?.['accept-language']) } : {}),
         ...(memoryBudget ? { memoryBudget } : {}),
       })
     }
