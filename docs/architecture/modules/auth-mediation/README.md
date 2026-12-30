@@ -598,6 +598,7 @@ flowchart LR
 
 Accepted consequences:
 - An MCP run holds one of the Body's 64 places until it ends (`timeoutSec` up to 3600 s). The "4 counted runs" rule of `run` is separate and stays.
+- Calls that find no usable vendor session at the same moment share one login (OAuth refresh, password grant, QTS, Gmail); a failed login fails all of them, and the next call tries again.
 - On a cold cache there is one `op` process per different item, at most 64 at once (`op` memory not measured).
 - Memory of buffered `http` answers is not bounded by a count here.
 
