@@ -631,6 +631,38 @@ export class MachineStream {
     return bot?.[recent ? (quiet ? 'shownQuiet' : 'shown') : (quiet ? 'quiet' : 'rows')] ?? new TimelineIndex()
   }
 
+  // README.md "メンバーの書き出し": every row of the file up to the end taken here, oldest first, in one forward pass. It keeps one batch
+  // (at most 1000 lines) and one tool run state, and changes nothing of the seat's state.
+  async *exportRows(botId) {
+    const bot = this.state.get(botId)
+    if (!bot) return
+    let index
+    try { index = await this.history(bot, botId) } // cards below the window
+    catch (error) { if (error.code === 'ENOENT') return; throw error }
+    const end = index.offset, quiet = !this.thinkingShown()
+    const run = { requests: bot.requests, folds: new Map(), toolRun: false }
+    // A batch is whole once its cursor is read. A seq that does not rise is the resend of a batch a Body stop cut: it replaces the torn lines.
+    let batch = []
+    for await (const { line } of forward(this.path(botId), 0, end)) {
+      const record = parseRecord(line)
+      if (!record) continue
+      while (batch.length && batch.at(-1).seq >= record.seq) batch.pop()
+      if (record.type !== 'line' && record.type !== 'cursor') continue
+      if (record.type === 'line') batch.push(record)
+      if (record.cursor_after === null) continue
+      for (const held of batch) {
+        const rows = []
+        partsOf(held).forEach((part, n) => {
+          this.openOrCloseToolRun(run, held, n, autoPart(run.requests, held, part))
+          if (!omittedOf(autoPart(run.requests, held, part), this.rules) && !(quiet && part.view === 'thinking')) rows.push(this.row(run, botId, held, n, part))
+        })
+        run.folds.clear()
+        yield* rows
+      }
+      batch = []
+    }
+  }
+
   // Quote / forward of one drawn row (reply.md, forward.md): the same {sender, at, text} the saved rows give.
   async rowSource(botId, rowId) {
     const bot = this.state.get(botId)

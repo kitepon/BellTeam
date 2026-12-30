@@ -39,6 +39,7 @@ flowchart LR
 | `MachineStream.project(line)` | raw line to entry view | The one place that knows event kinds. Unknown kinds become the `unknown` view |
 | `MachineStream.page(botId, {limit, before, after, hint})` | to `{rows, skipped}` | The machine rows of one Bot page: the window, or the file below it (see The body holds a window). Replaces the whole-list `cardWindow` for this source |
 | `MachineStream.line(botId, seq)`, `rowSource(botId, rowId)` | to `{seq, line}` / `{sender, at, text}` or `null` (asynchronous) | Read the stored line / the drawn row of one `seq`, from the file when it is below the window |
+| `MachineStream.exportRows(botId)` | async iterator of drawn rows | The member export reads the file once, forward, to the end taken at the start ([README.md](README.md) 「メンバーの書き出し」). No seat state changes |
 | `MachineStream.answer(requestId, body)` | Owner route to `streamSend` | Validate against the stored request, build the `control_response` line, send, mark answered after Aiterm accepted |
 | `streamSend(bot, {lines})` | execution dispatch (screenApproval IPC form) | Owner-only caller. Execution forwards to `stream_send` and returns Aiterm's result or error as is. An old module answers `EXECUTION_REQUEST_INVALID` (503) |
 
