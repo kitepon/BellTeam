@@ -998,7 +998,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     {
         if (api is null || selected is null) return;
         ActionError = null;
-        try { var bytes = await api.ExportAsync(selected.Target, connection!.Token); await File.WriteAllBytesAsync(path, bytes); }
+        try { await api.ExportAsync(selected.Target, path, connection!.Token); }
         catch (Exception error) { ActionError = CoreStrings.Workspace_ExportAsync_1(error.Message); }
     }
     public async Task<byte[]> ImageAsync(string path, CancellationToken token)

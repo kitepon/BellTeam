@@ -187,12 +187,71 @@ public sealed class BellApi : IDisposable
         return await response.Content.ReadAsByteArrayAsync(timeout.Token);
     }
 
-    public async Task<byte[]> ExportAsync(ChatTarget target, CancellationToken token = default)
+    // A large member takes minutes to export, so there is no total limit: only silence ends it, longer than the server's 30 s promise.
+    public TimeSpan ExportSilenceLimit { get; init; } = TimeSpan.FromSeconds(60);
+
+    // The answer goes to a temporary file beside `path`, which replaces it only when the whole document has arrived.
+    public async Task ExportAsync(ChatTarget target, string path, CancellationToken token = default)
     {
-        var document = await GetAsync<JsonElement>(target.Path + "/export", token, TimeSpan.FromSeconds(30));
-        if (document.ValueKind != JsonValueKind.Object || !document.TryGetProperty("format", out var format) || format.GetString() != "bellteam.conversation.v1")
-            throw new BellApiException(CoreStrings.BellApi_ExportAsync_1);
-        return JsonSerializer.SerializeToUtf8Bytes(document, new JsonSerializerOptions(Json) { WriteIndented = true });
+        using var silence = CancellationTokenSource.CreateLinkedTokenSource(token);
+        silence.CancelAfter(ExportSilenceLimit);
+        using var request = new HttpRequestMessage(HttpMethod.Get, target.Path + "/export");
+        NameUiLanguage(request);
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, silence.Token);
+        await ValidateAsync(response, silence.Token);
+        if (response.Content.Headers.ContentType?.MediaType != "application/json")
+            throw new BellApiException(CoreStrings.BellApi_JsonWithStatusAsync_1);
+        var part = path + "." + Guid.NewGuid().ToString("N") + ".part";
+        try
+        {
+            await using (var source = await response.Content.ReadAsStreamAsync(silence.Token))
+            await using (var file = File.Create(part))
+            {
+                var buffer = new byte[81920];
+                while (true)
+                {
+                    silence.CancelAfter(ExportSilenceLimit);
+                    var read = await source.ReadAsync(buffer, silence.Token);
+                    if (read == 0) break;
+                    await file.WriteAsync(buffer.AsMemory(0, read), token);
+                }
+            }
+            if (!await Task.Run(() => IsExport(part), token)) throw new BellApiException(CoreStrings.BellApi_ExportAsync_1);
+            File.Move(part, path, true);
+        }
+        finally { File.Delete(part); }
+    }
+
+    // Reads the saved document a block at a time: whole, well-formed JSON with the export format at its top level.
+    private static bool IsExport(string path)
+    {
+        using var file = File.OpenRead(path);
+        var buffer = new byte[65536];
+        var held = 0;
+        var state = new JsonReaderState();
+        bool formatNext = false, format = false;
+        try
+        {
+            while (true)
+            {
+                var read = file.Read(buffer, held, buffer.Length - held);
+                held += read;
+                var reader = new Utf8JsonReader(buffer.AsSpan(0, held), read == 0, state);
+                while (reader.Read())
+                {
+                    if (formatNext) format = reader.TokenType == JsonTokenType.String && reader.ValueTextEquals("bellteam.conversation.v1");
+                    formatNext = reader.TokenType == JsonTokenType.PropertyName && reader.CurrentDepth == 1 && reader.ValueTextEquals("format");
+                }
+                if (read == 0) return format;
+                state = reader.CurrentState;
+                var used = (int)reader.BytesConsumed;
+                buffer.AsSpan(used, held - used).CopyTo(buffer);
+                held -= used;
+                if (held == buffer.Length) Array.Resize(ref buffer, buffer.Length * 2); // one token longer than the block
+            }
+        }
+        catch (JsonException) { return false; }
     }
 
     /// <summary>One call whose error bodies the caller maps itself (the 決裁箱 routes answer 402/403/409 with {error:{code,state,decision}}): the status and the JSON body, never thrown for a 4xx/5xx.
