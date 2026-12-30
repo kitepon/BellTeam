@@ -5,12 +5,15 @@ import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, domSplice, sanitizeMirrorHtml }
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
+import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
 import { normalizeUxInput, runUxAudit } from './ux-audit.mjs'
 
 const HANDOFF_IDLE_MS = 24 * 60 * 60 * 1000 // an unwatched handover nobody touched for this long is abandoned
 const MAX_UX_AUDITS = 2 // concurrent audits per Body: each one is a Chromium tab with its own context
+const SIGN_IN_MS = 90_000 // one browser_sign_in call
+const SIGN_IN_LOGIN = /^[a-z0-9][a-z0-9._-]{0,63}$/u
 
 // Separate sidecar Xvfb + Chromium process per profile slot: 'seat-<botId>' for per_bot, 'shared', or 'owner' (also used by browser-gemini-tab).
 export function profileSlotKey(profileMode = 'owner', botId = null) {
@@ -41,6 +44,8 @@ export function createBrowserService({
   onSessionOpened = null,
   runtime = null, // runtime-monitor (browser README "Managed browser runtime"); null in tests and installs without a sidecar
   googleAutoLogin = null, // parent-injected, internal only: () => {ok:true, username, password, totpCode} | {ok:false, outcome}
+  seatLogin = null, // parent-injected, internal only: ({botId, item, origin}) => the same answer, for that Bot's own grant
+  siteLogin = runSiteLogin, // tests replace it to serve the site
   webrtc = webrtcConfig(),
   allowInternalPreviewOrigin = null,
   now = () => Date.now(),
@@ -52,6 +57,7 @@ export function createBrowserService({
   let uxAudits = 0
   const sessions = new Map() // sessionId -> session
   let reaperTimer = null
+  const signInTabs = new Map() // targetId of a sign-in tab (in no session) -> targetIds of the popups it opened
   const secretTargets = new Set() // tabs while credentials are typed: no DOM capture, screenshot or snapshot of them
   const googleLogin = createGoogleLogin({ googleAutoLogin, onFail: stage => console.warn('[browser] google auto-login stage:', stage) })
   const noSecretCapture = targetId => {
@@ -405,6 +411,7 @@ export function createBrowserService({
       const { targetId, openerId, url, title, type } = event.targetInfo
       if (type && type !== 'page') return
       if (!openerId) return
+      for (const [tab, popups] of signInTabs) if (openerId === tab || popups.has(openerId)) popups.add(targetId)
       // Option A OAuth popup follow: bind child popup strictly to the session that owns openerId!
       for (const session of sessions.values()) {
         if (session.driverKey === driverKey && session.allowedTargets.has(openerId)) {
@@ -641,7 +648,99 @@ export function createBrowserService({
     }
   }
 
+  async function handOver(session, botId, reason) {
+    session.handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
+    broadcastState(session)
+    await onHandoff?.({ sessionId: session.sessionId, botId, reason: session.handoffReason, url: session.currentUrl })
+  }
+
+  // browser_sign_in (sign-in.md): the values are typed in a new tab no session owns; only a passed form makes it the session's tab.
+  async function signIn({ botId, sessionId, login }) {
+    if (typeof login !== 'string' || !SIGN_IN_LOGIN.test(login)) throw browserError('BROWSER_SIGN_IN_INVALID', 400, 'login is the short name of the login item')
+    const session = requireSessionForActor(sessionId, { actorKind: 'bot', botId })
+    const sourceId = session.activeTargetId
+    const url = session.allowedTargets.get(sourceId)?.url ?? session.currentUrl
+    if (session.engine !== 'builtin' || session.profileMode !== 'per_bot' || typeof session.driver.cdpForTarget !== 'function' || !String(url).startsWith('https://')) {
+      throw browserError('BROWSER_SIGN_IN_UNSUPPORTED', 409, 'Sign-in needs an https page in your own per_bot built-in session')
+    }
+    if (session.handoffReason) return { sessionId, status: 'waiting_for_owner' }
+    if (session.signingIn) return { sessionId, status: 'busy' }
+    const handoff = async (reason, { status = 'handoff', submitted = false } = {}) => {
+      // After a timeout or failure with the password sent, the account may be signed in: show the Owner the current state.
+      const mayBeSignedIn = submitted && (reason === 'timeout' || reason === 'failed')
+      console.warn('[browser] sign-in:', reason)
+      if (mayBeSignedIn) await quiet(session.driver.reload(session.activeTargetId))
+      await handOver(session, botId, `「${login}」のサインインを手で操作してください（${reason}${mayBeSignedIn ? '。すでにサインインできている可能性があります' : ''}）`)
+      return { sessionId, status, ...(status === 'handoff' ? { reason } : {}), ...(mayBeSignedIn ? { mayBeSignedIn } : {}) }
+    }
+
+    session.signingIn = true
+    const deadline = now() + SIGN_IN_MS
+    const alive = () => sessions.get(sessionId) === session && !session.handoffReason && now() < deadline
+    let tab = null, cdp = null, adopted = false
+    const closePopups = async () => { for (const id of signInTabs.get(tab) ?? []) await quiet(session.driver.closeTab(id)) }
+    try {
+      if (!seatLogin) return await handoff('unavailable', { status: 'unavailable' })
+      const acquire = async origin => {
+        let timer = null
+        try {
+          return await Promise.race([
+            seatLogin({ botId, item: `browser-login ${login}`, origin }),
+            new Promise(resolve => { timer = setTimeout(resolve, Math.max(0, deadline - now()), null) }),
+          ])
+        } catch { return null } finally { clearTimeout(timer) } // no module, or one without the method
+      }
+      let out
+      try {
+        ;({ targetId: tab } = await session.driver.createTab('about:blank'))
+        signInTabs.set(tab, new Set())
+        cdp = await session.driver.cdpForTarget(tab)
+        await cdp.send('Network.enable')
+        await cdp.send('Network.setBypassServiceWorker', { bypass: true })
+        await cdp.send('Network.setCacheDisabled', { cacheDisabled: true })
+        out = await siteLogin({ cdp, url, acquire, alive })
+      } catch { out = { end: 'handoff', reason: 'failed' } }
+
+      if (sessions.get(sessionId) !== session) throw browserError('BROWSER_SESSION_NOT_FOUND', 404, `Browser session not found: ${sessionId}`)
+      if (session.handoffReason) return { sessionId, status: 'waiting_for_owner' }
+      // The time limit also ends a late module answer (which reads as no answer).
+      if (now() >= deadline && out.end !== 'passed') return await handoff('timeout', { submitted: out.submitted })
+      if (out.end === 'handoff') return await handoff(out.reason, { submitted: out.submitted })
+      if (out.end === 'unavailable') return await handoff('unavailable', { status: 'unavailable' })
+      if (out.end === 'module') return { sessionId, status: out.status }
+      if (out.end === 'no_login_form') return { sessionId, status: 'no_login_form' }
+      if (out.end !== 'passed') return await handoff('timeout', { submitted: out.submitted })
+
+      // Adoption: restore, close popups, add the new tab, make it active, then drop the old one (so no fallback to a third tab).
+      await cdp.send('Network.setBypassServiceWorker', { bypass: false })
+      await cdp.send('Network.setCacheDisabled', { cacheDisabled: false })
+      await cdp.send('Network.disable')
+      await closePopups()
+      if (sessions.get(sessionId) !== session) throw browserError('BROWSER_SESSION_NOT_FOUND', 404, `Browser session not found: ${sessionId}`)
+      if (session.handoffReason) return { sessionId, status: 'waiting_for_owner' }
+      session.allowedTargets.set(tab, { targetId: tab, openerId: null, url: out.url, title: out.url, isPopup: false })
+      const previous = session.activeTargetId
+      session.activeTargetId = tab
+      session.currentUrl = out.url
+      session.lastFrame = null
+      adopted = true
+      if (session.subscribers.size > 0) { switchStream(session, previous); void front(session) }
+      session.allowedTargets.delete(sourceId)
+      session.inputOrder.delete(sourceId)
+      await quiet(session.driver.closeTab(sourceId))
+      broadcastState(session)
+      return { sessionId, status: 'form_passed' }
+    } finally {
+      cdp?.dispose()
+      if (tab && !adopted) { await closePopups(); await quiet(session.driver.closeTab(tab)) }
+      signInTabs.delete(tab)
+      session.signingIn = false
+      touch(session)
+    }
+  }
+
   return {
+    signIn,
     settingsStore,
     runtime,
     upgradeCdp, // browser-cdp: upgradeCdp(request, socket, head, { botId })
@@ -854,9 +953,7 @@ export function createBrowserService({
 
     async handoffToOwner({ botId, sessionId, reason }) {
       const session = requireSessionForActor(sessionId, { actorKind: 'bot', botId })
-      session.handoffReason = String(reason || 'ログインまたは認証操作が必要です').slice(0, 500)
-      broadcastState(session)
-      await onHandoff?.({ sessionId, botId, reason: session.handoffReason, url: session.currentUrl })
+      await handOver(session, botId, reason)
       return {
         sessionId,
         status: 'waiting_for_owner',

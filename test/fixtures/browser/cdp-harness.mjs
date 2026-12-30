@@ -17,7 +17,9 @@ export function findChromium() {
 export async function startChromium(t, binary) {
   const profile = await mkdtemp(join(tmpdir(), 'bellteam-cdp-chrome-'))
   const proc = spawn(binary, ['--headless=new', '--no-sandbox', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
-  t.after(async () => { const gone = new Promise(r => proc.once('exit', r)); proc.kill('SIGKILL'); await gone; await rm(profile, { recursive: true, force: true, maxRetries: 5 }) })
+  // Registered at spawn: a browser that already exited will not emit 'exit' again.
+  const gone = new Promise(r => proc.once('exit', r))
+  t.after(async () => { proc.kill('SIGKILL'); await gone; await rm(profile, { recursive: true, force: true, maxRetries: 5 }) })
   return new Promise((resolve, reject) => {
     let log = ''
     proc.stderr.on('data', chunk => { log += chunk; const found = /DevTools listening on (ws:\/\/\S+)/u.exec(log); if (found) resolve(found[1]) })
