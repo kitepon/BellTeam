@@ -361,6 +361,59 @@ stateDiagram-v2
 
 Self-exit: the limit entry clears at its `resetAt` (timer) or when a slot is logged in and not limited; the continuation then runs once per limit end (the claim at the input boundary). Named limit: a seat whose last turn did not end at a limit end Aiterm can see (no `limit_end` row) gets no continuation; its message stays answered by the limit words only.
 
+### A cut turn of any AI (design, plan `bug-limit-cut-turn-resume-20261230`; not built)
+
+Today the review resumes Claude seats only. Ruling search (2026-12-30): no written Owner or Trony ruling limits it to Claude, neither in `docs/`, the history of this review, nor the BellTeam memory and knowledge stores. The limit is the evidence: only Claude rows of `pty_list` carry `limit_end` (Aiterm 0.70.198). So the same review serves Codex, Grok, Cursor and Antigravity; no second mechanism. The one new thing is where their limit end is read from.
+
+| Rule today (Claude seats only) | For every account member (Claude, or `homeAccountBot`) |
+| --- | --- |
+| Limit end = `limit_end` of the last turn's `pty_list` row | the later of that and the registry's `cuts[botId] = {at, deliveryId}` |
+| `recordInput`, `setStopped`, `claimContinuation` only for Claude members | the same calls for all of them |
+| A turn that ran later without a delivery is seen as `limit_end.continued` | for a `cuts` entry, a turn the seat-turn watch sees begin after `at` is recorded as an input (`recordInput`) |
+
+**The cut record.** Written by the turn's failure handler in `AitermTransport`, `at` taken on entry, only for a bound provider limit: `failure.quotaExceeded` (any non-Claude vendor, home or fallback step), or a Claude fallback step of a non-Claude home that `recordFallbackClaudeLimit` confirmed; only on the Owner's account domain. Order: the account limit first (`recordSharedQuota`, the call `startHomeFallback` makes today, moved before its idle checks), then the cut. So a cut never exists without its limit, and a move refused for a busy seat leaves both. A reset time the provider did not give is one hour (existing `recordLimit`).
+
+```mermaid
+flowchart LR
+  Cut["turn ends on a bound provider limit"] --> Rec["registry: account limit, then cuts[botId]"]
+  Rec --> Move["CapacityContinuation: startHomeFallback / advanceFallback (unchanged)"]
+  Move -->|moved| Send["resume(limitEnd: at): the one keyed message"]
+  Move -->|no usable seat| Wait["end of this chain; row shows the wait"]
+  Wait --> Review["reviewAccounts: limits change, engine start"]
+  Review --> Due{"continuationDue and (home free or a usable step)"}
+  Due -->|no| Wait
+  Due -->|yes| Recover["recoverMember (no armed hold): switchAccount, resume(limitEnd: at)"]
+  Recover --> Claim["claimContinuation at the input boundary"]
+  Send --> Claim
+```
+
+- The review's candidates include the members of `cuts`. It skips a member whose `CapacityContinuation` chain is running; that chain calls `transport.recoverAccount` when it ends without sending.
+- "Home free" for a non-Claude home is `providerLimit(bot) === null`; a usable step is what `homeAccountFallback` returns. `switchAccount` on a home that never left is a no-op, so the same seat continues.
+- `resume` without a kept original must not say 「一時的に利用できるAIの席」 when the member is back on its home seat: it says the limit has ended.
+
+| State (per member) | Event | Next state | Messages sent |
+| --- | --- | --- | --- |
+| none | turn ends on a bound limit | cut(at) | 0 |
+| none | turn ends normally, also one that did all its work | none | 0 |
+| cut | a fallback step takes it at once | claimed(at) | 1 |
+| cut | no usable seat | waiting | 0 |
+| waiting | the limit ends (timer or Owner reset), or a step becomes usable | claimed(at) | 1 |
+| waiting | the reset time was unknown: one hour passes | claimed(at); still limited = that turn ends on a limit = cut(new at) | 1 per limit end |
+| cut / waiting | a new message is accepted first, or the seat began a turn by itself | none (`inputs` after `at`) | 0 |
+| cut / waiting | stop or member DELETE | none (`stops`; an unknown member is skipped) | 0 |
+| cut / waiting | server restart or module exchange | same state (`accounts.json`); reviewed at engine start | 0 extra |
+| waiting | the seat is alive | the message is typed into it | 1 |
+| waiting | the seat is gone | the delivery launches or resumes it | 1 |
+| claimed, `deliveryId` null (crash before the send) | review | claimed by the resend | 1 in all |
+| claimed | review again, redelivery of the same id | claimed | 0 new |
+| claimed | a second message for the same `at` (chain and review race) | refused at the input boundary (`CONTINUATION_SUPERSEDED`) | 0 typed |
+
+Nothing runs twice: one `at` can be claimed by one delivery only, and a later input or stop voids it. The provider's evidence says only that the turn ended (`future_effects: unknown`), so the message keeps telling the seat to check what was done and not repeat it.
+
+Not covered (no bound evidence, so no cut is written): a self-started turn that ends on a limit; a limit Aiterm reports without quota evidence (Grok outside ACP; Antigravity outside the `individual` and `third_party` groups); a terminal that is not on the Owner's accounts; clone seats. After a body restart the continuation names the saved `delivery_id` instead of quoting the text (the text is kept in memory only). A new message that arrives first ends the cut, as for Claude: the seat gets that message, not a separate continuation.
+
+Tests (f1), per AI (codex, grok, cursor, antigravity): no usable step, then the reset sends exactly one; a registry reload in between still sends exactly one; an accepted message or a stop before the reset sends none; a usable step sends one and the later review none. Claude tests stay as they are.
+
 ## Deployment order (one login per slot, cross-cutting, 2026-11-11)
 
 1. Aiterm with E6 and E7, in the body and on every terminal (rabbit, Mac, fox; Elegg). Without E7 a hibernated seat whose recipe lacks the variable gets `AGENT_RESUME_CONFLICT` once the variable is named, and a renewed token would not reach a resumed seat.
