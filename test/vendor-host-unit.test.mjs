@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -24,6 +24,18 @@ test('vendor host service: the body is untouched, one mount that holds the socke
   assert.match(host, /subpath: state\/auth-mediation\/vendor-socket\n/u)
   assert.ok(!/container_name:|ports:|privileged:|network_mode:|group_add:/u.test(compose))
   assert.match(prepare, /chmodSync\(dir, 0o770\)/u)
+})
+
+test('packaged server: every /app file a compose service starts is in the build context', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'vendor-package-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const output = join(dir, 'context')
+  const packed = spawnSync(process.execPath, ['scripts/package-server.mjs', output], { encoding: 'utf8' })
+  assert.equal(packed.status, 0, packed.stderr)
+  const paths = readdirSync(output).filter(name => /^compose.*\.yaml$/u.test(name))
+    .flatMap(name => [...readFileSync(join(output, name), 'utf8').matchAll(/["' ]\/app\/([\w./-]+\.(?:sh|mjs|py))/gu)].map(match => match[1]))
+  assert.ok(paths.includes('scripts/auth-mediation/vendor-host-start.sh'))
+  for (const path of paths) assert.ok(existsSync(join(output, path)), path)
 })
 
 test('start script: a failed rule exits before anything runs; all rules pass, then 1003:1001 with no capability', async t => {
