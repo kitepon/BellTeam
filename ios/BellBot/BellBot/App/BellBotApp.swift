@@ -36,14 +36,13 @@ struct BellBotApp: App {
                 .liveLanguage()
                 .environmentObject(store)
                 .tint(BellTheme.violet)
+                // No upper size: defaultSize caps the window on Catalyst (docs/mac-app.md).
                 .frame(minWidth: 720, maxWidth: .infinity, minHeight: 520, maxHeight: .infinity)
                 .background(SceneReader {
                     MainWindow.sessionIDs["lattice"] = $0.session.persistentIdentifier
-                    // No upper size: the window may grow as large as the Owner drags it.
-                    $0.sizeRestrictions?.maximumSize = CGSize(width: 100_000, height: 100_000)
+                    MainWindow.openingSize($0, width: 1360, height: 860)
                 })
         }
-        .defaultSize(width: 1360, height: 860)
         .windowResizability(.contentMinSize)
 
         WindowGroup("決裁箱", id: "approvals") {
@@ -52,9 +51,11 @@ struct BellBotApp: App {
                 .environmentObject(store)
                 .tint(BellTheme.violet)
                 .frame(minWidth: 720, minHeight: 520)
-                .background(SceneReader { MainWindow.sessionIDs["approvals"] = $0.session.persistentIdentifier })
+                .background(SceneReader {
+                    MainWindow.sessionIDs["approvals"] = $0.session.persistentIdentifier
+                    MainWindow.openingSize($0, width: 1360, height: 860)
+                })
         }
-        .defaultSize(width: 1360, height: 860)
         .windowResizability(.contentMinSize)
 
         WindowGroup("メンバーを編集", id: "member-editor", for: String.self) { $botID in
@@ -115,6 +116,16 @@ enum MainWindow {
     static let id = "main"
     /// WindowGroupのid → その窓のscene session。
     static var sessionIDs: [String: String] = [:]
+
+    /// Opening size of a new Mac window. A request, not a limit: defaultSize caps the window on Catalyst (docs/mac-app.md).
+    /// A restored window keeps the Owner's size: its session already carries the mark.
+    static func openingSize(_ scene: UIWindowScene, width: CGFloat, height: CGFloat) {
+        let key = "openingSizeApplied"
+        guard scene.session.userInfo?[key] == nil else { return }
+        scene.session.userInfo = (scene.session.userInfo ?? [:]).merging([key: true]) { $1 }
+        let frame = CGRect(origin: scene.effectiveGeometry.systemFrame.origin, size: CGSize(width: width, height: height))
+        scene.requestGeometryUpdate(.Mac(systemFrame: frame)) { NSLog("opening size refused: %@", "\($0)") }
+    }
 
     /// 開いているその窓を前へ出す。無ければopenで開く。
     static func bringToFront(_ windowID: String = id, open: () -> Void, failed: @escaping @MainActor (Error) -> Void) {

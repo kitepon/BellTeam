@@ -22,7 +22,7 @@ Macの読む文字は、一覧の名前16pt、説明・補助文14pt、会話本
 
 ### ウィンドウのサイズ指定
 
-推奨サイズはルートビューの`frame`の`idealWidth`・`idealHeight`、最小サイズは`minWidth`・`minHeight`で指定し、シーンは`contentMinSize`を使う。Mac Catalystでは`defaultSize`を使わない。上限を後から書き換える処理は置かない。
+最小サイズはルートビューの`frame`の`minWidth`・`minHeight`で指定し、シーンは`contentMinSize`を使う。Mac Catalystでは`defaultSize`を使わない。上限を後から書き換える処理は置かない。開く大きさを決める窓（工程表・決裁箱の1360×860）は、新しい窓のsceneに一度だけ`requestGeometryUpdate(.Mac(systemFrame:))`を頼む（`MainWindow.openingSize`）。復元された窓は`session.userInfo`の印で見分け、利用者の大きさのまま開く。Macの表示形式（Mac idiom）では`idealWidth`・`idealHeight`を指定しても1024×768で開く。
 
 macOS 27・Xcode 27のMac Catalystで、単色ビューだけの検証アプリでも`defaultSize(width: 1280, height: 820)`が`sizeRestrictions.maximumSize`を1280×852へ制限した。同じアプリからその指定だけを外すと、最大サイズは両軸とも`CGFloat.greatestFiniteMagnitude`となった。ルートの推奨サイズを`frame`へ指定しても上限は付かなかった。Appleの文書では`defaultSize`は初期値、`contentMinSize`は最大サイズなしとされているため、この環境での実動作との差として記録する。
 
