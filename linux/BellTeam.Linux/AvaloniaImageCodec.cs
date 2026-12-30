@@ -39,6 +39,6 @@ public sealed class LinuxWorkspace : Workspace<Bitmap>
     private async Task ReadTonesAsync()
     {
         var members = Conversations.Where(entry => entry.Bot is not null).Select(entry => (entry.Bot!.Id, entry.AvatarUrl));
-        if (await BellColors.ReadTonesAsync(members, AvatarAsync)) AccentsChanged?.Invoke();
+        await BellColors.ReadTonesAsync(Server, members, AvatarAsync, () => AccentsChanged?.Invoke());
     }
 }

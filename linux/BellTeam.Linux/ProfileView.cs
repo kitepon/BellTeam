@@ -84,7 +84,8 @@ public sealed class ProfileView : StackPanel
         workspace.PropertyChanged += Updated;
         Render();
     }
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { if (session is not null) session.Changed -= SessionChanged; base.OnDetachedFromVisualTree(e); }
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); workspace.AccentsChanged += Render; Render(); }
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { workspace.AccentsChanged -= Render; if (session is not null) session.Changed -= SessionChanged; base.OnDetachedFromVisualTree(e); }
     private void Updated(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName is not (nameof(LinuxWorkspace.Selected) or nameof(LinuxWorkspace.Profile))) return;
@@ -94,8 +95,8 @@ public sealed class ProfileView : StackPanel
     private static string Key(LinuxWorkspace workspace, ConversationEntry entry)
     {
         var parts = new List<string?> { entry.Target.ToString(), entry.Origin };
-        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.JobTitle?.Name, bot.ProfileLoaded.ToString(), bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
-        if (entry.Room is { } room) { parts.AddRange([room.Name, room.Purpose, room.AvatarVersion]); foreach (var id in room.MemberIds) { var member = workspace.MemberEntry(id); parts.AddRange([id, member?.Name, member?.Bot?.AvatarVersion, member?.Bot?.Color]); } }
+        if (entry.Bot is { } bot) parts.AddRange([bot.Name, bot.DisplayName, bot.Online.ToString(), bot.Harness, bot.Model, bot.ReasoningEffort, bot.Color, BellColors.Accent(bot.Id, bot.Color).ToString(), bot.AvatarVersion, bot.AvatarLargeVersion, bot.Position, bot.JobTitle?.Name, bot.ProfileLoaded.ToString(), bot.ProfileText, bot.Personality, bot.SpeechStyle, bot.Role, bot.Account?.Harness, bot.Account?.Slot]);
+        if (entry.Room is { } room) { parts.AddRange([room.Name, room.Purpose, room.AvatarVersion]); foreach (var id in room.MemberIds) { var member = workspace.MemberEntry(id); parts.AddRange([id, member?.Name, member?.Bot?.AvatarVersion, member?.Bot?.Color, BellColors.Accent(id, member?.Bot?.Color).ToString()]); } }
         return string.Join('\u0001', parts);
     }
 

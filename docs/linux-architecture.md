@@ -267,36 +267,29 @@ The built-in rules sit in a collapsed list (id, level, reason, fix). Typing clea
 
 ## Member colour
 
-A member's colour is the representative colour of the avatar picture; the profile theme colour (`bot.Color`) is used without an avatar or when the picture gives no colour (grey or empty). The holder is `BellColors` (the static `Tones` table: botId → picture URL and colour); drawing code calls `BellColors.Accent(botId, themeColour)`. Android compiles the same files and behaves the same. Nothing is persisted; a restart starts from the theme colours.
+A member's colour is the representative colour of the avatar picture; the profile theme colour (`bot.Color`) is used without an avatar or when the picture gives no colour (grey or empty). This is the contract of [windows-architecture.md](windows-architecture.md) (`MemberAccent`). The sole holder is `BellColors`; drawing code calls `BellColors.Accent(botId, themeColour)`. Android compiles the same files and behaves the same. Nothing is persisted.
 
 ```mermaid
 flowchart LR
-  R[LinuxWorkspace.RosterChanged] -->|botId and AvatarUrl| T[BellColors.ReadTonesAsync]
+  R[LinuxWorkspace.RosterChanged] -->|server, botId, AvatarUrl| T[BellColors.ReadTonesAsync]
   T -->|AvatarAsync url| C[Workspace image cache]
   C -->|picture| P[WorkGraphColors.Representative] -->|colour or none| T
-  T -->|Accent botId| V[message cards, avatar tile ground, profile, chart]
-  T -->|AccentsChanged| M[MessageCard, LatticeWindow repaint]
-  G[WorkGraphView: reads the picture itself] -->|own tone, else BellColors.Accent| W[work graph]
+  T -->|Accent botId| V[message cards, avatar tiles, profile, chart, work graph]
+  T -->|AccentsChanged| M[MessageCard, AvatarTile, ProfileView, LatticeWindow repaint]
 ```
 
 | State (per botId) | Event | Next |
 |---|---|---|
-| no entry | roster has avatar URL U | reading(U); theme colour shown |
+| no colour | roster has avatar URL U | reading(U); theme colour shown |
 | reading(U) | picture has a colour | colour(U) |
-| reading(U) | grey picture | no colour(U); theme colour; not read again |
-| reading(U) | load fails | entry removed: theme colour, even if an earlier picture had given a colour; read again at the next roster read |
-| colour(U) or no colour(U) | URL changes to U2 | reading(U2); previous colour kept meanwhile |
-| any | the member has no avatar | entry removed; theme colour |
-| any | the member leaves the roster, or the server changes | entry stays until the app exits |
+| reading(U) | grey picture | no colour (U is settled and not read again) |
+| reading(U) | load fails | the colour already shown stays; read again at the next roster read |
+| reading(U) | URL changes to U2 before U ends | reading(U2); the late result of U is ignored |
+| colour or no colour | URL changes to U2 | reading(U2); previous colour kept meanwhile |
+| any | the member has no avatar or leaves the roster | no colour |
+| any | the server changes | all cleared |
 
-Text on a light ground uses `BellColors.Readable` (4.5:1 against white).
-
-Differences from the Windows contract ([windows-architecture.md](windows-architecture.md), `MemberAccent`), as the code is now:
-
-- A failed load drops the colour already shown (Windows keeps it). The failure of an older picture also removes the entry of a newer one.
-- A server change and a member leaving the roster do not remove entries (Windows removes both).
-- `AccentsChanged` reaches only `MessageCard` and `LatticeWindow`; the profile and avatar tiles take a late colour when they are next drawn (Windows repaints them on arrival).
-- Text contrast is measured against white, not against the colour's own tint as `MemberAccent.Ink` does.
+Text in a member's colour uses `BellColors.Readable`: 4.5:1 against that colour's own tint over the darkest stop of the conversation background.
 
 ## データの流れ
 

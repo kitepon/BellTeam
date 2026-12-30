@@ -13,7 +13,35 @@ public sealed class AvatarTile : Border
     private ConversationEntry? entry;
     private LinuxWorkspace? workspace;
     public ConversationEntry? Entry { get => entry; set { entry = value; LoadTask = LoadAsync(); } }
-    public LinuxWorkspace? Workspace { get => workspace; set { workspace = value; LoadTask = LoadAsync(); } }
+    public LinuxWorkspace? Workspace
+    {
+        get => workspace;
+        set
+        {
+            if (attached && workspace is not null) workspace.AccentsChanged -= PaintAccent;
+            workspace = value;
+            if (attached && value is not null) value.AccentsChanged += PaintAccent;
+            LoadTask = LoadAsync();
+        }
+    }
+    private bool attached;
+    // The colour arrives after the roster: a tile on screen repaints then (and when it comes back on screen).
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        attached = true; if (workspace is not null) workspace.AccentsChanged += PaintAccent;
+        PaintAccent();
+    }
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        attached = false; if (workspace is not null) workspace.AccentsChanged -= PaintAccent;
+        base.OnDetachedFromVisualTree(e);
+    }
+    private void PaintAccent()
+    {
+        var accent = BellColors.Accent(Entry?.Bot?.Id, Entry?.Bot?.Color);
+        Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = [new GradientStop(Color.FromArgb(190, accent.R, accent.G, accent.B), 0), new GradientStop(accent, 1)] };
+    }
     public Task LoadTask { get; private set; } = Task.CompletedTask;
     private readonly Image image = new() { Stretch = Stretch.UniformToFill };
     private readonly Shapes.Path roomSymbol = new() { Data = RoomSymbol, Fill = Brushes.White, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
@@ -37,8 +65,7 @@ public sealed class AvatarTile : Border
         image.Source = null; ToolTip.SetTip(this, null);
         var entry = Entry; var workspace = Workspace;
         label.Text = entry?.Target.IsRoom == true ? "" : entry?.Initial ?? ""; roomSymbol.IsVisible = entry?.Target.IsRoom == true;
-        var accent = BellColors.Accent(entry?.Bot?.Id, entry?.Bot?.Color);
-        Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative), GradientStops = [new GradientStop(Color.FromArgb(190, accent.R, accent.G, accent.B), 0), new GradientStop(accent, 1)] };
+        PaintAccent();
         if (entry?.AvatarUrl is not { } url || workspace is null)
         {
             if (entry?.Bot?.Avatar is { Length: > 0 } inline)
