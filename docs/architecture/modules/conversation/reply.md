@@ -63,7 +63,7 @@ reply_to := { id, available: true,  sender: {id, name}, at, text, truncated?, im
 | --- | --- |
 | `id` | the requested id, unchanged |
 | `available` | `true` only when the original was found in this conversation at acceptance |
-| `sender` | `{id, name}` of the original's sender (`user` for the Owner; the Bot or room member otherwise) |
+| `sender` | `{id, name}` of the original's sender (`user` for the Owner; the Bot or room member otherwise); a clone's original adds `clone: {number?}` ([clone-chat.md](clone-chat.md#rows)) |
 | `at` | the original's own timestamp (ISO, as saved) |
 | `text` | the original's text, CRLF→LF, cut to at most 300 Unicode code points |
 | `truncated` | `true` only when `text` was cut (clients add the ellipsis) |
