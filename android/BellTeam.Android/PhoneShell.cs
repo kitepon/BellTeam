@@ -112,6 +112,8 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         WorkspacePanel.HostsClose = true;
         WorkspacePanel.Show = address => { var key = WorkspacePanel.ShownFor; var page = new WorkspacePanelPage(address); var panel = new Window { Title = LinuxStrings.Workspace_Title, Content = page }; panel.Closed += (_, _) => WorkspacePanel.Closed(key, !switchingConversation); page.CloseRequested += panel.Close; page.HeaderChanged += ShowPageHeader; panel.Show(); };
         // Links in messages and guides open in the system browser (there is no shell to execute an address on Android).
+        // "Remove animations" (and animator duration scale off) turns the animators off.
+        SystemMotion.Reduced = () => !global::Android.Animation.ValueAnimator.AreAnimatorsEnabled();
         ExternalLink.Opener = uri => MainActivity.Current.StartActivity(new global::Android.Content.Intent(global::Android.Content.Intent.ActionView, global::Android.Net.Uri.Parse(uri.AbsoluteUri)));
         back = new Button { Classes = { "plain" }, Content = Icons.Draw(Icons.ChevronRight, 22, BellTheme.Ink), Background = Brushes.Transparent, RenderTransform = new ScaleTransform(-1, 1), Width = 52, Height = 52 };
         Avalonia.Automation.AutomationProperties.SetName(back, AndroidStrings.PhoneShell_A11y_Back);
