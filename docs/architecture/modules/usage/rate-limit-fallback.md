@@ -30,6 +30,8 @@ Home    = Step, whose harness may also be "gemini-web" (developer distribution o
 
 Object keys are closed. UUIDv4 values are lowercase. Model IDs and effort values are case-sensitive, nonempty, trimmed strings without control characters, limited to 200 and 50 Unicode code points respectively. IDs use the same spelling as member settings and catalog selections. Usage validates the structure and overlap without depending on the live catalog.
 
+An `antigravity` step saved under an old `<family>-<effort>` name is read and saved as that family and effort (execution's `antigravityModelId`, [limit-wait](../execution/limit-wait.md)). The overlap check sees the new names; a stored file whose two lists become equal keeps the first.
+
 The first step is the home match. Omitted home `reasoningEffort` matches any effort for that harness/model. A supplied effort matches that exact value. Two homes for one harness/model cannot share an effort or overlap through an omitted effort. Different exact efforts for that harness/model can coexist. The remaining steps are fallback targets in order. Omitted target `reasoningEffort` leaves the effort unspecified. A pattern with only a home has no fallback targets.
 
 ```json
