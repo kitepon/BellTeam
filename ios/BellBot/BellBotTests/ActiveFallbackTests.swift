@@ -24,7 +24,9 @@ final class ActiveFallbackTests: XCTestCase {
         XCTAssertEqual(b.modelPillText, "gpt-5 · \(EffortText.label("low"))")
     }
 
-    func testLimitWaitLine() throws {
+    @MainActor func testLimitWaitLine() throws {
+        addTeardownBlock { @MainActor in AppLanguage.select(nil) }
+        AppLanguage.select("ja")
         XCTAssertNil(try bot("").limitWait, "a server without the key shows nothing")
         XCTAssertNil(try bot(#","limitWait":null"#).limitWait)
         XCTAssertNil(try bot(#","limitWait":"soon""#).limitWait)
