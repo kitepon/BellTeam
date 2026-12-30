@@ -68,6 +68,8 @@ struct Bot: Decodable, Identifiable, Equatable {
     var projectRoot: String? = nil
     /// remote-seat.md "Launch notice" (#892). nil = no notice, an older body, or a malformed value.
     var seatLaunch: SeatLaunch? = nil
+    /// execution limit-wait.md. nil = not waiting for a usage limit, an older body, or a malformed value.
+    var limitWait: LimitWait? = nil
     /// execution configuration-requests.md "Application view". nil = no record, an older body, or a malformed value.
     var configurationApplication: ConfigurationApplication? = nil
     /// Read-only; set only for a member still on a retired harness (a365). Never sent back in a PATCH.
@@ -99,6 +101,18 @@ struct ActiveFallback: Decodable, Equatable {
     let model: String
     var reasoningEffort: String? = nil
     var modelLabel: String? = nil
+}
+
+/// Bot `limitWait`: the member waits for a usage limit. `resetAt` (ISO) is when it can be used again, if known.
+struct LimitWait: Decodable, Equatable {
+    var resetAt: String?
+
+    /// The line under the name, in the app's language and the device's time zone. The date is shown: a wait can last days.
+    var line: String {
+        guard let date = resetAt.flatMap(BellDate.parse) else { return String(localized: "利用上限で待っています") }
+        let at = date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.locale))
+        return String(localized: "利用上限で待っています。\(at)から使えます")
+    }
 }
 
 extension Array where Element == Bot {
@@ -175,7 +189,7 @@ extension Bot {
     private enum CodingKeys: String, CodingKey {
         case id, name, displayName, harness, model, reasoningEffort, fastMode, interactionMode, runtimeMode, configurationLocked, color, profileText, personality
         case speechStyle, position, assignment, jobTitleId, jobTitle, role, avatar, avatarVersion, avatarLargeVersion, deleting, online, recent, currentWork, account
-        case terminalId, projectRoot, seatLaunch, configurationApplication, harnessNotice, pinnedAt, activeFallback, clones, activeCloneCount, modelLabel
+        case terminalId, projectRoot, seatLaunch, limitWait, configurationApplication, harnessNotice, pinnedAt, activeFallback, clones, activeCloneCount, modelLabel
     }
 
     init(from decoder: Decoder) throws {
@@ -210,6 +224,7 @@ extension Bot {
         projectRoot = try c.decodeIfPresent(String.self, forKey: .projectRoot)
         // A malformed notice must not break the member list: read it as absent.
         seatLaunch = try? c.decodeIfPresent(SeatLaunch.self, forKey: .seatLaunch)
+        limitWait = try? c.decodeIfPresent(LimitWait.self, forKey: .limitWait)
         configurationApplication = try? c.decodeIfPresent(ConfigurationApplication.self, forKey: .configurationApplication)
         harnessNotice = try? c.decodeIfPresent(String.self, forKey: .harnessNotice)
         pinnedAt = try? c.decodeIfPresent(String.self, forKey: .pinnedAt)
