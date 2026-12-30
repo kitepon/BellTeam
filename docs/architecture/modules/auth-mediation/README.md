@@ -264,7 +264,7 @@ flowchart LR
 
 ## Stream admission (open streams are not counted; time is bounded)
 
-Fault (2026-12-30, Liter): a listener cap of 8 (`MAX_STREAMS`) was shared by `run` and `http-stream`. Permanent `auth run` clients kept about half of it for ever, so short polls through `auth serve` got "busy" (502); `auth serve` refused past 16 requests (503) and listened with a backlog of 5. All three are removed. What needs protection is the child's 8 root slots (an `http-stream` holds one only until its headers arrive) and the runs (the child's own rule: one live run per item, at most 4 counted).
+Fault (2026-12-30, Liter): a listener cap of 8 (`MAX_STREAMS`) was shared by `run` and `http-stream`. Permanent `auth run` clients kept about half of it for ever, so short polls through `auth serve` got "busy" (502); `auth serve` refused past 16 requests (503) and listened with a backlog of 5. All three are removed. What needs protection is the Body's 64 places for root calls (an `http-stream` holds one only until its headers arrive) and the runs (the child's own rule: one live run per item, at most 4 counted).
 
 ```mermaid
 flowchart LR
@@ -273,16 +273,16 @@ flowchart LR
   R["auth run"] --> A
   A -->|"run"| B["body, module child (run limits)"]
   A -->|"http-stream"| B
-  B --> Q["child root slots: 8, more wait in order, 256 accepted"]
-  Q -->|"header wait 40 s; 70 s for caller sockets"| U["upstream; once headers are answered the slot is free and the body is piped"]
+  B --> Q["Body: 64 root calls per module, more wait in order"]
+  Q -->|"header wait 40 s; 70 s for caller sockets"| U["upstream; once headers are answered the place is free and the body is piped"]
 ```
 
 | Stream | Event | Next |
 | --- | --- | --- |
 | new `run` | item free, counted runs below 4 | Open (child's rule; else refused) |
-| new `http-stream` | any | Waiting for a child root slot (not refused below 256 accepted calls) |
-| Waiting for headers | headers arrive | Open, root slot freed |
-| Waiting for headers | header wait ends (below the listener's own answer wait, 45 s / 75 s, so the caller loses nothing) | Closed, slot freed |
+| new `http-stream` | any | Waiting for headers (waits in the Body when 64 root calls are in flight; not refused) |
+| Waiting for headers | headers arrive | Open, root place freed |
+| Waiting for headers | header wait ends (below the listener's own answer wait, 45 s / 75 s, so the caller loses nothing) | Closed, place freed |
 | Open | upstream end, caller hang-up (the listener passes it on as end; `auth serve` notices it at the next heartbeat), `http_stream_max_seconds` (also while a reader has stopped reading), listener gone, child exit | Closed, upstream aborted |
 | listener or forwarder restart | - | every stream drops; the client asks again (nothing persisted) |
 
@@ -580,9 +580,9 @@ Contract of the parent's data owner (runtime implements it):
 - The marker is why one file is copied once and not on each remaining day. A lost marker only means one more copy under the same stored name. After the destination is changed, files already marked stay on the old one, as moved data of other kinds does.
 - A copy that fails leaves no marker; the file is offered again until it expires.
 
-## Root call admission (target: the child has no count of its own)
+## Root call admission (the child has no count of its own)
 
-Owner ruling 2026-12-30 09:35 JST: the child's "8 root calls at once" is an excessive guard that protects nothing (no reason or earlier ruling exists; copied from the other module cores, PR #2657). It is removed. The Body keeps its own admission: 64 root calls per module plus a request byte budget, the rest waiting in order (`module-ipc.mjs`).
+Owner ruling 2026-12-30 09:35 JST: the child's "8 root calls at once" was an excessive guard that protected nothing. The child runs every root call it accepts. The Body keeps its own admission: 64 root calls per module plus a request byte budget, the rest waiting in order (`module-ipc.mjs`).
 
 ```mermaid
 flowchart LR
@@ -592,16 +592,18 @@ flowchart LR
 
 | Root call | Event | Next |
 | --- | --- | --- |
-| Accepted | - | Running (no wait in the child) |
+| Accepted | - | Running |
 | Running | answer, error | Replied |
 | child restart | - | all calls fail; nothing persisted |
 
-- Removed: `createSlots`, `WAITS`, the child's 256 accepted-call bound (unreachable under the Body's 64). The audit `wait_ms` is dropped.
-- Not bounded here, stated: memory of buffered `http` answers (each up to `HTTP_BODY_CEILING`). A byte bound is a separate design with its own named protection.
+Accepted consequences:
+- An MCP run holds one of the Body's 64 places until it ends (`timeoutSec` up to 3600 s). The "4 counted runs" rule of `run` is separate and stays.
+- On a cold cache there is one `op` process per different item, at most 64 at once (`op` memory not measured).
+- Memory of buffered `http` answers is not bounded by a count here.
 
 ## Child protocol (protocol v1, `src/auth-mediation-protocol.mjs`)
 
-Root requests (up to 8 run side by side per channel and up to 256 are accepted in all, so a burst waits in order and is not answered "not running" (each audit line of a call carries `wait_ms`, the milliseconds it waited for a free slot); a long MCP run must not hold up the socket callers; admin verbs are serialized inside the child because they rewrite `policy.json`): `resolve {command[], cwd, via, args?, botId?, unit?, timeoutSec?}` (`mcp` requires `botId`) -> `{outcome, error?, env?, cache?, exit_code?, stdout?, stderr?, truncated?}` (`env` only for the two socket transports; the MCP path returns redacted run output); `admin {botId|cwd, verb, args?, program?}` (verbs grant, revoke, stop, resume, show, flush, import, audit, entry.set, token.set, token.clear; `program {path, sha256, sealed}` is the peer program the relay read) -> `{outcome, error?, count?, policy?}`; `status {}` -> `{state: 'ready'|'no-token'}`; `keyuse {action: wrap|unwrap|sign|sign-digest|ssh-identity|ssh-sign, name, data?, aad?, flags?, via?, cwd?, unit?}` (the caller is named by the transport: a caller socket's unit, the host socket's folder, or the container socket's peer folder) -> `{outcome, error?, data?}` (`data` is the only value that leaves: the wrapped blob or the unwrapped bytes, base64); `http {name, method, path, headers?, body?, timeoutSec?, via, cwd?, unit?, botId?}` -> `{outcome, error?, status?, headers?, body?, truncated?}`. `browserLogin.acquire {item, origin}` (internal caller only, F27) -> `{ok: true, username, password, totpCode}` or `{ok: false, outcome}`.
+Root requests (all accepted calls run side by side, see "Root call admission"; admin verbs are serialized inside the child because they rewrite `policy.json`): `resolve {command[], cwd, via, args?, botId?, unit?, timeoutSec?}` (`mcp` requires `botId`) -> `{outcome, error?, env?, cache?, exit_code?, stdout?, stderr?, truncated?}` (`env` only for the two socket transports; the MCP path returns redacted run output); `admin {botId|cwd, verb, args?, program?}` (verbs grant, revoke, stop, resume, show, flush, import, audit, entry.set, token.set, token.clear; `program {path, sha256, sealed}` is the peer program the relay read) -> `{outcome, error?, count?, policy?}`; `status {}` -> `{state: 'ready'|'no-token'}`; `keyuse {action: wrap|unwrap|sign|sign-digest|ssh-identity|ssh-sign, name, data?, aad?, flags?, via?, cwd?, unit?}` (the caller is named by the transport: a caller socket's unit, the host socket's folder, or the container socket's peer folder) -> `{outcome, error?, data?}` (`data` is the only value that leaves: the wrapped blob or the unwrapped bytes, base64); `http {name, method, path, headers?, body?, timeoutSec?, via, cwd?, unit?, botId?}` -> `{outcome, error?, status?, headers?, body?, truncated?}`. `browserLogin.acquire {item, origin}` (internal caller only, F27) -> `{ok: true, username, password, totpCode}` or `{ok: false, outcome}`.
 
 Effects (valid only inside a pending root call): `members.roots {}` -> `{roots:{botId: absolute root}}`; `secret.get {}` -> `{value}` or `{unavailable:true}`; `secret.put {value}` -> `{stored:true}`; `secret.erase {}` -> `{erased:true}`; `seat.run {botId, cwd, argv, env, timeoutMs}` -> `{exitCode, stdout, stderr, truncated, timedOut}` (the parent starts the command through `runtime.seat-process` with the env on the runner's stdin line, never argv or files). State compatibility `{state:'policy-v2'}`; controls initialize/quiesce/resume/exit; ready carries `versionId`, protocol version and state compatibility.
 
@@ -710,7 +712,6 @@ Request: `Received -> Identified -> Authorized -> ItemResolved -> Delivered`, ea
 | `http <name> GET` grant: GET method only (not "read only": the module cannot know whether an API writes on GET, so before issuing one Sakura checks that the item's API has no GET that writes or returns a credential); no body; no item extra headers. Full grant `http <name>` is unchanged; `stop http <name>` stops both | Privilege escalation: a reader of one API must not write through it | Sakura grants `http <name>` instead; decided per request |
 | A query `method` / `_method` naming an HTTP method must be allowed by item and grant | Privilege escalation through a method override (Graph API) | Decided per request; the item or grant allows the method |
 | A decoded path ending in the item's `http_rotate_path` is refused for every caller | Secret exposure: the answer would hold a new, unscrubbed token | Decided per request; the module rotates by itself |
-| At most 4 MCP runs at once (the fifth answers `error` before any secret read and writes no audit line: it is refused before `core.resolve`, and the answer itself tells the caller) | Starving the socket callers (main-server deploys) of the child's 8 slots | A run ends or is aborted at its own deadline | Expiry; flush |
 | At most 4 counted `run` runs in one process (the module child; the run host has its own count). Counted = every run except `run_max_seconds` = `0` without `run_parallel`; those are bounded by one per item and the items the password coordinator declares. The listeners add no cap of their own | Exhaustion of processes, ssh agents and tmpfs by caller-driven short or parallel runs | A counted run ends (exit, time or input limit, hang-up, stop / revoke / flush, child exit) |
 | Failed audit write does not refuse the request | Avoids stopping every start/deploy on a log problem; one `AUTH_MEDIATION_AUDIT_APPEND_FAILED` stderr line per failure spell | n/a (not a stop) |
 

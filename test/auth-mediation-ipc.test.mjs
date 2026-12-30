@@ -3,11 +3,11 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { EventEmitter } from 'node:events'
 import { createAuthMediationService } from '../src/auth-mediation/service.mjs'
 import { authMediationTools, authMediationToolHandlers } from '../src/auth-mediation/mcp.mjs'
 import { createAuthMediationDispatcher } from '../src/auth-mediation-dispatcher.mjs'
-import { queueStore } from '../src/auth-mediation/queue-store.mjs'
-import { authMediationEffectTimeout, authMediationRootTimeout, createSlots } from '../src/auth-mediation-ipc.mjs'
+import { authMediationEffectTimeout, authMediationRootTimeout, createAuthMediationChildChannel, createAuthMediationParentChannel } from '../src/auth-mediation-ipc.mjs'
 import { validateAuthMediationRequest, validateAuthMediationEffect, validateAuthMediationEffectResult, validateAuthMediationControl,
   validateAuthMediationReady, AUTH_MEDIATION_STATE_COMPATIBILITY } from '../src/auth-mediation-protocol.mjs'
 
@@ -146,37 +146,17 @@ test('a long MCP run does not block a socket caller, and each call keeps its own
   release(); assert.equal((await run).stdout, 'done')
 })
 
-test('audit lines carry the call\'s wait_ms from the queue store, and none outside a queued call', async () => {
-  const { call, audit } = await fixture(), req = { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'container-socket' }
-  const lines = async () => (await audit()).map(l => JSON.parse(l))
-  await call('resolve', req); const before = (await lines()).length
-  await queueStore.run({ wait_ms: 1234 }, () => call('resolve', req))
-  const all = await lines(); assert.equal(all.slice(0, before).some(l => 'wait_ms' in l), false); assert.ok(all.length > before); assert.ok(all.slice(before).every(l => l.wait_ms === 1234))
-})
-
-test('slots: at most 8 run at once, the ninth waits in order and starts when one ends', async () => {
-  const slots = createSlots(8), order = []
-  await Promise.all(Array.from({ length: 8 }, slots.acquire))
-  const waiting = [9, 10].map(n => slots.acquire().then(() => order.push(n)))
-  await new Promise(r => setTimeout(r, 10)); assert.deepEqual(order, [])
-  slots.release(); await waiting[0]; assert.deepEqual(order, [9])
-  slots.release(); await waiting[1]; assert.deepEqual(order, [9, 10])
-})
-
-test('at most 4 MCP runs at once; the fifth answers at once, a socket caller is not affected, and a slot frees when a run ends', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'auth-cap-'))
-  await writeFile(join(dir, 'policy.json'), JSON.stringify({ version: 2, vault: 'v', admins: [], bots: { 'bot-a': { grants: [{ command: 'node app.mjs' }] } }, units: {}, stopped: [] }))
-  const service = createAuthMediationService({ policyPath: join(dir, 'policy.json'), auditPath: join(dir, 'a.jsonl'), realpath: async p => p, runOp: async () => ok })
-  const releases = []
-  const effect = async method => method === 'members.roots' ? { roots: { 'bot-a': '/srv/bellteam/bots/bot-a' } }
-    : method === 'seat.run' ? new Promise(resolve => releases.push(() => resolve({ exitCode: 0, stdout: 'x', stderr: '', truncated: false, timedOut: false }))) : { value: 'tok' }
-  const mcp = { command: ['node', 'app.mjs'], cwd: '/srv/bellteam/bots/bot-a', via: 'mcp', botId: 'bot-a' }
-  const runs = [1, 2, 3, 4].map(() => service.resolve(mcp, effect))
-  await new Promise(r => setTimeout(r, 30))
-  assert.equal(releases.length, 4)
-  assert.match((await service.resolve(mcp, effect)).error, /Too many runs/u)
-  assert.equal((await service.resolve({ ...mcp, via: 'container-socket', botId: undefined }, effect)).outcome, 'granted')
-  releases.shift()(); await Promise.race(runs) // releases[] fills in seat.run call order, which need not match runs[] order
-  const next = service.resolve(mcp, effect); await new Promise(r => setTimeout(r, 30)); assert.equal(releases.length, 4)
-  releases.splice(0).forEach(r => r()); await Promise.all([...runs, next])
+test('no count in the child: with 12 calls waiting on a silent upstream, another call is answered at once', { timeout: 5000 }, async () => {
+  const [parentEnd, childEnd] = [new EventEmitter(), new EventEmitter()]
+  for (const [local, peer] of [[parentEnd, childEnd], [childEnd, parentEnd]]) { local.connected = true; local.send = (frame, callback) => queueMicrotask(() => { peer.emit('message', frame); callback() }); local.disconnect = () => { local.connected = false; local.emit('disconnect') } }
+  const release = [], denied = { outcome: 'denied', error: 'no' }
+  const core = { http: params => params.path === '/slow' ? new Promise(resolve => release.push(() => resolve(denied))) : denied }
+  const child = createAuthMediationChildChannel({ dispatcher: createAuthMediationDispatcher({ core }), event: childEnd, versionId: null }), at = 'builtin:slots-test'
+  const parent = createAuthMediationParentChannel(parentEnd, { generation: at, onEffect: async () => null })
+  await parent.control('initialize', { generation: at, mode: 'bootstrap' }); await parent.ready; await parent.control('resume', {})
+  const ask = path => parent.request('http', { name: 'bt', method: 'GET', path, via: 'caller-socket', unit: '/u' })
+  const slow = Array.from({ length: 12 }, () => ask('/slow'))
+  assert.deepEqual(await ask('/quick'), denied); assert.equal(release.length, 12)
+  release.forEach(r => r()); await Promise.all(slow)
+  await parent.control('quiesce', {}); await parent.control('exit', {}); child.close()
 })
