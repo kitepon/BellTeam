@@ -1,6 +1,6 @@
 # Old Antigravity model names, and saying that a member waits for a limit (design)
 
-Plan `bug-limit-wait-silent-20261230`. Read on main `eba9b3825`; audited by Eternity (a1, CONDITIONAL_PASS) with its points 1-10 taken into this text.
+Plan `bug-limit-wait-silent-20261230`. Read on main `eba9b3825`; execution's part is implemented on this branch; the other owners' parts are not. Audited by Eternity (a1, CONDITIONAL_PASS) with its points 1-10 taken into this text.
 
 ## Why the old name stayed
 

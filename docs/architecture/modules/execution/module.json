@@ -100,6 +100,7 @@
     "src/execution-generation.mjs",
     "src/execution-dispatcher.mjs",
     "src/aiterm-transport.mjs",
+    "src/antigravity-model-id.mjs",
     "src/execution-transport.mjs",
     "src/execution-bridge.mjs",
     "src/capacity-continuation.mjs",
@@ -354,6 +355,7 @@
     "test/stop-failure-report.test.mjs",
     "test/sweep-refusal.test.mjs",
     "test/team-background-summary.test.mjs",
+    "test/limit-wait.test.mjs",
     "test/terminal-history.test.mjs",
     "test/update-hold.test.mjs"
   ]

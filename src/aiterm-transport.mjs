@@ -28,6 +28,7 @@ import { CloneSeats } from './clone-seats.mjs'
 import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
+import { antigravityModelId } from './antigravity-model-id.mjs'
 import { aitermFailureCause, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 import { GeminiWebSeats, REROUTE, rateLimitWait } from './gemini-web-seat.mjs'
@@ -79,10 +80,15 @@ function nextFallback(steps, after, exhausted, skipped) {
 // A gemini-web home is the model alone: the picker may add or drop a version prefix, and it has no effort.
 const homeModelMatches = (harness, a, b) => harness === 'gemini-web' ? bareModel(a) === bareModel(b) : a === b
 const patternSteps = record => record?.patterns?.flatMap(pattern => pattern.steps) ?? []
+// The list that applies to this member: the pattern whose first step is its home.
+function homeSteps(bot, record) {
+  const effort = bot.reasoningEffort ?? null
+  return record?.patterns.find(({ steps: [first] }) => first.harness === bot.harness && homeModelMatches(bot.harness, first.model, bot.model)
+    && (bot.harness === 'gemini-web' || first.reasoningEffort === undefined || first.reasoningEffort === effort))?.steps
+}
 function configuredFallback(bot, record, skipped) {
   const home = { harness: bot.harness, model: bot.model, reasoningEffort: bot.reasoningEffort ?? null }
-  const steps = record?.patterns.find(({ steps: [first] }) => first.harness === home.harness && homeModelMatches(home.harness, first.model, home.model)
-    && (home.harness === 'gemini-web' || first.reasoningEffort === undefined || first.reasoningEffort === home.reasoningEffort))?.steps
+  const steps = homeSteps(bot, record)
   if (!steps) return null
   const index = nextFallback(steps, 0, null, skipped)
   return index === -1 ? null : { home, steps: structuredClone(steps), index }
@@ -95,6 +101,9 @@ const STREAM_IDLE_SETTLE_MS = 120_000
 // remote-seat.md "Resume after the route came back": a failed resume is tried again after this, never given up.
 const RESUME_RETRY_MS = 60_000
 const SCREEN_SHARE_MS = 500
+// limit-wait.md: a held delivery re-asks every 6 h at most; no refusal for this long means nothing is held any more.
+const HELD_WAIT_MS = 7 * 60 * 60_000
+const limitKey = bot => [bot?.harness, bot?.model, bot?.reasoningEffort ?? null].join('|')
 // Claude's prompt cache lives one hour after the last turn.
 const PROMPT_CACHE_MS = 60 * 60_000
 // delivery-details.md "Stale verdict" (Owner 2026-12-30): a hibernated conversation over this many tokens starts fresh.
@@ -463,8 +472,11 @@ export class AitermTransport {
         : Symbol('unknown')
       if (reviewed === this.reviewedRegistry) return
       this.reviewedRegistry = reviewed
+      // limit-wait.md: held deliveries are released by this change and ask again; a cut turn stays until its home is free.
+      for (const [botId, wait] of this.limitWaits ?? []) if (!wait.cut) this.clearLimitWait(botId)
       void this.reviewAccounts()
     }) ?? null
+    this.limitWaits = new Map() // botId -> { bot, resetAt, cut, key, at } (limit-wait.md)
     this.unconfirmedJobs = new Map() // job -> {botId, session, seq, retire}: accepted deliveries whose completion is unknown
     this.seatViewShadow = new SeatViewShadow()
     this.workState = new CurrentWork({ now, activityPath, reportActivity: () => this.reportError({ code: 'RESTART_ACTIVITY_UNAVAILABLE', module: 'execution' }), notify: id => { this.#syncWorkingSince(id); this.activity.emit({ bot: { id } }) }, ended: id => this.#stampEnded(id), observed: () => { this.#syncActiveWorkingSince(); this.retireSettledUnconfirmed() } })
@@ -1310,6 +1322,11 @@ export class AitermTransport {
       // Absent or unreadable record = nothing recorded; resume then takes the current capture.
       try { this.runtimeLaunches = JSON.parse(await readFile(this.runtimeLaunchesPath, 'utf8')).launches ?? {} }
       catch { this.runtimeLaunches = {} }
+      // limit-wait.md "Part 1": names recorded before Aiterm's family + effort list.
+      for (const { harness, settings, fallback } of Object.values(this.runtimeLaunches)) {
+        if (settings && /^antigravity(-machine)?$/u.test(harness ?? '')) Object.assign(settings, antigravityModelId(settings.model, settings.reasoningEffort))
+        if (fallback?.home?.harness === 'antigravity') Object.assign(fallback.home, antigravityModelId(fallback.home.model, fallback.home.reasoningEffort))
+      }
     }
     return this.runtimeLaunches
   }
@@ -2110,7 +2127,7 @@ export class AitermTransport {
               { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
           }
           const answer = await this.geminiWebSeats.turn(job, message, { check, images, files, onStatus, onAnswer, onTurnEnd, transcript,
-            accepted: (value = { delivery: 'running' }) => { acknowledged = true; this.activity.failed.delete(bot.id); accept(value); endAdmission() } })
+            accepted: (value = { delivery: 'running' }) => { acknowledged = true; this.activity.failed.delete(bot.id); this.clearLimitWait(bot.id); accept(value); endAdmission() } })
           if (answer !== REROUTE) return answer
         }
         // harness-accounts.md "later turn, durable": taken before the input is typed, so this turn's own limit end is after it.
@@ -2166,6 +2183,7 @@ export class AitermTransport {
         await job.checkpoint()
         acknowledged = true
         this.activity.failed.delete(bot.id)
+        this.clearLimitWait(bot.id)
         accept({ delivery: steered ? 'steered' : 'running' })
         endAdmission()
         // 待つ手がかりを返さない差し込み（Aiterm 0.59.1まで）は、同じ席のjobの終わりを待つ。無ければ、終わりを知る道が無い。
@@ -2221,6 +2239,7 @@ export class AitermTransport {
         if (!acknowledged && !job.receipt && !job.stopped && !job.inputMayHaveStarted && error.effect === 'not_started'
           && (error.code === 'BOT_RATE_LIMIT_WAIT' || (durableReceipt && (error.code === 'BOT_AWAITING_USER' || error.code === 'BOT_BROWSER_WAIT')))) {
           if (error.code === 'BOT_AWAITING_USER') job.awaitRefused = true
+          if (error.code === 'BOT_RATE_LIMIT_WAIT') error.switching ? this.clearLimitWait(bot.id) : this.noteLimitWait(bot, error.resetAt ?? null)
           rejectAcceptance(error)
           throw error
         }
@@ -3112,7 +3131,7 @@ export class AitermTransport {
   async hibernatedStaleSettings(bot, session) {
     if (isRemoteBot(bot) || fallbackSession(bot.id, session)) return false
     const recorded = (await this.readRuntimeLaunches())[session]?.settings
-    if (!recorded || JSON.stringify(recorded) === JSON.stringify(seatSettings(bot))) return false
+    if (!recorded || JSON.stringify(recorded) === JSON.stringify(seatSettings(bot.harness === 'antigravity' ? { ...bot, ...antigravityModelId(bot.model, bot.reasoningEffort) } : bot))) return false
     return (await this.observeForDispatch(bot))?.state === 'hibernated'
   }
 
@@ -3194,7 +3213,7 @@ export class AitermTransport {
             const resetAt = alternate ? new Date(Math.min(Date.parse(limited.resetAt ?? '') || Infinity,
               this.accounts.now() + BUSY_FALLBACK_RETRY_MS)).toISOString() : limited.resetAt
             throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: the current provider pool is limited'),
-              { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
+              { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt, switching: alternate })
           }
         }
       }
@@ -3574,12 +3593,47 @@ export class AitermTransport {
     check()
   }
 
+  // limit-wait.md "Part 2": why a member is silent, kept in memory for its row; every exit is checked here or at the event.
+  limitWait(botId) {
+    const wait = this.limitWaits.get(botId)
+    if (!wait) return null
+    const bot = this.resolveBot?.(botId) ?? wait.bot, now = Date.parse(this.now())
+    if (wait.key !== limitKey(bot) || wait.resetAt && Date.parse(wait.resetAt) <= now
+      || (wait.cut ? !this.providerLimit(bot) : now - wait.at > HELD_WAIT_MS)) {
+      this.limitWaits.delete(botId)
+      return null
+    }
+    return { resetAt: wait.resetAt }
+  }
+
+  noteLimitWait(bot, resetAt = null, cut = false) {
+    this.limitWaits.set(bot.id, { bot, resetAt, cut, key: limitKey(bot), at: Date.parse(this.now()) })
+    this.activity.emitChange({ all: false, topics: ['bots'], botIds: [bot.id], roomIds: [] })
+  }
+
+  clearLimitWait(botId) {
+    if (this.limitWaits.delete(botId)) this.activity.emitChange({ all: false, topics: ['bots'], botIds: [botId], roomIds: [] })
+  }
+
+  // The queued answer is saved before the first dispatch refused anything, so this judges now by the dispatch's own rule: no Aiterm call, no switch.
+  async judgeLimitWait(botId, { cloneId = null } = {}) {
+    const bot = this.resolveBot?.(botId)
+    if (!bot || !this.accounts) return null
+    if (cloneId !== null) {
+      const own = this.cloneSeats.limitWait(botId, cloneId)
+      if (own !== undefined) return own
+    }
+    if (!(this.claudeAccountBot(bot) || this.homeAccountBot(bot)) || await this.accountFallback(bot)) return null
+    const hold = await this.rateLimitHold(bot, await this.currentFallback(bot))
+    return hold && await this.ownerAccountDomain(bot, bot.harness) ? hold : null
+  }
+
   // resetAt for the waiting receipt: at once (2 s) when a fallback step can take it, else when the limit ends.
   async recordGeminiWebLimit(bot, error) {
     if (!this.accounts) return { resetAt: error.resetAt ?? null }
     await this.accounts.recordLimit({ harness: 'gemini-web', slot: '1st', model: bot.model, resetAt: error.resetAt, text: error.notice ?? error.code })
     const fallback = await this.accountFallback(bot)
-    return { resetAt: fallback ? new Date(this.accounts.now() + BUSY_FALLBACK_RETRY_MS).toISOString() : this.providerLimit(bot)?.resetAt ?? null }
+    return { resetAt: fallback ? new Date(this.accounts.now() + BUSY_FALLBACK_RETRY_MS).toISOString() : this.providerLimit(bot)?.resetAt ?? null, switching: Boolean(fallback) }
   }
 
   async ownerAccountDomain(bot, harness = 'claude') {
@@ -3663,7 +3717,7 @@ export class AitermTransport {
     if (!home) return null
     const record = current ? null : await this.rateLimitFallback?.().catch(() => null)
     const times = [home]
-    for (const step of current?.steps ?? patternSteps(record)) {
+    for (const step of current?.steps ?? homeSteps(bot, record) ?? []) {
       if (step.harness === 'claude') times.push(await this.accounts.knownLimit?.(step.model) ?? null)
       else if (this.homeAccountBot(step)) times.push(this.providerLimit(step))
     }
@@ -3696,7 +3750,9 @@ export class AitermTransport {
     if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return false
     await this.recordSharedQuota(bot, failure)
     const moved = await this.switchAccount(bot)
-    return fallbackSession(bot.id, moved.session)
+    if (fallbackSession(bot.id, moved.session)) return true
+    this.noteLimitWait(bot, this.providerLimit(bot)?.resetAt ?? null, true)
+    return false
   }
 
   async advanceFallback(bot, failure, check) {
@@ -3712,6 +3768,7 @@ export class AitermTransport {
     const observed = await this.observeForDispatch(bot, check)
     if (!observed || observed.exists && (observed.launch_id !== launch || observed.state === 'busy' || observed.pending_child_deliveries > 0)) return false
     const moved = await this.switchAccount(bot, { advance: { current, index, session }, admissionCheck: check })
+    if (index === -1 && failure.quotaSource && this.homeAccountBot(bot) && this.providerLimit(bot)) this.noteLimitWait(bot, this.providerLimit(bot).resetAt, true)
     return index !== -1 && moved.session !== session
   }
 
