@@ -1,6 +1,6 @@
 # Yui vendor keys used only inside auth mediation (target contract, draft 3)
 
-Owner ruling B, 2026-12-30 09:35 JST. Task `privacy-protection/privacy/yui-keys-design`. Module side: Rai. Yui side and switch: Little Mermaid (facts: `bot-f39f4ec8:docs/yui-vendor-calls-20261230.md`; Yui side: `kitepon/yui` branch `design/vendor-keys`, `docs/vendor-key-contract.md`). Audited 2026-12-30 (`yui-keys-audit`, CONDITIONAL_PASS; K1-K8 are in this text). Module child and vendor host are built; not live (see "Ports the other modules add").
+Owner ruling B, 2026-12-30 09:35 JST. Task `privacy-protection/privacy/yui-keys-design`. Module side: Rai. Yui side and switch: Little Mermaid (facts: `bot-f39f4ec8:docs/yui-vendor-calls-20261230.md`; Yui side: `kitepon/yui` branch `design/vendor-keys`, `docs/vendor-key-contract.md`). Audited 2026-12-30 (`yui-keys-audit`, CONDITIONAL_PASS; K1-K8 are in this text). Live on production since 2026-12-30.
 
 ## Aim and limit
 - Yui's hosted server stores sealed blobs and cannot open them. It asks the module to make the vendor call.
@@ -126,7 +126,7 @@ stateDiagram-v2
 Action args: `switchbot.status {id}`, `switchbot.command {id, command, parameter?}`, `remo.aircon {id, button?, operation_mode?, temperature?, air_volume?, air_direction?}`, `remo.light {id, button}`, `remo.signal {id}`, `tuya.command {id, region, commands}`, `tuya.read {kind, region, id?, ids?, room?, cursor?, localKeys?}`. `kind`: `status_batch` (`ids`, at most 20), `status`, `device`, `user_devices`, `associated_devices`, `iot03_devices`, `v13_devices` and `v2_devices` (`cursor`), `homes`, `home_devices` (`id` = home), `rooms` (`id` = home), `room_devices` (`id` = home, `room`), `specifications`. Device lists come back as `{list, last_row_key?, has_more?}`; `homes` and `rooms` as `{list}`.
 A failure is `{outcome: 'error', code}`; a refusal by the grant is `{outcome: 'denied' | 'stopped' | 'unknown-caller', code: 'refused'}`.
 
-## Ports the other modules add (built, not live)
+## Ports the other modules add
 | Owner | What |
 | --- | --- |
 | integration (Molly), `src/auth-mediation-facade.mjs` | `vendor: params` calls the child method `vendor`. A rejected call becomes `{outcome: 'error', code}`: `refused` for `AUTH_MEDIATION_INVALID`; for a read `unavailable`; for a command (`COMMANDS` of `vendor-contract.mjs`) `not_sent` when `error.outcome === 'not_accepted'`, else `unknown`. Never the "not running" text |
