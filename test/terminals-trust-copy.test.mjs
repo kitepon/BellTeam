@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -488,6 +489,29 @@ test('runOnTerminalStdin: the value is the ssh stdin only, on the Bot\'s own ter
   assert.equal(runs.length, 1, 'refusals never reach ssh')
   const { connection: off } = await switchedSetup(t, { native, launchInput: null, memberTerminal: async () => own })
   assert.equal((await off.runOnTerminalStdin({ botId: 'bot-1', terminalId: 'owner-macbook', cwd: own.projectRoot, command: 'x', stdin: 's' })).exitCode, 0, 'the launch switch does not gate it')
+})
+
+test('runNodeOnTerminal: node - with the program on stdin on every OS, behind the same guard; a failed run says its effect is unknown', async t => {
+  const runs = []
+  let fail = null
+  const native = switched({ async runRemote(run) { runs.push(run); if (fail) throw Object.assign(new Error(fail), { code: fail }); return { exitCode: 0, stdout: '{}', stderr: '' } } })
+  const own = { terminalId: 'owner-macbook', projectRoot: "C:\\Users\\k b\\it's 日本" }
+  const { registry, connection } = await switchedSetup(t, { native, memberTerminal: async botId => botId === 'bot-1' ? own : null })
+  await registry.update('owner-macbook', { os: 'windows' })
+  const ask = extra => connection.runNodeOnTerminal({ botId: 'bot-1', terminalId: 'owner-macbook', cwd: own.projectRoot, program: 'process.stdout.write("{}")', ...extra })
+  assert.deepEqual(await ask(), { exitCode: 0, stdout: '{}', stderr: '' })
+  const [{ remote, input, ...line }] = runs
+  assert.equal(remote.host, base.host)
+  assert.deepEqual(line, { os: 'windows', cwd: '/', command: 'node', args: ['-'], timeoutMs: 20_000, maxBuffer: 1024 * 1024, connectTimeout: 10 })
+  assert.equal(input, `(function () { process.chdir(${JSON.stringify(own.projectRoot)});\nprocess.stdout.write("{}")\n})()\n`)
+  for (const bad of [{ botId: 'bot-2' }, { terminalId: 'other' }, { cwd: '/etc' }]) await assert.rejects(ask(bad), { code: 'TERMINAL_NOT_REGISTERED', effect: 'not_started' })
+  for (const bad of [{ program: '' }, { program: 'x'.repeat(16 * 1024 * 1024 + 1) }, { timeoutMs: 10 * 60 * 1000 + 1 }, { maxBuffer: 24 * 1024 * 1024 + 1 }]) await assert.rejects(ask(bad), { code: 'COMMAND_INVALID', effect: 'not_started' })
+  assert.equal(runs.length, 1, 'refusals never reach ssh')
+  for (const code of ['TERMINAL_TIMEOUT', 'OUTPUT_TOO_LARGE', 'TERMINAL_UNAVAILABLE']) { fail = code; await assert.rejects(ask(), { code, effect: 'unknown' }) }
+  assert.equal(runs.length, 4, 'never repeated')
+  // A program cut anywhere by a lost connection runs nothing.
+  const whole = `(function () { process.chdir(".");\nprocess.stdout.write("ran")\nprocess.stdout.write("again")\n})()\n`
+  for (let end = 1; end < whole.lastIndexOf('()'); end++) assert.equal(spawnSync(process.execPath, ['-'], { input: whole.slice(0, end), encoding: 'utf8' }).stdout, '', whole.slice(0, end))
 })
 
 test('an unswitched terminal without a trust copy: file writes, hooks and codex-home use the pinned ssh; the seat route stays gated; a native key answers KEY_NOT_IN_AGENT', async t => {

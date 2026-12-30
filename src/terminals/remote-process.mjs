@@ -145,7 +145,7 @@ export function createRemoteTerminalProcesses({ project, connectClient = () => s
 
     // Option A (2026-12-03): one command in the Bot's project folder over the pinned ssh. The value is this process's stdin only; the
     // command line holds the folder, the command and its args (no secret). The error keeps a fixed code, never ssh's text.
-    async runRemote({ remote, os, cwd, command, args = [], input, timeoutMs, maxBuffer = 1024 * 1024 }) {
+    async runRemote({ remote, os, cwd, command, args = [], input, timeoutMs, maxBuffer = 1024 * 1024, connectTimeout }) {
       const quote = word => `'${String(word).replaceAll("'", "'\\''")}'`
       // A Windows terminal's ssh shell is whatever its OpenSSH DefaultShell is (stock cmd; fox: PowerShell 7), so the line uses only what cmd and PowerShell both read the same:
       // plain words bare, any other word inside double quotes (a word either shell would interpret is refused, never escaped), no `cd`, no `&&` and no quoted command name.
@@ -159,7 +159,7 @@ export function createRemoteTerminalProcesses({ project, connectClient = () => s
       const { host, user, port, ssh } = remote
       const options = ['-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', `UserKnownHostsFile=${ssh.known_hosts_file}`,
         ...(ssh.host_key_alias ? ['-o', `HostKeyAlias=${ssh.host_key_alias}`] : []), '-o', `IdentityAgent=${ssh.identity_agent}`,
-        '-o', 'ForwardAgent=no', '-o', 'ClearAllForwardings=yes', '-p', String(port)]
+        '-o', 'ForwardAgent=no', '-o', 'ClearAllForwardings=yes', ...(connectTimeout ? ['-o', `ConnectTimeout=${connectTimeout}`] : []), '-p', String(port)]
       let result
       try {
         result = await run('/usr/bin/env', ['ssh', ...options, `${user}@${host}`, '--', line],
