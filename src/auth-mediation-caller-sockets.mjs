@@ -14,7 +14,7 @@ import { HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS, CALLER_LINE_BUDGET, CALLER_LINE
 export const CALLER_ROOT = '/srv/bellteam/shared/tools/auth-mediation/callers' // logical units
 export const PROTECTED_ROOT = '/srv/bellteam-auth-callers' // physical sockets
 const CALLER_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/u
-const MAX_LINE = HTTP_LINE_CEILING, ANSWER_MS = 75000, ACCEPT_MS = 10000, MAX_STREAMS = 8 // MAX_LINE: the one in-memory ceiling of a request line (protocol file)
+const MAX_LINE = HTTP_LINE_CEILING, ANSWER_MS = 75000, ACCEPT_MS = 10000 // MAX_LINE: the one in-memory ceiling of a request line (protocol file)
 const LIMITS = { budget: CALLER_LINE_BUDGET, cost: CALLER_LINE_COST, idleMs: CALLER_LINE_IDLE_MS, baseMs: CALLER_LINE_BASE_MS, minRate: CALLER_LINE_MIN_RATE, maxDraining: CALLER_MAX_DRAINING }
 const JOIN_PARTS = 64 // small chunks are joined, so a trickled line does not hold one object per few bytes
 const BUSY = 'The module is busy; try again.'
@@ -23,7 +23,7 @@ const bad = () => ({ outcome: 'error', error: 'Bad request.' })
 export function createAuthMediationCallerSockets({ facade, onFailure = (name, reason) => process.stderr.write(JSON.stringify({ component: 'auth-mediation-caller-sockets', event: 'listener-failed', caller: name, reason }) + '\n'), root = CALLER_ROOT, physicalRoot = PROTECTED_ROOT, streamDir, uid = process.getuid(), setTimer = setTimeout, clearTimer = clearTimeout, now = Date.now, limits = LIMITS }) {
   const servers = new Map(), open = new Set()
   const held = new Map(), draining = new Map() // per caller name: request bytes held, refused connections still being drained
-  let streams = 0, closed = false
+  let closed = false
   const unitOf = name => join(root, name, name + '.sock') // logical identity
   const pathOf = name => join(physicalRoot, name, name + '.sock') // where the socket is
   // Activated = the host gave this caller a protected folder owned by this uid. Decided once, before any listener is up, and kept for the life of the process: from that moment the logical
@@ -66,7 +66,7 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
   // One connection: one request line in, one answer line out; a run / http-stream then pumps raw bytes between the caller and the module child, as the relay does.
   async function handle(connection, name) {
     open.add(connection); connection.on('error', () => connection.destroy()); connection.on('close', () => open.delete(connection))
-    let listener = null, streamPath = null, taken = false, joined = null, charged = 0, calling = false
+    let listener = null, streamPath = null, joined = null, charged = 0, calling = false
     const charge = bytes => {
       const more = Math.max(bytes, limits.cost) - charged, used = held.get(name) ?? 0
       if (more <= 0) return true
@@ -101,8 +101,6 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
       if (!request || typeof request !== 'object' || Array.isArray(request)) return void answer(bad())
       const frame = { via: 'caller-socket', peer: null, unit: unitOf(name), request }
       if (request.op === 'run' || request.op === 'http-stream') {
-        if (streams >= MAX_STREAMS) return void answer({ outcome: 'error', error: BUSY })
-        streams++; taken = true
         // The IPC contract takes a stream only as <folder>/runs/<uuid>.sock: both folders are private to this uid (the module child is the same uid), the socket 0600.
         const runs = join(streamDir, 'runs')
         for (const folder of [streamDir, runs]) { await mkdir(folder, { recursive: true, mode: 0o700 }); await chmod(folder, 0o700) }
@@ -135,7 +133,6 @@ export function createAuthMediationCallerSockets({ facade, onFailure = (name, re
       else answer(bad())
     } finally {
       if (!calling) release()
-      if (taken) streams--
       if (listener) { listener.close(); if (streamPath) rm(streamPath, { force: true }).catch(() => {}) }
     }
   }

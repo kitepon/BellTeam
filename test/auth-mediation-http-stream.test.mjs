@@ -10,6 +10,7 @@ import { createAuthCore } from '../src/auth-mediation/core.mjs'
 import { createItemCache } from '../src/auth-mediation/items.mjs'
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import { makeScrubber, pipeHttpStream } from '../src/auth-mediation/httpstream.mjs'
+import { callHttp } from '../src/auth-mediation/http.mjs'
 
 const AUTHC = new URL('../scripts/auth-mediation/auth', import.meta.url).pathname
 const UNIT = '/home/kite/call-bridge'
@@ -66,4 +67,47 @@ test("auth serve: a loopback HTTP forwarder; the client sends no credential, the
     assert.equal(seen[0].op, 'http-stream'); assert.equal(seen[0].path, '/mcp?x=1'); assert.equal(seen[0].headers.authorization, undefined); assert.equal(seen[0].headers.accept, 'text/event-stream')
     assert.equal((await get(b.port, '/mcp')).status, 403)
   } finally { a.child.kill(); b.child.kill(); module.close() }
+})
+
+// README "Stream admission": open streams are not counted; the header wait, a stalled reader and a hang-up all end a stream.
+const listen = async onConnection => { const path = join(await mkdtemp(join(tmpdir(), 'sa-')), 'x.sock'), server = createServer({ allowHalfOpen: true }, onConnection); await new Promise(r => server.listen(path, r)); return { path, server } }
+
+test('a stream whose upstream sends no headers ends at the header bound', { timeout: 5000 }, async () => {
+  const fields = { http_base: 'https://bridge.example.com', http_auth: 'bearer', http_secret: 'client-token-abcdef', http_methods: 'GET' }
+  const fetchImpl = (url, o) => new Promise((resolve, reject) => o.signal.addEventListener('abort', () => reject(new Error('aborted'))))
+  await assert.rejects(callHttp(fields, { method: 'GET', path: '/mcp' }, fetchImpl, null, {}, { signal: new AbortController().signal, headerMs: 30 }), /timed out/u)
+})
+
+test('abort ends a stream whose reader stopped reading', { timeout: 5000 }, async () => {
+  const { path, server } = await listen(s => { s.pause(); s.on('error', () => {}) }), controller = new AbortController()
+  const body = new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(1 << 16)) } })
+  setTimeout(() => controller.abort(), 100)
+  await pipeHttpStream({ status: 200, headers: {}, response: { body }, secrets: [] }, { stream: path, controller })
+  server.close()
+})
+
+test("a caller's hang-up, passed on by the listener as end, aborts a silent stream", { timeout: 5000 }, async () => {
+  const { path, server } = await listen(s => { s.resume(); setTimeout(() => s.end(), 50) }), controller = new AbortController()
+  const body = new ReadableStream({ start(c) { controller.signal.addEventListener('abort', () => c.error(new Error('aborted'))) } })
+  await pipeHttpStream({ status: 200, headers: {}, response: { body }, secrets: [] }, { stream: path, controller })
+  assert.equal(controller.signal.aborted, true); server.close()
+})
+
+test('auth serve: more than 16 requests at once are all answered, and a client hang-up on a silent stream is noticed at the next heartbeat', { timeout: 15000 }, async () => {
+  const frame = (tag, data = Buffer.alloc(0)) => { const h = Buffer.alloc(5); h[0] = tag; h.writeUInt32BE(data.length, 1); return Buffer.concat([h, data]) }
+  const open = [], ended = []
+  const { path, server } = await listen(c => { c.on('error', () => {}); c.once('data', () => {
+    c.write(JSON.stringify({ outcome: 'granted' }) + '\n'); c.write(frame(5, Buffer.from(JSON.stringify({ status: 200, headers: {} })))); open.push(c)
+    ended.push(new Promise(r => c.on('end', r))) }) })
+  const child = spawn('python3', ['-I', AUTHC, 'serve', 'bridge', '--listen', '127.0.0.1:0'], { env: { ...process.env, AUTH_SOCK: path } })
+  let beat
+  try {
+    const port = await new Promise(r => child.stdout.once('data', d => r(Number(/:(\d+)\s*$/u.exec(String(d).trim())[1]))))
+    const requests = []
+    const statuses = await Promise.all(Array.from({ length: 24 }, () => new Promise((resolve, reject) => { const r = httpRequest({ host: '127.0.0.1', port, agent: false }, res => { res.on('error', () => {}); resolve(res.statusCode) }); r.on('error', reject); r.end(); requests.push(r) })))
+    assert.deepEqual(statuses, Array(24).fill(200))
+    for (const r of requests) r.destroy()
+    beat = setInterval(() => { for (const c of open) if (!c.destroyed && c.writable) c.write(frame(4)) }, 50)
+    await Promise.all(ended)
+  } finally { clearInterval(beat); child.kill(); for (const c of open) c.destroy(); server.close() }
 })
