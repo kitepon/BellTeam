@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { noteOperation } from '../loop-stall-log.mjs'
 import { join } from 'node:path'
 import { BellTeamMessenger } from '../messenger.mjs'
 import { forwardConversationWriter } from '../conversation-writer.mjs'
@@ -198,6 +199,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     return method === 'user.turn' ? completion : completion[early]
   }
   function execute(method, params) {
+    noteOperation(method, params)
     const actor = current().context.actor
     if (actor.kind === 'bot' && ['direct.post', 'fork.ask', 'room.post'].includes(method) && params.from !== actor.botId)
       throw Object.assign(new Error('CONVERSATION_SENDER_FORBIDDEN'), { status: 403 })
