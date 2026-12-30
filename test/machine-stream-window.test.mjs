@@ -25,18 +25,21 @@ const pending = (...ids) => ({ state: 'blocked', reason: null, pending: ids.map(
 const idle = { state: 'busy', reason: null, pending: [] }
 
 // The same 40 turns for every instance: tool runs of every length (one of 30 calls with no words between), cards answered / expired / answered by the seat.
-async function story(ms) {
-  let cursor = null, n = 0
+// `part` repeats the story after the first one (the same instance): later cursors and card ids.
+async function story(ms, part = 0, from = null) {
+  let cursor = from, n = part * 1000
+  const k = part ? `x${part}-` : ''
   const send = async (lines, state = idle) => { const after = `L1:${++n}`; await ms.ingest({ botId: 'bot-d', session: 's', launch_id: 'L1', cursor_from: cursor, cursor_after: after, lines, state }); cursor = after }
   for (let turn = 0; turn < 40; turn++) {
     await send([J({ type: 'system', subtype: 'init', model: 'm' }), hook('hook_started'), thinking(`think ${turn}`), words(`turn ${turn}`)])
     const calls = turn === 13 ? 30 : 1 + (turn % 4)
-    for (let c = 0; c < calls; c++) await send([call(`t${turn}-${c}`), hook('hook_response'), back(`t${turn}-${c}`), J({ type: 'rate_limit_event', rate_limit_info: { status: 'allowed' } })])
-    if (turn % 7 === 3) { await send([ask(`q${turn}`)], pending(`q${turn}`)); await ms.answer(`q${turn}`, { answers: [{ indexes: [1], other: null }] }) }
-    if (turn % 11 === 5) { await send([tool(`a${turn}`)], pending(`a${turn}`)); await send([hook('hook_started')]) } // the seat took it away: expired
-    if (turn % 5 === 2) await send([tool(`p${turn}`)]) // not listed by state: answered by the seat itself, a folded line
+    for (let c = 0; c < calls; c++) await send([call(`${k}t${turn}-${c}`), hook('hook_response'), back(`${k}t${turn}-${c}`), J({ type: 'rate_limit_event', rate_limit_info: { status: 'allowed' } })])
+    if (turn % 7 === 3) { await send([ask(`${k}q${turn}`)], pending(`${k}q${turn}`)); await ms.answer(`${k}q${turn}`, { answers: [{ indexes: [1], other: null }] }) }
+    if (turn % 11 === 5) { await send([tool(`${k}a${turn}`)], pending(`${k}a${turn}`)); await send([hook('hook_started')]) } // the seat took it away: expired
+    if (turn % 5 === 2) await send([tool(`${k}p${turn}`)]) // not listed by state: answered by the seat itself, a folded line
     await send([J({ type: 'result', subtype: 'success', duration_ms: 1000 })])
   }
+  return cursor
 }
 
 async function open(t, { window, rules, thinking = true, root = null, load = false }) {
@@ -137,18 +140,21 @@ test('a page with a cursor that is not a machine row reads the file by the hint 
   assert.equal(page(b).has_more, page(a).has_more)
 })
 
+// What the conversation child does with the cards of a page.
+const childStore = () => ({ messagePage: async ({ query, cards, skipped }) => {
+  const sources = [new TimelineIndex([]), ...cards.map(rows => new TimelineIndex(rows))]
+  const url = new URL(`http://x/?${new URLSearchParams(Object.entries(query).filter(([, v]) => v !== null))}`)
+  const page = timelinePage(sources, url, skipped.reduce((a, b) => a + b, 0))
+  const seen = new Map(); cards.forEach((rows, i) => rows.forEach((row, index) => seen.set(row.id, { source: i + 1, index })))
+  return { ...page, items: page.items.map(item => seen.get(item.id) ?? { source: 0, item }) }
+} })
+
 test('the Bot page (createMessageViews) serves a machine seat below its window through messagePage', async t => {
   const whole = await open(t, { window: 1e9, rules: defaults })
   await story(whole.ms)
   const loaded = await open(t, { window: 6, rules: defaults, root: whole.root, load: true })
   const pageOf = async ms => {
-    const store = { messagePage: async ({ query, cards, skipped }) => {
-      const sources = [new TimelineIndex([]), ...cards.map(rows => new TimelineIndex(rows))]
-      const url = new URL(`http://x/?${new URLSearchParams(Object.entries(query).filter(([, v]) => v !== null))}`)
-      const page = timelinePage(sources, url, skipped.reduce((a, b) => a + b, 0))
-      const seen = new Map(); cards.forEach((rows, i) => rows.forEach((row, index) => seen.set(row.id, { source: i + 1, index })))
-      return { ...page, items: page.items.map(item => seen.get(item.id) ?? { source: 0, item }) }
-    } }
+    const store = childStore()
     const { messagePage } = createMessageViews({ rooms: null, store, secretRequests: null, ownerQuestions: null, machineStream: ms })
     const out = []
     let before = null
@@ -200,4 +206,17 @@ test('an empty log file and a Bot with no file load without a window', async t =
   assert.equal(ms.state.get('bot-d').seq, 0)
   assert.deepEqual(await ms.page('bot-d', { limit: 10 }), { rows: [], skipped: 0 })
   assert.deepEqual(await ms.page('bot-x', { limit: 10 }), { rows: [], skipped: 0 })
+})
+
+test('the export of a conversation longer than the window holds every row, from the first', async t => {
+  const whole = await open(t, { window: 1e9, rules: defaults })
+  let cursor = null
+  for (let part = 0; part < 6; part++) cursor = await story(whole.ms, part, cursor)
+  const loaded = await open(t, { window: 6, rules: defaults, root: whole.root, load: true })
+  const { timeline } = createMessageViews({ rooms: null, store: childStore(), secretRequests: null, ownerQuestions: null, machineStream: loaded.ms })
+  const out = []
+  for await (const item of timeline.rows('bots', 'bot-d')) out.push(item.id)
+  const all = whole.ms.timeline({ botId: 'bot-d' }).map(row => row.id)
+  assert.ok(all.length > 1000, `${all.length} rows, more than two pages`)
+  assert.deepEqual(out, all)
 })
