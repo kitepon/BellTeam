@@ -202,6 +202,7 @@
     "test/durable-forward.test.mjs",
     "test/durable-message-receipts-backoff.test.mjs",
     "test/durable-message-receipts-rate-limit-wait.test.mjs",
+    "test/durable-message-receipts-waiting.test.mjs",
     "test/durable-message-receipts.test.mjs",
     "test/files-reference.test.mjs",
     "test/fixtures/conversation-channel-child.mjs",

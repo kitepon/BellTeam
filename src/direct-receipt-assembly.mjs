@@ -256,7 +256,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
   }
   const receipts = new DurableMessageReceipts({ root, bots, assets, dispatch, forwardSource, onMessage, deferred: botId => stopping || awaiting.has(botId),
     onTurnEnd: onTurnEnd && ((...args) => stopping ? undefined : onTurnEnd(...args)),
-    onPending: requestDrain, onError: report, onLogCorruption, machineRow, cloneRoute })
+    onPending: requestDrain, onError: report, onLogCorruption, machineRow, cloneRoute,
+    judgeLimitWait: (botId, options) => transport.judgeLimitWait(botId, options) })
   const capture = (method, input) => conversation?.captureReceipt(method, input)
   const messenger = Object.assign(Object.create(legacy), {
     sendmessage(input, options) {

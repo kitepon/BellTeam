@@ -34,7 +34,7 @@ export function remoteSeatNotStarted(error, deliveryId, botId) {
 export const RATE_LIMIT_WAIT = 'BOT_RATE_LIMIT_WAIT' // execution error code, effect=not_started, resetAt ISO string
 const MAX_WAIT_MS = 6 * 60 * 60 * 1000 // unknown/too-far resetAt re-asks once per 6 h; execution answers the wait again if still limited
 export class DurableMessageReceipts extends BellTeamMessenger {
-  constructor({ root, dispatch, onPending = () => {}, onError = error => console.error(error), onLogCorruption = null, machineRow = null, deferred = () => false, cloneRoute = null, cloneRouteDeadlineMs, ...options }) {
+  constructor({ root, dispatch, onPending = () => {}, onError = error => console.error(error), onLogCorruption = null, machineRow = null, deferred = () => false, cloneRoute = null, cloneRouteDeadlineMs, judgeLimitWait = null, judgeLimitWaitMs = 1000, ...options }) {
     const logPath = options.logPath ?? join(root, 'logs/direct-messages.jsonl')
     // log-append.md: the parent's reads report an isolated bad line to diagnostics, not only stderr.
     super({ ...options, logPath, // a471-reply-bubble-not-found: the parent holds the machine stream, so its store reads a me-<seq>-<part> row (reply / forward of a seat's bubble).
@@ -51,6 +51,8 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     this.executionSources = new Map()
     this.childRecords = new WeakSet()
     this.backoff = new Map() // deliveryId, or clone lane botId#cloneId -> { failures, notBefore }; memory only, a restart tries once
+    this.judgeLimitWait = judgeLimitWait
+    this.judgeLimitWaitMs = judgeLimitWaitMs
     this.cloneRoute = cloneRoute
     this.cloneRouteDeadlineMs = cloneRouteDeadlineMs
     this.toMain = new Map() // deliveryId -> the definite main answer; the row then belongs to the main lane
@@ -111,8 +113,23 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     const record = { ...this.record({ deliveryId, from, target, message, images, imageAssets: [...imageAssets, ...(copied?.assets ?? [])], fileAssets,
       delivery: target === 'user' ? 'delivered' : 'queued', label, replyTo: reply, origin: origin?.origin }), durable_receipt: true }
     if (input.executionSource) this.executionSources.set(deliveryId, input.executionSource)
-    try { return await this.saveReceipt(record) }
+    let receipt
+    try { receipt = await this.saveReceipt(record) }
     catch (error) { this.executionSources.delete(deliveryId); throw error }
+    // limit-wait.md "Part 2": only a Bot sender reads this, to ask somebody else in time.
+    if (receipt.delivery !== 'queued' || !this.bots.has(from)) return receipt
+    const waiting = await this.limitWaitOf(target, cloneId)
+    return waiting ? { ...receipt, waiting: { code: RATE_LIMIT_WAIT, resetAt: waiting.resetAt ?? null } } : receipt
+  }
+
+  // Asked after the save and bounded: a failed or slow judge leaves the plain queued answer.
+  async limitWaitOf(botId, cloneId) {
+    if (!this.judgeLimitWait) return null
+    let timer
+    const late = new Promise(resolve => { timer = setTimeout(resolve, this.judgeLimitWaitMs, null) })
+    try { return await Promise.race([this.judgeLimitWait(botId, { cloneId }), late]) }
+    catch { return null }
+    finally { clearTimeout(timer) }
   }
 
   // A label only: an unavailable clone list leaves the row unnumbered and never refuses the send.
