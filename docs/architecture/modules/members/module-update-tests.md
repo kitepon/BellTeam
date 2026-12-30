@@ -21,7 +21,7 @@
 3. **Bot claim**：同tuple二要求→成功snapshot一つ/もう一つnull、保存消化一回。古revision/nextRunAt・disabled・未到来・不正ranAtは発行0。全4種類の次回計算は既normalizeを使い、発行でrevision増加0。
 4. **編集交差**：list後の同内容再設定でも新revisionを保持。claim後編集は新予定を残す。削除・Bot退役後に古claimや空予定読取がdirectoryを再作成しない。退役との直列化を同じwriterで確認。
 5. **切断点**：claim保存失敗、保存完了後応答喪失、claim返却後/発行前、親発行後/結果前で停止。保存失敗/応答不明は発行0、発行済みunknownは再送0。次tick/再attachで消化済み回を復元発行しない。未配送許容はRoot固定方針に従う。
-6. **停止/手動**：claim前pausedは保存0/発行0。claim後停止世代変更は発行0。prepareResumeは対象時刻以下だけskip、lastRunAtと新revisionを保持。手動runはnextRunAt/enabledを変えない。
+6. **停止/手動**：claim前pausedは保存0/発行0。claim後停止世代変更は発行0。prepareResumeは対象時刻以下の反復予定だけskip（`once`は残る）、lastRunAtと新revisionを保持。手動runはnextRunAt/enabledを変えない。
 7. **drain**：新rootはnot_accepted、旧要求のeffect結果/session保存は通す。背景削除も追跡し、未終端ならquiesced0。期限超過→旧resume/次writer0。送信後断線はunknown/再送0。
 8. **生成**：空/日本語/改行付き短期記憶、未設定profile、長文のbytesを現版と照合。previous保存成功→指示失敗でもprevious保持。Owner保存成功→global失敗でも正本保持、成功へ丸めない。
 
