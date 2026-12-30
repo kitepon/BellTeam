@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Controleer de notatie van de instellingswijziging.",
   "backgroundAgent.harnessInvalid": "Kies een beschikbare harness.",
   "backgroundAgent.modelInvalid": "Kies een model dat met deze harness beschikbaar is.",
+  "backgroundAgent.modelUnavailable": "Het abonnement van je account bevat dit model niet. De vorige keuze blijft behouden.",
+  "backgroundAgent.modelRefused": "Het abonnement van je account bevat het opgeslagen model niet, dus er worden geen samenvattingen geschreven. Kies een ander model.",
   "backgroundAgent.effortInvalid": "Kies een inspanningsniveau dat met dit model beschikbaar is.",
   "backgroundAgent.revisionConflict": "De instellingen zijn gewijzigd. Laad ze opnieuw om ze te controleren.",
   "backgroundAgent.modelsUnavailable": "De modellijst kan niet worden gecontroleerd. Er is niets opgeslagen.",

@@ -95,6 +95,8 @@ flowchart LR
 | conversation (N102) | save, then `judgeLimitWait` with a short bound; `waiting` on the queued answer |
 | integration (Molly) | pass `waiting` through the seat send answer if it drops unknown keys |
 | Web / Apple / Windows / Android | show `limitWait` |
-| integration (Molly, `f5-molly-release-held`) | call `releaseRateLimitWait` on those two saves. Tests: several held messages, change the model, all arrive in saved order; change to a model that is also limited, all stay queued with the new `resetAt`. |
+| integration (Molly, `f5-molly-release-held`) | `releaseHeldOnSave` (`src/limit-wait-release.mjs`) calls `releaseRateLimitWait` on those two saves: the registry's change notice (a member whose harness, model or effort differs from the last one seen) and the saved fallback list. |
+
+A held message is not in the queue list (`GET /api/queue`, `list_queued_messages`) on purpose: that list is what execution has handed to Aiterm, and a held message was refused before that (`effect: 'not_started'`). It waits as a `queued` receipt in the direct log.
 
 Check: one profile with `gemini-4-neon-high` falls back; one member without a usable fallback shows `limitWait`; the first message to a limited member carries `resetAt`; an unrelated list does not change `resetAt`; a file with both spellings still loads; a seat hibernated under the old name keeps its conversation.

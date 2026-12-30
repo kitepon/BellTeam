@@ -73,6 +73,7 @@ import { SecretRequests, secretCompletionMessage } from './secret-requests.mjs'
 import { OwnerQuestions, ownerAnswerMessage } from './owner-questions.mjs'
 import { MachineStream } from './machine-stream.mjs'
 import { IdleSessions } from './idle-sessions.mjs'
+import { releaseHeldOnSave } from './limit-wait-release.mjs'
 import { memoryPressure } from './memory-pressure.mjs'
 import { createNotifications } from './usage/notifications.mjs'
 import { createNotificationsProcess } from './notifications-process.mjs'
@@ -664,6 +665,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const accounts = execution?.accounts ?? null
   // durable-receipt.md "Rate-limit wait": a limit ending early (slot freed, Owner reset, login) re-asks the held deliveries once; a still-limited one answers the wait again.
   accounts?.watch?.(() => directMessages.receipts.releaseRateLimitWait())
+  // limit-wait.md: so does a member's saved harness, model or effort (that member) and a saved fallback list (everyone).
+  releaseHeldOnSave({ bots, settings: usage?.settings, receipts: directMessages.receipts })
   const harnessAuth = usage?.harnessAuth ?? new HarnessAuth({ bots, client: transport.client, accounts })
   let pollTimer = null, pollWork = null
   const pollConversation = () => {

@@ -6,6 +6,7 @@ import { isSupportedServerURL } from './server-address.mjs'
 import { writeAtomic } from './json-file.mjs'
 import { CLI_IDS } from './usage/harness-cli-notice.mjs'
 import { message } from './usage/messages.mjs'
+import { antigravityModelId } from './antigravity-model-id.mjs'
 
 const features = [
   { id: 'routing', title: message('feature.routing.title'), fields: [{ key: 'apiKey', label: message('feature.routing.apiKey'), secret: true }] },
@@ -261,10 +262,20 @@ function fallbackPatternsValid(patterns) {
       && (!Object.hasOwn(step, 'reasoningEffort') || fallbackText(step.reasoningEffort, 50))))
 }
 
+const sameFallbackHome = (previous, home) => previous.harness === home.harness && previous.model === home.model
+  && (previous.reasoningEffort === undefined || home.reasoningEffort === undefined || previous.reasoningEffort === home.reasoningEffort)
+
 function overlappingFallbackHome(patterns) {
-  return patterns.some(({ steps: [home] }, index) => patterns.slice(0, index).some(({ steps: [previous] }) =>
-    previous.harness === home.harness && previous.model === home.model
-    && (previous.reasoningEffort === undefined || home.reasoningEffort === undefined || previous.reasoningEffort === home.reasoningEffort)))
+  return patterns.some(({ steps: [home] }, index) => patterns.slice(0, index).some(({ steps: [previous] }) => sameFallbackHome(previous, home)))
+}
+
+// limit-wait.md "Part 1": an old Antigravity `<family>-<effort>` name is read as that pair.
+export function canonicalFallbackPatterns(patterns) {
+  return patterns.map(({ steps }) => ({ steps: steps.map(step => {
+    if (step.harness !== 'antigravity') return step
+    const { model, reasoningEffort } = antigravityModelId(step.model, step.reasoningEffort)
+    return { harness: step.harness, model, ...(reasoningEffort === undefined ? {} : { reasoningEffort }) }
+  }) }))
 }
 
 export function rateLimitFallbackInputValid(input) {
@@ -299,7 +310,11 @@ export class RateLimitFallbackSettings {
       this.error = rateLimitFallbackError('RATE_LIMIT_FALLBACK_STATE_INVALID', 500)
       return
     }
-    this.record = record
+    // A file saved with both spellings of one home still loads: the first of the two lists wins.
+    const patterns = canonicalFallbackPatterns(record.patterns)
+    const kept = []
+    for (const pattern of patterns) if (!kept.some(({ steps: [previous] }) => sameFallbackHome(previous, pattern.steps[0]))) kept.push(pattern)
+    this.record = { ...record, patterns: kept }
   }
 
   configuration() {
@@ -310,11 +325,12 @@ export class RateLimitFallbackSettings {
   update(input) {
     const run = async () => {
       if (!rateLimitFallbackInputValid(input)) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_INPUT_INVALID')
-      if (overlappingFallbackHome(input.patterns)) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_DUPLICATE_HOME')
+      const patterns = canonicalFallbackPatterns(input.patterns)
+      if (overlappingFallbackHome(patterns)) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_DUPLICATE_HOME')
       const current = this.configuration()
       if (input.expectedRevision !== current.revision) throw rateLimitFallbackError('RATE_LIMIT_FALLBACK_REVISION_CONFLICT', 409)
-      if (isDeepStrictEqual(input.patterns, current.patterns)) return current
-      const record = { revision: randomUUID(), patterns: structuredClone(input.patterns) }
+      if (isDeepStrictEqual(patterns, current.patterns)) return current
+      const record = { revision: randomUUID(), patterns: structuredClone(patterns) }
       try {
         await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
         await writeAtomic(this.path, { schema: fallbackSchema, ...record })

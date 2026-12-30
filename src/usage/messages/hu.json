@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Ellenőrizze a beállításmódosítás formátumát.",
   "backgroundAgent.harnessInvalid": "Válasszon elérhető harnesst.",
   "backgroundAgent.modelInvalid": "Válasszon az adott harnesshez elérhető modellt.",
+  "backgroundAgent.modelUnavailable": "A fiókod csomagja nem tartalmazza ezt a modellt. A korábbi választás marad érvényben.",
+  "backgroundAgent.modelRefused": "A fiókod csomagja nem tartalmazza a mentett modellt, ezért nem készülnek összefoglalók. Válassz másik modellt.",
   "backgroundAgent.effortInvalid": "Válasszon az adott modellhez elérhető effort szintet.",
   "backgroundAgent.revisionConflict": "A beállítások megváltoztak. Töltse be újra, és ellenőrizze őket.",
   "backgroundAgent.modelsUnavailable": "A modellek listája nem ellenőrizhető. Nem történt mentés.",

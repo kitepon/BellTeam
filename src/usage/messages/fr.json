@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Vérifiez le format de la modification des paramètres.",
   "backgroundAgent.harnessInvalid": "Choisissez un harness disponible.",
   "backgroundAgent.modelInvalid": "Choisissez un modèle disponible pour ce harness.",
+  "backgroundAgent.modelUnavailable": "L’abonnement de votre compte n’inclut pas ce modèle. Le choix précédent est conservé.",
+  "backgroundAgent.modelRefused": "L’abonnement de votre compte n’inclut pas le modèle enregistré : aucun résumé n’est rédigé. Choisissez un autre modèle.",
   "backgroundAgent.effortInvalid": "Choisissez un niveau d'effort disponible pour ce modèle.",
   "backgroundAgent.revisionConflict": "Les paramètres ont été modifiés. Rechargez-les pour les vérifier.",
   "backgroundAgent.modelsUnavailable": "Impossible de vérifier la liste des modèles. Rien n'a été enregistré.",

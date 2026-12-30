@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Periksa format perubahan pengaturan.",
   "backgroundAgent.harnessInvalid": "Pilih harness yang tersedia.",
   "backgroundAgent.modelInvalid": "Pilih model yang tersedia untuk harness ini.",
+  "backgroundAgent.modelUnavailable": "Paket akun Anda tidak mencakup model ini. Pilihan sebelumnya tetap dipakai.",
+  "backgroundAgent.modelRefused": "Paket akun Anda tidak mencakup model yang tersimpan, sehingga ringkasan tidak ditulis. Pilih model lain.",
   "backgroundAgent.effortInvalid": "Pilih tingkat upaya yang tersedia untuk model ini.",
   "backgroundAgent.revisionConflict": "Pengaturan telah berubah. Muat ulang dan periksa.",
   "backgroundAgent.modelsUnavailable": "Daftar model tidak dapat diperiksa. Belum disimpan.",

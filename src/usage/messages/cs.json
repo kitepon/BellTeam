@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Zkontrolujte formát změny nastavení.",
   "backgroundAgent.harnessInvalid": "Vyberte dostupný harness.",
   "backgroundAgent.modelInvalid": "Vyberte model dostupný pro tento harness.",
+  "backgroundAgent.modelUnavailable": "Tarif vašeho účtu tento model nezahrnuje. Zůstává předchozí volba.",
+  "backgroundAgent.modelRefused": "Tarif vašeho účtu nezahrnuje uložený model, takže se souhrny nepíší. Vyberte jiný model.",
   "backgroundAgent.effortInvalid": "Vyberte úsilí (effort) dostupné pro tento model.",
   "backgroundAgent.revisionConflict": "Nastavení se změnilo. Načtěte je znovu a zkontrolujte.",
   "backgroundAgent.modelsUnavailable": "Seznam modelů nelze ověřit. Nic nebylo uloženo.",

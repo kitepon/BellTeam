@@ -14,6 +14,7 @@ import { createUsageChannelDispatcher } from '../src/usage/channel-dispatcher.mj
 import { createUsageChildChannel, createUsageParentChannel } from '../src/usage/channel.mjs'
 import { createUsageFacade } from '../src/usage/facade.mjs'
 import { createUsageApi } from '../src/usage/http-api.mjs'
+import { usageResultValid } from '../src/usage/process-results.mjs'
 
 const owner = { kind: 'owner', botId: null }
 const system = { kind: 'system', botId: null }
@@ -166,4 +167,20 @@ test('gemini-web is a home only, saved by the developer distribution only', asyn
   assert.equal((await patch(false, [series()])).status, 200)
   assert.equal(saved.length, 2)
   assert.equal(rateLimitFallbackRecordValid({ revision: '00000000-0000-4000-8000-000000000000', patterns: [series(gemini)] }), true)
+})
+
+test('old Antigravity names are read and saved as family and effort; a file with both spellings loads', async t => {
+  const root = await temporaryRoot(t)
+  const service = new RateLimitFallbackSettings({ root })
+  await service.initialize()
+  const old = { harness: 'antigravity', model: 'gemini-4-neon-high' }
+  const family = { harness: 'antigravity', model: 'gemini-4-neon', reasoningEffort: 'high' }
+  const saved = await service.update({ expectedRevision: null, patterns: [series(old)] })
+  assert.deepEqual(saved.patterns[0].steps[0], family)
+  assert.equal(usageResultValid('settings.updateRateLimitFallback', saved, { expectedRevision: null, patterns: [series(old)] }), true)
+  await assert.rejects(service.update({ expectedRevision: saved.revision, patterns: [series(old), series(family)] }), { code: 'RATE_LIMIT_FALLBACK_DUPLICATE_HOME' })
+  await writeFile(service.path, JSON.stringify({ schema: 'bellteam.rate-limit-fallback.v1', revision: saved.revision, patterns: [series(old), { steps: [family] }] }))
+  const restored = new RateLimitFallbackSettings({ root })
+  await restored.initialize()
+  assert.deepEqual(restored.configuration().patterns, saved.patterns)
 })

@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Provjerite format promjene postavki.",
   "backgroundAgent.harnessInvalid": "Odaberite dostupan harness.",
   "backgroundAgent.modelInvalid": "Odaberite model dostupan za ovaj harness.",
+  "backgroundAgent.modelUnavailable": "Plan vašeg računa ne uključuje ovaj model. Zadržan je prethodni odabir.",
+  "backgroundAgent.modelRefused": "Plan vašeg računa ne uključuje spremljeni model pa se sažeci ne pišu. Odaberite drugi model.",
   "backgroundAgent.effortInvalid": "Odaberite effort dostupan za ovaj model.",
   "backgroundAgent.revisionConflict": "Postavke su promijenjene. Ponovno ih učitajte i provjerite.",
   "backgroundAgent.modelsUnavailable": "Popis modela nije moguće provjeriti. Ništa nije spremljeno.",

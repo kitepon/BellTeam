@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Controlla il formato della modifica delle impostazioni.",
   "backgroundAgent.harnessInvalid": "Scegli un harness disponibile.",
   "backgroundAgent.modelInvalid": "Scegli un modello disponibile con questo harness.",
+  "backgroundAgent.modelUnavailable": "Il piano del tuo account non include questo modello. La scelta precedente resta invariata.",
+  "backgroundAgent.modelRefused": "Il piano del tuo account non include il modello salvato, quindi i riepiloghi non vengono scritti. Scegli un altro modello.",
   "backgroundAgent.effortInvalid": "Scegli un livello di impegno disponibile con questo modello.",
   "backgroundAgent.revisionConflict": "Le impostazioni sono state modificate. Ricaricale per verificarle.",
   "backgroundAgent.modelsUnavailable": "Impossibile verificare l'elenco dei modelli. Non è stato salvato nulla.",

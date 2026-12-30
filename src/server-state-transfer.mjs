@@ -348,14 +348,8 @@ export async function prepareServerStateRuntime({ root, privateRoot = join(root,
     await rename(stagedHome, home)
     await syncDirectory(dirname(stagedHome)); await syncDirectory(root)
   } else await directory(home)
-  const info = await lstat(privateRoot), receipt = join(privateRoot, '.prepared.json')
-  const expected = { schema: 'bellteam.state-directory.v2', device: String(info.dev), inode: String(info.ino) }
-  if (await exists(receipt)) {
-    const saved = await useFile(await regular(receipt), async file => JSON.parse(await file.readFile('utf8')))
-    if (JSON.stringify(saved) !== JSON.stringify(expected)) throw failure('SERVER_STATE_PREPARE_CHANGED')
-    return { status: 'already-prepared' }
-  }
-  await writeRecord(receipt, expected)
+  // Older releases refuse a stale receipt; with it gone they write their own.
+  await rm(join(privateRoot, '.prepared.json'), { force: true })
   return { status: 'prepared' }
 }
 

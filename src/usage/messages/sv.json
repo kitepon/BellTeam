@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Kontrollera formatet på inställningsändringen.",
   "backgroundAgent.harnessInvalid": "Välj en tillgänglig harness.",
   "backgroundAgent.modelInvalid": "Välj en modell som är tillgänglig för den här harnessen.",
+  "backgroundAgent.modelUnavailable": "Ditt kontos abonnemang omfattar inte den här modellen. Det tidigare valet behålls.",
+  "backgroundAgent.modelRefused": "Ditt kontos abonnemang omfattar inte den sparade modellen, så inga sammanfattningar skrivs. Välj en annan modell.",
   "backgroundAgent.effortInvalid": "Välj en effort som är tillgänglig för den här modellen.",
   "backgroundAgent.revisionConflict": "Inställningarna har ändrats. Läs in dem igen och kontrollera.",
   "backgroundAgent.modelsUnavailable": "Det går inte att kontrollera modelllistan. Ingenting sparades.",

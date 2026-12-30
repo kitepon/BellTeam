@@ -117,7 +117,7 @@ test('usage writer publishes the same record before apply, preserves the seven s
   const prior = await readFile(join(f.root, 'shared/tools/bellteam-settings/settings.json'), 'utf8')
   const saved = await f.facade.settings.updateBackgroundAgent(initial, { usageContext: owner })
   assert.deepEqual(await f.facade.settings.backgroundAgentConfiguration(), saved)
-  assert.deepEqual(f.effects.map(row => row.method), ['backgroundAgent.models', 'backgroundAgent.changed'])
+  assert.deepEqual(f.effects.map(row => row.method), ['backgroundAgent.models', 'backgroundAgent.probe', 'backgroundAgent.changed'])
   assert.equal(f.facade.settings.list().length, 6)
   assert.equal(await readFile(join(f.root, 'shared/tools/bellteam-settings/settings.json'), 'utf8'), prior)
   await assert.rejects(f.facade.settings.updateBackgroundAgent({ ...initial, expectedRevision: saved.revision }, { usageContext: bot }), { code: 'USAGE_ACTOR_FORBIDDEN', status: 403 })
@@ -135,6 +135,10 @@ test('closed parent effects bind harness and saved selection to the authenticate
   assert.equal(usageEffectResultValid('backgroundAgent.models', [{ ...models[0], private: 'value' }]), false)
   const configuration = { revision: '11111111-1111-4111-8111-111111111111', selection: { harness: initial.harness, model: initial.model, reasoningEffort: initial.reasoningEffort } }
   assert.equal(usageEffectValid('backgroundAgent.changed', { configuration }, context, initial), true)
+  assert.equal(usageEffectValid('backgroundAgent.probe', configuration.selection, context, initial), true)
+  assert.equal(usageEffectValid('backgroundAgent.probe', { ...configuration.selection, model: 'other' }, context, initial), false)
+  assert.equal(usageEffectResultValid('backgroundAgent.probe', { refused: true }), true)
+  assert.ok(!usageEffectResultValid('backgroundAgent.probe', null))
   assert.equal(usageEffectValid('backgroundAgent.changed', { configuration: { ...configuration, selection: { ...configuration.selection, model: 'other' } } }, context, initial), false)
   assert.equal(usageResultValid('settings.updateBackgroundAgent', configuration, initial), true)
   assert.equal(usageResultValid('settings.updateBackgroundAgent', { ...configuration, selection: { ...configuration.selection, model: 'other' } }, initial), false)
@@ -215,4 +219,36 @@ test('corrupt background record does not stop other usage settings or initialize
   await assert.rejects(service.request('settings.backgroundAgent', {}, owner), { code: 'BACKGROUND_AGENT_STATE_INVALID' })
   assert.equal(await readFile(path, 'utf8'), '{broken')
   await service.quiesce(); service.close()
+})
+
+test('a plan-refused selection keeps the previous choice; a missing or failing probe saves; the same choice is not probed', async t => {
+  const root = await rootFor(t), probed = []
+  let answer = async () => ({ refused: false })
+  const service = new BackgroundAgentSettings({ root, models: async () => models, probe: selection => { probed.push(selection); return answer() } })
+  await service.initialize()
+  const saved = await service.update(initial)
+  await service.update({ ...initial, expectedRevision: saved.revision })
+  assert.equal(probed.length, 1)
+  const other = { ...initial, model: 'synthetic-no-effort', reasoningEffort: '' }
+  answer = async () => ({ refused: true })
+  await assert.rejects(service.update({ ...other, expectedRevision: saved.revision }), { code: 'BACKGROUND_AGENT_MODEL_UNAVAILABLE', status: 400 })
+  assert.deepEqual(service.configuration(), saved)
+  answer = async () => { throw new Error('USAGE_EFFECT_INVALID') }
+  assert.equal((await service.update({ ...other, expectedRevision: saved.revision })).selection.model, other.model)
+})
+
+test('GET /api/settings shows the notice only while the saved revision is the refused one, in the app language', async t => {
+  const f = await connected(t)
+  const saved = await f.facade.settings.updateBackgroundAgent(initial, { usageContext: owner })
+  let refused = null
+  const api = createUsageApi({ settings: f.facade.settings, captureUsageContext: () => owner, backgroundSummary: { refusedRevision: () => refused } })
+  const server = createServer((request, response) => api(request, response, new URL(request.url, 'http://localhost')))
+  server.listen(0, '127.0.0.1'); await once(server, 'listening')
+  t.after(() => new Promise(resolve => server.close(resolve)))
+  const get = () => fetch(`http://127.0.0.1:${server.address().port}/api/settings`, { headers: { 'accept-language': 'en' } }).then(r => r.json())
+  assert.equal((await get()).backgroundAgentNotice, undefined)
+  refused = saved.revision
+  assert.match((await get()).backgroundAgentNotice, /Choose another model/u)
+  refused = 'an-older-revision'
+  assert.equal((await get()).backgroundAgentNotice, undefined)
 })

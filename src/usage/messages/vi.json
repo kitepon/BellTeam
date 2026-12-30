@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Hãy kiểm tra định dạng thay đổi cài đặt.",
   "backgroundAgent.harnessInvalid": "Hãy chọn harness khả dụng.",
   "backgroundAgent.modelInvalid": "Hãy chọn model khả dụng cho harness này.",
+  "backgroundAgent.modelUnavailable": "Gói tài khoản của bạn không bao gồm mô hình này. Lựa chọn trước đó được giữ nguyên.",
+  "backgroundAgent.modelRefused": "Gói tài khoản của bạn không bao gồm mô hình đã lưu nên không có bản tóm tắt nào được viết. Hãy chọn mô hình khác.",
   "backgroundAgent.effortInvalid": "Hãy chọn mức nỗ lực khả dụng cho model này.",
   "backgroundAgent.revisionConflict": "Cài đặt đã thay đổi. Hãy tải lại và kiểm tra.",
   "backgroundAgent.modelsUnavailable": "Không thể kiểm tra danh sách model. Chưa lưu.",

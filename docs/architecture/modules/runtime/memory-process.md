@@ -30,7 +30,7 @@ flowchart LR
 
 固定release entryは `/run/bellteam-memory-code/SHA/payload/src/run-memory-runtime.mjs`、builtinは同imageのentry。コードだけのRO viewは既private volumeのmemory-code subpath、root directory0555/file0444。installation/manifestはprivate memory/releases/SHAに残し、root installerの正式検証receipt・完全inventory・platform/Node26/protocol1/Biscuit実互換を親1001で確認。codeだけ残った未完installは選べない。DB/WAL/本文/資格をviewへ載せない。初回view mountは通常image導入時、以後の版追加は同volume内。
 
-`prepareServerStateRuntime`は初回と既prepared再開の両方でprivate volume直下の`memory-code`だけをroot:root/0555へ準備する。symlinkを拒否し、既archive内容へ再帰chown/chmodしない。private rootのroot:1001/0750と既採用receiptは保つ。`stateWriterPlan`は通常viewが存在する場合に限り、既stateと同じvolumeの固定subpath/RO/nocopyを検査する。view無しの旧構成を受け付け、別volume・RW・別subpath・重複を拒否する。writer探索は既state volumeを共有し、新しい保存rootを増やさない。
+`prepareServerStateRuntime`は初回と既prepared再開の両方でprivate volume直下の`memory-code`だけをroot:root/0555へ準備する。symlinkを拒否し、既archive内容へ再帰chown/chmodしない。private rootのroot:1001/0750は保つ。`stateWriterPlan`は通常viewが存在する場合に限り、既stateと同じvolumeの固定subpath/RO/nocopyを検査する。view無しの旧構成を受け付け、別volume・RW・別subpath・重複を拒否する。writer探索は既state volumeを共有し、新しい保存rootを増やさない。
 
 replaceはprepare後に新受付を閉じ、既全requestの元結果/例外検査と**実OS/stdio close**まで60秒待つ。未終端ならbusyで旧sourceを開き、既子をkill/再送せず新版0。終端後もう一度固定版を確認し、新版entryの無作用probe→private memory-release.jsonの原子的採用→新規処理を開く。失敗は旧record/sourceへ戻し、Failed selection rollback enters shared lifecycle backoff and rereads normal adoption before reopening. データsnapshotは巻き戻さない。closeは準備/採用中の操作と全所有子を待ち、完了後新子を起こさない。
 

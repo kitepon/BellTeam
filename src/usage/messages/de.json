@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Bitte prüfen Sie das Format der Einstellungsänderung.",
   "backgroundAgent.harnessInvalid": "Bitte wählen Sie ein verfügbares Harness.",
   "backgroundAgent.modelInvalid": "Bitte wählen Sie ein mit diesem Harness verfügbares Modell.",
+  "backgroundAgent.modelUnavailable": "Der Tarif deines Kontos enthält dieses Modell nicht. Die bisherige Auswahl bleibt bestehen.",
+  "backgroundAgent.modelRefused": "Der Tarif deines Kontos enthält das gespeicherte Modell nicht, daher werden keine Zusammenfassungen erstellt. Wähle ein anderes Modell.",
   "backgroundAgent.effortInvalid": "Bitte wählen Sie einen mit diesem Modell verfügbaren Aufwand.",
   "backgroundAgent.revisionConflict": "Die Einstellungen wurden geändert. Bitte laden Sie sie neu und prüfen Sie sie.",
   "backgroundAgent.modelsUnavailable": "Die Modellliste kann nicht abgerufen werden. Es wurde nichts gespeichert.",

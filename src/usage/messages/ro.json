@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Verificați formatul modificării setărilor.",
   "backgroundAgent.harnessInvalid": "Alegeți un harness disponibil.",
   "backgroundAgent.modelInvalid": "Alegeți un model disponibil pentru acest harness.",
+  "backgroundAgent.modelUnavailable": "Abonamentul contului dvs. nu include acest model. Se păstrează alegerea anterioară.",
+  "backgroundAgent.modelRefused": "Abonamentul contului dvs. nu include modelul salvat, așa că nu se scriu rezumate. Alegeți alt model.",
   "backgroundAgent.effortInvalid": "Alegeți un effort disponibil pentru acest model.",
   "backgroundAgent.revisionConflict": "Setările au fost modificate. Reîncărcați și verificați.",
   "backgroundAgent.modelsUnavailable": "Lista de modele nu poate fi verificată. Nu s-a salvat nimic.",

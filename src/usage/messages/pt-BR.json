@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Verifique o formato da alteração de configuração.",
   "backgroundAgent.harnessInvalid": "Escolha um harness disponível.",
   "backgroundAgent.modelInvalid": "Escolha um modelo disponível neste harness.",
+  "backgroundAgent.modelUnavailable": "O plano da sua conta não inclui este modelo. A escolha anterior foi mantida.",
+  "backgroundAgent.modelRefused": "O plano da sua conta não inclui o modelo salvo, por isso os resumos não são escritos. Escolha outro modelo.",
   "backgroundAgent.effortInvalid": "Escolha um nível de esforço disponível neste modelo.",
   "backgroundAgent.revisionConflict": "As configurações foram alteradas. Recarregue para conferir.",
   "backgroundAgent.modelsUnavailable": "Não foi possível verificar a lista de modelos. Nada foi salvo.",
