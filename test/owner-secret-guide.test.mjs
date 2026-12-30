@@ -1,3 +1,5 @@
+import { Writable } from 'node:stream'
+import { finished } from 'node:stream/promises'
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -103,8 +105,12 @@ test('internal null injection, sources, export, recent, request receipts, disk a
     const outside = [await internal.messagePage(kind, id, pageUrl('limit=200')),
       await views.timeline(kind, id), sources.map(source => source.snapshot()), recentTimeline(sources)]
     let status, body
-    const response = { writeHead(value) { status = value }, end(value) { body = JSON.parse(value) } }
+    const chunks = []
+    const response = new Writable({ write(chunk, _encoding, done) { chunks.push(chunk); done() } })
+    response.writeHead = value => { status = value }
     await api({ method: 'GET' }, response, new URL(`http://fixture/api/${kind}/${id}/export`))
+    await finished(response)
+    body = JSON.parse(Buffer.concat(chunks).toString())
     assert.equal(status, 200); outside.push(body)
     assert.doesNotMatch(JSON.stringify(outside), /ownerGuide|fixture-only/)
   }
