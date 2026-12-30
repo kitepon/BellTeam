@@ -411,12 +411,12 @@ stateDiagram-v2
 - 会話の行は `UIHostingConfiguration` のセルで、環境値を引き継がない。`openWorkspacePath` は `ConversationView` が行の中身へ明示的に渡す（渡さないと本文のパスがリンクにならない。build 241 の不具合）。
 - `rail=right` は `WorkspacePanelView(rail:)` がパネル URL のクエリへ足す（iPad のみ。サーバー側が無視しても害は無い）。
 - 状態は `WorkspacePanelView.Phase`（読込中・表示・失敗＋理由＋再試行）だけ。失敗は ticket 取得の通信・応答不正・WebView の読込失敗で、再試行は ticket を取り直す。ディスクに保存する状態は増やさない。
-- 右ペイン（regular幅：Mac・iPad）だけ、表示済みのパネルの画面（WKWebView）を会話ごとに最大2つメモリに残し、同じ会話へ戻った時はticketを取り直さずそのまま出す。iPhoneのsheetは従来どおり。
+- 右ペイン（regular幅：Mac・iPad）だけ、表示済みのパネルの画面（WKWebView）を会話ごとに最大2つメモリに残し、同じ会話へ戻った時はticketを取り直さずそのまま出す。残す時のキーは Bot・ルーム・rail と有効な表示言語（`AppLanguage.locale`）で、言語を変えた後は前の言語で読んだ画面を出さず読み直す（[workspace](../workspace/README.md)「パネルの表示言語」）。iPhoneのsheetは従来どおり。
 
 | 残した画面の状態 | 出来事 | 次 |
 | --- | --- | --- |
 | なし | パネルを開き、本体がHTTP 400未満で読込を終えた（didFinish） | 残す（3つ目は最後に使ってから一番長い物を捨てる） |
-| あり（画面外） | 同じ会話・rail を開く（path・tab指定なし、または同じ依頼ID `WorkspaceRequest.id`） | そのまま出す。path・tabは依頼IDが使う一度きりの移動で、復元した依頼では読み直さない |
+| あり（画面外） | 同じ会話・rail を同じ表示言語で開く（path・tab指定なし、または同じ依頼ID `WorkspaceRequest.id`） | そのまま出す。path・tabは依頼IDが使う一度きりの移動で、復元した依頼では読み直さない |
 | あり | 新しい依頼IDのpath・tab指定で開く | 捨てて読み込み直す |
 | あり | 読込失敗 | 捨てる（失敗表示と再試行は従来どおり） |
 | あり | WebContent終了 | 捨てて一度だけ読み直す。繰り返すなら失敗表示と再試行 |

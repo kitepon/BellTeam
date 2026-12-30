@@ -63,10 +63,10 @@ struct WorkspacePanelView: View {
 
     private func close() { onClose?() ?? dismiss() }
 
-    private var cacheKey: String { PanelWebCache.key(botId: botId, roomId: roomId, rail: rail) }
-
     private func open() async {
         phase = .loading
+        // Taken before the ticket request, so the key names the language that request carries.
+        let cacheKey = PanelWebCache.key(botId: botId, roomId: roomId, rail: rail)
         guard let origin = store.serverURL else { phase = .failed(String(localized: "接続先が設定されていません")); return }
         if keep, let kept = store.panelCache.panel(for: cacheKey, requestID: requestID, navigates: path != nil || tab != nil) {
             show(kept)
@@ -133,7 +133,8 @@ final class PanelWebCache {
     /// The panel session's own lifetime on the server.
     static let lifetime: TimeInterval = 12 * 60 * 60
 
-    static func key(botId: String?, roomId: String?, rail: String?) -> String { [botId, roomId, rail].map { $0 ?? "" }.joined(separator: "|") }
+    /// The language is part of the key: a page loaded in another one is not shown again (workspace README "パネルの表示言語").
+    static func key(botId: String?, roomId: String?, rail: String?) -> String { [botId, roomId, rail, AppLanguage.locale.identifier].map { $0 ?? "" }.joined(separator: "|") }
 
     /// One page, its web view and its delegate (the web view holds the delegate weakly).
     final class Panel: NSObject, WKNavigationDelegate {
