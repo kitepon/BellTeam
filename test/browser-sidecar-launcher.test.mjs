@@ -8,6 +8,7 @@ import test from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { createPeerCheck } from '../distribution/browser-sidecar/runtime.mjs'
 import { createCdpSidecarDriver } from '../src/browser/drivers.mjs'
+import { EXIT_WITH_LAUNCHER, FAKE_XVFB } from './fixtures/browser/cdp-harness.mjs'
 import { connectWebSocketClient } from '../src/browser/ws-protocol.mjs'
 
 // The real launcher with a fake Chromium and Xvfb: ensure over TCP, then CDP relayed through the launcher to the "browser" on its own loopback.
@@ -22,7 +23,7 @@ for (const stale of [false, true]) test(`sc-ensure-launch sc-relay-refused sc-re
     for (const n of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) symlinkSync('old-container-1234', join(p, n))
   }
   const bin = join(dir, 'bin'); mkdirSync(bin)
-  writeFileSync(join(bin, 'Xvfb'), '#!/bin/sh\nexec sleep 300\n'); chmodSync(join(bin, 'Xvfb'), 0o755)
+  writeFileSync(join(bin, 'Xvfb'), FAKE_XVFB); chmodSync(join(bin, 'Xvfb'), 0o755)
   // Fake Chromium: --user-data-dir=<dir>; writes DevToolsActivePort, serves /json/version and a CDP echo that reports the Host/Origin it saw.
   writeFileSync(join(bin, 'chromium'), `#!/usr/bin/env node
 import { createServer } from 'node:http'
@@ -43,7 +44,7 @@ server.on('upgrade', (req, socket, head) => {
 // Real Chromium exits at once when a Singleton* entry from another host is still there.
 for (const n of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) { try { lstatSync(join(dataDir, n)); process.exit(1) } catch {} }
 server.listen(0, '127.0.0.1', () => writeFileSync(join(dataDir, 'DevToolsActivePort'), server.address().port + '\\n/devtools/browser/fake\\n'))
-setInterval(() => {}, 1000)
+${EXIT_WITH_LAUNCHER}
 `); chmodSync(join(bin, 'chromium'), 0o755)
   const port = await freePort()
   const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {
@@ -80,13 +81,14 @@ setInterval(() => {}, 1000)
 test('sc-ready-timeout a Chromium that never answers /json/version is stopped together with its Xvfb', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'sidecar-notready-')), bin = join(dir, 'bin'); mkdirSync(bin)
   const exe = (name, text) => { writeFileSync(join(bin, name), text); chmodSync(join(bin, name), 0o755) }
-  exe('Xvfb', `#!/bin/sh\necho $$ > ${dir}/xvfb.pid\nexec sleep 300\n`)
+  exe('Xvfb', `#!/bin/sh\necho $$ > ${dir}/xvfb.pid\nwhile kill -0 $PPID 2>/dev/null; do sleep 0.2; done\n`)
   exe('chromium', `#!/usr/bin/env node
 const fs = require('node:fs'), path = require('node:path')
 fs.writeFileSync('${dir}/chromium.pid', String(process.pid))
 const data = process.argv.find(a => a.startsWith('--user-data-dir=')).slice(16)
 const s = require('node:http').createServer((q, r) => { r.writeHead(404); r.end() })
 s.listen(0, '127.0.0.1', () => fs.writeFileSync(path.join(data, 'DevToolsActivePort'), s.address().port + '\\n'))
+${EXIT_WITH_LAUNCHER}
 `)
   const port = await freePort()
   const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {
@@ -126,7 +128,7 @@ test('sc-stale-sweep files nobody took are removed from the sidecar tmp after th
 test('sc-idle-reclaim non-owner slots with zero CDP clients stop after BELLTEAM_BROWSER_IDLE_PROFILE_MS while owner and connected slots stay', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'sidecar-idle-'))
   const bin = join(dir, 'bin'); mkdirSync(bin)
-  writeFileSync(join(bin, 'Xvfb'), '#!/bin/sh\nexec sleep 300\n'); chmodSync(join(bin, 'Xvfb'), 0o755)
+  writeFileSync(join(bin, 'Xvfb'), FAKE_XVFB); chmodSync(join(bin, 'Xvfb'), 0o755)
   writeFileSync(join(bin, 'chromium'), `#!/usr/bin/env node
 import { createServer } from 'node:http'
 import { writeFileSync } from 'node:fs'
@@ -143,7 +145,7 @@ server.on('upgrade', (req, socket, head) => {
   ws?.on('message', text => ws.send(JSON.stringify({ id: JSON.parse(text).id, result: { ok: true } })))
 })
 server.listen(0, '127.0.0.1', () => writeFileSync(join(dataDir, 'DevToolsActivePort'), server.address().port + '\\n/devtools/browser/fake\\n'))
-setInterval(() => {}, 1000)
+${EXIT_WITH_LAUNCHER}
 `); chmodSync(join(bin, 'chromium'), 0o755)
   const port = await freePort()
   const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {

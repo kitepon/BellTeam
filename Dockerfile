@@ -29,7 +29,7 @@ ARG KITETAB_VERSION=0.2.1
 ENV KITETAB_VERSION=${KITETAB_VERSION}
 # The copies npm bundles are not ours to pin, so a fixed glob/minimatch/tar/postcss-selector-parser replaces older ones right after (BugHub security_update CVEs); the script smoke-tests npm and stops the build on failure.
 ARG NPM_BUNDLED_GLOB_VERSION=15.0.2
-ARG NPM_BUNDLED_MINIMATCH_VERSION=11.0.11
+ARG NPM_BUNDLED_MINIMATCH_VERSION=11.0.25
 ARG NPM_BUNDLED_TAR_VERSION=7.5.24
 ARG NPM_BUNDLED_POSTCSS_SELECTOR_PARSER_VERSION=7.1.8
 COPY scripts/patch-npm-bundled.sh /usr/local/share/patch-npm-bundled.sh
