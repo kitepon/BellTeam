@@ -54,7 +54,17 @@ export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new
   let submitted = false // a password was sent to the site
   const result = (end, extra = {}) => ({ end, submitted, ...extra })
   const handoff = reason => result('handoff', { reason })
-  const read = () => readPage(cdp, STATE_EXPR)
+  // An evaluation hangs while a navigation waits for the server, so every limit is on the clock, not on a number of polls.
+  const within = async (promise, ms) => {
+    let timer
+    try { return await Promise.race([promise, new Promise(resolve => { timer = setTimeout(resolve, ms, null) })]) } finally { clearTimeout(timer) }
+  }
+  const read = () => within(readPage(cdp, STATE_EXPR), 1000)
+  const pending = new Set() // requests with no answer yet
+  cdp.onEvent(({ method, params }) => {
+    if (method === 'Network.requestWillBeSent' && ['Document', 'XHR', 'Fetch'].includes(params.type)) pending.add(params.requestId)
+    else if (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') pending.delete(params.requestId)
+  })
   const fields = s => ORDER.filter(k => s[k])
   const loaderId = async () => (await cdp.send('Page.getFrameTree'))?.frameTree?.frame?.loaderId
   const open = async target => {
@@ -65,7 +75,9 @@ export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new
   const next = async (typed, lastDoc) => {
     let quiet = 0
     let seen = null
-    const found = await settlePage({ read, sleep, settleMs, pollMs, accept: s => {
+    let over = false
+    const poll = () => { if (over) throw new Error('BROWSER_SIGN_IN_SETTLED'); return read() }
+    const found = await within(settlePage({ read: poll, sleep, settleMs, pollMs, accept: s => {
       seen = s
       if (!s.ready || s.href === 'about:blank') { quiet = 0; return false }
       const present = fields(s)
@@ -74,7 +86,9 @@ export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new
       // No field: before the first submit the page may still be rendering, so wait the whole settle time.
       quiet += pollMs
       return typed.size > 0 && quiet >= stableMs
-    } })
+    } }).catch(() => null), settleMs)
+    over = true
+    if (!found && typed.size && pending.size) return null // a submit still unanswered has not settled, however unchanged the page looks
     return found ?? (seen?.ready && seen.href !== 'about:blank' ? seen : null)
   }
 
@@ -111,6 +125,7 @@ export async function runSiteLogin({ cdp, url, acquire, alive, sleep = ms => new
         typed.add(kind)
       }
       await cdp.send('Page.bringToFront').catch(() => {})
+      pending.clear()
       if (typed.has('password')) submitted = true
       for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
       const after = await next(typed, state.doc)
