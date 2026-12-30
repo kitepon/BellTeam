@@ -34,6 +34,7 @@
     ".github/workflows/pr-main.yml",
     "scripts/prune-absorbed-branches.sh",
     "test/prune-absorbed-branches.test.mjs",
+    "test/test-runner-hang.test.mjs",
     ".github/workflows/publish-server-image.yml",
     "compose.yaml",
     "distribution/server/compose.aiterm-checkpoint.yaml",
