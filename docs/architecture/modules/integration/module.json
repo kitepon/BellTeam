@@ -28,6 +28,10 @@
       "port": "conversation-read-arm"
     },
     {
+      "module": "conversation",
+      "port": "loop-stall-log"
+    },
+    {
       "module": "lattice",
       "port": "lattice-read-arm"
     },

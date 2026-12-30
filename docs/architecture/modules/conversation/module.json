@@ -13,6 +13,7 @@
     "durable-messages",
     "fork-inquiry",
     "conversation-read-arm",
+    "loop-stall-log",
     "reply-reference",
     "seatStream (cursor, ingest)",
     "call-bridge delivery (/v0/directory, /v0/deliver)"
