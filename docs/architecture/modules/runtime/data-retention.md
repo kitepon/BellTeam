@@ -95,7 +95,7 @@ flowchart LR
   K -->|yes| C["copy every member file (move mode), check"]
   C --> R["family and files read again"]
   R -->|differs| Keep
-  R -->|same| D["delete one member at a time, children and forks first"]
+  R -->|same| D["thread/delete one member at a time, children and forks first"]
 ```
 
 | Contract | Value |
@@ -108,7 +108,8 @@ flowchart LR
 | Before removing | the family is built again from both sources. Another set of members or files, a changed proof (move) or a member newer than the period (delete): `changed`, nothing removed |
 | Removal | only members with a file, children before parents and a fork before its base, so no delete reaches a thread that was not just judged. A thread started under a member between the last read and its delete (seconds; no seat holds the family) is the remaining window |
 | Partial failure | stop at the first failing member; the rest stay with their ancestors and are judged and copied again by the next run. A stored copy is never overwritten |
-| Failure reason | a failed removal leaves its reason in our log with the item id. The CLI's last line is always `Error: failed to delete session`, so removal goes through `thread/delete` on `codex app-server` (Trony's ruling 2026-12-31; its code waits for the auditor's answer) |
+| Removal call | `thread/delete` on an app server of its own, `codex app-server --stdio`: only `initialize`, `initialized` and `thread/delete`, one member at a time in the order above. Never the shared daemon or its control socket: a server that has a thread open deletes it while open (`codex delete` goes through a running daemon) |
+| Failure reason | Only a `result` for the request id is success. An error, 120 s without an answer or an exit without one stops the family; `CODEX_DELETE_FAILED` is logged with the item id, the member id and `error.message` (a thread another process has open answers `already has an active writer`) |
 
 | Family state \ event | listed | copy checked | read again, same | read again, differs | delete fails | Body restart |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -116,9 +117,9 @@ flowchart LR
 | Copying | - | Removing | - | - | - | Present; copied again |
 | Removing | - | - | members leave leaf first; none left: Removed | Present | Present (the remaining members) | Present (the remaining members) |
 
-Test: the real CLI on a scratch `CODEX_HOME`; a stub that removes one file cannot show the cascade. Cases: reverted thread, `.zst` child, database-only child with history rows, fork newer than its base, a refused delete whose reason reaches the log.
+Test: the real CLI on a scratch `CODEX_HOME` (skipped where there is no codex CLI); a stub that removes one file cannot show the cascade. Cases: reverted thread, `.zst` child, database-only child with history rows, fork newer than its base, a thread held open by another process (refused, file kept, reason in the log).
 
-The 62 `SEAT_PROCESS_FAILED` records of the first run (all still present): on a copy of their files and databases, `codex delete` succeeded for all 62. The cause of the run's failure is not established.
+The 62 `SEAT_PROCESS_FAILED` records of the first run (all still present): on a copy of their files and databases, `codex delete` succeeded for all 62. The cause of the run's failure is not established; a thread still open in another process (writer lock, which the copy does not carry) would fail this way, but nothing from the run confirms it.
 
 ### lattice (archived plans)
 

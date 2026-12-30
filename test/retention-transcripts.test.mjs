@@ -35,7 +35,12 @@ async function fixture(t) {
     await file(`bin/${name}`, `#!/bin/sh\necho "${name} $*" >> "$HOME/calls"\n${body}\n`)
     await chmod(join(home, 'bin', name), 0o755)
   }
-  await stub('codex', 'find "$CODEX_HOME" -name "*-$3.jsonl" -delete')
+  await stub('codex', `while read -r line; do
+  n=$(echo "$line" | sed -n 's/^{"id":\\([0-9]*\\).*/\\1/p'); [ -n "$n" ] || continue
+  t=$(echo "$line" | sed -n 's/.*"threadId":"\\([^"]*\\)".*/\\1/p')
+  if [ -n "$t" ]; then echo "delete $t" >> "$HOME/calls"; find "$CODEX_HOME" -name "*-$t.jsonl" -delete; fi
+  echo "{\\"id\\":$n,\\"result\\":{}}"
+done`)
   await stub('agy', 'rm "$HOME/.gemini/antigravity-cli/conversations/$4.db"')
   const path = process.env.PATH
   process.env.PATH = `${join(home, 'bin')}:${path}`
@@ -83,7 +88,7 @@ test('only old records that BellTeam started and no seat holds are removed, per 
     ...[8, 9, 10, 11].map(n => `${agy}/conversations/${id(n)}.db`), `${agy}/brain/${id(8)}/.system_generated`, `${agy}/brain/${id(8)}/image.png`]) if (!await here(join(home, path))) gone.push(path)
   assert.deepEqual(gone, [`.claude/projects/-p/${id(1)}.jsonl`, `.claude/projects/-p/${id(1)}`, rollout(7),
     `${agy}/conversations/${id(8)}.db`, `${agy}/conversations/${id(9)}.db`, `${agy}/brain/${id(8)}/.system_generated`])
-  assert.match(await readFile(join(home, 'calls'), 'utf8'), new RegExp(`codex delete --force ${id(7)}\\nagy conversations clean --yes ${id(8)}`, 'u'))
+  assert.match(await readFile(join(home, 'calls'), 'utf8'), new RegExp(`codex app-server --stdio\\ndelete ${id(7)}\\nagy conversations clean --yes ${id(8)}`, 'u'))
 })
 
 test('a seat record Aiterm cannot read removes nothing', async t => {
@@ -177,7 +182,7 @@ async function codexHome(t) {
   const edge = (parent, child) => sql('state', 'INSERT INTO thread_spawn_edges VALUES (?, ?, ?)', id(parent), id(child), 'closed')
   const list = async (mode = 'delete') => (await handle({ op: 'list', home, root, before: Date.parse('2027-02-01T00:00:00Z'), held: [], mode })).items.filter(item => item.harness === 'codex')
   const remove = item => handle({ op: 'remove', home, item: { ...item, before: Date.parse('2027-02-01T00:00:00Z') } })
-  return { base, rollout, edge, sql, list, remove }
+  return { root, home, base, rollout, edge, sql, list, remove }
 }
 
 test('a Codex family is one item: a reverted thread file and a compressed child are listed, and leave together', { skip }, async t => {
@@ -230,4 +235,31 @@ test('a Codex fork and its base are one item and the fork leaves first; a newer 
   await utimes(fork, old, old)
   assert.equal((await remove(item)).outcome, 'removed')
   assert.deepEqual([await here(base), await here(fork)], [false, false])
+})
+
+test('a refused Codex delete removes nothing and its reason reaches the log', { skip }, async t => {
+  const { root, home, base, rollout } = await codexHome(t)
+  const record = await rollout(1)
+  // Another app server has the thread open, so ours is refused.
+  const holder = spawn('codex', ['app-server', '--stdio'], { env: { ...process.env, HOME: home, CODEX_HOME: base }, stdio: ['pipe', 'pipe', 'ignore'] })
+  t.after(() => holder.kill('SIGKILL'))
+  const resumed = new Promise((resolve, reject) => {
+    let text = ''
+    holder.stdout.on('data', chunk => { text += chunk; const line = text.split('\n').find(line => line.startsWith('{"id":2,')); if (line) resolve(JSON.parse(line)) })
+    holder.on('exit', () => reject(new Error(`holder exited: ${text}`)))
+  })
+  for (const message of [{ id: 1, method: 'initialize', params: { clientInfo: { name: 'holder', version: '1' } } }, { method: 'initialized' }, { id: 2, method: 'thread/resume', params: { threadId: id(1) } }]) holder.stdin.write(`${JSON.stringify(message)}\n`)
+  const answer = await resumed
+  assert.ok(answer.result, JSON.stringify(answer.error))
+
+  const logged = []
+  t.mock.method(console, 'error', line => logged.push(line))
+  const aiterm = { call: async () => ({ structuredContent: { sessions: [], unreadable_sessions: [] } }) }
+  const owner = createTranscriptsRetention({ root, home, aiterm, seat })
+  const [{ item_id: item }] = await owner.list({ before: new Date('2027-02-01T00:00:00Z') })
+  await assert.rejects(owner.remove(item, { mode: 'delete' }), { code: 'RETENTION_CODEX_DELETE_FAILED' })
+  assert.equal(await here(record), true)
+  const line = JSON.parse(logged[0])
+  assert.deepEqual([line.item, line.thread], [item, id(1)])
+  assert.match(line.reason, /active writer/u)
 })

@@ -1,6 +1,6 @@
 // docs/architecture/modules/runtime/data-retention.md "transcripts". Seat side (UID 1000): the only code that reads or removes the
 // AI run records under HOME. Run as a script it takes one JSON request on stdin and writes one JSON reply.
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { lstat, readdir, readFile, rm } from 'node:fs/promises'
@@ -92,7 +92,7 @@ async function sessionMeta(path) {
   return meta
 }
 
-// `codex delete` also removes every descendant thread, so one item is a whole family (data-retention.md "Codex family").
+// Deleting a Codex thread also removes every descendant thread, so one item is a whole family (data-retention.md "Codex family").
 async function codex(home) {
   const files = new Map()
   for (const top of CODEX) {
@@ -176,6 +176,40 @@ async function antigravity(home) {
   return [...families.values()].map(item => ({ ...item, folder: async () => folders.get(item.id) ?? null }))
 }
 
+// `thread/delete` on an app server of our own, over stdio: the same code as `codex delete`, but it returns the reason, and it
+// never goes through the shared daemon, which would delete a thread it has open. Stops at the first thread that is not removed.
+async function deleteThreads(ids, env) {
+  const child = spawn('codex', ['app-server', '--stdio'], { env, stdio: ['pipe', 'pipe', 'ignore'] })
+  const answers = createInterface({ input: child.stdout, crlfDelay: Infinity })[Symbol.asyncIterator]()
+  let failure = null, requests = 0
+  child.on('error', error => { failure = error.message })
+  child.stdin.on('error', () => {}) // an exit shows as the end of the answers
+  const send = message => child.stdin.write(`${JSON.stringify(message)}\n`)
+  const ask = async (method, params) => {
+    const id = ++requests
+    send({ id, method, params })
+    const timer = setTimeout(() => { failure = 'no answer in time'; child.kill('SIGKILL') }, 120_000)
+    try {
+      for (let line = await answers.next(); !line.done; line = await answers.next()) {
+        const answer = JSON.parse(line.value)
+        if (answer.id !== id || answer.method) continue
+        if (answer.result) return
+        throw new Error(answer.error?.message ?? 'no result')
+      }
+      throw new Error(failure ?? 'codex app-server exited without an answer')
+    } finally { clearTimeout(timer) }
+  }
+  let thread = ids[0]
+  try {
+    await ask('initialize', { clientInfo: { name: 'bellteam-retention', version: '1' } })
+    send({ method: 'initialized' })
+    for (thread of ids) await ask('thread/delete', { threadId: thread })
+    return { outcome: 'removed' }
+  } catch (error) {
+    return { outcome: 'failed', thread, reason: String(error.message).slice(0, 500) }
+  } finally { child.kill() }
+}
+
 const operations = {
   async list({ home, root, before, held, mode }) {
     const used = new Set(held), items = [], failed = []
@@ -220,7 +254,7 @@ const operations = {
     if (proof ? now.proof !== proof : now.latest >= item.before) return { outcome: 'changed' }
     const options = { env: { ...process.env, HOME: home, CODEX_HOME: join(home, '.codex') }, timeout: 120_000 }
     // One thread at a time, children and forks first, so no delete reaches a thread that was not judged.
-    if (family) for (const id of family.order) await run('codex', ['delete', '--force', id], options)
+    if (family) return deleteThreads(family.order, options.env)
     else if (item.harness === 'antigravity') {
       for (const id of item.ids) {
         if (await lstat(join(home, AGY, 'conversations', `${id}.db`)).catch(absent)) await run('agy', ['conversations', 'clean', '--yes', id], options)

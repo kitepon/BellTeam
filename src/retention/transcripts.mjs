@@ -43,7 +43,10 @@ export function createTranscriptsRetention({ root, aiterm, home = runtimeHome(),
       return { name: `${item.id}.tar.zst`, stream: tarStream(seat, home, home, files), proof }
     },
     async remove(itemId, { proof }) {
-      return (await seat.call(home, { op: 'remove', home, item: listed.get(itemId), proof })).outcome
+      const { outcome, thread, reason } = await seat.call(home, { op: 'remove', home, item: listed.get(itemId), proof })
+      if (outcome !== 'failed') return outcome
+      console.error(JSON.stringify({ component: 'retention', event: 'CODEX_DELETE_FAILED', item: itemId, thread, reason }))
+      throw failure('RETENTION_CODEX_DELETE_FAILED')
     },
   }
 }
