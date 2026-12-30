@@ -455,8 +455,33 @@ test('grok and cursor run tool-free, one process per run; a tool, a tool list or
     for (const events of bad) { response = answer(events); await assert.rejects(run(pick(harness), '{}'), { code: 'BACKGROUND_SUMMARY_RESULT_INVALID' }) }
     response = answer([], { code: 1, stderr: 'ActionRequiredError: Model unavailable on Plus' })
     await assert.rejects(run(pick(harness), '{}'), { code: 'BACKGROUND_SUMMARY_MODEL_UNAVAILABLE' })
+    response = answer([{ type: 'error', message: 'ActionRequiredError: Model unavailable' }], { code: 1 })
+    await assert.rejects(run(pick(harness), '{}'), { code: 'BACKGROUND_SUMMARY_MODEL_UNAVAILABLE' })
     response = answer([], { code: 1 })
     await assert.rejects(run(pick(harness), '{}'), { code: 'SEAT_PROCESS_FAILED' })
+    const phrase = 'ActionRequiredError: Model unavailable'
+    response = answer([{ type: 'user', message: phrase }], { code: 1, stderr: 'network error' })
+    await assert.rejects(run(pick(harness), phrase), { code: 'SEAT_PROCESS_FAILED' })
   }
   await run.close()
+})
+
+test('a refused model is probed for cursor only and remembered for the current revision until a success or a new one', async () => {
+  let outcome = 'refused', runs = 0
+  const summary = new TeamBackgroundSummary({ configuration: async () => null, readInput: async () => null, run: async () => {
+    runs++
+    if (outcome === 'ok') return '実装中'
+    throw Object.assign(new Error(outcome), { code: outcome === 'refused' ? 'BACKGROUND_SUMMARY_MODEL_UNAVAILABLE' : 'SEAT_PROCESS_FAILED' })
+  } })
+  const selection = { harness: 'cursor', model: 'm', reasoningEffort: '' }
+  assert.equal(await summary.refused({ ...selection, harness: 'grok' }), false); assert.equal(runs, 0)
+  assert.equal(await summary.refused(selection), true); assert.equal(summary.refusedRevision(), null, 'a probe is not a real run')
+  const revision = '00000000-0000-4000-8000-000000000001', options = { signal: new AbortController().signal }
+  summary.configure({ revision, selection })
+  await assert.rejects(summary.summarize(selection, '{}', options, 160)); assert.equal(summary.refusedRevision(), revision)
+  outcome = 'ok'; await summary.summarize(selection, '{}', options, 160); assert.equal(summary.refusedRevision(), null)
+  outcome = 'refused'; await assert.rejects(summary.summarize(selection, '{}', options, 160))
+  summary.configure({ revision: revision.replace(/1$/, '2'), selection }); assert.equal(summary.refusedRevision(), null)
+  outcome = 'failed'; assert.equal(await summary.refused(selection), false)
+  await summary.close()
 })

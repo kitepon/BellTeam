@@ -44,6 +44,17 @@ export class TeamBackgroundSummary {
     // Two lanes (member cards, request labels) so neither starves the other; the worker pool bounds both to two processes.
     this.activeCard = null; this.activeRequest = null; this.cardDraining = null; this.requestDraining = null
     this.closed = false; this.timer = null; this.refreshTimer = null
+    this.refused_ = null
+  }
+  refusedRevision() { return this.refused_ }
+  // current-work.md "Tool-free Grok and Cursor runs": one run on a fixed text with no user data, only Cursor lists models the plan refuses.
+  async refused(selection, { signal } = {}) {
+    if (selection?.harness !== 'cursor' || this.closed) return false
+    try {
+      if (this.enabled() === false) return false
+      await this.run(selection, JSON.stringify({ text: '接続確認', progress: '' }), { signal, purpose: 'work' })
+      return false
+    } catch (error) { return error?.code === 'BACKGROUND_SUMMARY_MODEL_UNAVAILABLE' }
   }
   get draining() {
     return this.cardDraining || this.requestDraining ? Promise.all([this.cardDraining, this.requestDraining]) : null
@@ -65,6 +76,7 @@ export class TeamBackgroundSummary {
     const next = configuration(value)
     if (same(next, this.settings)) return
     this.settings = next
+    this.refused_ = null
     this.abortActive(next.revision)
     this.run.recycle?.()
     for (const record of this.records.values()) {
@@ -161,9 +173,17 @@ export class TeamBackgroundSummary {
   }
   // One transient worker failure gets one more try; an abort, a closed engine and every other failure end the attempt.
   async summarize(selection, material, options, limit) {
+    const revision = this.settings.revision
+    const settle = refused => { if (revision === this.settings.revision) this.refused_ = refused ? revision : null }
     for (let attempt = 0; ; attempt++) {
-      try { return backgroundSummaryText(await this.run(selection, material, options), { limit }) }
-      catch (error) { if (attempt || options.signal.aborted || this.closed || !TRANSIENT.has(error?.code)) throw error }
+      try {
+        const text = backgroundSummaryText(await this.run(selection, material, options), { limit })
+        settle(false)
+        return text
+      } catch (error) {
+        if (error?.code === 'BACKGROUND_SUMMARY_MODEL_UNAVAILABLE') settle(true)
+        if (attempt || options.signal.aborted || this.closed || !TRANSIENT.has(error?.code)) throw error
+      }
     }
   }
   async drainQueue() {
