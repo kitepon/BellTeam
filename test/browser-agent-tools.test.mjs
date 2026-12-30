@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { parseKeyCombo } from '../src/browser/ax-snapshot.mjs'
 import { createCdpSidecarDriver } from '../src/browser/drivers.mjs'
+import { EXIT_WITH_LAUNCHER, FAKE_XVFB } from './fixtures/browser/cdp-harness.mjs'
 import { createBrowserService } from '../src/browser/engine.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, MAX_INLINE_UPLOAD_BYTES, readBotDownloadChunk } from '../src/browser/file-transfer.mjs'
 import { browserTools, callBrowserTool } from '../src/browser/mcp.mjs'
@@ -124,7 +125,7 @@ test('lv-upload-file-survives-submit up-path-forbidden up-direct-input up-choose
   const uploadsDir = join(dir, 'uploads')
   const downloadsDir = join(dir, 'downloads')
   const bin = join(dir, 'bin'); mkdirSync(bin)
-  writeFileSync(join(bin, 'Xvfb'), '#!/bin/sh\nexec sleep 300\n'); chmodSync(join(bin, 'Xvfb'), 0o755)
+  writeFileSync(join(bin, 'Xvfb'), FAKE_XVFB); chmodSync(join(bin, 'Xvfb'), 0o755)
 
   // Fake Chromium supporting AX snapshot, direct file input, FileChooser interception, and download events.
   writeFileSync(join(bin, 'chromium'), `#!/usr/bin/env node
@@ -197,7 +198,7 @@ server.on('upgrade', (req, socket, head) => {
   })
 })
 server.listen(0, '127.0.0.1', () => writeFileSync(join(dataDir, 'DevToolsActivePort'), server.address().port + '\\n/devtools/browser/fake\\n'))
-setInterval(() => {}, 1000)
+${EXIT_WITH_LAUNCHER}
 `); chmodSync(join(bin, 'chromium'), 0o755)
 
   const port = await freePort()

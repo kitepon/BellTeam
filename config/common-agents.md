@@ -202,6 +202,8 @@ SECTION git
 SECTION storage
   RULE storage.cleanup
     DO: delete absorbed/obsolete PRs, unmerged dead branches, finished worktrees/clones, one-off evidence dumps, unneeded artifacts, caches, and duplicate backups when work closes (never stash trash in `docs/archive/`); document reason and expiry of any kept copy in your procedure doc.
+  RULE storage.release
+    WHEN: done using a tool, simulator/emulator, browser, dev server, or background process you started  DO: shut it down at once to free CPU, memory, and disk.
   RULE storage.environment
     WHEN: installing/building a tool  DO: follow `/app/docs/bot-environment.md` and install under your project. NEVER install OS packages via sudo, or drop/hand-roll a feature for a missing tool.
     FACT: `environment/env.sh` runs on every CLI start and command schedule (failure breaks both). DO: guard sourced files with `[ -f FILE ] && . FILE`.
