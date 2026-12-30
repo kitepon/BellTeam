@@ -75,10 +75,49 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 
 | Kind | Owner | Item and in-use rule |
 | --- | --- | --- |
-| `transcripts` (30) | runtime | one session or Antigravity family. Kept: used by a running, hibernated or vanished seat (aiterm list; an unreadable record removes nothing), or not started by BellTeam (recorded working folder outside the BellTeam root, or none). Antigravity: `agy conversations clean --yes <id>`, then `brain/<id>/.system_generated`; generated media stays. Codex: `codex delete --force <UUID>` (test on a scratch `CODEX_HOME` first). Claude: the folder `<session>/` belongs to the item; when BellTeam must keep sessions longer than Claude does (move mode, or days over 30) it sets `cleanupPeriodDays` and puts the previous value back afterwards. Built (`src/retention/transcripts.mjs`, `transcripts-seat.mjs`): the seat list is `pty_list` with `include: ['vanished']`, and a non-empty or missing `unreadable_sessions` removes nothing; the records are those under the shared HOME of this server; the period counts from the newest file of the item, judged again before removing; an Antigravity family is a conversation and its child conversations, its folder the parent's workspace; "keeping longer" is set as `cleanupPeriodDays: 36500` in `~/.claude/settings.json` by `prepare` (so also when the destination is down or the kind is `never`), the previous value recorded beside it, and a value someone else wrote meanwhile is left. A moved record has no restore tool; its `tar.zst` holds the paths relative to HOME. |
+| `transcripts` (30) | runtime | one session, Codex family or Antigravity family. Kept: used by a running, hibernated or vanished seat (aiterm list; an unreadable record removes nothing), or not started by BellTeam (recorded working folder outside the BellTeam root, or none). Antigravity: `agy conversations clean --yes <id>`, then `brain/<id>/.system_generated`; generated media stays. Codex: one item is a whole family, see [Codex family](#codex-family). Claude: the folder `<session>/` belongs to the item; when BellTeam must keep sessions longer than Claude does (move mode, or days over 30) it sets `cleanupPeriodDays` and puts the previous value back afterwards. Built (`src/retention/transcripts.mjs`, `transcripts-seat.mjs`): the seat list is `pty_list` with `include: ['vanished']`, and a non-empty or missing `unreadable_sessions` removes nothing; the records are those under the shared HOME of this server; the period counts from the newest file of the item, judged again before removing; an Antigravity family is a conversation and its child conversations, its folder the parent's workspace; "keeping longer" is set as `cleanupPeriodDays: 36500` in `~/.claude/settings.json` by `prepare` (so also when the destination is down or the kind is `never`), the previous value recorded beside it, and a value someone else wrote meanwhile is left. A moved record has no restore tool; its `tar.zst` holds the paths relative to HOME. |
 | `projects` (14) | runtime | deleted without a copy in both modes (rebuilt by tools): `node_modules`, `target`, `.venv`, `.next` beside their manifest, ignored and untracked, project unchanged, no process inside; `bots/<id>/.cache/{npm,pip,uv,go-build}` unchanged and no process inside. No other `.cache` folder. Built (`src/retention/projects.mjs`, `projects-seat.mjs`): looked for under `bots/<id>/work`; the project is the enclosing git repository (outside one nothing is taken), unchanged by its file times with the rebuildable folders left out; manifests are `package.json`, `Cargo.toml` / `pom.xml`, `pyproject.toml` / `requirements.txt` / `setup.py` / `Pipfile`; everything is judged again directly before deleting. |
 | `audit` | auth-mediation (Rai) | copy closed request day files before the module's own 90-day expiry; nothing else changes. Built (`src/retention/audit.mjs`, parent-only port of [auth-mediation](../auth-mediation/README.md)): `moveOnly`, no policy day, `list` ignores the period, `archived` is not counted as moved. It is the one exception to "nothing is deleted": if copying keeps failing, the 90-day expiry removes the file without a copy |
 | `lattice` (30) | Lattice (module port), runtime (adapter) | finished archived plans; see [lattice](#lattice-archived-plans) |
+
+### Codex family
+
+Design 2026-12-31 (bug, chart `feat-retention-later-kinds-20261230` d3/i9); not implemented until audited. Cause: `codex delete --force <id>` also deletes every descendant thread of `<id>`, while each rollout was listed as an item of its own, so removing a copied parent deleted children that were not copied (first run 2026-12-31: 1203 records lost).
+
+Observed with codex-cli 0.177.3 on a scratch `CODEX_HOME`: the delete follows `thread_spawn_edges` of the state database through all levels, a member without a file included, and into `archived_sessions`. It did not follow a parent named only in an unindexed rollout, or `forked_from_id`. It fails on an id that has neither a file nor a thread row.
+
+```mermaid
+flowchart LR
+  E["state_N.sqlite (read only): thread_spawn_edges, threads.attached_thread_parent_id"] --> F["family = connected threads"]
+  M["rollout session_meta: parent_thread_id"] --> F
+  F --> K{"every member: not held, older than the period, readable, cwd inside the BellTeam root"}
+  K -->|no| Keep["whole family kept"]
+  K -->|yes| C["copy every member file (move mode), check"]
+  C --> R["family and files read again"]
+  R -->|differs| Keep
+  R -->|same| D["codex delete, one member at a time, children before parents"]
+```
+
+| Contract | Value |
+| --- | --- |
+| Item | id = the topmost thread; `ids` = every member, the ones without a file included; `paths` = every rollout file of every member |
+| Relation | the union of the two sources; a larger family only keeps more. `attached_thread_parent_id` is included without an observed cascade. Forks are separate items |
+| Database | no state database: rollout metadata only. One that is there and cannot be read: no Codex item is listed or removed, reported |
+| Judged on the family | held (any id), age (newest file of any member), recorded folder (every member with a file must be inside the root), readability (any member) |
+| Before removing | the family is built again from both sources. Another set of members or files, a changed proof (move) or a member newer than the period (delete): `changed`, nothing removed |
+| Removal | only members with a file, children before parents, so no delete reaches a thread that was not just judged. A thread started under a member between the last read and its delete (seconds; no seat holds the family) is the remaining window |
+| Partial failure | stop at the first failing member; the rest stay with their ancestors and are judged and copied again by the next run. A stored copy is never overwritten |
+| Failure reason | the last line of the CLI's error output is logged with the item id; the run of 2026-12-31 kept only `SEAT_PROCESS_FAILED` |
+
+| Family state \ event | listed | copy checked | read again, same | read again, differs | delete fails | Body restart |
+| --- | --- | --- | --- | --- | --- | --- |
+| Present | Copying (delete mode: Removing) | - | - | - | - | Present |
+| Copying | - | Removing | - | - | - | Present; copied again |
+| Removing | - | - | members leave leaf first; none left: Removed | Present | Present (the remaining members) | Present (the remaining members) |
+
+Test: the real CLI on a scratch `CODEX_HOME`; a stub that removes one file cannot show the cascade.
+
+The 62 `SEAT_PROCESS_FAILED` records of the first run (all still present): on a copy of their files and databases, `codex delete` succeeded for all 62. The cause of the run's failure is not established.
 
 ### lattice (archived plans)
 
