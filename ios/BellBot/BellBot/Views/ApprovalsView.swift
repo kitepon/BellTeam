@@ -280,11 +280,13 @@ private struct ApprovalsScreen: View {
 
     private func select(_ id: String) {
         selected = id
+        BellCrashContext.shared?.note(.approval_selected)
         if tab != .done, let d = model.decision(id), d.isHeld { tab = .held } else if let d = model.decision(id), !d.isOpen { tab = .done }
     }
 
     private func open(_ d: ApprovalDecision, wide: Bool) {
         selected = d.id
+        BellCrashContext.shared?.note(.approval_selected)
         if !wide { sheet = d.id }
     }
 

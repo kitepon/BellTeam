@@ -381,7 +381,7 @@ final class ApprovalsModel: ObservableObject {
         self.records = records
         for r in records {
             // Closed: what was typed and an old failure note are stale.
-            if Self.isClosed(r) { inputs[r.id] = nil; if wasOpen.contains(r.id) { notes[r.id] = nil } }
+            if Self.isClosed(r) { inputs[r.id] = nil; if wasOpen.contains(r.id) { notes[r.id] = nil; BellCrashContext.shared?.note(.approval_answered) } }
             else if case .option(let option) = inputs[r.id]?.choice, !r.options.contains(where: { $0.id == option }) { inputs[r.id]?.choice = nil }
         }
         refreshGate()
@@ -457,6 +457,7 @@ final class ApprovalsModel: ObservableObject {
     /// True only when accepted; the screen clears what was typed only then.
     @discardableResult
     func answer(_ d: ApprovalDecision, optionId: String?, text: String?, files: [PendingFile] = []) async -> Bool {
+        BellCrashContext.shared?.note(.approval_send)
         let accepted = await send(d) { await self.link.answer(d.id, optionId: optionId, text: text, files: files) } accepted: { nil }  // the sentence is drawn from the live decision (answered(_:)), not saved from this pre-answer one
         if accepted { inputs[d.id] = nil }
         return accepted
@@ -473,6 +474,8 @@ final class ApprovalsModel: ObservableObject {
 
     private func sendSecret(_ d: ApprovalDecision, sent: String, unknown: String, refused: String, _ work: () async -> ApprovalWriteOutcome) async {
         guard sending.insert(d.id).inserted else { return }  // a second press before the redraw
+        BellCrashContext.shared?.note(.approval_secret)
+        BellCrashContext.shared?.note(.approval_sending)
         notes[d.id] = nil
         defer { sending.remove(d.id) }
         switch await work() {
@@ -485,12 +488,14 @@ final class ApprovalsModel: ObservableObject {
     }
 
     func hold(_ d: ApprovalDecision, hold: Bool) async {
+        BellCrashContext.shared?.note(.approval_hold)
         await send(d) { await self.link.hold(d.id, held: hold) } accepted: { nil }
     }
 
     @discardableResult
     func send(_ d: ApprovalDecision, _ work: () async -> ApprovalWriteOutcome, accepted: () -> (text: String, tone: SettingsTone)?) async -> Bool {
         guard sending.insert(d.id).inserted else { return false }  // a second press before the redraw
+        BellCrashContext.shared?.note(.approval_sending)
         notes[d.id] = nil
         defer { sending.remove(d.id) }
         switch await work() {

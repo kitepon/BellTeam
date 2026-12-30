@@ -264,3 +264,105 @@ final class LayoutWatch: @unchecked Sendable {
     /// Called once the figures were handed to the report path.
     func clearRecovered() { try? FileManager.default.removeItem(atPath: pendingPath) }
 }
+
+/// Open screen, last action and last form change of each run, for the next crash report (diagnostic-routes.md "Crash context").
+/// Fixed words only, as codes in a mapped file: no text, names, paths or ids.
+final class BellCrashContext: @unchecked Sendable {
+    enum Screen: UInt8 { case other = 1, chats, conversation, approvals, lattice, settings }
+    enum Action: UInt8 { case none = 1, approval_send, approval_hold, approval_secret, message_send, settings_save }
+    enum Swap: UInt8 { case none = 1, approval_sending, approval_answered, approval_selected }
+
+    /// One run. \`seq\` 0 is an empty slot; 32 of them fit the one mapped page.
+    private struct Slot {
+        var seq: UInt64 = 0, actionTick: UInt64 = 0, trapTick: UInt64 = 0, build0: UInt64 = 0, build1: UInt64 = 0
+        var pid: Int32 = 0
+        var screen: UInt8 = 0, action: UInt8 = 0, swap: UInt8 = 0
+    }
+    static let slotCount = 32
+    static let shared: BellCrashContext? = {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
+        let context = BellCrashContext(path: caches.appendingPathComponent("crash-context.bin").path)
+        context?.installTrapHandler()
+        return context
+    }()
+
+    private let slots: UnsafeMutablePointer<Slot>
+    private let current: Int
+    private let lock = NSLock()
+    private var mainScreen = Screen.chats
+    private var focus: Screen?
+
+    init?(path: String, pid: Int32 = getpid(), build: String = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") {
+        let fd = open(path, O_RDWR | O_CREAT, 0o600)
+        guard fd >= 0 else { Logger(subsystem: "app.bellteam.bellbot", category: "diagnostics").error("crash context file not opened"); return nil }
+        defer { close(fd) }
+        guard ftruncate(fd, 4096) == 0,
+              let map = mmap(nil, 4096, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0), map != MAP_FAILED else {
+            Logger(subsystem: "app.bellteam.bellbot", category: "diagnostics").error("crash context file not mapped")
+            return nil
+        }
+        slots = map.bindMemory(to: Slot.self, capacity: Self.slotCount)
+        let all = UnsafeBufferPointer(start: slots, count: Self.slotCount)
+        current = all.indices.min { all[$0].seq < all[$1].seq }!
+        let bytes = Self.packed(build)
+        slots[current] = Slot(seq: (all.map(\.seq).max() ?? 0) + 1, build0: bytes.0, build1: bytes.1, pid: pid,
+                              screen: Screen.chats.rawValue, action: Action.none.rawValue, swap: Swap.none.rawValue)
+    }
+
+    /// The build string's first 16 bytes, compared as they are (a dotted build must not collapse to a number).
+    private static func packed(_ build: String) -> (UInt64, UInt64) {
+        var bytes = Array(build.utf8.prefix(16))
+        bytes += Array(repeating: 0, count: 16 - bytes.count)
+        return bytes.withUnsafeBytes { ($0.load(as: UInt64.self), $0.load(fromByteOffset: 8, as: UInt64.self)) }
+    }
+
+    /// The main window's screen.
+    func note(screen: Screen) { lock.withLock { mainScreen = screen; if focus == nil { slots[current].screen = screen.rawValue } } }
+    /// Mac: another window became key (nil = the main window again).
+    func note(focus screen: Screen?) { lock.withLock { focus = screen; slots[current].screen = (screen ?? mainScreen).rawValue } }
+    func note(_ action: Action) {
+        lock.withLock { slots[current].action = action.rawValue; slots[current].actionTick = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) }
+    }
+    func note(_ swap: Swap) { lock.withLock { slots[current].swap = swap.rawValue } }
+
+    /// The four report lines for the run that had this pid and build; all unknown when no slot matches.
+    func lines(pid: Int32, build: String) -> String {
+        let bytes = Self.packed(build)
+        let all = UnsafeBufferPointer(start: slots, count: Self.slotCount)
+        let slot = pid > 0 ? all.filter { $0.seq > 0 && $0.pid == pid && $0.build0 == bytes.0 && $0.build1 == bytes.1 }.max { $0.seq < $1.seq } : nil
+        return Self.text(screen: slot.flatMap { Screen(rawValue: $0.screen) }, action: slot.flatMap { Action(rawValue: $0.action) },
+                         ageMs: slot.flatMap { $0.actionTick > 0 && $0.trapTick >= $0.actionTick ? ($0.trapTick - $0.actionTick) / 1_000_000 : nil },
+                         swap: slot.flatMap { Swap(rawValue: $0.swap) })
+    }
+
+    static func text(screen: Screen? = nil, action: Action? = nil, ageMs: UInt64? = nil, swap: Swap? = nil) -> String {
+        "crash_screen=\(screen.map { "\($0)" } ?? "unknown")\nlast_action=\(action.map { "\($0)" } ?? "unknown")"
+            + "\nlast_action_age_ms=\(ageMs.map { "\($0)" } ?? "unknown")\nlast_form_swap=\(swap.map { "\($0)" } ?? "unknown")"
+    }
+
+    /// arm64 only: returning from the handler re-runs the trapping instruction under the default action, so the OS report is unchanged.
+    /// On x86_64 the instruction pointer has already moved past the trap, so returning would skip the crash.
+    func installTrapHandler() {
+        #if arch(arm64)
+        #if DEBUG || targetEnvironment(simulator)
+        guard ProcessInfo.processInfo.arguments.contains("-bellbot-crash-context-trap") else { return }
+        #else
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        var mib = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
+        guard sysctl(&mib, 4, &info, &size, nil, 0) != 0 || info.kp_proc.p_flag & P_TRACED == 0 else { return }
+        #endif
+        bellTrapTick = UnsafeMutableRawPointer(slots + current).advanced(by: MemoryLayout<Slot>.offset(of: \.trapTick)!).assumingMemoryBound(to: UInt64.self)
+        var action = sigaction()
+        action.sa_flags = SA_SIGINFO | SA_RESETHAND
+        // Async-signal-safe: one commpage clock read and one store. Only a hardware trap (si_code > 0) re-runs on return.
+        action.__sigaction_u.__sa_sigaction = { _, info, _ in
+            if let info, info.pointee.si_code > 0 { bellTrapTick?.pointee = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) }
+        }
+        sigaction(SIGTRAP, &action, nil)
+        #endif
+    }
+}
+
+/// Set before the handler is installed; the handler touches nothing else.
+private nonisolated(unsafe) var bellTrapTick: UnsafeMutablePointer<UInt64>?
