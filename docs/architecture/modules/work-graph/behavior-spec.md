@@ -32,7 +32,7 @@ The clock is in one of three states, decided after every drawn frame and on ever
 
 | State | When | Frames |
 | --- | --- | --- |
-| `moving` | `α > 0` (see Layout), or a timed transition is running: enter 700 ms, leave 600 ms, swap glide 700 ms, edge grow 350 ms, edge end fade 300 ms, chip fade-in or fade-out 200 ms, label-null fade 300 ms, empty-state text fade 300 ms, any Reduce Motion fade 200 ms | up to 30 per second (minimum interval 1/30 s). The simulation steps while `α > 0` |
+| `moving` | `α > 0` (see Layout), or a timed transition is running: enter 700 ms, leave 600 ms, swap or settle glide 700 ms, edge grow 350 ms, edge end fade 300 ms, chip fade-in or fade-out 200 ms, label-null fade 300 ms, empty-state text fade 300 ms, any Reduce Motion fade 200 ms | up to 30 per second (minimum interval 1/30 s). The simulation steps while `α > 0` |
 | `working` | not `moving`, at least one node is `working`, the stream is live (no `再接続中…` or `データを読み込めませんでした。再接続中…` pill), Reduce Motion off | Apple: the picture redraws 2 per second (minimum interval 1/2 s) and the blink and the flow dots run on Core Animation layers at the display rate (Owner 2026-12-11: the effects stay as smooth as before, other recalculation may drop to 2 per second). Web, Windows: 15 per second (minimum interval 1/15 s). The simulation steps at the slow tick only to keep the layout floor `α` settled |
 | `still` | otherwise: nobody works, or the stream dropped, or Reduce Motion is on, and nothing is moving | none. The last drawn frame stays on screen |
 
@@ -41,15 +41,23 @@ stateDiagram-v2
   [*] --> moving: snapshot drawn (α = 1)
   moving --> working: α = 0 and no transition, someone working, stream live, motion allowed
   moving --> still: α = 0 and no transition, otherwise
-  working --> moving: change batch or resize (α = 1)
-  still --> moving: change batch, resize, new snapshot after reconnect (α = 1)
+  working --> moving: change batch with a transition, resize (classes below)
+  still --> moving: change batch with a transition, resize, new snapshot after reconnect
   working --> still: stream drop, or Reduce Motion turned on
   still --> working: Reduce Motion turned off while someone works and the stream is live
   still --> still: redraw once (hover, tap, peek scroll, avatar loaded, pill change, appearance change)
   working --> working: redraw once (same events)
 ```
 
-- A member starts or stops working only through a change batch, and every batch sets `α = 1`. So each change runs at most about 8 s at 30 fps (the settle time, Layout), then the clock drops to `working` or `still` by itself.
+- Change batches are frequent while the fleet works (several in any 10 s), so only a change of the members may heat the layout. Each batch is one of these, the first that matches:
+
+| Batch or event | α = 0 (settled) | α > 0 (layout moving) |
+| --- | --- | --- |
+| A: member enter or leave, resize, snapshot | α = 1, the simulation runs on screen (about 8 s) | α = 1 |
+| B: the set of connected pairs changes (an edge appears between a pair that had none, or the last edge of a pair ends) | run the simulation to α = 0 off screen with the same forces, then glide every moved node over 700 ms | α unchanged; the new springs act in the running simulation |
+| C: anything else (label, steered, clone count, working or linked, another edge in a connected pair) | α unchanged; timed transitions of the change run, otherwise redraw once | α unchanged |
+
+  A B batch during a settle glide settles again and glides from the drawn positions. An A batch during a glide starts the simulation from the drawn positions. A dropped stream and a reconnect follow Data handling; α is not persisted, and a new window starts from a snapshot (A).
 - Redraw once: in `still` and `working`, an event that changes the picture without moving the layout draws exactly one frame and keeps the state: pointer hover entering or leaving a node, edge or chip (Mac/Web/Windows), a tap or long-press that shows or clears a peek or a hidden name, peek scrolling, an avatar image finishing loading, a status pill appearing, changing or going away, a light/dark or size-class change. A press that opens a chat needs no frame.
 - The blink phase and the flow-dot positions are functions of the current time, not of the frame count: blink as in Blink (`t` from `activeSince`), dots at `90 pt/s × elapsed time` along the path. On Apple in `working` the Core Animation layers start from the same phase (`blink` at `now`, dash phase at `now`) and then run at the display rate, so the look is the same as at 30 fps; the layers are rebuilt only when the member or edge set, its geometry or its colour changes (at most 2 per second). Avatar moves, enters, leaves, edge grow and fade, and chip fades are `moving`, so they keep the 30 fps clock and glide exactly as before.
 - In `still`, edges are drawn without flow dots: the base line and the arrowhead show the direction, as with Reduce Motion. This happens only when no member is working, for example while the receiver's turn reads `unknown`.
@@ -98,7 +106,7 @@ Every frame, each node `i`:
 
 Integration: `vu = (vu + Fu × α) × 0.82`, `vv = (vv + Fv × α) × 0.82`, then `u += vu × (dt × 60)`, `v += vv × (dt × 60)`. Cap the speed in points: if `hypot(vu × W, vv × H) > 14`, scale both down to 14 pt per frame-equivalent.
 
-`α` (heat): set to 1 on every applied change batch or window resize, then `α = α × 0.985` each 1/60 s (per frame `α × 0.985^(dt × 60)`). When `α` falls below `αmin = 0.001` it becomes 0: the layout has settled. Every velocity is set to 0, and forces, collision, bounds, clearance pushes and uncrossing checks stop, so no node moves until the next change batch or resize. From `α = 1` this takes about 7.6 s. (Revised 2026-11-13, Clock and frame rate: until then a floor of 0.04 kept the layout drifting forever, which redrew every frame.) Node pairs connected in both directions (A→B and B→A) count as one spring.
+`α` (heat): set to 1 by the class A events of Clock and frame rate, then `α = α × 0.985` each 1/60 s (per frame `α × 0.985^(dt × 60)`). When `α` falls below `αmin = 0.001` it becomes 0: the layout has settled. Every velocity is set to 0, and forces, collision, bounds, clearance pushes and uncrossing checks stop, so no node moves until the next class A or B event. From `α = 1` this takes about 7.6 s. (Revised 2026-11-13, Clock and frame rate: until then a floor of 0.04 kept the layout drifting forever, which redrew every frame.) Node pairs connected in both directions (A→B and B→A) count as one spring.
 
 ### Uncrossing swaps
 
@@ -176,7 +184,7 @@ The earlier values (`kr = 0.00009 × m³ × min(1, 6/n)`, `L = 0.38 × m`, gravi
 - Edge start: the base line grows from requester to receiver over 350 ms ease-out, then dots start. Edge end: line and dots fade out over 300 ms.
 - Label: when `label` is null there is no chip (the line and flow show alone until the summary arrives by `edge-update`). Otherwise `label` in a chip (fill canvas 0.92, corner 8 pt, padding 6×3 pt, `listDetailFontSize`, muted, max width 180 pt, and never wider than `D` minus 8 pt) near the path midpoint. The whole label is always shown: it wraps onto as many lines as it needs and is never truncated (Owner ruling 2026-11-09). The chip height grows with the lines (line height 16 pt). A chip taller than `D` is shown whole through scrolling in its peek (Chip placement > Oversize chip).
 - Every chip that has obtained a placement slot stays visible for the whole life of its edge, in any graph, crowded ones (more than 10 open edges) and short paths included (Owner 2026-11-09: 「札はずっと出しておこう」). A chip that finds no free slot waits undrawn until one frees; no slot is forced or reserved for it, and its hover/tap peek on the edge line (see Chip placement) is temporary (Owner 2026-11-09: 「札を出す空間がない時は諦める今の仕様でいいよ」). There is no `brief` state and no "3 s, then hover/tap only" chip. Production Web 15:58 showed every chip in a crowded graph vanishing after about 3 s, which the Owner rejected.
-- Chip start is decided once per edge and then held, so a chip never blinks on and off (Owner 2026-11-09: 「依頼内容が表示されたり消えたりする」). The layout moves for several seconds after every change, so no per-frame check may hide a chip. The chip starts at the first frame where the edge has a non-null `label` AND both of its nodes have finished their enter animation (700 ms; Reduce Motion 200 ms; a leaving node counts as finished), so fly-in geometry never places it. Usually this is when the summary arrives, 10–30 s after `edge-start`; for edges in a snapshot, it is when their nodes have landed. Call that frame the latch frame. From then on the chip stays until the edge ends (300 ms fade with the line), whatever crowding or path length becomes.
+- Chip start is decided once per edge and then held, so a chip never blinks on and off (Owner 2026-11-09: 「依頼内容が表示されたり消えたりする」). The layout can move for several seconds after a change, so no per-frame check may hide a chip. The chip starts at the first frame where the edge has a non-null `label` AND both of its nodes have finished their enter animation (700 ms; Reduce Motion 200 ms; a leaving node counts as finished), so fly-in geometry never places it. Usually this is when the summary arrives, 10–30 s after `edge-start`; for edges in a snapshot, it is when their nodes have landed. Call that frame the latch frame. From then on the chip stays until the edge ends (300 ms fade with the line), whatever crowding or path length becomes.
   - A change of `label` text only re-wraps the chip. `label` back to null (not expected from the contract) removes the chip with a 300 ms fade.
 - Chip placement. Obstacles are every node disc grown by 4 pt, every drawn name (its text box) grown by 4 pt, and every earlier chip grown by 4 pt (earlier = older edge start, placed first). A hidden name (see below) is not an obstacle, and neither is the disc or name of a node in its leave animation (Leave, 600 ms): it is already moving off screen and fading. A chip is placed at a slot that covers no obstacle.
   - Slots (revised 2026-11-10, Owner: 「線のある場所なら自由に札を移動でき、線のポイントの上下左右自由な位置に配置できるようにしたい」, goal: chips cover other chips and member icons as little as possible). A slot is a path position `t` and a side. Positions run over the whole drawn path, nearest the middle first: `t = 0.5, 0.45, 0.55, 0.4, 0.6, … 0.1, 0.9` (17). At each position the sides are tried in this order: centered on the path point; above it (the chip's bottom edge on the point); below it (top edge on the point); left of it (right edge on the point); right of it (left edge on the point). Up, down, left and right are screen directions, on straight and curved paths alike. So 85 slots, tried position by position. Before this revision the slots were centered only, at `t = 0.3 … 0.7`.
@@ -209,7 +217,7 @@ Owner spec 2026-12-29 10:28 JST. One rule for all four OS (Apple iOS/Mac, Window
 - Both layers and the badge move, fade, scale, dim (`linked` 0.55) and desaturate (stream drop) with the node.
 - Layout, `S`, collision, bounds, chip obstacles, hit area, ring and clock are unchanged. The back copy may reach into the 24 pt padding of `D`.
 - Accessibility: append `、×<total>` to the node's label.
-- A count change arrives as `member-update` in a change batch, so it follows the existing batch rules (`α = 1`).
+- A count change arrives as `member-update` in a change batch, so it is class C of Clock and frame rate.
 
 ## Empty state
 
