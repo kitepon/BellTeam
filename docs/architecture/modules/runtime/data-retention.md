@@ -28,7 +28,7 @@ flowchart LR
   "days": { "chat": 90, "workdirs": 14, "transcripts": 30, "projects": 14, "lattice": 90 } }
 ```
 
-- `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Until `r3-molly-default-on` the run is temporarily held where no policy file exists (see [Build order](#build-order)). Days: 7, 14, 30, 90, 180, 365 or never.
+- `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Days: 7, 14, 30, 90, 180, 365 or never.
 - A file that cannot be read: the run is skipped and reported; saving replaces it. The choice may have been `move`.
 - `move` with a destination that is not usable (never signed in, unreachable, full, refused): nothing is deleted, the Owner is told once with the reason, the next day retries.
 - The Owner's install is written as `move`, NAS, before the first release with the run is swapped in; nothing is deleted there until the NAS answers.
@@ -103,7 +103,7 @@ Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Goog
 
 - A kind left out of `days` keeps its saved value. `days` in a reply holds only the kinds that act on this server; an app shows and sends only those.
 - `policy: null`: the screen selects no choice, and saving needs one.
-- `waiting` is `'no_choice'` while the run is held because no choice was saved (until r3), else null. It is shown on the screen only; no chat notice. An app then shows the `no_choice` text below instead of saying that old data is deleted.
+- `waiting` is always null: nothing waits for a choice. The field stays because released apps read it.
 - `lastRun` is null or `{lastRunAt, blocked, removed, moved, failed:[{kind, item?, error}]}`. Screens show `lastRunAt`, the `blocked` text, the two counts and the number of failed items.
 - A destination this server does not offer is absent from `destinations` (r1 has no `drive`).
 - The NAS password is required in every NAS request, so a saved one is never sent to a changed server. A NAS setup answers within 60 seconds (422 `unreachable` past that); apps wait 90 seconds.
@@ -138,7 +138,6 @@ Screens: Apple, Windows, Linux and Android apps. Choice: delete (default) / Goog
 | chat | Older conversation history no longer appears on screen. | 古い会話の履歴は画面に表示されなくなります。 |
 | workdirs | Unused work folders are moved to your storage; a Bot brings one back when it needs it. | 使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。 |
 | unavailable | Nothing is being deleted: {reason} Authentication audit records still expire after 90 days. | 何も消していません。理由: {reason}。ただし認証の監査記録は90日で消えます。 |
-| no_choice | Nothing is deleted until you choose a method and save. | 方式を選んで保存するまで、何も消しません。 |
 
 ## Build order
 
@@ -148,9 +147,7 @@ Three releases, each published by Molly. Chart ids in `feat-data-retention-archi
 | --- | --- | --- |
 | `r1-molly-release-nas` | `s1` policy and run (built), `s2` work folders and restore, `s3` chat port (N102, built), `s5` NAS through rclone (rclone in the image) | only an install where a policy file was saved (an explicit choice, such as the Owner's NAS) |
 | `r2-molly-release-drive` | `s4` Google Drive and device-flow sign-in (client: `g1`) | same |
-| `r3-molly-default-on` | removes the hold | every install; only after the settings screens (`s6a` Apple, `s6b` Windows, `s6c` Linux and Android) are in the released apps and the changed terms are live (effective 2026-12-30; the Owner lifted the 14-day wait on 2026-12-30, Approval Box K-XY44E3) |
-
-**Temporary condition (r1 until r3):** the daily run does nothing where no policy file exists, so no install loses data before it can choose. `r3-molly-default-on` removes it. It and the call that starts the daily run went in as one commit with slice `s2`, with a test that nothing is listed or removed without a policy file; r3 removes both the hold and that test.
+| `r3-molly-default-on` | the run acts on every install; no policy file means the default, delete | every install; the changed terms are live (effective 2026-12-30, Approval Box K-XY44E3). It does not wait for the Apple store review (Owner 2026-12-30: only promotion may follow the end of a review); the iPhone, iPad and Mac apps get the setting from 1.0.16 |
 
 The notes of the release that turns deletion by default on state the 90-day chat default, that deleted data cannot be restored and where to change it. Poli is told before any release deletes or moves another kind or changes a default or the choice of days.
 

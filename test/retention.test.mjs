@@ -28,11 +28,8 @@ async function fixture(t) {
 }
 const move = { version: 1, mode: 'move', destination: 'nas', days: {} }
 
-test('a saved default policy deletes past the default period; with no policy file nothing is touched', async t => {
-  const { root, retention, calls, items } = await fixture(t)
-  assert.equal(await retention.run(), null)
-  assert.equal(calls.length, 0)
-  await savePolicy(root, DEFAULT_POLICY)
+test('with no policy file the default deletes past the default period', async t => {
+  const { retention, calls, items } = await fixture(t)
   assert.equal((await retention.run()).removed, 2)
   assert.equal(items.size, 0)
   assert.equal(calls[0][1], new Date(NOW - 90 * 86_400_000).toISOString())
@@ -103,7 +100,7 @@ test('HTTP: Owner reads and saves; seats are refused', async t => {
     return `http://127.0.0.1:${server.address().port}/api/retention`
   }
   const owner = await serve(false)
-  assert.deepEqual(await (await fetch(owner)).json(), { policy: { ...DEFAULT_POLICY, days: { chat: 90 } }, destinations: { nas: { ready: true } }, lastRun: null, waiting: 'no_choice' })
+  assert.deepEqual(await (await fetch(owner)).json(), { policy: { ...DEFAULT_POLICY, days: { chat: 90 } }, destinations: { nas: { ready: true } }, lastRun: null, waiting: null })
   const put = body => fetch(`${owner}/policy`, { method: 'PUT', body: JSON.stringify(body) })
   assert.equal((await put(move)).status, 200)
   assert.equal((await readPolicy(root)).mode, 'move')

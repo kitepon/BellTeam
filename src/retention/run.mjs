@@ -13,7 +13,7 @@
 //   state()                                    { ready: true } | { ready: false, reason }
 //   put(path, readable), read(path), rename(from, to)
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, stat } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PassThrough, pipeline } from 'node:stream'
 import { writeAtomic } from '../json-file.mjs'
@@ -132,15 +132,13 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
     return result
   }
 
-  // Temporary until r3-molly-default-on (design "Build order"): where nobody has saved a policy, nothing is deleted.
-  const held = () => stat(join(root, 'state/retention/policy.json')).then(() => false, error => error.code === 'ENOENT')
-  const run = () => running ??= held().then(hold => hold ? null : once()).finally(() => { running = null })
+  const run = () => running ??= once().finally(() => { running = null })
   const runIfDue = async () => {
     const last = Date.parse((await readStatus())?.lastRunAt ?? '')
     if (!(now() - last < DAY_MS)) await run()
   }
   return {
-    run, runIfDue, held,
+    run, runIfDue,
     kinds: Object.freeze(owners.map(owner => owner.kind)),
     status: readStatus,
     start() {
