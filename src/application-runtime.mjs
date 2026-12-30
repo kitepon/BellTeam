@@ -26,6 +26,7 @@ import { runtimeHome } from './runtime-home.mjs'
 import { readServerSourceCommit } from './server-source.mjs'
 import { remoteSeatPort } from './remote-seat-port.mjs'
 import { listenBodyQuiesce } from './body-quiesce.mjs'
+import { watchLoopStalls } from './loop-stall-log.mjs'
 
 // Fixed bounds for the optional lifecycle contacts (Z-c slice 2); the shutdown one leaves most of the 30 s stop grace to close().
 // A pipe or TTY handle alone says nothing; name each live child (pid, program) and socket/server (fd, direction) so a holder has an owner.
@@ -238,7 +239,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
       process.stderr.write(`LIFECYCLE_CONTACT_FAILED ${name} ${error?.code ?? ''}\n`)
     } finally { clearTimeout(timer) }
   }
+  let stopStallWatch = null
   const run = async () => {
+    stopStallWatch = watchLoopStalls({ processName: 'body' }) // first, so a stall during startup is seen
     try {
       await features.initialize(); proceed()
       await server.startMessageWatch(); proceed()
@@ -333,6 +336,8 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         // The public port (docker 18891 -> the gateway) answers until every other step is done: a swap's outage starts at the kill, not at SIGTERM.
         () => gateway?.close(),
         () => socketDirectory && rm(socketDirectory, { recursive: true, force: true }),
+        // Last: a stall during shutdown is still written.
+        () => stopStallWatch?.(),
       ]) {
         // An array is chains that run side by side, each in its own order.
         if (Array.isArray(stop)) await Promise.all(stop.map(async chain => { for (const item of chain) await step(item) }))
