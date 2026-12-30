@@ -153,7 +153,7 @@ test('unconfigured/invalid input and unsupported harness never start a process o
   assert.equal(f.calls.length, 0); assert.equal(f.view('bot-a').summaryStatus, 'missing')
   let processes = 0
   const run = createBackgroundSummaryRunner({ project: '/unused', models: { forHarness: async () => ({ models: [{ id: 'chosen', efforts: ['high'] }] }) }, runner: async () => { processes++ } })
-  await assert.rejects(run({ ...first.selection, harness: 'grok' }, '{}'), { code: 'BACKGROUND_SUMMARY_HARNESS_UNSUPPORTED' })
+  await assert.rejects(run({ ...first.selection, harness: 'antigravity' }, '{}'), { code: 'BACKGROUND_SUMMARY_HARNESS_UNSUPPORTED' })
   await assert.rejects(run({ ...first.selection, model: 'missing' }, '{}'), { code: 'BACKGROUND_SUMMARY_MODEL_INVALID' })
   assert.equal(processes, 0)
 })
@@ -433,4 +433,30 @@ test('transport: the request summary is handed to each registered delivery once 
   requests[0].options.ready(); await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(calls, [], 'no summary, no callback')
   for (const value of [a, b, c]) transport.activity.release(value)
+})
+test('grok and cursor run tool-free, one process per run; a tool, a tool list or a refused model publishes nothing', async () => {
+  const init = { type: 'system', subtype: 'init', tools: [], mcp_servers: [], skills: [] }
+  const result = { type: 'result', subtype: 'success', is_error: false, result: '修正を実装中' }
+  let captured, response
+  const run = createBackgroundSummaryRunner({ project: '/unused', models: { forHarness: async () => ({ models: [{ id: 'm', efforts: ['low'] }] }) },
+    runner: async (...args) => { captured = args; return response }, captureRuntime: async () => assert.fail('no runtime component') })
+  const answer = (events, extra = {}) => ({ stdout: events.map(event => JSON.stringify(event)).join('\n') + '\n', stderr: '', code: 0, signal: null, ...extra })
+  const pick = harness => ({ harness, model: 'm', reasoningEffort: 'low' })
+  for (const [harness, good, bad] of [
+    ['grok', [init, result], [[result], [{ ...init, tools: ['read_file'] }, result], [{ ...init, skills: ['x'] }, result], [init, { ...result, is_error: true }]]],
+    ['cursor', [result], [[{ type: 'tool_call' }, result], [result, result], []]],
+  ]) {
+    response = answer(good)
+    assert.equal(await run(pick(harness), '{"text":"限定本文"}'), '修正を実装中')
+    const [command, args, options] = captured
+    assert.equal(command, 'sh'); assert.equal(args[0], '-c'); assert.match(args[1], /trap/); assert.ok(options.input.includes('限定本文'))
+    if (harness === 'grok') { assert.equal(args[args.indexOf('--tools') + 1], 'web_search'); assert.ok(args.includes('--disable-web-search')); assert.equal(args[args.indexOf('--reasoning-effort') + 1], 'low') }
+    else { assert.equal(args[args.indexOf('--mode') + 1], 'ask'); assert.equal(args[args.indexOf('--model') + 1], 'm-low'); assert.match(args[1], /failClosed/); assert.equal(args[3], '/unused/cursor-home') }
+    for (const events of bad) { response = answer(events); await assert.rejects(run(pick(harness), '{}'), { code: 'BACKGROUND_SUMMARY_RESULT_INVALID' }) }
+    response = answer([], { code: 1, stderr: 'ActionRequiredError: Model unavailable on Plus' })
+    await assert.rejects(run(pick(harness), '{}'), { code: 'BACKGROUND_SUMMARY_MODEL_UNAVAILABLE' })
+    response = answer([], { code: 1 })
+    await assert.rejects(run(pick(harness), '{}'), { code: 'SEAT_PROCESS_FAILED' })
+  }
+  await run.close()
 })

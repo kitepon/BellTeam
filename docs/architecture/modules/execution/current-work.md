@@ -10,7 +10,7 @@ flowchart TD
   Job --> Latest[Botごと最新入力 / 旧結果失効]
   Latest --> Worker
   Worker --> Reader[N102: 一件read / 要約自身の新しい短いoperation / 最大4000字と固定status1000字]
-  Reader --> Runner[既seat process / tools無しCLI: claude print・codex exec --json / 実run一件]
+  Reader --> Runner[既seat process / tools無しCLI: claude print・codex exec --json・grok -p・cursor-agent -p / 実run一件]
   Runner --> Check[設定revision / 元job・停止世代 / 同session-launch再照合]
   Check --> Memory[短い句、長さで捨てず切らない / 10分TTL]
   Worker --> Drop[落とした試行: stderr一行 stage・code / 本文なし]
@@ -34,29 +34,31 @@ flowchart TD
 
 入力変更は実配送イベントから発行し、GET/描画や全席周期AIから発行しない。inputRevisionは既DeliveryJob.idを使い、session/launchは同Aiterm pty-send receiptの正規fieldを使う。native turnを作らず全主harnessの通常配送へ使える。受理前queue/onlineを実行証明にしない。次入力は元jobを失効、Botごと最新一件を保持する。actual runは全体一件で、取消後もrun Promiseの実終端まで次を開始しない。
 
-`createBackgroundSummaryRunner({project,models,runner,spawnProcess,pool})` は既createSeatProcessRunnerのbase環境/取消・group終端（Claudeの常駐workerは同じ `seatCommandSpec` をspawn、`seat-stream.mjs` と同じ使い方）を再利用。親は一回だけ構築し、worker poolを親の存続中保つ。専用projectは親が `shared/tools/bellteam-background-agent` に用意し、Bot席として登録しない。所有はexecutionキロ、READMEへ目的と保持する空lock fileを記す。既authを使い、CLIのtools/MCP/hooks/自動指示読取を無効にした非対話面だけを許可する。現在供給するadapterは4つ（Claude/Codex/Grok/Cursor）で、どれもこのrunnerが直接argvと結果parseを持つ（Aiterm adapterへの依存は無い）。GrokとCursorは下の「Tool-free Grok and Cursor runs」。Claudeはprint/safe-mode/tools空/strict-mcp-config空/settings-source空/no-session-persistenceに `--input-format stream-json --output-format stream-json --verbose` を足した常駐worker（1行のuserメッセージごとに `type=result,subtype=success,is_error=false,result:string` のresult eventを1つ読む。errorのresultは `BACKGROUND_SUMMARY_RESULT_INVALID` でそのworkerを捨てる）。Codexは `codex exec --json --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules --sandbox read-only -C <project> -m <model> [-c model_reasoning_effort="<effort>"] -c project_doc_max_bytes=0 <instruction>`、入力JSONはstdin（CLIが`<stdin>`blockとして付加）。結果はJSONLで、`turn.completed`があり`turn.failed`/`error`が無く、最後の`item.completed`の`agent_message.text`が文字列の時だけ成功。user config（MCP/hooks/profile）と規則・AGENTS読取を外し、shellはread-only sandbox。antigravityはBACKGROUND_SUMMARY_HARNESS_UNSUPPORTED、無断代替0。60秒期限・Codexは64KiB出力上限・全体lock（flock summary.lock）は廃止。 Codexの実行は `--ignore-user-config` でaccount configの無効化スタブ（harness-config.mjs `UNUSABLE_CODEX_MCPS`）が効かなくなるため、実行ごとに `-c mcp_servers.<name>.command="true"` と `enabled=false` で `xcodebuildmcp` と `openai-api-key-local-confirmation` を止める（npx起動が数秒ごとに繰り返された、2026-11-27）。
+`createBackgroundSummaryRunner({project,models,runner,spawnProcess,pool})` は既createSeatProcessRunnerのbase環境/取消・group終端（Claudeの常駐workerは同じ `seatCommandSpec` をspawn、`seat-stream.mjs` と同じ使い方）を再利用。親は一回だけ構築し、worker poolを親の存続中保つ。専用projectは親が `shared/tools/bellteam-background-agent` に用意し、Bot席として登録しない。所有はexecutionキロ、READMEへ目的と保持する空lock fileを記す。既authを使い、CLIのtools/MCP/hooks/自動指示読取を無効にした非対話面だけを許可する。現在供給するadapterは4つ（Claude/Codex/Grok/Cursor）で、どれもこのrunnerが直接argvと結果parseを持つ（Aiterm adapterへの依存は無い）。GrokとCursorは下の「Tool-free Grok and Cursor runs」。Claudeはprint/safe-mode/tools空/strict-mcp-config空/settings-source空/no-session-persistenceに `--input-format stream-json --output-format stream-json --verbose` を足した常駐worker（1行のuserメッセージごとに `type=result,subtype=success,is_error=false,result:string` のresult eventを1つ読む。errorのresultは `BACKGROUND_SUMMARY_RESULT_INVALID` でそのworkerを捨てる）。Codexは `codex exec --json --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules --sandbox read-only -C <project> -m <model> [-c model_reasoning_effort="<effort>"] -c project_doc_max_bytes=0 <instruction>`、入力JSONはstdin（CLIが`<stdin>`blockとして付加）。結果はJSONLで、`turn.completed`があり`turn.failed`/`error`が無く、最後の`item.completed`の`agent_message.text`が文字列の時だけ成功。user config（MCP/hooks/profile）と規則・AGENTS読取を外し、shellはread-only sandbox。antigravityはBACKGROUND_SUMMARY_HARNESS_UNSUPPORTED、無断代替0。1回の実行は60秒期限（`BACKGROUND_SUMMARY_TIMEOUT`）。出力上限はCodex 64KiB、Grok・Cursor 1MiB。全体lock（flock summary.lock）は廃止。 Codexの実行は `--ignore-user-config` でaccount configの無効化スタブ（harness-config.mjs `UNUSABLE_CODEX_MCPS`）が効かなくなるため、実行ごとに `-c mcp_servers.<name>.command="true"` と `enabled=false` で `xcodebuildmcp` と `openai-api-key-local-confirmation` を止める（npx起動が数秒ごとに繰り返された、2026-11-27）。
 
 ### Tool-free Grok and Cursor runs (2026-12-30)
 
-Every offered AI runs (usage's `backgroundHarnesses`: claude, codex, grok, cursor). Grok and Cursor have no persistent worker: one process per run in the same pool, like Codex. Both CLIs read user config, MCP servers, hooks and instruction files from their home, so each run gets a throwaway home and only the existing login is shared.
+Every offered AI runs (usage's `backgroundHarnesses`: claude, codex, grok, cursor). Grok and Cursor have no persistent worker: one process per run in the same pool, like Codex. Both CLIs read user config, MCP servers, hooks, skills and instruction files from their home, so the run never sees the seats' home; only each CLI's `auth.json` is shared.
 
 ```mermaid
 flowchart LR
-  Run[runner: selection + limited JSON on stdin] --> Sh[sh: mktemp -d, trap rm on exit]
-  Sh -->|grok| G[grok -p<br/>GROK_HOME = temp<br/>GROK_AUTH_PATH = ~/.grok/auth.json]
-  Sh -->|cursor| C[cursor-agent -p --mode ask<br/>HOME = temp with deny-all preToolUse hook<br/>XDG_CONFIG_HOME = real, for auth only]
-  G -->|last result event; init must list no tool and no MCP| Out[summary string]
-  C -->|one result object| Out
+  Run[runner: selection + limited JSON on stdin] --> Sh[sh: sweep, mktemp run folder, trap]
+  Sh -->|grok| G[grok -p<br/>HOME and GROK_HOME in the run folder<br/>GROK_AUTH_PATH = real ~/.grok/auth.json]
+  Sh -->|cursor| C[cursor-agent -p --mode ask<br/>HOME = project/cursor-home with deny-all hook<br/>CURSOR_CONFIG_DIR, CURSOR_DATA_DIR, cwd in the run folder<br/>XDG_CONFIG_HOME = real, for auth.json]
+  G -->|init lists no tool, MCP or skill; one successful result| Out[summary string]
+  C -->|no tool_call event; one successful result| Out
 ```
 
 | Port | Contract |
 | --- | --- |
-| Entry | `run(selection, prompt, {signal, purpose})`, unchanged. Executable is `grok` / `cursor-agent` from the base PATH plus `$HOME/.local/bin` (not runtime components). |
-| Grok tools | Offered tool list is empty: `--tools web_search --disable-web-search` (an allowlist that names no tool keeps the defaults, so it names the one tool that is then removed), `--disallowed-tools search_tool,use_tool`, `--no-subagents`, `--no-memory`, `--max-turns 1`, plus `--deny` for Bash/Read/Edit/Write/Grep/WebFetch/MCPTool. Claude/Cursor compat scanning is off by environment. Observed on 1.0.122: init event `tools: []`, `mcp_servers: []`, no instruction file loaded. A run whose init event lists any tool or MCP server is `BACKGROUND_SUMMARY_RESULT_INVALID`, so a CLI update that adds tools back cannot publish a text. Instruction goes in `--system-prompt-override`, input on stdin. Effort: `--reasoning-effort`. |
-| Cursor tools | The CLI has no switch that removes tools: in `--mode ask` it read a file even with `permissions.deny: ["Read(**)"]` (observed 2026.12.29). The boundary is a `preToolUse` hook `{"command":"exit 2","failClosed":true}` in the temporary home: observed to block Read, Grep, Glob, Shell and WebFetch. The temporary home has no `mcp.json`, rules or AGENTS. Instruction and input are one stdin prompt (no system prompt flag). Model argument is `<id>[-<effort>]`, the form Aiterm launches with. |
-| State | None kept. The temporary directory holds home and cwd and is removed when `sh` exits; Cursor's chat of that cwd (`$XDG_CONFIG_HOME/cursor/chats/<md5 of cwd>`) is removed with it. A killed run may leave the directory in `/tmp`, which a container restart clears. |
-| Failure | Same as Codex: process failure, 60 s limit and unreadable result are retried once by the caller; no other model or AI is substituted. A model the account cannot use fails that way and no summary appears. |
-| Not covered | Antigravity stays `BACKGROUND_SUMMARY_HARNESS_UNSUPPORTED` (not offered for a new save). |
+| Entry | `run(selection, prompt, {signal, purpose})`, unchanged. Executable is `grok` / `cursor-agent` from the base PATH plus the real `$HOME/.local/bin`, resolved before HOME changes (not runtime components). |
+| Prompt | stdin is the instruction of the purpose followed by the limited JSON framed as **another Bot's** record. Given the bare JSON, both CLIs answered as if the request were theirs (observed: 「まず確認します」, 「要約を作成中」). |
+| Grok tools | Offered tool list is empty: `--tools web_search --disable-web-search` (an allowlist that names no tool keeps the defaults, so it names the one tool that is then removed), `--disallowed-tools search_tool,use_tool`, `--no-subagents`, `--no-memory`, `--max-turns 1`, plus `--deny` for Bash/Read/Edit/Write/Grep/WebFetch/MCPTool. A run whose init event is missing or lists any tool, MCP server or skill is `BACKGROUND_SUMMARY_RESULT_INVALID`. Hosted connectors are not listed in `mcp_servers`, so the empty tool list is the real check. Effort: `--reasoning-effort`. |
+| Cursor tools | No switch removes tools (`--mode ask` read a file despite `permissions.deny`). Boundary: a `preToolUse` hook `{"command":"exit 2","failClosed":true}` in the runner-owned HOME, replaced atomically before each run. Account plugins and their MCP servers are still loaded by the CLI; their calls meet the same hook, and tool discovery (`getMcpTools`) does not. Output is stream-json: any `tool_call` event, or anything but one successful result, is `BACKGROUND_SUMMARY_RESULT_INVALID`, so a CLI update that drops the hook cannot publish a text. The check is after the fact: it stops the text, not a tool that already ran. Model argument is `<id>[-<effort>]`. |
+| State | Kept: `<project>/cursor-home` (hooks.json, plugins, compile cache; no conversation text). Per run, in `/tmp/bellteam-background-summary/<run>`: cwd, Cursor's config and data, or Grok's HOME and GROK_HOME. The live `cli-config.json` and chats are not written (observed unchanged). |
+| Cleanup | run ends → the EXIT trap removes the folder and ends what the CLI left in its process group (Cursor leaves `typescript-language-server` processes behind). TERM (cancel) and the CLI exits within 250 ms → removed by the TERM trap; SIGKILL or crash → removed by the next run's sweep (older than 10 minutes) or a container restart. |
+| Failure | Process failure, 60 s limit and unreadable result are retried once by the caller. A model the account's plan refuses (`Model unavailable`) is `BACKGROUND_SUMMARY_MODEL_UNAVAILABLE`, not retried; no other model or AI is substituted. Output limit 1 MiB. |
+| Not covered | Antigravity stays `BACKGROUND_SUMMARY_HARNESS_UNSUPPORTED` (not offered for a new save). The offered model list can still hold a model the plan refuses (usage's list, not this runner). |
 
 runへ渡すのは選択済み設定と限定JSONだけ。出力はplain stringで、親が制御文字・改行・連続空白を1つの空白にそろえてtrimし、空なら捨てる（`BACKGROUND_SUMMARY_INVALID`）。メンバーカードは公開DTO（integrationの current-work-contract.mjs、1〜160 Unicode文字）に合わせ、160文字を超える句は159文字+「…」に切る（捨てない。2026-12-04 Owner）。相関図の依頼ラベルは長さを切らない。再生成はしない。一時的なworker失敗（`SEAT_PROCESS_FAILED`/`SEAT_PROCESS_START_FAILED`/`BACKGROUND_SUMMARY_WORKER_EXIT`/`BACKGROUND_SUMMARY_TIMEOUT`/`BACKGROUND_SUMMARY_RESULT_INVALID`）だけ同じ入力を1回やり直し、取消・他の失敗・2回目の失敗は終わり。元run closureの対象・入力/設定revisionと現recordを保存直前に照合する。AIに対象や状態の本人性を選ばせない。空・不正・取消・未知はmissing（更新中の失敗は直前の要約を消さない）、主仕事を待たせない。落とした試行（設定なし以外）は `BellTeam background summary: <botId> <stage> <code>` をstderrへ一行書く（本文・要約文は書かない）。
 
@@ -314,7 +316,7 @@ flowchart LR
   Read -->|changed| Run[runner: acquire from the pool]
   Run --> Pool{pool: max 2 live processes}
   Pool -->|Claude| Warm[warm persistent worker per selection and purpose]
-  Pool -->|Codex| Once[one process per run in a pool slot]
+  Pool -->|Codex, Grok, Cursor| Once[one process per run in a pool slot]
   Warm --> Text[backgroundSummaryText: one line, 160 cut with ellipsis]
   Once --> Text
   Text --> Record[replace the record's summary; the old one stays until now]
@@ -323,7 +325,7 @@ flowchart LR
 
 | Contact | Contract |
 | --- | --- |
-| Pool | At most two live processes in total (Claude workers and Codex runs together). A free warm worker of the same key (harness, model, effort, purpose) is reused; a run for another key evicts the oldest idle worker; with every process busy it waits (abort-aware). An idle worker closes after 3 minutes; a worker that failed, timed out, returned an error result or served 30 turns is closed instead of reused; a configuration change (`configure`) recycles every idle worker and each busy one closes when its run ends; `close` closes all. No global lock. |
+| Pool | At most two live processes in total (Claude workers and Codex, Grok, Cursor runs together). A free warm worker of the same key (harness, model, effort, purpose) is reused; a run for another key evicts the oldest idle worker; with every process busy it waits (abort-aware). An idle worker closes after 3 minutes; a worker that failed, timed out, returned an error result or served 30 turns is closed instead of reused; a configuration change (`configure`) recycles every idle worker and each busy one closes when its run ends; `close` closes all. No global lock. |
 | Isolation | A warm worker keeps earlier messages in its context, so the system prompt says each message is an unrelated material, and a worker is retired after 30 turns. Its input is the same limited JSON; it has no tools, MCP, hooks or session file. |
 | Live refresh | While a record exists (its job still runs; it is invalidated when the Bot is idle), every 30 s a record with a current summary is queued again. The read compares `text`+`progress` with the last summarized input: unchanged → no model run and the TTL is renewed (a long healthy turn never goes stale); changed → one run. The previous summary stays visible during the run and after a failed run. |
 | Compatibility | The member card DTO, `workInput` and the run signature `run(selection, prompt, {signal, purpose})` are unchanged; `run.recycle`/`run.close` are optional extras. Progress enrichment is the conversation module's (`live-summary-input-n102`). |
