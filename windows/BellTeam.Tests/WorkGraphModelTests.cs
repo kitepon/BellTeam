@@ -266,10 +266,91 @@ public sealed class WorkGraphModelTests
         Assert.Equal(WorkGraphClock.Still, model.ClockState(20));
         model.ReduceMotion = false;
         model.Apply(Batch(2, new WorkGraphChange.MemberUpdate(Node("a", "linked")), new WorkGraphChange.MemberUpdate(Node("b", "linked"))), 20);
+        Assert.Equal(0, model.Heat);
+        Assert.Equal(WorkGraphClock.Still, model.ClockState(20)); // nobody works
+    }
+
+    // behavior-spec.md "Clock and frame rate": a settled graph of a, b and c, with a and b connected.
+    private static WorkGraphModel Rested(GraphSize size)
+    {
+        var model = NewModel();
+        Frame(model, 0, size);
+        model.Apply(Snapshot("e", 1, [], [Node("a"), Node("b"), Node("c")], [Edge("a", "b")]), 0);
+        foreach (var t in Stride(0, 10, 1.0 / 60)) Frame(model, t, size);
+        Assert.Equal(0, model.Heat);
+        return model;
+    }
+    private static GraphPoint[] Places(WorkGraphModel model) => model.Bodies.Values.Select(body => body.Position).ToArray();
+
+    // Class A: members enter or leave, or the size changes: the simulation runs on screen.
+    [Fact]
+    public void AMemberChangeOrAResizeHeatsTheLayout()
+    {
+        var size = new GraphSize(800, 800);
+        var entered = Rested(size); entered.Apply(Batch(2, new WorkGraphChange.MemberEnter(Node("d"))), 10);
+        Assert.Equal(1, entered.Heat);
+        var left = Rested(size); left.Apply(Batch(2, new WorkGraphChange.MemberLeave("c")), 10);
+        Assert.Equal(1, left.Heat);
+        var resized = Rested(size); Frame(resized, 10, new GraphSize(900, 800));
+        Assert.True(resized.Heat > 0);
+        var reconnected = Rested(size); reconnected.Apply(Snapshot("e2", 1, [], [Node("a"), Node("b")], [Edge("a", "b")]), 10);
+        Assert.Equal(1, reconnected.Heat);
+    }
+
+    // Class C: nothing but what is drawn changes: nobody moves and the layout stays cold.
+    [Fact]
+    public void AChangeInsideTheConnectedPairsLeavesTheLayoutAlone()
+    {
+        var model = Rested(new GraphSize(800, 800));
+        var placed = Places(model);
+        model.Apply(Batch(2, new WorkGraphChange.EdgeStart(Edge("b", "a")), new WorkGraphChange.EdgeUpdate(Edge("a", "b", label: "別の依頼")), new WorkGraphChange.MemberUpdate(Node("c", "linked"))), 10);
+        model.Apply(Batch(3, new WorkGraphChange.EdgeEnd("a>b")), 11);
+        model.Apply(Snapshot("e2", 1, [], [Node("a"), Node("b"), Node("c", "linked")], [Edge("b", "a")]), 12); // reconnect, the same graph
+        Assert.Equal(0, model.Heat);
+        Assert.Equal(placed, Places(model));
+        Assert.All(model.Bodies.Values, body => Assert.Null(body.GlideFrom));
+        Frame(model, 13, new GraphSize(800, 800));
+        Assert.Equal(WorkGraphClock.Working, model.ClockState(13));
+    }
+
+    // Class B: the connected pairs change on a settled graph: it settles off screen and glides there.
+    [Fact]
+    public void ANewConnectedPairSettlesOffScreenAndGlides()
+    {
+        var model = Rested(new GraphSize(800, 800));
+        var placed = Places(model);
+        model.Apply(Batch(2, new WorkGraphChange.EdgeStart(Edge("a", "c"))), 10);
+        Assert.Equal(0, model.Heat);
+        Assert.NotEqual(placed, Places(model));
+        void DrawnAt(GraphPoint[] want, double now)
+        {
+            foreach (var (spot, body) in want.Zip(model.Bodies.Values))
+            {
+                var at = model.DrawPosition(body, now);
+                Assert.True(Math.Abs(at.X - spot.X) < 1e-6 && Math.Abs(at.Y - spot.Y) < 1e-6, $"{at} at {now}, not {spot}");
+            }
+        }
+        DrawnAt(placed, 10); // nothing jumps
+        Assert.Equal(WorkGraphClock.Moving, model.ClockState(10.3));
+        DrawnAt(Places(model), 10.7);
+        // A member change during the glide goes on from where the members are drawn.
+        var drawn = model.DrawPosition(model.Bodies["a"], 10.2);
+        model.Apply(Batch(3, new WorkGraphChange.MemberEnter(Node("d"))), 10.2);
+        Assert.Equal(drawn, model.Bodies["a"].Position);
         Assert.Equal(1, model.Heat);
-        Assert.Equal(WorkGraphClock.Moving, model.ClockState(20));
-        foreach (var t in Stride(20, 28, 1.0 / 60)) Frame(model, t, size);
-        Assert.Equal(WorkGraphClock.Still, model.ClockState(28)); // nobody works
+    }
+
+    [Fact]
+    public void ANewConnectedPairDuringAMovingLayoutOnlyAddsItsSpring()
+    {
+        var model = NewModel(); var size = new GraphSize(800, 800);
+        Frame(model, 0, size);
+        model.Apply(Snapshot("e", 1, [], [Node("a"), Node("b")], []), 0);
+        foreach (var t in Stride(0, 1, 1.0 / 60)) Frame(model, t, size);
+        var heat = model.Heat; var placed = Places(model);
+        model.Apply(Batch(2, new WorkGraphChange.EdgeStart(Edge("a", "b"))), 1);
+        Assert.Equal(heat, model.Heat);
+        Assert.Equal(placed, Places(model));
     }
 
     [Fact]
