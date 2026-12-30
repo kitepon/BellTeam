@@ -1221,6 +1221,7 @@ MCP一覧：GETの本文（商用標準と個人用の分け・札の語・キ�
 - `BellBotTests/ApprovalsTests.swift`：決裁箱の契約の見本（`test/fixtures/approvals`）の読み取り・出どころ（BellTeam／外部／出どころ不明は外部として描く）・確認の文・届いたかの文・エラー本文の読み分け（403 not_entitled・409 not_connected・409 conflict・503）・並び。画面は`BellBotUITests/ApprovalsUITests.swift`と`test/helpers/approvals-ui-server.mjs`（`BELLTEAM_APPROVALS_FIXTURE_URL`）で状態ごとに写真に撮る。
 - `BellBotTests/ActiveFallbackTests.swift`の`testLimitWaitLine`：Bot項目`limitWait`の欠落・`null`・型違いは行なし、時刻なしは「利用上限で待っています」、時刻ありは日付と時刻つきの文。
 - `BellBotTests/Stage4PerfFixTests.swift`の`testPanelCacheKeyCarriesTheLanguageInForce`：残すパネルのキーは表示言語を含み、言語を変えると別、戻すと同じ。
+- `BellBotTests/ConversationDraftTests.swift`の`CloneChatTests.testCloneRowsAreNamedInTheAppsLanguage`：分身の行・メンバー間の受信行・返信の引用・転送元の名前はアプリの言語の分身の呼び名で組み、名簿に無いメンバーはサーバーの名前のまま。
 
 ## 単体試験の実行（1回の呼び出し）
 

@@ -365,6 +365,8 @@ private struct ConversationContent: View {
     }
 
     private func timelineRow(_ message: TimelineMessage, selectedBot: Bot?, botsByID: [String: Bot]) -> some View {
+        // Before anything draws or quotes the row: a clone is named in the app's language.
+        let message = message.namingClones { botsByID[$0]?.name }
         let senderBot = (message.author?.id).flatMap { botsByID[$0] }
         // 本席の最後の言葉（bubble: true）は普通の受信の吹き出し。rowのmessageは先頭1行なので全文に差し替える。
         let bubbleText = message.machineEvent.flatMap { $0.isBubble ? message.replacingText($0.text) : nil }
@@ -1608,7 +1610,7 @@ private struct MessageRow: View, Equatable {
     private var senderName: String? {
         if message.isPeer { return message.peerName }
         if isRoom && !message.isOutgoing {
-            // The server names a clone's row `<BotName>（分身N）`.
+            // Built by `namingClones`; a member missing from the list keeps the server's name.
             if message.isCloneSpeech, let name = message.sender?.name { return name }
             return (directLog ? senderBot?.name : senderBot?.roomSenderName) ?? message.author?.title
         }

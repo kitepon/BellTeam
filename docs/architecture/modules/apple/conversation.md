@@ -443,7 +443,7 @@ flowchart LR
   Tabs -->|"history reads add &seat=main|cloneId"| Log["timeline"]
   Tabs -->|"clone tab only: clone_id"| Post["POST /api/bots/:id/messages"]
   Picker -->|"targets"| Room["POST /api/rooms/:id/messages"]
-  Log --> Rows["speaker header: main = Bot name, clone = sender.name; → 分身N on rows sent to a clone"]
+  Log --> Rows["speaker header: main = Bot name, clone = member name + app clone label; → 分身N on rows sent to a clone"]
 ```
 
 | State | Event | Next |
@@ -453,6 +453,8 @@ flowchart LR
 | 分身N | that clone leaves `clones` | すべて |
 | 本体 | `clones` becomes empty | stays 本体, tabs hidden (same log and target as main) |
 | room target includes a clone | the clone leaves `clones` | dropped; none left = default |
+
+Speaker name ([clone-chat](../conversation/clone-chat.md) "Speaker name"): the server's `sender.name` and `peerName` carry the Japanese `（分身N）` form, so the app does not draw it. `TimelineMessage.namingClones` runs before a row is drawn, quoted or forwarded and builds "member name from the app's list + its own clone label" in these places: a clone's message and interim rows (`from_seat.number`), a received peer row from another Bot's clone (member id `peer`), and, when `clone` is present, `reply_to.sender` and `origin.from`. A member missing from the list keeps the server's name. The app builds no notification from the list's `recent` row, and list subtitles draw no sender name.
 
 Speaker headers show in a 1:1 while `clones` is non-empty, a clone tab is selected, or a loaded row has a clone seat on this Bot's own side (`hasOwnClone`; another Bot's clone in a peer row does not count). Only the all tab is kept in `store.conversationPages`. A failed history read keeps the usual retry; an old server sends no `clones`, so nothing changes.
 

@@ -376,7 +376,7 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     let id: String
     let kind: String?
     let direction: String?
-    let sender: Member?
+    var sender: Member?
     let targets: [Member]?
     let at: String
     var message: String?
@@ -387,7 +387,9 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     let delivery: String?
     let deliveries: [Delivery]?
     let routing: RoomRouting?
-    let peerName: String?
+    var peerName: String?
+    /// Peer rows only: the other member's id.
+    var peer: String? = nil
     let peerPosition: String?
     let secretRequest: SecretRequest?
     let ownerQuestion: OwnerQuestion?
@@ -431,6 +433,23 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
     }
     /// The row belongs to a clone on this log's own side, so the Bot's rows need speaker headers.
     var hasOwnClone: Bool { isCloneSpeech || cloneRecipient != nil }
+    /// conversation clone-chat.md "Speaker name": the server's names for a clone are Japanese, so the app names it from the
+    /// member's name in its own list and its own label. A member the list does not have keeps the server's name.
+    func namingClones(_ memberName: (String) -> String?) -> TimelineMessage {
+        func built(_ id: String?, _ seat: MessageSeat?) -> String? {
+            guard let id, let member = memberName(id) else { return nil }
+            let label = CloneRef(cloneId: "", number: seat?.number).label
+            return String(localized: "\(member)（\(label)）")
+        }
+        var row = self
+        if isCloneSpeech, let sender, let name = built(sender.id, fromSeat) {
+            row.sender = Member(id: sender.id, name: name, displayName: nil, position: sender.position)
+        }
+        if isPeer, direction == "received", fromSeat?.kind == "clone", let name = built(peer, fromSeat) { row.peerName = name }
+        if let clone = replyTo?.senderClone, let name = built(replyTo?.senderID, clone) { row.replyTo?.senderName = name }
+        if let clone = origin?.fromClone, let name = built(origin?.fromID, clone) { row.origin?.fromName = name }
+        return row
+    }
     /// conversation forward.md "What can be forwarded": message / interim / peer rows and room messages. Not cards, not a row the server has not saved.
     var isForwardable: Bool {
         guard secretRequest == nil, ownerQuestion == nil, !id.hasPrefix("local-pending-") else { return false }
@@ -468,19 +487,25 @@ struct TimelineMessage: Decodable, Identifiable, Equatable {
 /// 転送・共有された行の印（conversation forward.md）。`message`はコメント＋内容で、`contentStart`（Unicodeスカラー数）で分ける。
 struct MessageOrigin: Decodable, Equatable {
     let kind: String
-    let fromName: String?
+    var fromName: String?
+    var fromID: String? = nil
+    /// `from.clone: {number?}`: the original author was a clone.
+    var fromClone: MessageSeat? = nil
     let at: String?
     let contentStart: Int
     let app: String?
     let urls: [String]
 
     private enum CodingKeys: String, CodingKey { case kind, from, at, contentStart, app, urls }
-    private struct From: Decodable { let name: String? }
+    private struct From: Decodable { let id: String?; let name: String?; let clone: MessageSeat? }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         kind = (try? c.decode(String.self, forKey: .kind)) ?? ""
-        fromName = (try? c.decode(From.self, forKey: .from))?.name
+        let from = try? c.decode(From.self, forKey: .from)
+        fromName = from?.name
+        fromID = from?.id
+        fromClone = from?.clone
         at = try? c.decode(String.self, forKey: .at)
         contentStart = max(0, (try? c.decode(Int.self, forKey: .contentStart)) ?? 0)
         app = try? c.decode(String.self, forKey: .app)
@@ -508,7 +533,9 @@ struct ReplyReference: Decodable, Equatable {
     let id: String
     let available: Bool
     let senderID: String?
-    let senderName: String?
+    var senderName: String?
+    /// `sender.clone: {number?}`: the quoted row was a clone's.
+    var senderClone: MessageSeat? = nil
     let text: String
     let truncated: Bool
     let image: Bool
@@ -520,7 +547,7 @@ struct ReplyReference: Decodable, Equatable {
     let selection: String?
 
     private enum CodingKeys: String, CodingKey { case id, available, sender, text, truncated, image, part, range }
-    private struct Sender: Decodable { let id: String?; let name: String? }
+    private struct Sender: Decodable { let id: String?; let name: String?; let clone: MessageSeat? }
     private struct Range: Decodable { let start: Int? }
 
     init(from decoder: Decoder) throws {
@@ -530,6 +557,7 @@ struct ReplyReference: Decodable, Equatable {
         let sender = try? c.decode(Sender.self, forKey: .sender)
         senderID = sender?.id
         senderName = sender?.name
+        senderClone = sender?.clone
         text = (try? c.decode(String.self, forKey: .text)) ?? ""
         truncated = (try? c.decode(Bool.self, forKey: .truncated)) ?? false
         image = (try? c.decode(Bool.self, forKey: .image)) ?? false
