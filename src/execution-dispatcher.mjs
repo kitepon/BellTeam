@@ -144,6 +144,12 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     if (!nativeMethods.has(name)) throw failure('EXECUTION_REQUEST_INVALID')
     return track(ports.native.call(name, ...args))
   }
+  // remote-route.md "Keeper states": the forward keeper's call, outside `pending`.
+  native.untracked = (name, ...args) => {
+    alive()
+    if (!nativeMethods.has(name)) throw failure('EXECUTION_REQUEST_INVALID')
+    return ports.native.call(name, ...args)
+  }
   native.connect = (...args) => { alive(); return track(ports.native.connect(...args)) }
   // An operation lease keeps the same restrictions on every pinned call (aiterm-generation-pin.md).
   if (typeof ports.native.pin === 'function') native.pin = () => {
@@ -322,6 +328,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   const startProducers = () => {
     if (!observerStarted) { observer.start(); observerStarted = true }
     if (!idleStarted) { idle.start(); idleStarted = true }
+    remoteSeats?.routes.startKeeper()
     // machine-stream.md: seats already running in machine mode after an engine start get their reader again.
     track(transport.resumeMachineStreams().catch(error => process.stderr.write(`BellTeam machine stream resume: ${error?.message}\n`)))
   }

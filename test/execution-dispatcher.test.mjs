@@ -37,7 +37,7 @@ async function fixture(t, nativeCall, { handoff, generation = 'first', waitProce
     JSON.stringify({ schema: 'bellteam.harness-accounts.v1', limits }))
   if (remote) {
     bots.launchContext = async () => ({})
-    Object.assign(ports, { terminals: { connection: { target: remote.target } }, ingress: { seatCredential: {} } })
+    Object.assign(ports, { terminals: { connection: { target: remote.target, remoteFor: remote.remoteFor } }, ingress: { seatCredential: {} } })
     await writeFile(join(storageRoot, 'execution-runtime-launches.json'), JSON.stringify({ launches: remote.launches }))
   }
   const engine = createExecutionDispatcher({ generation, ports, handoff })
@@ -87,6 +87,16 @@ test('the parent reads the slot in use through the real accounts facade, also wh
   assert.ok(['1st', '2nd'].includes(await accounts.effectiveSlot('claude', 'sonnet')))
   await engine.control('quiesce')
   assert.ok(['1st', '2nd'].includes(await accounts.effectiveSlot('claude', 'sonnet')))
+})
+
+test('an open keeper call does not hold up a quiesce or the exit of the engine', async t => {
+  let kept = 0
+  const { engine } = await fixture(t, name => name === 'ensure_forward' ? (kept++, new Promise(() => {})) : undefined, { remote: {
+    remoteFor: async () => ({ remote: { host: 'mac' }, forward: { id: 'mac' }, revision: 'r1' }),
+    launches: { 'bot-remote-1st-fallback': { route: 'remote', botId: 'bot-remote', target: 'mac-1\n/work' } } } })
+  await tick(); assert.equal(kept, 1)
+  await engine.control('quiesce', { timeoutMs: 200 })
+  await engine.disconnect()
 })
 
 test('the engine native allowlist lets the machine seat stream_send through (a471-card-missing)', async t => {
