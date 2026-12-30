@@ -75,12 +75,12 @@ flowchart LR
 | home harness limited, no usable fallback (claude, codex, grok, cursor, antigravity) | row and answer |
 | Gemini Web model limited | row and answer |
 | fallback pool limited while a running turn holds the seat | row and answer only when no other step is being switched to |
-| non-Claude turn cut by the limit, no usable fallback | row. **Nothing resumes it**: `startHomeFallback` returns false, the continuation stops, and the limit-end review reads Claude seats only. The delivery stays "delivered" and the member is silent until somebody writes. Resuming it is designed in [A cut turn of any AI](harness-accounts.md#a-cut-turn-of-any-ai-design-plan-bug-limit-cut-turn-resume-20261230-not-built). |
+| non-Claude turn cut by the limit, no usable fallback | row. The limit-end review takes it up after the limit ends ([harness-accounts.md](harness-accounts.md) "A cut turn of any AI"). |
 | Claude turn cut by the limit | not in the row; the limit-end review resumes it |
 | clone delivery held by a limit | answer only (`judgeLimitWait` with `cloneId`; the main seat may be free) |
 | other waits (CLI not installed, update hold, browser, AI stopped) | unchanged, outside this plan |
 
-- App text (four apps): 「利用上限で待っています。{time}から使えます」 (true for both kinds: nothing resumes a cut turn), without a time 「利用上限で待っています」. `{time}` includes the date (a wait can last days). A new key, not `seatLaunch`: apps prefix that line with 「端末で起動できません：」, and a server sentence cannot carry the reader's time zone.
+- App text (four apps): 「利用上限で待っています。{time}から使えます」 (true for both kinds), without a time 「利用上限で待っています」. `{time}` includes the date (a wait can last days). A new key, not `seatLaunch`: apps prefix that line with 「端末で起動できません：」, and a server sentence cannot carry the reader's time zone.
 - An older app ignores the key; the sender's answer works without any app change.
 - The Owner's room post drops the answer's new key (`room-messenger.mjs`); the member row covers it. `conversation/results.mjs` has a closed key list: extend it if the answer crosses that boundary.
 - A member with a limit and nobody writing to it shows nothing: nothing is waiting.

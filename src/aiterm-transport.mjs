@@ -1566,7 +1566,7 @@ export class AitermTransport {
     const retiring = allSessions ? this.retireSeatWork(bot) : null
     if (retiring) version = retiring.version
     // harness-accounts.md: a stop ends the member's interrupted turn, so no continuation is sent for it later.
-    if (this.claudeAccountBot(bot)) await this.accounts.setStopped(bot.id).catch(() => {})
+    if (this.accountMember(bot)) await this.accounts.setStopped?.(bot.id).catch(() => {})
     await (retiring ? retiring.issued : this.idle(bot.id))
     return this.memberOperation(bot, async () => {
       this.requireStopVersion(bot.id, version)
@@ -2004,6 +2004,7 @@ export class AitermTransport {
 
   async #notify(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onAnswer = null, onTurnEnd = null, onSummary = null, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, summaryAuthority, durableReceipt = false } = {}, report = false) {
     const accountContinuation = await this.claimContinuation(bot, message, queue)
+    message += await this.carryCut(bot, message, queue)
     const completion = this.submit(bot, message, { summaryAuthority, images, files, info: queue, onStatus, onInterim, onAnswer, onTurnEnd, onSummary, executionSource, recoveredExecution, membersLease, conversationDelivery, admissionCheck, accountContinuation, durableReceipt })
     completion.catch(error => process.stderr.write(`BellTeam Aiterm delivery error: ${error.stack ?? error.message}\n`))
     if (!report) return completion.accepted
@@ -2126,18 +2127,19 @@ export class AitermTransport {
             throw Object.assign(new Error('BOT_RATE_LIMIT_WAIT: the Gemini Web model is limited and no fallback step is usable'),
               { code: 'BOT_RATE_LIMIT_WAIT', effect: 'not_started', resetAt })
           }
+          const webInputFrom = this.accountMember(bot) ? new Date(this.accounts.now?.() ?? Date.now()).toISOString() : null
           const answer = await this.geminiWebSeats.turn(job, message, { check, images, files, onStatus, onAnswer, onTurnEnd, transcript,
-            accepted: (value = { delivery: 'running' }) => { acknowledged = true; this.activity.failed.delete(bot.id); this.clearLimitWait(bot.id); accept(value); endAdmission() } })
+            accepted: (value = { delivery: 'running' }) => { acknowledged = true; this.activity.failed.delete(bot.id); this.clearLimitWait(bot.id); if (webInputFrom) void this.accounts.recordInput?.(bot.id, webInputFrom).catch(() => {}); accept(value); endAdmission() } })
           if (answer !== REROUTE) return answer
         }
         // harness-accounts.md "later turn, durable": taken before the input is typed, so this turn's own limit end is after it.
-        const inputFrom = this.claudeAccountBot(bot) ? new Date(this.accounts.now()).toISOString() : null
+        const inputFrom = this.accountMember(bot) ? new Date(this.accounts.now?.() ?? Date.now()).toISOString() : null
         delivery = await this.dispatchInOrder(bot, message, images, { setupTest, check, executionJob: job, membersLease, files, accountContinuation })
         // 受理した。送信中に届いた停止の結果があれば、この受理と照らす。
         job.receipt = delivery.receipt
         // harness-accounts.md "later turn, durable": survives the seat's row (a closed seat has none).
         // Recorded only once Aiterm accepted it; a failed write is logged by the registry and stays visible to this engine.
-        if (inputFrom) void this.accounts.recordInput(bot.id, inputFrom).catch(() => {})
+        if (inputFrom) void this.accounts.recordInput?.(bot.id, inputFrom).catch(() => {})
         job.restartActivity = this.workState.startedActivity(bot.id, this.seatHarness(bot), delivery.session, delivery.receipt)
         job.nativeSession = delivery.session
         this.startWorkSummary(job, delivery, summaryAuthority, recoveryVersion)
@@ -2339,17 +2341,23 @@ export class AitermTransport {
     }, async error => {
       if (job.stopped || job.stopRequested
         || job.conversationGeneration && job.conversationGeneration !== this.conversationAdmission?.capture().generation) return
+      // Taken on entry: a later input or stop is after this time.
+      const at = new Date(this.accounts?.now?.() ?? Date.now()).toISOString()
+      let claudeLimit = false
       const onFallback = fallbackSession(bot.id, job.nativeSession)
       let failure = error.recoveryFailure ?? null
       if (onFallback) {
-        const claudeLimit = await this.recordFallbackClaudeLimit(bot, error, job.nativeSession)
+        claudeLimit = await this.recordFallbackClaudeLimit(bot, error, job.nativeSession)
         if (!failure?.quotaExceeded && !claudeLimit) return
         if (claudeLimit) failure = { ...failure, vendor: 'claude' }
       }
       const accountLimit = onFallback ? null : this.recordAccountLimit(bot, error) ?? this.recordAccountSignedOut(bot, error)
       // An account limit continues on the other account even without Aiterm's terminal-failure proof (harness-accounts.md).
       if (!failure && !accountLimit) return
-      this.continuation?.failed({ bot, deliveryId: info.groupId ?? job.id, failure, accountLimit, onFallback,
+      // Recorded where the context is processed, so a turn that ends after an engine exchange is written by the running engine.
+      const cut = this.accounts && this.accountMember(bot) && (failure?.quotaExceeded && failure.vendor !== 'claude' || claudeLimit && !this.claudeAccountBot(bot))
+        ? { at, failure, session: job.nativeSession, deliveryId: info.groupId ?? job.id } : null
+      this.continuation?.failed({ bot, deliveryId: info.groupId ?? job.id, failure, accountLimit, onFallback, cut,
         original: { text: job.info.message, from: job.info.from ?? null, fromName: job.info.fromName ?? null },
         reconfigured: () => { this.requireStopVersion(bot.id, recoveryVersion); recoverySession = this.session(bot) },
         check: allowedMessage => {
@@ -2788,24 +2796,27 @@ export class AitermTransport {
         words = onInterim ? (botId, groupId, value) => this.conversationAdmission.invoke(conversationDelivery, 'delivery.words', { words: value }) : null
       } catch (error) { this.conversationAdmission.finish(operationLease); throw error }
     }
+    const startedAt = new Date(this.accounts?.now?.() ?? Date.now()).toISOString()
     watch.completion = (async () => {
       // The observer's lifetime is registered before the first native waiter/interim read.
       await Promise.resolve()
       const say = words ? async value => {
         // harness-accounts.md: a self-started turn's limit reaches BellTeam only as this word (no wait result).
         const limit = value.find(word => word.kind === 'error' && isLimitText(word.text))
+        if (limit) limited = true
         if (limit && !fallbackSession(bot.id, session))
           this.recordAccountLimit(bot, { waitOutcome: 'rate_limited', limitText: limit.text })
         await words(bot.id, watch.info.groupId, value)
         watch.shown.words.push(...value.filter(word => word.kind !== 'error').map(word => word.text.trim()).filter(Boolean))
       } : null
       const interim = say ? this.followInterim(session, receipt, say, { from: turn.interim_from, turnId: turn.turn_id, client: lease?.client }) : null
-      let turnCompleted = false
+      let turnCompleted = false, limited = false, clean = false
       try {
         let failure = null
         await Promise.race([watch.ended, wordsOnly ? watch.ended : this.waitUntilDone(turn, watch.stop.signal, session, null, lease?.client ?? null)
           .then(() => { turnCompleted = true }, error => { failure = error; turnCompleted = error.turnCompleted === true })])
         const seen = await interim?.stop()
+        clean = !failure && !watch.stop.signal.aborted
         if (!failure || watch.stop.signal.aborted) return
         void reportExecutionFailure(this.reportError, bot.id, 'seat_watch', failure)
         // エラーや利用上限で終わったターンは、配送したターンと同じく、記録に知らせが無い時だけAitermが返した理由を出す。
@@ -2822,6 +2833,8 @@ export class AitermTransport {
       } finally {
         // A failed waiter does not prove native completion; the existing seat observer ends this watch.
         if (!turnCompleted && !watch.stop.signal.aborted) await watch.ended
+        // harness-accounts.md: a turn the seat ran by itself to a normal end came after the cut.
+        if (clean && !limited && this.accounts?.cut?.(bot.id)) void this.accounts.recordInput(bot.id, startedAt).catch(() => {})
         watch.shown.endedAt = Date.parse(this.now())
         this.activity.endWatch(watch); this.#stampEnded(bot.id)
       }
@@ -3572,6 +3585,9 @@ export class AitermTransport {
     await this.removeTemporaryImages(images)
   }
 
+  // harness-accounts.md "A cut turn of any AI": every member on a shared account, Claude or not.
+  accountMember(bot) { return this.claudeAccountBot(bot) || this.homeAccountBot(bot) }
+
   claudeAccountBot(bot) { return Boolean(this.accounts && bot && HARNESS.get(bot.harness) === 'claude-code') }
 
   // gemini-web-seat.md "Rate limit and configured fallback": the seat is in the browser unless its pointer is on a fallback session.
@@ -3951,14 +3967,17 @@ export class AitermTransport {
     // gemini-web members on a fallback session have no account seat row; their launch records name them.
     const onFallback = only ? [] : Object.values(await this.readRuntimeLaunches())
       .filter(record => record?.fallback?.home?.harness === 'gemini-web').map(record => record.botId)
-    for (const botId of only ?? new Set([...Object.keys(this.accounts.state.seats), ...ends.keys(), ...onFallback])) {
+    for (const botId of only ?? new Set([...Object.keys(this.accounts.state.seats), ...ends.keys(), ...onFallback, ...Object.keys(this.accounts.state.cuts ?? {})])) {
       const bot = this.resolveBot?.(botId)
       // Every recorded seat, also one launched by an earlier engine (the session map starts empty after an exchange).
       const claude = this.claudeAccountBot(bot)
-      if (this.accountMoves.has(botId) || !claude && !(this.homeAccountBot(bot) && fallbackSession(botId, this.session(bot)))) continue
+      // A member whose continuation chain is running is left to it (it calls recoverAccount when it ends without sending).
+      if (this.accountMoves.has(botId) || this.continuation?.states.get(botId)?.running
+        || !claude && !(this.homeAccountBot(bot) && (fallbackSession(botId, this.session(bot)) || this.accounts.cut?.(botId)))) continue
       const fallback = await this.accountFallback(bot), current = await this.currentFallback(bot)
       if (!claude) {
-        if (earlierFallback(current, fallback) || !fallback && this.geminiWebSeats.owns(bot)) this.moveAtBoundary(botId)
+        if (this.homeCutDue(bot, fallback) || fallbackSession(botId, this.session(bot))
+          && (earlierFallback(current, fallback) || !fallback && this.geminiWebSeats.owns(bot))) this.moveAtBoundary(botId)
         else this.moveFailures.delete(botId)
         continue
       }
@@ -3988,11 +4007,54 @@ export class AitermTransport {
   // claims that limit end durably before any effect; a second delivery for it (a resend after a crash or a refusal, or the
   // parent's redelivery) is refused here, never input. Returns the claim, or null for any other delivery.
   async claimContinuation(bot, message, queue) {
-    const at = queue?.from === 'scheduler' && this.claudeAccountBot(bot) ? continuationKeyOf(message) : null
+    const at = queue?.from === 'scheduler' && this.accountMember(bot) ? continuationKeyOf(message) : null
     if (!at || typeof queue.groupId !== 'string') return null
     const outcome = await this.accounts.claimResume(bot.id, at, queue.groupId)
     if (outcome !== 'claimed') throw Object.assign(new Error(`CONTINUATION_DUPLICATE: ${outcome}`), { code: 'CONTINUATION_SUPERSEDED', effect: 'not_started' })
     return { at, deliveryId: queue.groupId }
+  }
+
+  // harness-accounts.md "A cut turn of any AI": a message that arrives before the continuation takes the cut work with it ("" = nothing to carry).
+  async carryCut(bot, message, queue) {
+    const cut = this.accounts?.cut?.(bot.id)
+    if (!cut || typeof queue?.groupId !== 'string' || !this.homeAccountBot(bot) || queue.from === 'scheduler' && continuationKeyOf(message)) return ''
+    const resumed = this.accounts.resumed(bot.id)
+    if (!(resumed?.at === cut.at && resumed.deliveryId === queue.groupId)) {
+      if (!this.continuationDue(bot.id, cut) || this.providerLimit(bot) && !await this.accountFallback(bot)) return ''
+      if (await this.accounts.claimResume(bot.id, cut.at, queue.groupId) !== 'claimed') return ''
+    }
+    return `\n\n（前の作業は利用上限で途中で止まりました。元の依頼は保存された会話履歴のdelivery_id=${cut.deliveryId}です。このメッセージに別の指示がなければ、残りを続けてください。実行済みの操作は繰り返さないでください。）`
+  }
+
+  // Written by the running engine for a turn a provider limit cut: the account limit first, so a cut never exists without it.
+  async recordCut(bot, { at, failure, session, deliveryId }) {
+    bot = this.resolveBot?.(bot.id) ?? bot
+    if (!this.accounts || !this.accountMember(bot)) return false
+    if (failure.vendor !== 'claude') { // a Claude step's limit is already recorded (recordFallbackClaudeLimit)
+      const plan = fallbackSession(bot.id, session) ? await this.currentFallback(bot, session) : null
+      const step = plan?.steps[plan.index] ?? bot
+      if (step.harness !== failure.vendor || !this.homeAccountBot(step) || !await this.ownerAccountDomain(bot, step.harness)) return false
+      await this.recordSharedQuota(step, failure)
+    }
+    await this.accounts.recordCut(bot.id, at, deliveryId)
+    return true
+  }
+
+  // Saves that can free a waiting cut without a limit change (the member's AI settings, the fallback list): the parent calls this.
+  reviewCutTurns(botIds = Object.keys(this.accounts?.state.cuts ?? {})) {
+    return botIds.length ? this.reviewAccounts(botIds) : Promise.resolve()
+  }
+
+  // The later of the last turn's limit_end row (Claude) and the recorded cut.
+  lastEnd(botId, seats) {
+    const row = lastTurn(seats)?.end, cut = this.accounts.cut?.(botId)
+    return cut && !(row && Date.parse(row.at) >= Date.parse(cut.at)) ? { at: cut.at } : row
+  }
+
+  // A member whose home is not Claude: its cut turn can go on now, at home or on a usable step.
+  homeCutDue(bot, fallback) {
+    const cut = this.accounts.cut?.(bot.id)
+    return Boolean(cut) && this.continuationDue(bot.id, cut) && Boolean(fallback || !this.providerLimit(bot))
   }
 
   // Aiterm 0.70.26 limit end (harness-accounts.md): the Claude rows of account members, current and old seats, by member.
@@ -4013,7 +4075,7 @@ export class AitermTransport {
   // An armed hold to cancel, or a last turn (greatest last_input_at) cut by a limit with nothing after it and no stop since.
   recoveryDue(botId, seats) {
     if (seats.some(seat => seat.end?.hold === 'armed' && !this.pressedHolds.has(`${seat.session}@${seat.end.at}`))) return true
-    return this.continuationDue(botId, lastTurn(seats)?.end)
+    return this.continuationDue(botId, this.lastEnd(botId, seats))
   }
 
   // Due while the last turn is still that limit end and no continuation message for it was accepted yet. Once one was (its id is
@@ -4039,11 +4101,13 @@ export class AitermTransport {
         const current = await this.currentFallback(bot)
         const promotion = earlierFallback(current, fallback)
         const geminiReturn = !fallback && wasFallback && this.geminiWebSeats.owns(bot)
-        if (!claude && !promotion && !geminiReturn) return
+        const cutDue = !claude && this.homeCutDue(bot, fallback)
+        if (!claude && !promotion && !geminiReturn && !cutDue) return
         const providerChanged = fallback !== current || !fallback && wasFallback
-        const slot = fallback ? null : await this.accounts.freeSlot('claude', bot.model)
-        const recover = (slot || fallback) && this.recoveryDue(botId, seats)
-        if (recover && !wasFallback) return await this.recoverMember(bot, slot, seats)
+        const slot = fallback || !claude ? null : await this.accounts.freeSlot('claude', bot.model)
+        const recover = claude ? (slot || fallback) && this.recoveryDue(botId, seats) : cutDue
+        // A non-Claude seat can be running a turn of its own, so it always passes the idle boundary below.
+        if (recover && claude && !wasFallback) return await this.recoverMember(bot, slot, seats)
         if (!recover && !providerChanged && (!slot || ((this.accounts.seatSlot(botId) ?? '1st') === slot
           && !await this.accounts.renewDue(botId, 'claude', bot.model)))) return
         if (this.isIdle(botId) && !this.activity.configurationChanges.has(botId) && !this.activity.waking.has(botId)) {
@@ -4121,7 +4185,7 @@ export class AitermTransport {
       if (allowed()) process.stderr.write(`BellTeam accounts: limit hold still armed, no continuation: ${bot.id}\n`)
       return
     }
-    const end = lastTurn(rows)?.end
+    const end = this.lastEnd(bot.id, rows)
     if (!this.continuationDue(bot.id, end)) return
     // Each effect is fenced right before it: a handed-over (quiescing) engine stops, and the intent left behind never
     // suppresses the successor's send (only a claim at the input boundary does).
@@ -4137,7 +4201,8 @@ export class AitermTransport {
       if (!allowed() || !this.continuationDue(bot.id, end)) return
       // The message names the member's original request, never an earlier continuation (CapacityContinuation keeps it as origin).
       const state = this.continuation?.states.get(bot.id)
-      const sent = await this.continuation?.resume(bot, { slot, limitEnd: end.at, deliveryId: state?.origin ?? state?.deliveryId ?? null })
+      const sent = await this.continuation?.resume(bot, { slot, limitEnd: end.at, deliveryId: state?.origin ?? state?.deliveryId ?? this.accounts.cut?.(bot.id)?.deliveryId ?? null,
+        home: !this.claudeAccountBot(bot) && !fallbackSession(bot.id, this.session(bot)) })
       // The accepted message is the one continuation for this limit end from now on; its own delivery claims the same id.
       if (sent?.delivery_id) await this.accounts.claimResume(bot.id, end.at, sent.delivery_id)
     } finally { this.accountRecoveries.delete(bot.id) }

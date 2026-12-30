@@ -339,7 +339,8 @@ async function sharedQuotaFallback(t, target, nativeHarness, provider = 'codex')
     [first.model, undefined, null], [second.model, 'low', target === 'claude' ? '1st' : null],
   ])
   const sentInputs = f.calls.filter(x => x.name === 'pty_send' && x.accepted)
-  assert.equal(sentInputs.filter(x => /継続キー/.test(x.args.text)).length, 1)
+  // The account recovery's continuation and the fallback step's: each limit end carries its own key.
+  assert.equal(sentInputs.filter(x => /継続キー/.test(x.args.text)).length, 2)
   assert.equal(sentInputs.length, advanceInput + 2, 'each original or continuation input is accepted once')
   recovered = true
   await accounts.rereadLimits()
@@ -616,11 +617,11 @@ test('bound Antigravity individual quota is recorded for the account: the home m
   assert.deepEqual(rows.map(row => [row.scope, row.resetAt, row.resetSource]), [['all', resetAt, 'provider']])
   const listed = (await accounts.list()).harnesses.find(item => item.harness === 'antigravity')
   assert.deepEqual(listed.slots.map(slot => [slot.slot, slot.limits.map(limit => limit.limitId)]), [['1st', [rows[0].limitId]]])
-  // One continuation message: the delivery text again, once, with the one-line reason; no limit-end key (not a Claude limit end).
+  // One continuation message: the delivery text again, once, with the one-line reason and the key of the recorded cut.
   assert.equal(sends().length, 2)
   assert.match(sends()[1].args.text, /利用上限で、この依頼の途中で止まりました/)
   assert.equal(sends()[1].args.text.split('ORIGINAL_PRIVATE_BODY').length - 1, 1)
-  assert.doesNotMatch(sends()[1].args.text, /継続キー/)
+  assert.match(sends()[1].args.text, new RegExp(`継続キー: ${accounts.cut(f.bot.id).at}`))
   assert.deepEqual(launches().map(x => x.args.harness), ['claude-machine'])
   const saved = f.bots.get(f.bot.id)
   assert.deepEqual([saved.harness, saved.model, saved.reasoningEffort], ['antigravity', 'gemini-4-neon-medium', 'medium'])
