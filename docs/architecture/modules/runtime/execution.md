@@ -181,34 +181,36 @@ Two defects, read on production 2026-12-31 07:00 JST:
 
 ```mermaid
 flowchart TD
-  Tmux["tmux server (no terminal)<br/>holds every pane: always 500"] --> Pane
-  subgraph Pane["seat session = the pane's POSIX session: working 500, quiet 1000"]
-    Sh["pane shell"] --> Host["machine host<br/>names the Aiterm session"] --> Cli["CLI"] --> Mcp["MCP servers"]
+  Activity["SeatActivity (main seats)<br/>CloneSeats live turns (clones)"] -->|"working session names"| Pass["one /proc pass, seat user"]
+  Pass --> Tmux["tmux server holding a working pane: 500"]
+  Tmux --> Pane
+  subgraph Pane["seat session = the pane's POSIX session: working 500, every other pane 1000"]
+    Sh["pane leader<br/>env AITERM_SESSION_ID"] --> Cli["machine host / CLI"] --> Mcp["MCP servers"]
   end
-  Cli --> Cmd["command in a session of its own<br/>(shell command, background job, detached browser) and all below: always 1000"]
-  Launcher["run-seat-aiterm-launch (one per launch)<br/>writes 500 to itself"] --> Once["one-shot Aiterm: inherits 500"] --> Tmux
-  Pressure["memcg OOM: size + adj"] --> First["first: 1000 (quiet seats, every command), largest first"] --> Then["then: 500 (working seats, tmux server, launcher)"] --> Last["last: 0 (body, parent Aiterm, key holder)"]
+  Cli --> Cmd["command in a session of its own and all below: always 1000"]
+  Launcher["run-seat-aiterm-launch<br/>writes 500 to itself"] --> Once["one-shot Aiterm: 500"] --> Tmux
+  Pressure["memcg OOM: size + adj"] --> First["first: 1000 (quiet seats, forks, every command), largest first"] --> Then["then: 500 (working seats, tmux server, launcher)"] --> Last["last: 0 (body, parent Aiterm, key holder)"]
 ```
 
 | Contract | Value |
 | --- | --- |
-| Seat session | the session id (`/proc/<pid>/stat`) of a process that names the Aiterm session as today **and has a controlling terminal**. The tmux server has none. Every process with that session id is the seat itself; no list of CLIs or MCP names |
-| Commands | a descendant of the seat session that is in another session is set to 1000, working or quiet. Claude runs each shell command in a new session and its MCP servers in its own (read 2026-12-31) |
-| tmux server | the parent of a seat's session leader, when it is `tmux`: set to 500 (its loss ends every seat on it) |
-| Refresh | a command inherits 500 at fork, so while any seat is working one timer (10 s) runs the script once with every working session as `session value` pairs; a state change still runs it at once. No working seat: no timer. This replaces the per-seat 60 s refresh, which only ran when the queue changed |
-| Launcher | `run-seat-aiterm-launch.mjs` writes 500 to `/proc/self/oom_score_adj` first. Its one-shot Aiterm and a tmux server it starts inherit 500; a new pane inherits the server's 500 until the seat's next transition sets it |
-| Values written | only over 500 or 1000, as today; nothing is stored |
-| Failure | a failed write or run is reported and ignored; the next tick or change tries again. Not a guard: no turn or launch is refused or delayed |
-| Limits | up to 10 s at 500 for a new command; a job that outlived its shell (reparented) keeps its value; a CLI that runs commands inside its own session keeps them with the seat, as today (only Claude was read; Codex, Grok and Antigravity are measured at implementation); a pane that never starts a turn stays at 500 |
+| Input | the session names of working seats: main seats that are not `SeatActivity.idle`, and clone seats whose row has a running turn (`activity.clones.live`). No other state: nothing per seat is remembered |
+| Seat pane | a session leader (`pid == sid`) with a controlling terminal, whose parent's `comm` matches `^tmux(:|$)` and whose `/proc/<pid>/environ` holds `AITERM_SESSION_ID=<name>` (Aiterm sets it on every session; read on production panes 2026-12-31). The command line is not read, so the tmux server and a command that names a session cannot match |
+| Seat itself | every process with the pane leader's session id: 500 when the name is working, else 1000. So a new pane that inherited 500, an idle clone and an `ask_readonly` fork go back to 1000 |
+| Commands | a descendant of a pane whose session id is no pane's: 1000. Claude runs each shell command in a new session and its MCP servers in its own (read 2026-12-31) |
+| tmux server | the parent of a working pane: 500 (its loss ends every seat on it). Otherwise untouched |
+| /proc fields | after the last `)` of `stat`: index 1 ppid, 3 session id, 4 tty_nr |
+| Refresh | a command inherits 500 at fork, so one timer (10 s) runs the pass while some seat is working, and once more after the last one stops (and once at start). This replaces the queue listener and the per-seat 60 s refresh |
+| Launcher | `run-seat-aiterm-launch.mjs` writes 500 to `/proc/self/oom_score_adj` first. Its one-shot Aiterm and a tmux server it starts inherit 500 |
+| Values written | only over 500 or 1000, as today |
+| Failure | a failed write or run is reported and ignored; the next tick tries again. Not a guard: no turn or launch is refused or delayed |
+| Limits | up to 10 s before a new turn is protected or a new command is unprotected; a pane launched while no seat is working stays at 500 until the next pass; a job that outlived its shell (reparented) keeps its value; a CLI that runs commands inside its own session keeps them with the seat, as today (only Claude was read; Codex, Grok, Cursor and Antigravity are measured and recorded here at implementation) |
 
-| Seat event | Seat session | Its commands | tmux server |
-| --- | --- | --- | --- |
-| launch | inherits the server (500) | none | inherits launcher (500) |
-| turn starts | 500 | 1000 | 500 |
-| tick while working | 500 | 1000 | 500 |
-| turn ends | 1000 | 1000 | 500 |
-| relaunch inside a turn | 500 at next tick | 1000 | 500 |
-| execution module restarts | keeps its value until the seat's next transition | keeps its value | keeps its value |
+| Pane state at a pass | Seat session | Its commands |
+| --- | --- | --- |
+| working main or clone seat | 500 | 1000 |
+| quiet seat, fork, just launched, any other pane | 1000 | 1000 |
+| execution module restarted | set by the first pass | set by the first pass |
 
 **`BOT_LAUNCH_FAILED` for bot-debf0bcb (06:47:49.3 JST).** The kernel killed `node-MainThread` pid 2328419 (anon 81 MB, adj 1000) at 06:47:48.670 and the launch returned `Connection closed` at 06:47:48.740. That the pid was the launch's one-shot Aiterm is inferred from the time; the kernel line has no arguments. Under this order the launcher and its Aiterm are at 500 and go after every command and quiet seat.
 
