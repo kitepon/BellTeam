@@ -377,6 +377,23 @@ test('members.list returns exactly the agreed fields; other effects are refused'
   await assert.rejects(effect('queue.read', {}), { code: 'LATTICE_EFFECT_INVALID' })
 })
 
+test('AI stop: the child reads it, chart prompts and clone starts stop, the late answer keeps its path', async () => {
+  const aiControl = { paused: false, pauseEpoch: 0 }, sent = []
+  const effect = createLatticeEffects({ aiControl, messenger: { sendmessage: async input => (sent.push(input), { delivery: 'queued', delivery_id: 'd' }) },
+    seatClones: () => ({ dispatch: async () => ({ spawnedCloneId: 'c' }) }) })
+  const send = { from: 'scheduler', target: 'b', message: 'm' }
+  await effect('messages.send', { ...send, repeatable: true })
+  await effect('messages.send', send)
+  assert.deepEqual(sent, [{ ...send, repeatable: true }, send])
+  aiControl.paused = true; aiControl.pauseEpoch = 1
+  assert.deepEqual(await effect('aiControl.read', {}), { paused: true, epoch: 1 })
+  assert.deepEqual(await effect('messages.send', send), { delivery: 'stopped', deliveryId: null })
+  assert.deepEqual(await effect('clones.dispatch', {}), { spawnedCloneId: null })
+  assert.equal(sent.length, 2)
+  await effect('messages.send', send, { late: true })
+  assert.equal(sent.length, 3)
+})
+
 test('nudge: a null interval disables automatic calls and keeps explicit calls available', async () => {
   const f = fixture({ nudgeMs: null })
   assert.deepEqual([...f.timers, ...f.nudges], [])

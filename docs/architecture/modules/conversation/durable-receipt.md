@@ -66,6 +66,21 @@ flowchart LR
   Available --> Lane[Same-ID target lane, ordinary dispatch]
 ```
 
+### Queued chart prompts closed at resume (AI stop S3, bug-paused-once-schedules-20261231)
+
+Contract and state table: [lattice "AI stop"](../lattice/README.md). The chart sweep marks a prompt `repeatable: true` when a later sweep makes every line of it again.
+
+| Function | Input → output / state | Failure boundary |
+| --- | --- | --- |
+| `receive` | optional boolean `repeatable`; `true` is saved on the direct row, `false`/absent saves nothing | another type: `MESSAGE_INPUT_INVALID` |
+| `settleRepeatable()` → settled IDs | called by resume before the first drain (wired by integration). Takes each queued `repeatable` row through `claims` (after any attempt in flight), re-reads it and appends `stopped` if still `queued`; clears `backoff`, `executionSources`, `toMain` | an append error reaches the caller, which logs it and resumes anyway; the rows left `queued` are delivered once |
+
+```mermaid
+stateDiagram-v2
+  queued --> stopped: settleRepeatable (repeatable only)
+  queued --> dispatching: drain (every other row)
+```
+
 ## A seat awaiting its user (a413, BugHub 7681 follow-up, Trony 2026-11-18)
 
 Aiterm 0.70.72 refuses `pty_send` while a Claude seat has a question dialog open (`CLAUDE_SELECT_MENU_OPEN`, nothing typed). That seat is waiting on its user, not dead: execution maps the refusal to `BOT_AWAITING_USER` (409, `not_started`) and does no wake-first recovery (no observe, no close, no launch; delivery-details.md). The saved receipt stays queued, like `BOT_UPDATE_HOLD`: the dispatch wrapper turns it into `effect: 'not_started'`, no diagnostic, no `failed` status row, and `runSaved` appends `queued` for the same ID.

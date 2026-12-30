@@ -228,3 +228,37 @@ test('a saved failed status stays failed only with a typed not-started frame; an
   assert.equal(await status(uncertain.delivery_id), 'unknown')
   assert.deepEqual(await f.service.pending(), [])
 })
+
+// lattice README "AI stop" S3: at resume the queued chart prompts are closed; everything else is delivered.
+test('settleRepeatable closes only queued repeatable rows, also against an attempt still in flight', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'receipt-settle-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const bots = new Map([['bot-sender', { id: 'bot-sender', name: 'S' }], ['bot-target', { id: 'bot-target', name: 'T' }]])
+  let n = 0, refuse
+  const entered = Promise.withResolvers()
+  const delivered = []
+  const receipts = new DurableMessageReceipts({ root, bots, requireAccess: () => {}, deliveryId: () => `0000000${++n}-2222-4222-8222-222222222222`, onPending: () => {},
+    dispatch: async input => {
+      if (refuse) { entered.resolve(); await refuse.promise }
+      delivered.push(input.record.message)
+      await input.callbacks.onStatus('running'); return { delivery: 'running' }
+    } })
+  const send = (message, extra) => receipts.sendmessage({ from: 'bot-sender', target: 'bot-target', message, ...extra })
+  await assert.rejects(send('bad', { repeatable: 'yes' }), { code: 'MESSAGE_INPUT_INVALID' })
+  const inFlight = await send('in flight', { repeatable: true })
+  const waiting = await send('waiting', { repeatable: true })
+  await send('news', { repeatable: false })
+  await send('plain')
+  refuse = Promise.withResolvers()
+  const attempt = receipts.dispatchSaved(inFlight.delivery_id) // as a drain that the stop refuses
+  await entered.promise
+  const settle = receipts.settleRepeatable()
+  refuse.reject(Object.assign(new Error('AI_GLOBAL_PAUSED'), { code: 'AI_GLOBAL_PAUSED', effect: 'not_started' }))
+  assert.equal((await attempt).delivery, 'queued')
+  assert.deepEqual(await settle, [inFlight.delivery_id, waiting.delivery_id])
+  refuse = undefined
+  await receipts.drain()
+  assert.deepEqual(delivered, ['news', 'plain'])
+  for (const { delivery_id } of [inFlight, waiting]) assert.equal((await receipts.store.durableOf(delivery_id))[0].delivery, 'stopped')
+  assert.deepEqual(await receipts.settleRepeatable(), [])
+})
