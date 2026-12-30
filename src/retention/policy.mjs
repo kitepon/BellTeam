@@ -6,7 +6,7 @@ import { writeAtomic } from '../json-file.mjs'
 export const PERIODS = Object.freeze([7, 14, 30, 90, 180, 365, 'never'])
 export const DESTINATIONS = Object.freeze(['nas', 'drive'])
 export const DEFAULT_POLICY = Object.freeze({ version: 1, mode: 'delete', destination: null,
-  days: Object.freeze({ chat: 90, workdirs: 14, transcripts: 30, projects: 14, lattice: 90 }) })
+  days: Object.freeze({ chat: 90, workdirs: 14, transcripts: 30, projects: 14, lattice: 30 }) })
 
 const invalid = () => Object.assign(new Error('RETENTION_POLICY_INVALID'), { code: 'RETENTION_POLICY_INVALID' })
 const record = value => value && typeof value === 'object' && !Array.isArray(value)

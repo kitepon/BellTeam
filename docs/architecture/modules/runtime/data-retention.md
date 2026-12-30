@@ -25,7 +25,7 @@ flowchart LR
 
 ```json
 { "version": 1, "mode": "delete | move", "destination": null,
-  "days": { "chat": 90, "workdirs": 14, "transcripts": 30, "projects": 14, "lattice": 90 } }
+  "days": { "chat": 90, "workdirs": 14, "transcripts": 30, "projects": 14, "lattice": 30 } }
 ```
 
 - `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Until `r3-molly-default-on` the run is temporarily held where no policy file exists (see [Build order](#build-order)). Days: 7, 14, 30, 90, 180, 365 or never.
@@ -47,7 +47,7 @@ flowchart LR
 - On a NAS, the marker file is read again for each item after Checking, directly before Removing: a destination that changed in between is a destination error.
 - A waiting restore goes between two items; it does not wait for the run to end.
 - A stored name carries the content's digest, so a copy is never overwritten (one chat day can be archived in parts).
-- One item at a time. Folders are sent as a stream (`tar.zst` with the digest taken from the stream), so a full disk does not stop moving. Only a chat day uses a scratch file.
+- One item at a time. Folders are sent as a stream (`tar.zst` with the digest taken from the stream), so a full disk does not stop moving. Only a chat day and a Lattice export use scratch space.
 - The data's owner reads and removes its own files (bots' files as UID 1000); rclone and its config run as the server user (UID 1001), bytes through a pipe.
 
 ## Data owners
@@ -76,8 +76,52 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 | --- | --- | --- |
 | `transcripts` (30) | runtime | one session or Antigravity family. Kept: used by a running, hibernated or vanished seat (aiterm list; an unreadable record removes nothing), or not started by BellTeam (recorded working folder outside the BellTeam root, or none). Antigravity: `agy conversations clean --yes <id>`, then `brain/<id>/.system_generated`; generated media stays. Codex: `codex delete --force <UUID>` (test on a scratch `CODEX_HOME` first). Claude: the folder `<session>/` belongs to the item; when BellTeam must keep sessions longer than Claude does (move mode, or days over 30) it sets `cleanupPeriodDays` and puts the previous value back afterwards. Built (`src/retention/transcripts.mjs`, `transcripts-seat.mjs`): the seat list is `pty_list` with `include: ['vanished']`, and a non-empty or missing `unreadable_sessions` removes nothing; the records are those under the shared HOME of this server; the period counts from the newest file of the item, judged again before removing; an Antigravity family is a conversation and its child conversations, its folder the parent's workspace; "keeping longer" is set as `cleanupPeriodDays: 36500` in `~/.claude/settings.json` by `prepare` (so also when the destination is down or the kind is `never`), the previous value recorded beside it, and a value someone else wrote meanwhile is left. A moved record has no restore tool; its `tar.zst` holds the paths relative to HOME. |
 | `projects` (14) | runtime | deleted without a copy in both modes (rebuilt by tools): `node_modules`, `target`, `.venv`, `.next` beside their manifest, ignored and untracked, project unchanged, no process inside; `bots/<id>/.cache/{npm,pip,uv,go-build}` unchanged and no process inside. No other `.cache` folder. Built (`src/retention/projects.mjs`, `projects-seat.mjs`): looked for under `bots/<id>/work`; the project is the enclosing git repository (outside one nothing is taken), unchanged by its file times with the rebuildable folders left out; manifests are `package.json`, `Cargo.toml` / `pom.xml`, `pyproject.toml` / `requirements.txt` / `setup.py` / `Pipfile`; everything is judged again directly before deleting. |
-| `audit` | auth-mediation (Rai) | copy closed request day files before the module's own 90-day expiry; nothing else changes. Built but not registered as an owner in `application-runtime.mjs`, so no Body release lists the kind until `r2-molly-release-audit-kind` registers it, after the 1.0.18 apps carry its sentences (`src/retention/audit.mjs`, parent-only port of [auth-mediation](../auth-mediation/README.md)): `moveOnly`, no policy day, `list` ignores the period, `archived` is not counted as moved. It is the one exception to "nothing is deleted": if copying keeps failing, the 90-day expiry removes the file without a copy |
-| `lattice` (90) | Lattice (Ludmilla, Alice) | finished archived plans, through the Store's offload port (Lattice `dfd-store-offload.md`, audited). `remove` with a digest answers `changed` when files differ: export again and drop the superseded copy (only the copy matching `removed.digest` restores; `gone` returns that digest). `in_git` true: a copy stays in the chart's Git history, so never say it is deleted. A restored plan counts as fresh from `restored_at`. History lists stay visible; only details and notes are away. Built after the compaction release and then the port are released; the kind stays unlisted until then |
+| `audit` | auth-mediation (Rai) | copy closed request day files before the module's own 90-day expiry; nothing else changes. Built (`src/retention/audit.mjs`, parent-only port of [auth-mediation](../auth-mediation/README.md)): `moveOnly`, no policy day, `list` ignores the period, `archived` is not counted as moved. It is the one exception to "nothing is deleted": if copying keeps failing, the 90-day expiry removes the file without a copy |
+| `lattice` (30) | Lattice (module port), runtime (adapter) | finished archived plans; see [lattice](#lattice-archived-plans) |
+
+### lattice (archived plans)
+
+Lattice 0.140.0 or later, its [offload port](https://github.com/kitepon/Lattice/blob/main/docs/architecture/dfd-store-offload.md) (`todo archive list / export / remove`). Built: the module port and the adapter; released by `r1-molly-release-lattice-kind`. The adapter is registered in `application-runtime.mjs`, so every Body release from `main` lists the kind. An item is one archived plan of one chart, `item_id = <project_id>#<plan_key>`. Only Lattice reads or writes the Store.
+
+```mermaid
+flowchart LR
+  M["retention run"] --> A["runtime: src/retention/lattice.mjs (Molly)"]
+  A -->|"charts / list / export / remove"| P["lattice module port lattice-retention (Flora)"]
+  P -->|"todo archive list / export / remove"| L["Lattice CLI, sole writer of the Store"]
+  A -->|"export directory as one tar.zst stream"| D["NAS or Google Drive"]
+```
+
+| Port `lattice-retention` (provider: lattice module) | Answer | Lattice call |
+| --- | --- | --- |
+| `charts()` | `{project_ids}` | `charts list` |
+| `list({project_id, before})` | `{items: [{item_id, bytes, in_git}]}`; one chart per call | `todo archive list --before` |
+| `export({item_id, to})` | `{digest}`; `to` is a new empty directory, a fresh one for every attempt | `todo archive export --plan --to` |
+| `remove({item_id, digest, in_git})` (move) | `removed`, `gone` or `changed` | `todo archive remove --plan --digest` |
+| `remove({item_id, before, in_git})` (delete) | the same | `todo archive remove --plan --delete --before` |
+
+- The port calls Lattice through the module's `host()`. Seats are refused `todo archive export / remove / restore` (bare `todo archive` and `list` stay), from the first module release that carries 0.140.0.
+- `remove` adds `--commit-store` when `in_git` is true, so a committed Store is not left dirty.
+- Time limits: a plan can be gigabytes and the module's 60 s call limit does not fit. `export` is a read with its own long limit; `remove` has its own limit and a lane apart from the project's writes. The adapter clears a directory only after the call has ended. After an unknown `remove` result it asks once more; `gone` with the same digest (delete mode: state deleted) counts as done.
+- A Lattice refusal reaches the adapter as its code and is an item error; nothing is removed. A chart that cannot be listed is added to `lastRun.failed` as `{kind, item: project_id, error}`.
+
+| Adapter (owner port) | Rule |
+| --- | --- |
+| `export` | checks first that free space is at least `bytes` plus 1 GiB, otherwise the item fails and nothing is exported. Exports into `state/retention/lattice-export/<random>/`, streams it as `<plan_key>.tar.zst` packed reproducibly (`--sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner`; a non-zero tar exit destroys the stream) with the Lattice digest as `proof`, then removes the directory, also after a failure. Leftovers are removed at the start of every run |
+| `remove`, move mode | only after the run's read-back check; the port's `digest` is the run's `proof`, not the archive hash. `changed` removes nothing and the next daily run exports again |
+| `remove`, delete mode | the run passes its own `before` (a small change in `run.mjs`), which Lattice checks again under its lock. No export; cannot be undone |
+| `gone` | not counted. Copies already sent stay; the one that restores is the one whose `export.json` digest equals the digest `gone` carries |
+
+The run reads the policy again before each kind, so a `never` saved during a long run counts; a method or destination changed meanwhile ends the run and takes effect at the next one.
+
+**What the Owner sees.** Titles, state, dates and connections stay in the history; details, notes, assignee, done condition and design memo go. A history card carries Lattice's `stored` mark as an optional key and apps show "moved to storage" or "deleted", not an empty memo. The seat answer to `todo show` says where the copy is instead of naming `todo archive restore`. The Apple, Windows, Linux and Android apps show this row (Trony 2026-12-30 08:59 JST: Apple store review does not hold the kind; the Linux period label "Charts" becomes "Finished plans"):
+
+| Key | English | Japanese |
+| --- | --- | --- |
+| lattice | Details and notes of finished plans older than the period are removed; titles and dates stay. A copy in a chart's Git history remains. | 期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。 |
+
+- No restore from BellTeam in this step: the files at the destination are readable, and the server user in the Body container can run `lattice todo archive restore` on them.
+- Release notes name the kind, 30 days, that deletion is final and where to change it. Poli is told before the release.
+- Release floor: before the release that lists the kind, the lattice module and the Body's built-in Lattice are 0.140.0 or later and Flora has confirmed that every seat runs it; after the first removal neither ever goes below 0.140.0.
 
 `throughline.db` is not in scope: it is the memory that remains.
 
@@ -154,7 +198,7 @@ Three releases, each published by Molly. Chart ids in `feat-data-retention-archi
 
 The notes of the release that turns deletion by default on state the 90-day chat default, that deleted data cannot be restored and where to change it. Poli is told before any release deletes or moves another kind or changes a default or the choice of days.
 
-Later, each when ready and each on its own: `transcripts` (runtime; Elegg for the seat list), `projects` (runtime), `audit` (Rai), `lattice` (Ludmilla, Alice).
+Later, each when ready and each on its own: `transcripts` (runtime; Elegg for the seat list), `projects` (runtime), `audit` (Rai), `lattice` (port: Flora; adapter and release: Molly; see [lattice](#lattice-archived-plans)).
 
 ## Implemented today
 
