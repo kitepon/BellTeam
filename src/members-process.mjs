@@ -145,6 +145,7 @@ export function createMembersProcess({ root, membersAdmission = new MembersAdmis
     if (target.ended || (await target.channel.control('resume')).resumed !== true) throw fail('MEMBERS_RESUME_FAILED')
     if (closed) throw fail('MEMBERS_CLOSED')
     target.resumed = true
+    target.quiesced = false
     membersAdmission.resume(ticket)
     if (!target.probed) {
       try {
@@ -161,6 +162,7 @@ export function createMembersProcess({ root, membersAdmission = new MembersAdmis
   // Only in-flight IPC is drained (child quiesce); live leases are carried across adopt, never waited for (a149b).
   const drain = async target => {
     if ((await target.channel.control('quiesce', {}, 60000)).quiesced !== true) throw fail('MEMBERS_QUIESCE_FAILED')
+    target.quiesced = true
   }
   const finishExit = async target => {
     target.intentional = true
@@ -210,14 +212,15 @@ export function createMembersProcess({ root, membersAdmission = new MembersAdmis
     if (closed || phase !== 'unavailable') throw error
     return recovery.wait().then(() => { if (closed) throw error; return snapshot() })
   })
-  const request = (method, params, options = {}) => {
-    const bound = Boolean(options.membersLease || options.membersReadPin)
-    // A bound root during an exchange waits for resume (existing whenOpen hold) once the old child stopped taking it.
-    if (bound && membersAdmission.exchanging && phase !== 'quiescing') return membersAdmission.whenOpen(() => send(method, params, options))
-    if (!bound) return send(method, params, options)
-    return send(method, params, options).catch(error => error?.code === 'MEMBERS_NOT_ACCEPTING' && membersAdmission.exchanging
-      ? membersAdmission.whenOpen(() => send(method, params, options)) : Promise.reject(error))
-  }
+  // Bound work (root or callback) has no child to take it: the old one finished its quiesce, or the next is not resumed yet. A
+  // child that is still draining, or died and is not reaped, is not "between": its own effects may be waiting on the callback.
+  const between = () => !closed && membersAdmission.exchanging && (!instance || !instance.resumed || instance.quiesced)
+  // Held through the existing whenOpen (60 s self-exit) and sent once after resume; a sealed child's refusal comes before it runs.
+  const held = attempt => between() ? membersAdmission.whenOpen(attempt)
+    : attempt().catch(error => error?.code === 'MEMBERS_NOT_ACCEPTING' && !closed && membersAdmission.exchanging
+      ? membersAdmission.whenOpen(attempt) : Promise.reject(error))
+  const request = (method, params, options = {}) => options.membersLease || options.membersReadPin
+    ? held(() => send(method, params, options)) : send(method, params, options)
   const send = (method, params, options) => {
     if (!instance || !options.membersLease && !options.membersReadPin && (!available || exchanging || closed)) return Promise.reject(fail('MEMBERS_NOT_ACCEPTING'))
     try {
@@ -230,8 +233,8 @@ export function createMembersProcess({ root, membersAdmission = new MembersAdmis
     catch (error) { return Promise.reject(error) }
   }
   const callback = (method, params, options = {}) => {
-    if (!instance || !options.membersLease) return Promise.reject(fail('MEMBERS_NOT_ACCEPTING'))
-    return instance.channel.callback(method, params, options)
+    if (!options.membersLease) return Promise.reject(fail('MEMBERS_NOT_ACCEPTING'))
+    return held(() => instance ? instance.channel.callback(method, params, options) : Promise.reject(fail('MEMBERS_NOT_ACCEPTING')))
   }
   const replace = (requested, { expectedRelease } = {}) => {
     if (requested !== 'builtin' && !versionValid(requested)) return Promise.reject(fail('MEMBERS_VERSION_INVALID', 400))

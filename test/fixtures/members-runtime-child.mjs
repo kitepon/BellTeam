@@ -20,6 +20,7 @@ channel = createMembersChildChannel({ ...dispatcher,
       globalThis.setTimeout = real
       await writeFile(join(process.argv[3], 'effect-deadlines.json'), JSON.stringify(seen))
     }
+    if (process.argv[4] === 'effect-callback' && method === 'removals.read') await channel.effect('cli.configure', { botIds: [] }, context)
     return dispatcher.dispatch(method, params, context)
   }, control: (method, params, context) => {
   if (process.argv[4] === 'bad-initialize' && method === 'initialize') throw Object.assign(new Error(), { code: 'MEMBERS_FIXTURE_INITIALIZE_FAILED' })
