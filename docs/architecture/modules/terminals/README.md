@@ -726,7 +726,9 @@ flowchart LR
 flowchart LR
   Exec[execution] -->|target terminalId harness| T[connection.target]
   T -->|after C8, not awaited, one run per terminal| U[product upkeep]
-  U -->|one pinned-ssh node script: pins| S[terminal: BellTeam npm prefix, relay service, self-checks, lock file]
+  U -->|one pinned-ssh node script: pins| S[terminal: BellTeam npm prefix, self-checks, lock file]
+  K["KiteTab Chrome add-on: native host folder (kitetab setup, not BellTeam)"] -->|host config.json version, read only| S
+  O["a KiteTab relay already running (not BellTeam's to install)"] -->|endpoint file + proof upgrade, read only| S
   S -->|one JSON line: state per product + absolute paths| M[("stored result: terminal-products.json")]
   M --> L[registry projection products / maintenance.products]
   M -->|ready products, harness that accepts stdio| T
@@ -736,11 +738,11 @@ flowchart LR
 
 | Port | Contract |
 | --- | --- |
-| `maintenance.products(terminalId)` and the registry projection field `products` | `null` before a run, else `{observedAt, running, kitetab: {state, reason?, action?, note?, version?}, agentDesktop: {…}}`; `state`: `unknown` / `ready` / `needs-person` / `failed`; `action` is the translated next step (`messages.mjs`, as `lastCheck`; macOS service: the exact installer command). Shown by `list_terminals` and the Web / Apple terminal screens (their owners' change) |
-| `target()` receipt `mcpServers` (new, optional) | `{kitetab: {command: <node>, args: [<our kitetab.mjs>, 'mcp']}, 'agent-desktop': {command: <our native binary; Linux: our agent-desktop-session script>, args: ['mcp']}}`, agent-desktop when its stored state is `ready`; KiteTab when the relay answered (`ready` or `needs-person: CHROME_REMOTE_DEBUGGING`, since the relay looks Chrome up again on every connection). Only for a harness whose Aiterm parser accepts a stdio server: `claude-code` always; `codex-cli`, `codex-machine`, `grok-cli`, `grok-machine`, `cursor-cli`, `cursor-machine`, `antigravity-cli`, `antigravity-machine` only when the container's and the terminal's Aiterm are both >= 0.70.193 (older ones refuse the whole launch; unknown counts as older). No user harness config on the terminal is written |
+| `maintenance.products(terminalId)` and the registry projection field `products` | `null` before a run, else `{observedAt, running, kitetab: {state, reason?, action?, note?, version?}, agentDesktop: {…}}`; `state`: `unknown` / `ready` / `needs-person` / `failed`; `action` is the translated next step (`messages.mjs`, as `lastCheck`). Shown by `list_terminals` and the Web / Apple terminal screens (their owners' change) |
+| `target()` receipt `mcpServers` (new, optional) | `{kitetab: {command: <node>, args: [<our kitetab.mjs>, 'mcp']}, 'agent-desktop': {command: <our native binary; Linux: our agent-desktop-session script>, args: ['mcp']}}`, agent-desktop when its stored state is `ready`; KiteTab when its stored state is `ready` (with the add-on, `ready` does not need Chrome to be open: the client reads the endpoint file on every start). Only for a harness whose Aiterm parser accepts a stdio server: `claude-code` always; `codex-cli`, `codex-machine`, `grok-cli`, `grok-machine`, `cursor-cli`, `cursor-machine`, `antigravity-cli`, `antigravity-machine` only when the container's and the terminal's Aiterm are both >= 0.70.193 (older ones refuse the whole launch; unknown counts as older). No user harness config on the terminal is written |
 | Merge (execution) | On a name clash `bellteam` / `call-bridge` win over these servers, and these win over a same-name user tool served through the Body ([remote-seat](../execution/remote-seat.md)); no `replace`. **A resume keeps the server names saved at that seat's launch; only a fresh launch takes a new set** (Aiterm answers `AGENT_RESUME_CONFLICT` when the names differ). Execution does not merge until it does this |
-| Stored result | The last finished run (states, versions, absolute paths; nothing secret) is kept in `<stateRoot>/terminal-products.json` with the `host`/`user`/`port`/`os` it was made on (not in `terminals.json`: a previous version would reject the whole store). No revision bump, no event. Ignored when `host`, `user`, `port` or `os` differ; deleted when the terminal is removed, so a body restart does not take the tools from the next seat |
-| Pins | the higher of the Body's `KITETAB_VERSION` and `0.2.1` (the first whose installers take `KITETAB_PORT`; 0 = a free port at each relay start, and clients read the actual one from the endpoint file); agent-desktop `1.4.1` |
+| Stored result | A result stored by an earlier program form is ignored. The last finished run (states, versions, absolute paths; nothing secret) is kept in `<stateRoot>/terminal-products.json` with the `host`/`user`/`port`/`os` it was made on (not in `terminals.json`: a previous version would reject the whole store). No revision bump, no event. Ignored when `host`, `user`, `port` or `os` differ; deleted when the terminal is removed, so a body restart does not take the tools from the next seat |
+| Pins | the higher of the Body's `KITETAB_VERSION` and `0.2.1` (the client copy a seat runs: `kitetab mcp`); agent-desktop `1.4.1` |
 | Transport | pinned direct ssh only (`runRemote`). No direct remote: `unknown` with that reason (for example `KEY_NOT_IN_AGENT`) |
 
 | Step | Rule | Failure |
@@ -748,9 +750,13 @@ flowchart LR
 | Lock | exclusive file `~/.bellteam/products/lock` holding the pid and start time; a dead pid frees it, and so does an age over 10 minutes. The npm child is limited to 8 min, the ssh call to 10 | a live holder: answer `busy`, the stored state stays |
 | Node | Node >= 22 | `failed: NODE_TOO_OLD` |
 | Install | `npm install -g --prefix ~/.bellteam/products <name>@<pin>` when the copy **in that prefix** differs (on Windows npm runs as `node npm-cli.js`). The person's own global packages are never read or changed; no sudo | `failed: NPM_INSTALL_FAILED`; the old copy stays |
-| KiteTab service, Linux / Windows | the package's installer runs when no kitetab service exists and our relay check does not already pass (a relay run by hand is used as it is). Its port is the installer's default (`KITETAB_PORT`, else 9223); when something already listens there, the installer gets `KITETAB_PORT=0`. An existing service that does not point into our prefix is left and used, never started or restarted. Ours, enabled and not running: it is started. If it then gives no answer, is still not running, and the fixed port written in it (none written: 9223) is taken by another program (a stopped one is not started first; after the wait `running` is not asked, a crash loop shows it), the installer runs again with `KITETAB_PORT=0` (only our own unit / task is rewritten; a disabled one is left alone). After our own upgrade it is restarted, not reinstalled, and only when the relay port (from the endpoint file) has no established connection (else a later run does it: endpoint file `version` against the pin) | `failed: KITETAB_SERVICE_FAILED` |
-| KiteTab service, macOS | never installed by BellTeam (it adds a loopback SSH key and needs Remote Login and Full Disk Access). Absent, or ours with no answer and its port (the forced command in `authorized_keys`, none written: 9223) taken: `needs-person: KITETAB_MACOS_SERVICE` with the installer command, prefixed `KITETAB_PORT=0` when the port is taken. Ours after an upgrade: `launchctl kickstart -k`, under the same no-connection rule | |
-| KiteTab self-check | our `kitetab --version` = pin; Chrome's `DevToolsActivePort` port **accepts a bare TCP connect**; the relay answers an upgrade to `/devtools/browser/<unused scope>/close` sent with `X-KiteTab-Nonce` with a valid `X-KiteTab-Proof` (never opens Chrome, so no Allow prompt; a relay older than 0.1.2 has no `proofKey` and its close code 1000 is the answer). `ready` carries the note "Chrome will ask to Allow on first use" | `needs-person: CHROME_REMOTE_DEBUGGING` / `failed: KITETAB_RELAY_NOT_RUNNING` |
+| KiteTab service | **BellTeam never installs, starts, restarts or rewrites a KiteTab relay service on any OS** (Owner 2026-12-30: the only AI route into Chrome is KiteTab's add-on in its tab group; the 0.2 relay uses Chrome's debugging port). An existing service or relay is left as it is; `kitetab setup` of the add-on retires 0.2 services | |
+| KiteTab add-on | set up = the native host folder's `config.json` says version >= `1.0.0`: Linux `$XDG_DATA_HOME` or `~/.local/share`, then `kitetab/host`; macOS `~/Library/Application Support/KiteTab/host`; Windows `%LOCALAPPDATA%\KiteTab\host`. Written by `kitetab setup` before the extension is loaded or agreed to, so it says set up, not working. The endpoint checked is its `stateFile` | |
+| KiteTab self-check | our `kitetab --version` = pin, then the rows below. The proof is an upgrade to `/devtools/browser/<unused scope>/close` with `X-KiteTab-Nonce` answered by a valid `X-KiteTab-Proof` | |
+| add-on set up, the endpoint answers the proof and says mode `extension` | `ready` | |
+| add-on set up, nothing answers | `ready` with note `KITETAB_OPEN_CHROME`. Known limit: `kitetab mcp` exits when there is no endpoint file, so a seat started while Chrome is closed has no KiteTab until it is started again (KiteTab's to change) | |
+| add-on set up, an endpoint without mode `extension` answers (an old relay holds it) | not handed out | `needs-person: KITETAB_ADDON` |
+| no add-on `config.json`, or older | not handed out, whatever relay runs. BellTeam never asks a person to turn remote debugging on | `needs-person: KITETAB_ADDON` |
 | agent-desktop command, Linux | an ssh login (upkeep, and a seat started over it) has no `DISPLAY` / `WAYLAND_DISPLAY`; only the systemd user manager holds them. So the upkeep writes `~/.bellteam/products/agent-desktop-session` (sh): when both are unset it takes `DISPLAY`, `WAYLAND_DISPLAY`, `XAUTHORITY`, and (only if unset) `DBUS_SESSION_BUS_ADDRESS`, `XDG_RUNTIME_DIR` from `systemctl --user show-environment`, seeding `XDG_RUNTIME_DIR=/run/user/<uid>` first because a harness may scrub its MCP children's environment (read at every start, so a re-login is followed; no `eval`), then `exec`s the native binary. Written atomically on every Linux upkeep. That script is the `command` handed to a seat and the one self-checked. No graphical login: nothing is set | |
 | agent-desktop self-check | the handed-out command's `status` accessibility `granted` and `list-windows` succeeds; on Windows and Linux the list is not empty (macOS may simply have no window open) | `needs-person: ACCESSIBILITY` / `needs-person: NO_DESKTOP_SESSION` |
 
@@ -779,19 +785,19 @@ flowchart LR
   U[product upkeep script] --> Q{"uv found"}
   Q -->|no| N1[needs-person UV_MISSING]
   Q -->|yes| I["install or keep: ours / the person's own / removed by the person"]
-  I --> P{"kiterecall and kitetab >= 0.1.3 resolve on the seat's PATH"}
-  P -->|no| N3[needs-person KITERECALL_PATH / KITETAB_OLD]
+  I --> P{"kiterecall resolves on the seat's PATH"}
+  P -->|no| N3[needs-person KITERECALL_PATH]
   P -->|yes| K{"set up: kiterecall install with KITERECALL_HOME = its default"}
   K -->|no| N2[needs-person TYPESAFE_KEY]
   K -->|yes| H["kiterecall harness install, one harness at a time"]
-  H --> S["history readable, Chrome debugging port"]
+  H --> S["history readable, KiteTab ready, PATH kitetab >= 1.0.0"]
   S --> R[ready / needs-person]
 ```
 
 | Port | Contract |
 | --- | --- |
 | projection field `products.kiterecall` | same shape as the other products; `note` on every state except `failed`: page titles, host and path (and, on `keep`, masked page text) are sent to TypeSafe with the user's own key |
-| receipt `mcpServers.kiterecall` | `{command: <absolute kiterecall>, args: ['mcp']}`, same harnesses as above, when its state is `ready` or `needs-person: CHROME_REMOTE_DEBUGGING`. Execution's resume rule (i4b) covers the new name |
+| receipt `mcpServers.kiterecall` | `{command: <absolute kiterecall>, args: ['mcp']}`, same harnesses as above, when its state is `ready` (otherwise KiteRecall, finding no endpoint, would start a `kitetab relay` that uses the debugging port). Execution's resume rule (i4b) covers the new name |
 | Pin | `0.4.1` (SEC-349), the GitHub source archive of commit `bab3ea7b7ff1e3f14a21f9a89aaa36e6292aee59`, installed with the constraints of its `uv.lock` carried beside the pin. The parent gate `t8` attested `0.4.0`; `0.4.1` has its own audit, CI and SEC-349 closure |
 | Secrets | BellTeam ships, reads and stores no TypeSafe key. The person writes their env file and runs `kiterecall install --typesafe-env <file>` |
 
@@ -800,12 +806,12 @@ flowchart LR
 | uv | looked up on the seat's PATH, then `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`. BellTeam does not install uv | `needs-person: UV_MISSING` |
 | Ownership | **Ours** = the marker `~/.bellteam/products/kiterecall` exists **and** `uv tool list --show-version-specifiers` shows our archive as the source. Ours is installed when not the pin. Anything else is the person's own and never replaced (older than the pin: `needs-person: KITERECALL_OLD`). Marker but no tool = the person removed it: nothing is installed (`needs-person: KITERECALL_REMOVED` with the command that brings it back) | `failed: KITERECALL_INSTALL_FAILED` |
 | Seat PATH | Aiterm's rule: the login shell's PATH (`$SHELL -lc env`) on macOS / Linux, the user's PATH on Windows. uv's tool bin directory reaches a seat only through it; BellTeam edits no profile | `needs-person: KITERECALL_PATH`, action `uv tool update-shell` |
-| kitetab | KiteRecall finds `kitetab` on PATH only. None there: a link (Windows: `kitetab.cmd`) to our copy in uv's tool bin directory; an existing one is never overwritten. No copy to link: `failed: NPM_INSTALL_FAILED` | older than 0.1.3, or a running relay older than that (KiteRecall would ask it to stop): `needs-person: KITETAB_OLD`, action `npm install -g kitetab@latest` |
+| kitetab | KiteRecall finds `kitetab` on PATH only, and starts `kitetab relay` when no endpoint answers (Chrome closed). Only `1.0.0` or later refuses to use the debugging port. None there: a link (Windows: `kitetab.cmd`) to our copy in uv's tool bin directory, only when our copy is >= `1.0.0`; an earlier link to our older copy is removed; a person's file is never touched | PATH's kitetab < `1.0.0` or none, or KiteTab not `ready`: `needs-person: KITETAB_ADDON`, not handed out |
 | Set up | only KiteRecall's own settings count: `kiterecall install` without an argument, with `KITERECALL_HOME` set to the product default (parent of `phonebooks` in `kiterecall status`; confirmed supported by its owner). jev-bookmarks settings are never migrated by BellTeam. It proves a key is written, not that it works | `needs-person: TYPESAFE_KEY` |
 | Skill | only once set up. First time: `harness install <name>` for each detected harness; later only where installed and not current, so a removed skill stays removed. A foreign skill or no harness is not a failure | |
-| Self-check | `kiterecall status` `history_readable`; the KiteTab section's TCP connect to Chrome's debugging port | `needs-person: CHROME_HISTORY` / `CHROME_REMOTE_DEBUGGING` |
+| Self-check | `kiterecall status` `history_readable`, then the kitetab row above | `needs-person: CHROME_HISTORY` / `KITETAB_ADDON` |
 
-With no KiteTab service running (macOS not yet installed), KiteRecall still works: on first use it starts a relay of its own on a free port and writes the shared endpoint file, which the next upkeep reads as a relay run by hand (KiteTab then becomes usable too).
+Without the add-on and without a running relay, a KiteRecall the person runs by hand may still start a relay of its own: that is KiteRecall's behaviour, not something BellTeam starts or hands to a seat.
 
 State transitions are those of the upkeep run above. Terminal removal uninstalls nothing (`kiterecall uninstall`, `uv tool uninstall kiterecall` stay valid).
 

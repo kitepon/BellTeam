@@ -4,7 +4,7 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { message } from './messages.mjs'
 
 const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 'utf8')
-const KITETAB_MINIMUM = '0.2.1' // the first whose installers take KITETAB_PORT
+const KITETAB_MINIMUM = '0.2.1'
 const AGENT_DESKTOP = '1.4.1'
 const RUN_MS = 10 * 60_000
 // Harnesses whose caller mcp_config takes a stdio server: claude-code always; these from Aiterm 0.70.193 on the container and the terminal
@@ -12,14 +12,16 @@ const RUN_MS = 10 * 60_000
 const STDIO_FROM = '0.70.193'
 const GATED = new Set(['codex-cli', 'codex-machine', 'grok-cli', 'grok-machine', 'cursor-cli', 'cursor-machine', 'antigravity-cli', 'antigravity-machine'])
 const PRODUCTS = ['kitetab', 'agentDesktop', 'kiterecall']
-const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.install', KITETAB_SERVICE_FAILED: 'products.relay', KITETAB_RELAY_NOT_RUNNING: 'products.relay',
-  KITETAB_MACOS_SERVICE: 'products.macService', CHROME_REMOTE_DEBUGGING: 'products.chrome', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
+// Raised when a stored result of an earlier program must no longer be handed to a launch.
+const RESULT_FORM = 2
+const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.install', 
+  KITETAB_ADDON: 'products.addon', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
   UV_MISSING: 'products.uv', KITERECALL_INSTALL_FAILED: 'products.install', KITERECALL_REMOVED: 'products.recallRun', KITERECALL_OLD: 'products.recallRun', KITERECALL_PATH: 'products.recallRun',
-  KITETAB_OLD: 'products.recallRun', TYPESAFE_KEY: 'products.typesafeKey', CHROME_HISTORY: 'products.history', SELF_CHECK_FAILED: 'products.retry', TERMINAL_UNAVAILABLE: 'products.retry', BUSY: 'products.retry' }
+  TYPESAFE_KEY: 'products.typesafeKey', CHROME_HISTORY: 'products.history', SELF_CHECK_FAILED: 'products.retry', TERMINAL_UNAVAILABLE: 'products.retry', BUSY: 'products.retry' }
 
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false }
 export const kitetabPin = value => /^\d+\.\d+\.\d+$/.test(value ?? '') && newer(value, KITETAB_MINIMUM) ? value : KITETAB_MINIMUM
-const identity = record => JSON.stringify([record.host, record.user, record.port, record.os])
+const identity = record => JSON.stringify([record.host, record.user, record.port, record.os, RESULT_FORM])
 
 export function createProductUpkeep({ native, registry, remoteFor, file = null, pin = process.env.KITETAB_VERSION, now = () => new Date(), stopped = () => false }) {
   let stored = {}
@@ -68,7 +70,7 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
         const { state = 'unknown', reason, lastRunReason, note, version, installer } = entry?.[name] ?? {}
         const why = lastRunReason ?? reason
         return { state, ...(why ? { reason: why } : {}), ...(Object.hasOwn(ACTIONS, why ?? '') ? { action: message(ACTIONS[why], { command: installer ?? '' }) } : {}),
-          ...(note ? { note: message(note === 'TYPESAFE' ? 'products.typesafe' : 'products.allowNote') } : {}), ...(version ? { version } : {}) }
+          ...(note ? { note: message(note === 'TYPESAFE' ? 'products.typesafe' : 'products.openChrome') } : {}), ...(version ? { version } : {}) }
       }
       return { observedAt: entry?.observedAt ?? null, running: busy, kitetab: show('kitetab'), agentDesktop: show('agentDesktop'), kiterecall: show('kiterecall') }
     },
@@ -78,10 +80,9 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
       const stdio = harness === 'claude-code' || (GATED.has(harness) && [aiterm.container, aiterm.terminal].every(version => /^\d+\.\d+\.\d+$/.test(version ?? '') && !newer(STDIO_FROM, version)))
       if (!stdio || !entry) return null
       const { kitetab, agentDesktop, kiterecall } = entry, servers = {}
-      // The relay looks Chrome up on every connection, so a Chrome that was closed at the last check is no reason to withhold it.
-      if (kitetab.command && (kitetab.state === 'ready' || kitetab.reason === 'CHROME_REMOTE_DEBUGGING')) servers.kitetab = { command: kitetab.command, args: kitetab.args }
+      if (kitetab.command && kitetab.state === 'ready') servers.kitetab = { command: kitetab.command, args: kitetab.args }
       if (agentDesktop.command && agentDesktop.state === 'ready') servers['agent-desktop'] = { command: agentDesktop.command, args: agentDesktop.args }
-      if (kiterecall?.command && (kiterecall.state === 'ready' || kiterecall.reason === 'CHROME_REMOTE_DEBUGGING')) servers.kiterecall = { command: kiterecall.command, args: kiterecall.args }
+      if (kiterecall?.command && kiterecall.state === 'ready') servers.kiterecall = { command: kiterecall.command, args: kiterecall.args }
       return Object.keys(servers).length ? servers : null
     },
     drop(terminalId) { if (delete stored[terminalId]) save() }
