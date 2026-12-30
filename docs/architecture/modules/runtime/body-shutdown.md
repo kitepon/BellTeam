@@ -109,6 +109,7 @@ Not covered: the approval-box `ownerScan` still in flight delays `approvalsModul
 | running `once` schedule command | stopping | aborted, message saved | stays disabled; not re-run |
 | running repeating schedule command | stopping | aborted | next scheduled time |
 | stopping | a close step fails | stopping (next step) | `APPLICATION_CLOSE_FAILED` after all steps |
+| stopping | a lattice facade call is refused | stopping; the caller gets the error, nothing filed | next Body files again |
 | stopping | accepted lattice write still queued | facade waits, then closes the child | refused only for new writes |
 | turn wait running or about to start | execution engine disposed for shutdown | parked, its process killed | nothing saved; next boot resumes from `execution-activity.json` |
 | Owner or direct turn running | `directMessages.stop()` | does not wait for the turn ([message receipt](../integration/message-receipt.md#close-at-body-shutdown)) | a turn that ends before `directMessages.close()` saves its reply |
