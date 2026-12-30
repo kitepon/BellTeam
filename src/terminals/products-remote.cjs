@@ -1,7 +1,7 @@
 // The program one terminal runs for the KiteTab / agent-desktop upkeep (README "Terminal products"). It travels on stdin of `node - <kitetab pin> <agent-desktop pin>`
 // and prints one JSON line: {busy:true} or {kitetab, agentDesktop}. It installs only into ~/.bellteam/products; the person's own packages and services are left alone.
 'use strict'
-const fs = require('fs'), os = require('os'), path = require('path'), net = require('net'), http = require('http'), crypto = require('crypto'), childProcess = require('child_process')
+const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), crypto = require('crypto'), childProcess = require('child_process')
 
 const INSTALL_MS = 8 * 60_000, LOCK_MS = 10 * 60_000
 
@@ -22,7 +22,9 @@ idna==3.20
 typing-extensions==4.16.0 ; python_full_version < '3.15'
 websockets==15.0.1
 `
-const RELAY_MINIMUM = '0.1.3' // KiteRecall refuses an older kitetab and asks an older running relay to stop
+// The first KiteTab whose only way into Chrome is its add-on. Nothing older is set up, handed to a seat, or linked for KiteRecall:
+// an older `kitetab relay` (which KiteRecall starts when no endpoint answers) uses Chrome's debugging port.
+const ADDON_MINIMUM = '1.0.0'
 // An ssh login, and a harness that scrubs its MCP children's environment, have no display: the systemd user manager holds the desktop session's.
 // The loop reads a here-document, not a pipe, so its exports reach the exec in dash.
 const SESSION = [
@@ -49,7 +51,6 @@ const older = (a, b) => { const x = String(a).split('.').map(part => parseInt(pa
 
 async function upkeep(pins, deps = {}) {
   const { platform = process.platform, arch = process.arch, home = os.homedir(), env = process.env, execPath = process.execPath, nodeVersion = process.versions.node,
-    relayPort = 9223, // the package installers' default port
     exec = (command, args, options = {}) => childProcess.spawnSync(command, args, { encoding: 'utf8', timeout: 60_000, windowsHide: true, ...options }) } = deps
   const win = platform === 'win32', mac = platform === 'darwin'
   const prefix = path.join(home, '.bellteam', 'products')
@@ -74,7 +75,7 @@ async function upkeep(pins, deps = {}) {
     if (!take()) return { busy: true }
   }
   try {
-    if (Number(nodeVersion.split('.')[0]) < 22) { const old = { state: 'failed', reason: 'NODE_TOO_OLD' }; return { kitetab: old, agentDesktop: old, kiterecall: await kiterecall() } }
+    if (Number(nodeVersion.split('.')[0]) < 22) { const old = { state: 'failed', reason: 'NODE_TOO_OLD' }; return { kitetab: old, agentDesktop: old, kiterecall: await kiterecall(false) } }
     const install = (name, pin) => {
       if (installed(name) === pin) return { changed: false, ok: true }
       const args = ['install', '-g', '--prefix', prefix, `${name}@${pin}`]
@@ -82,8 +83,8 @@ async function upkeep(pins, deps = {}) {
       return { changed: true, ok: ok(result) && installed(name) === pin }
     }
     // KiteRecall last: it links to the kitetab copy installed just before.
-    const relay = await kitetab(install), desktop = agentDesktop(install)
-    return { kitetab: relay, agentDesktop: desktop, kiterecall: await kiterecall() }
+    const tab = await kitetab(install), desktop = agentDesktop(install)
+    return { kitetab: tab, agentDesktop: desktop, kiterecall: await kiterecall(tab.state === 'ready') }
   } finally { fs.rmSync(lock, { force: true }) }
 
   async function kitetab(install) {
@@ -93,52 +94,20 @@ async function upkeep(pins, deps = {}) {
     const dir = path.join(modules, 'kitetab'), cli = path.join(dir, 'bin', 'kitetab.mjs')
     const base = { version, command: execPath, args: [cli, 'mcp'] }
     if (String(run(execPath, [cli, '--version']).stdout ?? '').trim() !== pins.kitetab) return { state: 'failed', reason: 'NPM_INSTALL_FAILED', version }
-    const endpointFile = env.KITETAB_STATE_FILE || path.join(home, '.config', 'kitetab', 'endpoint')
-    const endpoint = () => json(read(endpointFile))
-    const port = () => { try { return Number(new URL(endpoint().url).port) } catch { return 0 } }
-    const service = serviceOf(dir)
-    // 0 (any free port) cannot be taken. A port our relay answers on is not taken either.
-    const taken = async number => number > 0 && await listens(number) && !await relayAnswers(endpoint())
-    const wanted = env.KITETAB_PORT ? Number(env.KITETAB_PORT) : relayPort
-    const macService = busy => ({ state: 'needs-person', reason: 'KITETAB_MACOS_SERVICE', installer: `${busy ? 'KITETAB_PORT=0 ' : ''}sh '${path.join(dir, 'deploy', 'macos', 'install.sh')}'`, ...base })
-    const serviceFailed = { state: 'failed', reason: 'KITETAB_SERVICE_FAILED', ...base }
-    let found = service.find()
-    // A relay a person runs by hand is used as it is; anything else on the port would leave a new service crash-looping.
-    const byHand = !found && await relayAnswers(endpoint())
-    if (!found && !byHand) {
-      const busy = await taken(wanted)
-      if (mac) return macService(busy)
-      if (!service.install(busy ? { KITETAB_PORT: '0' } : {})) return serviceFailed
-      found = service.find()
-    }
-    // Only a service that runs our copy is ever started, restarted or rewritten.
-    const mine = found?.ours && found.enabled
-    let moved = false
-    if (mine && !found.running) {
-      if (await taken(found.port)) {
-        if (mac) return macService(true)
-        if (!service.install({ KITETAB_PORT: '0' })) return serviceFailed
-        moved = true
-      } else service.start()
-    } else if (found?.ours && found.running && (done.changed || (endpoint()?.version && endpoint().version !== pins.kitetab)) && port() && !connected(port())) service.restart()
-    // A relay just (re)started writes its endpoint file a moment later.
-    const answers = async () => {
-      for (let attempt = 0; attempt < 10; attempt++) {
-        if (await relayAnswers(endpoint())) return true
-        await new Promise(resolve => setTimeout(resolve, deps.waitMs ?? 500))
-      }
-      return false
-    }
-    let answered = await answers()
-    // Another program took our fixed port. `running` is not asked: a crash-looping service shows it while it retries.
-    if (!answered && mine && !moved && await taken(found.port)) {
-      if (mac) return macService(true)
-      if (!service.install({ KITETAB_PORT: '0' })) return serviceFailed
-      answered = await answers()
-    }
-    if (!answered) return { state: 'failed', reason: 'KITETAB_RELAY_NOT_RUNNING', ...base }
-    if (!await debugging()) return { state: 'needs-person', reason: 'CHROME_REMOTE_DEBUGGING', ...base }
-    return { state: 'ready', note: 'ALLOW_ON_FIRST_USE', ...base }
+    // Set up = `kitetab setup` put the add-on's native host here. Chrome may be closed. BellTeam never installs or starts a relay.
+    const host = json(read(path.join(hostDir(), 'config.json')))
+    if (!host?.version || older(host.version, ADDON_MINIMUM)) return { state: 'needs-person', reason: 'KITETAB_ADDON', ...base }
+    const endpoint = json(read(host.stateFile || env.KITETAB_STATE_FILE || path.join(home, '.config', 'kitetab', 'endpoint')))
+    if (!endpoint || !await relayAnswers(endpoint)) return { state: 'ready', note: 'KITETAB_OPEN_CHROME', ...base }
+    // An old relay holding the endpoint would be what a seat reaches.
+    if (endpoint.mode !== 'extension') return { state: 'needs-person', reason: 'KITETAB_ADDON', ...base }
+    return { state: 'ready', ...base }
+  }
+
+  function hostDir() {
+    if (win) return path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'KiteTab', 'host')
+    if (mac) return path.join(home, 'Library', 'Application Support', 'KiteTab', 'host')
+    return path.join(env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'kitetab', 'host')
   }
 
   function agentDesktop(install) {
@@ -167,12 +136,6 @@ async function upkeep(pins, deps = {}) {
     return file
   }
 
-  async function debugging() {
-    const chrome = env.KITETAB_CHROME_DIR || (mac ? path.join(home, 'Library', 'Application Support', 'Google', 'Chrome') : win ? path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Google', 'Chrome', 'User Data') : path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'google-chrome'))
-    const port = Number(String(read(path.join(chrome, 'DevToolsActivePort')) ?? '').split(/\r?\n/)[0])
-    return Boolean(port) && listens(port)
-  }
-
   // The PATH a seat gets on this terminal, by Aiterm's own rule: the login shell's on POSIX, the user's on Windows.
   function seatPath() {
     if (win) return env.Path || env.PATH || ''
@@ -188,13 +151,19 @@ async function upkeep(pins, deps = {}) {
     return null
   }
 
-  async function kiterecall() {
+  async function kiterecall(tabReady) {
     const seat = seatPath().split(path.delimiter)
     const local = path.join(home, '.local', 'bin')
     const uv = onPath('uv', [...seat, local, '/opt/homebrew/bin', '/usr/local/bin'])
     if (!uv) return { state: 'needs-person', reason: 'UV_MISSING', note: 'TYPESAFE' }
     const failed = { state: 'failed', reason: 'KITERECALL_INSTALL_FAILED' }
     const uvBin = String(run(uv, ['tool', 'dir', '--bin']).stdout ?? '').trim()
+    // A link an earlier upkeep made to our older copy would let KiteRecall start an old relay. A person's own file is never touched.
+    const mine = win ? path.join(prefix, 'kitetab.cmd') : path.join(prefix, 'bin', 'kitetab')
+    const link = uvBin && path.join(uvBin, win ? 'kitetab.cmd' : 'kitetab')
+    const ourCopy = installed('kitetab'), oldCopy = !ourCopy || older(ourCopy, ADDON_MINIMUM)
+    const linked = () => { try { return win ? read(link)?.includes(`"${mine}"`) : fs.readlinkSync(link) === mine } catch { return false } }
+    if (uvBin && oldCopy && linked()) fs.rmSync(link, { force: true })
     const listed = run(uv, ['tool', 'list', '--show-version-specifiers'])
     if (!uvBin || !ok(listed)) return failed
     const found = /^kiterecall v(\S+)(.*)$/m.exec(listed.stdout)
@@ -220,19 +189,13 @@ async function upkeep(pins, deps = {}) {
 
     // KiteRecall looks kitetab up on PATH only. Ours is linked beside it when the seat has none; an existing one is never overwritten.
     let kitetabFile = onPath('kitetab', seat)
-    if (!kitetabFile) {
-      const mine = win ? path.join(prefix, 'kitetab.cmd') : path.join(prefix, 'bin', 'kitetab')
-      const link = path.join(uvBin, win ? 'kitetab.cmd' : 'kitetab')
+    if (!kitetabFile && !oldCopy) {
       if (!fs.existsSync(mine)) return { ...failed, reason: 'NPM_INSTALL_FAILED' }
       if (!fs.existsSync(link)) if (win) fs.writeFileSync(link, `@call "${mine}" %*\r\n`); else { fs.rmSync(link, { force: true }); fs.symlinkSync(mine, link) }
       kitetabFile = onPath('kitetab', seat)
     }
-    if (onPath('kiterecall', seat) === null || !kitetabFile) return person('KITERECALL_PATH', 'uv tool update-shell')
-    const kitetabVersion = String((win ? run('cmd', ['/d', '/c', kitetabFile, '--version']) : run(kitetabFile, ['--version'])).stdout ?? '').trim()
-    if (!/^\d+\.\d+\.\d+/.test(kitetabVersion) || older(kitetabVersion, RELAY_MINIMUM)) return person('KITETAB_OLD', 'npm install -g kitetab@latest')
-    // KiteRecall would ask a relay older than that to stop; a person's running relay is never stopped on our behalf.
-    const endpoint = json(read(env.KITETAB_STATE_FILE || path.join(home, '.config', 'kitetab', 'endpoint')))
-    if (endpoint?.url && (!endpoint.proofKey || older(endpoint.version, RELAY_MINIMUM)) && await relayAnswers(endpoint)) return person('KITETAB_OLD', 'npm install -g kitetab@latest')
+    if (onPath('kiterecall', seat) === null) return person('KITERECALL_PATH', 'uv tool update-shell')
+    const kitetabVersion = kitetabFile ? String((win ? run('cmd', ['/d', '/c', kitetabFile, '--version']) : run(kitetabFile, ['--version'])).stdout ?? '').trim() : ''
 
     const status = () => json(run(command, ['status']).stdout)
     const report = status()
@@ -245,75 +208,10 @@ async function upkeep(pins, deps = {}) {
       if (harness.installed ? !harness.current : first && harness.detected) run(command, ['harness', 'install', name])
     if (first) fs.writeFileSync(marker, JSON.stringify({ ...json(read(marker)), skills: true }))
     if (!report.browser?.history_readable) return person('CHROME_HISTORY')
-    if (!await debugging()) return person('CHROME_REMOTE_DEBUGGING')
+    if (!tabReady || !/^\d+\.\d+\.\d+/.test(kitetabVersion) || older(kitetabVersion, ADDON_MINIMUM)) return person('KITETAB_ADDON')
     return { state: 'ready', ...base }
   }
 
-  // A unit, task or key written before 0.2.1 names no port: the relay's 9223.
-  function fixedPort(written) { const digits = /\d+/.exec(written ?? '')?.[0]; return digits === undefined ? relayPort : Number(digits) }
-
-  function serviceOf(dir) {
-    const relay = path.join(dir, 'relay.mjs')
-    if (mac) {
-      const label = 'dev.kitepon.kitetab', plist = path.join(home, 'Library', 'LaunchAgents', `${label}.plist`), target = `gui/${process.getuid?.() ?? 501}/${label}`
-      return {
-        find() {
-          const text = read(plist)
-          if (text === null) return null
-          const printed = run('launchctl', ['print', target])
-          // The installer keeps the port in the forced command of its loopback key (the plist has none).
-          const keys = read(path.join(home, '.ssh', 'authorized_keys')) ?? ''
-          const forced = /^.*command="([^"]*)".* kitetab-loopback$/m.exec(keys)?.[1] ?? ''
-          return { ours: text.includes(dir), enabled: ok(printed), running: /state = running/.test(printed.stdout ?? ''), port: fixedPort(forced.match(/'[^']*'/g)?.[3]) }
-        },
-        install: () => false,
-        start: () => run('launchctl', ['kickstart', target]),
-        restart: () => run('launchctl', ['kickstart', '-k', target])
-      }
-    }
-    if (win) {
-      const ps = (args, options) => run('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', ...args], options)
-      const stopRelay = `Stop-ScheduledTask -TaskName kitetab -ErrorAction SilentlyContinue; Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.Contains('${relay.replace(/'/g, "''")}') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`
-      return {
-        find() {
-          const task = json(ps(['-Command', "$t = Get-ScheduledTask -TaskName kitetab -ErrorAction SilentlyContinue; if ($t) { @{ args = [string]$t.Actions[0].Arguments; state = [string]$t.State; enabled = [bool]$t.Settings.Enabled } | ConvertTo-Json -Compress }"]).stdout)
-          return task ? { ours: task.args.includes(dir), enabled: task.enabled, running: task.state === 'Running', port: fixedPort(/--port \S+/.exec(task.args)?.[0]) } : null
-        },
-        install: extra => ok(ps(['-File', path.join(dir, 'deploy', 'windows', 'register-task.ps1')], { timeout: 120_000, env: { ...childEnv, ...extra } })),
-        start: () => ps(['-Command', 'Start-ScheduledTask -TaskName kitetab']),
-        restart: () => ps(['-Command', `${stopRelay}; Start-ScheduledTask -TaskName kitetab`])
-      }
-    }
-    const unit = path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'systemd', 'user', 'kitetab.service')
-    const systemctl = (...args) => run('systemctl', ['--user', ...args])
-    return {
-      find() {
-        const text = read(unit)
-        return text === null ? null : { ours: text.includes(dir), enabled: ok(systemctl('is-enabled', 'kitetab')), running: ok(systemctl('is-active', 'kitetab')), port: fixedPort(/--port \S+/.exec(text)?.[0]) }
-      },
-      install: extra => ok(run('sh', [path.join(dir, 'deploy', 'linux', 'install.sh')], { env: { ...childEnv, ...extra } })),
-      start: () => systemctl('start', 'kitetab'),
-      restart: () => systemctl('restart', 'kitetab')
-    }
-  }
-
-  // Unknown counts as connected: a restart would close other seats' connections.
-  function connected(port) {
-    if (win) { const out = run('netstat', ['-ano', '-p', 'tcp']); return !ok(out) || out.stdout.split('\n').some(line => { const f = line.trim().split(/\s+/); return f[1] === `127.0.0.1:${port}` && f[3] === 'ESTABLISHED' }) }
-    if (mac) { const out = run('/usr/sbin/lsof', ['-nP', `-iTCP:${port}`, '-sTCP:ESTABLISHED']); return Boolean(String(out.stdout ?? '').trim()) || (out.status !== 0 && out.status !== 1) }
-    const out = run('ss', ['-Htn', 'state', 'established', `( sport = :${port} )`])
-    return !ok(out) || Boolean(out.stdout.trim())
-  }
-}
-
-function listens(port) {
-  return new Promise(resolve => {
-    const socket = net.connect({ host: '127.0.0.1', port })
-    const end = answer => { socket.destroy(); resolve(answer) }
-    socket.setTimeout(2000, () => end(false))
-    socket.once('connect', () => end(true))
-    socket.once('error', () => end(false))
-  })
 }
 
 // An upgrade on the /close path never opens Chrome, so it raises no Allow prompt. The proof shows it is our relay, not whatever took the port;
