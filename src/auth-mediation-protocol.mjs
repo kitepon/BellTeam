@@ -18,7 +18,7 @@ export const HTTP_IDLE_MS = 300000, HTTP_ANSWER_SECONDS = 3600
 export const CALLER_LINE_COST = 64 << 10, CALLER_LINE_BUDGET = 2 * HTTP_LINE_CEILING + 64 * CALLER_LINE_COST
 export const CALLER_LINE_IDLE_MS = 10000, CALLER_LINE_BASE_MS = 30000, CALLER_LINE_MIN_RATE = 256 << 10, CALLER_MAX_DRAINING = 16
 export const AUTH_MEDIATION_STATE_COMPATIBILITY = Object.freeze({ state: 'policy-v2' })
-export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'browserLogin.acquire', 'browserLogin.acquireForBot', 'provider-open', 'provider-data', 'provider-close', 'status', 'retention.list', 'retention.read', 'retention.archived'])
+export const AUTH_MEDIATION_METHODS = Object.freeze(['resolve', 'admin', 'keyuse', 'vendor', 'http', 'mail', 'gmail', 'run', 'direct-entry', 'browserLogin.acquire', 'browserLogin.acquireForBot', 'provider-open', 'provider-data', 'provider-close', 'status', 'retention.list', 'retention.read', 'retention.archived'])
 export const AUTH_MEDIATION_EFFECTS = Object.freeze(['members.roots', 'secret.get', 'secret.put', 'secret.erase', 'seat.run', 'provider.frame'])
 export const authMediationError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const authMediationObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
@@ -79,6 +79,9 @@ export function validateAuthMediationRequest(method, params, context) {
     && (params.args === undefined || words(params.args, 256, 8192)) && (params.botId === undefined || botId(params.botId))
     && (params.unit === undefined || path(params.unit)) && (params.timeoutSec === undefined || Number.isInteger(params.timeoutSec) && params.timeoutSec >= 1 && params.timeoutSec <= 3600)
     && (params.via === 'mcp' ? params.botId !== undefined : true))
+  else if (method === 'vendor') check(authMediationObject(params, ['name', 'action', 'home', 'args', 'via', 'unit'], ['sealed']) && text(params.name, 64) && /^[a-z0-9][a-z0-9-]*$/u.test(params.name)
+    && str(params.action) && /^[a-z][a-z._]{0,31}$/u.test(params.action) && text(params.home, 64) && params.args && typeof params.args === 'object' && !Array.isArray(params.args)
+    && (params.sealed === undefined || text(params.sealed, 8192)) && params.via === 'caller-socket' && path(params.unit))
   else if (method === 'retention.list') check(authMediationObject(params, []))
   else if (method === 'retention.read') check(authMediationObject(params, ['item_id', 'offset'], ['name']) && auditItem(params.item_id) && Number.isSafeInteger(params.offset) && params.offset >= 0
     && (params.offset === 0 || text(params.name, 128)))
@@ -184,6 +187,7 @@ export function validateAuthMediationResult(method, value) {
     && (value.stdout === undefined || str(value.stdout)) && (value.stderr === undefined || str(value.stderr)) && (value.truncated === undefined || typeof value.truncated === 'boolean'))
   else if (method === 'admin') need(authMediationObject(value, ['outcome'], ['error', 'count', 'policy', 'token', 'lines']) && ['ok', 'denied', 'error'].includes(value.outcome)
     && (value.lines === undefined || list(value.lines, str)))
+  else if (method === 'vendor') need(authMediationObject(value, ['outcome'], ['code', 'result', 'resealed']) && OUTCOMES.includes(value.outcome) && (value.code === undefined || str(value.code)) && (value.resealed === undefined || str(value.resealed)))
   else if (method === 'keyuse') need(authMediationObject(value, ['outcome'], ['error', 'data', 'request_id']) && (value.request_id === undefined || str(value.request_id) && value.request_id.length <= 64) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error))
     && (value.data === undefined || str(value.data) && value.data.length <= 4096))
   else if (method === 'mail') need(authMediationObject(value, ['outcome'], ['error', 'detail', 'message_id', 'folders', 'messages', 'truncated', 'flagged', 'moved', 'tls_verified']) && OUTCOMES.includes(value.outcome) && (value.error === undefined || str(value.error)) && (value.detail === undefined || text(value.detail, 64)) && (value.message_id === undefined || str(value.message_id))

@@ -48,12 +48,13 @@ export async function relayAnswer(frame, facade, refused = new Set()) {
   if (frame.via === 'caller-socket') {
     // A container product's own socket: its path is its identity (named by the relay, never by the client's line). Key use only; no exec, no admin.
     if (refused.has(frame.unit)) return { outcome: 'unknown-caller', error: 'The caller is not registered.' }
-    if (!absolute(frame.unit) || (peer !== null && peer !== undefined) || ![...KEY_OPS, 'http', 'http-stream', 'run', ...MAIL_OPS, ...GMAIL_OPS].includes(request.op)) return bad()
+    if (!absolute(frame.unit) || (peer !== null && peer !== undefined) || ![...KEY_OPS, 'http', 'http-stream', 'run', 'vendor', ...MAIL_OPS, ...GMAIL_OPS].includes(request.op)) return bad()
     if (request.op === 'http-stream') return facade.http({ ...httpParams(request), stream: frame.stream, via: 'caller-socket', unit: frame.unit })
     if (request.op === 'run') return facade.run({ ...runParams(request, frame), via: 'caller-socket', unit: frame.unit })
     if (GMAIL_OPS.includes(request.op)) return facade.gmail({ ...gmailParams(request), via: 'caller-socket', unit: frame.unit })
     if (MAIL_OPS.includes(request.op)) return facade.mail({ ...mailParams(request), via: 'caller-socket', unit: frame.unit })
     if (request.op === 'http') return facade.http({ ...httpParams(request), via: 'caller-socket', unit: frame.unit })
+    if (request.op === 'vendor') return facade.vendor({ name: request.name, action: request.action, home: request.home, args: request.args, sealed: request.sealed, via: 'caller-socket', unit: frame.unit })
     return facade.keyuse({ ...keyParams(request), via: 'caller-socket', unit: frame.unit })
   }
   const container = frame.via === 'container-socket'

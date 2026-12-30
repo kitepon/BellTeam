@@ -1,0 +1,53 @@
+# Opt-in vendor host (docs/architecture/modules/runtime/vendor-host-unit.md): the sibling container that makes Yui's vendor calls (op vendor).
+# Add it to COMPOSE_FILE in .env (README), after the body has started once, then run sh install.sh:
+#   COMPOSE_FILE=compose.yaml:compose.vendor-host.yaml
+# Without it only op vendor is unavailable. The body gets no new mount, group or environment value.
+services:
+  vendor-host-prepare:
+    # One-shot: makes the socket folder, and sets its mode on every run (mkdir alone is cut by the umask and keeps an old mode).
+    image: ${BELLTEAM_SERVER_IMAGE:-ghcr.io/kitepon/bellteam-server:latest}
+    user: "1001:1001"
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/usr/local/bin/node", "-e", "const fs = require('node:fs'), dir = '/state/auth-mediation/vendor-socket'; fs.mkdirSync(dir, { recursive: true }); fs.chmodSync(dir, 0o770)"]
+    volumes:
+      - type: volume
+        source: server-state
+        target: /state
+        volume:
+          nocopy: true
+          subpath: state
+
+  vendor-host:
+    image: ${BELLTEAM_SERVER_IMAGE:-ghcr.io/kitepon/bellteam-server:latest}
+    # Root only inside vendor-host-start.sh to install the egress rules, then uid 1003, gid 1001, with an empty capability set.
+    user: "0:0"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 10s
+    read_only: true
+    mem_limit: 512m
+    pids_limit: 256
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, SETUID, SETGID, SETPCAP]
+    security_opt:
+      - no-new-privileges:true
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: "1"
+    entrypoint: ["/bin/sh", "/app/scripts/auth-mediation/vendor-host-start.sh"]
+    command: []
+    depends_on:
+      vendor-host-prepare:
+        condition: service_completed_successfully
+    tmpfs:
+      - /tmp:size=16m
+    volumes:
+      - type: volume
+        source: server-state
+        target: /srv/bellteam/state/auth-mediation/vendor-socket
+        volume:
+          nocopy: true
+          subpath: state/auth-mediation/vendor-socket

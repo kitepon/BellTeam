@@ -5,6 +5,9 @@ import { dirname, isAbsolute, join, resolve } from 'node:path'
 const protectedRoots = ['state', 'rooms', 'owner', 'logs', 'shared/tools/bellteam-settings', 'shared/tools/apns']
 const failure = code => Object.assign(new Error(code), { code })
 
+// Sockets their listeners replace after a restart, relative to the state directory: never opened, copied or compared.
+export const listenerSockets = ['call-bridge-socket/bellteam.sock', 'auth-mediation/run-host-control/run-host.sock', 'auth-mediation/vendor-socket/vendor.sock']
+
 // Offline maintenance only. Seat projects, HOME, CLI credentials and memory
 // are outside these paths. BugHub credentials and endpoint live in private state.
 export async function prepareServerStateOwnership({ root, privateRoot = root, direction }) {
@@ -29,11 +32,13 @@ export async function prepareServerStateOwnership({ root, privateRoot = root, di
   }
   async function collect(path, top) {
     const info = await lstat(path)
-    // The fixed listener replaces its stale socket after restart; never open it as a regular file.
-    if (path === join(privateRoot, 'state/call-bridge-socket/bellteam.sock') && info.isSocket()) return
+    // A listener replaces its stale socket after restart; never open it as a regular file.
+    if (info.isSocket() && listenerSockets.some(name => path === join(privateRoot, 'state', name))) return
     const searchable = top || path === join(privateRoot, 'state/call-bridge') || path === join(privateRoot, 'state/call-bridge-socket')
       || path === join(privateRoot, 'state/bughub')
-    const mode = info.isDirectory() ? (searchable ? 0o711 : 0o700) : 0o600
+    // The vendor host (another uid, the server group) binds its socket in this folder.
+    const shared = path === join(privateRoot, 'state/auth-mediation/vendor-socket')
+    const mode = info.isDirectory() ? (shared ? 0o770 : searchable ? 0o711 : 0o700) : 0o600
     add(path, info, serverUid, mode)
     if (info.isDirectory()) for (const name of await readdir(path)) await collect(join(path, name), false)
   }

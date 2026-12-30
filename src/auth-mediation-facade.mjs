@@ -1,3 +1,4 @@
+import { COMMANDS } from './auth-mediation/vendor-contract.mjs'
 // Parent side of the auth-mediation child (docs/architecture/modules/runtime/auth-mediation-child.md).
 // One root call per request. The facade fills the seat's project root and keeps the established client fallback on controller errors.
 const NOT_RUNNING = 'the authentication module is not running'
@@ -42,6 +43,9 @@ export function createAuthMediationFacade({ controller, bots }) {
     run: params => call('run', clean(params)).catch(error => error?.code === 'AUTH_MEDIATION_INVALID' ? { outcome: 'error', error: 'request invalid' } : refusal(error)),
     // Http: the module makes the request with the credential added and returns the response only.
     http: params => call('http', clean(params)).catch(error => error?.code === 'AUTH_MEDIATION_INVALID' ? { outcome: 'error', error: 'request invalid' } : refusal(error)),
+    // Yui's vendor keys (yui-vendor-keys.md): every failure is a code. A command that may have left is unknown, never not_sent.
+    vendor: params => call('vendor', clean(params)).catch(error => ({ outcome: 'error', code: error?.code === 'AUTH_MEDIATION_INVALID' ? 'refused'
+      : !COMMANDS.has(params.action) ? 'unavailable' : error?.outcome === 'not_accepted' ? 'not_sent' : 'unknown' })),
     // Private provider ingress (src/auth-mediation-provider-ingress.mjs): opaque records for the child's F26 session; providerOpen stays pending for the session.
     providerOpen: ({ handle }) => call('provider-open', { handle }),
     providerData: ({ handle, bytes }) => call('provider-data', { handle, bytes }),

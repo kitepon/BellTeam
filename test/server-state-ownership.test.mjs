@@ -74,6 +74,18 @@ test('the fixed call-bridge socket is excluded from regular-file ownership, whil
   await f.run('to-server')
   assert.equal(f.owners.some(owner => owner.path === path), false)
   assert.ok((await lstat(path)).isSocket())
+  // The vendor host and run host may stay up during maintenance: their sockets are left alone, and the vendor folder stays writable by the server group.
+  for (const name of ['state/auth-mediation/vendor-socket/vendor.sock', 'state/auth-mediation/run-host-control/run-host.sock']) {
+    await mkdir(dirname(join(f.root, name)), { recursive: true })
+    const sibling = createServer()
+    sibling.listen(join(f.root, name)); await once(sibling, 'listening')
+    t.after(() => new Promise(resolve => sibling.close(resolve)))
+  }
+  f.owners.length = 0
+  await f.run('to-server')
+  assert.equal(f.owners.some(owner => owner.path.endsWith('.sock')), false)
+  assert.equal(await f.mode('state/auth-mediation/vendor-socket'), 0o770)
+  assert.equal(await f.mode('state/auth-mediation/run-host-control'), 0o700)
   const other = createServer(), unknown = join(f.root, 'state/unknown.sock')
   other.listen(unknown); await once(other, 'listening')
   t.after(() => new Promise(resolve => other.close(resolve)))

@@ -4,6 +4,7 @@ import { createPrivateKey, generateKeyPairSync } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { createAuthCore } from './core.mjs'
 import { createRunHostClient } from './runhost-client.mjs'
+import { createVendorHostClient } from './vendor-client.mjs'
 import { createTokenState, forgetTokens } from './http.mjs'
 import { createItemCache, itemNotFound, itemUnreadable, opRunner } from './items.mjs'
 import { botForCwd } from './identity.mjs'
@@ -15,7 +16,7 @@ const CAP = 65536
 const clip = text => text.length > CAP ? { text: text.slice(0, CAP), cut: true } : { text, cut: false }
 
 // Requests run side by side; each call's effect travels with it (AsyncLocalStorage), so a long run never blocks or mixes up another request.
-export function createAuthMediationService({ policyPath, auditPath, opExe, lab, ownerPath, ownerUid, runOp = null, realpath = undefined, runHost = createRunHostClient() }) {
+export function createAuthMediationService({ policyPath, auditPath, opExe, lab, ownerPath, ownerUid, runOp = null, realpath = undefined, runHost = createRunHostClient(), vendorHost = createVendorHostClient() }) {
   const calls = new AsyncLocalStorage(), current = (method, params) => calls.getStore()(method, params)
   let adminTail = Promise.resolve()
   const providers = new Map() // the parent's handle -> {session, ended, tail}; frames of one handle run in order
@@ -35,7 +36,7 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
   if (!existsSync(keyPath)) writeFileSync(keyPath, generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' })
   const store = createPolicyStore(policyPath, { lab, ownerPath, ownerUid })
   const auditLog = createAuditLog({ legacyPath: auditPath })
-  const core = createAuthCore({ directEntry: { serverKey: createPrivateKey(readFileSync(keyPath)), serial: work => serial(work), within: (effect, work) => calls.run(effect, work) }, realpath, runHost, store, items, tokenState: createTokenState(policyPath.replace(/[^/]*$/u, 'http-tokens.json')), roots: async () => (await current('members.roots', {})).roots,
+  const core = createAuthCore({ directEntry: { serverKey: createPrivateKey(readFileSync(keyPath)), serial: work => serial(work), within: (effect, work) => calls.run(effect, work) }, realpath, runHost, vendorHost, store, items, tokenState: createTokenState(policyPath.replace(/[^/]*$/u, 'http-tokens.json')), roots: async () => (await current('members.roots', {})).roots,
     audit: line => auditLog.append(line) })
   const within = (effect, work) => calls.run(effect, work)
   // Admin verbs read, change and rewrite policy.json, so they run one after another.
@@ -76,6 +77,7 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
       })
     }),
     keyuse: (params, effect) => within(effect, () => core.keyuse(params)),
+    vendor: (params, effect) => within(effect, () => core.vendor(params)),
     'browserLogin.acquire': (params, effect) => within(effect, () => core.browserLogin(params)),
     'browserLogin.acquireForBot': (params, effect) => within(effect, () => core.browserLoginForBot(params)),
     http: (params, effect) => within(effect, () => core.http(params)),
@@ -110,8 +112,8 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
     'retention.read': params => auditLog.retentionRead(params),
     'retention.archived': params => auditLog.retentionArchived(params),
     maintainAudit: () => auditLog.maintain(),
-    stopAudit: () => auditLog.stop(),
-    closeProviders: () => { for (const entry of [...providers.values()]) entry.session.close() },
+    stopAudit: () => { core.flushVendor(); return auditLog.stop() },
+    closeProviders: () => { core.flushVendor(); for (const entry of [...providers.values()]) entry.session.close() }, // also the quiesce point: the hourly vendor counts are written
     status: (params, effect) => within(effect, async () => ({ state: (await effect('secret.get', {})).unavailable ? 'no-token' : 'ready' })),
   }
 }

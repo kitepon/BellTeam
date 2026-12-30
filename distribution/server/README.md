@@ -187,6 +187,18 @@ COMPOSE_FILE=compose.yaml:compose.run-host.yaml
 
 実行コンテナは本体と同じ画像で動く別のコンテナで、本体のコンテナへ新しい保存先も環境値も足しません。権限を持たず、読み取り専用で、メモリは最大512MBです。見えるのは、道具のフォルダ（読み取り専用）、実行用の2つの共有フォルダ、状態の2つの専用フォルダだけで、認証仲介の方針や他の状態は見えません。本体を更新しても止まりません。この実行コンテナ自体を更新（作り直し）すると、動いている実行は一度終わります。外すときは、COMPOSE_FILEから外して`sh install.sh`を実行したあと、`docker compose rm -sf run-host run-host-prepare`で止めて消してください。
 
+## 業者を呼ぶコンテナ（任意）
+
+認証仲介モジュールの`vendor`操作（SwitchBot・Nature Remo・Tuyaの鍵を、呼び出し元へ値を返さずに使う）には、業者を呼ぶ専用のコンテナ（vendor host）が必要です。既定では入りません。入れない場合は、`vendor`操作だけが使えません。
+
+使うときは、本体が一度起動してから、`.env`のCOMPOSE_FILEへ`compose.vendor-host.yaml`を足して、`sh install.sh`を実行します。
+
+```dotenv
+COMPOSE_FILE=compose.yaml:compose.vendor-host.yaml
+```
+
+このコンテナは本体と同じ画像で動き、見えるのは接続用のフォルダだけです。外への通信は、DNSと公開のHTTPSだけに制限します。外すときは、COMPOSE_FILEから外して`sh install.sh`を実行したあと、`docker compose rm -sf vendor-host vendor-host-prepare`で止めて消してください。
+
 ## 購読とデータ
 
 iPhone・iPad・Macアプリからの通常の会話と予定操作は共通の月額購読を使います。台数制限はありません。初期設定の案内役との会話、閲覧・書き出し・管理は無料です。購読の確認先と商品は配布物内の`services/subscriptions/`に含まれています。Appleの秘密鍵は運営の通知送信サービスが持ち、利用者のコンテナへ配布しません。

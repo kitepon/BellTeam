@@ -15,6 +15,7 @@ import { createPublicKey } from 'node:crypto'
 import { createDirectEntry, entryKey, validEntry } from './direct-entry.mjs'
 import { BROWSER_CALLER, BROWSER_ITEM, BROWSER_ORIGIN, BROWSER_SCOPE, SEAT_LOGIN_SCOPE, totpCode } from './browser-login.mjs'
 import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.mjs'
+import { createVendor } from './vendor.mjs'
 
 const NOT_REGISTERED = 'This command is not registered.'
 const refuse = message => Object.assign(new Error(message), { code: 'RUN_REFUSED' })
@@ -24,7 +25,7 @@ const ENTRY_ONLY = ['grant', 'revoke', 'import', 'entry.register', 'entry.remove
 const REFUSALS = { stopped: 'This command is stopped by the operator.', denied: 'This command is not permitted.' }
 
 // store: {read, write}; items: createItemCache; audit: line => Promise; roots: () => {botId: absoluteRoot}.
-export function createAuthCore({ directEntry: entryDeps = null, store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, httpIdleMs, mailConnect, imapConnect }) {
+export function createAuthCore({ directEntry: entryDeps = null, store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, httpIdleMs, mailConnect, imapConnect, vendorHost = () => Promise.reject(Object.assign(new Error('VENDOR_HOST'), { sent: false })) }) {
   // A flush (stop, revoke, flush, a new token) also drops the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
   const items = { ...itemCache, get: (...a) => itemCache.get(...a), flush: name => { itemCache.flush(name); forgetTokens(); stopRuns(name); void runHost?.stop(name).catch(() => {}) } }
   // An audit failure never refuses a request (the diagnostic is the caller's); it is swallowed here by design.
@@ -293,6 +294,16 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (!entry) return { status: 'unavailable' }
     try { return await entry.request({ device: request.device, account: request.account, field: request.field }, { kind: 'bot', id: request.botId }, (await roots())[request.botId], effect, options) } catch { return { status: 'unavailable' } }
   }
+  // Vendor (yui-vendor-keys.md): the grant "vendor <name>", then the item that holds the master key. A missing or unreadable key item is a fault on our side.
+  async function vendorGate(request, item) {
+    const policy = await store.read(), caller = await identify(request)
+    if (!caller) return { outcome: 'unknown-caller', caller: null }
+    const verdict = authorize(policy, caller, item, request.unit, now().getTime())
+    if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return { outcome: verdict, caller: callerKey(caller) } }
+    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    return found?.fields ? { outcome: 'granted', caller: callerKey(caller), fields: found.fields } : { outcome: 'error', caller: callerKey(caller), opClass: found?.opClass ?? 'not-registered' }
+  }
+  const vendorPort = createVendor({ host: vendorHost, open: vendorGate, record, now })
   void reconcileRuns()
-  return { resolve, admin, keyuse, http, mail, gmail, run, browserLogin, browserLoginForBot, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
+  return { vendor: vendorPort.vendor, flushVendor: vendorPort.flush, resolve, admin, keyuse, http, mail, gmail, run, browserLogin, browserLoginForBot, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
 }

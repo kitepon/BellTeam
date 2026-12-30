@@ -17,8 +17,8 @@ const path = value => {
 }
 const overlaps = (a, b) => a === b || a.startsWith(b === '/' ? '/' : b + '/') || b.startsWith(a === '/' ? '/' : a + '/')
 // The same two directories as subpath mounts of the state volume (docker HostConfig.Mounts VolumeOptions.Subpath, relative to the volume root).
-const runHostSubpaths = ['state/auth-mediation/run-state', 'state/auth-mediation/run-host-control']
-const runHostDirs = ['auth-mediation/run-state', 'auth-mediation/run-host-control']
+const runHostSubpaths = ['state/auth-mediation/run-state', 'state/auth-mediation/run-host-control', 'state/auth-mediation/vendor-socket']
+const runHostDirs = ['auth-mediation/run-state', 'auth-mediation/run-host-control', 'auth-mediation/vendor-socket'] // the vendor host's socket folder (vendor-host-unit.md) is one more
 const stateTargets = ['state', 'rooms', 'owner', 'logs', 'shared/tools/bellteam-settings', 'shared/tools/apns'].map(name => '/srv/bellteam/' + name)
 // A snapshot finds existing writers; maintenance locks and the sealed data root cover the mutation interval.
 const participates = (plan, c) => c.running || c.restarting || !['', 'no'].includes(c.restartPolicy)

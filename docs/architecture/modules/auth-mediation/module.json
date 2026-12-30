@@ -5,6 +5,7 @@
   "scope": "認証仲介：固定のコマンド1つにだけ秘密を渡す（独立module子）。Bot用MCP道具・席のscript用socket・main-server用host socket、方針・許可・監査・1Passwordの読取トークンの使用を持つ。秘密の保管はusage、mount・配布は共通組立、item書込はサクラ",
   "external": false,
   "provides": [
+    "vendor (caller socket only, grant \"vendor <name>\": seal a home's vendor keys, make fixed SwitchBot / Nature Remo / Tuya calls and Tuya LAN frames in a separate vendor host; no opened value is returned)",
     "auth-exec (MCP auth_exec; container socket; main-server host socket)",
     "direct-entry (auth_direct_entry on authenticated seats, status only)",
     "auth-admin (stop, resume, show, flush, audit, token, entry-set)",
@@ -71,6 +72,10 @@
     "src/auth-mediation/http.mjs",
     "src/auth-mediation/mcp.mjs",
     "src/auth-mediation/runhost-client.mjs",
+    "src/auth-mediation/vendor-contract.mjs",
+    "src/auth-mediation/vendor-client.mjs",
+    "src/auth-mediation/vendor.mjs",
+    "src/auth-mediation-vendorhost.mjs",
     "src/auth-mediation-runhost.mjs",
     "src/auth-mediation-caller-sockets.mjs",
     "src/auth-mediation-protocol.mjs",
@@ -112,6 +117,7 @@
     "test/auth-mediation-provider-ingress.test.mjs",
     "test/auth-mediation-direct-entry.test.mjs",
     "test/auth-mediation-ssh.test.mjs",
+    "test/auth-mediation-vendor.test.mjs",
     "test/auth-mediation-starttls.test.mjs",
     "test/auth-mediation.test.mjs",
     "test/fixtures/opend-sdk-oracle.py"
