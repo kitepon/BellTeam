@@ -478,7 +478,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
         var quote = model.Quote;
         quoteBar.IsVisible = quote is not null;
         if (quote is null) return;
-        quoteName.Text = (quote.SenderName ?? "") + (quote.Part ? AndroidStrings.PhoneShell_UpdateQuoteBar_1 : AndroidStrings.PhoneShell_UpdateQuoteBar_2); quoteText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
+        quoteName.Text = (model.QuoteSender(quote) ?? "") + (quote.Part ? AndroidStrings.PhoneShell_UpdateQuoteBar_1 : AndroidStrings.PhoneShell_UpdateQuoteBar_2); quoteText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
         composer.Focus();
     }
 
