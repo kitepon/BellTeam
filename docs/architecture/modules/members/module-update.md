@@ -204,7 +204,7 @@ sequenceDiagram
 - claimは新IDやqueueを作らず、既`ownerKind/ownerId/schedule.id/revision/nextRunAt`で照合。競合編集・skip・削除・先行claim後はnullで発行0。revisionは編集世代のまま、発行で勝手に増やさない。
 - Botはmembers、RoomはRoomRegistryの既mutateSchedules内に実装。有限ranAtと期限到来も検証する。removeBotのtargets整理はrevisionを増やさないため、list時の古いprompt/targetsを使わずclaim時の最新snapshotを発行する。claim後の参加者変更も既RoomMessengerで検証する。返却はno-opの`null`又は消化前の最新schedule snapshot。保存ACK不明時は発行しない。同じ要求の自動再送や、読取りだけで前回の発行権を再構成しない。未終端のclaimが残る間は次の同一回を進めず、交換のdrainにも含める。次tickも消化した同一回を自動再発行しない。
 - 保存後・発行前の死亡では一回分が未配送になる。この案は**一回までの発行**を優先し、必達/ちょうど一回を約束しない。lastRunAtは配送成功時刻ではなく試行時刻という既意味を明記し、判明した未発行/unknownを診断へ残す。電源断耐久性は既writeAtomicの限界を超えた保証にしない。
-- AI停止を先に検出した場合はclaim0。claim後に停止世代が変わればnative/command発行0・その一回分は再送せず停止結果を残す。親admissionは既AiControlの世代検証を保持し、子に別paused正本を置かない。
+- AI停止を先に検出した場合はclaim0。claim後に停止世代が変わればnative/command発行0・その一回分は再送せず停止結果を残す。ただし`once`は、発行前の受付確認で停止を検出した時だけ有効へ戻し、次の再開で一回実行する（[予定](schedules.md#ai-stop-and-one-time-schedules)）。親admissionは既AiControlの世代検証を保持し、子に別paused正本を置かない。
 - `prepareResume(at)`はtick/claimを区切った後、at以下の反復予定だけ既skipped semanticsで処理し、`once`は触らない。交換中のOFF→ONは拒否してOFFを維持し、未完処理をON成功へしない。全体STOPは交換中も優先して通す。
 - 手動runは別の明示依頼で、定時のclaimへ混ぜない。HTTP202の断線を再runしない。定義/削除とBot退役の直列化も同一ownerで合わせ、退役後にschedule読取の空file生成でactive directoryを復活させない。
 - キロの確認に従い、既`commandJobs`/runner/AbortController/completion/失敗通知/interruptCommandsは親に保持する。子は保存済み予定の一回のcommand発行を親の限定窓口へ渡す。交換drainは発行受付/登録の終端までで、開始済みcommandの完了を待たず、通常交換ではabortしない。global STOPは親の同じjob集合へ全abortを先に送る。membersの独立単位は予定定義/時刻判断/発行受付であり、実行jobの寿命はexecution/runtimeの境界として図示する。

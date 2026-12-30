@@ -223,13 +223,13 @@ No new saved state: a caught-up schedule is an ordinary due `once` (`enabled`, p
 | enabled, due | removed or disabled during the stop | never runs |
 | enabled, due | edited during the stop | the edit wins: a future `at` runs then, a past `at` runs at resume |
 | enabled, due | second stop before its claim | unchanged; runs at the next resume |
-| claimed, not dispatched | second stop (admission check fails) | enabled, due again (restored only while the saved revision is the claim's own; an editor wins). Nothing was sent, so it still runs once |
-| running command | second stop | aborted and **not** run again (it may have acted already). No notice: nothing is delivered while stopped. A connected 接続 stays open until the 03:00 removal of the disabled schedule releases it (24 h after `lastRunAt`) |
+| claimed, not dispatched | second stop (admission check before dispatch throws `AI_GLOBAL_PAUSED`, or `BOT_STOPPED` when a stop and a resume both happened during the claim) | enabled, due again (restored in the same members lease, only while the saved revision is still the claimed one; an editor wins). Nothing was sent, so it still runs once. A failure after dispatch started is never restored |
+| running command | second stop | aborted and **not** run again (it may have acted already). No notice: nothing is delivered while stopped. A connected 接続 stays open until the 03:00 removal of the disabled schedule releases it (the first 03:00 JST pass at least 24 h after `lastRunAt`, so 24 to 48 h) |
 | prompt handed to delivery | second stop | the delivery follows execution's stop rule; the schedule does not send it again |
 | running or claimed | Body stop | unchanged rules: not run again; a running command sends the interrupted notice |
 | connected, due | resume | its command runs; exit 0 resolves the 接続 and releases the task, other exits (75 included) notify the lane once ([Connected schedules](#connected-schedules-connect-a164)) |
 | connected, due, task already done / retired / gone | resume | removed without running (unchanged) |
-| once with `template.until` already past | resume | the check still runs once: the deadline ends a repeating wait and does not cancel a `once` |
+| once with `template.until` already past | resume | settles once as `deadline passed` (exit 1; the check itself is not run, as the hard deadline says): the connected lane, or the owning Bot (`notify=result`, plain command), is told once |
 
 All caught-up schedules are dispatched in the first tick: commands run side by side, prompts are handed over one after another, in no promised time order.
 

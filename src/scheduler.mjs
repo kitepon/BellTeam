@@ -8,13 +8,14 @@ import { scheduleRevision } from './schedule-mutations.mjs'
 import { completedThroughlineTurns, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 
 const MAINTENANCE_HOUR = 3
+const STOPPED = ['AI_GLOBAL_PAUSED', 'BOT_STOPPED']
 const RETIRED_SCHEDULE_RETENTION_MS = 24 * 60 * 60 * 1000
 const NIGHTLY_RESTART_CONCURRENCY = 8
 const SELF_REMOVED_TTL_MS = 24 * 60 * 60 * 1000
 const SELF_REMOVED_MAX = 1000
 const COMMAND_OUTPUT_LIMIT = 1024 * 1024
 const TOKYO_TIME_ZONE = 'Asia/Tokyo'
-const SCHEDULE_INPUT = ['id', 'name', 'kind', 'at', 'expression', 'timezone', 'command', 'notify', 'until', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute']
+const SCHEDULE_INPUT = ['id', 'name', 'kind', 'at', 'expression', 'timezone', 'command', 'prompt', 'notify', 'until', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute']
 
 export class BotScheduler {
   constructor({ registry, messenger, transport = null, intervalMs = 15_000, completedTurns = completedThroughlineTurns, runCommand = runShellCommand, paused = () => false, assertWorkAllowed = () => {}, admitWork = null, membersAdmission = transport?.membersAdmission ?? null, moduleOperations = null, lattice = null, processWaits = null, now = () => new Date() }) {
@@ -172,10 +173,16 @@ export class BotScheduler {
                   throw error
                 }
                 if (!claimed) continue
-                check()
+                try {
+                  check()
+                } catch (error) {
+                  // Nothing was sent yet: a once stopped here stays due for the resume. A claim keeps the revision.
+                  if (claimed.kind === 'once' && STOPPED.includes(error.code)) await this.enableAfterDisable(owner, claimed, { options, bumps: 0 })
+                  throw error
+                }
                 await this.dispatchBotSchedule(owner, claimed, options)
               } catch (error) {
-                if (error.code === 'AI_GLOBAL_PAUSED' || error.code === 'MEMBERS_NOT_ACCEPTED') return
+                if (STOPPED.includes(error.code) || error.code === 'MEMBERS_NOT_ACCEPTED') return
                 // Consumption precedes dispatch; an unknown grant or dispatch is never replayed.
                 reportError(error)
               }
@@ -198,7 +205,7 @@ export class BotScheduler {
     }
   }
 
-  // Still paused: consume only schedules already overdue at this OFF request.
+  // Still paused: skip only repeating schedules already overdue at this OFF request; a missed once runs after it.
   // Later, newly created requests with past dates retain ordinary scheduler behavior.
   async prepareResume(at) {
     await this.currentRun
@@ -208,7 +215,7 @@ export class BotScheduler {
         await registry.refresh(options)
         for (const owner of [...registry.values()]) {
           for (const schedule of await registry.listSchedules(owner.id, options)) {
-            if (schedule.enabled && schedule.nextRunAt && new Date(schedule.nextRunAt) <= at)
+            if (schedule.kind !== 'once' && schedule.enabled && schedule.nextRunAt && new Date(schedule.nextRunAt) <= at)
               await registry.skipDue({ botId: owner.id, scheduleId: schedule.id,
                 expectedRevision: scheduleRevision(schedule), expectedNextRunAt: schedule.nextRunAt, ranAt: at.toISOString() }, options)
           }
@@ -284,7 +291,8 @@ export class BotScheduler {
     if (schedule.notify === 'result' && expired) {
       let status
       try { status = await this.disableSchedule(bot, schedule) } catch (error) { reportError(error); return { ...result, disableFailed: true } }
-      if (status === 'disabled') {
+      // A timer-claimed once was already disabled at claim.
+      if (status === 'disabled' || (status === 'already_disabled' && schedule.kind === 'once' && !manual)) {
         await this.messenger.sendmessage({ from: 'scheduler', target: bot.id,
           message: `${tagOf(bot, schedule.id)}予定「${nameOf(bot, schedule)}」${idOf(bot, schedule)}が期限（${new Date(deadlineMs).toISOString()}）を過ぎたため、予定を止めた。` })
       }
@@ -442,14 +450,14 @@ export class BotScheduler {
     })
   }
 
-  // Undo our own disable only: the stored revision is exactly one past the one we disabled, so no editor wrote meanwhile.
-  async enableAfterDisable(bot, schedule) {
+  // Undo our own disable only: the stored revision is the one our write left (+1 after disableSchedule, +0 after a claim), so no editor wrote meanwhile.
+  async enableAfterDisable(bot, schedule, { options: context, bumps = 1 } = {}) {
     return this.withOperationContext(async options => {
       const current = (await this.registry.listSchedules(bot.id, options)).find(item => item.id === schedule.id)
-      if (!current || current.enabled || scheduleRevision(current) !== scheduleRevision(schedule) + 1) return
+      if (!current || current.enabled || scheduleRevision(current) !== scheduleRevision(schedule) + bumps) return
       const input = Object.fromEntries(SCHEDULE_INPUT.filter(key => Object.hasOwn(current, key)).map(key => [key, current[key]]))
       await this.registry.setSchedule(bot.id, { ...input, enabled: true }, options)
-    })
+    }, context)
   }
 
   async interruptCommands() {
