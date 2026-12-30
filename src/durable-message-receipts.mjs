@@ -246,6 +246,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
   dispatchSaved(deliveryId) {
     if (typeof deliveryId !== 'string' || !deliveryId) return Promise.reject(new Error('DELIVERY_ID_REQUIRED'))
     if (this.claims.has(deliveryId)) return this.claims.get(deliveryId)
+    this.claimWatch?.add(deliveryId)
     const attempt = this.runSaved(deliveryId)
     this.claims.set(deliveryId, attempt)
     const clear = () => this.claims.delete(deliveryId)
@@ -257,9 +258,13 @@ export class DurableMessageReceipts extends BellTeamMessenger {
   // Each row is taken through `claims`, so an attempt still in flight cannot write `queued` over `stopped`.
   async settleRepeatable() {
     const settled = []
-    for (const { delivery_id: id, repeatable } of await this.pending()) {
-      if (repeatable !== true) continue
-      while (this.claims.has(id)) await this.claims.get(id).catch(() => {})
+    // A row in an attempt reads `dispatching` now and may go back to `queued`: take every claim alive during the read too.
+    const ids = this.claimWatch = new Set(this.claims.keys())
+    for (const row of await this.pending()) ids.add(row.delivery_id)
+    this.claimWatch = null
+    for (const id of ids) {
+      if ((await this.store.durableOf(id))[0]?.repeatable !== true) continue // never changes on a saved row
+      while (this.claims.has(id)) await this.claims.get(id).catch(() => {}) // no await between this and claims.set
       const claim = (async () => {
         const delivery = (await this.store.durableOf(id))[0].delivery
         if (delivery !== 'queued') return { delivery_id: id, delivery, dispatched: false }
