@@ -78,7 +78,7 @@ test('vendor: without the grant nothing is read', async t => {
 test('vendor: Tuya is signed over raw values with the query sorted by key', async () => {
   const sent = [], calls = createVendorCalls({ fetchImpl: async (url, init) => { sent.push({ url: new URL(url), init }); return fakeVendor(url, init) } })
   const signedAs = async (args, path) => {
-    await calls({ action: 'tuya.read', args: { region: 'jp', ...args }, secrets: { accessId: 'id', secret: 'key', uid: 'u' } })
+    await calls({ action: 'tuya.read', args: { region: 'us', ...args }, secrets: { accessId: 'id', secret: 'key', uid: 'u' } })
     const { headers } = sent.at(-1).init
     const text = 'id' + headers.access_token + headers.t + headers.nonce + ['GET', createHash('sha256').update('').digest('hex'), '', path].join('\n')
     assert.equal(headers.sign, createHmac('sha256', 'key').update(text).digest('hex').toUpperCase())
@@ -101,7 +101,8 @@ test('vendor: before the request leaves a command is not_sent, after it unknown'
 test('vendor: a LAN local key comes back only sealed, and the module makes and reads the frames', async t => {
   const { vendor, seal } = await setup(t)
   const sealed = await seal('tuya', { accessId: 'access-id-value', secret: 'tuya-secret-value', uid: 'uid-value' })
-  const listed = await vendor('tuya.read', { kind: 'user_devices', region: 'jp', localKeys: true }, { sealed })
+  assert.deepEqual(await vendor('tuya.read', { kind: 'user_devices', region: 'jp' }, { sealed }), { outcome: 'error', code: 'refused' })
+  const listed = await vendor('tuya.read', { kind: 'user_devices', region: 'us', localKeys: true }, { sealed })
   const [device] = listed.result.list
   assert.deepEqual(Object.keys(device).sort(), ['id', 'name', 'sealedLocal'])
   assert.doesNotMatch(JSON.stringify(listed), new RegExp(LOCAL, 'u'))
