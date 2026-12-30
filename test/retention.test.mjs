@@ -28,11 +28,8 @@ async function fixture(t) {
 }
 const move = { version: 1, mode: 'move', destination: 'nas', days: {} }
 
-test('a saved default policy deletes past the default period; with no policy file nothing is touched', async t => {
-  const { root, retention, calls, items } = await fixture(t)
-  assert.equal(await retention.run(), null)
-  assert.equal(calls.length, 0)
-  await savePolicy(root, DEFAULT_POLICY)
+test('with no policy file the default deletes past the default period', async t => {
+  const { retention, calls, items } = await fixture(t)
   assert.equal((await retention.run()).removed, 2)
   assert.equal(items.size, 0)
   assert.equal(calls[0][1], new Date(NOW - 90 * 86_400_000).toISOString())
@@ -103,7 +100,7 @@ test('HTTP: Owner reads and saves; seats are refused', async t => {
     return `http://127.0.0.1:${server.address().port}/api/retention`
   }
   const owner = await serve(false)
-  assert.deepEqual(await (await fetch(owner)).json(), { policy: { ...DEFAULT_POLICY, days: { chat: 90 } }, destinations: { nas: { ready: true } }, lastRun: null, waiting: 'no_choice' })
+  assert.deepEqual(await (await fetch(owner)).json(), { policy: { ...DEFAULT_POLICY, days: { chat: 90 } }, destinations: { nas: { ready: true } }, lastRun: null, waiting: null })
   const put = body => fetch(`${owner}/policy`, { method: 'PUT', body: JSON.stringify(body) })
   assert.equal((await put(move)).status, 200)
   assert.equal((await readPolicy(root)).mode, 'move')
@@ -112,4 +109,21 @@ test('HTTP: Owner reads and saves; seats are refused', async t => {
   assert.equal((await readPolicy(root)).days.lattice, 'never')
   assert.equal((await put({ ...move, days: { chat: 3 } })).status, 400)
   assert.equal((await fetch(await serve(true))).status, 403)
+})
+
+test('close waits for the run in hand; afterwards nothing is removed or written', async t => {
+  const { items, owner, retention } = await fixture(t)
+  const listed = Promise.withResolvers(), release = Promise.withResolvers()
+  owner.list = async () => { listed.resolve(); await release.promise; return [...items.keys()].map(item_id => ({ item_id })) }
+  retention.start()
+  await listed.promise
+  let closed = false
+  const closing = retention.close().then(() => { closed = true })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(closed, false)
+  release.resolve()
+  await closing
+  assert.equal(items.size, 2)
+  assert.equal(await retention.status(), null)
+  assert.equal(await retention.run(), null)
 })

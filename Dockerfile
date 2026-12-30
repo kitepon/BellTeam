@@ -27,16 +27,17 @@ ARG AITERM_MCP_VERSION=latest
 # KiteTab (owner イサベル), server side: seats drive the built-in browser through bellteam-kitetab. The same pin reaches terminal upkeep as KITETAB_VERSION.
 ARG KITETAB_VERSION=0.2.1
 ENV KITETAB_VERSION=${KITETAB_VERSION}
-# The copies npm bundles are not ours to pin, so a fixed glob/minimatch/tar replaces older ones right after (BugHub security_update CVEs); the script smoke-tests npm and stops the build on failure.
+# The copies npm bundles are not ours to pin, so a fixed glob/minimatch/tar/postcss-selector-parser replaces older ones right after (BugHub security_update CVEs); the script smoke-tests npm and stops the build on failure.
 ARG NPM_BUNDLED_GLOB_VERSION=15.0.2
 ARG NPM_BUNDLED_MINIMATCH_VERSION=11.0.11
 ARG NPM_BUNDLED_TAR_VERSION=7.5.24
+ARG NPM_BUNDLED_POSTCSS_SELECTOR_PARSER_VERSION=7.1.8
 COPY scripts/patch-npm-bundled.sh /usr/local/share/patch-npm-bundled.sh
 RUN npm install --global npm@latest corepack@latest throughline@latest "aiterm-mcp@${AITERM_MCP_VERSION}" "kitetab@${KITETAB_VERSION}" \
   && npm --version && corepack --version && throughline --version && kitetab --version \
   && node -e 'for (const name of ["aiterm-mcp"]) console.log(name, require("/usr/local/lib/node_modules/" + name + "/package.json").version)' \
   && node -e 'const e=require("/usr/local/lib/node_modules/aiterm-mcp/package.json").exports;if(!e["./native-entry"])process.exit(1)' \
-  && GLOB_VERSION="$NPM_BUNDLED_GLOB_VERSION" MINIMATCH_VERSION="$NPM_BUNDLED_MINIMATCH_VERSION" TAR_VERSION="$NPM_BUNDLED_TAR_VERSION" sh /usr/local/share/patch-npm-bundled.sh \
+  && GLOB_VERSION="$NPM_BUNDLED_GLOB_VERSION" MINIMATCH_VERSION="$NPM_BUNDLED_MINIMATCH_VERSION" TAR_VERSION="$NPM_BUNDLED_TAR_VERSION" POSTCSS_SELECTOR_PARSER_VERSION="$NPM_BUNDLED_POSTCSS_SELECTOR_PARSER_VERSION" sh /usr/local/share/patch-npm-bundled.sh \
   && npm --version
 # No AI CLI (Claude Code, Codex, Grok, Cursor) is installed here: the user installs each with 最新版を入れる in AIの認証 into /home/bell/.local (a451, Owner 2026-11-19).
 # RTK（担当ドリリー）。~/.localは利用者のCLIの置き場（cursor-cliのvolume）で隠れるため/usr/local/binへ置く。
