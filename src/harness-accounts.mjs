@@ -157,7 +157,9 @@ export class HarnessAccounts {
     Object.assign(this, { home, statePath, seat, readUsage, now, timers, timeZone, log })
     this.labels = new Map()
     this.tokenStamps = new Map()
-    this.state = { schema: SCHEMA, limits: [], seats: {}, logins: {}, signedOut: [], renew: [], stops: {}, resumed: {}, inputs: {} }
+    this.state = { schema: SCHEMA, limits: [], seats: {}, logins: {}, signedOut: [], renew: [], stops: {}, resumed: {}, inputs: {}, cuts: {} }
+    // Assumed (no provider time) limits seen by this engine, for the doubling in recordLimit.
+    this.assumed = new Map()
     this.listeners = new Set()
     this.resetTimers = new Map()
     this.reread = null
@@ -189,6 +191,8 @@ export class HarnessAccounts {
         // A `pending` key (execution dc4b63be / eb8c94a5) is dropped: the continuation is derived from Aiterm's limit end.
         stops: Object.fromEntries(Object.entries(value.stops ?? {}).filter(([, at]) => typeof at === 'string' && Number.isFinite(Date.parse(at)))),
         inputs: Object.fromEntries(Object.entries(value.inputs ?? {}).filter(([, at]) => typeof at === 'string' && Number.isFinite(Date.parse(at)))),
+        cuts: Object.fromEntries(Object.entries(value.cuts ?? {}).filter(([, entry]) => typeof entry?.at === 'string' && Number.isFinite(Date.parse(entry.at))
+          && (entry.deliveryId === null || typeof entry.deliveryId === 'string'))),
         resumed: Object.fromEntries(Object.entries(value.resumed ?? {}).filter(([, entry]) => typeof entry?.at === 'string' && Number.isFinite(Date.parse(entry.at))
           && (entry.deliveryId === null || typeof entry.deliveryId === 'string'))),
       }
@@ -268,6 +272,11 @@ export class HarnessAccounts {
       this.log(`BellTeam accounts: accepted input not written: ${botId} ${error?.code ?? error?.message ?? 'UNKNOWN'}`)
       throw error
     })
+  }
+  // harness-accounts.md "A cut turn of any AI": the member's last turn that a provider limit cut where Aiterm lists no limit_end.
+  cut(botId) { return this.state.cuts[botId] ?? null }
+  recordCut(botId, at, deliveryId = null) {
+    return this.update(state => Date.parse(state.cuts[botId]?.at ?? '') >= Date.parse(at) ? state : { ...state, cuts: { ...state.cuts, [botId]: { at, deliveryId } } })
   }
   // harness-accounts.md "one continuation": {at, deliveryId|null} per member. The intent (deliveryId null) is written before the
   // send and never suppresses a resend; the accepted continuation message claims it (deliveryId), at the send and again at the
@@ -481,8 +490,12 @@ export class HarnessAccounts {
       if (harness === 'cursor' && quotaGroup === 'Other Models') scope = 'other_models:' + (model ?? '')
       if (harness === 'gemini-web') scope = geminiWebScope(model) ?? 'all'
       if (!validScope(harness, scope)) throw fail('ACCOUNT_LIMIT_SCOPE_INVALID')
+      // An assumed limit hit again right after it ended doubles: 1, 2, 4, then 6 h.
+      const now = this.now(), key = `${harness}:${slot}:${scope}`, prior = this.assumed.get(key)
+      const assumed = !prior || now > prior.until + ASSUMED_LIMIT_MS ? ASSUMED_LIMIT_MS : now < prior.until ? prior.ms : Math.min(prior.ms * 2, 6 * ASSUMED_LIMIT_MS)
+      if (!known) this.assumed.set(key, { ms: assumed, until: now + assumed })
       const entry = { harness, slot, scope, scopeConfirmed: true, since: new Date(this.now()).toISOString(), limitId: randomUUID(),
-        resetAt: new Date(known ? Date.parse(given) : this.now() + ASSUMED_LIMIT_MS).toISOString(), resetSource: known ? 'provider' : 'assumed',
+        resetAt: new Date(known ? Date.parse(given) : now + assumed).toISOString(), resetSource: known ? 'provider' : 'assumed',
         text: String(text ?? '').slice(0, 300) }
       this.log(`BellTeam accounts: ${harness} ${slot} limited for ${scope} until ${entry.resetAt} (source ${entry.resetSource})`)
       await this.update(state => ({ ...state, limits: [...state.limits.filter(value => this.key(value) !== this.key(entry)), entry] }))
