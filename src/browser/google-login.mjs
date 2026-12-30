@@ -1,5 +1,6 @@
 // Google auto-relogin on the unified owner profile. Contract: docs/architecture/modules/browser/README.md ("Google 自動再ログイン").
 // Internal only (never an MCP tool or HTTP route). Secrets travel through CDP Input.insertText alone: never in an expression, an error, a log or a result.
+import { readPage, settlePage } from './login-steps.mjs'
 
 const ORIGIN = 'https://accounts.google.com'
 const FIELDS = {
@@ -54,8 +55,7 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
     return res
     async function attempt() {
     const evaluate = async expression => (await cdp.send('Runtime.evaluate', { expression, returnByValue: true }))?.result?.value
-    // A full-page navigation destroys the old execution context: a throw or an empty value there is "not readable yet", never a failure.
-    const read = async () => { try { const s = await evaluate(STATE_EXPR); return s && typeof s.href === 'string' ? s : null } catch { return null } }
+    const read = () => readPage(cdp, STATE_EXPR)
     const signature = s => JSON.stringify([s.href, s.email, s.password, s.totp, s.captcha, s.options, s.chooser, s.anotherWay, s.invalid])
     const onOrigin = s => new URL(s.href).origin === ORIGIN
     const classify = s => {
@@ -74,15 +74,8 @@ export function createGoogleLogin({ googleAutoLogin = null, onFail = null, sleep
     }
     // Polls until the page differs from `before` and is no longer a loading/CheckCookie intermediate; null when settleMs runs out.
     // submittedField: a field just submitted. While that same field stays visible (Google mutates the page in flight) and is neither invalid nor a CAPTCHA, keep waiting.
-    const settle = async (before, submittedField = null) => {
-      for (let i = 0; i < Math.max(1, Math.ceil(settleMs / pollMs)); i++) {
-        await sleep(pollMs)
-        const s = await read()
-        if (s && submittedField && s[submittedField] && !s.invalid && classify(s) === 'field') continue
-        if (s && (before === null || signature(s) !== before) && classify(s) !== 'transient') return s
-      }
-      return null
-    }
+    const settle = (before, submittedField = null) => settlePage({ read, sleep, settleMs, pollMs, accept: s =>
+      !(submittedField && s[submittedField] && !s.invalid && classify(s) === 'field') && (before === null || signature(s) !== before) && classify(s) !== 'transient' })
     const type = async (field, text) => {
       stage = 'type'
       await cdp.send('Page.bringToFront').catch(() => {})

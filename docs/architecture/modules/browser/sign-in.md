@@ -1,4 +1,4 @@
-# Browser sign-in tool `browser_sign_in` (target contract, not implemented)
+# Browser sign-in tool `browser_sign_in` (the browser half is implemented; the module port and its wiring are integration's)
 
 A Bot signs in to an approved site without seeing the password (Owner order 2026-12-30). Part of the `browser-mcp` port, owner: Ink. The credential port is auth-mediation's "Seat browser login (F29)" ([auth-mediation README](../auth-mediation/README.md)); that module decides whether this Bot may use this login on this origin, this file decides what happens on the page. Google auto-relogin keeps its own path and behaviour ([README](README.md), "Google 自動再ログイン").
 
@@ -32,8 +32,17 @@ The values are typed in a **new tab that belongs to no session**. No seat tool c
 1. Read the URL of the session's active tab. Open a blank tab in the same profile slot, attach, turn service workers off for it (`Network.setBypassServiceWorker`) and the HTTP cache off (`Network.setCacheDisabled`), then navigate it to that URL. Nothing the seat installed in the old page or as a service worker runs in or around this page.
 2. Before **each** value: call auth-mediation with `origin` = the origin read from the new tab's top document, then set the value with one `Runtime.callFunctionOn` bound to that field element. The function checks `window.top === window` and `location.origin === origin` and writes in the same execution, so a navigation between the check and the write cannot redirect it (the call fails with the old execution context). Values travel only as call arguments, never inside an expression string. Then `Enter`.
 3. Only the top document is searched. A frame or a popup is never typed into and a popup is never followed.
-4. Success: check that the URL holds neither the password nor the code (a form sent with GET), call `Page.resetNavigationHistory`, make the new tab the session's active tab and close the old one. The login pages are gone from history.
-5. Every other end: close the new tab. Typed fields, the show-password state and history go with it. The old tab never received a value.
+4. Success: check that the URL holds neither the password nor the code, in the raw, percent-encoded and decoded forms (a form sent with GET). If the top document is still one that received a value (same `loaderId`: a single-page site hides the form instead of leaving it), load its URL again through `about:blank` and require that no login field comes back. Then `Page.resetNavigationHistory` and adopt the tab.
+5. Every other end: close the new tab. Typed fields, the show-password state and history go with it. The old tab never received a value. A popup opened by the new tab belongs to no session; it is closed before adoption and on every other end.
+6. A module answer that arrives after the 90 s limit, after the session closed or after a handoff was opened is dropped, never typed.
+7. `timeout` or `failed` after the password was submitted: the account may already be signed in. The old tab is reloaded before the handoff, and the answer and the handoff text say so (`mayBeSignedIn: true`).
+
+Adoption order, so the session never falls back to another tab:
+
+```mermaid
+flowchart LR
+  A[restore service worker and cache settings, close popups] --> B[add the new tab to the session's targets] --> C[make it active, move the stream] --> D[remove the old tab from the targets, close it]
+```
 
 ## Flow
 
@@ -72,7 +81,7 @@ Fields are visible elements of the top document:
 | user name | `input[type=email]`, `input[autocomplete~=username]`, `input[name*=mail i]`, `input[name*=user i]` |
 | CAPTCHA | visible reCAPTCHA / hCaptcha / Turnstile frame or captcha image |
 
-A page with user name and password together gets both values, then one `Enter`. Each field kind is typed at most once per call, at most 4 submits, 15 s to settle after each, 90 s for the whole call. A value is never typed again after the page asks for it a second time.
+A page with user name and password together must hold them in one form and gets both values, then one `Enter`. A visible `autocomplete=new-password` field or more than one visible password field is a sign-up or change-password form: `unknown_page`. Each field kind is typed at most once per call, at most 4 submits, 15 s to settle after each, 90 s for the whole call. A value is never typed again after the page asks for it a second time.
 
 | State | Event | Next state | Result |
 | --- | --- | --- | --- |
@@ -84,6 +93,7 @@ A page with user name and password together gets both values, then one `Enter`. 
 | Loading | tab or navigation error, or not settled in 15 s | Handoff | `failed` / `timeout` |
 | Reading | CAPTCHA | Handoff | `captcha_or_human_required` |
 | Reading | page origin not `https:` | Handoff | `unknown_page` |
+| Reading | sign-up or change-password form, or name and password in different forms | Handoff | `unknown_page` |
 | Reading | field to fill | Asking | |
 | Asking | module absent or rejects the method | Handoff | `unavailable` |
 | Asking | `denied` / `stopped` / `not-registered` / `origin-mismatch` / `error` | End | that status, tab closed |
@@ -97,6 +107,9 @@ A page with user name and password together gets both values, then one `Enter`. 
 | Submitted | password not yet submitted; no known field | Handoff | `unknown_page` |
 | Submitted | not settled in 15 s | Handoff | `timeout` |
 | Done | URL holds a typed secret | Handoff | `failed` |
+| Done | a document that received a value is still loaded | Reloading | |
+| Reloading | page loads without a login field | Done | |
+| Reloading | a login field comes back, or no settle | Handoff | `failed` / `timeout`, not adopted |
 | Done | handoff was opened on the session meanwhile | End | `waiting_for_owner`, tab closed |
 | Done | session still there | End | `form_passed`, new tab adopted |
 | any running state | session closed (seat, Owner, capacity), driver or sidecar gone, 90 s passed | End | tab closed; tool error `BROWSER_SESSION_NOT_FOUND`, or `handoff` `timeout` |
@@ -132,5 +145,6 @@ Not checked (needs the real account, the live acceptance by Sakura and Privaty):
 ## Limits
 
 - The site's own scripts are trusted with the values on `allowed_origin`.
+- The seat chooses the path and query of the sign-in page on `allowed_origin`.
 - Cookies, `localStorage` and other stored data of the origin that the seat could write earlier are not cleared.
 - After `form_passed` the session is signed in and the Bot can act as that account. That is what the grant gives.
