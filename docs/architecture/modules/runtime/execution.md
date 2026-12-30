@@ -159,13 +159,14 @@ flowchart LR
   Sched["scheduler.runShellCommand (members)<br/>process wait / command schedule"] -->|"seat runner: sh -c COMMAND (unchanged)"| Entry["seat-exec: adj 1000"]
   Entry --> Cmd["command tree stays 1000"]
   Holder["terminal-key-holder supervise (integration)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 auth ssh KEYS -- holder script"| Entry
-  Entry --> Wrapper["run-seat-command (runtime)<br/>writes 0 to itself"] --> Keys["holder tree inherits 0, like the parent's Aiterm"]
+  Relay["auth-mediation relay launch (runtime)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 python3 relay.py"| Entry
+  Entry --> Wrapper["run-seat-command (runtime)<br/>writes 0 to itself"] --> Keys["holder and relay trees inherit 0, like the parent's Aiterm"]
 ```
 
 | Contract | Value |
 | --- | --- |
 | Port | the existing leading assignment `BELLTEAM_OOM_BIAS=0` of a `/usr/bin/env` command; no new value, no new runner option, no runtime change |
-| Users of 0 | the body's own long-lived helpers: the parent's Aiterm and the terminal key holder (small, and losing one breaks every seat that uses it) |
+| Users of 0 | the body's own long-lived helpers: the parent's Aiterm, the terminal key holder and the auth-mediation relay (`src/auth-mediation-relay.mjs`, one daemon per body) (small, and losing one breaks every seat that uses it). A restarted relay is launched with the marker again |
 | Key holder | only the long-lived `auth ssh` run is marked; its short `ssh-add -l` probe is not. A killed holder is restarted by its supervisor, which marks it again |
 | State owner | the process's own `oom_score_adj`; nothing is stored, nothing to restore after a restart |
 | Failure | the write fails: the command still starts at 1000 (best effort, as today) |
@@ -189,7 +190,7 @@ flowchart TD
   end
   Cli --> Cmd["command in a session of its own and all below: always 1000"]
   Launcher["run-seat-aiterm-launch<br/>writes 500 to itself"] --> Once["one-shot Aiterm: 500"] --> Tmux
-  Pressure["memcg OOM: size + adj"] --> First["first: 1000 (quiet seats, forks, every command), largest first"] --> Then["then: 500 (working seats, tmux server, launcher)"] --> Last["last: 0 (body, parent Aiterm, key holder)"]
+  Pressure["memcg OOM: size + adj"] --> First["first: 1000 (quiet seats, forks, every command), largest first"] --> Then["then: 500 (working seats, tmux server, launcher)"] --> Last["last: 0 (body, parent Aiterm, key holder, auth relay)"]
 ```
 
 | Contract | Value |
