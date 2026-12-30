@@ -146,6 +146,8 @@ Every 503 `LATTICE_UNAVAILABLE` the facade (or the seat tool) raises carries `ca
 | `FACADE_ABSENT` | The seat tool was called while the body has no lattice facade (the module is not installed in this body). |
 | `FACADE_CLOSING` | A write arrived after the Body close sealed the facade (body-shutdown.md C). |
 
+After the facade `stop()` (the first Body close step) no token above is filed; the caller receives the same error ([body-shutdown.md](body-shutdown.md) C).
+
 ## Failure handling
 
 | Failure | Behavior | Self-exit |

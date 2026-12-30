@@ -671,6 +671,17 @@ test('close waits for the seat writes already accepted, queued ones too, and tak
   await Promise.all(writes)
 })
 
+test('a read cut off by the Body close reaches its caller and is not filed; the same failure before it is filed', async () => {
+  const filed = []
+  const dropped = Object.assign(new Error('LATTICE_IPC_DISCONNECTED'), { code: 'LATTICE_IPC_DISCONNECTED' })
+  const f = fixture({ respond: () => dropped, onUnavailable: item => filed.push(item) })
+  await assert.rejects(f.facade.chart('alpha'), { code: 'LATTICE_UNAVAILABLE', cause: 'CHILD_IPC_DISCONNECTED' })
+  assert.deepEqual(filed, [{ cause: 'CHILD_IPC_DISCONNECTED', method: 'chart' }])
+  f.facade.stop()
+  await assert.rejects(f.facade.chart('alpha'), { code: 'LATTICE_UNAVAILABLE', cause: 'CHILD_IPC_DISCONNECTED' })
+  assert.equal(filed.length, 1)
+})
+
 test('tasksNote writes through tasks.note and turns a refusal into a permanent error', async () => {
   const f = fixture({ respond: (method, params) => method === 'tasks.note' ? (params.taskKey === 'p/x/1' ? { ok: true } : { refused: 'TASK_UNKNOWN' }) : null })
   assert.deepEqual(await f.facade.tasksNote({ botId: 'bot-a', taskKey: 'p/x/1', text: 'folded' }), { ok: true })
