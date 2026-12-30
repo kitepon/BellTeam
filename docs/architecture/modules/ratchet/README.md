@@ -202,7 +202,7 @@ Contract: `no code without the diagrams of its goal` (sections 5, 7, 9 P4/P6). R
 flowchart LR
   H[harness PreToolUse] --> W[wrapper bellteam-ratchet.mjs]
   T[remote terminal hook node -e] -->|hook stdin + header X-Bellteam-Ratchet-Git| I[seat-mcp ratchet route]
-  I -->|evaluateRemote: seat botId, sessionName + header| G[diagramGate]
+  I -->|evaluateRemote: botId, sessionName, git| G[diagramGate]
   W --> G
   C[(state/diagram-gate/config.json)] -->|read| G
   S[(state/diagram-gate/sessions/sessionName.json)] -->|read| G
@@ -235,7 +235,7 @@ MCP matchers for the four write tools are added to the Claude and Codex entries 
 
 ### Remote terminals
 
-The Body cannot see the terminal's repository. The terminal hook adds the header `X-Bellteam-Ratchet-Git`: `{origin, root, stagedCode, branchCode}`, from the directory of the first edited file, else the `cd`/`-C` directory, else `cwd` (`stagedCode` on `git commit`, `branchCode` on `gh pr create`). The route calls `evaluateRemote({harness, body, seat: {botId, sessionName}, gitHeader})`. The gate is judged before the "no custom rules" early answer. The mirrored wrapper on a terminal finds no state directory there and stays silent.
+The Body cannot see the terminal's repository. The terminal hook adds the header `X-Bellteam-Ratchet-Git`: `{origin, root, stagedCode, branchCode}`, from the directory of the first edited file, else the `cd`/`-C` directory, else `cwd` (`stagedCode` on `git commit`, `branchCode` on `gh pr create`). The route calls `evaluateRemote({harness, body, botId, sessionName, git})` (`git` = the raw header string, parsed here; names agreed with Molly, `molly/ratchet-binding` @ `2eee2a4c`). The gate is judged before the "no custom rules" early answer. The mirrored wrapper on a terminal finds no state directory there and stays silent.
 
 ### State x event
 
