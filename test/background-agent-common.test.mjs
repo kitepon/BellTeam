@@ -119,3 +119,13 @@ test('parent graph shares one worker and drains it before transport without requ
   await runtime.close()
   assert.equal(worker.closed, true)
 })
+
+test('the probe effect aborts execution after its own limit and answers not refused when execution cannot be asked', async () => {
+  const selection = { harness: 'cursor', model: 'candidate', reasoningEffort: '' }
+  const effect = refused => createUsageParentEffects({ probeMs: 10, getServices: () => ({ backgroundSummary: refused ? { refused } : {} }) })
+  assert.deepEqual(await effect(async () => true)('backgroundAgent.probe', selection), { refused: true })
+  assert.deepEqual(await effect()('backgroundAgent.probe', selection), { refused: false })
+  // The signal is the only way out: without the abort this promise never settles.
+  const hung = effect((input, { signal }) => new Promise(resolve => { const keep = setTimeout(() => {}, 5000); signal.addEventListener('abort', () => { clearTimeout(keep); resolve(false) }) }))
+  assert.deepEqual(await hung('backgroundAgent.probe', selection), { refused: false })
+})

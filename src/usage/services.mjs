@@ -93,6 +93,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
   const rateLimitFallback = new RateLimitFallbackSettings({ root })
   const backgroundAgent = new BackgroundAgentSettings({ root,
     models: harness => callEffect('backgroundAgent.models', { harness }),
+    probe: selection => callEffect('backgroundAgent.probe', selection),
     onChange: configuration => {
       publish(settingsProjection())
       return callEffect('backgroundAgent.changed', { configuration })

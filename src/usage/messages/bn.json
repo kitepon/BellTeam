@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "সেটিংস পরিবর্তনের ফরম্যাট দেখুন।",
   "backgroundAgent.harnessInvalid": "ব্যবহারযোগ্য হার্নেস বেছে নিন।",
   "backgroundAgent.modelInvalid": "এই হার্নেসে ব্যবহারযোগ্য মডেল বেছে নিন।",
+  "backgroundAgent.modelUnavailable": "আপনার অ্যাকাউন্টের প্ল্যানে এই মডেলটি নেই। আগের নির্বাচনটি বহাল আছে।",
+  "backgroundAgent.modelRefused": "আপনার অ্যাকাউন্টের প্ল্যানে সংরক্ষিত মডেলটি নেই, তাই সারাংশ লেখা হচ্ছে না। অন্য একটি মডেল বেছে নিন।",
   "backgroundAgent.effortInvalid": "এই মডেলে ব্যবহারযোগ্য এফোর্ট বেছে নিন।",
   "backgroundAgent.revisionConflict": "সেটিংস পরিবর্তিত হয়েছে। আবার পড়ে যাচাই করুন।",
   "backgroundAgent.modelsUnavailable": "মডেলের তালিকা যাচাই করা যাচ্ছে না। কিছু সংরক্ষণ করা হয়নি।",

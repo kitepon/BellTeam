@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "ಸೆಟ್ಟಿಂಗ್ ಬದಲಾವಣೆಯ ಸ್ವರೂಪವನ್ನು ಪರಿಶೀಲಿಸಿ.",
   "backgroundAgent.harnessInvalid": "ಬಳಸಬಹುದಾದ ಹಾರ್ನೆಸ್ ಆಯ್ಕೆಮಾಡಿ.",
   "backgroundAgent.modelInvalid": "ಈ ಹಾರ್ನೆಸ್‌ನಲ್ಲಿ ಬಳಸಬಹುದಾದ ಮಾಡೆಲ್ ಆಯ್ಕೆಮಾಡಿ.",
+  "backgroundAgent.modelUnavailable": "ನಿಮ್ಮ ಖಾತೆಯ ಯೋಜನೆಯಲ್ಲಿ ಈ ಮಾದರಿ ಸೇರಿಲ್ಲ. ಹಿಂದಿನ ಆಯ್ಕೆಯೇ ಉಳಿದಿದೆ.",
+  "backgroundAgent.modelRefused": "ನಿಮ್ಮ ಖಾತೆಯ ಯೋಜನೆಯಲ್ಲಿ ಉಳಿಸಿದ ಮಾದರಿ ಸೇರಿಲ್ಲ, ಆದ್ದರಿಂದ ಸಾರಾಂಶಗಳನ್ನು ಬರೆಯಲಾಗುತ್ತಿಲ್ಲ. ಬೇರೆ ಮಾದರಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "backgroundAgent.effortInvalid": "ಈ ಮಾಡೆಲ್‌ನಲ್ಲಿ ಬಳಸಬಹುದಾದ ಎಫರ್ಟ್ ಆಯ್ಕೆಮಾಡಿ.",
   "backgroundAgent.revisionConflict": "ಸೆಟ್ಟಿಂಗ್ ಬದಲಾಗಿದೆ. ಮತ್ತೆ ಓದಿ ಪರಿಶೀಲಿಸಿ.",
   "backgroundAgent.modelsUnavailable": "ಮಾಡೆಲ್ ಪಟ್ಟಿಯನ್ನು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಏನನ್ನೂ ಉಳಿಸಿಲ್ಲ.",

@@ -14,6 +14,7 @@ const messages = {
   BACKGROUND_AGENT_INPUT_INVALID: message('backgroundAgent.inputInvalid'),
   BACKGROUND_AGENT_HARNESS_INVALID: message('backgroundAgent.harnessInvalid'),
   BACKGROUND_AGENT_MODEL_INVALID: message('backgroundAgent.modelInvalid'),
+  BACKGROUND_AGENT_MODEL_UNAVAILABLE: message('backgroundAgent.modelUnavailable'),
   BACKGROUND_AGENT_EFFORT_INVALID: message('backgroundAgent.effortInvalid'),
   BACKGROUND_AGENT_REVISION_CONFLICT: message('backgroundAgent.revisionConflict'),
   BACKGROUND_AGENT_MODELS_UNAVAILABLE: message('backgroundAgent.modelsUnavailable'),
@@ -44,9 +45,10 @@ export function backgroundModelsValid(value) {
 }
 
 export class BackgroundAgentSettings {
-  constructor({ root, models, onChange = async () => {} }) {
+  constructor({ root, models, probe = async () => ({ refused: false }), onChange = async () => {} }) {
     this.path = join(root, 'shared/tools/bellteam-settings/background-agent.json')
     this.models = models
+    this.probe = probe
     this.onChange = onChange
     this.record = { revision: null, selection: null }
     this.error = null
@@ -92,6 +94,10 @@ export class BackgroundAgentSettings {
       if (model.efforts.length ? !model.efforts.includes(input.reasoningEffort) : input.reasoningEffort !== '') throw backgroundAgentError('BACKGROUND_AGENT_EFFORT_INVALID')
       const selection = { harness: input.harness, model: input.model, reasoningEffort: input.reasoningEffort }
       if (current.selection && Object.keys(selection).every(key => selection[key] === current.selection[key])) return current
+      // Only an explicit refusal keeps the previous choice; a missing, rejected or failing probe saves as before (older parent).
+      let refused = false
+      try { refused = (await this.probe(selection))?.refused === true } catch {}
+      if (refused) throw backgroundAgentError('BACKGROUND_AGENT_MODEL_UNAVAILABLE')
       const record = { revision: randomUUID(), selection }
       try {
         await mkdir(dirname(this.path), { recursive: true })

@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "સેટિંગ ફેરફારનું ફોર્મેટ તપાસો.",
   "backgroundAgent.harnessInvalid": "વાપરી શકાય તેવું હાર્નેસ પસંદ કરો.",
   "backgroundAgent.modelInvalid": "આ હાર્નેસમાં વાપરી શકાય તેવું મૉડેલ પસંદ કરો.",
+  "backgroundAgent.modelUnavailable": "તમારા એકાઉન્ટના પ્લાનમાં આ મોડેલ શામેલ નથી. અગાઉની પસંદગી યથાવત છે.",
+  "backgroundAgent.modelRefused": "તમારા એકાઉન્ટના પ્લાનમાં સાચવેલું મોડેલ શામેલ નથી, તેથી સારાંશ લખાતા નથી. બીજું મોડેલ પસંદ કરો.",
   "backgroundAgent.effortInvalid": "આ મૉડેલમાં વાપરી શકાય તેવો એફર્ટ પસંદ કરો.",
   "backgroundAgent.revisionConflict": "સેટિંગ બદલાઈ છે. ફરીથી વાંચીને તપાસો.",
   "backgroundAgent.modelsUnavailable": "મૉડેલ સૂચિ ચકાસી શકાતી નથી. કંઈ સાચવ્યું નથી.",

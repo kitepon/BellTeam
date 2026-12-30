@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Ελέγξτε τη μορφή της αλλαγής ρυθμίσεων.",
   "backgroundAgent.harnessInvalid": "Επιλέξτε ένα διαθέσιμο harness.",
   "backgroundAgent.modelInvalid": "Επιλέξτε ένα μοντέλο διαθέσιμο για αυτό το harness.",
+  "backgroundAgent.modelUnavailable": "Το πρόγραμμα του λογαριασμού σας δεν περιλαμβάνει αυτό το μοντέλο. Διατηρείται η προηγούμενη επιλογή.",
+  "backgroundAgent.modelRefused": "Το πρόγραμμα του λογαριασμού σας δεν περιλαμβάνει το αποθηκευμένο μοντέλο, οπότε δεν γράφονται συνόψεις. Επιλέξτε άλλο μοντέλο.",
   "backgroundAgent.effortInvalid": "Επιλέξτε ένα effort διαθέσιμο για αυτό το μοντέλο.",
   "backgroundAgent.revisionConflict": "Οι ρυθμίσεις άλλαξαν. Φορτώστε τις ξανά και ελέγξτε.",
   "backgroundAgent.modelsUnavailable": "Δεν είναι δυνατός ο έλεγχος της λίστας μοντέλων. Δεν έγινε αποθήκευση.",
