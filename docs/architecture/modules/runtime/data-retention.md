@@ -46,6 +46,7 @@ flowchart LR
 - Checking reads the copy back at the destination (size and sha256) in the same run, directly before Removing. A copy from an earlier run is never taken as proof.
 - On a NAS, the marker file is read again for each item after Checking, directly before Removing: a destination that changed in between is a destination error.
 - A waiting restore goes between two items; it does not wait for the run to end.
+- Body stop: no next item is started, nothing is removed after a copy, and no status or notice is written, so the next start runs again. Stop waits for the step in hand (at most 5 s).
 - A stored name carries the content's digest, so a copy is never overwritten (one chat day can be archived in parts).
 - One item at a time. Folders are sent as a stream (`tar.zst` with the digest taken from the stream), so a full disk does not stop moving. Only a chat day uses a scratch file.
 - The data's owner reads and removes its own files (bots' files as UID 1000); rclone and its config run as the server user (UID 1001), bytes through a pipe.

@@ -110,3 +110,20 @@ test('HTTP: Owner reads and saves; seats are refused', async t => {
   assert.equal((await put({ ...move, days: { chat: 3 } })).status, 400)
   assert.equal((await fetch(await serve(true))).status, 403)
 })
+
+test('close waits for the run in hand; afterwards nothing is removed or written', async t => {
+  const { items, owner, retention } = await fixture(t)
+  const listed = Promise.withResolvers(), release = Promise.withResolvers()
+  owner.list = async () => { listed.resolve(); await release.promise; return [...items.keys()].map(item_id => ({ item_id })) }
+  retention.start()
+  await listed.promise
+  let closed = false
+  const closing = retention.close().then(() => { closed = true })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(closed, false)
+  release.resolve()
+  await closing
+  assert.equal(items.size, 2)
+  assert.equal(await retention.status(), null)
+  assert.equal(await retention.run(), null)
+})
