@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>ਹੋਸਟ ਕੁੰਜੀ</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>ਹੋਸਟ ਕੁੰਜੀ ਦੱਸਦੀ ਹੈ ਕਿ ਜੁੜਨ ਵਾਲੀ ਮਸ਼ੀਨ ਸੱਚਮੁੱਚ ਇਹੀ ਡਿਵਾਈਸ ਹੈ। ਡਿਵਾਈਸ ਉੱਤੇ ਪੜ੍ਹੇ ਫਿੰਗਰਪ੍ਰਿੰਟ ਨਾਲ ਮੇਲ ਹੋਣ 'ਤੇ ਹੀ ਭਰੋਸਾ ਕਰੋ।</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>ਕੁੰਜੀ</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>ਕੁੰਜੀ ਸਿਰਫ਼ ਖਾਸ ਇਨਪੁੱਟ ਖੇਤਰ ਵਿੱਚ ਦਿਓ। ਪਹਿਲਾਂ 1Password ਹਵਾਲਾ ਚੁਣ ਸਕਦੇ ਹੋ। ਸਮੱਗਰੀ ਜਾਂ ਹਵਾਲਾ ਇਸ ਸਕ੍ਰੀਨ ਜਾਂ ਗੱਲਬਾਤ ਵਿੱਚ ਨਹੀਂ ਦਿਖੇਗਾ।</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>ਕੁੰਜੀ ਸਿਰਫ਼ ਖਾਸ ਇਨਪੁੱਟ ਖੇਤਰ ਵਿੱਚ ਦਿਓ। ਸਮੱਗਰੀ ਜਾਂ ਹਵਾਲਾ ਇਸ ਸਕ੍ਰੀਨ ਜਾਂ ਗੱਲਬਾਤ ਵਿੱਚ ਨਹੀਂ ਦਿਖੇਗਾ।</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>ਤਸਦੀਕ ਮਿਤੀ</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code ਅੱਪਡੇਟ</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>ਡਿਵਾਈਸ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮਿਟਾਓ</value></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>ਪੂਰੀ ਟੀਮ ਲਈ ਮਨਾਹੀ ਨਿਯਮ</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI ਖਾਤੇ ਦੀ ਤਸਦੀਕ ਅਤੇ ਵਰਤੋਂ ਸੀਮਾ ਵੇਲੇ ਬਦਲਾਅ</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>ਕੰਮ ਦਾ ਸਾਰ ਅਤੇ ਰੂਮ ਵਿੱਚ ਜਵਾਬਦਾਤਾ ਦੀ ਆਪਣੇ-ਆਪ ਚੋਣ</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>ਕਾਲ ਇੰਟੀਗ੍ਰੇਸ਼ਨ, 1Password ਆਦਿ ਬਾਹਰੀ ਸੇਵਾਵਾਂ</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>ਕਾਲ ਇੰਟੀਗ੍ਰੇਸ਼ਨ ਆਦਿ ਬਾਹਰੀ ਸੇਵਾਵਾਂ</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>ਡਾਇਗਨੋਸਟਿਕ ਏਕੀਕਰਨ ਆਦਿ ਦੀਆਂ ਵਿਸਤ੍ਰਿਤ ਸੈਟਿੰਗਾਂ</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>ਰੂਮ ਜਵਾਬਕਾਰ ਦੀ ਆਟੋ ਚੋਣ</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>ਸਰਵਰ ਸੂਚਨਾਵਾਂ ਭੇਜਣਾ</value></data>

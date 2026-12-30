@@ -963,7 +963,7 @@ Ezt szeretném beállítani</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Gazdagépkulcs</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>A gazdagépkulcs jelzi, hogy valóban ehhez a géphez kapcsolódik. Csak akkor bízzon benne, ha egyezik a gépen olvasott ujjlenyomattal.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Kulcs</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>A kulcsot csak a kijelölt mezőbe írja. Előbb kiválaszthat egy 1Password-hivatkozást. Sem a tartalom, sem a hivatkozás nem jelenik meg itt vagy a beszélgetésben.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>A kulcsot csak a kijelölt mezőbe írja. Sem a tartalom, sem a hivatkozás nem jelenik meg itt vagy a beszélgetésben.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Ellenőrzés ideje</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code frissítése</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Gép törlése</value></data>
@@ -1057,7 +1057,7 @@ Ezt szeretném beállítani</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Az egész csapatra érvényes tiltások</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI-fiókok hitelesítése és váltás korlátozáskor</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Munkaösszegzés és automatikus válaszadó-választás a Roomokban</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Hívásintegrációk és külső szolgáltatások, például 1Password</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Hívásintegrációk és más külső szolgáltatások</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Diagnosztikai integráció és egyéb speciális beállítások</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Szobai válaszadó automatikus kiválasztása</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Szerverértesítések küldése</value></data>

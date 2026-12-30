@@ -963,7 +963,7 @@ To želim nastaviti</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Gostiteljski ključ</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Gostiteljski ključ potrjuje, da je cilj res ta naprava. Zaupajte mu le, če se ujema s prstnim odtisom, odčitanim na napravi.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Ključ</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Ključ vnesite le v namensko polje. Najprej lahko izberete sklic iz 1Password. Vsebina in sklic ne bosta prikazana niti tu niti v pogovoru.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Ključ vnesite le v namensko polje. Vsebina in sklic ne bosta prikazana niti tu niti v pogovoru.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Čas preverjanja</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Posodobitev za Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Odstrani registracijo naprave</value></data>
@@ -1057,7 +1057,7 @@ To želim nastaviti</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Prepovedi za celotno ekipo</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Prijava v račune AI in preklop ob omejitvah</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Povzetki dela in samodejna izbira člana, ki odgovori v sobi</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Klicne povezave, 1Password in druge zunanje storitve</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Klicne povezave in druge zunanje storitve</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Napredne nastavitve, npr. diagnostika</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Samodejna izbira odgovarjajočega v sobi</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Pošiljanje obvestil strežnika</value></data>

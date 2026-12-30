@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>主機金鑰</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>主機金鑰是辨識連線對象是否真為此裝置的憑證。只有與裝置上讀取的指紋相同時才信任。</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>金鑰</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>金鑰只能輸入專用欄位。可先選擇1Password參照。內容與參照不會顯示在此畫面或對話中。</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>金鑰只能輸入專用欄位。內容與參照不會顯示在此畫面或對話中。</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>確認日期時間</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>更新Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>刪除裝置登錄</value></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>套用全團隊的禁止規則</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI帳號驗證與受限時切換</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>工作摘要與自動選擇Room回覆者</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>通話整合、1Password等外部服務</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>通話整合等外部服務</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>診斷整合等進階設定</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>自動選擇房間回覆者</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>傳送伺服器通知</value></data>

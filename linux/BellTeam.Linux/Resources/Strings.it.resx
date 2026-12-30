@@ -963,7 +963,7 @@ Vorrei configurarlo</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Chiave host</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>La chiave host identifica il dispositivo a cui ti connetti. Considerala attendibile solo se l’impronta coincide con quella letta sul dispositivo.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Chiave</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Inserisci la chiave solo nel campo dedicato. Puoi prima scegliere un riferimento 1Password. Né il contenuto né il riferimento appaiono qui o nella conversazione.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Inserisci la chiave solo nel campo dedicato. Né il contenuto né il riferimento appaiono qui o nella conversazione.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Data verifica</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Aggiornamento Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Rimuovi dispositivo</value></data>
@@ -1057,7 +1057,7 @@ Vorrei configurarlo</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Divieti validi per tutto il team</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Accesso agli account AI e cambio in caso di limiti</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Riepilogo del lavoro e scelta automatica di chi risponde nella stanza</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrazione chiamate e servizi esterni come 1Password</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrazione chiamate e altri servizi esterni</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Impostazioni avanzate per diagnostica e integrazioni</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Selezione automatica di chi risponde nella stanza</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Invio notifiche dal server</value></data>

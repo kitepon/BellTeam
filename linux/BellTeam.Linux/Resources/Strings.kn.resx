@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>ಹೋಸ್ಟ್ ಕೀ</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>ಹೋಸ್ಟ್ ಕೀ, ಸಂಪರ್ಕಿಸುವುದು ನಿಜವಾಗಿಯೂ ಈ ಸಾಧನವೇ ಎಂದು ಗುರುತಿಸುವ ಗುರುತು. ಸಾಧನದಲ್ಲಿ ಓದಿದ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್‌ಗೆ ಹೊಂದಿದಾಗ ಮಾತ್ರ ನಂಬಿ.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>ಕೀ</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>ಕೀಲಿಯನ್ನು ಮೀಸಲು ಕ್ಷೇತ್ರದಲ್ಲೇ ನಮೂದಿಸಿ. ಮೊದಲು 1Password ಉಲ್ಲೇಖವನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದು. ಅದರ ವಿಷಯ ಅಥವಾ ಉಲ್ಲೇಖವನ್ನು ಈ ಪರದೆಯಲ್ಲೂ ಸಂಭಾಷಣೆಯಲ್ಲೂ ತೋರಿಸುವುದಿಲ್ಲ.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>ಕೀಲಿಯನ್ನು ಮೀಸಲು ಕ್ಷೇತ್ರದಲ್ಲೇ ನಮೂದಿಸಿ. ಅದರ ವಿಷಯ ಅಥವಾ ಉಲ್ಲೇಖವನ್ನು ಈ ಪರದೆಯಲ್ಲೂ ಸಂಭಾಷಣೆಯಲ್ಲೂ ತೋರಿಸುವುದಿಲ್ಲ.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಿದ ಸಮಯ</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code ನವೀಕರಣ</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>ಸಾಧನದ ನೋಂದಣಿ ಅಳಿಸಿ</value></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>ಇಡೀ ತಂಡಕ್ಕೆ ಅನ್ವಯಿಸುವ ನಿಷೇಧ ನಿಯಮಗಳು</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI ಖಾತೆ ದೃಢೀಕರಣ ಮತ್ತು ಬಳಕೆ ಮಿತಿಯಲ್ಲಿ ಬದಲಾವಣೆ</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>ಕೆಲಸದ ಸಾರಾಂಶ ಮತ್ತು Room ಉತ್ತರದಾರರ ಸ್ವಯಂ ಆಯ್ಕೆ</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>ಕರೆ ಸಂಯೋಜನೆ, 1Password ಮತ್ತು ಇತರ ಬಾಹ್ಯ ಸೇವೆಗಳು</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>ಕರೆ ಸಂಯೋಜನೆ ಮತ್ತು ಇತರ ಬಾಹ್ಯ ಸೇವೆಗಳು</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>ಡಯಾಗ್ನೋಸ್ಟಿಕ್ ಏಕೀಕರಣ ಮುಂತಾದ ಸುಧಾರಿತ ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>ರೂಮ್‌ನ ಪ್ರತಿಕ್ರಿಯಾಕಾರರ ಸ್ವಯಂ ಆಯ್ಕೆ</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>ಸರ್ವರ್ ಸೂಚನೆ ಕಳುಹಿಸುವಿಕೆ</value></data>

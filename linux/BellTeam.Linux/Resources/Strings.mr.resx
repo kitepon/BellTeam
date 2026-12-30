@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>होस्ट की</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>होस्ट की म्हणजे समोरील मशीन खरोखर हेच डिव्हाइस आहे हे ओळखण्याची खूण. डिव्हाइसवरील ठशाशी जुळल्यावरच विश्वास ठेवा.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>की</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>की फक्त खास इनपुट फील्डमध्ये द्या. आधी 1Password संदर्भ निवडू शकता. तिचा मजकूर किंवा संदर्भ या स्क्रीनवर किंवा संभाषणात दिसणार नाही.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>की फक्त खास इनपुट फील्डमध्ये द्या. तिचा मजकूर किंवा संदर्भ या स्क्रीनवर किंवा संभाषणात दिसणार नाही.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>तपासल्याची तारीख-वेळ</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code अपडेट</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>डिव्हाइसची नोंदणी हटवा</value></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>संपूर्ण टीमला लागू मनाई नियम</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI खात्याचे प्रमाणीकरण आणि वापरमर्यादेवर बदल</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>कामाचा सारांश आणि Room उत्तरदाता स्वयंचलित निवड</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password आणि इतर बाह्य सेवा</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge आणि इतर बाह्य सेवा</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>निदान एकत्रीकरणासह प्रगत सेटिंग्ज</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>रूममधील उत्तरदाता स्वयं-निवड</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>सर्व्हर सूचना पाठवणे</value></data>

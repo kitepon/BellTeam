@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>호스트 키</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>호스트 키는 연결 대상이 실제로 이 기기인지 식별하는 표시입니다. 기기에서 확인한 지문과 같을 때만 신뢰합니다.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>키</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>키는 전용 입력란에만 넣습니다. 먼저 1Password 참조를 선택할 수 있습니다. 내용이나 참조는 이 화면과 대화에 표시하지 않습니다.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>키는 전용 입력란에만 넣습니다. 내용이나 참조는 이 화면과 대화에 표시하지 않습니다.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>확인 일시</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code 업데이트</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>기기 등록 삭제</value></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>팀 전체에 적용할 금지 규칙</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI 계정 인증 및 이용 제한 시 전환</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>작업 요약과 Room 응답자 자동 선택</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>통화 연동·1Password 등 외부 서비스</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>통화 연동 등 외부 서비스</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>진단 연동 등 상세 설정</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>룸 응답자 자동 선택</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>서버 알림 전송</value></data>

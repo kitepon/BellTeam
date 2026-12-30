@@ -963,7 +963,7 @@ Quero configurar isto</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Chave do anfitrião</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>A chave do anfitrião identifica o dispositivo remoto. Só é fiável se coincidir com a impressão digital lida no dispositivo.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Chave</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Introduza a chave apenas no campo próprio. Pode escolher primeiro uma referência do 1Password. O conteúdo e a referência não aparecem neste ecrã nem na conversa.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Introduza a chave apenas no campo próprio. O conteúdo e a referência não aparecem neste ecrã nem na conversa.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Verificado em</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Atualização do Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Remover dispositivo</value></data>
@@ -1057,7 +1057,7 @@ Quero configurar isto</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Regras de proibição para toda a equipa</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Autenticação de contas de IA e mudança ao atingir limites de utilização</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Resumos do trabalho e seleção automática de quem responde nas salas</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Chamadas, 1Password e outros serviços externos</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Chamadas e outros serviços externos</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Definições avançadas, incluindo diagnósticos</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Seleção automática de quem responde na sala</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Envio de notificações pelo servidor</value></data>

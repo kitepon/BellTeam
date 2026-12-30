@@ -963,7 +963,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Isäntäavain</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Isäntäavain osoittaa, onko yhteyskohde todella tämä laite. Luota vain, jos sormenjälki vastaa laitteella luettua.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Avain</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Anna avain vain sille varattuun kenttään. Voit ensin valita 1Password-viitteen. Sisältöä tai viitettä ei näytetä tässä eikä keskustelussa.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Anna avain vain sille varattuun kenttään. Sisältöä tai viitettä ei näytetä tässä eikä keskustelussa.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Tarkistusaika</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code -päivitys</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Poista laitteen rekisteröinti</value></data>
@@ -1057,7 +1057,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Koko tiimiä koskevat kiellot</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI-tilien todennus ja vaihto käyttörajoilla</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Työn yhteenveto ja huoneen vastaajan automaattivalinta</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Puheluyhteydet, 1Password ja muut ulkoiset palvelut</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Puheluyhteydet ja muut ulkoiset palvelut</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Diagnostiikkaintegraation lisäasetukset</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Huoneen vastaajan automaattivalinta</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Palvelinilmoitusten lähetys</value></data>

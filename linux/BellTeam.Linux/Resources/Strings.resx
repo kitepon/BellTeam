@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>ホスト鍵</value><comment> | sites: TerminalsView.cs:209 Render: FormSection() ; TerminalsView.cs:254 HostKeyGroup: Text(13) ; TerminalsView.cs:261 HostKeyGroup: OpenSheet() | ja chars: 4</comment></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>ホスト鍵は、つなぐ相手が本当にこの端末かを見分ける印です。端末で読んだ指紋と同じ時だけ信用します。</value><comment> | sites: TerminalsView.cs:209 Render: FormSection() | ja chars: 49</comment></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>鍵</value><comment> | sites: TerminalsView.cs:210 Render: FormSection() | ja chars: 1</comment></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>鍵は専用の入力欄だけに入れます。1Passwordの参照を先に選べます。中身や参照は、この画面にも会話にも出しません。</value><comment> | sites: TerminalsView.cs:210 Render: FormSection() | ja chars: 59</comment></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>鍵は専用の入力欄だけに入れます。中身や参照は、この画面にも会話にも出しません。</value><comment> | sites: TerminalsView.cs:210 Render: FormSection() | ja chars: 59</comment></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>確かめた日時</value><comment> | sites: TerminalsView.cs:214 Render: LabeledRow() | ja chars: 6</comment></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Codeの更新</value><comment> | sites: TerminalsView.cs:215 Render: FormSection() | ja chars: 14</comment></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>端末の登録を消す</value><comment> | sites: TerminalsView.cs:217 Render: IconRow() | ja chars: 8</comment></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>チーム全体に適用する禁止ルール</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AIアカウントの認証と利用制限時の切替</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>仕事の要約とルームの返信者自動選択</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>通話連携・1Passwordなどの外部サービス</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>通話連携などの外部サービス</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>診断連携などの詳細設定</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>ルームの返信者自動選択</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>サーバーの通知送信</value></data>

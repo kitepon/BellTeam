@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>ഹോസ്റ്റ് കീ</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>കണക്റ്റ് ചെയ്യുന്നത് ശരിക്കും ഈ ഉപകരണമാണെന്ന് തിരിച്ചറിയാനുള്ള അടയാളമാണ് ഹോസ്റ്റ് കീ. ഉപകരണത്തിൽ കണ്ട ഫിംഗർപ്രിന്റുമായി ഒത്താൽ മാത്രം വിശ്വസിക്കുക.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>കീ</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>കീ അതിനുള്ള ഇൻപുട്ട് ഫീൽഡിൽ മാത്രം നൽകുക. ആദ്യം 1Password റഫറൻസ് തിരഞ്ഞെടുക്കാം. ഉള്ളടക്കമോ റഫറൻസോ ഈ സ്ക്രീനിലോ സംഭാഷണത്തിലോ കാണിക്കില്ല.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>കീ അതിനുള്ള ഇൻപുട്ട് ഫീൽഡിൽ മാത്രം നൽകുക. ഉള്ളടക്കമോ റഫറൻസോ ഈ സ്ക്രീനിലോ സംഭാഷണത്തിലോ കാണിക്കില്ല.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>പരിശോധിച്ച സമയം</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code അപ്ഡേറ്റ്</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>ഉപകരണ രജിസ്ട്രേഷൻ നീക്കുക</value></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>ടീമാകെ ബാധകമായ നിരോധന നിയമങ്ങൾ</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI അക്കൗണ്ട് പ്രാമാണീകരണവും ഉപയോഗപരിധിയിലെ മാറ്റവും</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>ജോലി സംഗ്രഹവും റൂം മറുപടിക്കാരന്റെ സ്വയതിരഞ്ഞെടുപ്പും</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>കോൾ സംയോജനം, 1Password തുടങ്ങിയ ബാഹ്യ സേവനങ്ങൾ</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>കോൾ സംയോജനം തുടങ്ങിയ ബാഹ്യ സേവനങ്ങൾ</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>രോഗനിർണയ സംയോജനം ഉൾപ്പെടെയുള്ള വിശദ ക്രമീകരണങ്ങൾ</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>റൂം മറുപടിക്കാരന്റെ സ്വയംതിരഞ്ഞെടുപ്പ്</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>സർവർ അറിയിപ്പുകൾ അയയ്ക്കൽ</value></data>

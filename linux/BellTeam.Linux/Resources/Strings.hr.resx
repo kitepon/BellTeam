@@ -963,7 +963,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Ključ hosta</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Ključ hosta potvrđuje da je odredište zaista ovaj uređaj. Vjeruje mu se samo ako odgovara otisku pročitanom na uređaju.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Ključ</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Ključ unesite samo u posebno polje. Najprije možete odabrati referencu iz 1Password. Sadržaj i referenca neće se prikazati ni ovdje ni u razgovoru.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Ključ unesite samo u posebno polje. Sadržaj i referenca neće se prikazati ni ovdje ni u razgovoru.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Vrijeme provjere</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Ažuriranje za Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Ukloni registraciju uređaja</value></data>
@@ -1057,7 +1057,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Zabrane za cijeli tim</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Prijava AI računa i promjena pri ograničenju</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Sažeci rada i automatski odabir odgovaratelja u Room</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password i druge vanjske usluge</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge i druge vanjske usluge</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Napredne postavke dijagnostike i integracija</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatski odabir odgovaratelja sobe</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Slanje obavijesti poslužitelja</value></data>

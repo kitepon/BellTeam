@@ -963,7 +963,7 @@ Ik wil dit instellen</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Hostsleutel</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>De hostsleutel bevestigt dat je met dit apparaat verbindt. Vertrouw hem alleen als de vingerafdruk gelijk is aan die op het apparaat.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Sleutel</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Voer de sleutel alleen in het daarvoor bestemde veld in. Je kunt eerst een 1Password-verwijzing kiezen. De inhoud en verwijzing verschijnen niet op dit scherm of in gesprekken.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Voer de sleutel alleen in het daarvoor bestemde veld in. De inhoud en verwijzing verschijnen niet op dit scherm of in gesprekken.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Gecontroleerd op</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code bijwerken</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Apparaat verwijderen</value></data>
@@ -1057,7 +1057,7 @@ Ik wil dit instellen</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Verbodsregels voor het hele team</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI-accounts verifiëren en wisselen bij gebruikslimieten</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Werksamenvattingen en automatisch een beantwoorder voor ruimtes kiezen</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Oproepkoppeling, 1Password en andere externe diensten</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Oproepkoppeling en andere externe diensten</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Geavanceerde instellingen, zoals diagnostische koppeling</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatische antwoorder per ruimte</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Servermeldingen verzenden</value></data>

@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>హోస్ట్ కీ</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>కనెక్ట్ అవుతున్నది నిజంగా ఈ పరికరమేనని హోస్ట్ కీ గుర్తిస్తుంది. పరికరంలో చూసిన ఫింగర్‌ప్రింట్‌తో సరిపోతేనే విశ్వసిస్తాం.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>కీ</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>కీని ప్రత్యేక ఇన్‌పుట్‌లో మాత్రమే నమోదు చేయండి. ముందుగా 1Password రిఫరెన్స్‌ను ఎంచుకోవచ్చు. కీ వివరాలు లేదా రిఫరెన్స్ ఈ స్క్రీన్‌లోనూ సంభాషణలోనూ కనిపించవు.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>కీని ప్రత్యేక ఇన్‌పుట్‌లో మాత్రమే నమోదు చేయండి. కీ వివరాలు లేదా రిఫరెన్స్ ఈ స్క్రీన్‌లోనూ సంభాషణలోనూ కనిపించవు.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>ధృవీకరించిన సమయం</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code నవీకరణ</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>పరికర నమోదు తొలగించు</value></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>టీమ్ అంతటికీ వర్తించే నిషేధ నియమాలు</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI ఖాతా ధృవీకరణ, వినియోగ పరిమితిలో మార్పు</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>పని సారాంశం, రూమ్ ప్రత్యుత్తరదారుడి స్వయంచాలక ఎంపిక</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>కాల్ అనుసంధానం, 1Password వంటి బాహ్య సేవలు</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>కాల్ అనుసంధానం వంటి బాహ్య సేవలు</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>నిర్ధారణ అనుసంధానం వంటి అధునాతన సెట్టింగ్‌లు</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>రూమ్ ప్రత్యుత్తరదారు స్వయంచాలక ఎంపిక</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>సర్వర్ నోటిఫికేషన్ పంపకం</value></data>

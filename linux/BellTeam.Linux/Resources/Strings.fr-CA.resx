@@ -963,7 +963,7 @@ Je veux configurer ceci</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Clé d’hôte</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>La clé d’hôte confirme que la connexion vise bien cet appareil. Ne lui faites confiance que si son empreinte correspond à celle lue sur l’appareil.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Clé</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Entrez la clé uniquement dans le champ dédié. Vous pouvez d’abord choisir une référence 1Password. Ni son contenu ni sa référence ne s’affichent ici ni dans la conversation.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Entrez la clé uniquement dans le champ dédié. Ni son contenu ni sa référence ne s’affichent ici ni dans la conversation.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Vérifiée le</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Mise à jour de Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Supprimer l’appareil</value></data>
@@ -1057,7 +1057,7 @@ Je veux configurer ceci</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Interdictions appliquées à toute l’équipe</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Authentification des comptes IA et bascule en cas de limite d’utilisation</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Résumé du travail et choix automatique du répondant dans les salons</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Appels, 1Password et autres services externes</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Appels et autres services externes</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Paramètres avancés, dont le diagnostic</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Sélection auto du répondant de la salle</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Envoi des notifications du serveur</value></data>

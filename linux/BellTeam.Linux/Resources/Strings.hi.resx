@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>होस्ट कुंजी</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>होस्ट कुंजी से पता चलता है कि कनेक्ट हो रहा डिवाइस सही है। इसे तभी भरोसेमंद मानें, जब इसका फ़िंगरप्रिंट डिवाइस पर दिखे फ़िंगरप्रिंट से मिले।</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>कुंजी</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>कुंजी केवल तय इनपुट फ़ील्ड में डालें। पहले 1Password संदर्भ चुन सकते हैं। इसकी सामग्री या संदर्भ इस स्क्रीन या बातचीत में नहीं दिखेंगे।</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>कुंजी केवल तय इनपुट फ़ील्ड में डालें। इसकी सामग्री या संदर्भ इस स्क्रीन या बातचीत में नहीं दिखेंगे।</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>जाँच का समय</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code अपडेट</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>डिवाइस हटाएँ</value></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>पूरी टीम पर लागू निषेध नियम</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI खाते का प्रमाणीकरण और सीमा पर बदलाव</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>काम का सार और Room उत्तरदाता का स्वतः चयन</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password व अन्य बाहरी सेवाएँ</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge व अन्य बाहरी सेवाएँ</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>डायग्नोस्टिक्स लिंक आदि की उन्नत सेटिंग</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>रूम में उत्तरदाता का स्वतः चयन</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>सर्वर सूचनाएँ भेजना</value></data>

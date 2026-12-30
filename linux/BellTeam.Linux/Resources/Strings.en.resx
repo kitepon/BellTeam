@@ -963,7 +963,7 @@ Please set this up for me</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Host Key</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>The host key identifies whether the host is really this device. Trust it only if it matches the fingerprint shown on the device.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Key</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Enter the key only in its dedicated field. You can select a 1Password reference first. Neither its contents nor the reference will appear here or in conversations.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Enter the key only in its dedicated field. Neither its contents nor its reference will appear here or in conversations.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Verified At</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Claude Code Update</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Remove Device</value></data>
@@ -1057,7 +1057,7 @@ Please set this up for me</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Team-wide prohibitions</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI account sign-in and switching at usage limits</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Work summaries and automatic room responder selection</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call integration, 1Password, and other external services</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call integration and other external services</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Advanced diagnostics integration and more</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Auto-select Room Responder</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Server Notification Delivery</value></data>

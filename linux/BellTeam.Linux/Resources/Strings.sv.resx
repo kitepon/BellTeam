@@ -963,7 +963,7 @@ Jag vill konfigurera det här</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Värdnyckel</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Värdnyckeln visar om motparten verkligen är den här enheten. Lita bara på den när fingeravtrycket matchar det som lästs på enheten.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Nyckel</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Nyckeln anges bara i det särskilda fältet. Du kan först välja en 1Password-referens. Innehåll och referens visas varken här eller i samtal.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Nyckeln anges bara i det särskilda fältet. Innehåll och referens visas varken här eller i samtal.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Kontrollerad</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Uppdatera Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Ta bort enheten</value></data>
@@ -1057,7 +1057,7 @@ Jag vill konfigurera det här</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Förbudsregler för hela teamet</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>AI-kontoinloggning och byte vid användningsgränser</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Jobbsammanfattning och automatiskt val av svarande i rum</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Samtalsintegration, 1Password och andra externa tjänster</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Samtalsintegration och andra externa tjänster</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Avancerat, t.ex. diagnostikintegrering</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatiskt val av svarande i rum</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Skicka serveraviseringar</value></data>

@@ -963,7 +963,7 @@ Chci to nastavit</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Klíč hostitele</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Klíč hostitele ověřuje, že se připojujete ke správnému zařízení. Důvěřujte mu jen při shodě s otiskem přečteným na zařízení.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Klíč</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Klíč zadávejte jen do vyhrazeného pole. Nejprve lze vybrat odkaz z 1Password. Klíč ani odkaz se nezobrazí zde ani v konverzaci.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Klíč zadávejte jen do vyhrazeného pole. Klíč ani odkaz se nezobrazí zde ani v konverzaci.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Ověřeno</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Aktualizace Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Odebrat zařízení</value></data>
@@ -1057,7 +1057,7 @@ Chci to nastavit</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Zákazy platné pro celý tým</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Ověření účtů AI a přepnutí při omezení</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Souhrny práce a automatická volba respondenta v Room</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Propojení hovorů, 1Password a další služby</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Propojení hovorů a další služby</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Pokročilá nastavení diagnostiky apod.</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatický výběr respondenta v místnosti</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Odesílání oznámení ze serveru</value></data>

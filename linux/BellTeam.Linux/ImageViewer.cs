@@ -117,6 +117,9 @@ public static class ImageActions
         return file.Name;
     }
 
+    // Android has no xdg-open: the shell sets this to an ACTION_VIEW opener (same exit codes).
+    public static Func<string, Task<int>>? Opener { get; set; }
+
     // The default app for the type opens a copy under the temp folder. The Owner reads plain words and the next step; the opener's name and exit code go to the log only.
     public static async Task OpenWithAsync(string name, byte[] bytes, Func<string, Task<int>>? open = null)
     {
@@ -126,7 +129,7 @@ public static class ImageActions
         if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
         await using (var stream = new FileStream(file, options)) await stream.WriteAsync(bytes);
         int code;
-        try { code = await (open ?? XdgOpen)(file); }
+        try { code = await (open ?? Opener ?? XdgOpen)(file); }
         catch (System.ComponentModel.Win32Exception error) { Console.Error.WriteLine(LinuxStrings.ImageViewer_OpenWithAsync_1(error.Message)); code = 127; }
         if (code == 0) return;
         Console.Error.WriteLine(LinuxStrings.ImageViewer_OpenWithAsync_2(code, file));

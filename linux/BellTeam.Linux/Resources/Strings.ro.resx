@@ -963,7 +963,7 @@ Vreau să configurez asta</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Cheie gazdă</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Cheia gazdei confirmă că te conectezi chiar la acest dispozitiv. Este de încredere doar dacă amprenta coincide cu cea citită pe dispozitiv.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Cheie</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Cheia se introduce doar în câmpul dedicat. Poți selecta întâi o referință 1Password. Conținutul și referința nu apar nici aici, nici în conversație.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Cheia se introduce doar în câmpul dedicat. Conținutul și referința nu apar nici aici, nici în conversație.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Data verificării</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Actualizare Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Șterge înregistrarea</value></data>
@@ -1057,7 +1057,7 @@ Vreau să configurez asta</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Interdicții pentru întreaga echipă</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Autentificarea conturilor AI și schimbarea la atingerea limitelor</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Rezumatul activității și alegerea automată a respondentului din cameră</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrarea apelurilor, 1Password și alte servicii externe</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrarea apelurilor și alte servicii externe</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Setări avansate pentru diagnostic și integrări</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Selectarea automată a respondentului în cameră</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Notificări trimise de server</value></data>

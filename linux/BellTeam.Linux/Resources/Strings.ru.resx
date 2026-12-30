@@ -963,7 +963,7 @@
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Ключ хоста</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Ключ хоста подтверждает, что подключение идёт именно к этому устройству. Доверяйте ему, только если отпечаток совпадает с показанным на устройстве.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Ключ</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Ключ вводится только в специальное поле. Сначала можно выбрать ссылку 1Password. Содержимое и ссылка не появятся ни здесь, ни в разговоре.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Ключ вводится только в специальное поле. Содержимое и ссылка не появятся ни здесь, ни в разговоре.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Проверено</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Обновление Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Удалить устройство</value></data>
@@ -1057,7 +1057,7 @@
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Запреты для всей команды</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Вход в аккаунты AI и смена при ограничениях</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Сводки работы и автовыбор отвечающего в комнате</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password и другие внешние сервисы</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge и другие внешние сервисы</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Расширенные настройки диагностики и интеграций</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Автовыбор отвечающего в комнате</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Отправка уведомлений сервера</value></data>

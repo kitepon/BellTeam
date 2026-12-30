@@ -963,7 +963,7 @@ Chcem to nastaviť</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Kľúč hostiteľa</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Kľúč hostiteľa overuje, či sa pripájate k správnemu zariadeniu. Dôverujte mu len vtedy, keď sa zhoduje s odtlačkom načítaným v zariadení.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Kľúč</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Kľúč zadajte iba do určeného poľa. Najprv môžete vybrať odkaz z 1Password. Obsah ani odkaz sa nezobrazí na tejto obrazovke ani v konverzácii.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Kľúč zadajte iba do určeného poľa. Obsah ani odkaz sa nezobrazí na tejto obrazovke ani v konverzácii.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Dátum overenia</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Aktualizácia Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Zrušiť registráciu zariadenia</value></data>
@@ -1057,7 +1057,7 @@ Chcem to nastaviť</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Pravidlá zákazov pre celý tím</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Prihlásenie k účtom AI a prepnutie pri obmedzení</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Súhrny práce a automatický výber odpovedajúceho v miestnosti</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Prepojenie hovorov, 1Password a ďalšie externé služby</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Prepojenie hovorov a ďalšie externé služby</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Rozšírené nastavenia diagnostiky a integrácií</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatický výber, kto odpovie v miestnosti</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Odosielanie oznámení serverom</value></data>

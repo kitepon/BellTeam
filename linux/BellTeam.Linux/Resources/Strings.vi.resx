@@ -963,7 +963,7 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Khóa máy chủ</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Khóa máy chủ giúp xác nhận bên kết nối có đúng là thiết bị này. Chỉ tin cậy khi trùng với dấu vân tay đọc trên thiết bị.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Khóa</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Chỉ nhập khóa vào ô chuyên dụng. Có thể chọn tham chiếu 1Password trước. Nội dung và tham chiếu sẽ không xuất hiện trên màn hình hay trong hội thoại.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Chỉ nhập khóa vào ô chuyên dụng. Nội dung và tham chiếu sẽ không xuất hiện trên màn hình hay trong hội thoại.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Lần xác minh</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Cập nhật Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Xóa đăng ký thiết bị</value></data>
@@ -1057,7 +1057,7 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Quy tắc cấm áp dụng cho toàn nhóm</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Xác thực tài khoản AI và chuyển đổi khi bị giới hạn sử dụng</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Tóm tắt công việc và tự chọn người trả lời trong phòng</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Tích hợp cuộc gọi, 1Password và các dịch vụ ngoài</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Tích hợp cuộc gọi và các dịch vụ ngoài</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Cài đặt nâng cao như tích hợp chẩn đoán</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Tự chọn người trả lời trong phòng</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Gửi thông báo từ máy chủ</value></data>

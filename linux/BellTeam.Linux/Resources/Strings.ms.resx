@@ -963,7 +963,7 @@ Saya mahu sediakan ini</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Kunci hos</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>Kunci hos mengenal pasti sama ada destinasi benar-benar peranti ini. Percayai hanya jika sepadan dengan cap jari pada peranti.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Kunci</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Masukkan kunci hanya dalam medan khas. Rujukan 1Password boleh dipilih dahulu. Kandungan dan rujukan tidak dipaparkan pada skrin ini atau dalam perbualan.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Masukkan kunci hanya dalam medan khas. Kandungan dan rujukan tidak dipaparkan pada skrin ini atau dalam perbualan.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Masa disahkan</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Kemas kini Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Padam pendaftaran peranti</value></data>
@@ -1057,7 +1057,7 @@ Saya mahu sediakan ini</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Larangan untuk seluruh pasukan</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Pengesahan akaun AI dan pertukaran apabila penggunaan dihadkan</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Ringkasan kerja dan pemilihan automatik pembalas bilik</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrasi panggilan dan perkhidmatan luar seperti 1Password</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrasi panggilan dan perkhidmatan luar lain</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Tetapan lanjutan seperti integrasi diagnostik</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Pemilihan automatik pembalas bilik</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Penghantaran pemberitahuan pelayan</value></data>

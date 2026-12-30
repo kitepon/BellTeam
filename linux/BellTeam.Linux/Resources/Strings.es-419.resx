@@ -963,7 +963,7 @@ Quiero configurar esto</value></data>
   <data name="TerminalsView_Render_17" xml:space="preserve"><value>Clave de host</value></data>
   <data name="TerminalsView_Render_18" xml:space="preserve"><value>La clave de host confirma que se conecta al dispositivo correcto. Confíe solo si la huella coincide con la del dispositivo.</value></data>
   <data name="TerminalsView_Render_19" xml:space="preserve"><value>Clave</value></data>
-  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Ingrese la clave solo en el campo seguro. Puede elegir antes una referencia de 1Password. Ni el contenido ni la referencia aparecerán aquí ni en la conversación.</value></data>
+  <data name="TerminalsView_Render_20" xml:space="preserve"><value>Ingrese la clave solo en el campo seguro. Ni el contenido ni la referencia aparecerán aquí ni en la conversación.</value></data>
   <data name="TerminalsView_Render_21" xml:space="preserve"><value>Fecha de verificación</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Actualizar Claude Code</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Eliminar dispositivo</value></data>
@@ -1057,7 +1057,7 @@ Quiero configurar esto</value></data>
   <data name="Settings_Detail_RatchetRules" xml:space="preserve"><value>Reglas de prohibición para todo el equipo</value></data>
   <data name="Settings_Detail_Ai" xml:space="preserve"><value>Autenticación de cuentas de IA y cambio al alcanzar límites</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Resúmenes de trabajo y selección automática de quién responde en salas</value></data>
-  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password y otros servicios externos</value></data>
+  <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge y otros servicios externos</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Ajustes avanzados de diagnóstico y más</value></data>
   <data name="Settings_Heading_Routing" xml:space="preserve"><value>Selección automática de quién responde en la sala</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Envío de notificaciones del servidor</value></data>
