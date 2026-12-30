@@ -22,6 +22,7 @@
 - [会話交換のcallback・実終端参照](conversation-lifetimes.md)
 - [capacityと利用上限からの新しい継続](capacity-continuation.md)
 - [全体バックグラウンド要約と実行状態の投影](current-work.md)
+- [旧Antigravityモデル名と、利用上限で待つことの通知（設計）](limit-wait.md)
 - [members交換中の親admission・lease](members-admission.md)
 - [原要求を保持する設定適用・照合](configuration-requests.md)
 - [設定不明と通常配送を分離する契約](configuration-delivery.md)
