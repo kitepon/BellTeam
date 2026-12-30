@@ -580,6 +580,34 @@ Contract of the parent's data owner (runtime implements it):
 - The marker is why one file is copied once and not on each remaining day. A lost marker only means one more copy under the same stored name. After the destination is changed, files already marked stay on the old one, as moved data of other kinds does.
 - A copy that fails leaves no marker; the file is offered again until it expires.
 
+## Root call admission (target: no count of 8; large answers share a few lanes)
+
+No named protection, reason or ruling exists for the child's "8 root calls at once" (copied from the other module cores, PR #2657). The Body already admits at most 64 root calls per module plus a request byte budget, the rest waiting in order (`module-ipc.mjs`). The one thing not bounded there is the memory of buffered `http` answers, each held whole up to `HTTP_BODY_CEILING` (144,004,440 bytes).
+
+```mermaid
+flowchart LR
+  P["Body: 64 root calls, request byte budget, FIFO"] --> C["child: runs every accepted call at once"]
+  C --> H["http: read the vendor answer"]
+  H -->|"up to 1 MiB"| R["reply"]
+  H -->|"past 1 MiB: take one of 4 large lanes, wait in order"| L["large lane"]
+  L --> R
+```
+
+| `http` answer | Event | Next |
+| --- | --- | --- |
+| Reading (small) | ends at 1 MiB or less | Replied |
+| Reading (small) | passes 1 MiB, lane free | Reading (lane) |
+| Reading (small) | passes 1 MiB, no lane | Waiting (holds at most 1 MiB; not reading, so no silence timeout) |
+| Waiting | a lane is freed | Reading (lane) |
+| Waiting | the caller's answer wait ends (`HTTP_ANSWER_SECONDS`) | Failed "timed out", memory freed |
+| Reading (lane) | end, error, silence (`idle`), ceiling | Replied or Failed, lane freed |
+| child restart | - | all calls fail; nothing persisted |
+
+- Removed: `createSlots`, `WAITS`, the child's 256 accepted-call bound (unreachable under the Body's 64). The audit `wait_ms` becomes the wait for a large lane.
+- Worst case buffered: 64 x 1 MiB + 4 x 144 MB.
+- The 4-MCP-runs rule stays; what it now protects is the Body's 64.
+- Not changed: `run` limits, admin serialization, the streaming op.
+
 ## Child protocol (protocol v1, `src/auth-mediation-protocol.mjs`)
 
 Root requests (up to 8 run side by side per channel and up to 256 are accepted in all, so a burst waits in order and is not answered "not running" (each audit line of a call carries `wait_ms`, the milliseconds it waited for a free slot); a long MCP run must not hold up the socket callers; admin verbs are serialized inside the child because they rewrite `policy.json`): `resolve {command[], cwd, via, args?, botId?, unit?, timeoutSec?}` (`mcp` requires `botId`) -> `{outcome, error?, env?, cache?, exit_code?, stdout?, stderr?, truncated?}` (`env` only for the two socket transports; the MCP path returns redacted run output); `admin {botId|cwd, verb, args?, program?}` (verbs grant, revoke, stop, resume, show, flush, import, audit, entry.set, token.set, token.clear; `program {path, sha256, sealed}` is the peer program the relay read) -> `{outcome, error?, count?, policy?}`; `status {}` -> `{state: 'ready'|'no-token'}`; `keyuse {action: wrap|unwrap|sign|sign-digest|ssh-identity|ssh-sign, name, data?, aad?, flags?, via?, cwd?, unit?}` (the caller is named by the transport: a caller socket's unit, the host socket's folder, or the container socket's peer folder) -> `{outcome, error?, data?}` (`data` is the only value that leaves: the wrapped blob or the unwrapped bytes, base64); `http {name, method, path, headers?, body?, timeoutSec?, via, cwd?, unit?, botId?}` -> `{outcome, error?, status?, headers?, body?, truncated?}`. `browserLogin.acquire {item, origin}` (internal caller only, F27) -> `{ok: true, username, password, totpCode}` or `{ok: false, outcome}`.
