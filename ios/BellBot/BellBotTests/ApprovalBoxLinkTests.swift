@@ -134,6 +134,29 @@ final class ApprovalBoxLinkTests: XCTestCase {
         XCTAssertFalse(accepted)
     }
 
+    func testTypedInputStaysWithItsDecision() async {
+        let model = ApprovalsModel(link: ApprovalBoxLink(origin: URL(string: "https://approval-box.invalid")!, anchor: { ASPresentationAnchor() }, bundleId: "dev.kitepon.bellbot.test.\(UUID().uuidString)"))
+        model.apply([record("a"), record("b")])
+        model.inputs["a"] = .init(choice: .text, draft: "for a")
+        model.inputs["b"] = .init(choice: .option("gone"), comment: "for b")
+        model.apply([record("a"), record("b")])
+        XCTAssertEqual(model.inputs["a"]?.draft, "for a")
+        XCTAssertNil(model.inputs["b"]?.choice, "the chosen option no longer exists")
+        XCTAssertEqual(model.inputs["b"]?.comment, "for b")
+        let failed = await model.send(model.decision("a")!) { .refused("failed:400") } accepted: { nil }
+        XCTAssertFalse(failed)
+        XCTAssertEqual(model.inputs["a"]?.draft, "for a")
+        XCTAssertNotNil(model.notes["a"])
+        model.apply([record("a", status: "answered"), record("b")])
+        XCTAssertNil(model.inputs["a"])
+        XCTAssertNil(model.notes["a"])
+        XCTAssertNotNil(model.inputs["b"])
+        await model.submitSecret(model.decision("b")!, secret: "x")
+        XCTAssertEqual(model.notes["b"]?.text, ApprovalText.secretRefused)
+        await model.cancelSecret(model.decision("b")!)
+        XCTAssertEqual(model.notes["b"]?.text, ApprovalText.cancelFailed)
+    }
+
     func testASecondSendIsRefusedAndAnAcceptedOneStaysSendingUntilTheRecordLeaves() async {
         let model = ApprovalsModel(link: ApprovalBoxLink(origin: URL(string: "https://approval-box.invalid")!, anchor: { ASPresentationAnchor() }, bundleId: "dev.kitepon.bellbot.test.\(UUID().uuidString)"))
         model.apply([record("d1")])

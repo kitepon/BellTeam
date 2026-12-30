@@ -78,63 +78,30 @@ flowchart LR
 
 ## Answer form states (ApprovalDetailView)
 
-State owners: `choice`, `draft`, `comment`, `files`, `secret` are `@State` of `ApprovalDetailView`; `sending` and `notes` (per decision id) are `ApprovalsModel`'s; `status` (pending / held / answered / cancelled) is the decision record's.
-
-### As the code is now
+State owners: `choice`, `draft`, `comment`, `files` are `ApprovalsModel.inputs` per decision id (memory only); `secret` is `@State` of `ApprovalDetailView` and is never kept; `sending` and `notes` (per decision id) are `ApprovalsModel`'s; `status` (pending / held / answered / cancelled) is the decision record's. The wide layout's detail column makes a new view for each decision (`.id(id)`), so fields, scroll, file error and a typed secret never carry over. A send result touches only the input and note of its own id.
 
 | State (what the form shows) | Event | Next state |
 | --- | --- | --- |
 | Choosing (pending, choice = nil: options, "write instructions", "Put on hold") | pick an option | Confirm option |
 | Choosing | write instructions | Written instruction |
-| Choosing | Put on hold | Sending (the note of this id is removed) |
+| Choosing | Put on hold | Sending |
 | Confirm option (sentence, comment, files, Answer, Stop) | Answer | Sending |
 | Written instruction (TextEditor, files, Send; disabled while text and files are empty, Stop) | Send | Sending |
-| Confirm option / Written instruction | Stop | Choosing (draft, comment, files, choice cleared) |
-| Confirm option / Written instruction | the record is amended (new version) | unchanged (the reset on `amended` never fires: `ApprovalDecision(record:)` sets it to false) |
-| Secret (inputMode = secret: field, Send, Cancel) | Send | value taken and field emptied, then Sending |
-| Secret | Cancel | field emptied, then Sending |
-| Sending (the whole form is replaced by the progress row; "Put on hold" is removed) | answer or hold accepted | input cleared (answer only); the record then makes it Answered or Held |
-| Sending | answer or hold refused / outcome unknown / closed elsewhere / stale | the form it came from (typed input kept) with a note |
-| Sending (secret) | accepted / unknown / refused / closed / stale | Secret, empty field, with a note. A refusal shows "Your answer is kept", which is not true for a secret |
-| Held ("Resume") | Resume | Held with the button disabled (no progress row), then pending again, or a note |
-| any pending state | the record becomes answered / cancelled | Answered / Cancelled |
-| any state, detail column (Mac, iPad wide) | another decision is selected | the same view is reused: `choice`, `draft`, `comment`, `files` (and `secret`) stay and now belong to the newly selected decision. Defect: text typed for one decision can be sent to another |
-| Sending for A, B selected in the detail column | A is accepted | the input shown for B is cleared |
-| any state, sheet (iPhone, narrow) | sheet closed | all input dropped |
-| any state | window or app closed | all input dropped; nothing is persisted |
-
-### With the change (sending keeps the form)
-
-Only the Sending rows change; every other row stays as above. `sending` is per decision id in `ApprovalsModel`.
-
-| State | Event | Next state |
-| --- | --- | --- |
-| Choosing / Confirm option / Written instruction / Secret | a send starts | Sending: the same form, disabled as a whole; "Put on hold" stays, disabled. The progress row "答えを送っています…" is inserted under the form and an old note is removed |
-| Sending | a second press, before or after the redraw | ignored (`ApprovalsModel` refuses a second send for the id; the form is disabled) |
+| Confirm option / Written instruction | Stop | Choosing (this decision's input cleared) |
+| Confirm option | the record is amended and the chosen option is gone | Choosing (instruction, comment and files kept) |
+| Secret (inputMode = secret: field, Send, Cancel) | Send / Cancel | field emptied (Send takes the value first), then Sending |
+| Choosing / Confirm option / Written instruction / Secret | a send starts | Sending: the same form, disabled as a whole; "Put on hold" stays, disabled; the progress row is under the form and an old note is removed |
+| Sending | a second press | ignored |
 | Sending | accepted, record not here yet | Accepted, waiting: the same form stays disabled, input not cleared |
-| Sending / Accepted, waiting | the record leaves the status it was sent from, or is gone | input cleared (accepted answer only), progress removed; Answered, Cancelled or Held. The answered block replaces the form here |
-| Sending | refused / outcome unknown / closed elsewhere / stale | the same form, enabled, typed input kept, with a note |
-| Sending (secret) | any result | the field was emptied before the call and stays empty |
+| Sending / Accepted, waiting | the record leaves the status it was sent from, or is gone | progress removed; input cleared (accepted answer only); Answered, Cancelled or Held |
+| Sending | refused / outcome unknown / closed elsewhere / stale | the same form, enabled, input kept, with a note (no note if the decision is already answered or cancelled) |
+| Sending (secret Send) | refused | Secret, empty field, a note saying the value was not kept and must be typed again |
+| Sending (secret Cancel) | refused / outcome unknown | Secret, a note saying the cancellation could not be confirmed |
 | Sending | the record is amended | stays Sending, form unchanged |
-| Sending | the record becomes answered or cancelled before the result | Answered / Cancelled at once; the later result clears or keeps the input as above |
-| Sending | the gate leaves ready/reconnecting (402, 401, update required), or the window crosses the wide width | the form is removed and its input dropped; the send goes on |
-| Sending | the sheet or view is closed | the send goes on and its result still sets the note; the typed input is gone with the view (the failure note still says it is kept) |
-
-The change keeps the form at the click. The swap to the answered block on acceptance remains, and the crash is not reproduced, so it is not proven fixed.
-
-### Owner of typed input
-
-`choice`, `draft`, `comment`, `files` belong to one decision id and are held in memory only. A typed secret is never kept. A send result touches only the input and note of its own id. These rows replace the detail-column, "Sending for A" and sheet rows above.
-
-| State | Event | Next state |
-| --- | --- | --- |
-| A selected, input typed | B is selected | B's own input is shown (empty if none); A's is kept |
-| B selected, A has kept input | A is selected again | A's choice, instruction, comment and files are shown again |
-| A selected, secret typed | B is selected | the secret is emptied; coming back to A shows an empty field |
-| sheet (iPhone, narrow) holds input for A | sheet closed, A opened again | A's input is shown again; the secret field is empty |
-| the window crosses the wide width, or the gate leaves and returns | the same decision is opened | its input is shown again; the secret field is empty |
-| Sending for A, B shown | A is accepted | A's input is dropped; B's input and note are unchanged |
-| Sending for A, B shown | A is refused / unknown / closed elsewhere / stale | A's input is kept and A's note is set; B is unchanged |
-| any state | A is no longer open (answered or cancelled) | A's input is dropped |
+| Held ("Resume") | Resume | Held with the button disabled, then pending again, or a note |
+| any pending state | the record becomes answered / cancelled | Answered / Cancelled; its input and an old failure note are dropped |
+| A selected, input typed | B is selected, then A again | B shows its own input; A's choice, instruction, comment and files are shown again; a secret field is empty |
+| sheet holds input | sheet or window closed, the width crosses the wide threshold, or the gate leaves and returns | the same decision shows its input again; a secret field is empty |
+| Sending | the form is removed (sheet closed, gate leaves) | the send goes on and its result still sets the note |
+| any state | the gate becomes join (left the box) | all input dropped |
 | any state | app closed | all input dropped; nothing is persisted |
-| Sending (secret) | refused | Secret, empty field, a note saying the value was not kept and must be typed again (not "Your answer is kept") |

@@ -178,6 +178,8 @@ enum ApprovalText {
     static var secretSent: String { String(localized: "秘密情報を送りました。内容はこの端末に残していません。") }
     static var secretCancelled: String { String(localized: "キャンセルしました。") }
     static var secretUnknown: String { String(localized: "送れたか確かめられませんでした。決裁の状態を確かめて、必要なら入力し直してください。") }
+    static var secretRefused: String { String(localized: "送れませんでした。入力した内容は残していないので、もう一度入力してください。") }
+    static var cancelFailed: String { String(localized: "キャンセルできたか確かめられませんでした。決裁の状態を確かめてください。") }
     static var held: String { String(localized: "保留中です。戻すまで工程は待ちます") }
     static var heldExternal: String { String(localized: "保留中です") }
 
@@ -252,6 +254,9 @@ extension ApprovalDecision {
 final class ApprovalsModel: ObservableObject {
     enum Gate: Equatable { case loading, ready, reconnecting, join, notEntitled, updateRequired, adding }
     struct Note: Equatable { let text: String; let tone: SettingsTone }
+    enum Choice: Equatable { case option(String), text }
+    /// What the Owner has typed for one decision. Memory only; a typed secret is never here.
+    struct AnswerInput { var choice: Choice?; var draft = ""; var comment = ""; var files: [PendingFile] = [] }
 
     let link: ApprovalBoxLink
     @Published private(set) var gate: Gate = .loading
@@ -262,6 +267,8 @@ final class ApprovalsModel: ObservableObject {
     @Published private(set) var doneLoaded = false
     @Published private(set) var sending: Set<String> = []
     @Published private(set) var notes: [String: Note] = [:]
+    /// decision id -> typed input, so it never follows the view to another decision (approvals.md).
+    @Published var inputs: [String: AnswerInput] = [:]
     /// The view's read task is keyed on this: a re-read replaces the running one, never runs beside it.
     @Published private(set) var readRequest = 0
     /// Set by 決裁を開く from a chart's 詳細; the screen takes it and selects that decision.
@@ -315,7 +322,11 @@ final class ApprovalsModel: ObservableObject {
     }
     #endif
 
-    private func refreshGate() { gate = Self.gate(of: linkState, hasCards: !records.isEmpty) }
+    private func refreshGate() {
+        let was = gate
+        gate = Self.gate(of: linkState, hasCards: !records.isEmpty)
+        if gate == .join, was != .join { inputs = [:] }  // left the box: nothing typed for it is kept
+    }
 
     /// `joining` with decisions in hand (the component steps back to it on every retry) keeps the last cards on screen, dimmed; the spinner is for when there is nothing to show.
     static func gate(of state: ApprovalBoxLink.State, hasCards: Bool = false) -> Gate {
@@ -366,13 +377,27 @@ final class ApprovalsModel: ObservableObject {
     }
 
     func apply(_ records: [PeerDecisionRecord]) {
+        let wasOpen = Set(self.records.filter { !Self.isClosed($0) }.map(\.id))
         self.records = records
+        for r in records {
+            // Closed: what was typed and an old failure note are stale.
+            if Self.isClosed(r) { inputs[r.id] = nil; if wasOpen.contains(r.id) { notes[r.id] = nil } }
+            else if case .option(let option) = inputs[r.id]?.choice, !r.options.contains(where: { $0.id == option }) { inputs[r.id]?.choice = nil }
+        }
         refreshGate()
         rebuild()
         for (id, wait) in awaiting where !shows(id, status: wait.status) {
             awaiting[id] = nil
             wait.done.resume()
         }
+    }
+
+    private static func isClosed(_ r: PeerDecisionRecord) -> Bool { r.status == "answered" || r.status == "cancelled" }
+    private func isClosed(_ id: String) -> Bool { records.contains { $0.id == id && Self.isClosed($0) } }
+
+    /// A failure that arrives after the decision closed says nothing: the answered block does.
+    private func fail(_ id: String, _ text: String, _ tone: SettingsTone = .orange) {
+        if !isClosed(id) { notes[id] = Note(text: text, tone: tone) }
     }
 
     private func shows(_ id: String, status: String) -> Bool { records.contains { $0.id == id && $0.status == status } }
@@ -432,28 +457,30 @@ final class ApprovalsModel: ObservableObject {
     /// True only when accepted; the screen clears what was typed only then.
     @discardableResult
     func answer(_ d: ApprovalDecision, optionId: String?, text: String?, files: [PendingFile] = []) async -> Bool {
-        await send(d) { await self.link.answer(d.id, optionId: optionId, text: text, files: files) } accepted: { nil }  // the sentence is drawn from the live decision (answered(_:)), not saved from this pre-answer one
+        let accepted = await send(d) { await self.link.answer(d.id, optionId: optionId, text: text, files: files) } accepted: { nil }  // the sentence is drawn from the live decision (answered(_:)), not saved from this pre-answer one
+        if accepted { inputs[d.id] = nil }
+        return accepted
     }
 
     /// The typed value arrives here only as an argument: it is sent once, never stored, logged or resent (an unknown result asks the person to look and type again).
     func submitSecret(_ d: ApprovalDecision, secret: String) async {
-        await sendSecret(d, sent: ApprovalText.secretSent) { await self.link.submitSecret(d.id, secret: secret, version: d.version) }
+        await sendSecret(d, sent: ApprovalText.secretSent, unknown: ApprovalText.secretUnknown, refused: ApprovalText.secretRefused) { await self.link.submitSecret(d.id, secret: secret, version: d.version) }
     }
 
     func cancelSecret(_ d: ApprovalDecision) async {
-        await sendSecret(d, sent: ApprovalText.secretCancelled) { await self.link.cancelSecret(d.id, version: d.version) }
+        await sendSecret(d, sent: ApprovalText.secretCancelled, unknown: ApprovalText.cancelFailed, refused: ApprovalText.cancelFailed) { await self.link.cancelSecret(d.id, version: d.version) }
     }
 
-    private func sendSecret(_ d: ApprovalDecision, sent: String, _ work: () async -> ApprovalWriteOutcome) async {
+    private func sendSecret(_ d: ApprovalDecision, sent: String, unknown: String, refused: String, _ work: () async -> ApprovalWriteOutcome) async {
         guard sending.insert(d.id).inserted else { return }  // a second press before the redraw
         notes[d.id] = nil
         defer { sending.remove(d.id) }
         switch await work() {
         case .accepted: await recordLeft(d); notes[d.id] = Note(text: sent, tone: .green)
-        case .draftKept: notes[d.id] = Note(text: ApprovalText.secretUnknown, tone: .orange)
-        case .closedElsewhere: notes[d.id] = Note(text: ApprovalText.closedElsewhere, tone: .violet)
-        case .stale: notes[d.id] = Note(text: ApprovalText.conflict, tone: .violet)
-        case .refused: notes[d.id] = Note(text: ApprovalText.sendFailed, tone: .orange)
+        case .draftKept: fail(d.id, unknown)
+        case .closedElsewhere: fail(d.id, ApprovalText.closedElsewhere, .violet)
+        case .stale: fail(d.id, ApprovalText.conflict, .violet)
+        case .refused: fail(d.id, refused)
         }
     }
 
@@ -471,10 +498,10 @@ final class ApprovalsModel: ObservableObject {
             await recordLeft(d)
             if let banner = accepted() { notes[d.id] = Note(text: banner.text, tone: banner.tone) }
             return true
-        case .closedElsewhere: notes[d.id] = Note(text: ApprovalText.closedElsewhere, tone: .violet)
-        case .stale: notes[d.id] = Note(text: ApprovalText.conflict, tone: .violet)
-        case .refused("too_large"): notes[d.id] = Note(text: String(localized: "ファイルは1つ20MBまでです。小さくして、もう一度送ってください。"), tone: .orange)
-        case .draftKept, .refused: notes[d.id] = Note(text: ApprovalText.sendFailed, tone: .orange)
+        case .closedElsewhere: fail(d.id, ApprovalText.closedElsewhere, .violet)
+        case .stale: fail(d.id, ApprovalText.conflict, .violet)
+        case .refused("too_large"): fail(d.id, String(localized: "ファイルは1つ20MBまでです。小さくして、もう一度送ってください。"))
+        case .draftKept, .refused: fail(d.id, ApprovalText.sendFailed)
         }
         return false
     }
