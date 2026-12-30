@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T05:31:54Z",
-  "expiresAt": "2027-01-06T05:31:54Z",
+  "publishedAt": "2026-12-30T06:18:31Z",
+  "expiresAt": "2027-01-06T06:18:31Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "9291653b7c2013721f67bd1ca2bfa7252153b4f6",
-      "versionId": "sha256:e45d6316d94ab1ae254f5529321e8b7606e707b028c56aa27964dab1b140d4ff",
+      "sourceCommit": "54c43bd14978c81d7067dbfabe53a7c0a6edc588",
+      "versionId": "sha256:184e19f7d0ce0d35f472180c493a3e0a02fe84e0a76d7126965efbf036a45995",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e45d6316d94ab1ae254f5529321e8b7606e707b028c56aa27964dab1b140d4ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:184e19f7d0ce0d35f472180c493a3e0a02fe84e0a76d7126965efbf036a45995"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの画面に、日本語の入力、貼り付け、クリック前の英字が届くようにしました。",
-        "端末の自動の手入れが、KiteTabの常駐の中継を入れたり起動したりしないようにしました。AIがChromeを使う方法は、KiteTabの拡張機能（1.0.0、公開前）だけになります。"
+        "Yuiで、Smart Lifeの機器をクラウド経由で2台以上読み取る家に、機器ごとの余分なTuyaの呼び出しが出ていた不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "9291653b7c2013721f67bd1ca2bfa7252153b4f6",
-      "versionId": "sha256:e45d6316d94ab1ae254f5529321e8b7606e707b028c56aa27964dab1b140d4ff",
+      "sourceCommit": "54c43bd14978c81d7067dbfabe53a7c0a6edc588",
+      "versionId": "sha256:184e19f7d0ce0d35f472180c493a3e0a02fe84e0a76d7126965efbf036a45995",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:e45d6316d94ab1ae254f5529321e8b7606e707b028c56aa27964dab1b140d4ff"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:184e19f7d0ce0d35f472180c493a3e0a02fe84e0a76d7126965efbf036a45995"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "内蔵ブラウザの画面に、日本語の入力、貼り付け、クリック前の英字が届くようにしました。",
-        "端末の自動の手入れが、KiteTabの常駐の中継を入れたり起動したりしないようにしました。AIがChromeを使う方法は、KiteTabの拡張機能（1.0.0、公開前）だけになります。"
+        "Yuiで、Smart Lifeの機器をクラウド経由で2台以上読み取る家に、機器ごとの余分なTuyaの呼び出しが出ていた不具合を直しました。"
       ]
     },
     {
