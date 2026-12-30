@@ -61,4 +61,4 @@ stateDiagram-v2
 | protocol major differs | `unavailable`, logged | release swaps the vendor host first, then the Body |
 
 ## Production
-The updater replaces only `bellteam` and module-installer. Trony adds the two services to a model of their own (as for the run host), with the state bind `./runtime/server-only/state-data/state/auth-mediation/vendor-socket`. Public installs: `COMPOSE_FILE=compose.yaml:compose.vendor-host.yaml`.
+The updater replaces only `bellteam` and module-installer. Trony adds the two services to a model of their own (as for the run host), with the state bind `./runtime/server-only/state-data/state/auth-mediation/vendor-socket`. On a bind-mount model the socket folder must exist before the `vendor-host` container is created, so start in two steps: `up vendor-host-prepare`, then `up -d vendor-host`. Public installs: `COMPOSE_FILE=compose.yaml:compose.vendor-host.yaml`.
