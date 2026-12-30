@@ -121,3 +121,20 @@ Only the Sending rows change; every other row stays as above. `sending` is per d
 | Sending | the sheet or view is closed | the send goes on and its result still sets the note; the typed input is gone with the view (the failure note still says it is kept) |
 
 The change keeps the form at the click. The swap to the answered block on acceptance remains, and the crash is not reproduced, so it is not proven fixed.
+
+### Owner of typed input
+
+`choice`, `draft`, `comment`, `files` belong to one decision id and are held in memory only. A typed secret is never kept. A send result touches only the input and note of its own id. These rows replace the detail-column, "Sending for A" and sheet rows above.
+
+| State | Event | Next state |
+| --- | --- | --- |
+| A selected, input typed | B is selected | B's own input is shown (empty if none); A's is kept |
+| B selected, A has kept input | A is selected again | A's choice, instruction, comment and files are shown again |
+| A selected, secret typed | B is selected | the secret is emptied; coming back to A shows an empty field |
+| sheet (iPhone, narrow) holds input for A | sheet closed, A opened again | A's input is shown again; the secret field is empty |
+| the window crosses the wide width, or the gate leaves and returns | the same decision is opened | its input is shown again; the secret field is empty |
+| Sending for A, B shown | A is accepted | A's input is dropped; B's input and note are unchanged |
+| Sending for A, B shown | A is refused / unknown / closed elsewhere / stale | A's input is kept and A's note is set; B is unchanged |
+| any state | A is no longer open (answered or cancelled) | A's input is dropped |
+| any state | app closed | all input dropped; nothing is persisted |
+| Sending (secret) | refused | Secret, empty field, a note saying the value was not kept and must be typed again (not "Your answer is kept") |
