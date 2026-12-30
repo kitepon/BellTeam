@@ -126,7 +126,7 @@ test('run host siblings writing only run-state and run-host-control do not block
   const volumes = [volumeInfo('state-vol', '/docker/state-vol/_data', { optionCount: 3, type: 'none', device, options: 'bind' })]
   const dir = name => device + '/state/auth-mediation/' + name
   const run = mounts => { const cs = [container(mounts)]; return () => assertStateWritersStopped(sPlan, cs, aliases(cs, volumes, sPlan), volumes) }
-  assert.deepEqual(run([bind(dir('run-state')), bind(dir('run-host-control')), bind(dir('run-state') + '/sub')])(), { writers: 0 })
+  assert.deepEqual(run([bind(dir('run-state')), bind(dir('run-host-control')), bind(dir('run-state') + '/sub'), bind(dir('vendor-socket'))])(), { writers: 0 })
   for (const source of [device + '/state', device + '/state/auth-mediation', dir('run-state-other'), device + '/state/rooms', device + '/owner']) {
     assert.throws(run([bind(dir('run-state')), bind(source)]), /WRITERS_RUNNING/)
   }
@@ -140,7 +140,8 @@ test('run host subpath mounts of the state volume do not block; any other RW mou
   const cfg = (target, Subpath) => ({ Type: 'volume', Source: 'state-vol', Target: target, VolumeOptions: { NoCopy: true, ...(Subpath ? { Subpath } : {}) } })
   const run = (mounts, configMounts) => { const cs = [container(mounts, { configMounts })]; return () => assertStateWritersStopped(sPlan, cs, aliases(cs, volumes, sPlan), volumes) }
   const a = '/srv/bellteam/state/auth-mediation/run-state', b = '/srv/bellteam/state/auth-mediation/run-host-control'
-  const ok = [sub(a), sub(b)], okCfg = [cfg(a, 'state/auth-mediation/run-state'), cfg(b, 'state/auth-mediation/run-host-control/inner')]
+  const c = '/srv/bellteam/state/auth-mediation/vendor-socket'
+  const ok = [sub(a), sub(b), sub(c)], okCfg = [cfg(a, 'state/auth-mediation/run-state'), cfg(b, 'state/auth-mediation/run-host-control/inner'), cfg(c, 'state/auth-mediation/vendor-socket')]
   assert.deepEqual(run(ok, okCfg)(), { writers: 0 })
   assert.throws(run(ok, undefined), /WRITERS_RUNNING/)
   assert.throws(run(ok, null), /WRITERS_RUNNING/)

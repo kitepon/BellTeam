@@ -26,8 +26,8 @@ Vendor answers are parsed only in the **vendor host**, never in the child.
 | one socket to the child; outbound HTTPS; the secrets of the calls in flight; the Tuya token cache (memory) | 1Password token, policy, audit, any module folder, any other item, the master key |
 
 - The child treats its reply as untrusted: size bound, exact schema per action, and a reply that contains an input secret is refused.
-- Sibling compose service, same image, its own uid, no state mounts. Molly owns the mount and deploy port.
-- Socket: the vendor host listens on `/run/bellteam-vendor/vendor.sock`. The shared volume holds only this socket: folder owned by the vendor host uid, a dedicated group, mode 0750; socket 0660 with that group; the Body gets the group as a supplementary group (the caller sockets' pattern, not the run host's 0700 folder, which another uid cannot use).
+- Sibling compose service, same image, its own uid. Its one mount is the socket folder; no module files. Molly owns the mount and deploy port ([vendor-host-unit.md](../runtime/vendor-host-unit.md)).
+- Socket: `state/auth-mediation/vendor-socket/vendor.sock` in the state volume the Body already mounts. Folder uid 1001, gid 1001, 0770; socket 0660; vendor host uid 1003, gid 1001. No supplementary group: the Body's starter refuses every one of them.
 - Network (protection: privilege escalation): egress to DNS and public HTTPS only, by the browser sidecar's egress rules; the Body, other containers and the LAN are unreachable.
 - Every fetch uses `redirect: 'manual'`. An error ends its own call, never the process. One vendor answer is at most 1 MiB; a reply to the child is at most 2 MiB.
 - LAN frames are encoded and decoded (and so parsed) in the vendor host, never in the child.
@@ -92,8 +92,9 @@ stateDiagram-v2
 ```
 | Fault | What happens | Self-exit |
 | --- | --- | --- |
-| Module or Body restarting | calls fail `unavailable`; Yui keeps reading, editing, sign-in, deletion; a control fails at once | the next tick or tap succeeds after the restart |
-| Vendor host down or crashed | `unavailable` for vendor actions only; other module operations unaffected | compose restarts it |
+| Module or Body restarting, request not yet handed over | `unavailable` / `not_sent`; Yui keeps reading, editing, sign-in, deletion | the next tick or tap succeeds after the restart |
+| Module, Body or vendor host stops after a command was handed over | `unknown`: it may already have run, so it is not safe to repeat blindly | the user looks at the device and decides |
+| Vendor host down before the request is handed over | `unavailable` / `not_sent` for vendor actions only; other module operations unaffected | compose restarts it |
 | Blob does not open | `bad_blob`; Yui keeps the blob and never overwrites it | the user re-enters that key |
 
 **Accepted change:** today homes keep working while the module is down; afterwards vendor control and sensor automations stop for that time.
@@ -130,4 +131,4 @@ A failure is `{outcome: 'error', code}`; a refusal by the grant is `{outcome: 'd
 | --- | --- |
 | integration (Molly), `src/auth-mediation-facade.mjs` | `vendor: params` calls the child method `vendor`. A rejected call becomes `{outcome: 'error', code}`: `refused` for `AUTH_MEDIATION_INVALID`; for a read `unavailable`; for a command (`COMMANDS` of `vendor-contract.mjs`) `not_sent` when `error.outcome === 'not_accepted'`, else `unknown`. Never the "not running" text |
 | runtime (Molly), `src/auth-mediation-relay.mjs` | on a `caller-socket` frame only, op `vendor` calls `facade.vendor({name, action, home, args, sealed?, via: 'caller-socket', unit})` |
-| runtime and distribution (Molly) | the vendor host service: the server image, command `node /app/src/auth-mediation-vendorhost.mjs`, its own uid, no state mounts, read-only root; shared volume `/run/bellteam-vendor` (mode 0750, a dedicated group the Body also gets; the socket is 0660); egress DNS and public HTTPS only |
+| runtime and distribution (Molly), built | the vendor host service: opt-in `distribution/server/compose.vendor-host.yaml` ([vendor-host-unit.md](../runtime/vendor-host-unit.md)) |

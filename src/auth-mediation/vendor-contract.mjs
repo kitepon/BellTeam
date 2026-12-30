@@ -1,6 +1,6 @@
 // Yui vendor port (yui-vendor-keys.md): what the module child and the vendor host both know. Fixed actions, bounds and the allow-list of answer fields.
 export const VENDOR_PROTOCOL = 1
-export const VENDOR_SOCKET = '/run/bellteam-vendor/vendor.sock'
+export const VENDOR_SOCKET = '/srv/bellteam/state/auth-mediation/vendor-socket/vendor.sock' // in the state volume the Body already mounts (runtime/vendor-host-unit.md)
 export const BATCH_MS = 20000, COMMAND_MS = 10000, BATCH_MAX = 256, LAN_MAX = 256, PARALLEL = 10
 export const MAX_REQUEST = 512 << 10, MAX_REPLY = 2 << 20
 export const REGIONS = Object.freeze({ us: 'https://openapi.tuyaus.com', eu: 'https://openapi.tuyaeu.com', jp: 'https://openapi.tuyajp.com', we: 'https://openapi-weaz.tuyaeu.com', in: 'https://openapi.tuyain.com', cn: 'https://openapi.tuyacn.com' })

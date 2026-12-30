@@ -19,14 +19,18 @@ flowchart LR
 | --- | --- | --- |
 | only mount | server-state volume, subpath `state/auth-mediation/vendor-socket`, at `/srv/bellteam/state/auth-mediation/vendor-socket` | secret exposure: the host sees one folder that holds only its socket |
 | socket path (`VENDOR_SOCKET`) | `/srv/bellteam/state/auth-mediation/vendor-socket/vendor.sock`, the same on both ends | |
-| folder | uid 1001, gid 1001, 0770, made by the one-shot prepare step | |
+| folder | uid 1001, gid 1001, 0770; the one-shot prepare step sets the mode on every run (`mkdir` alone is cut by the umask) | |
+| container user | `0:0` with its own entrypoint (`vendor-host-start.sh`), not the image's starter; no healthcheck | |
 | process | uid 1003, gid 1001 (the group it shares with the Body), no other group, no capability after the start script | privilege escalation: not the Body's uid, so no access to module files or processes |
 | root file system | read-only | |
 
 Why not a volume of its own with a dedicated group (draft 3): the Body's starter refuses every supplementary group (`scripts/server-start.c`, `BELLTEAM_SERVER_IDENTITY`; `scripts/module-start.c` likewise), and a new Body mount makes the host updater's storage check refuse until the production model and container are remade. The Body gets no new mount, group or environment value here (the run host's pattern).
 
+## Maintenance of the state volume
+The vendor host may stay up while the server is maintained. `server-state-writers` exempts its folder as it does the run host's two; `server-state-ownership` and `server-state-transfer` leave `vendor.sock` (and `run-host.sock`) alone, and ownership keeps the folder at 0770.
+
 ## Network (protection: privilege escalation)
-The start script runs as root with NET_ADMIN, SETUID, SETGID and SETPCAP only, installs the egress rules, then drops to 1003:1001 with an empty capability set. Any failure exits; the host never serves unguarded.
+The start script runs as root with NET_ADMIN, SETUID, SETGID and SETPCAP only, installs the egress rules, then drops to 1003:1001 with an empty capability set. Any failure exits; the host never serves unguarded. The server image installs `iptables` for this.
 
 | Destination | Rule |
 | --- | --- |
@@ -36,7 +40,7 @@ The start script runs as root with NET_ADMIN, SETUID, SETGID and SETPCAP only, i
 | public address, TCP 443 and UDP/TCP 53 | accept |
 | anything else | reject |
 
-IPv6 is off in the service (`sysctls`).
+IPv6 is off in the service (`sysctls`); where it is on all the same, the script rejects all IPv6 egress.
 
 ## States
 ```mermaid
@@ -51,7 +55,8 @@ stateDiagram-v2
 ```
 | Fault | Effect | Self-exit |
 | --- | --- | --- |
-| vendor host absent or down | op `vendor` answers `unavailable` / `not_sent`; nothing else changes | compose restarts it |
+| vendor host absent or down before a request is handed over | op `vendor` answers `unavailable` / `not_sent`; nothing else changes | compose restarts it |
+| host or Body stops after a command was handed over | `unknown`: it may already have run | the user checks the device |
 | Body swapped | the host keeps running and keeps its socket | next call connects |
 | protocol major differs | `unavailable`, logged | release swaps the vendor host first, then the Body |
 
