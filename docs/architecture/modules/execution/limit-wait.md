@@ -95,6 +95,6 @@ flowchart LR
 | conversation (N102) | save, then `judgeLimitWait` with a short bound; `waiting` on the queued answer |
 | integration (Molly) | pass `waiting` through the seat send answer if it drops unknown keys |
 | Web / Apple / Windows / Android | show `limitWait` |
-| integration (Molly), to be confirmed | call `releaseRateLimitWait` on those two saves. Tests: several held messages, change the model, all arrive in saved order; change to a model that is also limited, all stay queued with the new `resetAt`. |
+| integration (Molly, `f5-molly-release-held`) | call `releaseRateLimitWait` on those two saves. Tests: several held messages, change the model, all arrive in saved order; change to a model that is also limited, all stay queued with the new `resetAt`. |
 
 Check: one profile with `gemini-4-neon-high` falls back; one member without a usable fallback shows `limitWait`; the first message to a limited member carries `resetAt`; an unrelated list does not change `resetAt`; a file with both spellings still loads; a seat hibernated under the old name keeps its conversation.
