@@ -1,71 +1,55 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { spawn, execFile } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { execFile } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { OOM_BIAS_SCRIPT, SeatOomBias, IDLE_ADJ, WORKING_ADJ } from '../src/seat-oom-bias.mjs'
+import { OOM_BIAS_SCRIPT, SeatOomBias } from '../src/seat-oom-bias.mjs'
 import { SeatActivity } from '../src/seat-activity.mjs'
 
-const adj = pid => readFileSync(`/proc/${pid}/oom_score_adj`, 'utf8').trim()
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-const until = async (check, what) => { for (let i = 0; i < 100; i++) { const value = check(); if (value) return value; await sleep(50) } throw new Error(what) }
-
-test('the script lowers a seat tree by session and leaves other processes and other values alone', { skip: process.platform !== 'linux' }, async t => {
-  const session = `bot-test-1st-${process.pid}x`
-  const kids = []
-  const start = args => { const child = spawn(args[0], args.slice(1), { stdio: ['pipe', 'ignore', 'ignore'] }); kids.push(child); t.after(() => child.kill()); return child }
-  // seat leader: names the session as a whole argument; its child (no session in its command line) inherits 1000
-  const leader = start(['/bin/sh', '-c', 'echo 1000 > /proc/self/oom_score_adj; sleep 60 & wait', 'sh', session])
-  const stream = start(['/bin/sh', '-c', 'echo 1000 > /proc/self/oom_score_adj; read x', 'sh', `/x/agents/${session}.launch.claude-stream.jsonl`])
-  const bodySide = start(['/bin/sh', '-c', 'echo 0 > /proc/self/oom_score_adj; read x', 'sh', session])
-  const other = start(['/bin/sh', '-c', 'echo 1000 > /proc/self/oom_score_adj; read x', 'sh', `${session}-fork-1`])
-  const grandchild = await until(() => { try { return Number(readFileSync(`/proc/${leader.pid}/task/${leader.pid}/children`, 'utf8').trim().split(' ')[0]) || null } catch { return null } }, 'no child')
-  await until(() => [leader, stream, other].every(child => adj(child.pid) === '1000') && adj(grandchild) === '1000', 'adj not set')
-  const run = value => promisify(execFile)(process.execPath, ['-e', OOM_BIAS_SCRIPT, session, value])
-  assert.ok(JSON.parse((await run('500')).stdout).set >= 3)
-  assert.deepEqual([leader.pid, grandchild, stream.pid].map(adj), ['500', '500', '500'])
-  assert.equal(adj(bodySide.pid), '0', 'a value this feature does not own is never rewritten')
-  assert.equal(adj(other.pid), '1000', 'another session (a fork) is not the seat')
-  await run('1000')
-  assert.deepEqual([leader.pid, grandchild, stream.pid].map(adj), ['1000', '1000', '1000'])
-  assert.equal(JSON.parse((await promisify(execFile)(process.execPath, ['-e', OOM_BIAS_SCRIPT, session, '0'])).stdout).set, 0, 'only 500/1000 are accepted')
-})
-
-const harness = ({ refreshMs = 60_000 } = {}) => {
-  const activity = new SeatActivity(), calls = [], clock = { now: 0 }, bot = { id: 'bot-a' }
-  const job = { id: 'j1', bot, info: {}, completion: Promise.resolve() }
-  const state = { fail: false }
-  const bias = new SeatOomBias({ activity, bots: new Map([[bot.id, bot]]), session: item => `s-${item.id}`, now: () => clock.now, refreshMs,
-    run: async ({ args }) => { calls.push(args.slice(2).join(' ')); if (state.fail) throw Object.assign(new Error('x'), { code: 'SEAT_PROCESS_FAILED' }) } })
-  return { activity, calls, clock, job, state, stop: bias.start() }
+// A fake /proc: the script must never touch the seats of the host the test runs on.
+const fakeProc = (t, rows) => {
+  const root = mkdtempSync(join(tmpdir(), 'oom-proc-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  for (const [pid, comm, ppid, sid, tty, adj, session] of rows) {
+    mkdirSync(join(root, String(pid)))
+    writeFileSync(join(root, String(pid), 'stat'), pid + ' (' + comm + ') S ' + ppid + ' ' + sid + ' ' + sid + ' ' + tty + ' -1')
+    writeFileSync(join(root, String(pid), 'oom_score_adj'), adj + '\n')
+    writeFileSync(join(root, String(pid), 'environ'), session ? 'A=1\0AITERM_SESSION_ID=' + session + '\0' : 'A=1\0')
+  }
+  return async (...names) => {
+    await promisify(execFile)(process.execPath, ['-e', OOM_BIAS_SCRIPT, root, ...names])
+    return Object.fromEntries(rows.map(([pid]) => [pid, readFileSync(join(root, String(pid), 'oom_score_adj'), 'utf8').trim()]))
+  }
 }
-const settle = () => sleep(5)
 
-test('a seat goes to 500 when its turn starts and back to 1000 when it ends; repeated changes do nothing', async () => {
-  const { activity, calls, job } = harness()
-  activity.admit(job); activity.emit(job); await settle()
-  assert.deepEqual(calls, [`s-bot-a ${WORKING_ADJ}`])
-  activity.release(job); await settle()
-  assert.deepEqual(calls, [`s-bot-a ${WORKING_ADJ}`, `s-bot-a ${IDLE_ADJ}`])
-  activity.emit(job); await settle()
-  assert.equal(calls.length, 2, 'a quiet seat that is already 1000 is not touched')
+test('a working pane session is 500, its commands and every other pane 1000, its tmux server 500', async t => {
+  const run = fakeProc(t, [
+    [10, 'tmux: server', 1, 10, 0, 1000],
+    [20, 'bash', 10, 20, 5, 500, 'seat-a'], [21, 'node', 20, 20, 5, 1000], [22, 'mcp (x) y', 21, 20, 5, 1000],
+    [23, 'bash', 21, 23, 0, 500], [24, 'render', 23, 23, 0, 500], // a command in its own session
+    [30, 'bash', 10, 30, 6, 500, 'seat-b'], [31, 'claude', 30, 30, 6, 500], // quiet seat, fork or new pane
+    [40, 'node', 1, 40, 0, 0], [41, 'sh', 1, 41, 0, 500], // body and a process outside every pane
+  ])
+  assert.deepEqual(await run('seat-a'), { 10: '500', 20: '500', 21: '500', 22: '500', 23: '1000', 24: '1000', 30: '1000', 31: '1000', 40: '0', 41: '500' })
+  const quiet = await run()
+  assert.deepEqual([20, 21, 22, 10].map(pid => quiet[pid]), ['1000', '1000', '1000', '500'])
 })
 
-test('a working seat is lowered again at most once per refresh window (a relaunched seat starts at 1000)', async () => {
-  const { activity, calls, clock, job } = harness()
-  activity.admit(job); await settle()
-  clock.now = 30_000; activity.emit(job); await settle()
-  assert.equal(calls.length, 1)
-  clock.now = 61_000; activity.emit(job); await settle()
-  assert.equal(calls.length, 2)
-})
-
-test('a failed write is retried at the next activity change and never throws', async () => {
-  const { activity, calls, state, job } = harness()
-  state.fail = true
-  activity.admit(job); await settle()
-  assert.equal(calls.length, 1)
-  state.fail = false
-  activity.emit(job); await settle()
-  assert.deepEqual(calls, [`s-bot-a ${WORKING_ADJ}`, `s-bot-a ${WORKING_ADJ}`])
+test('a pass runs while a main or clone seat works and once after the last one stops', async () => {
+  const activity = new SeatActivity(), calls = [], bot = { id: 'bot-a' }, state = { fail: false }
+  const bias = new SeatOomBias({ activity, bots: new Map([[bot.id, bot]]), session: item => 's-' + item.id,
+    run: async ({ args }) => { if (state.fail) throw Object.assign(new Error('x'), { code: 'SEAT_PROCESS_FAILED' }); calls.push(args.slice(3).join(' ')) } })
+  await bias.tick(); await bias.tick()
+  assert.deepEqual(calls, [''], 'one pass at start, then nothing while all are quiet')
+  const job = { id: 'j1', bot, info: {}, completion: Promise.resolve() }
+  activity.admit(job)
+  activity.clones = { live: new Map([['c-1', { turn: 't' }], ['c-2', { turn: null }]]) }
+  await bias.tick()
+  assert.equal(calls.at(-1), 's-bot-a c-1')
+  activity.release(job); activity.clones.live.clear()
+  state.fail = true; await bias.tick()
+  state.fail = false; await bias.tick(); await bias.tick()
+  assert.deepEqual(calls.slice(2), [''], 'the failed quiet pass is retried once')
 })

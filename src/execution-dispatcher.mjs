@@ -286,7 +286,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   const unsubscribeQueue = transport.watchQueue(change => {
     alive(); track(ports.observer?.emitQueue?.(change))
   })
-  // a472m: a seat in a turn is a later memory-pressure victim than a quiet one. Needs the parent's seat runner; best effort.
+  // a472m: a working seat is a later memory-pressure victim than quiet seats and seat commands. Needs the parent's seat runner; best effort.
   const stopOomBias = typeof ports.seat?.waitProcess === 'function'
     ? new SeatOomBias({ activity: transport.activity, bots: ports.bots, session: bot => transport.session(bot), run: ports.seat.waitProcess,
       report: message => ports.observer?.report?.(message) }).start() : () => {}

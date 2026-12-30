@@ -121,64 +121,14 @@ flowchart TD
 | No new limit | Turn start and concurrency are unchanged. The box memory bound is the next section (body container owner, Molly, since 2026-11-11). Host swap/OS changes stay Host-owned (Emma). |
 | Not covered | The body can still be chosen. The parent's own ~800MB+ RSS is a separate question, not changed here. |
 
-### Working seats are later victims than quiet seats (Molly, 2026-11-21, a472m)
+### Which processes of a working seat are protected (Molly a472m 2026-11-21; Kiro 2026-12-31)
 
-Production 2026-11-21 15:5x JST: the box sat at `memory.max` 20 GiB with the 2 GiB swap full (about 27-41 live seats at 0.5-0.7 GB each) and the memcg OOM killer (`oom_kill` 20) took seat processes in the middle of turns (`AITERM_TURN_CLOSED`). Every seat-side process has the same `oom_score_adj` 1000, so the kernel picks the largest of them, and a working seat is larger than a quiet one. Fewer live seats (the idle close window, Kiro/Owner) is a separate ruling; this section only changes who is picked first.
+Every seat-side process starts at `oom_score_adj` 1000 (`seat-exec.c`), so without a bias the kernel picks the largest, and a working seat is larger than a quiet one (production 2026-11-21: the box at its bound, seat turns lost). The body and modules stay at 0. The bias changes the victim order only: no limit and no refusal.
 
-```mermaid
-flowchart TD
-  Activity["SeatActivity (execution engine, UID1001)<br/>idle(botId): no job, no watch"] -->|"change: botIds"| Bias["SeatOomBias.update(bot)<br/>working -> 500, idle -> 1000"]
-  Bias -->|"only on a state change;<br/>working again at most every 60 s"| Runner["ports.seat.waitProcess<br/>(parent's seat runner, UID1000)"]
-  Runner --> Script["node -e OOM_BIAS_SCRIPT session value"]
-  Script --> Tree["processes whose command line names the session<br/>(aiterm-wait-cli --session, claude-machine-host --stream-file .../session.launch...)<br/>and all their descendants (claude CLI, tools, MCP servers)"]
-  Tree --> Write["write /proc/pid/oom_score_adj only when the current value is 500 or 1000"]
-  Pressure["memcg OOM"] --> Pick{"badness = size + adj"}
-  Pick -->|"first: quiet seats (1000)"| Quiet["quiet seat process"]
-  Pick -->|"then: working seats (500)"| Working["working seat process"]
-  Pick -.->|"last, not immune: body and modules (0)"| Body["supervisor / module children"]
-```
+Two defects of the first version, read on production 2026-12-31 07:00 JST, shape the rules below:
 
-| Item | Contract |
-| --- | --- |
-| State source | `SeatActivity.idle(botId)` of the execution engine: a delivery job (also one not yet accepted), an accepted delivery or a watched self-started turn makes the seat working. Aiterm's own judgment is not read. Forks (`ask_readonly`) keep 1000; not covered. |
-| Where | `src/seat-oom-bias.mjs` (`SeatOomBias`, started by `createExecutionDispatcher` when the parent gives a seat runner; stopped with the queue listener). The seat-side step is an inline `node -e` script because the module payload is not readable by seat UID 1000. |
-| Values | working 500, quiet 1000 (the `seat-exec.c` value), body and modules 0. Only 500 and 1000 are rewritten: the body-side Aiterm server (0) and any other value are left alone. A seat UID may lower the value (Docker drops `CAP_SYS_RESOURCE`, so the kernel records no minimum), tested on production 2026-11-21. |
-| Reach | A process started inside the seat after the change inherits the value of its parent at fork; the tree already running is rewritten at the transition. A relaunched seat (back at 1000) is lowered again by the 60 s refresh while its turn runs. |
-| Failure | A failed write or runner error is reported and ignored. The seat state is not changed; the next activity change tries again (exit). Not a guard: no turn is refused or delayed. |
-| Effect | A bias in the kernel's badness heuristic, like the section above: no victim order is guaranteed, the body is not immune, and a working seat can still be killed when only working seats are left. It adds two short seat commands (about 0.1 s) per turn. |
-| Rollout | Execution module row plus the container row only if rows.py names one; an older body or module simply never biases (no refusal). |
-
-### Body-started work: the key holder stays, one-off commands are not lowered (design, 2026-12-31; not implemented until audited)
-
-Problem: under memory pressure on 2026-12-31 the kernel log shows 100 memcg OOM kills 06:46:47-06:48:22 JST (40 GiB box). Every victim until the last moment had adj 1000, down to `sleep`, `cat` and `sh`; the 2.4 GB renderers of a working seat at 500 went last. Two process waits ended by SIGKILL. The terminal key holder (`src/terminal-key-holder.mjs`, one long-lived command per body) ran at 1000 too and was killed, taking the ssh keys of every remote seat with it.
-
-Ruling (Molly, on Kiro's proposal): process waits and command schedules stay at 1000. With every seat command at 1000 (next subsection), large jobs are taken before a small waiting `sh`, because the kernel takes the largest first within one class. A 500 class would let a large build started as a process wait outlive every quiet seat.
-
-```mermaid
-flowchart LR
-  Sched["scheduler.runShellCommand (members)<br/>process wait / command schedule"] -->|"seat runner: sh -c COMMAND (unchanged)"| Entry["seat-exec: adj 1000"]
-  Entry --> Cmd["command tree stays 1000"]
-  Holder["terminal-key-holder supervise (integration)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 auth ssh KEYS -- holder script"| Entry
-  Relay["auth-mediation relay launch (runtime)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 python3 relay.py"| Entry
-  Entry --> Wrapper["run-seat-command (runtime)<br/>writes 0 to itself"] --> Keys["holder and relay trees inherit 0, like the parent's Aiterm"]
-```
-
-| Contract | Value |
-| --- | --- |
-| Port | the existing leading assignment `BELLTEAM_OOM_BIAS=0` of a `/usr/bin/env` command; no new value, no new runner option, no runtime change |
-| Users of 0 | the body's own long-lived helpers: the parent's Aiterm, the terminal key holder and the auth-mediation relay (`src/auth-mediation-relay.mjs`, one daemon per body) (small, and losing one breaks every seat that uses it). A restarted relay is launched with the marker again |
-| Key holder | only the long-lived `auth ssh` run is marked; its short `ssh-add -l` probe is not. A killed holder is restarted by its supervisor, which marks it again |
-| State owner | the process's own `oom_score_adj`; nothing is stored, nothing to restore after a restart |
-| Failure | the write fails: the command still starts at 1000 (best effort, as today) |
-
-The order is a bias of the kernel, not a guarantee: a waiting `sh` is still killed once the larger processes at 1000 are gone. Memory limits are unchanged.
-
-### Which processes of a working seat are protected (Kiro, 2026-12-31; design, not implemented until audited)
-
-Two defects, read on production 2026-12-31 07:00 JST:
-
-1. **The whole fleet is one seat.** The one tmux server that holds every seat's pane carries `new-session ... -s <one seat's session>` in its command line, so `OOM_BIAS_SCRIPT` counts it, and every pane under it, as that seat. All 74 panes on that server were at 500; that seat's turns move the whole fleet between 500 and 1000.
-2. **Commands inherit the protection.** The script lowers all descendants, and a command forks from a CLI already at 500, so a render or a build of a working seat outlives quiet seats and helpers (kernel log above).
+1. **The whole fleet is one seat.** The one tmux server that holds every seat's pane carried `new-session ... -s <one seat's session>` in its command line, so the command-line match counted it, and every pane under it, as that seat. All 74 panes on that server were at 500; that seat's turns moved the whole fleet between 500 and 1000.
+2. **Commands inherit the protection.** It lowered all descendants, and a command forks from a CLI already at 500, so a render or a build of a working seat outlived quiet seats and helpers (kernel log above).
 
 ```mermaid
 flowchart TD
@@ -201,11 +151,14 @@ flowchart TD
 | Commands | a descendant of a pane whose session id is no pane's: 1000. Claude runs each shell command in a new session and its MCP servers in its own (read 2026-12-31) |
 | tmux server | the parent of a working pane: 500 (its loss ends every seat on it). Otherwise untouched |
 | /proc fields | after the last `)` of `stat`: index 1 ppid, 3 session id, 4 tty_nr |
-| Refresh | a command inherits 500 at fork, so one timer (10 s) runs the pass while some seat is working, and once more after the last one stops (and once at start). This replaces the queue listener and the per-seat 60 s refresh |
-| Launcher | `run-seat-aiterm-launch.mjs` writes 500 to `/proc/self/oom_score_adj` first. Its one-shot Aiterm and a tmux server it starts inherit 500 |
+| Refresh | a command inherits 500 at fork, so one timer (10 s) runs the pass while some seat is working, once more after the last one stops, and at the first tick after a start |
+| Launcher | `run-seat-aiterm-launch.mjs` (runtime, Molly; not implemented yet) writes 500 to `/proc/self/oom_score_adj` first. Its one-shot Aiterm and a tmux server it starts inherit 500 |
 | Values written | only over 500 or 1000, as today |
 | Failure | a failed write or run is reported and ignored; the next tick tries again. Not a guard: no turn or launch is refused or delayed |
-| Limits | up to 10 s before a new turn is protected or a new command is unprotected; a pane launched while no seat is working stays at 500 until the next pass; a job that outlived its shell (reparented) keeps its value; a CLI that runs commands inside its own session keeps them with the seat, as today (only Claude was read; Codex, Grok, Cursor and Antigravity are measured and recorded here at implementation) |
+| Where | `src/seat-oom-bias.mjs` (`SeatOomBias`, started by `createExecutionDispatcher` when the parent gives a seat runner; stopped with the engine). The seat-side step is an inline `node -e` script because the module payload is not readable by seat UID 1000 |
+| Effect | a bias of the kernel: no victim order is guaranteed, the body is not immune, and a working seat can still be killed when only working seats are left |
+| Rollout | execution module row; an older body or module simply never biases |
+| Limits | up to 10 s before a new turn is protected or a new command is unprotected; a pane launched while no seat is working stays at 500 until the next pass; a job that outlived its shell (reparented) keeps its value; a CLI that runs commands inside its own session keeps them with the seat, as today (measured 2026-12-31 by running one command from each CLI in print mode: Codex, Grok and Cursor start the command in a new session, like Claude; Antigravity is not measured, its quota was exhausted) |
 
 | Pane state at a pass | Seat session | Its commands |
 | --- | --- | --- |
@@ -216,6 +169,31 @@ flowchart TD
 **`BOT_LAUNCH_FAILED` for bot-debf0bcb (06:47:49.3 JST).** The kernel killed `node-MainThread` pid 2328419 (anon 81 MB, adj 1000) at 06:47:48.670 and the launch returned `Connection closed` at 06:47:48.740. That the pid was the launch's one-shot Aiterm is inferred from the time; the kernel line has no arguments. Under this order the launcher and its Aiterm are at 500 and go after every command and quiet seat.
 
 **Body-started commands** stay at 1000 (ruled in the section above). The launcher does not use the command marker (it is not a `/usr/bin/env` command).
+
+### Body-started work: the key holder stays, one-off commands are not lowered (design, 2026-12-31; not implemented until audited)
+
+Problem: under memory pressure on 2026-12-31 the kernel log shows 100 memcg OOM kills 06:46:47-06:48:22 JST (40 GiB box). Every victim until the last moment had adj 1000, down to `sleep`, `cat` and `sh`; the 2.4 GB renderers of a working seat at 500 went last. Two process waits ended by SIGKILL. The terminal key holder (`src/terminal-key-holder.mjs`, one long-lived command per body) ran at 1000 too and was killed, taking the ssh keys of every remote seat with it.
+
+Ruling (Molly, on Kiro's proposal): process waits and command schedules stay at 1000. With every seat command at 1000 (previous subsection), large jobs are taken before a small waiting `sh`, because the kernel takes the largest first within one class. A 500 class would let a large build started as a process wait outlive every quiet seat.
+
+```mermaid
+flowchart LR
+  Sched["scheduler.runShellCommand (members)<br/>process wait / command schedule"] -->|"seat runner: sh -c COMMAND (unchanged)"| Entry["seat-exec: adj 1000"]
+  Entry --> Cmd["command tree stays 1000"]
+  Holder["terminal-key-holder supervise (integration)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 auth ssh KEYS -- holder script"| Entry
+  Relay["auth-mediation relay launch (runtime)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 python3 relay.py"| Entry
+  Entry --> Wrapper["run-seat-command (runtime)<br/>writes 0 to itself"] --> Keys["holder and relay trees inherit 0, like the parent's Aiterm"]
+```
+
+| Contract | Value |
+| --- | --- |
+| Port | the existing leading assignment `BELLTEAM_OOM_BIAS=0` of a `/usr/bin/env` command; no new value, no new runner option, no runtime change |
+| Users of 0 | the body's own long-lived helpers: the parent's Aiterm, the terminal key holder and the auth-mediation relay (`src/auth-mediation-relay.mjs`, one daemon per body) (small, and losing one breaks every seat that uses it). A restarted relay is launched with the marker again |
+| Key holder | only the long-lived `auth ssh` run is marked; its short `ssh-add -l` probe is not. A killed holder is restarted by its supervisor, which marks it again |
+| State owner | the process's own `oom_score_adj`; nothing is stored, nothing to restore after a restart |
+| Failure | the write fails: the command still starts at 1000 (best effort, as today) |
+
+The order is a bias of the kernel, not a guarantee: a waiting `sh` is still killed once the larger processes at 1000 are gone. Memory limits are unchanged.
 
 ## Box memory bound: BellTeam's demand stays inside its own cgroup (Molly, 2026-11-11)
 
