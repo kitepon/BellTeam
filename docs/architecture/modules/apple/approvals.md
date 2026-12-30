@@ -75,3 +75,42 @@ flowchart LR
   Waiting -->|Parent admits this device| Joined["Child joined"]
   Waiting -->|Cancel join| Closed["ApprovalBoxClient.cancelJoin() closes the request"]
 ```
+
+## Answer form states (ApprovalDetailView)
+
+State owners: `choice`, `draft`, `comment`, `files`, `secret` are `@State` of `ApprovalDetailView`; `sending` and `notes` (per decision id) are `ApprovalsModel`'s; `status` (pending / held / answered / cancelled) is the decision record's.
+
+### As the code is now
+
+| State (what the form shows) | Event | Next state |
+| --- | --- | --- |
+| Choosing (pending, choice = nil: options, "write instructions", "Put on hold") | pick an option | Confirm option |
+| Choosing | write instructions | Written instruction |
+| Choosing | Put on hold | Sending (the note of this id is removed) |
+| Confirm option (sentence, comment, files, Answer, Stop) | Answer | Sending |
+| Written instruction (TextEditor, files, Send; disabled while text and files are empty, Stop) | Send | Sending |
+| Confirm option / Written instruction | Stop | Choosing (draft, comment, files, choice cleared) |
+| Confirm option / Written instruction | the record is amended (new version) | Choosing (choice only; typed text and files stay) |
+| Secret (inputMode = secret: field, Send, Cancel) | Send | value taken and field emptied, then Sending |
+| Secret | Cancel | field emptied, then Sending |
+| Sending (the whole form is replaced by the progress row; "Put on hold" is removed) | answer or hold accepted | input cleared (answer only); the record then makes it Answered or Held |
+| Sending | answer or hold refused / outcome unknown / closed elsewhere / stale | the form it came from (typed input kept) with a note |
+| Sending (secret) | accepted / unknown / refused / closed / stale | Secret, empty field, with a note. A refusal shows "Your answer is kept", which is not true for a secret |
+| Held ("Resume") | Resume | Held with the button disabled (no progress row), then pending again, or a note |
+| any pending state | the record becomes answered / cancelled | Answered / Cancelled |
+| any state, detail column (Mac, iPad wide) | another decision is selected | the same view is reused: `choice`, `draft`, `comment`, `files` (and `secret`) stay and now belong to the newly selected decision. Defect: text typed for one decision can be sent to another |
+| Sending for A, B selected in the detail column | A is accepted | the input shown for B is cleared |
+| any state, sheet (iPhone, narrow) | sheet closed | all input dropped |
+| any state | window or app closed | all input dropped; nothing is persisted |
+
+### With the change (sending keeps the form)
+
+Only the Sending rows change; every other row stays as above.
+
+| State | Event | Next state |
+| --- | --- | --- |
+| Choosing / Confirm option / Written instruction / Secret | a send starts | the same form, disabled as a whole, with "答えを送っています…" and its progress inside it. No view of the form is removed or replaced; "Put on hold" stays, disabled |
+| Sending | a second press | ignored (disabled) |
+| Sending | accepted | input cleared; the record then makes it Answered or Held |
+| Sending | any other result | the same form, enabled, typed input kept, with a note |
+| Sending (secret) | any result | the field was emptied before the call and stays empty |
