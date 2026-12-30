@@ -9,7 +9,7 @@ Owner decision: a consumer tool takes its Google login automatically from the si
 | Item | Contract |
 |---|---|
 | Kind | Same-process facade. **No HTTP route, no MCP tool, no seat-mcp entry, no WS message, no `/api/events` event.** Nothing a seat, the panel or an Owner session can call |
-| Factory | `createCookieExport({ geminiTab, sourceBotId, developerAccessAllowed, seatRun, inboxDir, pollMs = 30_000, now, log })`. `geminiTab` is the one `browser-gemini-tab` facade (`acquireFork`); `sourceBotId` is the reserved Gemini profile id the parent passes (`MODELS_TAB`); `seatRun` is the user-place runner (`createUserPlaceRunner()`, uid 1000), injectable in tests with `localRunFor()`; `inboxDir` defaults to `DEFAULT_COOKIE_INBOX` (`/srv/bellteam/shared/tools/internal-extras/cookie-inbox`), the parent may inject `BELLTEAM_COOKIE_EXPORT_INBOX` |
+| Factory | `createCookieExport({ geminiTab, sourceBotId, developerAccessAllowed, seatRun, inboxDir, pollMs = 30_000, now, log })`. `geminiTab` is the one `browser-gemini-tab` facade (`acquireFork`); `sourceBotId` is the reserved Gemini profile id the parent passes (`MODELS_TAB`); `seatRun` is the user-place runner (`createUserPlaceRunner()`, uid 1000), injectable in tests with `localRunFor()`; `inboxDir` has no default: the parent passes `BELLTEAM_COOKIE_EXPORT_INBOX`, else `cookieInboxDir(root)` of its own install root (`<root>/shared/tools/internal-extras/cookie-inbox`), so a test or scratch Body never takes another install's marker |
 | Calls | `start()` (poll timer, unref), `stop()` (timer cleared, flight finished first), `exportGoogleSession({requestId}) -> {ok:true,count,expiresAt} \| {ok:false,reason}`, `poll()`, `status()` (no values). Held by the parent wiring and tests only |
 | Trigger | Only the marker: `poll()` (every `pollMs`) consumes `export-request` in `inboxDir` and exports. **No autonomous or boot export.** A second trigger during a flight joins it (one fork) |
 | Source | `acquireFork({ botId: sourceBotId, forkId: 'cookie-export' })` (disposable page; main tab entry untouched; wedge isolation and last-window rules of `browser-gemini-tab` apply); the fork is closed in `finally` on every path |
@@ -55,7 +55,7 @@ States: `Disabled`, `Idle` (timer armed), `Exporting` (one flight), `Stopped`. R
 
 | State | Event | Next state | Effect / exit |
 |---|---|---|---|
-| (factory) | not `developerAccessAllowed`, or no geminiTab / sourceBotId / seatRun | Disabled | no timer, no CDP, no runner call, no file |
+| (factory) | not `developerAccessAllowed`, or no geminiTab / sourceBotId / seatRun / inboxDir | Disabled | no timer, no CDP, no runner call, no file |
 | (factory) | enabled | Idle | `start()` arms the poll timer |
 | Idle | tick, no marker (or inbox absent or symlinked) | Idle | nothing |
 | Idle | tick, marker present | Exporting | marker deleted, requestId read, one fork |

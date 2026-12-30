@@ -2,7 +2,10 @@
 // Gemini profile into an inbox directory. In-process only: no route, no MCP tool, no seat surface. Developer builds only (developerAccessAllowed).
 // The Body (uid 1001) never touches the inbox itself: every read, delete and write runs as the user place (uid 1000) through seatRun, the cookie bytes on stdin only.
 
-export const DEFAULT_COOKIE_INBOX = '/srv/bellteam/shared/tools/internal-extras/cookie-inbox'
+import { join } from 'node:path'
+
+// Derived from the Body's own install root, so a test or scratch Body never takes another install's marker.
+export const cookieInboxDir = root => join(root, 'shared/tools/internal-extras/cookie-inbox')
 const URLS = ['https://www.google.com/', 'https://accounts.google.com/']
 // The five required cookies are domain cookies of .google.com. accounts.google.com host cookies (incl. __Host-*) are kept too, and so are the cookies of one
 // consumer-named google.com host (marker line "host=") and of the host it settles on after redirects.
@@ -30,8 +33,8 @@ const PUT_SCRIPT = `set -eu; umask 077; d=$1
 tmp=$(mktemp -- "$d/.cookie-export.XXXXXX"); trap 'rm -f -- "$tmp"' EXIT
 cat > "$tmp"; mv -fT -- "$tmp" "$d/$2"; trap - EXIT`
 
-export function createCookieExport({ geminiTab, sourceBotId, developerAccessAllowed, seatRun, inboxDir = DEFAULT_COOKIE_INBOX, pollMs = 30_000, warmPollMs = 250, warmLimitMs = 15_000, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now(), log = line => console.warn(line) }) {
-  const enabled = developerAccessAllowed === true && Boolean(geminiTab && sourceBotId && seatRun)
+export function createCookieExport({ geminiTab, sourceBotId, developerAccessAllowed, seatRun, inboxDir, pollMs = 30_000, warmPollMs = 250, warmLimitMs = 15_000, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now(), log = line => console.warn(line) }) {
+  const enabled = developerAccessAllowed === true && Boolean(geminiTab && sourceBotId && seatRun && inboxDir)
   const status = { state: enabled ? 'Idle' : 'Disabled', lastOkAt: null, lastReason: null, count: 0 }
   let timer = null, flight = null, stopped = false
 
