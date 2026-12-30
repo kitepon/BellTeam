@@ -67,6 +67,33 @@ const poolRunner = (spawnProcess, extra = {}) => createBackgroundSummaryRunner({
   models: { forHarness: async () => ({ models: [{ id: 'chosen', efforts: ['high'] }, { id: 'other', efforts: ['high'] }, { id: 'third', efforts: ['high'] }] }) },
   captureRuntime: async () => releaseRuntime, ...extra })
 
+test('Claude summary runs with the login of the slot in use; only the slot name is in argv, and another slot is another worker', async () => {
+  const fake = fakeSpawn(text => `確認 ${text}`), { spawned } = fake
+  let slot = '2nd'
+  const run = poolRunner(fake.spawnProcess, { claudeSlot: async () => slot })
+  const selection = { harness: 'claude', model: 'chosen', reasoningEffort: 'high' }
+  await run(selection, 'one'); slot = '1st'; await run(selection, 'two')
+  assert.equal(spawned.length, 2)
+  for (const [index, name] of ['2nd', '1st'].entries()) {
+    const at = spawned[index].args.findIndex(value => value.endsWith('/run-summary-claude.mjs'))
+    assert.deepEqual(spawned[index].args.slice(at + 1, at + 3), [name, '/rt/claude/bin/claude'])
+    assert.ok(!spawned[index].args.some(value => value.includes('sk-ant-')))
+  }
+  await run.close()
+})
+
+test('the summary launcher puts the slot token in the CLI environment only', async t => {
+  const { execFile } = await import('node:child_process'), { promisify } = await import('node:util')
+  const { mkdtemp, mkdir, rm, writeFile } = await import('node:fs/promises'), { tmpdir } = await import('node:os'), { join } = await import('node:path')
+  const home = await mkdtemp(join(tmpdir(), 'summary-login-')); t.after(() => rm(home, { recursive: true, force: true }))
+  const token = 'sk-ant-oat01-' + 'x'.repeat(24), folder = join(home, '.bellteam-accounts/claude/1st')
+  const launch = () => promisify(execFile)(process.execPath, [new URL('../src/run-summary-claude.mjs', import.meta.url).pathname, '1st',
+    process.execPath, '-e', 'process.stdout.write(process.env.CLAUDE_CODE_OAUTH_TOKEN ?? "none")'], { env: { PATH: process.env.PATH, BELLTEAM_HOME: home } })
+  assert.equal((await launch()).stdout, 'none') // no token file in the 1st slot: the CLI's own login, as before
+  await mkdir(folder, { recursive: true }); await writeFile(join(folder, 'oauth-token'), token + '\n')
+  assert.equal((await launch()).stdout, token)
+})
+
 test('one actual run across bots; new queued input replaces only its earlier input', async t => {
   const held = deferred(), starts = []; let live = 0, maximum = 0
   const f = fixture(t, { run: async (_s, prompt) => {

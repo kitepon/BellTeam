@@ -41,8 +41,10 @@ export function seatViewDifferences({ rows, unread = [], sessions }) {
 // old `terminal` input: Aiterm relays its row in the meta only) keeps its meta row: the generic list cannot see it yet (the shadow counts these as
 // `listed`; 0 = nothing depends on the meta). An Aiterm without the generic fields (< 0.70.108) leaves data as it is.
 export function genericSeatData(data, sessions) {
-  const readable = Array.isArray(sessions) ? sessions.filter(row => row && Object.hasOwn(row, 'turn')) : []
-  if (!readable.length) return data
+  // Plain terminals (harness null) never carry turn: only agent rows can tell an old Aiterm, and no agent row is a valid empty answer.
+  const agents = Array.isArray(sessions) ? sessions.filter(row => row && row.harness !== null) : null
+  const readable = agents?.filter(row => Object.hasOwn(row, 'turn')) ?? []
+  if (!agents || agents.length && !readable.length) return data
   const generic = viewRows(readable), raw = new Map(readable.map(row => [row.session_id, row]))
   const old = new Map((Array.isArray(data?.seats) ? data.seats : []).map(seat => [seat?.session_id, seat]))
   const seats = generic.rows.map(row => {

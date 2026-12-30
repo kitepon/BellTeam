@@ -80,6 +80,15 @@ test('the parent accounts facade can clear a legacy observation on only the sele
   assert.deepEqual(await accounts.resetLimits('2nd', [{ scope, limitId }]), { slot: '2nd', clearedScopes: [], limits: [second] })
 })
 
+test('the parent reads the slot in use through the real accounts facade, also while the engine quiesces (summary sign-in)', async t => {
+  const { engine, ports } = await fixture(t)
+  const { accounts } = createExecutionFacade({ getController: () => ({ ...engine, close: engine.disconnect }), client: ports.native,
+    membersAdmission: ports.membersAdmission, requestStop() {}, watchQueue: () => () => {} })
+  assert.ok(['1st', '2nd'].includes(await accounts.effectiveSlot('claude', 'sonnet')))
+  await engine.control('quiesce')
+  assert.ok(['1st', '2nd'].includes(await accounts.effectiveSlot('claude', 'sonnet')))
+})
+
 test('the engine native allowlist lets the machine seat stream_send through (a471-card-missing)', async t => {
   const f = await fixture(t, name => name === 'stream_send' ? { structuredContent: { accepted: 1 } } : undefined)
   assert.deepEqual(await f.engine.dispatch(request('transport.streamSend', bot, { lines: [{ type: 'control_response' }] })), { accepted: 1 })
