@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T08:04:07Z",
-  "expiresAt": "2027-01-06T08:04:07Z",
+  "publishedAt": "2026-12-30T09:29:44Z",
+  "expiresAt": "2027-01-06T09:29:44Z",
   "releases": [
     {
       "componentId": "usage",
@@ -183,8 +183,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "d965217b12a91d39fb7ab63edca6ae04ddb2d8df73b69e7bddffd35b431f95f8",
+      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
+      "versionId": "a653f91e7b2aab9429de4c36038b925047995d14605a41520f563f28ce8bda06",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -192,16 +192,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035916Z/conversation-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz",
-          "bytes": 3827544,
-          "sha256": "d965217b12a91d39fb7ab63edca6ae04ddb2d8df73b69e7bddffd35b431f95f8"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092919Z/conversation-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-amd64.tar.gz",
+          "bytes": 3828482,
+          "sha256": "a653f91e7b2aab9429de4c36038b925047995d14605a41520f563f28ce8bda06"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035916Z/conversation-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10795,
-          "sha256": "b86d4e05388986eb0a716ce38f83496773c6ac56e5c97180a22eb1bf64cb1300"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092919Z/conversation-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10995,
+          "sha256": "0bcf4aa63f9cf668fb3052971060772cf4f8623e7b00e4ea0b53869d2180e5e6"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -231,13 +231,13 @@
         }
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "会話の記録が多いルームで、会話の処理が止まり、サーバーの部品が予期せず終了することがある不具合を直しました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "794bf7ef52f4b2b662c504e06565f4e0ae3f85a176372936c022e9f6e4734a71",
+      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
+      "versionId": "f29d24d62f2c77fa487e08641f79de9592c2a8bb7798e07f69b5273722616057",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -245,16 +245,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035916Z/conversation-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz",
-          "bytes": 3827544,
-          "sha256": "794bf7ef52f4b2b662c504e06565f4e0ae3f85a176372936c022e9f6e4734a71"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092919Z/conversation-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-arm64.tar.gz",
+          "bytes": 3828482,
+          "sha256": "f29d24d62f2c77fa487e08641f79de9592c2a8bb7798e07f69b5273722616057"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035916Z/conversation-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10952,
-          "sha256": "9df02e89757570ee62e0e085d51a3acad976a58a4a54a8e076b43eddc7d849cc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092919Z/conversation-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10889,
+          "sha256": "a3ca4e95b462afec21d4a51d929defa17d35f21bf9d352cdd2fdcebe85e68492"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -284,7 +284,7 @@
         }
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "会話の記録が多いルームで、会話の処理が止まり、サーバーの部品が予期せず終了することがある不具合を直しました。"
       ]
     },
     {
@@ -491,8 +491,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
-      "versionId": "b0c803079a90258b5e2956ca0db273bb247528a799b67cae990fdb914fa883fd",
+      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
+      "versionId": "654aecdb8101dcabb2d8f7dba0c43f12743c5f55a71f1c0c87d053499a1937d3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -500,16 +500,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080250Z/execution-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz",
-          "bytes": 4160628,
-          "sha256": "b0c803079a90258b5e2956ca0db273bb247528a799b67cae990fdb914fa883fd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092905Z/execution-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-amd64.tar.gz",
+          "bytes": 4161217,
+          "sha256": "654aecdb8101dcabb2d8f7dba0c43f12743c5f55a71f1c0c87d053499a1937d3"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080250Z/execution-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10802,
-          "sha256": "b77309d47dbd8d21ae39bee77e4118c1211c7d62c3a42bc49c3d7129b76448a1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092905Z/execution-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10845,
+          "sha256": "c9215a1e3d449336b3736cd96bb5301ab55664823e2aa6ea9fa467451bfa0df1"
         },
-        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
+        "signerCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -519,16 +519,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "新しく入れたサーバーで、メンバーが作業中だと分からず分身が起動しない不具合を直しました。",
-        "チーム補助AIの要約が、Claudeでサインインできないことがある不具合を直しました。",
-        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。",
-        "Codex、Grok、Cursor、Antigravityでも、利用上限で途切れた作業を上限が明けたあとに再開します。"
+        "サーバーが混んでいる時に、別の端末にいるメンバーがBellTeamの道具を使えなくなることがある不具合を直しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
-      "versionId": "3ec3724bf6923a5189acfd4898e73b999328c6a1d76663d54dd968063c8d3288",
+      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
+      "versionId": "955ba3348b0c3faf30b5b1236fc521ccb0d77f21690eb92c7be1b0d0dd92cc70",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -536,16 +533,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080250Z/execution-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz",
-          "bytes": 4160628,
-          "sha256": "3ec3724bf6923a5189acfd4898e73b999328c6a1d76663d54dd968063c8d3288"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092905Z/execution-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-arm64.tar.gz",
+          "bytes": 4161218,
+          "sha256": "955ba3348b0c3faf30b5b1236fc521ccb0d77f21690eb92c7be1b0d0dd92cc70"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080250Z/execution-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10939,
-          "sha256": "75b8a84ece06b784afb008b636efc3c509b551ee29e8f96c15c05178c115e218"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092905Z/execution-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10849,
+          "sha256": "809cfef73520a57a42c32148b22684a0685b98d246b7c79812e51a06bfb132bc"
         },
-        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
+        "signerCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -555,10 +552,7 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "新しく入れたサーバーで、メンバーが作業中だと分からず分身が起動しない不具合を直しました。",
-        "チーム補助AIの要約が、Claudeでサインインできないことがある不具合を直しました。",
-        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。",
-        "Codex、Grok、Cursor、Antigravityでも、利用上限で途切れた作業を上限が明けたあとに再開します。"
+        "サーバーが混んでいる時に、別の端末にいるメンバーがBellTeamの道具を使えなくなることがある不具合を直しました。"
       ]
     },
     {
@@ -715,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
-      "versionId": "sha256:d9fb8a42d8ec019075310e39f8ea5e115803bae7bff86152dcd903627371d38e",
+      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
+      "versionId": "sha256:6ded2ebd79e8cff6be737b23fc5226fff140a1ed3d3530053d36adb51e394dd7",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d9fb8a42d8ec019075310e39f8ea5e115803bae7bff86152dcd903627371d38e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6ded2ebd79e8cff6be737b23fc5226fff140a1ed3d3530053d36adb51e394dd7"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -733,26 +727,21 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "新しく入れたサーバーで、メンバーが作業中だと分からず分身が起動しない不具合を直しました。",
-        "Codex、Grok、Cursor、Antigravityでも、利用上限で途切れた作業を上限が明けたあとに再開します。",
-        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。",
-        "チーム補助AIでGrokやCursorを選んでも要約が作られない不具合を直しました。契約のプランで使えないモデルは、お知らせします。",
-        "チーム補助AIの要約が、Claudeでサインインできないことがある不具合を直しました。",
-        "サーバーを復元した時や、ディスクの番号が変わった時に、更新や導入が止まる不具合を直しました。",
-        "Windowsの端末にいるメンバーのフォルダとファイルを開けるようにしました。"
+        "会話の記録が多いルームで、会話の処理が止まり、サーバーの部品が予期せず終了することがある不具合を直しました。",
+        "サーバーが混んでいる時に、別の端末にいるメンバーがBellTeamの道具を使えなくなることがある不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
-      "versionId": "sha256:d9fb8a42d8ec019075310e39f8ea5e115803bae7bff86152dcd903627371d38e",
+      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
+      "versionId": "sha256:6ded2ebd79e8cff6be737b23fc5226fff140a1ed3d3530053d36adb51e394dd7",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:d9fb8a42d8ec019075310e39f8ea5e115803bae7bff86152dcd903627371d38e"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6ded2ebd79e8cff6be737b23fc5226fff140a1ed3d3530053d36adb51e394dd7"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -762,13 +751,8 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "新しく入れたサーバーで、メンバーが作業中だと分からず分身が起動しない不具合を直しました。",
-        "Codex、Grok、Cursor、Antigravityでも、利用上限で途切れた作業を上限が明けたあとに再開します。",
-        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。",
-        "チーム補助AIでGrokやCursorを選んでも要約が作られない不具合を直しました。契約のプランで使えないモデルは、お知らせします。",
-        "チーム補助AIの要約が、Claudeでサインインできないことがある不具合を直しました。",
-        "サーバーを復元した時や、ディスクの番号が変わった時に、更新や導入が止まる不具合を直しました。",
-        "Windowsの端末にいるメンバーのフォルダとファイルを開けるようにしました。"
+        "会話の記録が多いルームで、会話の処理が止まり、サーバーの部品が予期せず終了することがある不具合を直しました。",
+        "サーバーが混んでいる時に、別の端末にいるメンバーがBellTeamの道具を使えなくなることがある不具合を直しました。"
       ]
     },
     {
