@@ -30,3 +30,11 @@ test('a run past the limit names the file still running and ends', async t => {
   assert.equal(status, 1)
   assert.match(text, /TEST_HANG: pid \d+ .*stuck\.test\.mjs/u)
 })
+test('a process a test orphans ends with the run', { skip: process.platform === 'win32' && 'no process groups' }, async t => {
+  const { status, text } = await runSuite(t, "import test from 'node:test'\nimport { spawn } from 'node:child_process'\ntest('leaks', () => { const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' }); child.unref(); console.log('LEAKED', child.pid) })\n")
+  assert.equal(status, 0)
+  const pid = Number(text.match(/LEAKED (\d+)/u)[1])
+  const alive = () => { try { process.kill(pid, 0); return true } catch { return false } }
+  for (let i = 0; i < 50 && alive(); i++) await new Promise(resolve => setTimeout(resolve, 100))
+  assert.equal(alive(), false)
+})
