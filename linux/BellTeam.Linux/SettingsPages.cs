@@ -259,10 +259,13 @@ public sealed partial class SettingsWindow
     private (StackPanel Row, Task Ready) AuthRow(Control names, HarnessAuthenticationOption harness, HarnessAuthenticationApi api, string? slot, Func<Task>? afterDialog, CancellationToken token, HarnessInstallPanel? panel = null)
     {
         var runs = HarnessCliInstall.Ready(harness.Install);
-        var row = new Grid { Margin = new Thickness(0, 10, 0, 0), ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-        var state = Text("", 12, Muted, FontWeight.SemiBold, new Thickness(10, 0)); state.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(state, 1);
-        var action = Capsule("", Violet, Brushes.White); Grid.SetColumn(action, 2); action.VerticalAlignment = VerticalAlignment.Center;
-        row.Children.Add(names); row.Children.Add(state); row.Children.Add(action);
+        var row = new Grid { Margin = new Thickness(0, 10, 0, 0), ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        var state = Text("", 12, Muted, FontWeight.SemiBold, new Thickness(10, 0)); state.VerticalAlignment = VerticalAlignment.Center; state.HorizontalAlignment = HorizontalAlignment.Right;
+        var action = Capsule("", Violet, Brushes.White); action.VerticalAlignment = VerticalAlignment.Center; action.HorizontalAlignment = HorizontalAlignment.Right;
+        // On a phone the state stands above the button, so the names keep a readable width.
+        var side = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { state, action } }; Grid.SetColumn(side, 1);
+        row.SizeChanged += (_, e) => side.Orientation = e.NewSize.Width < 440 ? Orientation.Vertical : Orientation.Horizontal;
+        row.Children.Add(names); row.Children.Add(side);
         void Show(HarnessRowState value) { state.Text = value.Title; state.Foreground = Tone(value.Tone); action.Content = value.Action; }
         async Task ReadStateAsync()
         {

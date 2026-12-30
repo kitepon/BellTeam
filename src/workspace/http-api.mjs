@@ -157,7 +157,8 @@ export function createWorkspaceApi({ workspace, internal = false }) {
     try {
       if (url.pathname === '/api/workspace/panel-ticket') {
         if (request.method !== 'POST') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
-        const body = Number(request.headers['content-length'] ?? 0) > 0 ? await readJson(request, 8192) : {}
+        // The .NET apps send JSON chunked, without Content-Length.
+        const body = request.headers['transfer-encoding'] || Number(request.headers['content-length'] ?? 0) > 0 ? await readJson(request, 8192) : {}
         const roomId = typeof body?.roomId === 'string' && body.roomId ? body.roomId : null
         let botId = typeof body?.botId === 'string' ? body.botId : null
         if (roomId) {
