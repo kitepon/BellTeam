@@ -75,7 +75,7 @@ flowchart LR
 | home harness limited, no usable fallback (claude, codex, grok, cursor, antigravity) | row and answer |
 | Gemini Web model limited | row and answer |
 | fallback pool limited while a running turn holds the seat | row and answer only when no other step is being switched to |
-| non-Claude turn cut by the limit, no usable fallback | row. **Nothing resumes it**: `startHomeFallback` returns false, the continuation stops, and the limit-end review reads Claude seats only. The delivery stays "delivered" and the member is silent until somebody writes. Resuming it is outside this plan. |
+| non-Claude turn cut by the limit, no usable fallback | row. **Nothing resumes it**: `startHomeFallback` returns false, the continuation stops, and the limit-end review reads Claude seats only. The delivery stays "delivered" and the member is silent until somebody writes. Resuming it is designed in [A cut turn of any AI](harness-accounts.md#a-cut-turn-of-any-ai-design-plan-bug-limit-cut-turn-resume-20261230-not-built). |
 | Claude turn cut by the limit | not in the row; the limit-end review resumes it |
 | clone delivery held by a limit | answer only (`judgeLimitWait` with `cloneId`; the main seat may be free) |
 | other waits (CLI not installed, update hold, browser, AI stopped) | unchanged, outside this plan |
