@@ -73,6 +73,10 @@ export function createExecutionFacade({ getController, client, membersAdmission,
   result.transport.lastTurnEndedAt = botId => {
     try { const at = current().project({ method: 'transport.lastTurnEndedAt', args: [botId] }); return Number.isFinite(at) ? at : null } catch { return null }
   }
+  // limit-wait.md: null = not waiting for a limit, or an older engine.
+  result.transport.limitWait = botId => {
+    try { return current().project({ method: 'transport.limitWait', args: [botId] }) ?? null } catch { return null }
+  }
   // current-work.md "Working since": epoch ms the seat entered working, or null (not working, older engine): the clone grace then fails open.
   result.transport.workingSince = botId => {
     try { const at = current().project({ method: 'transport.workingSince', args: [botId] }); return Number.isFinite(at) && at >= 0 ? at : null } catch { return null }

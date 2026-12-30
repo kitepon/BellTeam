@@ -58,14 +58,14 @@ const asyncMethods = {
     'reconcileConfiguration', 'stop', 'interrupt', 'interruptMany', 'reconcileLaunch', 'closeLaunch',
     'observe', 'seatCapabilities', 'seatControl', 'seatInspect', 'goalTargets', 'closeIdle', 'stopForConfiguration', 'turn', 'setupTest', 'notify', 'notifyReport',
     'idle', 'restartIfIdle', 'updateWorkSummary', 'seatTurns', 'watchSeatTurns', 'screenKey', 'screenApproval', 'forkInquiry', 'streamSend', 'streamSendBound', 'readSeatImage',
-    'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn', 'onCloneWords'],
+    'judgeLimitWait', 'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn', 'onCloneWords'],
   administration: ['configureFromMcp', 'update', 'reconcile', 'readConfigurationOperation', 'stop', 'restart', 'remove'],
   goals: ['list', 'inspect', 'mutate'],
   accounts: ['list', 'prepare', 'resetLimits', 'removeLogin'],
 }
 const syncMethods = {
   transport: ['session', 'currentWork', 'currentWorkBinding', 'shownInSelfTurn', 'consumeShownWords',
-    'isIdle', 'deliveryBots', 'queueItems', 'currentTurn', 'ownWork', 'runningState', 'lastTurnEndedAt', 'workingSince', 'seatAccount', 'seatLaunch', 'seatFallback', 'forkSeat', 'cloneLoad', 'mainState'],
+    'isIdle', 'deliveryBots', 'queueItems', 'currentTurn', 'ownWork', 'runningState', 'lastTurnEndedAt', 'workingSince', 'seatAccount', 'seatLaunch', 'limitWait', 'seatFallback', 'forkSeat', 'cloneLoad', 'mainState'],
   administration: ['view'],
 }
 export const EXECUTION_METHODS = Object.freeze({

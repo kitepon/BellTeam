@@ -119,6 +119,16 @@ export class CloneSeats {
     return { state, turn: state === 'live' ? (entry?.run ? 'working' : turn) : 'idle', seen }
   }
 
+  // limit-wait.md: undefined = not yet woken, the member's own rule applies.
+  limitWait(botId, cloneId) {
+    const row = [...this.state.rows.values()].find(item => item.botId === botId && item.cloneId === cloneId)
+    if (!row) return undefined
+    const until = this.state.live.get(row.sessionName)?.limitUntil
+    if (until > this.clock()) return { resetAt: new Date(until).toISOString() }
+    const limited = row.gemini ? this.t.geminiWebSeats.limits?.current(this.t.resolveBot?.(botId)) : null
+    return limited ? { resetAt: limited.resetAt } : null
+  }
+
   async cloneStatus(input) {
     const { state, turn } = await this.status(input)
     return { state, turn }
