@@ -485,8 +485,8 @@ Myöskään ilmoitusten lopetusta ei voitu viimeistellä. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Palvelimen asennusopas</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Työkaavion jäsenen keskustelua ei löytynyt. Päivitä jäsen- ja huoneluettelo.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Pysäytä {0}:n nykyinen toiminto</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: vastaus viestin osaan</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: vastaus</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: vastaus viestin osaan</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: vastaus</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Jutellaan: {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Kirjoita viesti…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Uusimpaan</value></data>

@@ -485,8 +485,8 @@ Impossibile completare anche l'arresto delle notifiche. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Guida all'installazione del server</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Conversazione del membro della mappa non trovata. Aggiorna l'elenco di membri e stanze.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Ferma l'azione corrente di {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>— risposta a parte del messaggio</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>— risposta</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}— risposta a parte del messaggio</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}— risposta</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Parla con {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Scrivi un messaggio…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>All'ultimo</value></data>

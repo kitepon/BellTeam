@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>সার্ভার সেটআপ গাইড</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>সম্পর্কচিত্র সদস্যের কথোপকথন পাওয়া যায়নি। সদস্য ও রুমের তালিকা হালনাগাদ করুন।</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0}-এর চলতি কাজ থামান</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>-এর বক্তব্যের অংশের উত্তর</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>-কে উত্তর</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}-এর বক্তব্যের অংশের উত্তর</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}-কে উত্তর</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0}-এর সঙ্গে কথা বলুন</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>বার্তা লিখুন…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>সর্বশেষে</value></data>

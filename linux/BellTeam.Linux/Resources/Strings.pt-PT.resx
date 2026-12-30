@@ -485,8 +485,8 @@ Também não foi possível concluir o encerramento das notificações. {0}</valu
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Guia de instalação do servidor</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>A conversa do membro do Diagrama não foi encontrada. Atualize a lista de membros e salas.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Parar ação atual de {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: resposta a parte da mensagem</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: resposta</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: resposta a parte da mensagem</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: resposta</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Converse com {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Escreva uma mensagem…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Mais recente</value></data>

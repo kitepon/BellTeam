@@ -485,8 +485,8 @@ Az értesítések leállítása sem fejeződött be. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Szervertelepítési útmutató</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>A kapcsolati ábra tagjának beszélgetése nem található. Frissítsd a tagok és Roomok listáját.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0} aktuális műveletének leállítása</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>: válasz egy üzenetrészletre</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>: válasz</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}: válasz egy üzenetrészletre</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}: válasz</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Beszélgess vele: {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Írj üzenetet…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Legújabb</value></data>

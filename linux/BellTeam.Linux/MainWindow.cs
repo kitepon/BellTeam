@@ -488,7 +488,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
         var quote = model.Quote;
         quoteBar.IsVisible = quote is not null;
         if (quote is null) { shownQuoteId = null; return; }
-        quoteBarName.Text = (model.QuoteSender(quote) ?? "") + (quote.Part ? LinuxStrings.MainWindow_UpdateQuoteBar_1 : LinuxStrings.MainWindow_UpdateQuoteBar_2); quoteBarText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
+        var sender = model.QuoteSender(quote) ?? ""; quoteBarName.Text = quote.Part ? LinuxStrings.MainWindow_UpdateQuoteBar_1(sender) : LinuxStrings.MainWindow_UpdateQuoteBar_2(sender); quoteBarText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
         if (shownQuoteId != quote.Id) composer.Focus();
         shownQuoteId = quote.Id;
     }

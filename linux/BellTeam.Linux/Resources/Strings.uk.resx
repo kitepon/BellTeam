@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Посібник зі встановлення сервера</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Не знайдено розмову учасника графа зв’язків. Оновіть список учасників і кімнат.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Зупинити поточну дію {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>— відповідь на частину повідомлення</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>— відповідь</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}— відповідь на частину повідомлення</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}— відповідь</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Поговорімо з {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Введіть повідомлення…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>До нових</value></data>

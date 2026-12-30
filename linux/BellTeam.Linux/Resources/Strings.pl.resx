@@ -485,8 +485,8 @@ Nie udało się też zakończyć powiadomień. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Przewodnik instalacji serwera</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Nie znaleziono rozmowy członka mapy relacji. Odśwież listę członków i pokoi.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Zatrzymaj bieżące działanie {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>— odpowiedź na fragment wypowiedzi</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>— odpowiedź</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}— odpowiedź na fragment wypowiedzi</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}— odpowiedź</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Porozmawiaj z {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Wpisz wiadomość…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Najnowsze</value></data>

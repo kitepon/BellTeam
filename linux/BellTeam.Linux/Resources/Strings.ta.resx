@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>சர்வர் நிறுவல் வழிகாட்டி</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>உறவு வரைபட உறுப்பினரின் உரையாடல் கிடைக்கவில்லை. உறுப்பினர் மற்றும் அறைப் பட்டியலைப் புதுப்பிக்கவும்.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0}-இன் தற்போதைய செயலை நிறுத்து</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>இன் கூற்றுப் பகுதிக்குப் பதில்</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>க்குப் பதில்</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}இன் கூற்றுப் பகுதிக்குப் பதில்</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}க்குப் பதில்</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0} உடன் பேசுங்கள்</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>செய்தியை உள்ளிடவும்…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>சமீபத்துக்கு</value></data>

@@ -485,8 +485,8 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>Guide d’installation du serveur</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>Conversation du membre du graphe introuvable. Actualisez la liste des membres et salons.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>Arrêter l’action en cours de {0}</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>—réponse à un extrait</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>—réponse</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}—réponse à un extrait</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}—réponse</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>Discutez avec {0}</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>Saisissez un message…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>Plus récent</value></data>

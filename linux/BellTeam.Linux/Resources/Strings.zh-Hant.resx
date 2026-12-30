@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>伺服器安裝指南</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>找不到關聯圖成員的對話。請重新整理成員與房間清單。</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>停止{0}目前的操作</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>的訊息片段回覆</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>的回覆</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0}的訊息片段回覆</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}的回覆</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>與{0}聊聊</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>輸入訊息…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>最新</value></data>

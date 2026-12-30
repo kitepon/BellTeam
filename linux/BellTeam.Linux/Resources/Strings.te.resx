@@ -485,8 +485,8 @@
   <data name="MainWindow_ShowServerGuide_1" xml:space="preserve"><value>సర్వర్ సెటప్ గైడ్</value></data>
   <data name="MainWindow_ShowWorkGraph_1" xml:space="preserve"><value>సంబంధ చిత్ర సభ్యుడి సంభాషణ కనబడలేదు. సభ్యులు, గదుల జాబితాను నవీకరించండి.</value></data>
   <data name="MainWindow_UpdateQueue_1" xml:space="preserve"><value>{0} ప్రస్తుత పనిని ఆపు</value></data>
-  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>ఉల్లేఖిత భాగానికి ప్రత్యుత్తరం</value></data>
-  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>దీనికి ప్రత్యుత్తరం</value></data>
+  <data name="MainWindow_UpdateQuoteBar_1" xml:space="preserve"><value>{0} సందేశంలోని భాగానికి ప్రత్యుత్తరం</value></data>
+  <data name="MainWindow_UpdateQuoteBar_2" xml:space="preserve"><value>{0}కు ప్రత్యుత్తరం</value></data>
   <data name="MainWindow_UpdateWelcome_1" xml:space="preserve"><value>{0}తో మాట్లాడండి</value></data>
   <data name="MainWindow_composer_1" xml:space="preserve"><value>సందేశం రాయండి…</value></data>
   <data name="MainWindow_latest_1" xml:space="preserve"><value>తాజావాటికి</value></data>
