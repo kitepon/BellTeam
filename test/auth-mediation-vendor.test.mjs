@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { createCipheriv, randomBytes } from 'node:crypto'
+import { createCipheriv, createHash, createHmac, randomBytes } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { connect, createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -73,6 +73,19 @@ test('vendor: without the grant nothing is read', async t => {
   const { vendor, reads } = await setup(t, { grants: [] })
   assert.deepEqual(await vendor('seal', { kind: 'remo', token: TOKEN }), { outcome: 'denied', code: 'refused' })
   assert.equal(reads(), 0)
+})
+
+test('vendor: Tuya is signed over raw values with the query sorted by key', async () => {
+  const sent = [], calls = createVendorCalls({ fetchImpl: async (url, init) => { sent.push({ url: new URL(url), init }); return fakeVendor(url, init) } })
+  const signedAs = async (args, path) => {
+    await calls({ action: 'tuya.read', args: { region: 'jp', ...args }, secrets: { accessId: 'id', secret: 'key', uid: 'u' } })
+    const { headers } = sent.at(-1).init
+    const text = 'id' + headers.access_token + headers.t + headers.nonce + ['GET', createHash('sha256').update('').digest('hex'), '', path].join('\n')
+    assert.equal(headers.sign, createHmac('sha256', 'key').update(text).digest('hex').toUpperCase())
+  }
+  await signedAs({ kind: 'status_batch', ids: ['a', 'b'] }, '/v1.0/iot-03/devices/status?device_ids=a,b')
+  await signedAs({ kind: 'v13_devices', cursor: 'x=&y' }, '/v1.3/iot-03/devices?last_row_key=x=&y&page_size=100')
+  assert.equal(sent.at(-1).url.searchParams.get('last_row_key'), 'x=&y')
 })
 
 test('vendor: before the request leaves a command is not_sent, after it unknown', async t => {
