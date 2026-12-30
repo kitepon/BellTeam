@@ -172,9 +172,9 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (request.stream) { // streaming mode (README F23): same checks, the body is piped on the relay's stream socket
       const controller = new AbortController(), seconds = Math.min(Number(found.fields.http_stream_max_seconds) || HTTP_STREAM_MAX_SECONDS, 86400), timer = setTimeout(() => controller.abort(), seconds * 1000)
       try {
-        const result = await callHttp(found.fields, request, fetchImpl, tokenState && { state: tokenState, item, audit: () => {} }, {}, { signal: controller.signal })
+        const result = await callHttp(found.fields, request, fetchImpl, tokenState && { state: tokenState, item, audit: () => {} }, {}, { signal: controller.signal, headerMs: request.via === 'caller-socket' ? 70000 : undefined }) // body caller sockets answer within 75 s, the others 45 s
         record(rec, 'granted', { cache: found.hit ? 'hit' : 'miss', status: result.status, stream: true })
-        void pipeHttpStream(result, { stream: request.stream, controller }).catch(() => {}).finally(() => { clearTimeout(timer); record({ ...rec, request_id: randomUUID() }, 'stream-ended') })
+        void pipeHttpStream(result, { stream: request.stream, controller }).catch(() => {}).finally(() => { clearTimeout(timer); controller.abort(); record({ ...rec, request_id: randomUUID() }, 'stream-ended') })
         return { outcome: 'granted' }
       } catch (error) { clearTimeout(timer); record(rec, 'error', { cache: found.hit ? 'hit' : 'miss' }); return { outcome: 'error', error: error?.code?.startsWith?.('HTTP_') ? error.message : 'The request failed.' } }
     }

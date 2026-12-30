@@ -170,10 +170,17 @@ function jwt(fields, headers) {
 
 // OAuth2 password grant kept in the module: the item names the token path and the form fields (username, password). The token stays in memory only and is renewed on 401.
 const tokens = new Map()
+// Calls that find no usable session at the same moment share one login (the OAuth refresh below does the same with "refreshing").
+const loggingIn = new Map()
+export const oneLogin = (key, login) => loggingIn.get(key) ?? loggingIn.set(key, login().finally(() => loggingIn.delete(key))).get(key)
 async function bearerFor(fields, fetchImpl, fresh) {
   const key = createHash('sha256').update(JSON.stringify([fields.http_base, fields.http_token_path, fields.http_token_fields])).digest('hex')
   const kept = tokens.get(key)
   if (!fresh && kept && kept.until > Date.now()) return { token: kept.token, secrets: kept.secrets, drop: () => tokens.delete(key) }
+  return oneLogin(key, () => passwordLogin(fields, fetchImpl, key))
+}
+
+async function passwordLogin(fields, fetchImpl, key) {
   const pairs = new URLSearchParams(fields.http_token_fields ?? '')
   const tokenPath = fields.http_token_path ?? ''
   if (!/^\/[^\s#?\\]*$/u.test(tokenPath) || ![...pairs.keys()].length) throw refuse('The key item has no credential.')
@@ -294,6 +301,10 @@ async function qtsSession(fields, item, fetchImpl, fresh) {
   if (!fields.http_qts_user || !fields.http_secret) throw refuse('The key item has no credential.')
   const key = qtsKey(item, fields), kept = qtsSessions.get(key), secrets = [fields.http_secret, Buffer.from(fields.http_secret).toString('base64')]
   if (!fresh && kept && kept.until > Date.now()) return { sid: kept.sid, secrets: [...secrets, kept.sid], drop: () => qtsSessions.delete(key) }
+  return oneLogin(key, () => qtsLogin(fields, fetchImpl, key, secrets))
+}
+
+async function qtsLogin(fields, fetchImpl, key, secrets) {
   const base = new URL(fields.http_base)
   const form = new URLSearchParams({ user: fields.http_qts_user, pwd: Buffer.from(fields.http_secret).toString('base64'), remme: '0' })
   let text
@@ -346,6 +357,9 @@ async function rotated(fields, item, state, fetchImpl, audit) {
 const scrubText = (text, secret) => secret.length < 6 ? text : [secret, Buffer.from(secret).toString('base64')].reduce((out, s) => out.split(s).join('[redacted]'), text)
 const scrubAll = (text, secrets) => secrets.reduce((out, s) => scrubText(out, s), text)
 const scrub = (buffer, secrets) => Buffer.from(scrubAll(buffer.toString('latin1'), secrets), 'latin1')
+
+// Stream mode: the header wait ends before the listener stops waiting for the answer line (relay.py BODY_SECONDS = 45).
+const HTTP_STREAM_HEADER_MS = 40000
 
 export async function callHttp(fields, request, fetchImpl = fetch, rotation = null, proxyDeps = {}, streamMode = null, idleMs = HTTP_IDLE_MS) {
   const directFetch = fetchImpl // token requests go direct even when the request itself goes through a proxy
@@ -422,8 +436,8 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
   const timedOut = () => Object.assign(new Error('The request timed out.'), { code: 'HTTP_FAILED' })
   // No total deadline: timeoutSec (default 30 s) bounds only the wait for the response headers; the body is bounded by silence (idleMs), see the protocol file.
   const send = async () => {
-    const control = new AbortController(), timer = streamMode ? null : setTimeout(() => control.abort(), (request.timeoutSec ?? 30) * 1000)
-    try { return await fetchImpl(url, { method: request.method, headers, ...(body ? { body } : {}), redirect: 'manual', signal: streamMode?.signal ?? control.signal }) }
+    const control = new AbortController(), timer = setTimeout(() => control.abort(), streamMode ? streamMode.headerMs ?? HTTP_STREAM_HEADER_MS : (request.timeoutSec ?? 30) * 1000) // a stream too: its headers must come while the Body's place for this call is worth holding
+    try { return await fetchImpl(url, { method: request.method, headers, ...(body ? { body } : {}), redirect: 'manual', signal: streamMode ? AbortSignal.any([streamMode.signal, control.signal]) : control.signal }) }
     catch (error) { throw Object.assign(new Error(control.signal.aborted || error?.name === 'TimeoutError' ? 'The request timed out.' : 'The request failed.'), { code: 'HTTP_FAILED' }) }
     finally { clearTimeout(timer) }
   }

@@ -1,5 +1,4 @@
 import { createModuleEndpoint } from './module-ipc.mjs'
-import { queueStore } from './auth-mediation/queue-store.mjs'
 import { AUTH_MEDIATION_STATE_COMPATIBILITY, AUTH_MEDIATION_PROTOCOL_VERSION, validAuthMediationGeneration, authMediationError, authMediationObject,
   validateAuthMediationRequest, validateAuthMediationEffect, validateAuthMediationEffectResult, validateAuthMediationControl,
   validateAuthMediationControlResult, validateAuthMediationReady, validateAuthMediationResult, authMediationWireError, HTTP_LINE_CEILING, HTTP_ANSWER_SECONDS } from './auth-mediation-protocol.mjs'
@@ -18,11 +17,9 @@ const acknowledged = value => authMediationObject(value, ['acknowledged']) && va
 
 // A root call may legitimately last as long as the MCP run it carries (timeoutSec) plus the runner's own start and stop; every other call stays short.
 // direct-entry waits for the provider (up to the reservation's 120 s); provider-open lives as long as its session (F26 closes an idle one after 150 s).
-const WAITS = new Set(['direct-entry', 'provider-open', 'provider-data', 'provider-close'])
 const LONG = { 'direct-entry': 150000, 'provider-open': 200000, http: HTTP_ANSWER_SECONDS * 1000 } // http: no fixed total deadline (protocol file); the child bounds a silent upstream
 export const authMediationRootTimeout = (method, params) => LONG[method] ?? (method === 'resolve' && params?.via === 'mcp' ? ((params.timeoutSec ?? 600) * 1000) + 30000 : 60000)
 // The only effect that waits on a command is seat.run, which already carries its own deadline (timeoutMs).
-const MAX_QUEUED = 256 // accepted root calls (running + waiting); beyond it the call is refused at once
 export const authMediationEffectTimeout = (method, params) => method === 'seat.run' ? params.timeoutMs + 20000 : 30000
 
 export function createAuthMediationParentChannel(child, { generation, onEffect }) {
@@ -79,16 +76,9 @@ export function createAuthMediationParentChannel(child, { generation, onEffect }
   }
 }
 
-// Root calls run at most `limit` side by side; the rest wait in order. A burst (the top of the hour: many agent clients at once) is queued, never refused as "not running".
-export function createSlots(limit) {
-  let busy = 0; const queue = []
-  return { acquire: () => busy < limit ? (busy++, Promise.resolve()) : new Promise(resolve => queue.push(resolve)),
-    release: () => { const next = queue.shift(); if (next) next(); else busy-- } }
-}
-
 export function createAuthMediationChildChannel({ dispatcher, event = process, versionId = process.argv[2] === 'builtin' ? null : process.argv[2] }) {
   let generation = null, accepting = false, quiesced = false, epoch = 0, orphaned = false, readySent = false, channel
-  const active = new Set(), slots = createSlots(8)
+  const active = new Set()
   const drain = async () => { while (active.size) await Promise.allSettled([...active]) }
   const close = () => channel.close()
   const orphan = () => {
@@ -129,11 +119,11 @@ export function createAuthMediationChildChannel({ dispatcher, event = process, v
         }
       }
       check(message.kind === 'root' && message.context?.generation === generation)
-      if (!accepting || active.size >= MAX_QUEUED) throw failure('AUTH_MEDIATION_NOT_ACCEPTED', 'not_accepted')
+      if (!accepting) throw failure('AUTH_MEDIATION_NOT_ACCEPTED', 'not_accepted')
       dispatcher.validateRequest(message.method, message.params, message.context)
       quiesced = false
       const done = deferred(); active.add(done.promise)
-      // Root calls run side by side (at most 8, more wait in order; MAX_QUEUED accepted in all): a long MCP run must not hold up the socket callers. Each may call the parent's providers only through this bound effect.
+      // Root calls run side by side, with no count here: the Body admits 64 per module and queues the rest (module-ipc.mjs).
       // shortcut: concurrent admin verbs are serialized inside the service, other calls share only the item cache and the append-only audit.
 
       const effect = async (method, params) => {
@@ -142,10 +132,9 @@ export function createAuthMediationChildChannel({ dispatcher, event = process, v
         return value
       }
       const run = async () => {
-        const queued = Date.now(), held = !WAITS.has(message.method); if (held) await slots.acquire() // waiting on the provider holds no run slot: the provider's own data calls must always get in
         try {
-          return await queueStore.run({ wait_ms: Date.now() - queued }, () => dispatcher.dispatch(message.method, message.params, message.context, effect))
-        } catch (error) { throw Object.assign(new Error('AUTH_MEDIATION_OPERATION_FAILED'), authMediationWireError(error, 'unknown')) } finally { if (held) slots.release() }
+          return await dispatcher.dispatch(message.method, message.params, message.context, effect)
+        } catch (error) { throw Object.assign(new Error('AUTH_MEDIATION_OPERATION_FAILED'), authMediationWireError(error, 'unknown')) }
       }
       run.finish = () => { active.delete(done.promise); done.resolve() }
       return run

@@ -157,8 +157,8 @@ def run_main(argv):
 
 def serve_main(argv):
     """auth serve NAME [--listen 127.0.0.1:PORT]: a loopback HTTP forwarder. Every request it gets goes to the module as 'http-stream' (item "http NAME"), which adds the credential and pipes
-    the response back as it comes (SSE, streamable HTTP). The client behind it sends no credential. Up to 16 requests at once; loopback only; nothing is logged."""
-    import argparse, base64, http.server, socketserver, struct, threading
+    the response back as it comes (SSE, streamable HTTP). The client behind it sends no credential. No cap on requests at once; loopback only; nothing is logged."""
+    import argparse, base64, http.server, select, socketserver, struct
     p = argparse.ArgumentParser(prog="auth serve")
     p.add_argument("name")
     p.add_argument("--listen", default="127.0.0.1:0")
@@ -166,7 +166,6 @@ def serve_main(argv):
     host, _, port = a.listen.rpartition(":")
     if host not in ("127.0.0.1", "localhost", "::1"):
         sys.exit("auth serve listens on loopback only")
-    slots = threading.BoundedSemaphore(16)
     SKIP_REQUEST = {"host", "connection", "content-length", "transfer-encoding", "authorization", "proxy-authorization", "accept-encoding"}
     SKIP_RESPONSE = {"connection", "transfer-encoding", "content-length", "keep-alive"}
 
@@ -183,8 +182,7 @@ def serve_main(argv):
             self.wfile.write(text.encode())
 
         def handle_any(self):
-            if not slots.acquire(blocking=False):
-                return self.fail(503, "busy")
+            s = None
             try:
                 size = int(self.headers.get("content-length") or 0)
                 if size > 9 << 20:
@@ -241,17 +239,21 @@ def serve_main(argv):
                         self.wfile.flush()
                     elif tag == 3:
                         break
+                    elif tag == 4 and select.select([self.connection], [], [], 0)[0] and not self.connection.recv(1, socket.MSG_PEEK):
+                        return  # the client hung up on a silent stream: closing s ends it in the module
                 if not started:
                     self.fail(502, "The module ended the request.")
             except (BrokenPipeError, ConnectionResetError):
                 pass
             finally:
-                slots.release()
+                if s:
+                    s.close()
 
         do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = handle_any
 
     class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
         daemon_threads = True
+        request_queue_size = 128  # the default 5 drops a burst of connects
 
     server = Server((host, int(port)), Handler)
     print(f"auth serve {a.name} on {host}:{server.server_address[1]}", flush=True)

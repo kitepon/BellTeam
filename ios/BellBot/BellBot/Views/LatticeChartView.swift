@@ -1715,7 +1715,7 @@ struct LatticeConnectionRowView: View {
                         .accessibilityIdentifier("lattice-open-chat")
                     }
                     Button { go(row) } label: { Label("工程へ移動", systemImage: "scope") }
-                        .buttonStyle(.borderedProminent).tint(row.emphasized ? LatticePalette.red : BellTheme.violet)
+                        .buttonStyle(.borderedProminent).tint(row.emphasized ? LatticePalette.redFill : BellTheme.violet)
                         .accessibilityIdentifier("lattice-go-card")
                     if compact { Spacer(minLength: 0) }
                 }

@@ -7,7 +7,7 @@ NPM="${NPM_ROOT:-/usr/local/lib/node_modules/npm}"
 : "${GLOB_VERSION:?}" "${MINIMATCH_VERSION:?}" "${TAR_VERSION:?}" "${POSTCSS_SELECTOR_PARSER_VERSION:?}"
 older() { node -e 'const s=require(process.argv[1]+"/node_modules/semver");const v=require(process.argv[1]+"/node_modules/"+process.argv[2]+"/package.json").version;process.exit(s.lt(v,process.argv[3])?0:1)' "$NPM" "$1" "$2"; }
 want=""
-older glob "$GLOB_VERSION" && want="$want glob@$GLOB_VERSION minimatch@$MINIMATCH_VERSION"
+{ older glob "$GLOB_VERSION" || older minimatch "$MINIMATCH_VERSION"; } && want="$want glob@$GLOB_VERSION minimatch@$MINIMATCH_VERSION"
 older tar "$TAR_VERSION" && want="$want tar@$TAR_VERSION"
 older postcss-selector-parser "$POSTCSS_SELECTOR_PARSER_VERSION" && want="$want postcss-selector-parser@$POSTCSS_SELECTOR_PARSER_VERSION"
 [ -n "$want" ] || { echo "npm bundled glob/minimatch/tar/postcss-selector-parser are already current"; exit 0; }

@@ -450,3 +450,11 @@ test('http: the rotate path is refused for every caller, encoded or prefixed, be
     assert.equal(t.seen.length, 0)
   }
 })
+
+test('http oauth2-password: calls that arrive together after an expiry share one login', async () => {
+  const { forgetTokens } = await import('../src/auth-mediation/http.mjs'); forgetTokens()
+  const answer = jpoAnswer(), t = tokenSetup(async (url, options) => { if (String(url).endsWith('/auth/token')) await new Promise(r => setTimeout(r, 50)); return answer(url, options) })
+  const all = await Promise.all(Array.from({ length: 12 }, () => ask(t, { path: '/api/patent/x' })))
+  assert.ok(all.every(r => r.status === 200)); assert.equal(t.seen.filter(s => s.url.endsWith('/auth/token')).length, 1)
+})
+

@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T23:55:13Z",
-  "expiresAt": "2027-01-05T23:55:13Z",
+  "publishedAt": "2026-12-30T02:13:51Z",
+  "expiresAt": "2027-01-06T02:13:51Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
-      "versionId": "sha256:2b632614643ea00262ac6d45fb9933179f748c76992e7deafa6b07234523bdd6",
+      "sourceCommit": "e7f6929aaf3f63dfa4401ab97c4bddd996b90cd6",
+      "versionId": "sha256:f4ec1ad17ebc6d33355a65b28f07be963e1aebb7394af059203baec9dc3ae9ab",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2b632614643ea00262ac6d45fb9933179f748c76992e7deafa6b07234523bdd6"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f4ec1ad17ebc6d33355a65b28f07be963e1aebb7394af059203baec9dc3ae9ab"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,23 +726,24 @@
         "containerUpdate": 1
       },
       "changes": [
-        "大きな応答を返す端末があると、全席の接続が切れ続ける不具合を直しました（aiterm-mcp 0.70.198）。",
-        "古いデータの整理で、AIの実行記録（Claude Code・Codex・Antigravity）を扱うようにしました。初期設定では30日を過ぎると、削除するか保存先へ移します。",
-        "古いデータの整理で、作り直せるライブラリと生成物（node_modules など）を扱うようにしました。初期設定では、14日間変更のないプロジェクトのものを削除します。どちらの方式でもコピーを残さずに消します。",
-        "削除したデータは元に戻せません。整理は保存期間の設定を保存した場合だけ動きます。設定は「古いデータ」の画面で変えられます。"
+        "古いデータは、設定を保存していない場合でも削除するのが初期設定になりました。削除したデータは元に戻せません。期間は、会話90日、使っていない作業フォルダ14日、AIの実行記録30日、作り直せるライブラリと生成物14日、完了した工程表30日です。",
+        "削除するか、NASやGoogle ドライブへ移すか、何日残すか（削除しない設定もできます）は、アプリの設定の「古いデータ」で変えられます。iPhone・iPad・Macのアプリは1.0.16からこの設定があります。ライブラリと生成物は、移す設定でもコピーを残さずに消します。",
+        "完了した工程表の詳しい内容も、古いデータの整理の対象になりました（初期設定は30日）。工程表の一覧は残ります。工程表の履歴に控えが残る場合があります。",
+        "保存先へ移す設定では、認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）を、90日で消える前に保存先へコピーします。",
+        "本体のnpmに同梱の部品を、安全な版に差し替えました（CVE-2026-144684）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
-      "versionId": "sha256:2b632614643ea00262ac6d45fb9933179f748c76992e7deafa6b07234523bdd6",
+      "sourceCommit": "e7f6929aaf3f63dfa4401ab97c4bddd996b90cd6",
+      "versionId": "sha256:f4ec1ad17ebc6d33355a65b28f07be963e1aebb7394af059203baec9dc3ae9ab",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2b632614643ea00262ac6d45fb9933179f748c76992e7deafa6b07234523bdd6"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:f4ec1ad17ebc6d33355a65b28f07be963e1aebb7394af059203baec9dc3ae9ab"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -751,10 +752,11 @@
         "containerUpdate": 1
       },
       "changes": [
-        "大きな応答を返す端末があると、全席の接続が切れ続ける不具合を直しました（aiterm-mcp 0.70.198）。",
-        "古いデータの整理で、AIの実行記録（Claude Code・Codex・Antigravity）を扱うようにしました。初期設定では30日を過ぎると、削除するか保存先へ移します。",
-        "古いデータの整理で、作り直せるライブラリと生成物（node_modules など）を扱うようにしました。初期設定では、14日間変更のないプロジェクトのものを削除します。どちらの方式でもコピーを残さずに消します。",
-        "削除したデータは元に戻せません。整理は保存期間の設定を保存した場合だけ動きます。設定は「古いデータ」の画面で変えられます。"
+        "古いデータは、設定を保存していない場合でも削除するのが初期設定になりました。削除したデータは元に戻せません。期間は、会話90日、使っていない作業フォルダ14日、AIの実行記録30日、作り直せるライブラリと生成物14日、完了した工程表30日です。",
+        "削除するか、NASやGoogle ドライブへ移すか、何日残すか（削除しない設定もできます）は、アプリの設定の「古いデータ」で変えられます。iPhone・iPad・Macのアプリは1.0.16からこの設定があります。ライブラリと生成物は、移す設定でもコピーを残さずに消します。",
+        "完了した工程表の詳しい内容も、古いデータの整理の対象になりました（初期設定は30日）。工程表の一覧は残ります。工程表の履歴に控えが残る場合があります。",
+        "保存先へ移す設定では、認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）を、90日で消える前に保存先へコピーします。",
+        "本体のnpmに同梱の部品を、安全な版に差し替えました（CVE-2026-144684）。"
       ]
     },
     {

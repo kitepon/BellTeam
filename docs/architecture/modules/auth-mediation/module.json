@@ -68,7 +68,6 @@
     "src/auth-mediation/direct-entry.mjs",
     "src/auth-mediation/browser-login.mjs",
     "src/auth-mediation/imap.mjs",
-    "src/auth-mediation/queue-store.mjs",
     "src/auth-mediation/http.mjs",
     "src/auth-mediation/mcp.mjs",
     "src/auth-mediation/runhost-client.mjs",

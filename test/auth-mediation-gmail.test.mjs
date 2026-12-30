@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { callGmail } from '../src/auth-mediation/gmail.mjs'
 import { createAuthCore } from '../src/auth-mediation/core.mjs'
 import { createItemCache } from '../src/auth-mediation/items.mjs'
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
@@ -133,3 +134,15 @@ test('gmail send: the item must opt in (gmail_send_from), the module builds the 
   for (const bad of [{ ...base, action: 'send', subject: 's', text: 't' }, { ...base, action: 'send', to: ['a@b.co'], subject: 's', text: 't', id: 'x' }, { ...base, action: 'send', to: Array(11).fill('a@b.co'), subject: 's', text: 't' }])
     assert.throws(() => validateAuthMediationRequest('gmail', bad, ctx), /AUTH_MEDIATION_INVALID/u)
 })
+
+test('gmail: calls that arrive together share one token exchange', async () => {
+  let exchanges = 0
+  const fields = { gmail_client_id: 'cid-once', gmail_client_secret: 'csecret-value', gmail_refresh_token: 'rtoken-value' }, tokens = new Map()
+  const fetchImpl = async url => {
+    if (String(url).includes('oauth2')) { exchanges++; await new Promise(r => setTimeout(r, 30)); return new Response(JSON.stringify({ access_token: 'at-123456', expires_in: 3600 })) }
+    return new Response('{}')
+  }
+  await Promise.all(Array.from({ length: 10 }, () => callGmail(fields, { action: 'list' }, { tokens, name: 'box', fetchImpl })))
+  assert.equal(exchanges, 1)
+})
+
