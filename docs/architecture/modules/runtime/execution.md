@@ -171,6 +171,48 @@ flowchart LR
 
 Order under pressure after the change: quiet seats (1000), then working seats and body-started commands (500, largest first), then the body, its Aiterm and the terminal key holder (0). Which processes of a working seat, and the seat launcher, are protected, and where large body-started builds belong, is designed by Kiro (execution); it uses this same marker. The kernel's order stays a bias, not a guarantee. A large job started as a process wait is still chosen before a small one. Memory limits are unchanged.
 
+### Which processes of a working seat are protected (Kiro, 2026-12-31; design, not implemented until audited)
+
+Two defects, read on production 2026-12-31 07:00 JST:
+
+1. **The whole fleet is one seat.** The one tmux server that holds every seat's pane carries `new-session ... -s <one seat's session>` in its command line, so `OOM_BIAS_SCRIPT` counts it, and every pane under it, as that seat. All 74 panes on that server were at 500; that seat's turns move the whole fleet between 500 and 1000.
+2. **Commands inherit the protection.** The script lowers all descendants, and a command forks from a CLI already at 500, so a render or a build of a working seat outlives quiet seats and helpers (kernel log above).
+
+```mermaid
+flowchart TD
+  Tmux["tmux server (no terminal)<br/>holds every pane: always 500"] --> Pane
+  subgraph Pane["seat session = the pane's POSIX session: working 500, quiet 1000"]
+    Sh["pane shell"] --> Host["machine host<br/>names the Aiterm session"] --> Cli["CLI"] --> Mcp["MCP servers"]
+  end
+  Cli --> Cmd["command in a session of its own<br/>(shell command, background job, detached browser) and all below: always 1000"]
+  Launcher["run-seat-aiterm-launch (one per launch)<br/>writes 500 to itself"] --> Once["one-shot Aiterm: inherits 500"] --> Tmux
+  Pressure["memcg OOM: size + adj"] --> First["first: 1000 (quiet seats, every command), largest first"] --> Then["then: 500 (working seats, tmux server, launcher)"] --> Last["last: 0 (body, parent Aiterm, key holder)"]
+```
+
+| Contract | Value |
+| --- | --- |
+| Seat session | the session id (`/proc/<pid>/stat`) of a process that names the Aiterm session as today **and has a controlling terminal**. The tmux server has none. Every process with that session id is the seat itself; no list of CLIs or MCP names |
+| Commands | a descendant of the seat session that is in another session is set to 1000, working or quiet. Claude runs each shell command in a new session and its MCP servers in its own (read 2026-12-31) |
+| tmux server | the parent of a seat's session leader, when it is `tmux`: set to 500 (its loss ends every seat on it) |
+| Refresh | a command inherits 500 at fork, so while any seat is working one timer (10 s) runs the script once with every working session as `session value` pairs; a state change still runs it at once. No working seat: no timer. This replaces the per-seat 60 s refresh, which only ran when the queue changed |
+| Launcher | `run-seat-aiterm-launch.mjs` writes 500 to `/proc/self/oom_score_adj` first. Its one-shot Aiterm and a tmux server it starts inherit 500; a new pane inherits the server's 500 until the seat's next transition sets it |
+| Values written | only over 500 or 1000, as today; nothing is stored |
+| Failure | a failed write or run is reported and ignored; the next tick or change tries again. Not a guard: no turn or launch is refused or delayed |
+| Limits | up to 10 s at 500 for a new command; a job that outlived its shell (reparented) keeps its value; a CLI that runs commands inside its own session keeps them with the seat, as today (only Claude was read; Codex, Grok and Antigravity are measured at implementation); a pane that never starts a turn stays at 500 |
+
+| Seat event | Seat session | Its commands | tmux server |
+| --- | --- | --- | --- |
+| launch | inherits the server (500) | none | inherits launcher (500) |
+| turn starts | 500 | 1000 | 500 |
+| tick while working | 500 | 1000 | 500 |
+| turn ends | 1000 | 1000 | 500 |
+| relaunch inside a turn | 500 at next tick | 1000 | 500 |
+| execution module restarts | keeps its value until the seat's next transition | keeps its value | keeps its value |
+
+**`BOT_LAUNCH_FAILED` for bot-debf0bcb (06:47:49.3 JST).** The kernel killed `node-MainThread` pid 2328419 (anon 81 MB, adj 1000) at 06:47:48.670 and the launch returned `Connection closed` at 06:47:48.740. That the pid was the launch's one-shot Aiterm is inferred from the time; the kernel line has no arguments. Under this order the launcher and its Aiterm are at 500 and go after every command and quiet seat.
+
+**Body-started commands: proposed to Molly, not yet ruled.** With seat commands at 1000, the 500 class of the section above would let a large build started as a process wait outlive every quiet seat. Proposal: one-off commands stay at 1000, where the kernel takes the largest first, so a small waiting `sh` goes only after larger work; the key holder stays at 0. The launcher does not use the command marker (it is not a `/usr/bin/env` command).
+
 ## Box memory bound: BellTeam's demand stays inside its own cgroup (Molly, 2026-11-11)
 
 Production 2026-11-09..11 (Trony, Emma's host assessment r20): the host OOM killer fired 30 times in 48 h. The body container had no memory bound (`HostConfig.Memory` 0, cgroup `memory.max` max), so one runaway seat-side process (a `node` at 5.4-8.0 GB anon killed 7 times on 11-09 14:15-14:18 JST; a `grep` at 3.8 GB on 11-10 10:46) plus the other seats pushed the whole host into global OOM. The kernel then also chose processes outside BellTeam (the nightly backup `tar`, spotter, dbus, systemd). The seat bias above only biases victim selection; it never stops BellTeam's demand from reaching the host.
