@@ -43,6 +43,8 @@ stateDiagram-v2
   moving --> still: α = 0 and no transition, otherwise
   working --> moving: change batch with a transition, resize (classes below)
   still --> moving: change batch with a transition, resize, new snapshot after reconnect
+  still --> working: change batch without a transition and someone now works, stream live, motion allowed
+  working --> still: change batch without a transition and nobody works any more
   working --> still: stream drop, or Reduce Motion turned on
   still --> working: Reduce Motion turned off while someone works and the stream is live
   still --> still: redraw once (hover, tap, peek scroll, avatar loaded, pill change, appearance change)
@@ -54,8 +56,8 @@ stateDiagram-v2
 | Batch or event | α = 0 (settled) | α > 0 (layout moving) |
 | --- | --- | --- |
 | A: member enter or leave, resize, snapshot | α = 1, the simulation runs on screen (about 8 s) | α = 1 |
-| B: the set of connected pairs changes (an edge appears between a pair that had none, or the last edge of a pair ends) | run the simulation to α = 0 off screen with the same forces, then glide every moved node over 700 ms | α unchanged; the new springs act in the running simulation |
-| C: anything else (label, steered, clone count, working or linked, another edge in a connected pair) | α unchanged; timed transitions of the change run, otherwise redraw once | α unchanged |
+| B: the set of connected pairs changes (an edge appears between a pair that had none, or the last edge of a pair ends) | start an off-screen run at α = 1 with every velocity 0 and the same forces, step it at a fixed dt = 1/60 s until α < αmin, then glide every moved node over 700 ms (Reduce Motion: the 200 ms fade out and in, no glide); the on-screen α stays 0 | α unchanged; the new springs act in the running simulation |
+| C: anything else (label, steered, clone count, working or linked, another edge in a connected pair) | α unchanged; timed transitions of the change run, otherwise redraw once and decide the clock state again (the first member starting or the last one stopping switches `working` and `still`) | α unchanged |
 
   A B batch during a settle glide settles again and glides from the drawn positions. An A batch during a glide starts the simulation from the drawn positions. A dropped stream and a reconnect follow Data handling; α is not persisted, and a new window starts from a snapshot (A).
 - Redraw once: in `still` and `working`, an event that changes the picture without moving the layout draws exactly one frame and keeps the state: pointer hover entering or leaving a node, edge or chip (Mac/Web/Windows), a tap or long-press that shows or clears a peek or a hidden name, peek scrolling, an avatar image finishing loading, a status pill appearing, changing or going away, a light/dark or size-class change. A press that opens a chat needs no frame.
