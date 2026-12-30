@@ -12,10 +12,16 @@ public static class SystemMotion
 
     public static Func<bool> Reduced { get; set; } = () => { _ = watch.Value; return reducedMotion || animationsOff; };
 
+    /// <summary>Raised when the setting may have changed, so a graph whose clock stopped draws again.</summary>
+    public static event Action? Changed;
+    public static void NotifyChanged() => Changed?.Invoke();
+
     internal static void Apply(string space, string key, VariantValue value)
     {
         if (space == Appearance && key == AppearanceKey) reducedMotion = value.GetUInt32() == 1;
         else if (space == Gnome && key == GnomeKey) animationsOff = !value.GetBool();
+        else return;
+        NotifyChanged();
     }
 
     // The connection lives as long as the app, so a change in the OS settings reaches an open graph.
