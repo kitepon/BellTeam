@@ -250,14 +250,15 @@ private struct ApprovalsScreen: View {
 
     var body: some View {
         GeometryReader { area in
-            let wide = area.size.width >= 1000
+            // One limit for the layout and the tap: list 500 + detail 520 + connection 340 (screen-spec).
+            let wide = area.size.width >= 1360
             VStack(spacing: 0) {
                 header(wide: wide)
                 Divider()
                 content(wide: wide, width: area.size.width)
             }
             .background(LatticePalette.canvas)
-            .onChange(of: area.size.width, initial: true) { _, width in isWide = width >= 1360 }
+            .onChange(of: wide, initial: true) { _, wide in isWide = wide }
         }
         .navigationTitle("決裁箱")
         .navigationBarTitleDisplayMode(.inline)

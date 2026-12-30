@@ -7,7 +7,7 @@
 | 端末 | 入口（案A：左メニューの先頭の固定行） | 画面 |
 | --- | --- | --- |
 | iPhone | 「会話」タブのルーム一覧の上、検索欄の下の行（`HomeView`の`ApprovalsEntryRow`。一覧を畳んでも常に見える）。タブは5つのまま | `store.approvalsScreenOpen`で押し込む画面（`navigationDestination`）。詳細はsheet（大） |
-| iPad | サイドバーの検索の下に固定（`DesktopWorkspaceView.sidebar`）→ `selectedTab = 6` | 詳細の列（`NavigationStack`）。幅1360pt未満はiPhoneの流れ（一覧＋sheet） |
+| iPad | サイドバーの検索の下に固定（`DesktopWorkspaceView.sidebar`）→ `selectedTab = 6` | 詳細の列（`NavigationStack`）。幅1360pt未満はiPhoneの流れ（一覧＋sheet）。3列の判定はこの1つの境目（`ApprovalsScreen` が列の幅で測る。Macの窓も同じ） |
 | Mac | 同じ固定行 → `MainWindow.bringToFront("approvals")`。窓は1つだけ、1360×860 | 窓（`WindowGroup id: "approvals"`）。1360pt以上で3列（一覧500｜詳細520｜工程とのつながり） |
 | 工程表の詳細（指揮官の札） | 「決裁」ブロックの「決裁を開く」→ `AppStore.openApprovals(decision:)`（iPhoneは`approvalsScreenOpen`、iPad・Macは`approvalsRequest`を各コンテナが受ける） | その決裁の詳細を選んで開く（`ApprovalsModel.openRequest`） |
 | 決裁一覧カードの「チャットを開く」（BellTeam発でメンバーが名簿にいる時だけ。外部発は出さない） | `AppStore.openConversation(.bot(botId))`（iPhoneは先に`approvalsScreenOpen=false`、Macは本体窓を前へ）→ 同期のまま `draft(for: .bot(botId)).quoteDecision(title:context:)` | その人のチャットが開き、入力欄に決裁の引用（`ApprovalQuote.quoteIntoDraft`、[screen-spec](../approval-box-extension/screen-spec.md) "Copy and quote"）が入って末尾にカーソル。送らない。決裁の詳細は開かない |
