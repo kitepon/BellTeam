@@ -207,3 +207,41 @@ A "change" is any update whose `NWPath` differs from the previous one (`Equatabl
 | any | `configure` again (server switched or nil) | unchanged |
 | observed | app suspended / resumed | unchanged until the OS delivers an update |
 | any | process ends | gone; the next launch starts at not started |
+
+## Crash context: open screen, last action, last form swap (bug-02f4e33b6660-r6, design)
+
+The crash report gains four lines of fixed words. No text, decision ids, names or paths are written.
+
+```mermaid
+flowchart TD
+  UI["Screens and actions<br/>AppStore / ApprovalsModel / composer"] -->|"note(screen) / note(action) / note(swap), enum only"| Ctx["BellCrashContext<br/>Caches/crash-context.bin (mmap, one slot per run, last 5 runs)"]
+  Trap["SIGTRAP handler<br/>stamps the monotonic time in the slot, restores SIG_DFL, returns"] --> Ctx
+  MK["MetricKit didReceive (next launch or later)<br/>crash diagnostic, metaData.pid"] --> Join["BellDiagnostics.crashLog<br/>slot with the same pid and app build"]
+  Ctx --> Join
+  Join -->|"existing IOS_CRASH record, same code and fingerprint"| Send["send"]
+```
+
+Added lines, after the crash fields and before the stack:
+
+| Line | Values |
+| --- | --- |
+| `crash_screen` | chats, conversation, approvals, lattice, settings, other, unknown |
+| `last_action` | approval_send, approval_hold, approval_secret, message_send, settings_save, none, unknown |
+| `last_action_age_ms` | trap time minus action time; unknown when the run ended without SIGTRAP |
+| `last_form_swap` | approval_sending, approval_answered, approval_selected, none, unknown |
+
+Ports: `BellCrashContext.note(_:)` (entry, any thread, owns the file); `BellCrashContext.lines(pid:build:)` (read, used only by `BellDiagnostics`).
+
+| State of a run's slot | Event | Next state |
+| --- | --- | --- |
+| none | launch | open (screen chats, action none, swap none); the oldest of 5 slots is reused |
+| open | screen / action / swap | open, fields replaced |
+| open | SIGTRAP | trapped (time stored), then the default crash |
+| open / trapped | crash diagnostic with this pid and build | lines added; the slot stays until reused |
+| (no matching slot) | crash diagnostic | all four lines unknown; the record is sent as today |
+| any | file unreadable or write fails | no lines beyond unknown; nothing else changes |
+| any | simulator, DEBUG | the slot is written; MetricKit is not subscribed, so nothing is sent |
+
+Check: unit test of `lines(pid:build:)` and `crashLog`; a throwaway simulator build that traps on purpose with fake data, then on relaunch composes the record from the trapped pid and posts it to a local fixture server. MetricKit delivery itself is not exercised.
+
+Privacy: the policy draft names "app version, error type, call history etc.". It does not name the open screen or the last action; the public text needs that phrase before merge.
