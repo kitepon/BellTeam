@@ -152,7 +152,7 @@ flowchart TD
 | tmux server | the parent of a working pane: 500 (its loss ends every seat on it). Otherwise untouched |
 | /proc fields | after the last `)` of `stat`: index 1 ppid, 3 session id, 4 tty_nr |
 | Refresh | a command inherits 500 at fork, so one timer (10 s) runs the pass while some seat is working, once more after the last one stops, and at the first tick after a start |
-| Launcher | `run-seat-aiterm-launch.mjs` (runtime, Molly; not implemented yet) writes 500 to `/proc/self/oom_score_adj` first. Its one-shot Aiterm and a tmux server it starts inherit 500 |
+| Launcher | `run-seat-aiterm-launch.mjs` (runtime, Molly) writes 500 to `/proc/self/oom_score_adj` first. Its one-shot Aiterm and a tmux server it starts inherit 500 |
 | Values written | only over 500 or 1000, as today |
 | Failure | a failed write or run is reported and ignored; the next tick tries again. Not a guard: no turn or launch is refused or delayed |
 | Where | `src/seat-oom-bias.mjs` (`SeatOomBias`, started by `createExecutionDispatcher` when the parent gives a seat runner; stopped with the engine). The seat-side step is an inline `node -e` script because the module payload is not readable by seat UID 1000 |
@@ -170,7 +170,7 @@ flowchart TD
 
 **Body-started commands** stay at 1000 (ruled in the section above). The launcher does not use the command marker (it is not a `/usr/bin/env` command).
 
-### Body-started work: the key holder stays, one-off commands are not lowered (design, 2026-12-31; not implemented until audited)
+### Body-started work: the key holder stays, one-off commands are not lowered (2026-12-31)
 
 Problem: under memory pressure on 2026-12-31 the kernel log shows 100 memcg OOM kills 06:46:47-06:48:22 JST (40 GiB box). Every victim until the last moment had adj 1000, down to `sleep`, `cat` and `sh`; the 2.4 GB renderers of a working seat at 500 went last. Two process waits ended by SIGKILL. The terminal key holder (`src/terminal-key-holder.mjs`, one long-lived command per body) ran at 1000 too and was killed, taking the ssh keys of every remote seat with it.
 
