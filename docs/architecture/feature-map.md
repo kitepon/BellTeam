@@ -89,6 +89,7 @@ flowchart LR
   m_integration -->|"harnessCli (installed, watch)"| m_usage
   m_integration -->|"mcp-inventory"| m_runtime
   m_integration -->|"conversation-read-arm"| m_conversation
+  m_integration -->|"loop-stall-log"| m_conversation
   m_integration -->|"lattice-read-arm"| m_lattice
   m_integration -->|"turn"| m_execution
   m_integration -->|"messages"| m_conversation
@@ -288,7 +289,7 @@ flowchart LR
 | [BugHub](modules/bughub/README.md) | フラジャイル | public |
 | [Caveat](modules/caveat/README.md) | ノア | public |
 | [Chrome Ops MCP](modules/chrome-ops/README.md) | イサベル | chrome-ops.mcp (page/snapshot/interact/devtools/extensions) |
-| [会話・履歴](modules/conversation/README.md) | N102 | clone-delivery / messages / history / membership-cleanup / room-access / durable-messages / fork-inquiry / conversation-read-arm / reply-reference / seatStream (cursor, ingest) / call-bridge delivery (/v0/directory, /v0/deliver) |
+| [会話・履歴](modules/conversation/README.md) | N102 | clone-delivery / messages / history / membership-cleanup / room-access / durable-messages / fork-inquiry / conversation-read-arm / loop-stall-log / reply-reference / seatStream (cursor, ingest) / call-bridge delivery (/v0/directory, /v0/deliver) |
 | [診断](modules/diagnostics/README.md) | シグナル | diagnostics |
 | [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact / distribution-profile |
 | [AI実行制御](modules/execution/README.md) | キロ | clone-seats / model-catalog / turn / configuration / stop / observation / members-admission / accounts / fork |

@@ -15,14 +15,18 @@ function scheduled() {
 }
 
 export function watchLoopStalls({ processName, thresholdMs = 500, intervalMs = 100, write = line => process.stderr.write(line) }) {
-  const gc = new PerformanceObserver(() => {})
+  // Entries reach this callback after the pause that made them, so a stall is written one tick after it is seen.
+  let gcSum = 0, stall = null
+  const gc = new PerformanceObserver(list => { for (const entry of list.getEntries()) gcSum += entry.duration })
   gc.observe({ entryTypes: ['gc'] })
   let last = performance.now(), before = scheduled()
   const timer = setInterval(() => {
     const now = performance.now(), after = scheduled(), stalled = now - last - intervalMs
-    const gcMs = gc.takeRecords().reduce((sum, entry) => sum + entry.duration, 0)
-    if (stalled >= thresholdMs) write(`BellTeam loop stall: ${JSON.stringify({ process: processName, start: new Date(Date.now() - (now - last)).toISOString(), end: new Date().toISOString(),
-      ms: Math.round(stalled), cpuMs: before && Math.round(after[0] - before[0]), runqueueMs: before && Math.round(after[1] - before[1]), gcMs: Math.round(gcMs), operations })}\n`)
+    if (stall) write(`BellTeam loop stall: ${JSON.stringify({ ...stall, gcMs: Math.round(gcSum) })}\n`)
+    if (stall || stalled < thresholdMs) gcSum = 0
+    const read = before && after
+    stall = stalled < thresholdMs ? null : { process: processName, start: new Date(Date.now() - (now - last)).toISOString(), end: new Date().toISOString(),
+      ms: Math.round(stalled), cpuMs: read && Math.round(after[0] - before[0]), runqueueMs: read && Math.round(after[1] - before[1]), operations: [...operations] }
     last = now; before = after
   }, intervalMs)
   timer.unref()

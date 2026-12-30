@@ -1389,3 +1389,20 @@ flowchart LR
   P[PR changed files + GITHUB_EVENT_PATH body] --> D[evaluateDiff --diff]
   D --> C
 ```
+
+## Body loop-stall line (bug-332bfe76b23b-r2, 2026-12-30)
+
+The Body writes the same `BellTeam loop stall:` line as the conversation child, so a 5 s acknowledgement lost to a Body stall is read, not replayed. Log only: no behaviour, limit, guard or stored state changes.
+
+```mermaid
+flowchart LR
+  Run["application-runtime start()"] --> Watch["watchLoopStalls({processName: 'body'}) (conversation loop-stall-log)"]
+  Watch -->|"stall >= 500 ms"| Log["Body stderr line"]
+  Close["application-runtime close(), after the last stop step"] --> End["call the returned stop function"]
+```
+
+| Port | Provider | User | Input -> output | State owner | Failure |
+|---|---|---|---|---|---|
+| `loop-stall-log` (`watchLoopStalls`) | conversation (N102) | integration / application-runtime | `{processName}` -> stop function | the watcher's own unref'd 100 ms timer and GC observer | none of its own: the timer never holds the process; a runtime closed before start has nothing to stop |
+
+The Body records no operations (`noteOperation` is called only by the conversation child), so `operations` is empty in Body lines.

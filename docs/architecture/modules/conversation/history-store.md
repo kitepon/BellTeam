@@ -124,7 +124,7 @@ flowchart LR
 
 A room log is appended by both the Body and the child, so a row older than the newest one is normal. `TimelineIndex` orders and numbers only from the earliest position a change can reach (`set` and `setMany` share that path); rebuilding the whole id map per late row blocked the child past the Body's 5 s acknowledgement limit on a 620 k-row room. The limit is unchanged.
 
-The child writes one `BellTeam loop stall:` line when its event loop stands still for 500 ms or more (start, end, ms, thread CPU and run-queue wait, GC, the calls started last). Module: `src/loop-stall-log.mjs` (`watchLoopStalls`, `noteOperation`).
+The child and the Body each write one `BellTeam loop stall:` line when their event loop stands still for 500 ms or more (start, end, ms, thread CPU and run-queue wait, GC, the calls started last; the Body's side is in [integration](../integration/README.md#body-loop-stall-line-bug-332bfe76b23b-r2-2026-12-30)). The line is written one timer tick after the stall, because GC entries arrive after the pause; a failed `/proc` read leaves the CPU fields empty. Module: `src/loop-stall-log.mjs` (`watchLoopStalls`, `noteOperation`).
 
 ```mermaid
 flowchart LR
