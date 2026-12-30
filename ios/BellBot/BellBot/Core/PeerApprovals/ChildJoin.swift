@@ -255,7 +255,7 @@ struct ChildJoinLiveBlock<Source: ChildJoinSource>: View {
             if confirming {
                 HStack {
                     Button(ChildJoinWords.leaveConfirm) { confirming = false; Task { await source.leave() } }
-                        .buttonStyle(.borderedProminent).tint(LatticePalette.red).accessibilityIdentifier("child-join-leave-confirm")
+                        .buttonStyle(.borderedProminent).tint(LatticePalette.redFill).accessibilityIdentifier("child-join-leave-confirm")
                     Button(ChildJoinWords.cancel) { confirming = false }.buttonStyle(.bordered)
                 }
             } else {
