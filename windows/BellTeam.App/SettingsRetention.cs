@@ -197,6 +197,7 @@ internal sealed class RetentionView : StackPanel
             }
             Children.Add(FormSection(AppStrings.Retention_Days, group));
             if (days.ContainsKey("chat")) Children.Add(Note(AppStrings.Retention_ChatNote));
+            if (days.ContainsKey("lattice")) Children.Add(Note(AppStrings.Retention_LatticeNote));
             if (move && days.ContainsKey("workdirs")) Children.Add(Note(AppStrings.Retention_WorkdirsNote));
         }
 

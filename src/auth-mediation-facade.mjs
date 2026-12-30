@@ -54,6 +54,16 @@ export function createAuthMediationFacade({ controller, bots }) {
   }
 }
 
+// Parent-only port for the retention run's `audit` data owner (README "Retention archive port"); not on the facade a seat path receives.
+export function createAuthMediationRetention({ controller }) {
+  const call = makeCall(controller)
+  return {
+    list: () => call('retention.list', {}),
+    read: ({ item_id, offset, name }) => call('retention.read', clean({ item_id, offset, name })),
+    archived: ({ item_id, name, bytes }) => call('retention.archived', { item_id, name, bytes }),
+  }
+}
+
 // Parent-only port for the built-in browser's Google auto-login (docs/architecture/modules/integration/README.md "Built-in browser auto-login wiring"). It is a separate object on purpose:
 // the facade above is what the MCP tools, the caller sockets and the relay receive, so nothing on a seat path can reach this method. Only application-services hands it to the browser service.
 export function createAuthMediationBrowserLogin({ controller }) {

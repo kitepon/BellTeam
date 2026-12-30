@@ -524302,258 +524302,258 @@
         }
       }
     },
-    "何も消していません。理由: %@" : {
+    "何も消していません。理由: %@。ただし認証の監査記録は90日で消えます。" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "কিছুই মোছা হয়নি। কারণ: %@"
+            "value" : "কিছুই মোছা হয়নি। কারণ: %@. তবে প্রমাণীকরণের অডিট রেকর্ডের মেয়াদ 90 দিন পরে শেষ হয়ে যায়।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No s'ha eliminat res. Motiu: %@"
+            "value" : "No s’ha suprimit res. Motiu: %@. Els registres d’auditoria d’autenticació continuen caducant al cap de 90 dies."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nic nebylo smazáno. Důvod: %@"
+            "value" : "Nic nebylo smazáno. Důvod: %@. Auditní záznamy ověřování však i tak po 90 dnech zanikají."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intet er slettet. Årsag: %@"
+            "value" : "Intet er slettet. Årsag: %@. Revisionsposter for godkendelse udløber dog stadig efter 90 dage."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nichts wurde gelöscht. Grund: %@"
+            "value" : "Nichts gelöscht. Grund: %@. Audit-Einträge zur Authentifizierung verfallen trotzdem nach 90 Tagen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν διαγράφηκε τίποτα. Αιτία: %@"
+            "value" : "Δεν διαγράφηκε τίποτα. Αιτία: %@. Οι εγγραφές ελέγχου ταυτοποίησης εξακολουθούν να λήγουν μετά από 90 ημέρες."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing was deleted. Reason: %@"
+            "value" : "Nothing is being deleted: %@. Authentication audit records still expire after 90 days."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se ha eliminado nada. Motivo: %@"
+            "value" : "No se ha eliminado nada. Motivo: %@. Los registros de auditoría de autenticación siguen caducando a los 90 días."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se eliminó nada. Motivo: %@"
+            "value" : "No se eliminó nada. Motivo: %@. Los registros de auditoría de autenticación siguen caducando a los 90 días."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitään ei poistettu. Syy: %@"
+            "value" : "Mitään ei poistettu. Syy: %@. Todennuksen tarkastustietueet vanhenevat silti 90 päivän kuluttua."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’a été supprimé. Raison : %@"
+            "value" : "Rien n’a été supprimé. Motif : %@. Les journaux d’audit d’authentification expirent toujours après 90 jours."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’a été supprimé. Raison : %@"
+            "value" : "Aucune donnée supprimée. Raison : %@. Les journaux d’audit d’authentification expirent toujours après 90 jours."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "કંઈ કાઢી નાખવામાં આવ્યું નથી. કારણ: %@"
+            "value" : "કશું કાઢ્યું નથી. કારણ: %@. તેમ છતાં પ્રમાણીકરણના ઓડિટ રેકોર્ડ 90 દિવસ પછી સમાપ્ત થાય છે."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कुछ भी नहीं मिटाया गया। कारण: %@"
+            "value" : "कुछ भी नहीं मिटाया गया। कारण: %@. प्रमाणीकरण के ऑडिट रिकॉर्ड फिर भी 90 दिन बाद समाप्त हो जाते हैं।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ništa nije izbrisano. Razlog: %@"
+            "value" : "Ništa nije izbrisano. Razlog: %@. Revizijski zapisi provjere autentičnosti i dalje istječu nakon 90 dana."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semmi sem lett törölve. Ok: %@"
+            "value" : "Semmit sem töröltünk. Ok: %@. A hitelesítés naplóbejegyzései azonban 90 nap után így is lejárnak."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak ada yang dihapus. Alasan: %@"
+            "value" : "Tidak ada yang dihapus. Alasan: %@. Catatan audit autentikasi tetap kedaluwarsa setelah 90 hari."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato eliminato nulla. Motivo: %@"
+            "value" : "Nessun dato eliminato. Motivo: %@. I registri di controllo dell’autenticazione scadono comunque dopo 90 giorni."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಯಾವುದನ್ನೂ ಅಳಿಸಿಲ್ಲ. ಕಾರಣ: %@"
+            "value" : "ಏನನ್ನೂ ಅಳಿಸಿಲ್ಲ. ಕಾರಣ: %@. ಆದರೂ ದೃಢೀಕರಣದ ಆಡಿಟ್ ದಾಖಲೆಗಳು 90 ದಿನಗಳ ನಂತರ ಅವಧಿ ಮುಗಿಯುತ್ತವೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아무것도 삭제하지 않았습니다. 이유: %@"
+            "value" : "아무것도 삭제하지 않았습니다. 이유: %@. 단, 인증 감사 기록은 90일이 지나면 삭제됩니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഒന്നും ഇല്ലാതാക്കിയിട്ടില്ല. കാരണം: %@"
+            "value" : "ഒന്നും ഇല്ലാതാക്കിയിട്ടില്ല. കാരണം: %@. എന്നിരുന്നാലും ഓതന്റിക്കേഷൻ ഓഡിറ്റ് രേഖകൾ 90 ദിവസത്തിനു ശേഷം കാലഹരണപ്പെടും."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "काहीही हटवले नाही. कारण: %@"
+            "value" : "काहीही हटवले नाही. कारण: %@. तरीही प्रमाणीकरणाच्या ऑडिट नोंदी 90 दिवसांनंतर कालबाह्य होतात."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiada apa-apa dipadam. Sebab: %@"
+            "value" : "Tiada apa dipadam. Sebab: %@. Rekod audit pengesahan masih luput selepas 90 hari."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingenting er slettet. Årsak: %@"
+            "value" : "Ingenting er slettet. Årsak: %@. Revisjonslogger for autentisering utløper likevel etter 90 dager."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is niets verwijderd. Reden: %@"
+            "value" : "Niets verwijderd. Reden: %@. Auditgegevens van de verificatie verlopen nog steeds na 90 dagen."
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ ਗਿਆ। ਕਾਰਨ: %@"
+            "value" : "ਕੁਝ ਵੀ ਨਹੀਂ ਮਿਟਾਇਆ। ਕਾਰਨ: %@. ਫਿਰ ਵੀ ਪ੍ਰਮਾਣੀਕਰਨ ਦੇ ਆਡਿਟ ਰਿਕਾਰਡ 90 ਦਿਨਾਂ ਬਾਅਦ ਖਤਮ ਹੋ ਜਾਂਦੇ ਹਨ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niczego nie usunięto. Powód: %@"
+            "value" : "Niczego nie usunięto. Powód: %@. Zapisy audytu uwierzytelniania i tak wygasają po 90 dniach."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada foi apagado. Motivo: %@"
+            "value" : "Nada foi excluído. Motivo: %@. Os registros de auditoria de autenticação continuam expirando após 90 dias."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada foi eliminado. Motivo: %@"
+            "value" : "Nada foi apagado. Motivo: %@. Os registos de auditoria de autenticação continuam a expirar ao fim de 90 dias."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nu s-a șters nimic. Motiv: %@"
+            "value" : "Nu s-a șters nimic. Motiv: %@. Înregistrările de audit ale autentificării expiră în continuare după 90 de zile."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничего не удалено. Причина: %@"
+            "value" : "Ничего не удалено. Причина: %@. Записи аудита аутентификации всё равно удаляются через 90 дней."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nič sa neodstránilo. Dôvod: %@"
+            "value" : "Nič nebolo odstránené. Dôvod: %@. Auditné záznamy overovania však aj tak po 90 dňoch zanikajú."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nič ni bilo izbrisano. Razlog: %@"
+            "value" : "Nič ni bilo izbrisano. Razlog: %@. Revizijski zapisi preverjanja pristnosti kljub temu potečejo po 90 dneh."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inget har raderats. Orsak: %@"
+            "value" : "Inget har raderats. Orsak: %@. Granskningsposter för autentisering upphör ändå efter 90 dagar."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "எதுவும் நீக்கப்படவில்லை. காரணம்: %@"
+            "value" : "எதுவும் நீக்கப்படவில்லை. காரணம்: %@. ஆனாலும் அங்கீகரிப்புத் தணிக்கைப் பதிவுகள் 90 நாட்களுக்குப் பிறகு காலாவதியாகும்."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఏదీ తొలగించబడలేదు. కారణం: %@"
+            "value" : "ఏదీ తొలగించలేదు. కారణం: %@. అయినప్పటికీ ప్రామాణీకరణ ఆడిట్ రికార్డుల గడువు 90 రోజుల తర్వాత ముగుస్తుంది."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่มีการลบข้อมูลใด เหตุผล: %@"
+            "value" : "ไม่ได้ลบอะไร เหตุผล: %@ อย่างไรก็ตาม บันทึกการตรวจสอบการยืนยันตัวตนยังคงหมดอายุหลังจาก 90 วัน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiçbir şey silinmedi. Neden: %@"
+            "value" : "Hiçbir şey silinmedi. Neden: %@. Kimlik doğrulama denetim kayıtlarının süresi yine de 90 gün sonra dolar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нічого не видалено. Причина: %@"
+            "value" : "Нічого не видалено. Причина: %@. Записи аудиту автентифікації все одно видаляються через 90 днів."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa xóa gì cả. Lý do: %@"
+            "value" : "Chưa xóa gì. Lý do: %@. Bản ghi kiểm tra xác thực vẫn hết hạn sau 90 ngày."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未删除任何内容。原因：%@"
+            "value" : "未删除任何内容。原因：%@。但身份验证审计记录仍会在 90 天后过期。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未刪除任何內容。原因：%@"
+            "value" : "未刪除任何資料。原因：%@。但身分驗證稽核記錄仍會在 90 天後過期。"
           }
         }
       }
@@ -529678,258 +529678,258 @@
         }
       }
     },
-    "期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。" : {
+    "期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）も保存先へコピーします。" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "মেয়াদের চেয়ে পুরোনো ডেটা গন্তব্যে কপি করে যাচাই করার পর এই সার্ভার থেকে মোছা হয়। ডাউনলোড করা লাইব্রেরি ও তৈরি করা ফাইল কপি না করেই মোছা হয়। যাদের গন্তব্যে প্রবেশাধিকার আছে তারা বিষয়বস্তু পড়তে পারে। গন্তব্যের কপিটিই একমাত্র কপি হয়ে যেতে পারে।"
+            "value" : "মেয়াদের চেয়ে পুরোনো ডেটা গন্তব্যে কপি করে যাচাইয়ের পর এই সার্ভার থেকে মুছে ফেলা হবে। ডাউনলোড করা লাইব্রেরি ও তৈরি সামগ্রী কপি না করেই মুছে ফেলা হবে। গন্তব্যে প্রবেশাধিকার থাকা ব্যক্তিরা বিষয়বস্তু পড়তে পারবেন। গন্তব্যের কপিটিই একমাত্র ব্যাকআপ হতে পারে। প্রমাণীকরণের অডিট রেকর্ডও (কলার, আইটেমের নাম, ফোল্ডার, API পাথ; কোনো গোপন মান নয়) সেখানে কপি করা হয়।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dades més antigues que el període es copien a la destinació, es verifiquen i després s'eliminen d'aquest servidor. Les biblioteques descarregades i els fitxers generats s'eliminen sense copiar-se. Qui pugui obrir la destinació en pot llegir el contingut. La còpia de la destinació pot acabar sent l'única."
+            "value" : "Les dades més antigues que el període es copiaran a la destinació i, un cop verificades, se suprimiran d’aquest servidor. Les biblioteques descarregades i els elements generats se suprimiran sense copiar-se. Qui pugui obrir la destinació en podrà llegir el contingut. La còpia a la destinació pot ser l’única còpia de seguretat. Els registres d’auditoria d’autenticació (sol·licitants, noms d’elements, carpetes, rutes d’API; cap valor secret) també s’hi copien."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data starší než zvolená doba se zkopírují do cíle, ověří a poté smažou z tohoto serveru. Stažené knihovny a vygenerované soubory se smažou bez kopírování. Kdo může cíl otevřít, může obsah číst. Kopie v cíli může být jediná."
+            "value" : "Data starší než daná doba se zkopírují do úložiště, ověří a poté smažou z tohoto serveru. Stažené knihovny a výstupy se smažou bez kopírování. Každý s přístupem k úložišti může číst jejich obsah. Kopie v úložišti může být jedinou zálohou. Kopírují se tam i auditní záznamy ověřování (volající, názvy položek, složky, cesty API; žádné tajné hodnoty)."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data, der er ældre end perioden, kopieres til destinationen, kontrolleres og slettes derefter fra denne server. Hentede biblioteker og genererede filer slettes uden at blive kopieret. Alle, der kan åbne destinationen, kan læse indholdet. Kopien på destinationen kan blive den eneste."
+            "value" : "Data ældre end perioden kopieres til destinationen, kontrolleres og slettes derefter fra denne server. Downloadede biblioteker og genererede filer slettes uden at blive kopieret. Alle med adgang til destinationen kan læse indholdet. Kopien på destinationen kan være den eneste sikkerhedskopi. Revisionsposterne for godkendelse (kaldere, elementnavne, mapper, API-stier; ingen hemmelige værdier) kopieres også dertil."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daten, die älter als der Zeitraum sind, werden ans Ziel kopiert, geprüft und dann von diesem Server gelöscht. Geladene Bibliotheken und erzeugte Dateien werden ohne Kopie gelöscht. Wer das Ziel öffnen kann, kann die Inhalte lesen. Die Kopie am Ziel kann die einzige sein."
+            "value" : "Ältere Daten werden zum Speicherziel kopiert, geprüft und dann von diesem Server gelöscht. Heruntergeladene Bibliotheken und Ausgaben werden ohne Kopie gelöscht. Wer das Speicherziel öffnen kann, kann den Inhalt lesen. Die Kopie dort ist möglicherweise die einzige Sicherung. Die Audit-Einträge zur Authentifizierung (Aufrufer, Elementnamen, Ordner, API-Pfade; keine geheimen Werte) werden ebenfalls dorthin kopiert."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τα δεδομένα που είναι παλαιότερα από την περίοδο αντιγράφονται στον προορισμό, ελέγχονται και στη συνέχεια διαγράφονται από αυτόν τον διακομιστή. Οι ληφθείσες βιβλιοθήκες και τα παραγόμενα αρχεία διαγράφονται χωρίς αντιγραφή. Όποιος μπορεί να ανοίξει τον προορισμό μπορεί να διαβάσει το περιεχόμενο. Το αντίγραφο στον προορισμό μπορεί να είναι το μοναδικό."
+            "value" : "Τα δεδομένα πέραν της περιόδου αντιγράφονται στον προορισμό, ελέγχονται και μετά διαγράφονται από αυτόν τον διακομιστή. Οι ληφθείσες βιβλιοθήκες και τα παραγόμενα διαγράφονται χωρίς αντιγραφή. Όποιος έχει πρόσβαση στον προορισμό μπορεί να διαβάσει τα περιεχόμενα. Το αντίγραφο εκεί μπορεί να είναι το μόνο εφεδρικό. Εκεί αντιγράφονται και οι εγγραφές ελέγχου ταυτοποίησης (καλούντες, ονόματα στοιχείων, φάκελοι, διαδρομές API· χωρίς μυστικές τιμές)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data older than the period is copied to the destination, verified, and then deleted from this server. Downloaded libraries and generated files are deleted without being copied. Anyone who can open the destination can read the contents. The copy at the destination may be the only one left."
+            "value" : "Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. The copy there may be the only one. The authentication audit records (callers, item names, folders, API paths; no secret values) are copied there too."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los datos anteriores al periodo se copian al destino, se comprueban y después se eliminan de este servidor. Las bibliotecas descargadas y los archivos generados se eliminan sin copiarse. Quien pueda abrir el destino puede leer el contenido. La copia del destino puede llegar a ser la única."
+            "value" : "Los datos anteriores al periodo se copiarán al destino y, tras verificarlos, se eliminarán de este servidor. Las bibliotecas descargadas y los archivos generados se eliminarán sin copiarse. Quien pueda abrir el destino podrá leer su contenido. La copia del destino puede ser la única copia de seguridad. También se copian allí los registros de auditoría de autenticación (solicitantes, nombres de elementos, carpetas, rutas de API; ningún valor secreto)."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los datos anteriores al periodo se copian al destino, se verifican y luego se eliminan de este servidor. Las bibliotecas descargadas y los archivos generados se eliminan sin copiarse. Quien pueda abrir el destino puede leer el contenido. La copia del destino puede llegar a ser la única."
+            "value" : "Los datos anteriores al período se copiarán al destino y, tras verificarlos, se eliminarán de este servidor. Las bibliotecas descargadas y los archivos generados se eliminarán sin copiarse. Quien pueda abrir el destino podrá leer su contenido. La copia en el destino podría ser el único respaldo. También se copian allí los registros de auditoría de autenticación (solicitantes, nombres de elementos, carpetas, rutas de API; ningún valor secreto)."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aikaa vanhemmat tiedot kopioidaan kohteeseen, tarkistetaan ja poistetaan sitten tältä palvelimelta. Ladatut kirjastot ja luodut tiedostot poistetaan kopioimatta. Kohteen avaamaan pystyvät voivat lukea sisällön. Kohteessa oleva kopio voi jäädä ainoaksi."
+            "value" : "Säilytysaikaa vanhemmat tiedot kopioidaan säilytyskohteeseen ja poistetaan tältä palvelimelta tarkistuksen jälkeen. Ladatut kirjastot ja tuotokset poistetaan kopioimatta. Säilytyskohteen käyttäjät voivat lukea sisällön. Kohteen kopio voi jäädä ainoaksi varmuuskopioksi. Myös todennuksen tarkastustietueet (kutsujat, kohteiden nimet, kansiot, API-polut; ei salaisia arvoja) kopioidaan sinne."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les données plus anciennes que la durée sont copiées vers la destination, vérifiées, puis supprimées de ce serveur. Les bibliothèques téléchargées et les fichiers générés sont supprimés sans être copiés. Toute personne pouvant ouvrir la destination peut en lire le contenu. La copie sur la destination peut devenir la seule."
+            "value" : "Les données plus anciennes seront copiées vers la destination, vérifiées, puis supprimées de ce serveur. Les bibliothèques téléchargées et les fichiers générés seront supprimés sans être copiés. Toute personne ayant accès à la destination pourra en lire le contenu. La copie de destination peut devenir l’unique sauvegarde. Les journaux d’audit d’authentification (appelants, noms d’éléments, dossiers, chemins d’API ; aucune valeur secrète) y sont aussi copiés."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les données plus anciennes que la durée sont copiées à la destination, vérifiées, puis supprimées de ce serveur. Les bibliothèques téléchargées et les fichiers générés sont supprimés sans être copiés. Toute personne pouvant ouvrir la destination peut en lire le contenu. La copie à la destination peut devenir la seule."
+            "value" : "Les données dépassant la durée choisie sont copiées vers la destination, vérifiées, puis supprimées de ce serveur. Les bibliothèques téléchargées et les fichiers générés sont supprimés sans être copiés. Toute personne ayant accès à la destination peut en lire le contenu. La copie à destination peut être la seule sauvegarde. Les journaux d’audit d’authentification (appelants, noms d’éléments, dossiers, chemins d’API ; aucune valeur secrète) y sont aussi copiés."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "સમયગાળાથી જૂનો ડેટા ગંતવ્ય પર કૉપિ કરી, ચકાસીને પછી આ સર્વરમાંથી કાઢી નાખવામાં આવે છે. ડાઉનલોડ કરેલી લાઇબ્રેરીઓ અને બનાવેલી ફાઇલો કૉપિ કર્યા વિના કાઢી નાખવામાં આવે છે. જે લોકો ગંતવ્ય ખોલી શકે છે તેઓ સામગ્રી વાંચી શકે છે. ગંતવ્ય પરની કૉપિ એકમાત્ર કૉપિ બની શકે છે."
+            "value" : "અવધિ કરતાં જૂનો ડેટા સંગ્રહ સ્થાને કૉપી કરી, ચકાસ્યા પછી આ સર્વરમાંથી કાઢી નાખવામાં આવશે. ડાઉનલોડ કરેલી લાઇબ્રેરીઓ અને જનરેટ કરેલી સામગ્રી કૉપી કર્યા વિના કાઢી નાખવામાં આવશે. સંગ્રહ સ્થાન ખોલી શકતી કોઈપણ વ્યક્તિ તેની સામગ્રી વાંચી શકે છે. ત્યાંની કૉપી જ એકમાત્ર બૅકઅપ હોઈ શકે છે. પ્રમાણીકરણના ઓડિટ રેકોર્ડ (કૉલર, આઇટમના નામ, ફોલ્ડર, API પાથ; કોઈ ગુપ્ત મૂલ્ય નહીં) પણ ત્યાં કૉપિ થાય છે."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अवधि से पुराना डेटा गंतव्य में कॉपी किया जाता है, जाँचा जाता है और फिर इस सर्वर से मिटा दिया जाता है। डाउनलोड की गई लाइब्रेरी और बनाई गई फ़ाइलें बिना कॉपी किए मिटा दी जाती हैं। जो लोग गंतव्य खोल सकते हैं, वे सामग्री पढ़ सकते हैं। गंतव्य की कॉपी ही एकमात्र कॉपी रह सकती है।"
+            "value" : "तय अवधि से पुराना डेटा गंतव्य पर कॉपी किया जाएगा और जाँच के बाद इस सर्वर से मिटाया जाएगा। डाउनलोड की गई लाइब्रेरी और जनरेट किए गए आउटपुट बिना कॉपी किए मिटा दिए जाएँगे। गंतव्य खोल सकने वाले लोग इसकी सामग्री पढ़ सकते हैं। गंतव्य की कॉपी ही एकमात्र बैकअप हो सकती है। प्रमाणीकरण के ऑडिट रिकॉर्ड (कॉल करने वाले, आइटम के नाम, फ़ोल्डर, API पाथ; कोई गुप्त मान नहीं) भी वहाँ कॉपी किए जाते हैं।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podaci stariji od razdoblja kopiraju se na odredište, provjeravaju i zatim brišu s ovog poslužitelja. Preuzete biblioteke i generirane datoteke brišu se bez kopiranja. Tko može otvoriti odredište, može čitati sadržaj. Kopija na odredištu može postati jedina sigurnosna kopija."
+            "value" : "Podaci stariji od razdoblja kopiraju se na odredište te se nakon provjere brišu s ovog poslužitelja. Preuzete biblioteke i generirani sadržaji brišu se bez kopiranja. Svatko tko može otvoriti odredište može čitati sadržaj. Kopija na odredištu može biti jedina sigurnosna kopija. Tamo se kopiraju i revizijski zapisi provjere autentičnosti (pozivatelji, nazivi stavki, mape, API putanje; bez tajnih vrijednosti)."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az időszaknál régebbi adatok a tárhelyre másolódnak, ellenőrzés után pedig törlődnek erről a kiszolgálóról. A letöltött könyvtárak és generált fájlok másolás nélkül törlődnek. Aki megnyithatja a tárhelyet, elolvashatja a tartalmat. A tárhelyen lévő másolat lehet az egyetlen példány."
+            "value" : "A megőrzési időnél régebbi adatokat a célhelyre másoljuk, ellenőrizzük, majd töröljük erről a szerverről. A letöltött könyvtárak és létrehozott fájlok másolás nélkül törlődnek. A célhelyhez hozzáférők elolvashatják a tartalmukat. Előfordulhat, hogy a célhelyen lévő másolat lesz az egyetlen biztonsági példány. A hitelesítés naplóbejegyzései (hívók, elemnevek, mappák, API-útvonalak; titkos értékek nélkül) is átmásolódnak oda."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data yang lebih lama dari masa simpan disalin ke tujuan penyimpanan, diverifikasi, lalu dihapus dari server ini. Pustaka unduhan dan hasil build dihapus tanpa disalin. Siapa pun yang dapat membuka tujuan dapat membaca isinya. Salinan di tujuan bisa menjadi satu-satunya cadangan."
+            "value" : "Data yang melewati masa simpan akan disalin ke tujuan, diverifikasi, lalu dihapus dari server ini. Pustaka unduhan dan hasil buatan akan dihapus tanpa disalin. Siapa pun yang dapat membuka tujuan dapat membaca isinya. Salinan di tujuan mungkin menjadi satu-satunya cadangan. Catatan audit autentikasi (pemanggil, nama item, folder, jalur API; tanpa nilai rahasia) juga disalin ke sana."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I dati più vecchi del periodo vengono copiati nella destinazione, verificati e poi eliminati da questo server. Le librerie scaricate e i file generati vengono eliminati senza copia. Chi può aprire la destinazione può leggerne il contenuto. La copia nella destinazione potrebbe diventare l’unica esistente."
+            "value" : "I dati oltre il periodo saranno copiati nella destinazione e, dopo la verifica, eliminati da questo server. Librerie scaricate e output saranno eliminati senza copiarli. Chi può accedere alla destinazione può leggerne il contenuto. La copia nella destinazione potrebbe essere l’unico backup. Vengono copiati lì anche i registri di controllo dell’autenticazione (chiamanti, nomi degli elementi, cartelle, percorsi API; nessun valore segreto)."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ನಕಲಿಸಿ, ಪರಿಶೀಲಿಸಿದ ನಂತರ ಈ ಸರ್ವರ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿತ ಫೈಲ್‌ಗಳನ್ನು ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಸಂಗ್ರಹ ಸ್ಥಳವನ್ನು ತೆರೆಯಬಲ್ಲವರು ವಿಷಯವನ್ನು ಓದಬಹುದು. ಸಂಗ್ರಹ ಸ್ಥಳದ ನಕಲು ಏಕೈಕ ಪ್ರತಿಯಾಗಿರಬಹುದು."
+            "value" : "ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ನಕಲಿಸಿ, ಪರಿಶೀಲಿಸಿದ ನಂತರ ಈ ಸರ್ವರ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫಲಿತಾಂಶಗಳನ್ನು ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಗಮ್ಯಸ್ಥಾನವನ್ನು ತೆರೆಯಬಲ್ಲವರು ಅದರ ವಿಷಯವನ್ನು ಓದಬಹುದು. ಗಮ್ಯಸ್ಥಾನದ ನಕಲುವೇ ಏಕೈಕ ಬ್ಯಾಕಪ್ ಆಗಿರಬಹುದು. ದೃಢೀಕರಣದ ಆಡಿಟ್ ದಾಖಲೆಗಳನ್ನೂ (ಕರೆ ಮಾಡಿದವರು, ಐಟಂ ಹೆಸರುಗಳು, ಫೋಲ್ಡರ್‌ಗಳು, API ಮಾರ್ಗಗಳು; ಯಾವುದೇ ರಹಸ್ಯ ಮೌಲ್ಯಗಳಿಲ್ಲ) ಅಲ್ಲಿಗೆ ನಕಲಿಸಲಾಗುತ್ತದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기간보다 오래된 데이터는 저장 위치에 복사하고 확인한 후 이 서버에서 삭제합니다. 다운로드한 라이브러리와 생성물은 복사하지 않고 삭제합니다. 저장 위치를 열 수 있는 사람은 내용을 읽을 수 있습니다. 저장 위치의 복사본이 유일한 사본이 될 수 있습니다."
+            "value" : "보관 기간보다 오래된 데이터는 저장소로 복사하고 확인한 뒤 이 서버에서 삭제합니다. 다운로드한 라이브러리와 생성물은 복사하지 않고 삭제합니다. 저장소를 열 수 있는 사람은 내용을 읽을 수 있습니다. 저장소의 복사본이 유일한 백업일 수 있습니다. 인증 감사 기록(호출자, 항목 이름, 폴더, API 경로. 비밀 값은 포함하지 않음)도 그곳에 복사합니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "കാലയളവിനേക്കാൾ പഴയ ഡാറ്റ സംഭരണ സ്ഥാനത്തേക്ക് പകർത്തി, പരിശോധിച്ച ശേഷം ഈ സെർവറിൽ നിന്ന് ഇല്ലാതാക്കും. ഡൗൺലോഡ് ചെയ്ത ലൈബ്രറികളും സൃഷ്ടിച്ച ഫയലുകളും പകർത്താതെ ഇല്ലാതാക്കും. സംഭരണ സ്ഥാനം തുറക്കാനാകുന്നവർക്ക് ഉള്ളടക്കം വായിക്കാം. സംഭരണ സ്ഥാനത്തെ പകർപ്പ് ഏക പകർപ്പായേക്കാം."
+            "value" : "കാലാവധിയേക്കാൾ പഴയ ഡാറ്റ ലക്ഷ്യസ്ഥാനത്തേക്ക് പകർത്തി പരിശോധിച്ചശേഷം ഈ സെർവറിൽ നിന്ന് ഇല്ലാതാക്കും. ഡൗൺലോഡ് ചെയ്ത ലൈബ്രറികളും സൃഷ്ടികളും പകർത്താതെ ഇല്ലാതാക്കും. ലക്ഷ്യസ്ഥാനം തുറക്കാനാകുന്നവർക്ക് ഉള്ളടക്കം വായിക്കാം. ലക്ഷ്യസ്ഥാനത്തെ പകർപ്പ് മാത്രമായിരിക്കാം ഏക ബാക്കപ്പ്. ഓതന്റിക്കേഷൻ ഓഡിറ്റ് രേഖകളും (വിളിച്ചവർ, ഇനത്തിന്റെ പേരുകൾ, ഫോൾഡറുകൾ, API പാതകൾ; രഹസ്യ മൂല്യങ്ങളില്ല) അവിടേക്ക് പകർത്തുന്നു."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कालावधीपेक्षा जुना डेटा साठवण ठिकाणी कॉपी करून, पडताळणीनंतर या सर्व्हरवरून हटवला जातो. डाउनलोड केलेल्या लायब्ररी आणि तयार केलेल्या फाइल्स कॉपी न करता हटवल्या जातात. साठवण ठिकाण उघडू शकणारे लोक मजकूर वाचू शकतात. साठवण ठिकाणावरील प्रत ही एकमेव प्रत ठरू शकते."
+            "value" : "कालावधीपेक्षा जुना डेटा साठवण ठिकाणी कॉपी केला जाईल आणि पडताळणीनंतर या सर्व्हरवरून हटवला जाईल. डाउनलोड केलेल्या लायब्ररी व निर्मित सामग्री कॉपी न करता हटवली जाईल. साठवण ठिकाण उघडू शकणारे त्यातील मजकूर वाचू शकतात. तेथील प्रत ही एकमेव बॅकअप असू शकते. प्रमाणीकरणाच्या ऑडिट नोंदी (कॉल करणारे, आयटमची नावे, फोल्डर, API पाथ; कोणतीही गुप्त मूल्ये नाहीत) देखील तेथे कॉपी केल्या जातात."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data yang lebih lama daripada tempoh disalin ke destinasi storan, disahkan, kemudian dipadam daripada pelayan ini. Pustaka dimuat turun dan fail terjana dipadam tanpa disalin. Sesiapa yang boleh membuka destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya sandaran."
+            "value" : "Data yang melebihi tempoh akan disalin ke destinasi dan dipadam daripada pelayan ini selepas disahkan. Pustaka yang dimuat turun dan hasil jana akan dipadam tanpa disalin. Sesiapa yang boleh membuka destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya sandaran. Rekod audit pengesahan (pemanggil, nama item, folder, laluan API; tiada nilai rahsia) turut disalin ke sana."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data eldre enn perioden kopieres til lagringsstedet, kontrolleres og slettes deretter fra denne serveren. Nedlastede biblioteker og genererte filer slettes uten å kopieres. Alle som kan åpne lagringsstedet, kan lese innholdet. Kopien der kan bli den eneste som finnes."
+            "value" : "Data eldre enn perioden kopieres til lagringsstedet og slettes fra denne serveren etter kontroll. Nedlastede biblioteker og genererte filer slettes uten å kopieres. Alle med tilgang til lagringsstedet kan lese innholdet. Kopien på lagringsstedet kan bli den eneste sikkerhetskopien. Revisjonsloggene for autentisering (kallere, elementnavn, mapper, API-baner; ingen hemmelige verdier) kopieres også dit."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gegevens ouder dan de termijn worden naar de opslaglocatie gekopieerd, gecontroleerd en daarna van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden verwijderd zonder kopie. Wie de opslaglocatie kan openen, kan de inhoud lezen. De kopie daar kan de enige zijn die overblijft."
+            "value" : "Gegevens ouder dan de termijn worden naar de bestemming gekopieerd, gecontroleerd en daarna van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden zonder kopie verwijderd. Iedereen met toegang tot de bestemming kan de inhoud lezen. De kopie op de bestemming kan de enige reservekopie zijn. De auditgegevens van de verificatie (aanroepers, itemnamen, mappen, API-paden; geen geheime waarden) worden daar ook naartoe gekopieerd."
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਸਟੋਰੇਜ ਟਿਕਾਣੇ 'ਤੇ ਕਾਪੀ ਕੀਤਾ ਜਾਂਦਾ ਹੈ, ਪੁਸ਼ਟੀ ਤੋਂ ਬਾਅਦ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਂਦਾ ਹੈ। ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਫਾਈਲਾਂ ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਜੋ ਵੀ ਸਟੋਰੇਜ ਟਿਕਾਣਾ ਖੋਲ੍ਹ ਸਕਦਾ ਹੈ, ਉਹ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਟਿਕਾਣੇ ਵਾਲੀ ਕਾਪੀ ਇਕਲੌਤੀ ਕਾਪੀ ਹੋ ਸਕਦੀ ਹੈ।"
+            "value" : "ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਸੰਭਾਲ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕਰਕੇ ਜਾਂਚ ਮਗਰੋਂ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਚੀਜ਼ਾਂ ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ। ਟਿਕਾਣਾ ਖੋਲ੍ਹ ਸਕਣ ਵਾਲੇ ਲੋਕ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦੇ ਹਨ। ਉੱਥੋਂ ਦੀ ਕਾਪੀ ਹੀ ਇਕੱਲਾ ਬੈਕਅੱਪ ਹੋ ਸਕਦੀ ਹੈ। ਪ੍ਰਮਾਣੀਕਰਨ ਦੇ ਆਡਿਟ ਰਿਕਾਰਡ (ਕਾਲ ਕਰਨ ਵਾਲੇ, ਆਈਟਮ ਦੇ ਨਾਮ, ਫੋਲਡਰ, API ਪਾਥ; ਕੋਈ ਗੁਪਤ ਮੁੱਲ ਨਹੀਂ) ਵੀ ਉੱਥੇ ਕਾਪੀ ਕੀਤੇ ਜਾਂਦੇ ਹਨ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dane starsze niż ten okres są kopiowane do miejsca przechowywania, weryfikowane, a potem usuwane z tego serwera. Pobrane biblioteki i wygenerowane pliki są usuwane bez kopiowania. Każdy, kto może otworzyć to miejsce, może odczytać zawartość. Kopia tam może być jedyną."
+            "value" : "Dane starsze niż ustawiony okres zostaną skopiowane do miejsca przechowywania, sprawdzone, a potem usunięte z tego serwera. Pobrane biblioteki i wygenerowane pliki zostaną usunięte bez kopiowania. Każdy, kto ma dostęp do miejsca przechowywania, może odczytać jego zawartość. Ta kopia może być jedyną kopią zapasową. Kopiowane są tam także zapisy audytu uwierzytelniania (wywołujący, nazwy elementów, foldery, ścieżki API; bez tajnych wartości)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os dados mais antigos que o período são copiados para o destino, conferidos e depois apagados deste servidor. Bibliotecas baixadas e arquivos gerados são apagados sem cópia. Quem puder abrir o destino poderá ler o conteúdo. A cópia no destino pode se tornar a única existente."
+            "value" : "Os dados mais antigos serão copiados para o destino e, após a verificação, excluídos deste servidor. Bibliotecas baixadas e arquivos gerados serão excluídos sem cópia. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser o único backup. Os registros de auditoria de autenticação (chamadores, nomes de itens, pastas, caminhos de API; nenhum valor secreto) também são copiados para lá."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os dados anteriores ao período são copiados para o destino e, após verificação, eliminados deste servidor. As bibliotecas transferidas e os ficheiros gerados são eliminados sem serem copiados. Quem puder abrir o destino pode ler o conteúdo. A cópia no destino pode passar a ser a única existente."
+            "value" : "Os dados anteriores ao período serão copiados para o destino e, após verificação, apagados deste servidor. As bibliotecas descarregadas e os conteúdos gerados serão apagados sem serem copiados. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser a única cópia de segurança. Os registos de auditoria de autenticação (autores das chamadas, nomes de itens, pastas, caminhos de API; sem valores secretos) também são copiados para lá."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datele mai vechi decât perioada sunt copiate la destinație și, după verificare, șterse de pe acest server. Bibliotecile descărcate și fișierele generate sunt șterse fără a fi copiate. Cine poate deschide destinația poate citi conținutul. Copia de la destinație poate ajunge să fie singura."
+            "value" : "Datele mai vechi decât perioada setată sunt copiate la destinație și, după verificare, șterse de pe acest server. Bibliotecile descărcate și rezultatele generate sunt șterse fără copiere. Oricine poate deschide destinația le poate citi. Copia de la destinație poate fi singura copie de rezervă. Acolo se copiază și înregistrările de audit ale autentificării (apelanți, nume de elemente, foldere, căi API; fără valori secrete)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Данные старше заданного срока копируются в хранилище и после проверки удаляются с этого сервера. Загруженные библиотеки и созданные файлы удаляются без копирования. Те, кто может открыть хранилище, могут прочитать содержимое. Копия в хранилище может оказаться единственной."
+            "value" : "Данные старше срока будут скопированы в место хранения, проверены и удалены с этого сервера. Скачанные библиотеки и созданные материалы удаляются без копирования. Все, у кого есть доступ к месту хранения, смогут прочитать содержимое. Копия там может оказаться единственной резервной копией. Туда же копируются записи аудита аутентификации (кто обращался, названия элементов, папки, пути API; без секретных значений)."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Údaje staršie ako zvolené obdobie sa skopírujú do cieľa a po overení sa odstránia z tohto servera. Stiahnuté knižnice a vygenerované súbory sa odstránia bez kopírovania. Kto môže otvoriť cieľ, môže čítať obsah. Kópia v cieli môže zostať jedinou."
+            "value" : "Údaje staršie než dané obdobie sa skopírujú do cieľa a po overení odstránia z tohto servera. Stiahnuté knižnice a výstupy sa odstránia bez kopírovania. Každý s prístupom k cieľu si môže obsah prečítať. Cieľová kópia môže byť jedinou zálohou. Kopírujú sa tam aj auditné záznamy overovania (volajúci, názvy položiek, priečinky, cesty API; žiadne tajné hodnoty)."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podatki, starejši od obdobja, se kopirajo na cilj in se po preverjanju izbrišejo s tega strežnika. Prenesene knjižnice in ustvarjene datoteke se izbrišejo brez kopiranja. Kdor lahko odpre cilj, lahko prebere vsebino. Kopija na cilju je lahko edina."
+            "value" : "Podatki, starejši od obdobja, se kopirajo na mesto hrambe in po preverjanju izbrišejo s tega strežnika. Prenesene knjižnice in ustvarjeni izdelki se izbrišejo brez kopiranja. Kdor lahko odpre mesto hrambe, lahko prebere vsebino. Kopija na mestu hrambe je lahko edina varnostna kopija. Tja se kopirajo tudi revizijski zapisi preverjanja pristnosti (klicatelji, imena elementov, mape, poti API; brez skrivnih vrednosti)."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data som är äldre än perioden kopieras till lagringsmålet och raderas från den här servern efter kontroll. Nedladdade bibliotek och genererade filer raderas utan att kopieras. Den som kan öppna lagringsmålet kan läsa innehållet. Kopian på lagringsmålet kan bli den enda som finns."
+            "value" : "Data äldre än perioden kopieras till destinationen, verifieras och raderas sedan från servern. Hämtade bibliotek och genererade filer raderas utan att kopieras. Den som kan öppna destinationen kan läsa innehållet. Kopian där kan bli den enda säkerhetskopian. Granskningsposterna för autentisering (anropare, objektnamn, mappar, API-sökvägar; inga hemliga värden) kopieras också dit."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "காலவரம்பை விடப் பழைய தரவு சேமிப்பிடத்துக்கு நகலெடுக்கப்பட்டு, சரிபார்த்த பின் இந்தச் சேவையகத்திலிருந்து நீக்கப்படும். பதிவிறக்கிய நூலகங்களும் உருவாக்கிய கோப்புகளும் நகலெடுக்காமலே நீக்கப்படும். சேமிப்பிடத்தைத் திறக்கக்கூடியவர்கள் உள்ளடக்கத்தைப் படிக்கலாம். சேமிப்பிடத்தில் உள்ள நகலே ஒரே நகலாக இருக்கக்கூடும்."
+            "value" : "காலத்தைவிடப் பழைய தரவு சேமிப்பிடத்திற்கு நகலெடுக்கப்பட்டு, சரிபார்த்த பின் இந்தச் சர்வரிலிருந்து நீக்கப்படும். பதிவிறக்கிய நூலகங்களும் உருவாக்கங்களும் நகலெடுக்காமல் நீக்கப்படும். சேமிப்பிடத்தை அணுகுபவர்கள் அதன் உள்ளடக்கத்தைப் படிக்கலாம். சேமிப்பிட நகல் மட்டுமே ஒரே காப்பாக இருக்கக்கூடும். அங்கீகரிப்புத் தணிக்கைப் பதிவுகளும் (அழைத்தவர்கள், உருப்படிப் பெயர்கள், கோப்புறைகள், API பாதைகள்; ரகசிய மதிப்புகள் இல்லை) அங்கு நகலெடுக்கப்படும்."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "వ్యవధి కంటే పాత డేటా నిల్వ స్థానానికి కాపీ చేయబడి, ధృవీకరించిన తర్వాత ఈ సర్వర్ నుండి తొలగించబడుతుంది. డౌన్‌లోడ్ చేసిన లైబ్రరీలు, రూపొందించిన ఫైళ్లు కాపీ చేయకుండానే తొలగించబడతాయి. నిల్వ స్థానాన్ని తెరవగలవారు కంటెంట్‌ను చదవగలరు. నిల్వ స్థానంలోని కాపీయే ఏకైక కాపీ కావచ్చు."
+            "value" : "కాలం దాటిన డేటాను నిల్వ గమ్యానికి కాపీ చేసి, ధృవీకరించిన తర్వాత ఈ సర్వర్ నుంచి తొలగిస్తాం. డౌన్‌లోడ్ చేసిన లైబ్రరీలు, రూపొందించిన ఫలితాలను కాపీ చేయకుండా తొలగిస్తాం. నిల్వ గమ్యాన్ని తెరవగలవారు అందులోని విషయాన్ని చదవగలరు. గమ్యంలోని కాపీ మాత్రమే బ్యాకప్‌గా మిగలవచ్చు. ప్రామాణీకరణ ఆడిట్ రికార్డులు (కాల్ చేసినవారు, అంశాల పేర్లు, ఫోల్డర్‌లు, API పాత్‌లు; రహస్య విలువలు లేవు) కూడా అక్కడికి కాపీ చేయబడతాయి."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ข้อมูลที่เก่ากว่าระยะเวลาที่กำหนดจะถูกคัดลอกไปยังปลายทาง และลบออกจากเซิร์ฟเวอร์นี้หลังตรวจสอบแล้ว ไลบรารีที่ดาวน์โหลดและไฟล์ที่สร้างขึ้นจะถูกลบโดยไม่คัดลอก ผู้ที่เปิดปลายทางได้จะอ่านเนื้อหาได้ สำเนาที่ปลายทางอาจเป็นสำเนาเดียวที่เหลืออยู่"
+            "value" : "ข้อมูลที่เก่ากว่าระยะเวลาจะถูกคัดลอกไปยังปลายทาง ตรวจสอบแล้วจึงลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและผลงานที่สร้างจะถูกลบโดยไม่คัดลอก ผู้ที่เปิดปลายทางได้จะอ่านข้อมูลได้ และสำเนาที่ปลายทางอาจเป็นข้อมูลสำรองเพียงชุดเดียว บันทึกการตรวจสอบการยืนยันตัวตน (ผู้เรียก ชื่อรายการ โฟลเดอร์ และพาธ API โดยไม่มีค่าลับ) จะถูกคัดลอกไปที่นั่นด้วย"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Süreden eski veriler hedefe kopyalanır, doğrulandıktan sonra bu sunucudan silinir. İndirilen kitaplıklar ve üretilen dosyalar kopyalanmadan silinir. Hedefi açabilen kişiler içeriği okuyabilir. Hedefteki kopya tek kopya olabilir."
+            "value" : "Saklama süresinden eski veriler hedefe kopyalanır, doğrulandıktan sonra bu sunucudan silinir. İndirilen kitaplıklar ve oluşturulan çıktılar kopyalanmadan silinir. Hedefi açabilenler içeriği okuyabilir. Hedefteki kopya tek yedek olabilir. Kimlik doğrulama denetim kayıtları (çağıranlar, öğe adları, klasörler, API yolları; gizli değer yok) da oraya kopyalanır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дані, старші за термін, копіюються до сховища і після перевірки видаляються з цього сервера. Завантажені бібліотеки та згенеровані файли видаляються без копіювання. Ті, хто може відкрити сховище, можуть прочитати вміст. Копія у сховищі може виявитися єдиною."
+            "value" : "Дані, старіші за вказаний термін, буде скопійовано до сховища, перевірено й видалено з цього сервера. Завантажені бібліотеки та створені файли буде видалено без копіювання. Користувачі з доступом до сховища зможуть читати вміст. Копія у сховищі може бути єдиною резервною копією. Туди ж копіюються записи аудиту автентифікації (хто звертався, назви елементів, папки, шляхи API; без секретних значень)."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dữ liệu cũ hơn thời hạn được sao chép đến nơi lưu, sau khi xác minh sẽ bị xóa khỏi máy chủ này. Thư viện đã tải xuống và tệp được tạo bị xóa mà không sao chép. Người mở được nơi lưu có thể đọc nội dung. Bản sao ở nơi lưu có thể là bản duy nhất."
+            "value" : "Dữ liệu quá thời hạn sẽ được sao chép tới nơi lưu, xác minh rồi xóa khỏi máy chủ này. Thư viện đã tải và sản phẩm tạo ra sẽ bị xóa mà không sao chép. Người truy cập được nơi lưu có thể đọc nội dung. Bản sao tại nơi lưu có thể là bản dự phòng duy nhất. Bản ghi kiểm tra xác thực (bên gọi, tên mục, thư mục, đường dẫn API; không có giá trị bí mật) cũng được sao chép sang đó."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "超过期限的数据会复制到保存位置，经确认后从此服务器删除。下载的库和生成文件不复制，直接删除。能打开保存位置的人可以读取内容。保存位置中的副本可能成为唯一的备份。"
+            "value" : "超过保留期限的数据会复制到保存位置，确认无误后从此服务器删除。下载的库和生成内容不会复制，将直接删除。能打开保存位置的人可以读取其中内容。保存位置中的副本有时可能是唯一备份。身份验证审计记录（调用方、项目名称、文件夹、API 路径；不含任何机密值）也会复制到该处。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "超過期限的資料會複製到儲存位置，確認後從此伺服器刪除。下載的函式庫和產生的檔案不會複製，直接刪除。能開啟儲存位置的人可以讀取內容。儲存位置中的複本可能成為唯一的備份。"
+            "value" : "超過保留期間的資料會複製到儲存位置，確認後再從此伺服器刪除。已下載的函式庫與產出不會複製，將直接刪除。能開啟儲存位置的人都可讀取內容。儲存位置中的複本可能是唯一備份。身分驗證稽核記錄（呼叫端、項目名稱、資料夾、API 路徑；不含任何機密值）也會複製到該處。"
           }
         }
       }
@@ -532234,6 +532234,774 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "與設定時的儲存位置不同"
+          }
+        }
+      }
+    },
+    "詳細とメモは保管先へ移しました" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বিবরণ ও নোট সংরক্ষণস্থলে সরানো হয়েছে"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Els detalls i les notes s'han mogut a l'emmagatzematge"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti a poznámky byly přesunuty do úložiště"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og noter er flyttet til lageret"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details und Notizen wurden in den Speicher verschoben"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι λεπτομέρειες και οι σημειώσεις μεταφέρθηκαν στον χώρο αποθήκευσης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details and notes were moved to storage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los detalles y las notas se han movido al almacenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los detalles y las notas se movieron al almacenamiento"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiedot ja muistiinpanot siirrettiin säilytyspaikkaan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes ont été déplacés vers le stockage"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes ont été déplacés vers le stockage"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "વિગતો અને નોંધો સંગ્રહમાં ખસેડવામાં આવી છે"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विवरण और नोट संग्रहण में भेज दिए गए हैं"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojedinosti i bilješke premještene su u pohranu"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A részletek és jegyzetek átkerültek a tárhelyre"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detail dan catatan telah dipindahkan ke penyimpanan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli e note sono stati spostati nell’archivio"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಸಂಗ್ರಹಣೆಗೆ ಸರಿಸಲಾಗಿದೆ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세부 정보와 메모를 보관 위치로 옮겼습니다"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വിശദാംശങ്ങളും കുറിപ്പുകളും സംഭരണത്തിലേക്ക് മാറ്റി"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तपशील आणि टिपा साठवणीत हलवल्या आहेत"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butiran dan nota telah dipindahkan ke storan"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og notater er flyttet til lagringsstedet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details en notities zijn naar de opslag verplaatst"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਸਟੋਰੇਜ ਵਿੱਚ ਭੇਜ ਦਿੱਤੇ ਗਏ ਹਨ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szczegóły i notatki przeniesiono do magazynu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas foram movidos para o armazenamento"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas foram movidos para o armazenamento"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaliile și notele au fost mutate în spațiul de stocare"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробности и заметки перемещены в хранилище"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti a poznámky boli presunuté do úložiska"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti in opombe so premaknjene v shrambo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer och anteckningar har flyttats till lagringen"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "விவரங்களும் குறிப்புகளும் சேமிப்பகத்திற்கு நகர்த்தப்பட்டன"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వివరాలు, గమనికలు నిల్వ స్థానానికి తరలించబడ్డాయి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ย้ายรายละเอียดและบันทึกไปยังที่จัดเก็บแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntılar ve notlar depolamaya taşındı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробиці та нотатки переміщено до сховища"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi tiết và ghi chú đã được chuyển vào nơi lưu trữ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详情和备注已移至存储位置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細資料與備註已移至儲存位置"
+          }
+        }
+      }
+    },
+    "詳細とメモは削除しました" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বিবরণ ও নোট মুছে ফেলা হয়েছে"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'han suprimit els detalls i les notes"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti a poznámky byly smazány"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og noter er slettet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details und Notizen wurden gelöscht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι λεπτομέρειες και οι σημειώσεις διαγράφηκαν"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details and notes were deleted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los detalles y las notas se han eliminado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminaron los detalles y las notas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiedot ja muistiinpanot poistettiin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes ont été supprimés"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes ont été supprimés"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "વિગતો અને નોંધો કાઢી નાખવામાં આવી છે"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विवरण और नोट हटा दिए गए हैं"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojedinosti i bilješke su izbrisane"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A részletek és jegyzetek törölve lettek"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detail dan catatan telah dihapus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli e note sono stati eliminati"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세부 정보와 메모를 삭제했습니다"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വിശദാംശങ്ങളും കുറിപ്പുകളും ഇല്ലാതാക്കി"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तपशील आणि टिपा हटवल्या आहेत"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butiran dan nota telah dipadamkan"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og notater er slettet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details en notities zijn verwijderd"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਮਿਟਾ ਦਿੱਤੇ ਗਏ ਹਨ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szczegóły i notatki usunięto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas foram apagados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas foram eliminados"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaliile și notele au fost șterse"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробности и заметки удалены"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti a poznámky boli vymazané"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrobnosti in opombe so izbrisane"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer och anteckningar har raderats"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "விவரங்களும் குறிப்புகளும் நீக்கப்பட்டன"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వివరాలు, గమనికలు తొలగించబడ్డాయి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลบรายละเอียดและบันทึกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntılar ve notlar silindi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробиці та нотатки видалено"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi tiết và ghi chú đã bị xóa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详情和备注已删除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細資料與備註已刪除"
+          }
+        }
+      }
+    },
+    "期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。" : {
+      "localizations" : {
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সময়সীমা পেরোনো সম্পন্ন কাজগুলোর বিবরণ ও নোট সরিয়ে ফেলা হয়। শিরোনাম ও তারিখ থেকে যায়। চার্টের Git ইতিহাসে থাকা অনুলিপি থেকে যায়।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als plans acabats més antics que el període se'ls treuen els detalls i les notes; els títols i les dates es conserven. La còpia de l'historial Git del diagrama es conserva."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U dokončených plánů starších než zvolené období se odstraní podrobnosti a poznámky; názvy a data zůstanou. Kopie v historii Git diagramu zůstane."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og noter fjernes fra færdige planer, der er ældre end perioden; titler og datoer bliver. En kopi i diagrammets Git-historik bliver."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei abgeschlossenen Plänen, die älter als der Zeitraum sind, werden Details und Notizen entfernt; Titel und Daten bleiben. Eine Kopie im Git-Verlauf eines Diagramms bleibt erhalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Από τα ολοκληρωμένα πλάνα που είναι παλαιότερα από την περίοδο αφαιρούνται οι λεπτομέρειες και οι σημειώσεις· οι τίτλοι και οι ημερομηνίες παραμένουν. Το αντίγραφο στο ιστορικό Git του διαγράμματος παραμένει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details and notes of finished plans older than the period are removed; titles and dates stay. A copy in a chart's Git history remains."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitan los detalles y las notas de los planes terminados anteriores al periodo; los títulos y las fechas se conservan. La copia en el historial Git del diagrama se conserva."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quitan los detalles y las notas de los planes terminados anteriores al periodo; los títulos y las fechas se conservan. La copia en el historial de Git del diagrama se conserva."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aikarajaa vanhemmista valmiista suunnitelmista poistetaan tiedot ja muistiinpanot; otsikot ja päivämäärät säilyvät. Kaavion Git-historiassa oleva kopio säilyy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes des plans terminés plus anciens que la période sont retirés ; les titres et les dates restent. La copie dans l’historique Git d’un diagramme est conservée."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails et les notes des plans terminés plus anciens que la période sont retirés; les titres et les dates restent. La copie dans l’historique Git d’un diagramme est conservée."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "સમયગાળા કરતાં જૂની પૂર્ણ યોજનાઓની વિગતો અને નોંધો દૂર કરવામાં આવે છે; શીર્ષકો અને તારીખો રહે છે. ચાર્ટના Git ઇતિહાસમાંની નકલ રહે છે."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अवधि से पुरानी पूरी हुई योजनाओं के विवरण और नोट हटा दिए जाते हैं; शीर्षक और तारीखें रहती हैं। चार्ट के Git इतिहास में मौजूद प्रति बनी रहती है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iz dovršenih planova starijih od razdoblja uklanjaju se pojedinosti i bilješke; naslovi i datumi ostaju. Kopija u Git povijesti dijagrama ostaje."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az időszaknál régebbi befejezett tervekből törlődnek a részletek és a jegyzetek; a címek és dátumok megmaradnak. A diagram Git-előzményeiben lévő másolat megmarad."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detail dan catatan rencana selesai yang lebih lama dari periode akan dihapus; judul dan tanggal tetap ada. Salinan di riwayat Git bagan tetap ada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dai piani completati più vecchi del periodo vengono rimossi dettagli e note; titoli e date restano. La copia nella cronologia Git di un diagramma rimane."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಅವಧಿಗಿಂತ ಹಳೆಯ ಪೂರ್ಣಗೊಂಡ ಯೋಜನೆಗಳ ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ; ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ದಿನಾಂಕಗಳು ಉಳಿಯುತ್ತವೆ. ಚಾರ್ಟ್‌ನ Git ಇತಿಹಾಸದಲ್ಲಿರುವ ಪ್ರತಿ ಉಳಿಯುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간이 지난 완료된 공정은 세부 정보와 메모를 제거합니다. 제목과 날짜는 남습니다. 공정표의 Git 기록에 있는 사본은 남습니다."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "കാലാവധിയേക്കാൾ പഴയ പൂർത്തിയായ പ്ലാനുകളുടെ വിശദാംശങ്ങളും കുറിപ്പുകളും നീക്കംചെയ്യുന്നു; തലക്കെട്ടുകളും തീയതികളും നിലനിൽക്കും. ചാർട്ടിന്റെ Git ചരിത്രത്തിലെ പകർപ്പ് നിലനിൽക്കും."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कालावधीपेक्षा जुन्या पूर्ण झालेल्या योजनांचे तपशील आणि टिपा काढल्या जातात; शीर्षके आणि तारखा राहतात. तक्त्याच्या Git इतिहासातील प्रत राहते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butiran dan nota rancangan siap yang lebih lama daripada tempoh akan dibuang; tajuk dan tarikh kekal. Salinan dalam sejarah Git carta kekal."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer og notater fjernes fra fullførte planer som er eldre enn perioden; titler og datoer blir stående. En kopi i skjemaets Git-historikk blir værende."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van voltooide plannen die ouder zijn dan de periode worden details en notities verwijderd; titels en datums blijven. Een kopie in de Git-geschiedenis van een schema blijft bestaan."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਮਿਆਦ ਤੋਂ ਪੁਰਾਣੀਆਂ ਮੁਕੰਮਲ ਯੋਜਨਾਵਾਂ ਦੇ ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਹਟਾ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ; ਸਿਰਲੇਖ ਅਤੇ ਤਾਰੀਖਾਂ ਰਹਿੰਦੀਆਂ ਹਨ। ਚਾਰਟ ਦੇ Git ਇਤਿਹਾਸ ਵਿਚਲੀ ਕਾਪੀ ਰਹਿੰਦੀ ਹੈ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z ukończonych planów starszych niż wybrany okres usuwane są szczegóły i notatki; tytuły i daty pozostają. Kopia w historii Git wykresu pozostaje."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas de planos concluídos mais antigos que o período são removidos; títulos e datas permanecem. A cópia no histórico Git do gráfico permanece."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes e as notas dos planos concluídos anteriores ao período são removidos; os títulos e as datas mantêm-se. A cópia no histórico Git do gráfico mantém-se."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din planurile finalizate mai vechi decât perioada se elimină detaliile și notele; titlurile și datele rămân. Copia din istoricul Git al diagramei rămâne."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У завершённых планов старше указанного срока удаляются подробности и заметки; названия и даты остаются. Копия в истории Git схемы сохраняется."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z dokončených plánov starších ako obdobie sa odstránia podrobnosti a poznámky; názvy a dátumy zostanú. Kópia v histórii Git diagramu zostane."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pri dokončanih načrtih, starejših od obdobja, se odstranijo podrobnosti in opombe; naslovi in datumi ostanejo. Kopija v zgodovini Git diagrama ostane."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detaljer och anteckningar tas bort från slutförda planer som är äldre än perioden; titlar och datum finns kvar. En kopia i schemats Git-historik finns kvar."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "காலவரம்பைவிடப் பழைய முடிந்த திட்டங்களின் விவரங்களும் குறிப்புகளும் அகற்றப்படும்; தலைப்புகளும் தேதிகளும் இருக்கும். வரைபடத்தின் Git வரலாற்றில் உள்ள நகல் அப்படியே இருக்கும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వ్యవధి కంటే పాత పూర్తయిన ప్రణాళికల వివరాలు, గమనికలు తీసివేయబడతాయి; శీర్షికలు, తేదీలు ఉంటాయి. చార్ట్ Git చరిత్రలోని ప్రతి అలాగే ఉంటుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แผนที่เสร็จแล้วและเก่ากว่าระยะเวลาที่กำหนดจะถูกนำรายละเอียดและบันทึกออก โดยชื่อและวันที่ยังคงอยู่ สำเนาในประวัติ Git ของผังยังคงอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süreden eski tamamlanmış planların ayrıntıları ve notları kaldırılır; başlıklar ve tarihler kalır. Şemanın Git geçmişindeki kopya kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Із завершених планів, старших за вказаний строк, вилучаються подробиці та нотатки; назви й дати лишаються. Копія в історії Git схеми зберігається."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các kế hoạch đã hoàn tất cũ hơn thời hạn sẽ bị gỡ chi tiết và ghi chú; tiêu đề và ngày vẫn còn. Bản sao trong lịch sử Git của sơ đồ vẫn được giữ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超过保留期限的已完成工程会移除详情和备注，标题和日期保留。工程表 Git 历史中的副本仍会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超過保留期限的已完成工程會移除詳細資料與備註，標題與日期保留。工程表 Git 記錄中的副本仍會保留。"
           }
         }
       }

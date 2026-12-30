@@ -381,6 +381,8 @@ Nie udało się też zakończyć powiadomień. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Zamknij szczegóły</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Notatki projektowe</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Warunki ukończenia</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Szczegóły i notatki przeniesiono do magazynu</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Szczegóły i notatki usunięto</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decyzja</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Otwórz decyzję</value></data>
@@ -1235,17 +1237,18 @@ Chcę to skonfigurować</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Przenieś do NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Przenieś na Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Dane starsze niż ustawiony okres zostaną usunięte. Nie można ich odzyskać.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Dane starsze niż ustawiony okres zostaną skopiowane do miejsca przechowywania, sprawdzone, a potem usunięte z tego serwera. Pobrane biblioteki i wygenerowane pliki zostaną usunięte bez kopiowania. Każdy, kto ma dostęp do miejsca przechowywania, może odczytać jego zawartość. Ta kopia może być jedyną kopią zapasową.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Dane starsze niż ustawiony okres zostaną skopiowane do miejsca przechowywania, sprawdzone, a potem usunięte z tego serwera. Pobrane biblioteki i wygenerowane pliki zostaną usunięte bez kopiowania. Każdy, kto ma dostęp do miejsca przechowywania, może odczytać jego zawartość. Ta kopia może być jedyną kopią zapasową. Kopiowane są tam także zapisy audytu uwierzytelniania (wywołujący, nazwy elementów, foldery, ścieżki API; bez tajnych wartości).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Historia starych rozmów nie będzie już wyświetlana.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nieużywane foldery robocze zostaną przeniesione do miejsca przechowywania. Bot przywróci je w razie potrzeby.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Niczego nie usunięto. Powód: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Niczego nie usunięto. Powód: {0}. Zapisy audytu uwierzytelniania i tak wygasają po 90 dniach.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nic nie zostanie usunięte, dopóki nie wybierzesz metody i nie zachowasz.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Okres przechowywania</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Historia rozmów</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Foldery robocze</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Rejestry działań AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Biblioteki i wygenerowane pliki</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Wykres planu</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Ukończone plany</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Z ukończonych planów starszych niż ten okres usuwane są szczegóły i notatki; tytuły i daty zostają. Kopia w historii Git diagramu pozostaje.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dni</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Nigdy</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Serwer</value></data>

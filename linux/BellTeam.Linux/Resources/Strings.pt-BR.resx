@@ -381,6 +381,8 @@ Também não foi possível encerrar as notificações. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Fechar detalhes</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Notas de design</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Critérios de conclusão</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Os detalhes e as notas foram movidos para o armazenamento</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Os detalhes e as notas foram excluídos</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Aprovação</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Abrir aprovação</value></data>
@@ -1235,17 +1237,18 @@ Quero configurar isto</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Mover para NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Mover para Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Os dados mais antigos serão excluídos. Não será possível recuperá-los.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Os dados mais antigos serão copiados para o destino e, após a verificação, excluídos deste servidor. Bibliotecas baixadas e arquivos gerados serão excluídos sem cópia. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser o único backup.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Os dados mais antigos serão copiados para o destino e, após a verificação, excluídos deste servidor. Bibliotecas baixadas e arquivos gerados serão excluídos sem cópia. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser o único backup. Os registros de auditoria de autenticação (chamadores, nomes de itens, pastas, caminhos de API; nenhum valor secreto) também são copiados para lá.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>O histórico de conversas antigas não será mais exibido.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Pastas de trabalho sem uso serão movidas para o destino. O Bot as restaurará quando necessário.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi excluído. Motivo: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi excluído. Motivo: {0}. Os registros de auditoria de autenticação continuam expirando após 90 dias.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nada é apagado até você escolher um método e salvar.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Período de retenção</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Histórico de conversas</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Pastas de trabalho</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Registros de execução da AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Bibliotecas e arquivos gerados</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Plano</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Planos concluídos</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Os detalhes e as notas dos planos concluídos mais antigos que o período são removidos; títulos e datas permanecem. A cópia no histórico do Git de um diagrama continua.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dias</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Nunca</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>

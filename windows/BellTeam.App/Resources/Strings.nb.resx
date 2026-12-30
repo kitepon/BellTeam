@@ -355,6 +355,8 @@ Kunne heller ikke avslutte varslingen. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Vedtak</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Åpne vedtak</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Detaljer og notater er slettet</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Detaljer og notater er flyttet til arkivet</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Tre</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Logg {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Verktøy</value></data>
@@ -1233,10 +1235,11 @@ Jeg vil sette opp dette</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dager</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Uten tidsgrense</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Data som er eldre enn lagringstiden, slettes. Dette kan ikke angres.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data som er eldre enn lagringstiden, kopieres til lagringsstedet. Når kopien er kontrollert, slettes dataene fra denne serveren. Nedlastede biblioteker og genererte filer slettes uten å kopieres. Alle med tilgang til lagringsstedet kan lese innholdet. Kopien der kan bli den eneste gjenværende kopien.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data som er eldre enn den angitte perioden, kopieres til lagringsstedet og slettes fra denne serveren etter kontroll. Nedlastede biblioteker og genererte filer slettes uten å kopieres. Alle med tilgang til lagringsstedet kan lese innholdet. Kopien der kan bli den eneste sikkerhetskopien. Revisjonslogger for autentisering (hvem som kalte opp, feltnavn, mapper og API-stier, uten hemmelige verdier) kopieres også til lagringsstedet.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Gamle samtaler vises ikke lenger på skjermen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrukte arbeidsmapper flyttes til lagringsstedet. Boten henter dem tilbake ved behov.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Ingenting er slettet. Årsak: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Detaljer og notater fjernes fra fullførte oppgaver når perioden er utløpt. Tittel og dato beholdes. Kopier i planens Git-historikk beholdes.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Ingenting er slettet. Årsak: {0}. Revisjonslogger for autentisering slettes likevel etter 90 dager.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Lagre</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-innstillinger</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>การตัดสินใจ</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>เปิดรายการตัดสินใจ</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>ลบรายละเอียดและบันทึกแล้ว</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>ย้ายรายละเอียดและบันทึกไปยังที่จัดเก็บแล้ว</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>ผังต้นไม้</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>ประวัติ {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>เครื่องมือ</value></data>
@@ -1233,10 +1235,11 @@
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} วัน</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ไม่มีกำหนด</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>ข้อมูลที่เกินระยะเวลาจะถูกลบและกู้คืนไม่ได้</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>ข้อมูลที่เกินระยะเวลาจะถูกคัดลอกไปยังปลายทางและตรวจสอบก่อนลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและไฟล์ที่สร้างขึ้นจะถูกลบโดยไม่คัดลอก ผู้ที่เข้าถึงปลายทางได้จะอ่านข้อมูลได้ สำเนาที่ปลายทางอาจเป็นสำเนาเดียวที่เหลืออยู่</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาที่กำหนดจะถูกคัดลอกไปยังปลายทาง ตรวจสอบแล้วจึงลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและไฟล์ที่สร้างขึ้นจะถูกลบโดยไม่คัดลอก ผู้ที่เปิดปลายทางได้จะอ่านข้อมูลได้ สำเนาที่ปลายทางอาจเป็นสำเนาสำรองเพียงชุดเดียว บันทึกการตรวจสอบการยืนยันตัวตน (ผู้เรียก ชื่อรายการ โฟลเดอร์ และเส้นทาง API ไม่รวมค่าลับ) จะถูกคัดลอกไปยังปลายทางด้วย</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ประวัติการสนทนาเก่าจะไม่แสดงบนหน้าจออีก</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>โฟลเดอร์ทำงานที่ไม่ได้ใช้จะถูกย้ายไปยังปลายทาง เมื่อจำเป็น Bot จะย้ายกลับมา</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>ไม่ได้ลบข้อมูลใด ๆ เหตุผล: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>งานที่เสร็จแล้วและพ้นระยะเวลาที่กำหนดจะถูกนำรายละเอียดและบันทึกออก ชื่อและวันที่จะยังคงอยู่ รวมถึงสำเนาในประวัติ Git ของแผนภูมิ</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ยังไม่ได้ลบข้อมูลใด ๆ เหตุผล: {0} อย่างไรก็ตาม บันทึกการตรวจสอบการยืนยันตัวตนจะถูกลบเมื่อครบ 90 วัน</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>บันทึก</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>การตั้งค่า NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>เซิร์ฟเวอร์</value></data>

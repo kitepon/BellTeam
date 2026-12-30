@@ -381,6 +381,8 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Zapri podrobnosti</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Opombe zasnove</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Pogoji dokončanja</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Podrobnosti in opombe so premaknjene v shrambo</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Podrobnosti in opombe so izbrisane</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Odobritev</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Odpri odobritev</value></data>
@@ -1235,17 +1237,18 @@ To želim nastaviti</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Premakni v NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Premakni v Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Podatki, starejši od obdobja, bodo izbrisani. Tega ni mogoče razveljaviti.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Podatki, starejši od obdobja, se kopirajo na mesto hrambe in po preverjanju izbrišejo s tega strežnika. Prenesene knjižnice in ustvarjeni izdelki se izbrišejo brez kopiranja. Kdor lahko odpre mesto hrambe, lahko prebere vsebino. Kopija na mestu hrambe je lahko edina varnostna kopija.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Podatki, starejši od obdobja, se kopirajo na mesto hrambe in po preverjanju izbrišejo s tega strežnika. Prenesene knjižnice in ustvarjeni izdelki se izbrišejo brez kopiranja. Kdor lahko odpre mesto hrambe, lahko prebere vsebino. Kopija na mestu hrambe je lahko edina varnostna kopija. Tja se kopirajo tudi revizijski zapisi preverjanja pristnosti (klicatelji, imena elementov, mape, poti API; brez skrivnih vrednosti).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Zgodovina starih pogovorov ne bo več prikazana.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Neuporabljene delovne mape bodo premaknjene na mesto hrambe. Bot jih po potrebi vrne.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič ni bilo izbrisano. Razlog: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič ni bilo izbrisano. Razlog: {0}. Revizijski zapisi preverjanja pristnosti kljub temu potečejo po 90 dneh.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Dokler ne izberete načina in shranite, se nič ne izbriše.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Obdobje hrambe</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Zgodovina pogovorov</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Delovne mape</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Zapisi izvajanja AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Knjižnice in ustvarjeni izdelki</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Načrt</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Dokončani načrti</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Dokončanim načrtom, starejšim od obdobja, se odstranijo podrobnosti in opombe; naslovi in datumi ostanejo. Kopija v zgodovini Git diagrama ostane.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dni</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Nikoli</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Strežnik</value></data>

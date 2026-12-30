@@ -355,6 +355,8 @@ Ukončení oznámení se také nezdařilo. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Rozhodnutí</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Otevřít rozhodnutí</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Podrobnosti a poznámky byly smazány</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Podrobnosti a poznámky byly přesunuty do úložiště</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Strom</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historie {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Nástroj</value></data>
@@ -1233,10 +1235,11 @@ Chci to nastavit</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dní</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Bez omezení</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Data starší než zadaná doba se smažou. Tuto akci nelze vrátit zpět.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data starší než zadaná doba se zkopírují do cílového úložiště a po ověření se z tohoto serveru smažou. Stažené knihovny a vygenerované soubory se smažou bez kopírování. Obsah si může přečíst každý, kdo má k úložišti přístup. Kopie v úložišti může být jedinou zálohou.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data starší než zvolená doba se zkopírují do cílového úložiště a po ověření se z tohoto serveru smažou. Stažené knihovny a vygenerované soubory se smažou bez kopírování. Každý, kdo má k úložišti přístup, může číst jeho obsah. Kopie v úložišti může být jedinou zálohou. Do úložiště se zkopírují i auditní záznamy ověřování (volající, název položky, složka a cesta API, bez tajných hodnot).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Starší historie konverzací se už nebude zobrazovat.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nepoužívané pracovní složky se přesunou do cílového úložiště. V případě potřeby je Bot vrátí zpět.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nic se nesmazalo. Důvod: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Po uplynutí lhůty se u dokončených úkolů odstraní podrobnosti a poznámky. Název a datum zůstanou zachovány. Kopie v historii Git grafu zůstanou zachovány.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nic se nesmazalo. Důvod: {0}. Auditní záznamy ověřování se však po 90 dnech smažou.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Uložit</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Nastavení NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

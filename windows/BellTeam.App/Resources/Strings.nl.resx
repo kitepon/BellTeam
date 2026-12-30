@@ -355,6 +355,8 @@ Meldingen afsluiten is ook mislukt. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Besluit</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Besluit openen</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Details en notities zijn verwijderd</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Details en notities zijn naar het archief verplaatst</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Boom</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historie {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Tool</value></data>
@@ -1233,10 +1235,11 @@ Dit wil ik instellen</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dagen</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Onbeperkt</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Gegevens ouder dan de bewaartermijn worden definitief verwijderd.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Gegevens ouder dan de bewaartermijn worden naar de opslaglocatie gekopieerd en na controle van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden zonder kopie verwijderd. Iedereen met toegang tot de opslaglocatie kan de inhoud lezen. De kopie op de opslaglocatie kan de enige resterende kopie zijn.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Gegevens ouder dan de bewaartermijn worden naar de opslaglocatie gekopieerd, gecontroleerd en daarna van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden zonder kopie verwijderd. Iedereen met toegang tot de opslaglocatie kan de inhoud lezen. De kopie daar kan de enige reservekopie zijn. Ook de auditlogboeken voor authenticatie worden naar de opslaglocatie gekopieerd (aanroeper, itemnaam, map en API-pad, zonder geheime waarden).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Oude chatgeschiedenis wordt niet meer weergegeven.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ongebruikte werkmappen worden naar de opslaglocatie verplaatst. De Bot zet ze zo nodig terug.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Niets verwijderd. Reden: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Na de bewaartermijn worden details en notities van voltooide taken verwijderd. Titels en datums blijven bewaard, net als kopieën in de Git-geschiedenis van het schema.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Er is niets verwijderd. Reden: {0}. De auditlogboeken voor authenticatie worden wel na 90 dagen verwijderd.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Opslaan</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-instellingen</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

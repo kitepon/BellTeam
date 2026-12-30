@@ -1,0 +1,48 @@
+// docs/architecture/modules/runtime/data-retention.md "transcripts". The server side of the `transcripts` data owner: it asks Aiterm
+// which conversations seats hold; transcripts-seat.mjs reads and removes the records, as the seat user.
+import { fileURLToPath } from 'node:url'
+import { runtimeHome } from '../runtime-home.mjs'
+import { createSeatProcessRunner } from '../seat-process.mjs'
+import { seatAccess, tarStream } from './work-folders.mjs'
+
+const WORKER = fileURLToPath(new URL('./transcripts-seat.mjs', import.meta.url))
+const failure = code => Object.assign(new Error(code), { code })
+// The records are under the shared HOME, so the seat user's command runs there, not in one Bot's project.
+export const transcriptSeat = {
+  call: async (home, request) => JSON.parse((await createSeatProcessRunner(home, { environment: 'base' })(process.execPath, [WORKER], { input: JSON.stringify(request) })).stdout),
+  spawn: seatAccess.spawn,
+}
+
+export function createTranscriptsRetention({ root, aiterm, home = runtimeHome(), seat = transcriptSeat }) {
+  const listed = new Map()
+  // Conversations of running, hibernated and vanished seats. A record Aiterm cannot read may hold any of them: nothing is removed then.
+  async function held() {
+    const list = (await aiterm.call('pty_list', { include: ['vanished'] })).structuredContent
+    if (!Array.isArray(list?.sessions) || !Array.isArray(list.unreadable_sessions) || list.unreadable_sessions.length) throw failure('RETENTION_SEATS_UNREADABLE')
+    return list.sessions.flatMap(row => row.vendor_session_id ? [row.vendor_session_id] : [])
+  }
+  return {
+    kind: 'transcripts',
+    // Claude deletes its own sessions after 30 days unless told otherwise.
+    async prepare({ mode, days }) {
+      await seat.call(home, { op: 'claudeCleanup', home, keep: mode === 'move' || days.transcripts === 'never' || days.transcripts > 30 })
+    },
+    async list({ before }) {
+      listed.clear()
+      const { items } = await seat.call(home, { op: 'list', home, root, before: before.getTime(), held: await held() })
+      return items.map(item => {
+        const id = `${item.harness}#${item.id}`
+        listed.set(id, { ...item, before: before.getTime() })
+        return { item_id: id }
+      })
+    },
+    async export(itemId) {
+      const item = listed.get(itemId)
+      const { proof, files } = await seat.call(home, { op: 'describe', home, item })
+      return { name: `${item.id}.tar.zst`, stream: tarStream(seat, home, home, files), proof }
+    },
+    async remove(itemId, { proof }) {
+      return (await seat.call(home, { op: 'remove', home, item: listed.get(itemId), proof })).outcome
+    },
+  }
+}

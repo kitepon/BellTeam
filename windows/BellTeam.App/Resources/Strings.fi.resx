@@ -355,6 +355,8 @@ Myös ilmoitusten lopetus epäonnistui. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Päätös</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Avaa päätös</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Tiedot ja muistiinpanot poistettu</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Tiedot ja muistiinpanot siirretty arkistoon</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Puu</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historia {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Työkalu</value></data>
@@ -1233,10 +1235,11 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} pv</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Ei aikarajaa</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Säilytysajan ylittäneet tiedot poistetaan. Poistoa ei voi kumota.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Säilytysajan ylittäneet tiedot kopioidaan kohteeseen ja poistetaan tältä palvelimelta, kun kopio on tarkistettu. Ladatut kirjastot ja tuotokset poistetaan kopioimatta. Kaikki, joilla on pääsy kohteeseen, voivat lukea sen sisällön. Kohteessa oleva kopio voi jäädä ainoaksi kappaleeksi.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Säilytysajan ylittäneet tiedot kopioidaan tallennuskohteeseen ja poistetaan tältä palvelimelta, kun kopio on tarkistettu. Ladatut kirjastot ja luodut tiedostot poistetaan kopioimatta. Kaikki, joilla on pääsy tallennuskohteeseen, voivat lukea sen sisällön. Kohteeseen tallennettu kopio voi jäädä ainoaksi varmuuskopioksi. Myös tunnistautumisen tarkastuslokit kopioidaan kohteeseen (kutsuja, kohteen nimi, kansio ja API-polku, ei salaisia arvoja).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Vanha keskusteluhistoria ei enää näy näytöllä.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Käyttämättömät työkansiot siirretään kohteeseen. Bot palauttaa ne tarvittaessa.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Mitään ei poistettu. Syy: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Säilytysajan päätyttyä valmiiden tehtävien tiedot ja muistiinpanot poistetaan. Otsikko ja päivämäärä säilyvät. Myös kaavion Git-historiassa olevat kopiot säilyvät.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Mitään ei poistettu. Syy: {0}. Tunnistautumisen tarkastuslokit poistetaan kuitenkin 90 päivän kuluttua.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Tallenna</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-asetukset</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Palvelin</value></data>

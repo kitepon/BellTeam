@@ -26,7 +26,7 @@ public sealed class RetentionViewTests
                     if (request.Method == HttpMethod.Put) { sent.Add(await request.Content!.ReadAsStringAsync(token)); return StubHandler.Json("""{"policy":{"version":1,"mode":"delete","destination":null,"days":{"chat":90}}}"""); }
                     // A saved destination this server does not offer: nothing may be preselected.
                     return StubHandler.Json(sent.Count == 0
-                        ? """{"policy":{"version":1,"mode":"move","destination":"drive","days":{"chat":90}},"destinations":{"nas":{"ready":false,"reason":"not_configured"}},"lastRun":null,"waiting":null}"""
+                        ? """{"policy":{"version":1,"mode":"move","destination":"drive","days":{"chat":90,"lattice":90}},"destinations":{"nas":{"ready":false,"reason":"not_configured"}},"lastRun":null,"waiting":null}"""
                         : """{"policy":{"version":1,"mode":"delete","destination":null,"days":{"chat":90}},"destinations":{},"lastRun":null,"waiting":null}""");
                 }
                 return StubHandler.Json(path switch { "/api/session" => """{"authenticated":true,"authMode":"local"}""", "/api/bots" => ApiTests.Bots, "/api/queue" => ApiTests.EmptyQueue, "/api/rooms" => ApiTests.Rooms, "/api/owner" => ApiTests.Owner, _ => ApiTests.Page });
@@ -37,6 +37,7 @@ public sealed class RetentionViewTests
             Await(view.ReadAsync(reset: true));
             Button Save() => Descendants<Button>(view).Single(button => button.Content as string == "保存");
             Assert.True(offered);
+            Assert.Contains(Descendants<TextBlock>(view), note => note.Text.StartsWith("期間を過ぎた完了済みの工程", StringComparison.Ordinal));
             Assert.All(Descendants<RadioButton>(view), choice => Assert.False(choice.IsChecked));
             Assert.False(Save().IsEnabled);
 
@@ -45,7 +46,7 @@ public sealed class RetentionViewTests
             Save().RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
             var until = DateTime.UtcNow.AddSeconds(5);
             while (sent.Count == 0 || !Save().IsEnabled) { if (DateTime.UtcNow > until) throw new TimeoutException(); Pump(); Thread.Sleep(1); }
-            Assert.Equal("""{"version":1,"mode":"delete","destination":null,"days":{"chat":90}}""", Assert.Single(sent));
+            Assert.Equal("""{"version":1,"mode":"delete","destination":null,"days":{"chat":90,"lattice":90}}""", Assert.Single(sent));
 
             routes = false;
             Await(view.ReadAsync(reset: false));

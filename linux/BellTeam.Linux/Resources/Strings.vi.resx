@@ -381,6 +381,8 @@ Cũng không thể hoàn tất việc dừng thông báo. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Đóng chi tiết</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Ghi chú thiết kế</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Điều kiện hoàn tất</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Chi tiết và ghi chú đã được chuyển vào nơi lưu trữ</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Chi tiết và ghi chú đã bị xóa</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Phê duyệt</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Mở phê duyệt</value></data>
@@ -1235,17 +1237,18 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Chuyển sang NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Chuyển sang Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Dữ liệu quá thời hạn sẽ bị xóa và không thể khôi phục.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Dữ liệu quá thời hạn sẽ được sao chép tới nơi lưu, xác minh rồi xóa khỏi máy chủ này. Thư viện đã tải và sản phẩm tạo ra sẽ bị xóa mà không sao chép. Người truy cập được nơi lưu có thể đọc nội dung. Bản sao tại nơi lưu có thể là bản dự phòng duy nhất.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Dữ liệu quá thời hạn sẽ được sao chép tới nơi lưu, xác minh rồi xóa khỏi máy chủ này. Thư viện đã tải và sản phẩm tạo ra sẽ bị xóa mà không sao chép. Người truy cập được nơi lưu có thể đọc nội dung. Bản sao tại nơi lưu có thể là bản dự phòng duy nhất. Bản ghi kiểm tra xác thực (bên gọi, tên mục, thư mục, đường dẫn API; không có giá trị bí mật) cũng được sao chép sang đó.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Lịch sử trò chuyện cũ sẽ không còn hiển thị.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Thư mục làm việc không dùng sẽ được chuyển tới nơi lưu. Bot sẽ khôi phục khi cần.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Chưa xóa gì. Lý do: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Chưa xóa gì. Lý do: {0}. Bản ghi kiểm tra xác thực vẫn hết hạn sau 90 ngày.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Sẽ không xóa gì cho đến khi bạn chọn cách xử lý và lưu.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Thời hạn lưu</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Lịch sử trò chuyện</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Thư mục làm việc</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Nhật ký chạy AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Thư viện và sản phẩm tạo ra</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Biểu đồ</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Kế hoạch đã hoàn thành</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Chi tiết và ghi chú của kế hoạch đã hoàn thành cũ hơn thời hạn sẽ bị gỡ; tiêu đề và ngày vẫn còn. Bản sao trong lịch sử Git của biểu đồ vẫn được giữ.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} ngày</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Không bao giờ</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Máy chủ</value></data>

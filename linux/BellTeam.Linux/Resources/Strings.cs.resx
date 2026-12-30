@@ -381,6 +381,8 @@ Nepodařilo se ani dokončit ukončení oznámení. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Zavřít podrobnosti</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Poznámky k návrhu</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Podmínky dokončení</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Podrobnosti a poznámky byly přesunuty do úložiště</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Podrobnosti a poznámky byly smazány</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Schválení</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Otevřít schválení</value></data>
@@ -1235,17 +1237,18 @@ Chci to nastavit</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Přesunout na NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Přesunout na Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Data starší než daná doba budou nevratně smazána.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Data starší než daná doba se zkopírují do úložiště, ověří a poté smažou z tohoto serveru. Stažené knihovny a výstupy se smažou bez kopírování. Každý s přístupem k úložišti může číst jejich obsah. Kopie v úložišti může být jedinou zálohou.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Data starší než daná doba se zkopírují do úložiště, ověří a poté smažou z tohoto serveru. Stažené knihovny a výstupy se smažou bez kopírování. Každý s přístupem k úložišti může číst jejich obsah. Kopie v úložišti může být jedinou zálohou. Kopírují se tam i auditní záznamy ověřování (volající, názvy položek, složky, cesty API; žádné tajné hodnoty).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Historie starých konverzací se už nebude zobrazovat.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nepoužívané pracovní složky se přesunou do úložiště. Bot je v případě potřeby vrátí.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nic nebylo smazáno. Důvod: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nic nebylo smazáno. Důvod: {0}. Auditní záznamy ověřování však i tak po 90 dnech zanikají.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Dokud nevyberete způsob a neuložíte ho, nic se nesmaže.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Doba uchování</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Historie konverzací</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Pracovní složky</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Záznamy spuštění AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Knihovny a výstupy</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Plán úloh</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Dokončené plány</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>U dokončených plánů starších než doba uchování se odstraní podrobnosti a poznámky; názvy a data zůstanou. Kopie v historii Gitu daného plánu zůstane.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dní</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Nikdy</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>詳細を閉じる</value><comment> | sites: LatticeWindow.cs:725 ShowDetail: SetName() | ja chars: 6</comment></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>設計メモ</value><comment> | sites: LatticeWindow.cs:731 ShowDetail: Section() | ja chars: 4</comment></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>終了条件</value><comment> | sites: LatticeWindow.cs:732 ShowDetail: Section() | ja chars: 4</comment></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>詳細とメモは保管先へ移しました</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>詳細とメモは削除しました</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>決裁</value><comment> | sites: LatticeWindow.cs:736 ShowDetail: Section() | ja chars: 2</comment></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0}（{1}）</value><comment>{0} = decision.Title; {1} = LatticeChart.DecisionStates[decision.Status];  | sites: LatticeWindow.cs:736 ShowDetail: Section() ; MemberFolderView.cs:131 RefreshPicker: new FormOption() | ja chars: 8</comment></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>決裁を開く</value><comment> | sites: LatticeWindow.cs:737 ShowDetail: Action() | ja chars: 5</comment></data>
@@ -1235,17 +1237,18 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NASへ移す</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Driveへ移す</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>期間より古いデータは消します。元に戻せません。</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）も保存先へコピーします。</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>古い会話の履歴は画面に表示されなくなります。</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>何も消していません。理由: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>何も消していません。理由: {0}。ただし認証の監査記録は90日で消えます。</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>方式を選んで保存するまで、何も消しません。</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>保存する期間</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>会話の履歴</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>作業フォルダ</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AIの実行記録</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>ライブラリと生成物</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>工程表</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>完了済みの工程</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0}日</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>しない</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>サーバー</value></data>

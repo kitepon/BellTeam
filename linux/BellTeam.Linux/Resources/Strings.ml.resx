@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>വിശദാംശം അടയ്ക്കുക</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>ഡിസൈൻ കുറിപ്പ്</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>പൂർത്തീകരണ വ്യവസ്ഥകൾ</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>വിശദാംശങ്ങളും കുറിപ്പുകളും സ്റ്റോറേജിലേക്ക് മാറ്റി</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>വിശദാംശങ്ങളും കുറിപ്പുകളും ഇല്ലാതാക്കി</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>അംഗീകാരം</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>അംഗീകാരം തുറക്കുക</value></data>
@@ -1235,17 +1237,18 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS-ലേക്ക് മാറ്റുക</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive-ലേക്ക് മാറ്റുക</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>കാലാവധിയേക്കാൾ പഴയ ഡാറ്റ ഇല്ലാതാക്കും. ഇത് പഴയപടിയാക്കാനാവില്ല.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>കാലാവധിയേക്കാൾ പഴയ ഡാറ്റ ലക്ഷ്യസ്ഥാനത്തേക്ക് പകർത്തി പരിശോധിച്ചശേഷം ഈ സെർവറിൽ നിന്ന് ഇല്ലാതാക്കും. ഡൗൺലോഡ് ചെയ്ത ലൈബ്രറികളും സൃഷ്ടികളും പകർത്താതെ ഇല്ലാതാക്കും. ലക്ഷ്യസ്ഥാനം തുറക്കാനാകുന്നവർക്ക് ഉള്ളടക്കം വായിക്കാം. ലക്ഷ്യസ്ഥാനത്തെ പകർപ്പ് മാത്രമായിരിക്കാം ഏക ബാക്കപ്പ്.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>കാലാവധിയേക്കാൾ പഴയ ഡാറ്റ ലക്ഷ്യസ്ഥാനത്തേക്ക് പകർത്തി പരിശോധിച്ചശേഷം ഈ സെർവറിൽ നിന്ന് ഇല്ലാതാക്കും. ഡൗൺലോഡ് ചെയ്ത ലൈബ്രറികളും സൃഷ്ടികളും പകർത്താതെ ഇല്ലാതാക്കും. ലക്ഷ്യസ്ഥാനം തുറക്കാനാകുന്നവർക്ക് ഉള്ളടക്കം വായിക്കാം. ലക്ഷ്യസ്ഥാനത്തെ പകർപ്പ് മാത്രമായിരിക്കാം ഏക ബാക്കപ്പ്. ഓതന്റിക്കേഷൻ ഓഡിറ്റ് രേഖകളും (വിളിച്ചവർ, ഇനത്തിന്റെ പേരുകൾ, ഫോൾഡറുകൾ, API പാതകൾ; രഹസ്യ മൂല്യങ്ങളില്ല) അവിടേക്ക് പകർത്തുന്നു.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>പഴയ സംഭാഷണ ചരിത്രം ഇനി സ്ക്രീനിൽ കാണിക്കില്ല.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ഉപയോഗിക്കാത്ത വർക്ക് ഫോൾഡറുകൾ ലക്ഷ്യസ്ഥാനത്തേക്ക് മാറ്റും. ആവശ്യമാകുമ്പോൾ Bot അവ തിരികെ കൊണ്ടുവരും.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>ഒന്നും ഇല്ലാതാക്കിയിട്ടില്ല. കാരണം: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ഒന്നും ഇല്ലാതാക്കിയിട്ടില്ല. കാരണം: {0}. എന്നിരുന്നാലും ഓതന്റിക്കേഷൻ ഓഡിറ്റ് രേഖകൾ 90 ദിവസത്തിനു ശേഷം കാലഹരണപ്പെടും.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>നിങ്ങൾ ഒരു രീതി തിരഞ്ഞെടുത്ത് സേവ് ചെയ്യുന്നതുവരെ ഒന്നും ഇല്ലാതാക്കില്ല.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>സൂക്ഷിക്കേണ്ട കാലം</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>സംഭാഷണ ചരിത്രം</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>വർക്ക് ഫോൾഡറുകൾ</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI പ്രവർത്തന രേഖകൾ</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>ലൈബ്രറികളും സൃഷ്ടികളും</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>ചാർട്ട്</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>പൂർത്തിയായ പദ്ധതികൾ</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>കാലാവധിയേക്കാൾ പഴയ പൂർത്തിയായ പദ്ധതികളുടെ വിശദാംശങ്ങളും കുറിപ്പുകളും നീക്കംചെയ്യുന്നു; ശീർഷകങ്ങളും തീയതികളും നിലനിൽക്കും. ചാർട്ടിന്റെ Git ചരിത്രത്തിലെ പകർപ്പ് നിലനിൽക്കും.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} ദിവസം</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ഒരിക്കലുമില്ല</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>സെർവർ</value></data>

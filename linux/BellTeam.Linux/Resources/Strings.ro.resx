@@ -381,6 +381,8 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Închide detaliile</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Note de proiectare</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Condiții finale</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Detaliile și notele au fost mutate în spațiul de stocare</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Detaliile și notele au fost șterse</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decizie</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Deschide decizia</value></data>
@@ -1235,17 +1237,18 @@ Vreau să configurez asta</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Mută pe NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Mută în Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Datele mai vechi decât perioada setată vor fi șterse. Nu pot fi recuperate.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Datele mai vechi decât perioada setată sunt copiate la destinație și, după verificare, șterse de pe acest server. Bibliotecile descărcate și rezultatele generate sunt șterse fără copiere. Oricine poate deschide destinația le poate citi. Copia de la destinație poate fi singura copie de rezervă.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Datele mai vechi decât perioada setată sunt copiate la destinație și, după verificare, șterse de pe acest server. Bibliotecile descărcate și rezultatele generate sunt șterse fără copiere. Oricine poate deschide destinația le poate citi. Copia de la destinație poate fi singura copie de rezervă. Acolo se copiază și înregistrările de audit ale autentificării (apelanți, nume de elemente, foldere, căi API; fără valori secrete).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Istoricul conversațiilor vechi nu va mai apărea pe ecran.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folderele de lucru nefolosite sunt mutate la destinație. Bot le readuce când sunt necesare.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nu s-a șters nimic. Motiv: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nu s-a șters nimic. Motiv: {0}. Înregistrările de audit ale autentificării expiră în continuare după 90 de zile.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nu se șterge nimic până nu alegi o metodă și salvezi.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Perioada de păstrare</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Istoricul conversațiilor</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Foldere de lucru</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Jurnale de execuție AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Biblioteci și rezultate generate</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Plan</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Planuri finalizate</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Din planurile finalizate mai vechi decât perioada se elimină detaliile și notele; titlurile și datele rămân. Copia din istoricul Git al unei diagrame se păstrează.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} zile</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Niciodată</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

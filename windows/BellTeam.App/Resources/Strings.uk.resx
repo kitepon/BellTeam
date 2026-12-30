@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Рішення</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Відкрити рішення</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Деталі й нотатки видалено</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Деталі й нотатки перенесено до сховища</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Дерево</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Історія {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Інструмент</value></data>
@@ -1233,10 +1235,11 @@
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} дн.</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Безстроково</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Дані, старші за цей строк, буде видалено безповоротно.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Дані, старші за цей строк, буде скопійовано до сховища, перевірено й видалено з цього сервера. Завантажені бібліотеки й створені файли буде видалено без копіювання. Усі, хто має доступ до сховища, зможуть прочитати його вміст. Копія у сховищі може залишитися єдиною.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Дані, старші за вказаний строк, копіюються до місця зберігання й після перевірки видаляються з цього сервера. Завантажені бібліотеки та згенеровані файли видаляються без копіювання. Усі, хто має доступ до місця зберігання, можуть читати його вміст. Збережена копія може виявитися єдиною. Туди також копіюються записи аудиту автентифікації (джерело виклику, назва елемента, папка, шлях API, без секретних значень).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Історія старих розмов більше не відображатиметься.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Невикористовувані робочі папки буде переміщено до сховища. За потреби Bot поверне їх.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Нічого не видалено. Причина: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Після завершення строку зберігання деталі й нотатки виконаних завдань вилучаються. Назви й дати залишаються. Копії в історії Git графіка зберігаються.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Нічого не видалено. Причина: {0}. Однак записи аудиту автентифікації видаляються через 90 днів.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Зберегти</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Налаштування NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Сервер</value></data>

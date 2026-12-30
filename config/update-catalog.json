@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-29T20:02:26Z",
-  "expiresAt": "2027-01-05T20:02:26Z",
+  "publishedAt": "2026-12-29T23:55:13Z",
+  "expiresAt": "2027-01-05T23:55:13Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "1f5cc31af612ce1f6e166c78aaea81eb798a8951",
-      "versionId": "sha256:46772768894368ffd3b594dae7affe4f7f4e2ece9269745650d26079b5a09ada",
+      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
+      "versionId": "sha256:2b632614643ea00262ac6d45fb9933179f748c76992e7deafa6b07234523bdd6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:46772768894368ffd3b594dae7affe4f7f4e2ece9269745650d26079b5a09ada"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2b632614643ea00262ac6d45fb9933179f748c76992e7deafa6b07234523bdd6"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -726,20 +726,23 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravityを使うと空の会話が残っていく不具合を直しました（aiterm-mcp 0.70.197）。"
+        "大きな応答を返す端末があると、全席の接続が切れ続ける不具合を直しました（aiterm-mcp 0.70.198）。",
+        "古いデータの整理で、AIの実行記録（Claude Code・Codex・Antigravity）を扱うようにしました。初期設定では30日を過ぎると、削除するか保存先へ移します。",
+        "古いデータの整理で、作り直せるライブラリと生成物（node_modules など）を扱うようにしました。初期設定では、14日間変更のないプロジェクトのものを削除します。どちらの方式でもコピーを残さずに消します。",
+        "削除したデータは元に戻せません。整理は保存期間の設定を保存した場合だけ動きます。設定は「古いデータ」の画面で変えられます。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "1f5cc31af612ce1f6e166c78aaea81eb798a8951",
-      "versionId": "sha256:46772768894368ffd3b594dae7affe4f7f4e2ece9269745650d26079b5a09ada",
+      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
+      "versionId": "sha256:2b632614643ea00262ac6d45fb9933179f748c76992e7deafa6b07234523bdd6",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:46772768894368ffd3b594dae7affe4f7f4e2ece9269745650d26079b5a09ada"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:2b632614643ea00262ac6d45fb9933179f748c76992e7deafa6b07234523bdd6"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -748,13 +751,16 @@
         "containerUpdate": 1
       },
       "changes": [
-        "Antigravityを使うと空の会話が残っていく不具合を直しました（aiterm-mcp 0.70.197）。"
+        "大きな応答を返す端末があると、全席の接続が切れ続ける不具合を直しました（aiterm-mcp 0.70.198）。",
+        "古いデータの整理で、AIの実行記録（Claude Code・Codex・Antigravity）を扱うようにしました。初期設定では30日を過ぎると、削除するか保存先へ移します。",
+        "古いデータの整理で、作り直せるライブラリと生成物（node_modules など）を扱うようにしました。初期設定では、14日間変更のないプロジェクトのものを削除します。どちらの方式でもコピーを残さずに消します。",
+        "削除したデータは元に戻せません。整理は保存期間の設定を保存した場合だけ動きます。設定は「古いデータ」の画面で変えられます。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9",
-      "versionId": "34a0bd332c09d98b9c6a58062b47eeb3bd7c5a99a057f99d71634dd254ce24de",
+      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
+      "versionId": "71775437f19a1aa7e59273d93bab834222c90a56e29822333b6c3280c05c3fa9",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -762,16 +768,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T200209Z/lattice-d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9-linux-amd64.tar.gz",
-          "bytes": 15597016,
-          "sha256": "34a0bd332c09d98b9c6a58062b47eeb3bd7c5a99a057f99d71634dd254ce24de"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235420Z/lattice-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-amd64.tar.gz",
+          "bytes": 15598431,
+          "sha256": "71775437f19a1aa7e59273d93bab834222c90a56e29822333b6c3280c05c3fa9"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T200209Z/lattice-d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "3282b3a61ebae1d1b1e8280af31fb9ce8b752554d51ee3368b8faa080f60bf90"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235420Z/lattice-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10711,
+          "sha256": "ccc0221d48cf85a0f84c07b81cf7fa301dbeacfe74d895f133f948ed601232fb"
         },
-        "signerCommit": "d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9"
+        "signerCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -783,13 +789,13 @@
         }
       },
       "changes": [
-        "工程表の部品（Lattice）を0.140.0にしました。"
+        "動作の変更はありません。本体の版にそろえて作り直しました。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9",
-      "versionId": "916c06d25d9a7f02c73306e4d4a758d9f3e534350fd66f89d5c12aa1b510a9bf",
+      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
+      "versionId": "db788b14f2faddb90713a3a6256e7e01d87cd398d004a6fa7b13d9a67d335e23",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -797,16 +803,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T200209Z/lattice-d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9-linux-arm64.tar.gz",
-          "bytes": 15597016,
-          "sha256": "916c06d25d9a7f02c73306e4d4a758d9f3e534350fd66f89d5c12aa1b510a9bf"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235420Z/lattice-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-arm64.tar.gz",
+          "bytes": 15598431,
+          "sha256": "db788b14f2faddb90713a3a6256e7e01d87cd398d004a6fa7b13d9a67d335e23"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T200209Z/lattice-d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10946,
-          "sha256": "abd7aafc9fa3b6c0132f53f474376264d57bdb739483ffee27b7cbd0298254c1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235420Z/lattice-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10711,
+          "sha256": "9363af03fbf680ad320c880d5554390c51535b5cbafd9754ff54e9ee5f39a36f"
         },
-        "signerCommit": "d3cec3a1d2d7fa453a8ebb9a151ab85e3b0541e9"
+        "signerCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -818,7 +824,7 @@
         }
       },
       "changes": [
-        "工程表の部品（Lattice）を0.140.0にしました。"
+        "動作の変更はありません。本体の版にそろえて作り直しました。"
       ]
     },
     {
@@ -893,8 +899,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "42620ab417661e2b531c09a9b8c7e81fc2405edc",
-      "versionId": "7b15d881efb9f61ff07ee6e2edd35c7065ff8c6b61552625b6183fd9b4f40d12",
+      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
+      "versionId": "a4394f778c358876f27e5953b9d8724b381c8d28b37bbfc391d6224eb5b17445",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -902,16 +908,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T151407Z/auth-mediation-42620ab417661e2b531c09a9b8c7e81fc2405edc-linux-amd64.tar.gz",
-          "bytes": 3771010,
-          "sha256": "7b15d881efb9f61ff07ee6e2edd35c7065ff8c6b61552625b6183fd9b4f40d12"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235451Z/auth-mediation-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-amd64.tar.gz",
+          "bytes": 3772125,
+          "sha256": "a4394f778c358876f27e5953b9d8724b381c8d28b37bbfc391d6224eb5b17445"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T151407Z/auth-mediation-42620ab417661e2b531c09a9b8c7e81fc2405edc-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11078,
-          "sha256": "2343e8d2a9c6eb0104b636859922548ff983a27df84f09e0d0da03255d8e90d3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235451Z/auth-mediation-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11027,
+          "sha256": "243bcc684152d117dd00254aa31fc6109a6e662dd0998ee5b8358103f7cb475c"
         },
-        "signerCommit": "42620ab417661e2b531c09a9b8c7e81fc2405edc"
+        "signerCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -923,13 +929,13 @@
         }
       },
       "changes": [
-        "認証仲介の監査記録を、種類ごとに保存期間を決めて分けるようにしました。増え続けていた1つの大きな記録ファイルは、件数を確かめてから分割します。通常の呼び出し記録は90日（定期確認の成功分は7日）で消え、管理操作の記録は残ります。"
+        "動作の変更はありません。本体の版にそろえて作り直しました。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "42620ab417661e2b531c09a9b8c7e81fc2405edc",
-      "versionId": "5b8ef0b2b84e54271bf0e8b856b6917a33bb49b07c93e56230abac51f75b135c",
+      "sourceCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b",
+      "versionId": "4731ad04ec6bcc40e5dfec1bc7857611c821877afdfff12c5dd4bd918e354bae",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -937,16 +943,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T151407Z/auth-mediation-42620ab417661e2b531c09a9b8c7e81fc2405edc-linux-arm64.tar.gz",
-          "bytes": 3771008,
-          "sha256": "5b8ef0b2b84e54271bf0e8b856b6917a33bb49b07c93e56230abac51f75b135c"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235451Z/auth-mediation-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-arm64.tar.gz",
+          "bytes": 3772125,
+          "sha256": "4731ad04ec6bcc40e5dfec1bc7857611c821877afdfff12c5dd4bd918e354bae"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T151407Z/auth-mediation-42620ab417661e2b531c09a9b8c7e81fc2405edc-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 11027,
-          "sha256": "11969ab2bbe88bd871250f968e9c00dd4ced1c17e3689e402a99959f9124f1cd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261229T235451Z/auth-mediation-96ec2a1a03f78b06bbf030102c1293f592a8d21b-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10792,
+          "sha256": "f98449d203de58628abba3f3db18796061d11ac28c761587a731352a27a09f06"
         },
-        "signerCommit": "42620ab417661e2b531c09a9b8c7e81fc2405edc"
+        "signerCommit": "96ec2a1a03f78b06bbf030102c1293f592a8d21b"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -958,7 +964,7 @@
         }
       },
       "changes": [
-        "認証仲介の監査記録を、種類ごとに保存期間を決めて分けるようにしました。増え続けていた1つの大きな記録ファイルは、件数を確かめてから分割します。通常の呼び出し記録は90日（定期確認の成功分は7日）で消え、管理操作の記録は残ります。"
+        "動作の変更はありません。本体の版にそろえて作り直しました。"
       ]
     }
   ],

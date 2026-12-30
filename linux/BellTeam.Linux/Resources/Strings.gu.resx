@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>વિગતો બંધ કરો</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>ડિઝાઇન નોંધ</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>સમાપ્તિ શરતો</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>વિગતો અને નોંધો સંગ્રહસ્થાનમાં ખસેડવામાં આવી</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>વિગતો અને નોંધો કાઢી નાખવામાં આવી</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>મંજૂરી</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>મંજૂરી ખોલો</value></data>
@@ -1235,17 +1237,18 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS પર ખસેડો</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive પર ખસેડો</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>અવધિ કરતાં જૂનો ડેટા કાઢી નાખવામાં આવશે. તેને પાછો મેળવી શકાશે નહીં.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>અવધિ કરતાં જૂનો ડેટા સંગ્રહ સ્થાને કૉપી કરી, ચકાસ્યા પછી આ સર્વરમાંથી કાઢી નાખવામાં આવશે. ડાઉનલોડ કરેલી લાઇબ્રેરીઓ અને જનરેટ કરેલી સામગ્રી કૉપી કર્યા વિના કાઢી નાખવામાં આવશે. સંગ્રહ સ્થાન ખોલી શકતી કોઈપણ વ્યક્તિ તેની સામગ્રી વાંચી શકે છે. ત્યાંની કૉપી જ એકમાત્ર બૅકઅપ હોઈ શકે છે.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>અવધિ કરતાં જૂનો ડેટા સંગ્રહ સ્થાને કૉપી કરી, ચકાસ્યા પછી આ સર્વરમાંથી કાઢી નાખવામાં આવશે. ડાઉનલોડ કરેલી લાઇબ્રેરીઓ અને જનરેટ કરેલી સામગ્રી કૉપી કર્યા વિના કાઢી નાખવામાં આવશે. સંગ્રહ સ્થાન ખોલી શકતી કોઈપણ વ્યક્તિ તેની સામગ્રી વાંચી શકે છે. ત્યાંની કૉપી જ એકમાત્ર બૅકઅપ હોઈ શકે છે. પ્રમાણીકરણના ઓડિટ રેકોર્ડ (કૉલર, આઇટમના નામ, ફોલ્ડર, API પાથ; કોઈ ગુપ્ત મૂલ્ય નહીં) પણ ત્યાં કૉપિ થાય છે.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>જૂની વાતચીતનો ઇતિહાસ હવે સ્ક્રીન પર દેખાશે નહીં.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ન વપરાતા કાર્ય ફોલ્ડર સંગ્રહ સ્થાને ખસેડવામાં આવશે. જરૂર પડ્યે Bot તેમને પાછાં લાવશે.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>કશું કાઢ્યું નથી. કારણ: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>કશું કાઢ્યું નથી. કારણ: {0}. તેમ છતાં પ્રમાણીકરણના ઓડિટ રેકોર્ડ 90 દિવસ પછી સમાપ્ત થાય છે.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>તમે પદ્ધતિ પસંદ કરીને સેવ ન કરો ત્યાં સુધી કંઈ કાઢી નાખવામાં આવશે નહીં.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>સંગ્રહ અવધિ</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>વાતચીતનો ઇતિહાસ</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>કાર્ય ફોલ્ડર</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI અમલ રેકોર્ડ</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>લાઇબ્રેરીઓ અને જનરેટ કરેલી સામગ્રી</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>ચાર્ટ</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>પૂર્ણ થયેલી યોજનાઓ</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>સમયગાળા કરતાં જૂની પૂર્ણ થયેલી યોજનાઓની વિગતો અને નોંધો દૂર થાય છે; શીર્ષકો અને તારીખો રહે છે. ચાર્ટના Git ઇતિહાસમાંની નકલ રહે છે.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} દિવસ</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ક્યારેય નહીં</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>સર્વર</value></data>

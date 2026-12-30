@@ -355,6 +355,8 @@ Também houve falha ao encerrar as notificações. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decisão</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Ver decisão</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Detalhes e notas excluídos</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Detalhes e notas movidos para o arquivo</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Árvore</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Histórico {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Ferramenta</value></data>
@@ -1233,10 +1235,11 @@ Quero configurar isso</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dias</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Sem prazo</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Os dados anteriores a esse período serão excluídos. Essa ação é irreversível.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Os dados anteriores a esse período serão copiados para o destino e, após a verificação, excluídos deste servidor. Bibliotecas baixadas e arquivos gerados serão excluídos sem cópia. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser a única disponível.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Os dados anteriores ao período serão copiados para o destino e, após verificação, excluídos deste servidor. Bibliotecas baixadas e arquivos gerados serão excluídos sem cópia. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino pode ser a única disponível. Os registros de auditoria de autenticação (origem da chamada, nome do item, pasta e caminho da API, sem valores secretos) também serão copiados para o destino.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>O histórico de conversas antigas deixará de aparecer na tela.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>As pastas de trabalho sem uso serão movidas para o destino. O Bot as restaurará quando necessário.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi excluído. Motivo: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Após o prazo, os detalhes e as notas das tarefas concluídas são removidos. O título e as datas são mantidos, assim como as cópias no histórico do Git do gráfico.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi excluído. Motivo: {0}. Porém, os registros de auditoria de autenticação são excluídos após 90 dias.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Salvar</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Configurações do NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>

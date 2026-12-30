@@ -30,6 +30,7 @@ internal static class LinuxStrings
     public static string Retention_KindTranscripts => Get("Retention_KindTranscripts");
     public static string Retention_KindProjects => Get("Retention_KindProjects");
     public static string Retention_KindLattice => Get("Retention_KindLattice");
+    public static string Retention_LatticeNote => Get("Retention_LatticeNote");
     public static string Retention_Days(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Retention_Days"), a0);
     public static string Retention_Never => Get("Retention_Never");
     public static string Retention_Server => Get("Retention_Server");
@@ -440,6 +441,8 @@ internal static class LinuxStrings
     public static string LatticeWindow_ShowDetail_1 => Get("LatticeWindow_ShowDetail_1");
     public static string LatticeWindow_ShowDetail_2 => Get("LatticeWindow_ShowDetail_2");
     public static string LatticeWindow_ShowDetail_3 => Get("LatticeWindow_ShowDetail_3");
+    public static string LatticeWindow_StoredElsewhere => Get("LatticeWindow_StoredElsewhere");
+    public static string LatticeWindow_StoredDeleted => Get("LatticeWindow_StoredDeleted");
     public static string LatticeWindow_ShowDetail_4 => Get("LatticeWindow_ShowDetail_4");
     public static string LatticeWindow_ShowDetail_5(object? a0, object? a1) => string.Format(CultureInfo.CurrentCulture, Get("LatticeWindow_ShowDetail_5"), a0, a1);
     public static string LatticeWindow_ShowDetail_6 => Get("LatticeWindow_ShowDetail_6");

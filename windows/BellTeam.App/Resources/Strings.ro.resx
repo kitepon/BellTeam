@@ -355,6 +355,8 @@ Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Decizii</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Deschide decizia</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Detaliile și notițele au fost șterse</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Detaliile și notițele au fost mutate în arhivă</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Arbore</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Istoric {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Instrument</value></data>
@@ -1233,10 +1235,11 @@ Vreau să configurez asta</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} zile</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Fără termen</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Datele mai vechi decât perioada stabilită vor fi șterse definitiv.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Datele mai vechi decât perioada stabilită vor fi copiate la destinație, verificate și apoi șterse de pe acest server. Bibliotecile descărcate și fișierele generate vor fi șterse fără a fi copiate. Oricine are acces la destinație poate citi conținutul. Copia de la destinație poate fi singura rămasă.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Datele mai vechi decât perioada stabilită sunt copiate la destinație, verificate, apoi șterse de pe acest server. Bibliotecile descărcate și fișierele generate sunt șterse fără a fi copiate. Oricine are acces la destinație poate citi conținutul. Copia de la destinație poate fi singura copie de rezervă. Se copiază și jurnalele de audit ale autentificării (sursa apelului, numele elementului, folderul și calea API, fără valori secrete).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Istoricul conversațiilor vechi nu va mai fi afișat.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folderele de lucru neutilizate vor fi mutate la destinație. Botul le va readuce când va fi nevoie.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nu s-a șters nimic. Motiv: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>După expirarea perioadei, detaliile și notițele sarcinilor finalizate sunt eliminate. Titlul și datele se păstrează, la fel și copiile din istoricul Git al diagramei.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nu s-a șters nimic. Motiv: {0}. Totuși, jurnalele de audit ale autentificării se șterg după 90 de zile.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Salvează</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Setări NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

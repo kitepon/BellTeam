@@ -46,7 +46,8 @@ public sealed class RetentionViewTests
             var sent = server.Bodies[^1];
             Assert.Equal("move", sent.GetProperty("mode").GetString());
             Assert.Equal("nas", sent.GetProperty("destination").GetString());
-            Assert.Equal(["chat"], sent.GetProperty("days").EnumerateObject().Select(day => day.Name));
+            Assert.True(Contains(LinuxStrings.Retention_KindLattice)); Assert.True(Contains(LinuxStrings.Retention_LatticeNote));
+            Assert.Equal(["chat", "lattice"], sent.GetProperty("days").EnumerateObject().Select(day => day.Name));
         }
         finally { window.Close(); }
 
@@ -71,7 +72,7 @@ public sealed class RetentionViewTests
             var path = request.RequestUri!.AbsolutePath;
             if (request.Content is { } content && path.StartsWith("/api/retention", StringComparison.Ordinal)) Bodies.Add(JsonDocument.Parse(await content.ReadAsStringAsync(token)).RootElement.Clone());
             if (path == "/api/retention")
-                return Json(HttpStatusCode.OK, """{"policy":{"version":1,"mode":"delete","destination":null,"days":{"chat":90}},"destinations":{"nas":{"ready":false,"reason":"not_configured"}},"lastRun":null,"waiting":"no_choice"}""");
+                return Json(HttpStatusCode.OK, """{"policy":{"version":1,"mode":"delete","destination":null,"days":{"chat":90,"lattice":90}},"destinations":{"nas":{"ready":false,"reason":"not_configured"}},"lastRun":null,"waiting":"no_choice"}""");
             if (path == "/api/retention/destination")
                 return ++setups == 1
                     ? Json(HttpStatusCode.UnprocessableEntity, """{"error":"RETENTION_DESTINATION_UNREACHABLE","reason":"auth_failed"}""")

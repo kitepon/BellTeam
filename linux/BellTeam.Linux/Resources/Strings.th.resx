@@ -381,6 +381,8 @@
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>ปิดรายละเอียด</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>บันทึกการออกแบบ</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>เงื่อนไขเสร็จสิ้น</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>ย้ายรายละเอียดและบันทึกไปยังที่จัดเก็บแล้ว</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>ลบรายละเอียดและบันทึกแล้ว</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>การอนุมัติ</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>เปิดการอนุมัติ</value></data>
@@ -1235,17 +1237,18 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>ย้ายไป NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>ย้ายไป Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาจะถูกลบและกู้คืนไม่ได้</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาจะถูกคัดลอกไปยังปลายทาง ตรวจสอบแล้วจึงลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและผลงานที่สร้างจะถูกลบโดยไม่คัดลอก ผู้ที่เปิดปลายทางได้จะอ่านข้อมูลได้ และสำเนาที่ปลายทางอาจเป็นข้อมูลสำรองเพียงชุดเดียว</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาจะถูกคัดลอกไปยังปลายทาง ตรวจสอบแล้วจึงลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและผลงานที่สร้างจะถูกลบโดยไม่คัดลอก ผู้ที่เปิดปลายทางได้จะอ่านข้อมูลได้ และสำเนาที่ปลายทางอาจเป็นข้อมูลสำรองเพียงชุดเดียว บันทึกการตรวจสอบการยืนยันตัวตน (ผู้เรียก ชื่อรายการ โฟลเดอร์ และพาธ API โดยไม่มีค่าลับ) จะถูกคัดลอกไปที่นั่นด้วย</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ประวัติการสนทนาเก่าจะไม่แสดงบนหน้าจออีก</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>โฟลเดอร์งานที่ไม่ได้ใช้จะถูกย้ายไปยังปลายทาง Bot จะนำกลับมาเมื่อจำเป็น</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>ไม่ได้ลบอะไร เหตุผล: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>ไม่ได้ลบอะไร เหตุผล: {0} อย่างไรก็ตาม บันทึกการตรวจสอบการยืนยันตัวตนยังคงหมดอายุหลังจาก 90 วัน</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>จะไม่มีการลบข้อมูลใดจนกว่าคุณจะเลือกวิธีและบันทึก</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>ระยะเวลาเก็บ</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>ประวัติการสนทนา</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>โฟลเดอร์งาน</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>บันทึกการทำงานของ AI</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>ไลบรารีและผลงานที่สร้าง</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>แผนภูมิแผนงาน</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>แผนงานที่เสร็จแล้ว</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>แผนงานที่เสร็จแล้วและเก่ากว่าระยะเวลาจะถูกลบรายละเอียดและบันทึกออก โดยชื่อและวันที่ยังอยู่ สำเนาในประวัติ Git ของแผนภูมิยังคงอยู่</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} วัน</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ไม่ทำ</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>เซิร์ฟเวอร์</value></data>

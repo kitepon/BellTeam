@@ -355,6 +355,8 @@ Gagal juga menuntaskan penghentian notifikasi. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Keputusan</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Buka keputusan</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Detail dan catatan telah dihapus</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Detail dan catatan telah dipindahkan ke arsip</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Pohon</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Riwayat {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Alat</value></data>
@@ -1233,10 +1235,11 @@ Mau siapkan ini</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} hari</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Tanpa batas</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Data yang melewati masa simpan akan dihapus. Tindakan ini tidak dapat dibatalkan.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melewati masa simpan akan disalin ke lokasi tujuan, lalu dihapus dari server ini setelah salinan diverifikasi. Pustaka unduhan dan berkas hasil akan dihapus tanpa disalin. Siapa pun yang dapat mengakses lokasi tujuan bisa membaca isinya. Salinan di lokasi tujuan mungkin menjadi satu-satunya cadangan.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melewati masa simpan akan disalin ke lokasi tujuan, diverifikasi, lalu dihapus dari server ini. Pustaka yang diunduh dan berkas hasil proses akan dihapus tanpa disalin. Siapa pun yang bisa mengakses lokasi tujuan dapat membaca isinya. Salinan di lokasi tujuan mungkin menjadi satu-satunya cadangan. Log audit autentikasi (pemanggil, nama item, folder, dan jalur API, tanpa nilai rahasia) juga akan disalin ke lokasi tujuan.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Riwayat percakapan lama tidak akan ditampilkan lagi.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindahkan ke lokasi tujuan. Bot akan mengembalikannya saat diperlukan.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Tidak ada yang dihapus. Alasan: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Setelah masa simpan berakhir, detail dan catatan tugas yang selesai akan dihapus. Judul dan tanggal tetap ada. Salinan dalam riwayat Git bagan tetap tersimpan.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Tidak ada data yang dihapus. Alasan: {0}. Namun, log audit autentikasi akan dihapus setelah 90 hari.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Simpan</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Pengaturan NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

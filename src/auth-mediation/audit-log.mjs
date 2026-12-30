@@ -1,6 +1,6 @@
 // Audit files (F28): the only owner of state/auth-mediation/audit/. One file per retention class and written day; expiry unlinks or skips whole files.
 import { createReadStream, createWriteStream } from 'node:fs'
-import { appendFile, mkdir, open, readdir, rename, stat, unlink } from 'node:fs/promises'
+import { appendFile, mkdir, open, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pipeline } from 'node:stream'
 import { pipeline as copy } from 'node:stream/promises'
@@ -10,6 +10,9 @@ const DAY = 86400000, KEEP = { poll: 7, request: 90 }, GZIP_AFTER = 7
 const PERMANENT_VIA = ['admin', 'direct-entry'], PERMANENT_OUTCOME = ['rotated', 'rotation-failed']
 const FILE = /^(?:permanent|(request|poll)-(\d{4}-\d{2}-\d{2}))(?:\.import-(\d+))?\.jsonl(\.gz)?$/u
 const SOURCE = /^import-(\d+)\.source$/u
+// An item of the retention archive port: a request file without its .jsonl[.gz]. Its marker is ITEM.archived.
+export const AUDIT_ITEM = /^request-(\d{4}-\d{2}-\d{2})(?:\.import-\d+)?$/u
+const MARKER = '.archived', CHUNK = 256 << 10
 const dayOf = ms => new Date(ms).toISOString().slice(0, 10)
 const age = (today, day) => (Date.parse(today) - Date.parse(day)) / DAY
 
@@ -135,6 +138,11 @@ export function createAuditLog({ legacyPath, now = () => new Date(), report = li
     for (const name of names) {
       halt()
       try {
+        if (name.endsWith(MARKER)) { // by the day in its own name, so no crash or rollback leaves one behind
+          const item = AUDIT_ITEM.exec(name.slice(0, -MARKER.length))
+          if (item && age(today, item[1]) > KEEP.request) await unlink(at(name))
+          continue
+        }
         const temp = name.endsWith('.tmp'), match = FILE.exec(temp ? name.replace(/(\.gz)?\.tmp$/u, '') : name)
         if (!match) continue
         const [, cls, written, stamp, gz] = match
@@ -229,5 +237,40 @@ export function createAuditLog({ legacyPath, now = () => new Date(), report = li
     }
   }
 
-  return { append, read, maintain, stop: () => stop.abort() }
+  // Retention archive port (README): offers closed request files and remembers which were copied; it removes nothing.
+  async function offered() {
+    await written
+    const names = new Set(await list(dir)), today = dayOf(now()), files = new Map() // item_id -> file name
+    for (const name of names) {
+      const [, cls, day, stamp, gz] = FILE.exec(name) ?? []
+      if (cls !== 'request' || stamp && names.has(`import-${stamp}.source`) || !gz && names.has(name + '.gz')) continue
+      // Past GZIP_AFTER so the compressed file is what gets copied; age, not the name, so a file that fails to compress is still offered.
+      if (age(today, day) > GZIP_AFTER && age(today, day) <= KEEP.request) files.set(name.replace(/\.jsonl(\.gz)?$/u, ''), name)
+    }
+    return { names, files }
+  }
+  async function retentionList() {
+    const { names, files } = await offered()
+    return { items: [...files.keys()].filter(item => !names.has(item + MARKER)).sort().map(item_id => ({ item_id })) }
+  }
+  async function retentionRead({ item_id, offset, name }) {
+    const file = (await offered()).files.get(item_id)
+    // A later chunk of another file (gzip finished in between) would mix two encodings in one copy.
+    if (!file || offset > 0 && file !== name) throw Object.assign(new Error('item changed'), { code: 'AUDIT_ITEM_CHANGED' })
+    const handle = await open(at(file), 'r')
+    try {
+      const { size } = await handle.stat(), buffer = Buffer.alloc(Math.max(0, Math.min(CHUNK, size - offset)))
+      const { bytesRead } = await handle.read(buffer, 0, buffer.length, offset)
+      return { name: file, bytes: size, data: buffer.subarray(0, bytesRead).toString('base64'), eof: offset + bytesRead >= size }
+    } finally { await handle.close() }
+  }
+  async function retentionArchived({ item_id, name, bytes }) {
+    const file = (await offered()).files.get(item_id)
+    if (!file) return { outcome: 'gone' }
+    if (file !== name || (await stat(at(file))).size !== bytes) return { outcome: 'changed' }
+    await writeFile(at(item_id + MARKER), '', { mode: 0o600 })
+    return { outcome: 'archived' }
+  }
+
+  return { append, read, maintain, retentionList, retentionRead, retentionArchived, stop: () => stop.abort() }
 }

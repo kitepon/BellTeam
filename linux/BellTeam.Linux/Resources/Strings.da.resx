@@ -381,6 +381,8 @@ Afslutning af notifikationer kunne heller ikke fuldføres. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Luk detaljer</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Designnotat</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Slutkriterier</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Detaljer og noter er flyttet til lageret</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Detaljer og noter er slettet</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Godkendelse</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Åbn godkendelse</value></data>
@@ -1235,17 +1237,18 @@ Jeg vil konfigurere dette</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Flyt til NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Flyt til Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Data ældre end perioden slettes. Det kan ikke fortrydes.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Data ældre end perioden kopieres til destinationen, kontrolleres og slettes derefter fra denne server. Downloadede biblioteker og genererede filer slettes uden at blive kopieret. Alle med adgang til destinationen kan læse indholdet. Kopien på destinationen kan være den eneste sikkerhedskopi.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Data ældre end perioden kopieres til destinationen, kontrolleres og slettes derefter fra denne server. Downloadede biblioteker og genererede filer slettes uden at blive kopieret. Alle med adgang til destinationen kan læse indholdet. Kopien på destinationen kan være den eneste sikkerhedskopi. Revisionsposterne for godkendelse (kaldere, elementnavne, mapper, API-stier; ingen hemmelige værdier) kopieres også dertil.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Gamle samtaler vises ikke længere på skærmen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrugte arbejdsmapper flyttes til destinationen. En Bot henter dem tilbage ved behov.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Intet er slettet. Årsag: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Intet er slettet. Årsag: {0}. Revisionsposter for godkendelse udløber dog stadig efter 90 dage.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Intet slettes, før du vælger en metode og gemmer.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Opbevaringsperiode</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Samtalehistorik</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Arbejdsmapper</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI-kørselslog</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Biblioteker og genererede filer</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Plandiagram</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Afsluttede planer</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Detaljer og noter fjernes fra afsluttede planer, der er ældre end perioden; titler og datoer bliver. En kopi i et diagrams Git-historik bevares.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dage</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Aldrig</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

@@ -355,6 +355,8 @@ Impossible aussi de terminer l’arrêt des notifications. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Décision</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Voir la décision</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Détails et notes supprimés</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Détails et notes archivés</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Arbre</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historique {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Outil</value></data>
@@ -1233,10 +1235,11 @@ Je veux installer ça</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} j</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Sans limite</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Les données plus anciennes que la durée définie seront définitivement supprimées.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Les données plus anciennes que la durée définie seront copiées vers la destination, puis supprimées de ce serveur après vérification. Les bibliothèques téléchargées et les fichiers générés seront supprimés sans être copiés. Toute personne ayant accès à la destination pourra en lire le contenu. La copie à destination peut devenir le seul exemplaire disponible.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Les données antérieures à la période de conservation sont copiées vers la destination, puis supprimées de ce serveur après vérification. Les bibliothèques téléchargées et les fichiers générés sont supprimés sans être copiés. Toute personne ayant accès à la destination peut en lire le contenu. La copie à destination peut être la seule sauvegarde disponible. Les journaux d’audit de l’authentification (appelant, nom du champ, dossier et chemin de l’API, sans les valeurs secrètes) sont également copiés vers la destination.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Les anciennes conversations ne seront plus affichées.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les dossiers de travail inutilisés seront déplacés vers la destination. Le Bot les restaurera au besoin.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Aucune suppression. Motif : {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Passé ce délai, les détails et les notes des tâches terminées sont retirés. Les titres et les dates sont conservés, ainsi que les copies dans l’historique Git du plan.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Aucune donnée supprimée. Motif : {0}. Les journaux d’audit de l’authentification sont toutefois supprimés au bout de 90 jours.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Paramètres du NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Serveur</value></data>

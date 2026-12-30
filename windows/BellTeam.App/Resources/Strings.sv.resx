@@ -355,6 +355,8 @@ Det gick heller inte att slutföra avstängningen av aviseringarna. {0}</value><
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Beslut</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Öppna beslut</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Detaljer och anteckningar har tagits bort</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Detaljer och anteckningar har flyttats till arkivet</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Träd</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Historik {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Verktyg</value></data>
@@ -1233,10 +1235,11 @@ Jag vill sätta upp det här</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dagar</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Ingen tidsgräns</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Äldre data raderas. Det går inte att ångra.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Äldre data kopieras till lagringsplatsen och raderas från den här servern efter kontroll. Hämtade bibliotek och genererade filer raderas utan att kopieras. Alla med åtkomst till lagringsplatsen kan läsa innehållet. Kopian där kan bli den enda som finns kvar.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data som är äldre än den angivna perioden kopieras till målet och raderas från den här servern när kopian har verifierats. Hämtade bibliotek och genererade filer raderas utan att kopieras. Alla med åtkomst till målet kan läsa innehållet. Kopian på målet kan bli den enda som finns kvar. Även granskningsloggar för autentisering kopieras till målet (anropare, objektnamn, mappar och API-sökvägar, inga hemliga värden).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Äldre chatthistorik visas inte längre.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Oanvända arbetsmappar flyttas till lagringsplatsen. Bot hämtar tillbaka dem vid behov.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Inget har raderats. Orsak: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>När perioden löpt ut tas detaljer och anteckningar bort från slutförda uppgifter. Titlar och datum behålls. Kopior finns kvar i planens Git-historik.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Inget har raderats. Orsak: {0}. Granskningsloggar för autentisering raderas dock efter 90 dagar.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Spara</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS-inställningar</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

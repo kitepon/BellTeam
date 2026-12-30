@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Απόφαση</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Άνοιγμα απόφασης</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Οι λεπτομέρειες και οι σημειώσεις διαγράφηκαν</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Οι λεπτομέρειες και οι σημειώσεις μεταφέρθηκαν στο αρχείο</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Δέντρο</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Ιστορικό {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Εργαλείο</value></data>
@@ -1233,10 +1235,11 @@
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} ημέρες</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Χωρίς λήξη</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Τα δεδομένα που υπερβαίνουν την περίοδο διατήρησης διαγράφονται οριστικά.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Τα δεδομένα που υπερβαίνουν την περίοδο διατήρησης αντιγράφονται στον προορισμό και, μετά την επαλήθευση, διαγράφονται από αυτόν τον διακομιστή. Οι ληφθείσες βιβλιοθήκες και τα παραγόμενα αρχεία διαγράφονται χωρίς αντιγραφή. Όποιος έχει πρόσβαση στον προορισμό μπορεί να διαβάσει το περιεχόμενο. Το αντίγραφο στον προορισμό ενδέχεται να είναι το μοναδικό.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Τα δεδομένα που ξεπερνούν την περίοδο διατήρησης αντιγράφονται στον προορισμό και, μετά την επαλήθευση, διαγράφονται από αυτόν τον διακομιστή. Οι ληφθείσες βιβλιοθήκες και τα παραγόμενα αρχεία διαγράφονται χωρίς αντιγραφή. Όποιος έχει πρόσβαση στον προορισμό μπορεί να διαβάσει το περιεχόμενό του. Το αντίγραφο στον προορισμό ενδέχεται να είναι το μοναδικό. Αντιγράφονται επίσης τα αρχεία ελέγχου ταυτοποίησης (πηγή κλήσης, όνομα στοιχείου, φάκελος και διαδρομή API, χωρίς μυστικές τιμές).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Το παλιό ιστορικό συνομιλιών δεν θα εμφανίζεται πλέον.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Οι φάκελοι εργασίας που δεν χρησιμοποιούνται μεταφέρονται στον προορισμό. Το Bot θα τους επαναφέρει όταν χρειαστούν.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Δεν διαγράφηκε τίποτα. Αιτία: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Μετά τη λήξη της περιόδου διατήρησης, αφαιρούνται οι λεπτομέρειες και οι σημειώσεις των ολοκληρωμένων εργασιών. Ο τίτλος και η ημερομηνία διατηρούνται. Τα αντίγραφα στο ιστορικό Git του διαγράμματος παραμένουν.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Δεν διαγράφηκε τίποτα. Αιτία: {0}. Ωστόσο, τα αρχεία ελέγχου ταυτοποίησης διαγράφονται μετά από 90 ημέρες.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Αποθήκευση</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Ρυθμίσεις NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Διακομιστής</value></data>

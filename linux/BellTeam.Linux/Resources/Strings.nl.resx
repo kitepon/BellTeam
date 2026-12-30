@@ -381,6 +381,8 @@ Ook het afsluiten van meldingen kon niet worden voltooid. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Details sluiten</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Ontwerpnotities</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Voltooiingscriteria</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Details en notities zijn naar de opslag verplaatst</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Details en notities zijn verwijderd</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Besluit</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Besluit openen</value></data>
@@ -1235,17 +1237,18 @@ Ik wil dit instellen</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Naar NAS verplaatsen</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Naar Google Drive verplaatsen</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Gegevens ouder dan de termijn worden verwijderd. Dit kan niet ongedaan worden gemaakt.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Gegevens ouder dan de termijn worden naar de bestemming gekopieerd, gecontroleerd en daarna van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden zonder kopie verwijderd. Iedereen met toegang tot de bestemming kan de inhoud lezen. De kopie op de bestemming kan de enige reservekopie zijn.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Gegevens ouder dan de termijn worden naar de bestemming gekopieerd, gecontroleerd en daarna van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden zonder kopie verwijderd. Iedereen met toegang tot de bestemming kan de inhoud lezen. De kopie op de bestemming kan de enige reservekopie zijn. De auditgegevens van de verificatie (aanroepers, itemnamen, mappen, API-paden; geen geheime waarden) worden daar ook naartoe gekopieerd.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Oude gespreksgeschiedenis wordt niet meer weergegeven.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ongebruikte werkmappen worden naar de bestemming verplaatst. Een Bot zet ze terug wanneer nodig.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Niets verwijderd. Reden: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Niets verwijderd. Reden: {0}. Auditgegevens van de verificatie verlopen nog steeds na 90 dagen.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Er wordt niets verwijderd totdat je een methode kiest en bewaart.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Bewaartermijn</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Gespreksgeschiedenis</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Werkmappen</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI-uitvoeringslogboeken</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Bibliotheken en gegenereerde bestanden</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Planning</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Voltooide plannen</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Van voltooide plannen die ouder zijn dan de periode worden details en notities verwijderd; titels en datums blijven. Een kopie in de Git-geschiedenis van een schema blijft bestaan.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dagen</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Nooit</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

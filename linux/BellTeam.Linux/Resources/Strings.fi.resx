@@ -381,6 +381,8 @@ Myöskään ilmoitusten lopetusta ei voitu viimeistellä. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_1" xml:space="preserve"><value>Sulje tiedot</value></data>
   <data name="LatticeWindow_ShowDetail_2" xml:space="preserve"><value>Suunnittelumuistio</value></data>
   <data name="LatticeWindow_ShowDetail_3" xml:space="preserve"><value>Valmistumisehdot</value></data>
+  <data name="LatticeWindow_StoredElsewhere" xml:space="preserve"><value>Tiedot ja muistiinpanot siirrettiin säilytyspaikkaan</value></data>
+  <data name="LatticeWindow_StoredDeleted" xml:space="preserve"><value>Tiedot ja muistiinpanot poistettiin</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Päätös</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Avaa päätös</value></data>
@@ -1235,17 +1237,18 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Siirrä NASiin</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Siirrä Google Driveen</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Säilytysaikaa vanhemmat tiedot poistetaan. Tätä ei voi kumota.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Säilytysaikaa vanhemmat tiedot kopioidaan säilytyskohteeseen ja poistetaan tältä palvelimelta tarkistuksen jälkeen. Ladatut kirjastot ja tuotokset poistetaan kopioimatta. Säilytyskohteen käyttäjät voivat lukea sisällön. Kohteen kopio voi jäädä ainoaksi varmuuskopioksi.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Säilytysaikaa vanhemmat tiedot kopioidaan säilytyskohteeseen ja poistetaan tältä palvelimelta tarkistuksen jälkeen. Ladatut kirjastot ja tuotokset poistetaan kopioimatta. Säilytyskohteen käyttäjät voivat lukea sisällön. Kohteen kopio voi jäädä ainoaksi varmuuskopioksi. Myös todennuksen tarkastustietueet (kutsujat, kohteiden nimet, kansiot, API-polut; ei salaisia arvoja) kopioidaan sinne.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Vanhojen keskustelujen historiaa ei enää näytetä.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Käyttämättömät työkansiot siirretään säilytyskohteeseen. Bot palauttaa ne tarvittaessa.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Mitään ei poistettu. Syy: {0}</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Mitään ei poistettu. Syy: {0}. Todennuksen tarkastustietueet vanhenevat silti 90 päivän kuluttua.</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Mitään ei poisteta ennen kuin valitset tavan ja tallennat.</value></data>
   <data name="Retention_Periods" xml:space="preserve"><value>Säilytysaika</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Keskusteluhistoria</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Työkansiot</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI:n suorituslokit</value></data>
   <data name="Retention_KindProjects" xml:space="preserve"><value>Kirjastot ja tuotokset</value></data>
-  <data name="Retention_KindLattice" xml:space="preserve"><value>Kaavio</value></data>
+  <data name="Retention_KindLattice" xml:space="preserve"><value>Valmiit suunnitelmat</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Säilytysaikaa vanhemmista valmiista suunnitelmista poistetaan tiedot ja muistiinpanot; otsikot ja päivämäärät säilyvät. Kaavion Git-historiassa oleva kopio jää.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} päivää</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Ei koskaan</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Palvelin</value></data>

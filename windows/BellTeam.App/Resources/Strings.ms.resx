@@ -355,6 +355,8 @@ Proses menghentikan pemberitahuan juga gagal. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Keputusan</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Buka keputusan</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Butiran dan nota telah dipadam</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Butiran dan nota dipindahkan ke storan</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Pokok</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>Log lama {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Alat</value></data>
@@ -1233,10 +1235,11 @@ Saya mahu sediakan ini</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} hari</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Tanpa had masa</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan dipadam. Tindakan ini tidak boleh dibuat asal.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan disalin ke destinasi dan dipadam daripada pelayan ini selepas salinan disahkan. Pustaka yang dimuat turun dan artifak yang dijana akan dipadam tanpa disalin. Sesiapa yang boleh mengakses destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya salinan yang tinggal.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan disalin ke destinasi, disahkan, kemudian dipadam daripada pelayan ini. Pustaka yang dimuat turun dan fail yang dijana akan dipadam tanpa disalin. Sesiapa yang boleh mengakses destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya salinan sandaran. Rekod audit pengesahan (pemanggil, nama item, folder dan laluan API, tanpa nilai rahsia) juga akan disalin ke destinasi.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Sejarah perbualan lama tidak akan dipaparkan lagi.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindahkan ke destinasi. Bot akan memulihkannya apabila diperlukan.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Tiada apa-apa dipadam. Sebab: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Butiran dan nota tugas yang telah selesai akan dibuang selepas tempoh tamat. Tajuk dan tarikh dikekalkan. Salinan dalam sejarah Git carta juga dikekalkan.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Tiada apa-apa dipadam. Sebab: {0}. Namun, rekod audit pengesahan akan dipadam selepas 90 hari.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Simpan</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Tetapan NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Pelayan</value></data>

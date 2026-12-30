@@ -414,6 +414,27 @@ public sealed class LatticeChartTests
         chart.Stop(); window.Close();
     });
 
+    // screen-spec L31: a stored history card shows one line instead of the memo and done condition.
+    [Theory]
+    [InlineData("elsewhere", "詳細とメモは保管先へ移しました")]
+    [InlineData("deleted", "詳細とメモは削除しました")]
+    public void AStoredCardSaysWhereItsDetailsWent(string stored, string line) => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("detail-long")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        var snapshot = chart.Feed.Snapshot!; var at = window.Now();
+        var detail = LatticeChart.Detail(snapshot, "p1/t08", at)!;
+        var panel = new LatticeDetailPanel("p1/t08", new(() => { }, _ => { }, _ => { }, _ => { }, null, (_, _) => new TaskCompletionSource<System.Windows.Media.Imaging.BitmapSource>().Task));
+        panel.Draw(detail with { Card = detail.Card with { Stored = stored } }, LatticeChart.Now(snapshot, detail, null, at), null);
+        Assert.Contains(LogicalTree.Find<TextBlock>(panel), block => block.Text == line);
+        Assert.DoesNotContain(LogicalTree.Find<TextBox>(panel), box => box.Text.StartsWith("設計メモの1行目", StringComparison.Ordinal));
+        chart.Stop(); window.Close();
+    });
+
     // A redraw restores the focus; the focus must not scroll the body to the focused control.
     [Fact]
     public void ARedrawWithFocusInTheDetailKeepsTheReadingPlace() => RunSta(() =>

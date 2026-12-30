@@ -355,6 +355,8 @@
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>निर्णय</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>निर्णय उघडा</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>तपशील आणि नोंदी हटवल्या</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>तपशील आणि नोंदी संग्रहात हलवल्या</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>वृक्ष</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>पूर्वनोंदी {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>साधन</value></data>
@@ -1233,10 +1235,11 @@
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} दिवस</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>मुदत नाही</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>ठरवलेल्या कालावधीपेक्षा जुना डेटा हटवला जाईल. तो परत मिळवता येणार नाही.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>ठरवलेल्या कालावधीपेक्षा जुना डेटा साठवण ठिकाणी कॉपी केला जाईल आणि पडताळणीनंतर या सर्व्हरवरून हटवला जाईल. डाउनलोड केलेल्या लायब्ररी आणि तयार झालेल्या फाइल्स कॉपी न करता हटवल्या जातील. साठवण ठिकाणी प्रवेश असलेले लोक त्यातील मजकूर वाचू शकतात. तिथली प्रत ही एकमेव शिल्लक प्रत असू शकते.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ठरलेल्या कालावधीपेक्षा जुना डेटा संग्रहस्थानी कॉपी करून पडताळल्यानंतर या सर्व्हरवरून हटवला जाईल. डाउनलोड केलेल्या लायब्ररी आणि तयार झालेल्या फाइल्स कॉपी न करता हटवल्या जातील. संग्रहस्थान उघडू शकणारी व्यक्ती त्यातील मजकूर वाचू शकते. संग्रहस्थानातील प्रत ही एकमेव शिल्लक प्रत असू शकते. प्रमाणीकरणाच्या लेखापरीक्षण नोंदीही (कॉल करणारा, घटकाचे नाव, फोल्डर, API पथ. गुप्त मूल्ये समाविष्ट नाहीत) संग्रहस्थानी कॉपी केल्या जातील.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>जुन्या संभाषणांचा इतिहास यापुढे स्क्रीनवर दिसणार नाही.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>वापरात नसलेले कामाचे फोल्डर साठवण ठिकाणी हलवले जातील. गरज पडल्यावर Bot ते परत आणेल.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>काहीही हटवलेले नाही. कारण: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>मुदत संपल्यानंतर पूर्ण झालेल्या कामांचे तपशील आणि नोंदी काढल्या जातील. शीर्षक आणि तारीख कायम राहतील. कार्यतक्त्याच्या Git इतिहासातील प्रतीही कायम राहतील.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>काहीही हटवलेले नाही. कारण: {0}. मात्र प्रमाणीकरणाच्या लेखापरीक्षण नोंदी 90 दिवसांनी हटवल्या जातील.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>जतन करा</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>NAS सेटिंग्ज</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>सर्व्हर</value></data>

@@ -355,6 +355,8 @@ Nepodarilo sa ani dokončiť vypínanie oznámení. {0}</value></data>
   <data name="LatticeWindow_ShowDetail_4" xml:space="preserve"><value>Rozhodnutie</value></data>
   <data name="LatticeWindow_ShowDetail_5" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="LatticeWindow_ShowDetail_6" xml:space="preserve"><value>Otvoriť rozhodnutie</value></data>
+  <data name="LatticeWindow_Stored_Deleted" xml:space="preserve"><value>Podrobnosti a poznámky boli odstránené</value></data>
+  <data name="LatticeWindow_Stored_Elsewhere" xml:space="preserve"><value>Podrobnosti a poznámky boli presunuté do úložiska</value></data>
   <data name="LatticeWindow_ViewSwitch_3" xml:space="preserve"><value>Strom</value></data>
   <data name="LatticeWindow_ViewSwitch_5" xml:space="preserve"><value>História {0}</value></data>
   <data name="MachineCards_DrawApproval_1" xml:space="preserve"><value>Nástroj</value></data>
@@ -1233,10 +1235,11 @@ Chcem to nastaviť</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dní</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Bez obmedzenia</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Údaje staršie ako určená doba sa odstránia. Tento krok je nevratný.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Údaje staršie ako určená doba sa skopírujú do cieľového úložiska a po overení sa z tohto servera odstránia. Stiahnuté knižnice a výstupy sa odstránia bez kopírovania. Každý, kto má prístup k úložisku, môže čítať jeho obsah. Kópia v úložisku môže byť jedinou zálohou.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Údaje staršie ako nastavené obdobie skopírujeme do cieľového úložiska a po overení ich z tohto servera odstránime. Stiahnuté knižnice a vygenerované súbory odstránime bez kopírovania. Každý, kto má prístup k cieľovému úložisku, môže čítať jeho obsah. Kópia v ňom môže byť jedinou zálohou. Skopírujeme tam aj záznamy auditu overovania totožnosti (volajúci, názov položky, priečinok a cesta API, bez tajných hodnôt).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Staršia história konverzácií sa už nebude zobrazovať.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nepoužívané pracovné priečinky sa presunú do cieľového úložiska. Bot ich v prípade potreby vráti.</value></data>
-  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič sa neodstránilo. Dôvod: {0}</value></data>
+  <data name="Retention_LatticeNote" xml:space="preserve"><value>Po uplynutí lehoty sa z dokončených úloh odstránia podrobnosti a poznámky. Názvy a dátumy zostanú zachované. Kópie v histórii Git plánu zostanú zachované.</value></data>
+  <data name="Retention_Unavailable" xml:space="preserve"><value>Nič sme neodstránili. Dôvod: {0}. Záznamy auditu overovania totožnosti sa však po 90 dňoch odstránia.</value></data>
   <data name="Retention_Save" xml:space="preserve"><value>Uložiť</value></data>
   <data name="Retention_NasHeader" xml:space="preserve"><value>Nastavenia NAS</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>
