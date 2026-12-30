@@ -415,7 +415,9 @@ final class ApprovalsModel: ObservableObject {
 
     /// An answer: `optionId` for a button, `text` for 指示を書いて返す. The connector's ack decides what the person sees; the draft stays on anything but accepted.
     /// Not resent on its own: a failed send leaves the choice for the person to press again.
-    func answer(_ d: ApprovalDecision, optionId: String?, text: String?, files: [PendingFile] = []) async {
+    /// True only when accepted; the screen clears what was typed only then.
+    @discardableResult
+    func answer(_ d: ApprovalDecision, optionId: String?, text: String?, files: [PendingFile] = []) async -> Bool {
         await send(d) { await self.link.answer(d.id, optionId: optionId, text: text, files: files) } accepted: { nil }  // the sentence is drawn from the live decision (answered(_:)), not saved from this pre-answer one
     }
 
@@ -445,18 +447,21 @@ final class ApprovalsModel: ObservableObject {
         await send(d) { await self.link.hold(d.id, held: hold) } accepted: { nil }
     }
 
-    private func send(_ d: ApprovalDecision, _ work: () async -> ApprovalWriteOutcome, accepted: () -> (text: String, tone: SettingsTone)?) async {
+    @discardableResult
+    private func send(_ d: ApprovalDecision, _ work: () async -> ApprovalWriteOutcome, accepted: () -> (text: String, tone: SettingsTone)?) async -> Bool {
         notes[d.id] = nil
         sending.insert(d.id)
         defer { sending.remove(d.id) }
         switch await work() {
         case .accepted:
             if let banner = accepted() { notes[d.id] = Note(text: banner.text, tone: banner.tone) }
+            return true
         case .closedElsewhere: notes[d.id] = Note(text: ApprovalText.closedElsewhere, tone: .violet)
         case .stale: notes[d.id] = Note(text: ApprovalText.conflict, tone: .violet)
         case .refused("too_large"): notes[d.id] = Note(text: String(localized: "ファイルは1つ20MBまでです。小さくして、もう一度送ってください。"), tone: .orange)
         case .draftKept, .refused: notes[d.id] = Note(text: ApprovalText.sendFailed, tone: .orange)
         }
+        return false
     }
 }
 
