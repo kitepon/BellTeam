@@ -9,7 +9,12 @@ const runner = ['node', '--test', '--test-force-exit', '--experimental-test-modu
 const gate = process.env.TESTGATE_BIN ?? '/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs'
 const full = process.env.TESTGATE_FULL === '1' || !existsSync(gate)
 const args = full ? runner.slice(1) : [gate, 'run', '--base', process.env.TESTGATE_BASE ?? 'origin/main', '--', ...runner]
-const run = spawn('node', args, { stdio: 'inherit' })
+// Its own process group: a test that SIGKILLs a parent leaves that parent's children behind (a fake Chromium per sidecar test), and they piled up on the
+// runner until it ran out of memory. A test's scrubbed environment also hides them from the Actions runner's orphan cleanup. The group is ended with the run.
+const grouped = process.platform !== 'win32'
+const run = spawn('node', args, { stdio: 'inherit', detached: grouped })
+const endGroup = () => { if (grouped) try { process.kill(-run.pid, 'SIGKILL') } catch {} }
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => { endGroup(); process.kill(process.pid, signal) })
 
 // The Linux runner stalls and loses test processes, and only the run itself can say why (no root there). TEST_HOST lines carry the host's facts.
 const read = path => { try { return readFileSync(path, 'utf8') } catch { return '' } }
@@ -45,4 +50,4 @@ const watchdog = setTimeout(() => {
   for (const pid of [...tree].reverse()) { try { process.kill(Number(pid), 'SIGKILL') } catch {} }
   run.kill('SIGKILL')
 }, limit * 1000)
-run.on('exit', code => { clearTimeout(watchdog); if (linux) { clearInterval(sampler); note('end') } process.exitCode = code ?? 1 })
+run.on('exit', code => { clearTimeout(watchdog); endGroup(); if (linux) { clearInterval(sampler); note('end') } process.exitCode = code ?? 1 })
