@@ -286,7 +286,7 @@ A code chart is bound to its product repo so that Lattice's conflict check (`tod
 
 ## AI stop (chart prompts while all AI is stopped)
 
-Status (bellteam/bug-paused-once-schedules-20261231; audit a2 conditional PASS): this module's side (child and protocol) is implemented. The Body side of S1 / S2 (Molly) and S3 (N102) are separate tasks of that plan; until a Body answers S1, today's behaviour holds.
+Status (bellteam/bug-paused-once-schedules-20261231; audit a2 conditional PASS): the child, protocol, Body effects (S1 / S2) and receipts (S3) are implemented; until a Body answers S1, today's behaviour holds.
 
 Cause (read at BellTeam 744f7a373). `AiControl.paused` (`src/ai-control.mjs`) is not seen by this module. The sweep keeps running; a stopped Bot reads `idle`, so it is prompted. The send goes to `DurableMessageReceipts`, which `direct-receipt-assembly.mjs` builds without `requireAccess`/`admitWork`: it saves the row `queued` and the drain waits for resume. `queued` counts as accepted here, so the same prompt is added again every 15 minutes (`AGAIN_MIN`). Accepting while stopped is how Owner and Bot messages are kept, so the receipt rule stays; this module stops asking.
 

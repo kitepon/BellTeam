@@ -11,7 +11,8 @@
     "diagnostics",
     "remote-seat-port",
     "lattice-effect: schedules.read (extended, process_wait entries)",
-    "lattice-effect: schedules.selfRemoved"
+    "lattice-effect: schedules.selfRemoved",
+    "lattice-effect: aiControl.read"
   ],
   "uses": [
     {"module":"seat-clones","port":"seat-clones"},

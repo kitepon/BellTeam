@@ -290,18 +290,23 @@ const PERMANENT = /^(SENDER_NOT_FOUND|BOT_NOT_FOUND|MESSAGE_REQUIRED)\b/u
 // The effects the child may call, inside a root call. Rows carry exactly the agreed keys and types.
 // runAs(actor, send): the conversation actor scope for a send; deliver and the nudge timer run outside any request scope.
 // decisions: createLatticeDecisions (lattice-decisions.mjs over P1, README L18-L19); absent -> LATTICE_DECISIONS_UNAVAILABLE, the child retries next tick.
-export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, openCards = null, processWaits = () => null, selfRemoved = () => [], seatClones = () => null, cloneLoad = () => [], runAs = (actor, send) => send() }) {
+export function createLatticeEffects({ bots, messenger, transport, reminders = null, decisions = null, openCards = null, processWaits = () => null, selfRemoved = () => [], seatClones = () => null, cloneLoad = () => [], runAs = (actor, send) => send(), aiControl = null }) {
   const text = value => value == null ? '' : String(value)
-  return async (method, params) => {
+  // late: the Body's own late answer (onLate); the child's calls arrive without it.
+  return async (method, params, { late = false } = {}) => {
+    // README "AI stop" S1.
+    if (method === 'aiControl.read') return { paused: aiControl?.paused === true, epoch: aiControl?.pauseEpoch ?? 0 }
     // Startable notices go through the public send path, the same as the sendmessage tool (Trony 2026-11-12).
     if (method === 'messages.send') {
       // 'user' would make the messenger an Owner turn (from) or an Owner-screen post (target); a notice is neither.
       if (params.from === 'user' || params.target === 'user') return { delivery: 'refused', deliveryId: null, code: 'LATTICE_SEND_USER_NOT_ALLOWED' }
+      // README "AI stop" S2: a chart prompt is re-made after the resume, so nothing is saved for a stopped AI.
+      if (!late && aiControl?.paused) return { delivery: 'stopped', deliveryId: null }
       // Execution issues this code exclusively for scheduler sweeps. A queued receipt says nothing about later dispatch.
       const sweepRefusal = result => params.from === 'scheduler' && result?.code === 'BOT_MEMORY_PRESSURE'
       try {
         const actor = params.from === 'scheduler' ? { kind: 'scheduler' } : { kind: 'bot', botId: params.from }
-        const value = await runAs(actor, () => messenger.sendmessage({ from: params.from, target: params.target, message: params.message }))
+        const value = await runAs(actor, () => messenger.sendmessage({ from: params.from, target: params.target, message: params.message, ...(params.repeatable ? { repeatable: true } : {}) }))
         if (value?.delivery === 'failed' && sweepRefusal(value)) return { delivery: 'failed', deliveryId: value.delivery_id ?? null, code: value.code }
         return { delivery: text(value?.delivery) || 'delivered', deliveryId: value?.delivery_id ?? null }
       } catch (error) {
@@ -356,7 +361,7 @@ export function createLatticeEffects({ bots, messenger, transport, reminders = n
         if (!port) return none
         try { const { heldTaskKeys, leasedTaskKeys, openKeys } = await port.held(params); return { available: true, heldTaskKeys, leasedTaskKeys, openKeys } } catch { return { available: false } }
       }
-      if (method === 'clones.dispatch') return { spawnedCloneId: port ? (await port.dispatch(params)).spawnedCloneId ?? null : null }
+      if (method === 'clones.dispatch') return { spawnedCloneId: port && !aiControl?.paused ? (await port.dispatch(params)).spawnedCloneId ?? null : null }
       if (method === 'clones.leaseOf') {
         const lease = port ? await port.leaseOf(params) : null
         return { lease: lease ? { cloneId: lease.cloneId, sessionName: lease.sessionName, state: lease.state } : null }
