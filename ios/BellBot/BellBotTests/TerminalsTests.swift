@@ -603,13 +603,17 @@ final class TerminalsTests: XCTestCase {
         defer { session.invalidateAndCancel() }
         store.terminals.state = .supported([try untrusted()])
         let rejected = #"{"terminalId":"this-mac","host":"192.168.1.101","keyAuthorizationPending":false,"keyAuthorization":{"requestId":"r3","outcome":"PASSWORD_REJECTED"}}"#
-        TerminalsProtocol.respond([(503, #"{"error":"TERMINALS_UNAVAILABLE"}"#), (200, rejected)])
+        TerminalsProtocol.respond([(503, #"{"error":"TERMINALS_UNAVAILABLE"}"#)])
         let wait = Task { await store.awaitKeyAuthorization(id: "this-mac", requestId: "r3", interval: .milliseconds(20)) }
-        try await Task.sleep(for: .milliseconds(5))
+        // The 503 repeats until the failure shows, so no fixed delay decides what is read here.
+        for _ in 0..<2000 where store.terminals.authorizations["this-mac"] != .waiting(requestId: "r3", readFailed: true) {
+            try await Task.sleep(for: .milliseconds(5))
+        }
         XCTAssertEqual(store.terminals.authorizations["this-mac"], .waiting(requestId: "r3", readFailed: true), "読めない間は理由を出して待ち続ける")
+        TerminalsProtocol.then([(200, rejected)])
         await wait.value
         XCTAssertEqual(store.terminals.authorizations["this-mac"], .note(.init(text: "パスワードが違いました。", retry: true)))
-        XCTAssertEqual(TerminalsProtocol.paths, ["/api/terminals/this-mac", "/api/terminals/this-mac"], "確認は走らせない")
+        XCTAssertEqual(Set(TerminalsProtocol.paths), ["/api/terminals/this-mac"], "確認は走らせない")
     }
 
     func testANewerRequestOrACancelledPageEndsTheWaitQuietly() async throws {
@@ -1100,6 +1104,12 @@ private final class TerminalsProtocol: URLProtocol {
         seenPaths = []
         seenBodies = []
         seenQueries = []
+    }
+
+    /// Changes what answers next without forgetting the requests seen so far.
+    static func then(_ answers: [(Int, String)]) {
+        lock.lock(); defer { lock.unlock() }
+        queue = answers
     }
 
     static var paths: [String] { lock.lock(); defer { lock.unlock() }; return seenPaths }
