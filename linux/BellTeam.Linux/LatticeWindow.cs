@@ -309,12 +309,6 @@ internal sealed class LatticeChartPage : Grid
     private readonly Grid board = new();
     private readonly Grid overlay = new();
     private readonly StackPanel pills = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 10, 0, 0), IsHitTestVisible = false };
-    // A short fade at the board's right edge: the next column reads as "more to the right", not as a cut card. Stops short of the vertical scroll bar.
-    private readonly Rectangle fade = new()
-    {
-        Width = 36, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 10, 10), IsHitTestVisible = false,
-        Fill = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative), GradientStops = [new GradientStop(Color.FromArgb(0, 0xF7, 0xF5, 0xFC), 0), new GradientStop(Color.FromArgb(0xF2, 0xF7, 0xF5, 0xFC), 1)] }
-    };
     private readonly ContentControl detailHost = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch, ZIndex = 1 };
     private string? said;
     // The panel sits over the board. A board too narrow for it (a phone) is covered together with the rail and 接続;
@@ -330,6 +324,13 @@ internal sealed class LatticeChartPage : Grid
         detailHost.Margin = covers ? default : board.Margin;
         (detailHost.Content as LatticeDetailPanel)?.Fit(low ? Bounds.Size : covers ? stage.Bounds.Size : board.Bounds.Size);
     }
+    // A short fade at the board's right edge: the next column reads as "more to the right", not as a cut card.
+    // A mask on the scrolled content itself, so it reaches the edge and leaves the scroll bar above it untouched.
+    private static void FadeRightEdge(Control content) => content.SizeChanged += (_, e) => content.OpacityMask = new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(e.NewSize.Width - 36, 0, RelativeUnit.Absolute), EndPoint = new RelativePoint(e.NewSize.Width, 0, RelativeUnit.Absolute),
+        GradientStops = [new GradientStop(Colors.Black, 0), new GradientStop(Colors.Transparent, 1)]
+    };
     private string? pendingDetail;
     internal void OpenWhenDrawn(string cardId) { pendingDetail = cardId; if (Feed.Snapshot is not null) Render(); }
     internal string? SelectedCard { get; private set; }
@@ -360,7 +361,8 @@ internal sealed class LatticeChartPage : Grid
         scroller.ScrollChanged += (_, _) => { Board.ScrolledTo(scroller.Offset.X); LoadNextHistory(); };
         // A click on empty canvas clears the member highlight (screen-spec user path).
         scroller.AddHandler(PointerPressedEvent, (_, e) => { if (e.Source is ScrollViewer or LatticeBoard or LatticeTreeView or ScrollContentPresenter && HighlightedMember is not null) Highlight(null); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        board.Children.Add(scroller); board.Children.Add(fade);
+        scroller.TemplateApplied += (_, e) => FadeRightEdge(e.NameScope.Find<ScrollContentPresenter>("PART_ContentPresenter")!);
+        board.Children.Add(scroller);
         stage.ColumnDefinitions = new ColumnDefinitions("92,*,Auto");
         var railGlass = Glass(new ScrollViewer { Content = rail, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, 22, new Thickness(8, 12, 8, 12)); railGlass.Margin = new Thickness(14, 4, 4, 16); railGlass.VerticalAlignment = VerticalAlignment.Top;
         stage.Children.Add(railGlass);
@@ -460,7 +462,7 @@ internal sealed class LatticeChartPage : Grid
         if (snapshot!.Cards.Length == 0) { board.Children.Clear(); board.Children.Add(LatticeWindow.Notice(LatticeChart.NoCards, null, null)); }
         else
         {
-            if (!board.Children.Contains(scroller)) { board.Children.Clear(); board.Children.Add(scroller); board.Children.Add(fade); }
+            if (!board.Children.Contains(scroller)) { board.Children.Clear(); board.Children.Add(scroller); }
             // The lanes are laid out in both views: the rail reads its members from them.
             Board.Show(snapshot, Feed.LastDiff, now); Board.Highlight(HighlightedMember); Board.Select(SelectedCard);
             if (View == "tree") { Tree.Show(snapshot, ChartName); Tree.Highlight(HighlightedMember); Tree.Select(SelectedCard); }
