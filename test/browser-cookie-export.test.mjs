@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile, symlink, stat } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { createCookieExport } from '../src/browser/cookie-export.mjs'
+import { cookieInboxDir, createCookieExport } from '../src/browser/cookie-export.mjs'
 import { localRunFor } from '../src/browser/file-transfer.mjs'
 
 const NOW = 1_800_000_000_000
@@ -27,6 +27,13 @@ async function setup(t, { cookies = jar(), acquireError = null, sendError = null
   return { dir, ex, calls, logs }
 }
 const result = dir => readFile(join(dir, 'last-export.json'), 'utf8').then(JSON.parse)
+
+test('ce-disabled: the inbox sits under the Body\'s own root, and without one the export is off', () => {
+  assert.equal(cookieInboxDir('/srv/bellteam'), '/srv/bellteam/shared/tools/internal-extras/cookie-inbox')
+  assert.equal(cookieInboxDir('/tmp/scratch'), '/tmp/scratch/shared/tools/internal-extras/cookie-inbox')
+  const ex = createCookieExport({ geminiTab: {}, sourceBotId: 'gemini-web-models', developerAccessAllowed: true, seatRun: async () => ({ code: 0, stdout: '' }) })
+  assert.equal(ex.status().state, 'Disabled')
+})
 
 test('ce-disabled: a commercial build never touches the fork, the runner or the inbox', async t => {
   let ran = 0

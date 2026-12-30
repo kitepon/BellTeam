@@ -96,7 +96,7 @@ import { createRemoteSeatListener, remoteSeatPort } from './remote-seat-port.mjs
 import { createWorkspaceService } from './workspace/http-api.mjs'
 import { createBrowserService } from './browser/engine.mjs'
 import { createGeminiTab } from './browser/gemini-tab.mjs'
-import { createCookieExport, DEFAULT_COOKIE_INBOX } from './browser/cookie-export.mjs'
+import { cookieInboxDir, createCookieExport } from './browser/cookie-export.mjs'
 import { createGeminiWebSeat, MODELS_TAB } from './gemini-web/assemble.mjs'
 import { geminiLaunchText, geminiSummary, geminiWebPort, geminiWebImageTrayPort, geminiWebReady, geminiResetBeforeRestart } from './gemini-web-mount.mjs'
 import { createSeatImageTray } from './seat-image-tray.mjs'
@@ -820,7 +820,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   })
   await browser.initialize()
   // browser-cookie-export (developer builds only): the Body never touches the inbox; uid 1000 does, through the user-place runner.
-  if (developerAccessAllowed) { cookieExport = createCookieExport({ geminiTab, sourceBotId: MODELS_TAB, developerAccessAllowed, seatRun: createUserPlaceRunner(environment), inboxDir: environment.BELLTEAM_COOKIE_EXPORT_INBOX ?? DEFAULT_COOKIE_INBOX }); cookieExport.start() }
+  if (developerAccessAllowed) { cookieExport = createCookieExport({ geminiTab, sourceBotId: MODELS_TAB, developerAccessAllowed, seatRun: createUserPlaceRunner(environment), inboxDir: environment.BELLTEAM_COOKIE_EXPORT_INBOX ?? cookieInboxDir(root) }); cookieExport.start() }
   // 席分身 (seat-clones README): optional child; the single owner of clone state. Sweeps and turn reports start after listen.
   if (seatClonesFactory) {
     reportCloneError = error => { void Promise.resolve(diagnostics.record({ code: 'SEAT_CLONES_FAILED', module: 'integration',
