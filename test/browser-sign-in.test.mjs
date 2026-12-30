@@ -215,7 +215,7 @@ const realPort = (lines) => {
   const fields = { username: CREDS.username, password: CREDS.password, allowed_origin: ORIGIN, account_scope: 'seat-browser-login' }
   const policy = { ...emptyPolicy(), vault: 'v', bots: { 'bot-a': { grants: [{ command: 'browser-login example' }] } } }
   const core = createAuthCore({ store: { read: async () => structuredClone(policy), write: async () => {} }, audit: line => lines.push(line), roots: () => ({ 'bot-a': '/srv/bellteam/bots/bot-a' }),
-    items: createItemCache({ runOp: async () => ({ code: 0, stderr: '', stdout: JSON.stringify({ fields: Object.entries(fields).map(([label, value]) => ({ id: label, label, value })) }) }) }) })
+    items: createItemCache({ runOp: async () => JSON.stringify({ fields: Object.entries(fields).map(([label, value]) => ({ label, value })) }) }) })
   return createAuthMediationSeatBrowserLogin({ controller: { request: async (method, params) => {
     assert.equal(method, 'browserLogin.acquireForBot')
     validateAuthMediationRequest(method, params, { generation: 'g' })

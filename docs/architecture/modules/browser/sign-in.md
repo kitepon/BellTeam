@@ -1,4 +1,4 @@
-# Browser sign-in tool `browser_sign_in` (the browser half is implemented; the module port and its wiring are integration's)
+# Browser sign-in tool `browser_sign_in` (implemented)
 
 A Bot signs in to an approved site without seeing the password (Owner order 2026-12-30). Part of the `browser-mcp` port, owner: Ink. The credential port is auth-mediation's "Seat browser login (F29)" ([auth-mediation README](../auth-mediation/README.md)); that module decides whether this Bot may use this login on this origin, this file decides what happens on the page. Google auto-relogin keeps its own path and behaviour ([README](README.md), "Google 自動再ログイン").
 
