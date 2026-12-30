@@ -36,7 +36,7 @@
 | 項目 | 公開版（値あり） | 社内（値なし。host overlay が `shared/tools/ratchet/current` の登録に差し替える） |
 | --- | --- | --- |
 | ルール | `config/ratchet/user-guidance` は `custom-rules.md` の1行だけ | 組込み＋`custom-rules.md` |
-| ラッパー | 上流を呼んで結果を返す（`[custom-rules-too-large]` の拒否と `[custom-rules-unavailable]` の警告は公開版でも出す）。図先行・バグ原因ロック・push/CI/PR/出荷のゲート・構文拒否・読んだ記録は動かない | 全て動く |
+| ラッパー | 上流を呼んで結果を返す（`[custom-rules-too-large]` の拒否と `[custom-rules-unavailable]` の警告は公開版でも出す）。図先行・バグ原因ロック・push/CI/PR/出荷のゲート・構文拒否・読んだ記録は動かない。図の関所（Diagram gate）だけは公開版でも動く（一覧が無ければ無言） | 全て動く |
 | ルール窓口 | 同じ値を付けて起動すると `builtin` は空、組込み id との重複検査も無し。付けるのは呼び出し側（`src/ratchet-rules-port.mjs`、担当 web） | 組込みを返す |
 
 公開版の上限: 追加ルールは上流が評価するので、本体内の席では Git の作業場の中だけで効く（席の project フォルダは本体が `git init` する）。別の端末の席は「別の端末の席の追加ルール」を参照。
@@ -51,7 +51,7 @@
 
 ```mermaid
 flowchart LR
-  H[端末の席の PreToolUse hook: node -e の1行、ファイル配布なし] -->|hook の stdin + Git の根| F[Aiterm の reverse forward]
+  H[端末の席の PreToolUse hook: node -e の1行、ファイル配布なし] -->|hook の stdin + Git の根 + X-Bellteam-Ratchet-Git| F[Aiterm の reverse forward]
   F -->|POST /api/seat-mcp/ratchet?harness=h、席の資格情報| I[本体の remote seat listener]
   I -->|evaluateRemote| E[bellteam-ratchet-remote.mjs]
   E -->|公開版プロファイル、本体内の目印 Git フォルダ| U[同梱の上流 bin/ratchet]
@@ -63,9 +63,9 @@ flowchart LR
 
 | 口 | 使う側 | 内容 |
 | --- | --- | --- |
-| `remoteHooks(harness)` | execution（`src/remote-seats.mjs`） | その harness の native の hooks オブジェクト。command は `node -e` の1行（POSIX・cmd・PowerShell で同じ）。社内の席では既存の `ratchet-hook` の項目と並べる |
+| `remoteHooks(harness)` | execution（`src/remote-seats.mjs`） | その harness の native の hooks オブジェクト。command は `node -e` の1行（本文は gzip。POSIX・cmd・PowerShell で同じ）。社内の席では既存の `ratchet-hook` の項目と並べる |
 | 席の環境変数 `BELLTEAM_RATCHET_URL` | execution が起動時に渡す | **端末側の** `http://127.0.0.1:P/api/seat-mcp/ratchet`（P＝reverse forward の端末側ポート）。コンテナ側のポート（4183）を渡してはならない（Aiterm が書き換えるのは mcp_config の URL だけで、環境変数は書き換えない）。`remote` 経路は `route.url`、`terminal` 経路は Aiterm が持つ P（`forward_status` の `seat_forward_port`。端末の初回起動で未確定なら Aiterm に席の環境へ渡してもらう。担当キロ・エレグ）。P が分からないまま起動した席では、hook は「確認できませんでした」の警告を出す（無出力にしない）。資格情報は既存の `BELLTEAM_MCP_TOKEN` |
-| `evaluateRemote({harness, body})` → `{status, output}`（200・400・413・500。route はそのまま返す。body は `MAX_BODY`+1 まで読めばよい） | integration（seat listener の route） | 認証は seat MCP と同じ結び付き（main・fork とも）。ルールファイルに rule が無ければ、大きさに関係なく上流を起動せず空を返す。rule がある時の body は 4 MiB まで（超えたら 413）。シェルのコマンドが 65,536 バイト以上の時も 413（「大きすぎる呼び出し」）。hook は本文を削らない（`when: write` は `deny:` のパスに `pattern:` を組み合わせて本文も判定するため、削るとすり抜ける）。非同期に起動し、本体のイベントループを塞がない。何も保存しない |
+| `evaluateRemote({harness, body, botId, sessionName, git})` → `{status, output}`（200・400・413・500。route はそのまま返す。先に Diagram gate を判定する。body は `MAX_BODY`+1 まで読めばよい） | integration（seat listener の route） | 認証は seat MCP と同じ結び付き（main・fork とも）。ルールファイルに rule が無ければ、大きさに関係なく上流を起動せず空を返す。rule がある時の body は 4 MiB まで（超えたら 413）。シェルのコマンドが 65,536 バイト以上の時も 413（「大きすぎる呼び出し」）。hook は本文を削らない（`when: write` は `deny:` のパスに `pattern:` を組み合わせて本文も判定するため、削るとすり抜ける）。非同期に起動し、本体のイベントループを塞がない。何も保存しない |
 
 配布: execution の部品 artifact は `scripts/web_gateway_artifact.py` の `EXECUTION_FILES`（担当モリー）が `integrations/ratchet/bin/bellteam-ratchet-remote.mjs` と `integrations/ratchet/harness-entries.json` を含む（`src/remote-seats.mjs` が静的 import するため）。`bellteam-ratchet-remote.mjs` に別ファイルの import を足す時は、同じ一覧にも足す。
 
@@ -221,21 +221,33 @@ State directory: `<BELLTEAM_ROOT, else two above BELLTEAM_PROJECT>/state/diagram
 
 | Place | Writes | Repository |
 | --- | --- | --- |
-| edit tools, `apply_patch` | the edited paths | walk up from the path to `.git` (file -> `gitdir`, `commondir`), `remote.origin.url` as `owner/repo` on github.com |
+| edit tools, `apply_patch` | the edited paths | `git -C <nearest existing folder>` (`rev-parse --show-cdup`, `config --get remote.origin.url`, 2 s each) -> `owner/repo` on github.com |
 | shell redirect, `tee`, `sed -i`, `perl -pi` | the targets, following `cd`; quoted `>` and heredoc bodies are text | same, per target |
 | `git commit` | staged files; with `-a` also modified ones; named paths; paths of an earlier `git add` in the same command | the `cd`/`-C` directory |
-| `patch_files`, `push_files`, `create_or_update_file`, `delete_file` | `path`, `files[].path`; none readable = code | arguments `owner`/`repo` |
-| `gh pr create`, MCP `create_pull_request` (drafts too) | `git diff --name-only origin/<base>...<head>` | `-R`/arguments, else the directory |
+| `patch_files`, `push_files`, `create_or_update_file`, `delete_file` | `path`, `files[].path`, `changes[].path`; none readable = code | `repo: "owner/name"`, or `owner` + `repo` |
+| `gh pr create`, MCP `create_pull_request` (drafts too) | `git diff --name-only <base>...<head>`. Base: `-B` or argument `base` (`origin/<base>` first), else `origin/HEAD`, `origin/main`, `origin/master`. Head: `-H` without `<owner>:`, else `HEAD` | `-R`/arguments, else the directory |
 
-4. Refuse (or warn with `warnOnly: true`). One text: the file, the module that owns it (`module.json`), whether a held task is branched, and one command: no task held -> `todo start`; a held task branched, or another Bot owns the module -> `todo diagrams need`; else `todo diagrams set`. The refusal joins the other refusals (`denyAll`).
+One parser (`gateWrites`, self-contained) reads the call on the server and on a terminal. The command is split outside quotes; heredoc bodies are text.
 
-Warning form (the model must see it): Claude and Codex `hookSpecificOutput.additionalContext` plus `systemMessage`; Cursor `permission: allow` + `user_message`/`agent_message`; Antigravity `decision: allow` + `reason`.
+4. Refuse (or warn with `warnOnly: true`). One text: the file, the module that owns it (`module.json`, compared by `botId`), whether a held task is branched, and one command. The refusal joins the other refusals (`denyAll`); a refusal beats a warning, on edit tools too.
+
+| Session and held tasks | Command named |
+| --- | --- |
+| a fork or helper session (name is not `<botId>`, `<botId>-<1st or 2nd>-<id>` or `...-clone-<12hex>`) | none: write from the main or clone session that holds the task |
+| no task held | `todo start` |
+| a held task branched | `todo diagrams need` |
+| not branched, another Bot owns the module | `todo diagrams need`, noting that `set` works when the goal's audited diagrams are already on origin |
+| otherwise, also when no module is known | `todo diagrams set` |
+
+The session name must match `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` before it names a file; otherwise the call is treated as not from a seat.
+
+Warning form (the model must see it): Claude, Codex and Grok `hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext}` plus `systemMessage`, never `permissionDecision` (`allow` would skip the permission prompt); Cursor `permission: allow` + `user_message`/`agent_message`; Antigravity `decision: allow` + `reason`.
 
 MCP matchers for the four write tools are added to the Claude and Codex entries (Cursor and Antigravity MCP names are unverified, as for the PR gate).
 
 ### Remote terminals
 
-The Body cannot see the terminal's repository. The terminal hook adds the header `X-Bellteam-Ratchet-Git`: `{origin, root, stagedCode, branchCode}`, from the directory of the first edited file, else the `cd`/`-C` directory, else `cwd` (`stagedCode` on `git commit`, `branchCode` on `gh pr create`). The route calls `evaluateRemote({harness, body, botId, sessionName, git})` (`git` = the raw header string, parsed here; names agreed with Molly, `molly/ratchet-binding` @ `2eee2a4c`). The gate is judged before the "no custom rules" early answer. The mirrored wrapper on a terminal finds no state directory there and stays silent.
+The Body cannot see the terminal's repository. The terminal hook runs the same parser and adds the header `X-Bellteam-Ratchet-Git`: `{origin, root, stagedCode, branchCode}`. `origin`/`root` come from the first write that is not Markdown and whose folder has an origin (edited path, shell write target, then the directory of `git commit` / `gh pr create`), so a Markdown or `/tmp` file listed first, or `cwd` above the clone, hides nothing. Credentials in the URL are removed. The command travels gzip-compressed to stay under the Windows `cmd` line limit. The route calls `evaluateRemote({harness, body, botId, sessionName, git})` (`git` = the raw header string, parsed here; names agreed with Molly, `molly/ratchet-binding` @ `2eee2a4c`). The gate is judged before the "no custom rules" early answer. The mirrored wrapper on a terminal finds no state directory there and stays silent.
 
 ### State x event
 
@@ -251,7 +263,7 @@ The Body cannot see the terminal's repository. The terminal hook adds the header
 
 Protects: the Owner's order (no code without the diagrams of its goal). Self-exit: the three commands above, none needs the Owner; taking the repository off the list ends it.
 
-Known limits: a commit made inside a script the hook cannot see; a remote body over 4 MiB with no custom rules is not judged by the gate (the commit still is); a remote shell write is judged against the one repository in the header. An aiterm helper session with its own name has no entry and is locked until the lattice module can record one for it.
+Known limits: a commit made inside a script the hook cannot see; a remote body over 4 MiB with no custom rules is not judged by the gate and gets no answer from it (the commit still is judged); a remote call is judged against the one repository in the header; a remote refusal cannot name the module.
 
 ## ルール（助言は警告、`ci-wait-in-seat`・`pr-create-test-evidence`・`pr-merge-green-ci` は拒否、`no-abx-receive-in-seat`・`no-ci-watch-in-seat` とラッパーの `shell-syntax-or-backtick`・`diagram-first` だけ拒否）
 

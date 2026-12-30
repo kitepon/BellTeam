@@ -13,7 +13,8 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realp
 import { tmpdir } from 'node:os'
 import { dirname, join, posix, resolve, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MAX_BODY, TOO_LARGE, hasRules, shellTooLarge, unavailableText } from './bellteam-ratchet-remote.mjs'
+import { MAX_BODY, TOO_LARGE, addWarning, denyJson, diagramGate, editTargets, hasRules, isDeny, shellTooLarge, unavailableText } from './bellteam-ratchet-remote.mjs'
+export { editTargets }
 
 const here = dirname(fileURLToPath(import.meta.url))
 const bin = process.env.BELLTEAM_RATCHET_BIN || join(here, 'ratchet')
@@ -85,12 +86,6 @@ export function shellSyntaxIssue(command, toolName = '') {
   return null
 }
 
-const denyJson = (harness, reason) => JSON.stringify(
-  harness === 'antigravity' ? { decision: 'deny', reason }
-    : harness === 'cursor' ? { permission: 'deny', user_message: reason, agent_message: reason }
-      : { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } },
-)
-
 // Diagram first: an edit of a code file needs its owner module's README read (or edited) in this session, and an owner at all.
 // "Read" is a tiny per-session ledger in the OS temp dir (any hook call that names a module README adds it), so it works the same for every harness and OS.
 const MODS = 'docs/architecture/modules'
@@ -103,12 +98,6 @@ const readmeIds = (text) => [...String(text).replace(/\\+/g, '/').matchAll(READM
 const ledgerAdd = (sid, ids) => { if (sid && ids.length) { try { mkdirSync(LEDGER, { recursive: true }); appendFileSync(ledgerFile(sid), ids.join('\n') + '\n') } catch {} } }
 export function noteReads(sid, text) { ledgerAdd(sid, readmeIds(text)) }
 export const readNoted = (sid, id) => { try { return readFileSync(ledgerFile(sid), 'utf8').split('\n').includes(id.toLowerCase()) } catch { return false } }
-// every file an edit call touches: a file_path-like arg, or the headers of a Codex apply_patch
-export function editTargets(tool, args) {
-  if (tool === 'apply_patch') return [...String(args.command ?? '').matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm)].map((m) => m[1].trim())
-  const p = args.file_path ?? args.target_file ?? args.path ?? args.Path ?? args.TargetFile ?? args.AbsolutePath ?? args.FilePath
-  return typeof p === 'string' ? [p] : []
-}
 // readCheck(id, readmePath) says whether that module's README was read in this session
 export function diagramIssue(file, readCheck, io = { existsSync, readdirSync, readFileSync }) { // io: injectable so tests can fake a Windows tree on Linux
   const { existsSync, readdirSync, readFileSync } = io
@@ -375,6 +364,12 @@ function main() {
   // Grok runs ~/.claude/settings.json hooks but names its shell tool run_terminal_command, which upstream's claude adapter ignores: say Bash.
   try { const i = JSON.parse(raw.toString()); if (i.tool_name === 'run_terminal_command') raw = Buffer.from(JSON.stringify({ ...i, tool_name: 'Bash' })) } catch {}
   const publicProfile = process.env.BELLTEAM_RATCHET_PROFILE === 'public' // end users' own repos: in-house conventions must not apply
+  let diagram = null // both profiles; silent until the host lists a repository
+  try {
+    const i = JSON.parse(raw.toString()), project = process.env.BELLTEAM_PROJECT?.replace(/[\\/]+$/, '')
+    if (project) diagram = diagramGate({ ...i, cwd: i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] ?? process.cwd() },
+      { dir: join(process.env.BELLTEAM_ROOT || dirname(dirname(project)), 'state', 'diagram-gate'), botId: project.split(/[\\/]/).pop(), sessionName: process.env.AITERM_SESSION_ID })
+  } catch {}
   if (!publicProfile) try { // diagram first: decided here alone, upstream knows nothing about it; every call also feeds the read ledger
     const i = JSON.parse(raw.toString())
     const tool = i.tool_name ?? i.toolName ?? i.toolCall?.name ?? ''
@@ -386,13 +381,14 @@ function main() {
       noteReads(sid, files.join('\n')) // editing a README counts as reading it
       let readable = false; try { readable = !!transcript && readFileSync(transcript, 'utf8') !== null } catch {}
       const readCheck = (id, readme) => (!sid && !readable) || readNoted(sid, id) || (!!transcript && transcriptHas(transcript, readme)) // nothing to judge by: let it through
-      const why = denyAll([...files.map((f) => bugLockIssue(f)), ...files.map((f) => { const w = diagramIssue(f, readCheck); return w && `bellteam: [diagram-first] ${w}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.` })])
+      const why = denyAll([diagram?.deny, ...files.map((f) => bugLockIssue(f)), ...files.map((f) => { const w = diagramIssue(f, readCheck); return w && `bellteam: [diagram-first] ${w}. Read the owner module's docs/architecture/modules/<id>/README.md (or list the file in a module.json source) before editing code.` })])
       if (why) process.stdout.write(denyJson(harness, why))
+      else if (diagram?.warn) process.stdout.write(addWarning(harness, '', diagram.warn))
       return
     }
     noteReads(sid, JSON.stringify(args)) // a read tool or a shell command that names a module README
     noteCommand(sid, args.command ?? args.CommandLine) // gh pr list feeds the release-pr-sweep gate
-    if (/^(Read|read_file|View|view_file|view_file_outline|view_code_item)$/.test(tool)) return
+    if (/^(Read|read_file|View|view_file|view_file_outline|view_code_item)$/.test(tool)) return // reads write nothing
   } catch {}
   const config = process.env.BELLTEAM_RATCHET_CONFIG || join(here, '..', 'config')
   const rules = existsSync(bin) ? ruleState(config) : {} // no binary (the ratchet-hook mirror): the server judges the rules
@@ -409,16 +405,17 @@ function main() {
   const bareAllow = (s) => { try { const o = JSON.parse(s); return Object.keys(o).join() === 'permission' && o.permission === 'allow' } catch { return false } } // Cursor's silent allow
   let cmd = null, tool = '', sid, cwd, margs
   try { const i = JSON.parse(raw.toString()); cmd = i.tool_input?.command ?? i.command ?? i.toolCall?.args?.CommandLine; tool = i.tool_name ?? i.toolCall?.name ?? ''; margs = i.tool_input ?? i.toolInput ?? i.toolCall?.args; sid = i.session_id ?? i.sessionId ?? i.conversation_id ?? i.conversationId; cwd = i.cwd ?? i.workspace_roots?.[0] ?? i.workspacePaths?.[0] } catch {}
-  const nativeDeny = (() => { try { const o = JSON.parse(out); return (o.hookSpecificOutput?.permissionDecision ?? o.permission ?? o.decision) === 'deny' } catch { return false } })()
+  const nativeDeny = isDeny(out)
   const here0 = cwd ?? process.cwd()
   const gate = publicProfile || nativeDeny ? null : denyAll([commandIssue(cmd, here0, () => !sid || readNoted(sid, 'gh-pr-list')), // no session id: nothing to judge the sweep by
     ...(cmd ? [bugLockCommandIssue(cmd), prCommandIssue(cmd, here0)] : [mcpPrIssue(tool, margs, here0)])])
-  const deny = denyAll([tooLarge && TOO_LARGE, gate])
+  const deny = denyAll([tooLarge && TOO_LARGE, gate, !nativeDeny && diagram?.deny])
   if (deny) out = denyJson(harness, deny) // a gate denial beats a native warning; a native denial is kept
   else if (!publicProfile && (!out || bareAllow(out))) { // silent allow: deny broken shell / unescaped backtick first, else add the one BellTeam warning
     if (shellSyntaxIssue(cmd, tool)) out = denyJson(harness, SYNTAX_DENY)
   }
   if (failed && (!out || bareAllow(out))) out = warnJson(harness, unavailableText(failed))
+  if (diagram?.warn && !isDeny(out)) out = addWarning(harness, out, diagram.warn)
   if (out) process.stdout.write(out)
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) try { main() } catch {} // realpath: the registered path goes through the current symlink
