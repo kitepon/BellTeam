@@ -284,7 +284,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const backedOff = (botId, taskKey) => data.spawns[botId]?.backoff[taskKey]?.until > now()
 
   // Once per Bot per sweep, before the nudge skips. No chart read and no wait for a sweep.
-  const held = async ({ botId, readyKeys, inProgressCloneTasks = [] }) => {
+  const held = async ({ botId, readyKeys, drawingKeys = [], inProgressCloneTasks = [] }) => {
     // A bind that never arrived is repaired from the holder the chart shows.
     for (const { taskKey, sessionName } of inProgressCloneTasks) {
       const clone = launched(sessionName)
@@ -298,7 +298,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const backoff = data.spawns[botId]?.backoff ?? {}
     for (const key of Object.keys(backoff)) if (!readyKeys.includes(key)) delete backoff[key]
     const bot = await offerable(botId)
-    const open = bot && !paced(botId) ? readyKeys.filter(key => !leaseFor(key) && !backedOff(botId, key)) : []
+    const open = bot && !paced(botId) ? readyKeys.filter(key => !drawingKeys.includes(key) && !leaseFor(key) && !backedOff(botId, key)) : []
     const keys = [...new Set([...readyKeys, ...inProgressCloneTasks.map(task => task.taskKey)])]
     await save()
     return {
