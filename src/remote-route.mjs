@@ -4,6 +4,10 @@
 
 // The seat listener's own port, the same value as remote-seat-port.mjs (not imported: that file is not in the execution artifact).
 const KEEP_MS = 60_000 // Aiterm holds a forward without a binding for 120 s from each ensure_forward call (Elegg 2026-11-23)
+const TICK_MS = 5_000
+const REMOTE_FOR_MS = 5_000
+const CALL_MS = 35_000 // past Aiterm's own 30 s wait, so its reason reaches the log; the 120 s were renewed when it received the call
+const GONE = ['TERMINAL_NOT_FOUND', 'NOT_SWITCHED'] // the terminal is no longer on this route: the held entry is not used
 const LAUNCH_GRACE_MS = 60_000 // Do not evict a newly registered remote session while its SSH agent_launch is still in flight.
 const AGENT_EMPTY_TRIES = 3
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -27,7 +31,10 @@ export function viewRows(sessions) {
 
 export class RemoteRoutes {
   // recorded(session) reads the transport's launch record (D5): {route: 'remote', target: 'terminalId\nprojectRoot'}.
-  constructor({ terminals, recorded = async () => null, report = () => {}, port = () => Number(process.env.BELLTEAM_REMOTE_SEAT_PORT ?? 4183), now = Date.now }) {
+  constructor({ terminals, recorded = async () => null, report = () => {}, port = () => Number(process.env.BELLTEAM_REMOTE_SEAT_PORT ?? 4183), now = Date.now, remoteForMs = REMOTE_FOR_MS }) {
+    this.remoteForMs = remoteForMs
+    this.renewing = new Map() // terminalId -> the keeper call in flight
+    this.timer = null
     this.terminals = terminals
     this.recorded = recorded
     this.report = report
@@ -38,7 +45,7 @@ export class RemoteRoutes {
     this.sessions = new Map() // session -> terminalId
     this.addedAt = new Map() // session -> ms when add() registered it (launch grace against 5 s views() eviction)
     this.resolving = new Map() // terminalId -> promise (overlapping remoteFor calls share one)
-    this.kept = new Map() // terminalId -> ms of the last ensure_forward
+    this.kept = new Map() // terminalId -> ms the last successful keeper call was sent
     this.viewing = new Map() // terminalId -> promise of the pty_list in flight (one reader per machine)
     this.readyAt = new Map() // terminalId -> ready_at of the forward keeper, from the last ensure_forward answer (stage 3 step 2: route_since)
     this.reported = new Set()
@@ -48,7 +55,6 @@ export class RemoteRoutes {
     this.routes.set(terminalId, { remote: route.remote, forward: route.forward, revision: route.revision ?? null })
     this.sessions.set(session, terminalId)
     this.addedAt.set(session, this.now())
-    this.kept.set(terminalId, this.now())
     if (route.readyAt) this.readyAt.set(terminalId, route.readyAt)
   }
 
@@ -111,17 +117,34 @@ export class RemoteRoutes {
     return { ...results[0], isError: results.some(result => result?.isError), structuredContent: { ...data[0], status, targets } }
   }
 
-  // The same ensure_forward again keeps the keeper: once a minute per terminal that has a seat; a changed registry/trust revision
-  // replaces the entry. A failed round is reported once per terminal and retried on the next tick.
+  // The keeper's own timer (remote-route.md "Keeper states"): no seat read is waited for.
+  startKeeper() {
+    if (this.timer) return
+    this.timer = setInterval(() => void this.keep(), TICK_MS)
+    this.timer.unref?.()
+    void this.keep()
+  }
+
+  stopKeeper() { clearInterval(this.timer); this.timer = null }
+
   async keep() {
     if (!this.client) return
-    const live = new Set(this.sessions.values())
-    await Promise.all([...live].map(async terminalId => {
-      if (this.now() - (this.kept.get(terminalId) ?? 0) < KEEP_MS) return
-      this.kept.set(terminalId, this.now())
+    await Promise.all([...new Set(this.sessions.values())].map(terminalId => this.renew(terminalId)))
+  }
+
+  // The same ensure_forward again keeps the forward: one call per terminal at a time, due 60 s after the last successful one was sent.
+  renew(terminalId) {
+    if (this.renewing.has(terminalId) || this.now() - (this.kept.get(terminalId) ?? -Infinity) < KEEP_MS) return
+    const run = (async () => {
       try {
-        const fresh = await this.resolve(terminalId)
-        const answer = await this.client.call('ensure_forward', { id: fresh.forward.id, remote: fresh.remote, to: { host: '127.0.0.1', port: this.port() } })
+        const route = await this.current(terminalId)
+        const args = { id: route.forward.id, remote: route.remote, to: { host: '127.0.0.1', port: this.port() } }
+        const sent = this.now()
+        // untracked: a keeper call is not work of the engine, so no drain or exit waits for it.
+        const answer = this.client.untracked ? await this.client.untracked('ensure_forward', args, { timeoutMs: CALL_MS })
+          : await this.client.call('ensure_forward', args, { timeoutMs: CALL_MS })
+        if (answer?.isError) throw Object.assign(new Error('KEEP_FAILED'), { code: 'KEEP_FAILED' })
+        this.kept.set(terminalId, sent)
         const ready = answer?.structuredContent?.ready_at
         if (typeof ready === 'string' && ready) this.readyAt.set(terminalId, ready); else this.readyAt.delete(terminalId)
         this.reported.delete(terminalId)
@@ -130,7 +153,22 @@ export class RemoteRoutes {
         this.reported.add(terminalId)
         process.stderr.write(`BellTeam remote route: ${terminalId}: ${error?.code ?? 'KEEP_FAILED'}\n`)
       }
-    }))
+    })().finally(() => this.renewing.delete(terminalId))
+    this.renewing.set(terminalId, run)
+    return run
+  }
+
+  // remoteFor reads the registry, key and agent: a read that does not answer must not stop the renewal of a held entry.
+  async current(terminalId) {
+    let timer
+    try {
+      return await Promise.race([this.resolve(terminalId),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(routeUnavailable('REMOTE_FOR_TIMEOUT')), this.remoteForMs) })])
+    } catch (error) {
+      const held = this.routes.get(terminalId)
+      if (!held || GONE.includes(error?.reason)) throw error
+      return held
+    } finally { clearTimeout(timer) }
   }
 
   // The seat view of the terminals that have `remote` seats: one pty_list per machine, never two at once (the span lock).

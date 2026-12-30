@@ -139,6 +139,7 @@ test('the keeper calls ensure_forward at most once a minute per terminal and tak
   let ready = 'R1'
   routes.client = { async call(name, a) { calls.push([name, a]); return { structuredContent: { ready_at: ready } } } }
   routes.add('s1', 'mac-1', { remote, forward, revision: 'r1' })
+  routes.kept.set('mac-1', 0)
   await routes.keep(); assert.equal(calls.length, 0)
   clock = 61_000; await routes.keep(); await routes.keep()
   assert.equal(calls.length, 1)
@@ -150,6 +151,47 @@ test('the keeper calls ensure_forward at most once a minute per terminal and tak
   assert.equal(routes.readyAt.get('mac-1'), 'R2') // a rebuilt route has a new ready_at: a new route_since key
   clock = 200_000; ready = null; await routes.keep()
   assert.equal(routes.readyAt.has('mac-1'), false) // not ready: no route_since
+})
+
+function keeper({ remoteFor = async () => ({ remote, forward, revision: 'r1' }), call, ...options }) {
+  const routes = new RemoteRoutes({ terminals: { connection: { remoteFor } }, port: () => 4183, ...options })
+  routes.client = { call }
+  routes.add('s1', 'mac-1', { remote, forward, revision: 'r1' })
+  return routes
+}
+
+test('keeper: the time counts from the send of a successful call, so a slow success and a hung call still leave a retry inside 120 s', async () => {
+  let clock = 0
+  const sent = [], settle = []
+  const routes = keeper({ now: () => clock, call: (name, a, options) => { sent.push([clock, options.timeoutMs]); return new Promise((resolve, reject) => settle.push({ resolve, reject })) } })
+  const first = routes.keep(); await new Promise(setImmediate)
+  clock = 30_000; settle[0].resolve({ structuredContent: {} }); await first
+  clock = 59_000; await routes.keep(); assert.equal(sent.length, 1)
+  clock = 60_000; const hung = routes.keep(); await new Promise(setImmediate)
+  await routes.keep(); assert.equal(sent.length, 2) // one call per terminal
+  clock = 100_000; settle[1].reject(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })); await hung
+  clock = 105_000; const third = routes.keep(); await new Promise(setImmediate)
+  settle[2].resolve({ structuredContent: {} }); await third
+  assert.deepEqual(sent, [[0, 35_000], [60_000, 35_000], [105_000, 35_000]])
+})
+
+test('keeper: a remoteFor that never answers keeps the held entry; a removed terminal sends nothing', async () => {
+  let calls = 0
+  const call = async () => { calls++; return { structuredContent: {} } }
+  await keeper({ remoteFor: () => new Promise(() => {}), remoteForMs: 10, call }).keep()
+  assert.equal(calls, 1)
+  await keeper({ remoteFor: async () => ({ reason: 'TERMINAL_NOT_FOUND' }), call }).keep()
+  assert.equal(calls, 1)
+})
+
+test('keeper: starts at once, one timer, and again after a stop', async () => {
+  let calls = 0
+  const routes = keeper({ call: async () => { calls++; return { structuredContent: {} } } })
+  routes.startKeeper(); const timer = routes.timer; routes.startKeeper()
+  assert.equal(routes.timer, timer)
+  await new Promise(setImmediate); assert.equal(calls, 1)
+  routes.stopKeeper(); assert.equal(routes.timer, null)
+  routes.startKeeper(); assert.notEqual(routes.timer, null); routes.stopKeeper()
 })
 
 test('the transcript of a seat on remote is read over its pinned ssh', async () => {

@@ -611,5 +611,5 @@ export class RemoteSeats {
     } catch { return null }
   }
 
-  close() { this.unwatch() }
+  close() { this.unwatch(); this.routes.stopKeeper() }
 }
