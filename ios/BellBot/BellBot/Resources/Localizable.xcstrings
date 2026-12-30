@@ -71996,258 +71996,258 @@
         }
       }
     },
-    "sudoのパスワードを入力してください。1Passwordを使っている場合は、設定の「1Password連携」を済ませると、ここで一覧から選べます。値は会話に送信されず、BellTeamの利用者領域へ保存します。" : {
+    "sudoのパスワードを入力してください。値は会話に送信されず、BellTeamの利用者領域へ保存します。" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo-র পাসওয়ার্ড লিখুন। 1Password ব্যবহার করলে সেটিংসের “1Password সংযোগ” সম্পন্ন করলে এখানে তালিকা থেকে বাছতে পারবেন। মান কথোপকথনে পাঠানো হয় না, BellTeam-এর ব্যবহারকারী এলাকায় সংরক্ষিত হয়।"
+            "value" : "sudo-র পাসওয়ার্ড লিখুন। মান কথোপকথনে পাঠানো হয় না, BellTeam-এর ব্যবহারকারী এলাকায় সংরক্ষিত হয়।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introdueix la contrasenya de sudo. Si uses 1Password, completa «Integració amb 1Password» a la configuració i la podràs triar d'una llista aquí. El valor no s'envia a la conversa i es desa a l'espai d'usuari de BellTeam."
+            "value" : "Introdueix la contrasenya de sudo. El valor no s'envia a la conversa i es desa a l'espai d'usuari de BellTeam."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadejte heslo sudo. Pokud používáte 1Password, po dokončení „Propojení s 1Password“ v nastavení ho zde vyberete ze seznamu. Hodnota se do konverzace neposílá a ukládá se do uživatelské oblasti BellTeamu."
+            "value" : "Zadejte heslo sudo. Hodnota se do konverzace neposílá a ukládá se do uživatelské oblasti BellTeamu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indtast sudo-adgangskoden. Hvis du bruger 1Password, kan du vælge fra en liste her, når du har gennemført \"1Password-integration\" i Indstillinger. Værdien sendes ikke til samtalen og gemmes i BellTeams brugerområde."
+            "value" : "Indtast sudo-adgangskoden. Værdien sendes ikke til samtalen og gemmes i BellTeams brugerområde."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geben Sie das sudo-Passwort ein. Wenn Sie 1Password nutzen, können Sie hier nach Abschluss der „1Password-Anbindung“ in den Einstellungen aus einer Liste wählen. Der Wert wird nicht ins Gespräch gesendet, sondern im Benutzerbereich von BellTeam gespeichert."
+            "value" : "Geben Sie das sudo-Passwort ein. Der Wert wird nicht ins Gespräch gesendet, sondern im Benutzerbereich von BellTeam gespeichert."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εισαγάγετε τον κωδικό sudo. Αν χρησιμοποιείτε το 1Password, ολοκληρώστε τη «Σύνδεση 1Password» στις ρυθμίσεις και θα μπορείτε να τον επιλέξετε από λίστα εδώ. Η τιμή δεν στέλνεται στη συνομιλία και αποθηκεύεται στον χώρο χρήστη του BellTeam."
+            "value" : "Εισαγάγετε τον κωδικό sudo. Η τιμή δεν στέλνεται στη συνομιλία και αποθηκεύεται στον χώρο χρήστη του BellTeam."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter your sudo password. If you use 1Password, finish “1Password integration” in Settings and you can pick from a list here. The value isn't sent to the conversation and is stored in BellTeam's user area."
+            "value" : "Enter your sudo password. The value isn't sent to the conversation and is stored in BellTeam's user area."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce la contraseña de sudo. Si usas 1Password, completa “Integración con 1Password” en Ajustes y podrás elegirla de una lista aquí. El valor no se envía a la conversación y se guarda en el área de usuario de BellTeam."
+            "value" : "Introduce la contraseña de sudo. El valor no se envía a la conversación y se guarda en el área de usuario de BellTeam."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingresa la contraseña de sudo. Si usas 1Password, completa «Integración con 1Password» en Ajustes y podrás elegirla de la lista aquí. El valor no se envía a la conversación; se guarda en el área de usuario de BellTeam."
+            "value" : "Ingresa la contraseña de sudo. El valor no se envía a la conversación; se guarda en el área de usuario de BellTeam."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anna sudo-salasana. Jos käytät 1Passwordia, tee ensin asetusten kohta ”1Password-yhteys”, jolloin voit valita salasanan tästä luettelosta. Arvoa ei lähetetä keskusteluun, vaan se tallennetaan BellTeamin käyttäjäalueelle."
+            "value" : "Anna sudo-salasana. Arvoa ei lähetetä keskusteluun, vaan se tallennetaan BellTeamin käyttäjäalueelle."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisissez le mot de passe sudo. Si vous utilisez 1Password, terminez « Intégration 1Password » dans les réglages pour le choisir dans une liste ici. La valeur n'est pas envoyée dans la conversation ; elle est enregistrée dans l'espace utilisateur de BellTeam."
+            "value" : "Saisissez le mot de passe sudo. La valeur n'est pas envoyée dans la conversation ; elle est enregistrée dans l'espace utilisateur de BellTeam."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisissez le mot de passe sudo. Si vous utilisez 1Password, terminez d’abord « Intégration 1Password » dans les réglages pour le choisir dans la liste. La valeur n’est pas envoyée dans la conversation et est stockée dans l’espace utilisateur de BellTeam."
+            "value" : "Saisissez le mot de passe sudo. La valeur n’est pas envoyée dans la conversation et est stockée dans l’espace utilisateur de BellTeam."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo નો પાસવર્ડ દાખલ કરો. 1Password વાપરતા હો તો સેટિંગ્સમાં “1Password જોડાણ” પૂર્ણ કરવાથી અહીં યાદીમાંથી પસંદ કરી શકાય. કિંમત વાતચીતમાં મોકલાતી નથી અને BellTeamના વપરાશકર્તા વિસ્તારમાં સેવ થાય છે."
+            "value" : "sudo નો પાસવર્ડ દાખલ કરો. કિંમત વાતચીતમાં મોકલાતી નથી અને BellTeamના વપરાશકર્તા વિસ્તારમાં સેવ થાય છે."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo का पासवर्ड दर्ज करें। 1Password उपयोग करते हैं तो सेटिंग में \"1Password से जुड़ाव\" पूरा करने पर यहाँ सूची से चुन सकते हैं। मान बातचीत में नहीं भेजा जाता और BellTeam के उपयोगकर्ता क्षेत्र में सहेजा जाता है।"
+            "value" : "sudo का पासवर्ड दर्ज करें। मान बातचीत में नहीं भेजा जाता और BellTeam के उपयोगकर्ता क्षेत्र में सहेजा जाता है।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unesite sudo lozinku. Ako koristite 1Password, nakon postavljanja „Integracije s 1Passwordom” u postavkama ovdje je možete odabrati s popisa. Vrijednost se ne šalje u razgovor, nego se sprema u korisnički prostor BellTeama."
+            "value" : "Unesite sudo lozinku. Vrijednost se ne šalje u razgovor, nego se sprema u korisnički prostor BellTeama."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add meg a sudo-jelszót. Ha 1Passwordöt használsz, a beállítások „1Password-integráció” lépése után itt listából választhatsz. Az érték nem kerül a beszélgetésbe, a BellTeam felhasználói területén tárolódik."
+            "value" : "Add meg a sudo-jelszót. Az érték nem kerül a beszélgetésbe, a BellTeam felhasználói területén tárolódik."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masukkan kata sandi sudo. Jika Anda memakai 1Password, selesaikan \"Integrasi 1Password\" di pengaturan agar dapat memilih dari daftar di sini. Nilainya tidak dikirim ke percakapan dan disimpan di area pengguna BellTeam."
+            "value" : "Masukkan kata sandi sudo. Nilainya tidak dikirim ke percakapan dan disimpan di area pengguna BellTeam."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inserisci la password sudo. Se usi 1Password, completa «Integrazione 1Password» nelle impostazioni per sceglierla da un elenco qui. Il valore non viene inviato alla conversazione ed è salvato nell'area utente di BellTeam."
+            "value" : "Inserisci la password sudo. Il valore non viene inviato alla conversazione ed è salvato nell'area utente di BellTeam."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ. 1Password ಬಳಸುತ್ತಿದ್ದರೆ, ಸೆಟ್ಟಿಂಗ್‌ಗಳ \"1Password ಸಂಯೋಜನೆ\" ಮುಗಿಸಿದರೆ ಇಲ್ಲಿ ಪಟ್ಟಿಯಿಂದ ಆರಿಸಬಹುದು. ಮೌಲ್ಯ ಸಂಭಾಷಣೆಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ; BellTeam ನ ಬಳಕೆದಾರ ಪ್ರದೇಶದಲ್ಲಿ ಉಳಿಯುತ್ತದೆ."
+            "value" : "sudo ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ. ಮೌಲ್ಯ ಸಂಭಾಷಣೆಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ; BellTeam ನ ಬಳಕೆದಾರ ಪ್ರದೇಶದಲ್ಲಿ ಉಳಿಯುತ್ತದೆ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo 비밀번호를 입력하세요. 1Password를 사용 중이라면 설정의 「1Password 연동」을 마치면 여기서 목록에서 선택할 수 있습니다. 값은 대화로 전송되지 않으며 BellTeam의 사용자 영역에 저장됩니다."
+            "value" : "sudo 비밀번호를 입력하세요. 값은 대화로 전송되지 않으며 BellTeam의 사용자 영역에 저장됩니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo പാസ്‌വേഡ് നൽകുക. 1Password ഉപയോഗിക്കുന്നുവെങ്കിൽ, ക്രമീകരണങ്ങളിലെ “1Password ബന്ധിപ്പിക്കൽ” പൂർത്തിയാക്കിയാൽ ഇവിടെ പട്ടികയിൽ നിന്ന് തിരഞ്ഞെടുക്കാം. മൂല്യം സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല, BellTeam-ന്റെ ഉപയോക്തൃ മേഖലയിൽ സേവ് ചെയ്യും."
+            "value" : "sudo പാസ്‌വേഡ് നൽകുക. മൂല്യം സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല, BellTeam-ന്റെ ഉപയോക്തൃ മേഖലയിൽ സേവ് ചെയ്യും."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo पासवर्ड टाका. 1Password वापरत असाल तर सेटिंग्जमधील \"1Password इंटिग्रेशन\" पूर्ण केल्यावर येथे यादीतून निवडता येईल. मूल्य संभाषणात पाठवले जात नाही आणि BellTeam च्या वापरकर्ता क्षेत्रात सेव्ह होते."
+            "value" : "sudo पासवर्ड टाका. मूल्य संभाषणात पाठवले जात नाही आणि BellTeam च्या वापरकर्ता क्षेत्रात सेव्ह होते."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masukkan kata laluan sudo. Jika anda menggunakan 1Password, selesaikan “Integrasi 1Password” dalam Tetapan dan anda boleh memilih daripada senarai di sini. Nilai tidak dihantar ke perbualan dan disimpan dalam kawasan pengguna BellTeam."
+            "value" : "Masukkan kata laluan sudo. Nilai tidak dihantar ke perbualan dan disimpan dalam kawasan pengguna BellTeam."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skriv inn sudo-passordet. Hvis du bruker 1Password, kan du velge fra listen her etter å ha fullført «1Password-integrasjon» i innstillingene. Verdien sendes ikke til samtalen og lagres i BellTeams brukerområde."
+            "value" : "Skriv inn sudo-passordet. Verdien sendes ikke til samtalen og lagres i BellTeams brukerområde."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voer het sudo-wachtwoord in. Als je 1Password gebruikt, kun je hier uit een lijst kiezen na het instellen van \"1Password-koppeling\" in de instellingen. De waarde wordt niet naar het gesprek gestuurd en in je BellTeam-gebruikersruimte opgeslagen."
+            "value" : "Voer het sudo-wachtwoord in. De waarde wordt niet naar het gesprek gestuurd en in je BellTeam-gebruikersruimte opgeslagen."
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo ਦਾ ਪਾਸਵਰਡ ਦਾਖਲ ਕਰੋ। ਜੇ 1Password ਵਰਤਦੇ ਹੋ ਤਾਂ ਸੈਟਿੰਗਾਂ ਦੀ \"1Password ਨਾਲ ਜੋੜ\" ਪੂਰੀ ਕਰਨ ਤੇ ਇੱਥੇ ਸੂਚੀ ਵਿੱਚੋਂ ਚੁਣ ਸਕਦੇ ਹੋ। ਮੁੱਲ ਗੱਲਬਾਤ ਵਿੱਚ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ ਅਤੇ BellTeam ਦੇ ਵਰਤੋਂਕਾਰ ਖੇਤਰ ਵਿੱਚ ਸੇਵ ਹੁੰਦਾ ਹੈ।"
+            "value" : "sudo ਦਾ ਪਾਸਵਰਡ ਦਾਖਲ ਕਰੋ। ਮੁੱਲ ਗੱਲਬਾਤ ਵਿੱਚ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ ਅਤੇ BellTeam ਦੇ ਵਰਤੋਂਕਾਰ ਖੇਤਰ ਵਿੱਚ ਸੇਵ ਹੁੰਦਾ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wpisz hasło sudo. Jeśli używasz 1Password, po skonfigurowaniu „Integracji z 1Password” w ustawieniach wybierzesz je tutaj z listy. Wartość nie jest wysyłana do rozmowy i trafia do obszaru użytkownika BellTeam."
+            "value" : "Wpisz hasło sudo. Wartość nie jest wysyłana do rozmowy i trafia do obszaru użytkownika BellTeam."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Digite a senha do sudo. Se você usa o 1Password, conclua \"Integração com o 1Password\" nos ajustes para escolher na lista aqui. O valor não é enviado à conversa e fica na área do usuário do BellTeam."
+            "value" : "Digite a senha do sudo. O valor não é enviado à conversa e fica na área do usuário do BellTeam."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduza a palavra-passe do sudo. Se usa o 1Password, conclua «Integração com o 1Password» nas definições para a escolher numa lista aqui. O valor não é enviado para a conversa e fica guardado na área do utilizador do BellTeam."
+            "value" : "Introduza a palavra-passe do sudo. O valor não é enviado para a conversa e fica guardado na área do utilizador do BellTeam."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduceți parola sudo. Dacă folosiți 1Password, după ce terminați „Integrare 1Password” din setări, o puteți alege din listă aici. Valoarea nu se trimite în conversație și se salvează în spațiul de utilizator BellTeam."
+            "value" : "Introduceți parola sudo. Valoarea nu se trimite în conversație și se salvează în spațiul de utilizator BellTeam."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите пароль sudo. Если вы используете 1Password, после настройки «Интеграции с 1Password» в настройках его можно выбрать здесь из списка. Значение не отправляется в беседу и хранится в пользовательской области BellTeam."
+            "value" : "Введите пароль sudo. Значение не отправляется в беседу и хранится в пользовательской области BellTeam."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadajte heslo sudo. Ak používate 1Password, po dokončení „Prepojenia s 1Password“ v Nastaveniach ho tu vyberiete zo zoznamu. Hodnota sa neodosiela do konverzácie a ukladá sa do používateľskej oblasti BellTeam."
+            "value" : "Zadajte heslo sudo. Hodnota sa neodosiela do konverzácie a ukladá sa do používateľskej oblasti BellTeam."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vnesite geslo sudo. Če uporabljate 1Password, po končani »Povezavi z 1Password« v nastavitvah lahko izberete s seznama tukaj. Vrednost se ne pošlje v pogovor in se shrani v uporabniško območje BellTeam."
+            "value" : "Vnesite geslo sudo. Vrednost se ne pošlje v pogovor in se shrani v uporabniško območje BellTeam."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ange sudo-lösenordet. Om du använder 1Password kan du välja det i en lista här efter att du slutfört \"1Password-integration\" i inställningarna. Värdet skickas inte till konversationen och sparas i BellTeams användarområde."
+            "value" : "Ange sudo-lösenordet. Värdet skickas inte till konversationen och sparas i BellTeams användarområde."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo கடவுச்சொல்லை உள்ளிடவும். 1Password பயன்படுத்தினால், அமைப்புகளில் \"1Password இணைப்பு\" செய்த பின் இங்கே பட்டியலிலிருந்து தேர்ந்தெடுக்கலாம். மதிப்பு உரையாடலுக்கு அனுப்பப்படாது; BellTeam பயனர் பகுதியில் சேமிக்கப்படும்."
+            "value" : "sudo கடவுச்சொல்லை உள்ளிடவும். மதிப்பு உரையாடலுக்கு அனுப்பப்படாது; BellTeam பயனர் பகுதியில் சேமிக்கப்படும்."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo పాస్‌వర్డ్ నమోదు చేయండి. 1Password వాడుతుంటే, సెట్టింగ్‌లలో \"1Password అనుసంధానం\" పూర్తి చేస్తే ఇక్కడ జాబితా నుంచి ఎంచుకోవచ్చు. విలువ సంభాషణకు పంపబడదు, BellTeam వినియోగదారు ప్రాంతంలో సేవ్ అవుతుంది."
+            "value" : "sudo పాస్‌వర్డ్ నమోదు చేయండి. విలువ సంభాషణకు పంపబడదు, BellTeam వినియోగదారు ప్రాంతంలో సేవ్ అవుతుంది."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ป้อนรหัสผ่าน sudo หากใช้ 1Password ให้ตั้งค่า \"การเชื่อมต่อ 1Password\" ในการตั้งค่าก่อน แล้วเลือกจากรายการที่นี่ได้ ค่าจะไม่ถูกส่งไปในบทสนทนา และบันทึกไว้ในพื้นที่ผู้ใช้ของ BellTeam"
+            "value" : "ป้อนรหัสผ่าน sudo ค่าจะไม่ถูกส่งไปในบทสนทนา และบันทึกไว้ในพื้นที่ผู้ใช้ของ BellTeam"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sudo parolasını girin. 1Password kullanıyorsanız Ayarlar'daki \"1Password entegrasyonu\"nu tamamlayınca buradan listeden seçebilirsiniz. Değer görüşmeye gönderilmez, BellTeam'in kullanıcı alanına kaydedilir."
+            "value" : "sudo parolasını girin. Değer görüşmeye gönderilmez, BellTeam'in kullanıcı alanına kaydedilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введіть пароль sudo. Якщо ви користуєтеся 1Password, завершіть «Інтеграцію з 1Password» у налаштуваннях, і тут можна буде вибрати зі списку. Значення не надсилається в розмову й зберігається в області користувача BellTeam."
+            "value" : "Введіть пароль sudo. Значення не надсилається в розмову й зберігається в області користувача BellTeam."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhập mật khẩu sudo. Nếu dùng 1Password, hãy hoàn tất \"Liên kết 1Password\" trong cài đặt để chọn từ danh sách tại đây. Giá trị không được gửi vào cuộc trò chuyện và được lưu trong vùng người dùng của BellTeam."
+            "value" : "Nhập mật khẩu sudo. Giá trị không được gửi vào cuộc trò chuyện và được lưu trong vùng người dùng của BellTeam."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请输入 sudo 密码。如果使用 1Password，完成设置中的“1Password 联动”后，可在此从列表中选择。该值不会发送到对话中，而是保存在 BellTeam 的用户区域。"
+            "value" : "请输入 sudo 密码。该值不会发送到对话中，而是保存在 BellTeam 的用户区域。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請輸入 sudo 密碼。若使用 1Password，完成設定中的「1Password 整合」後，即可在此從清單中選擇。此值不會傳送到對話，而是儲存在 BellTeam 的使用者區域。"
+            "value" : "請輸入 sudo 密碼。此值不會傳送到對話，而是儲存在 BellTeam 的使用者區域。"
           }
         }
       }
@@ -361134,258 +361134,258 @@
         }
       }
     },
-    "秘密鍵（「-----BEGIN OPENSSH PRIVATE KEY-----」で始まる文字）をそのまま貼ってください。1Passwordを使っている場合は、設定の「1Password連携」を済ませると、ここで鍵を一覧から選べます。値は会話に送信されません。" : {
+    "秘密鍵（「-----BEGIN OPENSSH PRIVATE KEY-----」で始まる文字）をそのまま貼ってください。値は会話に送信されません。" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "প্রাইভেট কী (“-----BEGIN OPENSSH PRIVATE KEY-----” দিয়ে শুরু হওয়া লেখা) যেমন আছে তেমন পেস্ট করুন। 1Password ব্যবহার করলে সেটিংসের “1Password সংযোগ” সম্পন্ন করলে এখানে তালিকা থেকে কী বাছতে পারবেন। মান কথোপকথনে পাঠানো হয় না।"
+            "value" : "প্রাইভেট কী (“-----BEGIN OPENSSH PRIVATE KEY-----” দিয়ে শুরু হওয়া লেখা) যেমন আছে তেমন পেস্ট করুন। মান কথোপকথনে পাঠানো হয় না।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enganxa la clau privada tal com és (el text que comença per «-----BEGIN OPENSSH PRIVATE KEY-----»). Si uses 1Password, completa «Integració amb 1Password» a la configuració i podràs triar la clau d'una llista aquí. El valor no s'envia a la conversa."
+            "value" : "Enganxa la clau privada tal com és (el text que comença per «-----BEGIN OPENSSH PRIVATE KEY-----»). El valor no s'envia a la conversa."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vložte soukromý klíč tak, jak je (text začínající „-----BEGIN OPENSSH PRIVATE KEY-----“). Pokud používáte 1Password, po dokončení „Propojení s 1Password“ v nastavení zde klíč vyberete ze seznamu. Hodnota se do konverzace neposílá."
+            "value" : "Vložte soukromý klíč tak, jak je (text začínající „-----BEGIN OPENSSH PRIVATE KEY-----“). Hodnota se do konverzace neposílá."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indsæt den private nøgle (tekst, der starter med “-----BEGIN OPENSSH PRIVATE KEY-----”) uændret. Hvis du bruger 1Password, kan du vælge nøglen fra en liste her, når du har gennemført “1Password-integration” i Indstillinger. Værdien sendes ikke til samtalen."
+            "value" : "Indsæt den private nøgle (tekst, der starter med “-----BEGIN OPENSSH PRIVATE KEY-----”) uændret. Værdien sendes ikke til samtalen."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fügen Sie den privaten Schlüssel unverändert ein (Text, der mit „-----BEGIN OPENSSH PRIVATE KEY-----“ beginnt). Wenn Sie 1Password nutzen, können Sie hier nach Abschluss der „1Password-Anbindung“ in den Einstellungen den Schlüssel aus einer Liste wählen. Der Wert wird nicht ins Gespräch gesendet."
+            "value" : "Fügen Sie den privaten Schlüssel unverändert ein (Text, der mit „-----BEGIN OPENSSH PRIVATE KEY-----“ beginnt). Der Wert wird nicht ins Gespräch gesendet."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Επικολλήστε το ιδιωτικό κλειδί (κείμενο που ξεκινά με «-----BEGIN OPENSSH PRIVATE KEY-----») ως έχει. Αν χρησιμοποιείτε το 1Password, ολοκληρώστε τη «Σύνδεση 1Password» στις ρυθμίσεις και θα μπορείτε να επιλέξετε το κλειδί από λίστα εδώ. Η τιμή δεν στέλνεται στη συνομιλία."
+            "value" : "Επικολλήστε το ιδιωτικό κλειδί (κείμενο που ξεκινά με «-----BEGIN OPENSSH PRIVATE KEY-----») ως έχει. Η τιμή δεν στέλνεται στη συνομιλία."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste the private key as it is (text starting with “-----BEGIN OPENSSH PRIVATE KEY-----”). If you use 1Password, finish “1Password integration” in Settings and you can pick the key from a list here. The value isn't sent to the conversation."
+            "value" : "Paste the private key as it is (text starting with “-----BEGIN OPENSSH PRIVATE KEY-----”). The value isn't sent to the conversation."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pega tal cual la clave privada (el texto que empieza por “-----BEGIN OPENSSH PRIVATE KEY-----”). Si usas 1Password, completa “Integración con 1Password” en Ajustes y podrás elegir la clave de una lista aquí. El valor no se envía a la conversación."
+            "value" : "Pega tal cual la clave privada (el texto que empieza por “-----BEGIN OPENSSH PRIVATE KEY-----”). El valor no se envía a la conversación."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pega la clave privada tal cual (texto que empieza con «-----BEGIN OPENSSH PRIVATE KEY-----»). Si usas 1Password, completa «Integración con 1Password» en Ajustes y podrás elegir la clave de la lista aquí. El valor no se envía a la conversación."
+            "value" : "Pega la clave privada tal cual (texto que empieza con «-----BEGIN OPENSSH PRIVATE KEY-----»). El valor no se envía a la conversación."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liitä yksityinen avain sellaisenaan (teksti, joka alkaa ”-----BEGIN OPENSSH PRIVATE KEY-----”). Jos käytät 1Passwordia, tee ensin asetusten kohta ”1Password-yhteys”, jolloin voit valita avaimen tästä luettelosta. Arvoa ei lähetetä keskusteluun."
+            "value" : "Liitä yksityinen avain sellaisenaan (teksti, joka alkaa ”-----BEGIN OPENSSH PRIVATE KEY-----”). Arvoa ei lähetetä keskusteluun."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collez telle quelle la clé privée (texte commençant par « -----BEGIN OPENSSH PRIVATE KEY----- »). Si vous utilisez 1Password, terminez « Intégration 1Password » dans les réglages pour choisir la clé dans une liste ici. La valeur n'est pas envoyée dans la conversation."
+            "value" : "Collez telle quelle la clé privée (texte commençant par « -----BEGIN OPENSSH PRIVATE KEY----- »). La valeur n'est pas envoyée dans la conversation."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collez telle quelle la clé privée (texte commençant par « -----BEGIN OPENSSH PRIVATE KEY----- »). Si vous utilisez 1Password, terminez d’abord « Intégration 1Password » dans les réglages pour choisir la clé dans la liste. La valeur n’est pas envoyée dans la conversation."
+            "value" : "Collez telle quelle la clé privée (texte commençant par « -----BEGIN OPENSSH PRIVATE KEY----- »). La valeur n’est pas envoyée dans la conversation."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ખાનગી કી (“-----BEGIN OPENSSH PRIVATE KEY-----” થી શરૂ થતું લખાણ) જેમ છે તેમ પેસ્ટ કરો. 1Password વાપરતા હો તો સેટિંગ્સમાં “1Password જોડાણ” પૂર્ણ કરવાથી અહીં યાદીમાંથી કી પસંદ કરી શકાય. કિંમત વાતચીતમાં મોકલાતી નથી."
+            "value" : "ખાનગી કી (“-----BEGIN OPENSSH PRIVATE KEY-----” થી શરૂ થતું લખાણ) જેમ છે તેમ પેસ્ટ કરો. કિંમત વાતચીતમાં મોકલાતી નથી."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "निजी कुंजी (\"-----BEGIN OPENSSH PRIVATE KEY-----\" से शुरू होने वाला पाठ) जैसी है वैसी पेस्ट करें। 1Password उपयोग करते हैं तो सेटिंग में \"1Password से जुड़ाव\" पूरा करने पर यहाँ सूची से कुंजी चुन सकते हैं। मान बातचीत में नहीं भेजा जाता।"
+            "value" : "निजी कुंजी (\"-----BEGIN OPENSSH PRIVATE KEY-----\" से शुरू होने वाला पाठ) जैसी है वैसी पेस्ट करें। मान बातचीत में नहीं भेजा जाता।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zalijepite privatni ključ (tekst koji počinje s „-----BEGIN OPENSSH PRIVATE KEY-----”) kakav jest. Ako koristite 1Password, nakon postavljanja „Integracije s 1Passwordom” u postavkama ovdje možete odabrati ključ s popisa. Vrijednost se ne šalje u razgovor."
+            "value" : "Zalijepite privatni ključ (tekst koji počinje s „-----BEGIN OPENSSH PRIVATE KEY-----”) kakav jest. Vrijednost se ne šalje u razgovor."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Illeszd be változtatás nélkül a titkos kulcsot (a „-----BEGIN OPENSSH PRIVATE KEY-----” sorral kezdődő szöveg). Ha 1Passwordöt használsz, a beállítások „1Password-integráció” lépése után itt listából választhatsz kulcsot. Az érték nem kerül a beszélgetésbe."
+            "value" : "Illeszd be változtatás nélkül a titkos kulcsot (a „-----BEGIN OPENSSH PRIVATE KEY-----” sorral kezdődő szöveg). Az érték nem kerül a beszélgetésbe."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempel kunci privat apa adanya (teks yang diawali \"-----BEGIN OPENSSH PRIVATE KEY-----\"). Jika Anda memakai 1Password, selesaikan \"Integrasi 1Password\" di pengaturan agar dapat memilih kunci dari daftar di sini. Nilainya tidak dikirim ke percakapan."
+            "value" : "Tempel kunci privat apa adanya (teks yang diawali \"-----BEGIN OPENSSH PRIVATE KEY-----\"). Nilainya tidak dikirim ke percakapan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incolla così com'è la chiave privata (il testo che inizia con «-----BEGIN OPENSSH PRIVATE KEY-----»). Se usi 1Password, completa «Integrazione 1Password» nelle impostazioni per scegliere la chiave da un elenco qui. Il valore non viene inviato alla conversazione."
+            "value" : "Incolla così com'è la chiave privata (il testo che inizia con «-----BEGIN OPENSSH PRIVATE KEY-----»). Il valore non viene inviato alla conversazione."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಖಾಸಗಿ ಕೀ (\"-----BEGIN OPENSSH PRIVATE KEY-----\" ನಿಂದ ಆರಂಭವಾಗುವ ಪಠ್ಯ) ಅನ್ನು ಹಾಗೆಯೇ ಅಂಟಿಸಿ. 1Password ಬಳಸುತ್ತಿದ್ದರೆ, ಸೆಟ್ಟಿಂಗ್‌ಗಳ \"1Password ಸಂಯೋಜನೆ\" ಮುಗಿಸಿದರೆ ಇಲ್ಲಿ ಪಟ್ಟಿಯಿಂದ ಕೀ ಆರಿಸಬಹುದು. ಮೌಲ್ಯ ಸಂಭಾಷಣೆಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ."
+            "value" : "ಖಾಸಗಿ ಕೀ (\"-----BEGIN OPENSSH PRIVATE KEY-----\" ನಿಂದ ಆರಂಭವಾಗುವ ಪಠ್ಯ) ಅನ್ನು ಹಾಗೆಯೇ ಅಂಟಿಸಿ. ಮೌಲ್ಯ ಸಂಭಾಷಣೆಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "개인 키(「-----BEGIN OPENSSH PRIVATE KEY-----」로 시작하는 문자)를 그대로 붙여넣으세요. 1Password를 사용 중이라면 설정의 「1Password 연동」을 마치면 여기서 키를 목록에서 선택할 수 있습니다. 값은 대화로 전송되지 않습니다."
+            "value" : "개인 키(「-----BEGIN OPENSSH PRIVATE KEY-----」로 시작하는 문자)를 그대로 붙여넣으세요. 값은 대화로 전송되지 않습니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "സ്വകാര്യ കീ (“-----BEGIN OPENSSH PRIVATE KEY-----” ൽ തുടങ്ങുന്ന വാചകം) അതേപടി ഒട്ടിക്കുക. 1Password ഉപയോഗിക്കുന്നുവെങ്കിൽ, ക്രമീകരണങ്ങളിലെ “1Password ബന്ധിപ്പിക്കൽ” പൂർത്തിയാക്കിയാൽ ഇവിടെ പട്ടികയിൽ നിന്ന് കീ തിരഞ്ഞെടുക്കാം. മൂല്യം സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല."
+            "value" : "സ്വകാര്യ കീ (“-----BEGIN OPENSSH PRIVATE KEY-----” ൽ തുടങ്ങുന്ന വാചകം) അതേപടി ഒട്ടിക്കുക. മൂല്യം സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खाजगी की (\"-----BEGIN OPENSSH PRIVATE KEY-----\" ने सुरू होणारा मजकूर) जशीच्या तशी पेस्ट करा. 1Password वापरत असाल तर सेटिंग्जमधील \"1Password इंटिग्रेशन\" पूर्ण केल्यावर येथे यादीतून की निवडता येईल. मूल्य संभाषणात पाठवले जात नाही."
+            "value" : "खाजगी की (\"-----BEGIN OPENSSH PRIVATE KEY-----\" ने सुरू होणारा मजकूर) जशीच्या तशी पेस्ट करा. मूल्य संभाषणात पाठवले जात नाही."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tampal kunci peribadi (teks yang bermula dengan “-----BEGIN OPENSSH PRIVATE KEY-----”) seperti sedia ada. Jika anda menggunakan 1Password, selesaikan “Integrasi 1Password” dalam Tetapan dan anda boleh memilih kunci daripada senarai di sini. Nilai tidak dihantar ke perbualan."
+            "value" : "Tampal kunci peribadi (teks yang bermula dengan “-----BEGIN OPENSSH PRIVATE KEY-----”) seperti sedia ada. Nilai tidak dihantar ke perbualan."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lim inn den private nøkkelen som den er (tekst som begynner med «-----BEGIN OPENSSH PRIVATE KEY-----»). Hvis du bruker 1Password, kan du velge nøkkelen fra listen her etter å ha fullført «1Password-integrasjon» i innstillingene. Verdien sendes ikke til samtalen."
+            "value" : "Lim inn den private nøkkelen som den er (tekst som begynner med «-----BEGIN OPENSSH PRIVATE KEY-----»). Verdien sendes ikke til samtalen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plak de privésleutel precies zoals hij is (de tekst die met \"-----BEGIN OPENSSH PRIVATE KEY-----\" begint). Als je 1Password gebruikt, kun je hier uit een lijst kiezen na het instellen van \"1Password-koppeling\" in de instellingen. De waarde wordt niet naar het gesprek gestuurd."
+            "value" : "Plak de privésleutel precies zoals hij is (de tekst die met \"-----BEGIN OPENSSH PRIVATE KEY-----\" begint). De waarde wordt niet naar het gesprek gestuurd."
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਨਿੱਜੀ ਕੁੰਜੀ (\"-----BEGIN OPENSSH PRIVATE KEY-----\" ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲਾ ਪਾਠ) ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਪੇਸਟ ਕਰੋ। ਜੇ 1Password ਵਰਤਦੇ ਹੋ ਤਾਂ ਸੈਟਿੰਗਾਂ ਦੀ \"1Password ਨਾਲ ਜੋੜ\" ਪੂਰੀ ਕਰਨ ਤੇ ਇੱਥੇ ਸੂਚੀ ਵਿੱਚੋਂ ਕੁੰਜੀ ਚੁਣ ਸਕਦੇ ਹੋ। ਮੁੱਲ ਗੱਲਬਾਤ ਵਿੱਚ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।"
+            "value" : "ਨਿੱਜੀ ਕੁੰਜੀ (\"-----BEGIN OPENSSH PRIVATE KEY-----\" ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲਾ ਪਾਠ) ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਪੇਸਟ ਕਰੋ। ਮੁੱਲ ਗੱਲਬਾਤ ਵਿੱਚ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wklej klucz prywatny (ciąg zaczynający się od „-----BEGIN OPENSSH PRIVATE KEY-----”) bez zmian. Jeśli używasz 1Password, po skonfigurowaniu „Integracji z 1Password” w ustawieniach wybierzesz klucz tutaj z listy. Wartość nie jest wysyłana do rozmowy."
+            "value" : "Wklej klucz prywatny (ciąg zaczynający się od „-----BEGIN OPENSSH PRIVATE KEY-----”) bez zmian. Wartość nie jest wysyłana do rozmowy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cole a chave privada (texto que começa com \"-----BEGIN OPENSSH PRIVATE KEY-----\") do jeito que está. Se usa o 1Password, conclua \"Integração com o 1Password\" nos ajustes para escolher a chave na lista aqui. O valor não é enviado à conversa."
+            "value" : "Cole a chave privada (texto que começa com \"-----BEGIN OPENSSH PRIVATE KEY-----\") do jeito que está. O valor não é enviado à conversa."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cole a chave privada tal como está (texto que começa por «-----BEGIN OPENSSH PRIVATE KEY-----»). Se usa o 1Password, conclua «Integração com o 1Password» nas definições para escolher a chave numa lista aqui. O valor não é enviado para a conversa."
+            "value" : "Cole a chave privada tal como está (texto que começa por «-----BEGIN OPENSSH PRIVATE KEY-----»). O valor não é enviado para a conversa."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lipiți cheia privată așa cum este (textul care începe cu „-----BEGIN OPENSSH PRIVATE KEY-----”). Dacă folosiți 1Password, după ce terminați „Integrare 1Password” din setări, puteți alege cheia din listă aici. Valoarea nu se trimite în conversație."
+            "value" : "Lipiți cheia privată așa cum este (textul care începe cu „-----BEGIN OPENSSH PRIVATE KEY-----”). Valoarea nu se trimite în conversație."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вставьте секретный ключ (текст, начинающийся с «-----BEGIN OPENSSH PRIVATE KEY-----») как есть. Если вы используете 1Password, после настройки «Интеграции с 1Password» в настройках ключ можно выбрать здесь из списка. Значение не отправляется в беседу."
+            "value" : "Вставьте секретный ключ (текст, начинающийся с «-----BEGIN OPENSSH PRIVATE KEY-----») как есть. Значение не отправляется в беседу."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vložte súkromný kľúč tak, ako je (text začínajúci „-----BEGIN OPENSSH PRIVATE KEY-----“). Ak používate 1Password, po dokončení „Prepojenia s 1Password“ v Nastaveniach tu kľúč vyberiete zo zoznamu. Hodnota sa neodosiela do konverzácie."
+            "value" : "Vložte súkromný kľúč tak, ako je (text začínajúci „-----BEGIN OPENSSH PRIVATE KEY-----“). Hodnota sa neodosiela do konverzácie."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prilepite zasebni ključ (besedilo, ki se začne z »-----BEGIN OPENSSH PRIVATE KEY-----«) v celoti. Če uporabljate 1Password, po končani »Povezavi z 1Password« v nastavitvah lahko ključ izberete s seznama tukaj. Vrednost se ne pošlje v pogovor."
+            "value" : "Prilepite zasebni ključ (besedilo, ki se začne z »-----BEGIN OPENSSH PRIVATE KEY-----«) v celoti. Vrednost se ne pošlje v pogovor."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klistra in den privata nyckeln som den är (texten som börjar med \"-----BEGIN OPENSSH PRIVATE KEY-----\"). Om du använder 1Password kan du välja nyckeln i en lista här efter att du slutfört \"1Password-integration\" i inställningarna. Värdet skickas inte till konversationen."
+            "value" : "Klistra in den privata nyckeln som den är (texten som börjar med \"-----BEGIN OPENSSH PRIVATE KEY-----\"). Värdet skickas inte till konversationen."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ரகசிய விசையை (\"-----BEGIN OPENSSH PRIVATE KEY-----\" இல் தொடங்கும் உரை) அப்படியே ஒட்டவும். 1Password பயன்படுத்தினால், அமைப்புகளில் \"1Password இணைப்பு\" செய்த பின் இங்கே பட்டியலிலிருந்து விசையைத் தேர்ந்தெடுக்கலாம். மதிப்பு உரையாடலுக்கு அனுப்பப்படாது."
+            "value" : "ரகசிய விசையை (\"-----BEGIN OPENSSH PRIVATE KEY-----\" இல் தொடங்கும் உரை) அப்படியே ஒட்டவும். மதிப்பு உரையாடலுக்கு அனுப்பப்படாது."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ప్రైవేట్ కీని (\"-----BEGIN OPENSSH PRIVATE KEY-----\"తో మొదలయ్యే అక్షరాలు) అలాగే అతికించండి. 1Password వాడుతుంటే, సెట్టింగ్‌లలో \"1Password అనుసంధానం\" పూర్తి చేస్తే ఇక్కడ జాబితా నుంచి కీని ఎంచుకోవచ్చు. విలువ సంభాషణకు పంపబడదు."
+            "value" : "ప్రైవేట్ కీని (\"-----BEGIN OPENSSH PRIVATE KEY-----\"తో మొదలయ్యే అక్షరాలు) అలాగే అతికించండి. విలువ సంభాషణకు పంపబడదు."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วางกุญแจส่วนตัว (ข้อความที่ขึ้นต้นด้วย \"-----BEGIN OPENSSH PRIVATE KEY-----\") ตามที่เป็น หากใช้ 1Password ให้ตั้งค่า \"การเชื่อมต่อ 1Password\" ในการตั้งค่าก่อน แล้วเลือกกุญแจจากรายการที่นี่ได้ ค่าจะไม่ถูกส่งไปในบทสนทนา"
+            "value" : "วางกุญแจส่วนตัว (ข้อความที่ขึ้นต้นด้วย \"-----BEGIN OPENSSH PRIVATE KEY-----\") ตามที่เป็น ค่าจะไม่ถูกส่งไปในบทสนทนา"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Özel anahtarı (\"-----BEGIN OPENSSH PRIVATE KEY-----\" ile başlayan metin) olduğu gibi yapıştırın. 1Password kullanıyorsanız Ayarlar'daki \"1Password entegrasyonu\"nu tamamlayınca anahtarı buradan listeden seçebilirsiniz. Değer görüşmeye gönderilmez."
+            "value" : "Özel anahtarı (\"-----BEGIN OPENSSH PRIVATE KEY-----\" ile başlayan metin) olduğu gibi yapıştırın. Değer görüşmeye gönderilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вставте приватний ключ як є (текст, що починається з «-----BEGIN OPENSSH PRIVATE KEY-----»). Якщо ви користуєтеся 1Password, завершіть «Інтеграцію з 1Password» у налаштуваннях, і тут можна буде вибрати ключ зі списку. Значення не надсилається в розмову."
+            "value" : "Вставте приватний ключ як є (текст, що починається з «-----BEGIN OPENSSH PRIVATE KEY-----»). Значення не надсилається в розмову."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hãy dán nguyên khóa bí mật (chuỗi bắt đầu bằng \"-----BEGIN OPENSSH PRIVATE KEY-----\"). Nếu dùng 1Password, hãy hoàn tất \"Liên kết 1Password\" trong cài đặt để chọn khóa từ danh sách tại đây. Giá trị không được gửi vào cuộc trò chuyện."
+            "value" : "Hãy dán nguyên khóa bí mật (chuỗi bắt đầu bằng \"-----BEGIN OPENSSH PRIVATE KEY-----\"). Giá trị không được gửi vào cuộc trò chuyện."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请原样粘贴私钥（以“-----BEGIN OPENSSH PRIVATE KEY-----”开头的文字）。使用 1Password 时，完成设置中的“1Password 联动”后，可在此从列表中选择密钥。该值不会发送到对话中。"
+            "value" : "请原样粘贴私钥（以“-----BEGIN OPENSSH PRIVATE KEY-----”开头的文字）。该值不会发送到对话中。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請直接貼上私密金鑰（以「-----BEGIN OPENSSH PRIVATE KEY-----」開頭的文字）。若使用 1Password，完成設定中的「1Password 整合」後，即可在此從清單中選擇金鑰。此值不會傳送到對話。"
+            "value" : "請直接貼上私密金鑰（以「-----BEGIN OPENSSH PRIVATE KEY-----」開頭的文字）。此值不會傳送到對話。"
           }
         }
       }
@@ -419532,258 +419532,258 @@
         }
       }
     },
-    "鍵は専用の入力欄だけに入れます。1Passwordの参照を先に選べます。中身や参照は、この画面にも会話にも出しません。" : {
+    "鍵は専用の入力欄だけに入れます。中身は、この画面にも会話にも出しません。" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "কী শুধু নির্দিষ্ট ইনপুট ঘরে দেওয়া হয়। আগে 1Password রেফারেন্স বাছা যায়। বিষয়বস্তু বা রেফারেন্স এই স্ক্রিনে বা কথোপকথনে দেখানো হয় না।"
+            "value" : "কী শুধু নির্দিষ্ট ইনপুট ঘরে দেওয়া হয়। বিষয়বস্তু এই স্ক্রিনে বা কথোপকথনে দেখানো হয় না।"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La clau només s'introdueix al camp d'entrada específic. Pots triar primer una referència de 1Password. El contingut i la referència no es mostren ni en aquesta pantalla ni a la conversa."
+            "value" : "La clau només s'introdueix al camp d'entrada específic. El contingut no es mostra ni en aquesta pantalla ni a la conversa."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klíč se zadává jen do vyhrazeného pole. Nejdřív lze vybrat odkaz na 1Password. Obsah ani odkaz se na této obrazovce ani v konverzaci nezobrazí."
+            "value" : "Klíč se zadává jen do vyhrazeného pole. Obsah se na této obrazovce ani v konverzaci nezobrazí."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nøglen indtastes kun i et dedikeret felt. Du kan først vælge en 1Password-reference. Hverken indhold eller reference vises på denne skærm eller i samtalen."
+            "value" : "Nøglen indtastes kun i et dedikeret felt. Indholdet vises hverken på denne skærm eller i samtalen."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlüssel gehören nur in das dafür vorgesehene Eingabefeld. Sie können zuerst eine 1Password-Referenz wählen. Inhalt und Referenz erscheinen weder auf diesem Bildschirm noch im Gespräch."
+            "value" : "Schlüssel gehören nur in das dafür vorgesehene Eingabefeld. Der Inhalt erscheint weder auf diesem Bildschirm noch im Gespräch."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το κλειδί εισάγεται μόνο στο ειδικό πεδίο. Μπορείτε να επιλέξετε πρώτα μια αναφορά 1Password. Το περιεχόμενο και οι αναφορές δεν εμφανίζονται ούτε σε αυτή την οθόνη ούτε στη συνομιλία."
+            "value" : "Το κλειδί εισάγεται μόνο στο ειδικό πεδίο. Το περιεχόμενο δεν εμφανίζεται ούτε σε αυτή την οθόνη ούτε στη συνομιλία."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keys go only in the dedicated input field. You can choose a 1Password reference first. Contents and references appear neither on this screen nor in the conversation."
+            "value" : "Keys go only in the dedicated input field. Their contents appear neither on this screen nor in the conversation."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La clave se pone solo en un campo de entrada dedicado. Puedes elegir antes una referencia de 1Password. El contenido y la referencia no aparecen ni en esta pantalla ni en la conversación."
+            "value" : "La clave se pone solo en un campo de entrada dedicado. El contenido no aparece ni en esta pantalla ni en la conversación."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La clave se ingresa solo en el campo dedicado. Puedes elegir primero una referencia de 1Password. El contenido y la referencia no aparecen en esta pantalla ni en la conversación."
+            "value" : "La clave se ingresa solo en el campo dedicado. El contenido no aparece en esta pantalla ni en la conversación."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avain syötetään vain erilliseen syöttökenttään. Voit valita 1Passwordin viitteen ensin. Sisältöä ja viitettä ei näytetä tällä näytöllä eikä keskustelussa."
+            "value" : "Avain syötetään vain erilliseen syöttökenttään. Sisältöä ei näytetä tällä näytöllä eikä keskustelussa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La clé se saisit uniquement dans un champ dédié. Vous pouvez d'abord choisir une référence 1Password. Ni le contenu ni la référence ne s'affichent sur cet écran ni dans la conversation."
+            "value" : "La clé se saisit uniquement dans un champ dédié. Son contenu ne s'affiche ni sur cet écran ni dans la conversation."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisissez la clé uniquement dans le champ dédié. Vous pouvez d’abord choisir une référence 1Password. Ni le contenu ni la référence n’apparaissent à l’écran ni dans la conversation."
+            "value" : "Saisissez la clé uniquement dans le champ dédié. Son contenu n’apparaît ni à l’écran ni dans la conversation."
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "કી ફક્ત ખાસ ઇનપુટ ખાનામાં દાખલ થાય છે. 1Passwordનો સંદર્ભ પહેલાં પસંદ કરી શકાય. સામગ્રી કે સંદર્ભ આ સ્ક્રીન પર કે વાતચીતમાં બતાવાતાં નથી."
+            "value" : "કી ફક્ત ખાસ ઇનપુટ ખાનામાં દાખલ થાય છે. સામગ્રી આ સ્ક્રીન પર કે વાતચીતમાં બતાવાતી નથી."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कुंजी केवल समर्पित इनपुट फ़ील्ड में डालें। 1Password का संदर्भ पहले चुन सकते हैं। सामग्री या संदर्भ इस स्क्रीन या बातचीत में नहीं दिखाया जाता।"
+            "value" : "कुंजी केवल समर्पित इनपुट फ़ील्ड में डालें। सामग्री इस स्क्रीन या बातचीत में नहीं दिखाई जाती।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ključ se unosi samo u namjensko polje za unos. Prvo možete odabrati referencu 1Passworda. Sadržaj i referenca ne prikazuju se na ovom zaslonu ni u razgovoru."
+            "value" : "Ključ se unosi samo u namjensko polje za unos. Sadržaj se ne prikazuje na ovom zaslonu ni u razgovoru."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A kulcsot csak a külön beviteli mezőbe add meg. Előbb kiválaszthatsz 1Password-hivatkozást. A tartalom és a hivatkozás sem ezen a képernyőn, sem a beszélgetésben nem jelenik meg."
+            "value" : "A kulcsot csak a külön beviteli mezőbe add meg. A tartalma sem ezen a képernyőn, sem a beszélgetésben nem jelenik meg."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunci hanya dimasukkan di kolom input khusus. Referensi 1Password dapat dipilih lebih dulu. Isi dan referensi tidak tampil di layar ini maupun di percakapan."
+            "value" : "Kunci hanya dimasukkan di kolom input khusus. Isinya tidak tampil di layar ini maupun di percakapan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La chiave si inserisce solo nel campo apposito. Puoi scegliere prima un riferimento 1Password. Contenuto e riferimenti non compaiono né su questa schermata né nella conversazione."
+            "value" : "La chiave si inserisce solo nel campo apposito. Il contenuto non compare né su questa schermata né nella conversazione."
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಕೀಯನ್ನು ವಿಶೇಷ ನಮೂದು ಕ್ಷೇತ್ರದಲ್ಲಿ ಮಾತ್ರ ಹಾಕುತ್ತೀರಿ. 1Password ಉಲ್ಲೇಖವನ್ನು ಮೊದಲು ಆರಿಸಬಹುದು. ವಿಷಯ ಅಥವಾ ಉಲ್ಲೇಖ ಈ ಪರದೆಯಲ್ಲಾಗಲಿ ಸಂಭಾಷಣೆಯಲ್ಲಾಗಲಿ ತೋರಿಸುವುದಿಲ್ಲ."
+            "value" : "ಕೀಯನ್ನು ವಿಶೇಷ ನಮೂದು ಕ್ಷೇತ್ರದಲ್ಲಿ ಮಾತ್ರ ಹಾಕುತ್ತೀರಿ. ವಿಷಯ ಈ ಪರದೆಯಲ್ಲಾಗಲಿ ಸಂಭಾಷಣೆಯಲ್ಲಾಗಲಿ ತೋರಿಸುವುದಿಲ್ಲ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키는 전용 입력란에만 넣습니다. 1Password 참조를 먼저 선택할 수 있습니다. 내용이나 참조는 이 화면에도 대화에도 표시하지 않습니다."
+            "value" : "키는 전용 입력란에만 넣습니다. 내용은 이 화면에도 대화에도 표시하지 않습니다."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "കീ പ്രത്യേക ഇൻപുട്ട് ഫീൽഡിൽ മാത്രം ഇടുക. 1Password റഫറൻസ് ആദ്യം തിരഞ്ഞെടുക്കാം. ഉള്ളടക്കമോ റഫറൻസോ ഈ സ്ക്രീനിലോ സംഭാഷണത്തിലോ കാണിക്കില്ല."
+            "value" : "കീ പ്രത്യേക ഇൻപുട്ട് ഫീൽഡിൽ മാത്രം ഇടുക. ഉള്ളടക്കം ഈ സ്ക്രീനിലോ സംഭാഷണത്തിലോ കാണിക്കില്ല."
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "की फक्त समर्पित इनपुट विंडोमध्येच टाकली जाते. 1Password चा संदर्भ आधी निवडता येतो. सामग्री किंवा संदर्भ या स्क्रीनवर वा संभाषणात दाखवला जात नाही."
+            "value" : "की फक्त समर्पित इनपुट विंडोमध्येच टाकली जाते. सामग्री या स्क्रीनवर वा संभाषणात दाखवली जात नाही."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunci hanya dimasukkan dalam medan input khusus. Anda boleh memilih rujukan 1Password dahulu. Kandungan dan rujukan tidak dipaparkan pada skrin ini mahupun dalam perbualan."
+            "value" : "Kunci hanya dimasukkan dalam medan input khusus. Kandungannya tidak dipaparkan pada skrin ini mahupun dalam perbualan."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nøkkelen legges bare i et eget inndatafelt. Du kan velge en 1Password-referanse først. Innholdet og referansen vises verken på denne skjermen eller i samtalen."
+            "value" : "Nøkkelen legges bare i et eget inndatafelt. Innholdet vises verken på denne skjermen eller i samtalen."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleutels worden alleen in een speciaal invoerveld ingevoerd. Je kunt eerst een 1Password-verwijzing kiezen. De inhoud en de verwijzing worden niet op dit scherm of in het gesprek getoond."
+            "value" : "Sleutels worden alleen in een speciaal invoerveld ingevoerd. De inhoud wordt niet op dit scherm of in het gesprek getoond."
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਕੁੰਜੀ ਸਿਰਫ਼ ਖ਼ਾਸ ਇਨਪੁੱਟ ਖਾਨੇ ਵਿੱਚ ਪਾਈ ਜਾਂਦੀ ਹੈ। 1Password ਦਾ ਹਵਾਲਾ ਪਹਿਲਾਂ ਚੁਣ ਸਕਦੇ ਹੋ। ਸਮੱਗਰੀ ਜਾਂ ਹਵਾਲਾ ਨਾ ਇਸ ਸਕ੍ਰੀਨ ਤੇ ਅਤੇ ਨਾ ਗੱਲਬਾਤ ਵਿੱਚ ਦਿਖਾਇਆ ਜਾਂਦਾ ਹੈ।"
+            "value" : "ਕੁੰਜੀ ਸਿਰਫ਼ ਖ਼ਾਸ ਇਨਪੁੱਟ ਖਾਨੇ ਵਿੱਚ ਪਾਈ ਜਾਂਦੀ ਹੈ। ਸਮੱਗਰੀ ਨਾ ਇਸ ਸਕ੍ਰੀਨ ਤੇ ਅਤੇ ਨਾ ਗੱਲਬਾਤ ਵਿੱਚ ਦਿਖਾਈ ਜਾਂਦੀ ਹੈ।"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klucz wpisujesz tylko w dedykowanym polu. Możesz najpierw wybrać odwołanie do 1Password. Zawartość ani odwołanie nie pojawiają się na tym ekranie ani w rozmowie."
+            "value" : "Klucz wpisujesz tylko w dedykowanym polu. Jego zawartość nie pojawia się na tym ekranie ani w rozmowie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A chave vai só no campo dedicado. Você pode escolher antes uma referência do 1Password. O conteúdo e a referência não aparecem nesta tela nem na conversa."
+            "value" : "A chave vai só no campo dedicado. O conteúdo não aparece nesta tela nem na conversa."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A chave só é introduzida no campo próprio. Pode escolher primeiro uma referência do 1Password. O conteúdo e a referência não aparecem neste ecrã nem na conversa."
+            "value" : "A chave só é introduzida no campo próprio. O conteúdo não aparece neste ecrã nem na conversa."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cheia se pune doar în câmpul de introducere dedicat. Puteți alege mai întâi o referință 1Password. Conținutul și referința nu apar nici pe acest ecran, nici în conversație."
+            "value" : "Cheia se pune doar în câmpul de introducere dedicat. Conținutul nu apare nici pe acest ecran, nici în conversație."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ключ вводится только в специальное поле. Сначала можно выбрать ссылку 1Password. Содержимое и ссылка не показываются ни на этом экране, ни в беседе."
+            "value" : "Ключ вводится только в специальное поле. Содержимое не показывается ни на этом экране, ни в беседе."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kľúč zadávajte len do vyhradeného poľa. Odkaz na 1Password môžete vybrať vopred. Obsah ani odkaz sa nezobrazujú na tejto obrazovke ani v konverzácii."
+            "value" : "Kľúč zadávajte len do vyhradeného poľa. Obsah sa nezobrazuje na tejto obrazovke ani v konverzácii."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ključ vnesite samo v posebno polje za vnos. Najprej lahko izberete sklic 1Password. Vsebina in sklic se ne prikažeta ne na tem zaslonu ne v pogovoru."
+            "value" : "Ključ vnesite samo v posebno polje za vnos. Vsebina se ne prikaže ne na tem zaslonu ne v pogovoru."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nyckeln anges bara i ett särskilt inmatningsfält. Du kan välja en 1Password-referens först. Innehåll och referens visas varken på den här skärmen eller i konversationen."
+            "value" : "Nyckeln anges bara i ett särskilt inmatningsfält. Innehållet visas varken på den här skärmen eller i konversationen."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "விசையைத் தனி உள்ளீட்டுப் புலத்தில் மட்டும் உள்ளிடவும். 1Password குறிப்பை முதலில் தேர்ந்தெடுக்கலாம். உள்ளடக்கமும் குறிப்பும் இந்தத் திரையிலும் உரையாடலிலும் காட்டப்படாது."
+            "value" : "விசையைத் தனி உள்ளீட்டுப் புலத்தில் மட்டும் உள்ளிடவும். உள்ளடக்கம் இந்தத் திரையிலும் உரையாடலிலும் காட்டப்படாது."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "కీని ప్రత్యేక ఇన్‌పుట్ ఫీల్డ్‌లో మాత్రమే ఉంచండి. 1Password సూచనను ముందుగా ఎంచుకోవచ్చు. విషయాలు, సూచన ఈ స్క్రీన్‌లోనూ సంభాషణలోనూ కనిపించవు."
+            "value" : "కీని ప్రత్యేక ఇన్‌పుట్ ఫీల్డ్‌లో మాత్రమే ఉంచండి. విషయాలు ఈ స్క్రీన్‌లోనూ సంభాషణలోనూ కనిపించవు."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ใส่กุญแจในช่องป้อนเฉพาะเท่านั้น เลือกการอ้างอิง 1Password ก่อนได้ เนื้อหาและการอ้างอิงจะไม่แสดงบนหน้าจอนี้หรือในบทสนทนา"
+            "value" : "ใส่กุญแจในช่องป้อนเฉพาะเท่านั้น เนื้อหาจะไม่แสดงบนหน้าจอนี้หรือในบทสนทนา"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anahtar yalnızca özel girdi alanına girilir. Önce 1Password referansı seçebilirsiniz. İçerik ve referans bu ekranda da görüşmede de gösterilmez."
+            "value" : "Anahtar yalnızca özel girdi alanına girilir. İçeriği bu ekranda da görüşmede de gösterilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ключ вводиться лише в окреме поле. Спершу можна вибрати посилання 1Password. Вміст і посилання не показуються ні на цьому екрані, ні в розмові."
+            "value" : "Ключ вводиться лише в окреме поле. Вміст не показується ні на цьому екрані, ні в розмові."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khóa chỉ nhập vào ô nhập chuyên dụng. Bạn có thể chọn tham chiếu 1Password trước. Nội dung và tham chiếu không hiển thị trên màn hình này hay trong cuộc trò chuyện."
+            "value" : "Khóa chỉ nhập vào ô nhập chuyên dụng. Nội dung không hiển thị trên màn hình này hay trong cuộc trò chuyện."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "密钥只填入专用的输入栏。可以先选择 1Password 的引用。内容和引用都不会显示在此界面或对话中。"
+            "value" : "密钥只填入专用的输入栏。内容不会显示在此界面或对话中。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金鑰只輸入在專用的輸入欄。可先選擇 1Password 的參照。內容與參照都不會顯示在此畫面或對話中。"
+            "value" : "金鑰只輸入在專用的輸入欄。內容不會顯示在此畫面或對話中。"
           }
         }
       }
@@ -443119,258 +443119,258 @@
         }
       }
     },
-    "稼働中に数えない処理と不具合の記録送信" : {
+    "稼働中に数えない処理と不具合の記録の読み取り窓口" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "চালু হিসেবে গণ্য নয় এমন কাজ ও ত্রুটির লগ পাঠানো"
+            "value" : "চালু হিসেবে গণ্য নয় এমন কাজ ও ত্রুটির লগ পড়ার অ্যাক্সেস"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Processos que no compten com a actius i enviament de registres d'errors"
+            "value" : "Processos que no compten com a actius i accés de lectura als registres d'errors"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Procesy, které se nepočítají jako aktivní, a odesílání záznamů chyb"
+            "value" : "Procesy, které se nepočítají jako aktivní, a přístup ke čtení záznamů chyb"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Behandling, der ikke tæller som aktiv, og fejlrapporter"
+            "value" : "Behandling, der ikke tæller som aktiv, og læseadgang til fejllogge"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht als aktiv gezählte Vorgänge und Fehlerberichte senden"
+            "value" : "Nicht als aktiv gezählte Vorgänge und Lesezugriff auf Fehlerberichte"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διεργασίες που δεν μετρούν ως ενεργές και αποστολή αρχείου σφαλμάτων"
+            "value" : "Διεργασίες που δεν μετρούν ως ενεργές και πρόσβαση ανάγνωσης στα αρχεία σφαλμάτων"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Work not counted as running, and sending bug logs"
+            "value" : "Work not counted as running, and read access to bug logs"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Procesos que no cuentan como activos y envío de registros de errores"
+            "value" : "Procesos que no cuentan como activos y acceso de lectura a los registros de errores"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Procesos que no cuentan como activos y envío de registros de fallos"
+            "value" : "Procesos que no cuentan como activos y acceso de lectura a los registros de fallos"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Käyttöaikaan laskematon käsittely ja virheraporttien lähetys"
+            "value" : "Käyttöaikaan laskematon käsittely ja virheraporttien lukuoikeus"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traitements non comptés comme actifs et envoi des rapports d'incident"
+            "value" : "Traitements non comptés comme actifs et accès en lecture aux rapports d'incident"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traitements non comptés comme actifs et envoi des journaux d'anomalies"
+            "value" : "Traitements non comptés comme actifs et accès en lecture aux journaux d'anomalies"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ચાલુ ન ગણાતી કામગીરી અને ખામીના લૉગ મોકલવા"
+            "value" : "ચાલુ ન ગણાતી કામગીરી અને ખામીના લૉગ વાંચવાની ઍક્સેસ"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जो प्रक्रियाएँ सक्रिय में नहीं गिनी जातीं और बग लॉग भेजना"
+            "value" : "जो प्रक्रियाएँ सक्रिय में नहीं गिनी जातीं और बग लॉग पढ़ने की पहुँच"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Procesi koji se ne računaju kao aktivni i slanje zapisa o greškama"
+            "value" : "Procesi koji se ne računaju kao aktivni i pristup čitanju zapisa o greškama"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nem aktívnak számító feldolgozás és hibajelentések küldése"
+            "value" : "Nem aktívnak számító feldolgozás és a hibajelentések olvasási hozzáférése"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proses yang tidak dihitung aktif dan pengiriman catatan masalah"
+            "value" : "Proses yang tidak dihitung aktif dan akses baca catatan masalah"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elaborazioni non contate come attive e invio dei log di errore"
+            "value" : "Elaborazioni non contate come attive e accesso in lettura ai log di errore"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಚಾಲನೆಯಲ್ಲಿದೆ ಎಂದು ಎಣಿಸದ ಕೆಲಸ ಮತ್ತು ದೋಷ ಲಾಗ್ ಕಳುಹಿಸುವಿಕೆ"
+            "value" : "ಚಾಲನೆಯಲ್ಲಿದೆ ಎಂದು ಎಣಿಸದ ಕೆಲಸ ಮತ್ತು ದೋಷ ಲಾಗ್ ಓದುವ ಪ್ರವೇಶ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가동 중으로 세지 않는 처리와 오류 기록 전송"
+            "value" : "가동 중으로 세지 않는 처리와 오류 기록 읽기 창구"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "സജീവമായി കണക്കാക്കാത്ത പ്രക്രിയകളും പിഴവ് രേഖകളുടെ അയയ്ക്കലും"
+            "value" : "സജീവമായി കണക്കാക്കാത്ത പ്രക്രിയകളും പിഴവ് രേഖകൾ വായിക്കാനുള്ള പ്രവേശനവും"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चालू वेळेत न मोजली जाणारी प्रक्रिया आणि दोष अहवाल पाठवणे"
+            "value" : "चालू वेळेत न मोजली जाणारी प्रक्रिया आणि दोष अहवाल वाचण्याचा प्रवेश"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proses yang tidak dikira aktif dan penghantaran rekod masalah"
+            "value" : "Proses yang tidak dikira aktif dan akses baca rekod masalah"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prosesser som ikke telles som aktive og sending av feillogger"
+            "value" : "Prosesser som ikke telles som aktive og lesetilgang til feillogger"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Werk dat niet als actief telt en het versturen van foutlogs"
+            "value" : "Werk dat niet als actief telt en leestoegang tot foutlogs"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਜੋ ਪ੍ਰਕਿਰਿਆਵਾਂ ਚਾਲੂ ਵਿੱਚ ਨਹੀਂ ਗਿਣੀਆਂ ਜਾਂਦੀਆਂ ਅਤੇ ਬੱਗ ਲੌਗ ਭੇਜਣਾ"
+            "value" : "ਜੋ ਪ੍ਰਕਿਰਿਆਵਾਂ ਚਾਲੂ ਵਿੱਚ ਨਹੀਂ ਗਿਣੀਆਂ ਜਾਂਦੀਆਂ ਅਤੇ ਬੱਗ ਲੌਗ ਪੜ੍ਹਨ ਦੀ ਪਹੁੰਚ"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Procesy niezliczane jako aktywne i wysyłanie logów błędów"
+            "value" : "Procesy niezliczane jako aktywne i dostęp do odczytu logów błędów"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Processamentos que não contam como ativos e envio de relatórios de falhas"
+            "value" : "Processamentos que não contam como ativos e acesso de leitura aos relatórios de falhas"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Processos não contados como ativos e envio de registos de falhas"
+            "value" : "Processos não contados como ativos e acesso de leitura aos registos de falhas"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Procese necontorizate ca active și trimiterea jurnalelor de erori"
+            "value" : "Procese necontorizate ca active și acces de citire la jurnalele de erori"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Работа вне учёта активности и отправка журналов ошибок"
+            "value" : "Работа вне учёта активности и доступ на чтение журналов ошибок"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Procesy, ktoré sa nepočítajú ako bežiace, a odosielanie záznamov o chybách"
+            "value" : "Procesy, ktoré sa nepočítajú ako bežiace, a prístup na čítanie záznamov o chybách"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Procesi, ki se ne štejejo kot aktivni, in pošiljanje zapisov o napakah"
+            "value" : "Procesi, ki se ne štejejo kot aktivni, in bralni dostop do zapisov o napakah"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bearbetning som inte räknas som aktiv och sändning av felrapporter"
+            "value" : "Bearbetning som inte räknas som aktiv och läsåtkomst till felrapporter"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இயக்கத்தில் எண்ணப்படாத செயல்களும் சிக்கல் பதிவு அனுப்புதலும்"
+            "value" : "இயக்கத்தில் எண்ணப்படாத செயல்களும் சிக்கல் பதிவுகளைப் படிக்கும் அணுகலும்"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "యాక్టివ్‌గా లెక్కించని ప్రక్రియలు, లోపాల లాగ్ పంపడం"
+            "value" : "యాక్టివ్‌గా లెక్కించని ప్రక్రియలు, లోపాల లాగ్ చదివే యాక్సెస్"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "งานที่ไม่นับว่าทำงานอยู่ และการส่งบันทึกข้อผิดพลาด"
+            "value" : "งานที่ไม่นับว่าทำงานอยู่ และการอ่านบันทึกข้อผิดพลาด"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çalışıyor sayılmayan işlemler ve hata kayıtlarının gönderimi"
+            "value" : "Çalışıyor sayılmayan işlemler ve hata kayıtlarını okuma erişimi"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Процеси, що не рахуються активними, і надсилання журналів помилок"
+            "value" : "Процеси, що не рахуються активними, і доступ для читання журналів помилок"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xử lý không tính là đang chạy và gửi báo cáo lỗi"
+            "value" : "Xử lý không tính là đang chạy và quyền đọc báo cáo lỗi"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不计入运行中的处理与问题记录发送"
+            "value" : "不计入运行中的处理与问题记录读取接口"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不計入運作中的處理與錯誤記錄傳送"
+            "value" : "不計入運作中的處理與錯誤記錄讀取介面"
           }
         }
       }
@@ -464111,258 +464111,258 @@
         }
       }
     },
-    "アプリの不具合の記録を開発元へ送ります" : {
+    "鍵で守った窓口を開き、診断の集約先がアプリの不具合の記録を読み取れるようにします" : {
       "localizations" : {
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "অ্যাপের ত্রুটির লগ ডেভেলপারকে পাঠান"
+            "value" : "একটি কী-সুরক্ষিত ইন্টারফেস খোলে, যেখান থেকে ডায়াগনস্টিক্স হাব অ্যাপের ত্রুটির লগ পড়তে পারে"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envia al desenvolupador els registres d'errors de l'aplicació"
+            "value" : "Obre una interfície protegida amb clau perquè un concentrador de diagnòstic pugui llegir els registres d'errors de l'aplicació"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odesílá záznamy chyb aplikace vývojáři"
+            "value" : "Otevře rozhraní chráněné klíčem, přes které může diagnostické centrum číst záznamy chyb aplikace"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sender appens fejlrapporter til udvikleren"
+            "value" : "Åbner en nøglebeskyttet grænseflade, så en diagnosehub kan læse appens fejllogge"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sendet App-Fehlerberichte an den Entwickler"
+            "value" : "Öffnet eine schlüsselgeschützte Schnittstelle, über die ein Diagnose-Hub die Fehlerprotokolle der App lesen kann"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Στέλνει αρχεία σφαλμάτων της εφαρμογής στον προγραμματιστή"
+            "value" : "Ανοίγει μια διεπαφή προστατευμένη με κλειδί, από την οποία ένας κόμβος διαγνωστικών μπορεί να διαβάζει τα αρχεία σφαλμάτων της εφαρμογής"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send app bug logs to the developer"
+            "value" : "Opens a key-protected interface where a diagnostics hub can read the app's bug logs"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envía al desarrollador los registros de errores de la app"
+            "value" : "Abre una interfaz protegida con clave para que un centro de diagnóstico pueda leer los registros de errores de la app"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envía al desarrollador los registros de fallos de la app"
+            "value" : "Abre una interfaz protegida con clave para que un centro de diagnóstico pueda leer los registros de fallos de la app"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lähettää sovelluksen virheraportit kehittäjälle"
+            "value" : "Avaa avaimella suojatun rajapinnan, jonka kautta diagnostiikkakeskus voi lukea sovelluksen virhelokit"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoie les rapports d'incident de l'app à l'éditeur"
+            "value" : "Ouvre une interface protégée par clé pour qu'un centre de diagnostic puisse lire les rapports d'incident de l'app"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoie les journaux d'anomalies de l'app à l'éditeur"
+            "value" : "Ouvre une interface protégée par clé pour qu'un centre de diagnostic puisse lire les journaux d'anomalies de l'app"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ઍપની ખામીના લૉગ ડેવલપરને મોકલો"
+            "value" : "કી વડે સુરક્ષિત ઇન્ટરફેસ ખોલે છે, જ્યાંથી ડાયગ્નોસ્ટિક્સ હબ ઍપની ખામીના લૉગ વાંચી શકે"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ऐप के बग लॉग डेवलपर को भेजता है"
+            "value" : "कुंजी से सुरक्षित एक इंटरफ़ेस खोलता है, जहाँ से डायग्नोस्टिक्स हब ऐप के बग लॉग पढ़ सकता है"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Šalje zapise o greškama aplikacije razvojnom timu"
+            "value" : "Otvara sučelje zaštićeno ključem putem kojeg dijagnostičko središte može čitati zapise o greškama aplikacije"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elküldi az alkalmazás hibajelentéseit a fejlesztőnek"
+            "value" : "Kulccsal védett felületet nyit, amelyen keresztül egy diagnosztikai központ kiolvashatja az alkalmazás hibanaplóit"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengirim catatan masalah aplikasi ke pengembang"
+            "value" : "Membuka antarmuka berpelindung kunci agar pusat diagnostik dapat membaca catatan masalah aplikasi"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invia al produttore i log degli errori dell'app"
+            "value" : "Apre un'interfaccia protetta da chiave da cui un hub di diagnostica può leggere i log degli errori dell'app"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಆ್ಯಪ್‌ನ ದೋಷ ಲಾಗ್ ಅನ್ನು ಡೆವಲಪರ್‌ಗೆ ಕಳುಹಿಸಿ"
+            "value" : "ಕೀಯಿಂದ ರಕ್ಷಿಸಲಾದ ಇಂಟರ್ಫೇಸ್ ತೆರೆಯುತ್ತದೆ, ಅಲ್ಲಿಂದ ಡಯಾಗ್ನಾಸ್ಟಿಕ್ಸ್ ಹಬ್ ಆ್ಯಪ್‌ನ ದೋಷ ಲಾಗ್ ಓದಬಹುದು"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앱의 오류 기록을 개발자에게 보냅니다"
+            "value" : "키로 보호된 창구를 열어 진단 수집처가 앱의 오류 기록을 읽을 수 있게 합니다"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ആപ്പിന്റെ പിഴവ് രേഖകൾ ഡെവലപ്പർക്ക് അയയ്ക്കുന്നു"
+            "value" : "കീ കൊണ്ട് സംരക്ഷിച്ച ഒരു ഇന്റർഫേസ് തുറക്കുന്നു; ഡയഗ്നോസ്റ്റിക്സ് ഹബിന് അതിലൂടെ ആപ്പിന്റെ പിഴവ് രേഖകൾ വായിക്കാം"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अॅपमधील दोषांचे अहवाल डेव्हलपरला पाठवते"
+            "value" : "कीने संरक्षित इंटरफेस उघडते, जिथून डायग्नोस्टिक्स हब अॅपमधील दोषांचे अहवाल वाचू शकते"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menghantar rekod masalah aplikasi kepada pembangun"
+            "value" : "Membuka antara muka berlindung kunci supaya hab diagnostik boleh membaca rekod masalah aplikasi"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sender appens feillogger til utvikleren"
+            "value" : "Åpner et nøkkelbeskyttet grensesnitt der en diagnostikkhub kan lese appens feillogger"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foutlogs van de app naar de ontwikkelaar sturen"
+            "value" : "Opent een met een sleutel beveiligde interface waarmee een diagnosehub de foutlogs van de app kan lezen"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਐਪ ਦੇ ਬੱਗ ਲੌਗ ਡਿਵੈਲਪਰ ਨੂੰ ਭੇਜਦਾ ਹੈ"
+            "value" : "ਕੁੰਜੀ ਨਾਲ ਸੁਰੱਖਿਅਤ ਇੰਟਰਫੇਸ ਖੋਲ੍ਹਦਾ ਹੈ, ਜਿੱਥੋਂ ਡਾਇਗਨੌਸਟਿਕਸ ਹੱਬ ਐਪ ਦੇ ਬੱਗ ਲੌਗ ਪੜ੍ਹ ਸਕਦਾ ਹੈ"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysyła programiście logi błędów aplikacji"
+            "value" : "Otwiera chroniony kluczem interfejs, przez który centrum diagnostyczne może odczytywać logi błędów aplikacji"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envia ao desenvolvedor os relatórios de falhas do app"
+            "value" : "Abre uma interface protegida por chave para que uma central de diagnóstico leia os relatórios de falhas do app"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envia os registos de falhas da app ao programador"
+            "value" : "Abre uma interface protegida por chave para que um centro de diagnóstico possa ler os registos de falhas da app"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trimite dezvoltatorului jurnalele de erori ale aplicației"
+            "value" : "Deschide o interfață protejată cu cheie prin care un hub de diagnosticare poate citi jurnalele de erori ale aplicației"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправлять разработчику журналы ошибок приложения"
+            "value" : "Открывает защищённый ключом интерфейс, через который центр диагностики может читать журналы ошибок приложения"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odosiela vývojárovi záznamy o chybách aplikácie"
+            "value" : "Otvorí rozhranie chránené kľúčom, cez ktoré môže diagnostické centrum čítať záznamy o chybách aplikácie"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Razvijalcu pošlje zapise o napakah aplikacije"
+            "value" : "Odpre s ključem zaščiten vmesnik, prek katerega lahko diagnostično središče bere zapise o napakah aplikacije"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skickar appens felrapporter till utvecklaren"
+            "value" : "Öppnar ett nyckelskyddat gränssnitt där en diagnostikhubb kan läsa appens felloggar"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ஆப்ஸின் சிக்கல் பதிவுகளை உருவாக்குநருக்கு அனுப்புகிறது"
+            "value" : "விசையால் பாதுகாக்கப்பட்ட ஓர் இடைமுகத்தைத் திறக்கிறது; கண்டறிதல் மையம் அதன் வழியாக ஆப்ஸின் சிக்கல் பதிவுகளைப் படிக்கலாம்"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "యాప్ లోపాల లాగ్‌లను డెవలపర్‌కు పంపుతుంది"
+            "value" : "కీతో రక్షించబడిన ఇంటర్‌ఫేస్‌ను తెరుస్తుంది; డయాగ్నస్టిక్స్ హబ్ దాని ద్వారా యాప్ లోపాల లాగ్‌లను చదవగలదు"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ส่งบันทึกข้อผิดพลาดของแอปให้ผู้พัฒนา"
+            "value" : "เปิดช่องทางที่ป้องกันด้วยคีย์ เพื่อให้ศูนย์วินิจฉัยอ่านบันทึกข้อผิดพลาดของแอปได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uygulamanın hata kayıtlarını geliştiriciye gönderir"
+            "value" : "Anahtarla korunan bir arayüz açar; tanılama merkezi buradan uygulamanın hata kayıtlarını okuyabilir"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Надсилає розробнику журнали помилок застосунку"
+            "value" : "Відкриває захищений ключем інтерфейс, через який центр діагностики може читати журнали помилок застосунку"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gửi báo cáo lỗi của ứng dụng cho nhà phát triển"
+            "value" : "Mở một giao diện được bảo vệ bằng khóa để trung tâm chẩn đoán đọc báo cáo lỗi của ứng dụng"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "向开发方发送应用问题记录"
+            "value" : "开启受密钥保护的接口，供诊断汇总端读取应用的问题记录"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將 App 的錯誤記錄傳送給開發者"
+            "value" : "開啟受金鑰保護的介面，讓診斷彙整端讀取 App 的錯誤記錄"
           }
         }
       }

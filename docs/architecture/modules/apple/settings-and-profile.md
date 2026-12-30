@@ -18,7 +18,7 @@ flowchart TD
   Page --> Memory["メモリ制御: MemoryBudgetView"]
   Page --> Summary["仕事の要約を書くAI: BackgroundAgentEditor"]
   Page --> Terminals["端末: TerminalListPage<br/>terminals.md"]
-  Page --> OnePw["1Password: OnePasswordPage / OnePasswordSettingEditor"]
+  Page --> OnePw["外部連携の1Passwordの行（返す旧本体だけ）: OnePasswordSettingEditor"]
   Page --> Rules["チームの決まり: UserRulesPage<br/>読む表示 + 全文編集のsheet"]
   Page --> Ratchet["禁止ルール: RatchetRulesPage<br/>組み込み（読むだけ）と追加（全文編集のsheet）"]
   Page --> Mcp["MCP: McpInventoryPage<br/>商用標準（読むだけ）と個人用（追加・削除）"]
@@ -224,11 +224,11 @@ flowchart TD
 
 ### 1Password連携（`onePassword`、usage #838）
 
-契約は[secret credentials「Settings 1Password連携 token field」](../usage/secret-credentials.md#settings-1password連携-token-field-2026-11-09-owner-ask-trony-un-hold)。Webの設定画面（`web/onboarding.js`）と同じ文・同じ状態にする。`FeatureSetting`は`guide`と`connection`を省略可・読めなければnilで読み、旧本体や崩れた本体でも一覧の読込を失敗させない。
+契約は[secret credentials「Settings 1Password連携 token field」](../usage/secret-credentials.md#settings-1password連携-token-field-2026-11-09-owner-ask-trony-un-hold)。Webの設定画面（`web/onboarding.js`）と同じ文・同じ状態にする。`FeatureSetting`は`guide`と`connection`を省略可・読めなければnilで読み、旧本体や崩れた本体でも一覧の読込を失敗させない。現行の本体は`onePassword`項目を返さないので、この節は返す旧本体だけに当たる。
 
 ```mermaid
 flowchart TD
-  List["設定のホーム: 1Passwordの行（札 = 連携中・未連携・失敗）<br/>→ OnePasswordPage（項目が無い旧本体は一行で言う）"] --> Editor["OnePasswordSettingEditor<br/>Form（ヘッダ・案内・token・主ボタン）"]
+  List["設定の「外部連携」: 1Passwordの行（札 = 連携中・未連携・失敗）<br/>項目を返さない本体には行が無い"] --> Editor["OnePasswordSettingEditor<br/>Form（ヘッダ・案内・token・主ボタン）"]
   Editor --> Load["load: GET /api/settings<br/>enabled初期値 = enabled または 未設定"]
   Load --> View["ヘッダ: バッジ（連携中/未連携/失敗）<br/>連携中: 読める保管庫と鍵の数の一行<br/>案内: 未連携は開く、連携中は「作り方を見る」の中<br/>開いた時に失敗済みなら、結果の一行に1回だけ出す"]
   Editor --> Save["保存して連携を確かめる"]

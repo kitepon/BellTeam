@@ -66,7 +66,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .mcp: String(localized: "使われているMCPと、個人用MCPの追加・削除")
         case .retention: String(localized: "期間を過ぎたデータを消すか、保存先へ移すか")
         case .update: String(localized: "サーバーの部品を最新にする")
-        case .advanced: String(localized: "稼働中に数えない処理と不具合の記録送信")
+        case .advanced: String(localized: "稼働中に数えない処理と不具合の記録の読み取り窓口")
         case .billing: String(localized: "購読の確認・購入・機種変更の引き継ぎ")
         case .about: String(localized: "アプリの版")
         case .stop: String(localized: "全員のAIの動作をまとめて止める")

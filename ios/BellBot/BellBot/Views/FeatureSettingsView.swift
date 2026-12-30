@@ -157,7 +157,7 @@ extension FeatureSetting {
         case "routing": ("arrow.triangle.branch", .indigo, String(localized: "ルームで誰が答えるかをAIが選びます"))
         case "callBridge": ("phone.fill", .green, String(localized: "メンバーや他のチームのAIと通話でつなぎます"))
         case "cloudflare": ("lock.shield.fill", .orange, String(localized: "外からサーバーに接続する人をCloudflare Accessで確かめます"))
-        case "diagnostics": ("stethoscope", .teal, String(localized: "アプリの不具合の記録を開発元へ送ります"))
+        case "diagnostics": ("stethoscope", .teal, String(localized: "鍵で守った窓口を開き、診断の集約先がアプリの不具合の記録を読み取れるようにします"))
         case "notifications": ("bell.badge.fill", .red, String(localized: "メンバーからの連絡をiPhoneとMacへ通知します"))
         case "onePassword": ("key.fill", .blue, String(localized: "1Passwordの保管庫の鍵をメンバーが使えるようにします"))
         case "thinkingDisplay": ("brain", .purple, String(localized: "AIが考えている内容を、会話に表示します。"))
