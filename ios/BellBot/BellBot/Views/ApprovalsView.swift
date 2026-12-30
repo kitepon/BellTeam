@@ -658,16 +658,18 @@ private struct ApprovalDetailView: View {
             } else if d.status == "cancelled" {
                 if let reason = d.cancelReason, !reason.isEmpty { selectable(String(localized: "AIが取り下げました：\(reason)"), 13.5) }
             } else if d.isPending {
+                // The form stays in the tree while sending: swapping it under a moving pointer crashed UIKit's hit test on Mac.
+                Group { if d.isSecret { secretEntry(d) } else if let choice { confirm(d, choice) } else { options(d) } }.disabled(sending)
                 if sending {
                     HStack(spacing: 8) { ProgressView(); Text("答えを送っています…") }.font(.system(size: 14, weight: .semibold)).foregroundStyle(LatticePalette.muted)
-                } else if d.isSecret { secretEntry(d) } else if let choice { confirm(d, choice) } else { options(d) }
+                }
             } else {
                 Button("保留を戻す") { Task { await model.hold(d, hold: false) } }.buttonStyle(.bordered).disabled(sending)
             }
             if let note = model.notes[d.id] { noteView(note) }
-            if d.isPending && choice == nil && !sending && !d.isSecret {
+            if d.isPending && choice == nil && !d.isSecret {
                 Button { Task { await model.hold(d, hold: true) } } label: { Label("保留にする", systemImage: "pause") }
-                    .font(.system(size: 13.5, weight: .semibold)).buttonStyle(.bordered)
+                    .font(.system(size: 13.5, weight: .semibold)).buttonStyle(.bordered).disabled(sending)
                     .accessibilityIdentifier("approval-hold")
             }
         }

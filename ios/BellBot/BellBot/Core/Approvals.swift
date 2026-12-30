@@ -275,6 +275,8 @@ final class ApprovalsModel: ObservableObject {
     private var previewing = false
     /// The BellTeam members the origin rule matches against (the member list the app already holds).
     private var roster: [ApprovalRosterMember] = []
+    /// decision id -> the accepted send that waits for its record to leave the status it was sent from.
+    private var awaiting: [String: (status: String, done: CheckedContinuation<Void, Never>)] = [:]
     /// decision id -> the engine's answer at the time: a link, or nil for 404 (external / not linked yet).
     private var links: [String: (link: ApprovalLink?, at: Date)] = [:]
     private let resolver = ApprovalLinkResolver()
@@ -367,6 +369,18 @@ final class ApprovalsModel: ObservableObject {
         self.records = records
         refreshGate()
         rebuild()
+        for (id, wait) in awaiting where !shows(id, status: wait.status) {
+            awaiting[id] = nil
+            wait.done.resume()
+        }
+    }
+
+    private func shows(_ id: String, status: String) -> Bool { records.contains { $0.id == id && $0.status == status } }
+
+    /// An accepted send stays "sending" until the screen's record moves on, so the form is never enabled in between.
+    private func recordLeft(_ d: ApprovalDecision) async {
+        guard shows(d.id, status: d.status) else { return }
+        await withCheckedContinuation { awaiting[d.id] = (d.status, $0) }
     }
 
     private func rebuild() {
@@ -431,11 +445,11 @@ final class ApprovalsModel: ObservableObject {
     }
 
     private func sendSecret(_ d: ApprovalDecision, sent: String, _ work: () async -> ApprovalWriteOutcome) async {
+        guard sending.insert(d.id).inserted else { return }  // a second press before the redraw
         notes[d.id] = nil
-        sending.insert(d.id)
         defer { sending.remove(d.id) }
         switch await work() {
-        case .accepted: notes[d.id] = Note(text: sent, tone: .green)
+        case .accepted: await recordLeft(d); notes[d.id] = Note(text: sent, tone: .green)
         case .draftKept: notes[d.id] = Note(text: ApprovalText.secretUnknown, tone: .orange)
         case .closedElsewhere: notes[d.id] = Note(text: ApprovalText.closedElsewhere, tone: .violet)
         case .stale: notes[d.id] = Note(text: ApprovalText.conflict, tone: .violet)
@@ -448,12 +462,13 @@ final class ApprovalsModel: ObservableObject {
     }
 
     @discardableResult
-    private func send(_ d: ApprovalDecision, _ work: () async -> ApprovalWriteOutcome, accepted: () -> (text: String, tone: SettingsTone)?) async -> Bool {
+    func send(_ d: ApprovalDecision, _ work: () async -> ApprovalWriteOutcome, accepted: () -> (text: String, tone: SettingsTone)?) async -> Bool {
+        guard sending.insert(d.id).inserted else { return false }  // a second press before the redraw
         notes[d.id] = nil
-        sending.insert(d.id)
         defer { sending.remove(d.id) }
         switch await work() {
         case .accepted:
+            await recordLeft(d)
             if let banner = accepted() { notes[d.id] = Note(text: banner.text, tone: banner.tone) }
             return true
         case .closedElsewhere: notes[d.id] = Note(text: ApprovalText.closedElsewhere, tone: .violet)

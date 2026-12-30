@@ -90,7 +90,7 @@ State owners: `choice`, `draft`, `comment`, `files`, `secret` are `@State` of `A
 | Confirm option (sentence, comment, files, Answer, Stop) | Answer | Sending |
 | Written instruction (TextEditor, files, Send; disabled while text and files are empty, Stop) | Send | Sending |
 | Confirm option / Written instruction | Stop | Choosing (draft, comment, files, choice cleared) |
-| Confirm option / Written instruction | the record is amended (new version) | Choosing (choice only; typed text and files stay) |
+| Confirm option / Written instruction | the record is amended (new version) | unchanged (the reset on `amended` never fires: `ApprovalDecision(record:)` sets it to false) |
 | Secret (inputMode = secret: field, Send, Cancel) | Send | value taken and field emptied, then Sending |
 | Secret | Cancel | field emptied, then Sending |
 | Sending (the whole form is replaced by the progress row; "Put on hold" is removed) | answer or hold accepted | input cleared (answer only); the record then makes it Answered or Held |
@@ -105,12 +105,19 @@ State owners: `choice`, `draft`, `comment`, `files`, `secret` are `@State` of `A
 
 ### With the change (sending keeps the form)
 
-Only the Sending rows change; every other row stays as above.
+Only the Sending rows change; every other row stays as above. `sending` is per decision id in `ApprovalsModel`.
 
 | State | Event | Next state |
 | --- | --- | --- |
-| Choosing / Confirm option / Written instruction / Secret | a send starts | the same form, disabled as a whole, with "答えを送っています…" and its progress inside it. No view of the form is removed or replaced; "Put on hold" stays, disabled |
-| Sending | a second press | ignored (disabled) |
-| Sending | accepted | input cleared; the record then makes it Answered or Held |
-| Sending | any other result | the same form, enabled, typed input kept, with a note |
+| Choosing / Confirm option / Written instruction / Secret | a send starts | Sending: the same form, disabled as a whole; "Put on hold" stays, disabled. The progress row "答えを送っています…" is inserted under the form and an old note is removed |
+| Sending | a second press, before or after the redraw | ignored (`ApprovalsModel` refuses a second send for the id; the form is disabled) |
+| Sending | accepted, record not here yet | Accepted, waiting: the same form stays disabled, input not cleared |
+| Sending / Accepted, waiting | the record leaves the status it was sent from, or is gone | input cleared (accepted answer only), progress removed; Answered, Cancelled or Held. The answered block replaces the form here |
+| Sending | refused / outcome unknown / closed elsewhere / stale | the same form, enabled, typed input kept, with a note |
 | Sending (secret) | any result | the field was emptied before the call and stays empty |
+| Sending | the record is amended | stays Sending, form unchanged |
+| Sending | the record becomes answered or cancelled before the result | Answered / Cancelled at once; the later result clears or keeps the input as above |
+| Sending | the gate leaves ready/reconnecting (402, 401, update required), or the window crosses the wide width | the form is removed and its input dropped; the send goes on |
+| Sending | the sheet or view is closed | the send goes on and its result still sets the note; the typed input is gone with the view (the failure note still says it is kept) |
+
+The change keeps the form at the click. The swap to the answered block on acceptance remains, and the crash is not reproduced, so it is not proven fixed.
