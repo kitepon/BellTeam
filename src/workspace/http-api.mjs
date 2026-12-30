@@ -2,6 +2,7 @@ import { json, readJson } from '../http-response.mjs'
 import { requireRoom } from '../room-access.mjs'
 import { isRelativeWorkspaceInput, parseWorkspacePathInput } from './path-input.mjs'
 import { createWorkspaceBackend } from './fs-backend.mjs'
+import { resolveLocale } from './i18n.mjs'
 import { WORKSPACE_PANEL_JS } from './panel-client.mjs'
 import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from './panel-html.mjs'
 import { createPanelSessionStore, createPreviewTokenStore, isBlockedPreviewRelPath, isPanelCookieAllowedPath } from './tickets.mjs'
@@ -173,7 +174,9 @@ export function createWorkspaceApi({ workspace, internal = false }) {
           botId ??= bot.id
         }
         const target = parseWorkspacePathInput(raw, root)
-        const issued = workspace.sessions.issueTicket({ botId, path: target.path, line: target.line, roomId })
+        // The app sends its own language here; the web view that loads the page sends the OS language.
+        const language = request.headers['accept-language']
+        const issued = workspace.sessions.issueTicket({ botId, path: target.path, line: target.line, roomId, locale: language ? resolveLocale(language) : null })
         return json(response, 200, { ...issued, hostClose: true, openPath: `/api/workspace/panel/open?ticket=${encodeURIComponent(issued.ticket)}` })
       }
 
@@ -187,7 +190,7 @@ export function createWorkspaceApi({ workspace, internal = false }) {
           rail: url.searchParams.get('rail') === 'right' ? 'right' : '',
           tab: url.searchParams.get('tab') === 'browser' ? 'browser' : '',
           hostClose: url.searchParams.get('close') === '1',
-          acceptLanguage: request.headers['accept-language'],
+          acceptLanguage: workspace.sessions.localeOf(request) ?? request.headers['accept-language'],
         })
         return sendStatic(response, 200, 'text/html; charset=utf-8', html, { 'content-security-policy': PANEL_CSP })
       }

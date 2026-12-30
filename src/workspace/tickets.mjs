@@ -56,6 +56,19 @@ export function createPanelSessionStore({ now = () => Date.now(), ticketTtlMs = 
   const tickets = new Map()
   const sessions = new Map()
 
+  function sessionOf(request) {
+    const candidate = parseCookies(request?.headers?.cookie).get(PANEL_COOKIE_NAME)
+    if (!candidate) return null
+    for (const [stored, value] of sessions) {
+      if (stored.length === candidate.length
+        && timingSafeEqual(Buffer.from(stored), Buffer.from(candidate))
+        && value.expiresAt > now()) {
+        return value
+      }
+    }
+    return null
+  }
+
   function sweep() {
     const current = now()
     for (const [k, v] of tickets) if (v.expiresAt <= current) tickets.delete(k)
@@ -63,12 +76,12 @@ export function createPanelSessionStore({ now = () => Date.now(), ticketTtlMs = 
   }
 
   return {
-    issueTicket({ botId = null, path = null, roomId = null, line = null } = {}) {
+    issueTicket({ botId = null, path = null, roomId = null, line = null, locale = null } = {}) {
       sweep()
       while (tickets.size >= 128) tickets.delete(tickets.keys().next().value)
       const ticket = tokenString(32)
       const expiresAt = now() + ticketTtlMs
-      tickets.set(ticket, { botId, path, roomId, line, expiresAt })
+      tickets.set(ticket, { botId, path, roomId, line, locale, expiresAt })
       return { ticket, expiresAt: new Date(expiresAt).toISOString() }
     },
 
@@ -81,7 +94,7 @@ export function createPanelSessionStore({ now = () => Date.now(), ticketTtlMs = 
       while (sessions.size >= 64) sessions.delete(sessions.keys().next().value)
       const sessionId = tokenString(32)
       const expiresAt = now() + sessionTtlMs
-      sessions.set(sessionId, { expiresAt })
+      sessions.set(sessionId, { expiresAt, locale: record.locale })
       const maxAge = Math.max(1, Math.floor(sessionTtlMs / 1000))
       const cookie = `${PANEL_COOKIE_NAME}=${sessionId}; Path=/api/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`
       return { cookie, botId: record.botId, path: record.path, roomId: record.roomId, line: record.line, expiresAt: new Date(expiresAt).toISOString() }
@@ -89,16 +102,13 @@ export function createPanelSessionStore({ now = () => Date.now(), ticketTtlMs = 
 
     verifyRequest(request) {
       sweep()
-      const candidate = parseCookies(request?.headers?.cookie).get(PANEL_COOKIE_NAME)
-      if (!candidate) return false
-      for (const [stored, value] of sessions) {
-        if (stored.length === candidate.length
-          && timingSafeEqual(Buffer.from(stored), Buffer.from(candidate))
-          && value.expiresAt > now()) {
-          return true
-        }
-      }
-      return false
+      return sessionOf(request) !== null
+    },
+
+    // The language the panel was opened in, read from the cookie whether or not the cookie is what authenticated the request.
+    localeOf(request) {
+      sweep()
+      return sessionOf(request)?.locale ?? null
     },
   }
 }

@@ -322,6 +322,23 @@ test('ブラウザ/差分タブでも狭幅・レールではツリーを閉じ�
   for (const id of ['browserSessionSelect', 'navBackBtn', 'navReloadBtn', 'browserUrlInput', 'browserGoBtn', 'handoffDoneBtn', 'openOwnerBrowserBtn']) assert.match(bar, new RegExp('id="' + id + '"'))
 })
 
+test('パネルはチケットを頼んだアプリの言語で出る。cookie以外で認証済みの要求でも同じで、言語なしのチケットはページ要求の言語のまま', async t => {
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const openPanel = async language => {
+    const { openPath } = await (await fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: { ...authHeaders, ...language }, body: '{}' })).json()
+    return (await fetch(ownerBase + openPath, { redirect: 'manual' })).headers.get('set-cookie').split(';')[0]
+  }
+  const langOf = async headers => /<html lang="([^"]+)">/.exec(await (await fetch(ownerBase + '/api/workspace/panel/', { headers: { 'accept-language': 'ja', ...headers } })).text())[1]
+  const english = await openPanel({ 'accept-language': 'en-US' })
+  assert.equal(await langOf({ cookie: english }), 'en')
+  assert.equal(await langOf({ ...authHeaders, cookie: english }), 'en')
+  assert.equal(await langOf(authHeaders), 'ja')
+  // fetch adds `accept-language: *` when none is given, so "no language" is sent as an empty header.
+  const none = await openPanel({ 'accept-language': '' })
+  assert.equal(await langOf({ cookie: none }), 'ja')
+  assert.equal(await langOf({ cookie: none, 'accept-language': 'ko' }), 'ko')
+})
+
 test('tab=browserはチケット交換とパネルbootへ引き継がれ、既定では付かない', async t => {
   const { renderWorkspacePanelHtml } = await import('../src/workspace/panel-html.mjs')
   assert.match(renderWorkspacePanelHtml({ tab: 'browser' }), /"tab":"browser"/)
