@@ -98,6 +98,7 @@
     "src/workspace/path-input.mjs",
     "docs/architecture/workspace-files-and-html-preview-plan.md",
     "test/workspace-browser-feature-map.test.mjs",
+    "test/workspace-browser-keys.test.mjs",
     "test/workspace-browser-room-tabs.test.mjs",
     "test/workspace-browser-sessions.test.mjs",
     "test/workspace-files.test.mjs",

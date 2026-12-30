@@ -590,7 +590,7 @@ test('映像ビューの指: 動けばwheel、動かなければクリック、�
   const src = js.match(/const bindLive = el => \{[\s\S]*?\n  \}\n  bindLive\(canvas\)/)[0].replace(/\n  bindLive\(canvas\)$/, '')
   const sent = [], on = {}
   const el = { addEventListener: (type, fn) => { on[type] = fn }, focus() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) }
-  new Function('canvas', 'sendBrowserWs', src + '\nreturn bindLive')({ width: 800, height: 600 }, msg => sent.push(msg))(el)
+  new Function('canvas', 'sendBrowserWs', 'keysLive', src + '\nreturn bindLive')({ width: 800, height: 600 }, msg => sent.push(msg), () => false)(el)
   const fire = (type, x, y, pointerType = 'touch', pointerId = 1) => on[type]?.({ clientX: x, clientY: y, pointerType, pointerId })
   const take = () => sent.splice(0).map(m => m.type === 'wheel' ? ['wheel', m.deltaX, m.deltaY] : [m.action, m.x, m.y])
 
@@ -627,7 +627,7 @@ test('文字送信の行: 頼むまで隠し、指の端末の映像では「文
   const src = js.match(/function syncTextBar\(\) \{[\s\S]*?\n\}\n/)[0]
   const run = ({ session = 's1', textBar = false, mode = 'video', coarse = true } = {}) => {
     const els = {}, state = { browserSessionId: session, textBar }
-    new Function('state', '$', 'dom', 'globalThis', src + 'syncTextBar()')(state, id => els[id] ??= { style: {} }, { mode }, { matchMedia: () => ({ matches: coarse }) })
+    new Function('state', '$', 'dom', 'globalThis', 'syncKeys', src + 'syncTextBar()')(state, id => els[id] ??= { style: {} }, { mode }, { matchMedia: () => ({ matches: coarse }) }, () => {})
     return [els.textBar.style.display === '', els.textBarBtn.style.display === '', els.textBarToggle.disabled, state.textBar]
   }
   assert.deepEqual(run(), [false, true, false, false])
@@ -654,8 +654,8 @@ test('URL欄の確定: セッション中は移動、無ければ開く、空な
   const src = js.match(/function commitAddress\(\) \{[\s\S]*?\n\}\n/)[0]
   const run = (value, browserSessionId) => {
     const did = []
-    new Function('state', '$', 'sendBrowserWs', 'openBrowser', src + 'commitAddress()')(
-      { browserSessionId }, () => ({ value, blur: () => did.push('blur') }), m => did.push(m.url), kind => did.push('open:' + kind))
+    new Function('state', '$', 'sendBrowserWs', 'openBrowser', 'takeKeys', src + 'commitAddress()')(
+      { browserSessionId }, () => ({ value, blur: () => did.push('blur') }), m => did.push(m.url), kind => did.push('open:' + kind), () => {})
     return did
   }
   assert.deepEqual(run(' https://a.example ', 's1'), ['blur', 'https://a.example'])

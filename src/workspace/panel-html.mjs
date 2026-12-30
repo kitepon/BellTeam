@@ -187,6 +187,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .browser-stage.rtc-on .rtc-video { display: block; }
 .browser-stage.rtc-on #browserCanvas { display: none; }
 .browser-canvas { max-width: 100%; max-height: 100%; border: 0; cursor: crosshair; touch-action: none; }
+/* Key sink: unseen until an IME composes into it, then the unconfirmed text shows and the candidate window sits by it. */
+#browserKeys { position: absolute; left: 8px; bottom: 8px; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; resize: none; overflow: hidden; font-size: 16px; }
+#browserKeys.composing { width: min(420px, 90%); height: 2.2em; padding: 4px 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); color: var(--text); opacity: 1; z-index: 3; }
 .modal-backdrop { position: fixed; inset: 0; background: var(--scrim); display: none; align-items: flex-start; justify-content: center; padding-top: 8vh; z-index: 50; }
 .modal-backdrop.open { display: flex; }
 .modal { width: min(640px, 94vw); background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: 0 16px 48px var(--shadow); }
@@ -355,6 +358,7 @@ export function renderWorkspacePanelHtml({ initialBotId = '', initialPath = '', 
             <iframe id="domFrameB" class="dom-frame" sandbox="allow-same-origin" referrerpolicy="no-referrer" title="DOM mirror"></iframe>
             <canvas id="browserCanvas" class="browser-canvas" width="1280" height="800" tabindex="0"></canvas>
             <video id="rtcVideo" class="browser-canvas rtc-video" autoplay playsinline muted tabindex="0"></video>
+            <textarea id="browserKeys" rows="1" tabindex="-1" aria-label="${t('browser.insertLabel')}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" writingsuggestions="false"></textarea>
             <button id="textBarBtn" style="display:none">${t('browser.sendText')}</button>
             <div id="browserConnStatus" class="browser-conn" role="status" aria-live="polite" style="display:none"></div>
             <div id="browserEmptyHint" class="browser-empty">
