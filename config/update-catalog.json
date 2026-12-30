@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T04:17:23Z",
-  "expiresAt": "2027-01-06T04:17:23Z",
+  "publishedAt": "2026-12-30T04:30:25Z",
+  "expiresAt": "2027-01-06T04:30:25Z",
   "releases": [
     {
       "componentId": "usage",
@@ -553,8 +553,8 @@
     },
     {
       "componentId": "members",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "89c0b74a4ac682595df228ec500b29c27b4a94e53f38f4bb9c7f791950ed7450",
+      "sourceCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4",
+      "versionId": "18bd19a265323bef2dc15935879408922338cf9bc0785a997013d1fc904ba619",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -562,16 +562,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035824Z/members-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz",
-          "bytes": 5698891,
-          "sha256": "89c0b74a4ac682595df228ec500b29c27b4a94e53f38f4bb9c7f791950ed7450"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T043004Z/members-0a238a8d49d8c172caf1e69c4a84feb1bac897d4-linux-amd64.tar.gz",
+          "bytes": 5699039,
+          "sha256": "18bd19a265323bef2dc15935879408922338cf9bc0785a997013d1fc904ba619"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035824Z/members-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "17afa3b21ac56d4876ac8aa48635862bf8847a3d1c35668fda77b911ba443a8a"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T043004Z/members-0a238a8d49d8c172caf1e69c4a84feb1bac897d4-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10993,
+          "sha256": "24c468ebb054b8d57640713990ad577fb2cf13f2523319aa26013f3e82abe0f5"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -589,13 +589,13 @@
         }
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "部品の入れ替え中に届いた保存が失敗して、起動できたBotへのメッセージが「失敗」になることがある不具合を直しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "96f4ea5c0f77ec0405f965278b26f9f3eb6b23474aaf8c9cae1bc177be106528",
+      "sourceCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4",
+      "versionId": "03e1dfd234edcb87bcbb08837e5b18afc6c664fe3b0c642c504388d67a1cdc7c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -603,16 +603,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035824Z/members-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz",
-          "bytes": 5698891,
-          "sha256": "96f4ea5c0f77ec0405f965278b26f9f3eb6b23474aaf8c9cae1bc177be106528"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T043004Z/members-0a238a8d49d8c172caf1e69c4a84feb1bac897d4-linux-arm64.tar.gz",
+          "bytes": 5699039,
+          "sha256": "03e1dfd234edcb87bcbb08837e5b18afc6c664fe3b0c642c504388d67a1cdc7c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035824Z/members-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10852,
-          "sha256": "9d8afbaa42dff04859a7b85aade75b36969dacf3536d425ca0aa7b189304a3ba"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T043004Z/members-0a238a8d49d8c172caf1e69c4a84feb1bac897d4-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10993,
+          "sha256": "089d428848cbf2190527bdc78c1440f56de6c7d0e9bea9b54a0f7ad540c8010c"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -630,7 +630,7 @@
         }
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "部品の入れ替え中に届いた保存が失敗して、起動できたBotへのメッセージが「失敗」になることがある不具合を直しました。"
       ]
     },
     {
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "28c02dd87b9d1b2ef652acaa691c925fa6a1045f",
-      "versionId": "sha256:a58bedb241c2368ac2663f5ed9f8d55bda55974316b33e40bbf0d7172e31caae",
+      "sourceCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4",
+      "versionId": "sha256:86fd927574581cd1afe21000769441f77269d4d5421286e3e754044ce6ee51d2",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a58bedb241c2368ac2663f5ed9f8d55bda55974316b33e40bbf0d7172e31caae"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:86fd927574581cd1afe21000769441f77269d4d5421286e3e754044ce6ee51d2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,20 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "試験用などの本体が、本番用のCookie受け渡し依頼を取ってしまうことがある不具合を直しました。"
+        "部品の入れ替え中に届いた保存が失敗して、起動できたBotへのメッセージが「失敗」になることがある不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "28c02dd87b9d1b2ef652acaa691c925fa6a1045f",
-      "versionId": "sha256:a58bedb241c2368ac2663f5ed9f8d55bda55974316b33e40bbf0d7172e31caae",
+      "sourceCommit": "0a238a8d49d8c172caf1e69c4a84feb1bac897d4",
+      "versionId": "sha256:86fd927574581cd1afe21000769441f77269d4d5421286e3e754044ce6ee51d2",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a58bedb241c2368ac2663f5ed9f8d55bda55974316b33e40bbf0d7172e31caae"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:86fd927574581cd1afe21000769441f77269d4d5421286e3e754044ce6ee51d2"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -744,7 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "試験用などの本体が、本番用のCookie受け渡し依頼を取ってしまうことがある不具合を直しました。"
+        "部品の入れ替え中に届いた保存が失敗して、起動できたBotへのメッセージが「失敗」になることがある不具合を直しました。"
       ]
     },
     {
