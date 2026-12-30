@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T09:29:44Z",
-  "expiresAt": "2027-01-06T09:29:44Z",
+  "publishedAt": "2026-12-30T10:36:22Z",
+  "expiresAt": "2027-01-06T10:36:22Z",
   "releases": [
     {
       "componentId": "usage",
@@ -183,8 +183,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
-      "versionId": "a653f91e7b2aab9429de4c36038b925047995d14605a41520f563f28ce8bda06",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "96a565247cdbdd813c868e0653672fad2675ac9dd40cf1cd053e2150f9c07235",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -192,16 +192,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092919Z/conversation-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-amd64.tar.gz",
-          "bytes": 3828482,
-          "sha256": "a653f91e7b2aab9429de4c36038b925047995d14605a41520f563f28ce8bda06"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103521Z/conversation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz",
+          "bytes": 3829045,
+          "sha256": "96a565247cdbdd813c868e0653672fad2675ac9dd40cf1cd053e2150f9c07235"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092919Z/conversation-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10995,
-          "sha256": "0bcf4aa63f9cf668fb3052971060772cf4f8623e7b00e4ea0b53869d2180e5e6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103521Z/conversation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11136,
+          "sha256": "8335933dafed3383ec8ff0f463122b54558a98d01f86d42239b30907a3555001"
         },
-        "signerCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e"
+        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -231,13 +231,14 @@
         }
       },
       "changes": [
-        "会話の記録が多いルームで、会話の処理が止まり、サーバーの部品が予期せず終了することがある不具合を直しました。"
+        "分身の発言を引用や転送した時にも、分身の発言だと分かる印が付くようにしました。",
+        "会話の処理が止まった時の記録で、部品が終了することがある不具合を直しました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
-      "versionId": "f29d24d62f2c77fa487e08641f79de9592c2a8bb7798e07f69b5273722616057",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "f28dd0664f953020e25a0a7ffc93ccfaf43a58f4304abe79c630eafabad6df48",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -245,16 +246,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092919Z/conversation-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-arm64.tar.gz",
-          "bytes": 3828482,
-          "sha256": "f29d24d62f2c77fa487e08641f79de9592c2a8bb7798e07f69b5273722616057"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103521Z/conversation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz",
+          "bytes": 3829045,
+          "sha256": "f28dd0664f953020e25a0a7ffc93ccfaf43a58f4304abe79c630eafabad6df48"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092919Z/conversation-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10889,
-          "sha256": "a3ca4e95b462afec21d4a51d929defa17d35f21bf9d352cdd2fdcebe85e68492"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103521Z/conversation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11136,
+          "sha256": "93358374ba5b21d08548c6b7d9580978b63706389e18da64cefa6544a106a0a1"
         },
-        "signerCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e"
+        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -284,7 +285,8 @@
         }
       },
       "changes": [
-        "会話の記録が多いルームで、会話の処理が止まり、サーバーの部品が予期せず終了することがある不具合を直しました。"
+        "分身の発言を引用や転送した時にも、分身の発言だと分かる印が付くようにしました。",
+        "会話の処理が止まった時の記録で、部品が終了することがある不具合を直しました。"
       ]
     },
     {
@@ -491,8 +493,8 @@
     },
     {
       "componentId": "execution",
-      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
-      "versionId": "654aecdb8101dcabb2d8f7dba0c43f12743c5f55a71f1c0c87d053499a1937d3",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "6304939b403acc220342457b7c452e383470bfb86ec40dc2575fc4dcac3ec85c",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -500,16 +502,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092905Z/execution-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-amd64.tar.gz",
-          "bytes": 4161217,
-          "sha256": "654aecdb8101dcabb2d8f7dba0c43f12743c5f55a71f1c0c87d053499a1937d3"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103459Z/execution-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz",
+          "bytes": 4161224,
+          "sha256": "6304939b403acc220342457b7c452e383470bfb86ec40dc2575fc4dcac3ec85c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092905Z/execution-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10845,
-          "sha256": "c9215a1e3d449336b3736cd96bb5301ab55664823e2aa6ea9fa467451bfa0df1"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103459Z/execution-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11064,
+          "sha256": "2a119ef54ea33073048f28442dab3f2a6abb6f3899f695b68cde0c49003c7546"
         },
-        "signerCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e"
+        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -519,13 +521,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "サーバーが混んでいる時に、別の端末にいるメンバーがBellTeamの道具を使えなくなることがある不具合を直しました。"
+        "メンバーの応答待ちが失敗した時に、原因の記録が残らないことがある不具合を直しました。"
       ]
     },
     {
       "componentId": "execution",
-      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
-      "versionId": "955ba3348b0c3faf30b5b1236fc521ccb0d77f21690eb92c7be1b0d0dd92cc70",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "99d5b7bffc571a1c167764fd57b4f02274defc3e76f26b3914fe497a5857a2dd",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -533,16 +535,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092905Z/execution-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-arm64.tar.gz",
-          "bytes": 4161218,
-          "sha256": "955ba3348b0c3faf30b5b1236fc521ccb0d77f21690eb92c7be1b0d0dd92cc70"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103459Z/execution-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz",
+          "bytes": 4161224,
+          "sha256": "99d5b7bffc571a1c167764fd57b4f02274defc3e76f26b3914fe497a5857a2dd"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T092905Z/execution-5a4ad6a9abb0887c05fd696fca51e56d1c820d0e-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10849,
-          "sha256": "809cfef73520a57a42c32148b22684a0685b98d246b7c79812e51a06bfb132bc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103459Z/execution-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11017,
+          "sha256": "0db92909253c143b1f240d147a796c75f59448dc7b11ed8a58a28840a8891bc5"
         },
-        "signerCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e"
+        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -552,13 +554,13 @@
         "stateCompatibility": "bellteam.execution-state.v1"
       },
       "changes": [
-        "サーバーが混んでいる時に、別の端末にいるメンバーがBellTeamの道具を使えなくなることがある不具合を直しました。"
+        "メンバーの応答待ちが失敗した時に、原因の記録が残らないことがある不具合を直しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
-      "versionId": "1a33679925cd8d393f8c7c5cd9252edcbf45ca06c8b0314ad2bf0762cf2150f6",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "19241a97367a55b95018d6c8fd9e025148b1eb7ed3e6ce19269a4f30ad28d8e6",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -566,16 +568,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080320Z/members-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz",
-          "bytes": 5714519,
-          "sha256": "1a33679925cd8d393f8c7c5cd9252edcbf45ca06c8b0314ad2bf0762cf2150f6"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103545Z/members-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz",
+          "bytes": 5716741,
+          "sha256": "19241a97367a55b95018d6c8fd9e025148b1eb7ed3e6ce19269a4f30ad28d8e6"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080320Z/members-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10993,
-          "sha256": "0224a97ce74687cdf80e2622d1274b82129bf50b347a79e334f17729c5204b62"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103545Z/members-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10899,
+          "sha256": "3d95fe6ca9221cc8f9e883468279f0c31905da1a73a5b6c62d66ed5073ddcbf7"
         },
-        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
+        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -593,13 +595,13 @@
         }
       },
       "changes": [
-        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。"
+        "全メンバー共通の決まりから、直しをまとめて1回で公開する項目を削除しました。"
       ]
     },
     {
       "componentId": "members",
-      "sourceCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f",
-      "versionId": "87ed499367d33aa102a6ecfd2af4812577d9862daa800076625a755842184cdd",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "4f509650bdd130f7fc5158152823390b7a1bcfe7d07819e8b7760fa1d030811c",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -607,16 +609,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080320Z/members-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz",
-          "bytes": 5714519,
-          "sha256": "87ed499367d33aa102a6ecfd2af4812577d9862daa800076625a755842184cdd"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103545Z/members-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz",
+          "bytes": 5716741,
+          "sha256": "4f509650bdd130f7fc5158152823390b7a1bcfe7d07819e8b7760fa1d030811c"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T080320Z/members-c11793e3fc7423894fb25e7b52ad3c8833dd411f-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10993,
-          "sha256": "785a5da21b3403f5b1e45bec209cb9fb6176b2dbba4e2bf60dcfc737f9f21e5d"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103545Z/members-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10852,
+          "sha256": "4fbf3352d25d07cbb594c65d35a6c2cefd791cfc634d0c8078975f03b4cb1bb5"
         },
-        "signerCommit": "c11793e3fc7423894fb25e7b52ad3c8833dd411f"
+        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -634,7 +636,7 @@
         }
       },
       "changes": [
-        "古いモデル名が残っていると代わりのAIに切り替わらない不具合を直しました。利用上限で待っているメッセージは、AIの設定を変えるとすぐ配り直します。"
+        "全メンバー共通の決まりから、直しをまとめて1回で公開する項目を削除しました。"
       ]
     },
     {
@@ -709,15 +711,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
-      "versionId": "sha256:6ded2ebd79e8cff6be737b23fc5226fff140a1ed3d3530053d36adb51e394dd7",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "sha256:ae80372c695d6681fee991ddf88da02a760a47ae9d031c925280502ee23939e3",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6ded2ebd79e8cff6be737b23fc5226fff140a1ed3d3530053d36adb51e394dd7"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ae80372c695d6681fee991ddf88da02a760a47ae9d031c925280502ee23939e3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -727,21 +729,22 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "会話の記録が多いルームで、会話の処理が止まり、サーバーの部品が予期せず終了することがある不具合を直しました。",
-        "サーバーが混んでいる時に、別の端末にいるメンバーがBellTeamの道具を使えなくなることがある不具合を直しました。"
+        "ファイルの画面を、開いたアプリの言語で表示するようにしました。",
+        "分身の発言を引用や転送した時にも、分身の発言だと分かる印が付くようにしました。",
+        "本体の処理が止まった時にも、記録を残すようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "5a4ad6a9abb0887c05fd696fca51e56d1c820d0e",
-      "versionId": "sha256:6ded2ebd79e8cff6be737b23fc5226fff140a1ed3d3530053d36adb51e394dd7",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "sha256:ae80372c695d6681fee991ddf88da02a760a47ae9d031c925280502ee23939e3",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:6ded2ebd79e8cff6be737b23fc5226fff140a1ed3d3530053d36adb51e394dd7"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:ae80372c695d6681fee991ddf88da02a760a47ae9d031c925280502ee23939e3"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -751,8 +754,9 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "会話の記録が多いルームで、会話の処理が止まり、サーバーの部品が予期せず終了することがある不具合を直しました。",
-        "サーバーが混んでいる時に、別の端末にいるメンバーがBellTeamの道具を使えなくなることがある不具合を直しました。"
+        "ファイルの画面を、開いたアプリの言語で表示するようにしました。",
+        "分身の発言を引用や転送した時にも、分身の発言だと分かる印が付くようにしました。",
+        "本体の処理が止まった時にも、記録を残すようにしました。"
       ]
     },
     {
@@ -897,8 +901,8 @@
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "7bfbb0455b6bb7c5d1f0cfff84d90b0aedd88c7c7094a40e97d9240a3b2355d5",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "fa1dc025d1d89b6a85d9f285b5b21ffb4b28cb7177128ac705a5fcc56ed7c4b0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -906,16 +910,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035755Z/auth-mediation-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz",
-          "bytes": 3779594,
-          "sha256": "7bfbb0455b6bb7c5d1f0cfff84d90b0aedd88c7c7094a40e97d9240a3b2355d5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103601Z/auth-mediation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz",
+          "bytes": 3779669,
+          "sha256": "fa1dc025d1d89b6a85d9f285b5b21ffb4b28cb7177128ac705a5fcc56ed7c4b0"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035755Z/auth-mediation-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10941,
-          "sha256": "72786f68d76337e8af4067c3a5a236ef20716338aaef2138cd295ccbcdf29eea"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103601Z/auth-mediation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 11215,
+          "sha256": "2e8f61483286f69a797f3bdc843919de1fe8c4665ae9a930a545919c0130c55e"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -927,13 +931,14 @@
         }
       },
       "changes": [
-        "家電などの外部サービスの鍵を、Botやアプリに渡さず、認証の代行の中だけで使う仕組みを追加しました。"
+        "Tuyaの機器の状態を2台以上まとめて読むと失敗する不具合を直しました。",
+        "停電のあと、認証の操作の記録が正しく残らないことがある不具合を直しました。"
       ]
     },
     {
       "componentId": "auth-mediation",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "920f5e1e2b05188c9191f32eace306a35845e1591841d4ae58045768489fc302",
+      "sourceCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370",
+      "versionId": "9e4429708bde4535fec50fe6b3f6b69d700243188a3899be1e2c3633075c741a",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -941,16 +946,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035755Z/auth-mediation-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz",
-          "bytes": 3779592,
-          "sha256": "920f5e1e2b05188c9191f32eace306a35845e1591841d4ae58045768489fc302"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103601Z/auth-mediation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz",
+          "bytes": 3779668,
+          "sha256": "9e4429708bde4535fec50fe6b3f6b69d700243188a3899be1e2c3633075c741a"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035755Z/auth-mediation-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10894,
-          "sha256": "340368d56ec485f58d6de5d991ad2bbdf02569e25f32cb8aabb68e00c0b626ed"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T103601Z/auth-mediation-7b64a9059f6dbc02e5abe40a8401d68316677370-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 11215,
+          "sha256": "7a095c9c6fd50d2fbb887f0dc246909e8fe54dd88b9dcac651b267072f26e93e"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "7b64a9059f6dbc02e5abe40a8401d68316677370"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -962,7 +967,8 @@
         }
       },
       "changes": [
-        "家電などの外部サービスの鍵を、Botやアプリに渡さず、認証の代行の中だけで使う仕組みを追加しました。"
+        "Tuyaの機器の状態を2台以上まとめて読むと失敗する不具合を直しました。",
+        "停電のあと、認証の操作の記録が正しく残らないことがある不具合を直しました。"
       ]
     }
   ],
