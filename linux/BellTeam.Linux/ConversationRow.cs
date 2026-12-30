@@ -31,6 +31,8 @@ public sealed class ConversationRow : Button
     private readonly ContextMenu menu = new();
     private readonly TextBlock summary = new() { Foreground = BellTheme.Muted, FontSize = 12, LineHeight = 15, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock seatLaunch = new() { Foreground = BellTheme.Red, FontSize = 12, LineHeight = 15, MaxLines = 2, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
+    // limit-wait.md: amber, not the launch notice's red, since the member only waits.
+    private readonly TextBlock limitWait = new() { Foreground = new SolidColorBrush(Color.Parse("#8F5200")), FontSize = 12, LineHeight = 15, MaxLines = 2, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock seatApproval = new() { Foreground = new SolidColorBrush(Color.FromRgb(184, 106, 0)), FontSize = 12, FontWeight = FontWeight.SemiBold, LineHeight = 15, Margin = new Thickness(0, 3, 0, 0) };
     // work-graph behavior-spec "Active clones": ×total before the name; the badge never truncates, the name gives up the width.
     private readonly TextBlock cloneText = new() { Foreground = Brushes.White, FontSize = 11, FontWeight = FontWeight.Bold };
@@ -46,7 +48,7 @@ public sealed class ConversationRow : Button
         var title = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, };
         title.Inlines!.Add(name); title.Inlines.Add(position); title.Inlines.Add(badge); title.Inlines.Add(pinMark);
         cloneBadge.Child = cloneText; DockPanel.SetDock(cloneBadge, Dock.Left);
-        texts.Children.Add(new DockPanel { Children = { cloneBadge, title } }); texts.Children.Add(summary); texts.Children.Add(seatLaunch); texts.Children.Add(seatApproval);
+        texts.Children.Add(new DockPanel { Children = { cloneBadge, title } }); texts.Children.Add(summary); texts.Children.Add(seatLaunch); texts.Children.Add(limitWait); texts.Children.Add(seatApproval);
         var tile = new Grid { Width = 57.6, Height = 57.6, VerticalAlignment = VerticalAlignment.Center, Children = { avatar, presence } };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("57.6,*"), Children = { tile, texts } };
         Grid.SetColumn(texts, 1); Content = grid;
@@ -71,6 +73,7 @@ public sealed class ConversationRow : Button
         cloneText.Text = entry.CloneBadge ?? ""; cloneBadge.IsVisible = entry.CloneBadge is not null;
         summary.Text = entry.PreviewText; summary.MaxLines = entry.IsMember ? 2 : 1;
         seatLaunch.Text = entry.SeatLaunchLine; seatLaunch.IsVisible = entry.SeatLaunchLine is not null;
+        limitWait.Text = entry.LimitWaitLine; limitWait.IsVisible = entry.LimitWaitLine is not null;
         seatApproval.Text = entry.SeatApprovalBadge ?? ""; seatApproval.IsVisible = entry.SeatApprovalBadge is not null;
         presence.IsVisible = entry.IsMember;
         presence.Fill = entry.PresenceTone switch { PresenceTone.Working => BellTheme.Red, PresenceTone.Online => BellTheme.Mint, _ => BellTheme.Line };
