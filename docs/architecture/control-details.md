@@ -39,7 +39,7 @@ sequenceDiagram
 | 停止返却の適用 | sent/idle対象のjobをstoppedにし、到達した子Botの旧準備世代も無効化。新しいOwner入力を永続拒否するfenceは作らない |
 | `AiControl.enforce` | 保存成立＋未確認Botなし＋command確認でstate=stopped。これは現在の停止APIの成立で、外部副作用の取消やCLI終了の証明ではない |
 | 停止/保存異常 | pausedを維持しunconfirmed、勝手に再開しない。再起動時は保存ONからunconfirmedへ戻し、再観測する |
-| 再開 | `beforeResume（工程表の催促の締め receipts.settleRepeatable → scheduler.prepareResume）→ save`の後に受付を開く。締めに失敗しても記録して再開する。停止中に期限を過ぎた予定を再送する操作ではない |
+| 再開 | `beforeResume（工程表の催促の締め receipts.settleRepeatable → scheduler.prepareResume）→ save`の後に受付を開く。締めに失敗しても記録して再開する。停止中に時刻を過ぎた反復予定は飛ばし、一回予定（`once`）は再開後に一回実行する（[予定](modules/members/schedules.md#ai-stop-and-one-time-schedules)） |
 
 個別停止は`BotAdministration.stop → interrupt → interruptMany`。通常の結果は`stop_sent`、旧adapterを注入した構成の厳密な結果は`interrupted/sessionPreserved`。`stopFailureReport`の出力失敗で停止応答を変えず再送もしない。各HTTP状態コードはHTTP側が所有する。
 
