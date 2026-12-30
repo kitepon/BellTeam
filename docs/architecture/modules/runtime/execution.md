@@ -150,23 +150,26 @@ flowchart TD
 
 ### Body-started commands: same class as a working seat (design, 2026-12-31; not implemented until audited)
 
-Problem: process waits and command schedules run through seat-exec and stay at 1000, so under memory pressure the kernel takes them before every working seat (500). Read back 2026-12-31: a running process wait's `sh` / `bash` tree at 1000; 40 GiB box, `oom_kill` 100 in 78 minutes; two waits ended by SIGKILL (that the OOM killer ended them is inferred, not read from the kernel log). Such a command is not re-run.
+Problem: process waits and command schedules run through seat-exec and stay at 1000, so under memory pressure the kernel takes them before every working seat (500). Read back 2026-12-31: a running process wait's `sh` / `bash` tree at 1000; 40 GiB box, `oom_kill` 100 in 78 minutes; two waits ended by SIGKILL. Kernel log (Trony, 2026-12-31): 100 memcg OOM kills 06:46:47-06:48:22 JST; every victim until the last moment had adj 1000, down to `sleep`, `cat` and `sh`; the 2.4 GB renderers at 500 went last. Such a command is not re-run. The terminal key holder (`src/terminal-key-holder.mjs`, one long-lived command per body) ran at 1000 too and was killed, taking the ssh keys of every remote seat with it.
 
 ```mermaid
 flowchart LR
   Sched["scheduler.runShellCommand (members)<br/>process wait / command schedule"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=500 sh -c COMMAND"| Entry["seat-exec: adj 1000"]
   Entry --> Wrapper["run-seat-command (runtime)<br/>writes 500 to itself"]
   Wrapper --> Cmd["command tree inherits 500"]
+  Holder["terminal-key-holder supervise (integration)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 auth ssh KEYS -- holder script"| Entry
+  Wrapper -->|"writes 0 to itself"| Keys["holder tree inherits 0, like the parent's Aiterm"]
 ```
 
 | Contract | Value |
 | --- | --- |
 | Port | the existing leading assignment of a `/usr/bin/env` command (same as `BELLTEAM_OOM_BIAS=0`); no new runner option |
-| Accepted values | `0` (the parent's own Aiterm only) and `500` (body-started one-off commands). Any other value is ignored and the command stays at 1000 |
+| Accepted values | `0` (the body's own long-lived helpers: the parent's Aiterm and the terminal key holder; small, and losing one breaks every seat that uses it) and `500` (body-started one-off commands). Any other value is ignored and the command stays at 1000 |
+| Key holder | only the long-lived `auth ssh` run is marked; its short `ssh-add -l` probe is not. A killed holder is restarted by its supervisor, which marks it again |
 | State owner | the process's own `oom_score_adj`; nothing is stored, nothing to restore after a restart |
 | Failure | the write fails: the command still starts at 1000 (best effort, as today) |
 
-Order under pressure after the change: quiet seats (1000), then working seats and body-started commands (500, largest first), then the body and its Aiterm (0). The kernel's order stays a bias, not a guarantee. A large job started as a process wait is still chosen before a small one. Memory limits are unchanged.
+Order under pressure after the change: quiet seats (1000), then working seats and body-started commands (500, largest first), then the body, its Aiterm and the terminal key holder (0). Which processes of a working seat, and the seat launcher, are protected, and where large body-started builds belong, is designed by Kiro (execution); it uses this same marker. The kernel's order stays a bias, not a guarantee. A large job started as a process wait is still chosen before a small one. Memory limits are unchanged.
 
 ## Box memory bound: BellTeam's demand stays inside its own cgroup (Molly, 2026-11-11)
 
