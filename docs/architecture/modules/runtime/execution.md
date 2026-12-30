@@ -148,28 +148,29 @@ flowchart TD
 | Effect | A bias in the kernel's badness heuristic, like the section above: no victim order is guaranteed, the body is not immune, and a working seat can still be killed when only working seats are left. It adds two short seat commands (about 0.1 s) per turn. |
 | Rollout | Execution module row plus the container row only if rows.py names one; an older body or module simply never biases (no refusal). |
 
-### Body-started commands: same class as a working seat (design, 2026-12-31; not implemented until audited)
+### Body-started work: the key holder stays, one-off commands are not lowered (design, 2026-12-31; not implemented until audited)
 
-Problem: process waits and command schedules run through seat-exec and stay at 1000, so under memory pressure the kernel takes them before every working seat (500). Read back 2026-12-31: a running process wait's `sh` / `bash` tree at 1000; 40 GiB box, `oom_kill` 100 in 78 minutes; two waits ended by SIGKILL. Kernel log (Trony, 2026-12-31): 100 memcg OOM kills 06:46:47-06:48:22 JST; every victim until the last moment had adj 1000, down to `sleep`, `cat` and `sh`; the 2.4 GB renderers at 500 went last. Such a command is not re-run. The terminal key holder (`src/terminal-key-holder.mjs`, one long-lived command per body) ran at 1000 too and was killed, taking the ssh keys of every remote seat with it.
+Problem: under memory pressure on 2026-12-31 the kernel log shows 100 memcg OOM kills 06:46:47-06:48:22 JST (40 GiB box). Every victim until the last moment had adj 1000, down to `sleep`, `cat` and `sh`; the 2.4 GB renderers of a working seat at 500 went last. Two process waits ended by SIGKILL. The terminal key holder (`src/terminal-key-holder.mjs`, one long-lived command per body) ran at 1000 too and was killed, taking the ssh keys of every remote seat with it.
+
+Ruling (Molly, on Kiro's proposal): process waits and command schedules stay at 1000. With every seat command at 1000 (next subsection), large jobs are taken before a small waiting `sh`, because the kernel takes the largest first within one class. A 500 class would let a large build started as a process wait outlive every quiet seat.
 
 ```mermaid
 flowchart LR
-  Sched["scheduler.runShellCommand (members)<br/>process wait / command schedule"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=500 sh -c COMMAND"| Entry["seat-exec: adj 1000"]
-  Entry --> Wrapper["run-seat-command (runtime)<br/>writes 500 to itself"]
-  Wrapper --> Cmd["command tree inherits 500"]
+  Sched["scheduler.runShellCommand (members)<br/>process wait / command schedule"] -->|"seat runner: sh -c COMMAND (unchanged)"| Entry["seat-exec: adj 1000"]
+  Entry --> Cmd["command tree stays 1000"]
   Holder["terminal-key-holder supervise (integration)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 auth ssh KEYS -- holder script"| Entry
-  Wrapper -->|"writes 0 to itself"| Keys["holder tree inherits 0, like the parent's Aiterm"]
+  Entry --> Wrapper["run-seat-command (runtime)<br/>writes 0 to itself"] --> Keys["holder tree inherits 0, like the parent's Aiterm"]
 ```
 
 | Contract | Value |
 | --- | --- |
-| Port | the existing leading assignment of a `/usr/bin/env` command (same as `BELLTEAM_OOM_BIAS=0`); no new runner option |
-| Accepted values | `0` (the body's own long-lived helpers: the parent's Aiterm and the terminal key holder; small, and losing one breaks every seat that uses it) and `500` (body-started one-off commands). Any other value is ignored and the command stays at 1000 |
+| Port | the existing leading assignment `BELLTEAM_OOM_BIAS=0` of a `/usr/bin/env` command; no new value, no new runner option, no runtime change |
+| Users of 0 | the body's own long-lived helpers: the parent's Aiterm and the terminal key holder (small, and losing one breaks every seat that uses it) |
 | Key holder | only the long-lived `auth ssh` run is marked; its short `ssh-add -l` probe is not. A killed holder is restarted by its supervisor, which marks it again |
 | State owner | the process's own `oom_score_adj`; nothing is stored, nothing to restore after a restart |
 | Failure | the write fails: the command still starts at 1000 (best effort, as today) |
 
-Order under pressure after the change: quiet seats (1000), then working seats and body-started commands (500, largest first), then the body, its Aiterm and the terminal key holder (0). Which processes of a working seat, and the seat launcher, are protected, and where large body-started builds belong, is designed by Kiro (execution); it uses this same marker. The kernel's order stays a bias, not a guarantee. A large job started as a process wait is still chosen before a small one. Memory limits are unchanged.
+The order is a bias of the kernel, not a guarantee: a waiting `sh` is still killed once the larger processes at 1000 are gone. Memory limits are unchanged.
 
 ### Which processes of a working seat are protected (Kiro, 2026-12-31; design, not implemented until audited)
 
@@ -211,7 +212,7 @@ flowchart TD
 
 **`BOT_LAUNCH_FAILED` for bot-debf0bcb (06:47:49.3 JST).** The kernel killed `node-MainThread` pid 2328419 (anon 81 MB, adj 1000) at 06:47:48.670 and the launch returned `Connection closed` at 06:47:48.740. That the pid was the launch's one-shot Aiterm is inferred from the time; the kernel line has no arguments. Under this order the launcher and its Aiterm are at 500 and go after every command and quiet seat.
 
-**Body-started commands: proposed to Molly, not yet ruled.** With seat commands at 1000, the 500 class of the section above would let a large build started as a process wait outlive every quiet seat. Proposal: one-off commands stay at 1000, where the kernel takes the largest first, so a small waiting `sh` goes only after larger work; the key holder stays at 0. The launcher does not use the command marker (it is not a `/usr/bin/env` command).
+**Body-started commands** stay at 1000 (ruled in the section above). The launcher does not use the command marker (it is not a `/usr/bin/env` command).
 
 ## Box memory bound: BellTeam's demand stays inside its own cgroup (Molly, 2026-11-11)
 
