@@ -52,6 +52,7 @@ One exec contract with two transports (Tronie ruling on #2652), plus an admin po
 | | **T2a: container socket**, for scripts that need stdin, tty or long runs. Identity = peer cwd, exactly as today: the relay reads SO_PEERCRED pid -> `/proc/PID/cwd` (it runs as the seat uid, the only uid that can read a seat's cwd; the peer uid must be the seat uid), matched to the registered Bot root that contains it (the longest one; two equal matches are refused), which names the Bot ID. Narrowness is kept by the grant's own `cwd`, which must equal the peer cwd. | **Env return:** the client gets the environment for that one fixed command and execs it itself (today's client protocol, unchanged). |
 | | **T2b: host socket on main-server**, `/srv/bellteam/shared/tools/auth-mediation/host.sock` (host path `/home/kite/BellTeam/runtime/data/shared/tools/auth-mediation/host.sock`), mode 0600, owner `kite` (uid 1000, created by the relay). Identity = a `unit`: the folder the client sends as `cwd`, matched exactly to a registered unit. | Env return, same JSON-lines protocol as today (`{"op":"exec","command":[...],"cwd":...}` -> `{"outcome","env"|"error"}`). The host wrapper `~/.local/bin/auth` changes only `AUTH_SOCK`. |
 | **auth-admin** | Op `admin` on the container socket (below); client `auth-admin`. The Bot is found from the peer cwd like a script caller and must be in `admins` ([Per-installation owner](#per-installation-owner-f2-target-contract)). Not an MCP tool; not on the host socket. | stop, resume, show, flush, audit, token.set, token.clear, entry.set from `auth-admin`. grant and revoke (and import) only from the grant entry program once one is registered (F11, F12); `auth-admin` no longer has grant / revoke. |
+| **browser-login-seat** (built; the parent port is handed to the browser service alone) | Child IPC method `browserLogin.acquireForBot {botId, item, origin}` (F29). The body passes the Bot it authenticated; no seat, socket, MCP or CLI transport exists for it. | Returns the same answer as browser-login, for a login item that the Bot's own grant allows. See [Seat browser login](#seat-browser-login-f29-target-contract). |
 | **browser-login** | Child IPC method `browserLogin.acquire {item, origin}` (F27). Identity fixed to the internal caller `internal:bellteam-browser`; no seat, socket, MCP or CLI transport exists for it. | Returns username, password and a computed TOTP code for the one origin the item allows. See F27. |
 
 **Why the host identity is no weaker than today.** Today the broker reads `/proc/PID/cwd` of the peer, but any process of `kite` can `cd` into any registered folder and ask. The client-sent folder on the 0600 socket admits the same set of processes, so the check is equivalent. (Tronie accepted this on #2652.) Correction found with the relay: container seats are uid 1000 as well, so they can reach that socket too; see "Honest limit" under Socket relay.
@@ -422,6 +423,7 @@ flowchart LR
 | F10 | Token custody | `token.set` value on stdin (via `use_secret`), `token.clear` | Stores the read-only 1Password service account token through usage secrets; the child reads it only inside a callback and passes it to the one `op` process as `OP_SERVICE_ACCOUNT_TOKEN`. |
 | F26 | [Direct entry](#direct-entry-f26-target-contract) | Authenticated seat and registered device, account and field | Status only. See the receiver transitions above. |
 | F27 | Browser login (the built-in browser's Google auto-relogin; internal only) | Child IPC `browserLogin.acquire {item, origin}` from the body's browser code only (Owner approved Option A, Password + optional TOTP, 2026-12-17); item `browser-login <name>` (the parent names it: `install.json` `googleLoginItem`, else `browser-login google`) with lower-case fields `username`, `password`, `allowed_origin`, `account_scope` and an optional TOTP secret: a field labeled `totp_secret` (raw Base32 or an `otpauth://totp/...?secret=` URI) or the item's native 1Password One-Time Password field (type OTP, any label, read as `totp_secret`); the caller is fixed to `internal:bellteam-browser` (policy: Sakura's unit grant for that folder name and the command `browser-login <name>`) | `{ok: true, username, password, totpCode: string \| null}` or `{ok: false, outcome: denied \| stopped \| not-registered \| origin-mismatch \| error}`. Order: item name and origin shape, then grant (before any read), then the item: `account_scope` must be `internal-browser-autologin-only` (else `denied`), `allowed_origin` must equal the requested origin (else `origin-mismatch`), `username` and `password` must exist (else `error`). With `totp_secret`, the module computes the RFC 6238 code from the child's own clock (Base32: HMAC-SHA1, 30 s, 6 digits; an `otpauth` URI: its `secret`, and its `algorithm` SHA1/SHA256/SHA512, `period` 1-300 s and `digits` 6-8 when present, else those defaults) and returns only that code; a malformed secret or URI is `error`, never a password-only answer. Audit: `{caller: 'internal:bellteam-browser', item, origin, outcome, hasTotp}`; no value of the item ever reaches the audit, an error or a log. Not reachable from `auth_exec`, `auth_direct_entry`, `auth http`, a caller socket or the container and host sockets: the relay and the MCP tools have no op that maps to it, and the facade method `browserLogin` is for the body's browser code only. |
+| F29 | Seat browser login | Child IPC `browserLogin.acquireForBot {botId, item, origin}` from the body only; the Bot's own grant `browser-login <name>`; item `account_scope` = `seat-browser-login` | Same answer as F27; order, outcomes and audit in [Seat browser login](#seat-browser-login-f29-target-contract). |
 
 ## Data flow
 
@@ -443,9 +445,10 @@ flowchart LR
 | A14 | child -> the API named by the item | HTTPS request, credential added inside the child | The only new outbound connection of the child; its origin is fixed by the item's `http_base`, set by Sakura in 1Password, never by the caller. The credential is read as any item (F4, its own cache period) |
 | A15 | module child -> run host (survive runs only) | control socket lines `hello`, `run {item, fields, stream, holder}`, `stop {item}`, `list`, `drain` (F25) | Same host, one short connection per call, 20 s limit; folder 0700 uid 1001 is the access check; the host reads no policy and no 1Password |
 | A16 | body (built-in browser) -> child -> 1Password (browser login only) | `browserLogin.acquire {item, origin}` -> `{ok, username, password, totpCode}`; the child reads `op item get "browser-login <name>"` (same read as F4) | The password and the code leave only in this one reply on the private IPC channel, to the body's browser code, which types them into the page of `allowed_origin` and keeps nothing. `totp_secret` stays in the child. |
+| A17 | body (built-in browser, for a Bot's session) -> child -> 1Password | `browserLogin.acquireForBot {botId, item, origin}` -> `{ok, username, password, totpCode}`; the child reads `op item get "browser-login <name>"` (F4) | Values leave only in this reply on the private IPC channel; the body types them and keeps nothing. The seat gets a status. |
 | A8 | members -> child | Registered Bot roots (for the container socket's peer-cwd match) | `members.registry` read; nothing written. |
 
-Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
+Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27, F29), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
 
 ## Audit retention (F28, target contract; retention decided by Sakura 2026-12-29)
 
@@ -554,9 +557,68 @@ Contract of the parent's data owner (runtime implements it):
 - The marker is why one file is copied once and not on each remaining day. A lost marker only means one more copy under the same stored name. After the destination is changed, files already marked stay on the old one, as moved data of other kinds does.
 - A copy that fails leaves no marker; the file is offered again until it expires.
 
+## Seat browser login (F29)
+
+A Bot signs in to an approved site without seeing the password (Owner order 2026-12-30). The Bot calls a browser tool (browser module); the body asks this module for the credential and types it itself. This module owns the decision "may this Bot use this login on this origin" and nothing about pages. F27 (Google auto-login) is unchanged.
+
+```mermaid
+flowchart LR
+  Seat[Bot seat] -->|"browser tool {sessionId, login}: status answer only"| Browser[browser: Ink]
+  Browser -->|"{botId, login, origin of the live page}"| Wire[application-services: Molly]
+  Wire -->|"seatBrowserLogin({botId, item, origin})"| Port[createAuthMediationSeatBrowserLogin]
+  Port -->|browserLogin.acquireForBot| Child[auth-mediation child]
+  Child --> Grant{"bots[botId] grant 'browser-login name'?"}
+  Grant -->|yes| Item[(1Password item 'browser-login name')]
+  Item --> Check[scope = seat-browser-login, origin equal]
+  Check -->|"{username, password, totpCode}"| Browser
+  Exec[auth_exec, sockets, relay, HTTP API] -. no path .-x Port
+```
+
+**Entry.** `browserLogin.acquireForBot {botId, item, origin}`: `botId` = the Bot the body authenticated (never a tool argument); `item` = `browser-login <login>` (`login` matches `[a-z0-9][a-z0-9._-]{0,63}`); `origin` = `https://host[:port]` of the page that will receive the typing, read by the body from the live page, never from the seat. All three are required. A separate method, not an optional `botId` on `acquire`: a missing Bot ID must not turn into the internal Google identity, and a child module without the method answers an error instead of ignoring the field. Fork seats are refused before the call, as for `auth_exec`.
+
+**Answer.** `{ok: true, username, password, totpCode: string | null}` or `{ok: false, outcome}`. Protocol validation is the one of `browserLogin.acquire`.
+
+| Situation | What the caller gets |
+| --- | --- |
+| No grant for this Bot (whether or not the item exists) | `{ok: false, outcome: 'denied'}`; nothing is read from 1Password |
+| The command is stopped | `{ok: false, outcome: 'stopped'}` |
+| 1Password has no such item | `{ok: false, outcome: 'not-registered'}` |
+| `account_scope` is not `seat-browser-login` (every Google auto-login item) | `{ok: false, outcome: 'denied'}` |
+| `allowed_origin` differs from `origin` | `{ok: false, outcome: 'origin-mismatch'}` |
+| Read failed, `username` or `password` missing, bad TOTP secret | `{ok: false, outcome: 'error'}` |
+| Malformed `botId`, `item` or `origin` (an `http:` page, a path) | the call rejects, `AUTH_MEDIATION_INVALID` |
+| No auth-mediation module | the call rejects, `AUTH_MEDIATION_UNAVAILABLE` |
+| A module release without this method | the call rejects with an error code, for that call only; the channel stays |
+
+**What Sakura writes.** An item titled `browser-login <login>` in the module's vault, fields in lower case: `username`, `password`, `allowed_origin` (exact origin of the page where the password is typed, no path, no trailing slash), `account_scope` = `seat-browser-login`, optionally `totp_secret` or the native One-Time Password field, optionally `cache_seconds`. One item has one origin.
+
+**Grant form.** Through the registered grant entry program (F11, F12): `bot` = the Bot ID, `command` = `browser-login <login>`, no `cwd` (a grant with `cwd` never matches here), with the decision record. Each Bot gets its own grant; `revoke` and `stop` work as for any command.
+
+**Audit.** One line per call: `{caller: 'bot:<id>', item, origin, via: 'seat-browser', outcome, cache?, hasTotp?}`. No value of the item.
+
+**The grant opens this method only** (protection: secret exposure). The grant has the same shape as an exec grant, so `resolve` answers `denied` for any command named `browser-login <name>`, before the grant check and before any read. Without this, a granted Bot could run `auth exec browser-login <name>` and receive any upper-case, `file:` or `ssh-key` field of the item (a native One-Time Password field with an upper-case label is one). Each refusal ends with its call; there is no state to leave.
+
+| State (per call, nothing is stored) | Event | Next |
+| --- | --- | --- |
+| received | shape invalid | rejected |
+| received | no grant / stopped | refused |
+| granted | item missing / unreadable | refused |
+| read | wrong scope / wrong origin / fields missing | refused |
+| read | all checks pass | answered (values leave once) |
+| any | child exit, restart, abort | the call rejects; nothing to restore; the caller may call again |
+
+**Ports the other modules add.** The method and its validators are in `auth-mediation-protocol.mjs` (this module). Parent (Molly): facade `createAuthMediationSeatBrowserLogin({controller})` with the one method `seatBrowserLogin({botId, item, origin})`, a separate object like the F27 port; `application-services` hands it only to the browser service.
+
+**What the module does not protect** (the browser design has to, because the guarantee here ends at the private IPC reply):
+
+- The seat drives the same browser session, including a CDP connection. Scripts, listeners or a service worker that the seat installed before the sign-in can read what is typed on the allowed origin. The typing needs a page the seat has not scripted and cannot touch while values are in it.
+- The page can navigate between the answer and the typing: check the target frame's origin again immediately before typing each value.
+- A TOTP code lives about 30 s: call again right before typing the code (a second audit line; the item is cached, so no second 1Password read).
+- Keep no value: not in tool answers, snapshots, screenshots, logs or errors.
+
 ## Child protocol (protocol v1, `src/auth-mediation-protocol.mjs`)
 
-Root requests (up to 8 run side by side per channel and up to 256 are accepted in all, so a burst waits in order and is not answered "not running" (each audit line of a call carries `wait_ms`, the milliseconds it waited for a free slot); a long MCP run must not hold up the socket callers; admin verbs are serialized inside the child because they rewrite `policy.json`): `resolve {command[], cwd, via, args?, botId?, unit?, timeoutSec?}` (`mcp` requires `botId`) -> `{outcome, error?, env?, cache?, exit_code?, stdout?, stderr?, truncated?}` (`env` only for the two socket transports; the MCP path returns redacted run output); `admin {botId|cwd, verb, args?, program?}` (verbs grant, revoke, stop, resume, show, flush, import, audit, entry.set, token.set, token.clear; `program {path, sha256, sealed}` is the peer program the relay read) -> `{outcome, error?, count?, policy?}`; `status {}` -> `{state: 'ready'|'no-token'}`; `keyuse {action: wrap|unwrap|sign|sign-digest|ssh-identity|ssh-sign, name, data?, aad?, flags?, via?, cwd?, unit?}` (the caller is named by the transport: a caller socket's unit, the host socket's folder, or the container socket's peer folder) -> `{outcome, error?, data?}` (`data` is the only value that leaves: the wrapped blob or the unwrapped bytes, base64); `http {name, method, path, headers?, body?, timeoutSec?, via, cwd?, unit?, botId?}` -> `{outcome, error?, status?, headers?, body?, truncated?}`. `browserLogin.acquire {item, origin}` (internal caller only, F27) -> `{ok: true, username, password, totpCode}` or `{ok: false, outcome}`.
+Root requests (up to 8 run side by side per channel and up to 256 are accepted in all, so a burst waits in order and is not answered "not running" (each audit line of a call carries `wait_ms`, the milliseconds it waited for a free slot); a long MCP run must not hold up the socket callers; admin verbs are serialized inside the child because they rewrite `policy.json`): `resolve {command[], cwd, via, args?, botId?, unit?, timeoutSec?}` (`mcp` requires `botId`) -> `{outcome, error?, env?, cache?, exit_code?, stdout?, stderr?, truncated?}` (`env` only for the two socket transports; the MCP path returns redacted run output); `admin {botId|cwd, verb, args?, program?}` (verbs grant, revoke, stop, resume, show, flush, import, audit, entry.set, token.set, token.clear; `program {path, sha256, sealed}` is the peer program the relay read) -> `{outcome, error?, count?, policy?}`; `status {}` -> `{state: 'ready'|'no-token'}`; `keyuse {action: wrap|unwrap|sign|sign-digest|ssh-identity|ssh-sign, name, data?, aad?, flags?, via?, cwd?, unit?}` (the caller is named by the transport: a caller socket's unit, the host socket's folder, or the container socket's peer folder) -> `{outcome, error?, data?}` (`data` is the only value that leaves: the wrapped blob or the unwrapped bytes, base64); `http {name, method, path, headers?, body?, timeoutSec?, via, cwd?, unit?, botId?}` -> `{outcome, error?, status?, headers?, body?, truncated?}`. `browserLogin.acquire {item, origin}` (internal caller only, F27) -> `{ok: true, username, password, totpCode}` or `{ok: false, outcome}`. `browserLogin.acquireForBot {botId, item, origin}` (F29) -> the same answer.
 
 Effects (valid only inside a pending root call): `members.roots {}` -> `{roots:{botId: absolute root}}`; `secret.get {}` -> `{value}` or `{unavailable:true}`; `secret.put {value}` -> `{stored:true}`; `secret.erase {}` -> `{erased:true}`; `seat.run {botId, cwd, argv, env, timeoutMs}` -> `{exitCode, stdout, stderr, truncated, timedOut}` (the parent starts the command through `runtime.seat-process` with the env on the runner's stdin line, never argv or files). State compatibility `{state:'policy-v2'}`; controls initialize/quiesce/resume/exit; ready carries `versionId`, protocol version and state compatibility.
 
@@ -588,7 +650,7 @@ flowchart LR
 | exec / auth_exec, keyuse (keeps `request_id`), http, http-stream, run | `not-registered`, "This command is not registered." | `error`, "The secret could not be read (C)." |
 | mail | same | `error: 'MAIL_NOT_SUBMITTED'`, `detail: 'item'` (nothing was sent; retry is safe) |
 | gmail | same | `error: 'GMAIL_FAILED'`, `detail: 'item'` (no Gmail call was made) |
-| browser-login | `{ok: false, outcome: 'not-registered'}` | `{ok: false, outcome: 'error'}` |
+| browser-login, both methods | `{ok: false, outcome: 'not-registered'}` | `{ok: false, outcome: 'error'}` |
 | direct-entry | `{status: 'unavailable'}` | `{status: 'unavailable'}` (unchanged: it never reported a missing registration) |
 
 The audit line of a failed read (except direct-entry) is `outcome: 'error'` with `op_class: C`; `class` keeps its meaning (the mail / gmail code). Outcomes, response fields and protocol v1 are unchanged. Callers see the change only through `error` where they used to see `not-registered`: the client exits 2 instead of 1, `auth serve` answers 502 instead of 403, and callers that treat `not-registered` as a refusal (call-bridge stream, APNs signing) now treat a failed read as a failure.

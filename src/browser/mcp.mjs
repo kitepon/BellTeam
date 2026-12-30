@@ -139,6 +139,14 @@ export const browserTools = Object.freeze([
     }, ['sessionId', 'reason']),
   },
   {
+    name: 'browser_sign_in',
+    description: 'パスワードを見ずに、許可されたサイトへサインインする。自分の per_bot セッションでサインイン画面（https）を開いた状態で呼ぶ。返るのは status だけ（値は返らない）。form_passed は入力欄を通過したことを表すので、browser_snapshot でサインインできたか確かめる。CAPTCHA・拒否・知らない画面は1回で止め、オーナーへの操作引き継ぎ（status: handoff）にする。denied / not_registered / origin_mismatch などは資格情報の管理担当へ伝える。',
+    inputSchema: objectSchema({
+      sessionId: { type: 'string', minLength: 1 },
+      login: { type: 'string', minLength: 1, description: 'ログインの短い名前（例: "moneyforward"）' },
+    }, ['sessionId', 'login']),
+  },
+  {
     name: 'browser_runtime_status',
     description: '内蔵ブラウザの実行環境（Chromiumを動かす別コンテナ）の状態を読む（読み取り専用・引数なし）。state（ready/degraded/unreachable/recovering/updating/unknown）、版と本体の版への一致、枠ごとの状態、直近の詰まりと立て直し、確認時刻を返す。再起動はできない（更新センターの操作だけ）。このインストールにブラウザ実行環境が無ければ state は absent。',
     inputSchema: objectSchema({}, []),
@@ -198,6 +206,8 @@ export async function callBrowserTool({ name, args, from, browser }) {
       const { screenshot, ...report } = await browser.uxAudit({ botId: from, ...args })
       return { ...report, screenshot: screenshot ? { mime: 'image/png', bytes: Math.floor(screenshot.length * 0.75) } : null, ...(screenshot ? { [MCP_IMAGE]: { data: screenshot, mimeType: 'image/png' } } : {}) }
     }
+    case 'browser_sign_in':
+      return browser.signIn({ botId: from, sessionId: args.sessionId, login: args.login })
     case 'browser_handoff_to_owner':
       return browser.handoffToOwner({ botId: from, sessionId: args.sessionId, reason: args.reason })
     case 'browser_close':
