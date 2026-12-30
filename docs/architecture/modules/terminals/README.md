@@ -626,7 +626,7 @@ flowchart LR
   Route["seat route: target remote/forward, remoteFor"] --> Gate{launchInput = remote?}
   Gate -->|no| Off["NOT_SWITCHED / terminal input"]
   Gate -->|yes| Asm[assembleRemote]
-  Direct["direct: docs.sync, tool mirror, writeInstructions, writeClaudeHooks, writeHarnessHooks, codex-home, runOnTerminalStdin, resolveAuthTarget"] --> Copy["trust copy made if missing or stale (awaited)"] --> Asm
+  Direct["direct: docs.sync, tool mirror, writeInstructions, writeClaudeHooks, writeHarnessHooks, codex-home, runOnTerminalStdin, runNodeOnTerminal, resolveAuthTarget"] --> Copy["trust copy made if missing or stale (awaited)"] --> Asm
   Asm --> Ssh[pinned ssh]
 ```
 
@@ -911,15 +911,15 @@ flowchart LR
 
 | Piece | Contract |
 | --- | --- |
-| Call | `runNodeOnTerminal({botId, terminalId, cwd, program, timeoutMs, maxBuffer}) -> {exitCode, stdout, stderr}`. `program` is CommonJS source for the terminal's Node; the port runs `node -` with `process.chdir(<cwd>)` and then the program on stdin. The caller embeds its request in the program (`JSON.stringify`); nothing of it is on the command line, so no shell reads it |
-| Limits | `maxBuffer` default 1 MiB, maximum 16 MiB; `timeoutMs` default and maximum 10 min. Above a limit is a fixed code, never a cut answer |
-| Terminal guard | Same as `runOnTerminalStdin`: the terminal must be the one members holds for `botId`, `terminalId` equal to it and `cwd` equal to its `projectRoot`, else `TERMINAL_NOT_REGISTERED` before any key or connection. Named protection: wrong target. Exit: the caller passes the member's current record. Paths the program opens are the caller's to check; the port adds no file rule |
-| Errors (fixed codes) | `COMMAND_INVALID` (input shape or over a maximum), `TERMINAL_NOT_REGISTERED`, `TERMINAL_UNAVAILABLE`, `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE`. A nonzero exit is a result: a missing folder (chdir) or a program error is exit 1; POSIX 127 means no `node` |
+| Call | `runNodeOnTerminal({botId, terminalId, cwd, program, timeoutMs, maxBuffer}) -> {exitCode, stdout, stderr}`. `program` is CommonJS source for the terminal's Node; the port runs `node -` with the program on stdin. It encloses `process.chdir(<cwd>)` and the program in one function closed at the very end, so a program cut by a lost connection is a syntax error and never runs in part. The caller embeds its request in the program (`JSON.stringify`) alone on its own line; nothing of it is on the command line, so no shell reads it. `stderr` may hold file text (node prints the failing source line): neither side logs it or shows it. An answer without the program's own JSON line means node is missing or the program failed; a program must not exit 255 (read as unreachable) |
+| Limits | `program` maximum 16 MiB; `maxBuffer` default 1 MiB, maximum 24 MiB, stdout and stderr together; `timeoutMs` default 20 s, maximum 10 min; `ConnectTimeout=10`. Above a limit is a fixed code, never a cut answer |
+| Terminal guard | The same inner function as `runOnTerminalStdin`: the terminal must be the one members holds for `botId`, `terminalId` equal to it and `cwd` equal to its `projectRoot`, else `TERMINAL_NOT_REGISTERED` before any key or connection. Named protection: wrong target. Exit: the caller passes the member's current record. Paths the program opens are the caller's to check; the port adds no file rule |
+| Errors \(fixed codes\) | `COMMAND_INVALID`, `TERMINAL_NOT_REGISTERED` and a remote that is not ready mean nothing ran (`effect: 'not_started'`). `TERMINAL_TIMEOUT`, `OUTPUT_TOO_LARGE` and `TERMINAL_UNAVAILABLE` after ssh started mean the effect is unknown (`effect: 'unknown'`): the program may have finished or may still be running. The port never repeats a run; the caller reads the state back before it repeats a change. A nonzero exit is a result: a missing folder (chdir) or a program error is exit 1 |
 | State | None. No registry field, receipt or file of terminals; launch, check, C8 and the other ports are unchanged |
 
 State: request -> guard refuses (end) \| remote not ready (`TERMINAL_UNAVAILABLE`, end; the next request asks again) \| ssh run -> answer, timeout, overflow or unreachable (end). Nothing persists across requests or restarts.
 
-Measured 2026-12-30 on fox (Windows, PowerShell 7, Node 24.23.0) with that ssh line: a 7 MB program on stdin ran and its 3,000,000 Japanese and emoji characters hashed the same as locally; a 2.1 MB UTF-8 answer came back intact, including quotes and `% ^ & | < > !`.
+Measured 2026-12-30 on fox (Windows, PowerShell 7, Node 24.23.0) with that ssh line: a 7 MB program on stdin ran and its 3,000,000 Japanese and emoji characters hashed the same as locally; a 2.1 MB UTF-8 answer came back intact, including quotes and `% ^ & | < > !`. The line and wrapper then wrote, read, listed and removed files in a folder whose name has spaces, a quote and Japanese; a missing folder was exit 1 and ran nothing.
 
 ## Impact: workspace provisioning, pin and root event (#3857 / r03b-r03c)
 
