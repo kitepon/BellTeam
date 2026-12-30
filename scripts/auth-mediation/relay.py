@@ -26,11 +26,6 @@ CALLERS = ("mmobank", "auctionbot", "reminderbot-public", "yuihome", "forklore-w
 RESTRICTED = {"bellteam-push": 0o660, "bellteam-body": 0o660, "moomoo-live": 0o660, "moomoo-japan": 0o660, "moomoo-manual": 0o660}  # moomoo-*: the OpenD unlock run, one socket per worker container (host prepares each folder: group = the worker's service group)
 
 
-# Open run streams are capped at 8 (not on the http image path; each holds a module child stream slot).
-MAX_STREAMS = 8
-streams = threading.BoundedSemaphore(MAX_STREAMS)
-
-
 class TooLong(ValueError):
     pass
 
@@ -233,7 +228,6 @@ def serve_line(conn, via, unit, charge):
         if request.get("op") == "admin":
             peer["program"] = program_of(pid)
     listener = path = None
-    held_stream = False
     try:
         answer_seconds = HTTP_ANSWER_SECONDS if request.get("op") == "http" else BODY_SECONDS
         body = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -251,9 +245,6 @@ def serve_line(conn, via, unit, charge):
             if unit:
                 frame["unit"] = unit  # the caller socket's own path: its identity
             if request.get("op") in ("run", "http-stream"):
-                if not streams.acquire(blocking=False):
-                    return reply(conn, {"outcome": "error", "error": "The module is busy; try again."})
-                held_stream = True
                 listener, path = open_run_listener()  # the module child joins this socket; the client's line cannot name it
                 frame["stream"] = path
             body.sendall(json.dumps(frame).encode() + b"\n")
@@ -274,8 +265,6 @@ def serve_line(conn, via, unit, charge):
     except (OSError, ValueError) as e:
         reply(conn, {"outcome": "error", "error": f"The authentication module is not running ({type(e).__name__}: {e})."})  # the reason (closed, timed out, refused) shows in the caller's log
     finally:
-        if held_stream:
-            streams.release()
         if listener:
             listener.close()
             try:

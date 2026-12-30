@@ -347,6 +347,9 @@ const scrubText = (text, secret) => secret.length < 6 ? text : [secret, Buffer.f
 const scrubAll = (text, secrets) => secrets.reduce((out, s) => scrubText(out, s), text)
 const scrub = (buffer, secrets) => Buffer.from(scrubAll(buffer.toString('latin1'), secrets), 'latin1')
 
+// Stream mode: the header wait ends before the listener stops waiting for the answer line (relay.py BODY_SECONDS = 45).
+const HTTP_STREAM_HEADER_MS = 40000
+
 export async function callHttp(fields, request, fetchImpl = fetch, rotation = null, proxyDeps = {}, streamMode = null, idleMs = HTTP_IDLE_MS) {
   const directFetch = fetchImpl // token requests go direct even when the request itself goes through a proxy
   if (fields.http_rotate_path !== undefined) {
@@ -422,8 +425,8 @@ export async function callHttp(fields, request, fetchImpl = fetch, rotation = nu
   const timedOut = () => Object.assign(new Error('The request timed out.'), { code: 'HTTP_FAILED' })
   // No total deadline: timeoutSec (default 30 s) bounds only the wait for the response headers; the body is bounded by silence (idleMs), see the protocol file.
   const send = async () => {
-    const control = new AbortController(), timer = streamMode ? null : setTimeout(() => control.abort(), (request.timeoutSec ?? 30) * 1000)
-    try { return await fetchImpl(url, { method: request.method, headers, ...(body ? { body } : {}), redirect: 'manual', signal: streamMode?.signal ?? control.signal }) }
+    const control = new AbortController(), timer = setTimeout(() => control.abort(), streamMode ? streamMode.headerMs ?? HTTP_STREAM_HEADER_MS : (request.timeoutSec ?? 30) * 1000) // a stream too: its headers must come while the Body's place for this call is worth holding
+    try { return await fetchImpl(url, { method: request.method, headers, ...(body ? { body } : {}), redirect: 'manual', signal: streamMode ? AbortSignal.any([streamMode.signal, control.signal]) : control.signal }) }
     catch (error) { throw Object.assign(new Error(control.signal.aborted || error?.name === 'TimeoutError' ? 'The request timed out.' : 'The request failed.'), { code: 'HTTP_FAILED' }) }
     finally { clearTimeout(timer) }
   }
