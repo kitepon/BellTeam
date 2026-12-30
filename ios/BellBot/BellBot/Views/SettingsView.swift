@@ -331,11 +331,14 @@ private struct SettingsCategoryRow: View {
                 Text(page.title).font(titleFont).foregroundStyle(selected ? .white : page == .stop ? BellTheme.danger : .primary)
             } detail: {
                 // Mac's narrow column keeps one line (rows of equal height; the page head says it in full); iPhone and iPad wrap to two.
-                Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted).lineLimit(detailLines).truncationMode(.tail)
+                Text(status.line).font(detailFont).foregroundStyle(selected ? .white : BellTheme.muted)
+                    // A blocked old-data run ends with the audit-record warning: never cut it.
+                    .lineLimit(page == .retention && status.needsAttention ? nil : detailLines).truncationMode(.tail)
                     .accessibilityIdentifier("settings-state-\(page.rawValue)")
             } badge: {
                 if let badge = status.badge { BellBadge(text: badge, tone: status.tone, onSelection: selected) }
             }
+            .stacked(page == .retention && status.needsAttention)
         }
         .padding(.vertical, 3)
     }
@@ -347,9 +350,27 @@ private struct SettingsRowText<Title: View, Detail: View, Badge: View>: View {
     @ViewBuilder let title: Title
     @ViewBuilder let detail: Detail
     @ViewBuilder let badge: Badge
+    /// A long state line gets the whole row: the badge goes under it instead of squeezing it.
+    var stacked = false
+
+    func stacked(_ value: Bool) -> Self {
+        var copy = self
+        copy.stacked = value
+        return copy
+    }
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
+        if stacked {
+            under
+        } else {
+            ViewThatFits(in: .horizontal) {
+                beside
+                under
+            }
+        }
+    }
+
+    private var beside: some View {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 2) {
                     title.lineLimit(1).fixedSize()
@@ -358,13 +379,15 @@ private struct SettingsRowText<Title: View, Detail: View, Badge: View>: View {
                 }
                 badge
             }
+    }
+
+    private var under: some View {
             VStack(alignment: .leading, spacing: 2) {
                 title.lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 detail
                 badge
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
     }
 }
 
@@ -385,10 +408,11 @@ private struct SettingsAttentionSection: View {
                             SettingsRowText {
                                 Text(item.page.title).foregroundStyle(.primary)
                             } detail: {
-                                Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).truncationMode(.tail)
+                                Text(item.status.line).font(.footnote).foregroundStyle(BellTheme.muted).lineLimit(item.page == .retention ? nil : ProcessInfo.processInfo.isMacCatalystApp ? 1 : 2).truncationMode(.tail)
                             } badge: {
                                 if let badge = item.status.badge { BellBadge(text: badge, tone: item.status.tone) }
                             }
+                            .stacked(item.page == .retention)
                         }
                         .padding(.vertical, 3)
                         .contentShape(Rectangle())
