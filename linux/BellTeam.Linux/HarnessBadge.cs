@@ -40,7 +40,8 @@ public static class HarnessBadge
     // The badge to the left of a row's text.
     public static Control Row(string harness, Control text, double side = 34)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
-        row.Children.Add(Tile(harness, side)); row.Children.Add(text); return row;
+        // The text column is bounded so its lines wrap; a horizontal stack would give it unlimited width.
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 12 };
+        Grid.SetColumn(text, 1); row.Children.Add(Tile(harness, side)); row.Children.Add(text); return row;
     }
 }
