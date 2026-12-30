@@ -13,7 +13,7 @@
 //   state()                                    { ready: true } | { ready: false, reason }
 //   put(path, readable), read(path), rename(from, to)
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, stat } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PassThrough, pipeline } from 'node:stream'
 import { writeAtomic } from '../json-file.mjs'
@@ -79,7 +79,7 @@ async function copyAndCheck(owner, destination, itemId) {
 export function createRetention({ root, owners = [], destinations = {}, notify = async () => {}, now = Date.now, report = message => process.stderr.write(`${message}\n`) }) {
   const statusPath = join(root, 'state/retention/status.json')
   const readStatus = async () => { try { return JSON.parse(await readFile(statusPath, 'utf8')) } catch { return null } }
-  let running = null, timer = null
+  let running = null, timer = null, closed = false
 
   async function once() {
     const startedAt = now()
@@ -89,6 +89,7 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
       const policy = await readPolicy(root).catch(() => { throw new DestinationError('policy_unreadable') })
       // Also when the destination is down or the kind is "never": an owner may have to keep its own tool from deleting.
       for (const owner of owners) {
+        if (closed) break
         try { await owner.prepare?.(policy) }
         catch (error) { result.failed.push({ kind: owner.kind, error: error.code ?? error.message }) }
       }
@@ -100,6 +101,7 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
         if (!state.ready) throw new DestinationError(state.reason)
       }
       for (const owner of owners) {
+        if (closed) break
         // Read again for each kind: a "never" saved during a long run counts. A new method or destination waits for the next run.
         const current = await readPolicy(root).catch(() => { throw new DestinationError('policy_unreadable') })
         if (current.mode !== policy.mode || current.destination !== policy.destination) break
@@ -111,9 +113,11 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
         try { items = await owner.list({ before, mode: policy.mode, failed }) }
         catch (error) { result.failed.push({ kind: owner.kind, error: error.code ?? error.message }); continue }
         for (const { item_id: itemId } of items) {
+          if (closed) break
           try {
             if (!SEGMENT.test(itemId)) throw new Error('RETENTION_ITEM_INVALID')
             const copy = destination && !owner.noCopy ? { ...await copyAndCheck(owner, destination, itemId), destination: policy.destination } : {}
+            if (closed) break
             const outcome = await owner.remove(itemId, { mode: policy.mode, before, ...copy })
             if (outcome === 'removed') result[copy.stored ? 'moved' : 'removed'] += 1
           } catch (error) {
@@ -126,6 +130,8 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
       if (!(error instanceof DestinationError)) throw error
       result.blocked = reasonOf(error.message)
     }
+    // Stopped by close(): nothing is written and lastRunAt stays, so the next start runs again.
+    if (closed) return result
     // Told once per reason, also across restarts; a failed notice is tried again by the next run.
     let told = result.blocked && previous?.blocked === result.blocked ? previous.told : null
     if (result.blocked && told !== result.blocked) {
@@ -137,15 +143,13 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
     return result
   }
 
-  // Temporary until r3-molly-default-on (design "Build order"): where nobody has saved a policy, nothing is deleted.
-  const held = () => stat(join(root, 'state/retention/policy.json')).then(() => false, error => error.code === 'ENOENT')
-  const run = () => running ??= held().then(hold => hold ? null : once()).finally(() => { running = null })
+  const run = async () => closed ? null : running ??= once().finally(() => { running = null })
   const runIfDue = async () => {
     const last = Date.parse((await readStatus())?.lastRunAt ?? '')
     if (!(now() - last < DAY_MS)) await run()
   }
   return {
-    run, runIfDue, held,
+    run, runIfDue,
     kinds: Object.freeze(owners.map(owner => owner.kind)),
     status: readStatus,
     start() {
@@ -154,6 +158,14 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
       timer = setInterval(tick, 3_600_000)
       timer.unref?.()
     },
-    close() { clearInterval(timer) },
+    async close() {
+      closed = true
+      clearInterval(timer)
+      if (!running) return
+      // shortcut: a step stuck at a destination is left after 5 s so the Body stop goes on (it removes and writes nothing afterwards); abort the stream itself if that ever matters.
+      let bound
+      await Promise.race([running.catch(() => {}), new Promise(resolve => { bound = setTimeout(resolve, 5000) })])
+      clearTimeout(bound)
+    },
   }
 }

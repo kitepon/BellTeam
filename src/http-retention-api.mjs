@@ -44,6 +44,6 @@ export function createRetentionApi({ root, retention, destinations = {}, interna
       [name, await destination.state().catch(error => ({ ready: false, reason: error.code ?? 'UNKNOWN' }))])))
     const { told, ...lastRun } = await retention.status() ?? {}
     return json(response, 200, { policy: offered(policy), destinations: states, lastRun: lastRun.lastRunAt ? lastRun : null,
-      waiting: await retention.held() ? 'no_choice' : null })
+      waiting: null })
   }
 }
