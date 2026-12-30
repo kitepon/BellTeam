@@ -1,6 +1,6 @@
 # Yui vendor keys used only inside auth mediation (target contract, draft 3)
 
-Owner ruling B, 2026-12-30 09:35 JST. Task `privacy-protection/privacy/yui-keys-design`. Module side: Rai. Yui side and switch: Little Mermaid (facts: `bot-f39f4ec8:docs/yui-vendor-calls-20261230.md`; Yui side: `kitepon/yui` branch `design/vendor-keys`, `docs/vendor-key-contract.md`). Audited 2026-12-30 (`yui-keys-audit`, CONDITIONAL_PASS; K1-K8 are in this text).
+Owner ruling B, 2026-12-30 09:35 JST. Task `privacy-protection/privacy/yui-keys-design`. Module side: Rai. Yui side and switch: Little Mermaid (facts: `bot-f39f4ec8:docs/yui-vendor-calls-20261230.md`; Yui side: `kitepon/yui` branch `design/vendor-keys`, `docs/vendor-key-contract.md`). Audited 2026-12-30 (`yui-keys-audit`, CONDITIONAL_PASS; K1-K8 are in this text). Module child and vendor host are built; not live (see "Ports the other modules add").
 
 ## Aim and limit
 - Yui's hosted server stores sealed blobs and cannot open them. It asks the module to make the vendor call.
@@ -110,3 +110,24 @@ stateDiagram-v2
 | Fixed hosts, typed actions, id pattern | a caller steering a user's key to another server or path | a new vendor call is a module change |
 | Allow-list projection and reply check | secret exposure to Yui | a needed field is added by a module change |
 | aad per home and kind | one home's blob used as another's | seal again |
+
+## Exact shapes (as built)
+| Call | `args` | top-level `sealed` | when `outcome` = `granted` |
+| --- | --- | --- | --- |
+| `seal` | `{kind, ...fields, base?}` | - | `result: {sealed}` |
+| `reseal` | `{blobs: [{kind, deviceId?, sealed}]}` | - | `result: {blobs: [{sealed} or {code}]}` |
+| `batch` | `{purpose, reads: [{action, args, sealed}]}` | - | `result: [{ok: true, data, resealed?} or {ok: false, code, resealed?}]` |
+| one read | the action's args | the kind's blob | `result: data`, `resealed?` |
+| one command | the action's args | the kind's blob | `resealed?` |
+| `tuya.lan.frame` | `{items: [{id, version, cmd, seq, dps?, sealed}]}` (`cmd` query or control) | - | `result: [{ok: true, frame} or {ok: false, code}]` |
+| `tuya.lan.decode` | `{items: [{id, version, frame, sealed}]}` | - | `result: [{ok: true, dps} or {ok: false, code}]` |
+
+Action args: `switchbot.status {id}`, `switchbot.command {id, command, parameter?}`, `remo.aircon {id, button?, operation_mode?, temperature?, air_volume?, air_direction?}`, `remo.light {id, button}`, `remo.signal {id}`, `tuya.command {id, region, commands}`, `tuya.read {kind, region, id?, ids?, room?, cursor?, localKeys?}`. `kind`: `status_batch` (`ids`, at most 20), `status`, `device`, `user_devices`, `associated_devices`, `iot03_devices`, `v13_devices` and `v2_devices` (`cursor`), `homes`, `home_devices` (`id` = home), `rooms` (`id` = home), `room_devices` (`id` = home, `room`), `specifications`. Device lists come back as `{list, last_row_key?, has_more?}`; `homes` and `rooms` as `{list}`.
+A failure is `{outcome: 'error', code}`; a refusal by the grant is `{outcome: 'denied' | 'stopped' | 'unknown-caller', code: 'refused'}`.
+
+## Ports the other modules add (not built)
+| Owner | What |
+| --- | --- |
+| integration (Molly), `src/auth-mediation-facade.mjs` | `vendor: params` calls the child method `vendor`. A rejected call becomes `{outcome: 'error', code}`: `refused` for `AUTH_MEDIATION_INVALID`; for a read `unavailable`; for a command (`COMMANDS` of `vendor-contract.mjs`) `not_sent` when `error.outcome === 'not_accepted'`, else `unknown`. Never the "not running" text |
+| runtime (Molly), `src/auth-mediation-relay.mjs` | on a `caller-socket` frame only, op `vendor` calls `facade.vendor({name, action, home, args, sealed?, via: 'caller-socket', unit})` |
+| runtime and distribution (Molly) | the vendor host service: the server image, command `node /app/src/auth-mediation-vendorhost.mjs`, its own uid, no state mounts, read-only root; shared volume `/run/bellteam-vendor` (mode 0750, a dedicated group the Body also gets; the socket is 0660); egress DNS and public HTTPS only |
