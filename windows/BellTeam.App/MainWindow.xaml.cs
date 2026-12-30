@@ -520,7 +520,7 @@ public partial class MainWindow : Window, IInspectorHost
         var quote = model.Quote;
         QuoteBar.Visibility = quote is null ? Visibility.Collapsed : Visibility.Visible;
         if (quote is null) { shownQuote = null; return; }
-        QuoteBarName.Text = (quote.SenderName ?? "") + (quote.Part ? AppStrings.MainWindow_xaml_UpdateQuoteBar_1 : AppStrings.MainWindow_xaml_UpdateQuoteBar_2); QuoteBarText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
+        QuoteBarName.Text = (model.QuoteSender(quote) ?? "") + (quote.Part ? AppStrings.MainWindow_xaml_UpdateQuoteBar_1 : AppStrings.MainWindow_xaml_UpdateQuoteBar_2); QuoteBarText.Text = Timeline.QuoteBody(quote).ReplaceLineEndings(" ");
         if (shownQuote?.Id != quote.Id) Composer.Focus();
         shownQuote = quote;
     }

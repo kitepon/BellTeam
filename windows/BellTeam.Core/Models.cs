@@ -28,6 +28,8 @@ public sealed record RecentMessage
     public string? Kind { get; init; }
     public string? Direction { get; init; }
     public Member? Sender { get; init; }
+    // A room's newest row by a clone; the Bot list's recent carries none.
+    [JsonPropertyName("from_seat"), JsonConverter(typeof(MessageSeatReader))] public MessageSeat? FromSeat { get; init; }
     public string Preview => Kind == "peer" ? CoreStrings.Models_Preview_1 : string.IsNullOrWhiteSpace(Message) ? CoreStrings.Models_Preview_2 : Message.Replace('\n', ' ');
 }
 public sealed record ActiveFallback(string Harness = "", string Model = "", string? ReasoningEffort = null, string? ModelLabel = null);
@@ -123,6 +125,8 @@ public sealed record TimelineMessage
     public string? Direction { get; init; }
     public Member? Sender { get; init; }
     public string? PeerName { get; init; }
+    // The other member's id of a peer row.
+    public string? Peer { get; init; }
     // N102: what a peer row asks for, one line under the sender → recipient label; absent on older rows and servers.
     public string? RequestSummary { get; init; }
     public string? Delivery { get; init; }
@@ -157,7 +161,9 @@ public sealed record TimelineMessage
     public bool IsOutgoing => Direction == "outgoing" || Sender?.Id == "user";
 }
 // `origin` of a history row. Message holds the Owner's comment then the content; ContentStart is where the content starts, in Unicode code points.
-public sealed record MessageOrigin(string Kind, string? FromName = null, DateTimeOffset? At = null, int ContentStart = 0, string? App = null)
+// A saved copy of a clone's name (clone-chat.md "Rows"): the mark the app builds the name from.
+public sealed record CloneMark(string MemberId, int? Number);
+public sealed record MessageOrigin(string Kind, string? FromName = null, DateTimeOffset? At = null, int ContentStart = 0, string? App = null, CloneMark? FromClone = null)
 {
     public bool IsForward => Kind == "forward";
 }
@@ -168,12 +174,15 @@ public sealed class MessageOriginReader : LenientObjectReader<MessageOrigin>
     {
         var kind = Text(element, "kind");
         if (kind is not ("forward" or "share")) return new("");
-        string? from = null; DateTimeOffset? at = null;
-        if (element.TryGetProperty("from", out var who) && who.ValueKind == JsonValueKind.Object) from = Text(who, "name") ?? Text(who, "id");
+        string? from = null; DateTimeOffset? at = null; CloneMark? clone = null;
+        if (element.TryGetProperty("from", out var who) && who.ValueKind == JsonValueKind.Object) (from, clone) = (Text(who, "name") ?? Text(who, "id"), ReadClone(who));
         if (Text(element, "at") is { } stamp && DateTimeOffset.TryParse(stamp, out var parsed)) at = parsed;
         var start = element.TryGetProperty("content_start", out var offset) && offset.TryGetInt32(out var value) && value >= 0 ? value : 0;
-        return new(kind, from, at, start, Text(element, "app"));
+        return new(kind, from, at, start, Text(element, "app"), clone);
     }
+    internal static CloneMark? ReadClone(JsonElement who)
+        => who.TryGetProperty("clone", out var clone) && clone.ValueKind == JsonValueKind.Object && who.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String
+            ? new(id.GetString()!, clone.TryGetProperty("number", out var number) && number.ValueKind == JsonValueKind.Number && number.TryGetInt32(out var n) ? n : null) : null;
 }
 // Which message the Owner forwards (forward.md "Request"): the conversation it is in and its id; the server copies the content.
 public sealed record ForwardSource(string Kind, string Id, string MessageId);
@@ -189,7 +198,7 @@ public sealed record ShareContent(string? App, string? Text, string[] Urls)
     public static string[] WebLinks(IEnumerable<string> candidates) => candidates.Where(url => url.Length <= UrlLength && Uri.TryCreate(url, UriKind.Absolute, out var parsed) && parsed.Scheme is "http" or "https").Distinct().Take(UrlLimit).ToArray();
 }
 // `reply_to` of a history row. Available false: the original could not be found, so only the fixed line is drawn.
-public sealed record ReplyReference(string Id, bool Available, string? SenderName = null, string Text = "", bool Truncated = false, bool Image = false, bool Part = false, int? RangeStart = null, int? RangeEnd = null)
+public sealed record ReplyReference(string Id, bool Available, string? SenderName = null, string Text = "", bool Truncated = false, bool Image = false, bool Part = false, int? RangeStart = null, int? RangeEnd = null, CloneMark? SenderClone = null)
 {
     public const int TextLimit = 300;
     // The quote the client shows from the moment it picks a message, built like the server snapshot (reply.md: 300 code points, CRLF to LF).
@@ -217,9 +226,10 @@ public sealed class ReplyReferenceReader : JsonConverter<ReplyReference?>
         if (!Flag(e, "available")) return new(key, false, null, part ? text : "", part && Flag(e, "truncated"), false, part);
         int? from = null, to = null;
         if (e.TryGetProperty("range", out var range) && range.ValueKind == JsonValueKind.Object && range.TryGetProperty("start", out var rs) && rs.TryGetInt32(out var start) && range.TryGetProperty("end", out var re) && re.TryGetInt32(out var end) && start >= 0 && end >= start) (from, to) = (start, end);
-        string? sender = null;
-        if (e.TryGetProperty("sender", out var s) && s.ValueKind == JsonValueKind.Object) sender = (s.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null) ?? (s.TryGetProperty("id", out var i) && i.ValueKind == JsonValueKind.String ? i.GetString() : null);
-        return new(key, true, sender, text, Flag(e, "truncated"), Flag(e, "image"), part, from, to);
+        string? sender = null; CloneMark? clone = null;
+        if (e.TryGetProperty("sender", out var s) && s.ValueKind == JsonValueKind.Object) clone = MessageOriginReader.ReadClone(s);
+        if (s.ValueKind == JsonValueKind.Object) sender = (s.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null) ?? (s.TryGetProperty("id", out var i) && i.ValueKind == JsonValueKind.String ? i.GetString() : null);
+        return new(key, true, sender, text, Flag(e, "truncated"), Flag(e, "image"), part, from, to, clone);
     }
     public override void Write(Utf8JsonWriter writer, ReplyReference? value, JsonSerializerOptions options) => throw new NotSupportedException();
 }
