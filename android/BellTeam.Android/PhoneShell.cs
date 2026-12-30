@@ -394,7 +394,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     private async Task ExportAsync()
     {
         if (model.Selected is not { } entry || TopLevel.GetTopLevel(this) is not { } top) return;
-        var file = await top.StorageProvider.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions { SuggestedFileName = $"BellTeam-{entry.Target.Id}.json", DefaultExtension = "json", FileTypeChoices = [new Avalonia.Platform.Storage.FilePickerFileType(LinuxStrings.MainWindow_ExportAsync_1) { Patterns = ["*.json"] }] });
+        var file = await top.StorageProvider.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions { SuggestedFileName = $"BellTeam-{entry.Target.Id}.json", FileTypeChoices = [new Avalonia.Platform.Storage.FilePickerFileType(LinuxStrings.MainWindow_ExportAsync_1) { Patterns = ["*.json"] }] });
         if (file is null) return;
         var temp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "bellteam-export-" + Guid.NewGuid().ToString("N") + ".json");
         try
