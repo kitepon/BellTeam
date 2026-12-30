@@ -95,7 +95,7 @@ flowchart LR
 | conversation (N102) | save, then `judgeLimitWait` with a short bound; `waiting` on the queued answer |
 | integration (Molly) | pass `waiting` through the seat send answer if it drops unknown keys |
 | Web / Apple / Windows / Android | show `limitWait` |
-| integration (Molly, `f5-molly-release-held`) | `releaseHeldOnSave` (`src/limit-wait-release.mjs`) calls `releaseRateLimitWait` on those two saves: the registry's change notice (a member whose harness, model or effort differs from the last one seen) and the saved fallback list. |
+| integration (Molly, `f5-molly-release-held`) | `releaseHeldOnSave` (`src/limit-wait-release.mjs`) calls `releaseRateLimitWait` on those two saves: the registry's change notice (a member whose harness, model or effort differs from the last one seen) and the saved fallback list. The same two saves call `transport.reviewCutTurns` (the member, or every recorded cut). |
 
 A held message is not in the queue list (`GET /api/queue`, `list_queued_messages`) on purpose: that list is what execution has handed to Aiterm, and a held message was refused before that (`effect: 'not_started'`). It waits as a `queued` receipt in the direct log.
 
