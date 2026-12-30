@@ -90,6 +90,22 @@ public sealed class AvatarTileTests
         });
     }
 
+    // The picture must not paint over the frame at the rounded corners (the white frame of the profile's small image).
+    [Fact]
+    public void ThePictureStaysInsideTheFrameAtTheCorners() => RunSta(() =>
+    {
+        var tile = new AvatarTile { Width = 84, Height = 84, BorderBrush = Brushes.White, BorderThickness = new Thickness(3) };
+        ((Grid)tile.Child).Children.OfType<Image>().Single().Source = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[] { 0, 0, 255, 255 }, 4);
+        tile.Measure(new Size(84, 84)); tile.Arrange(new Rect(0, 0, 84, 84)); tile.UpdateLayout();
+        var bitmap = new RenderTargetBitmap(84, 84, 96, 96, PixelFormats.Pbgra32); bitmap.Render(tile);
+        if (Environment.GetEnvironmentVariable("BT_RENDER_DIR") is { } dir) { var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(bitmap)); using var file = System.IO.File.Create(System.IO.Path.Combine(dir, "avatar-frame.png")); png.Save(file); }
+        byte[] At(int x, int y) { var pixel = new byte[4]; bitmap.CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0); return pixel; }
+        Assert.True(At(42, 42)[1] < 80, "picture not drawn");
+        // 45 degrees on the middle of the stroke of the top left corner (WPF's CornerRadius is the stroke's middle line).
+        var at = (int)(1.5 + 84 * .31 * (1 - Math.Sqrt(.5)));
+        Assert.True(At(at, at).All(channel => channel > 180), $"frame at {at}: {string.Join(",", At(at, at))}");
+    });
+
     private static void Await(Task task) { var until = DateTime.UtcNow.AddSeconds(5); while (!task.IsCompleted) { if (DateTime.UtcNow > until) throw new TimeoutException(); var frame = new DispatcherFrame(); Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => frame.Continue = false)); Dispatcher.PushFrame(frame); Thread.Sleep(1); } task.GetAwaiter().GetResult(); }
     private static void RunSta(Action action) { Exception? failure = null; var thread = new Thread(() => { try { SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher)); action(); } catch (Exception error) { failure = error; } finally { Dispatcher.CurrentDispatcher.InvokeShutdown(); } }); thread.SetApartmentState(ApartmentState.STA); thread.Start(); thread.Join(); if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw(); }
 }

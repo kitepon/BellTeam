@@ -20,6 +20,8 @@ public sealed class AvatarTile : Border
     {
         MemberAccent.Watch(this, Paint);
         var grid = new Grid(); grid.Children.Add(label); grid.Children.Add(roomSymbol); grid.Children.Add(image); Child = grid;
+        // The tile's own clip is the outer shape: without one at the frame's inner edge the picture paints over the stroke at the corners.
+        grid.SizeChanged += (_, _) => { var inner = Math.Max(0, ActualWidth * .31 - BorderThickness.Left / 2); grid.Clip = new RectangleGeometry(new Rect(0, 0, grid.ActualWidth, grid.ActualHeight), inner, inner); };
         SizeChanged += (_, _) => { CornerRadius = new CornerRadius(ActualWidth * .31); Clip = new RectangleGeometry(new Rect(0, 0, ActualWidth, ActualHeight), ActualWidth * .31, ActualHeight * .31); label.FontSize = ActualWidth * .42; roomSymbol.Width = ActualWidth * .62; roomSymbol.Height = ActualHeight * .62; };
     }
     private static void Changed(DependencyObject target, DependencyPropertyChangedEventArgs args) { var tile = (AvatarTile)target; tile.LoadTask = tile.LoadAsync(); }
