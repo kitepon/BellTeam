@@ -615,7 +615,8 @@ export async function runWorkspaceWorkerOp(op, payload = {}, { signal } = {}) {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+// a remote seat imports this file from a data: URL under `node -`, where argv[1] is "-"
+if (process.argv[1] && import.meta.url.startsWith('file:') && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const op = process.argv[2]
   const chunks = []
   for await (const chunk of process.stdin) chunks.push(chunk)

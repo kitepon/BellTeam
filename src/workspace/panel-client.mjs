@@ -1,6 +1,9 @@
 import { fuzzyScore } from './fs-worker.mjs'
+import { baseName, parentPath } from './path-input.mjs'
 export const WORKSPACE_PANEL_JS = `
 ${fuzzyScore.toString()}
+${parentPath.toString()}
+${baseName.toString()}
 const boot = JSON.parse(document.body.dataset.boot || '{}')
 const I18N = JSON.parse(document.body.dataset.i18n || '{}')
 const t = (key, params) => (I18N[key] ?? key).replace(/\\{(\\w+)\\}/g, (m, name) => (params && name in params ? params[name] : m))
@@ -283,7 +286,7 @@ function renderTabs() {
   }
   for (const tab of state.tabs) {
     const dirty = !tab.isBinary && tab.content !== tab.savedContent
-    const name = tab.path.split('/').pop() || tab.path
+    const name = baseName(tab.path)
     chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, !curSpecial() && !state.home && tab.path === state.activeTabPath,
       () => { state.home = false; state.activeSpecial = ''; state.activeTabPath = tab.path; showActive() }, () => closeFileTab(tab.path))
   }
@@ -430,10 +433,10 @@ async function loadTree(dirPath) {
   const data = await api(q)
   state.currentDir = data.path
   state.botRoot = data.quickRoots?.[0]?.path || ''
-  const parentDir = data.path.replace(/\\/+$/, '').split('/').slice(0, -1).join('/') || '/'
+  const parentDir = parentPath(data.path)
   const atMemberRoot = state.roomId && data.path.replace(/\\/+$/, '') === state.botRoot.replace(/\\/+$/, '') // in a room, up from a member's root returns to the member list
-  $('upDirBtn').style.visibility = !atMemberRoot && ABOVE_BOT_LIST.includes(parentDir) ? 'hidden' : ''
-  $('curDirName').textContent = data.label || (data.path === '/' ? '/' : data.path.replace(/\\/+$/, '').split('/').pop())
+  $('upDirBtn').style.visibility = !atMemberRoot && (ABOVE_BOT_LIST.includes(parentDir) || parentDir === data.path) ? 'hidden' : ''
+  $('curDirName').textContent = data.label || baseName(data.path)
   $('curDirName').title = data.path
   const rootsBox = $('quickRoots')
   rootsBox.innerHTML = ''
@@ -1304,7 +1307,7 @@ function wireEvents() {
   $('upDirBtn').onclick = () => {
     if (state.atMembers || $('upDirBtn').style.visibility === 'hidden') return
     if (state.roomId && state.currentDir.replace(/\\/+$/, '') === state.botRoot.replace(/\\/+$/, '')) return void loadTree(MEMBERS)
-    const parent = state.currentDir.replace(/\\/+$/, '').split('/').slice(0, -1).join('/') || '/'
+    const parent = parentPath(state.currentDir)
     void loadTree(parent)
   }
   $('refreshTreeBtn').onclick = () => void loadTree(state.atMembers ? MEMBERS : state.currentDir)
@@ -1622,7 +1625,7 @@ async function init() {
   let opened = false, fileErr = null
   if (boot.initialPath) { try { await openFile(boot.initialPath, boot.initialLine || null); opened = true } catch (err) { fileErr = err } }
   const isFolder = fileErr?.data?.error === 'WORKSPACE_IS_DIRECTORY'
-  const startDir = opened ? (activeTab().path.split('/').slice(0, -1).join('/') || '/') : state.currentDir
+  const startDir = opened ? parentPath(activeTab().path) : state.currentDir
   let treeOk = true
   try { await loadTree(state.roomId && !boot.initialPath ? MEMBERS : startDir) }
   catch (treeErr) {

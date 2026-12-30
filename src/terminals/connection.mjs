@@ -431,19 +431,39 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // caller's; the value is the stdin of one pinned ssh (README "Run on the Bot's own terminal"). Errors carry fixed codes only.
   const RUN_MAX_MS = 10 * 60 * 1000
   const runError = code => Object.assign(new Error(code), { code, effect: 'not_started' })
-  const runOnTerminalStdin = request => track(async () => {
-    const { botId, terminalId, cwd, command, args = [], stdin, timeoutMs = RUN_MAX_MS } = request ?? {}
-    if (typeof command !== 'string' || !command || command.includes('\0') || !Array.isArray(args) || args.length > 256 || !args.every(value => typeof value === 'string' && !value.includes('\0'))
-      || typeof cwd !== 'string' || cwd.includes('\0') || typeof stdin !== 'string' || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw runError('COMMAND_INVALID')
+  // The one guard of both run ports: the terminal and folder must be members' record of that Bot, then the pinned remote. `refuse` sees the record first.
+  const onBotTerminal = async ({ botId, terminalId, cwd }, run, refuse) => {
     const own = typeof botId === 'string' && typeof memberTerminal === 'function' ? await Promise.resolve(memberTerminal(botId)).catch(() => null) : null
     if (!own?.terminalId || own.terminalId !== terminalId || own.projectRoot !== cwd) throw runError('TERMINAL_NOT_REGISTERED')
     if (disposed || typeof native.runRemote !== 'function') throw runError('TERMINAL_UNAVAILABLE')
     const record = await registry.target(terminalId).catch(() => null)
     if (!record) throw runError('TERMINAL_NOT_REGISTERED')
-    if (record.os === 'windows') throw runError('TERMINAL_OS_UNSUPPORTED')
+    refuse?.(record)
     const built = await remoteForNow(terminalId, { direct: true })
     if (!built.remote) throw runError('TERMINAL_UNAVAILABLE')
-    return native.runRemote({ remote: built.remote, cwd, command, args, input: stdin, timeoutMs: Math.min(timeoutMs, RUN_MAX_MS) })
+    return run(built.remote, record)
+  }
+  const runOnTerminalStdin = request => track(async () => {
+    const { botId, terminalId, cwd, command, args = [], stdin, timeoutMs = RUN_MAX_MS } = request ?? {}
+    if (typeof command !== 'string' || !command || command.includes('\0') || !Array.isArray(args) || args.length > 256 || !args.every(value => typeof value === 'string' && !value.includes('\0'))
+      || typeof cwd !== 'string' || cwd.includes('\0') || typeof stdin !== 'string' || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw runError('COMMAND_INVALID')
+    return onBotTerminal({ botId, terminalId, cwd },
+      remote => native.runRemote({ remote, cwd, command, args, input: stdin, timeoutMs: Math.min(timeoutMs, RUN_MAX_MS) }),
+      record => { if (record.os === 'windows') throw runError('TERMINAL_OS_UNSUPPORTED') })
+  })
+  // w1: workspace's file operations (README "runNodeOnTerminal"). The program travels on stdin of `node -`, so no shell reads it on any OS.
+  const NODE_PROGRAM_MAX = 16 * 1024 * 1024, NODE_ANSWER_MAX = 24 * 1024 * 1024
+  const within = (value, max) => Number.isSafeInteger(value) && value >= 1 && value <= max
+  const runNodeOnTerminal = request => track(async () => {
+    const { botId, terminalId, cwd, program, timeoutMs = 20_000, maxBuffer = 1024 * 1024 } = request ?? {}
+    if (typeof cwd !== 'string' || cwd.includes('\0') || typeof program !== 'string' || !program || Buffer.byteLength(program) > NODE_PROGRAM_MAX
+      || !within(timeoutMs, RUN_MAX_MS) || !within(maxBuffer, NODE_ANSWER_MAX)) throw runError('COMMAND_INVALID')
+    // One function closed on the last line: a program cut by a lost connection is a syntax error and runs nothing.
+    const input = `(function () { process.chdir(${JSON.stringify(cwd)});\n${program}\n})()\n`
+    return onBotTerminal({ botId, terminalId, cwd }, (remote, record) =>
+      native.runRemote({ remote, os: record.os, cwd: '/', command: 'node', args: ['-'], input, timeoutMs, maxBuffer, connectTimeout: 10 })
+        // ssh had started: the program may have run, or still be running. The port never repeats it.
+        .catch(error => { throw Object.assign(error, { effect: 'unknown' }) }))
   })
   // Owner-approved harness auth on a registered terminal (2026-12-07): the pinned remote, the OS and the receiver's Aiterm version for usage's
   // agent_auth(remote=...), by terminal id only. remoteForNow's conditions (without the launch switch) plus one aiterm-remote probe
@@ -956,6 +976,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     remoteFor,
     resolveAuthTarget,
     runOnTerminalStdin,
+    runNodeOnTerminal,
     check,
     folder,
     workspace,
