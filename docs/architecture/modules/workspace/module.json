@@ -103,6 +103,7 @@
     "test/workspace-browser-sessions.test.mjs",
     "test/workspace-files.test.mjs",
     "test/workspace-perf.test.mjs",
-    "test/workspace-i18n.test.mjs"
+    "test/workspace-i18n.test.mjs",
+    "test/workspace-remote.test.mjs"
   ]
 }

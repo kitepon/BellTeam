@@ -6,7 +6,7 @@ const WORKER_PATH = fileURLToPath(new URL('./fs-worker.mjs', import.meta.url))
 // Remote Python helper for SSH-connected remote terminals (macOS / Linux / Windows with python3).
 const REMOTE_PY_SCRIPT = `
 import base64, hashlib, json, os, subprocess, sys, uuid
-req = json.loads(sys.stdin.read() or "{}")
+req = json.loads(sys.stdin.buffer.read().decode("utf-8") or "{}")
 op, p = req.get("op"), req.get("payload") or {}
 def err(code, status, msg, **extra):
     print(json.dumps({"ok": False, "error": {"code": code, "status": status, "message": msg, **extra}}))
@@ -38,7 +38,9 @@ try:
         target = os.path.abspath(p["path"])
         out = p["content"].encode("utf-8")
         cur_etag = None
+        mode = None
         if os.path.exists(target):
+            mode = os.stat(target).st_mode & 0o777
             old = open(target, "rb").read()
             cur_etag = "sha256:" + hashlib.sha256(old).hexdigest()
         exp = p.get("expectedEtag", "__skip__")
@@ -47,6 +49,7 @@ try:
         os.makedirs(os.path.dirname(target), exist_ok=True)
         tmp = os.path.join(os.path.dirname(target), f".bellteam-ws-{uuid.uuid4().hex}.tmp")
         with open(tmp, "wb") as f: f.write(out)
+        if mode is not None: os.chmod(tmp, mode)
         os.replace(tmp, target)
         st = os.stat(target)
         print(json.dumps({"ok": True, "data": {"ok": True, "path": target, "size": len(out), "etag": "sha256:" + hashlib.sha256(out).hexdigest(), "mtimeMs": int(st.st_mtime * 1000)}}))
@@ -94,18 +97,21 @@ export function createWorkspaceBackend({ bots, seatRun = null, terminals = () =>
   async function execute(bot, op, payload = {}, { signal } = {}) {
     if (bot?.terminalId) {
       const termService = typeof terminals === 'function' ? terminals() : terminals
-      if (!termService?.connection?.runRemote) {
+      if (!termService?.connection?.runOnTerminalStdin) {
         throw Object.assign(new Error('Remote terminal service unavailable'), { code: 'TERMINAL_UNAVAILABLE', status: 503 })
       }
-      const cwd = botDefaultRoot(bot)
-      const res = await termService.connection.runRemote({
+      // shortcut: terminals caps the answer at 1 MiB and refuses Windows; a larger cap and Windows are terminals' port to add.
+      const res = await termService.connection.runOnTerminalStdin({
+        botId: bot.id,
         terminalId: bot.terminalId,
-        cwd,
+        cwd: bot.projectRoot,
         command: 'python3',
         args: ['-c', REMOTE_PY_SCRIPT],
-        input: JSON.stringify({ op, payload }),
+        stdin: JSON.stringify({ op, payload }),
         timeoutMs: 20_000,
-        maxBuffer: 16 * 1024 * 1024,
+      }).catch(error => {
+        // terminals throws a fixed code without an HTTP status
+        throw Object.assign(error, { status: { TERMINAL_OS_UNSUPPORTED: 501, OUTPUT_TOO_LARGE: 413 }[error.code] ?? 503 })
       })
       return unwrapWorkerOutput(res.stdout)
     }
