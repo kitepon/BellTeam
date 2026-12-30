@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>つながるか</value><comment> | sites: TerminalsView.cs:248 Render: FormSection() | ja chars: 5</comment></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>ホスト鍵は、つなぐ相手が本当にこの端末かを見分ける印です。端末で読んだ指紋と同じ時だけ信用します。</value><comment> | sites: TerminalsView.cs:249 Render: FormSection() | ja chars: 49</comment></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>鍵</value><comment> | sites: TerminalsView.cs:250 Render: FormSection() | ja chars: 1</comment></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>鍵は専用の入力欄だけに入れます。1Passwordの参照を先に選べます。中身や参照は、この画面にも会話にも出しません。</value><comment> | sites: TerminalsView.cs:250 Render: FormSection() | ja chars: 59</comment></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>鍵は専用の入力欄だけに入れます。中身や参照は、この画面にも会話にも出しません。</value><comment> | sites: TerminalsView.cs:250 Render: FormSection() | ja chars: 59</comment></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>確かめた日時</value><comment> | sites: TerminalsView.cs:254 Render: LabeledRow() | ja chars: 6</comment></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Codeの更新</value><comment> | sites: TerminalsView.cs:255 Render: FormSection() | ja chars: 14</comment></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>端末の登録を消す</value><comment> | sites: TerminalsView.cs:257 Render: IconRow() | ja chars: 8</comment></data>

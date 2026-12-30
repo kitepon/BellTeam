@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Caricamento di {0} da 1Password…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Il valore scelto ({0}) sarà letto da 1Password quando serve. {1} non sarà inviato alla conversazione.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Il riferimento non sarà inviato alla conversazione. Il valore sarà letto da 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Inserisci la password sudo. Se usi 1Password, completa «Connessione a 1Password» nelle impostazioni per sceglierla dall'elenco. Il valore non sarà inviato alla conversazione e verrà salvato nell'area utente di BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Incolla la chiave privata completa (il testo che inizia con «-----BEGIN OPENSSH PRIVATE KEY-----»). Se usi 1Password, completa «Connessione a 1Password» nelle impostazioni per scegliere la chiave dall'elenco. Il valore non sarà inviato alla conversazione.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Inserisci la password sudo. Il valore non sarà inviato alla conversazione e verrà salvato nell'area utente di BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Incolla la chiave privata completa (il testo che inizia con «-----BEGIN OPENSSH PRIVATE KEY-----»). Il valore non sarà inviato alla conversazione.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Il valore non sarà inviato alla conversazione. Verrà salvato nell'area utente di BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>chiave</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>password</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrazioni</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Avanzate</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Regole di divieto per tutto il team</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Chiamate, 1Password e altri servizi esterni</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Integrazione chiamate e altri servizi esterni</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Processi esclusi dall’attività e diagnostica</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Tu e il team</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI e membri</value></data>

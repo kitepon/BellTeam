@@ -902,7 +902,7 @@ Mau siapkan ini</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Koneksi</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Kunci host memastikan identitas perangkat tujuan. Kunci dipercaya hanya jika sidik jarinya cocok dengan yang dibaca di perangkat.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Kunci</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Masukkan kunci hanya di kolom khusus. Anda bisa memilih referensi 1Password lebih dulu. Isi dan referensi kunci tak tampil di sini atau di percakapan.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Masukkan kunci hanya di kolom khusus. Isi dan referensi kunci tak tampil di sini atau di percakapan.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Waktu cek</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Pembaruan Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Hapus pendaftaran perangkat</value></data>

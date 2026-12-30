@@ -902,7 +902,7 @@ Muốn cài cái này</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Kết nối</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Khóa máy chủ giúp xác minh bạn đang kết nối đúng thiết bị. Khóa chỉ được tin cậy khi dấu vân tay trùng với dấu lấy từ thiết bị.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Khóa</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Chỉ nhập khóa vào ô riêng. Bạn có thể chọn tham chiếu 1Password trước. Nội dung khóa và tham chiếu không hiện ở đây hay trong hội thoại.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Chỉ nhập khóa vào ô riêng. Nội dung khóa và tham chiếu không hiện ở đây hay trong hội thoại.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Lần kiểm tra</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Cập nhật Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Xóa đăng ký thiết bị</value></data>

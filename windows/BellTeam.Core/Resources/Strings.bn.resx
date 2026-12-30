@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Password-এর {0} লোড হচ্ছে…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>বাছাই করা {0} ব্যবহারের সময় 1Password থেকে পড়া হবে।{1} কথোপকথনে পাঠানো হবে না।</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>রেফারেন্স কথোপকথনে পাঠানো হবে না।মানটি 1Password থেকে পড়া হবে।</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo পাসওয়ার্ড লিখুন।1Password ব্যবহার করলে সেটিংসে “1Password সংযোগ” সম্পন্ন করে এখানে তালিকা থেকে বাছতে পারবেন।মানটি কথোপকথনে পাঠানো হবে না; BellTeam-এর ব্যবহারকারী এলাকায় সংরক্ষিত হবে।</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Private key-টি (“-----BEGIN OPENSSH PRIVATE KEY-----” দিয়ে শুরু) হুবহু পেস্ট করুন।1Password ব্যবহার করলে সেটিংসে “1Password সংযোগ” সম্পন্ন করে এখানে তালিকা থেকে কী বাছতে পারবেন।মানটি কথোপকথনে পাঠানো হবে না।</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo পাসওয়ার্ড লিখুন।মানটি কথোপকথনে পাঠানো হবে না; BellTeam-এর ব্যবহারকারী এলাকায় সংরক্ষিত হবে।</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Private key-টি (“-----BEGIN OPENSSH PRIVATE KEY-----” দিয়ে শুরু) হুবহু পেস্ট করুন।মানটি কথোপকথনে পাঠানো হবে না।</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>মানটি কথোপকথনে পাঠানো হবে না।BellTeam-এর ব্যবহারকারী এলাকায় সংরক্ষিত হবে।</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>কী</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>পাসওয়ার্ড</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>বাহ্যিক সংযোগ</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>উন্নত সেটিংস</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>পুরো টিমে প্রযোজ্য নিষিদ্ধ নিয়ম</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>কল সংযোগ ও 1Password-এর মতো বাহ্যিক সেবা</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>কল ইন্টিগ্রেশন ও অন্যান্য বাহ্যিক সেবা</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>চলমান হিসেবে না-গোনা প্রক্রিয়া ও ডায়াগনস্টিক সংযোগ</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>আপনি ও টিম</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI ও সদস্য</value></data>

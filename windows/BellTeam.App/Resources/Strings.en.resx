@@ -902,7 +902,7 @@ Please set this up for me</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Reachability</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>The host key identifies this device. It's trusted only if its fingerprint matches the one shown on the device.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Keys</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Enter keys only in their dedicated fields. You can select a 1Password reference first. Key contents and references stay hidden here and in chats.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Enter keys only in their dedicated fields. Key contents and references stay hidden here and in chats.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Last checked</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code updates</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Unregister device</value></data>

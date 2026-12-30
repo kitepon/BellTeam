@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Lädt {0} aus 1Password…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Der gewählte {0}-Eintrag wird bei Bedarf aus 1Password abgerufen. Der Wert für {1} wird nicht an die Unterhaltung gesendet.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Die Referenz wird nicht an die Unterhaltung gesendet. Der Wert wird aus 1Password abgerufen.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Geben Sie das sudo-Passwort ein. Wenn Sie 1Password nutzen, richten Sie unter „1Password-Verbindung“ die Verbindung ein, um es hier aus einer Liste auszuwählen. Der Wert wird nicht an die Unterhaltung gesendet, sondern im BellTeam-Benutzerbereich gespeichert.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Fügen Sie den privaten Schlüssel unverändert ein; er beginnt mit „-----BEGIN OPENSSH PRIVATE KEY-----“. Wenn Sie 1Password nutzen, richten Sie unter „1Password-Verbindung“ die Verbindung ein, um den Schlüssel hier aus einer Liste auszuwählen. Der Wert wird nicht an die Unterhaltung gesendet.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Geben Sie das sudo-Passwort ein. Der Wert wird nicht an die Unterhaltung gesendet, sondern im BellTeam-Benutzerbereich gespeichert.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Fügen Sie den privaten Schlüssel unverändert ein; er beginnt mit „-----BEGIN OPENSSH PRIVATE KEY-----“. Der Wert wird nicht an die Unterhaltung gesendet.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Der Wert wird nicht an die Unterhaltung gesendet, sondern im BellTeam-Benutzerbereich gespeichert.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>Schlüssel</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>Passwort</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrationen</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Erweitert</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Teamweite Sperrregeln</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Anrufintegration, 1Password und externe Dienste</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Call Bridge und weitere externe Dienste</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Ausgenommene Vorgänge und Diagnoseanbindung</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Du und dein Team</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI und Mitglieder</value></data>

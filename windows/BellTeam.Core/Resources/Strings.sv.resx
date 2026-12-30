@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Läser in {0} från 1Password…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Ditt val av {0} hämtas från 1Password när det används. {1} skickas inte till chatten.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Referensen skickas inte till chatten. Värdet hämtas från 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Ange sudo-lösenordet. Om du använder 1Password kan du välja det i listan här efter att ha slutfört ”1Password-anslutning” i inställningarna. Värdet skickas inte till chatten och sparas i BellTeams användarutrymme.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Klistra in den privata nyckeln exakt som den är (texten som börjar med ”-----BEGIN OPENSSH PRIVATE KEY-----”). Om du använder 1Password kan du välja nyckeln i listan här efter att ha slutfört ”1Password-anslutning” i inställningarna. Värdet skickas inte till chatten.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Ange sudo-lösenordet. Värdet skickas inte till chatten och sparas i BellTeams användarutrymme.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Klistra in den privata nyckeln exakt som den är (texten som börjar med ”-----BEGIN OPENSSH PRIVATE KEY-----”). Värdet skickas inte till chatten.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Värdet skickas inte till chatten. Det sparas i BellTeams användarutrymme.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>nyckel</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>lösenord</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrationer</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Avancerat</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Förbudsregler för hela teamet</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Samtalskoppling, 1Password och andra tjänster</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Samtalsintegration och andra externa tjänster</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Undantagna processer och diagnostik</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Du och teamet</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI och medlemmar</value></data>

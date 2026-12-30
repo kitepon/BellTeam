@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Carregant {0} de 1Password…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Quan calgui, la selecció de {0} es llegirà de 1Password. {1} no s'enviarà a la conversa.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>La referència no s'enviarà a la conversa. El valor es llegirà de 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Introduïu la contrasenya de sudo. Si feu servir 1Password, completeu «Integració amb 1Password» a Configuració per triar-la d'una llista. El valor no s'enviarà a la conversa i es desarà a l'espai d'usuari de BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Enganxeu la clau privada tal com és (text que comença per «-----BEGIN OPENSSH PRIVATE KEY-----»). Si feu servir 1Password, completeu «Integració amb 1Password» a Configuració per triar una clau de la llista. El valor no s'enviarà a la conversa.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Introduïu la contrasenya de sudo. El valor no s'enviarà a la conversa i es desarà a l'espai d'usuari de BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Enganxeu la clau privada tal com és (text que comença per «-----BEGIN OPENSSH PRIVATE KEY-----»). El valor no s'enviarà a la conversa.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>El valor no s'enviarà a la conversa. Es desarà a l'espai d'usuari de BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>clau</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>contrasenya</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integracions externes</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Configuració avançada</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Restriccions per a tot l’equip</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Trucades, 1Password i altres serveis externs</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Integració de trucades i altres serveis externs</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Processos no comptats i integració de diagnòstic</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Tu i l’equip</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>IA i membres</value></data>

@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>కనెక్షన్ స్థితి</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>కనెక్ట్ అయ్యేది ఈ పరికరానికే అని హోస్ట్ కీ గుర్తిస్తుంది. పరికరంలో చూసిన ఫింగర్‌ప్రింట్‌తో సరిపోతేనే దాన్ని విశ్వసిస్తాం.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>కీ</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>కీని దాని కోసం ఉన్న పెట్టెలోనే నమోదు చేయండి. ముందుగా 1Password రిఫరెన్స్ ఎంచుకోవచ్చు. కీ విలువ, రిఫరెన్స్ ఈ తెరలో గానీ సంభాషణలో గానీ కనిపించవు.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>కీని దాని కోసం ఉన్న పెట్టెలోనే నమోదు చేయండి. కీ విలువ, రిఫరెన్స్ ఈ తెరలో గానీ సంభాషణలో గానీ కనిపించవు.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>తనిఖీ తేదీ, సమయం</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code అప్‌డేట్</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>పరికరం నమోదు తొలగించు</value></data>

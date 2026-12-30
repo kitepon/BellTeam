@@ -902,7 +902,7 @@ Quiero configurar esto</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Conectividad</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>La clave de host identifica el equipo al que te conectas. Solo es de confianza si coincide con la huella que muestra el equipo.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Claves</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Ingresa las claves solo en su campo. Puedes elegir una referencia de 1Password primero. Ni las claves ni sus referencias se muestran aquí ni en el chat.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Ingresa las claves solo en su campo. Ni las claves ni sus referencias se muestran aquí ni en el chat.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Última verificación</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Actualizar Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Eliminar registro del equipo</value></data>

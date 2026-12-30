@@ -902,7 +902,7 @@ Szeretném ezt beállítani.</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Elérhetőség</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>A gazdagépkulcs azonosítja az eszközt. Csak akkor fogadjuk el, ha egyezik az eszközön leolvasott ujjlenyomattal.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Kulcsok</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Kulcsot csak a kijelölt mezőbe írjon. Előbb választhat 1Password-hivatkozást. Sem a kulcs, sem a hivatkozás nem jelenik meg itt vagy a beszélgetésben.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Kulcsot csak a kijelölt mezőbe írjon. Sem a kulcs, sem a hivatkozás nem jelenik meg itt vagy a beszélgetésben.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Ellenőrzés ideje</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code frissítése</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Eszközregisztráció törlése</value></data>

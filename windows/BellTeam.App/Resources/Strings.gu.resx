@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>જોડાણ તપાસ</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>હોસ્ટ કી આ ઉપકરણની ઓળખ આપે છે. ઉપકરણ પરથી વાંચેલી ફિંગરપ્રિન્ટ મેળ ખાય તો જ કીને વિશ્વસનીય ગણવામાં આવે છે.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>કી</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>કી ફક્ત તેના માટેના ક્ષેત્રમાં દાખલ કરો. પહેલાં 1Passwordનો સંદર્ભ પસંદ કરી શકો છો. કીની સામગ્રી કે સંદર્ભ સ્ક્રીન કે વાતચીતમાં દેખાતા નથી.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>કી ફક્ત તેના માટેના ક્ષેત્રમાં દાખલ કરો. કીની સામગ્રી કે સંદર્ભ સ્ક્રીન કે વાતચીતમાં દેખાતા નથી.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>તપાસની તારીખ અને સમય</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code અપડેટ</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ઉપકરણની નોંધણી કાઢો</value></data>

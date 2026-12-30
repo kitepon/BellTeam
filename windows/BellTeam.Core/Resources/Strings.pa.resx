@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Password ਤੋਂ {0} ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>ਚੁਣਿਆ {0} ਵਰਤਣ ਵੇਲੇ 1Password ਤੋਂ ਪੜ੍ਹਿਆ ਜਾਵੇਗਾ। {1} ਗੱਲਬਾਤ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਵੇਗਾ।</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>ਹਵਾਲਾ ਗੱਲਬਾਤ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਵੇਗਾ। ਮੁੱਲ 1Password ਤੋਂ ਪੜ੍ਹਿਆ ਜਾਵੇਗਾ।</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo ਦਾ ਪਾਸਵਰਡ ਦਿਓ। ਜੇ 1Password ਵਰਤਦੇ ਹੋ, ਸੈਟਿੰਗਾਂ ਵਿੱਚ “1Password ਇੰਟੀਗ੍ਰੇਸ਼ਨ” ਪੂਰਾ ਕਰਕੇ ਇੱਥੇ ਸੂਚੀ ਤੋਂ ਚੁਣ ਸਕਦੇ ਹੋ। ਮੁੱਲ ਗੱਲਬਾਤ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਵੇਗਾ ਅਤੇ BellTeam ਦੇ ਵਰਤੋਂਕਾਰ ਖੇਤਰ ਵਿੱਚ ਸੰਭਾਲਿਆ ਜਾਵੇਗਾ।</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>ਨਿੱਜੀ ਕੁੰਜੀ (“-----BEGIN OPENSSH PRIVATE KEY-----” ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਪਾਠ) ਜਿਵੇਂ ਹੈ ਤਿਵੇਂ ਚਿਪਕਾਓ। ਜੇ 1Password ਵਰਤਦੇ ਹੋ, ਸੈਟਿੰਗਾਂ ਵਿੱਚ “1Password ਇੰਟੀਗ੍ਰੇਸ਼ਨ” ਪੂਰਾ ਕਰਕੇ ਇੱਥੇ ਸੂਚੀ ਤੋਂ ਕੁੰਜੀ ਚੁਣ ਸਕਦੇ ਹੋ। ਮੁੱਲ ਗੱਲਬਾਤ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਵੇਗਾ।</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo ਦਾ ਪਾਸਵਰਡ ਦਿਓ। ਮੁੱਲ ਗੱਲਬਾਤ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਵੇਗਾ ਅਤੇ BellTeam ਦੇ ਵਰਤੋਂਕਾਰ ਖੇਤਰ ਵਿੱਚ ਸੰਭਾਲਿਆ ਜਾਵੇਗਾ।</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>ਨਿੱਜੀ ਕੁੰਜੀ (“-----BEGIN OPENSSH PRIVATE KEY-----” ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਪਾਠ) ਜਿਵੇਂ ਹੈ ਤਿਵੇਂ ਚਿਪਕਾਓ। ਮੁੱਲ ਗੱਲਬਾਤ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਵੇਗਾ।</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>ਮੁੱਲ ਗੱਲਬਾਤ ਨੂੰ ਨਹੀਂ ਭੇਜਿਆ ਜਾਵੇਗਾ। ਇਹ BellTeam ਦੇ ਵਰਤੋਂਕਾਰ ਖੇਤਰ ਵਿੱਚ ਸੰਭਾਲਿਆ ਜਾਵੇਗਾ।</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>ਕੁੰਜੀ</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>ਪਾਸਵਰਡ</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>ਬਾਹਰੀ ਏਕੀਕਰਨ</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>ਉੱਨਤ ਸੈਟਿੰਗਾਂ</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>ਪੂਰੀ ਟੀਮ ਲਈ ਮਨਾਹੀ ਨਿਯਮ</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>ਕਾਲ ਏਕੀਕਰਨ, 1Password ਆਦਿ</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>ਕਾਲ ਇੰਟੀਗ੍ਰੇਸ਼ਨ ਆਦਿ ਬਾਹਰੀ ਸੇਵਾਵਾਂ</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>ਸਰਗਰਮ ਗਿਣਤੀ ਤੋਂ ਬਾਹਰ ਕੰਮ ਤੇ ਜਾਂਚ ਏਕੀਕਰਨ</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>ਤੁਸੀਂ ਤੇ ਟੀਮ</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI ਤੇ ਮੈਂਬਰ</value></data>

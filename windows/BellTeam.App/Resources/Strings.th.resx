@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>การเชื่อมต่อ</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>คีย์โฮสต์ใช้ยืนยันว่าปลายทางคือเครื่องนี้ ระบบจะเชื่อถือเมื่อคีย์ตรงกับลายนิ้วมือที่อ่านจากเครื่องเท่านั้น</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>คีย์</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>กรอกคีย์ในช่องเฉพาะเท่านั้น เลือกการอ้างอิง 1Password ก่อนได้ หน้าจอนี้และบทสนทนาจะไม่แสดงค่าคีย์หรือการอ้างอิง</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>กรอกคีย์ในช่องเฉพาะเท่านั้น หน้าจอนี้และบทสนทนาจะไม่แสดงค่าคีย์หรือการอ้างอิง</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>เวลาที่ตรวจ</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>อัปเดต Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ลบการลงทะเบียนเครื่อง</value></data>

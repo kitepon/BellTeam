@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Učitava se iz 1Password: {0}…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Odabrano: {0}. Pri uporabi se čita iz 1Password. {1} se ne šalje u razgovor.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Referenca se ne šalje u razgovor. Vrijednost se čita iz 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Unesite sudo lozinku. Ako koristite 1Password, dovršite „Povezivanje s 1Password” u postavkama pa je ovdje možete odabrati s popisa. Vrijednost se ne šalje u razgovor; sprema se u korisnički prostor BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Zalijepite privatni ključ (tekst koji počinje s „-----BEGIN OPENSSH PRIVATE KEY-----”) bez izmjena. Ako koristite 1Password, dovršite „Povezivanje s 1Password” u postavkama pa ovdje možete odabrati ključ s popisa. Vrijednost se ne šalje u razgovor.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Unesite sudo lozinku. Vrijednost se ne šalje u razgovor; sprema se u korisnički prostor BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Zalijepite privatni ključ (tekst koji počinje s „-----BEGIN OPENSSH PRIVATE KEY-----”) bez izmjena. Vrijednost se ne šalje u razgovor.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Vrijednost se ne šalje u razgovor. Sprema se u korisnički prostor BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>ključ</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>lozinka</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integracije</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Napredne postavke</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Pravila zabrane za cijeli tim</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Pozivi, 1Password i druge vanjske usluge</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Call Bridge i druge vanjske usluge</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Izuzeti procesi i dijagnostika</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Vi i tim</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI i članovi</value></data>

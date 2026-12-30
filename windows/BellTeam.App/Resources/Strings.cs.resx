@@ -902,7 +902,7 @@ Chci to nastavit</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Dostupnost</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Klíč hostitele ověřuje totožnost zařízení. Důvěřujeme mu jen při shodě s otiskem přímo ze zařízení.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Klíče</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Klíč zadejte jen do vyhrazeného pole. Předem lze vybrat odkaz z 1Password. Obsah ani odkaz se tu ani v konverzaci nezobrazí.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Klíč zadejte jen do vyhrazeného pole. Obsah ani odkaz se tu ani v konverzaci nezobrazí.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Čas ověření</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Aktualizace Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Zrušit registraci zařízení</value></data>

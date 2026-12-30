@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Načítava sa {0} z 1Password…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Pri použití sa {0} načíta z 1Password. {1} sa do konverzácie neodošle.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Odkaz sa do konverzácie neodošle. Hodnota sa načíta z 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Zadajte heslo pre sudo. Ak používate 1Password, po nastavení položky „Prepojenie s 1Password“ ho tu môžete vybrať zo zoznamu. Hodnota sa neodošle do konverzácie a uloží sa do používateľského priestoru BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Prilepte celý súkromný kľúč (text začínajúci na „-----BEGIN OPENSSH PRIVATE KEY-----“). Ak používate 1Password, po nastavení položky „Prepojenie s 1Password“ tu môžete vybrať kľúč zo zoznamu. Hodnota sa do konverzácie neodošle.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Zadajte heslo pre sudo. Hodnota sa neodošle do konverzácie a uloží sa do používateľského priestoru BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Prilepte celý súkromný kľúč (text začínajúci na „-----BEGIN OPENSSH PRIVATE KEY-----“). Hodnota sa do konverzácie neodošle.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Hodnota sa do konverzácie neodošle. Uloží sa do používateľského priestoru BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>kľúč</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>heslo</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrácie</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Rozšírené</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Zákazy platné pre celý tím</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Prepojenie hovorov, 1Password a ďalšie služby</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Prepojenie hovorov a ďalšie externé služby</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Nezapočítané procesy a diagnostické prepojenie</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Vy a tím</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI a členovia</value></data>

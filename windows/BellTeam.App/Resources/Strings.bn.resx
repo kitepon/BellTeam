@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>সংযোগ পরীক্ষা</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>হোস্ট চাবি দিয়ে ডিভাইসটি চেনা যায়। ডিভাইসে দেখা ফিঙ্গারপ্রিন্ট মিললেই চাবিটি বিশ্বস্ত হবে।</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>চাবি</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>চাবি শুধু নির্দিষ্ট ঘরে দিন। আগে 1Password রেফারেন্স বেছে নিতে পারেন। চাবির মান বা রেফারেন্স এই স্ক্রিনে বা কথোপকথনে দেখানো হয় না।</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>চাবি শুধু নির্দিষ্ট ঘরে দিন। চাবির মান বা রেফারেন্স এই স্ক্রিনে বা কথোপকথনে দেখানো হয় না।</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>যাচাইয়ের সময়</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code আপডেট</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ডিভাইসের নিবন্ধন মুছুন</value></data>

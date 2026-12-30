@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Wczytywanie z 1Password: {0}…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Wybrana pozycja ({0}) zostanie odczytana z 1Password podczas użycia. Jej wartość ({1}) nie trafi do rozmowy.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Odwołanie nie zostanie wysłane do rozmowy. Wartość zostanie odczytana z 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Wpisz hasło sudo. Jeśli używasz 1Password, skonfiguruj „Integrację z 1Password” w ustawieniach, aby wybierać je tu z listy. Wartość nie zostanie wysłana do rozmowy; zapiszemy ją w obszarze użytkownika BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Wklej cały klucz prywatny (tekst zaczynający się od „-----BEGIN OPENSSH PRIVATE KEY-----”). Jeśli używasz 1Password, skonfiguruj „Integrację z 1Password” w ustawieniach, aby wybierać tu klucz z listy. Wartość nie zostanie wysłana do rozmowy.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Wpisz hasło sudo. Wartość nie zostanie wysłana do rozmowy; zapiszemy ją w obszarze użytkownika BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Wklej cały klucz prywatny (tekst zaczynający się od „-----BEGIN OPENSSH PRIVATE KEY-----”). Wartość nie zostanie wysłana do rozmowy.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Wartość nie zostanie wysłana do rozmowy. Zapiszemy ją w obszarze użytkownika BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>klucze</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>hasła</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integracje</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Zaawansowane</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Zakazane reguły dla całego zespołu</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Połączenia, 1Password i inne usługi</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Call Bridge i inne usługi zewnętrzne</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Procesy poza aktywnością i diagnostyka</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Ty i zespół</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI i członkowie</value></data>

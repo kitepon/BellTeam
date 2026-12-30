@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Memuatkan {0} daripada 1Password…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>{0} yang dipilih akan dibaca daripada 1Password apabila digunakan. {1} tidak dihantar ke perbualan.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Rujukan tidak dihantar ke perbualan. Nilai dibaca daripada 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Masukkan kata laluan sudo. Jika menggunakan 1Password, lengkapkan “Penyepaduan 1Password” dalam tetapan untuk memilihnya daripada senarai di sini. Nilai tidak dihantar ke perbualan dan disimpan dalam ruang pengguna BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Tampal terus kunci peribadi (teks bermula dengan “-----BEGIN OPENSSH PRIVATE KEY-----”). Jika menggunakan 1Password, lengkapkan “Penyepaduan 1Password” dalam tetapan untuk memilih kunci daripada senarai di sini. Nilai tidak dihantar ke perbualan.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Masukkan kata laluan sudo. Nilai tidak dihantar ke perbualan dan disimpan dalam ruang pengguna BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Tampal terus kunci peribadi (teks bermula dengan “-----BEGIN OPENSSH PRIVATE KEY-----”). Nilai tidak dihantar ke perbualan.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Nilai tidak dihantar ke perbualan. Ia disimpan dalam ruang pengguna BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>kunci</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>kata laluan</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrasi luar</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Lanjutan</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Peraturan larangan untuk seluruh pasukan</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Integrasi panggilan, 1Password dan perkhidmatan luar</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Integrasi panggilan dan perkhidmatan luar lain</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Proses tidak dikira aktif dan integrasi diagnostik</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Anda dan pasukan</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI dan ahli</value></data>

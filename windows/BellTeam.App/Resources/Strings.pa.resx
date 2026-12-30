@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>ਕਨੈਕਸ਼ਨ ਜਾਂਚ</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>ਹੋਸਟ ਕੁੰਜੀ ਨਾਲ ਪਤਾ ਲੱਗਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਇਸੇ ਡਿਵਾਈਸ ਨਾਲ ਜੁੜ ਰਹੇ ਹੋ। ਡਿਵਾਈਸ ’ਤੇ ਦਿੱਸੇ ਫਿੰਗਰਪ੍ਰਿੰਟ ਨਾਲ ਮੇਲ ਹੋਵੇ ਤਾਂ ਹੀ ਭਰੋਸਾ ਕਰੋ।</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>ਕੁੰਜੀ</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>ਕੁੰਜੀ ਸਿਰਫ਼ ਉਸ ਲਈ ਬਣੇ ਖਾਨੇ ਵਿੱਚ ਭਰੋ। ਪਹਿਲਾਂ 1Password ਦਾ ਹਵਾਲਾ ਚੁਣ ਸਕਦੇ ਹੋ। ਕੁੰਜੀ ਦੀ ਸਮੱਗਰੀ ਤੇ ਹਵਾਲਾ ਇਸ ਸਕ੍ਰੀਨ ਜਾਂ ਗੱਲਬਾਤ ਵਿੱਚ ਨਹੀਂ ਦਿਸਣਗੇ।</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>ਕੁੰਜੀ ਸਿਰਫ਼ ਉਸ ਲਈ ਬਣੇ ਖਾਨੇ ਵਿੱਚ ਭਰੋ। ਕੁੰਜੀ ਦੀ ਸਮੱਗਰੀ ਤੇ ਹਵਾਲਾ ਇਸ ਸਕ੍ਰੀਨ ਜਾਂ ਗੱਲਬਾਤ ਵਿੱਚ ਨਹੀਂ ਦਿਸਣਗੇ।</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>ਜਾਂਚ ਦਾ ਸਮਾਂ</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code ਅੱਪਡੇਟ</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ਡਿਵਾਈਸ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਹਟਾਓ</value></data>

@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Ladataan 1Passwordista: {0}…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Valittu {0} haetaan 1Passwordista käytettäessä. Kohdetta {1} ei lähetetä keskusteluun.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Viitettä ei lähetetä keskusteluun. Arvo haetaan 1Passwordista.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Anna sudo-salasana. Jos käytät 1Passwordia, viimeistele asetusten ”1Password-yhteys”, niin voit valita salasanan tästä. Arvoa ei lähetetä keskusteluun, vaan se tallennetaan BellTeamin käyttäjäalueelle.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Liitä yksityinen avain sellaisenaan (alkaa tekstillä ”-----BEGIN OPENSSH PRIVATE KEY-----”). Jos käytät 1Passwordia, viimeistele asetusten ”1Password-yhteys”, niin voit valita avaimen tästä. Arvoa ei lähetetä keskusteluun.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Anna sudo-salasana. Arvoa ei lähetetä keskusteluun, vaan se tallennetaan BellTeamin käyttäjäalueelle.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Liitä yksityinen avain sellaisenaan (alkaa tekstillä ”-----BEGIN OPENSSH PRIVATE KEY-----”). Arvoa ei lähetetä keskusteluun.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Arvoa ei lähetetä keskusteluun. Se tallennetaan BellTeamin käyttäjäalueelle.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>avain</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>salasana</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integraatiot</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Lisäasetukset</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Koko tiimiä koskevat kieltosäännöt</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Puheluintegraatiot, 1Password ja muut palvelut</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Puheluyhteydet ja muut ulkoiset palvelut</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Aktiivisuuslaskennasta ohitetut prosessit ja diagnostiikka</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Sinä ja tiimi</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI ja jäsenet</value></data>

@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>ಸಂಪರ್ಕ ಸ್ಥಿತಿ</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>ಹೋಸ್ಟ್ ಕೀಲಿಯಿಂದ ಸಂಪರ್ಕಿಸುವ ಸಾಧನವನ್ನು ಗುರುತಿಸಬಹುದು. ಸಾಧನದಲ್ಲಿ ಕಂಡ ಕೀ ಗುರುತು ಹೊಂದಿದರೆ ಮಾತ್ರ ಅದನ್ನು ನಂಬಲಾಗುತ್ತದೆ.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>ಕೀಲಿ</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>ಕೀಲಿಯನ್ನು ಅದಕ್ಕೆ ಮೀಸಲಾದ ಕ್ಷೇತ್ರದಲ್ಲೇ ನಮೂದಿಸಿ. ಮೊದಲು 1Password ಉಲ್ಲೇಖವನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದು. ಕೀಲಿ ಅಥವಾ ಉಲ್ಲೇಖ ಇಲ್ಲಿ ಅಥವಾ ಸಂಭಾಷಣೆಯಲ್ಲಿ ಕಾಣಿಸುವುದಿಲ್ಲ.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>ಕೀಲಿಯನ್ನು ಅದಕ್ಕೆ ಮೀಸಲಾದ ಕ್ಷೇತ್ರದಲ್ಲೇ ನಮೂದಿಸಿ. ಕೀಲಿ ಅಥವಾ ಉಲ್ಲೇಖ ಇಲ್ಲಿ ಅಥವಾ ಸಂಭಾಷಣೆಯಲ್ಲಿ ಕಾಣಿಸುವುದಿಲ್ಲ.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>ಪರಿಶೀಲಿಸಿದ ಸಮಯ</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code ಅಪ್‌ಡೇಟ್</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ಸಾಧನದ ನೋಂದಣಿ ಅಳಿಸಿ</value></data>

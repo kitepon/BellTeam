@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Password {0} listesi yükleniyor…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Seçilen {0}, kullanılacağı zaman 1Password'dan alınır. {1} sohbete gönderilmez.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Referans sohbete gönderilmez. Değer 1Password'dan alınır.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo parolasını girin. 1Password kullanıyorsanız Ayarlar'daki “1Password bağlantısı”nı tamamlayarak buradaki listeden seçebilirsiniz. Değer sohbete gönderilmez ve BellTeam kullanıcı alanına kaydedilir.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Özel anahtarı (“-----BEGIN OPENSSH PRIVATE KEY-----” ile başlayan metin) olduğu gibi yapıştırın. 1Password kullanıyorsanız Ayarlar'daki “1Password bağlantısı”nı tamamlayarak anahtarı buradaki listeden seçebilirsiniz. Değer sohbete gönderilmez.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo parolasını girin. Değer sohbete gönderilmez ve BellTeam kullanıcı alanına kaydedilir.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Özel anahtarı (“-----BEGIN OPENSSH PRIVATE KEY-----” ile başlayan metin) olduğu gibi yapıştırın. Değer sohbete gönderilmez.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Değer sohbete gönderilmez. BellTeam kullanıcı alanına kaydedilir.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>anahtar</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>parola</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Entegrasyonlar</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Gelişmiş ayarlar</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Tüm takıma uygulanan yasak kuralları</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Arama entegrasyonu, 1Password ve diğer hizmetler</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Arama entegrasyonu ve diğer hizmetler</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Aktif sayılmayan işlemler ve tanı entegrasyonu</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Siz ve takımınız</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI ve üyeler</value></data>

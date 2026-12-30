@@ -902,7 +902,7 @@ Vull configurar-ho</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Connectivitat</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>La clau d’amfitrió identifica el dispositiu remot. Només s’hi confia si l’empremta coincideix amb la llegida al dispositiu.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Claus</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Introdueix les claus només als camps corresponents. Pots triar primer una referència de 1Password. Ni el contingut ni les referències es mostren aquí o a les converses.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Introdueix les claus només als camps corresponents. Ni el contingut ni les referències es mostren aquí o a les converses.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Data i hora de verificació</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Actualització de Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Elimina el registre del dispositiu</value></data>

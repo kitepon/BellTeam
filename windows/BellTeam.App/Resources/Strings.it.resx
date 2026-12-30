@@ -902,7 +902,7 @@ Vorrei configurarlo</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Raggiungibilità</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>La chiave host identifica il dispositivo. È attendibile solo se l'impronta coincide con quella letta sul dispositivo.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Chiavi</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Inserisci le chiavi solo nei campi dedicati. Puoi prima scegliere un riferimento 1Password. Chiavi e riferimenti restano nascosti qui e nelle conversazioni.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Inserisci le chiavi solo nei campi dedicati. Chiavi e riferimenti restano nascosti qui e nelle conversazioni.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Ultima verifica</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Aggiornamento di Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Rimuovi dispositivo</value></data>

@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>连接状态</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>主机密钥用于确认连接的确实是此设备。只有与设备上读取的指纹一致时才会信任。</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>密钥</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>请仅在专用输入框中填写密钥。可先选择 1Password 引用。此页面和对话都不会显示密钥内容或引用。</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>请仅在专用输入框中填写密钥。此页面和对话都不会显示密钥内容或引用。</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>检查时间</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code 更新</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>取消注册设备</value></data>

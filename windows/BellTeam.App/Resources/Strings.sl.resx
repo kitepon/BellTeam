@@ -902,7 +902,7 @@ To želim nastaviti</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Dosegljivost</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Ključ gostitelja potrjuje identiteto naprave. BellTeam mu zaupa le, če se ujema z odtisom z naprave.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Ključi</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Ključe vnesite le v namenska polja. Najprej lahko izberete sklic iz 1Password. Vsebina ključev in sklici se ne prikažejo ne tukaj ne v pogovorih.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Ključe vnesite le v namenska polja. Vsebina ključev in sklici se ne prikažejo ne tukaj ne v pogovorih.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Zadnji pregled</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Posodobi Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Odstrani napravo</value></data>

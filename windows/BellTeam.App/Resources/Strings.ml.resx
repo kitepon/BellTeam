@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>കണക്ഷൻ പരിശോധന</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>ഹോസ്റ്റ് കീ ഉപകരണത്തെ തിരിച്ചറിയുന്നു. ഉപകരണത്തിൽ കണ്ട വിരലടയാളവുമായി പൊരുത്തപ്പെട്ടാൽ മാത്രം കീ വിശ്വസിക്കും.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>കീ</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>കീ അതിനുള്ള ഫീൽഡിൽ മാത്രം നൽകുക. ആദ്യം 1Password റഫറൻസ് തിരഞ്ഞെടുക്കാം. കീയുടെ ഉള്ളടക്കവും റഫറൻസും ഈ സ്ക്രീനിലോ സംഭാഷണത്തിലോ കാണിക്കില്ല.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>കീ അതിനുള്ള ഫീൽഡിൽ മാത്രം നൽകുക. കീയുടെ ഉള്ളടക്കവും റഫറൻസും ഈ സ്ക്രീനിലോ സംഭാഷണത്തിലോ കാണിക്കില്ല.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>പരിശോധനാ സമയം</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code അപ്‌ഡേറ്റ്</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>ഉപകരണ രജിസ്ട്രേഷൻ നീക്കുക</value></data>

@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>இணைப்பு நிலை</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>ஹோஸ்ட் சாவி இந்தச் சாதனத்துடன் இணைவதை உறுதிசெய்யும் அடையாளம். சாதனத்தில் கண்ட கைரேகை பொருந்தினால் மட்டுமே நம்பப்படும்.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>சாவி</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>சாவியை அதற்கான புலத்தில் மட்டும் உள்ளிடுங்கள். 1Password குறிப்பை முன்பே தேர்ந்தெடுக்கலாம். சாவியோ குறிப்போ இந்தத் திரையிலும் உரையாடலிலும் காட்டப்படாது.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>சாவியை அதற்கான புலத்தில் மட்டும் உள்ளிடுங்கள். சாவியோ குறிப்போ இந்தத் திரையிலும் உரையாடலிலும் காட்டப்படாது.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>சரிபார்த்த நேரம்</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code புதுப்பிப்பு</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>சாதனப் பதிவை நீக்கு</value></data>

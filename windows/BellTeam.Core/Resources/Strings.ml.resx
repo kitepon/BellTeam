@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Password-ലെ {0} ലോഡ് ചെയ്യുന്നു…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>തിരഞ്ഞെടുത്ത {0} ഉപയോഗിക്കുമ്പോൾ 1Password-ൽ നിന്ന് വായിക്കും. {1} സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>റഫറൻസ് സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല. മൂല്യം 1Password-ൽ നിന്ന് വായിക്കും.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo പാസ്‌വേഡ് നൽകുക. 1Password ഉപയോഗിക്കുന്നെങ്കിൽ, ക്രമീകരണങ്ങളിലെ “1Password സംയോജനം” പൂർത്തിയാക്കിയാൽ ഇവിടെ പട്ടികയിൽ നിന്ന് തിരഞ്ഞെടുക്കാം. മൂല്യം സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല; BellTeam ഉപയോക്തൃമേഖലയിൽ സംരക്ഷിക്കും.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>സ്വകാര്യ കീ (“-----BEGIN OPENSSH PRIVATE KEY-----” എന്നതിൽ തുടങ്ങുന്നത്) അതേപടി ഒട്ടിക്കുക. 1Password ഉപയോഗിക്കുന്നെങ്കിൽ, ക്രമീകരണങ്ങളിലെ “1Password സംയോജനം” പൂർത്തിയാക്കിയാൽ ഇവിടെ പട്ടികയിൽ നിന്ന് കീ തിരഞ്ഞെടുക്കാം. മൂല്യം സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo പാസ്‌വേഡ് നൽകുക. മൂല്യം സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല; BellTeam ഉപയോക്തൃമേഖലയിൽ സംരക്ഷിക്കും.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>സ്വകാര്യ കീ (“-----BEGIN OPENSSH PRIVATE KEY-----” എന്നതിൽ തുടങ്ങുന്നത്) അതേപടി ഒട്ടിക്കുക. മൂല്യം സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>മൂല്യം സംഭാഷണത്തിലേക്ക് അയയ്ക്കില്ല. BellTeam ഉപയോക്തൃമേഖലയിൽ സംരക്ഷിക്കും.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>കീ</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>പാസ്‌വേഡ്</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>ബാഹ്യ സംയോജനങ്ങൾ</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>വിപുല ക്രമീകരണം</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>ടീമിനാകെ ബാധകമായ നിരോധന നിയമങ്ങൾ</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>കോൾ സംയോജനം, 1Password തുടങ്ങിയ ബാഹ്യ സേവനങ്ങൾ</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>കോൾ സംയോജനം തുടങ്ങിയ ബാഹ്യ സേവനങ്ങൾ</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>സജീവമായി കണക്കാക്കാത്ത പ്രക്രിയകളും രോഗനിർണയ സംയോജനവും</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>നിങ്ങളും ടീമും</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AIയും അംഗങ്ങളും</value></data>

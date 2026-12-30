@@ -902,7 +902,7 @@ Dit wil ik instellen</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Bereikbaarheid</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>De hostsleutel bevestigt met welk apparaat je verbinding maakt. We vertrouwen de sleutel alleen als de vingerafdruk overeenkomt met die van het apparaat.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Sleutels</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Voer sleutels alleen in de daarvoor bestemde velden in. Je kunt eerst een 1Password-verwijzing kiezen. Sleutelinhoud en verwijzingen verschijnen hier en in gesprekken niet.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Voer sleutels alleen in de daarvoor bestemde velden in. Sleutelinhoud en verwijzingen verschijnen hier en in gesprekken niet.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Gecheckt op</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code updaten</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Apparaat afmelden</value></data>

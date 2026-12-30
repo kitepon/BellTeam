@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>{0} uit 1Password laden…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>De gekozen {0} wordt bij gebruik uit 1Password gelezen. De {1} wordt niet naar het gesprek gestuurd.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>De referentie wordt niet naar het gesprek gestuurd. De waarde wordt uit 1Password gelezen.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Voer het sudo-wachtwoord in. Gebruik je 1Password, voltooi dan ‘1Password-koppeling’ in Instellingen om hier uit een lijst te kiezen. De waarde wordt niet naar het gesprek gestuurd en wordt opgeslagen in de BellTeam-gebruikersruimte.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Plak de privésleutel (tekst die met ‘-----BEGIN OPENSSH PRIVATE KEY-----’ begint) ongewijzigd. Gebruik je 1Password, voltooi dan ‘1Password-koppeling’ in Instellingen om hier een sleutel uit de lijst te kiezen. De waarde wordt niet naar het gesprek gestuurd.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Voer het sudo-wachtwoord in. De waarde wordt niet naar het gesprek gestuurd en wordt opgeslagen in de BellTeam-gebruikersruimte.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Plak de privésleutel (tekst die met ‘-----BEGIN OPENSSH PRIVATE KEY-----’ begint) ongewijzigd. De waarde wordt niet naar het gesprek gestuurd.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>De waarde wordt niet naar het gesprek gestuurd. Deze wordt opgeslagen in de BellTeam-gebruikersruimte.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>sleutel</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>wachtwoord</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integraties</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Geavanceerd</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Verbodsregels voor het hele team</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password en andere diensten</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Oproepkoppeling en andere externe diensten</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Niet meegetelde processen en diagnosekoppeling</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Jij en je team</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI en leden</value></data>

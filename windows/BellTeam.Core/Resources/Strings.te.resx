@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Password నుంచి {0} లోడ్ అవుతోంది…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>ఎంచుకున్న {0}, వాడేటప్పుడు 1Password నుంచి చదవబడుతుంది. {1} సంభాషణకు పంపబడదు.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>రిఫరెన్స్ సంభాషణకు పంపబడదు. విలువ 1Password నుంచి చదవబడుతుంది.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo పాస్‌వర్డ్‌ను నమోదు చేయండి. 1Password వాడితే, సెట్టింగ్‌లలో “1Password కనెక్షన్” పూర్తి చేసిన తర్వాత ఇక్కడ జాబితా నుంచి ఎంచుకోవచ్చు. విలువ సంభాషణకు పంపబడదు; BellTeam వినియోగదారు ప్రాంతంలో సేవ్ అవుతుంది.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>ప్రైవేట్ కీని (“-----BEGIN OPENSSH PRIVATE KEY-----”తో మొదలయ్యేది) అలాగే పేస్ట్ చేయండి. 1Password వాడితే, సెట్టింగ్‌లలో “1Password కనెక్షన్” పూర్తి చేసిన తర్వాత ఇక్కడ జాబితా నుంచి కీని ఎంచుకోవచ్చు. విలువ సంభాషణకు పంపబడదు.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo పాస్‌వర్డ్‌ను నమోదు చేయండి. విలువ సంభాషణకు పంపబడదు; BellTeam వినియోగదారు ప్రాంతంలో సేవ్ అవుతుంది.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>ప్రైవేట్ కీని (“-----BEGIN OPENSSH PRIVATE KEY-----”తో మొదలయ్యేది) అలాగే పేస్ట్ చేయండి. విలువ సంభాషణకు పంపబడదు.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>విలువ సంభాషణకు పంపబడదు. BellTeam వినియోగదారు ప్రాంతంలో సేవ్ అవుతుంది.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>కీ</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>పాస్‌వర్డ్</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>బాహ్య అనుసంధానాలు</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>అధునాతన సెట్టింగ్‌లు</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>మొత్తం టీమ్‌కు వర్తించే నిషేధ నియమాలు</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>కాల్ అనుసంధానం・1Password వంటి బాహ్య సేవలు</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>కాల్ అనుసంధానం వంటి బాహ్య సేవలు</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>పనిలో ఉన్నవిగా లెక్కించని ప్రక్రియలు, నిర్ధారణ అనుసంధానం</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>మీరు, టీమ్</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI, సభ్యులు</value></data>

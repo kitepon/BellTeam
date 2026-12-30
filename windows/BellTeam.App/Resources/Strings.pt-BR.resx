@@ -902,7 +902,7 @@ Quero configurar isso</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Conexão</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>A chave do host identifica o dispositivo. Só é considerada confiável se a impressão digital coincidir com a lida no dispositivo.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Chave</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Insira a chave apenas no campo próprio. Você pode selecionar antes uma referência do 1Password. O conteúdo e a referência ficam ocultos nesta tela e nas conversas.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Insira a chave apenas no campo próprio. O conteúdo e a referência ficam ocultos nesta tela e nas conversas.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Data e hora do teste</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Atualizar Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Remover dispositivo</value></data>

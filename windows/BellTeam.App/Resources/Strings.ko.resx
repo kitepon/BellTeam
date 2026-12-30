@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>연결 여부</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>호스트 키는 연결 대상이 이 기기인지 확인하는 표식입니다. 기기에서 읽은 지문과 일치할 때만 신뢰합니다.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>키</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>키는 전용 입력란에만 입력하세요. 1Password 참조를 먼저 선택할 수 있습니다. 키 값과 참조는 화면과 대화에 표시되지 않습니다.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>키는 전용 입력란에만 입력하세요. 키 값과 참조는 화면과 대화에 표시되지 않습니다.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>확인 일시</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code 업데이트</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>기기 등록 삭제</value></data>

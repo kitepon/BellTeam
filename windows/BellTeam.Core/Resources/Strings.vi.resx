@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Đang tải {0} từ 1Password…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>{0} đã chọn sẽ được đọc từ 1Password khi dùng. {1} không được gửi vào cuộc trò chuyện.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Tham chiếu không được gửi vào cuộc trò chuyện. Giá trị được đọc từ 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Hãy nhập mật khẩu sudo. Nếu dùng 1Password, hãy hoàn tất “Liên kết 1Password” trong phần cài đặt để chọn từ danh sách tại đây. Giá trị không được gửi vào cuộc trò chuyện và được lưu trong vùng người dùng của BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Hãy dán nguyên khóa riêng (chuỗi bắt đầu bằng “-----BEGIN OPENSSH PRIVATE KEY-----”). Nếu dùng 1Password, hãy hoàn tất “Liên kết 1Password” trong phần cài đặt để chọn khóa từ danh sách tại đây. Giá trị không được gửi vào cuộc trò chuyện.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Hãy nhập mật khẩu sudo. Giá trị không được gửi vào cuộc trò chuyện và được lưu trong vùng người dùng của BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Hãy dán nguyên khóa riêng (chuỗi bắt đầu bằng “-----BEGIN OPENSSH PRIVATE KEY-----”). Giá trị không được gửi vào cuộc trò chuyện.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Giá trị không được gửi vào cuộc trò chuyện. Giá trị được lưu trong vùng người dùng của BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>khóa</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>mật khẩu</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Tích hợp ngoài</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Cài đặt nâng cao</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Quy tắc cấm áp dụng cho toàn đội</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password và dịch vụ ngoài</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Tích hợp cuộc gọi và các dịch vụ ngoài</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Tiến trình không tính là đang chạy và tích hợp chẩn đoán</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Bạn và đội</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI và thành viên</value></data>

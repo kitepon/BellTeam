@@ -902,7 +902,7 @@ Jeg vil gerne sætte det op</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Forbindelse</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Værtsnøglen identificerer enheden. Den godkendes kun, hvis fingeraftrykket matcher det, du læser på enheden.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Nøgler</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Indtast kun nøgler i nøglefeltet. Du kan først vælge en 1Password-reference. Nøgler og referencer vises hverken her eller i samtaler.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Indtast kun nøgler i nøglefeltet. Nøgler og referencer vises hverken her eller i samtaler.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Tjekket den</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Opdatering af Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Fjern enhed</value></data>

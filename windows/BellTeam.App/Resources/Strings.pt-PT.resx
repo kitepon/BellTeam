@@ -902,7 +902,7 @@ Quero configurar isto</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Teste de ligação</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>A chave do host identifica o dispositivo remoto. Só é aceite se a impressão digital coincidir com a lida no dispositivo.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Chave</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Introduza a chave apenas no campo próprio. Pode escolher primeiro uma referência do 1Password. A chave e a referência ficam ocultas neste ecrã e nas conversas.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Introduza a chave apenas no campo próprio. A chave e a referência ficam ocultas neste ecrã e nas conversas.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Verificado em</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Atualização do Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Remover dispositivo</value></data>

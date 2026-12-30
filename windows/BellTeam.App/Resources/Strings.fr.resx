@@ -902,7 +902,7 @@ Je veux installer ça</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Accessibilité</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>La clé d’hôte identifie l’appareil distant. Elle n’est approuvée que si son empreinte correspond à celle lue sur l’appareil.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Clés</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Saisissez les clés uniquement dans les champs dédiés. Vous pouvez d’abord choisir une référence 1Password. Ni les clés ni leurs références ne s’affichent ici ou dans les conversations.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Saisissez les clés uniquement dans les champs dédiés. Ni les clés ni leurs références ne s’affichent ici ou dans les conversations.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Dernière vérification</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Mise à jour de Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Retirer l’appareil</value></data>

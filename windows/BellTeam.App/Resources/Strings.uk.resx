@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Доступність</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Ключ хоста підтверджує, що це саме цей пристрій. Йому довіряємо лише за збігу з відбитком із пристрою.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Ключі</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Вводьте ключі лише в окреме поле. Спершу можна вибрати посилання з 1Password. Вміст і посилання приховані тут і в розмовах.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Вводьте ключі лише в окреме поле. Вміст і посилання приховані тут і в розмовах.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Час перевірки</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Оновлення Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Скасувати реєстрацію пристрою</value></data>

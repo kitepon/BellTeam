@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>กำลังโหลด{0}จาก 1Password…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>เมื่อใช้{0}ที่เลือก ระบบจะอ่านจาก 1Password โดย{1}จะไม่ถูกส่งไปยังบทสนทนา</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>การอ้างอิงจะไม่ถูกส่งไปยังบทสนทนา ค่าจะถูกอ่านจาก 1Password</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>โปรดป้อนรหัสผ่าน sudo หากใช้ 1Password ให้ตั้งค่า “การเชื่อมต่อ 1Password” แล้วเลือกจากรายการนี้ได้ ค่าจะไม่ถูกส่งไปยังบทสนทนาและจะบันทึกในพื้นที่ผู้ใช้ของ BellTeam</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>โปรดวางคีย์ส่วนตัวทั้งชุด (ข้อความที่ขึ้นต้นด้วย “-----BEGIN OPENSSH PRIVATE KEY-----”) หากใช้ 1Password ให้ตั้งค่า “การเชื่อมต่อ 1Password” แล้วเลือกคีย์จากรายการนี้ได้ ค่าจะไม่ถูกส่งไปยังบทสนทนา</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>โปรดป้อนรหัสผ่าน sudo ค่าจะไม่ถูกส่งไปยังบทสนทนาและจะบันทึกในพื้นที่ผู้ใช้ของ BellTeam</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>โปรดวางคีย์ส่วนตัวทั้งชุด (ข้อความที่ขึ้นต้นด้วย “-----BEGIN OPENSSH PRIVATE KEY-----”) ค่าจะไม่ถูกส่งไปยังบทสนทนา</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>ค่าจะไม่ถูกส่งไปยังบทสนทนา และจะบันทึกในพื้นที่ผู้ใช้ของ BellTeam</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>คีย์</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>รหัสผ่าน</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>บริการภายนอก</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>ตั้งค่าขั้นสูง</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>กฎข้อห้ามที่ใช้กับทั้งทีม</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>การเชื่อมต่อการโทรและบริการภายนอก เช่น 1Password</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>การเชื่อมต่อการโทรและบริการภายนอกอื่น ๆ</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>งานที่ไม่นับว่าทำงานอยู่และการเชื่อมต่อวินิจฉัย</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>คุณและทีม</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI และสมาชิก</value></data>

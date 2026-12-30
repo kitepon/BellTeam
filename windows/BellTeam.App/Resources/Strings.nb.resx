@@ -902,7 +902,7 @@ Jeg vil sette opp dette</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Tilkobling</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Vertsnøkkelen bekrefter enhetens identitet. Den godkjennes bare hvis fingeravtrykket samsvarer med det fra enheten.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Nøkkel</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Bruk bare nøkkelfeltet. Du kan velge en 1Password-referanse først. Nøkkelen og referansen vises aldri her eller i samtaler.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Bruk bare nøkkelfeltet. Nøkkelen og referansen vises aldri her eller i samtaler.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Sist sjekket</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Oppdatering av Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Fjern enhet</value></data>

@@ -902,7 +902,7 @@ Saya mahu sediakan ini</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Sambungan</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Kunci hos mengesahkan identiti peranti yang disambung. Kunci dipercayai hanya jika sepadan dengan cap jari pada peranti.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Kunci</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Masukkan kunci hanya dalam medan khas. Anda boleh pilih rujukan 1Password dahulu. Kandungan dan rujukan tidak dipaparkan di sini atau dalam perbualan.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Masukkan kunci hanya dalam medan khas. Kandungan dan rujukan tidak dipaparkan di sini atau dalam perbualan.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Masa semakan</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Kemas kini Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Padam pendaftaran peranti</value></data>

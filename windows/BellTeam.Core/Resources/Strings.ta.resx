@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Password-லிருந்து {0} ஏற்றப்படுகிறது…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>தேர்ந்த {0}, பயன்படுத்தும்போது 1Password-லிருந்து படிக்கப்படும். {1} உரையாடலுக்கு அனுப்பப்படாது.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>குறிப்பு உரையாடலுக்கு அனுப்பப்படாது. மதிப்பு 1Password-லிருந்து படிக்கப்படும்.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo கடவுச்சொல்லை உள்ளிடவும். 1Password பயன்படுத்தினால், அமைப்புகளில் “1Password இணைப்பு” முடித்த பின் இப்பட்டியலில் தேர்ந்தெடுக்கலாம். மதிப்பு உரையாடலுக்கு அனுப்பப்படாது; BellTeam பயனர் பகுதியில் சேமிக்கப்படும்.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>தனிப்பட்ட விசையை (“-----BEGIN OPENSSH PRIVATE KEY-----” எனத் தொடங்கும் உரை) அப்படியே ஒட்டவும். 1Password பயன்படுத்தினால், அமைப்புகளில் “1Password இணைப்பு” முடித்த பின் இப்பட்டியலில் விசையைத் தேர்ந்தெடுக்கலாம். மதிப்பு உரையாடலுக்கு அனுப்பப்படாது.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo கடவுச்சொல்லை உள்ளிடவும். மதிப்பு உரையாடலுக்கு அனுப்பப்படாது; BellTeam பயனர் பகுதியில் சேமிக்கப்படும்.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>தனிப்பட்ட விசையை (“-----BEGIN OPENSSH PRIVATE KEY-----” எனத் தொடங்கும் உரை) அப்படியே ஒட்டவும். மதிப்பு உரையாடலுக்கு அனுப்பப்படாது.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>மதிப்பு உரையாடலுக்கு அனுப்பப்படாது. BellTeam பயனர் பகுதியில் சேமிக்கப்படும்.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>விசை</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>கடவுச்சொல்</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>வெளிச் சேவை இணைப்பு</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>மேம்பட்ட அமைப்புகள்</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>அணி முழுவதற்கான தடை விதிகள்</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>அழைப்பு இணைப்பு, 1Password போன்ற வெளிச் சேவைகள்</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>அழைப்பு இணைப்பு போன்ற வெளிச் சேவைகள்</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>இயக்கக் கணக்கில் சேராத செயல்களும் கண்டறிதல் இணைப்பும்</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>நீங்களும் அணியும்</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI மற்றும் உறுப்பினர்கள்</value></data>

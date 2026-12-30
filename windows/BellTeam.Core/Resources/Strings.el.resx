@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Φόρτωση από 1Password: {0}…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Η επιλεγμένη τιμή ({0}) διαβάζεται από το 1Password όταν χρησιμοποιείται. Το {1} δεν στέλνεται στη συνομιλία.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Η αναφορά δεν στέλνεται στη συνομιλία. Η τιμή διαβάζεται από το 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Εισαγάγετε τον κωδικό πρόσβασης sudo. Αν χρησιμοποιείτε 1Password, ολοκληρώστε τη «Σύνδεση 1Password» στις ρυθμίσεις για να επιλέγετε από λίστα εδώ. Η τιμή δεν στέλνεται στη συνομιλία και αποθηκεύεται στον χώρο χρήστη του BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Επικολλήστε αυτούσιο το ιδιωτικό κλειδί (κείμενο που αρχίζει με «-----BEGIN OPENSSH PRIVATE KEY-----»). Αν χρησιμοποιείτε 1Password, ολοκληρώστε τη «Σύνδεση 1Password» στις ρυθμίσεις για να επιλέγετε κλειδί από λίστα εδώ. Η τιμή δεν στέλνεται στη συνομιλία.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Εισαγάγετε τον κωδικό πρόσβασης sudo. Η τιμή δεν στέλνεται στη συνομιλία και αποθηκεύεται στον χώρο χρήστη του BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Επικολλήστε αυτούσιο το ιδιωτικό κλειδί (κείμενο που αρχίζει με «-----BEGIN OPENSSH PRIVATE KEY-----»). Η τιμή δεν στέλνεται στη συνομιλία.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Η τιμή δεν στέλνεται στη συνομιλία. Αποθηκεύεται στον χώρο χρήστη του BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>κλειδί</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>κωδικός πρόσβασης</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Ενσωματώσεις</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Σύνθετες ρυθμίσεις</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Απαγορεύσεις για όλη την ομάδα</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Κλήσεις, 1Password και άλλες υπηρεσίες</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Ενσωμάτωση κλήσεων και άλλες εξωτερικές υπηρεσίες</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Εξαιρούμενες διεργασίες και διαγνωστικά</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Εσείς και η ομάδα</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI και μέλη</value></data>

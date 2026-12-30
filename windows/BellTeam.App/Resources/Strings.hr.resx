@@ -902,7 +902,7 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Dostupnost</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Ključ hosta potvrđuje identitet uređaja. Prihvaća se samo ako se otisak podudara s onim očitanim na uređaju.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Ključevi</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Ključeve unesite samo u predviđena polja. Prvo možete odabrati referencu iz aplikacije 1Password. Sadržaj i reference skriveni su ovdje i u razgovorima.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Ključeve unesite samo u predviđena polja. Sadržaj i reference skriveni su ovdje i u razgovorima.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Zadnja provjera</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Ažuriranje za Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Odjavi uređaj</value></data>

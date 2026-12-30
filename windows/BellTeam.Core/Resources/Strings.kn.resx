@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Passwordನ {0} ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>ಆಯ್ದ {0} ಅನ್ನು ಬಳಸುವಾಗ 1Passwordನಿಂದ ಓದಲಾಗುತ್ತದೆ. {1} ಅನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>ಉಲ್ಲೇಖವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. ಮೌಲ್ಯವನ್ನು 1Passwordನಿಂದ ಓದಲಾಗುತ್ತದೆ.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ. 1Password ಬಳಸುತ್ತಿದ್ದರೆ, ಸೆಟ್ಟಿಂಗ್‌ನ “1Password ಸಂಪರ್ಕ” ಪೂರ್ಣಗೊಳಿಸಿದ ನಂತರ ಇಲ್ಲಿ ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಬಹುದು. ಮೌಲ್ಯವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸುವುದಿಲ್ಲ; BellTeam ಬಳಕೆದಾರ ಪ್ರದೇಶದಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>ಖಾಸಗಿ ಕೀ ಅನ್ನು（“-----BEGIN OPENSSH PRIVATE KEY-----”ದಿಂದ ಆರಂಭವಾಗುವ ಪಠ್ಯ）ಹಾಗೆಯೇ ಅಂಟಿಸಿ. 1Password ಬಳಸುತ್ತಿದ್ದರೆ, ಸೆಟ್ಟಿಂಗ್‌ನ “1Password ಸಂಪರ್ಕ” ಪೂರ್ಣಗೊಳಿಸಿದ ನಂತರ ಇಲ್ಲಿ ಪಟ್ಟಿಯಿಂದ ಕೀ ಆಯ್ಕೆಮಾಡಬಹುದು. ಮೌಲ್ಯವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ. ಮೌಲ್ಯವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸುವುದಿಲ್ಲ; BellTeam ಬಳಕೆದಾರ ಪ್ರದೇಶದಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>ಖಾಸಗಿ ಕೀ ಅನ್ನು（“-----BEGIN OPENSSH PRIVATE KEY-----”ದಿಂದ ಆರಂಭವಾಗುವ ಪಠ್ಯ）ಹಾಗೆಯೇ ಅಂಟಿಸಿ. ಮೌಲ್ಯವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>ಮೌಲ್ಯವನ್ನು ಸಂವಾದಕ್ಕೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. BellTeam ಬಳಕೆದಾರ ಪ್ರದೇಶದಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>ಕೀ</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>ಪಾಸ್‌ವರ್ಡ್</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>ಬಾಹ್ಯ ಸಂಯೋಜನೆ</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>ಸುಧಾರಿತ ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>ಇಡೀ ತಂಡಕ್ಕೆ ಅನ್ವಯಿಸುವ ನಿಷೇಧ ನಿಯಮಗಳು</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>ಕರೆ ಸಂಯೋಜನೆ, 1Password ಮುಂತಾದ ಬಾಹ್ಯ ಸೇವೆಗಳು</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>ಕರೆ ಸಂಯೋಜನೆ ಮತ್ತು ಇತರ ಬಾಹ್ಯ ಸೇವೆಗಳು</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>ಚಾಲನೆಯೆಂದು ಎಣಿಸದ ಪ್ರಕ್ರಿಯೆಗಳು ಮತ್ತು ರೋಗನಿರ್ಣಯ ಸಂಯೋಜನೆ</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>ನೀವು ಮತ್ತು ತಂಡ</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI ಮತ್ತು ಸದಸ್ಯರು</value></data>

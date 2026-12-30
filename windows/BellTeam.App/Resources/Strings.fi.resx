@@ -902,7 +902,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Tavoitettavuus</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Isäntäavain tunnistaa laitteen. Avaimeen luotetaan vain, jos sen sormenjälki vastaa laitteelta luettua.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Avaimet</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Syötä avaimet vain niille varattuihin kenttiin. Voit ensin valita 1Password-viitteen. Avainten sisältöä tai viitteitä ei näytetä tässä eikä keskustelussa.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Syötä avaimet vain niille varattuihin kenttiin. Avainten sisältöä tai viitteitä ei näytetä tässä eikä keskustelussa.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Tarkistettu</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code -päivitys</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Poista laitteen rekisteröinti</value></data>

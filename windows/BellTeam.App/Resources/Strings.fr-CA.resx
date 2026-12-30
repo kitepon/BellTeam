@@ -902,7 +902,7 @@ Je veux configurer ça</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>État de la connexion</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>La clé d’hôte identifie cet appareil. Elle est approuvée seulement si son empreinte correspond à celle lue sur l’appareil.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Clés</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Entrez les clés dans les champs prévus. Vous pouvez d’abord choisir une référence 1Password. Les clés et les références restent masquées ici et dans les conversations.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Entrez les clés dans les champs prévus. Les clés et les références restent masquées ici et dans les conversations.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Vérifié le</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Mise à jour de Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Retirer l’appareil</value></data>

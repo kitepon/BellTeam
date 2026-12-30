@@ -902,7 +902,7 @@ Das möchte ich einrichten</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Erreichbarkeit</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Der Hostschlüssel identifiziert das Gerät. Er gilt nur bei Übereinstimmung mit dem Fingerabdruck vom Gerät als vertrauenswürdig.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Schlüssel</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Geben Sie Schlüssel nur im vorgesehenen Feld ein. Sie können vorab eine Referenz aus 1Password wählen. Schlüsselinhalt und Referenz erscheinen weder hier noch im Chat.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Geben Sie Schlüssel nur im vorgesehenen Feld ein. Schlüsselinhalt und Referenz erscheinen weder hier noch im Chat.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Geprüft am</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code aktualisieren</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Gerät deregistrieren</value></data>

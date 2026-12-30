@@ -902,7 +902,7 @@ Jag vill sätta upp det här</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Nåbarhet</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Värdnyckeln identifierar enheten. Den betros bara om fingeravtrycket matchar det från enheten.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Nyckel</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Ange nyckeln bara i det särskilda fältet. Du kan först välja en referens i 1Password. Nyckeln och referensen visas varken här eller i samtal.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Ange nyckeln bara i det särskilda fältet. Nyckeln och referensen visas varken här eller i samtal.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Kontrollerad</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Uppdatera Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Avregistrera enhet</value></data>

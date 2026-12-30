@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>正在加载 1Password {0}…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>所选{0}会在使用时从 1Password 读取。{1}不会发送到对话中。</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>引用不会发送到对话中。值会从 1Password 读取。</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>请输入 sudo 密码。如果使用 1Password，请先在设置中完成“1Password 集成”，即可在此从列表中选择。该值不会发送到对话中，将保存到 BellTeam 用户区。</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>请原样粘贴私钥（以“-----BEGIN OPENSSH PRIVATE KEY-----”开头的字符串）。如果使用 1Password，请先在设置中完成“1Password 集成”，即可在此从列表中选择密钥。该值不会发送到对话中。</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>请输入 sudo 密码。该值不会发送到对话中，将保存到 BellTeam 用户区。</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>请原样粘贴私钥（以“-----BEGIN OPENSSH PRIVATE KEY-----”开头的字符串）。该值不会发送到对话中。</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>该值不会发送到对话中，将保存到 BellTeam 用户区。</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>密钥</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>密码</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>外部集成</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>高级设置</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>应用于整个团队的禁止规则</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>通话集成、1Password等外部服务</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>通话集成等外部服务</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>不计为运行的处理与诊断集成</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>你和团队</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI与成员</value></data>

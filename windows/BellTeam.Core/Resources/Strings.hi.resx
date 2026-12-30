@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>1Password से {0} लोड हो रहा है…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>चुना {0} उपयोग के समय 1Password से पढ़ा जाएगा।{1} बातचीत में नहीं भेजा जाएगा।</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>संदर्भ बातचीत में नहीं भेजा जाएगा।मान 1Password से पढ़ा जाएगा।</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo का पासवर्ड डालें।1Password उपयोग करते हैं तो सेटिंग में “1Password कनेक्शन” पूरा करके यहाँ सूची से चुन सकते हैं।मान बातचीत में नहीं भेजा जाएगा और BellTeam के उपयोगकर्ता क्षेत्र में सहेजा जाएगा।</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>निजी कुंजी (“-----BEGIN OPENSSH PRIVATE KEY-----” से शुरू होने वाला पाठ) ज्यों की त्यों चिपकाएँ।1Password उपयोग करते हैं तो सेटिंग में “1Password कनेक्शन” पूरा करके यहाँ सूची से कुंजी चुन सकते हैं।मान बातचीत में नहीं भेजा जाएगा।</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>sudo का पासवर्ड डालें।मान बातचीत में नहीं भेजा जाएगा और BellTeam के उपयोगकर्ता क्षेत्र में सहेजा जाएगा।</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>निजी कुंजी (“-----BEGIN OPENSSH PRIVATE KEY-----” से शुरू होने वाला पाठ) ज्यों की त्यों चिपकाएँ।मान बातचीत में नहीं भेजा जाएगा।</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>मान बातचीत में नहीं भेजा जाएगा।BellTeam के उपयोगकर्ता क्षेत्र में सहेजा जाएगा।</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>कुंजी</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>पासवर्ड</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>बाहरी एकीकरण</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>उन्नत सेटिंग</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>पूरी टीम पर लागू निषेध नियम</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>कॉल एकीकरण, 1Password आदि बाहरी सेवाएँ</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Call Bridge व अन्य बाहरी सेवाएँ</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>चालू में न गिने काम व निदान एकीकरण</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>आप और टीम</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI और सदस्य</value></data>

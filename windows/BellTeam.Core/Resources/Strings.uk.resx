@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Завантаження {0} з 1Password…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>Вибране значення {0} буде прочитано з 1Password під час використання. {1} не надсилається в розмову.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>Посилання не надсилається в розмову. Значення буде прочитано з 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Введіть пароль sudo. Якщо ви користуєтеся 1Password, налаштуйте «Інтеграцію з 1Password», щоб вибирати пароль зі списку. Значення не надсилається в розмову й зберігається в області користувача BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Вставте приватний ключ як є (текст, що починається з «-----BEGIN OPENSSH PRIVATE KEY-----»). Якщо ви користуєтеся 1Password, налаштуйте «Інтеграцію з 1Password», щоб вибирати ключ зі списку. Значення не надсилається в розмову.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Введіть пароль sudo. Значення не надсилається в розмову й зберігається в області користувача BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Вставте приватний ключ як є (текст, що починається з «-----BEGIN OPENSSH PRIVATE KEY-----»). Значення не надсилається в розмову.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>Значення не надсилається в розмову. Воно зберігається в області користувача BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>ключ</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>пароль</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Зовнішні інтеграції</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Розширені</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Правила заборон для всієї команди</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Інтеграція дзвінків, 1Password та інші сервіси</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Інтеграція викликів та інші сервіси</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Необліковувані процеси й інтеграція діагностики</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Ви та команда</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI та учасники</value></data>

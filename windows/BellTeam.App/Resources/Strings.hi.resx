@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>कनेक्शन जाँच</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>होस्ट कुंजी से डिवाइस की पहचान होती है। डिवाइस पर दिखे फ़िंगरप्रिंट से मेल खाने पर ही कुंजी विश्वसनीय मानी जाती है।</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>कुंजी</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>कुंजी उसी के लिए दिए गए फ़ील्ड में डालें। पहले 1Password का संदर्भ चुन सकते हैं। कुंजी का मान और संदर्भ यहाँ या चैट में नहीं दिखेंगे।</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>कुंजी उसी के लिए दिए गए फ़ील्ड में डालें। कुंजी का मान और संदर्भ यहाँ या चैट में नहीं दिखेंगे।</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>जाँच की तारीख और समय</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code अपडेट</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>डिवाइस का पंजीकरण हटाएँ</value></data>

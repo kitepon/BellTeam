@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>जोडणी चाचणी</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>होस्ट कीवरून जोडणी खरोखर याच उपकरणाशी होत आहे का ते कळते. उपकरणावर दिसलेला फिंगरप्रिंट जुळला तरच ती विश्वसनीय मानली जाते.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>की</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>की फक्त तिच्यासाठी असलेल्या रकान्यात टाका. आधी 1Password चा संदर्भ निवडू शकता. कीतील मजकूर किंवा संदर्भ इथे किंवा संभाषणात दिसणार नाही.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>की फक्त तिच्यासाठी असलेल्या रकान्यात टाका. कीतील मजकूर किंवा संदर्भ इथे किंवा संभाषणात दिसणार नाही.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>तपासणीची वेळ</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code अपडेट</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>उपकरणाची नोंदणी हटवा</value></data>

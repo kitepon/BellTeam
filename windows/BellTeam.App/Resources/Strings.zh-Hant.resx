@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>連線測試</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>主機金鑰用於驗證連線對象是否為此裝置。只有與裝置讀取的指紋相符時才會信任。</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>金鑰</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>請只在專用欄位輸入金鑰。可先選擇 1Password 參照。此畫面和對話都不會顯示金鑰內容或參照。</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>請只在專用欄位輸入金鑰。此畫面和對話都不會顯示金鑰內容或參照。</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>確認時間</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Claude Code 更新</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>取消裝置註冊</value></data>

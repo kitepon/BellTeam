@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Chargement depuis 1Password ({0})…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>La sélection ({0}) sera lue dans 1Password lors de son utilisation. La valeur de type {1} ne sera pas envoyée dans la conversation.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>La référence ne sera pas envoyée dans la conversation. La valeur sera lue dans 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Saisissez le mot de passe sudo. Si vous utilisez 1Password, configurez « Intégration 1Password » pour le choisir ici. La valeur ne sera pas envoyée dans la conversation et sera enregistrée dans l’espace utilisateur de BellTeam.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Collez directement la clé privée (texte commençant par « -----BEGIN OPENSSH PRIVATE KEY----- »). Si vous utilisez 1Password, configurez « Intégration 1Password » pour choisir la clé ici. La valeur ne sera pas envoyée dans la conversation.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Saisissez le mot de passe sudo. La valeur ne sera pas envoyée dans la conversation et sera enregistrée dans l’espace utilisateur de BellTeam.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Collez directement la clé privée (texte commençant par « -----BEGIN OPENSSH PRIVATE KEY----- »). La valeur ne sera pas envoyée dans la conversation.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>La valeur ne sera pas envoyée dans la conversation. Elle sera enregistrée dans l’espace utilisateur de BellTeam.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>clé</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>mot de passe</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Intégrations</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Paramètres avancés</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Interdictions pour toute l’équipe</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Appels, 1Password et services externes</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Appels et autres services externes</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Processus hors activité et diagnostics</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>Vous et l’équipe</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>IA et membres</value></data>

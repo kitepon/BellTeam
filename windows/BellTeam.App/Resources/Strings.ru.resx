@@ -902,7 +902,7 @@
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Доступность</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Ключ хоста подтверждает подлинность устройства. Доверие возможно только при совпадении с отпечатком, полученным на устройстве.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Ключи</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Вводите ключ только в специальное поле. Можно сначала выбрать ссылку 1Password. Ключ и ссылка скрыты здесь и в чатах.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Вводите ключ только в специальное поле. Ключ и ссылка скрыты здесь и в чатах.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Дата и время проверки</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Обновление Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Удалить регистрацию</value></data>

@@ -616,8 +616,8 @@
   <data name="SecretInput_LoadingLine_1" xml:space="preserve"><value>Loading 1Password {0}…</value></data>
   <data name="SecretInput_Note_1" xml:space="preserve"><value>The selected {0} is retrieved from 1Password when used. The {1} isn’t sent to the conversation.</value></data>
   <data name="SecretInput_Note_2" xml:space="preserve"><value>The reference isn’t sent to the conversation. The value is retrieved from 1Password.</value></data>
-  <data name="SecretInput_Note_3" xml:space="preserve"><value>Enter the sudo password. If you use 1Password, complete “1Password Integration” in Settings to select it from a list here. The value isn’t sent to the conversation and is saved in BellTeam’s user storage.</value></data>
-  <data name="SecretInput_Note_4" xml:space="preserve"><value>Paste the private key exactly as-is (starting with “-----BEGIN OPENSSH PRIVATE KEY-----”). If you use 1Password, complete “1Password Integration” in Settings to select a key from a list here. The value isn’t sent to the conversation.</value></data>
+  <data name="SecretInput_Note_3" xml:space="preserve"><value>Enter the sudo password. The value isn’t sent to the conversation and is saved in BellTeam’s user storage.</value></data>
+  <data name="SecretInput_Note_4" xml:space="preserve"><value>Paste the private key exactly as-is (starting with “-----BEGIN OPENSSH PRIVATE KEY-----”). The value isn’t sent to the conversation.</value></data>
   <data name="SecretInput_Note_5" xml:space="preserve"><value>The value isn’t sent to the conversation. It is saved in BellTeam’s user storage.</value></data>
   <data name="SecretInput_Noun_1" xml:space="preserve"><value>key</value></data>
   <data name="SecretInput_Noun_2" xml:space="preserve"><value>password</value></data>
@@ -748,7 +748,7 @@
   <data name="SettingsStatus_Title_16" xml:space="preserve"><value>Integrations</value></data>
   <data name="SettingsStatus_Title_17" xml:space="preserve"><value>Advanced</value></data>
   <data name="SettingsStatus_Detail_RatchetRules" xml:space="preserve"><value>Restrictions for the whole team</value></data>
-  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Call integration, 1Password, and more</value></data>
+  <data name="SettingsStatus_Detail_Integrations" xml:space="preserve"><value>Call integration and other external services</value></data>
   <data name="SettingsStatus_Detail_Advanced" xml:space="preserve"><value>Activity exclusions and diagnostics</value></data>
   <data name="SettingsStatus_Section_1" xml:space="preserve"><value>You &amp; Your Team</value></data>
   <data name="SettingsStatus_Section_2" xml:space="preserve"><value>AI &amp; Members</value></data>

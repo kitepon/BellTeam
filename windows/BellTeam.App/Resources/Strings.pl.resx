@@ -902,7 +902,7 @@ Chcę to skonfigurować</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Połączenie</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Klucz hosta identyfikuje urządzenie. Jest zaufany tylko wtedy, gdy jego odcisk zgadza się z odczytanym na urządzeniu.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Klucze</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Klucze wpisuj tylko w przeznaczonych do tego polach. Możesz najpierw wybrać odwołanie do 1Password. Treść kluczy i odwołania są ukryte na tym ekranie i w rozmowach.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Klucze wpisuj tylko w przeznaczonych do tego polach. Treść kluczy i odwołania są ukryte na tym ekranie i w rozmowach.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Data sprawdzenia</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Aktualizacja Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Wyrejestruj urządzenie</value></data>

@@ -902,7 +902,7 @@ Chcem to nastaviť</value></data>
   <data name="TerminalsView_Render_20" xml:space="preserve"><value>Dostupnosť</value></data>
   <data name="TerminalsView_Render_22" xml:space="preserve"><value>Kľúč hostiteľa overuje totožnosť zariadenia. Dôverujeme mu, len ak sa jeho odtlačok zhoduje s odtlačkom zo zariadenia.</value></data>
   <data name="TerminalsView_Render_23" xml:space="preserve"><value>Kľúče</value></data>
-  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Kľúče vkladajte len do určeného poľa. Najprv môžete vybrať odkaz z 1Password. Kľúče ani odkazy sa tu ani v konverzácii nezobrazujú.</value></data>
+  <data name="TerminalsView_Render_24" xml:space="preserve"><value>Kľúče vkladajte len do určeného poľa. Kľúče ani odkazy sa tu ani v konverzácii nezobrazujú.</value></data>
   <data name="TerminalsView_Render_25" xml:space="preserve"><value>Čas overenia</value></data>
   <data name="TerminalsView_Render_26" xml:space="preserve"><value>Aktualizácia Claude Code</value></data>
   <data name="TerminalsView_Render_27" xml:space="preserve"><value>Zrušiť registráciu zariadenia</value></data>
