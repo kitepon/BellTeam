@@ -394,6 +394,67 @@ The canvas (JPEG) and the `<video>` share one input path (`bindLive`). Mouse and
 | Scrolling | pointerup | Idle | nothing |
 | Held / Scrolling | pointercancel | Idle | nothing |
 
+## Live Browser: keyboard on the picture
+
+Design, not yet implemented (chart plan bug-browser-mac-text-input-20261230). Today the only keyboard entry is the non-editable canvas / video, so composition and paste never happen and keys arrive only after a press on the picture.
+
+The picture gets one **key sink**: a `<textarea id="browserKeys">` in `.browser-stage`, transparent, `pointer-events: none` (pointer and wheel stay on the canvas / video), autocorrect / autocapitalize / spellcheck off, labelled with `browser.insertLabel`. While composing it becomes visible (bottom left of the stage) so the Owner sees the unconfirmed text and the candidate window sits next to it.
+
+```mermaid
+flowchart LR
+  kb["keys / IME / Cmd+V"] --> sink["#browserKeys"]
+  ptr["pointer / wheel"] --> pic["canvas / video"]
+  pic -->|"mouse press: focus"| sink
+  sink -->|"insertText / key"| ws["browser-live-ws (unchanged)"]
+  pic -->|"mouse / wheel"| ws
+```
+
+No new message and no server change. The sink owns no state besides its focus and the session id captured when a composition starts.
+
+### When the sink holds the keyboard
+
+**live** = the Browser view is on screen, a session is connected, the mode is not `dom`, and the last pointer used in the panel was a mouse (no pointer yet: `(pointer: fine)`). A finger or pen keeps today's behaviour: the picture is focused, no on-screen keyboard appears, the text row stays. The DOM mirror keeps its own input.
+
+**field** = `input`, `textarea` (other than the sink), `select`, contenteditable: the address field, text row, code editor, search modal. The chat input is outside the panel's web view.
+
+Only the Owner's own action gives the sink the keyboard. A view change or a message from the server never does, so text being typed elsewhere cannot land in the remote page.
+
+| State | Event | Next | Effect |
+| --- | --- | --- | --- |
+| Away | live, mouse press on the picture | Holding | the press is sent as today; `mousedown` is prevented so the picture does not take the focus |
+| Away | live, mouse click elsewhere in the panel (`detail > 0`) and the focus did not end in a field | Holding | the clicked control works as today |
+| Away | live, the address field commits to a connected session, or the search modal closes | Holding | |
+| Away | the panel load, or an Owner-opened session (「ブラウザを開く」 / address commit) connects, and live, focus not in a field | Holding | the page that focused its own field takes typing without a press |
+| Away | keyboard activation or Tab onto a button | Away | keyboard users keep their focus |
+| Away | automatic tab surface (0 -> 1), 5 s list, any server message | Away | nothing |
+| Holding | focus moves to a field | Away | keys belong to the field |
+| Holding | not live any more (other view, Home, no session, DOM mode, touch) | Away | the sink is blurred |
+| Holding | connection lost / reconnecting, canvas <-> video, 5 s list switches session | Holding | sends are dropped while the socket is not open (as today) |
+| any | panel reload | Away | the load row decides again |
+
+Without any press or click in the panel the app's web view does not have the OS keyboard, and script cannot take it; that case stays as today.
+
+### What the sink sends (Holding)
+
+| State | Event | Next | Sent |
+| --- | --- | --- | --- |
+| Idle | `keydown`, one printable character, no Ctrl / Meta | Idle | `insertText` (prevented, as today) |
+| Idle | `keydown` Cmd+V or Ctrl+V | Idle | nothing, **not** prevented, so `paste` fires |
+| Idle | `paste` | Idle | `insertText` with the `text/plain` data (prevented; empty or non-text: nothing) |
+| Idle | `keydown` with `isComposing`, `keyCode 229` or `Dead` | Idle | nothing, not prevented |
+| Idle | any other `keydown` | Idle | `key` (prevented, as today; other modifier shortcuts are out of scope) |
+| Idle | `input` outside a composition with text in the sink (emoji picker, dictation) | Idle | `insertText`; the sink is emptied |
+| Idle | `compositionstart` | Composing | nothing; remember the session id; show the sink |
+| Composing | `keydown`, `input` | Composing | nothing (Enter, arrows and Esc belong to the input method) |
+| Composing | mouse press on the picture | Composing | the press only; the focus stays |
+| Composing | `compositionend`, same session | Idle | `insertText` with the confirmed text (empty: nothing); empty and hide the sink |
+| Composing | `compositionend`, the session changed | Idle | nothing (the text was meant for another page); empty and hide |
+| Composing | blur (click into a field, view change) | Idle | the browser ends the composition: the two rows above |
+
+WebKit fires `compositionend` before the confirming Enter's `keydown` (`keyCode 229`), so that Enter is not sent. A late `input` after `compositionend` finds the sink empty.
+
+To verify on a Mac (not proven): the app's web view reports the trackpad as `pointerType: mouse` and fires composition and `paste` on the sink.
+
 ## Live Browser: hand back
 
 `#handoffDoneBtn` sends `POST /api/browser/sessions/:id/handoff-complete` (Ink's `src/browser/`). 2xx -> toast `toast.handoffDone`; any other status or a network failure -> toast `toast.handoffFailed {message}`, never the success text.
