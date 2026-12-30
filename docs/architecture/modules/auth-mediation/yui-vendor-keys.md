@@ -42,7 +42,7 @@ Request `{op:'vendor', name:'yui', action, home, sealed?, args}` -> `{outcome, c
 - Blob: `v1.<keyId>.<base64 AES-256-GCM>`. The item holds the current `vendor_key` with its `vendor_key_id`, plus older keys (`vendor_key_<id>`) for opening only. A blob under an older key is answered with a new one in `resealed`, and action `reseal` renews idle blobs; an old key is removed once Yui holds no blob of it. aad `yui-vendor:v1:<homes.id>:<kind>` (`tuya-local` adds `:<deviceId>`). A blob does not open for another home or kind.
 - `bad_blob` only when the key the blob names is present and the blob fails to authenticate. An unknown keyId, a missing or malformed `vendor_key` field or an unreadable item is `unavailable`: a fault on our side never asks a user to retype a key.
 - Key rotation order: add the new key (the old one stays as `vendor_key_<id>`), flush the item cache, Yui reseals every blob, pushes its backup and reads it back, and only then the old key is removed.
-- Hosts and paths are fixed in code. The caller picks an action; `home` and ids match `^[A-Za-z0-9_-]{1,64}$` (`home` is part of the aad); region is one of `us eu jp we in cn`. Tuya cursors (`last_row_key`, `last_id`) are bounded values (512 characters) that are URL-encoded into the query.
+- Hosts and paths are fixed in code. The caller picks an action; `home` and ids match `^[A-Za-z0-9_-]{1,64}$` (`home` is part of the aad); region is one of `us eu we in cn`. Tuya cursors (`last_row_key`, `last_id`) are bounded values (512 characters) that are URL-encoded into the query.
 
 | action | args | result (allow-list; every other vendor field is dropped) |
 | --- | --- | --- |
