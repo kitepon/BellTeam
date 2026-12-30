@@ -235,6 +235,40 @@ public sealed class WorkGraphModelTests
     }
 
     [Fact]
+    public void TheLayoutSettlesAndAChangeStartsItAgain()
+    {
+        var size = new GraphSize(800, 800);
+        var model = NewModel();
+        Frame(model, 0, size);
+        model.Apply(Snapshot("e", 1, [], [Node("a"), Node("b")], [Edge("a", "b")]), 0);
+        Assert.Equal(1, model.Heat);
+        foreach (var t in Stride(0, 8, 1.0 / 60)) Frame(model, t, size);
+        Assert.Equal(0, model.Heat);
+        Assert.All(model.Bodies.Values, body => Assert.Equal(default, body.Velocity));
+        var placed = model.Bodies.Values.Select(body => body.Position).ToArray();
+        foreach (var t in Stride(8, 20, 1.0 / 60)) Frame(model, t, size);
+        Assert.Equal(placed, model.Bodies.Values.Select(body => body.Position));
+        Assert.Equal(WorkGraphClock.Working, model.ClockState(20));
+        model.ReduceMotion = true;
+        Assert.Equal(WorkGraphClock.Still, model.ClockState(20));
+        model.ReduceMotion = false;
+        model.Apply(Batch(2, new WorkGraphChange.MemberUpdate(Node("a", "linked")), new WorkGraphChange.MemberUpdate(Node("b", "linked"))), 20);
+        Assert.Equal(1, model.Heat);
+        Assert.Equal(WorkGraphClock.Moving, model.ClockState(20));
+        foreach (var t in Stride(20, 28, 1.0 / 60)) Frame(model, t, size);
+        Assert.Equal(WorkGraphClock.Still, model.ClockState(28)); // nobody works
+    }
+
+    [Fact]
+    public void AnEmptyGraphCoolsToo()
+    {
+        var model = NewModel();
+        model.Apply(Snapshot("e", 1, [], [], []), 0);
+        foreach (var t in Stride(0, 8, 1.0 / 60)) Frame(model, t, new GraphSize(800, 800));
+        Assert.Equal(WorkGraphClock.Still, model.ClockState(8));
+    }
+
+    [Fact]
     public void SwappedMemberGlidesOver700msAndEnteringMemberDoesNot()
     {
         var model = CrossedModel();
