@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T04:01:48Z",
-  "expiresAt": "2027-01-06T04:01:48Z",
+  "publishedAt": "2026-12-30T04:17:23Z",
+  "expiresAt": "2027-01-06T04:17:23Z",
   "releases": [
     {
       "componentId": "usage",
@@ -705,15 +705,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "sha256:22efafaba66a5fb0e2692b5590048c2e3006ea7c43359073563f4036fc192ef1",
+      "sourceCommit": "28c02dd87b9d1b2ef652acaa691c925fa6a1045f",
+      "versionId": "sha256:a58bedb241c2368ac2663f5ed9f8d55bda55974316b33e40bbf0d7172e31caae",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:22efafaba66a5fb0e2692b5590048c2e3006ea7c43359073563f4036fc192ef1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a58bedb241c2368ac2663f5ed9f8d55bda55974316b33e40bbf0d7172e31caae"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -722,21 +722,20 @@
         "containerUpdate": 1
       },
       "changes": [
-        "古いデータの自動削除が止まった時の知らせが、会話に届かない不具合を直しました。",
-        "家電などの外部サービスの鍵を、Botやアプリに渡さず、認証の代行の中だけで使う仕組みを追加しました。"
+        "試験用などの本体が、本番用のCookie受け渡し依頼を取ってしまうことがある不具合を直しました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "sha256:22efafaba66a5fb0e2692b5590048c2e3006ea7c43359073563f4036fc192ef1",
+      "sourceCommit": "28c02dd87b9d1b2ef652acaa691c925fa6a1045f",
+      "versionId": "sha256:a58bedb241c2368ac2663f5ed9f8d55bda55974316b33e40bbf0d7172e31caae",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:22efafaba66a5fb0e2692b5590048c2e3006ea7c43359073563f4036fc192ef1"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:a58bedb241c2368ac2663f5ed9f8d55bda55974316b33e40bbf0d7172e31caae"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -745,8 +744,7 @@
         "containerUpdate": 1
       },
       "changes": [
-        "古いデータの自動削除が止まった時の知らせが、会話に届かない不具合を直しました。",
-        "家電などの外部サービスの鍵を、Botやアプリに渡さず、認証の代行の中だけで使う仕組みを追加しました。"
+        "試験用などの本体が、本番用のCookie受け渡し依頼を取ってしまうことがある不具合を直しました。"
       ]
     },
     {
