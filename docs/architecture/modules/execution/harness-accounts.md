@@ -363,7 +363,7 @@ Self-exit: the limit entry clears at its `resetAt` (timer) or when a slot is log
 
 ### A cut turn of any AI (design, plan `bug-limit-cut-turn-resume-20261230`; not built)
 
-Today the review resumes Claude seats only. Ruling search (2026-12-30): no written Owner or Trony ruling limits it to Claude, neither in `docs/`, the history of this review, nor the BellTeam memory and knowledge stores. The limit is the evidence: only Claude rows of `pty_list` carry `limit_end` (Aiterm 0.70.198). So the same review serves Codex, Grok, Cursor and Antigravity; no second mechanism. The one new thing is where their limit end is read from.
+Today the review resumes Claude seats only. Ruling search (2026-12-30: `docs/`, the git history of this review, the execution seat's notes, BellTeam memory and knowledge; not the chat history): no ruling that limits the resume to Claude was found. One scope line exists, in the seat notes of the 1st/2nd account work (`claude-accounts-20261108.md`, assigned by Trony on the Owner's request): 「Scope: Claude only (Codex dropped, but not Claude-only by accident)」. It is read here as the scope of the second account slot: it predates this review (2026-11-11), and the Owner's 2026-12-04 continuation already covers other AIs ([capacity-continuation.md](capacity-continuation.md#continuation-with-the-original-text)). The limit is the evidence: only Claude rows of `pty_list` carry `limit_end` (Aiterm 0.70.198). So the same review serves Codex, Grok, Cursor and Antigravity; no second mechanism. The one new thing is where their limit end is read from.
 
 | Rule today (Claude seats only) | For every account member (Claude, or `homeAccountBot`) |
 | --- | --- |
