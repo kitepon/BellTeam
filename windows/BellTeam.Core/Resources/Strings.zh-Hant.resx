@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>此資料夾位於 {0} 上的 Git 儲存庫內。請選擇任何儲存庫之外的資料夾</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>無法在裝置上啟動：{0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>無法在裝置上啟動。</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>因使用上限正在等待。將於 {0} 繼續</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>因使用上限正在等待。{0} 起可用</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>因使用上限正在等待</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>將在目前工作結束後套用設定。尚未確認是否已套用。</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI 已接受設定變更。</value></data>

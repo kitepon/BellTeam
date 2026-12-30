@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Tämä kansio on Git-repositoryn sisällä laitteella {0}. Valitse kansio, joka on kaikkien repositorioiden ulkopuolella</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Ei voi käynnistyä laitteella: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Ei voi käynnistyä laitteella.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Odottaa käyttörajan takia. Jatkuu {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Odottaa käyttörajan takia. Käytettävissä alkaen {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Odottaa käyttörajan takia</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Asetukset otetaan käyttöön nykyisen työn valmistuttua. Käyttöönottoa ei ole vielä vahvistettu.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI hyväksyi asetusmuutoksen.</value></data>

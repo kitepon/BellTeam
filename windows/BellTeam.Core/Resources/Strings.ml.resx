@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0}-ൽ ഈ ഫോൾഡർ ഒരു Git റിപ്പോസിറ്ററിയുടെ ഉള്ളിലാണ്. ഒരു റിപ്പോസിറ്ററിക്കും പുറത്തുള്ള ഫോൾഡർ തിരഞ്ഞെടുക്കുക</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>ഉപകരണത്തിൽ ആരംഭിക്കാനാവില്ല: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>ഉപകരണത്തിൽ ആരംഭിക്കാനാവില്ല.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>ഉപയോഗ പരിധി കാരണം കാത്തിരിക്കുന്നു. {0}-ന് പുനരാരംഭിക്കും</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>ഉപയോഗ പരിധി കാരണം കാത്തിരിക്കുന്നു. {0} മുതൽ ലഭ്യമാണ്</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>ഉപയോഗ പരിധി കാരണം കാത്തിരിക്കുന്നു</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>നിലവിലെ ജോലി കഴിഞ്ഞശേഷം ക്രമീകരണം പ്രയോഗിക്കും. പ്രയോഗിച്ചതായി ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI ക്രമീകരണ മാറ്റം സ്വീകരിച്ചു.</value></data>

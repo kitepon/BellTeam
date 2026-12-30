@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Ta mapa je na napravi {0} znotraj repozitorija Git. Izberite mapo zunaj vseh repozitorijev</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Zagon v napravi ni mogoč: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Zagon v napravi ni mogoč.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Čaka zaradi omejitve uporabe. Nadaljuje {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Čaka zaradi omejitve uporabe. Na voljo od {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Čaka zaradi omejitve uporabe</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Nastavitve bodo uveljavljene po koncu trenutnega dela. Uveljavitev še ni potrjena.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI je sprejel spremembo nastavitev.</value></data>

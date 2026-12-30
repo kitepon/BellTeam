@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Bu klasör {0} üzerinde bir Git deposunun içinde. Herhangi bir deponun dışında bir klasör seçin</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Aygıtta başlatılamıyor: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Aygıtta başlatılamıyor.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Kullanım sınırı nedeniyle bekliyor. Devam zamanı: {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Kullanım sınırı nedeniyle bekliyor. Kullanılabileceği zaman: {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Kullanım sınırı nedeniyle bekliyor</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Ayarlar mevcut iş bittikten sonra uygulanacak. Uygulama henüz doğrulanmadı.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI ayar değişikliğini kabul etti.</value></data>

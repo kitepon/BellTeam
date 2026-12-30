@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Denne mappen ligger i et Git-repositorium på {0}. Velg en mappe utenfor alle repositorier</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Kan ikke starte på enheten: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Kan ikke starte på enheten.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Venter på grunn av bruksgrensen. Fortsetter {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Venter på grunn av bruksgrensen. Tilgjengelig fra {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Venter på grunn av bruksgrensen</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Innstillingene tas i bruk når gjeldende arbeid er ferdig. Bruken er ennå ikke bekreftet.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI godtok innstillingsendringen.</value></data>
