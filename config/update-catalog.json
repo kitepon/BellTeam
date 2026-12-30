@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T12:24:22Z",
-  "expiresAt": "2027-01-06T12:24:22Z",
+  "publishedAt": "2026-12-30T12:41:07Z",
+  "expiresAt": "2027-01-06T12:41:07Z",
   "releases": [
     {
       "componentId": "usage",
@@ -183,8 +183,8 @@
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b",
-      "versionId": "287f19c42dfdf28e8e0f4de1492b919e5caff2cb412d093f326a7c6b13d6a7eb",
+      "sourceCommit": "63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6",
+      "versionId": "b8d40cfd7c47828b06e554829dbc50dea230a95d5e4920029467df31e3599cba",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -192,16 +192,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T105040Z/conversation-1dc2bb521317b91174a55b4ae2e6837991e5c22b-linux-amd64.tar.gz",
-          "bytes": 3830252,
-          "sha256": "287f19c42dfdf28e8e0f4de1492b919e5caff2cb412d093f326a7c6b13d6a7eb"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T124045Z/conversation-63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6-linux-amd64.tar.gz",
+          "bytes": 3830250,
+          "sha256": "b8d40cfd7c47828b06e554829dbc50dea230a95d5e4920029467df31e3599cba"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T105040Z/conversation-1dc2bb521317b91174a55b4ae2e6837991e5c22b-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 11077,
-          "sha256": "f6cbfdd03b989e7c2dbb22653f29840fc13ec84d6fd1c9f7a37cf77e70f03dcc"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T124045Z/conversation-63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10842,
+          "sha256": "babdafbada410120bd93b68f04d63e82e583b697757e5f1a252b41d19e4d9cdc"
         },
-        "signerCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b"
+        "signerCommit": "63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -231,13 +231,13 @@
         }
       },
       "changes": [
-        "会話の記録に壊れた行があると、ルームが開けなくなることがある不具合を直しました。"
+        "会話が多いメンバーの書き出しが、時間内に終わらないことがある不具合を直しました。"
       ]
     },
     {
       "componentId": "conversation",
-      "sourceCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b",
-      "versionId": "e9313fe27a9153cd83d0e97588ccd841acef525cf96da3a026cbcd495b39c8f5",
+      "sourceCommit": "63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6",
+      "versionId": "1166a2a31a50fca25cffe2abf1699c567070c07abaf548b9d8f52f57385a6f45",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -245,16 +245,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T105040Z/conversation-1dc2bb521317b91174a55b4ae2e6837991e5c22b-linux-arm64.tar.gz",
-          "bytes": 3830252,
-          "sha256": "e9313fe27a9153cd83d0e97588ccd841acef525cf96da3a026cbcd495b39c8f5"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T124045Z/conversation-63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6-linux-arm64.tar.gz",
+          "bytes": 3830250,
+          "sha256": "1166a2a31a50fca25cffe2abf1699c567070c07abaf548b9d8f52f57385a6f45"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T105040Z/conversation-1dc2bb521317b91174a55b4ae2e6837991e5c22b-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10983,
-          "sha256": "55fad4ff9ea3fa4428e16f13c515a095da0503e16bd9ccf06b6d7c7477f62eee"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T124045Z/conversation-63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10893,
+          "sha256": "8eb8409d31fdaf9bcb96f76111e0891f83976097498b1864bd563ccb466c78ea"
         },
-        "signerCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b"
+        "signerCommit": "63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -284,7 +284,7 @@
         }
       },
       "changes": [
-        "会話の記録に壊れた行があると、ルームが開けなくなることがある不具合を直しました。"
+        "会話が多いメンバーの書き出しが、時間内に終わらないことがある不具合を直しました。"
       ]
     },
     {
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "30aea0328d7f951c849762077400b83b5d90eb81",
-      "versionId": "sha256:52b9087168b3ce1a10b65d03174fc0bc27f6505bc2fd05204290db0ce2028d52",
+      "sourceCommit": "63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6",
+      "versionId": "sha256:1365bfefc7a66bd84b294fcab6ee339c3e5d05107aa2b71d0766025caebb7ca0",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:52b9087168b3ce1a10b65d03174fc0bc27f6505bc2fd05204290db0ce2028d52"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1365bfefc7a66bd84b294fcab6ee339c3e5d05107aa2b71d0766025caebb7ca0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -727,22 +727,21 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "電源が突然切れた後に、メンバーの席が起動できなくなることがある不具合を直しました。",
-        "Windowsアプリで、ワークスペースのパネルを開く時に指定した対象が伝わらないことがある不具合を直しました。",
-        "工程表の同期が途中で止まった場合に、次の同期で最後まで終わるようにしました（git 2.36以降）。"
+        "会話が多いメンバーの書き出しが、時間内に終わらないことがある不具合を直しました。",
+        "本体を計画して再起動する時に、工程表の不具合が誤って記録されないようにしました。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "30aea0328d7f951c849762077400b83b5d90eb81",
-      "versionId": "sha256:52b9087168b3ce1a10b65d03174fc0bc27f6505bc2fd05204290db0ce2028d52",
+      "sourceCommit": "63f2be9cdeeaec0fe27a392e90f58087fcd9fcc6",
+      "versionId": "sha256:1365bfefc7a66bd84b294fcab6ee339c3e5d05107aa2b71d0766025caebb7ca0",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:52b9087168b3ce1a10b65d03174fc0bc27f6505bc2fd05204290db0ce2028d52"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:1365bfefc7a66bd84b294fcab6ee339c3e5d05107aa2b71d0766025caebb7ca0"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -752,9 +751,8 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "電源が突然切れた後に、メンバーの席が起動できなくなることがある不具合を直しました。",
-        "Windowsアプリで、ワークスペースのパネルを開く時に指定した対象が伝わらないことがある不具合を直しました。",
-        "工程表の同期が途中で止まった場合に、次の同期で最後まで終わるようにしました（git 2.36以降）。"
+        "会話が多いメンバーの書き出しが、時間内に終わらないことがある不具合を直しました。",
+        "本体を計画して再起動する時に、工程表の不具合が誤って記録されないようにしました。"
       ]
     },
     {
