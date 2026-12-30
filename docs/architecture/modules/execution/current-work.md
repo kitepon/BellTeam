@@ -110,6 +110,7 @@ Public read and change stream for the members scheduler's `after_turn` (once, pr
 ```mermaid
 flowchart LR
   Poll[SeatTurns poll: every Bot, one pty_list] --> EndRead[CurrentWork.endRead]
+  Poll -->|"agent rows without a turn key (Aiterm < 0.70.108)"| Quit[polling stops; an empty list or only plain terminals is a valid read]
   EndRead -->|row running| Working[working: session+launch+native turn+started_at]
   EndRead -->|row idle| Idle[idle]
   EndRead -->|valid read, no row| Absent[no live seat: absent=true; DTO idle while fresh]
