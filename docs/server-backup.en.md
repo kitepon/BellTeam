@@ -74,7 +74,7 @@ for v in $(cat "$B/volume-names"); do
   args=$(docker run --rm -i --network none --entrypoint node "$REF" -e 'const v=JSON.parse(require("fs").readFileSync(0,"utf8"))[0];for(const [f,o] of [["--label",v.Labels],["--opt",v.Options]])for(const [k,x] of Object.entries(o||{}))console.log(f+"="+k+"="+x)' < "$B/volumes/$v.json")
   docker volume create $args "$v"
   unpack "type=volume,source=$v,volume-nocopy" "volumes/$v.tar"
-  # The server notes which folder it first prepared. A restored copy is a new folder, so that note has to go.
+  # Only needed for a backup made by a release before updates-20261230T080407Z (30 December 2026); harmless otherwise.
   docker run --rm --network none --user 0 --mount "type=volume,source=$v,target=/v,volume-nocopy" --entrypoint rm "$REF" -f /v/.prepared.json
 done
 cd ~/bellteam-server && BELLTEAM_SERVER_IMAGE="$REF" sh install.sh
