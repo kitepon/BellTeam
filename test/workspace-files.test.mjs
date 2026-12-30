@@ -230,6 +230,17 @@ test('roomId付きチケットはルームのメンバーBotへ限定され、ro
   assert.equal((await fetch(ownerBase + '/api/workspace/room-members?roomId=nope', { headers: { cookie } })).status, 404)
 })
 
+test('長さを送らない(chunked)panel-ticketでもBot・ルーム・パスが残る', async t => {
+  const { ownerBase, authHeaders } = await setupServer(t)
+  const body = new Blob([JSON.stringify({ roomId: 'room-1', botId: 'bot-cinderella', path: '/srv/a.txt' })]).stream()
+  const issued = await (await fetch(ownerBase + '/api/workspace/panel-ticket', { method: 'POST', headers: authHeaders, body, duplex: 'half' })).json()
+  const open = await fetch(ownerBase + issued.openPath, { redirect: 'manual' })
+  const location = new URL(open.headers.get('location'), ownerBase)
+  assert.equal(location.searchParams.get('roomId'), 'room-1')
+  assert.equal(location.searchParams.get('botId'), 'bot-cinderella')
+  assert.equal(location.searchParams.get('path'), '/srv/a.txt')
+})
+
 test('パネルCSSはBellTeamのlight/dark配色を変数で持ち、GitHub配色の直書きを残さない', () => {
   assert.match(WORKSPACE_PANEL_CSS, /color-scheme: light dark/)
   assert.match(WORKSPACE_PANEL_CSS, /@media \(prefers-color-scheme: light\)[\s\S]*--bg: #F8F8FB[\s\S]*--accent: #6147D4[\s\S]*--accent-bg: #E8E0FF/)
