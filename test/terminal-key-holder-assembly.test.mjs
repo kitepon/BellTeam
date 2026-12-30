@@ -10,6 +10,7 @@ const configuration = JSON.stringify({ callerBotId, terminalId, keyName })
 const callerProject = '/srv/bellteam/bots/bot-0123abcd'
 const TERMINAL_KEY_OPERATOR = 'bot-000000aa'
 const keyConfig = { operator: TERMINAL_KEY_OPERATOR, keys: { 'fox-windows': 'fox', macbook: 'macbook', 'rabbit-linux': 'rabbit' } }
+const isHolder = args => args[0] === 'BELLTEAM_OOM_BIAS=0'
 const bots = new Map([[callerBotId, { project: callerProject }], [TERMINAL_KEY_OPERATOR, { project: '/standard-holder' }]])
 
 test('ordinary startup selects one broker key and uses the registered caller project', async t => {
@@ -21,7 +22,7 @@ test('ordinary startup selects one broker key and uses the registered caller pro
       assert.deepEqual(environment, { environment: 'base' })
       return (command, args, { signal }) => {
         calls.push({ command, args })
-        if (command === AUTH_CLIENT) return new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }))
+        if (isHolder(args)) return new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }))
         return { stdout: '256 SHA256:fixture rabbit-lab (ED25519)\n' }
       }
     },
@@ -34,8 +35,8 @@ test('ordinary startup selects one broker key and uses the registered caller pro
   assert.notEqual(socket, TERMINAL_AGENT_PATH)
   assert.deepEqual(await holder.available(terminalId), { available: true, revision: 1 })
   assert.equal(calls.length, 2)
-  assert.equal(calls[0].command, AUTH_CLIENT)
-  assert.deepEqual(calls[0].args.slice(0, 3), ['ssh', keyName, '--'])
+  assert.equal(calls[0].command, '/usr/bin/env')
+  assert.deepEqual(calls[0].args.slice(0, 5), ['BELLTEAM_OOM_BIAS=0', AUTH_CLIENT, 'ssh', keyName, '--'])
   assert.equal(calls[0].args.at(-1), socket)
   assert.deepEqual(calls[1].args, [`SSH_AUTH_SOCK=${socket}`, 'ssh-add', '-l'])
 })
@@ -43,7 +44,7 @@ test('ordinary startup selects one broker key and uses the registered caller pro
 test('an operator Bot registered after assembly is used by the next holder run; no operator means no holder', async t => {
   const late = new Map(), projects = []
   const holder = createApplicationTerminalKeyHolder({ keyConfig, bots: late,
-    seatRunner(project) { projects.push(project); return (command, args, { signal } = {}) => command === AUTH_CLIENT
+    seatRunner(project) { projects.push(project); return (command, args, { signal } = {}) => isHolder(args)
       ? new Promise(resolve => signal.addEventListener('abort', resolve, { once: true })) : { stdout: '' } } })
   t.after(() => holder.stop())
   late.set(TERMINAL_KEY_OPERATOR, { project: '/late' })

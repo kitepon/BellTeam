@@ -1,5 +1,6 @@
 // The fixed entry and run-seat-command have already loaded this target's env
 // as UID1000. Only the MCP result crosses back; environment values stay here.
+import { writeFileSync } from 'node:fs'
 import { AitermClient, accountLoginEnvironment, runtimeLaunchEnv } from './aiterm-client.mjs'
 import { authenticationPreflightFailure, launchRefusal, startupScreenExcerpt } from './agent-launch-error.mjs'
 import { mcpRequestContext } from './mcp-request-context.mjs'
@@ -11,6 +12,8 @@ let client, issued = false
 try {
   if (process.getuid() !== 1000 || process.geteuid() !== 1000 || process.getgid() !== 1000)
     throw Error('SEAT_LAUNCH_IDENTITY')
+  // execution.md "Which processes of a working seat are protected": the launcher, its one-shot Aiterm and a tmux server it starts go after seat commands.
+  try { writeFileSync('/proc/self/oom_score_adj', '500\n') } catch {}
   const chunks = []
   for await (const chunk of process.stdin) chunks.push(chunk)
   const request = JSON.parse(Buffer.concat(chunks).toString())

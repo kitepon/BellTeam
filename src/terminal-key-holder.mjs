@@ -27,7 +27,8 @@ export function createTerminalKeyHolder({ run, keys = {}, path = TERMINAL_AGENT_
     let delay = 0
     while (!control.signal.aborted) {
       const startedAt = now()
-      try { await run(auth, ['ssh', holderNames, '--', '/bin/sh', '-c', HOLDER_SCRIPT, 'terminal-key-holder', path], { signal: control.signal, discardOutput: true }) }
+      // Marked so memory pressure does not take every remote seat's ssh keys (runtime/execution.md "Body-started work").
+      try { await run('/usr/bin/env', ['BELLTEAM_OOM_BIAS=0', auth, 'ssh', holderNames, '--', '/bin/sh', '-c', HOLDER_SCRIPT, 'terminal-key-holder', path], { signal: control.signal, discardOutput: true }) }
       catch (error) {
         if (!control.signal.aborted && !delay) {
           emitReport({ code: 'TERMINAL_KEY_HOLDER_EXITED', reason: String(error?.code ?? error?.message ?? 'EXIT').slice(0, 80) })

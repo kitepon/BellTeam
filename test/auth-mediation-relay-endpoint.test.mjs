@@ -82,7 +82,7 @@ test('supervision: the relay is started as the seat uid through the privileged e
   await new Promise(resolve => setTimeout(resolve, 30))
   assert.equal(children.length, 1)
   assert.equal(specs[0][0], 'sudo')
-  assert.ok(specs[0][1].includes('/usr/local/libexec/bellteam-seat-exec') && specs[0][1].includes('--base-environment') && specs[0][1].includes('/usr/bin/python3') && specs[0][1].includes('/app/scripts/auth-mediation/relay.py'))
+  assert.ok(specs[0][1].includes('/usr/local/libexec/bellteam-seat-exec') && specs[0][1].includes('--base-environment') && specs[0][1].join(' ').includes('-- /usr/bin/env BELLTEAM_OOM_BIAS=0 /usr/bin/python3') && specs[0][1].includes('/app/scripts/auth-mediation/relay.py'))
   assert.deepEqual(relay.status(), { listening: true, relay: true })
   await relay.close()
   assert.equal(children[0].signalCode, 'SIGTERM')
