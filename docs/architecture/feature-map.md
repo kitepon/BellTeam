@@ -294,7 +294,7 @@ flowchart LR
 | [商用配布](modules/distribution/README.md) | モリー | image / web-gateway-artifact / notifications-artifact / update-catalog / members-artifact / memory-artifact / conversation-artifact / runtime-artifact / work-graph-artifact / lattice-artifact / approval-box-extension-artifact / auth-mediation-artifact / distribution-profile |
 | [AI実行制御](modules/execution/README.md) | キロ | clone-seats / model-catalog / turn / configuration / stop / observation / members-admission / accounts / fork |
 | [Gemini Web席ハーネス](modules/gemini-web/README.md) | フリージア | gemini-web-seat (developerAccessAllowed only) |
-| [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / seat-name / HTTP/SSE / diagnostics / remote-seat-port / lattice-effect: schedules.read (extended, process_wait entries) / lattice-effect: schedules.selfRemoved |
+| [共通入口・結合実装](modules/integration/README.md) | モリー | HTTP/MCP / seat-name / HTTP/SSE / diagnostics / remote-seat-port / lattice-effect: schedules.read (extended, process_wait entries) / lattice-effect: schedules.selfRemoved / lattice-effect: aiControl.read |
 | [KiteTab](modules/kitetab/README.md) | イサベル | relay CLI |
 | [Lattice工程表](modules/lattice/README.md) | フローラ | lattice-clone-tasks / lattice-chart / lattice-seat / lattice-read-arm / lattice-owner-task (facade.ownerTask / facade.link, L20; caller: approval-box-extension, Delta; facade.unlink proposed in R8, 2026-12-14) / lattice-schedule-connect (facade.run fixed 接続 verbs, L21; caller: body scheduler and registry removal hook, a164) |
 | [Lattice（製品 @quolu/lattice）](modules/lattice-product/README.md) | スノーホワイト | contract: lattice CLI only (K1-K8, a102): charts list/source, chart set/repo, todo |
