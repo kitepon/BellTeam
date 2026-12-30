@@ -37,6 +37,19 @@ function rig({ listed = [], ackFails = false } = {}) {
   return { delivery, calls, sent, logs, world, effect, reads }
 }
 
+test('AI stop: a send answered stopped is not a failure; the chart is listed again at the next tick, unacked', async () => {
+  const x = rig()
+  x.world.deliveries['bot-b'] = 'stopped'
+  const out = await x.delivery.deliverAll(['alpha'], { roster: roster(['bot-a', 'bot-b']), effect: x.effect })
+  assert.deepEqual(out, { delivered: 0, failed: 0 })
+  x.world.listed = [notice('n1', 'bot-b', waits('bot-b'))]
+  await x.delivery.deliverAll(['alpha'], { roster: roster(['bot-a', 'bot-b']), effect: x.effect })
+  assert.ok(x.delivery.hasUnvisited())
+  assert.ok(!x.calls.some(call => call.includes('ack')))
+  x.world.deliveries['bot-b'] = 'running'
+  assert.deepEqual(await x.delivery.deliverUnvisited({ roster: roster(['bot-a', 'bot-b']), effect: x.effect }), { delivered: 1, failed: 0 })
+})
+
 test('notices: a plain notice (no waiter) is acked with no message; a waiting lane is sent from the releasing Bot', async () => {
   const x = rig()
   const notices = [notice('n1', 'bot-b', waits('bot-b')), notice('n2', 'bot-b'), notice('n3', 'owner'), notice('n4', 'bot-a', waits('bot-a')), notice('n5', 'bot-gone')]

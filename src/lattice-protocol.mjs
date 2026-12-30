@@ -3,7 +3,7 @@ export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
 export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'turns.workingSince', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'turns.workingSince', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read'])
 // A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
 export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
 // Lease states that keep the main seat off a task (SC3 lease).
@@ -149,7 +149,7 @@ export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
   if (method.startsWith('clones.') ? !cloneParams(method, params)
     : method === 'members.list' ? !latticeObject(params, [], ['jobTitle']) || params.jobTitle !== undefined && typeof params.jobTitle !== 'boolean'
-    : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' ? !latticeObject(params, [])
+    : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' || method === 'aiControl.read' ? !latticeObject(params, [])
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
       || !sendText(params.context, 20000) || !sendText(params.requester, 60) || !sendText(params.session_label, 200)
       || !Array.isArray(params.options) || params.options.length < 2 || params.options.length > 6
@@ -163,7 +163,7 @@ export function validateLatticeEffect(method, params) {
       || new Set(params.ids).size !== params.ids.length || !params.ids.every(id => sendText(id, 128) && id.startsWith('pw-'))
     : method === 'turns.read' || method === 'turns.lastEndedAt' || method === 'turns.workingSince' ? !latticeObject(params, ['botIds']) || !Array.isArray(params.botIds) || params.botIds.length < 1 || params.botIds.length > 200
       || new Set(params.botIds).size !== params.botIds.length || !params.botIds.every(id => sendText(id, 128))
-    : !latticeObject(params, ['from', 'target', 'message']) || !sendText(params.from, 128) || !sendText(params.target, 128) || !sendText(params.message, 4000))
+    : !latticeObject(params, ['from', 'target', 'message'], ['repeatable']) || params.repeatable !== undefined && params.repeatable !== true || !sendText(params.from, 128) || !sendText(params.target, 128) || !sendText(params.message, 4000))
     throw latticeError('LATTICE_INVALID')
 }
 
@@ -175,6 +175,8 @@ export function validateLatticeEffectResult(method, value) {
   // delivery = the messenger's word (running, queued, steered, delivered, failed, ...) or 'refused' for a permanent refusal.
   else if (method === 'messages.send') need(latticeObject(value, ['delivery', 'deliveryId'], ['code']) && sendText(value.delivery, 64)
     && strOrNull(value.deliveryId) && (value.code === undefined || sendText(value.code, 128)))
+  // README "AI stop" S1: epoch counts the stops of this Body process.
+  else if (method === 'aiControl.read') need(latticeObject(value, ['paused', 'epoch']) && typeof value.paused === 'boolean' && Number.isInteger(value.epoch) && value.epoch >= 0)
   else if (method === 'turns.read') need(latticeObject(value, ['turns']) && plain(value.turns)
     && Object.values(value.turns).every(state => ['working', 'idle', 'unknown'].includes(state)))
   // Epoch ms a Bot's last turn ended in this body process; null = unknown (README L15 post-turn cooldown).

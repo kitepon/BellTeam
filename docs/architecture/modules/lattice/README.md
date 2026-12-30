@@ -74,7 +74,7 @@ flowchart LR
     API["src/lattice/http-api.mjs (Flora)<br/>GET /api/lattice/charts<br/>GET /api/lattice/charts/:id<br/>GET /api/lattice/charts/:id/events<br/>GET, PUT /api/lattice/charts/:id/reminders (Owner)<br/>GET /api/lattice/blockers<br/>POST /api/lattice/charts/:id/unblock (Owner, unblock only)"]
     Facade["lattice facade (Molly)<br/>SSE subscribers per chart,<br/>refresh timer,<br/>write lanes: one per project + shared"]
     ReminderStore["BellTeam chart reminder settings<br/>state/lattice-reminders.json"]
-    Effects["effect handlers (Molly):<br/>members.list, messages.send, turns.read, claude.load,<br/>reminders.read, schedules.read (+ pw-* rows, L30),<br/>processWaits.taskEnded (L30), schedules.selfRemoved (L26), approvals.openCards (L28b), decisions.file, decisions.read"]
+    Effects["effect handlers (Molly):<br/>members.list, messages.send, turns.read, claude.load,<br/>reminders.read, schedules.read (+ pw-* rows, L30), aiControl.read (AI stop),<br/>processWaits.taskEnded (L30), schedules.selfRemoved (L26), approvals.openCards (L28b), decisions.file, decisions.read"]
     ABox["Approval Box connector /connector/v1<br/>(Nayuta; body connection)"]
     Msg["messenger.sendmessage<br/>(public send path; wakes the seat)"]
     PChan["createLatticeParentChannel (Flora)"]
@@ -286,7 +286,7 @@ A code chart is bound to its product repo so that Lattice's conflict check (`tod
 
 ## AI stop (chart prompts while all AI is stopped)
 
-Status: design for audit (bellteam/bug-paused-once-schedules-20261231). Not implemented.
+Status (bellteam/bug-paused-once-schedules-20261231; audit a2 conditional PASS): this module's side (child and protocol) is implemented. The Body side of S1 / S2 (Molly) and S3 (N102) are separate tasks of that plan; until a Body answers S1, today's behaviour holds.
 
 Cause (read at BellTeam 744f7a373). `AiControl.paused` (`src/ai-control.mjs`) is not seen by this module. The sweep keeps running; a stopped Bot reads `idle`, so it is prompted. The send goes to `DurableMessageReceipts`, which `direct-receipt-assembly.mjs` builds without `requireAccess`/`admitWork`: it saves the row `queued` and the drain waits for resume. `queued` counts as accepted here, so the same prompt is added again every 15 minutes (`AGAIN_MIN`). Accepting while stopped is how Owner and Bot messages are kept, so the receipt rule stays; this module stops asking.
 
@@ -294,11 +294,11 @@ Cause (read at BellTeam 744f7a373). `AiControl.paused` (`src/ai-control.mjs`) is
 
 | Port | Caller -> provider | Input | Output | State owner | Failure |
 | --- | --- | --- | --- | --- | --- |
-| S1 `aiControl.read` (new effect) | child nudge / deliver -> Body (`createLatticeEffects`, wired by Molly) | `{}` | `{paused}` = `AiControl.paused` | `AiControl` | an older Body refuses it: read as not stopped (today's behaviour) |
-| S2 `messages.send` (same port) | child -> Body | adds `repeatable: true` when every line is re-made by a later sweep (own tasks, audit_pending, process waits; no news, reassign or notice line) | while `paused`: `{delivery: 'stopped', deliveryId: null}`, nothing saved. `paused` is read at each send | Body | `stopped` is not in the accepted set: every caller keeps its record unadvanced |
+| S1 `aiControl.read` (new effect) | child nudge / deliver -> Body (`createLatticeEffects`, wired by Molly) | `{}` | `{paused, epoch}` = `AiControl.paused`, `AiControl.pauseEpoch` | `AiControl` | an older Body refuses it: read as not stopped (today's behaviour) |
+| S2 `messages.send` (same port) | child -> Body | adds `repeatable: true` when every line is re-made by a later sweep (own tasks, audit_pending, process waits; no news, reassign or notice line), only after S1 answered (an older Body rejects the key); late answers carry none and are never answered `stopped` | while `paused`: `{delivery: 'stopped', deliveryId: null}`, nothing saved. `paused` is read at each send | Body | `stopped` is not in the accepted set: every caller keeps its record unadvanced |
 | S3 settle repeatable rows (new, conversation durable receipt) | resume (`AiControl` `beforeResume`) -> receipts | none | every `queued` row marked `repeatable` becomes `stopped` before the first drain | direct log | logged; resume goes on (a failed settle never keeps AI stopped) |
 
-The late answer of a seat's own write (`onLate`) is a result, not a chart prompt: it keeps today's path.
+The late answer of a seat's own write (`onLate`) is a result, not a chart prompt: it keeps today's path. `clones.dispatch` starts nothing while paused (`{spawnedCloneId: null}`). S3 serializes each row through the receipts' `claims` and re-reads it as `queued` before closing it, so an attempt still in flight cannot write `queued` over `stopped`.
 
 ```mermaid
 flowchart LR
@@ -339,16 +339,16 @@ sequenceDiagram
 | State | Event | Next | What happens |
 | --- | --- | --- | --- |
 | running | sweep tick | running | today's sweep |
-| running | stop | stopped | nothing from this module; `again` / `promptedAt` kept |
-| stopped | sweep tick | stopped | S1 true: return zero counters; no send, no filing, no record write |
+| running | stop | stopped | nothing from this module; `promptedAt` kept |
+| stopped | sweep tick | stopped | S1 true: `again` cleared; return zero counters; no send, no filing, no record write |
 | stopped | a chart notice is due (Owner write during the stop) | stopped | send answers `stopped`; the chart is added to `unvisited`, notice stays unacked |
 | stopped | child or Body restart | stopped | stop is persisted by `AiControl`; `deliver` lists nothing and puts every chart in `unvisited` |
-| stop arrives mid-tick | next send of that tick | stopped | S2 answers `stopped`; news, reassign and notice records are not advanced |
+| stop arrives mid-tick | next send of that tick | stopped | S2 answers `stopped`; `again`, news, reassign and notice records are not advanced; the tick ends there (no clone step) |
 | stop arrives after S2 passed, before the row is saved | resume | running | the row is `queued`: S3 closes it if repeatable, else delivered once |
 | stopped, repeatable prompt queued before the stop | resume | running | S3 closes it; the sweep makes the current one |
 | stopped, prompt with news / reassign / notice queued before the stop | resume | running | delivered once: it is not made again |
 | stopped | resume fails (`AI_CONTROL_SAVE_FAILED`) | stopped | rows S3 already closed are re-made by the sweep after a later resume |
-| stopped | resume | running | next tick (<= 60 s) sends each idle Bot one prompt of the current state, then drains `unvisited`. A stop shorter than the Bot's repeat window (<= 15 min) waits for that window |
+| stopped | resume | running | next tick (<= 60 s) drains `unvisited` and sends each idle Bot one prompt of the current state. A new `epoch` clears `again`, so a stop no tick saw does not leave a Bot inside its repeat window |
 | stopped | second stop request | stopped | no change |
 
 Way out of every state: the Owner's resume. No timer and no stored state is added here.
