@@ -7,6 +7,7 @@ import { isAbsolute, join, posix, relative, resolve, win32 } from 'node:path'
 import { normalizeSchedule, scheduleDeadline, scheduleDocument, validateScheduleTurn } from './schedule-definition.mjs'
 import { validateAvatar } from './avatar-value.mjs'
 import { exists, writeAtomic } from './json-file.mjs'
+import { antigravityModelId } from './antigravity-model-id.mjs'
 export { normalizeSchedule, scheduleDocument } from './schedule-definition.mjs'
 export { validateAvatar } from './avatar-value.mjs'
 export { exists, writeAtomic } from './json-file.mjs'
@@ -943,8 +944,12 @@ function normalizeProfile(value) {
   const assignment = typeof value.assignment === 'string' ? value.assignment.trim() : typeof value.position === 'string' ? value.position.trim() : ''
   const jobTitleId = typeof value.jobTitleId === 'string' ? value.jobTitleId : null
   const role = typeof value.role === 'string' && value.role.length > 0 ? value.role : legacy.role
-  const model = typeof value.model === 'string' ? value.model.trim() : ''
-  const reasoningEffort = typeof value.reasoningEffort === 'string' ? value.reasoningEffort.trim() : ''
+  const stored = {
+    model: typeof value.model === 'string' ? value.model.trim() : '',
+    reasoningEffort: typeof value.reasoningEffort === 'string' ? value.reasoningEffort.trim() : '',
+  }
+  // limit-wait.md "Part 1": reading and saving share this, so only the spelling changes, never the configuration.
+  const { model, reasoningEffort } = value.harness === 'antigravity' ? antigravityModelId(stored.model, stored.reasoningEffort) : stored
   const session = typeof value.session === 'string' && value.session.trim() ? value.session.trim() : value.id
   if (!name || name.length > 100) throw new Error('BOT_NAME_INVALID')
   if (assignment.length > 100) throw new Error('BOT_ASSIGNMENT_INVALID')

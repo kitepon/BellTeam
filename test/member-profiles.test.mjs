@@ -211,6 +211,23 @@ test('Bot responses carry modelLabel for the configured and fallback model only 
   assert.equal(Object.hasOwn((await call('GET', '/api/bots')).bots[0].activeFallback, 'modelLabel'), false)
 })
 
+test('Bot responses carry limitWait only while the member waits for a limit', async () => {
+  const bot = { id: 'bot-a', name: 'Synthetic', harness: 'claude', model: 'opus' }
+  const bots = new Map([[bot.id, bot]])
+  let wait = { resetAt: '2026-12-30T12:00:00.000Z' }
+  const transport = { runningBots: async () => new Set(), limitWait: () => wait }
+  const api = createMemberProfileApi({ bots, transport, administration: {}, store: {}, sources: async () => [] })
+  const call = async path => {
+    let body
+    await api({ method: 'GET', headers: {} }, { writeHead() {}, end(value) { body = value } }, new URL('http://synthetic' + path))
+    return JSON.parse(body)
+  }
+  const both = async () => [(await call('/api/bots')).bots[0], (await call('/api/bots/bot-a')).bot]
+  for (const value of await both()) assert.deepEqual(value.limitWait, wait)
+  wait = null
+  for (const value of await both()) assert.equal(Object.hasOwn(value, 'limitWait'), false)
+})
+
 test('GET /api/bots/:id?avatar=omit stays under 20 KB with production-sized avatars; the default is unchanged (F99)', async () => {
   const image = 'data:image/png;base64,' + 'A'.repeat(250_000)
   const bot = { id: 'bot-a', name: 'Synthetic', profileText: 'プ'.repeat(600), personality: 'せ'.repeat(600), speechStyle: 'く'.repeat(600), role: 'や'.repeat(600),

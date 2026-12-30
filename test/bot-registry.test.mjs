@@ -26,7 +26,7 @@ async function fixture() {
     models: { forHarness: async harness => ({ efforts: {
       claude: ['low', 'medium', 'high', 'xhigh', 'max', 'ultracode'],
       codex: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
-      grok: ['low', 'medium', 'high', 'xhigh'], cursor: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      grok: ['low', 'medium', 'high', 'xhigh'], antigravity: ['low', 'medium', 'high'], cursor: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
     }[harness] }) },
   })
   await registry.initialize()
@@ -280,6 +280,19 @@ test('Bot作成後に共通設定を同期する', async () => {
   await registry.create({ name: '新規Bot', harness: 'codex' })
 
   assert.deepEqual(changes, [['bot-new']])
+})
+
+test('an old effort-suffixed Antigravity name is read and saved as the family', async () => {
+  const { registry } = await fixture()
+  await registry.create({ name: 'Old name', harness: 'antigravity', model: 'gemini-4-neon-high' })
+  const spelled = () => [registry.get('bot-b').model, registry.get('bot-b').reasoningEffort]
+  assert.deepEqual(spelled(), ['gemini-4-neon', 'high'])
+  await registry.update('bot-b', { model: 'gemini-4-neon-low' })
+  assert.deepEqual(spelled(), ['gemini-4-neon', 'high'], 'the saved effort wins over the suffix')
+  await registry.refresh()
+  assert.deepEqual(spelled(), ['gemini-4-neon', 'high'])
+  await registry.update('bot-b', { harness: 'codex', model: 'gpt-x-high', reasoningEffort: '' })
+  assert.deepEqual(spelled(), ['gpt-x-high', ''], 'other harnesses keep the name')
 })
 
 test('Claude, Cursor and Antigravity can be selected as member harnesses', async function supportsMemberHarnesses() {
