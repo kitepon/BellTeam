@@ -341,6 +341,7 @@ final class BellCrashContext: @unchecked Sendable {
     }
 
     /// arm64 only: returning from the handler re-runs the trapping instruction under the default action, so the OS report is unchanged.
+    /// The handler restores the default itself: Darwin ignores SA_RESETHAND for SIGTRAP, and a kept handler spins on the trap forever.
     /// On x86_64 the instruction pointer has already moved past the trap, so returning would skip the crash.
     func installTrapHandler() {
         #if arch(arm64)
@@ -354,10 +355,11 @@ final class BellCrashContext: @unchecked Sendable {
         #endif
         bellTrapTick = UnsafeMutableRawPointer(slots + current).advanced(by: MemoryLayout<Slot>.offset(of: \.trapTick)!).assumingMemoryBound(to: UInt64.self)
         var action = sigaction()
-        action.sa_flags = SA_SIGINFO | SA_RESETHAND
-        // Async-signal-safe: one commpage clock read and one store. Only a hardware trap (si_code > 0) re-runs on return.
-        action.__sigaction_u.__sa_sigaction = { _, info, _ in
-            if let info, info.pointee.si_code > 0 { bellTrapTick?.pointee = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) }
+        action.sa_flags = SA_SIGINFO
+        // Async-signal-safe: signal(), one commpage clock read and one store.
+        action.__sigaction_u.__sa_sigaction = { _, _, _ in
+            signal(SIGTRAP, SIG_DFL)
+            bellTrapTick?.pointee = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
         }
         sigaction(SIGTRAP, &action, nil)
         #endif

@@ -215,7 +215,7 @@ The crash report carries four lines: three fixed words and one number of millise
 ```mermaid
 flowchart TD
   UI["Screens and actions<br/>AppStore / ApprovalsModel / composer"] -->|"note(screen) / note(action) / note(swap), enum only"| Ctx["BellCrashContext<br/>Caches/crash-context.bin (mmap, one slot per run, last 32 runs)"]
-  Trap["SIGTRAP handler (arm64 release, not under a debugger)<br/>hardware trap only: stores the monotonic time; SA_RESETHAND, returns, the trap re-runs"] --> Ctx
+  Trap["SIGTRAP handler (arm64 release, not under a debugger)<br/>restores SIG_DFL itself, stores the monotonic time, returns; the trap re-runs"] --> Ctx
   MK["MetricKit didReceive (next launch or later)<br/>crash diagnostic, metaData.pid"] --> Join["BellDiagnostics.crashLog<br/>newest slot with the same pid (> 0) and app build string"]
   Ctx --> Join
   Join -->|"existing IOS_CRASH record, same code and fingerprint"| Send["send"]
@@ -242,6 +242,8 @@ Ports: `BellCrashContext.note(_:)` (entry, any thread, owns the file); `BellCras
 | (no matching slot) | crash diagnostic | all four lines unknown; the record is sent as today |
 | any | file unreadable or write fails | no lines beyond unknown; nothing else changes |
 | any | simulator, DEBUG | the slot is written; MetricKit is not subscribed and the handler is installed only with `-bellbot-crash-context-trap` |
+
+Darwin ignores `SA_RESETHAND` for SIGTRAP, so the handler restores the default itself; a kept handler re-runs the trap forever and the app freezes instead of crashing.
 
 Check: unit test of `lines(pid:build:)`; a throwaway simulator build that traps on purpose with fake data, then on relaunch composes the record from the trapped pid and posts it to a local fixture server. MetricKit delivery itself is not exercised.
 
