@@ -41,7 +41,7 @@ export function snapshotReply(id, source, quote = null) {
   const cut = chars => ({ text: chars.slice(0, QUOTE_MAX).join(''), ...(chars.length > QUOTE_MAX ? { truncated: true } : {}) })
   if (!source) return quote ? { id, available: false, part: true, ...cut(lines(quote.text)) } : { id, available: false }
   const range = quote ? locateQuote(source.text, quote) : null
-  return { id, available: true, sender: { id: source.sender.id, name: source.sender.name ?? source.sender.id }, at: source.at,
+  return { id, available: true, sender: { id: source.sender.id, name: source.sender.name ?? source.sender.id, ...(source.sender.clone ? { clone: source.sender.clone } : {}) }, at: source.at,
     ...cut(lines(quote ? quote.text : source.text ?? '')), ...(source.image === true && !quote ? { image: true } : {}),
     ...(quote ? { part: true, ...(range ? { range } : {}) } : {}) }
 }

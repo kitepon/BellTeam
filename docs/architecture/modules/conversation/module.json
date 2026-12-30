@@ -236,6 +236,7 @@
     "test/page-card-window.test.mjs",
     "test/quote-plain.test.mjs",
     "test/reply-reference.test.mjs",
+    "test/clone-mark.test.mjs",
     "test/retained-conversation-error-wire.test.mjs",
     "test/room-fan-in.test.mjs",
     "test/room-messenger.test.mjs",

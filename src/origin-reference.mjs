@@ -77,7 +77,7 @@ function savedImages(record) {
 // A room message row as the source of a forward (the module's RoomHistory and the body's room facade share this).
 export const roomForwardSource = record => record != null && typeof record.sender?.id === 'string' && typeof record.message === 'string'
   && (record.schema === undefined || record.schema === 'bellteam.room-message.v1')
-  ? { sender: { id: record.sender.id, name: record.sender.name }, at: record.at, text: contentOf(record),
+  ? { sender: { id: record.sender.id, name: record.sender.name, ...(record.sender.clone ? { clone: record.sender.clone } : {}) }, at: record.at, text: contentOf(record),
     imageAssets: savedImages(record), fileAssets: record.file_assets ?? [], origin: record.origin } : null
 
 const ORIGIN_CODES = ['ORIGIN_INVALID', 'FORWARD_SOURCE_NOT_FOUND', 'FILE_NOT_SUPPORTED', 'FILES_INVALID', 'FILE_TOO_LARGE', 'TOO_MANY_FILES',
@@ -117,7 +117,7 @@ export function composeOrigin({ comment = '', forward, share, source = null }) {
   const remark = comment.trim() ? comment : ''
   let content, origin
   if (forward) {
-    const from = source.origin?.kind === 'forward' ? source.origin.from : { id: source.sender.id, name: source.sender.name ?? source.sender.id }
+    const from = source.origin?.kind === 'forward' ? source.origin.from : { id: source.sender.id, name: source.sender.name ?? source.sender.id, ...(source.sender.clone ? { clone: source.sender.clone } : {}) }
     content = source.text
     origin = { kind: 'forward', from, at: source.origin?.kind === 'forward' ? source.origin.at : source.at }
   } else {
