@@ -85,7 +85,12 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     createProjectsRetention({ bots: () => [...bots.values()].map(({ id, project }) => ({ id, project })) }), createTranscriptsRetention({ root, home, aiterm: { call: (...args) => transport.client.call(...args) } }),
     ...services.lattice ? [createLatticeRetention({ root, port: services.lattice.retention })] : [],
     ...services.authMediationRetention ? [createAuditRetention({ port: services.authMediationRetention })] : []],
-    notify: reason => services.messenger.sendmessage({ from: 'scheduler', target: 'user', message: `古いデータの整理が止まっています。何も消していません。理由: ${RETENTION_REASONS[reason]}。ただし認証の監査記録は90日で消えます。` }) }) }
+    notify: reason => {
+      // The Owner reads Bot conversations only, so the notice goes out as the first Bot's (as a failed schedule's does), inside the scheduler context.
+      const from = [...bots.values()][0]?.id
+      if (!from) throw Object.assign(new Error('RETENTION_NOTICE_NO_BOT'), { code: 'RETENTION_NOTICE_NO_BOT' })
+      return services.noticeMessenger.sendmessage({ from, target: 'user', message: `BellTeamからのお知らせ: 古いデータの整理が止まっています。何も消していません。理由: ${RETENTION_REASONS[reason]}。ただし認証の監査記録は90日で消えます。` })
+    } }) }
   retention.restoreWorkFolder = (botId, name) => workFolders.restore(botId, name, retentionDestinations)
   const serverOptions = {
     retention,

@@ -403,6 +403,7 @@
     "test/runtime-exec.test.mjs",
     "test/runtime-home.test.mjs",
     "test/retention.test.mjs",
+    "test/retention-blocked-notice.test.mjs",
     "test/retention-lattice.test.mjs",
     "test/retention-projects.test.mjs",
     "test/retention-transcripts.test.mjs",

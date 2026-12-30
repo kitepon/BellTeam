@@ -30,7 +30,7 @@ flowchart LR
 
 - `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Days: 7, 14, 30, 90, 180, 365 or never.
 - A file that cannot be read: the run is skipped and reported; saving replaces it. The choice may have been `move`.
-- `move` with a destination that is not usable (never signed in, unreachable, full, refused): nothing is deleted, the Owner is told once with the reason, the next day retries.
+- `move` with a destination that is not usable (never signed in, unreachable, full, refused): nothing is deleted, the Owner is told once with the reason, the next day retries. The notice is a row from the first registered Bot to the Owner, prefixed `BellTeamからのお知らせ:`, sent in the scheduler conversation context (the Owner reads Bot conversations only; like any such row it pushes and appears in that Bot's rooms). With no Bot it is not marked told and the next run tries again.
 - The Owner's install is written as `move`, NAS, before the first release with the run is swapped in; nothing is deleted there until the NAS answers.
 
 ## The run
