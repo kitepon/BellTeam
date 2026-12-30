@@ -47,6 +47,8 @@ flowchart LR
 
 - A clone turn row is the existing interim record (`bellteam.interim-word.v1`, `kind:'answer'` for the answer) with `from_seat:{kind:'clone', clone_id, number?}`, `from_identity` (the Bot's identity at write time, for the label), `group_id` = `turnId`, and `at` = the caller's `at` (a retried record keeps its place). No new record schema. The validator accepts `number` before any writer emits it.
 - `display()` sets on drawn clone `interimItem` / `messageItem` rows (so the 1-on-1 page and `RoomFanIn` -> `withSender` both keep it) `sender:{id:<botId>, name:'<BotName>（分身<N>）'}`. `id` stays the Bot so avatars resolve. Without `number` (older rows): `<BotName>（分身）`.
+- `sender.name` and `peerName` keep the Japanese `（分身N）` form: older apps draw them as they are, and the text a Bot reads is built from them. Current apps do not draw that form; they build the name themselves ([Apps](#apps-apple--windows--linux--android-each-app-owner), "Speaker name").
+- Two saved copies of a name carry no seat today, so they gain one optional field, `clone: {number?}`: `reply_to.sender` and `origin.from` (a forward keeps the first author's `from`, `clone` included). Conversation sets it when the reply or forward is saved, whenever the source row has a clone `from_seat` that belongs to the named member (incoming clone row, clone turn row, received peer row), in the 1-on-1 and room sources alike. `name` stays as it is today. The validator accepts `clone` before any writer emits it, as with `number`.
 - An Owner row to a clone keeps `to_seat`. `number` is stamped onto `to_seat` once, at receipt write time (`DurableMessageReceipts.receive`, from the Body's active-clone cache; absent if unknown), so "→ 分身N" survives fold and restart with no read-time call.
 - One final bubble per turn: `onCloneWords` carries only text before the answer. `seat-clones` calls `recordCloneTurn` one at a time per clone, in order; it drops words that arrive after the turn's answer, and skips the answer when it is identical to the turn's last words (those are then the final bubble).
 - Rooms get the rows through `RoomFanIn` like any row of the member. No room schema change.
@@ -68,7 +70,20 @@ Scope: the center chat pane only. The right pane (Workspace / Bot pane) stays ex
 3. A selected clone that disappears from `clones` returns the tab to All before the next send. A folded clone has no tab; its rows stay in All.
 4. Rooms: the existing target picker lists, under each member, its active clones as `<BotName>（分身N）`; no tabs and no filter in rooms.
 
-Old apps: ignore the new fields, show clone rows under the Bot's name.
+5. **Speaker name.** Wherever a clone is named, the app builds "member name + its own translated clone label with the number" from the fields below. The member name is the one in the app's member list for that id. If the member is not in the list, draw the server's name as it is. Without a `number`, use the unnumbered label.
+
+| Place | Row is a clone's when | Member id | Number | Server change |
+| --- | --- | --- | --- | --- |
+| message row (1-on-1, room) | `from_seat.kind === 'clone'`, `direction: 'incoming'` | `sender.id` | `from_seat.number` | none |
+| interim row (1-on-1, room) | same | `sender.id` | `from_seat.number` | none |
+| peer row from another Bot's clone | `from_seat.kind === 'clone'`, `direction: 'received'` | `peer` | `from_seat.number` | none |
+| reply quote | `reply_to.sender.clone` present | `reply_to.sender.id` | `reply_to.sender.clone.number` | add `clone` |
+| forward header | `origin.from.clone` present | `origin.from.id` | `origin.from.clone.number` | add `clone` |
+| notification the app builds from the list's newest row (`recent`) | the message row rule, on `recent` | `recent.sender.id` | `recent.from_seat.number` | none (the app reads `from_seat` there too) |
+
+A reply composer that quotes a clone row uses the same built name. Push notifications need nothing: the server titles them with the plain member name. A reply or forward saved before `clone` existed keeps its Japanese name; apps do not parse names.
+
+Old apps: ignore the new fields, show the server's names as before.
 
 ## Log filter (`seat`)
 
@@ -118,7 +133,7 @@ Clone tool lines, question and approval cards are not shown (a clone has no stre
 
 | Work | Owner |
 | --- | --- |
-| `recordCloneTurn`, row label, `clone_id` / room address, `seat` filter | N102 |
+| `recordCloneTurn`, row label, `clone` on reply quote and forward origin, `clone_id` / room address, `seat` filter | N102 |
 | number, record call with retry, words forwarding, addressable clone list | Blue |
 | clone words | Kiro |
 | `/api/bots` field | members owner |
