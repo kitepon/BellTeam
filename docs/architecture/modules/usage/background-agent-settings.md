@@ -33,11 +33,15 @@ stateDiagram-v2
   Validate --> Kept: same selection (no probe)
   Validate --> Probe: changed, listed model and effort
   Probe --> Refused: execution answers refused=true
-  Probe --> Saved: refused=false (answered, failed for another reason, or 30 s passed)
+  Probe --> Saved: refused=false (answered, failed for another reason, effect missing, or 20 s passed)
   Refused --> [*]: 400 BACKGROUND_AGENT_MODEL_UNAVAILABLE, previous selection kept
   Saved --> [*]: 200
+  Saved --> Notice: a real run of this revision is refused
+  Notice --> Saved: a run succeeds, or a new selection
 ```
 
-Closed parent effect `backgroundAgent.probe({harness,model,reasoningEffort})` (only under `settings.updateBackgroundAgent`, equal to its input) returns `{refused:boolean}`. The parent asks execution's `backgroundSummary.refused(selection)`: for cursor only, one run on a fixed short text with no user data (purpose `work`, shares the two-process pool), true only for `BACKGROUND_SUMMARY_MODEL_UNAVAILABLE`; every other outcome, a closed worker or paused AI is false. It touches no summary record. usage aborts it after 30 s: a refusal took about 7 s, and the first cursor run adds about 16 s of plugin download (Kiro), so a slower run can still save a refused model. Protection: a working selection is not overwritten by one that can never write. No state is kept, so every later PATCH probes afresh and any other model can be saved. Limit: a plan change after saving is not detected here.
+Closed parent effect `backgroundAgent.probe({harness,model,reasoningEffort})` (only under `settings.updateBackgroundAgent`, equal to its input) returns `{refused:boolean}`. The parent effect owns the limit: it passes `AbortSignal.timeout(20000)` (pool wait included) to execution's `backgroundSummary.refused(selection,{signal})` and answers false when it fires, so the CLI process ends too. 20 s because Windows cancels the whole PATCH at 30 s. execution runs cursor only, once, on a fixed short text with no user data, and is true only for `BACKGROUND_SUMMARY_MODEL_UNAVAILABLE`. A probe that is missing, rejected (older parent) or failing counts as not refused. Protection: a working selection is not overwritten by one that can never write. No state is kept, so every later PATCH probes afresh.
+
+A probe can miss (first cursor run about 23 s, full pool, plan change after saving), so real runs are reported too: execution exposes `backgroundSummary.refusedRevision()` (memory only, read-only; null after a successful run or a new selection), integration passes `backgroundSummary` to the usage HTTP API, and `GET /api/settings` adds the existing string field `backgroundAgentNotice` while that revision is the saved one. iOS, Windows and Linux already show it.
 
 要約未設定はnull/nullで起動0、設定保存200は要約生成や一覧反映の成功と区別する。資格不足・実行非対応と自動生成のcurrentWork投影はキロ正本を参照する。UI三項目/候補の保持・保存失敗時のGET・revision競合をWeb/Apple/Windowsが同じ契約で扱う。
