@@ -3,6 +3,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createCdpSidecarDriver } from '../src/browser/drivers.mjs'
 import { runSiteLogin } from '../src/browser/site-login.mjs'
+import { createAuthCore } from '../src/auth-mediation/core.mjs'
+import { createItemCache } from '../src/auth-mediation/items.mjs'
+import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
+import { createAuthMediationSeatBrowserLogin } from '../src/auth-mediation-facade.mjs'
+import { validateAuthMediationRequest, validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
 import { chromiumRelay, findChromium, startChromium, startStack } from './fixtures/browser/cdp-harness.mjs'
 
 const binary = findChromium()
@@ -187,4 +192,34 @@ run('only the own per_bot session on an https page is accepted', async t => {
   await assert.rejects(e.browser.signIn({ botId: 'bot-a', sessionId: id, login: 'Bad Name' }), { code: 'BROWSER_SIGN_IN_INVALID' })
   const shared = (await e.browser.openSession({ actorKind: 'bot', botId: 'bot-a', url: ORIGIN, profileMode: 'shared' })).sessionId
   await assert.rejects(e.signIn(shared), { code: 'BROWSER_SIGN_IN_UNSUPPORTED' })
+})
+
+// The real chain with a throwaway item: engine -> facade port -> IPC validators -> auth-mediation core -> the item.
+const realPort = (lines) => {
+  const fields = { username: CREDS.username, password: CREDS.password, allowed_origin: ORIGIN, account_scope: 'seat-browser-login' }
+  const policy = { ...emptyPolicy(), vault: 'v', bots: { 'bot-a': { grants: [{ command: 'browser-login example' }] } } }
+  const core = createAuthCore({ store: { read: async () => structuredClone(policy), write: async () => {} }, audit: line => lines.push(line), roots: () => ({ 'bot-a': '/srv/bellteam/bots/bot-a' }),
+    items: createItemCache({ runOp: async () => ({ code: 0, stderr: '', stdout: JSON.stringify({ fields: Object.entries(fields).map(([label, value]) => ({ id: label, label, value })) }) }) }) })
+  return createAuthMediationSeatBrowserLogin({ controller: { request: async (method, params) => {
+    assert.equal(method, 'browserLogin.acquireForBot')
+    validateAuthMediationRequest(method, params, { generation: 'g' })
+    const answer = await core.browserLoginForBot(params)
+    validateAuthMediationResult(method, answer)
+    return answer
+  } } }).seatBrowserLogin
+}
+
+run('real chain: the granted Bot passes the form; another login is denied; no value in the result or the audit', async t => {
+  const lines = []
+  const e = await setup(t, { '/sign_in': form('/done', EMAIL + PASS), '/done': '=>/home' }, { creds: realPort(lines) })
+  const id = await e.open('/sign_in')
+  const result = await e.signIn(id)
+  assert.deepEqual(result, { sessionId: id, status: 'form_passed' })
+  assert.match(e.posts[0], /seat-user/u)
+  await e.noLeak(result, id)
+  for (const value of VALUES) assert.ok(!JSON.stringify(lines).includes(value))
+  await e.intercept(e.tabs[0])
+  await e.tabs[0].send('Page.navigate', { url: ORIGIN + '/sign_in' })
+  await new Promise(r => setTimeout(r, 1000))
+  assert.deepEqual(await e.browser.signIn({ botId: 'bot-a', sessionId: id, login: 'other' }), { sessionId: id, status: 'denied' })
 })
