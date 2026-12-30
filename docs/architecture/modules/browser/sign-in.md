@@ -35,7 +35,8 @@ The values are typed in a **new tab that belongs to no session**. No seat tool c
 4. Success: check that the URL holds neither the password nor the code, in the raw, percent-encoded and decoded forms (a form sent with GET). If the top document is still one that received a value (same `loaderId`: a single-page site hides the form instead of leaving it), load its URL again through `about:blank` and require that no login field comes back. Then `Page.resetNavigationHistory` and adopt the tab.
 5. Every other end: close the new tab. Typed fields, the show-password state and history go with it. The old tab never received a value. A popup opened by the new tab belongs to no session; it is closed before adoption and on every other end.
 6. A module answer that arrives after the 90 s limit, after the session closed or after a handoff was opened is dropped, never typed.
-7. `timeout` or `failed` after the password was submitted: the account may already be signed in. The old tab is reloaded before the handoff, and the answer and the handoff text say so (`mayBeSignedIn: true`).
+7. The 15 s and 1 s-per-read limits are on the clock (an evaluation hangs while a navigation waits for the server). A submit whose document, XHR or fetch request is still unanswered at the limit is `timeout`, not `rejected`.
+8. `timeout` or `failed` after the password was submitted: the account may already be signed in. The old tab is reloaded before the handoff, and the answer and the handoff text say so (`mayBeSignedIn: true`).
 
 Adoption order, so the session never falls back to another tab:
 

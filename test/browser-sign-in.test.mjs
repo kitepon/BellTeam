@@ -37,6 +37,7 @@ async function setup(t, pages, { creds = async () => CREDS, seatLogin } = {}) {
       if (request.method === 'POST') posts.push(request.postData ?? '')
       const page = pages[url.pathname]
       const out = typeof page === 'function' ? page({ url, request }) : page
+      if (out === null) return // never answered
       const redirect = out?.startsWith?.('=>')
       void cdp.send('Fetch.fulfillRequest', { requestId, responseCode: redirect ? 303 : 200,
         responseHeaders: redirect ? [{ name: 'location', value: out.slice(2) }] : [{ name: 'content-type', value: 'text/html' }],
@@ -130,6 +131,21 @@ for (const [name, pages, reason] of [
     assert.equal(e.browser.listSessions()[0].currentUrl, before)
     assert.equal((await e.signIn(id)).status, 'waiting_for_owner')
     await e.noLeak(result, id)
+  })
+}
+
+for (const [name, pages] of [
+  ['a navigation', { '/sign_in': form('/slow', EMAIL + PASS), '/slow': ({ request }) => request.method === 'POST' ? null : HOME }],
+  ['a script request', { '/sign_in': form('/x', EMAIL + PASS).replace('<form', '<form onsubmit="event.preventDefault(); fetch(\'/api\', { method: \'POST\' })"'), '/api': () => null }],
+]) {
+  run(`a submit left unanswered (${name}) is a timeout on the clock that says the account may be signed in`, async t => {
+    const e = await setup(t, pages)
+    const id = await e.open('/sign_in')
+    const started = Date.now()
+    const result = await e.signIn(id)
+    assert.deepEqual([result.status, result.reason, result.mayBeSignedIn], ['handoff', 'timeout', true])
+    assert.ok(Date.now() - started < 15_000)
+    await e.noLeak(result)
   })
 }
 
