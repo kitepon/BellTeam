@@ -13,6 +13,7 @@
     "durable-messages",
     "fork-inquiry",
     "conversation-read-arm",
+    "loop-stall-log",
     "reply-reference",
     "seatStream (cursor, ingest)",
     "call-bridge delivery (/v0/directory, /v0/deliver)"
@@ -236,6 +237,7 @@
     "test/page-card-window.test.mjs",
     "test/quote-plain.test.mjs",
     "test/reply-reference.test.mjs",
+    "test/clone-mark.test.mjs",
     "test/retained-conversation-error-wire.test.mjs",
     "test/room-fan-in.test.mjs",
     "test/room-messenger.test.mjs",

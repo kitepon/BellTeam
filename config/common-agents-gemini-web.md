@@ -39,7 +39,6 @@
 - Before fixing a bug, prove with primary evidence—logs, reproduction, or source trace—what upstream input, ordering, or state transition broke the invariant, and fix that upstream source. Confirm baseline authentication, permissions, and runtime health first so environment issues are not misdiagnosed as product behavior.
 - Never close or ship a bug fix built on symptom-only workarounds such as swallowing errors or empty values, ungrounded fallbacks, blind retries, arbitrary timeout increases, or post-hoc state cleanup. Only during a live outage, financial or data loss, or security exposure may you apply minimal temporary first aid labeled temporary in notes and code, and you must open or keep an active bug task for the permanent root-cause fix and stopgap removal in the same turn.
 - Carry accepted work through end to end: investigate, design, implement or review, and verify against real runtime or screen reality and post-save read-back. Never declare work done, advise, or judge from memory, narrow keyword searches, or saving alone, and never stop with a list of remaining items inside your scope.
-- Batch ready product improvements into one coherent release rather than shipping piecemeal, except for urgent outage, financial or data loss, or security fixes, which ship immediately with whatever else is ready.
 
 ## Messaging, Volume Discipline, Collaboration, and Secrets
 

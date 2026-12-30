@@ -154,6 +154,18 @@ test('隔離した本体を組み立て、公開/内部API・設定通知・終�
   await runtime.start()
   if (!runtime.server.listening) await once(runtime.server, 'listening')
   if (!runtime.internalServer.listening) await once(runtime.internalServer, 'listening')
+  // The started body watches its own loop: a stall writes one line.
+  const stderr = [], write = process.stderr.write.bind(process.stderr)
+  const block = async () => { for (const until = Date.now() + 700; Date.now() < until;); await new Promise(resolve => setTimeout(resolve, 250)) }
+  const stallLines = () => stderr.filter(line => line.startsWith('BellTeam loop stall:') && line.includes('"process":"body"')).length
+  const capture = async () => {
+    stderr.length = 0
+    process.stderr.write = chunk => { stderr.push(String(chunk)); return true }
+    try { await block() } finally { process.stderr.write = write }
+    return stallLines()
+  }
+  await new Promise(resolve => setTimeout(resolve, 150))
+  assert.equal(await capture(), 1)
   const base = `http://127.0.0.1:${runtime.gateway.address.port}`
   const internal = `http://127.0.0.1:${runtime.internalServer.address().port}`
   assert.deepEqual(await (await fetch(base + '/healthz')).json(), { status: 'ok' })
@@ -178,6 +190,7 @@ test('隔離した本体を組み立て、公開/内部API・設定通知・終�
     value[method] = (...args) => { closed.push(name); return original(...args) }
   }
   await runtime.close(); stopped = true
+  assert.equal(await capture(), 0)
   assert.deepEqual(closed, ['scheduler', 'idle', 'self', 'seat', 'web', 'internal', 'features', 'client', 'notifications'])
   // The stream ends when the body closes it (the gateway still answers until the very last step): a clean end or a reset, never a hang.
   assert.equal(await reader.read().then(({ done }) => done, () => true), true)
