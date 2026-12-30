@@ -1,8 +1,9 @@
 import { createHmac } from 'node:crypto'
 
-// Browser login (README F27): the credential for one fixed origin, for the BellTeam built-in browser only.
+// Browser login (README F27, F29): the credential for one fixed origin, for the BellTeam built-in browser only.
 // The item is "browser-login <name>" with lower-case fields username, password, allowed_origin, account_scope and an optional totp_secret (raw Base32, or an otpauth://totp/... URI; a native 1Password One-Time Password field of any label counts as totp_secret).
 export const BROWSER_CALLER = 'internal:bellteam-browser', BROWSER_SCOPE = 'internal-browser-autologin-only'
+export const SEAT_LOGIN_SCOPE = 'seat-browser-login' // F29: a login a Bot's own grant may use; the Google auto-login items never carry it
 export const BROWSER_ITEM = /^browser-login [a-z0-9][a-z0-9._-]{0,63}$/u
 export const BROWSER_ORIGIN = /^https:\/\/[a-z0-9.-]{1,253}(?::\d{1,5})?$/u
 

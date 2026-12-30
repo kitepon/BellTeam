@@ -13,7 +13,7 @@ import { sshIdentity, sshSign } from './sshkey.mjs'
 import { sendMail } from './mail.mjs'
 import { createPublicKey } from 'node:crypto'
 import { createDirectEntry, entryKey, validEntry } from './direct-entry.mjs'
-import { BROWSER_CALLER, BROWSER_ITEM, BROWSER_ORIGIN, BROWSER_SCOPE, totpCode } from './browser-login.mjs'
+import { BROWSER_CALLER, BROWSER_ITEM, BROWSER_ORIGIN, BROWSER_SCOPE, SEAT_LOGIN_SCOPE, totpCode } from './browser-login.mjs'
 import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.mjs'
 
 const NOT_REGISTERED = 'This command is not registered.'
@@ -61,6 +61,8 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (request.via === 'mcp' && !(await insideProject(request.cwd, (await roots())[request.botId], realpath))) {
       record(rec, 'denied'); return { outcome: 'denied', error: 'The working folder is outside your project.' }
     }
+    // A browser-login grant opens the browser methods only (F29): through exec it would hand out upper-case, file: or ssh-key fields of the login item.
+    if (BROWSER_ITEM.test(name)) { record(rec, 'denied'); return { outcome: 'denied', error: REFUSALS.denied } }
     const verdict = authorize(policy, caller, name, request.cwd, at.getTime())
     if (verdict !== 'granted') {
       if (verdict === 'stopped') items.flush(name)
@@ -132,19 +134,22 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     try { const data = request.action === 'sign' ? signData(found.fields, request.data) : request.action === 'sign-digest' ? signDigest(found.fields, request.data) : request.action === 'ssh-identity' ? sshIdentity(found.fields) : request.action === 'ssh-sign' ? sshSign(found.fields, request.data, request.flags) : useKey(request.action, found.fields, request.data, request.aad ?? ''); record(rec, 'granted', { cache }); return { request_id, outcome: 'granted', data } }
     catch { record(rec, 'error', { cache }); return { request_id, outcome: 'error', error: `Cannot ${request.action}.` } }
   }
-  // Browser login (F27): the credential of one fixed origin for the built-in browser. The caller is fixed here (the child's IPC is private to the body; no seat transport maps to this method);
-  // the grant is Sakura's unit grant "internal:bellteam-browser" for the item. Fails closed on any mismatch; only username, password and a computed TOTP code leave, never totp_secret.
-  async function browserLogin(request) {
+  // Browser login: the credential of one fixed origin for the built-in browser. The child's IPC is private to the body and no seat transport maps to these methods.
+  // F27 (Google auto-login): the caller is fixed to "internal:bellteam-browser" (Sakura's unit grant). F29: the Bot the body authenticated, with that Bot's own grant, and a different account_scope.
+  // Fails closed on any mismatch; only username, password and a computed TOTP code leave, never totp_secret.
+  const browserLogin = request => signIn(request, { kind: 'unit', folder: BROWSER_CALLER }, BROWSER_CALLER, BROWSER_SCOPE, 'internal')
+  const browserLoginForBot = request => signIn(request, { kind: 'bot', id: request.botId }, `bot:${request.botId}`, SEAT_LOGIN_SCOPE, 'seat-browser')
+  async function signIn(request, caller, callerName, scope, via) {
     const at = now(), policy = await store.read(), item = request.item
-    const rec = { time: at.toISOString(), request_id: randomUUID(), caller: BROWSER_CALLER, item, via: 'internal', origin: request.origin }
+    const rec = { time: at.toISOString(), request_id: randomUUID(), caller: callerName, item, via, origin: request.origin }
     const refuse = (outcome, extra = {}) => { record(rec, outcome, extra); return { ok: false, outcome } }
     if (!BROWSER_ITEM.test(item) || !BROWSER_ORIGIN.test(request.origin)) return refuse('denied')
-    const verdict = authorize(policy, { kind: 'unit', folder: BROWSER_CALLER }, item, undefined, at.getTime())
+    const verdict = authorize(policy, caller, item, undefined, at.getTime())
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return refuse(verdict) }
     const found = await readItem(item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return found ? refuse('error', { op_class: found.opClass }) : refuse('not-registered')
     const { username, password, allowed_origin, account_scope, totp_secret } = found.fields, hasTotp = Boolean(totp_secret), cache = found.hit ? 'hit' : 'miss'
-    if (account_scope !== BROWSER_SCOPE) return refuse('denied', { cache, hasTotp })
+    if (account_scope !== scope) return refuse('denied', { cache, hasTotp })
     if (allowed_origin !== request.origin) return refuse('origin-mismatch', { cache, hasTotp })
     if (!username || !password) return refuse('error', { cache, hasTotp })
     let code = null
@@ -289,5 +294,5 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     try { return await entry.request({ device: request.device, account: request.account, field: request.field }, { kind: 'bot', id: request.botId }, (await roots())[request.botId], effect, options) } catch { return { status: 'unavailable' } }
   }
   void reconcileRuns()
-  return { resolve, admin, keyuse, http, mail, gmail, run, browserLogin, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
+  return { resolve, admin, keyuse, http, mail, gmail, run, browserLogin, browserLoginForBot, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
 }
