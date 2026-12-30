@@ -334,7 +334,7 @@ stateDiagram-v2
 
 ## Live Browser: WebRTC video (phase 2)
 
-Server side is Ink's `src/browser/webrtc.mjs` (default off; `webrtcAvailable` and `iceServers` ride `renderMode` / `state`). The panel is the offerer: only while the mode is `video`, `webrtcAvailable` is true, `RTCPeerConnection` exists and the Browser tab is on screen, it creates `RTCPeerConnection({ iceServers })` with a recvonly video transceiver, sends `webrtc_offer` with a fresh `peerId`, applies `webrtc_answer`, and exchanges `webrtc_ice` (candidates that arrive before the answer wait in a queue). The track goes into `<video id="rtcVideo" autoplay playsinline muted>`, which replaces the JPEG canvas on the first frame; pointer, wheel and keys use the same handler on the canvas and the video (`bindLive`, positions scaled to the server viewport).
+Server side is Ink's `src/browser/webrtc.mjs` (default off; `webrtcAvailable` and `iceServers` ride `renderMode` / `state`). The panel is the offerer: only while the mode is `video`, `webrtcAvailable` is true, `RTCPeerConnection` exists and the Browser tab is on screen, it creates `RTCPeerConnection({ iceServers })` with a recvonly video transceiver, sends `webrtc_offer` with a fresh `peerId`, applies `webrtc_answer`, and exchanges `webrtc_ice` (candidates that arrive before the answer wait in a queue). The track goes into `<video id="rtcVideo" autoplay playsinline muted>`, which replaces the JPEG canvas on the first frame; pointer and wheel use the same handler on the canvas and the video (`bindLive`; keys: "Live Browser: keyboard on the picture", positions scaled to the server viewport).
 
 ```mermaid
 stateDiagram-v2
@@ -396,9 +396,9 @@ The canvas (JPEG) and the `<video>` share one input path (`bindLive`). Mouse and
 
 ## Live Browser: keyboard on the picture
 
-Design, not yet implemented (chart plan bug-browser-mac-text-input-20261230). Today the only keyboard entry is the non-editable canvas / video, so composition and paste never happen and keys arrive only after a press on the picture.
+A non-editable canvas / video gets no composition and no paste, so for a mouse user the keyboard does not go through it.
 
-The picture gets one **key sink**: a `<textarea id="browserKeys">` in `.browser-stage`, transparent, `pointer-events: none` (pointer and wheel stay on the canvas / video), autocorrect / autocapitalize / spellcheck off, labelled with `browser.insertLabel`. While composing it becomes visible (bottom left of the stage) so the Owner sees the unconfirmed text and the candidate window sits next to it.
+The picture gets one **key sink**: a `<textarea id="browserKeys">` in `.browser-stage`, transparent, `pointer-events: none` (pointer and wheel stay on the canvas / video), autocorrect / autocapitalize / spellcheck / writingsuggestions off, labelled with `browser.insertLabel`. While composing it becomes visible (bottom left of the stage) so the Owner sees the unconfirmed text and the candidate window sits next to it.
 
 ```mermaid
 flowchart LR
@@ -413,7 +413,7 @@ No new message and no server change. The sink owns no state besides its focus an
 
 ### When the sink holds the keyboard
 
-**live** = the Browser view is on screen, a session is connected, the mode is not `dom`, and the last pointer used in the panel was a mouse (no pointer yet: `(pointer: fine)`). A finger or pen keeps today's behaviour: the picture is focused, no on-screen keyboard appears, the text row stays. The DOM mirror keeps its own input.
+**live** = the Browser view is the panel's current view, no modal is open, a session is connected, the mode is not `dom`, and the last pointer used in the panel was a mouse (no pointer yet: `(pointer: fine)`). `document.hidden` is not part of it. While live the sink is the picture's one tab stop (canvas / video are `tabindex -1`); otherwise it is the other way round. A finger or pen keeps today's behaviour: the picture is focused, no on-screen keyboard appears, the text row stays. The DOM mirror keeps its own input.
 
 **field** = `input`, `textarea` (other than the sink), `select`, contenteditable: the address field, text row, code editor, search modal. The chat input is outside the panel's web view.
 
@@ -424,12 +424,16 @@ Only the Owner's own action gives the sink the keyboard. A view change or a mess
 | Away | live, mouse press on the picture | Holding | the press is sent as today; `mousedown` is prevented so the picture does not take the focus |
 | Away | live, mouse click elsewhere in the panel (`detail > 0`) and the focus did not end in a field | Holding | the clicked control works as today |
 | Away | live, the address field commits to a connected session, or the search modal closes | Holding | |
-| Away | the panel load, or an Owner-opened session (「ブラウザを開く」 / address commit) connects, and live, focus not in a field | Holding | the page that focused its own field takes typing without a press |
-| Away | keyboard activation or Tab onto a button | Away | keyboard users keep their focus |
+| Away | the panel load, or an Owner-opened session (「ブラウザを開く」 / address commit) connects, and live, focus not in a field, `document.hasFocus()` | Holding | the page that focused its own field takes typing without a press; a parent frame being typed in keeps its keyboard |
+| Away | Tab onto the sink | Holding | |
+| Away | the Owner closes the shown session and another one shows | Holding | |
+| Away | keyboard activation of a button, or Tab onto one | Away | keyboard users keep their focus |
 | Away | automatic tab surface (0 -> 1), 5 s list, any server message | Away | nothing |
 | Holding | focus moves to a field | Away | keys belong to the field |
-| Holding | not live any more (other view, Home, no session, DOM mode, touch) | Away | the sink is blurred |
-| Holding | connection lost / reconnecting, canvas <-> video, 5 s list switches session | Holding | sends are dropped while the socket is not open (as today) |
+| Holding | not live any more (other view, Home, modal, no session, DOM mode, touch) | Away | the sink is blurred |
+| Holding | document hidden, app or window loses focus, and comes back | Holding | nothing is blurred; the browser restores the focus |
+| Holding | connection lost / reconnecting to the same session, canvas <-> video | Holding | what is typed, confirmed or pasted while the socket is not open is dropped, as today |
+| Holding | the shown session changes without the Owner's action (5 s list) | Away | the sink is blurred after the new session id is set, so an open composition is dropped |
 | any | panel reload | Away | the load row decides again |
 
 Without any press or click in the panel the app's web view does not have the OS keyboard, and script cannot take it; that case stays as today.
@@ -438,22 +442,27 @@ Without any press or click in the panel the app's web view does not have the OS 
 
 | State | Event | Next | Sent |
 | --- | --- | --- | --- |
-| Idle | `keydown`, one printable character, no Ctrl / Meta | Idle | `insertText` (prevented, as today) |
+| Idle | `keydown`, one printable character, no Ctrl / Meta | Idle | nothing, **not** prevented: the text arrives as `input` or starts a composition (an iOS-family web view may deliver that first key before composing) |
 | Idle | `keydown` Cmd+V or Ctrl+V | Idle | nothing, **not** prevented, so `paste` fires |
 | Idle | `paste` | Idle | `insertText` with the `text/plain` data (prevented; empty or non-text: nothing) |
 | Idle | `keydown` with `isComposing`, `keyCode 229` or `Dead` | Idle | nothing, not prevented |
 | Idle | any other `keydown` | Idle | `key` (prevented, as today; other modifier shortcuts are out of scope) |
-| Idle | `input` outside a composition with text in the sink (emoji picker, dictation) | Idle | `insertText`; the sink is emptied |
+| Idle | `input` outside a composition with text in the sink (letters, emoji picker, dictation) | Idle | `insertText`; the sink is emptied |
 | Idle | `compositionstart` | Composing | nothing; remember the session id; show the sink |
 | Composing | `keydown`, `input` | Composing | nothing (Enter, arrows and Esc belong to the input method) |
-| Composing | mouse press on the picture | Composing | the press only; the focus stays |
+| Composing | mouse press on the picture | Idle | blur the sink first (`compositionend` -> `insertText` to the old field), then the press, then focus the sink |
+| Composing | `paste` | Composing | `insertText` with the pasted text (prevented); the composition goes on |
 | Composing | `compositionend`, same session | Idle | `insertText` with the confirmed text (empty: nothing); empty and hide the sink |
 | Composing | `compositionend`, the session changed | Idle | nothing (the text was meant for another page); empty and hide |
 | Composing | blur (click into a field, view change) | Idle | the browser ends the composition: the two rows above |
 
 WebKit fires `compositionend` before the confirming Enter's `keydown` (`keyCode 229`), so that Enter is not sent. A late `input` after `compositionend` finds the sink empty.
 
-To verify on a Mac (not proven): the app's web view reports the trackpad as `pointerType: mouse` and fires composition and `paste` on the sink.
+To verify on a Mac (not proven): the app's web view reports the trackpad as `pointerType: mouse`, fires composition and `paste` on the sink, and still becomes first responder with `mousedown` prevented.
+
+Checked by `test/workspace-browser-keys.test.mjs` (the real panel in Chromium, when one is installed).
+
+Touch and pen keep the canvas / video `keydown` handler (a hardware keyboard types plain keys there).
 
 ## Live Browser: hand back
 

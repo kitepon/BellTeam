@@ -15,6 +15,8 @@ const state = {
   activeTabPath: '',
   dockCollapsed: false,
   textBar: false, // the browser's text-send row
+  pointerMouse: Boolean(globalThis.matchMedia?.('(pointer: fine)').matches), // kind of the last pointer used in the panel
+  composing: null, // the session an IME composition on the key sink started in
   special: [], // open non-file tabs: 'browser' | 'diff'
   rail: boot.rail || '',
   dismissedSessions: new Set(), // browser sessions whose tab the user closed: do not surface them again
@@ -217,6 +219,7 @@ function showActive() {
   syncPills()
   syncInstructBar()
   renderDock()
+  syncKeys()
   syncVisibility() // before syncRtc: a hidden peer is closed by the server, without webrtc_close
   syncRtc() // WebRTC only while the Browser tab is on screen
   if (curSpecial() === 'browser') reportViewport() // the pane just became visible
@@ -722,7 +725,9 @@ async function refreshBrowserSessions() {
     if (state.browserSessionId && sessions.some(s => s.sessionId === state.browserSessionId)) {
       sel.value = state.browserSessionId
     } else if (sessions.length || state.browserSessionId) {
+      const held = state.browserSessionId
       connectBrowserSession(sessions[0]?.sessionId ?? '') // the connected one is gone (closed): take the next, or none
+      if (held) $('browserKeys').blur() // after the new id is set, so an open composition is dropped, not sent to another page
     }
     if (!sessions.length) { $('browserEmptyHint').style.display = ''; $('browserTabStrip').innerHTML = '' }
     $('closeBrowserSessionBtn').disabled = !state.browserSessionId
@@ -767,6 +772,7 @@ async function closeBrowserSession(sessionId) {
     await api('/api/browser/sessions/' + encodeURIComponent(sessionId), { method: 'DELETE' })
     document.querySelectorAll('details.more').forEach(d => { d.open = false })
     await refreshBrowserSessions()
+    takeKeys()
   } catch (err) { toast(t('toast.browserCloseFailed', { message: err.message })) }
 }
 
@@ -906,8 +912,29 @@ function onWebrtcClose(msg) {
   if (navigated && rtc.restarts < 3) { rtc.restarts++; syncRtc() } else rtc.failed = true
 }
 
+// ---- Keyboard on the picture (docs: src/workspace/README.md). A transparent textarea takes keys, IME and paste for the canvas / video. ----
+function keysLive() {
+  return state.pointerMouse && curSpecial() === 'browser' && Boolean(state.browserSessionId) && dom.mode !== 'dom' && !$('searchModal').classList.contains('open')
+}
+
+function syncKeys() {
+  const live = keysLive(), sink = $('browserKeys')
+  sink.tabIndex = live ? 0 : -1 // the one tab stop of the picture
+  $('browserCanvas').tabIndex = $('rtcVideo').tabIndex = live ? -1 : 0
+  if (!live && document.activeElement === sink) sink.blur()
+}
+
+// Only for the Owner's own actions: a view change or server message must never pull typing into the remote page.
+function takeKeys() {
+  syncKeys()
+  const el = document.activeElement, sink = $('browserKeys')
+  const inField = el && el !== sink && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)
+  if (keysLive() && !inField) sink.focus({ preventScroll: true })
+}
+
 // The text-send row is hidden until asked for. In video mode a touch device has no other way to type (the picture raises no keyboard), so a one-tap button offers it.
 function syncTextBar() {
+  syncKeys() // every connect and render-mode change passes here
   const connected = Boolean(state.browserSessionId)
   if (!connected) state.textBar = false
   $('textBar').style.display = state.textBar ? '' : 'none'
@@ -1116,6 +1143,7 @@ async function openBrowser(kind) {
     document.querySelectorAll('details.more').forEach(d => { d.open = false })
     await refreshBrowserSessions()
     connectBrowserSession(res.session.sessionId)
+    if (document.hasFocus()) takeKeys() // not while the Owner types in a frame around the panel
   } catch (err) { toast(t('toast.browserStartFailed', { message: err.message })) }
 }
 
@@ -1137,7 +1165,7 @@ function commitAddress() {
   const input = $('browserUrlInput'), url = input.value.trim()
   if (!url) return
   input.blur() // the box follows the page again (state messages skip a focused box) and the phone keyboard closes
-  if (state.browserSessionId) sendBrowserWs({ type: 'navigate', url })
+  if (state.browserSessionId) { sendBrowserWs({ type: 'navigate', url }); takeKeys() }
   else void openBrowser('url')
 }
 
@@ -1369,12 +1397,18 @@ function wireEvents() {
 
   // One request at a time: opening, closing or typing again drops the one in flight (the server stops its work too).
   const abortQuery = () => { state.queryAbort?.abort(); state.queryAbort = null }
-  const closeModal = () => { abortQuery(); $('searchModal').classList.remove('open') }
+  const closeModal = () => {
+    abortQuery()
+    if (!$('searchModal').classList.contains('open')) return
+    $('searchModal').classList.remove('open')
+    takeKeys()
+  }
   const openModal = kind => {
     abortQuery()
     state.modalKind = kind
     state.jumpFiles = null
     $('searchModal').classList.add('open')
+    syncKeys()
     $('modalSearchInput').value = ''
     $('modalSearchInput').placeholder = kind === 'jump' ? t('search.placeholderJump') : t('search.placeholderGrep')
     $('modalResults').innerHTML = ''
@@ -1493,8 +1527,12 @@ function wireEvents() {
     let touch = null
     el.addEventListener('pointerdown', ev => {
       if (ev.pointerType === 'touch') { touch ??= { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false }; return }
-      el.focus(); mouse('mousePressed', ev)
+      if (!keysLive()) { el.focus(); mouse('mousePressed', ev); return }
+      if (state.composing !== null) $('browserKeys').blur() // the confirmed text goes to the old field, before the press moves it
+      mouse('mousePressed', ev)
+      $('browserKeys').focus({ preventScroll: true })
     })
+    el.addEventListener('mousedown', ev => { if (keysLive()) ev.preventDefault() }) // the picture must not take the focus from the key sink
     el.addEventListener('pointermove', ev => {
       if (touch?.id !== ev.pointerId) return
       const dx = touch.x - ev.clientX, dy = touch.y - ev.clientY
@@ -1519,6 +1557,33 @@ function wireEvents() {
   }
   bindLive(canvas)
   bindLive($('rtcVideo'))
+
+  const sink = $('browserKeys')
+  const send = text => { if (text) sendBrowserWs({ type: 'insertText', text }) }
+  sink.addEventListener('keydown', ev => {
+    if (state.composing !== null || ev.isComposing || ev.keyCode === 229 || ev.key === 'Dead') return // the input method's keys
+    const mod = ev.ctrlKey || ev.metaKey
+    if (mod && ev.key.toLowerCase() === 'v') return // left to the browser, so paste fires
+    if (!mod && ev.key.length === 1) return // text has one way in: input / compositionend
+    ev.preventDefault()
+    sendBrowserWs({ type: 'key', key: ev.key })
+  })
+  sink.addEventListener('paste', ev => { ev.preventDefault(); send(ev.clipboardData?.getData('text/plain')) })
+  sink.addEventListener('input', ev => {
+    if (state.composing !== null || ev.isComposing) return
+    send(sink.value)
+    sink.value = ''
+  })
+  sink.addEventListener('compositionstart', () => { state.composing = state.browserSessionId; sink.classList.add('composing') })
+  sink.addEventListener('compositionend', ev => {
+    if (state.composing === state.browserSessionId) send(ev.data)
+    state.composing = null
+    sink.classList.remove('composing')
+    sink.value = ''
+  })
+  document.addEventListener('pointerdown', ev => { state.pointerMouse = ev.pointerType === 'mouse'; syncKeys() }, true)
+  // Capture + next task: some buttons stop propagation, and their own handler runs first (it may focus a field). detail 0 = keyboard activation.
+  document.addEventListener('click', ev => { if (ev.detail > 0) setTimeout(takeKeys) }, true)
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => reportViewport()).observe(document.querySelector('.browser-stage'))
   window.addEventListener('resize', () => reportViewport())
   document.addEventListener('visibilitychange', () => { syncVisibility(); syncRtc() })
@@ -1573,6 +1638,10 @@ async function init() {
   // A file opened from a link on a wide screen keeps its folder tree beside it (the tree starts hidden to avoid a flash before this script runs).
   if (opened && !state.rail && window.innerWidth > 820) $('sidebar').classList.remove('hidden')
   await surfaceBrowserTab({ atLoad: true })
+  if (curSpecial() === 'browser') {
+    await refreshBrowserSessions()
+    if (document.hasFocus()) takeKeys()
+  }
   void loadProfile()
 }
 
