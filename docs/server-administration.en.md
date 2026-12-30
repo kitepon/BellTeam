@@ -253,6 +253,8 @@ BELLTEAM_SERVER_IMAGE=bellteam-server:local sh install.sh --no-pull
 
 ## Migration & Recovery
 
+To back up, restore, move to another machine or remove a server, and for memory and disk figures, see [Back up, restore, move and remove](server-backup.en.md).
+
 Core settings, conversations, and schedules live in the external `bellteam-server-state` volume (backed by `runtime/server-only/state-data/` on native Linux filesystems where permission enforcement passes, or an internal Docker Engine volume on macOS Docker Desktop; on Windows, always place the install directory inside the WSL 2 Linux filesystem). Even `docker compose down -v` leaves external volumes intact — **never run `docker volume rm` on `bellteam-server-state` or `<project>-container-updater`**. Include `./runtime/`, active `.bellteam-compose.*` snapshots, `bellteam-server-state`, and `<project>-container-updater` in private backups.
 
 State migrations copy and byte-verify across filesystems before retiring originals under `retired/<operation-id>/` and perform atomic directory/journal swaps so neither old nor new versions can boot against half-migrated state. If a migration halts mid-flight, resolve the reported cause and re-run `sh install.sh` — never delete migration journal files by hand.
