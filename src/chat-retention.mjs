@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto'
 import { open, readdir, rename, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
-import { backward, forward, head, parseRecord, withMachineStreamWriteLock } from './machine-stream-file.mjs'
+import { backward, forward, head, parseRecord, unzeroed, withMachineStreamWriteLock } from './machine-stream-file.mjs'
+import { roomLine } from './room-timeline.mjs'
 
 const BLOCK = 1 << 20
 const sizeOf = async path => { try { return (await stat(path)).size } catch (error) { if (error.code === 'ENOENT') return 0; throw error } }
@@ -37,7 +38,7 @@ async function* removable(machineStream, botId, path, day) {
     if (!found) continue
     const date = found.at.slice(0, 10)
     if (date > day) return
-    if (date === day && !keeps(found, line)) yield { seq: found.seq, line }
+    if (date === day && !keeps(found, line)) yield { seq: found.seq, line: unzeroed(line) }
   }
 }
 
@@ -92,8 +93,7 @@ export function createChatRetention({ root, machineStream }) {
     const prefix = `${botId}:me-`
     return line => {
       if (!line.includes(prefix)) return false
-      let id
-      try { id = JSON.parse(line.toString()).item?.id } catch { return false }
+      const id = roomLine(line).record?.item.id
       return typeof id === 'string' && id.startsWith(prefix) && seqs.has(Number(id.slice(prefix.length).split('-')[0]))
     }
   }
@@ -110,7 +110,7 @@ export function createChatRetention({ root, machineStream }) {
     for (const { id, path } of await roomPaths()) {
       for await (const { line } of forward(path, 0, await sizeOf(path))) if (matches(line)) {
         found.rooms.set(id, path)
-        yield Buffer.from(`{"room":${JSON.stringify(id)},"row":${line}}\n`)
+        yield Buffer.from(`{"room":${JSON.stringify(id)},"row":${line.subarray(roomLine(line).start)}}\n`)
       }
     }
   }

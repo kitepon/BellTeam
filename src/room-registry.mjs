@@ -18,8 +18,9 @@ const withoutRepresentative = ({ representativeId: _gone, ...rest } = {}) => res
 const LEGACY_LOG = 'messages.jsonl', TIMELINE_LOG = 'timeline.jsonl'
 
 export class RoomRegistry extends Map {
-  constructor({ roomsRoot, bots, now = () => new Date(), id = randomUUID, roomId = () => `room-${randomUUID().slice(0, 8)}` }) {
+  constructor({ roomsRoot, bots, now = () => new Date(), id = randomUUID, roomId = () => `room-${randomUUID().slice(0, 8)}`, onCorruption = null }) {
     super()
+    this.onCorruption = onCorruption
     this.roomsRoot = roomsRoot
     this.bots = bots
     this.now = now
@@ -144,7 +145,7 @@ export class RoomRegistry extends Map {
 
   timeline(id) {
     this.require(id)
-    if (!this.histories.has(id)) this.histories.set(id, new RoomTimeline(join(this.roomPath(id), TIMELINE_LOG)))
+    if (!this.histories.has(id)) this.histories.set(id, new RoomTimeline(join(this.roomPath(id), TIMELINE_LOG), { onCorruption: this.onCorruption }))
     return this.histories.get(id)
   }
 

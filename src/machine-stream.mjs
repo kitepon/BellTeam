@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
-import { appendFile, mkdir, readdir, stat } from 'node:fs/promises'
+import { mkdir, readdir, stat } from 'node:fs/promises'
 import { EventEmitter } from 'node:events'
 import { join } from 'node:path'
 import { TimelineIndex, cardWindow, pageLimit } from './timeline-index.mjs'
-import { backward, forward, head, parseRecord, withMachineStreamWriteLock } from './machine-stream-file.mjs'
+import { appendLines, backward, forward, head, parseRecord, withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import displayRules from './machine-display-rules.json' with { type: 'json' }
 
 // A machine seat's stream-json as the chat log (conversation/machine-stream.md, a471).
@@ -495,7 +495,7 @@ export class MachineStream {
 
   async write(botId, records) {
     const path = this.path(botId)
-    await withMachineStreamWriteLock(path, () => appendFile(path, records.map(r => JSON.stringify(r)).join('\n') + '\n', { mode: 0o600 }))
+    await withMachineStreamWriteLock(path, () => appendLines(path, records.map(r => JSON.stringify(r)).join('\n') + '\n'))
   }
 
   // Every write to one Bot's log goes through this chain: seq and the cursor stay in one order.
