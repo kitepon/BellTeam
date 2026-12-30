@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>This folder is inside a Git repository on the {0}. Choose a folder outside any repository</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Cannot start on the Machine: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Cannot start on the Machine.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Waiting at the usage limit. Resumes {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Waiting at the usage limit. Available from {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Waiting at the usage limit</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Settings will be applied after the current work finishes. Application has not yet been confirmed.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>The CLI accepted the settings change.</value></data>

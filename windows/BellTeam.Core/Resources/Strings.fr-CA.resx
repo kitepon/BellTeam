@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Ce dossier se trouve dans un dépôt Git sur le {0}. Choisissez un dossier en dehors de tout dépôt</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Démarrage impossible sur la machine : {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Démarrage impossible sur la machine.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>En attente à cause de la limite d’utilisation. Reprise le {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>En attente à cause de la limite d’utilisation. Disponible à partir du {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>En attente à cause de la limite d’utilisation</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Les réglages seront appliqués après la tâche en cours. Application non confirmée.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>La CLI a accepté les nouveaux réglages.</value></data>

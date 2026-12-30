@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Tento priečinok je na zariadení {0} vo vnútri repozitára Git. Vyberte priečinok mimo akéhokoľvek repozitára</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Na zariadení sa nedá spustiť: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Na zariadení sa nedá spustiť.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Čaká pre limit používania. Bude pokračovať {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Čaká pre limit používania. K dispozícii od {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Čaká pre limit používania</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Nastavenia sa použijú po dokončení aktuálnej práce. Použitie zatiaľ nie je potvrdené.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI prijalo zmenu nastavení.</value></data>

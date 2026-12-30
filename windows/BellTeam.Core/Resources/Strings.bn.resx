@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0}-এ এই ফোল্ডারটি একটি Git রিপোজিটরির ভেতরে আছে। রিপোজিটরির বাইরের একটি ফোল্ডার বেছে নিন।</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Machine-এ চালু করা যায়নি: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Machine-এ চালু করা যায়নি।</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>ব্যবহারের সীমার জন্য অপেক্ষা করছে। {0}-এ আবার শুরু হবে</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>ব্যবহারের সীমার জন্য অপেক্ষা করছে। {0} থেকে ব্যবহার করা যাবে</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>ব্যবহারের সীমার জন্য অপেক্ষা করছে</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>বর্তমান কাজ শেষে সেটিংস প্রয়োগ হবে। প্রয়োগ এখনও যাচাই হয়নি।</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI সেটিংস পরিবর্তন গ্রহণ করেছে।</value></data>

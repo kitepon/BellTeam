@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Ten folder znajduje się w repozytorium Git na urządzeniu {0}. Wybierz folder poza jakimkolwiek repozytorium</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Nie można uruchomić na urządzeniu: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Nie można uruchomić na urządzeniu.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Czeka z powodu limitu użycia. Wznowi się {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Czeka z powodu limitu użycia. Dostępne od {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Czeka z powodu limitu użycia</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Ustawienia zostaną zastosowane po zakończeniu bieżącej pracy. Zastosowanie nie zostało jeszcze potwierdzone.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI przyjęło zmianę ustawień.</value></data>

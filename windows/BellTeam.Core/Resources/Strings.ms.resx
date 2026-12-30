@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Folder ini berada di dalam repositori Git pada {0}. Pilih folder di luar mana-mana repositori</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Tidak dapat dimulakan pada peranti: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Tidak dapat dimulakan pada peranti.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Menunggu kerana had penggunaan. Disambung semula {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Menunggu kerana had penggunaan. Tersedia mulai {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Menunggu kerana had penggunaan</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Tetapan akan digunakan selepas kerja semasa selesai. Penggunaannya belum dapat disahkan.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI menerima perubahan tetapan.</value></data>

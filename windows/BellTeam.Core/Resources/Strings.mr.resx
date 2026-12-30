@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} वर हा फोल्डर Git रिपॉझिटरीच्या आत आहे. कोणत्याही रिपॉझिटरीच्या बाहेरील फोल्डर निवडा</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>डिव्हाइसवर सुरू करता येत नाही: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>डिव्हाइसवर सुरू करता येत नाही.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>वापर मर्यादेमुळे प्रतीक्षेत. {0} रोजी पुन्हा सुरू होईल</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>वापर मर्यादेमुळे प्रतीक्षेत. {0} पासून उपलब्ध</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>वापर मर्यादेमुळे प्रतीक्षेत</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>सध्याचे काम संपल्यावर सेटिंग्ज लागू होतील. लागू झाल्याची अजून खात्री नाही.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI ने सेटिंग्जमधील बदल स्वीकारला.</value></data>

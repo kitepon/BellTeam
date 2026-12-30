@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>Folder ini berada di dalam repositori Git pada {0}. Pilih folder di luar repositori mana pun</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>Tidak dapat dijalankan di perangkat: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>Tidak dapat dijalankan di perangkat.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Menunggu karena batas pemakaian. Dilanjutkan {0}</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>Menunggu karena batas pemakaian. Tersedia mulai {0}</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>Menunggu karena batas pemakaian</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>Pengaturan akan diterapkan setelah tugas saat ini selesai. Penerapannya belum dapat dipastikan.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI menerima perubahan pengaturan.</value></data>

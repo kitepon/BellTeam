@@ -515,7 +515,7 @@
   <data name="MemberFolders_Words_6" xml:space="preserve"><value>{0} இல் இந்த கோப்புறை ஒரு Git களஞ்சியத்தின் உள்ளே உள்ளது. எந்தக் களஞ்சியத்திற்கும் வெளியே உள்ள கோப்புறையைத் தேர்ந்தெடுக்கவும்</value></data>
   <data name="MemberState_Line_1" xml:space="preserve"><value>சாதனத்தில் தொடங்க முடியாது: {0}</value></data>
   <data name="MemberState_Line_2" xml:space="preserve"><value>சாதனத்தில் தொடங்க முடியாது.</value></data>
-  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>பயன்பாட்டு வரம்பால் காத்திருக்கிறது. {0} மணிக்கு மீண்டும் தொடங்கும்</value></data>
+  <data name="MemberState_LimitWait_1" xml:space="preserve"><value>பயன்பாட்டு வரம்பால் காத்திருக்கிறது. {0} முதல் பயன்படுத்தலாம்</value></data>
   <data name="MemberState_LimitWait_2" xml:space="preserve"><value>பயன்பாட்டு வரம்பால் காத்திருக்கிறது</value></data>
   <data name="MemberState_Line_3" xml:space="preserve"><value>தற்போதைய பணி முடிந்ததும் அமைப்புகள் பயன்படுத்தப்படும். பயன்படுத்தப்பட்டதா என்பது இன்னும் உறுதியாகவில்லை.</value></data>
   <data name="MemberState_Line_4" xml:space="preserve"><value>CLI அமைப்பு மாற்றத்தை ஏற்றது.</value></data>
