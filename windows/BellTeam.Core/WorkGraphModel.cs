@@ -366,13 +366,16 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
 
     public void Apply(WorkGraphSnapshot snapshot, double now)
     {
+        // The first snapshot lays the graph out; one after a reconnect is classed by what it changes, like a batch.
+        var members = epoch is null;
+        var pairs = ConnectedPairs();
         epoch = snapshot.Epoch;
         version = snapshot.Version;
         var next = snapshot.Nodes.Select(node => node.BotId).ToHashSet();
-        foreach (var id in Order.Where(id => !next.Contains(id)).ToList()) Leave(id, now);
+        foreach (var id in Order.Where(id => !next.Contains(id)).ToList()) members |= Leave(id, now);
         foreach (var node in snapshot.Nodes)
         {
-            if (Bodies.TryGetValue(node.BotId, out var body) && body.LeavingAt is null) body.Node = node; else Enter(node, now);
+            if (Bodies.TryGetValue(node.BotId, out var body) && body.LeavingAt is null) body.Node = node; else { Enter(node, now); members = true; }
         }
         var edgeIds = snapshot.Edges.Select(edge => edge.Id).ToHashSet();
         foreach (var (id, line) in Lines) if (!edgeIds.Contains(id) && line.EndedAt is null) line.EndedAt = now;
@@ -380,32 +383,41 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
         {
             if (Lines.TryGetValue(edge.Id, out var line) && line.EndedAt is null) line.Edge = edge; else Lines[edge.Id] = new Line(edge, now);
         }
-        Finish(snapshot.Degraded, now);
+        Finish(snapshot.Degraded, now, members, pairs);
     }
 
     public void Apply(WorkGraphBatch batch, double now)
     {
         version = batch.Version;
+        var members = false;
+        var pairs = ConnectedPairs();
         foreach (var change in batch.Changes)
         {
             switch (change)
             {
                 case WorkGraphChange.MemberEnter { Node: var node }:
-                    if (Bodies.TryGetValue(node.BotId, out var body) && body.LeavingAt is null) body.Node = node; else Enter(node, now);
+                    if (Bodies.TryGetValue(node.BotId, out var body) && body.LeavingAt is null) body.Node = node; else { Enter(node, now); members = true; }
                     break;
                 case WorkGraphChange.MemberUpdate { Node: var node }: if (Bodies.TryGetValue(node.BotId, out var updated)) updated.Node = node; break;
-                case WorkGraphChange.MemberLeave { BotId: var id }: Leave(id, now); break;
+                case WorkGraphChange.MemberLeave { BotId: var id }: members |= Leave(id, now); break;
                 case WorkGraphChange.EdgeStart { Edge: var edge }: Lines[edge.Id] = new Line(edge, now); break;
                 case WorkGraphChange.EdgeUpdate { Edge: var edge }: if (Lines.TryGetValue(edge.Id, out var line)) line.Edge = edge; break;
                 case WorkGraphChange.EdgeEnd { EdgeId: var id }: if (Lines.TryGetValue(id, out var ended)) ended.EndedAt = now; break;
             }
         }
-        Finish(batch.Degraded, now);
+        Finish(batch.Degraded, now, members, pairs);
     }
 
-    private void Finish(string[]? list, double now)
+    /// <summary>The pairs of members joined by an open edge, either direction. An edge to someone not on the graph pulls nobody.</summary>
+    private HashSet<(string, string)> ConnectedPairs() => Lines.Values.Where(line => line.EndedAt is null && Bodies.ContainsKey(line.Edge.From) && Bodies.ContainsKey(line.Edge.To))
+        .Select(line => string.CompareOrdinal(line.Edge.From, line.Edge.To) < 0 ? (line.Edge.From, line.Edge.To) : (line.Edge.To, line.Edge.From)).ToHashSet();
+
+    // behavior-spec.md "Clock and frame rate": only a change of the members heats the layout on screen; a change of the connected pairs
+    // settles it off screen; anything else leaves it where it is, so a graph of a working fleet comes to rest.
+    private void Finish(string[]? list, double now, bool members, HashSet<(string, string)> pairs)
     {
-        Heat = 1;
+        if (members) Reheat(now);
+        else if (Heat == 0 && !pairs.SetEquals(ConnectedPairs())) Settle(now);
         if (Connection != WorkGraphConnection.Live) Connection = WorkGraphConnection.Live;
         Degraded = (list ?? []).Length > 0;
         var empty = !Bodies.Values.Any(body => body.LeavingAt is null);
@@ -440,11 +452,44 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
         Order.Add(node.BotId);
     }
 
-    private void Leave(string id, double now)
+    private bool Leave(string id, double now)
     {
-        if (!Bodies.TryGetValue(id, out var body) || body.LeavingAt is not null) return;
+        if (!Bodies.TryGetValue(id, out var body) || body.LeavingAt is not null) return false;
         body.LeavingAt = now;
         body.LeaveFrom = DrawPosition(body, now);
+        return true;
+    }
+
+    /// <summary>Starts the simulation on screen. A gliding node goes on from where it is drawn.</summary>
+    private void Reheat(double now)
+    {
+        var glide = ReduceMotion ? ReduceMotionSeconds : GlideSeconds;
+        foreach (var body in Bodies.Values)
+        {
+            if (body.LeavingAt is not null || body.GlideFrom is null || now - body.GlideAt >= glide) continue;
+            body.Position = DrawPosition(body, now);
+            body.Velocity = default;
+            body.GlideFrom = null;
+        }
+        Heat = 1;
+    }
+
+    /// <summary>Runs the simulation to rest without drawing it, then glides every node that moved from where it was drawn.</summary>
+    private void Settle(double now)
+    {
+        var staying = Bodies.Values.Where(body => body.LeavingAt is null).ToList();
+        if (Size == default || staying.Count < 2) return;
+        var drawn = staying.Select(body => DrawPosition(body, now)).ToList();
+        for (var i = 0; i < staying.Count; i++) { staying[i].Position = drawn[i]; staying[i].Velocity = default; staying[i].GlideFrom = null; }
+        Heat = 1;
+        uncrossFrames = 0;
+        while (Heat > 0) Simulate(1, now);
+        for (var i = 0; i < staying.Count; i++)
+        {
+            double dx = staying[i].Position.X - drawn[i].X, dy = staying[i].Position.Y - drawn[i].Y;
+            staying[i].GlideFrom = Math.Sqrt(dx * dx + dy * dy) >= 0.5 ? drawn[i] : null;
+            staying[i].GlideAt = now;
+        }
     }
 
     // MARK: Simulation
@@ -461,18 +506,22 @@ public sealed class WorkGraphModel(Func<string, double> measureName)
     /// <summary>Advances one frame. dt is real time, clamped to 1/30 s.</summary>
     public void Step(double now, GraphSize newSize, GraphInsets newInsets)
     {
-        if (newInsets != insets) { insets = newInsets; Heat = 1; }
+        if (newInsets != insets) { insets = newInsets; Reheat(now); }
         if (newSize != Size)
         {
-            if (Size != default) Heat = 1;
+            if (Size != default) Reheat(now);
             Size = newSize;
         }
         var dt = Math.Min(Math.Max(now - (lastStep ?? now), 0), MaxFrameSeconds);
         lastStep = now;
         foreach (var (id, body) in Bodies.ToList()) if (body.LeavingAt is { } leavingAt && now - leavingAt > LeaveSeconds) { Bodies.Remove(id); Order.Remove(id); }
         foreach (var (id, line) in Lines.ToList()) if (line.EndedAt is { } endedAt && now - endedAt > EdgeEndSeconds) Lines.Remove(id);
-        if (!(dt > 0) || Heat == 0) return; // settled: nothing moves until a change batch or a resize
-        var frames = dt * FramesPerSecond;
+        if (!(dt > 0) || Heat == 0) return; // settled: nothing moves until the members, the connected pairs or the size change
+        Simulate(dt * FramesPerSecond, now);
+    }
+
+    private void Simulate(double frames, double now)
+    {
         // behavior-spec.md "Layout: force-directed, normalized to the drawable rect" (same constants as layout-sim.mjs).
         var ids = Order.Where(id => Bodies[id].LeavingAt is null).ToList();
         if (ids.Count == 0) { Cool(frames); return; }

@@ -17,13 +17,13 @@ namespace BellTeam.Linux;
 internal readonly record struct WorkGraphItem(bool IsMember, string Id);
 
 /// <summary>
-/// 相関図: one element drawn every frame while it runs (docs/architecture/modules/work-graph/behavior-spec.md). Port of the Mac WorkGraphView:
+/// 相関図: one element drawn at the pace of its clock while it runs (docs/architecture/modules/work-graph/behavior-spec.md). Port of the Mac WorkGraphView:
 /// edges, blocked chips, nodes, unblocked chips, then the chip being pointed at. State lives in <see cref="Model"/>, never here.
 /// </summary>
 public sealed class WorkGraphCanvas : Control
 {
     private const double BaseSide = 64;      // Mac window drawing
-    private const double FramePeriod = 1.0 / 30;
+    private const double FramePeriod = 1.0 / 30, WorkingPeriod = 1.0 / 15;
 
     public WorkGraphModel Model { get; }
     internal Action<string>? OpenMember { get; set; }
@@ -34,7 +34,10 @@ public sealed class WorkGraphCanvas : Control
     private readonly Func<string, string, Task<Bitmap>>? loadAvatar;
     private readonly Dictionary<string, AvatarSlot> avatars = [];
     private readonly Dictionary<(string, bool, double), (FormattedText Text, Geometry? Halo)> names = [];
-    private readonly DispatcherTimer ticker = new() { Interval = TimeSpan.FromSeconds(FramePeriod) };
+    private readonly DispatcherTimer ticker = new();
+    private WorkGraphClock drawnClock; // of the last frame; a still frame is drawn without flow dots
+    /// <summary>The clock that is running now; Still after Stop.</summary>
+    internal WorkGraphClock Pace { get; private set; } = WorkGraphClock.Still;
     private Dictionary<string, Shape> shapes = [];
     private CancellationTokenSource? cancel;
     private GraphPoint? hover;
@@ -53,6 +56,7 @@ public sealed class WorkGraphCanvas : Control
         // 30 frames a second are smooth enough; every display frame cost the Mac 94 % of a core.
         ticker.Tick += (_, _) => { var now = Model.Clock(); if (now - lastFrame >= FramePeriod - 0.002) Frame(now); };
         DetachedFromVisualTree += (_, _) => Stop();
+        Model.Changed += Wake;
     }
 
     // MARK: Running
@@ -63,7 +67,8 @@ public sealed class WorkGraphCanvas : Control
         if (cancel is not null) return;
         var source = cancel = CancellationTokenSource.CreateLinkedTokenSource(connection);
         fault = null; lastFrame = 0;
-        ticker.Start();
+        SystemMotion.Changed += OnMotionSetting;
+        SetPace(WorkGraphClock.Moving);
         _ = RunAsync(opener, source);
     }
 
@@ -75,7 +80,7 @@ public sealed class WorkGraphCanvas : Control
         catch (Exception error) { fault = LinuxStrings.WorkGraphView_RunAsync_1(error.Message); }
         finally
         {
-            if (ReferenceEquals(cancel, source)) { cancel = null; ticker.Stop(); }
+            if (ReferenceEquals(cancel, source)) { cancel = null; EndClock(); }
             source.Dispose();
             // The last state (a sign-in is needed, the server is old) is drawn once; no more frames follow.
             UpdateStatus(); InvalidateVisual();
@@ -88,9 +93,37 @@ public sealed class WorkGraphCanvas : Control
         hover = null; press = null;
         if (cancel is not { } source) return;
         cancel = null;
-        ticker.Stop();
+        EndClock();
         source.Cancel();
     }
+
+    // MARK: Clock (behavior-spec.md "Clock and frame rate")
+
+    private void SetPace(WorkGraphClock next)
+    {
+        if (next == Pace) return;
+        Pace = next;
+        ticker.Stop();
+        if (next == WorkGraphClock.Still) return;
+        ticker.Interval = TimeSpan.FromSeconds(next == WorkGraphClock.Moving ? FramePeriod : WorkingPeriod);
+        ticker.Start();
+    }
+
+    private void EndClock()
+    {
+        SystemMotion.Changed -= OnMotionSetting;
+        SetPace(WorkGraphClock.Still);
+    }
+
+    /// <summary>Something changed what is drawn: draw the next frame, which picks the clock again.</summary>
+    private void Wake()
+    {
+        if (Running) SetPace(WorkGraphClock.Moving); else InvalidateVisual();
+    }
+
+    private void OnMotionSetting() => Dispatcher.UIThread.Post(Wake);
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e) { base.OnSizeChanged(e); Wake(); }
 
     // MARK: Frame
 
@@ -99,8 +132,7 @@ public sealed class WorkGraphCanvas : Control
     {
         Model.ReduceMotion = SystemMotion.Reduced();
         if (Bounds.Width < 1 || Bounds.Height < 1) return;
-        lastFrame = frameNow = now;
-        Model.Step(now, new GraphSize(Bounds.Width, Bounds.Height), default);
+        lastFrame = frameNow = now;        Model.Step(now, new GraphSize(Bounds.Width, Bounds.Height), default);
         var side = Model.Side(Math.Max(1, Model.LiveCount));
         shapes = [];
         foreach (var line in Model.Lines.Values.OrderBy(line => line.Edge.Id, StringComparer.Ordinal))
@@ -110,9 +142,13 @@ public sealed class WorkGraphCanvas : Control
         // Mouse: a line pointed at shows its waiting chip; a member pointed at shows its hidden name.
         Model.LayoutChips(shapes.Select(pair => new WorkGraphModel.EdgePath(pair.Key, pair.Value.Point)).ToList(),
             WorkGraphText.ChipSize, edge, now, edge, pointed is { Kind: WorkGraphModel.HitKind.Member } member ? member.Id : null);
-        emptyAlpha = Math.Min(1, Math.Max(0, emptyAlpha + (Model.IsEmpty && Model.Connection == WorkGraphConnection.Live ? 1 : -1) * FramePeriod / 0.3));
+        var emptyTarget = Model.IsEmpty && Model.Connection == WorkGraphConnection.Live ? 1 : 0;
+        emptyAlpha = Math.Min(1, Math.Max(0, emptyAlpha + (emptyTarget == 1 ? 1 : -1) * FramePeriod / 0.3));
+        // Decided after the chips are laid out, so a label that has just appeared still fades in.
+        drawnClock = emptyAlpha != emptyTarget ? WorkGraphClock.Moving : Model.ClockState(now);
         InvalidateVisual();
         UpdateStatus();
+        if (Running) SetPace(drawnClock);
     }
 
     private void UpdateStatus()
@@ -187,11 +223,13 @@ public sealed class WorkGraphCanvas : Control
         {
             var bitmap = await loadAvatar!(node.BotId, node.AvatarVersion!);
             slot.Image = bitmap; slot.Tone = WorkGraphColors.Representative(bitmap);
+            // Posted: an already loaded picture completes inside Render, which must not invalidate.
+            Dispatcher.UIThread.Post(Wake);
         }
         // The connection ended: the next frame asks again.
         catch (OperationCanceledException) { avatars.Remove(key); }
         // Shown as "!" on the tile, as the conversation list does.
-        catch (Exception) { slot.Failed = true; }
+        catch (Exception) { slot.Failed = true; Dispatcher.UIThread.Post(Wake); }
     }
 
     /// <summary>The requester's colour: the avatar picture's representative colour, else the node's colour (Mac AvatarTone).</summary>
@@ -261,7 +299,7 @@ public sealed class WorkGraphCanvas : Control
         }
         context.DrawGeometry(Solid(wire), null, arrow);
         // The flow: two strokes of different widths run at 90 pt/s, no blur (it is too heavy every frame). Reduce Motion keeps only the arrow.
-        if (live && !Model.ReduceMotion && line.EndedAt is null)
+        if (live && drawnClock != WorkGraphClock.Still && !Model.ReduceMotion && line.EndedAt is null)
         {
             var phase = (((-(now - line.StartedAt - 0.35) * 90) % 46) + 46) % 46;
             var whole = Trimmed(shape, 1);
@@ -419,7 +457,7 @@ public sealed class WorkGraphCanvas : Control
     private GraphPoint At(PointerEventArgs e) { var p = e.GetPosition(this); return new(p.X, p.Y); }
 
     protected override void OnPointerMoved(PointerEventArgs e) { base.OnPointerMoved(e); MoveTo(At(e)); }
-    protected override void OnPointerExited(PointerEventArgs e) { base.OnPointerExited(e); hover = null; }
+    protected override void OnPointerExited(PointerEventArgs e) { base.OnPointerExited(e); hover = null; Wake(); }
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
@@ -441,6 +479,7 @@ public sealed class WorkGraphCanvas : Control
     internal void MoveTo(GraphPoint point)
     {
         hover = point;
+        Wake();
         if (press is { } held) { var current = press; Model.UpdatePress(ref current, held.Start, point, Model.Clock()); press = current; }
     }
 
@@ -465,7 +504,7 @@ public sealed class WorkGraphCanvas : Control
     {
         base.OnPointerWheelChanged(e);
         // One notch moves three 16 pt lines; a wheel up moves the text down.
-        if (Model.ScrollPeek(-e.Delta.Y * 3 * ChipLineHeight, At(e))) e.Handled = true;
+        if (Model.ScrollPeek(-e.Delta.Y * 3 * ChipLineHeight, At(e))) { e.Handled = true; Wake(); }
     }
 
     // MARK: Keyboard (behavior-spec.md: activating a member with Enter/Space on Windows does the same as a tap)
@@ -477,7 +516,10 @@ public sealed class WorkGraphCanvas : Control
     {
         base.OnGotFocus(e);
         if (FocusedMember is null || !Members().Contains(FocusedMember)) FocusedMember = Members().FirstOrDefault();
+        Wake();
     }
+
+    protected override void OnLostFocus(FocusChangedEventArgs e) { base.OnLostFocus(e); Wake(); }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -490,6 +532,7 @@ public sealed class WorkGraphCanvas : Control
     {
         var members = Members();
         if (members.Count == 0) return false;
+        Wake();
         var index = FocusedMember is { } current ? members.IndexOf(current) : -1;
         switch (key)
         {
@@ -504,7 +547,7 @@ public sealed class WorkGraphCanvas : Control
 
     private List<string> Members() => Items().Where(item => item.IsMember).Select(item => item.Id).ToList();
 
-    internal void FocusMember(string id) { FocusedMember = id; Focus(); }
+    internal void FocusMember(string id) { FocusedMember = id; Focus(); Wake(); }
 
     // MARK: Accessibility
 
