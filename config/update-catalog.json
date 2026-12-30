@@ -1,7 +1,7 @@
 {
   "schema": "bellteam.update-catalog.v1",
-  "publishedAt": "2026-12-30T10:50:53Z",
-  "expiresAt": "2027-01-06T10:50:53Z",
+  "publishedAt": "2026-12-30T12:24:22Z",
+  "expiresAt": "2027-01-06T12:24:22Z",
   "releases": [
     {
       "componentId": "usage",
@@ -709,15 +709,15 @@
     },
     {
       "componentId": "container",
-      "sourceCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b",
-      "versionId": "sha256:7ca6dafa4866d03628c79fa9ab4b77db48e45f9734412d3bddbf04e9abb97ce8",
+      "sourceCommit": "30aea0328d7f951c849762077400b83b5d90eb81",
+      "versionId": "sha256:52b9087168b3ce1a10b65d03174fc0bc27f6505bc2fd05204290db0ce2028d52",
       "platform": {
         "os": "linux",
         "arch": "amd64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ca6dafa4866d03628c79fa9ab4b77db48e45f9734412d3bddbf04e9abb97ce8"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:52b9087168b3ce1a10b65d03174fc0bc27f6505bc2fd05204290db0ce2028d52"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -727,20 +727,22 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "会話の記録に壊れた行があると、ルームが開けなくなることがある不具合を直しました。"
+        "電源が突然切れた後に、メンバーの席が起動できなくなることがある不具合を直しました。",
+        "Windowsアプリで、ワークスペースのパネルを開く時に指定した対象が伝わらないことがある不具合を直しました。",
+        "工程表の同期が途中で止まった場合に、次の同期で最後まで終わるようにしました（git 2.36以降）。"
       ]
     },
     {
       "componentId": "container",
-      "sourceCommit": "1dc2bb521317b91174a55b4ae2e6837991e5c22b",
-      "versionId": "sha256:7ca6dafa4866d03628c79fa9ab4b77db48e45f9734412d3bddbf04e9abb97ce8",
+      "sourceCommit": "30aea0328d7f951c849762077400b83b5d90eb81",
+      "versionId": "sha256:52b9087168b3ce1a10b65d03174fc0bc27f6505bc2fd05204290db0ce2028d52",
       "platform": {
         "os": "linux",
         "arch": "arm64"
       },
       "artifact": {
         "kind": "oci-index",
-        "reference": "ghcr.io/kitepon/bellteam-server@sha256:7ca6dafa4866d03628c79fa9ab4b77db48e45f9734412d3bddbf04e9abb97ce8"
+        "reference": "ghcr.io/kitepon/bellteam-server@sha256:52b9087168b3ce1a10b65d03174fc0bc27f6505bc2fd05204290db0ce2028d52"
       },
       "compatibility": {
         "nodeMajor": null,
@@ -750,13 +752,15 @@
       },
       "changes": [
         "古いデータは、はじめの設定では自動で消えます（会話は90日。消したデータは元に戻せません）。残したい時は、設定の「古いデータ」で期間か保存先を選んで保存してください。",
-        "会話の記録に壊れた行があると、ルームが開けなくなることがある不具合を直しました。"
+        "電源が突然切れた後に、メンバーの席が起動できなくなることがある不具合を直しました。",
+        "Windowsアプリで、ワークスペースのパネルを開く時に指定した対象が伝わらないことがある不具合を直しました。",
+        "工程表の同期が途中で止まった場合に、次の同期で最後まで終わるようにしました（git 2.36以降）。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "01ef505a90b063f2ca88569de594cf4fc77a3a89464efcb085c5ef945e7e267f",
+      "sourceCommit": "30aea0328d7f951c849762077400b83b5d90eb81",
+      "versionId": "a6b56ac01c27396de2ed6303f965bed98d4511562f5ed69bee2ea5e46bb06ccf",
       "platform": {
         "os": "linux",
         "arch": "amd64"
@@ -764,16 +768,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035848Z/lattice-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz",
-          "bytes": 15598650,
-          "sha256": "01ef505a90b063f2ca88569de594cf4fc77a3a89464efcb085c5ef945e7e267f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T122407Z/lattice-30aea0328d7f951c849762077400b83b5d90eb81-linux-amd64.tar.gz",
+          "bytes": 15596644,
+          "sha256": "a6b56ac01c27396de2ed6303f965bed98d4511562f5ed69bee2ea5e46bb06ccf"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035848Z/lattice-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-amd64.tar.gz.sigstore.json",
-          "bytes": 10805,
-          "sha256": "c7c9af0d77389d3f02386d6b50e05b2749c46f38458ee65ab37564e84143399b"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T122407Z/lattice-30aea0328d7f951c849762077400b83b5d90eb81-linux-amd64.tar.gz.sigstore.json",
+          "bytes": 10813,
+          "sha256": "3d74634ecb2edaaa377f856655570c8d454182f711f552ddf97007e87f80e9af"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "30aea0328d7f951c849762077400b83b5d90eb81"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -785,13 +789,13 @@
         }
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "工程表の同期が途中で止まった場合に、次の同期で最後まで終わるようにしました（git 2.36以降）。"
       ]
     },
     {
       "componentId": "lattice",
-      "sourceCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad",
-      "versionId": "d4b6561029d374fbeb08c0c086c34325da222e089a454494e142874dcaf064ad",
+      "sourceCommit": "30aea0328d7f951c849762077400b83b5d90eb81",
+      "versionId": "bef60af5b065027bb46d617eec8a00edb137b4441d08898a14f10c9682fe732d",
       "platform": {
         "os": "linux",
         "arch": "arm64"
@@ -799,16 +803,16 @@
       "artifact": {
         "kind": "archive",
         "archive": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035848Z/lattice-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz",
-          "bytes": 15598650,
-          "sha256": "d4b6561029d374fbeb08c0c086c34325da222e089a454494e142874dcaf064ad"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T122407Z/lattice-30aea0328d7f951c849762077400b83b5d90eb81-linux-arm64.tar.gz",
+          "bytes": 15596645,
+          "sha256": "bef60af5b065027bb46d617eec8a00edb137b4441d08898a14f10c9682fe732d"
         },
         "bundle": {
-          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T035848Z/lattice-4e9f1f6ecef6bb251db77881fd4af1a8318af8ad-linux-arm64.tar.gz.sigstore.json",
-          "bytes": 10993,
-          "sha256": "aaa2217903333a89ca30ccf45aec9f2b37310575e1e7102998670f54170fc42f"
+          "url": "https://github.com/kitepon/BellTeam/releases/download/updates-20261230T122407Z/lattice-30aea0328d7f951c849762077400b83b5d90eb81-linux-arm64.tar.gz.sigstore.json",
+          "bytes": 10805,
+          "sha256": "960b53b8225a6424be0abd97b117ccd2bcaf56b0360b04df475814f7e95b80a7"
         },
-        "signerCommit": "4e9f1f6ecef6bb251db77881fd4af1a8318af8ad"
+        "signerCommit": "30aea0328d7f951c849762077400b83b5d90eb81"
       },
       "compatibility": {
         "nodeMajor": 26,
@@ -820,7 +824,7 @@
         }
       },
       "changes": [
-        "本体の更新に合わせて作り直しました。"
+        "工程表の同期が途中で止まった場合に、次の同期で最後まで終わるようにしました（git 2.36以降）。"
       ]
     },
     {
