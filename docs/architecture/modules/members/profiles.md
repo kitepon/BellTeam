@@ -163,6 +163,6 @@ flowchart LR
 | any other harness | exact ID only |
 
 - Port `model-catalog` keeps its shape: `labelOf` / `watchLabels` and their callers do not change. No new state or event: the composed keys live in the same map and are compared by the existing change check.
-- `model` is not rewritten (saved, sent and launched as before). The label is the family name; the pill appends the saved effort field as today, so it does not read the effort out of the old ID.
+- Member profiles now read and save the old form as the family ("Old Antigravity model names" above); this label rule remains for names held outside a member profile, such as fallback entries. The pill appends the saved effort field as today.
 - Not taken: an alias field on `aiterm.agent-models.v1` would put the rule in its owner, but needs an Aiterm release for a mapping the current `efforts[]` already carries; rewriting saved profiles and fallback settings changes stored values and launch input in two other modules. If Aiterm changes the older form, the label falls back to the raw ID; nothing else depends on it.
 
