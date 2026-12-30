@@ -126,7 +126,7 @@ stateDiagram-v2
 Action args: `switchbot.status {id}`, `switchbot.command {id, command, parameter?}`, `remo.aircon {id, button?, operation_mode?, temperature?, air_volume?, air_direction?}`, `remo.light {id, button}`, `remo.signal {id}`, `tuya.command {id, region, commands}`, `tuya.read {kind, region, id?, ids?, room?, cursor?, localKeys?}`. `kind`: `status_batch` (`ids`, at most 20), `status`, `device`, `user_devices`, `associated_devices`, `iot03_devices`, `v13_devices` and `v2_devices` (`cursor`), `homes`, `home_devices` (`id` = home), `rooms` (`id` = home), `room_devices` (`id` = home, `room`), `specifications`. Device lists come back as `{list, last_row_key?, has_more?}`; `homes` and `rooms` as `{list}`.
 A failure is `{outcome: 'error', code}`; a refusal by the grant is `{outcome: 'denied' | 'stopped' | 'unknown-caller', code: 'refused'}`.
 
-## Ports the other modules add (not built)
+## Ports the other modules add (built, not live)
 | Owner | What |
 | --- | --- |
 | integration (Molly), `src/auth-mediation-facade.mjs` | `vendor: params` calls the child method `vendor`. A rejected call becomes `{outcome: 'error', code}`: `refused` for `AUTH_MEDIATION_INVALID`; for a read `unavailable`; for a command (`COMMANDS` of `vendor-contract.mjs`) `not_sent` when `error.outcome === 'not_accepted'`, else `unknown`. Never the "not running" text |
