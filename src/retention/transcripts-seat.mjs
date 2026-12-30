@@ -1,19 +1,20 @@
 // docs/architecture/modules/runtime/data-retention.md "transcripts". Seat side (UID 1000): the only code that reads or removes the
 // AI run records under HOME. Run as a script it takes one JSON request on stdin and writes one JSON reply.
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { lstat, readdir, readFile, rm } from 'node:fs/promises'
-import { join, relative, sep } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
+import { createZstdDecompress } from 'node:zlib'
 import { writeAtomic } from '../json-file.mjs'
 
 const run = promisify(execFile)
 const ID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
-const UUID = new RegExp(`^${ID}$`, 'u'), ROLLOUT = new RegExp(`^rollout-.*-(${ID})[.]jsonl$`, 'u')
+const UUID = new RegExp(`^${ID}$`, 'u'), ROLLOUT = new RegExp(`^rollout-.*-(${ID})(?:_[0-9a-f-]+)?[.]jsonl(?:[.]zst)?$`, 'u')
 const CLAUDE = '.claude/projects', CODEX = ['.codex/sessions', '.codex/archived_sessions'], AGY = '.gemini/antigravity-cli'
 const KEEP_DAYS = 36500
 const absent = error => { if (error.code === 'ENOENT') return null; throw error }
@@ -36,14 +37,16 @@ async function inspect(home, paths) {
 
 // The working folder a JSONL record names first. A line that is not JSON ends the search: the record is then kept.
 async function recordedFolder(path, read) {
-  const stream = createReadStream(path)
+  const file = createReadStream(path)
+  const stream = path.endsWith('.zst') ? file.pipe(createZstdDecompress()) : file
+  file.on('error', error => stream.destroy(error))
   try {
     for await (const line of createInterface({ input: stream, crlfDelay: Infinity })) {
       const folder = read(JSON.parse(line))
       if (typeof folder === 'string') return folder
     }
     return null
-  } finally { stream.destroy() }
+  } finally { file.destroy(); stream.destroy() }
 }
 
 async function claude(home) {
@@ -64,18 +67,88 @@ async function claude(home) {
   })
 }
 
+// The databases the CLI itself opens: `sqlite_home` (config.toml, then CODEX_SQLITE_HOME), else CODEX_HOME; the highest number.
+// One that is there and cannot be read throws: without it the families are unknown.
+async function codexRows(home) {
+  const base = join(home, '.codex')
+  const top = (await readFile(join(base, 'config.toml'), 'utf8').catch(absent) ?? '').split(/^\s*\[/mu)[0]
+  const set = /^\s*sqlite_home\s*=\s*(?:"([^"]*)"|'([^']*)')/mu.exec(top)
+  const folder = resolve(base, set?.[1] ?? set?.[2] ?? process.env.CODEX_SQLITE_HOME ?? '')
+  const names = await readdir(folder).catch(absent) ?? []
+  const read = (prefix, queries) => {
+    const versions = names.flatMap(name => new RegExp(`^${prefix}_(\\d+)[.]sqlite$`, 'u').exec(name)?.[1] ?? [])
+    if (!versions.length) return queries.map(() => [])
+    const database = new DatabaseSync(join(folder, `${prefix}_${Math.max(...versions.map(Number))}.sqlite`), { readOnly: true, timeout: 5000 })
+    try { return queries.map(query => database.prepare(query).all()) } finally { database.close() }
+  }
+  const [edges, threads] = read('state', ['SELECT * FROM thread_spawn_edges', 'SELECT * FROM threads'])
+  const [turns, items] = read('thread_history', ['SELECT DISTINCT thread_id FROM thread_turns', 'SELECT DISTINCT thread_id FROM thread_items'])
+  return { edges, threads, history: new Set([...turns, ...items].map(row => row.thread_id)) }
+}
+
+async function sessionMeta(path) {
+  let meta
+  await recordedFolder(path, line => { meta = line.payload; return '' })
+  return meta
+}
+
+// Deleting a Codex thread also removes every descendant thread, so one item is a whole family (data-retention.md "Codex family").
 async function codex(home) {
-  const items = new Map()
+  const files = new Map()
   for (const top of CODEX) {
     for (const entry of await readdir(join(home, top), { recursive: true, withFileTypes: true }).catch(absent) ?? []) {
       const id = entry.isFile() && ROLLOUT.exec(entry.name)?.[1]
-      if (!id) continue
-      const item = items.get(id) ?? { harness: 'codex', id, ids: [id], paths: [] }
-      item.paths.push(relative(home, join(entry.parentPath, entry.name)))
-      items.set(id, item)
+      if (id) files.set(id, [...files.get(id) ?? [], relative(home, join(entry.parentPath, entry.name))])
     }
   }
-  return [...items.values()].map(item => ({ ...item, folder: () => recordedFolder(join(home, item.paths[0]), line => line.payload?.cwd) }))
+  if (!files.size) return []
+  const { edges, threads, history } = await codexRows(home)
+  // `first.get(x)`: the threads to remove before x (its children, and the forks that still read its history).
+  const first = new Map(), linked = new Map(), folders = new Map()
+  const add = (map, from, to) => map.set(from, (map.get(from) ?? new Set()).add(to))
+  const relate = (kept, gone) => {
+    if (!kept || !gone || kept === gone) return
+    add(first, kept, gone); add(linked, kept, gone); add(linked, gone, kept)
+  }
+  for (const edge of edges) relate(edge.parent_thread_id, edge.child_thread_id)
+  for (const row of threads) relate(row.attached_thread_parent_id, row.id)
+  for (const [id, paths] of files) {
+    const recorded = []
+    for (const path of paths) {
+      try {
+        const meta = await sessionMeta(join(home, path))
+        relate(meta.parent_thread_id ?? meta.source?.subagent?.thread_spawn?.parent_thread_id, id)
+        relate(meta.history_base?.thread_id, id)
+        recorded.push(meta.cwd ?? null)
+      } catch { recorded.push(null) } // no readable folder keeps the family
+    }
+    folders.set(id, recorded)
+  }
+  const updated = new Map(threads.map(row => [row.id, row.updated_at_ms ?? row.updated_at * 1000]))
+  const grouped = new Set(), families = []
+  for (const start of [...files.keys()].sort()) {
+    if (grouped.has(start)) continue
+    const ids = [start]
+    grouped.add(start)
+    for (const id of ids) for (const next of linked.get(id) ?? []) if (!grouped.has(next)) { grouped.add(next); ids.push(next) }
+    ids.sort()
+    const order = [], seen = new Set()
+    const visit = id => {
+      if (seen.has(id)) return
+      seen.add(id)
+      for (const before of first.get(id) ?? []) visit(before)
+      if (files.has(id)) order.push(id)
+    }
+    ids.forEach(visit)
+    const children = new Set(ids.flatMap(id => [...first.get(id) ?? []]))
+    // Text only the database holds: nothing copies it, and deleting its parent deletes it.
+    const only = ids.filter(id => !files.has(id) && history.has(id))
+    const cwds = ids.flatMap(id => folders.get(id) ?? [])
+    families.push({ harness: 'codex', id: ids.find(id => !children.has(id)) ?? ids[0], ids, order,
+      paths: ids.flatMap(id => files.get(id) ?? []).sort(), uncopied: only.length > 0,
+      latest: Math.max(0, ...only.map(id => updated.get(id) ?? Infinity)), folder: async () => cwds })
+  }
+  return families
 }
 
 // A family is a conversation with the ones it started as children; it is kept or removed as a whole.
@@ -103,22 +176,64 @@ async function antigravity(home) {
   return [...families.values()].map(item => ({ ...item, folder: async () => folders.get(item.id) ?? null }))
 }
 
+// `thread/delete` on an app server of our own, over stdio: the same code as `codex delete`, but it returns the reason, and it
+// never goes through the shared daemon, which would delete a thread it has open. Stops at the first thread that is not removed.
+async function deleteThreads(ids, env) {
+  const child = spawn('codex', ['app-server', '--stdio'], { env, stdio: ['pipe', 'pipe', 'ignore'] })
+  const answers = createInterface({ input: child.stdout, crlfDelay: Infinity })[Symbol.asyncIterator]()
+  let failure = null, requests = 0
+  child.on('error', error => { failure = error.message })
+  child.stdin.on('error', () => {}) // an exit shows as the end of the answers
+  const send = message => child.stdin.write(`${JSON.stringify(message)}\n`)
+  const ask = async (method, params) => {
+    const id = ++requests
+    send({ id, method, params })
+    const timer = setTimeout(() => { failure = 'no answer in time'; child.kill('SIGKILL') }, 120_000)
+    try {
+      for (let line = await answers.next(); !line.done; line = await answers.next()) {
+        const answer = JSON.parse(line.value)
+        if (answer.id !== id || answer.method) continue
+        if (answer.result) return
+        throw new Error(answer.error?.message ?? 'no result')
+      }
+      throw new Error(failure ?? 'codex app-server exited without an answer')
+    } finally { clearTimeout(timer) }
+  }
+  let thread = ids[0]
+  try {
+    await ask('initialize', { clientInfo: { name: 'bellteam-retention', version: '1' } })
+    send({ method: 'initialized' })
+    for (thread of ids) await ask('thread/delete', { threadId: thread })
+    return { outcome: 'removed' }
+  } catch (error) {
+    return { outcome: 'failed', thread, reason: String(error.message).slice(0, 500) }
+  } finally { child.kill() }
+}
+
 const operations = {
-  async list({ home, root, before, held }) {
-    const used = new Set(held), items = []
+  async list({ home, root, before, held, mode }) {
+    const used = new Set(held), items = [], failed = []
+    const inside = cwd => cwd === root || cwd?.startsWith(root + sep)
     for (const source of [claude, codex, antigravity]) {
-      for (const { folder, ...item } of await source(home)) {
+      let found
+      try { found = await source(home) } catch (error) {
+        if (source !== codex) throw error
+        failed.push({ item: 'codex', error: 'RETENTION_CODEX_UNREADABLE' })
+        continue
+      }
+      for (const { folder, ...item } of found) {
         if (used.has(item.id) || item.ids.some(id => used.has(id))) continue
+        if (item.uncopied && mode === 'move') continue
         try {
           const { latest } = await inspect(home, item.paths)
-          if (!latest || latest >= before) continue
-          // Only what BellTeam started: a recorded working folder inside its root.
-          const cwd = await folder()
-          if (cwd === root || cwd?.startsWith(root + sep)) items.push(item)
+          if (!latest || Math.max(latest, item.latest ?? 0) >= before) continue
+          // Only what BellTeam started: every recorded working folder inside its root.
+          const cwds = [await folder()].flat()
+          if (cwds.length && cwds.every(inside)) items.push(item)
         } catch { /* a record that cannot be read completely is kept */ }
       }
     }
-    return { items }
+    return { items, failed }
   },
   async describe({ home, item }) {
     const { files, proof } = await inspect(home, item.paths)
@@ -126,11 +241,20 @@ const operations = {
   },
   // `proof`: the copy must still match (move). Without one (delete) the record must still be past its period.
   async remove({ home, item, proof }) {
+    let family
+    if (item.harness === 'codex') {
+      // The family is built again: a member or file that appeared since the copy keeps all of it.
+      family = (await codex(home)).find(found => found.id === item.id)
+      if (!family) return { outcome: (await inspect(home, item.paths)).files.length ? 'changed' : 'gone' }
+      if (String([family.ids, family.paths]) !== String([item.ids, item.paths])) return { outcome: 'changed' }
+      if (proof ? family.uncopied : family.latest >= item.before) return { outcome: 'changed' }
+    }
     const now = await inspect(home, item.paths)
     if (!now.files.length) return { outcome: 'gone' }
     if (proof ? now.proof !== proof : now.latest >= item.before) return { outcome: 'changed' }
     const options = { env: { ...process.env, HOME: home, CODEX_HOME: join(home, '.codex') }, timeout: 120_000 }
-    if (item.harness === 'codex') await run('codex', ['delete', '--force', item.id], options)
+    // One thread at a time, children and forks first, so no delete reaches a thread that was not judged.
+    if (family) return deleteThreads(family.order, options.env)
     else if (item.harness === 'antigravity') {
       for (const id of item.ids) {
         if (await lstat(join(home, AGY, 'conversations', `${id}.db`)).catch(absent)) await run('agy', ['conversations', 'clean', '--yes', id], options)
