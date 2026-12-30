@@ -5,9 +5,9 @@
 //   moveOnly                                   true: delete mode never touches it
 //   noCopy                                     true: deleted without a copy in both modes; no export
 //   prepare(policy)                            optional; called by every run, before the destination is asked
-//   list({ before, mode })                     [{ item_id }] past the period and safe to remove
+//   list({ before, mode, failed })             [{ item_id }] past the period and safe to remove; failed(item, error) reports a part it could not list
 //   export(item_id)                            { name, stream, proof }; proof is whatever remove() needs to see that the source is unchanged
-//   remove(item_id, { mode, proof, stored })   'removed' | 'gone' | 'changed'; 'changed' removes nothing
+//   remove(item_id, { mode, before, proof, stored })   'removed' | 'gone' | 'changed'; 'changed' removes nothing
 //
 // Destination port; a failure in any of these is a destination error and stops the run:
 //   state()                                    { ready: true } | { ready: false, reason }
@@ -102,10 +102,15 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
       }
       for (const owner of owners) {
         if (closed) break
-        const days = policy.days[owner.kind]
+        // Read again for each kind: a "never" saved during a long run counts. A new method or destination waits for the next run.
+        const current = await readPolicy(root).catch(() => { throw new DestinationError('policy_unreadable') })
+        if (current.mode !== policy.mode || current.destination !== policy.destination) break
+        const days = current.days[owner.kind]
         if (days === 'never' || owner.moveOnly && !destination) continue
         let items
-        try { items = await owner.list({ before: new Date(startedAt - days * DAY_MS), mode: policy.mode }) }
+        const before = new Date(startedAt - days * DAY_MS)
+        const failed = (item, error) => result.failed.push({ kind: owner.kind, item, error })
+        try { items = await owner.list({ before, mode: policy.mode, failed }) }
         catch (error) { result.failed.push({ kind: owner.kind, error: error.code ?? error.message }); continue }
         for (const { item_id: itemId } of items) {
           if (closed) break
@@ -113,7 +118,7 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
             if (!SEGMENT.test(itemId)) throw new Error('RETENTION_ITEM_INVALID')
             const copy = destination && !owner.noCopy ? { ...await copyAndCheck(owner, destination, itemId), destination: policy.destination } : {}
             if (closed) break
-            const outcome = await owner.remove(itemId, { mode: policy.mode, ...copy })
+            const outcome = await owner.remove(itemId, { mode: policy.mode, before, ...copy })
             if (outcome === 'removed') result[copy.stored ? 'moved' : 'removed'] += 1
           } catch (error) {
             if (error instanceof DestinationError) throw error
