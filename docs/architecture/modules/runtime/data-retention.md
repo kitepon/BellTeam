@@ -82,32 +82,33 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 
 ### Codex family
 
-Design 2026-12-31 (bug, chart `feat-retention-later-kinds-20261230` d3/i9); not implemented until audited. Cause: `codex delete --force <id>` also deletes every descendant thread of `<id>`, while each rollout was listed as an item of its own, so removing a copied parent deleted children that were not copied (first run 2026-12-31: 1203 records lost).
+Design 2026-12-31 (bug, chart `feat-retention-later-kinds-20261230` d3/i9), audit a4 CONDITIONAL_PASS adopted. Cause: `codex delete --force <id>` also deletes every descendant thread of `<id>`, while each rollout was listed as an item of its own, so removing a copied parent deleted children that were not copied (first run 2026-12-31: 1203 records lost).
 
-Observed with codex-cli 0.177.3 on a scratch `CODEX_HOME`: the delete follows `thread_spawn_edges` of the state database through all levels, a member without a file included, and into `archived_sessions`. It did not follow a parent named only in an unindexed rollout, or `forked_from_id`. It fails on an id that has neither a file nor a thread row.
+Observed with codex-cli 0.177.3 on a scratch `CODEX_HOME`: the delete follows `thread_spawn_edges` of the state database through all levels, a member without a file included, and into `archived_sessions`. It did not follow a parent named only in an unindexed rollout, or `forked_from_id`. It fails on an id that has neither a file nor a thread row, and on a base whose history a fork still reads.
 
 ```mermaid
 flowchart LR
-  E["state_N.sqlite (read only): thread_spawn_edges, threads.attached_thread_parent_id"] --> F["family = connected threads"]
-  M["rollout session_meta: parent_thread_id"] --> F
+  E["state and thread_history databases (read only)"] --> F["family = connected threads"]
+  M["rollout session_meta: parent_thread_id, history_base"] --> F
   F --> K{"every member: not held, older than the period, readable, cwd inside the BellTeam root"}
   K -->|no| Keep["whole family kept"]
   K -->|yes| C["copy every member file (move mode), check"]
   C --> R["family and files read again"]
   R -->|differs| Keep
-  R -->|same| D["codex delete, one member at a time, children before parents"]
+  R -->|same| D["delete one member at a time, children and forks first"]
 ```
 
 | Contract | Value |
 | --- | --- |
-| Item | id = the topmost thread; `ids` = every member, the ones without a file included; `paths` = every rollout file of every member |
-| Relation | the union of the two sources; a larger family only keeps more. `attached_thread_parent_id` is included without an observed cascade. Forks are separate items |
-| Database | no state database: rollout metadata only. One that is there and cannot be read: no Codex item is listed or removed, reported |
+| Item | id = the topmost thread; `ids` = every member, the ones without a file included; `paths` = every file Codex counts as a member's: `rollout-<time>-<thread>.jsonl`, `rollout-<time>-<thread>_<rollout>.jsonl` (a reverted thread) and either name with `.zst`. A file that cannot be read keeps the family |
+| Relation | the union of `thread_spawn_edges`, `threads.attached_thread_parent_id` (no cascade observed), rollout `parent_thread_id` and `history_base.thread_id` (a fork and its base); a larger family only keeps more |
+| Database | the files the CLI itself opens: `state_N.sqlite` and `thread_history_N.sqlite` with the highest N, in `sqlite_home` (`config.toml`, then `CODEX_SQLITE_HOME`), else `CODEX_HOME`. Absent: rollout metadata only. There and unreadable: no Codex item is listed or removed, reported |
+| Database-only member | no file but rows in `thread_turns` / `thread_items`: move mode keeps the family (nothing copies them); delete mode counts its `threads.updated_at_ms` in the age |
 | Judged on the family | held (any id), age (newest file of any member), recorded folder (every member with a file must be inside the root), readability (any member) |
 | Before removing | the family is built again from both sources. Another set of members or files, a changed proof (move) or a member newer than the period (delete): `changed`, nothing removed |
-| Removal | only members with a file, children before parents, so no delete reaches a thread that was not just judged. A thread started under a member between the last read and its delete (seconds; no seat holds the family) is the remaining window |
+| Removal | only members with a file, children before parents and a fork before its base, so no delete reaches a thread that was not just judged. A thread started under a member between the last read and its delete (seconds; no seat holds the family) is the remaining window |
 | Partial failure | stop at the first failing member; the rest stay with their ancestors and are judged and copied again by the next run. A stored copy is never overwritten |
-| Failure reason | the last line of the CLI's error output is logged with the item id; the run of 2026-12-31 kept only `SEAT_PROCESS_FAILED` |
+| Failure reason | a failed removal leaves its reason in our log with the item id. The CLI's last line is always `Error: failed to delete session`, so removal goes through `thread/delete` on `codex app-server` (Trony's ruling 2026-12-31; its code waits for the auditor's answer) |
 
 | Family state \ event | listed | copy checked | read again, same | read again, differs | delete fails | Body restart |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -115,7 +116,7 @@ flowchart LR
 | Copying | - | Removing | - | - | - | Present; copied again |
 | Removing | - | - | members leave leaf first; none left: Removed | Present | Present (the remaining members) | Present (the remaining members) |
 
-Test: the real CLI on a scratch `CODEX_HOME`; a stub that removes one file cannot show the cascade.
+Test: the real CLI on a scratch `CODEX_HOME`; a stub that removes one file cannot show the cascade. Cases: reverted thread, `.zst` child, database-only child with history rows, fork newer than its base, a refused delete whose reason reaches the log.
 
 The 62 `SEAT_PROCESS_FAILED` records of the first run (all still present): on a copy of their files and databases, `codex delete` succeeded for all 62. The cause of the run's failure is not established.
 
