@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "กรุณาตรวจสอบรูปแบบการเปลี่ยนแปลงการตั้งค่า",
   "backgroundAgent.harnessInvalid": "กรุณาเลือก harness ที่ใช้งานได้",
   "backgroundAgent.modelInvalid": "กรุณาเลือกโมเดลที่ใช้ได้กับ harness นี้",
+  "backgroundAgent.modelUnavailable": "แพ็กเกจของบัญชีคุณไม่รวมโมเดลนี้ การเลือกก่อนหน้ายังคงอยู่",
+  "backgroundAgent.modelRefused": "แพ็กเกจของบัญชีคุณไม่รวมโมเดลที่บันทึกไว้ จึงไม่มีการเขียนสรุป โปรดเลือกโมเดลอื่น",
   "backgroundAgent.effortInvalid": "กรุณาเลือกระดับความพยายามที่ใช้ได้กับโมเดลนี้",
   "backgroundAgent.revisionConflict": "การตั้งค่ามีการเปลี่ยนแปลง กรุณาโหลดใหม่แล้วตรวจสอบ",
   "backgroundAgent.modelsUnavailable": "ไม่สามารถตรวจสอบรายการโมเดลได้ จึงยังไม่ได้บันทึก",

@@ -1,4 +1,5 @@
 import { json, readJson } from './http-response.mjs'
+import { localizeJsonText } from './usage/messages.mjs'
 
 // Accounts HTTP contract: docs/architecture/modules/integration/README.md#account-limit-reset.
 // An engine without the 'accounts' owner answers EXECUTION_REQUEST_INVALID; that body does not support accounts.
@@ -22,6 +23,19 @@ export function readSeatProjection(transport, method, botId) {
 export const readSeatAccount = (transport, botId) => readSeatProjection(transport, 'seatAccount', botId)
 export const readSeatLaunch = (transport, botId) => readSeatProjection(transport, 'seatLaunch', botId)
 export const readSeatFallback = (transport, botId) => readSeatProjection(transport, 'seatFallback', botId)
+
+// The engine's notice is the Japanese catalog sentence; only seatLaunch.action is put into the app's language, never text a user wrote.
+// The empty Proxy target keeps any engine shape (class, frozen object) readable.
+export const seatNoticesIn = (transport, language) => new Proxy({}, { get(_, name) {
+  const value = transport?.[name]
+  if (typeof value !== 'function') return value
+  if (name !== 'seatLaunch') return value.bind(transport)
+  return botId => {
+    const notice = transport.seatLaunch(botId)
+    return typeof notice?.action === 'string'
+      ? { ...notice, action: JSON.parse(localizeJsonText(JSON.stringify(notice.action), language)) } : notice
+  }
+} })
 
 const legacyHarness = harness => harness === 'claude' || harness === 'antigravity'
 const accountWideLimits = limits => limits.filter(limit => limit.scope === 'all')

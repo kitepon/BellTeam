@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Ayar değişikliğinin biçimini kontrol edin.",
   "backgroundAgent.harnessInvalid": "Kullanılabilir bir harness seçin.",
   "backgroundAgent.modelInvalid": "Bu harness ile kullanılabilen bir model seçin.",
+  "backgroundAgent.modelUnavailable": "Hesabınızın planı bu modeli içermiyor. Önceki seçim korundu.",
+  "backgroundAgent.modelRefused": "Hesabınızın planı kayıtlı modeli içermediği için özet yazılmıyor. Başka bir model seçin.",
   "backgroundAgent.effortInvalid": "Bu modelle kullanılabilen bir efor düzeyi seçin.",
   "backgroundAgent.revisionConflict": "Ayarlar değişti. Yeniden okuyup kontrol edin.",
   "backgroundAgent.modelsUnavailable": "Model listesi doğrulanamadı. Kaydedilmedi.",

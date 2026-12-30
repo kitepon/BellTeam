@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Reviseu el format del canvi de configuració.",
   "backgroundAgent.harnessInvalid": "Trieu un harness disponible.",
   "backgroundAgent.modelInvalid": "Trieu un model disponible per a aquest harness.",
+  "backgroundAgent.modelUnavailable": "El pla del vostre compte no inclou aquest model. Es manté la selecció anterior.",
+  "backgroundAgent.modelRefused": "El pla del vostre compte no inclou el model desat, de manera que no s’escriuen resums. Trieu un altre model.",
   "backgroundAgent.effortInvalid": "Trieu un esforç disponible per a aquest model.",
   "backgroundAgent.revisionConflict": "La configuració ha canviat. Torneu-la a carregar i comproveu-la.",
   "backgroundAgent.modelsUnavailable": "No es pot comprovar la llista de models. No s'ha desat res.",

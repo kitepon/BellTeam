@@ -2,7 +2,7 @@ import { isAbsolute } from 'node:path'
 import { HARNESS, HARNESS_KIND, GUIDE_BOT_ID } from '../onboarding.mjs'
 import { usageError, validateUsageActor } from './process-schema.mjs'
 import { usageProjectionRecordValid } from './projection.mjs'
-import { backgroundHarnesses, backgroundRecordValid, backgroundModelsValid } from './background-agent-settings.mjs'
+import { backgroundHarnesses, backgroundRecordValid, backgroundModelsValid, backgroundSelectionValid } from './background-agent-settings.mjs'
 import { memoryBudgetRecordValid } from './memory-budget-settings.mjs'
 import { CLI_IDS } from './harness-cli-notice.mjs'
 
@@ -44,7 +44,7 @@ const inputParamsValid = params => params.action !== 'input'
       && (!Object.hasOwn(params, 'submit') || typeof params.submit === 'boolean')
       : !Object.hasOwn(params, 'submit') && INPUT_KEYS.includes(params.key))
 const allowed = {
-  'backgroundAgent.models': ['settings.updateBackgroundAgent'], 'backgroundAgent.changed': ['settings.updateBackgroundAgent'],
+  'backgroundAgent.models': ['settings.updateBackgroundAgent'], 'backgroundAgent.probe': ['settings.updateBackgroundAgent'], 'backgroundAgent.changed': ['settings.updateBackgroundAgent'],
   'memoryBudget.changed': ['settings.updateMemoryBudget'],
   'settings.changed': ['settings.update'], 'onboarding.ensureGuide': ['onboarding.select'],
   'onboarding.prepareStartup': ['onboarding.prepareStartup'], 'onboarding.startConversation': ['onboarding.start'],
@@ -99,6 +99,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && (params.action !== 'respond' || object(params.expected_binding) && text(params.expected_prompt_digest) && object(params.response))
   if (!allowed[method]?.includes(context.method)) return false
   if (method === 'backgroundAgent.models') return exact(params, 'harness') && backgroundHarnesses.includes(params.harness) && params.harness === rootParams.harness
+  if (method === 'backgroundAgent.probe') return backgroundSelectionValid(params) && ['harness', 'model', 'reasoningEffort'].every(key => params[key] === rootParams[key])
   if (method === 'backgroundAgent.changed') return exact(params, 'configuration') && backgroundRecordValid(params.configuration)
     && params.configuration.selection !== null && ['harness', 'model', 'reasoningEffort'].every(key => params.configuration.selection[key] === rootParams[key])
   if (method === 'memoryBudget.changed') return exact(params, 'configuration') && memoryBudgetRecordValid(params.configuration)
@@ -119,6 +120,7 @@ export function usageEffectResultValid(method, value) {
     && (value.version === null || text(value.version)) && ['user', 'image', null].includes(value.source)
   if (method === 'cli.install') return exact(value, 'version') && text(value.version)
   if (method === 'backgroundAgent.models') return backgroundModelsValid(value)
+  if (method === 'backgroundAgent.probe') return exact(value, 'refused') && typeof value.refused === 'boolean'
   if (method === 'members.read') return Array.isArray(value) && value.every(metadata)
   if (method === 'onboarding.ensureGuide') return metadata(value) && value.id === GUIDE_BOT_ID
   if (method === 'rooms.read') return Array.isArray(value) && value.every(room => object(room) && text(room.id) && Array.isArray(room.memberIds) && room.memberIds.every(text))

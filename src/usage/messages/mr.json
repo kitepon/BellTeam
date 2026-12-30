@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "सेटिंग बदलाचे स्वरूप तपासा.",
   "backgroundAgent.harnessInvalid": "वापरता येणारा हार्नेस निवडा.",
   "backgroundAgent.modelInvalid": "या हार्नेसमध्ये वापरता येणारे मॉडेल निवडा.",
+  "backgroundAgent.modelUnavailable": "तुमच्या खात्याच्या प्लॅनमध्ये हे मॉडेल समाविष्ट नाही. आधीची निवड कायम आहे.",
+  "backgroundAgent.modelRefused": "तुमच्या खात्याच्या प्लॅनमध्ये जतन केलेले मॉडेल समाविष्ट नाही, त्यामुळे सारांश लिहिले जात नाहीत. दुसरे मॉडेल निवडा.",
   "backgroundAgent.effortInvalid": "या मॉडेलमध्ये वापरता येणारा एफर्ट निवडा.",
   "backgroundAgent.revisionConflict": "सेटिंग बदलली आहे. पुन्हा वाचून तपासा.",
   "backgroundAgent.modelsUnavailable": "मॉडेल यादी तपासता आली नाही. काहीही जतन केलेले नाही.",

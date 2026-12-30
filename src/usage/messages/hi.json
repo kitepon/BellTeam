@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "सेटिंग बदलाव का प्रारूप जाँचें।",
   "backgroundAgent.harnessInvalid": "उपलब्ध हार्नेस चुनें।",
   "backgroundAgent.modelInvalid": "इस हार्नेस में उपलब्ध मॉडल चुनें।",
+  "backgroundAgent.modelUnavailable": "आपके खाते के प्लान में यह मॉडल शामिल नहीं है। पिछला चयन बना रहेगा।",
+  "backgroundAgent.modelRefused": "आपके खाते के प्लान में सहेजा गया मॉडल शामिल नहीं है, इसलिए सारांश नहीं लिखे जा रहे। कोई दूसरा मॉडल चुनें।",
   "backgroundAgent.effortInvalid": "इस मॉडल में उपलब्ध एफ़र्ट चुनें।",
   "backgroundAgent.revisionConflict": "सेटिंग बदल गई है। दोबारा पढ़कर जाँचें।",
   "backgroundAgent.modelsUnavailable": "मॉडल सूची की पुष्टि नहीं हो सकी। कुछ भी सहेजा नहीं गया।",

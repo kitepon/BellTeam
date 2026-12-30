@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "సెట్టింగ్ మార్పు ఫార్మాట్‌ను సరిచూడండి.",
   "backgroundAgent.harnessInvalid": "అందుబాటులో ఉన్న హార్నెస్‌ను ఎంచుకోండి.",
   "backgroundAgent.modelInvalid": "ఈ హార్నెస్‌లో అందుబాటులో ఉన్న మోడల్‌ను ఎంచుకోండి.",
+  "backgroundAgent.modelUnavailable": "మీ ఖాతా ప్లాన్‌లో ఈ మోడల్ లేదు. మునుపటి ఎంపికే కొనసాగుతుంది.",
+  "backgroundAgent.modelRefused": "మీ ఖాతా ప్లాన్‌లో సేవ్ చేసిన మోడల్ లేదు, కాబట్టి సారాంశాలు రాయబడవు. మరో మోడల్‌ను ఎంచుకోండి.",
   "backgroundAgent.effortInvalid": "ఈ మోడల్‌లో అందుబాటులో ఉన్న ఎఫర్ట్‌ను ఎంచుకోండి.",
   "backgroundAgent.revisionConflict": "సెట్టింగ్ మారింది. మళ్లీ చదివి సరిచూడండి.",
   "backgroundAgent.modelsUnavailable": "మోడల్ జాబితాను నిర్ధారించలేకపోయాము. ఏదీ సేవ్ చేయలేదు.",

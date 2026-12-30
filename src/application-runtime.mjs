@@ -108,6 +108,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     accounts: services.accounts,
     membersAuthorization: services.membersAuthorization,
     usageAssembly: services.usageAssembly,
+    backgroundSummary: services.backgroundSummary,
     homeFront: services.homeFront,
     conversationAssembly: services.conversationAssembly,
     ownerSecretGuide: input => olrwAuthCaller?.ownerSecretGuide(input) ?? null,

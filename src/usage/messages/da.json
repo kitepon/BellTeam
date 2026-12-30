@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "Kontroller formatet for indstillingsændringen.",
   "backgroundAgent.harnessInvalid": "Vælg en tilgængelig harness.",
   "backgroundAgent.modelInvalid": "Vælg en model, der kan bruges med denne harness.",
+  "backgroundAgent.modelUnavailable": "Din kontos abonnement omfatter ikke denne model. Det tidligere valg bevares.",
+  "backgroundAgent.modelRefused": "Din kontos abonnement omfatter ikke den gemte model, så der skrives ingen resuméer. Vælg en anden model.",
   "backgroundAgent.effortInvalid": "Vælg en effort, der kan bruges med denne model.",
   "backgroundAgent.revisionConflict": "Indstillingerne er ændret. Indlæs dem igen, og kontroller.",
   "backgroundAgent.modelsUnavailable": "Modellisten kan ikke kontrolleres. Intet er gemt.",

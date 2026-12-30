@@ -94,6 +94,8 @@
   "backgroundAgent.inputInvalid": "設定変更の形式を確認してください。",
   "backgroundAgent.harnessInvalid": "使えるハーネスを選んでください。",
   "backgroundAgent.modelInvalid": "このハーネスで使えるモデルを選んでください。",
+  "backgroundAgent.modelUnavailable": "このアカウントのプランには、このモデルが含まれていません。前の設定のままです。",
+  "backgroundAgent.modelRefused": "このアカウントのプランには、保存中のモデルが含まれていないため、要約できません。別のモデルを選んでください。",
   "backgroundAgent.effortInvalid": "このモデルで使えるエフォートを選んでください。",
   "backgroundAgent.revisionConflict": "設定が変更されています。読み直して確認してください。",
   "backgroundAgent.modelsUnavailable": "モデル一覧を確認できません。保存していません。",
