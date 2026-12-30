@@ -16,4 +16,36 @@
 | `workspace-panel` | `POST /api/workspace/panel-ticket` および `GET /api/workspace/panel/*` | `roomId`（任意）を受けると、conversation の `room-access`（`requireRoom`）でルームのメンバーBotを解決し、`botId` をメンバーへ限定、`GET /api/workspace/room-members?roomId=` で登録済みメンバーを返す。パネルはメンバー切替ストリップを出し、メンバーごとの開いたタブを画面内だけで保持する（保存・記憶なし）。30 秒有効・単発の起動チケットを `/api/` 限定 `HttpOnly; SameSite=Strict` 短命セッションへ交換し、T3 Code 対抗の共通 Web パネル（エディタ・Diff・プレビュー・ライブブラウザ表示枠）を配信 |
 | `workspace-html-preview` | `POST /api/workspace/preview-token` および `GET /api/workspace/preview/:token/*` | 短命スコープトークンを発行し、`sandbox="allow-scripts allow-downloads"`（不透明オリジン `null`）＋ `Access-Control-Allow-Origin: *` ＋ `Referrer-Policy: no-referrer` で相対 CSS / JS / 画像を含む HTML 資料を安全に描画 |
 
+## パネルの表示言語
+
+パネルは、開いたアプリの言語で出す。ページを取りに来る web view は OS の言語を送るので、アプリの言語はチケットの要求から引き継ぐ。アプリの変更は要らない。
+
+```mermaid
+flowchart LR
+  app["アプリ"] -->|"POST panel-ticket + Accept-Language（アプリで言語を選んだ時）"| ticket["起動チケット: locale | なし（30 秒・単発）"]
+  ticket -->|"GET panel/open で交換"| session["パネルセッション: locale | なし（12 時間・メモリのみ）"]
+  view["web view"] -->|"GET panel/ + cookie + OS の Accept-Language"| render["描画する言語を決める"]
+  session -->|"locale"| render
+```
+
+| 決め方（上から順） | 描画する言語 |
+| --- | --- |
+| その cookie のパネルセッションが locale を持つ | その locale |
+| 持たない（チケットの要求に `Accept-Language` が無い、空、またはパネルセッションが無い） | ページ要求の `Accept-Language`（これまでと同じ） |
+
+- **言語を決める要求：** `POST /api/workspace/panel-ticket`。ヘッダーがあれば、発行時に `resolveLocale` で locale 1 つに直して持つ（対応しない言語は、ほかと同じく `ja`）。ヘッダーの文字列は保存しない。OS の言語に従う設定でヘッダーを送らないアプリは、ページ要求の言語で出る。
+- **続く期間：** パネルセッションと同じ。同じページの再読み込みは同じ言語。期限切れや本体の再起動でセッションが消えたら、次のチケットで決まり直す。
+- **同じ web view で開き直す：** 新しい交換が cookie を置き換えるので、後から取るページは最後に開いた時の言語になる。
+- **開いている間にアプリの言語を変える：** 本体は開いているページを変えない。アプリが新しいチケットでパネルを読み込んだ時に新しい言語になる。読み込んだページを保つアプリでは、開き直すまで前の言語のまま。
+
+| 状態 | 出来事 | 次の状態 |
+| --- | --- | --- |
+| なし | panel-ticket（言語 L、またはなし） | チケット(L) |
+| チケット(L) | 30 秒以内の `panel/open` | セッション(L)、cookie を置き換える |
+| チケット(L) | 期限切れ・2 回目の交換・本体の再起動 | なし（`401`。アプリが開き直す） |
+| セッション(L) | `panel/` の読み込み | セッション(L)、L で描画 |
+| セッション(L) | アプリの言語を M に変える（チケット要求なし） | セッション(L)、開いたページは L のまま |
+| セッション(L) | 新しいチケット(M) を同じ web view で交換 | セッション(M) |
+| セッション(L) | 12 時間経過・本体の再起動 | なし |
+
 [接続情報](module.json) / [共通の変更手順](../../module-ownership.md)
